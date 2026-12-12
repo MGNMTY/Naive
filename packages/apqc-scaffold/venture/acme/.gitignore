@@ -1,0 +1,4 @@
+# Secrets per environment are never committed (conventions, decision 7b). Code reads them with Effect Config.Redacted.
+.env
+.env.*
+!.env.example

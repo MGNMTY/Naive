@@ -1,0 +1,54 @@
+{
+  "kind": "trend",
+  "scope": "catalog",
+  "key": {
+    "id": {
+      "state": "written",
+      "value": "instant-payments-adoption"
+    }
+  },
+  "properties": {
+    "id": {
+      "state": "written",
+      "value": "instant-payments-adoption",
+      "writer": "naive.catalog-writer",
+      "at": "2026-12-12T14:30:00Z"
+    },
+    "category": {
+      "state": "written",
+      "value": "economic",
+      "writer": "naive.catalog-writer",
+      "at": "2026-12-12T14:30:00Z"
+    },
+    "text": {
+      "state": "written",
+      "value": "Adoption of instant payments keeps rising among small merchants",
+      "writer": "naive.catalog-writer",
+      "at": "2026-12-12T14:30:00Z"
+    },
+    "geography": {
+      "state": "written",
+      "value": "US",
+      "writer": "naive.catalog-writer",
+      "at": "2026-12-12T14:30:00Z"
+    },
+    "true_on": {
+      "state": "written",
+      "value": "2026-12-12",
+      "writer": "naive.catalog-writer",
+      "at": "2026-12-12T14:30:00Z"
+    },
+    "sources[]": {
+      "state": "unwritten"
+    }
+  },
+  "review": {
+    "naive.catalog-writer": {
+      "state": "approved",
+      "by": "naive",
+      "at": "2026-12-12T15:00:00Z"
+    }
+  },
+  "version": 1,
+  "previous_sha256": null
+}

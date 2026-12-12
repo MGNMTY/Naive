@@ -1,0 +1,58 @@
+{
+  "kind": "industry-regulation",
+  "scope": "catalog",
+  "key": {
+    "id": {
+      "state": "written",
+      "value": "payments--US"
+    }
+  },
+  "properties": {
+    "id": {
+      "state": "written",
+      "value": "payments--US",
+      "writer": "naive.catalog-writer",
+      "at": "2026-12-12T14:00:00Z"
+    },
+    "industry": {
+      "state": "written",
+      "value": "payments",
+      "writer": "naive.catalog-writer",
+      "at": "2026-12-12T14:00:00Z"
+    },
+    "jurisdiction": {
+      "state": "written",
+      "value": "US",
+      "writer": "naive.catalog-writer",
+      "at": "2026-12-12T14:00:00Z"
+    },
+    "regulation": {
+      "state": "written",
+      "value": {
+        "rating": "licensed",
+        "evidence": [
+          {
+            "url": "https://example.org/rules",
+            "fetched_at": "2026-12-12T14:00:00Z",
+            "quote": "licence required",
+            "page_hash": "sha256:0000",
+            "source_class": "official-primary",
+            "basis": "stated"
+          }
+        ],
+        "true_on": "2026-12-12"
+      },
+      "writer": "naive.catalog-writer",
+      "at": "2026-12-12T14:00:00Z"
+    }
+  },
+  "review": {
+    "naive.catalog-writer": {
+      "state": "approved",
+      "by": "naive",
+      "at": "2026-12-12T15:00:00Z"
+    }
+  },
+  "version": 1,
+  "previous_sha256": null
+}

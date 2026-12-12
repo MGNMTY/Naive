@@ -1,0 +1,148 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2000" height="1560" viewBox="0 0 2000 1560" font-family="DejaVu Sans, Arial, sans-serif">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#555"/></marker></defs>
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text x="40" y="62" font-size="40" fill="#111" text-anchor="start" font-weight="bold">Who owns a record, and who writes each part</text>
+<text x="40" y="106" font-size="26" fill="#333" text-anchor="start">The L2 folder a record sits under is its owner. Venture-wide records sit at the venture root. Every part has exactly one writer process.</text>
+<rect x="40" y="140" width="600" height="1280" rx="12" fill="#fdf7fb" stroke="#a97aa0" stroke-width="3"/>
+<text x="64" y="190" font-size="30" fill="#111" text-anchor="start" font-weight="bold">venture/acme/   (venture root)</text>
+<rect x="64" y="220" width="552" height="410" rx="12" fill="#fff0dc" stroke="#b35900" stroke-width="3"/>
+<text x="84" y="262" font-size="28" fill="#111" text-anchor="start" font-weight="bold" font-family="DejaVu Sans Mono, monospace">venture.json</text>
+<text x="84" y="296" font-size="22" fill="#111" text-anchor="start" font-family="DejaVu Sans Mono, monospace">kind: venture-profile    owner: venture</text>
+<text x="84" y="326" font-size="21" fill="#555" text-anchor="start">reserved name, venture root only</text>
+<rect x="84" y="352" width="330" height="68" rx="12" fill="#ffffff" stroke="#b35900" stroke-width="2"/>
+<text x="98" y="382" font-size="24" fill="#111" text-anchor="start" font-weight="bold" font-family="DejaVu Sans Mono, monospace">name</text>
+<text x="98" y="409" font-size="19" fill="#555" text-anchor="start">text</text>
+<line x1="420" y1="386" x2="470" y2="386" stroke="#555" stroke-width="3" marker-end="url(#a)"/>
+<rect x="474" y="358" width="124" height="56" rx="28" fill="#ffe3bf" stroke="#b35900" stroke-width="2"/>
+<text x="536" y="394" font-size="24" fill="#111" text-anchor="middle" font-weight="bold" font-family="DejaVu Sans Mono, monospace">1.1.4.1</text>
+<rect x="84" y="436" width="330" height="68" rx="12" fill="#ffffff" stroke="#b35900" stroke-width="2"/>
+<text x="98" y="466" font-size="24" fill="#111" text-anchor="start" font-weight="bold" font-family="DejaVu Sans Mono, monospace">legal_entity</text>
+<text x="98" y="493" font-size="19" fill="#555" text-anchor="start">name, jurisdiction, form</text>
+<line x1="420" y1="470" x2="470" y2="470" stroke="#555" stroke-width="3" marker-end="url(#a)"/>
+<rect x="474" y="442" width="124" height="56" rx="28" fill="#ffe3bf" stroke="#b35900" stroke-width="2"/>
+<text x="536" y="478" font-size="24" fill="#111" text-anchor="middle" font-weight="bold" font-family="DejaVu Sans Mono, monospace">1.2.5</text>
+<rect x="84" y="520" width="330" height="68" rx="12" fill="#ffffff" stroke="#b35900" stroke-width="2"/>
+<text x="98" y="550" font-size="24" fill="#111" text-anchor="start" font-weight="bold" font-family="DejaVu Sans Mono, monospace">industry</text>
+<text x="98" y="577" font-size="19" fill="#555" text-anchor="start">{id, version pin}</text>
+<line x1="420" y1="554" x2="470" y2="554" stroke="#555" stroke-width="3" marker-end="url(#a)"/>
+<rect x="474" y="526" width="124" height="56" rx="28" fill="#ffe3bf" stroke="#b35900" stroke-width="2"/>
+<text x="536" y="562" font-size="24" fill="#111" text-anchor="middle" font-weight="bold" font-family="DejaVu Sans Mono, monospace">1.1.1.2</text>
+<text x="84" y="612" font-size="21" fill="#6d3f00" text-anchor="start">one writer per part; anyone may read</text>
+<text x="64" y="676" font-size="25" fill="#111" text-anchor="start" font-weight="bold">13 fixed L1 folders (one per PCF category)</text>
+<rect x="64" y="696" width="552" height="44" rx="8" fill="#e3ecff" stroke="#2f4fa0" stroke-width="3"/>
+<text x="84" y="726" font-size="23" fill="#111" text-anchor="start" font-weight="bold" font-family="DejaVu Sans Mono, monospace">strategy/</text>
+<text x="596" y="726" font-size="20" fill="#333" text-anchor="end">PCF 1   holds records</text>
+<rect x="64" y="748" width="552" height="44" rx="8" fill="#f2f2f2" stroke="#999" stroke-width="2"/>
+<text x="84" y="778" font-size="23" fill="#111" text-anchor="start" font-family="DejaVu Sans Mono, monospace">products/</text>
+<text x="596" y="778" font-size="20" fill="#333" text-anchor="end">PCF 2   none yet</text>
+<rect x="64" y="800" width="552" height="44" rx="8" fill="#f2f2f2" stroke="#999" stroke-width="2"/>
+<text x="84" y="830" font-size="23" fill="#111" text-anchor="start" font-family="DejaVu Sans Mono, monospace">marketing-and-sales/</text>
+<text x="596" y="830" font-size="20" fill="#333" text-anchor="end">PCF 3   none yet</text>
+<rect x="64" y="852" width="552" height="44" rx="8" fill="#f2f2f2" stroke="#999" stroke-width="2"/>
+<text x="84" y="882" font-size="23" fill="#111" text-anchor="start" font-family="DejaVu Sans Mono, monospace">supply-chain/</text>
+<text x="596" y="882" font-size="20" fill="#333" text-anchor="end">PCF 4   none yet</text>
+<rect x="64" y="904" width="552" height="44" rx="8" fill="#f2f2f2" stroke="#999" stroke-width="2"/>
+<text x="84" y="934" font-size="23" fill="#111" text-anchor="start" font-family="DejaVu Sans Mono, monospace">service-delivery/</text>
+<text x="596" y="934" font-size="20" fill="#333" text-anchor="end">PCF 5   none yet</text>
+<rect x="64" y="956" width="552" height="44" rx="8" fill="#f2f2f2" stroke="#999" stroke-width="2"/>
+<text x="84" y="986" font-size="23" fill="#111" text-anchor="start" font-family="DejaVu Sans Mono, monospace">customer-service/</text>
+<text x="596" y="986" font-size="20" fill="#333" text-anchor="end">PCF 6   none yet</text>
+<rect x="64" y="1008" width="552" height="44" rx="8" fill="#f2f2f2" stroke="#999" stroke-width="2"/>
+<text x="84" y="1038" font-size="23" fill="#111" text-anchor="start" font-family="DejaVu Sans Mono, monospace">people/</text>
+<text x="596" y="1038" font-size="20" fill="#333" text-anchor="end">PCF 7   none yet</text>
+<rect x="64" y="1060" width="552" height="44" rx="8" fill="#f2f2f2" stroke="#999" stroke-width="2"/>
+<text x="84" y="1090" font-size="23" fill="#111" text-anchor="start" font-family="DejaVu Sans Mono, monospace">technology/</text>
+<text x="596" y="1090" font-size="20" fill="#333" text-anchor="end">PCF 8   none yet</text>
+<rect x="64" y="1112" width="552" height="44" rx="8" fill="#f2f2f2" stroke="#999" stroke-width="2"/>
+<text x="84" y="1142" font-size="23" fill="#111" text-anchor="start" font-family="DejaVu Sans Mono, monospace">finance/</text>
+<text x="596" y="1142" font-size="20" fill="#333" text-anchor="end">PCF 9   none yet</text>
+<rect x="64" y="1164" width="552" height="44" rx="8" fill="#f2f2f2" stroke="#999" stroke-width="2"/>
+<text x="84" y="1194" font-size="23" fill="#111" text-anchor="start" font-family="DejaVu Sans Mono, monospace">assets/</text>
+<text x="596" y="1194" font-size="20" fill="#333" text-anchor="end">PCF 10   none yet</text>
+<rect x="64" y="1216" width="552" height="44" rx="8" fill="#f2f2f2" stroke="#999" stroke-width="2"/>
+<text x="84" y="1246" font-size="23" fill="#111" text-anchor="start" font-family="DejaVu Sans Mono, monospace">risk-and-compliance/</text>
+<text x="596" y="1246" font-size="20" fill="#333" text-anchor="end">PCF 11   none yet</text>
+<rect x="64" y="1268" width="552" height="44" rx="8" fill="#f2f2f2" stroke="#999" stroke-width="2"/>
+<text x="84" y="1298" font-size="23" fill="#111" text-anchor="start" font-family="DejaVu Sans Mono, monospace">external-relationships/</text>
+<text x="596" y="1298" font-size="20" fill="#333" text-anchor="end">PCF 12   none yet</text>
+<rect x="64" y="1320" width="552" height="44" rx="8" fill="#f2f2f2" stroke="#999" stroke-width="2"/>
+<text x="84" y="1350" font-size="23" fill="#111" text-anchor="start" font-family="DejaVu Sans Mono, monospace">business-capabilities/</text>
+<text x="596" y="1350" font-size="20" fill="#333" text-anchor="end">PCF 13   none yet</text>
+<text x="64" y="1400" font-size="21" fill="#a03030" text-anchor="start">A record directly in an L1 folder fails C25.</text>
+<rect x="680" y="140" width="660" height="1280" rx="12" fill="#f7f9fc" stroke="#4a67b3" stroke-width="3"/>
+<text x="704" y="190" font-size="30" fill="#111" text-anchor="start" font-weight="bold">strategy/  (L1)  fixed L2 folders</text>
+<rect x="704" y="220" width="612" height="760" rx="12" fill="#e3ecff" stroke="#2f4fa0" stroke-width="4"/>
+<text x="724" y="262" font-size="28" fill="#111" text-anchor="start" font-weight="bold" font-family="DejaVu Sans Mono, monospace">business-concept/</text>
+<text x="1296" y="262" font-size="23" fill="#2f4fa0" text-anchor="end" font-weight="bold">L2  PCF 1.1</text>
+<text x="724" y="296" font-size="23" fill="#2f4fa0" text-anchor="start" font-weight="bold">THE OWNER of every record below it</text>
+<rect x="724" y="316" width="572" height="380" rx="12" fill="#ffffff" stroke="#2f4fa0" stroke-width="2" stroke-dasharray="10 7"/>
+<text x="744" y="354" font-size="22" fill="#111" text-anchor="start" font-weight="bold">Free below the L2 folder (the user&#x27;s choice):</text>
+<text x="744" y="392" font-size="21" fill="#111" text-anchor="start" font-family="DejaVu Sans Mono, monospace">companies/stripe.json</text>
+<text x="744" y="428" font-size="21" fill="#111" text-anchor="start" font-family="DejaVu Sans Mono, monospace">trends/...    segments/...    markets/...</text>
+<text x="744" y="464" font-size="21" fill="#111" text-anchor="start" font-family="DejaVu Sans Mono, monospace">research/competitors/2026/stripe.json</text>
+<text x="744" y="500" font-size="21" fill="#111" text-anchor="start" font-family="DejaVu Sans Mono, monospace">external-environment/...  optional L3</text>
+<text x="744" y="536" font-size="21" fill="#111" text-anchor="start" font-family="DejaVu Sans Mono, monospace">any depth, any folder names</text>
+<text x="744" y="572" font-size="21" fill="#111" text-anchor="start" font-family="DejaVu Sans Mono, monospace">comparison-dimensions.json</text>
+<text x="744" y="608" font-size="21" fill="#111" text-anchor="start" font-family="DejaVu Sans Mono, monospace">jurisdictions.json</text>
+<text x="744" y="644" font-size="21" fill="#111" text-anchor="start" font-family="DejaVu Sans Mono, monospace">baselines/1.1.1-v1.json</text>
+<text x="744" y="678" font-size="21" fill="#2f4fa0" text-anchor="start">The checker reads each file&#x27;s kind, not its folder.</text>
+<text x="724" y="740" font-size="22" fill="#111" text-anchor="start" font-weight="bold">Reserved names:</text>
+<text x="724" y="778" font-size="22" fill="#111" text-anchor="start" font-weight="bold" font-family="DejaVu Sans Mono, monospace">README.md</text>
+<text x="1000" y="778" font-size="20" fill="#333" text-anchor="start">any folder</text>
+<text x="724" y="814" font-size="22" fill="#111" text-anchor="start" font-weight="bold" font-family="DejaVu Sans Mono, monospace">template.ts</text>
+<text x="1000" y="814" font-size="20" fill="#333" text-anchor="start">L2 or below; starter</text>
+<text x="724" y="850" font-size="22" fill="#111" text-anchor="start" font-weight="bold" font-family="DejaVu Sans Mono, monospace">sealed.lock.json</text>
+<text x="1000" y="850" font-size="20" fill="#333" text-anchor="start">L2 root only</text>
+<text x="724" y="886" font-size="22" fill="#111" text-anchor="start" font-weight="bold" font-family="DejaVu Sans Mono, monospace">public/</text>
+<text x="1000" y="886" font-size="20" fill="#333" text-anchor="start">venture root; reports</text>
+<text x="724" y="940" font-size="23" fill="#2d5e2d" text-anchor="start" font-weight="bold">Inside 1.1: PASS. Under 1.2: FAIL (C25).</text>
+<rect x="704" y="1010" width="612" height="84" rx="12" fill="#f2f2f2" stroke="#999" stroke-width="3"/>
+<text x="724" y="1046" font-size="25" fill="#111" text-anchor="start" font-weight="bold" font-family="DejaVu Sans Mono, monospace">business-strategy/</text>
+<text x="1296" y="1046" font-size="22" fill="#333" text-anchor="end">L2  PCF 1.2</text>
+<text x="724" y="1078" font-size="21" fill="#555" text-anchor="start">README.md   no records yet</text>
+<rect x="704" y="1110" width="612" height="84" rx="12" fill="#f2f2f2" stroke="#999" stroke-width="3"/>
+<text x="724" y="1146" font-size="25" fill="#111" text-anchor="start" font-weight="bold" font-family="DejaVu Sans Mono, monospace">strategic-initiatives/</text>
+<text x="1296" y="1146" font-size="22" fill="#333" text-anchor="end">L2  PCF 1.3</text>
+<text x="724" y="1178" font-size="21" fill="#555" text-anchor="start">README.md   no records yet</text>
+<rect x="704" y="1210" width="612" height="84" rx="12" fill="#f2f2f2" stroke="#999" stroke-width="3"/>
+<text x="724" y="1246" font-size="25" fill="#111" text-anchor="start" font-weight="bold" font-family="DejaVu Sans Mono, monospace">business-models/</text>
+<text x="1296" y="1246" font-size="22" fill="#333" text-anchor="end">L2  PCF 1.4</text>
+<text x="724" y="1278" font-size="21" fill="#555" text-anchor="start">README.md   no records yet</text>
+<text x="704" y="1340" font-size="21" fill="#333" text-anchor="start">Other L1 folders get their L2 folders when their</text>
+<text x="704" y="1370" font-size="21" fill="#333" text-anchor="start">first record exists.</text>
+<rect x="1380" y="140" width="580" height="1280" rx="12" fill="#f5fbf5" stroke="#4f8f4f" stroke-width="3"/>
+<text x="1404" y="190" font-size="30" fill="#111" text-anchor="start" font-weight="bold">Records and their owners</text>
+<rect x="1404" y="220" width="532" height="130" rx="12" fill="#fff0dc" stroke="#b35900" stroke-width="2"/>
+<text x="1424" y="258" font-size="24" fill="#111" text-anchor="start" font-weight="bold">owner: venture (1)</text>
+<text x="1424" y="296" font-size="24" fill="#111" text-anchor="start" font-family="DejaVu Sans Mono, monospace">venture-profile</text>
+<text x="1424" y="330" font-size="20" fill="#555" text-anchor="start">file: venture.json at the root</text>
+<rect x="1404" y="370" width="532" height="690" rx="12" fill="#e3ecff" stroke="#2f4fa0" stroke-width="2"/>
+<text x="1424" y="408" font-size="24" fill="#111" text-anchor="start" font-weight="bold">owner: L2 1.1 business-concept (15)</text>
+<text x="1424" y="446" font-size="21" fill="#2f4fa0" text-anchor="start" font-weight="bold">in acme&#x27;s folder (tenant records):</text>
+<text x="1444" y="482" font-size="22" fill="#111" text-anchor="start" font-family="DejaVu Sans Mono, monospace">company-relationship</text>
+<text x="1444" y="516" font-size="22" fill="#111" text-anchor="start" font-family="DejaVu Sans Mono, monospace">trend-relationship</text>
+<text x="1444" y="550" font-size="22" fill="#111" text-anchor="start" font-family="DejaVu Sans Mono, monospace">segment-relationship</text>
+<text x="1444" y="584" font-size="22" fill="#111" text-anchor="start" font-family="DejaVu Sans Mono, monospace">market-analysis</text>
+<text x="1444" y="618" font-size="22" fill="#111" text-anchor="start" font-family="DejaVu Sans Mono, monospace">comparison-dimensions</text>
+<text x="1444" y="652" font-size="22" fill="#111" text-anchor="start" font-family="DejaVu Sans Mono, monospace">jurisdictions</text>
+<text x="1444" y="686" font-size="22" fill="#111" text-anchor="start" font-family="DejaVu Sans Mono, monospace">failures (error boundary)</text>
+<text x="1444" y="720" font-size="22" fill="#111" text-anchor="start" font-family="DejaVu Sans Mono, monospace">baseline (a pin manifest)</text>
+<text x="1424" y="768" font-size="21" fill="#2f4fa0" text-anchor="start" font-weight="bold">in Naive&#x27;s catalog (folder has no rule):</text>
+<text x="1444" y="802" font-size="22" fill="#111" text-anchor="start" font-family="DejaVu Sans Mono, monospace">company</text>
+<text x="1444" y="836" font-size="22" fill="#111" text-anchor="start" font-family="DejaVu Sans Mono, monospace">trend</text>
+<text x="1444" y="870" font-size="22" fill="#111" text-anchor="start" font-family="DejaVu Sans Mono, monospace">demographic-segment</text>
+<text x="1444" y="904" font-size="22" fill="#111" text-anchor="start" font-family="DejaVu Sans Mono, monospace">signals</text>
+<text x="1444" y="938" font-size="22" fill="#111" text-anchor="start" font-family="DejaVu Sans Mono, monospace">industry</text>
+<text x="1444" y="972" font-size="22" fill="#111" text-anchor="start" font-family="DejaVu Sans Mono, monospace">industry-regulation</text>
+<text x="1444" y="1006" font-size="22" fill="#111" text-anchor="start" font-family="DejaVu Sans Mono, monospace">market</text>
+<text x="1444" y="1040" font-size="22" fill="#111" text-anchor="start" font-family="DejaVu Sans Mono, monospace">person</text>
+<text x="1424" y="1056" font-size="20" fill="#111" text-anchor="start"></text>
+<rect x="1404" y="1080" width="532" height="160" rx="12" fill="#ffffff" stroke="#4f8f4f" stroke-width="2"/>
+<text x="1424" y="1118" font-size="22" fill="#111" text-anchor="start" font-weight="bold">Defaults</text>
+<text x="1424" y="1154" font-size="21" fill="#111" text-anchor="start">reports stay owned by their L2 group</text>
+<text x="1424" y="1188" font-size="21" fill="#111" text-anchor="start">2.1.1 product record: owner L2 2.1</text>
+<text x="1424" y="1222" font-size="21" fill="#111" text-anchor="start">3.2.1 offering: owner L2 3.2</text>
+<text x="1404" y="1290" font-size="21" fill="#333" text-anchor="start">Checks: C24 owner and single writer,</text>
+<text x="1404" y="1320" font-size="21" fill="#333" text-anchor="start">C25 placement by owner.</text>
+<text x="1404" y="1360" font-size="21" fill="#333" text-anchor="start">Venture-owned writers may sit in any L2 (1.1, 1.2).</text>
+</svg>

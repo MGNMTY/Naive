@@ -51,4 +51,9 @@ export default tseslint.config(
       "no-control-regex": "off",
     },
   },
+  {
+    // The scaffold's checker reads JSON records as any. Its own typecheck is tsc -p in each package.
+    files: ["packages/apqc-scaffold/**/*.ts"],
+    rules: { "@typescript-eslint/no-explicit-any": "off" },
+  },
 );

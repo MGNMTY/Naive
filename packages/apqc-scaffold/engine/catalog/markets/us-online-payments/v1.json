@@ -1,0 +1,68 @@
+{
+  "kind": "market",
+  "scope": "catalog",
+  "key": {
+    "id": {
+      "state": "written",
+      "value": "us-online-payments"
+    }
+  },
+  "properties": {
+    "id": {
+      "state": "written",
+      "value": "us-online-payments",
+      "writer": "naive.catalog-writer",
+      "at": "2026-12-12T14:00:00Z"
+    },
+    "definition": {
+      "state": "written",
+      "value": "online card and account-to-account payment processing bought by US merchants",
+      "writer": "naive.catalog-writer",
+      "at": "2026-12-12T14:00:00Z"
+    },
+    "total_market_size": {
+      "state": "written",
+      "value": {
+        "amount": 100000000000,
+        "currency": "USD",
+        "year": 2026,
+        "sources": [
+          {
+            "url": "https://example.org/rules",
+            "fetched_at": "2026-12-12T14:00:00Z",
+            "quote": "licence required",
+            "page_hash": "sha256:0000",
+            "source_class": "official-primary",
+            "basis": "stated"
+          }
+        ]
+      },
+      "writer": "naive.catalog-writer",
+      "at": "2026-12-12T14:00:00Z"
+    },
+    "sources[]": {
+      "state": "written",
+      "value": [
+        {
+          "url": "https://example.org/rules",
+          "fetched_at": "2026-12-12T14:00:00Z",
+          "quote": "licence required",
+          "page_hash": "sha256:0000",
+          "source_class": "official-primary",
+          "basis": "stated"
+        }
+      ],
+      "writer": "naive.catalog-writer",
+      "at": "2026-12-12T14:00:00Z"
+    }
+  },
+  "review": {
+    "naive.catalog-writer": {
+      "state": "approved",
+      "by": "naive",
+      "at": "2026-12-12T15:00:00Z"
+    }
+  },
+  "version": 1,
+  "previous_sha256": null
+}

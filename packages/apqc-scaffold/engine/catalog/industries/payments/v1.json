@@ -1,0 +1,134 @@
+{
+  "kind": "industry",
+  "scope": "catalog",
+  "key": {
+    "id": {
+      "state": "written",
+      "value": "payments"
+    }
+  },
+  "properties": {
+    "id": {
+      "state": "written",
+      "value": "payments",
+      "writer": "naive.catalog-writer",
+      "at": "2026-12-12T14:00:00Z"
+    },
+    "rivalry": {
+      "state": "written",
+      "value": {
+        "rating": "high",
+        "evidence": [
+          {
+            "url": "https://example.org/rules",
+            "fetched_at": "2026-12-12T14:00:00Z",
+            "quote": "licence required",
+            "page_hash": "sha256:0000",
+            "source_class": "official-primary",
+            "basis": "stated"
+          }
+        ],
+        "true_on": "2026-12-12"
+      },
+      "writer": "naive.catalog-writer",
+      "at": "2026-12-12T14:00:00Z"
+    },
+    "supplier_power": {
+      "state": "unwritten"
+    },
+    "threat_of_substitutes": {
+      "state": "unwritten"
+    },
+    "buyer_power": {
+      "state": "unwritten"
+    },
+    "capital_intensity": {
+      "state": "written",
+      "value": {
+        "rating": "medium",
+        "evidence": [
+          {
+            "url": "https://example.org/rules",
+            "fetched_at": "2026-12-12T14:00:00Z",
+            "quote": "licence required",
+            "page_hash": "sha256:0000",
+            "source_class": "official-primary",
+            "basis": "stated"
+          }
+        ],
+        "true_on": "2026-12-12"
+      },
+      "writer": "naive.catalog-writer",
+      "at": "2026-12-12T14:00:00Z"
+    },
+    "time_to_revenue_days": {
+      "state": "written",
+      "value": {
+        "rating": 180,
+        "evidence": [
+          {
+            "url": "https://example.org/rules",
+            "fetched_at": "2026-12-12T14:00:00Z",
+            "quote": "licence required",
+            "page_hash": "sha256:0000",
+            "source_class": "official-primary",
+            "basis": "stated"
+          }
+        ],
+        "true_on": "2026-12-12"
+      },
+      "writer": "naive.catalog-writer",
+      "at": "2026-12-12T14:00:00Z"
+    },
+    "clockspeed": {
+      "state": "written",
+      "value": {
+        "rating": "fast",
+        "evidence": [
+          {
+            "url": "https://example.org/rules",
+            "fetched_at": "2026-12-12T14:00:00Z",
+            "quote": "licence required",
+            "page_hash": "sha256:0000",
+            "source_class": "official-primary",
+            "basis": "stated"
+          }
+        ],
+        "true_on": "2026-12-12"
+      },
+      "writer": "naive.catalog-writer",
+      "at": "2026-12-12T14:00:00Z"
+    },
+    "threat_of_entrants": {
+      "state": "unwritten"
+    },
+    "cost_of_error": {
+      "state": "written",
+      "value": {
+        "rating": "costly",
+        "evidence": [
+          {
+            "url": "https://example.org/rules",
+            "fetched_at": "2026-12-12T14:00:00Z",
+            "quote": "licence required",
+            "page_hash": "sha256:0000",
+            "source_class": "official-primary",
+            "basis": "stated"
+          }
+        ],
+        "true_on": "2026-12-12"
+      },
+      "writer": "naive.catalog-writer",
+      "at": "2026-12-12T14:00:00Z"
+    }
+  },
+  "review": {
+    "naive.catalog-writer": {
+      "state": "approved",
+      "by": "naive",
+      "at": "2026-12-12T15:00:00Z"
+    }
+  },
+  "version": 1,
+  "previous_sha256": null
+}

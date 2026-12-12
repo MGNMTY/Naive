@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1900" height="1640" viewBox="0 0 1900 1640" font-family="DejaVu Sans, Arial, sans-serif">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<defs><marker id="a" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M0 0 L12 6 L0 12 z" fill="#555"/></marker></defs>
+<text x="40" y="60" font-size="40" font-weight="bold" fill="#111">1.1.1 scaffold: folders on the left, record - property - writer on the right</text>
+<text x="40" y="104" font-size="26" fill="#333">10 records, 68 properties, 11 elements and 1 platform writer. Each property has one writer or is UNDEFINED.</text>
+<text x="40" y="168" font-size="30" font-weight="bold" fill="#111">Folder tree (schema files)</text>
+<rect x="40" y="190" width="700" height="118" rx="12" fill="#eef3ff" stroke="#4a67b3" stroke-width="3"/>
+<text x="58" y="235" font-size="26" font-weight="bold" fill="#111">01-develop-vision-and-strategy/</text>
+<text x="58" y="271" font-size="26" fill="#111">L1 function</text>
+<rect x="80" y="340" width="660" height="118" rx="12" fill="#eef3ff" stroke="#4a67b3" stroke-width="3"/>
+<text x="98" y="385" font-size="26" font-weight="bold" fill="#111">01-define-the-business-concept.../</text>
+<text x="98" y="421" font-size="26" fill="#111">L2 process group</text>
+<rect x="120" y="490" width="620" height="118" rx="12" fill="#dbe7ff" stroke="#2f4fa0" stroke-width="3"/>
+<text x="138" y="535" font-size="26" font-weight="bold" fill="#111">01-assess-the-external-environment/</text>
+<text x="138" y="571" font-size="26" fill="#111">L3 = 1.1.1: element.ts owns 7 records</text>
+<rect x="160" y="640" width="580" height="118" rx="12" fill="#ffffff" stroke="#4a67b3" stroke-width="3"/>
+<text x="178" y="685" font-size="26" font-weight="bold" fill="#111">01...10-*.ts</text>
+<text x="178" y="721" font-size="26" fill="#111">10 L4 activities: element.ts each</text>
+<rect x="160" y="790" width="580" height="118" rx="12" fill="#fff4d6" stroke="#b08400" stroke-width="3"/>
+<text x="178" y="835" font-size="26" font-weight="bold" fill="#111">01.N1-*.ts</text>
+<text x="178" y="871" font-size="26" fill="#111">1 L5 task, origin: naive</text>
+<rect x="160" y="940" width="580" height="118" rx="12" fill="#e3f6e3" stroke="#2e7d32" stroke-width="3"/>
+<text x="178" y="985" font-size="26" font-weight="bold" fill="#111">records/</text>
+<text x="178" y="1021" font-size="26" fill="#111">10 record schemas (.ts), one per record</text>
+<rect x="160" y="1090" width="580" height="118" rx="12" fill="#f0f0f0" stroke="#777" stroke-width="3"/>
+<text x="178" y="1135" font-size="26" font-weight="bold" fill="#111">pointers.ts</text>
+<text x="178" y="1171" font-size="26" fill="#111">12 records one hop out, pointers only</text>
+<rect x="160" y="1240" width="580" height="118" rx="12" fill="#f0f0f0" stroke="#777" stroke-width="3"/>
+<text x="178" y="1285" font-size="26" font-weight="bold" fill="#111">platform-writers/signal-projector.ts</text>
+<text x="178" y="1321" font-size="26" fill="#111">platform code, flagged exception</text>
+<text x="760" y="168" font-size="30" font-weight="bold" fill="#111">Record, number of properties, writer x count</text>
+<rect x="760" y="190" width="1100" height="112" rx="12" fill="#e3f6e3" stroke="#2e7d32" stroke-width="3"/>
+<text x="778" y="232" font-size="26" font-weight="bold" fill="#111">competitor   (17 properties, owner 1.1.1)</text>
+<text x="778" y="268" font-size="26" fill="#111">1.1.1.1 x15  1.1.1.1.N1 x1  1.1.1.2 x1</text>
+<rect x="760" y="316" width="1100" height="112" rx="12" fill="#e3f6e3" stroke="#2e7d32" stroke-width="3"/>
+<text x="778" y="358" font-size="26" font-weight="bold" fill="#111">substitute   (15 properties, owner 1.1.1)</text>
+<text x="778" y="394" font-size="26" fill="#111">1.1.1.1 x4  1.1.1.3 x11</text>
+<rect x="760" y="442" width="1100" height="112" rx="12" fill="#ffe3d6" stroke="#c0501a" stroke-width="3"/>
+<text x="778" y="484" font-size="26" font-weight="bold" fill="#111">industry   (11 properties, owner 1.1.1)</text>
+<text x="778" y="520" font-size="26" fill="#111">1.1.1.2 x2  1.1.1.3 x1  1.1.1.4 x3  1.1.1.5 x1  1.1.1.8 x1  1.1.1.10 x1  UNDEFINED x2</text>
+<rect x="760" y="568" width="1100" height="112" rx="12" fill="#e3f6e3" stroke="#2e7d32" stroke-width="3"/>
+<text x="778" y="610" font-size="26" font-weight="bold" fill="#111">trends   (5 properties, owner 1.1.1)</text>
+<text x="778" y="646" font-size="26" fill="#111">1.1.1.4 x1  1.1.1.5 x1  1.1.1.6 x1  1.1.1.7 x1  1.1.1.8 x1</text>
+<rect x="760" y="694" width="1100" height="112" rx="12" fill="#f0f0f0" stroke="#777" stroke-width="3"/>
+<text x="778" y="736" font-size="26" font-weight="bold" fill="#111">landscape   (4 properties, owner 1.1.1)</text>
+<text x="778" y="772" font-size="26" fill="#111">projector x4</text>
+<rect x="760" y="820" width="1100" height="112" rx="12" fill="#f0f0f0" stroke="#777" stroke-width="3"/>
+<text x="778" y="862" font-size="26" font-weight="bold" fill="#111">signals   (8 properties, owner 1.1.1)</text>
+<text x="778" y="898" font-size="26" fill="#111">projector x8</text>
+<rect x="760" y="946" width="1100" height="112" rx="12" fill="#e3f6e3" stroke="#2e7d32" stroke-width="3"/>
+<text x="778" y="988" font-size="26" font-weight="bold" fill="#111">comparison-dimensions   (1 property, owner 1.1.1)</text>
+<text x="778" y="1024" font-size="26" fill="#111">1.1.1.1 x1</text>
+<rect x="760" y="1072" width="1100" height="112" rx="12" fill="#ffe3d6" stroke="#c0501a" stroke-width="3"/>
+<text x="778" y="1114" font-size="26" font-weight="bold" fill="#111">market-analysis   (2 properties, owner UNDEFINED)</text>
+<text x="778" y="1150" font-size="26" fill="#111">1.1.1.9 x2</text>
+<rect x="760" y="1198" width="1100" height="112" rx="12" fill="#ffe3d6" stroke="#c0501a" stroke-width="3"/>
+<text x="778" y="1240" font-size="26" font-weight="bold" fill="#111">demographic-segment   (5 properties, owner UNDEFINED)</text>
+<text x="778" y="1276" font-size="26" fill="#111">1.1.1.9 x5</text>
+<rect x="760" y="1324" width="1100" height="112" rx="12" fill="#ffe3d6" stroke="#c0501a" stroke-width="3"/>
+<text x="778" y="1366" font-size="26" font-weight="bold" fill="#111">person   (0 properties, owner UNDEFINED)</text>
+<text x="778" y="1402" font-size="26" fill="#111">properties not known (gap P05)</text>
+<rect x="760" y="1585" width="30" height="30" fill="#e3f6e3" stroke="#2e7d32" stroke-width="3"/><text x="802" y="1610" font-size="26" fill="#111">all writers known</text>
+<rect x="1130" y="1585" width="30" height="30" fill="#ffe3d6" stroke="#c0501a" stroke-width="3"/><text x="1172" y="1610" font-size="26" fill="#111">has UNDEFINED</text>
+<rect x="1450" y="1585" width="30" height="30" fill="#f0f0f0" stroke="#777" stroke-width="3"/><text x="1492" y="1610" font-size="26" fill="#111">platform code</text>
+<text x="40" y="1550" font-size="26" fill="#333">Instance cell: unwritten, or written (value; null means none). UNDEFINED never appears in an instance.</text>
+</svg>
