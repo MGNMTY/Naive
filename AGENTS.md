@@ -1500,10 +1500,13 @@ Until the renaming is done:
   A comment whose sha is not a prefix of the head posts nothing, and a new push has no status until a new comment names it.
   The workflow runs from main, because a comment uses the workflow on the default branch.
   The author does not comment PASS on their own pull request.
+  A verdict covers one head: a later head keeps it only when its `git patch-id` matches the verdict's head, and auto-merge is armed only while the verdict covers the current head (EE-333, pstack's Shipping playbook).
+  A stack lands from the bottom, one pull request at a time, over the contiguous run of verified pull requests, and each merge is confirmed by reading the pull request back.
+  The merge queue in front of main, GitHub's native stacked pull requests in place of the steward moving children, and a review budget are decided and not built (EE-333).
   Torian still merges a pull request the steward refuses, including one labelled `hold`.
 - Doc claims are pinned to the lines that back them: a relative link whose anchor names lines, with their hash in `doc-claims.lock.json` (`packages/naive/src/checks/doc-pins.ts`).
   When a change touches pinned lines, `node packages/naive/src/checks/check-docs-claims.ts` fails until each stale claim is read and confirmed (`--confirm <doc>:<line> --by <you>`), revised or retracted; `--fix-pins --by <you>` records new pins and repins moved ones.
-- Keep CI runs and the history small: run `node scripts/quick-check.ts` locally and push once it passes, not after every commit, and do not run the whole `node test.ts` for a small change; open the pull request as a draft and mark it ready once, which starts the one CI run of the suite (a draft runs nothing, and a push after ready does not run it again); the PR review agent (`pr-review.yml`) runs only by hand, and `docs-required.yml` does not run again on an edit of the body; put the docs a change owes (READMEs and AGENTS.md) in the same pull request, not a docs pull request after it; bring main in by rebasing before the first push rather than by merge commits after it; a pull request lands as one squash commit titled `type(scope): subject`.
+- Keep CI runs and the history small: run `node scripts/quick-check.ts` locally and push once it passes, not after every commit, and do not run the whole `node test.ts` for a small change; open the pull request ready, because Naive is public and CI costs nothing (EE-333), which starts the one CI run of the suite (a push after ready does not run it again); the PR review agent (`pr-review.yml`) runs only by hand, and `docs-required.yml` does not run again on an edit of the body; put the docs a change owes (READMEs and AGENTS.md) in the same pull request, not a docs pull request after it; bring main in by rebasing before the first push rather than by merge commits after it; a pull request lands as one squash commit titled `type(scope): subject`.
 
 ## Tooling
 
