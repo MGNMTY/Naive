@@ -1,4 +1,4 @@
-// Naive writes only inside the venture (docs/design/HOSTED_WORKING_COPY_2026-11-07.md, point 1). A host
+// Naive writes only inside the venture. A host
 // commits the venture folder and throws away everything else, so a write anywhere else would be lost, or
 // could reach another tenant.
 //

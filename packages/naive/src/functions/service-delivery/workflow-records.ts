@@ -1,4 +1,4 @@
-// The readers the service delivery workflow modules share (docs/design/WORKFLOWS_AS_EFFECT_PROGRAMS_2026-12-07.md).
+// The readers the service delivery workflow modules share (packages/naive/src/engine/workflow-module.ts).
 // A step to consider carries a test built on these when its `when` is a rule over the business's own records, so
 // nothing judges that `when` by reading prose. Each reader is an Effect over VentureFs, so a test runs on a copy of
 // a business held in memory.

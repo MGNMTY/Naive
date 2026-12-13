@@ -58,7 +58,7 @@ export const arrangementFixtures = Effect.fnUntraced(function* (repo: string): E
     },
     {
       id: "ontology-three", says: "The ontology's three layers, each constraining the one below: the upper ontology's categories are written to the metamodel, and each scope the catalog lists traces its nouns to the upper ontology",
-      source: "docs/design/ONTOLOGY_LAYERS_2026-11-02.md (ledger N-047)", parts: ontology,
+      source: "Ledger N-047", parts: ontology,
       facts: arrangement(ontology, stack(ontology), true), expects: { layer: true, area: true },
     },
   ];

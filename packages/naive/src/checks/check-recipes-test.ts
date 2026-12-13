@@ -1,5 +1,4 @@
-// Breaks check-recipes on copies of the example venture (autoresearch design, everything-ecosystem
-// docs/design/AUTORESEARCH_RECORDS_2026-11-06.md, build plan item 11): the clean copy passes, and each broken copy
+// Breaks check-recipes on copies of the example venture: the clean copy passes, and each broken copy
 // fails with the problem it was broken for, whether in the recipe, its plan, its experiment log or a reception.
 //
 //   node packages/naive/src/checks/check-recipes-test.ts

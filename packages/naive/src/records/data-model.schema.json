@@ -14,7 +14,7 @@
         "min_counts"
       ],
       "additionalProperties": false,
-      "description": "How a projected record type is scored (autoresearch design, everything-ecosystem docs/design/AUTORESEARCH_RECORDS_2026-11-06.md, \"The metric\"): only a type with writer projection may carry it. The prediction is the record a recipe renders as of t; the settled record is what people and producers established about valid times up to t once the horizon passed. Settled loss is the weighted mean over (record, as-of point) rows of each field's loss, and a forecast field is scored by Brier against whether its resolving event arrived within its window. A null record loses every field. packages/naive/src/checks/check-data-model.ts checks that each field named is a top-level property of the type's schema. The scorers are build plan item 5, not built",
+      "description": "How a projected record type is scored: only a type with writer projection may carry it. The prediction is the record a recipe renders as of t; the settled record is what people and producers established about valid times up to t once the horizon passed. Settled loss is the weighted mean over (record, as-of point) rows of each field's loss, and a forecast field is scored by Brier against whether its resolving event arrived within its window. A null record loses every field. packages/naive/src/checks/check-data-model.ts checks that each field named is a top-level property of the type's schema. The scorers are build plan item 5, not built",
       "properties": {
         "horizon": {
           "$ref": "freshness-profiles.schema.json#/$defs/duration",

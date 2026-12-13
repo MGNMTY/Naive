@@ -1,4 +1,4 @@
-// Tests RecordValidator and record views (phase 6 of docs/design/TYPESCRIPT_AND_EFFECT_RUNTIME_2026-11-22.md): every
+// Tests RecordValidator and record views: every
 // JSON record in the example ventures decodes through its view and through decodeRecord, a broken record fails with
 // the validator's lines, an unknown schema cannot run, and RecordValidatorOver checks against another registry.
 import assert from "node:assert/strict";

@@ -1,5 +1,5 @@
-// Worker tokens: how the HTTP API knows which digital worker is calling (docs/design/AGENT_STACK_2026-12-01.md,
-// build step 1, gap 2). Before them the API took the acting role from the x-mentura-actor header, which the caller
+// Worker tokens: how the HTTP API knows which digital worker is calling.
+// Before them the API took the acting role from the x-mentura-actor header, which the caller
 // sets, so any process could claim any role. A token is issued by a person to one active worker, held by whatever
 // runs the worker (a harness's credential store, a sandbox gateway), and sent as `Authorization: Bearer <token>`.
 // The API looks it up and acts as the worker it names, so the provenance line names the worker the token was issued

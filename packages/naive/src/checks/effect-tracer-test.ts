@@ -1,4 +1,4 @@
-// Tests NaiveTracer (phase 5 of docs/design/TYPESCRIPT_AND_EFFECT_RUNTIME_2026-11-22.md): an Effect.fn run in a
+// Tests NaiveTracer: an Effect.fn run in a
 // venture runtime writes chained spans that check-traces.ts accepts, nested under their Effect parent and under an
 // instrumentation span the run started inside, with a failure as status error, and nothing with traces off.
 import assert from "node:assert/strict";

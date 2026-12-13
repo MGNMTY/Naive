@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "triage.schema.json",
   "title": "Triage run",
-  "description": "One triage run over one raw entry (raw capture and triage design, docs/design/RAW_TRIAGE_2026-11-09.md), at raw/triage/<id>.json (route raw/triage/[id]). It keeps every question Jev (TypeSafe System 1) was asked, its answer as a probability, the model, the line the run used, what was filed and what was held for a person. Code decides from the answers (packages/naive/src/engine/triage.ts); no answer is ever a decision on its own. Written once per run and never edited: a person's correction resolves a trial of the triage-accept detector instead.",
+  "description": "One triage run over one raw entry, at raw/triage/<id>.json (route raw/triage/[id]). It keeps every question Jev (TypeSafe System 1) was asked, its answer as a probability, the model, the line the run used, what was filed and what was held for a person. Code decides from the answers (packages/naive/src/engine/triage.ts); no answer is ever a decision on its own. Written once per run and never edited: a person's correction resolves a trial of the triage-accept detector instead.",
   "type": "object",
   "required": ["id", "entry", "model", "line", "labels", "status"],
   "additionalProperties": false,

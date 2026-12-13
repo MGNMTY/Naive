@@ -1,5 +1,5 @@
-// Checks the capability registry (packages/naive/src/engine/capabilities.json, P6 of
-// docs/design/PHASES_SUBPHASES_BUILD_PLAN_2026-11-30.md) against the phase modules and the route table.
+// Checks the capability registry (packages/naive/src/engine/capabilities.json)
+// against the phase modules and the route table.
 //
 //   node packages/naive/src/checks/check-capabilities.ts [--json] [--root <repo copy>]
 //

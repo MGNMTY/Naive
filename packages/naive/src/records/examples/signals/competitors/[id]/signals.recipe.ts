@@ -1,5 +1,5 @@
-// competitors/[id]/signals.recipe.ts: the example venture's recipe for every competitor's signals record
-// (autoresearch design, everything-ecosystem docs/design/AUTORESEARCH_RECORDS_2026-11-06.md, "The recipe"). It folds
+// competitors/[id]/signals.recipe.ts: the example venture's recipe for every competitor's signals record.
+// It folds
 // each competitor-funding signal rated at least min_rating into funding, keeps first_seen and last_seen, and forecasts
 // p_raise_90d from the months since the last round. Its types are declared here because naive typegen does not yet
 // generate them from JSON Schema; the sandbox erases them before the module runs. No literal here may equal a

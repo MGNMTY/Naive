@@ -51,7 +51,7 @@
     "experiment": {
       "type": "string",
       "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
-      "description": "The experiment of the catalog this plan was drafted from, by its id in packages/naive/src/functions/strategy/experiments.json (record type experiment-catalog), when it came from one. It is one of the registered fields, so a registered plan cannot be pointed at a different experiment afterwards, and it is how the subphase that runs several experiments at once tells each plan's result and verdict from the next (docs/design/PHASES_SUBPHASES_AND_PLAYBOOKS_2026-11-30.md). A plan a venture wrote for a test the catalog does not hold names none"
+      "description": "The experiment of the catalog this plan was drafted from, by its id in packages/naive/src/functions/strategy/experiments.json (record type experiment-catalog), when it came from one. It is one of the registered fields, so a registered plan cannot be pointed at a different experiment afterwards, and it is how the subphase that runs several experiments at once tells each plan's result and verdict from the next. A plan a venture wrote for a test the catalog does not hold names none"
     },
     "tests": {
       "type": "array",

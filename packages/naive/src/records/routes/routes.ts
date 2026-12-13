@@ -119,8 +119,7 @@ export const RECIPES = "recipes";
 // Logs the router appends to, one hash-chained line per call (packages/naive/src/router/router.ts append). Every other
 // log is written by its own module and only read through the router.
 const APPENDS = new Set(["detector-trial"]);
-// Records the router claims for the acting role, once (packages/naive/src/router/handoff-claim.ts, the handoff claim of
-// docs/design/LEAD_AGENTS_2026-11-08.md).
+// Records the router claims for the acting role, once (packages/naive/src/router/handoff-claim.ts).
 const CLAIMS = new Set(["handoff"]);
 // Text records written one file at a time under a folder of any depth (<root>/**/*.<ext>): each file is the item
 // <base>/[id], its id the path below the root without the extension, slashes included (marketing/content/home/what).
@@ -202,8 +201,8 @@ function buildRoutes(): Route[] {
       }
     }
   }
-  // Recipe writes (autoresearch build plan item 6, everything-ecosystem docs/design/AUTORESEARCH_RECORDS_2026-11-06.md,
-  // "Keep and discard through the router"): recipes/<pattern> reads a recipe's tip and writes one experiment, scored inside
+  // Recipe writes:
+  // recipes/<pattern> reads a recipe's tip and writes one experiment, scored inside
   // the write by packages/naive/src/router/recipes.ts. The pattern is the rest of the route, slashes and a literal [id]
   // included (recipes/competitors/[id]/signals), so the route ends in a catch-all segment and names no files of its own.
   const recipe = model.records.find((x) => x.id === "recipe");
@@ -276,7 +275,7 @@ function buildRoutes(): Route[] {
     cmd("system/phase-gate", "packages/naive/src/engine/phase-gate.ts", "Gate strength (EE-156): each item of the current phase gate on its evidence ladder (very low, low, moderate, high), the minimum the venture's policy sets and its boundary (fail-closed refuses the phase change, fail-open reports an open risk), what reaches the next level, the policy's strictness, and whether the gate is ready"),
     // Gate calibration (EE-157): packages/naive/src/engine/gate-calibration.ts, rules in packages/naive/src/phases/gate-calibration.json.
     cmd("system/phase-gate/calibrate", "packages/naive/src/engine/gate-calibration.ts", "Gate calibration (EE-157): the current phase gate's thresholds derived from the venture's primary market (markets/<id>.json) and its industry (industries/<id>.json): interview counts per level, items raised or made fail-closed, how old evidence may be, what an override needs and how the problem is confirmed, each with the rule and its reason; unknown or lapsed cells adjust nothing and become assumptions for the validation plan. Reads only; the CLI's --propose files the open decision"),
-    // Where the business is (P2 of docs/design/PHASES_SUBPHASES_BUILD_PLAN_2026-11-30.md): packages/naive/src/engine/position.ts.
+    // Where the business is: packages/naive/src/engine/position.ts.
     cmd("system/position", "packages/naive/src/engine/position.ts", "Where the business is: its phase, the subphases running inside it (several while a parallel group is open), each checkpoint met or unmet with the records, meetings and decisions it still needs and the workflows that would produce them, what each next checkpoint unlocks, and the capabilities open so far. Judged by the EE-217 prerequisites lock's own code, so a held draft does not count and an entry it cannot resolve fails closed. Worked out on each call and stored nowhere; reads only"),
     // Freshness (Revalidating, V-1 to V-8): packages/naive/src/engine/freshness.ts.
     cmd("system/freshness", "packages/naive/src/engine/freshness.ts", "What is fresh, stale or expired, and which records are live holes: by time (freshness profiles, per phase too) and on demand (a dependency changed, a where-used parent drifted, a tag, path or package was revalidated)"),

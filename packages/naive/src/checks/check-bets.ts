@@ -1,4 +1,4 @@
-// Checks a venture's bets (EE-221, docs/design/BETS_2026-11-26.md).
+// Checks a venture's bets (EE-221).
 //
 //   node packages/naive/src/checks/check-bets.ts <venture dir> [--json]
 //

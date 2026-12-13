@@ -1,4 +1,4 @@
-// Where the CLI keeps a device sign-in token (EE-178, docs/design/OFFLINE_SYNC_2026-11-25.md). The token is a
+// Where the CLI keeps a device sign-in token (EE-178). The token is a
 // secret scoped to one business, so it never goes inside the business folder, never into git and never into a
 // provenance line or a log: the operating system's keychain holds it when the machine has a keychain CLI, and a
 // file with mode 0600 outside the business folder holds it when it does not.

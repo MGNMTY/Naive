@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-// Checks a venture's recipes across files (autoresearch design, everything-ecosystem
-// docs/design/AUTORESEARCH_RECORDS_2026-11-06.md, build plan item 11). A recipe is <pattern>.recipe.ts beside the
+// Checks a venture's recipes across files
+// (packages/naive/src/engine/recipes/README.md). A recipe is <pattern>.recipe.ts beside the
 // records it makes; its eval plan is <pattern>.plan.json and its experiment log <pattern>.experiments.jsonl beside it,
 // and each record it rendered has <record>.reception.json. For every recipe it checks:
 //

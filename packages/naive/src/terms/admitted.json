@@ -787,7 +787,7 @@
         "ISO/IEC 21838-2:2021, Basic Formal Ontology",
         "W3C SKOS Reference (2009): skos:broader, skos:hasTopConcept",
         "Ledger N-049 (2026-11-02): own top categories, each mapped to BFO; every noun traces to exactly one through broader",
-        "docs/design/ONTOLOGY_CORE_2026-11-04.md, part 2"
+        "EE-113"
       ]
     },
     {
@@ -904,7 +904,7 @@
       "sources": [
         "Green and Swets, Signal Detection Theory and Psychophysics (1966)",
         "Macmillan and Creelman, Detection Theory: A User's Guide, 2nd ed. (2004)",
-        "docs/design/SIGNAL_DETECTION_2026-11-07.md"
+        "packages/naive/src/engine/detection.ts"
       ]
     },
     {
@@ -955,7 +955,7 @@
       "sources": [
         "Green and Swets, Signal Detection Theory and Psychophysics (1966)",
         "Fechner, Elemente der Psychophysik (1860): the trial as the unit of a psychophysical experiment",
-        "docs/design/SIGNAL_DETECTION_2026-11-07.md"
+        "packages/naive/src/engine/detection.ts"
       ]
     },
     {
@@ -1358,7 +1358,7 @@
         "Shannon, A Mathematical Theory of Communication (1948)",
         "CloudEvents 1.0 (CNCF, 2019): id, source, type, time and data, with source named producer and data named props",
         "NATO STANAG 2511, Intelligence Reports (Admiralty code): source reliability A to F, information credibility 1 to 6",
-        "everything-ecosystem docs/design/SIGNAL_LIBRARY_2026-11-06.md"
+        "packages/naive/src/engine/signals/render.ts"
       ]
     },
     {
@@ -1424,7 +1424,7 @@
       ],
       "sources": [
         "W3C DOM Standard (WHATWG): an event listener has a type, a callback and options",
-        "everything-ecosystem docs/design/SIGNAL_LIBRARY_2026-11-06.md"
+        "packages/naive/src/engine/signals/render.ts"
       ]
     },
     {
@@ -1525,7 +1525,7 @@
       "sources": [
         "Shannon, A Mathematical Theory of Communication (1948)",
         "Green and Swets, Signal Detection Theory and Psychophysics (1966): the observer receives a stimulus and decides",
-        "everything-ecosystem docs/design/SIGNAL_LIBRARY_2026-11-06.md"
+        "packages/naive/src/engine/signals/render.ts"
       ]
     },
     {
@@ -1652,7 +1652,7 @@
       ],
       "sources": [
         "Green and Swets, Signal Detection Theory and Psychophysics (1966)",
-        "everything-ecosystem docs/design/SIGNAL_LIBRARY_2026-11-06.md"
+        "packages/naive/src/engine/signals/render.ts"
       ]
     },
     {
@@ -1769,7 +1769,7 @@
       ],
       "sources": [
         "Green and Swets, Signal Detection Theory and Psychophysics (1966)",
-        "everything-ecosystem docs/design/SIGNAL_LIBRARY_2026-11-06.md"
+        "packages/naive/src/engine/signals/render.ts"
       ]
     },
     {
@@ -1822,7 +1822,7 @@
       "sources": [
         "Fisher, The Design of Experiments (1935)",
         "Karpathy, autoresearch (2026): an agent edits train.py, each run is scored on a fixed budget and kept or reset, and results.tsv logs every run",
-        "everything-ecosystem docs/design/AUTORESEARCH_RECORDS_2026-11-06.md"
+        "packages/naive/src/engine/recipes/README.md"
       ]
     },
     {
@@ -1901,7 +1901,7 @@
       "sources": [
         "Karpathy, autoresearch (2026): an agent edits train.py, each run is scored on a fixed budget and kept or reset, and results.tsv logs every run",
         "Blum and Hardt, The Ladder: a reliable leaderboard for machine learning competitions (2015)",
-        "everything-ecosystem docs/design/AUTORESEARCH_RECORDS_2026-11-06.md"
+        "packages/naive/src/engine/recipes/README.md"
       ]
     },
     {
@@ -1970,7 +1970,7 @@
       ],
       "sources": [
         "Karpathy, autoresearch (2026): an agent edits train.py, each run is scored on a fixed budget and kept or reset, and results.tsv logs every run",
-        "everything-ecosystem docs/design/AUTORESEARCH_RECORDS_2026-11-06.md"
+        "packages/naive/src/engine/recipes/README.md"
       ]
     },
     {
@@ -2042,7 +2042,7 @@
         "Nosek, Ebersole, DeHaven and Mellor, The preregistration revolution, PNAS (2018)",
         "Lopez de Prado, Advances in Financial Machine Learning (2018): purged and embargoed cross-validation",
         "Blum and Hardt, The Ladder: a reliable leaderboard for machine learning competitions (2015)",
-        "everything-ecosystem docs/design/AUTORESEARCH_RECORDS_2026-11-06.md"
+        "packages/naive/src/engine/recipes/README.md"
       ]
     },
     {
@@ -2092,7 +2092,7 @@
       "sources": [
         "Snodgrass, Developing Time-Oriented Database Applications in SQL (1999): valid time and transaction time",
         "Murphy and Winkler, A general framework for forecast verification (1987)",
-        "everything-ecosystem docs/design/AUTORESEARCH_RECORDS_2026-11-06.md"
+        "packages/naive/src/engine/recipes/README.md"
       ]
     },
     {
@@ -2979,7 +2979,7 @@
     {
       "id": "ontology-three",
       "says": "The ontology's three layers, each constraining the one below: the upper ontology's categories are written to the metamodel, and each scope the catalog lists traces its nouns to the upper ontology",
-      "source": "docs/design/ONTOLOGY_LAYERS_2026-11-02.md (ledger N-047)",
+      "source": "Ledger N-047",
       "parts": [
         "metamodel",
         "upper ontology",

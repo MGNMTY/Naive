@@ -1,6 +1,4 @@
-// Checks signal libraries, signal types and listeners (signal library design, build item 7; everything-ecosystem
-// docs/design/SIGNAL_LIBRARY_2026-11-06.md, "Components, the React mapping", "Library layout", "Where listeners come
-// from" and "Freshness and retraction"). It runs the render only through the signal engine's front door
+// Checks signal libraries, signal types and listeners. It runs the render only through the signal engine's front door
 // (packages/naive/src/engine/signals.ts) and calls no model.
 //
 //   node packages/naive/src/checks/check-signals.ts                       Naive's packages and the example library

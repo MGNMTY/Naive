@@ -6,8 +6,8 @@
 //   1. No code names an app's module. An import (static, dynamic or require) or a string literal in
 //      code that names a path under one of APP_FOLDERS fails, and so does a relative import that leaves
 //      the repository. A relative path that names a file in this repository is Naive's own, such as
-//      packages/naive/src/platform, the record store unit (docs/design/TOP_DOWN_REORGANIZATION_2026-11-30.md,
-//      R4), so it passes. Comments are not code. An app hands Naive its modules by configuration instead:
+//      packages/naive/src/platform, the record store unit (packages/naive/src/platform/README.md),
+//      so it passes. Comments are not code. An app hands Naive its modules by configuration instead:
 //      an environment variable such as NAIVE_JUDGE_CMD, or a hook it calls such as registerConnector
 //      (packages/naive/src/store/connectors/index.ts).
 //   2. Every connector the registry names (packages/naive/src/records/layers/knowledge/tooling/integrations.json) is a module in this

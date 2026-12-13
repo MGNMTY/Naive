@@ -36,7 +36,7 @@ An experiment that runs without a plan tells you whatever you want to hear after
 
 ## Which experiment
 
-An experiment's `phase` in the catalog is how the book files it, not which subphase may run it. The subphase says which experiments it offers: Discovery D4 and Validation V2a each name their own list (`docs/design/PHASES_SUBPHASES_AND_PLAYBOOKS_2026-11-30.md`), and Simple Landing Page, filed under validation in the book, is a D4 experiment. Never offer an experiment by filtering the catalog on `phase`.
+An experiment's `phase` in the catalog is how the book files it, not which subphase may run it: Simple Landing Page, filed under validation in the book, is a D4 experiment. Never offer an experiment by filtering the catalog on `phase`.
 
 Weigh the four scores against what the venture can spend now, and prefer the cheapest experiment that could still fail the thesis. Evidence strength 1 is what people say about a hypothetical; 5 is what they did when it cost them money or a signature.
 

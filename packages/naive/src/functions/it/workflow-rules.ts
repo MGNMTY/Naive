@@ -1,4 +1,4 @@
-// The rules IT's workflow modules run (docs/design/WORKFLOWS_AS_EFFECT_PROGRAMS_2026-12-07.md): the helpers a step's
+// The rules IT's workflow modules run (packages/naive/src/engine/workflow-module.ts): the helpers a step's
 // test reads the business with, and the three rules every one of them keeps.
 //
 // A code body writes no record. A write goes through the router like any other step's, and no router entry is open

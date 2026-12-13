@@ -1,5 +1,4 @@
-// Checks a venture's detectors and their detection ledgers (docs/design/SIGNAL_DETECTION_2026-11-07.md, "The
-// criterion rule" and "The detection ledger"), and reports what each ledger says about its detector.
+// Checks a venture's detectors and their detection ledgers, and reports what each ledger says about its detector.
 //
 //   node packages/naive/src/checks/check-detectors.ts <venture dir> [--json] [--propose]
 //

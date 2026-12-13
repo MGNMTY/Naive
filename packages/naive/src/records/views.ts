@@ -1,4 +1,4 @@
-// Saved views (docs/design/WORKSPACE_KNOWLEDGE_REPOSITORIES_2026-11-30.md, enhancement 2): a view is a definition over
+// Saved views: a view is a definition over
 // one record type, never code, so it is checked against that type's columns (tables.ts columnsOf). Pure: the caller
 // reads the view and the viewed record type's schema, and check-ventures and the HTTP API both call it.
 

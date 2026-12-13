@@ -1319,7 +1319,7 @@ export type CapabilityCluster = {
   }[];
 };
 
-/** What each capability a subphase's exit unlocks covers (P6 of docs/design/PHASES_SUBPHASES_BUILD_PLAN_2026-11-30.md), at packages/naive/src/engine/capabilities.json: the routes and the function workflows it covers, and anything it requires beyond its checkpoint. Which checkpoint unlocks a capability is not here: that is each subphase's `unlocks` in packages/naive/src/phases/<id>/phase.json, the one source, and packages/naive/src/checks/check-capabilities.ts holds the two lists to each other, both ways. packages/naive/src/engine/capabilities.ts refuses a write, an append, a claim or a run on a covered route while the capability is locked, through the router's route lock (lockRoutes), beside the plugin beta's gate. */
+/** What each capability a subphase's exit unlocks covers, at packages/naive/src/engine/capabilities.json: the routes and the function workflows it covers, and anything it requires beyond its checkpoint. Which checkpoint unlocks a capability is not here: that is each subphase's `unlocks` in packages/naive/src/phases/<id>/phase.json, the one source, and packages/naive/src/checks/check-capabilities.ts holds the two lists to each other, both ways. packages/naive/src/engine/capabilities.ts refuses a write, an append, a claim or a run on a covered route while the capability is locked, through the router's route lock (lockRoutes), beside the plugin beta's gate. */
 export type CapabilityRegistry = {
   $schema?: string;
   version: string;
@@ -1439,7 +1439,7 @@ export type Channel = {
   updated?: string;
 };
 
-/** What signals say about the competitive field as a whole, at <venture>/competition/landscape.json: one record for the venture, not one per competitor, rendered by the signal projector from the signals salient for it whatever company each is about (everything-ecosystem docs/design/SIGNAL_LIBRARY_2026-11-06.md). Only the projector writes it (writer projection in the data model); a person corrects what a signal says by emitting a superseding signal into the venture's local library. Each field is filled by a fold a signal type's projects names, so a type may add fields. Every entry names the signal it came from and whether that signal still stands. A recipe may render it (competition/landscape.recipe.ts), as it renders a collection's records. */
+/** What signals say about the competitive field as a whole, at <venture>/competition/landscape.json: one record for the venture, not one per competitor, rendered by the signal projector from the signals salient for it whatever company each is about. Only the projector writes it (writer projection in the data model); a person corrects what a signal says by emitting a superseding signal into the venture's local library. Each field is filled by a fold a signal type's projects names, so a type may add fields. Every entry names the signal it came from and whether that signal still stands. A recipe may render it (competition/landscape.recipe.ts), as it renders a collection's records. */
 export type CompetitiveLandscape = {
   $schema?: string;
   /** The earliest valid time of a salient signal (fold min over time) */
@@ -1461,7 +1461,7 @@ export type CompetitiveLandscapeEntry = {
   [key: string]: unknown;
 };
 
-/** What signals say about one competitor, at <venture>/competitors/<id>/signals.json, rendered by the signal projector from the signals salient for it (everything-ecosystem docs/design/SIGNAL_LIBRARY_2026-11-06.md). Only the projector writes it (writer projection in the data model); a person corrects what a signal says by emitting a superseding signal into the venture's local library, and corrects anything else in the master record competitors/<id>.json. Each field is filled by a fold a signal type's projects names, so a type may add fields. Every entry names the signal it came from and whether that signal still stands. Neither the projector nor the rule that refuses other writers is built yet. */
+/** What signals say about one competitor, at <venture>/competitors/<id>/signals.json, rendered by the signal projector from the signals salient for it. Only the projector writes it (writer projection in the data model); a person corrects what a signal says by emitting a superseding signal into the venture's local library, and corrects anything else in the master record competitors/<id>.json. Each field is filled by a fold a signal type's projects names, so a type may add fields. Every entry names the signal it came from and whether that signal still stands. Neither the projector nor the rule that refuses other writers is built yet. */
 export type CompetitorSignals = {
   $schema?: string;
   /** The competitor's id, the subject of the signals */
@@ -1491,7 +1491,7 @@ export type CompetitorSignalsEntry = {
   [key: string]: unknown;
 };
 
-/** A person's master record for one competitor or one alternative, at <venture>/competitors/<id>.json. A competitor is a company serving the same customers with an offering that can replace the venture's (Porter 1980). An alternative is what the customer does in its place, doing nothing included (kind alternative). A person owns it. Besides the name it may hold what the offering is, whom it is for, its published price, what it does and does not do next to the venture's product, the sources read with their dates, the basis of the claim, the stance and a prediction of its next move; all of these are optional. The signal projector may create it once when it is missing, from a signal's organization part, and never writes it again (everything-ecosystem docs/design/SIGNAL_LIBRARY_2026-11-06.md). What signals say about the competitor sits beside it in competitors/<id>/signals.json, which only the projector writes. */
+/** A person's master record for one competitor or one alternative, at <venture>/competitors/<id>.json. A competitor is a company serving the same customers with an offering that can replace the venture's (Porter 1980). An alternative is what the customer does in its place, doing nothing included (kind alternative). A person owns it. Besides the name it may hold what the offering is, whom it is for, its published price, what it does and does not do next to the venture's product, the sources read with their dates, the basis of the claim, the stance and a prediction of its next move; all of these are optional. The signal projector may create it once when it is missing, from a signal's organization part, and never writes it again. What signals say about the competitor sits beside it in competitors/<id>/signals.json, which only the projector writes. */
 export type Competitor = {
   $schema?: string;
   /** The file name, and the subject of the signals about it */
@@ -2296,7 +2296,7 @@ export type DataModel = {
   [key: string]: unknown;
 };
 
-/** How a projected record type is scored (autoresearch design, everything-ecosystem docs/design/AUTORESEARCH_RECORDS_2026-11-06.md, "The metric"): only a type with writer projection may carry it. The prediction is the record a recipe renders as of t; the settled record is what people and producers established about valid times up to t once the horizon passed. Settled loss is the weighted mean over (record, as-of point) rows of each field's loss, and a forecast field is scored by Brier against whether its resolving event arrived within its window. A null record loses every field. packages/naive/src/checks/check-data-model.ts checks that each field named is a top-level property of the type's schema. The scorers are build plan item 5, not built */
+/** How a projected record type is scored: only a type with writer projection may carry it. The prediction is the record a recipe renders as of t; the settled record is what people and producers established about valid times up to t once the horizon passed. Settled loss is the weighted mean over (record, as-of point) rows of each field's loss, and a forecast field is scored by Brier against whether its resolving event arrived within its window. A null record loses every field. packages/naive/src/checks/check-data-model.ts checks that each field named is a top-level property of the type's schema. The scorers are build plan item 5, not built */
 export type DataModelSettles = {
   /** How long after an as-of point its outcome settles */
   horizon: FreshnessProfilesDuration;
@@ -2935,7 +2935,7 @@ export type Department = {
   owner?: string;
 };
 
-/** One line of a detection ledger (<venture>/governance/detectors/<id>.trials.jsonl). A trial line is one call: the score, the criterion in force and the call. A resolution line comes later, names the trial and says how it turned out: hit, miss, false alarm or correct rejection. The file is append-only: each line carries the hash of the line before, as the provenance log does, so an edited or deleted line breaks the chain. Silence is no data: a trial with no resolution is unresolved. Design: docs/design/SIGNAL_DETECTION_2026-11-07.md. */
+/** One line of a detection ledger (<venture>/governance/detectors/<id>.trials.jsonl). A trial line is one call: the score, the criterion in force and the call. A resolution line comes later, names the trial and says how it turned out: hit, miss, false alarm or correct rejection. The file is append-only: each line carries the hash of the line before, as the provenance log does, so an edited or deleted line breaks the chain. Silence is no data: a trial with no resolution is unresolved. */
 export type DetectorTrial = {
   /** trial: a call was made. resolution: a call was settled. */
   kind: "trial" | "resolution";
@@ -2985,7 +2985,7 @@ export type DetectorTrial = {
   hash: string;
 };
 
-/** One yes or no call that Naive makes on evidence, after signal detection theory (Green and Swets 1966), at <venture>/governance/detectors/<id>.json. It names the question, the sensor that scores the evidence, the criterion that turns a score into a call, its impact tier, the costs of the four outcomes, the base rate and who resolves each call. A detector names its sensor and never runs it. Every call is a trial in the detection ledger beside it (<id>.trials.jsonl, detector-trial.schema.json). Naive never moves a criterion by itself: a better one is proposed as an open decision and a person accepts it. Design: docs/design/SIGNAL_DETECTION_2026-11-07.md. */
+/** One yes or no call that Naive makes on evidence, after signal detection theory (Green and Swets 1966), at <venture>/governance/detectors/<id>.json. It names the question, the sensor that scores the evidence, the criterion that turns a score into a call, its impact tier, the costs of the four outcomes, the base rate and who resolves each call. A detector names its sensor and never runs it. Every call is a trial in the detection ledger beside it (<id>.trials.jsonl, detector-trial.schema.json). Naive never moves a criterion by itself: a better one is proposed as an open decision and a person accepts it. */
 export type Detector = {
   /** The detector's id, the same as its file name without .json. */
   id: string;
@@ -3418,7 +3418,7 @@ export type Engagement = {
   note?: string;
 };
 
-/** One frozen version of how a recipe is scored, at <pattern>.plan.json beside the recipe (autoresearch design, everything-ecosystem docs/design/AUTORESEARCH_RECORDS_2026-11-06.md, "The eval plan"): the as-of points of each window, the horizon and the gap between windows, the read cut, the row weights, the margin a keep needs and the budgets. A person makes it with naive recipes plan (packages/naive/src/engine/recipes/eval-set.ts); its sha is on every experiment line, and its eval set is frozen at <venture>/_eval/<sha>/, a folder no agent reads through the router. The windows run training, a gap, dev, a gap, holdout, and the researcher sees the venture only as of read_cut. That the windows are ordered and purged is checked by the plan command, not by this schema. */
+/** One frozen version of how a recipe is scored, at <pattern>.plan.json beside the recipe: the as-of points of each window, the horizon and the gap between windows, the read cut, the row weights, the margin a keep needs and the budgets. A person makes it with naive recipes plan (packages/naive/src/engine/recipes/eval-set.ts); its sha is on every experiment line, and its eval set is frozen at <venture>/_eval/<sha>/, a folder no agent reads through the router. The windows run training, a gap, dev, a gap, holdout, and the researcher sees the venture only as of read_cut. That the windows are ordered and purged is checked by the plan command, not by this schema. */
 export type EvalPlan = {
   $schema?: string;
   pattern: EvalPlanPattern;
@@ -3870,7 +3870,7 @@ export type ExperimentCatalogAction = {
   what: string;
 };
 
-/** One line of a recipe's experiment log, <pattern>.experiments.jsonl beside the recipe (autoresearch design, everything-ecosystem docs/design/AUTORESEARCH_RECORDS_2026-11-06.md, "Keep and discard through the router"). An experiment line is one write of the recipe, scored inside the write: keep (it becomes the tip as a held draft), discard (refused with this verdict) or fail (lint, a throw, a timeout or invalid output; logged and not counted against the budget). A holdout line is one holdout check a person's accept ran: one pass or fail bit. The log is append-only and hash-chained like provenance, written by the evaluator only, so an agent cannot supply a score. The dev evaluations and holdout checks spent under a plan are counted from it. Nothing writes it yet: scoring and the router hook are build plan items 5 and 6. */
+/** One line of a recipe's experiment log, <pattern>.experiments.jsonl beside the recipe. An experiment line is one write of the recipe, scored inside the write: keep (it becomes the tip as a held draft), discard (refused with this verdict) or fail (lint, a throw, a timeout or invalid output; logged and not counted against the budget). A holdout line is one holdout check a person's accept ran: one pass or fail bit. The log is append-only and hash-chained like provenance, written by the evaluator only, so an agent cannot supply a score. The dev evaluations and holdout checks spent under a plan are counted from it. Nothing writes it yet: scoring and the router hook are build plan items 5 and 6. */
 export type Experiment = {
   /** experiment: one write of the recipe, scored. holdout: one holdout check, run when a person accepts the tip */
   kind: "experiment" | "holdout";
@@ -5339,7 +5339,7 @@ export type IdeaProfile = {
    * @format date-time
    */
   updated?: string;
-  /** The ten slots of the idea generator's asked components (docs/design/IDEA_GENERATOR_2026-11-30.md). An absent slot is one nobody has filled. */
+  /** The ten slots of the idea generator's asked components (EE-278). An absent slot is one nobody has filled. */
   slots: {
     /** What the business would produce, as a NAICS code. */
     industry?: IdeaProfileSlot & {
@@ -5433,7 +5433,7 @@ export type IdeaProfileCustomer = {
   segment?: string;
 };
 
-/** Where the business would work. Online has no place; anything else is a free label until the places reference is built (docs/design/IDEA_GENERATOR_2026-11-30.md, plan item 3), after which a label becomes a country, state, metro or county code. */
+/** Where the business would work. Online has no place; anything else is a free label until the places reference is built, after which a label becomes a country, state, metro or county code. */
 export type IdeaProfilePlace = {
   /** The business has no place of its own: it works wherever its customers are. */
   kind: "online";
@@ -6791,7 +6791,7 @@ export type LintFinding = {
   waived?: boolean;
 };
 
-/** The edge between a signal type and one consumer (everything-ecosystem docs/design/SIGNAL_LIBRARY_2026-11-06.md): the type range it hears, the consumer's criterion, and what happens to a signal that meets it. Noise is not a property of a signal: it is the outcome of one signal at one listener, so the same signal can be salient at one consumer and noise at another. A listener is not a file of its own. Listeners merge, like triggers, from naive.config.json listeners (a same-id listener replaces any other), each installed package's listeners, each frame's listens and each listed kit's listeners; naive.config.json listeners_off turns one off. The types a pull reads are derived from the listeners, so there is no subscription list. packages/naive/src/engine/signals/render.ts evaluates listeners and packages/naive/src/engine/signals.ts merges them from packages, listed kits, frames and naive.config.json. */
+/** The edge between a signal type and one consumer: the type range it hears, the consumer's criterion, and what happens to a signal that meets it. Noise is not a property of a signal: it is the outcome of one signal at one listener, so the same signal can be salient at one consumer and noise at another. A listener is not a file of its own. Listeners merge, like triggers, from naive.config.json listeners (a same-id listener replaces any other), each installed package's listeners, each frame's listens and each listed kit's listeners; naive.config.json listeners_off turns one off. The types a pull reads are derived from the listeners, so there is no subscription list. packages/naive/src/engine/signals/render.ts evaluates listeners and packages/naive/src/engine/signals.ts merges them from packages, listed kits, frames and naive.config.json. */
 export type Listener = {
   /** Unique among the venture's listeners once merged; a same-id listener in naive.config.json replaces any other */
   id: string;
@@ -7837,7 +7837,7 @@ export type NaiveConfig = {
     };
   };
   $schema?: string;
-  /** Autoresearch over the venture's recipes (everything-ecosystem docs/design/AUTORESEARCH_RECORDS_2026-11-06.md). */
+  /** Autoresearch over the venture's recipes. */
   research?: {
     /** The share of noise receptions surfaced anyway and marked as probes, so a recipe can be scored on signals the current one never surfaced (packages/naive/src/engine/recipes/probes.ts). 0 by default, because probes cost attention. Marking probes in reception files is build plan item 9 (not built). */
     probe_rate?: number;
@@ -7846,7 +7846,7 @@ export type NaiveConfig = {
   durable?: {
     engine?: "memory" | "sqlite" | "postgres";
   };
-  /** Offline sync with a business store (EE-178, docs/design/OFFLINE_SYNC_2026-11-25.md). host is the address naive sync link signs in to when --host is not passed; Naive ships no host of its own, so there is no default. No token lives here: it goes to the operating system's keychain, and the working copy's own sync state to .naive/sync.json. */
+  /** Offline sync with a business store (EE-178). host is the address naive sync link signs in to when --host is not passed; Naive ships no host of its own, so there is no default. No token lives here: it goes to the operating system's keychain, and the working copy's own sync state to .naive/sync.json. */
   sync?: {
     /** The host's base URL, such as https://example.test */
     host?: string;
@@ -9384,7 +9384,7 @@ export type PhaseModule = {
   binding_constraint?: string;
   /** Source ids in packages/naive/src/records/layers/purpose/references/references.json. */
   references: string[];
-  /** The phase's subphases, in the order they are walked (docs/design/PHASES_SUBPHASES_AND_PLAYBOOKS_2026-11-30.md). A phase is a compound state after Harel's statecharts and W3C SCXML: a subphase either runs in order, starting when the one before it has exited, or is a region of a parallel group whose regions start together and must all exit before the next in-order subphase, which is the group's join. Each subphase names an exit checkpoint, an entry checkpoint when it needs more than the structure gives it, and the capability ids its exit unlocks. The last subphase of a phase is its gate, whose exit is the phase gate above, settled by a person, so no subphase repeats it. */
+  /** The phase's subphases, in the order they are walked. A phase is a compound state after Harel's statecharts and W3C SCXML: a subphase either runs in order, starting when the one before it has exited, or is a region of a parallel group whose regions start together and must all exit before the next in-order subphase, which is the group's join. Each subphase names an exit checkpoint, an entry checkpoint when it needs more than the structure gives it, and the capability ids its exit unlocks. The last subphase of a phase is its gate, whose exit is the phase gate above, settled by a person, so no subphase repeats it. */
   subphases: {
     /** The subphase's id, unique across every phase module, such as d2-customer. */
     id: string;
@@ -9625,7 +9625,7 @@ export type PreRegistration = {
     /** What would show the claim is wrong. A claim with no such state is not a thesis */
     falsified_if?: string;
   };
-  /** The experiment of the catalog this plan was drafted from, by its id in packages/naive/src/functions/strategy/experiments.json (record type experiment-catalog), when it came from one. It is one of the registered fields, so a registered plan cannot be pointed at a different experiment afterwards, and it is how the subphase that runs several experiments at once tells each plan's result and verdict from the next (docs/design/PHASES_SUBPHASES_AND_PLAYBOOKS_2026-11-30.md). A plan a venture wrote for a test the catalog does not hold names none */
+  /** The experiment of the catalog this plan was drafted from, by its id in packages/naive/src/functions/strategy/experiments.json (record type experiment-catalog), when it came from one. It is one of the registered fields, so a registered plan cannot be pointed at a different experiment afterwards, and it is how the subphase that runs several experiments at once tells each plan's result and verdict from the next. A plan a venture wrote for a test the catalog does not hold names none */
   experiment?: string;
   /** The bets this plan tests, by id (foundation/bets/<id>.json, EE-221). It is one of the registered fields, so a registered plan cannot be pointed at a different claim afterwards, and registering the plan fixes each named bet's claim as the plan was written against it. A plan may name none, for a thesis the venture has not written as a bet */
   tests?: string[];
@@ -10400,7 +10400,7 @@ export type ProvenanceEntry = {
   };
   /** Hash of the file's content as written */
   sha256: string;
-  /** The act its holder signed for the call that wrote this line (docs/design/SIGNED_IDENTITY_2026-12-08.md), inside the line's hash. Absent on a line no signature stood behind: an agent's write, a person's write before the business had an active person key, and every line written before signed identity. */
+  /** The act its holder signed for the call that wrote this line (EE-313), inside the line's hash. Absent on a line no signature stood behind: an agent's write, a person's write before the business had an active person key, and every line written before signed identity. */
   signature?: SignedAct;
   /** The previous line's hash, or genesis for the first line */
   prev: string;
@@ -10412,7 +10412,7 @@ export type ProvenanceEntry = {
   timeline_key?: string;
   /** The node events this line is. Absent on a line written before events existed; that line is decoded from the blob it names. */
   events?: ProvenanceEntryEvent[];
-  /** A line a working copy wrote offline and a push wrote again on top of the store's chain (EE-177, docs/design/OFFLINE_SYNC_2026-11-25.md). The line keeps its own time, entity, activity and agent, so the push does not claim the write; prev and hash are the store chain's. This block names where the line came from, as a rebase keeps the original commit, and makes the original hash checkable: it is the hash of this line with prev set to rechained_from.prev and this block left out. */
+  /** A line a working copy wrote offline and a push wrote again on top of the store's chain (EE-177). The line keeps its own time, entity, activity and agent, so the push does not claim the write; prev and hash are the store chain's. This block names where the line came from, as a rebase keeps the original commit, and makes the original hash checkable: it is the hash of this line with prev set to rechained_from.prev and this block left out. */
   rechained_from?: {
     /** The line's hash in the working copy's own log, before it was written again */
     hash: string;
@@ -10977,7 +10977,7 @@ export type Recall = {
   updated?: string;
 };
 
-/** Every signal a recipe heard for one record, at <record>.reception.json beside it (competitors/acme/signals.reception.json beside competitors/acme/signals.json), as of one render (autoresearch design, everything-ecosystem docs/design/AUTORESEARCH_RECORDS_2026-11-06.md, "Noise stored beside the record"). Only the projector writes it. Each heard signal is salient or noise for this record (a noise reception the venture probed is marked with its rate), with its bitemporal stamps and the factors the engine computed, and later a hindsight label. Noise has a checked meaning: the recipe makes a byte-identical record without the signal. A signal heard by two recipes has a reception in each one's file, so it can be salient for one record and noise for another. The signal pull writes it beside each record a live recipe renders (build plan item 9). */
+/** Every signal a recipe heard for one record, at <record>.reception.json beside it (competitors/acme/signals.reception.json beside competitors/acme/signals.json), as of one render. Only the projector writes it. Each heard signal is salient or noise for this record (a noise reception the venture probed is marked with its rate), with its bitemporal stamps and the factors the engine computed, and later a hindsight label. Noise has a checked meaning: the recipe makes a byte-identical record without the signal. A signal heard by two recipes has a reception in each one's file, so it can be salient for one record and noise for another. The signal pull writes it beside each record a live recipe renders (build plan item 9). */
 export type Reception = {
   $schema?: string;
   /** The record these receptions are for, as a logical path in the venture */
@@ -11043,7 +11043,7 @@ export type ReceptionValidTime = string;
 /** Transaction time: when the producer recorded it, a UTC timestamp */
 export type ReceptionTransactionTime = string;
 
-/** What a recipe declares (autoresearch design, everything-ecosystem docs/design/AUTORESEARCH_RECORDS_2026-11-06.md, "The recipe"). A recipe is one pure TypeScript module per projected route pattern, at <pattern>.recipe.ts beside the records it makes (competitors/[id]/signals.recipe.ts makes every competitor's competitors/<id>/signals.json). The file is source, not JSON, so the data model gives the record type the form typescript and this schema governs only the data the module exports, as packages/naive/src/engine/recipes/sandbox.ts recipeExports reads it: hears (the signal type ranges and named facts it reads) and knobs (numbers and short lists a knob search may step). The default export, render(input, knobs) returning { record, receptions }, is checked by the sandbox, not here. Nothing reads recipes from a venture yet: the routes, the gate rule and the pull are later build items. */
+/** What a recipe declares. A recipe is one pure TypeScript module per projected route pattern, at <pattern>.recipe.ts beside the records it makes (competitors/[id]/signals.recipe.ts makes every competitor's competitors/<id>/signals.json). The file is source, not JSON, so the data model gives the record type the form typescript and this schema governs only the data the module exports, as packages/naive/src/engine/recipes/sandbox.ts recipeExports reads it: hears (the signal type ranges and named facts it reads) and knobs (numbers and short lists a knob search may step). The default export, render(input, knobs) returning { record, receptions }, is checked by the sandbox, not here. Nothing reads recipes from a venture yet: the routes, the gate rule and the pull are later build items. */
 export type Recipe = {
   hears: {
     /** The signal type ranges the recipe hears: every signal of these types about the subject, observed at or before asOf, reaches it, and it returns one reception for each */
@@ -11546,7 +11546,7 @@ export type SalesOrder = {
   updated?: string;
 };
 
-/** One saved view over one record type, at views/<id>.json (route views/[id]): which fields it shows, how its rows are filtered and sorted, and how they are laid out as a table, a board grouped by a select field, a calendar by a date field, a timeline from a start date to an end date, or a gallery (docs/design/WORKSPACE_KNOWLEDGE_REPOSITORIES_2026-11-30.md, enhancement 2). It is a definition and never code: every field it names is a column of the viewed record type's schema, a board groups by a select column, a calendar and a timeline read date or datetime columns, and each filter's op suits its column's type (viewProblems in packages/naive/src/records/views.ts, which node packages/naive/src/checks/check-ventures.ts runs). The HTTP API serves its rows at GET /ventures/<venture>/views/<id>/rows. A view is a record, so it has provenance and an owner like any other. */
+/** One saved view over one record type, at views/<id>.json (route views/[id]): which fields it shows, how its rows are filtered and sorted, and how they are laid out as a table, a board grouped by a select field, a calendar by a date field, a timeline from a start date to an end date, or a gallery. It is a definition and never code: every field it names is a column of the viewed record type's schema, a board groups by a select column, a calendar and a timeline read date or datetime columns, and each filter's op suits its column's type (viewProblems in packages/naive/src/records/views.ts, which node packages/naive/src/checks/check-ventures.ts runs). The HTTP API serves its rows at GET /ventures/<venture>/views/<id>/rows. A view is a record, so it has provenance and an owner like any other. */
 export type SavedView = {
   /** The view's id, the file name without .json */
   id: string;
@@ -11962,7 +11962,7 @@ export type Shipment = {
   updated?: string;
 };
 
-/** library.json at the root of a signal library (everything-ecosystem docs/design/SIGNAL_LIBRARY_2026-11-06.md): a source that holds signal types and signals in the naive-signal-library@1 layout and is read in place. The layout: library.json; types/<id>/<version>.signal.json (the components); signals/<type>/<subject>/<yyyy-mm-dd>-<id>.json (the elements, immutable); log/<type>/<yyyy-mm-dd>.jsonl (the append-only day index). library.json lists no types: they are whatever types/ holds. A venture lists a library as a source with carries signals in knowledge/sources.json. Naive's own packages are the implicit library naive (open types only), and a venture's raw/signals/ is its implicit local library (signals and log only); neither has a library.json. Nothing reads a library yet: the connector and the pull are later build items. */
+/** library.json at the root of a signal library: a source that holds signal types and signals in the naive-signal-library@1 layout and is read in place. The layout: library.json; types/<id>/<version>.signal.json (the components); signals/<type>/<subject>/<yyyy-mm-dd>-<id>.json (the elements, immutable); log/<type>/<yyyy-mm-dd>.jsonl (the append-only day index). library.json lists no types: they are whatever types/ holds. A venture lists a library as a source with carries signals in knowledge/sources.json. Naive's own packages are the implicit library naive (open types only), and a venture's raw/signals/ is its implicit local library (signals and log only); neither has a library.json. Nothing reads a library yet: the connector and the pull are later build items. */
 export type SignalLibrary = {
   $schema?: string;
   /** The library's id; naive and local are reserved for the implicit libraries */
@@ -11978,7 +11978,7 @@ export type SignalLibrary = {
   note?: string;
 };
 
-/** One line of a signal library's day index, log/<type>/<yyyy-mm-dd>.jsonl, where the day is the day the signal was published to the library (everything-ecosystem docs/design/SIGNAL_LIBRARY_2026-11-06.md). Append-only: a library adds a line when it publishes a signal and never rewrites one, so a pull reads only the days after its cursor. A retraction is a new signal with its own line. */
+/** One line of a signal library's day index, log/<type>/<yyyy-mm-dd>.jsonl, where the day is the day the signal was published to the library. Append-only: a library adds a line when it publishes a signal and never rewrites one, so a pull reads only the days after its cursor. A retraction is a new signal with its own line. */
 export type SignalLog = {
   id: SignalAddress;
   subject: string;
@@ -11988,7 +11988,7 @@ export type SignalLog = {
   published: string;
 };
 
-/** One kind of signal, the component of the signal library (everything-ecosystem docs/design/SIGNAL_LIBRARY_2026-11-06.md): a typed, versioned definition with its props, the parts it composes, how it folds into records (projects, as data from six fixed reducers), a default age bound for edge listeners and worked cases. It sits at types/<id>/<version>.signal.json in a signal library, or under signals/types/ in a Naive package (the implicit library naive). A listener for a part's type hears every composite that has that part. A library ships only data: projects is never code. packages/naive/src/engine/signals/render.ts renders projections and worked cases; packages/naive/src/engine/signals.ts reads types from libraries and naive signals pull renders them into records; packages/naive/src/checks/check-signals.ts checks them. */
+/** One kind of signal, the component of the signal library: a typed, versioned definition with its props, the parts it composes, how it folds into records (projects, as data from six fixed reducers), a default age bound for edge listeners and worked cases. It sits at types/<id>/<version>.signal.json in a signal library, or under signals/types/ in a Naive package (the implicit library naive). A listener for a part's type hears every composite that has that part. A library ships only data: projects is never code. packages/naive/src/engine/signals/render.ts renders projections and worked cases; packages/naive/src/engine/signals.ts reads types from libraries and naive signals pull renders them into records; packages/naive/src/checks/check-signals.ts checks them. */
 export type SignalType = {
   $schema?: string;
   /** The type's id (competitor-funding); a signal names it as id@major.minor */
@@ -12068,7 +12068,7 @@ export type SignalTypeCase = {
   note?: string;
 };
 
-/** One signal, an element of one signal type: an immutable, dated, content-addressed and rated statement that something happened outside the venture (signal library design, everything-ecosystem docs/design/SIGNAL_LIBRARY_2026-11-06.md). It sits in a signal library at signals/<type>/<subject>/<yyyy-mm-dd>-<id>.json, or in a venture's local library at raw/signals/signals/<type>/<subject>/<yyyy-mm-dd>-<id>.json, and is never edited. Names follow CloudEvents 1.0, except that the CloudEvents source is producer (Naive already uses source for a knowledge source) and data is props. The id is the first 24 hex characters of the sha256 of the canonical JSON of every other field (keys sorted at every level, no whitespace; packages/naive/src/core/signal-id.ts), so anyone can check offline that an address names fixed content. A correction is a new signal that retracts or supersedes an earlier one, never an edit. packages/naive/src/engine/signals/render.ts renders signals as pure functions; the pull and replay that read them from a library are later build items. */
+/** One signal, an element of one signal type: an immutable, dated, content-addressed and rated statement that something happened outside the venture. It sits in a signal library at signals/<type>/<subject>/<yyyy-mm-dd>-<id>.json, or in a venture's local library at raw/signals/signals/<type>/<subject>/<yyyy-mm-dd>-<id>.json, and is never edited. Names follow CloudEvents 1.0, except that the CloudEvents source is producer (Naive already uses source for a knowledge source) and data is props. The id is the first 24 hex characters of the sha256 of the canonical JSON of every other field (keys sorted at every level, no whitespace; packages/naive/src/core/signal-id.ts), so anyone can check offline that an address names fixed content. A correction is a new signal that retracts or supersedes an earlier one, never an edit. packages/naive/src/engine/signals/render.ts renders signals as pure functions; the pull and replay that read them from a library are later build items. */
 export type Signal = {
   /** The signal's address: the first 24 hex characters of the sha256 of the canonical JSON of every other field */
   id: SignalAddress;
@@ -12125,7 +12125,7 @@ export type SignalCitation = {
   ref: string;
 });
 
-/** One act signed by its holder's key (docs/design/SIGNED_IDENTITY_2026-12-08.md): the business, route, action, the sha256 of the input, who it is for, when and a nonce, with the Ed25519 signature of its canonical JSON (packages/naive/src/core/signing.ts). A call carries one to the router, which verifies it against the signing key it names before anything runs, and the provenance line of every write the call makes keeps it inside the line's hash, so packages/naive/src/platform/check-signatures.ts verifies it again at rest. */
+/** One act signed by its holder's key (EE-313): the business, route, action, the sha256 of the input, who it is for, when and a nonce, with the Ed25519 signature of its canonical JSON (packages/naive/src/core/signing.ts). A call carries one to the router, which verifies it against the signing key it names before anything runs, and the provenance line of every write the call makes keeps it inside the line's hash, so packages/naive/src/platform/check-signatures.ts verifies it again at rest. */
 export type SignedAct = {
   act: {
     /** The version of the act's shape */
@@ -12156,7 +12156,7 @@ export type SignedAct = {
   sig: string;
 };
 
-/** One public key a person of the business, or a digital worker, signs its acts with (docs/design/SIGNED_IDENTITY_2026-12-08.md), at governance/keys/<id>.json (route governance/keys/[id]). The private key never enters the business: its holder keeps it in a key store outside the business folder (packages/naive/src/platform/key-store.ts) or with a host that registers the signer hook. Once a business has an active person key, every act as a person must be signed by an active key the person it names holds, and a worker with an active key must sign its own. Its status follows the signing-key kind in packages/naive/src/engine/kinds/signing-key.ts, model-checked in docs/design/models/identity/SigningKey.tla: proposed, then active once a person activates it signing with an active person key (or, for the first person key, once the delegation root activates their own key signing with it), and revoked for good. The last active person key is never revoked. */
+/** One public key a person of the business, or a digital worker, signs its acts with (EE-313), at governance/keys/<id>.json (route governance/keys/[id]). The private key never enters the business: its holder keeps it in a key store outside the business folder (packages/naive/src/platform/key-store.ts) or with a host that registers the signer hook. Once a business has an active person key, every act as a person must be signed by an active key the person it names holds, and a worker with an active key must sign its own. Its status follows the signing-key kind in packages/naive/src/engine/kinds/signing-key.ts, model-checked in docs/design/models/identity/SigningKey.tla: proposed, then active once a person activates it signing with an active person key (or, for the first person key, once the delegation root activates their own key signing with it), and revoked for good. The last active person key is never revoked. */
 export type SigningKey = {
   /** key- and the first 16 hex characters of the sha256 of the public key's DER bytes, so a record's id is its key's */
   id: string;
@@ -13640,7 +13640,7 @@ export type TrainingRecord = {
   updated?: string;
 };
 
-/** One triage run over one raw entry (raw capture and triage design, docs/design/RAW_TRIAGE_2026-11-09.md), at raw/triage/<id>.json (route raw/triage/[id]). It keeps every question Jev (TypeSafe System 1) was asked, its answer as a probability, the model, the line the run used, what was filed and what was held for a person. Code decides from the answers (packages/naive/src/engine/triage.ts); no answer is ever a decision on its own. Written once per run and never edited: a person's correction resolves a trial of the triage-accept detector instead. */
+/** One triage run over one raw entry, at raw/triage/<id>.json (route raw/triage/[id]). It keeps every question Jev (TypeSafe System 1) was asked, its answer as a probability, the model, the line the run used, what was filed and what was held for a person. Code decides from the answers (packages/naive/src/engine/triage.ts); no answer is ever a decision on its own. Written once per run and never edited: a person's correction resolves a trial of the triage-accept detector instead. */
 export type Triage = {
   /** The run's id, the file name without .json */
   id: string;
@@ -14393,7 +14393,7 @@ export type Venture = {
   type?: string;
   /** Whether the venture is observed or a person is running it (EE-193). observed means an outside-in model of a company built from public information, and the people, roles and org links in it are subjects. run means a person is running it on Naive. Left out, the record was written before this field and is not read as run. This field is not the loop mode in naive.config.json (manual, ask or auto) and not the mode on people.json (solo or team). */
   mode?: "observed" | "run";
-  /** Where the venture's files sit (EE-086). structured: venture.json, README.md and AGENTS.md at the top, the knowledge base in knowledge/, sources.json, naive.config.json, the provenance log and releases in meta/, and code in an optional repo/. flat: every venture made before EE-086, with packages at the top. src (EE-118 step 8, what naive init writes): venture.json and naive.config.json at the top, each package folder a function owns in src/<function>/<package>/, decisions/, evidence/ and raw/ at the top, and the static files the venture hands out in public/. hidden (the business folder, docs/design/PLUGIN_SETUP_AND_BUSINESS_FOLDER_2026-12-06.md section 4): the whole store under .naive/, with this record at .naive/business.json, naive.config.json at .naive/config.json, the provenance log in .naive/history/, governance/ and the sources of truth in .naive/rules/, every other record in .naive/records/, and AGENTS.md with the harness rule folders the only things a person sees. */
+  /** Where the venture's files sit (EE-086). structured: venture.json, README.md and AGENTS.md at the top, the knowledge base in knowledge/, sources.json, naive.config.json, the provenance log and releases in meta/, and code in an optional repo/. flat: every venture made before EE-086, with packages at the top. src (EE-118 step 8, what naive init writes): venture.json and naive.config.json at the top, each package folder a function owns in src/<function>/<package>/, decisions/, evidence/ and raw/ at the top, and the static files the venture hands out in public/. hidden (the business folder): the whole store under .naive/, with this record at .naive/business.json, naive.config.json at .naive/config.json, the provenance log in .naive/history/, governance/ and the sources of truth in .naive/rules/, every other record in .naive/records/, and AGENTS.md with the harness rule folders the only things a person sees. */
   layout?: "flat" | "structured" | "src" | "hidden";
   /** The venture's functions and their one accountable owner each (EE-071), keyed by function id from packages/naive/src/functions/departments.json. A solo founder owns them all, which is what the manifest assumes when this is left out. An owner is null when nobody is known (EE-193). */
   functions?: {

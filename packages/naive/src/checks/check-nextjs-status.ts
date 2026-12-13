@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-// Checks docs/design/naive-nextjs-status.json against the Next.js translation ledger and the code: every
-// concept row in the ledger has exactly one status, and a built or partial row cites files that exist (or,
+// Checks docs/design/naive-nextjs-status.json against the code: every concept row appears once with one
+// status from the list, and a built or partial row cites files that exist (or,
 // in evidence_elsewhere, files in an app's repository, which are not checked here) and names a docs page. Naive's own site has no docs
 // pages since 2026-12-04, so node test.ts runs this without --docs. Given --docs <dir>, a folder of docs pages, each named page must
 // exist there and the generated "What's built" page, <dir>/get-started/whats-built.mdx, must match the data.
@@ -18,7 +18,6 @@ import { join, resolve } from "node:path";
 import type { NextjsStatus } from "../records/types/records.d.ts";
 
 const repo = new URL("../../../..", import.meta.url).pathname;
-const LEDGER = "docs/design/NAIVE_NEXTJS_TRANSLATION_2026-10-28.md";
 const STATUS = "docs/design/naive-nextjs-status.json";
 const di = process.argv.indexOf("--docs");
 const DOCS = di >= 0 ? resolve(process.argv[di + 1]) : null;
@@ -28,14 +27,12 @@ const PAGES_ONLY = process.argv.includes("--pages-only");
 if (PAGES_ONLY && !DOCS) { console.error("--pages-only needs --docs <dir>, the docs site's MDX content folder"); process.exit(2); }
 const STATES = ["built", "partial", "not built", "n/a"];
 
-const ids = [...readFileSync(join(repo, LEDGER), "utf8").matchAll(/^\| ([A-Z]-\d+) \|/gm)].map((m) => m[1]);
 const data = JSON.parse(readFileSync(join(repo, STATUS), "utf8")) as NextjsStatus;
 const errors: string[] = [];
 const seen = new Map<string, NextjsStatus["rows"][number]>();
 for (const r of data.rows) {
   if (seen.has(r.id)) errors.push(`${r.id} has two entries`);
   seen.set(r.id, r);
-  if (!ids.includes(r.id)) errors.push(`${r.id} is not a row of the ledger`);
   if (!STATES.includes(r.status)) errors.push(`${r.id}: status ${r.status} is not one of ${STATES.join(", ")}`);
   if (r.status === "built" || r.status === "partial") {
     // evidence is checked here; evidence_elsewhere names files in everything-ecosystem, which this repository cannot check.
@@ -46,7 +43,6 @@ for (const r of data.rows) {
     else if (DOCS && !existsSync(join(DOCS, `${r.page}.mdx`))) errors.push(`${r.id} names page ${r.page}, which does not exist`);
   }
 }
-for (const id of ids) if (!seen.has(id)) errors.push(`${id} is in the ledger but has no status`);
 
 const count = (s: string) => data.rows.filter((r) => r.status === s).length;
 const counts = Object.fromEntries(STATES.map((s) => [s, count(s)]));

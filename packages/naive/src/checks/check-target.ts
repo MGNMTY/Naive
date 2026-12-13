@@ -1,4 +1,4 @@
-// Checks a venture's target architecture (EE-266, docs/design/MAKERS_TARGET_BASELINE_GAP_2026-11-29.md):
+// Checks a venture's target architecture (EE-266):
 // foundation/target/business.json and every foundation/target/products/<product>.json.
 //
 //   node packages/naive/src/checks/check-target.ts <venture dir> [--json]

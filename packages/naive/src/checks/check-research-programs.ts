@@ -1,5 +1,5 @@
-// Checks a venture's research programs at rest (autoresearch design, everything-ecosystem
-// docs/design/AUTORESEARCH_RECORDS_2026-11-06.md, "program.md per function"): each programs/<id>.md is for a function in
+// Checks a venture's research programs at rest
+// (packages/naive/src/engine/research-programs.ts): each programs/<id>.md is for a function in
 // packages/naive/src/functions/departments.json, and the research methods its front matter names (methods, EE-233) are
 // values of packages/naive/src/records/research-method.schema.json, each once. The router refuses a person's write of
 // a program that breaks either rule; this check catches one edited by hand. A program that names no methods passes

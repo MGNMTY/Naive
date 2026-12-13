@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "detector.schema.json",
   "title": "Detector",
-  "description": "One yes or no call that Naive makes on evidence, after signal detection theory (Green and Swets 1966), at <venture>/governance/detectors/<id>.json. It names the question, the sensor that scores the evidence, the criterion that turns a score into a call, its impact tier, the costs of the four outcomes, the base rate and who resolves each call. A detector names its sensor and never runs it. Every call is a trial in the detection ledger beside it (<id>.trials.jsonl, detector-trial.schema.json). Naive never moves a criterion by itself: a better one is proposed as an open decision and a person accepts it. Design: docs/design/SIGNAL_DETECTION_2026-11-07.md.",
+  "description": "One yes or no call that Naive makes on evidence, after signal detection theory (Green and Swets 1966), at <venture>/governance/detectors/<id>.json. It names the question, the sensor that scores the evidence, the criterion that turns a score into a call, its impact tier, the costs of the four outcomes, the base rate and who resolves each call. A detector names its sensor and never runs it. Every call is a trial in the detection ledger beside it (<id>.trials.jsonl, detector-trial.schema.json). Naive never moves a criterion by itself: a better one is proposed as an open decision and a person accepts it.",
   "type": "object",
   "required": [
     "id",

@@ -64,7 +64,7 @@ export type LinkGraph = Base & {
   links: { type: string; target: Target; from: number; to: number }[];  // from an idea; to is -1 when the target names nothing
 };
 
-/** One detector record (docs/design/SIGNAL_DETECTION_2026-11-07.md): what it asks, what scores it, where its line
+/** One detector record: what it asks, what scores it, where its line
  *  is, what each outcome costs and who settles the truth. Names stay out of the facts. */
 export type Detector = Base & {
   yesNo: boolean;                 // the question it asks has a yes or no answer
@@ -86,7 +86,7 @@ export type Trial = Base & {
   truth: "yes" | "no" | null;     // null until the call is resolved
 };
 
-/** What one signal says about itself (everything-ecosystem docs/design/SIGNAL_LIBRARY_2026-11-06.md): an element of
+/** What one signal says about itself: an element of
  *  one signal type, immutable, dated and rated. A field is null when the signal does not hold it. */
 export type SignalFacts = {
   addressed: boolean;             // its id is the first 24 hex characters of sha256 over the canonical JSON of every other field
@@ -119,8 +119,8 @@ export type Reception = Base & {
   failed: number;                 // the listener's predicates that fail on this signal
 };
 
-/** One experiment: one write of a recipe, scored inside the router against a frozen eval plan
- *  (everything-ecosystem docs/design/AUTORESEARCH_RECORDS_2026-11-06.md). A field is null when the record does not hold it. */
+/** One experiment: one write of a recipe, scored inside the router against a frozen eval plan.
+ *  A field is null when the record does not hold it. */
 export type Experiment = Base & {
   baseIsTip: boolean;             // edited from the recipe tip's sha
   planNamed: boolean;             // names the eval plan version (sha) it was scored under
