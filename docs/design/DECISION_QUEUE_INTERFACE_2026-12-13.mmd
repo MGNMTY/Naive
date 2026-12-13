@@ -1,0 +1,61 @@
+flowchart LR
+  subgraph HOST["HOSTED NAIVE: runs in the background, app open or closed"]
+    direction TB
+    subgraph BG["BACKGROUND RUNNER"]
+      direction LR
+      SCH["HOSTED SCHEDULER (new)<br/>one loop tick per interval,<br/>for each active initiative"]
+      BG1["LOOP tick (loop.ts)<br/>runs workflows<br/>between batches"]
+      BG2["Workflow stops at<br/>a person's step on a<br/>DurableDeferred wait point"]
+      SCH -->|"one tick"| BG1 --> BG2
+    end
+    LOG[("EVENT LOG (#555)<br/>raw-source events:<br/>queue answers,<br/>chat input, resume,<br/>notification sends,<br/>shown and<br/>answered times")]
+    subgraph DERIVED["DERIVED VIEWS: computed, never stored"]
+      direction LR
+      V1["Goal regression<br/>to the next gate<br/>plan nodes: done,<br/>ready, blocked"]
+      V2["Frontier decisions<br/>person steps the graph waits on<br/>each with input: approve,<br/>choose, write or upload"]
+      V3["Batches over the whole plan<br/>about 10 min of estimated effort<br/>state: locked, ready or done"]
+      V4["Ranking and session offer<br/>deadline first, then critical path,<br/>then how many workflows it unblocks.<br/>The free calendar slot picks the batch."]
+      V1 --> V2 --> V3 --> V4
+    end
+    BG2 -->|"waiting person step"| LOG
+    LOG --> V1
+    LOG -.->|"after each batch, regroup locked batches.<br/>Done batches never change."| V3
+  end
+
+  subgraph GUI["GUI: opened when the person chooses"]
+    direction TB
+    Q["PRIMARY: DECISION QUEUE<br/>ranked ready batches<br/>one click starts a session<br/>the only place an answer is taken"]
+    S["SESSION<br/>decisions in order, each with<br/>its recommendation and the<br/>control for its input kind"]
+    PV["SECOND SCREEN: PLAN VIEW<br/>goal condition, records,<br/>workflows, batch chain"]
+    CH["SECONDARY: CHAT SIDE PANEL<br/>what the founder wants that<br/>the graph has not asked for.<br/>It can start workflows."]
+    Q --> S
+    Q -.-> PV
+    Q -.-> CH
+  end
+
+  subgraph ALERT["WHEN THE APP IS CLOSED"]
+    direction TB
+    SU["SUSPENSION, per initiative<br/>scheduled workflows and source syncing stop<br/>records and log stay<br/>resume = person-input event"]
+    N["NOTIFICATIONS: only four events<br/>1. deadline batch at risk<br/>2. gate ready<br/>3. source broken<br/>4. suspension coming<br/>each points to its record or gate"]
+    PORT["NOTIFICATION PORT (new)<br/>one send, logged as an event"]
+    CH1["THE ONE CHANNEL<br/>THE FOUNDER PICKED<br/>default: Naive app<br/>(in-app, phone push)<br/>bring your own: email (Resend),<br/>SMS, WhatsApp, Slack,<br/>Telegram, harness<br/>a broken channel shows<br/>as a broken source"]
+    SU -.->|"one notice before suspending"| N
+    N --> PORT --> CH1
+  end
+
+  V4 ==>|"ranked batches"| Q
+  V1 -.->|"plan"| PV
+  S -->|"answer = raw-source event:<br/>recommendation plus choice"| LOG
+  CH -->|"person input as raw source.<br/>Started workflows run through<br/>the same processes."| LOG
+  V4 -->|"deadline or gate event"| N
+  BG2 -->|"typed source error"| N
+  SU -.->|"stops"| BG1
+
+  classDef person fill:#fff3c4,stroke:#a07b00,stroke-width:2px,color:#000;
+  classDef derived fill:#e3ecf9,stroke:#3b5b9a,stroke-width:2px,color:#000;
+  classDef bg fill:#d6f0d9,stroke:#2e7d32,stroke-width:2px,color:#000;
+  classDef alert fill:#f8d7da,stroke:#a12a3a,stroke-width:2px,color:#000;
+  class Q,S,CH,PV person;
+  class V1,V2,V3,V4,LOG derived;
+  class BG1,BG2,SCH bg;
+  class N,PORT,CH1,SU alert;
