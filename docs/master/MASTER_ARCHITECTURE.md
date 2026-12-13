@@ -10,9 +10,9 @@ The product names are [EE-098](../decisions/EE-098.json). [Mentura's master-arch
 
 [EE-301](../decisions/EE-301.json) names the descriptor, a venture in a box, and points at [the frame](../design/VENTURE_IN_A_BOX_2026-12-03.md). The genus the root [README](../../README.md) cites is [EE-024](../decisions/EE-024.json). This repository is Naive's own, by [EE-118](../decisions/EE-118.json). The installable package is `naive-framework`, named in [package.json](../../package.json), and the compiled package is [EE-159](../decisions/EE-159.json).
 
-The four layers are how the box is built. [EE-301](../decisions/EE-301.json) says that, and [the top-down reorganization](../design/TOP_DOWN_REORGANIZATION_2026-11-30.md) is the design those layers come from. The dated description of the system as it stood on 2026-11-28 is [Naive's architecture](../design/ARCHITECTURE_2026-11-28.md). The living map of what this repository says is running is [AGENTS.md](../../AGENTS.md).
+The four layers are how the box is built. [EE-301](../decisions/EE-301.json) says that, and [the top-down reorganization](../design/TOP_DOWN_REORGANIZATION_2026-11-30.md) is the design those layers come from. The living map of what this repository says is running is [AGENTS.md](../../AGENTS.md).
 
-The graph decision is [EE-300](../decisions/EE-300.json). Its design is [the venture graph](../design/VENTURE_GRAPH_2026-12-03.md). Read the decision for what it claimed that day. Read [AGENTS.md](../../AGENTS.md) for what this repository says now.
+The graph decision is [EE-300](../decisions/EE-300.json). Read the decision for what it claimed that day. Read [AGENTS.md](../../AGENTS.md) for what this repository says now.
 
 ```mermaid
 flowchart TD
@@ -91,7 +91,7 @@ flowchart LR
   main --> assembly
 ```
 
-The venture graph design is [EE-300](../decisions/EE-300.json) and [the venture graph](../design/VENTURE_GRAPH_2026-12-03.md). The living map says which of its pull requests have landed. This page does not recount them.
+The venture graph design is [EE-300](../decisions/EE-300.json). The living map says which of its pull requests have landed. This page does not recount them.
 
 The industrial stack is [pull request 395](https://github.com/tchjhnsn/Naive/pull/395). That pull request says it is a design and a plan, and that it adds no decision record. It also says a later change replaces a row of [build or integrate](../design/BUILD_OR_INTEGRATE_2026-11-30.md). The design files in that pull request are not on main, so this page does not link them.
 
@@ -113,7 +113,7 @@ The [inventory](../inventory/DOC_AND_DECISION_INVENTORY_2026-12-10.md) quotes th
 
 The five steps below are how this page was scoped.
 
-1. Question the requirement. A second architecture essay would copy [AGENTS.md](../../AGENTS.md) and [the 2026-11-28 description](../design/ARCHITECTURE_2026-11-28.md). The requirement that remains is a map. Current and target stay apart. The pictures are the box, the products, the repositories, and the open work. The conflicts stay open.
+1. Question the requirement. A second architecture essay would copy [AGENTS.md](../../AGENTS.md). The requirement that remains is a map. Current and target stay apart. The pictures are the box, the products, the repositories, and the open work. The conflicts stay open.
 2. Delete. This page does not copy the inventory tables, the eight viewpoints, or the session log in Mentura's note. The log's timestamps, artifact URLs, scratch paths, and the draft architecture JSON that never landed on main stay in that note.
 3. Simplify. Current and target are pictures and lists of links. The conflicts are a list.
 4. Accelerate. The link check reads this file and the decision and design paths it links. It does not walk the other repositories.
