@@ -135,7 +135,7 @@ A phase belongs to an initiative. A company can be past a phase on one initiativ
 
 No record is handwritten. A form answer, a transcript or a gate decision is a raw source captured by a process step. Nobody edits a record file.
 
-`effect/eventlog` gives the path. The module path in the repo's pinned Effect 4.1.5 is `effect/eventlog`, not `effect/unstable/eventlog` (there is no `unstable` folder in `repos/effect/packages/effect/src/`; the modules are tagged `@stability unstable` in their doc comments). Its write path runs the matching handler first and commits the journal entry only if the handler succeeds. That is the owning process:
+`effect/eventlog` gives the path. The module path in the repo's pinned Effect 4.2.1 is `effect/eventlog`, not `effect/unstable/eventlog` (there is no `unstable` folder in `repos/effect/packages/effect/src/`; the modules are tagged `@stability unstable` in their doc comments). Its write path runs the matching handler first and commits the journal entry only if the handler succeeds. That is the owning process:
 
 - Define one `EventGroup` per record, with a `primaryKey` made from the raw source's own id, so reading the same Stripe charge twice writes one event.
 - Register one handler with `EventLog.group`. The handler folds the event into the record and writes it through the existing single record writer, with the event ids in provenance.

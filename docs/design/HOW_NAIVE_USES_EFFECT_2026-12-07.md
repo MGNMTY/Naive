@@ -2,7 +2,7 @@
 
 Dec 7, 2026 · @Torian
 
-This audit reads Effect 4.1.5, the version Naive pins and vendors at `repos/effect`, against Naive's main branch at commit d30a83f. Every count below comes from a grep over the 929 code files in `packages/naive/src`, `scripts`, `frameworks` and `packages/create-venture`, 605 of them not tests.
+This audit reads Effect 4.1.5 against Naive's main branch at commit d30a83f. The repository now pins and vendors Effect 4.2.1 at `repos/effect`. Every count below comes from a grep over the 929 code files in `packages/naive/src`, `scripts`, `frameworks` and `packages/create-venture`, 605 of them not tests.
 
 ## The short answer
 

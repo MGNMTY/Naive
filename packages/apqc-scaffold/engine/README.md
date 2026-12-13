@@ -32,5 +32,5 @@ Up: [apqc-scaffold](../README.md)
 ## How it connects
 
 - Called by: [`venture/acme`](../venture/acme/README.md), through `@naive/engine/*`.
-- Calls: `effect` and `@effect/opentelemetry` at 4.1.5.
+- Calls: `effect` and `@effect/opentelemetry` at 4.2.1.
 - The venture tree the checker reads is the sibling folder `venture/`.

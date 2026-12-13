@@ -50,7 +50,7 @@
     },
     "purl": {
       "type": "string",
-      "description": "The package URL of a dependency, such as pkg:npm/effect@4.1.5 (SPDX external reference)"
+      "description": "The package URL of a dependency, such as pkg:npm/effect@4.2.1 (SPDX external reference)"
     },
     "license": {
       "type": "string",

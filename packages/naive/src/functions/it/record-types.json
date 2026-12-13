@@ -53,7 +53,7 @@
         "name": { "type": "string", "minLength": 1 },
         "kind": { "enum": ["application", "dependency", "device", "environment", "data-store", "domain", "account", "network"], "description": "What sort of thing it is" },
         "version": { "type": "string", "description": "The version in use, as the supplier names it" },
-        "purl": { "type": "string", "description": "The package URL of a dependency, such as pkg:npm/effect@4.1.5 (SPDX external reference)" },
+        "purl": { "type": "string", "description": "The package URL of a dependency, such as pkg:npm/effect@4.2.1 (SPDX external reference)" },
         "license": { "type": "string", "description": "The licence it is offered under, as an SPDX license expression" },
         "supplier": { "type": "string", "description": "The supplier id, when an outside party provides it" },
         "connection": { "type": "string", "description": "The connection id, when the item is an outside system the business has connected" },

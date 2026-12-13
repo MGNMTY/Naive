@@ -6,7 +6,7 @@ import { join, resolve } from "node:path"
 import { pathToFileURL } from "node:url"
 import { Cause, Effect, Exit, Layer, Schema } from "effect"
 import * as NodeSdk from "@effect/opentelemetry/NodeSdk"
-import { InMemorySpanExporter, SimpleSpanProcessor } from "@opentelemetry/sdk-trace-base"
+import { InMemorySpanExporter, SimpleSpanProcessor } from "@opentelemetry/sdk-trace"
 import { proxyLayer } from "../effect/proxy.ts"
 import { memoryStore, fileStore, readerFromStore } from "../effect/adapters.ts"
 import { Proxy, StoreError, ProxyRejected } from "../effect/services.ts"
@@ -55,7 +55,7 @@ check("proxy wrote the vault reference, never the raw value", JSON.stringify(sto
 
 // 3. a process run is a span; error.ts retries a store outage, stops on a refused write, and writes a failure record
 const exporter = new InMemorySpanExporter()
-const tracing = NodeSdk.layer(() => ({ resource: { serviceName: "prove" }, spanProcessor: new SimpleSpanProcessor(exporter) }))
+const tracing = NodeSdk.layer(() => ({ resource: { serviceName: "prove" }, spanProcessor: new SimpleSpanProcessor({ exporter }) }))
 const boundary = ((await import(pathToFileURL(join(venture, "strategy/business-concept/error.ts")).href)) as { default: ErrorBoundary }).default
 let n = 0
 const flaky = Effect.suspend(() => (++n < 3 ? Effect.fail(new StoreError({ path: T, reason: "store down" })) : Effect.succeed("ok")))

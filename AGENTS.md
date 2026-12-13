@@ -1468,7 +1468,7 @@ Until the renaming is done:
 ## Vendored repositories
 
 `repos/` holds the source of libraries Naive depends on, added with `git subtree --squash` so agents can read the real code, its tests and its docs instead of guessing from the web or from compiled `node_modules`.
-`repos/effect` is Effect at the tag of the exact version in `package.json` (`effect@4.1.5`), and it carries `packages/platform/node-shared` too, the source of `@effect/platform-node-shared`, the one platform package Naive installs, pinned at the same version.
+`repos/effect` is Effect at the tag of the exact version in `package.json` (`effect@4.2.1`), and it carries `packages/platform/node-shared` too, the source of `@effect/platform-node-shared`, the one platform package Naive installs, pinned at the same version.
 
 - Read `repos/effect/LLMS.md` before writing Effect code, and use `repos/effect/packages/effect/src` and its tests as the source of truth for idiomatic usage and API design.
 - Use vendored repositories as read-only reference.

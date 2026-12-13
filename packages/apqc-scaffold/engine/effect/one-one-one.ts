@@ -1,5 +1,5 @@
 // Effect types for process 1.1.1 and each of its activities and the one task.
-// Each export is Effect<A, E, R> on effect 4.1.5. A is a Schema of the records the element writes,
+// Each export is Effect<A, E, R> on effect 4.2.1. A is a Schema of the records the element writes,
 // in draft for a run and sealed for a seal. E is Schema.TaggedError only. R is Context services.
 // The activities are yielded inside the process body. They are not services. The process channels
 // are the compiler's union of the children's channels (typeof run1_1_1, typeof seal1_1_1).

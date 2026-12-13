@@ -1,6 +1,6 @@
 # Naive's judge on Effect's DecisionModel
 
-Status: built as a spike, one site converted. Written 2026-12-07, from the audit that found the judge hand-rolled though `effect/ai` ships `Decision` and `DecisionModel` (Effect 4.1.5, the pinned version). Naive's judge protocol (EE-252) and Effect's decisions say the same four things in different words, so this is a translation, not a new idea.
+Status: built as a spike, one site converted. Written 2026-12-07, from the audit that found the judge hand-rolled though `effect/ai` ships `Decision` and `DecisionModel` (Effect 4.2.1, the pinned version). Naive's judge protocol (EE-252) and Effect's decisions say the same four things in different words, so this is a translation, not a new idea.
 
 ## 1. Why
 

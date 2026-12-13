@@ -72,7 +72,7 @@ Where a converted file reads files, spawns a process or reads config, the same p
 
 ### What is already on main
 
-Effect 4.1.5 is an exact runtime dependency. `packages/naive/src/core/effect/` has six tagged errors (IoError, ParseError, NotFound, SchemaInvalid, Refused, CannotRun), the `VentureFs` service with `NodeFs` and `MemoryFs` layers, and `runSync`, `runPromise` and `runMain` (exit code 2 for CannotRun). The phase gate, evidence grading, venture anatomy and gate calibration are written as Effects over `VentureFs`.
+Effect 4.2.1 is an exact runtime dependency. `packages/naive/src/core/effect/` has six tagged errors (IoError, ParseError, NotFound, SchemaInvalid, Refused, CannotRun), the `VentureFs` service with `NodeFs` and `MemoryFs` layers, and `runSync`, `runPromise` and `runMain` (exit code 2 for CannotRun). The phase gate, evidence grading, venture anatomy and gate calibration are written as Effects over `VentureFs`.
 
 A venture today gets Naive as a dev dependency and gets Effect only by accident, through Naive.
 
@@ -80,7 +80,7 @@ A venture today gets Naive as a dev dependency and gets Effect only by accident,
 
 Effect 4 is a long-term support release, with at least three years of fixes. Almost everything ships inside the one `effect` package under subpaths. Its stability tags matter for this plan:
 
-| Area | Stability in 4.1.5 | Use in Naive |
+| Area | Stability in 4.2.1 | Use in Naive |
 |---|---|---|
 | Effect, Layer, Context, Scope, ManagedRuntime, Schedule, Stream, Tracer, Clock | stable | the runtime and every service |
 | Config, ConfigProvider | stable | `naive.config.json` plus environment |
@@ -208,9 +208,9 @@ Deferred: moving the CLIs onto `effect/cli` until it is tagged stable. Their com
 
 ## Sources
 
-- Effect 4.1.5 as installed: its package.json exports, README, AGENTS.md and module stability tags.
+- Effect 4.2.1 as installed: its package.json exports, README, AGENTS.md and module stability tags.
 - Effect migration guide: https://raw.githubusercontent.com/Effect-TS/effect/main/MIGRATION.md
 - Effect releases: https://github.com/Effect-TS/effect/releases
-- npm registry entries for @effect/platform-node, @effect/sql-pg, @effect/sql-sqlite-node and @effect/opentelemetry, all 4.1.5.
+- npm registry entries for @effect/platform-node, @effect/sql-pg, @effect/sql-sqlite-node and @effect/opentelemetry, all 4.2.1.
 - TypeScript 5.7 release notes on `rewriteRelativeImportExtensions`: https://www.typescriptlang.org/docs/handbook/release-notes/typescript-5-7.html
 - Naive: AGENTS.md, EE-121, EE-125, EE-126, `packages/naive/src/core/effect/`, `packages/create-venture/index.mjs`, and the record schemas.

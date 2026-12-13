@@ -38,7 +38,7 @@ These scripts are the package's own checks. They are not steps of `node test.ts`
 ## How it connects
 
 - Called by: nothing in `packages/naive`. This scaffold does not change that package's behavior.
-- Calls: `effect` 4.1.5 and `@effect/opentelemetry` 4.1.5, the versions the repository pins. Span processors come from `@opentelemetry/sdk-trace-base`.
+- Calls: `effect` 4.2.1 and `@effect/opentelemetry` 4.2.1, the versions the repository pins. Span processors come from `@opentelemetry/sdk-trace` 3.1.2, the range `@effect/opentelemetry` 4.2.1 peers. `SimpleSpanProcessor` and `BatchSpanProcessor` take `{ exporter }`.
 - The root `package.json` lists the two workspaces. `npm pack` of `naive-framework` leaves this folder out.
 
 The nine process inputs of 1.1.1 are labelled. The offering and the ICP are start, and the other seven are seal. Discovery's exit list is computed in `engine/graph.ts` and recorded in [DISCOVERY_EXIT_DERIVATION_2026-12-12.md](../../docs/design/DISCOVERY_EXIT_DERIVATION_2026-12-12.md). Which process group under PCF 3.0 owns brand assets is still open, so `icon.ts` and `opengraph-image.ts` are absent. `engine/tools/generate.py` reads pcf extracts this repository does not hold.

@@ -139,5 +139,5 @@ flowchart TD
 
 ## 9. Open questions for Torian
 
-1. **The Node process layer.** Effect ships a Node `ChildProcessSpawner` in `@effect/platform-node`, which Naive does not depend on. Add that package at 4.1.5, or write Naive's own small Node layer over `node:child_process`? Recommendation: add the package, because it is Effect's own and the vendored source already holds it.
+1. **The Node process layer.** Effect ships a Node `ChildProcessSpawner` in `@effect/platform-node`, which Naive does not depend on. Add that package at 4.2.1, or write Naive's own small Node layer over `node:child_process`? Recommendation: add the package, because it is Effect's own and the vendored source already holds it.
 2. **Dated design docs.** Count their "not built" sentences as debt, or mark each dated doc as history and count only the living docs? Recommendation: mark them as history, because a dated design records a moment and the living docs are what must be true.
