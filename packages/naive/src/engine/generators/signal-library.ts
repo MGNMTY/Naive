@@ -1,5 +1,5 @@
-// Record generator for a signal library's library.json (EE-099; signal library design, everything-ecosystem
-// docs/design/SIGNAL_LIBRARY_2026-11-06.md). The publisher gives the id, the title, who publishes it and the
+// Record generator for a signal library's library.json (EE-099; the signal library,
+// see ../signals/README.md). The publisher gives the id, the title, who publishes it and the
 // license; the generator fills the layout contract naive-signal-library@1.
 import { cli, drop, questions, schemaOf, slug, validate } from "./generate.ts";
 import type { SignalLibrary } from "../../records/types/records.d.ts";

@@ -1,5 +1,5 @@
 // Ties the Lean model of element state (packages/naive/lean/Naive/Elements.lean) to the TypeScript
-// (element-state.ts), EE-190 and step 8 of docs/design/HOOKS_AND_LOOPS_2026-11-26.md. It runs a fixed set of cases
+// (element-state.ts), EE-190. It runs a fixed set of cases
 // through the TypeScript `transition` and `propagate` and writes each result as a Lean `example` proved by `decide`,
 // so `lake build` checks that the Lean model gives the same answer.
 //

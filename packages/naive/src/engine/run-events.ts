@@ -1,4 +1,4 @@
-// The run event stream (EE-227, EE-300, docs/design/WORKFLOWS_AS_EFFECT_PROGRAMS_2026-12-07.md, build item 8):
+// The run event stream (EE-227, EE-300):
 // every event of one workflow run, in the order the venture's one timeline holds them, streamed to watchers. It is
 // read-only. Nothing here writes a record, a journal line or a file.
 //

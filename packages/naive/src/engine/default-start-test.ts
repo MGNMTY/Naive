@@ -1,4 +1,4 @@
-// The default start (EE-270, docs/design/MAKERS_TARGET_BASELINE_GAP_2026-11-29.md section 6): a business created with
+// The default start (EE-270): a business created with
 // no type lists strategy and products only in venture.json departments, in the flat and the src layout, with each
 // department's folder and starter research program; need-now suggests the other functions later rather than listing
 // them; a typed start keeps its type's departments exactly; and the structured layout, whose org chart is venture.json

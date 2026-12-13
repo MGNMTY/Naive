@@ -1,4 +1,4 @@
-// Tests one Effect, shared (phase 9 of docs/design/TYPESCRIPT_AND_EFFECT_RUNTIME_2026-11-22.md): Naive's peer pin,
+// Tests one Effect, shared: Naive's peer pin,
 // aligning a venture's pin, the effect-pin migration through an upgrade, and the one-copy check.
 import assert from "node:assert/strict";
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";

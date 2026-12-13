@@ -1,6 +1,6 @@
 {
   "site": "idea-slots",
-  "description": "The slots of an idea profile whose answers are a closed list, read out of a person's own words about their idea (EE-279, docs/design/IDEA_GENERATOR_2026-11-30.md plan item 7), asked by listen in packages/naive/src/engine/idea.ts in one request: a Choice over the NAICS sectors (with the subsectors in place of a sector Census publishes as a range) and none, a Choice of customer type, a Choice of ambition tier and a Noul that the business works online. Code reads each answer at the lines: a reading below the no line is not kept, and every reading kept waits for the person to confirm it. Free words and numbers are not read by the judge.",
+  "description": "The slots of an idea profile whose answers are a closed list, read out of a person's own words about their idea (EE-279), asked by listen in packages/naive/src/engine/idea.ts in one request: a Choice over the NAICS sectors (with the subsectors in place of a sector Census publishes as a range) and none, a Choice of customer type, a Choice of ambition tier and a Noul that the business works online. Code reads each answer at the lines: a reading below the no line is not kept, and every reading kept waits for the person to confirm it. Free words and numbers are not read by the judge.",
   "module": "packages/naive/src/engine/idea.ts",
   "detector": "idea-slots",
   "line": { "yes": 0.7, "no": 0.3 },

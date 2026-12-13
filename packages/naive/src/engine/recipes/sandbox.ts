@@ -1,6 +1,6 @@
 // The recipe sandbox host: lint a recipe, strip its types, turn its exports into a script, and run a batch of
-// calls in one child process under Node's permission model. Design: everything-ecosystem
-// docs/design/AUTORESEARCH_RECORDS_2026-11-06.md, "The recipe" and "The sandbox (Naive)" (build plan item 4).
+// calls in one child process under Node's permission model. See
+// README.md.
 //
 // A recipe is one TypeScript module that exports `hears`, `knobs` and a synchronous default function
 // `(input, knobs) => { record, receptions }`. This module runs it and answers `{ ok: true, output }` or

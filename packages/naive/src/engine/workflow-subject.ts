@@ -1,8 +1,8 @@
 // What one run of a workflow is about: its subject (function-workflow.schema.json `subject`).
 //
 // Most workflows run once for the venture. Some run once per thing: one experiment of the catalog, and in Discovery
-// D4 and Validation V2a several of them are open at once, one per parallel region
-// (docs/design/PHASES_SUBPHASES_AND_PLAYBOOKS_2026-11-30.md). Such a workflow declares what it takes, as a list in a
+// D4 and Validation V2a several of them are open at once, one per parallel region.
+// Such a workflow declares what it takes, as a list in a
 // file this repository holds, and a run names one item of that list by id:
 //
 //   naive workflow run strategy/run-experiment --for customer-interview

@@ -1,5 +1,5 @@
-// Record generator for a line of a signal library's day index (EE-099; signal library design, everything-ecosystem
-// docs/design/SIGNAL_LIBRARY_2026-11-06.md). Given a signal, it fills the id, the subject and the signal's path, and
+// Record generator for a line of a signal library's day index (EE-099; the signal library,
+// see ../signals/README.md). Given a signal, it fills the id, the subject and the signal's path, and
 // the publication time (now unless given). The line goes at the end of log/<type>/<yyyy-mm-dd>.jsonl for the day
 // it was published.
 import { cli, questions, schemaOf, validate } from "./generate.ts";

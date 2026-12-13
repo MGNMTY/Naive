@@ -1,5 +1,4 @@
-// Parallel step groups in a function workflow (docs/design/WORKFLOWS_AS_EFFECT_PROGRAMS_2026-12-07.md, the gap table
-// row "parallel branches and a join", and the checked model docs/design/models/workflows-as-effect/RunPlus.tla).
+// Parallel step groups in a function workflow (the checked model docs/design/models/workflows-as-effect/RunPlus.tla).
 //
 // A group is steps as data: the steps that carry one `group` id, and sit together in the list, run side by side, and
 // the step after the group starts only when every step of the group has settled. Settled is what run proof calls

@@ -1,5 +1,5 @@
-// Record generator for a signal (EE-099; signal library design, everything-ecosystem
-// docs/design/SIGNAL_LIBRARY_2026-11-06.md). The agent or person gives the type (id@major.minor), the subject, the
+// Record generator for a signal (EE-099; the signal library,
+// see ../signals/README.md). The agent or person gives the type (id@major.minor), the subject, the
 // valid time, the props, the rating and what it cites, and at most one of retracts or supersedes. The generator
 // fills the producer (local/founder unless given), observed (now unless given) and the id, the address of every
 // other field (packages/naive/src/core/signal-id.ts). The draft is for the venture's local library at

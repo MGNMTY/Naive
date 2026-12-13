@@ -29,8 +29,7 @@
 //   spec.writes                                  // ["decisions/*", "foundation/alignment", ..., "validation/solution"]
 //   teamPlanEntry(spec, "discovery")             // the entry a person adds to the venture's team plan
 //
-// Each function also has a researcher (autoresearch design, everything-ecosystem
-// docs/design/AUTORESEARCH_RECORDS_2026-11-06.md, "program.md per function", build plan item 13), derived the same way:
+// Each function also has a researcher (the autoresearch records, see ../recipes/README.md), derived the same way:
 //
 //   data-model.json (writer projection)    the projected route patterns, so the recipes a researcher could improve
 //   functions/<fn>/templates/              the starter research program: the patterns its Patterns section lists

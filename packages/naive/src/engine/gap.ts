@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// The baseline and the gap (EE-267, EE-269, docs/design/MAKERS_TARGET_BASELINE_GAP_2026-11-29.md sections 3 and 5).
+// The baseline and the gap (EE-267, EE-269).
 // The target architecture (packages/naive/src/engine/target.ts) says what the maker means; the baseline is the thing as
 // made, read on each call from cited evidence and never stored; the gap compares the two part by part.
 //

@@ -1,4 +1,4 @@
-// Conflict decisions for offline sync (EE-174, docs/design/OFFLINE_SYNC_2026-11-25.md, build item 2). When the
+// Conflict decisions for offline sync (EE-174). When the
 // field merge (merge.ts) finds the same field changed on both sides, the record keeps the store's value and the
 // conflict is filed here as an open decision holding both values, so nothing is lost and a person decides.
 //

@@ -1,5 +1,5 @@
-// Record generator for an experiment log line (EE-099; autoresearch design, everything-ecosystem
-// docs/design/AUTORESEARCH_RECORDS_2026-11-06.md, "Keep and discard through the router"). Only the evaluator writes
+// Record generator for an experiment log line (EE-099; the autoresearch
+// records, see ../recipes/README.md). Only the evaluator writes
 // the log, so the evaluator is this generator's caller: for an experiment it gives the pattern, the plan's sha, the
 // candidate's and base's sha, the verdict and the dev score; for a holdout check, the candidate, the result and the
 // person. The generator fills an id, the time (now unless given) and chains the line as the first of a file;

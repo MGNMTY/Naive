@@ -1014,7 +1014,7 @@
         "scale": 0.3,
         "platform": 0.3
       },
-      "why": "One capture in the founder's own words. Held until the founder captures something (docs/design/RAW_TRIAGE_2026-11-09.md)."
+      "why": "One capture in the founder's own words. Held until the founder captures something."
     },
     "triage": {
       "base": {
@@ -1024,7 +1024,7 @@
         "scale": 0.3,
         "platform": 0.3
       },
-      "why": "One triage run over a raw entry. Written by triage, never asked for (docs/design/RAW_TRIAGE_2026-11-09.md)."
+      "why": "One triage run over a raw entry. Written by triage, never asked for."
     },
     "judgment": {
       "base": {

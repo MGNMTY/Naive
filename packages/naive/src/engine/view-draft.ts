@@ -1,4 +1,4 @@
-// Drafting a saved view from a person's words (docs/design/WORKSPACE_KNOWLEDGE_REPOSITORIES_2026-11-30.md, enhancement 2).
+// Drafting a saved view from a person's words.
 // The model sees only the viewed record type's columns, the saved-view schema and the request: never a record, so no
 // record's value, private or not, can reach it. Its answer is parsed, stamped as an agent's draft and checked against
 // the saved-view schema and viewProblems. Nothing is written here: saving is a PUT to views/<id>, which meets the gate.

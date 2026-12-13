@@ -100,7 +100,7 @@ export function rulesFor(config: NaiveConfig | null | undefined): GateRule[] {
 }
 
 /**
- * The gate's confidence call on one write, for the detection ledger (docs/design/SIGNAL_DETECTION_2026-11-07.md): the
+ * The gate's confidence call on one write, for the detection ledger: the
  * question is "does this write need a person?". It is asked only when the write carries a score and a rule with
  * confidence_below covers the write. yes: the score is below that rule's line, so the write is held. no: it is not.
  * Returns { call, score, limit, rule } or null when no confidence rule asked. It decides nothing evaluate does not.
@@ -136,12 +136,12 @@ export const EMIT_HINT = "naive signals emit <type> --subject <id> --supersedes 
  * when it is missing (competitors/<id>.json from a signal's organization part) and never writes it again. Reads are
  * not gated.
  *
- * A record type with writer person (a function's research program, programs/<function>.md; autoresearch design,
- * everything-ecosystem docs/design/AUTORESEARCH_RECORDS_2026-11-06.md) is written only by a person: an agent, whatever its
+ * A record type with writer person (a function's research program, programs/<function>.md)
+ * is written only by a person: an agent, whatever its
  * role (a <function>-researcher included), is refused, and so is a person's call made while the process says an agent
  * is acting (acting, from actingAgent in packages/naive/src/core/provenance.ts) and the projector.
  *
- * A record type with writer function (the spend register; docs/design/LEAD_AGENTS_2026-11-08.md) is written only by
+ * A record type with writer function (the spend register) is written only by
  * its function's agent, the team-plan role <fn>-agent (EE-123; fn is the record type's function in the data model),
  * or by a person. An agent acting in any other role, or in none, is refused before the team plan is read, so a role
  * the team plan does not list cannot reach it either; so is the projector. A person's call made while the process

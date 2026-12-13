@@ -1,4 +1,4 @@
-// Unattributed record changes (docs/design/AGENT_STACK_2026-12-01.md section 12, tier 0): a fresh business reads clean;
+// Unattributed record changes: a fresh business reads clean;
 // a record edited outside the router is found as changed and filed as one open decision with adopt and restore
 // candidates; a rerun files nothing new; a person deciding restore and merging writes the recorded bytes back, and
 // deciding adopt keeps the edit, each with a provenance line in their name, so the scan reads clean again; a record

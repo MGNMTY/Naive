@@ -1,6 +1,5 @@
-// Eval sets: freezing what a recipe is scored on, and scoring it (everything-ecosystem
-// docs/design/AUTORESEARCH_RECORDS_2026-11-06.md, "The metric", "The eval plan" and "Noise stored beside the record",
-// build plan item 5). The arithmetic is pure and lives in outcomes.ts and scoring.ts; this file reads the venture and
+// Eval sets: freezing what a recipe is scored on, and scoring it (see
+// README.md). The arithmetic is pure and lives in outcomes.ts and scoring.ts; this file reads the venture and
 // runs the sandbox.
 //
 //   loadSignals(dir)                         every signal the venture reads, through each library's connector, as the

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Running a function workflow step by step, observed (EE-227, docs/design/PROVING_WORK_2026-11-27.md). Each step of the
+// Running a function workflow step by step, observed (EE-227). Each step of the
 // workflow is one activity of an Effect workflow (effect/workflow), keyed by the venture, the workflow and the run, and
 // goes to its engine (EE-254, EE-256): a judge step through the judge seam (packages/naive/src/engine/step-judge.ts),
 // which hands its call to the step named <id>-write; a person's step to no agent, skipped for a person so it stays on

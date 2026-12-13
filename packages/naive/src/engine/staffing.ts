@@ -1,4 +1,4 @@
-// The staffing gate (EE-236, step 8 of docs/design/ROLES_AS_AGENTS_2026-11-28.md). Once the specification gates are
+// The staffing gate (EE-236). Once the specification gates are
 // reached through 1B (packages/naive/src/engine/spec-gates.ts), the lead whose portfolio holds human capital drafts a
 // staffing plan from the specs as one open decision whose candidates (EE-211) are sets of proposed digital workers
 // (EE-235). The decision asks "Would you like to begin deploying agents?". Only a person decides it, and only a person

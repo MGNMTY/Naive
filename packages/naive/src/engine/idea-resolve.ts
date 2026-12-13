@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// The first door (EE-271, docs/design/MAKERS_TARGET_BASELINE_GAP_2026-11-29.md section 8): the moment a person's idea
+// The first door (EE-271): the moment a person's idea
 // becomes a business is marked on the idea. A founder idea (founder-idea.schema.json) lives at the workspace level, at
 // people/<person-id>/ideas/<id>.json or founders/<handle>/ideas/<id>.json, and resolving it sets `resolved`: the
 // business's folder relative to the workspace, when, and who.
@@ -19,7 +19,7 @@
 // the line goes to the workspace's provenance.jsonl with the bytes in its blob store, beside the meta/provenance.jsonl
 // log that captures and renames append to.
 //
-// Seeding (plan item 9 of docs/design/IDEA_GENERATOR_2026-11-30.md, in part). When the idea has a profile beside it
+// Seeding (EE-279, in part). When the idea has a profile beside it
 // (people/<person-id>/ideas/<id>.profile.json, EE-279), each slot the person confirmed whose value has the same shape
 // in the business seeds it: industry and ambition go to venture.json's fields of the same name, which no route
 // serves, so they are written through writeRecordEffect in the person's name. A field the business already holds is

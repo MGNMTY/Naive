@@ -1,5 +1,4 @@
-// OpenShell sandbox policy for one digital worker (docs/design/AGENT_STACK_2026-12-01.md
-// section 6.4, build step 2). Pure: no files, no clock, no network. The command that reads
+// OpenShell sandbox policy for one digital worker. Pure: no files, no clock, no network. The command that reads
 // a venture and prints this is naive sandbox openshell in harness-sandbox.ts.
 //
 // The field names are OpenShell 0.1.11's sandbox policy schema
@@ -180,8 +179,8 @@ const VENTURE_ID = /^[a-z0-9-]+(?:\/[a-z0-9-]+)*$/;
 const HOST = /^[a-zA-Z0-9](?:[a-zA-Z0-9.-]*[a-zA-Z0-9])?$/;
 
 /** GET of the whole business, then the two API documents, then PUT on each write glob.
- *  Roles do not list the routes they read yet (gap 5 in
- *  docs/design/AGENT_STACK_2026-12-01.md section 7), so GET is the whole business. */
+ *  Roles do not list the routes they read yet (gap 5,
+ *  not built), so GET is the whole business. */
 function rulesFor(venture: string, writes: readonly string[]): { allow: Allow }[] {
   const reads: Allow[] = [
     { method: "GET", path: `/ventures/${venture}` },
@@ -358,7 +357,7 @@ function networkYaml(name: string, rule: NetworkPolicy): string[] {
       ? ep.rules.map((r) => `          - allow:\n              method: ${quote(r.allow.method)}${r.allow.tool ? `\n              tool:\n                any: [${r.allow.tool.any.map(quote).join(", ")}]` : ""}`)
       : ep.rules.map((r, i) => {
         const note = i === 0 && name === API_PROVIDER
-          ? "          # Roles do not list the routes they read yet (gap 5 in docs/design/AGENT_STACK_2026-12-01.md section 7), so GET covers the whole business.\n"
+          ? "          # Roles do not list the routes they read yet (gap 5, not built), so GET covers the whole business.\n"
           : "";
         return `${note}          - allow:\n              method: ${quote(r.allow.method)}\n              path: ${quote(r.allow.path)}`;
       });

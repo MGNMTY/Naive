@@ -1,5 +1,5 @@
-// Record generator for a research program (EE-099; autoresearch design, everything-ecosystem
-// docs/design/AUTORESEARCH_RECORDS_2026-11-06.md, "program.md per function"). A research program is prose a person
+// Record generator for a research program (EE-099; the autoresearch
+// records, see ../recipes/README.md). A research program is prose a person
 // owns, programs/<function>.md, so it has no schema and the draft is its text: the function's starter,
 // packages/naive/src/functions/<function>/templates/research-program.md. Only a person writes it, through the router
 // (mentura operations/research-program/<function> write --as person); an agent's write is refused before anything

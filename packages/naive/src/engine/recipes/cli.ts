@@ -1,5 +1,4 @@
-// naive recipes init, plan and check (everything-ecosystem docs/design/AUTORESEARCH_RECORDS_2026-11-06.md, "The
-// recipe" and "The eval plan", build plan items 9 and 5).
+// naive recipes init, plan and check (see README.md).
 //
 //   node packages/naive/src/engine/recipes/cli.ts <venture dir> init <pattern> --by <person> [--json]
 //   node packages/naive/src/engine/recipes/cli.ts <venture dir> plan <pattern> --by <person> [--weights uniform|cited] [--gap <duration>] [--min-gain <n>] [--json]

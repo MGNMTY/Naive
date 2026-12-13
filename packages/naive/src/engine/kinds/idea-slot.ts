@@ -1,4 +1,4 @@
-// One slot of an idea profile as a node kind (EE-279, EE-300; docs/design/IDEA_GENERATOR_2026-11-30.md, plan item 5).
+// One slot of an idea profile as a node kind (EE-279, EE-300).
 // A person says what they want to do in their own words, a model or an agent reads the idea generator's slots out of
 // what they said, and the person confirms them. Each of the ten slots of people/<person-id>/ideas/<id>.profile.json
 // (industry, offering, customer, problem, revenue, place, team, practice, resources, ambition) is its own node,

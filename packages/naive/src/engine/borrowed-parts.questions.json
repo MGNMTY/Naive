@@ -1,6 +1,6 @@
 {
   "site": "borrowed-parts",
-  "description": "Borrowed parts matched to original parts (EE-268, docs/design/MAKERS_TARGET_BASELINE_GAP_2026-11-29.md section 7a), asked by recommend in packages/naive/src/engine/borrowed-parts.ts in one request per empty slot of the business target: a Choice over the building blocks code short-listed for the slot, each with its summary, and none, and a companion Noul that no block fits, given the maker's accepted original parts. A confident pick becomes a candidate on an open decision, target-borrow-<slot>, and only a person adopts it. With no judge, no consent or no confident pick nothing is ranked and nothing is filed.",
+  "description": "Borrowed parts matched to original parts (EE-268), asked by recommend in packages/naive/src/engine/borrowed-parts.ts in one request per empty slot of the business target: a Choice over the building blocks code short-listed for the slot, each with its summary, and none, and a companion Noul that no block fits, given the maker's accepted original parts. A confident pick becomes a candidate on an open decision, target-borrow-<slot>, and only a person adopts it. With no judge, no consent or no confident pick nothing is ranked and nothing is filed.",
   "module": "packages/naive/src/engine/borrowed-parts.ts",
   "detector": "borrowed-parts",
   "line": { "yes": 0.7, "no": 0.3 },

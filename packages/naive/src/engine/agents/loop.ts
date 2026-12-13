@@ -1,5 +1,5 @@
-// Naive's own reasoning loop (the design "workflows as Effect programs", docs/design/WORKFLOWS_AS_EFFECT_PROGRAMS_2026-12-07.md,
-// section "A reasoning loop of our own"; the headless harness design of 2026-12-07, row 2, which is not in this
+// Naive's own reasoning loop (modelled in docs/design/models/workflows-as-effect/Reason.tla,
+// and the reasoning-loop node kind in ../kinds/reasoning-loop.ts; the headless harness design of 2026-12-07, row 2, which is not in this
 // repository). One Effect program that runs one step of a workflow by asking a model, taking each tool call to the
 // router and feeding the router's answer back, until the model's final output passes the step's output schema.
 //

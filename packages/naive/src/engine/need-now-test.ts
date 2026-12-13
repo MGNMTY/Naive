@@ -1,5 +1,5 @@
-// Tests need-now's ranking by the next unmet checkpoint (packages/naive/src/engine/need-now.ts, P8 of
-// docs/design/PHASES_SUBPHASES_BUILD_PLAN_2026-11-30.md): the pure derivation from a position, and one venture walked
+// Tests need-now's ranking by the next unmet checkpoint (packages/naive/src/engine/need-now.ts):
+// the pure derivation from a position, and one venture walked
 // from D1 to its gate, where what each checkpoint still needs comes first and every other row keeps the order the
 // priors file gave it. The priors themselves are tested in packages/naive/src/checks/test.ts.
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";

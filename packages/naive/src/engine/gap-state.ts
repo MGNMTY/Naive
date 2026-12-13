@@ -1,5 +1,5 @@
-// Reading a baseline against one part of a target architecture (EE-269,
-// docs/design/MAKERS_TARGET_BASELINE_GAP_2026-11-29.md section 5): what counts as a match, and the gap's decision as
+// Reading a baseline against one part of a target architecture (EE-269):
+// what counts as a match, and the gap's decision as
 // the machine reads it. Pure, so the gap engine (packages/naive/src/engine/gap.ts) and its tests read one rule.
 //
 //   compare("A cheap base.", "a cheap  base")                              // true

@@ -1,7 +1,7 @@
 // Says which records a venture needs now, which come soon, and which to hold back (EE-028), so a
 // builder works only on what matters at this moment instead of overbuilding.
 //
-// What the next unmet checkpoint needs comes first (P8 of docs/design/PHASES_SUBPHASES_BUILD_PLAN_2026-11-30.md).
+// What the next unmet checkpoint needs comes first.
 // The checkpoints standing in the way are positionOf's (packages/naive/src/engine/position.ts, P2), judged by the
 // EE-217 lock's own code, so nothing here re-derives one: each entry they still need is carried through as a
 // CheckpointNeed, with the workflows that would produce it and the capability ids the subphase's exit unlocks, so the

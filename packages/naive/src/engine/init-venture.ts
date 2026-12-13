@@ -54,7 +54,7 @@ const observed = boolFlag("observed") || modeName === "observed";
 const ventureMode: "observed" | "run" | null = observed ? "observed" : modeName === "run" ? "run" : null;
 // --layout structured (EE-086): knowledge/, meta/ and an org chart in venture.json. --layout src (EE-118
 // step 8): the template's src/<function>/ and public/, with each package folder under its function.
-// --layout hidden (the business folder, docs/design/PLUGIN_SETUP_AND_BUSINESS_FOLDER_2026-12-06.md section 4):
+// --layout hidden (the business folder, packages/naive/src/engine/migrations/hidden-layout.ts):
 // the whole store under .naive/, with AGENTS.md the only file a person sees. Without any of them, the flat layout.
 const layout = flag("layout") ?? "flat";
 if (!["flat", "structured", "src", "hidden"].includes(layout)) { console.error(`unknown layout ${layout}: flat, structured, src or hidden`); process.exit(2); }

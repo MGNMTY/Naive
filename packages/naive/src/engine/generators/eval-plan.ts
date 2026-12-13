@@ -1,5 +1,5 @@
-// Record generator for an eval plan (EE-099; autoresearch design, everything-ecosystem
-// docs/design/AUTORESEARCH_RECORDS_2026-11-06.md, "The eval plan"). A person gives the pattern, the windows' as-of
+// Record generator for an eval plan (EE-099; the autoresearch
+// records, see ../recipes/README.md). A person gives the pattern, the windows' as-of
 // points, the horizon, the read cut, the weights, min_gain and the budgets. The generator fills the version (1
 // unless given), the gap (the horizon unless given), the time it was made (now unless given) and the sha, the
 // address of every other field, and refuses a plan whose windows are not ordered and purged (windowProblems). The

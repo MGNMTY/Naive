@@ -1,5 +1,5 @@
 // Ties the Lean model of subphase position (packages/naive/lean/Naive/Subphases.lean) to the TypeScript
-// (position.ts), P3 of docs/design/PHASES_SUBPHASES_BUILD_PLAN_2026-11-30.md. It runs a fixed set of cases through
+// (position.ts). It runs a fixed set of cases through
 // the real `walk` and `unlockedBy` and writes each result as a Lean `example` proved by `decide`, so `lake build`
 // checks that the Lean model gives the same answer.
 //

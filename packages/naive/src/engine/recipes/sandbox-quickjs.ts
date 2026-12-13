@@ -1,7 +1,7 @@
 // The QuickJS realm: runs a batch of recipe calls in QuickJS compiled to WebAssembly, inside the sandbox child.
 // The child (sandbox-child.ts) imports this file by the URL the host puts in the job, under a read grant to this
-// file and the three QuickJS packages alone, so nothing else on disk is readable. Design: everything-ecosystem
-// docs/design/AUTORESEARCH_RECORDS_2026-11-06.md, "The sandbox (Naive)".
+// file and the three QuickJS packages alone, so nothing else on disk is readable. See
+// README.md.
 //
 // The recipe runs inside the wasm instance's linear memory. The realm is given no host function: values cross
 // only as strings set on the global object before the script runs and the one string the script returns. Each

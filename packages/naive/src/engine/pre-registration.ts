@@ -1,4 +1,4 @@
-// The freeze on a pre-registration (EE-220, docs/design/PRE_REGISTRATION_2026-11-26.md). Pure: no I/O, no model,
+// The freeze on a pre-registration (EE-220). Pure: no I/O, no model,
 // no clock. The router calls it on every write of the type (packages/naive/src/router/pre-registration.ts), the
 // command calls it before it registers one (packages/naive/src/router/orchestration/pre-registration.ts) and the
 // check calls it against the version in the blob store (packages/naive/src/checks/check-pre-registration.ts), so one

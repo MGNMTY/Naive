@@ -1,5 +1,5 @@
-// Knobs: finding a recipe's knobs in its source, stepping one, and writing the step back (everything-ecosystem
-// docs/design/AUTORESEARCH_RECORDS_2026-11-06.md, "With no model (graft: knob search)", build plan item 10). Pure: no
+// Knobs: finding a recipe's knobs in its source, stepping one, and writing the step back (knob search,
+// with no model). Pure: no
 // I/O and no sandbox. The search that writes each step through the router is router/orchestration/recipe-search.ts.
 //
 //   knobsIn(source)                 the `export const knobs = { ... }` literal: each knob's name, value and where it sits

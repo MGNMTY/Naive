@@ -1,4 +1,4 @@
-// Offline sync between a working copy and a business store (EE-178, docs/design/OFFLINE_SYNC_2026-11-25.md).
+// Offline sync between a working copy and a business store (EE-178, modelled in docs/design/models/sync/).
 // A working copy is a folder of a business's records as files; a business store is the same business kept by a
 // host. A founder who worked for days with no network runs `naive sync pull` and `naive sync push`, and the two
 // copies come back together with nothing lost.
@@ -793,7 +793,7 @@ export const push = Effect.fnUntraced(function* (dir: string, o: Options = {}): 
       }
       // The point the kind leaves is the one this copy writes. The host's point is its head before this push, which
       // may sit above a write another copy pushed since this copy's last pull; taking it would make the next pull
-      // skip that write for good (the shortest bug path of the sync model, docs/design/OFFLINE_SYNC_2026-11-25.md).
+      // skip that write for good (the shortest bug path of the sync model, docs/design/models/sync/).
       // The kind is told the host's answer as it came, and its reduce keeps the point. The next pull brings this
       // push's own records back, and they merge to nothing.
       const kept = yield* ask({ s: "pushing", point: linked.point }, "push-accepted", "sync", { before: linked.point, after: reply.point, conflicts: open });

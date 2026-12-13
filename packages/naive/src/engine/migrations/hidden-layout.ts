@@ -1,5 +1,4 @@
-// Moves a venture onto the hidden layout (docs/design/PLUGIN_SETUP_AND_BUSINESS_FOLDER_2026-12-06.md section 4,
-// shape B): the whole store goes under .naive/, so the folder a person opens holds the rules for agents and
+// Moves a venture onto the hidden layout: the whole store goes under .naive/, so the folder a person opens holds the rules for agents and
 // nothing else. Only the files move: every record keeps its logical path (foundation/problem.json stays
 // foundation/problem.json to the router, the provenance log and every citation), because
 // packages/naive/src/core/venture-paths.ts resolves it under .naive/ once the venture record says the layout is

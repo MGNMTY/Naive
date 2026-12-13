@@ -1,5 +1,4 @@
-// OpenShell policy proposals as Naive decisions (docs/design/AGENT_STACK_2026-12-01.md
-// section 6.5, build step 4). Pure: no files, no clock, no network. The bridge in
+// OpenShell policy proposals as Naive decisions. Pure: no files, no clock, no network. The bridge in
 // openshell-bridge.ts reads the pending rules, files the decisions and applies a person's answer.
 //
 //   proposalClass(target, connections)   the decision class for one blocked request

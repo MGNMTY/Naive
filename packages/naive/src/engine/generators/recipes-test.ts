@@ -1,5 +1,5 @@
-// The autoresearch record types (autoresearch design, build plan item 3; everything-ecosystem
-// docs/design/AUTORESEARCH_RECORDS_2026-11-06.md): the recipe, the eval plan, the experiment log, the receptions and
+// The autoresearch record types (see
+// ../recipes/README.md): the recipe, the eval plan, the experiment log, the receptions and
 // settles on projected types. The examples validate and agree with each other (the example recipe renders the example
 // record in the sandbox, its sha is the one the log and the receptions name, the log's chain holds, the plan's sha is
 // its address), the schemas refuse what the design forbids, the data model gives each path its kind, and each

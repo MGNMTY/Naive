@@ -1,4 +1,4 @@
-// The state, quality and effects of an element (EE-190, step 7 of docs/design/HOOKS_AND_LOOPS_2026-11-26.md). An
+// The state, quality and effects of an element (EE-190). An
 // element is a node of the element graph (element-graph.ts, EE-188): a function or an APQC process group, process or
 // activity that a workflow reaches. Everything here is pure and total, with no I/O: the statechart (`transition`), the
 // capability level from evidence (`levelOf`), and propagation over the feeds edges (`propagate`, `whatIf`).

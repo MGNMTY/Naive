@@ -1,4 +1,4 @@
-// The weekly reviews' judge sites (EE-263, docs/design/JEV_IN_NAIVE_2026-11-28.md "Weekly reviews"): the judge halves
+// The weekly reviews' judge sites (EE-263): the judge halves
 // of six workflow steps that the observed runner asks through the judge seam (packages/naive/src/engine/step-judge.ts
 // looks each up in SITES by its question file's site). Each site's code looks first: it gathers the records to judge,
 // settles the step by a rule when there are none, and keeps every count, date and set difference in code.

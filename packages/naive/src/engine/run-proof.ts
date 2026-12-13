@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Proof of work for function workflow runs (EE-227, docs/design/PROVING_WORK_2026-11-27.md). An agent's word that it
+// Proof of work for function workflow runs (EE-227). An agent's word that it
 // finished a step is not evidence. A run carries a package, one result per step of its workflow, and this module
 // checks each result against what the venture itself recorded: the provenance log (packages/naive/src/core/provenance.ts,
 // hash-chained) and the blob store (packages/naive/src/core/blobs.ts). Nothing here trusts the run's own words except

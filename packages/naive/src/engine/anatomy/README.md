@@ -4,7 +4,7 @@ Up: [engine](../README.md)
 
 ## What this is
 
-Cells, grade, count and the per-function roll-up for the element anatomy (EE-302, [the design](../../../../../docs/design/ELEMENT_ANATOMY_2026-12-04.md)). A cell is one part of one element on one layer, the framework or a business. `cellOf` decides the state from the profile rule and the members. `frameworkCells` is the one member source for the framework. The members are the element's neighbours on the element graph, along the edges [`anatomy-parts.json`](../../functions/anatomy-parts.json) names. `function-cells.ts` rolls those cells from the task through the activity to the category. `business.ts` reads the business layer from the venture's records and grades it with the same `cellOf`.
+Cells, grade, count and the per-function roll-up for the element anatomy (EE-302). A cell is one part of one element on one layer, the framework or a business. `cellOf` decides the state from the profile rule and the members. `frameworkCells` is the one member source for the framework. The members are the element's neighbours on the element graph, along the edges [`anatomy-parts.json`](../../functions/anatomy-parts.json) names. `function-cells.ts` rolls those cells from the task through the activity to the category. `business.ts` reads the business layer from the venture's records and grades it with the same `cellOf`.
 
 `STATE_ORDER` in [`cells.ts`](./cells.ts) is the order of the applicable states, lowest first: absent, declared, built, verified. `not-applicable` sits outside that order.
 

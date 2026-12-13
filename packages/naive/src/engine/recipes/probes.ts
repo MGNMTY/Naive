@@ -1,6 +1,6 @@
 // Probes: surfacing a deterministic share of noise anyway, so a recipe can be scored on signals the current one never
-// surfaced (everything-ecosystem docs/design/AUTORESEARCH_RECORDS_2026-11-06.md, "Noise stored beside the record",
-// optional probes, build plan item 10). Pure: no I/O but reading naive.config.json in probeRate.
+// surfaced (see README.md).
+// Pure: no I/O but reading naive.config.json in probeRate.
 //
 //   probeRate(dir)                          research.probe_rate in naive.config.json, 0 when unset (probes cost attention)
 //   probed(consumer, signal, rate)          whether this consumer probes this signal: a draw from sha256, below the rate

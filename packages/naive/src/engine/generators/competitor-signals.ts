@@ -1,5 +1,5 @@
-// Record generator for what signals say about a competitor (EE-099; signal library design, everything-ecosystem
-// docs/design/SIGNAL_LIBRARY_2026-11-06.md). Only the signal projector writes competitors/<id>/signals.json
+// Record generator for what signals say about a competitor (EE-099; the signal library,
+// see ../signals/README.md). Only the signal projector writes competitors/<id>/signals.json
 // (writer projection in the data model), so the generator asks a person nothing: it drafts the record the projector
 // starts from, for one competitor and the time of its first salient signal. Folding signals into it is the pure
 // render, a later build item.

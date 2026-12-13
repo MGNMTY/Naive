@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Borrowed parts matched to original parts (EE-268, docs/design/MAKERS_TARGET_BASELINE_GAP_2026-11-29.md section 7a).
+// Borrowed parts matched to original parts (EE-268).
 // A maker may leave a slot of the business target empty while they make the thing. For each empty slot this module
 // recommends building blocks from the pattern library (packages/naive/library/patterns/) that fit the parts the maker
 // made up, and files them as candidates on an open decision. It adopts nothing: only a person adopts a block, by

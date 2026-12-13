@@ -1,5 +1,5 @@
-// Record generator for a spend register line (EE-099; docs/design/LEAD_AGENTS_2026-11-08.md, "The spend register and
-// the access matrix"). The agent asks for the vendor, what it is for, the amount, currency and cadence, the paying
+// Record generator for a spend register line (EE-099).
+// The agent asks for the vendor, what it is for, the amount, currency and cadence, the paying
 // account by its money record id and the function that uses it. The generator derives the id from the vendor unless
 // one is given, starts the status at active, and gives a one-time charge no renewal date. It never takes a card or
 // account number: the account is a money record id. The draft goes to the write chain for finance/spend/<id>.json,

@@ -1,4 +1,4 @@
-// Digital workers (EE-235, step 7 of docs/design/ROLES_AS_AGENTS_2026-11-28.md). A running agent is a digital worker:
+// Digital workers (EE-235). A running agent is a digital worker:
 // one role from the role library, or a venture's own role, deployed with a sponsor, a level, a write reach and a
 // status, recorded at <venture>/operations/workers/<id>.json (route operations/workers/[id]). Never an employee.
 //
@@ -562,7 +562,7 @@ export const move = Effect.fn("move")(function* (dir: string, id: string, input:
   const stored = yield* store(dir, plan.record, by, by !== "" && isPerson(dir, by), `${id}: ${rec.status} to ${plan.record.status} (${input.event} by ${by})`, read.base);
   // An ended worker's tokens are revoked as it ends, so none outlives it even if its record is later rewritten.
   if (stored.status === "ended") yield* Effect.sync(() => revokeTokens(dir, { worker: id }, by || "naive-workers", input.at ? stamp(input.at) : undefined));
-  // So are its signing keys (docs/design/SIGNED_IDENTITY_2026-12-08.md): an ended worker signs nothing again.
+  // So are its signing keys (the model in docs/design/models/identity/): an ended worker signs nothing again.
   if (stored.status === "ended") yield* revokeWorkerKeys(dir, id, by || "naive-workers", input.at ? stamp(input.at) : stamp());
   return stored;
 });

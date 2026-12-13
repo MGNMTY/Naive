@@ -1,5 +1,5 @@
-// The signal library's record types (signal library design, build item 2; everything-ecosystem
-// docs/design/SIGNAL_LIBRARY_2026-11-06.md): the examples validate, a signal's id is the address of its content, the
+// The signal library's record types (see
+// ../signals/README.md): the examples validate, a signal's id is the address of its content, the
 // schemas refuse what the design forbids, and each generator drafts a record that passes its schema.
 //   node packages/naive/src/engine/generators/signals-test.ts
 import { readFileSync, readdirSync, statSync } from "node:fs";

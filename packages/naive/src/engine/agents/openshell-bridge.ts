@@ -1,4 +1,4 @@
-// The OpenShell bridge (docs/design/AGENT_STACK_2026-12-01.md sections 6.4, 6.5 and 6.6, build step 3).
+// The OpenShell bridge (modelled in docs/design/models/hosted-worker/).
 // The bridge is the only new component. It reads a worker's status changes from provenance, maps each one
 // with sandboxActions, and drives the agent host hook. OpenShell is one implementation of that hook.
 // Naive names no vendor in the hook.

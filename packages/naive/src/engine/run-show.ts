@@ -1,4 +1,4 @@
-// `naive runs show <run>` (EE-227, build item 9 of docs/design/WORKFLOWS_AS_EFFECT_PROGRAMS_2026-12-07.md): one
+// `naive runs show <run>` (EE-227): one
 // run, shown three ways.
 //
 //   1. The workflow-run kind's chart, as mermaid from its own table (engine/kinds/workflow-run.ts), with the state
