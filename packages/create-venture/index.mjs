@@ -14,7 +14,7 @@
 //                      [--door <door>] [--account <id>] [--observed] [--mode observed|run]
 //                      [--layout structured|flat|hidden]
 //
-// --layout hidden is the business folder (docs/design/PLUGIN_SETUP_AND_BUSINESS_FOLDER_2026-12-06.md section 4): the
+// --layout hidden is the business folder (its paths are packages/naive/src/core/venture-paths.ts): the
 // whole store under .naive/, and at the top only what a person reads, one folder per function with the rules its
 // agents follow. So it gets no src/ and no .vscode/, and its .gitignore does not ignore the store. It still gets a
 // package.json and an install, because npm and npx read a project's manifest and its bins only at the project's
@@ -243,7 +243,7 @@ const given = opt("phase") || opt("layers") || opt("legal-form") || opt("dump");
 if (given) answers = { phase: opt("phase") ?? "discovery", layers: opt("layers") ?? null, legalForm: opt("legal-form") ?? null, dump: opt("dump") ?? null };
 else if (interactive) answers.phase = await choose("Which phase is the venture in?", PHASES, prefs?.phase ?? "discovery");
 // The layout (EE-086): structured (knowledge/, meta/, the org chart in venture.json) unless --layout flat.
-// hidden is the business folder (docs/design/PLUGIN_SETUP_AND_BUSINESS_FOLDER_2026-12-06.md section 4): the whole
+// hidden is the business folder (its paths are packages/naive/src/core/venture-paths.ts): the whole
 // store under .naive/, with the rules the founder's agents read the only files they see.
 const layout = opt("layout") ?? "structured";
 if (!["flat", "structured", "hidden"].includes(layout)) fail(`unknown layout ${layout}: structured, flat or hidden`);
@@ -426,7 +426,7 @@ writeFileSync(join(dir, ".gitignore"), ventureIgnore(layout));
 // Venture programs (EE-161): one example program and one example done-criterion, run on the venture runtime with
 // `naive run src/naive/hello.ts` and named by a handoff criterion with `runs: "effect"`. A plain async function works too.
 //
-// The hidden layout gets neither (docs/design/PLUGIN_SETUP_AND_BUSINESS_FOLDER_2026-12-06.md section 4). The folder a
+// The hidden layout gets neither. The folder a
 // person opens there is the business, in plain words, and `src/` is the first thing Torian named as machinery a person
 // should not have to see. An example is only worth writing where a reader will find it, and on that layout the two
 // places a business keeps code are `codebase/` and `repo/`, both of which stay visible and hold nothing until the
@@ -468,7 +468,7 @@ for (const [file, text] of Object.entries(programs)) {
 //
 // Not on the hidden layout. The file's whole job is to help somebody hand-edit a record file, and that layout's own
 // setup forbids exactly that: the rules installer writes `Edit(/.naive/**)` into the deny list and `.naive/` into the
-// sandbox's denyWrite (section 5.2 rule 2, packages/naive/src/interfaces/rules.ts), and the rules say to write
+// sandbox's denyWrite (packages/naive/src/interfaces/rules.ts), and the rules say to write
 // through the router instead. Offering completion for an edit the same install refuses would be two answers to one
 // question. A record is read and written through the naive MCP server or the `naive` command there.
 if (layout !== "hidden") {

@@ -1,5 +1,5 @@
 /-
-  Signal library (everything-ecosystem docs/design/SIGNAL_LIBRARY_2026-11-06.md). A signal is an immutable, dated,
+  Signal library. A signal is an immutable, dated,
   rated statement that something happened outside the venture, an element of one signal type. A listener joins a
   signal type to one consumer and carries that consumer's criterion. When a listener hears a signal, the reception
   is salient when the criterion holds and noise when it fails. Noise is the outcome of one signal at one listener,

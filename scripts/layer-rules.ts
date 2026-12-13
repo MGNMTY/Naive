@@ -1,4 +1,4 @@
-// The layer rules (docs/design/TOP_DOWN_REORGANIZATION_2026-11-30.md, R1).
+// The layer rules.
 //
 //   node scripts/layer-rules.ts            check, exit 1 on a broken rule
 //   node scripts/layer-rules.ts --report   print the wrong-way imports by layer pair, then each one

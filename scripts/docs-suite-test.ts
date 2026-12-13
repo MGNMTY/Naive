@@ -22,20 +22,19 @@ t("a source file is not docs", !isDocsPath("packages/naive/src/engine/loop.ts"))
 t("a workflow is not docs", !isDocsPath(".github/workflows/test.yml"));
 t("a decision record is docs", isDocsPath("docs/decisions/EE-300.json"));
 t("the debt ledger is docs", isDocsPath("docs/debt/not-built/abc.json"));
-t("a design doc is docs", isDocsPath("docs/design/INDUSTRIAL_STACK_2026-12-06.md"));
+t("a design doc is docs", isDocsPath("docs/design/SCAFFOLD_1_1_1_2026-12-12.md"));
 t("a readme is docs", isDocsPath("packages/naive/src/engine/README.md"));
 t("the generated routes page is not docs", !isDocsPath("docs/reference/ROUTES.md"));
-t("the generated layer page is not docs", !isDocsPath("docs/design/LAYERS_AND_KITS_2026-10-27.md"));
 t("the site is not docs", !isDocsPath("site/content/marketing/index.mdx"));
 
-const industrial = [
-  "docs/design/INDUSTRIAL_STACK_2026-12-06.md",
-  "docs/design/INDUSTRIAL_STACK_PLAN_2026-12-06.md",
+const designOnly = [
+  "docs/design/SCAFFOLD_1_1_1_2026-12-12.md",
+  "docs/design/CHART_OF_ACCOUNTS_2026-12-03.md",
   "docs/design/README.md",
 ];
-t("a design-only change skips the suite", gateFor(industrial, [], "").docsOnly);
-t("a design-only change does not build the site", !gateFor(industrial, [], "").site);
-t("run-ci forces the suite", !gateFor(industrial, ["run-ci"], "").docsOnly);
+t("a design-only change skips the suite", gateFor(designOnly, [], "").docsOnly);
+t("a design-only change does not build the site", !gateFor(designOnly, [], "").site);
+t("run-ci forces the suite", !gateFor(designOnly, ["run-ci"], "").docsOnly);
 t("a person's docs-only label skips the suite", gateFor(["packages/naive/src/engine/loop.ts"], ["docs-only"], "tchjhnsn").docsOnly);
 t("the bot's docs-only label does not hide a code change", !gateFor(["packages/naive/src/engine/loop.ts"], ["docs-only"], DOCS_LABEL_BOT).docsOnly);
 t("the bot label is removed once code lands", gateFor(["packages/naive/src/engine/loop.ts"], ["docs-only"], DOCS_LABEL_BOT).label === "code");

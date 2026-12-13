@@ -1,6 +1,5 @@
 /-
-  Subphases (P3 of docs/design/PHASES_SUBPHASES_BUILD_PLAN_2026-11-30.md, after the design in
-  docs/design/PHASES_SUBPHASES_AND_PLAYBOOKS_2026-11-30.md). Where a business is inside a phase. This file models the
+  Subphases. Where a business is inside a phase. This file models the
   pure part of `packages/naive/src/engine/position.ts` and proves its properties for every phase module, every
   verdict map and every split of the walk, not a sample.
 

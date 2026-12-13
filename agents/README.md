@@ -57,5 +57,5 @@ flowchart LR
 
 ## Not built
 
-- Running these roles as digital workers on Naive's own records, and a staffing gate for Naive (steps 7 and 8 of `docs/design/ROLES_AS_AGENTS_2026-11-28.md`).
+- Running these roles as digital workers on Naive's own records, and a staffing gate for Naive (EE-235 and EE-236).
 - An O*NET occupation for the product manager, the release manager and the instruction steward: none in O*NET 31.0 fits closely enough.

@@ -1,5 +1,5 @@
 /-
-  Autoresearch over venture records (everything-ecosystem docs/design/AUTORESEARCH_RECORDS_2026-11-06.md). A recipe
+  Autoresearch over venture records. A recipe
   is the code that makes every record at one route pattern from the signals and facts known as of a time. An
   experiment is one write of a recipe, scored inside the router against a frozen eval plan, and kept or discarded.
   The terms experiment, kept-experiment, discarded-experiment, eval-plan and settled-record

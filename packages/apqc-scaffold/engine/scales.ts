@@ -1,5 +1,5 @@
 // Rating scales of the industry cells (answer 5, Torian, Dec 12, 2026). Adopted from
-// docs/design/VENTURE_ANATOMY_MATRIX_2026-11-22.md lines 60-66. Each level has a one-line description.
+// the Venture Anatomy Matrix's rating scales (EE-157). Each level has a one-line description.
 // C20 checks that every industry and industry-regulation cell uses exactly one of these scales.
 export type ScaleLevel = { readonly level: string; readonly description: string }
 export type Scale =

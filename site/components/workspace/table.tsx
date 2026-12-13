@@ -1,7 +1,7 @@
 "use client";
 
-// A function's records as data tables, read through Naive's local HTTP API (docs/design/
-// WORKSPACE_KNOWLEDGE_REPOSITORIES_2026-11-30.md, step 3). The columns come from the record type's schema
+// A function's records as data tables, read through Naive's local HTTP API (its tables are
+// packages/naive/src/records/tables.ts). The columns come from the record type's schema
 // (GET /types/<type>/schema) and the rows from the collection (GET /ventures/<venture>/<route>/rows), so no
 // table here is designed by hand. The site proxies /naive-api to the API when NAIVE_API_URL is set.
 

@@ -190,7 +190,7 @@ t("structured layout: the org chart in venture.json names each function's owner,
   ok(r.status === 0, r.stdout);
 });
 
-// The business folder (docs/design/PLUGIN_SETUP_AND_BUSINESS_FOLDER_2026-12-06.md section 4): at the top only what a
+// The business folder (its paths are packages/naive/src/core/venture-paths.ts): at the top only what a
 // person reads. Torian named `src/` and the config files as machinery a person should not have to see, so the
 // generator writes neither there, nor the editor settings whose only use is hand-editing a record the same setup
 // denies. The manifest stays, because npm and npx read a project's manifest and its installed bins only at the root.
