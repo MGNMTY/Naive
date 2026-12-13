@@ -1,4 +1,4 @@
-// Naive's judge questions as Effect decisions (EE-252 on effect/ai, Effect 4.1.5). Pure: no model, no network, no
+// Naive's judge questions as Effect decisions (EE-252 on effect/ai, Effect 4.2.1). Pure: no model, no network, no
 // files. The judge protocol (packages/naive/src/core/judge-protocol.ts) and Effect's Decision module say the same four
 // things in different words, so this module is the one place that translates between them, both ways:
 //

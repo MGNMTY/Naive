@@ -3,7 +3,7 @@
 // and tsc checks the value. The table of names and places is in ../conventions.ts (RESERVED_CODE_FILES).
 import { Effect, Layer, Schedule, Schema } from "effect"
 import type { Resource } from "@effect/opentelemetry"
-import type { SpanExporter } from "@opentelemetry/sdk-trace-base"
+import type { SpanExporter } from "@opentelemetry/sdk-trace"
 import type { Scope, Undefined } from "../model.ts"
 import type { ReportSkill } from "../report-skills/competitor-landscape.ts"
 import { emptyOf, instanceSchema, storedOf } from "./schema.ts"

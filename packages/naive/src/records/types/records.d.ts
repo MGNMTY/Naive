@@ -1553,7 +1553,7 @@ export type ConfigurationItem = {
   kind: "application" | "dependency" | "device" | "environment" | "data-store" | "domain" | "account" | "network";
   /** The version in use, as the supplier names it */
   version?: string;
-  /** The package URL of a dependency, such as pkg:npm/effect@4.1.5 (SPDX external reference) */
+  /** The package URL of a dependency, such as pkg:npm/effect@4.2.1 (SPDX external reference) */
   purl?: string;
   /** The licence it is offered under, as an SPDX license expression */
   license?: string;

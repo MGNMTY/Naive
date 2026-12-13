@@ -1,4 +1,4 @@
-// Naive's judge as a DecisionModel (EE-252 on effect/ai, Effect 4.1.5). A judge site declares what it wants to know as
+// Naive's judge as a DecisionModel (EE-252 on effect/ai, Effect 4.2.1). A judge site declares what it wants to know as
 // a Decision definition and asks for it with `yield* DecisionModel.decide(definition, { input })`; the provider under
 // that call is Naive's own judge seam (judge() in packages/naive/src/engine/caching.ts), so Jev stays the one provider
 // and the detector lines, the consent rule, the judgment cache and the answer log stay Naive's.

@@ -2,9 +2,11 @@ import { afterAll, assert, describe, it } from "@effect/vitest"
 import {
   Brand,
   Cause,
+  Chunk,
   type Codegen,
   Exit,
   HashMap,
+  HashSet,
   JsonSchema,
   Option,
   Redacted,
@@ -455,6 +457,20 @@ describe("Codegen.Module.addSchemas", { concurrent: false }, () => {
       accepts: [HashMap.empty(), HashMap.make(["a", 1])],
       rejects: [HashMap.make(["a", "b"]), {}]
     })
+    example("HashSet", Schema.HashSet(Schema.String), "HashSet.HashSet<string>", {
+      accepts: [HashSet.make("a")],
+      rejects: [HashSet.make(1)]
+    })
+    it("Chunk", async () => {
+      const schema = Schema.Chunk(Schema.String)
+      const source = generate(schema).print()
+      register("Chunk", source, ["Chunk.Chunk<string>"])
+      await withGeneratedModule<{ TestRoot0: typeof schema }>(source, ({ TestRoot0 }) => {
+        const decoded = Schema.decodeUnknownSync(TestRoot0)(Chunk.make("a"))
+        assert.deepStrictEqual(Chunk.toArray(decoded), ["a"])
+        assert.isFalse(Schema.is(TestRoot0)(Chunk.make(1)))
+      })
+    })
   })
 
   describe("templates", () => {
@@ -669,22 +685,16 @@ describe("Codegen.Module.addSchemas", { concurrent: false }, () => {
       })
     })
 
-    for (const identifier of ["ID", "hello", "Abc", "Schema", "1a", "0", "a-b", "café", "🤖", "", "__proto__"]) {
-      example("identifier " + identifier, Schema.String.annotate({ identifier }), "string", {
-        accepts: ["a"],
-        rejects: [1]
-      })
-    }
-
     it("keeps colliding sanitized identifiers distinct", async () => {
-      const schemas = ["a-b", "a_b", "A_b", "Schema"].map((identifier, i) => Schema.Literal(i).annotate({ identifier }))
+      const names = ["a-b", "a_b", "A_b", "Schema", ""]
+      const schemas = names.map((identifier, i) => Schema.Literal(i).annotate({ identifier }))
       const document = generate(schemas[0], ...schemas.slice(1))
       assert.lengthOf(referenceNames(document), schemas.length)
       const source = document.print()
-      register("colliding identifiers", source, ["0", "1", "2", "3"])
+      register("colliding identifiers", source, ["0", "1", "2", "3", "4"])
       await withGeneratedModule<Generated>(source, (module) => {
         for (let i = 0; i < schemas.length; i++) {
-          assertSamples(module["TestRoot" + i], { accepts: [i], rejects: [(i + 1) % 4] })
+          assertSamples(module["TestRoot" + i], { accepts: [i], rejects: [(i + 1) % schemas.length] })
         }
       })
     })

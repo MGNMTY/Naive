@@ -355,7 +355,7 @@ flowchart LR
 - Durable work is a choice of engine, not a dependency. `packages/naive/src/core/effect/durable.ts` runs on memory by default, on SQLite under the venture's own folder, or on the host's SQL client from the `sql` hook, so Naive depends on no database driver.
 - Offline sync rests on the same split (EE-178). `packages/naive/src/engine/sync.ts` keeps the sync point, each record's base version and its base content hash in the working copy's own `.naive/sync.json`, reads each base copy from the blob store, merges base, local and store, files each same-field conflict as an open decision, and moves the sync point last, so a pull that stopped halfway runs again and ends in the same place. `syncable(path)` is the one filter both directions use, and it passes only a JSON record the data model owns that a record route takes writes for, so a host cannot push a path into a working copy that the copy would never send. Naive names no vendor. The host is a flag or `sync.host` in `naive.config.json`, and the token lives in the operating system's keychain, never in the business folder.
 
-The dependency this view rests on is Effect, pinned exactly at 4.1.5 as a peer dependency and a dev dependency, with its source vendored read-only at `repos/effect` at the same tag. `node scripts/vendored.ts` fails when the pin and the vendored copy differ.
+The dependency this view rests on is Effect, pinned exactly at 4.2.1 as a peer dependency and a dev dependency, with its source vendored read-only at `repos/effect` at the same tag. `node scripts/vendored.ts` fails when the pin and the vendored copy differ.
 
 ## Correspondences and how to check this description
 
