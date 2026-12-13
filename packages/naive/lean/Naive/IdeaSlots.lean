@@ -1,17 +1,17 @@
 /-
-  Idea slots (EE-279, EE-300; docs/design/IDEA_GENERATOR_2026-11-30.md, plan item 5). A slot of an idea profile is a
+  Idea slots (EE-279, EE-300). A slot of an idea profile is a
   reading of what a person said about their idea: empty, unconfirmed or confirmed.
 
   The slot is a node kind of the venture graph, so its machine is the one machine every kind runs
   (`Naive/Graph/Machine.lean`) and its table is generated from the TypeScript kind
   (`packages/naive/src/engine/kinds/idea-slot.ts`) into `Naive/Generated/GraphTables.lean`, with every case of its
-  `step` into `Naive/Generated/GraphCases.lean`. This file holds no machine of its own: it keeps the two properties
-  the design names for plan item 5, as decided facts of the table and corollaries of the generic theorems.
+  `step` into `Naive/Generated/GraphCases.lean`. This file holds no machine of its own: it keeps the slot's two
+  properties, as decided facts of the table and corollaries of the generic theorems.
 
   Proved here: only a person confirms a slot, as a fact of the table (`only_person_confirms`) and as the refusal an
   agent or a system meets on confirm and set (`agent_never_confirms`); and a reading never overwrites a confirmed slot,
   as a fact of the table (`reading_never_overwrites_confirmed`) and as the refusal every actor meets, a person included
-  (`reading_over_confirmed_refused`). The design's "implied never overwrites picked" is the second.
+  (`reading_over_confirmed_refused`).
 
   Core Lean only, no Mathlib, and no `Concept` definition.
 -/

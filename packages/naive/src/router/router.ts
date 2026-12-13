@@ -991,8 +991,8 @@ const writeRecordInner = Effect.fnUntraced(function* ({ dir, r, route, requested
   return { ok: true, result: { ...briefOut, written: held2 ? held2.written : file, draft, gate: gate?.class ?? null, provenance: entry.hash, note: draft ? (gate?.drafts ? `${r.record} is a ${gate.class} decision (${gate.level}, owner ${gate.owner}): written as a draft for a person to accept` : held ? `decision ${held.id} ${held.why}: written as a draft for a person to accept` : configured ? configured.why : commitsVersion ? "only a person commits what a version ships: written as a draft for a person to accept" : recordHeld ? `only a person moves a ${r.record} that way: written as a draft for a person to accept` : "only a person settles a decision: written as a draft for a person to accept") : "written", ...(held ? { held_by: held.id } : {}), ...(configured ? { gate_rule: configured.rule, ...(configured.owner ? { owner: configured.owner } : {}) } : {}), ...(held2?.variants ? { variant: held2.variant, variants: held2.variants, decision: held2.decision } : {}), ...attributesOut, ...(detector ? { detector } : {}), ...(checked ? { write_check: checked.check } : {}) }, ...deprecated };
 });
 
-// A write of prose or Markdown, whole: a research program (writer person in the data model, programs/<function>.md;
-// autoresearch design, everything-ecosystem docs/design/AUTORESEARCH_RECORDS_2026-11-06.md), whose agents ownerOfWrite
+// A write of prose or Markdown, whole: a research program (writer person in the data model, programs/<function>.md),
+// whose agents ownerOfWrite
 // has already refused, or a public variant (marketing/content/<page>/<item>, EE-064) an agent writes. The input is the
 // whole text, as { text } or a string. It is kept only in the venture's own folder and meets the venture's gate: a
 // refusal stops it, and a person is never held. An agent's write is held as a draft for a person to accept when the

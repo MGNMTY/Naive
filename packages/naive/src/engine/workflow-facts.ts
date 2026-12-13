@@ -1,5 +1,5 @@
-// The facts a workflow step's code body or `consider` test reads about one business
-// (docs/design/WORKFLOWS_AS_EFFECT_PROGRAMS_2026-12-07.md). A body and a test are given a StepContext and nothing
+// The facts a workflow step's code body or `consider` test reads about one business.
+// A body and a test are given a StepContext and nothing
 // else, so each one reads the business itself; these are the readers they share, written once here rather than
 // copied into every workflow module.
 //

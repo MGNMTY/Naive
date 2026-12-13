@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// The pure rules over bets (EE-221, docs/design/BETS_2026-11-26.md): the fixed sentence form per kind, which parts
+// The pure rules over bets (EE-221): the fixed sentence form per kind, which parts
 // of a claim are missing, the lifecycle, the two lines that cannot both hold, and the Brier score. No I/O, no
 // venture, no clock: every answer here is a function of its arguments.
 //

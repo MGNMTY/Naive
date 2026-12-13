@@ -1,4 +1,4 @@
-// Provider profiles from a venture's connections (EE-304, docs/design/AGENT_STACK_2026-12-01.md section 6.4).
+// Provider profiles from a venture's connections (EE-304).
 //
 // providerProfiles is pure: no I/O, no clock and no model. It reads the capability cluster catalog once, at load,
 // for which functions a cluster names. A connection is owned by a function when that function is one of them.

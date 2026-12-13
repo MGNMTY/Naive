@@ -1,5 +1,5 @@
-// Record generator for a recipe (EE-099; autoresearch design, everything-ecosystem
-// docs/design/AUTORESEARCH_RECORDS_2026-11-06.md, "The recipe"). A recipe is TypeScript source, so the draft is the
+// Record generator for a recipe (EE-099; the autoresearch
+// records, see ../recipes/README.md). A recipe is TypeScript source, so the draft is the
 // text of <pattern>.recipe.ts. The person or agent gives the route pattern, the signal type ranges and facts it
 // hears, and its knobs; the generator writes a recipe that renders no record yet (every heard signal is noise), checks
 // hears and knobs against packages/naive/src/records/recipe.schema.json and lints the source with the sandbox's lint

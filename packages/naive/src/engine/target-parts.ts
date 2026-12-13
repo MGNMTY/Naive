@@ -1,5 +1,5 @@
-// The pure rules of a target architecture's parts (EE-266, docs/design/MAKERS_TARGET_BASELINE_GAP_2026-11-29.md
-// sections 1, 2, 4 and 7). A part is accepted when it carries accepted_by and accepted_at, and only a person accepts
+// The pure rules of a target architecture's parts (EE-266).
+// A part is accepted when it carries accepted_by and accepted_at, and only a person accepts
 // one. Two doors apply these rules:
 //
 //   - the target-part kind (packages/naive/src/engine/kinds/target-part.ts) is admitted at the one door

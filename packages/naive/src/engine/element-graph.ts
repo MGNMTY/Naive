@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// The element graph (EE-188, step 6 of docs/design/HOOKS_AND_LOOPS_2026-11-26.md). An element is one node of APQC's
+// The element graph (EE-188). An element is one node of APQC's
 // Process Classification Framework as Naive carries it (packages/naive/src/functions/pcf.json): a category (level 1,
 // which Naive calls a function), a process group, a process, an activity or a task. A catalog activity
 // (packages/naive/src/functions/activities.json) is an element too, under its process or process group.
@@ -18,7 +18,7 @@
 //   feeds       element -> element      derived: A feeds B when a route a step attached to A writes resolves to a record
 //                                       type that a workflow attached to B reads or is triggered by
 //
-// Roles (EE-234, step 6 of docs/design/ROLES_AS_AGENTS_2026-11-28.md) join the graph from the role library
+// Roles (EE-234) join the graph from the role library
 // (packages/naive/src/roles/<id>/role.json). A role is a node, and so is each document kind a role produces:
 //
 //   raci        role -> element         a role's pcf links, naming the RACI part; the element and its ancestors join

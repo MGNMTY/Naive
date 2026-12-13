@@ -1,4 +1,4 @@
-// The rules more than one finance workflow asks, as Effect programs (docs/design/WORKFLOWS_AS_EFFECT_PROGRAMS_2026-12-07.md),
+// The rules more than one finance workflow asks, as Effect programs (packages/naive/src/engine/workflow-module.ts),
 // and the record helpers every finance workflow module reads the business through. A rule only one workflow asks stays
 // in that workflow's module, beside the step it settles.
 //

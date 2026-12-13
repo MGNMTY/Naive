@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-// Feature reports: what a product manager keeps about each feature, read from the venture's own records (EE-228,
-// docs/design/FEATURE_REPORTS_2026-11-27.md). A feature is a product capability (EE-224,
+// Feature reports: what a product manager keeps about each feature, read from the venture's own records (EE-228).
+// A feature is a product capability (EE-224,
 // product/capabilities/<id>.json); a category's report covers it and every capability under it.
 //
 //   node packages/naive/src/engine/feature-report.ts <venture dir> [list|report <id>|<id>] [--json] [--md]

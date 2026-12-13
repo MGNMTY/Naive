@@ -1,5 +1,5 @@
-// Tests the rules a person's agents read in the business folder (packages/naive/src/interfaces/rules.ts,
-// docs/design/PLUGIN_SETUP_AND_BUSINESS_FOLDER_2026-12-06.md section 5, section 9 row 3): the pure text and table
+// Tests the rules a person's agents read in the business folder (packages/naive/src/interfaces/rules.ts):
+// the pure text and table
 // without a business, then a new business on the hidden layout, where one install writes every rules file and the
 // settings that back them, a rerun writes nothing, a file a person changed is kept, and a function the business
 // stops running loses its rules with its folder.

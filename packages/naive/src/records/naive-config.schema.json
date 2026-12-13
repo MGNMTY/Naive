@@ -237,7 +237,7 @@
     "research": {
       "type": "object",
       "additionalProperties": false,
-      "description": "Autoresearch over the venture's recipes (everything-ecosystem docs/design/AUTORESEARCH_RECORDS_2026-11-06.md).",
+      "description": "Autoresearch over the venture's recipes.",
       "properties": {
         "probe_rate": {
           "type": "number",
@@ -256,7 +256,7 @@
       }
     },
     "sync": {
-      "description": "Offline sync with a business store (EE-178, docs/design/OFFLINE_SYNC_2026-11-25.md). host is the address naive sync link signs in to when --host is not passed; Naive ships no host of its own, so there is no default. No token lives here: it goes to the operating system's keychain, and the working copy's own sync state to .naive/sync.json.",
+      "description": "Offline sync with a business store (EE-178). host is the address naive sync link signs in to when --host is not passed; Naive ships no host of its own, so there is no default. No token lives here: it goes to the operating system's keychain, and the working copy's own sync state to .naive/sync.json.",
       "type": "object",
       "additionalProperties": false,
       "properties": {

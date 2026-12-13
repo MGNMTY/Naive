@@ -17,12 +17,6 @@
       "target": "docs/design/AUTO_ASSEMBLY_AND_ANTICIPATION_2026-12-10.md",
       "root": "repo",
       "expect": "exists"
-    },
-    {
-      "kind": "path",
-      "target": "docs/design/PRECOG_DEFINITION_2026-11-02.md",
-      "root": "repo",
-      "expect": "exists"
     }
   ]
 }

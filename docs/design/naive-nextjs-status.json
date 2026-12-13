@@ -1,5 +1,5 @@
 {
- "about": "Whether each concept in docs/design/NAIVE_NEXTJS_TRANSLATION_2026-10-28.md is built, and where the docs explain it. built: works end to end and is tested; partial: some of it works, the note or the page says what is missing; not built: the ledger describes it, the code does not have it; n/a: the ledger marks it as not converting. evidence names files in this repository; evidence_elsewhere names files in everything-ecosystem (the Mentura platform and the docs site), which this repository cannot check. Checked by packages/naive/src/checks/check-nextjs-status.ts; the docs site's What's built page is generated from it (--docs <dir> --write).",
+ "about": "Whether each concept of the Next.js translation is built, and where the docs explain it. built: works end to end and is tested; partial: some of it works, the note or the page says what is missing; not built: the ledger describes it, the code does not have it; n/a: the ledger marks it as not converting. evidence names files in this repository; evidence_elsewhere names files in everything-ecosystem (the Mentura platform and the docs site), which this repository cannot check. Checked by packages/naive/src/checks/check-nextjs-status.ts; the docs site's What's built page is generated from it (--docs <dir> --write).",
  "checked": "2026-10-29",
  "rows": [
   {

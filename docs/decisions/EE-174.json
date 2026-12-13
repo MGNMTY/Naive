@@ -16,12 +16,6 @@
       "target": "packages/naive/src/platform/merge.ts",
       "root": "repo",
       "expect": "exists"
-    },
-    {
-      "kind": "path",
-      "target": "docs/design/OFFLINE_SYNC_2026-11-25.md",
-      "root": "repo",
-      "expect": "exists"
     }
   ]
 }

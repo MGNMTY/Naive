@@ -1,4 +1,4 @@
-// Tests the seam detectors (docs/design/LEAD_AGENTS_2026-11-08.md, "Seam detectors", build plan item 6): the tools
+// Tests the seam detectors: the tools
 // against spend sensor (packages/naive/src/checks/check-seams.ts) scores each drift and nothing on a clean pair; a run
 // (packages/naive/src/router/orchestration/seams.ts) stays quiet on a clean venture, and on a drifted one appends a yes
 // trial per disagreeing record and opens a decision for the finance lead carrying that trial; a rerun files nothing

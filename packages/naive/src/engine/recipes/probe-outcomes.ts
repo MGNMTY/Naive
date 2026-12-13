@@ -1,6 +1,6 @@
 // Outcomes of surfaced signals: what a person made of each signal a record surfaced to them, and the inverse
-// propensity estimate that scores a candidate recipe on them (everything-ecosystem docs/design/
-// AUTORESEARCH_RECORDS_2026-11-06.md, "Noise stored beside the record", optional probes, build plan item 10).
+// propensity estimate that scores a candidate recipe on them (see
+// README.md).
 //
 //   standingOutcomes(known)                 the outcome that stands per record and signal: a person's probe-outcome
 //                                           signal that nothing withdrew, the latest by observed time

@@ -1,4 +1,4 @@
-// Tests memory search across runs (build item 10 of docs/design/WORKFLOWS_AS_EFFECT_PROGRAMS_2026-12-07.md):
+// Tests memory search across runs (packages/naive/src/engine/memory-search.ts):
 // the pure matching and ranking, the reach rule a person and an agent each meet, the records read from one venture
 // folder made here, and the command.
 import { spawnSync } from "node:child_process";

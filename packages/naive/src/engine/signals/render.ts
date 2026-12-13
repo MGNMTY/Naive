@@ -1,5 +1,5 @@
-// The pure signal render (signal library design, build item 3; everything-ecosystem
-// docs/design/SIGNAL_LIBRARY_2026-11-06.md, "Noise belongs to the pair, not the signal" and "Derivation"). No I/O
+// The pure signal render (see README.md).
+// No I/O
 // and no clock: every input is an argument, `now` included, and only edge listeners read it.
 //
 //   viewsOf(signal, types)                 the whole view of a signal and one view per composed part

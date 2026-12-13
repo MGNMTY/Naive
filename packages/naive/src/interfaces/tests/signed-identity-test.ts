@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Signed identity end to end (docs/design/SIGNED_IDENTITY_2026-12-08.md) on a venture made with init-venture: before
+// Signed identity end to end on a venture made with init-venture: before
 // any person key, person acts are unsigned; the root bootstraps the first person key signing with it, and nobody else
 // may; from then on a person act with no signature is refused and one signed on this laptop passes and keeps its
 // signature on the provenance line; a second person's key is activated by a person signing with an active key; an

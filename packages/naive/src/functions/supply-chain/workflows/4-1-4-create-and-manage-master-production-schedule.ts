@@ -1,4 +1,4 @@
-// supply-chain/4-1-4-create-and-manage-master-production-schedule as a TypeScript module (docs/design/WORKFLOWS_AS_EFFECT_PROGRAMS_2026-12-07.md, shape A).
+// supply-chain/4-1-4-create-and-manage-master-production-schedule as a TypeScript module (packages/naive/src/engine/workflow-module.ts).
 // 4-1-4-create-and-manage-master-production-schedule.json beside it is generated from this module by scripts/workflow-json.ts and must not be edited by hand.
 //
 // scripts/workflow-module.ts wrote this module from that JSON. Every step keeps the engine the JSON declared, and

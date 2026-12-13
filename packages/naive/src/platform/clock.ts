@@ -2,7 +2,7 @@
 // the calendar exist from the moment a workspace is initiated). Every module reads business time from
 // `now()`: when a record was written, what is due, what is stale, what day it is. A simulation sets
 // NAIVE_NOW to the simulated instant, and so does a test that pins time, so the whole of Naive agrees on
-// what time it is (docs/design/SIMULATION_2026-11-26.md, step 2). The zone is the IANA time zone in
+// what time it is (EE-223). The zone is the IANA time zone in
 // naive-workspace.json or venture.json (timeZone), else the nearest workspace's, else the system's. Dates
 // a person reads are local dates in that zone, never UTC slices.
 //

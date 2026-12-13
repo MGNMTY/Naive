@@ -1,5 +1,5 @@
-// The researcher's read clamp (everything-ecosystem docs/design/AUTORESEARCH_RECORDS_2026-11-06.md, "The eval plan"
-// and "program.md per function", build plan item 7). A role named <function>-researcher reads the venture only as
+// The researcher's read clamp.
+// A role named <function>-researcher reads the venture only as
 // it was at a cut, its reads_as_of: each record from the blob store as of that instant (readAsOf in
 // packages/naive/src/store/as-of.ts), every list as of it (pathsAsOf), and no signal observed after it. It never
 // reads the live files. Any caller may pass reads_as_of to read the same as-of view; a researcher must.

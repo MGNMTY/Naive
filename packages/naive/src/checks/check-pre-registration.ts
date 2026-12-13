@@ -1,4 +1,4 @@
-// Checks a venture's pre-registrations (EE-220, docs/design/PRE_REGISTRATION_2026-11-26.md).
+// Checks a venture's pre-registrations (EE-220).
 //
 //   node packages/naive/src/checks/check-pre-registration.ts <venture dir> [--json]
 //

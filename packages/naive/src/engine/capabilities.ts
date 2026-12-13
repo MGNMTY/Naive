@@ -1,6 +1,5 @@
 #!/usr/bin/env node
-// The capability registry and the lock on it (P6 of docs/design/PHASES_SUBPHASES_BUILD_PLAN_2026-11-30.md, after the
-// design in docs/design/PHASES_SUBPHASES_AND_PLAYBOOKS_2026-11-30.md): what each capability a subphase's exit unlocks
+// The capability registry and the lock on it: what each capability a subphase's exit unlocks
 // covers, and the refusal the router gives while it is locked.
 //
 //   node packages/naive/src/engine/capabilities.ts <venture dir> [--json]      (naive capabilities)

@@ -1,5 +1,5 @@
-// Tests research programs (autoresearch design, everything-ecosystem docs/design/AUTORESEARCH_RECORDS_2026-11-06.md,
-// "program.md per function", build plan item 11): programs/<function>.md is a person's. A person's write through the
+// Tests research programs:
+// programs/<function>.md is a person's. A person's write through the
 // router lands live with provenance and its bytes in the blob store; every agent's write is refused before anything
 // else, a <function>-researcher's included, through the router and the agent filesystem. Each function module ships
 // a starter, which init (through add-department) and naive upgrade copy in only when the venture lists the function

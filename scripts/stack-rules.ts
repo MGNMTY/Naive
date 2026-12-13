@@ -1,4 +1,4 @@
-// The stack rules (docs/design/AGENT_STACK_2026-12-01.md, sections 4, 5 and 10, pushback P2).
+// The stack rules.
 //
 //   node scripts/stack-rules.ts
 //

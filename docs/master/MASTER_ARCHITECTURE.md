@@ -8,9 +8,9 @@ The product names are [EE-098](../decisions/EE-098.json). [Mentura's master-arch
 
 ## Current architecture
 
-[EE-301](../decisions/EE-301.json) names the descriptor, a venture in a box, and points at [the frame](../design/VENTURE_IN_A_BOX_2026-12-03.md). The genus the root [README](../../README.md) cites is [EE-024](../decisions/EE-024.json). This repository is Naive's own, by [EE-118](../decisions/EE-118.json). The installable package is `naive-framework`, named in [package.json](../../package.json), and the compiled package is [EE-159](../decisions/EE-159.json).
+[EE-301](../decisions/EE-301.json) names the descriptor, a venture in a box, and sets out its seven points. The genus the root [README](../../README.md) cites is [EE-024](../decisions/EE-024.json). This repository is Naive's own, by [EE-118](../decisions/EE-118.json). The installable package is `naive-framework`, named in [package.json](../../package.json), and the compiled package is [EE-159](../decisions/EE-159.json).
 
-The four layers are how the box is built. [EE-301](../decisions/EE-301.json) says that, and [the top-down reorganization](../design/TOP_DOWN_REORGANIZATION_2026-11-30.md) is the design those layers come from. The living map of what this repository says is running is [AGENTS.md](../../AGENTS.md).
+The four layers are how the box is built. [EE-301](../decisions/EE-301.json) says that. The living map of what this repository says is running is [AGENTS.md](../../AGENTS.md).
 
 The graph decision is [EE-300](../decisions/EE-300.json). Read the decision for what it claimed that day. Read [AGENTS.md](../../AGENTS.md) for what this repository says now.
 
@@ -95,14 +95,14 @@ The venture graph design is [EE-300](../decisions/EE-300.json). The living map s
 
 The industrial stack is [pull request 395](https://github.com/tchjhnsn/Naive/pull/395). That pull request says it is a design and a plan, and that it adds no decision record. It also says a later change replaces a row of [build or integrate](../design/BUILD_OR_INTEGRATE_2026-11-30.md). The design files in that pull request are not on main, so this page does not link them.
 
-Anticipation and auto assembly are [pull request 541](https://github.com/tchjhnsn/Naive/pull/541). That pull request says it adds the missing EE-104 record and a design note. It says the change does not touch package code. EE-104 is not a file on main. The precog note that is on main is [the precog definition](../design/PRECOG_DEFINITION_2026-11-02.md).
+Anticipation and auto assembly are [pull request 541](https://github.com/tchjhnsn/Naive/pull/541). That pull request says it adds the missing EE-104 record and a design note. It says the change does not touch package code. EE-104 is not a file on main.
 
 ## Open conflicts
 
 The [inventory](../inventory/DOC_AND_DECISION_INVENTORY_2026-12-10.md) quotes these. This page lists them and does not choose.
 
-- Product boundary. [EE-098](../decisions/EE-098.json) names the products. [EE-307](../decisions/EE-307.json) says Naive owns a workflow runner and replaces the earlier rule in [the agent stack design](../design/AGENT_STACK_2026-12-01.md). Both records are in force. The quotes are in the inventory under [Product boundary, EE-098 and EE-307](../inventory/DOC_AND_DECISION_INVENTORY_2026-12-10.md#product-boundary-ee-098-and-ee-307).
-- Source of truth. [EE-300](../decisions/EE-300.json) says a stored status is a projection. [EE-115](../decisions/EE-115.json) says `venture.json` is the source of truth for which functions a venture runs. Dogfood's records contract, quoted in the inventory, names the file paths Naive stores. [The November systems note](../design/NAIVE_SYSTEMS_2026-11-01.md) says the phase field in `venture.json` competes with the log. The quotes are under [What is the source of truth](../inventory/DOC_AND_DECISION_INVENTORY_2026-12-10.md#what-is-the-source-of-truth).
+- Product boundary. [EE-098](../decisions/EE-098.json) names the products. [EE-307](../decisions/EE-307.json) says Naive owns a workflow runner and replaces an earlier rule that Naive never builds a harness competing with the labs' own. Both records are in force. The quotes are in the inventory under [Product boundary, EE-098 and EE-307](../inventory/DOC_AND_DECISION_INVENTORY_2026-12-10.md#product-boundary-ee-098-and-ee-307).
+- Source of truth. [EE-300](../decisions/EE-300.json) says a stored status is a projection. [EE-115](../decisions/EE-115.json) says `venture.json` is the source of truth for which functions a venture runs. Dogfood's records contract, quoted in the inventory, names the file paths Naive stores. The quotes are under [What is the source of truth](../inventory/DOC_AND_DECISION_INVENTORY_2026-12-10.md#what-is-the-source-of-truth).
 - [EE-264](../decisions/EE-264.json) is one decision in this repository and a different decision in Mentura3. The texts do not share an opening. The quotes are under [EE-264 text differs](../inventory/DOC_AND_DECISION_INVENTORY_2026-12-10.md#ee-264-text-differs).
 - EE-120 exists in Mentura and Mentura3 and has no file in this repository. The quote is under [EE-120 is missing from Naive](../inventory/DOC_AND_DECISION_INVENTORY_2026-12-10.md#ee-120-is-missing-from-naive).
 - EE-104 is cited for renaming precog to anticipation and is not a decision file in the repositories the inventory read. [Pull request 541](https://github.com/tchjhnsn/Naive/pull/541) says it adds that file. The quotes are under [precog, anticipation and Deluminator](../inventory/DOC_AND_DECISION_INVENTORY_2026-12-10.md#precog-anticipation-and-deluminator).

@@ -1,5 +1,5 @@
-// The reasoning loop as a node kind (EE-300, the venture graph; the design "workflows as Effect programs",
-// docs/design/WORKFLOWS_AS_EFFECT_PROGRAMS_2026-12-07.md, section "A reasoning loop of our own"). One run of Naive's
+// The reasoning loop as a node kind (EE-300, the venture graph; modelled in
+// docs/design/models/workflows-as-effect/Reason.tla). One run of Naive's
 // own agent loop over one step: the model is asked, a tool call goes to the router, the router's answer goes back to
 // the model, and the loop ends done, out of budget or stopped by a person. The program that fires these events is
 // packages/naive/src/engine/agents/loop.ts; this file is the table and nothing else.

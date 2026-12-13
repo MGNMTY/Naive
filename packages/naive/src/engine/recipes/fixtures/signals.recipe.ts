@@ -1,4 +1,4 @@
-// The example recipe from everything-ecosystem docs/design/AUTORESEARCH_RECORDS_2026-11-06.md ("The recipe"):
+// The example recipe (see ../README.md):
 // competitors/[id]/signals.recipe.ts, the one recipe for every competitor's signals record. The sandbox test
 // renders it. In a venture a recipe can `import type` its types from the .naive/types/recipes.d.ts that `naive
 // typegen` writes; this one runs with no venture, so they are declared in the file. The sandbox erases them before

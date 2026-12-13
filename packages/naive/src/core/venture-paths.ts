@@ -16,8 +16,7 @@
 //     public/                                                                       the static files the venture hands out
 //     a package folder a function owns (foundation/, product/, marketing/ ...)     in src/<function>/<package>/ (PACKAGE_FUNCTION)
 //     every other folder (decisions/, evidence/, raw/, governance/ ...)             at the top, beside src/
-//   hidden (venture.json layout: "hidden", docs/design/PLUGIN_SETUP_AND_BUSINESS_FOLDER_2026-12-06.md
-//           section 4, shape B): the whole store moves under .naive/, so the folder a person opens holds
+//   hidden (venture.json layout: "hidden"): the whole store moves under .naive/, so the folder a person opens holds
 //           no machinery:
 //     AGENTS.md and the harness rule folders (.claude/, .cursor/)   at the top, where every harness looks (VISIBLE)
 //     an AGENTS.md in any folder (Strategy/AGENTS.md)                where it is, because a harness reads the rules
@@ -121,7 +120,7 @@ export const SRC = "src";
 export const FUNCTIONS = ["strategy", "products", "marketing-and-sales", "supply-chain", "service-delivery", "customer-service", "human-capital", "it", "finance", "assets", "risk-and-compliance", "external-relationships", "capabilities"] as const;
 /** A function id: one of FUNCTIONS. */
 export type FunctionId = (typeof FUNCTIONS)[number];
-/** The function that owns each package folder in the src layout (docs/design/NAIVE_LAYOUT_2026-11-05.md in everything-ecosystem).
+/** The function that owns each package folder in the src layout (EE-118 step 8).
  *  decisions/, evidence/ and raw/ belong to no single function and stay at the top, as does any folder not listed. */
 export const PACKAGE_FUNCTION: Readonly<Record<string, FunctionId>> = Object.freeze({
   foundation: "strategy", validation: "strategy",

@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "signed-act.schema.json",
   "title": "Signed act",
-  "description": "One act signed by its holder's key (docs/design/SIGNED_IDENTITY_2026-12-08.md): the business, route, action, the sha256 of the input, who it is for, when and a nonce, with the Ed25519 signature of its canonical JSON (packages/naive/src/core/signing.ts). A call carries one to the router, which verifies it against the signing key it names before anything runs, and the provenance line of every write the call makes keeps it inside the line's hash, so packages/naive/src/platform/check-signatures.ts verifies it again at rest.",
+  "description": "One act signed by its holder's key (EE-313): the business, route, action, the sha256 of the input, who it is for, when and a nonce, with the Ed25519 signature of its canonical JSON (packages/naive/src/core/signing.ts). A call carries one to the router, which verifies it against the signing key it names before anything runs, and the provenance line of every write the call makes keeps it inside the line's hash, so packages/naive/src/platform/check-signatures.ts verifies it again at rest.",
   "type": "object",
   "required": ["act", "key", "alg", "sig"],
   "additionalProperties": false,

@@ -1,5 +1,5 @@
-// Signal detection arithmetic for one detector's resolved trials (design: docs/design/SIGNAL_DETECTION_2026-11-07.md,
-// build item 3). Pure: no I/O and no records. A caller reads the ledger and passes plain trials in.
+// Signal detection arithmetic for one detector's resolved trials.
+// Pure: no I/O and no records. A caller reads the ledger and passes plain trials in.
 //
 // A trial is a score, the call made at the time, and the outcome it resolved to. The call is yes when the score is
 // at or above the criterion. From the calls: hit rate and false alarm rate with Wilson intervals, and d', c and beta

@@ -1,4 +1,4 @@
-// A signing key as a node kind (docs/design/SIGNED_IDENTITY_2026-12-08.md, EE-300): one public key a person or a
+// A signing key as a node kind (EE-300): one public key a person or a
 // digital worker signs its acts with, on the one machine every node kind runs
 // (packages/naive/src/platform/graph/machine.ts). The table is the statechart TLC checked in
 // docs/design/models/identity/SigningKey.tla, whose rules are BootstrapOnlyByRoot, ActivatedByAPerson, NeverReopens

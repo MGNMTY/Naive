@@ -1,5 +1,5 @@
 // The readers the marketing and sales workflow modules share
-// (docs/design/WORKFLOWS_AS_EFFECT_PROGRAMS_2026-12-07.md). A code step's body and a step to consider's test are
+// (packages/naive/src/engine/workflow-module.ts). A code step's body and a step to consider's test are
 // Effect programs over these, so nothing judges a rule by reading prose.
 //
 // They are a copy of the service delivery readers rather than an import, because a function module imports only

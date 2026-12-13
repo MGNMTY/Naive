@@ -1,5 +1,4 @@
-// Rendering through recipes (everything-ecosystem docs/design/AUTORESEARCH_RECORDS_2026-11-06.md, "The recipe" and
-// "Noise stored beside the record", build plan item 9). The signal pull (packages/naive/src/router/orchestration/
+// Rendering through recipes (see README.md). The signal pull (packages/naive/src/router/orchestration/
 // signals.ts) renders a pattern through its live recipe in the sandbox instead of the plain fold when the venture has
 // one, writes the receptions beside each record, and fills hindsight once the horizon has passed. This file decides;
 // the pull writes, as the projector.

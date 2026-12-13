@@ -39,7 +39,6 @@ export const DOCS_TOOLING: readonly string[] = [
 ];
 
 const GENERATED = new Set([
-  "docs/design/LAYERS_AND_KITS_2026-10-27.md",
   "packages/naive/src/terms/ontology.md",
 ]);
 
@@ -99,10 +98,9 @@ const NODE_SCRIPT = /`node ((?:scripts|packages)\/[^`\s]+\.(?:ts|mjs))`/g;
 const COMMAND = /(?:^|[\s`(|;&])(?:naive|mentura) ([a-z][a-z-]*)/g;
 const EE = /\b(EE-\d+)\b/g;
 
-/** A design doc the docs job holds to the code. The index and the generated layer page are checked elsewhere. */
+/** A design doc the docs job holds to the code. The index is checked elsewhere. */
 export function isDesignDoc(path: string): boolean {
-  return path.startsWith("docs/design/") && path.endsWith(".md") && !path.endsWith("/README.md")
-    && path !== "docs/design/LAYERS_AND_KITS_2026-10-27.md";
+  return path.startsWith("docs/design/") && path.endsWith(".md") && !path.endsWith("/README.md");
 }
 
 /** Command names a CLI source admits, plus help and venture, which the docs checker already allows. */

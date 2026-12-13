@@ -59,8 +59,7 @@
       "kind": "body",
       "source": "marketing/message/home-how.json",
       "cites": [
-        "validation/solution.json",
-        "docs/design/MAKERS_TARGET_BASELINE_GAP_2026-11-29.md"
+        "validation/solution.json"
       ]
     },
     "home-proof": {

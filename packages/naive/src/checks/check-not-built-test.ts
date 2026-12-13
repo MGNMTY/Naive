@@ -67,7 +67,7 @@ test("one line in two files is two items, and the anchor is the hash of the trim
 test("scope: the living docs, less the vendored reference, the archive and the dotted folders", () => {
   for (const file of ["AGENTS.md", "README.md", "packages/naive/src/engine/README.md", "agents/chief-of-staff/SKILL.md"]) assert.ok(inScope(file), file);
   for (const file of [
-    "docs/design/VENTURE_IN_A_BOX_2026-12-03.md", "docs/readme-template.md", "repos/effect/README.md",
+    "docs/design/SCAFFOLD_1_1_1_2026-12-12.md", "docs/readme-template.md", "repos/effect/README.md",
     "docs/archive/roles-2026-11/README.md", ".claude/skills/ship-loop/SKILL.md", "node_modules/x/README.md",
     "site/node_modules/y/README.md", "packages/naive/src/engine/notes.md",
   ]) assert.ok(!inScope(file), file);

@@ -1,4 +1,4 @@
-// The record types' resolver (monorepo rebuild step 5a-1; design docs/design/MONOREPO_RECORDS_PACKAGE_2026-11-05.md in PR #243).
+// The record types' resolver (monorepo rebuild step 5a-1).
 // Every loader of a framework schema file (`<name>.schema.json`) or of the data model (`data-model.json`)
 // asks this module where the file is, so the files can move to packages/naive/src/records in one later change by
 // editing FOLDER here and nothing else. It imports nothing in the repository.

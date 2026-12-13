@@ -18,7 +18,7 @@ description: >
 
 # Lead
 
-Interface layer, for every lead (lead agents design, `docs/design/LEAD_AGENTS_2026-11-08.md`). A lead is a role over a portfolio of functions, not over a function's records. This skill says how a lead works, and it is the same for every lead; the role template says which functions and which measure kinds are yours.
+Interface layer, for every lead. A lead is a role over a portfolio of functions, not over a function's records. This skill says how a lead works, and it is the same for every lead; the role template says which functions and which measure kinds are yours.
 
 The skill is Naive's file, not a venture record, so no route writes it: every lead reads it and none edits it.
 

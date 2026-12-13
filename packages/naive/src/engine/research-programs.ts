@@ -1,5 +1,4 @@
-// Research programs (autoresearch design, everything-ecosystem docs/design/AUTORESEARCH_RECORDS_2026-11-06.md, "program.md
-// per function"). A function's research program is programs/<function>.md in the venture: the person-edited
+// Research programs (autoresearch). A function's research program is programs/<function>.md in the venture: the person-edited
 // instructions its researcher (the <function>-researcher role) reads, one section per pattern it works. Only a person
 // writes it (writer person in the data model; writerRule in packages/naive/src/engine/gate.ts).
 //

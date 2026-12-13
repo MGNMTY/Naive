@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Harness sandbox settings (docs/design/AGENT_STACK_2026-12-01.md section 12, tier 1). On a laptop an agent harness can
+// Harness sandbox settings. On a laptop an agent harness can
 // write the business folder directly, past the router. This writes nothing: it prints the settings a person installs so
 // the harness itself refuses those writes and the agent reaches records only through Naive's MCP server, where the gate,
 // reach and provenance hold. Naive ships an interface to the harness's own sandbox and never a sandbox of its own.

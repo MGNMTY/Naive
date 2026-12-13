@@ -1,5 +1,5 @@
-// Bets: the venture's strategic claims, written the way requirements are written (EE-221,
-// docs/design/BETS_2026-11-26.md). Pure: no I/O, no model, no clock. The router calls it on every write of the
+// Bets: the venture's strategic claims, written the way requirements are written (EE-221).
+// Pure: no I/O, no model, no clock. The router calls it on every write of the
 // type (packages/naive/src/router/bets.ts), the commands call it before a person registers or resolves one
 // (packages/naive/src/router/orchestration/bets.ts) and the check calls it against the version in the blob store
 // (packages/naive/src/checks/check-bets.ts), so one list of rules answers for all three.

@@ -1,5 +1,5 @@
-// Reads a person's edits to the pages of the business folder back into the records (docs/design/
-// PLUGIN_SETUP_AND_BUSINESS_FOLDER_2026-12-06.md section 4.2 and section 9 row 4). The pages are rendered from the
+// Reads a person's edits to the pages of the business folder back into the records.
+// The pages are rendered from the
 // records (packages/naive/src/interfaces/folders.ts) and are not where a record sits, so an edit to a page becomes a
 // write through the router in the person's name, under the gate, the one-writer rule and provenance like any other
 // write. It is the Obsidian read-back's own matching (packages/naive/src/interfaces/harness/obsidian-read.ts,

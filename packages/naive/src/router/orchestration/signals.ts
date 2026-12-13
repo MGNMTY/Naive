@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-// The signal pull (signal library design, build item 5; everything-ecosystem docs/design/SIGNAL_LIBRARY_2026-11-06.md,
-// "Derivation, deterministic and replayable"). The signal engine (packages/naive/src/engine/signals.ts) reads and
+// The signal pull.
+// The signal engine (packages/naive/src/engine/signals.ts) reads and
 // decides; this commits, at router level, because only router code may act as the signal projector (asProjector in
 // packages/naive/src/router/acting.ts).
 //
@@ -8,8 +8,7 @@
 //             record through the router as the projector, with derived_from set to the cited signal addresses and
 //             fact files; verify an unchanged one (freshness), never rewrite it; propose through decisions.propose;
 //             mark through stale.mark; move the cursor only after the commit. A pull after a pull writes nothing.
-//             A pattern with a live recipe (<pattern>.recipe.ts, autoresearch design, everything-ecosystem
-//             docs/design/AUTORESEARCH_RECORDS_2026-11-06.md, build plan item 9) renders through it in the sandbox
+//             A pattern with a live recipe (<pattern>.recipe.ts) renders through it in the sandbox
 //             instead of the plain fold, and its receptions go beside each record (<record>.reception.json); once a
 //             render's horizon has passed, a pull fills each reception's hindsight label. Each noise reception the
 //             record draws below research.probe_rate is marked as a probe, each record's uptake comes from the

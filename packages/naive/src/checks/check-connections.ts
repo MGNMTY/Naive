@@ -1,5 +1,5 @@
-// Checks the capability cluster catalog and each venture's connections (docs/design/LEAD_AGENTS_2026-11-08.md,
-// "Capability clusters and connections", build plan item 7).
+// Checks the capability cluster catalog and each venture's connections
+// (packages/naive/src/functions/it/capability-clusters.json and it/connections/<id>.json).
 //
 //   node packages/naive/src/checks/check-connections.ts [<workspace or venture dir>]
 //

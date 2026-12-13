@@ -1,5 +1,5 @@
-// Outcomes: what is settled about a subject, and what a recipe sees, at one as-of point (everything-ecosystem
-// docs/design/AUTORESEARCH_RECORDS_2026-11-06.md, "The metric", build plan item 5). Pure: every input is an argument.
+// Outcomes: what is settled about a subject, and what a recipe sees, at one as-of point (see
+// README.md). Pure: every input is an argument.
 //
 // Only people and producers resolve outcomes, so no agent can label its own work:
 //   - a person: a signal in the venture's local library whose provenance line is a person's (by "person"), including

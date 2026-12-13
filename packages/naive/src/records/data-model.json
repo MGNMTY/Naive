@@ -3646,7 +3646,7 @@
         "instance/**/raw/dump/*.md",
         "packages/naive/src/records/examples/**/raw/dump/*.md"
       ],
-      "note": "One capture in the founder's own words, verbatim, one file per capture (raw capture and triage design, docs/design/RAW_TRIAGE_2026-11-09.md). Raw is immutable: a new capture is a new file, and an agent never rewrites one (EE-070). The single raw/dump.md of idea-dump stays readable"
+      "note": "One capture in the founder's own words, verbatim, one file per capture. Raw is immutable: a new capture is a new file, and an agent never rewrites one (EE-070). The single raw/dump.md of idea-dump stays readable"
     },
     {
       "id": "triage",
@@ -3660,7 +3660,7 @@
         "instance/**/raw/triage/*.json",
         "packages/naive/src/records/examples/**/raw/triage/*.json"
       ],
-      "note": "One triage run over one raw entry: every Jev question, its probability, the model, the line and what was filed or held (raw capture and triage design, docs/design/RAW_TRIAGE_2026-11-09.md). Written once per run; a correction resolves a trial of the triage-accept detector"
+      "note": "One triage run over one raw entry: every Jev question, its probability, the model, the line and what was filed or held. Written once per run; a correction resolves a trial of the triage-accept detector"
     },
     {
       "id": "judgment",
@@ -3742,7 +3742,7 @@
         "instance/**/governance/detectors/*.json",
         "packages/naive/src/records/examples/**/governance/detectors/*.json"
       ],
-      "note": "One yes or no call made on evidence, after signal detection theory: its question, impact tier, the sensor that scores it, the criterion, the costs of the four outcomes (from the tier unless a person set others), the base rate and who resolves it. A one_way_door detector draws no line and sends every call to a person. Governance owns it because it says how decisions are made. A person accepts any change to its criterion (docs/design/SIGNAL_DETECTION_2026-11-07.md)",
+      "note": "One yes or no call made on evidence, after signal detection theory: its question, impact tier, the sensor that scores it, the criterion, the costs of the four outcomes (from the tier unless a person set others), the base rate and who resolves it. A one_way_door detector draws no line and sends every call to a person. Governance owns it because it says how decisions are made. A person accepts any change to its criterion",
       "decision_class": "strategy-or-constitution"
     },
     {
@@ -4104,7 +4104,7 @@
         "instance/**/governance/keys/*.json",
         "packages/naive/src/records/examples/**/governance/keys/*.json"
       ],
-      "note": "One public key a person or a digital worker signs its acts with (docs/design/SIGNED_IDENTITY_2026-12-08.md). The private key never enters the business. Once a business has an active person key, every act as a person must be signed by an active key that person holds, and the router refuses one that is not (packages/naive/src/core/identity.ts). Its status follows the signing-key kind in packages/naive/src/engine/kinds/signing-key.ts, and a key write is admitted under .naive/identity.lock. Written by naive keys. Route governance/keys/[id]"
+      "note": "One public key a person or a digital worker signs its acts with (EE-313). The private key never enters the business. Once a business has an active person key, every act as a person must be signed by an active key that person holds, and the router refuses one that is not (packages/naive/src/core/identity.ts). Its status follows the signing-key kind in packages/naive/src/engine/kinds/signing-key.ts, and a key write is admitted under .naive/identity.lock. Written by naive keys. Route governance/keys/[id]"
     },
     {
       "id": "connection",
@@ -4478,7 +4478,7 @@
           "checked_by": null
         }
       ],
-      "note": "One kind of signal, the component of a signal library: props, the parts it composes, how it folds into records (projects, from six fixed reducers), a default age bound and worked cases. A library ships it at types/<id>/<version>.signal.json; a Naive package ships open types under signals/types/, as the implicit library naive (signal library design, everything-ecosystem docs/design/SIGNAL_LIBRARY_2026-11-06.md)"
+      "note": "One kind of signal, the component of a signal library: props, the parts it composes, how it folds into records (projects, from six fixed reducers), a default age bound and worked cases. A library ships it at types/<id>/<version>.signal.json; a Naive package ships open types under signals/types/, as the implicit library naive"
     },
     {
       "id": "signal",
@@ -4510,7 +4510,7 @@
           "checked_by": null
         }
       ],
-      "note": "One immutable, dated, content-addressed and rated signal, at signals/<type>/<subject>/<yyyy-mm-dd>-<id>.json in a library. A venture's local library is raw/signals/, so a signal a person emits sits at raw/signals/signals/...; it is written once and never edited, and a correction is a new signal that retracts or supersedes it (signal library design, everything-ecosystem docs/design/SIGNAL_LIBRARY_2026-11-06.md)"
+      "note": "One immutable, dated, content-addressed and rated signal, at signals/<type>/<subject>/<yyyy-mm-dd>-<id>.json in a library. A venture's local library is raw/signals/, so a signal a person emits sits at raw/signals/signals/...; it is written once and never edited, and a correction is a new signal that retracts or supersedes it"
     },
     {
       "id": "signal-log",
@@ -4696,7 +4696,7 @@
       "paths": [
         "instance/**/programs/*.md"
       ],
-      "note": "A function's research program, programs/<function>.md: the person-edited instructions its researcher (the <function>-researcher role) reads, one section per pattern it works (autoresearch design, everything-ecosystem docs/design/AUTORESEARCH_RECORDS_2026-11-06.md, program.md per function). Prose a person owns, written whole: only a person writes it (writer person), and the router refuses every agent, a researcher included. The starter is packages/naive/src/functions/<function>/templates/research-program.md, copied in once when the venture lists the function in venture.json departments and the file is missing (packages/naive/src/engine/research-programs.ts); the copy is then the founder's"
+      "note": "A function's research program, programs/<function>.md: the person-edited instructions its researcher (the <function>-researcher role) reads, one section per pattern it works. Prose a person owns, written whole: only a person writes it (writer person), and the router refuses every agent, a researcher included. The starter is packages/naive/src/functions/<function>/templates/research-program.md, copied in once when the venture lists the function in venture.json departments and the file is missing (packages/naive/src/engine/research-programs.ts); the copy is then the founder's"
     },
     {
       "id": "recipe",
@@ -4720,7 +4720,7 @@
           "checked_by": "packages/naive/src/checks/check-recipes.ts"
         }
       ],
-      "note": "The code that makes every record at one projected route pattern: one pure TypeScript module, <pattern>.recipe.ts beside the records it makes, run only in the sandbox (packages/naive/src/engine/recipes/sandbox.ts). The source is TypeScript, so its form is typescript and its schema governs only what it exports (hears and knobs), as the sandbox reads them; packages/naive/src/records/validate.ts never reads the file. A path segment [id] is literal: competitors/[id]/signals.recipe.ts makes every competitors/<id>/signals.json (autoresearch design, everything-ecosystem docs/design/AUTORESEARCH_RECORDS_2026-11-06.md)"
+      "note": "The code that makes every record at one projected route pattern: one pure TypeScript module, <pattern>.recipe.ts beside the records it makes, run only in the sandbox (packages/naive/src/engine/recipes/sandbox.ts). The source is TypeScript, so its form is typescript and its schema governs only what it exports (hears and knobs), as the sandbox reads them; packages/naive/src/records/validate.ts never reads the file. A path segment [id] is literal: competitors/[id]/signals.recipe.ts makes every competitors/<id>/signals.json"
     },
     {
       "id": "eval-plan",

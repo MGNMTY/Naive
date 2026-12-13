@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-// Each element's state, capability level and effects for one venture (EE-190, step 7 of
-// docs/design/HOOKS_AND_LOOPS_2026-11-26.md). The rules are pure, in element-state.ts; this reads the venture into
+// Each element's state, capability level and effects for one venture (EE-190).
+// The rules are pure, in element-state.ts; this reads the venture into
 // them. Elements and their feeds come from the element graph (element-graph.ts, EE-188).
 //
 // What belongs to an element. A step is attached to its activity, every ancestor of it and its function's category,

@@ -1,4 +1,4 @@
-// A function workflow written as a TypeScript module (docs/design/WORKFLOWS_AS_EFFECT_PROGRAMS_2026-12-07.md, shape A).
+// A function workflow written as a TypeScript module.
 //
 // The module is the source of truth: `workflow` holds the definition every reader of the JSON reads (checks, the
 // element graph, the docs), and beside each step it may hold an Effect. A code step's body is a deterministic rule,

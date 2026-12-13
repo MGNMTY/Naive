@@ -50,7 +50,7 @@
       }
     },
     "place": {
-      "description": "Where the business would work. Online has no place; anything else is a free label until the places reference is built (docs/design/IDEA_GENERATOR_2026-11-30.md, plan item 3), after which a label becomes a country, state, metro or county code.",
+      "description": "Where the business would work. Online has no place; anything else is a free label until the places reference is built, after which a label becomes a country, state, metro or county code.",
       "oneOf": [
         {
           "type": "object",
@@ -107,7 +107,7 @@
     "updated": { "type": "string", "format": "date-time", "description": "When a slot last changed." },
     "slots": {
       "type": "object",
-      "description": "The ten slots of the idea generator's asked components (docs/design/IDEA_GENERATOR_2026-11-30.md). An absent slot is one nobody has filled.",
+      "description": "The ten slots of the idea generator's asked components (EE-278). An absent slot is one nobody has filled.",
       "additionalProperties": false,
       "properties": {
         "industry": { "description": "What the business would produce, as a NAICS code.", "allOf": [{ "$ref": "#/$defs/slot" }, { "properties": { "value": { "$ref": "#/$defs/industry" } } }] },

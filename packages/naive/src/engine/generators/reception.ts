@@ -1,5 +1,5 @@
-// Record generator for a record's receptions (EE-099; autoresearch design, everything-ecosystem
-// docs/design/AUTORESEARCH_RECORDS_2026-11-06.md, "Noise stored beside the record"). Only the projector writes
+// Record generator for a record's receptions (EE-099; the autoresearch
+// records, see ../recipes/README.md). Only the projector writes
 // <record>.reception.json, so its caller is the projector: it gives the record's path, the recipe's sha, the render's
 // as-of time, the receptions the recipe returned and the signals it heard. The generator joins each reception to its
 // signal's valid and transaction times, sets withdrawn_at (null unless given) and computes the two factors that need

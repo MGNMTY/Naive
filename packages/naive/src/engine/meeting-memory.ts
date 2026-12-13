@@ -1,5 +1,5 @@
-// Simple memory for meetings (EE-263, TypeSafe's simple memory pattern, docs/design/JEV_IN_NAIVE_2026-11-28.md "Simple
-// memory"). A closed meeting is already the shared memory agents read (meeting.schema.json: its takeaways and its
+// Simple memory for meetings (EE-263, TypeSafe's simple memory pattern).
+// A closed meeting is already the shared memory agents read (meeting.schema.json: its takeaways and its
 // outcome, and nothing copies a meeting into a second record), so this module adds no store. It reads each line of
 // a closed meeting's minutes, and of its transcript when recording.transcript names a file inside the venture, and
 // asks the judge three Nouls per line through the one seam (judge() in packages/naive/src/engine/caching.ts), with

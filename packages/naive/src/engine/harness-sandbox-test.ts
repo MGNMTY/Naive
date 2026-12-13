@@ -1,4 +1,4 @@
-// Harness sandbox settings (docs/design/AGENT_STACK_2026-12-01.md section 12, tier 1): the places to protect come from
+// Harness sandbox settings: the places to protect come from
 // the business's record and log files, top-level folders and files, two levels under src/, never code folders; Claude
 // Code gets an Edit deny rule and an absolute denyWrite per place, the sandbox on with no unsandboxed retry, and the
 // naive MCP server allowed; Codex gets a read-only sandbox and the naive MCP server; --worker runs the server as an

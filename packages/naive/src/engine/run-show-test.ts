@@ -1,4 +1,4 @@
-// Tests `naive runs show` (EE-227, build item 9 of docs/design/WORKFLOWS_AS_EFFECT_PROGRAMS_2026-12-07.md): the
+// Tests `naive runs show` (EE-227): the
 // workflow-run kind's chart read from its own table with the run's state marked, each step with its result, engine,
 // why and evidence, and the child runs when a run has any.
 //

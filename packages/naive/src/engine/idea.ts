@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// The slot engine of the idea generator (EE-278, EE-279; docs/design/IDEA_GENERATOR_2026-11-30.md, plan items 5 to 7).
+// The slot engine of the idea generator (EE-278, EE-279).
 // A person says what they want to do in their own words; the slots of their idea's profile, at
 // people/<person-id>/ideas/<id>.profile.json beside the idea, hold what was read out of those words; and the person
 // confirms each one. Every slot is a node of the idea-slot kind (packages/naive/src/engine/kinds/idea-slot.ts), so

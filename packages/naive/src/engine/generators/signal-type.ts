@@ -1,5 +1,5 @@
-// Record generator for a signal type (EE-099; signal library design, everything-ecosystem
-// docs/design/SIGNAL_LIBRARY_2026-11-06.md). The author gives the id, the version, the title, the props schema, the
+// Record generator for a signal type (EE-099; the signal library,
+// see ../signals/README.md). The author gives the id, the version, the title, the props schema, the
 // parts it composes, its projects and at least one worked case. The generator fills nothing it could get wrong: it
 // slugs the id and defaults projects to none. The draft is for types/<id>/<version>.signal.json in a library, or
 // signals/types/<id>/<version>.signal.json in a Naive package.

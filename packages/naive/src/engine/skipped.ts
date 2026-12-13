@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-// Skipped work is never lost (EE-213, step 9 of docs/design/HOOKS_AND_LOOPS_2026-11-26.md, designed in
-// docs/design/SKIPPED_WORK_AND_SPECIALISTS_2026-11-26.md). Work gets passed over all the time and the record of it
+// Skipped work is never lost (EE-213).
+// Work gets passed over all the time and the record of it
 // lived nowhere, so this is the ledger of what was left behind, walked in the order APQC's framework gives:
 // the function's category, then its process groups, then the activity, then the workflow and the step's place in it.
 //

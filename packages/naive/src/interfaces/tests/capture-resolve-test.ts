@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// The first door end to end (EE-271, docs/design/MAKERS_TARGET_BASELINE_GAP_2026-11-29.md section 8): in a workspace
+// The first door end to end (EE-271): in a workspace
 // with a business made by init-venture and one idea of a person's, naive capture resolve marks the idea resolved into
 // the business by a person. It refuses a missing person, an acting agent, a name that is no person of the business, a
 // business outside the workspace and an idea already resolved; --override needs a reason and keeps the earlier

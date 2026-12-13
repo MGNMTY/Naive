@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "experiment.schema.json",
   "title": "Experiment",
-  "description": "One line of a recipe's experiment log, <pattern>.experiments.jsonl beside the recipe (autoresearch design, everything-ecosystem docs/design/AUTORESEARCH_RECORDS_2026-11-06.md, \"Keep and discard through the router\"). An experiment line is one write of the recipe, scored inside the write: keep (it becomes the tip as a held draft), discard (refused with this verdict) or fail (lint, a throw, a timeout or invalid output; logged and not counted against the budget). A holdout line is one holdout check a person's accept ran: one pass or fail bit. The log is append-only and hash-chained like provenance, written by the evaluator only, so an agent cannot supply a score. The dev evaluations and holdout checks spent under a plan are counted from it. Nothing writes it yet: scoring and the router hook are build plan items 5 and 6.",
+  "description": "One line of a recipe's experiment log, <pattern>.experiments.jsonl beside the recipe. An experiment line is one write of the recipe, scored inside the write: keep (it becomes the tip as a held draft), discard (refused with this verdict) or fail (lint, a throw, a timeout or invalid output; logged and not counted against the budget). A holdout line is one holdout check a person's accept ran: one pass or fail bit. The log is append-only and hash-chained like provenance, written by the evaluator only, so an agent cannot supply a score. The dev evaluations and holdout checks spent under a plan are counted from it. Nothing writes it yet: scoring and the router hook are build plan items 5 and 6.",
   "type": "object",
   "required": [
     "kind",

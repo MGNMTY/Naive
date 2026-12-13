@@ -1,4 +1,4 @@
-// OpenShell policy proposals become Naive decisions (docs/design/AGENT_STACK_2026-12-01.md section 6.5).
+// OpenShell policy proposals become Naive decisions.
 // A stand-in CLI, as the bridge test uses. One pending rule files one decision, a rerun files none,
 // each class is named, allow approves and records the rule, deny rejects with the person's reason,
 // an agent cannot decide, automatic approval is refused, and writes stay as they were.

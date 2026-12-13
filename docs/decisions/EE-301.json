@@ -11,12 +11,5 @@
     "EE-188",
     "EE-190"
   ],
-  "affects": [
-    {
-      "kind": "path",
-      "target": "docs/design/VENTURE_IN_A_BOX_2026-12-03.md",
-      "root": "repo",
-      "expect": "exists"
-    }
-  ]
+  "affects": []
 }

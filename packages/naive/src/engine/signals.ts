@@ -1,6 +1,5 @@
-// The signal engine, the front door of the private render beside it (signal library design, build item 5;
-// everything-ecosystem docs/design/SIGNAL_LIBRARY_2026-11-06.md, "Where listeners come from", "Derivation,
-// deterministic and replayable" and "Freshness and retraction"). It reads and decides; it writes nothing. The pull
+// The signal engine, the front door of the private render beside it (see
+// signals/README.md). It reads and decides; it writes nothing. The pull
 // that commits what it decides runs at router level (packages/naive/src/router/orchestration/signals.ts), because
 // only router code may act as the signal projector.
 //

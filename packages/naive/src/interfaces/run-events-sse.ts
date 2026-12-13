@@ -1,5 +1,5 @@
-// A workflow run's events over HTTP as Server-Sent Events (EE-227, build item 8 of
-// docs/design/WORKFLOWS_AS_EFFECT_PROGRAMS_2026-12-07.md). It is a view over the run event stream
+// A workflow run's events over HTTP as Server-Sent Events (EE-227).
+// It is a view over the run event stream
 // (packages/naive/src/engine/run-events.ts) and writes nothing: no record, no journal line, no file.
 //
 //   GET /ventures/<venture>/runs/<run>/events[?after=<cursor>&follow=1&for=<ms>]

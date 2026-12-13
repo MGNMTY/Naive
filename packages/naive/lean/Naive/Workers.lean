@@ -1,5 +1,5 @@
 /-
-  Digital workers (EE-235; docs/design/ROLES_AS_AGENTS_2026-11-28.md, step 7) on the one machine of the venture
+  Digital workers (EE-235) on the one machine of the venture
   graph (EE-300). A digital worker is one role deployed as a running agent, recorded at
   `operations/workers/<id>.json`.
 

@@ -1,4 +1,4 @@
-// The key store: where a holder's private signing keys live on a laptop (docs/design/SIGNED_IDENTITY_2026-12-08.md),
+// The key store: where a holder's private signing keys live on a laptop (EE-313),
 // and the signer that signs an act with one of them. A private key never enters a business folder, git, a provenance
 // line or a log: it is one file per key under the config home (NAIVE_CONFIG_HOME, XDG_CONFIG_HOME, else ~/.config,
 // each plus naive/keys/), written with mode 0600 in a folder with mode 0700 (VentureFs.writePrivate).

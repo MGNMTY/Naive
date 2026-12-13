@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// The target architecture (EE-266, docs/design/MAKERS_TARGET_BASELINE_GAP_2026-11-29.md): what the maker means the
+// The target architecture (EE-266): what the maker means the
 // business, or one of its products, to be. foundation/target/business.json is the business target and
 // foundation/target/products/<product>.json each product's, record type target-architecture
 // (packages/naive/src/records/target-architecture.schema.json).

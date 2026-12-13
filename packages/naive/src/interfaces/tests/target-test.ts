@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// The target architecture end to end (EE-266, docs/design/MAKERS_TARGET_BASELINE_GAP_2026-11-29.md) on a venture made
+// The target architecture end to end (EE-266) on a venture made
 // with init-venture: an agent proposes parts of the business target and cannot accept one, through naive target
 // accept or by writing accepted_by through the router; a person decides and the part lands accepted in their name,
 // through naive target accept and through mentura's decide and merge doors; a St. Gallen block is adopted into the

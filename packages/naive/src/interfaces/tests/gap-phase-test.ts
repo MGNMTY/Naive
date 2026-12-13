@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-// Gated gaps block the phase change (EE-269, docs/design/MAKERS_TARGET_BASELINE_GAP_2026-11-29.md section 5, build
-// plan item 6), end to end on a venture made with init-venture, in Discovery, whose gate is otherwise passed: with no
+// Gated gaps block the phase change (EE-269),
+// end to end on a venture made with init-venture, in Discovery, whose gate is otherwise passed: with no
 // target, and with a part nobody accepted, nothing is held; an accepted part whose slot the Discovery gate does not
 // read (an industry cell) never blocks; an accepted part on the ICP, which the gate reads, whose baseline differs
 // refuses naive phase validation, naming the part, that no decision is filed yet with naive target gap --propose, and

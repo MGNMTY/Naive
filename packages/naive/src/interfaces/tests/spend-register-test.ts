@@ -1,5 +1,5 @@
-// Tests the spend register and its access matrix (docs/design/LEAD_AGENTS_2026-11-08.md, "The spend register and the
-// access matrix", build plan item 2). A spend line (finance/spend/[id]) is written only by the finance agent
+// Tests the spend register and its access matrix.
+// A spend line (finance/spend/[id]) is written only by the finance agent
 // (finance-agent) or a person: writer function in the data model, checked by writerRule before the team plan, so a
 // role the team plan gives finance/** is refused too. The template's source map holds the register's access matrix
 // field by field, and check-sources.ts refuses a rule that ties with it.

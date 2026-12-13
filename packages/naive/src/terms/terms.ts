@@ -6,7 +6,7 @@ import type { Arrangement, Authorship, CitationFacts, Conduct, Detector, Encount
 import { knownJoin, namedMaker, openMaker, orgLink, workspaceOwner } from "./makers.ts";
 import { known, mayBeNew, RELATIONS, relationTable, type RelationName } from "./relations.ts";
 
-// The four labels every term carries (N-051 to N-055, docs/design/TERM_LABELS_2026-11-02.md). They sit on the term,
+// The four labels every term carries (N-051 to N-055, EE-113). They sit on the term,
 // never on the facts, so no check reads them. packages/naive/src/terms/admit.ts --check enforces what the types cannot.
 
 export const GRADES = ["standard", "regulatory", "codified", "convention", "seminal", "none"] as const;
@@ -254,7 +254,7 @@ export const topCategory: Term<Hierarchy> = {
     { id: "U3", says: "every category that is not a top category has something broader (no orphan)", check: (f) => hasBroader(f).every(Boolean), uses: [hasBroader] },
     { id: "U4", says: "no category reaches two top categories", check: (f) => topsReached(f).every((ts) => ts.length <= 1), uses: [topsReached, below] },
   ],
-  sources: ["ISO/IEC 21838-2:2021, Basic Formal Ontology", "W3C SKOS Reference (2009): skos:broader, skos:hasTopConcept", "Ledger N-049 (2026-11-02): own top categories, each mapped to BFO; every noun traces to exactly one through broader", "docs/design/ONTOLOGY_CORE_2026-11-04.md, part 2"],
+  sources: ["ISO/IEC 21838-2:2021, Basic Formal Ontology", "W3C SKOS Reference (2009): skos:broader, skos:hasTopConcept", "Ledger N-049 (2026-11-02): own top categories, each mapped to BFO; every noun traces to exactly one through broader", "EE-113"],
   lean: ["upper_no_cycle", "upper_rank_of_no_cycle", "upper_top_only_itself", "upper_reaches_top", "upper_top_unique", "upper_one_top", "upper_cat_of_u4", "upper_one_top_of_u4", "upper_one_top_of_checks", "upper_isA_top"],
 };
 
@@ -308,12 +308,12 @@ export const typedLink: Term<LinkGraph> = {
   lean: ["idea_inverse_involutive", "idea_inverse_same_order", "idea_order_canonical"],
 };
 
-// Signal detection (docs/design/SIGNAL_DETECTION_2026-11-07.md, build plan item 1). The theorems are in
+// Signal detection (packages/naive/src/engine/detection.ts). The theorems are in
 // packages/naive/lean/Naive/Detection.lean. Sensor, criterion, sensitivity, base rate and ROC curve are ontology nouns
 // without a term of their own: each is a quantity or a part of a detector, not something a record's facts pass or fail.
 const GREEN_SWETS = "Green and Swets, Signal Detection Theory and Psychophysics (1966)";
 const MACMILLAN = "Macmillan and Creelman, Detection Theory: A User's Guide, 2nd ed. (2004)";
-const DETECTION_DESIGN = "docs/design/SIGNAL_DETECTION_2026-11-07.md";
+const DETECTION_SOURCE = "packages/naive/src/engine/detection.ts";
 
 export const detector: Term<Detector> = {
   id: "detector", form: "word", label: "Detector", level: "detector", kind: "role",
@@ -328,7 +328,7 @@ export const detector: Term<Detector> = {
     { id: "D6", says: "a base rate between 0 and 1", check: (f) => f.baseRate !== null && f.baseRate >= 0 && f.baseRate <= 1 },
     { id: "D7", says: "names who resolves the true answer", check: (f) => f.resolverNamed },
   ],
-  sources: [GREEN_SWETS, MACMILLAN, DETECTION_DESIGN],
+  sources: [GREEN_SWETS, MACMILLAN, DETECTION_SOURCE],
   lean: ["criterion_monotone", "best_criterion_observed"],
 };
 
@@ -341,7 +341,7 @@ export const trial: Term<Trial> = {
     { id: "T2", says: "holds the criterion in force", check: (f) => f.criterion !== null },
     { id: "T3", says: "the call is yes exactly when the score is at or above the criterion", check: (f) => f.score !== null && f.criterion !== null && f.call === (f.score >= f.criterion ? "yes" : "no") },
   ],
-  sources: [GREEN_SWETS, "Fechner, Elemente der Psychophysik (1860): the trial as the unit of a psychophysical experiment", DETECTION_DESIGN],
+  sources: [GREEN_SWETS, "Fechner, Elemente der Psychophysik (1860): the trial as the unit of a psychophysical experiment", DETECTION_SOURCE],
   lean: ["roc_monotone", "auc_eq_2afc"],
 };
 
@@ -363,7 +363,7 @@ export const miss = outcome("miss", "Miss", "yes", "no", "A resolved trial whose
 export const falseAlarm = outcome("false-alarm", "False alarm", "no", "yes", "A resolved trial whose call was yes and whose true answer was no.", ["hit", "miss", "correct-rejection"]);
 export const correctRejection = outcome("correct-rejection", "Correct rejection", "no", "no", "A resolved trial whose call was no and whose true answer was no. Noise in its standard sense is the no case; a call below the line is noise only once it resolves as a correct rejection.", ["hit", "miss", "false-alarm"]);
 
-// Signal library (everything-ecosystem docs/design/SIGNAL_LIBRARY_2026-11-06.md, build plan item 1). Every term here
+// Signal library (packages/naive/src/engine/signals/render.ts). Every term here
 // is at the reception level: one signal arriving at one listener. Signal reads only the signal's facts and listener
 // only the listener's; salient reception and noise read the pair. The theorems are in packages/naive/lean/Naive/Signals.lean.
 // Signal type, signal library, projection, Admiralty rating and competitor are ontology nouns without a term of
@@ -373,7 +373,7 @@ const CLOUDEVENTS = "CloudEvents 1.0 (CNCF, 2019): id, source, type, time and da
 const SHANNON = "Shannon, A Mathematical Theory of Communication (1948)";
 const STANAG = "NATO STANAG 2511, Intelligence Reports (Admiralty code): source reliability A to F, information credibility 1 to 6";
 const DOM_EVENTS = "W3C DOM Standard (WHATWG): an event listener has a type, a callback and options";
-const SIGNAL_DESIGN = "everything-ecosystem docs/design/SIGNAL_LIBRARY_2026-11-06.md";
+const SIGNAL_SOURCE = "packages/naive/src/engine/signals/render.ts";
 
 const ADMIRALTY_LETTERS = "ABCDEF";
 /** An Admiralty code: reliability one letter A to F, credibility a whole number 1 to 6. */
@@ -411,7 +411,7 @@ export const signal: Term<Reception> = {
     { id: "S5", says: "rated with an Admiralty code: reliability A to F, credibility 1 to 6", check: (f) => f.signal.rating !== null && admiralty(f.signal.rating.reliability, f.signal.rating.credibility), uses: [admiralty] },
     { id: "S6", says: "withdraws at most one signal: at most one of retracts or supersedes", check: (f) => f.signal.withdraws <= 1 },
   ],
-  sources: [SHANNON, CLOUDEVENTS, STANAG, SIGNAL_DESIGN],
+  sources: [SHANNON, CLOUDEVENTS, STANAG, SIGNAL_SOURCE],
   lean: ["withdraw_monotone", "live_shrinks"],
   predicts: { listener: "overlap" },
 };
@@ -427,7 +427,7 @@ export const listener: Term<Reception> = {
     { id: "L4", says: "says what happens: project, propose or revalidate", check: (f) => f.listener.then !== null },
     { id: "L5", says: "reads no clock when it projects: only an edge listener has an age bound", check: (f) => f.listener.then !== "project" || f.listener.maxAge === null },
   ],
-  sources: [DOM_EVENTS, SIGNAL_DESIGN],
+  sources: [DOM_EVENTS, SIGNAL_SOURCE],
   lean: ["part_heard", "heard_iff", "noise_salient_partition"],
   predicts: { signal: "overlap" },
 };
@@ -438,7 +438,7 @@ export const reception: Term<Reception> = {
   meaning: "One signal arriving at one listener that hears it: the listener names the signal's type, or the type of one of its parts. Every reception is salient or noise for that listener's consumer, never both.",
   props: [...signal.props, ...listener.props,
     { id: "H1", says: "the listener hears the signal's type or the type of one of its parts", check: hearsIt, uses: [major] }],
-  sources: [SHANNON, "Green and Swets, Signal Detection Theory and Psychophysics (1966): the observer receives a stimulus and decides", SIGNAL_DESIGN],
+  sources: [SHANNON, "Green and Swets, Signal Detection Theory and Psychophysics (1966): the observer receives a stimulus and decides", SIGNAL_SOURCE],
   lean: ["part_heard", "noise_salient_partition", "noise_salient_count"],
   predicts: { signal: "is_a", listener: "is_a" },
 };
@@ -452,7 +452,7 @@ export const salientReception: Term<Reception> = {
     { id: "C2", says: "the producer is one the listener accepts", check: producerAccepted },
     { id: "C3", says: "within an edge listener's age bound; a projecting listener judges no age", check: fresh },
     { id: "C4", says: "every predicate of the listener holds on the signal", check: (f) => f.failed === 0 }],
-  sources: [GREEN_SWETS, SIGNAL_DESIGN],
+  sources: [GREEN_SWETS, SIGNAL_SOURCE],
   lean: ["noise_salient_partition", "noise_relative"],
   predicts: { reception: "is_a", noise: "disjoint", signal: "is_a", listener: "is_a" },
 };
@@ -463,13 +463,13 @@ export const noise: Term<Reception> = {
   meaning: "A reception whose listener's criterion fails: a relation between one signal and one consumer, never a property of the signal, so the same signal can be noise at one listener and salient at another. In signal detection's standard sense noise is the no case of one question; here the question is the consumer's, and its criterion answers it at once, where a detector's no is noise only once it resolves as a correct rejection.",
   props: [...reception.props,
     { id: "N1", says: "the criterion fails: the rating is out of bounds, the producer is not accepted, an edge listener's age bound is passed, or a predicate fails", check: (f) => !criterionHolds(f), uses: [criterionHolds, inBounds, producerAccepted, fresh] }],
-  sources: [GREEN_SWETS, SIGNAL_DESIGN],
+  sources: [GREEN_SWETS, SIGNAL_SOURCE],
   lean: ["noise_relative", "noise_undefinable", "noise_relative_facts", "noise_salient_partition"],
   predicts: { reception: "is_a", "salient-reception": "disjoint", signal: "is_a", listener: "is_a" },
 };
 
-// Autoresearch over venture records (everything-ecosystem docs/design/AUTORESEARCH_RECORDS_2026-11-06.md, build plan
-// item 1). The theorems are in packages/naive/lean/Naive/Recipes.lean. Recipe, experiment log, eval window, as-of
+// Autoresearch over venture records (packages/naive/src/engine/recipes/README.md).
+// The theorems are in packages/naive/lean/Naive/Recipes.lean. Recipe, experiment log, eval window, as-of
 // view, hindsight label and research program are ontology nouns without a term of their own: each is code, a log,
 // a part of a plan, a read, a value or instructions, not a record whose facts pass or fail. A recipe's contract (its
 // exports, no imports, no literal ids) is for the sandbox lint, which is not built.
@@ -479,7 +479,7 @@ const NOSEK = "Nosek, Ebersole, DeHaven and Mellor, The preregistration revoluti
 const LOPEZ = "Lopez de Prado, Advances in Financial Machine Learning (2018): purged and embargoed cross-validation";
 const LADDER = "Blum and Hardt, The Ladder: a reliable leaderboard for machine learning competitions (2015)";
 const SNODGRASS = "Snodgrass, Developing Time-Oriented Database Applications in SQL (1999): valid time and transaction time";
-const AUTORESEARCH_DESIGN = "everything-ecosystem docs/design/AUTORESEARCH_RECORDS_2026-11-06.md";
+const AUTORESEARCH_SOURCE = "packages/naive/src/engine/recipes/README.md";
 
 /** The keep rule: every row ran, the check found no noise disagreement, and the gain beats the margin, or the
  *  candidate is no worse and strictly smaller. */
@@ -495,7 +495,7 @@ export const experiment: Term<Experiment> = {
     { id: "E3", says: "the verdict was computed inside the write, not supplied by the writer", check: (f) => f.scoredInWrite },
     { id: "E4", says: "its line is in the recipe's experiment log", check: (f) => f.logged },
   ],
-  sources: [FISHER, AUTORESEARCH, AUTORESEARCH_DESIGN],
+  sources: [FISHER, AUTORESEARCH, AUTORESEARCH_SOURCE],
   lean: ["verdict_deterministic", "retry_spends_nothing"],
 };
 
@@ -507,7 +507,7 @@ export const keptExperiment: Term<Experiment> = {
     { id: "K1", says: "every row ran: no throw, timeout or invalid output", check: (f) => f.rowsOk },
     { id: "K2", says: "no signal it called noise changed the record when removed", check: (f) => f.noiseDisagreements === 0 },
     { id: "K3", says: "its dev gain beats the margin, or it is no worse and strictly smaller", check: (f) => f.gain !== null && (f.gain > f.margin || (f.smaller && f.gain >= 0)) }],
-  sources: [AUTORESEARCH, LADDER, AUTORESEARCH_DESIGN],
+  sources: [AUTORESEARCH, LADDER, AUTORESEARCH_SOURCE],
   lean: ["verdict_deterministic", "noise_inert", "failed_row_discards"],
   predicts: { experiment: "is_a", "discarded-experiment": "disjoint" },
 };
@@ -518,7 +518,7 @@ export const discardedExperiment: Term<Experiment> = {
   meaning: "An experiment whose candidate fails the keep rule: a row failed, a signal it called noise changed the record, or its gain does not beat the margin. The write is refused with its verdict, and the line stays in the log.",
   props: [...experiment.props,
     { id: "X1", says: "fails the keep rule", check: (f) => !keeps(f), uses: [keeps] }],
-  sources: [AUTORESEARCH, AUTORESEARCH_DESIGN],
+  sources: [AUTORESEARCH, AUTORESEARCH_SOURCE],
   lean: ["verdict_deterministic", "failed_row_discards"],
   predicts: { experiment: "is_a", "kept-experiment": "disjoint" },
 };
@@ -541,7 +541,7 @@ export const evalPlan: Term<EvalPlan> = {
     { id: "V8", says: "its holdout starts after the previous version's ended", check: (f) => f.priorHoldoutEnd === null || f.priorHoldoutEnd < lowest(f.holdout), uses: [lowest] },
     { id: "V9", says: "a fixed, positive number of holdout checks", check: (f) => Number.isInteger(f.holdoutChecks) && f.holdoutChecks >= 1 },
   ],
-  sources: [NOSEK, LOPEZ, LADDER, AUTORESEARCH_DESIGN],
+  sources: [NOSEK, LOPEZ, LADDER, AUTORESEARCH_SOURCE],
   lean: ["windows_purged", "holdout_unread", "as_of_no_lookahead"],
 };
 
@@ -555,11 +555,11 @@ export const settledRecord: Term<Settlement> = {
     { id: "R3", says: "made by Naive's reference fold, not by a recipe", check: (f) => f.referenceFold },
     { id: "R4", says: "every outcome is stated by a person or confirmed by two distinct producers", check: (f) => f.outcomes.every((o) => o.person || o.producers >= 2) },
   ],
-  sources: [SNODGRASS, "Murphy and Winkler, A general framework for forecast verification (1987)", AUTORESEARCH_DESIGN],
+  sources: [SNODGRASS, "Murphy and Winkler, A general framework for forecast verification (1987)", AUTORESEARCH_SOURCE],
   lean: ["agent_never_resolves", "agent_alone_settles_nothing"],
 };
 
-// Faithful author (EE-193, docs/design/OBSERVED_VENTURE_ACTOR_2026-11-26.md). The theorems are in
+// Faithful author (EE-193). The theorems are in
 // packages/naive/lean/Naive/Authorship.lean. The facts carry no names: the process kind, the written kind,
 // and whether the subject was copied in. A command's claim is not the process.
 export const faithfulAuthor: Term<Authorship> = {

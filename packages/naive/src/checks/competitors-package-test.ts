@@ -1,5 +1,5 @@
-// Tests the competitors package (signal library build plan item 6; everything-ecosystem
-// docs/design/SIGNAL_LIBRARY_2026-11-06.md): its open signal types and listeners hold together. Each listener hears a
+// Tests the competitors package
+// (packages/naive/library/packages/competitors/): its open signal types and listeners hold together. Each listener hears a
 // type the package ships, each project listener's route is a projection of that type, every worked case's props match
 // the type and its parts, each projection writes a record type the package owns with fields that record's schema has
 // and names the field that holds its subject, the person's master record is the only projection written once, and each

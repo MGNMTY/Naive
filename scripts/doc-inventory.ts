@@ -44,8 +44,6 @@ export const GAP_IDS: readonly string[] = [
 export const KNOWN_FILES: readonly string[] = [
   "master-architecture.md",
   "naive-docs.md",
-  "NAIVE_SYSTEMS_2026-11-01.md",
-  "PRECOG_DEFINITION_2026-11-02.md",
   "NAIVE_RECORDS_CONTRACT_2026-12-02.md",
   "ACTIONS_USAGE_2026-11-01.md",
 ];
@@ -361,11 +359,11 @@ export const conflictsOf = (rows: readonly DecisionRow[], topics: readonly DocTo
       sides: pickedNames,
     });
   }
-  const boundary = boundarySides(rows, topics);
+  const boundary = boundarySides(rows);
   if (boundary.length > 0) {
     conflicts.push({
       title: "Product boundary, EE-098 and EE-307",
-      detail: "EE-098 names the products. EE-307 says Naive owns a workflow harness and replaces the earlier rule that Naive never builds one. AGENT_STACK records that replacement.",
+      detail: "EE-098 names the products. EE-307 says Naive owns a workflow harness and replaces the earlier rule that Naive never builds one.",
       sides: boundary,
     });
   }
@@ -373,7 +371,7 @@ export const conflictsOf = (rows: readonly DecisionRow[], topics: readonly DocTo
   if (storage.length > 1) {
     conflicts.push({
       title: "What is the source of truth",
-      detail: "These sentences name a source of truth. The November systems note says the venture.json field competes with the log. EE-300 later says a stored status is a projection and is not the source of truth.",
+      detail: "These sentences name a source of truth. EE-300 says a stored status is a projection and is not the source of truth.",
       sides: storage,
     });
   }
@@ -391,20 +389,12 @@ const scoreName = (text: string): number =>
 
 const findRow = (rows: readonly DecisionRow[], id: string): DecisionRow | undefined => rows.find((r) => r.id === id);
 
-const boundarySides = (rows: readonly DecisionRow[], topics: readonly DocTopic[]): Quote[] => {
+const boundarySides = (rows: readonly DecisionRow[]): Quote[] => {
   const sides: Quote[] = [];
   for (const id of ["EE-098", "EE-307"]) {
     const row = findRow(rows, id);
     const copy = row ? onePath(row.copies, "Naive") ?? row.copies[0] : undefined;
     if (copy) sides.push({ where: `${copy.repo} ${copy.path} (${copy.status})`, text: clip(copy.text, 1200) });
-  }
-  for (const topic of topics) {
-    for (const copy of topic.copies) {
-      if (!copy.path.endsWith("AGENT_STACK_2026-12-01.md")) continue;
-      const hit = sentences(copy.text).find((s) => /harness/i.test(s) && /EE-307|replaced/i.test(s));
-      if (hit) sides.push({ where: `${copy.repo} ${copy.path}`, text: clip(hit, 500) });
-      return sides;
-    }
   }
   return sides;
 };
@@ -420,7 +410,7 @@ const storageSides = (rows: readonly DecisionRow[], topics: readonly DocTopic[])
   }
   for (const topic of topics) {
     for (const copy of topic.copies) {
-      if (!/NAIVE_SYSTEMS_2026-11-01|NAIVE_RECORDS_CONTRACT_2026-12-02/.test(copy.path)) continue;
+      if (!/NAIVE_RECORDS_CONTRACT_2026-12-02/.test(copy.path)) continue;
       if (copy.repo !== "Naive" && topics.some((t) => t.copies.some((c) => c.repo === "Naive" && c.hash === copy.hash && baseName(c.path) === baseName(copy.path)))) continue;
       const hit = copy.text.split("\n").map((line) => line.trim()).find((line) => /source of truth|one file per Naive record/i.test(line));
       if (hit) sides.push({ where: `${copy.repo} ${copy.path}`, text: clip(hit, 450) });

@@ -1,5 +1,4 @@
-// The blob store (everything-ecosystem docs/design/AUTORESEARCH_RECORDS_2026-11-06.md, "As-of reads (Naive)", build
-// plan item 2): the bytes each provenance line names, kept under <venture>/.naive/blobs/<aa>/<sha256>, where <sha256>
+// The blob store: the bytes each provenance line names, kept under <venture>/.naive/blobs/<aa>/<sha256>, where <sha256>
 // is the line's own sha256 field (the content's SHA-256) and <aa> its first two characters. A blob is content-addressed
 // and immutable: writing one that exists is a no-op, and a file whose bytes do not hash to its name is never served.
 //

@@ -1,5 +1,5 @@
 /-
-  Gaps (EE-269, EE-300; docs/design/MAKERS_TARGET_BASELINE_GAP_2026-11-29.md, section 5). A gap is the difference
+  Gaps (EE-269, EE-300). A gap is the difference
   between one part of a target architecture and its baseline, read from cited evidence.
 
   The gap is a node kind of the venture graph now, so its machine is the one machine every kind runs

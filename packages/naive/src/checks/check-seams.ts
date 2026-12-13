@@ -1,5 +1,5 @@
-// The seam sensors (docs/design/LEAD_AGENTS_2026-11-08.md, "Seam detectors", build plan item 6). A seam is where two
-// functions' records should agree and can drift. Each seam is a detector (docs/design/SIGNAL_DETECTION_2026-11-07.md)
+// The seam sensors (packages/naive/src/router/orchestration/seams.ts runs them). A seam is where two
+// functions' records should agree and can drift. Each seam is a detector (packages/naive/src/records/detector.schema.json)
 // whose sensor is a small check here: a pure function over the records of both functions that scores each subject (a
 // record on either side) by how many ways it disagrees with the other side. No model, no network, no write.
 //

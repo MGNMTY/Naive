@@ -22,7 +22,7 @@
     "packages/naive/src/checks/check-functions.ts": { "fs-sync": 1 },
     "packages/naive/src/checks/check-governance.ts": { "fs-sync": 4, "console": 4 },
     "packages/naive/src/checks/check-integrations.ts": { "console": 2 },
-    "packages/naive/src/checks/check-nextjs-status.ts": { "fs-sync": 8, "console": 5 },
+    "packages/naive/src/checks/check-nextjs-status.ts": { "fs-sync": 7, "console": 5 },
     "packages/naive/src/checks/check-nouns.ts": { "console": 6 },
     "packages/naive/src/checks/check-observed.ts": { "fs-sync": 7, "console": 5 },
     "packages/naive/src/checks/check-people.ts": { "fs-sync": 8, "console": 3 },

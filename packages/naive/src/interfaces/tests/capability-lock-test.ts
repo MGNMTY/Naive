@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-// Tests the capability registry and the lock on it (packages/naive/src/engine/capabilities.ts, P6 of
-// docs/design/PHASES_SUBPHASES_BUILD_PLAN_2026-11-30.md): what each capability covers, whether it is open in a
+// Tests the capability registry and the lock on it (packages/naive/src/engine/capabilities.ts):
+// what each capability covers, whether it is open in a
 // venture, the refusal the router gives while it is locked, and that it composes with the plugin beta's gate.
 //
 //   node packages/naive/src/interfaces/tests/capability-lock-test.ts

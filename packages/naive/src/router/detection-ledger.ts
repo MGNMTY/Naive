@@ -1,4 +1,4 @@
-// The detection ledger (docs/design/SIGNAL_DETECTION_2026-11-07.md, "The detection ledger"): each call a detector makes is a
+// The detection ledger: each call a detector makes is a
 // trial line in <venture>/governance/detectors/<id>.trials.jsonl, and its later settling is a resolution line that
 // names the trial. Every line goes through the router's append action (governance/detector-trial/<id>), so the gate,
 // team plan access, the record's schema and provenance apply, and the router chains it onto the ledger's last line.

@@ -1,5 +1,5 @@
 // Writes the TypeScript module of every function workflow that is JSON alone, so each workflow is a module and the
-// JSON beside it is generated from that module (docs/design/WORKFLOWS_AS_EFFECT_PROGRAMS_2026-12-07.md, shape A).
+// JSON beside it is generated from that module (packages/naive/src/engine/workflow-module.ts).
 // It is the one-off converter the move needs: it reads <id>.json and writes <id>.ts beside it, with each step built
 // by the typed builder its engine names (code, generate, judge, person) and wrapped in `consider` when the step is
 // one to consider. A workflow that already has a module is left alone, so a hand-written body or test is never
@@ -59,7 +59,7 @@ export function moduleText(w: FunctionWorkflow, from: string = BUILDERS): string
     return `  ${k}: ${literal(v)},`;
   });
   return [
-    `// ${w.function}/${w.id} as a TypeScript module (docs/design/WORKFLOWS_AS_EFFECT_PROGRAMS_2026-12-07.md, shape A).`,
+    `// ${w.function}/${w.id} as a TypeScript module (packages/naive/src/engine/workflow-module.ts).`,
     `// ${w.id}.json beside it is generated from this module by scripts/workflow-json.ts and must not be edited by hand.`,
     "//",
     "// scripts/workflow-module.ts wrote this module from that JSON. Every step keeps the engine the JSON declared, and",

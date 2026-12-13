@@ -40,12 +40,6 @@
       "target": "packages/naive/src/records/signing-key.schema.json",
       "root": "repo",
       "expect": "exists"
-    },
-    {
-      "kind": "path",
-      "target": "docs/design/SIGNED_IDENTITY_2026-12-08.md",
-      "root": "repo",
-      "expect": "exists"
     }
   ]
 }

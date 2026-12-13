@@ -1,6 +1,5 @@
-// naive recipes init: the starter recipe for a pattern, generated from the signal types' projects (everything-ecosystem
-// docs/design/AUTORESEARCH_RECORDS_2026-11-06.md, "The recipe", build plan item 9). A venture without a model starts
-// with the plain fold of the signal library design (everything-ecosystem docs/design/SIGNAL_LIBRARY_2026-11-06.md):
+// naive recipes init: the starter recipe for a pattern, generated from the signal types' projects (see
+// README.md). A venture without a model starts with the plain fold of the signal library (../signals/README.md):
 // every heard signal folds into the record as its type's projection says, with no criterion. That is the baseline
 // the scorer compares against (baselineRecord in outcomes.ts), so a starter renders what the baseline renders.
 //
@@ -173,8 +172,8 @@ export function starterRecipe(types: readonly SignalType[], pattern: string, opt
   const d = starterData(types, pattern);
   if (!d.listeners.length) return { ok: false, errors: [`no signal type the venture's libraries hold projects to ${pattern}`] };
   const source = [
-    `// ${pattern}.recipe.ts: the starter recipe naive recipes init wrote from the signal types' projects (autoresearch`,
-    "// design, everything-ecosystem docs/design/AUTORESEARCH_RECORDS_2026-11-06.md, \"The recipe\"). It is the plain fold: every heard",
+    `// ${pattern}.recipe.ts: the starter recipe naive recipes init wrote from the signal types' projects (autoresearch).`,
+    "// It is the plain fold: every heard",
     "// signal folds into the record as its type's projection says, with no criterion. A signal of a type version it does",
     "// not list is noise. Edit it to do better; it runs only in the sandbox.",
     "",

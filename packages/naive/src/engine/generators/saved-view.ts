@@ -1,4 +1,4 @@
-// Record generator for a saved view (docs/design/WORKSPACE_KNOWLEDGE_REPOSITORIES_2026-11-30.md, enhancement 2): one
+// Record generator for a saved view: one
 // view over one record type, as data. The agent asks for the title, the record type, the layout, the fields to show and
 // who keeps it; the id is the title's slug unless given and the scope is personal unless given. The schema checks the
 // shape; whether each field is a column of the viewed record type is viewProblems' (packages/naive/src/records/views.ts),

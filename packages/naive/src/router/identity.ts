@@ -1,4 +1,4 @@
-// The identity hook of the router's door (docs/design/SIGNED_IDENTITY_2026-12-08.md): before an action runs, who it is
+// The identity hook of the router's door: before an action runs, who it is
 // for is proven by a signature when the business requires one, and the signed act rides down to every provenance line
 // the action writes (withSigned in packages/naive/src/core/identity.ts).
 //

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Memory search across runs (docs/design/WORKFLOWS_AS_EFFECT_PROGRAMS_2026-12-07.md, "Memory across runs", build item 10).
+// Memory search across runs.
 //
 // A business already holds two kinds of memory, and nothing searched them. A digital worker keeps its own dated
 // entries at operations/workers/<id>/memory.json (EE-277). A closed meeting keeps what each attendee takes away

@@ -372,8 +372,8 @@ function here() {
 }
 
 // Whether this business has a folder of rendered pages to read back: the hidden layout, where the records are under
-// .naive/ and the function folders are the view (docs/design/PLUGIN_SETUP_AND_BUSINESS_FOLDER_2026-12-06.md section
-// 4.2). On every other layout the records are the folder a person opens, so there is nothing to read back.
+// .naive/ and the function folders are the view
+// (packages/naive/src/interfaces/folders.ts). On every other layout the records are the folder a person opens, so there is nothing to read back.
 const readsFolders = (dir: string): boolean => layoutOf(dir) === "hidden" && existsSync(join(dir, MARKER));
 
 // A person's edits to the pages, as writes through the router in their name (packages/naive/src/interfaces/
@@ -926,7 +926,7 @@ else if (cmd === "build" || cmd === "start") {
   const args = rest.filter((a, i) => a !== "--venture" && rest[i - 1] !== "--venture");
   process.exit(run("packages/naive/src/router/orchestration/pre-registration.ts", [here(), ...(args.length ? args : ["show"])]));
 } else if (cmd === "keys") {
-  // Signing keys (docs/design/SIGNED_IDENTITY_2026-12-08.md, packages/naive/src/router/orchestration/keys.ts): list,
+  // Signing keys (packages/naive/src/router/orchestration/keys.ts): list,
   // propose a key with its private half filed in this laptop's key store, bootstrap the first person key, activate
   // and revoke, each a person's signed act.
   const args = rest.filter((a, i) => a !== "--venture" && rest[i - 1] !== "--venture");

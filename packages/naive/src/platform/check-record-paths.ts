@@ -1,5 +1,5 @@
-// The record types' paths go through one resolver (monorepo rebuild step 5a-1,
-// design docs/design/MONOREPO_RECORDS_PACKAGE_2026-11-05.md in PR #243). Code that reads a framework schema file or the data model
+// The record types' paths go through one resolver (monorepo rebuild step 5a-1).
+// Code that reads a framework schema file or the data model
 // asks packages/naive/src/records/index.ts where it is, so the record types can move in one change. This check fails when
 // code outside the resolver builds such a path from the folder name.
 //

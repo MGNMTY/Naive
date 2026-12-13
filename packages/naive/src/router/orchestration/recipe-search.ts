@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-// naive recipes search: knob descent with no model (everything-ecosystem docs/design/AUTORESEARCH_RECORDS_2026-11-06.md,
-// "With no model (graft: knob search)", build plan item 10). Coordinate descent over a recipe's knobs: for each knob in
+// naive recipes search: knob descent with no model.
+// Coordinate descent over a recipe's knobs: for each knob in
 // name order, one step each way (engine/recipes/knobs.ts stepsOf), each step a normal experiment write to
 // recipes/<pattern> through the router, scored there against the tip (router/recipes.ts). A keep moves the tip and the
 // search goes on to the next knob; a pass that keeps nothing makes the step smaller (the square root of the factor) up

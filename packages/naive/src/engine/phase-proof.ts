@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Proof that a phase's work was done (EE-227, docs/design/PROVING_WORK_2026-11-27.md). A venture leaves a phase only
+// Proof that a phase's work was done (EE-227). A venture leaves a phase only
 // when it can prove it may: the records the phase's gate names exist and are the ones the venture recorded, and the
 // work the phase runs was done and checks out. This reads the same evidence run-proof.ts reads, the provenance log and
 // the blob store, and never a record's own say-so.

@@ -1,4 +1,4 @@
-// The model cascade (EE-263, TypeSafe's sde_cascade pattern, docs/design/JEV_IN_NAIVE_2026-11-28.md "Model cascade").
+// The model cascade (EE-263, TypeSafe's sde_cascade pattern).
 // A cheap model drafts, the judge checks each field of the draft, and a stronger model runs only when a field does
 // not pass. TypeSafe measured 96.5% correct at $0.49 per 1,000 tasks this way, against 98.1% at $1.89 for a reasoning
 // model on everything.

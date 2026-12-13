@@ -1,5 +1,5 @@
-// Rendering through recipes end to end (everything-ecosystem docs/design/AUTORESEARCH_RECORDS_2026-11-06.md, build
-// plan item 9): two ventures read one shared filesystem library. gamma starts its competitor signals from the starter
+// Rendering through recipes end to end:
+// two ventures read one shared filesystem library. gamma starts its competitor signals from the starter
 // recipe naive recipes init writes (the plain fold of the signal types' projects); delta runs the example recipe,
 // which hears only signals rated B2 or better. Each pull renders the pattern through the venture's recipe in the
 // sandbox and writes <record>.reception.json beside the record, so one rumour is salient at gamma and noise at

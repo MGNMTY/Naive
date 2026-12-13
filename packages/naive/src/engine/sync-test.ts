@@ -1,4 +1,4 @@
-// Tests offline sync end to end (packages/naive/src/engine/sync.ts, EE-178, docs/design/OFFLINE_SYNC_2026-11-25.md)
+// Tests offline sync end to end (packages/naive/src/engine/sync.ts, EE-178)
 // against a stand-in business store written below with node:http, which implements the sync contract: device
 // sign-in, changes since a point, an all-or-none push with base versions, and files by sha256.
 //
@@ -484,8 +484,8 @@ try {
     /expired before it was approved/.test(expired) && /naive sync link/.test(expired) && polls > 1, { expired, polls });
 
   // --- a push never moves the point past a write this copy has not pulled ---------------------------------------
-  // The shortest bug path TLC found in the sync model (docs/design/OFFLINE_SYNC_2026-11-25.md, Runtime view,
-  // scenario 4): one copy pushes record x; another copy, which never pulled since, pushes record y. Its push is
+  // The shortest bug path TLC found in the sync model (docs/design/models/sync/):
+  // one copy pushes record x; another copy, which never pulled since, pushes record y. Its push is
   // accepted, because y's base still matches, and the host answers the head read before the push. If the client
   // took that as its sync point, its next pull would ask for changes after x's write and never see x.
   const north = workingCopy("north"), south = workingCopy("south");

@@ -67,12 +67,6 @@
       "kind": "record",
       "target": "document-elements",
       "expect": "exists"
-    },
-    {
-      "kind": "path",
-      "target": "docs/design/STRATEGY_BUILDING_BLOCKS_2026-12-01.md",
-      "root": "repo",
-      "expect": "exists"
     }
   ]
 }

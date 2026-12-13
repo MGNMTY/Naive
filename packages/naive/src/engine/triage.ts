@@ -1,4 +1,4 @@
-// Raw triage (raw capture and triage design, docs/design/RAW_TRIAGE_2026-11-09.md, "The questions" and "Deciding"):
+// Raw triage:
 // the questions a System 1 judge is asked about one raw entry, and the code that decides from its answers.
 //
 //   request(entry, context)       the judge request: { state, questions } in the judge protocol (packages/naive/src/core/judge-protocol.ts),

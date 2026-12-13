@@ -1,5 +1,5 @@
 // strategy/competitor-review as a TypeScript module, the pilot of workflows as Effect programs
-// (docs/design/WORKFLOWS_AS_EFFECT_PROGRAMS_2026-12-07.md). competitor-review.json beside it is generated from this
+// (packages/naive/src/engine/workflow-module.ts). competitor-review.json beside it is generated from this
 // file by scripts/workflow-json.ts and must not be edited by hand.
 //
 // What moved from prose into code: naming the open decisions the review serves is a query; checking that every

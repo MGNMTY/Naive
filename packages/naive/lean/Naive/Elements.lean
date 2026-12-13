@@ -1,8 +1,8 @@
 /-
-  Element state and propagation (EE-190, EE-188; step 8 of docs/design/HOOKS_AND_LOOPS_2026-11-26.md). An element is a
+  Element state and propagation (EE-190, EE-188). An element is a
   node of the element graph: a function or an APQC process group, process or activity that a workflow reaches. This
-  file models `packages/naive/src/engine/element-state.ts` and proves the twelve properties the design lists for
-  step 8, for every state, event and graph, not a sample.
+  file models `packages/naive/src/engine/element-state.ts` and proves twelve properties
+  of it, for every state, event and graph, not a sample.
 
   Correspondence with the TypeScript, function by function:
 

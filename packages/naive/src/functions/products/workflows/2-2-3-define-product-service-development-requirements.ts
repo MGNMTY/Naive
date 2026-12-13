@@ -1,4 +1,4 @@
-// products/2-2-3-define-product-service-development-requirements as a TypeScript module (docs/design/WORKFLOWS_AS_EFFECT_PROGRAMS_2026-12-07.md, shape A).
+// products/2-2-3-define-product-service-development-requirements as a TypeScript module (packages/naive/src/engine/workflow-module.ts).
 // 2-2-3-define-product-service-development-requirements.json beside it is generated from this module by scripts/workflow-json.ts and must not be edited by hand.
 //
 // One step to consider carries a test: how many products and kits are in the lineup is the product cards and the

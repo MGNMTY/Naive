@@ -1,4 +1,4 @@
-// Record generator for a detector (EE-099; docs/design/SIGNAL_DETECTION_2026-11-07.md). The agent asks for the
+// Record generator for a detector (EE-099). The agent asks for the
 // id, the impact tier, the question, the sensor and its scale, the criterion, the resolver and time_to_detect. The
 // generator fills the tier's costs unless a person gave others (low: 1 for each outcome; costly: a miss costs 3, the
 // rest 1) and a base rate read from the ledger unless one is stated. A one_way_door detector gets no costs and the

@@ -1,14 +1,16 @@
 // Tests that the Markdown renders test.mjs compares with committed docs reach a slow reader whole. Stdout to a pipe
 // is asynchronous, so a generator that calls process.exit right after printing drops whatever the reader has not
 // taken yet; the ontology.md check in test.mjs failed at random that way. Each generator here runs eight at a time,
-// some with their reader paused for a moment, and every output must equal the committed render. The listener is
+// some with their reader paused for a moment, and every output must equal the committed render, or, for a render no
+// committed doc holds, the render written straight to a file, which a pipe cannot cut short. The listener is
 // attached at once and only paused: a child_process stream nobody listens to is drained and dropped when the
 // child exits, which would test Node instead of the generator.
 //
 //   node packages/naive/src/checks/md-render-flush-test.ts
 
-import { spawn } from "node:child_process";
-import { readFileSync } from "node:fs";
+import { spawn, spawnSync } from "node:child_process";
+import { closeSync, mkdtempSync, openSync, readFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -27,13 +29,25 @@ function slowRead(args: string[], delay: number): Promise<string> {
   });
 }
 
-const RENDERS: [string, string[], string, string][] = [
+/** Run a generator with its stdout written to a file, which is synchronous, so the whole render lands. */
+function fileRead(args: string[]): string {
+  const dir = mkdtempSync(join(tmpdir(), "md-render-"));
+  const path = join(dir, "out.md");
+  const fd = openSync(path, "w");
+  try { spawnSync(process.execPath, args, { cwd: root, stdio: ["ignore", fd, "inherit"] }); }
+  finally { closeSync(fd); }
+  const out = readFileSync(path, "utf8");
+  rmSync(dir, { recursive: true, force: true });
+  return out;
+}
+
+const RENDERS: [string, string[], string | null, string][] = [
   ["check-nouns --md", ["packages/naive/src/checks/check-nouns.ts", "--md"], "packages/naive/src/terms/ontology.md", "\n### System"],
-  ["check-data-model --md", ["packages/naive/src/checks/check-data-model.ts", "--md"], "docs/design/LAYERS_AND_KITS_2026-10-27.md", "### Layer relationships"],
+  ["check-data-model --md", ["packages/naive/src/checks/check-data-model.ts", "--md"], null, "### Layer relationships"],
 ];
 
 for (const [name, args, path, marker] of RENDERS) {
-  const doc = readFileSync(join(root, path), "utf8");
+  const doc = path ? readFileSync(join(root, path), "utf8") : fileRead(args);
   const want = doc.slice(doc.indexOf(marker)).trim();
   const outs = await Promise.all([0, 0, 0, 0, 100, 100, 300, 300].map((delay) => slowRead(args, delay)));
   const whole = outs.every((o) => o.trim() === want);

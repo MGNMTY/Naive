@@ -1,4 +1,4 @@
-// The rules the assets function's workflow modules share (docs/design/WORKFLOWS_AS_EFFECT_PROGRAMS_2026-12-07.md).
+// The rules the assets function's workflow modules share (packages/naive/src/engine/workflow-module.ts).
 // A workflow module imports from here so one reading of a record type is written once. Each exported `holds` rule
 // is a `Test` the `consider` builder takes. Nothing here writes: a rule reads the business and answers.
 //

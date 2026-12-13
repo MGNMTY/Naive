@@ -19,7 +19,7 @@ description: >
 
 # Research
 
-Interface layer, for every function. This is the loop a function's researcher runs to improve the recipes its function owns, after karpathy/autoresearch (autoresearch design, everything-ecosystem docs/design/AUTORESEARCH_RECORDS_2026-11-06.md). A recipe is `<pattern>.recipe.ts`, one pure TypeScript module that makes every record at one projected route pattern. The program, `programs/<function>.md` in the venture, is the person's: it says what to research. This skill says how, and it is the same for every function.
+Interface layer, for every function. This is the loop a function's researcher runs to improve the recipes its function owns, after karpathy/autoresearch (see [the recipes README](../../../engine/recipes/README.md)). A recipe is `<pattern>.recipe.ts`, one pure TypeScript module that makes every record at one projected route pattern. The program, `programs/<function>.md` in the venture, is the person's: it says what to research. This skill says how, and it is the same for every function.
 
 The skill is Naive's file, not a venture record, so no route writes it: every researcher reads it and none edits it.
 

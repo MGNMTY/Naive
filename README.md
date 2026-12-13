@@ -10,9 +10,7 @@ Naive is **a venture in a box**: one live model of a business, in which everythi
 6. **Authority is part of the model.** Some moves are a person's alone: decide a decision, accept a target part, register a bet or a pre-registration, settle a goal, activate a worker. Agents do the rest under the gate, and the router refuses, or holds as a draft, a write that is not theirs to make.
 7. **Every surface is a view of the one graph.** The CLI, the MCP server, the local HTTP API, the Obsidian mirror and Mentura's screens all go through one router, and the version-controlled record store sits underneath.
 
-[`docs/design/VENTURE_IN_A_BOX_2026-12-03.md`](./docs/design/VENTURE_IN_A_BOX_2026-12-03.md) is the full description, with the object graph, the event stream, how the four layers map onto them and how much of it stands today (EE-301).
-
-The knowledge layer is dynamic in the target design. The graph declares each place a model fills, the model fills that place once, and derivation runs until a person is needed. That design is [`docs/design/DYNAMIC_KNOWLEDGE_LAYER_2026-12-09.md`](./docs/design/DYNAMIC_KNOWLEDGE_LAYER_2026-12-09.md).
+[EE-301](./docs/decisions/EE-301.json) names the descriptor and these seven points, and [`AGENTS.md`](./AGENTS.md) says how much of the box stands today.
 
 **What kind of thing the box is.** A venture development framework (EE-024): the conventions, record types, routes, checks and agents a builder uses to run a venture, the way Next.js is the conventions a developer uses to build an app. A venture in a box says what it is; a framework says what kind of thing it is. This is Naive's own repository (EE-118), split out of tchjhnsn/everything-ecosystem with its history on 2026-11-05.
 
@@ -22,7 +20,7 @@ Private for now (G-035). Which parts become public is decided later.
 
 The box is real. The single graph is not yet, and the docs say so where it matters.
 
-- Twenty-one node kinds carry a lifecycle, in four different shapes: a total transition function replayed from events, a total `transition(from, event, actor)`, an adjacency table with the status stored on the record, and a stored status enum checked where it is used. Four of them have a Lean model of the machine: elements, workers, gaps and subphases, in [`packages/naive/lean/`](./packages/naive/lean/README.md). The design doc's table lists every one with its file and its shape.
+- Twenty-one node kinds carry a lifecycle, in four different shapes: a total transition function replayed from events, a total `transition(from, event, actor)`, an adjacency table with the status stored on the record, and a stored status enum checked where it is used. Four of them have a Lean model of the machine: elements, workers, gaps and subphases, in [`packages/naive/lean/`](./packages/naive/lean/README.md).
 - State is derived for elements, gaps, position, capabilities and freshness, and stored for workers, goals, bets, pre-registrations, decisions, version scopes, handoffs, meetings and the phase. A stored status can disagree with its own history.
 - The one graph that propagates state, [`element-graph.ts`](./packages/naive/src/engine/element-graph.ts) with [`element-state.ts`](./packages/naive/src/engine/element-state.ts) and [`element-effects.ts`](./packages/naive/src/engine/element-effects.ts), sees only APQC elements. Roles and documents are dropped from the effects pass.
 - There is no single node interface, no single replay over every event source, and nothing that notices a new fact or document and relates it to what is already there. Unifying them is the venture graph design, in design now and not built.
@@ -197,7 +195,7 @@ Every one of them calls the same router, so a write through any surface meets th
 
 ## How the box is built: four layers
 
-A is the version-controlled record store platform: records, schemas, storage, history, the gate, sync and the HTTP API. B is the framework: phases, the 13 functions, workflows, roles, decisions, terms and proofs. C is the harnesses: the CLI, the MCP server, the plugin, the site and the workspace. D is the agents. A imports only A, B imports A and B, and C and D import any layer. `scripts/layers.json` gives every source file its layer and `node scripts/layer-rules.ts` fails on an import that goes the wrong way. The design is `docs/design/TOP_DOWN_REORGANIZATION_2026-11-30.md`. Every source file also has a stack layer in `scripts/stack-layers.json`, one of business, model, harness, runtime, knowledge and tools. `node scripts/stack-rules.ts` fails when a file tagged model, harness or runtime sits outside `packages/naive/src/interfaces/` and is not listed with a reason in `scripts/stack-rules.json`. The design is `docs/design/AGENT_STACK_2026-12-01.md`.
+A is the version-controlled record store platform: records, schemas, storage, history, the gate, sync and the HTTP API. B is the framework: phases, the 13 functions, workflows, roles, decisions, terms and proofs. C is the harnesses: the CLI, the MCP server, the plugin, the site and the workspace. D is the agents. A imports only A, B imports A and B, and C and D import any layer. `scripts/layers.json` gives every source file its layer and `node scripts/layer-rules.ts` fails on an import that goes the wrong way. Every source file also has a stack layer in `scripts/stack-layers.json`, one of business, model, harness, runtime, knowledge and tools. `node scripts/stack-rules.ts` fails when a file tagged model, harness or runtime sits outside `packages/naive/src/interfaces/` and is not listed with a reason in `scripts/stack-rules.json`.
 
 Layer A is the substrate under the graph, B defines the node kinds and the edges, C are the views of it, and D are the workers acting in it.
 
@@ -245,8 +243,6 @@ Mentura lives in its own repository and depends on Naive by version (EE-118). Na
 | `repos/` | Vendored source of the libraries Naive depends on, read-only reference, not shipped |
 | `site/` | Naive's marketing site, a Nextra app on Next.js, its own npm project. It has no docs pages for now: the documentation is the README.md beside each piece of code and [`AGENTS.md`](./AGENTS.md), read on GitHub |
 
-Where products and shared packages sit once this repository holds more than the Naive product is [`docs/design/MONOREPO_LAYOUT_2026-12-09.md`](./docs/design/MONOREPO_LAYOUT_2026-12-09.md).
-
 A layer in the older sense (purpose, knowledge, operations, evidence, governance, interface) organizes record types in the data model, and each layer's manifest is at `packages/naive/src/records/layers/<layer>/layer.json`. Knowledge is the memory layer where every record is stored, and the other layers define what they write there (EE-036). The skills, templates and frameworks Naive ships sit by function, not by layer (EE-118 step 7).
 
 ## The Claude Code plugin
@@ -262,9 +258,7 @@ From a clone, add it by path instead: `/plugin marketplace add /path/to/naive`, 
 
 ## Where to go next
 
-- [`docs/design/VENTURE_IN_A_BOX_2026-12-03.md`](./docs/design/VENTURE_IN_A_BOX_2026-12-03.md) describes the box and its graph in full (EE-301).
-- [`docs/design/MONOREPO_LAYOUT_2026-12-09.md`](./docs/design/MONOREPO_LAYOUT_2026-12-09.md) describes one engine and many graphs, and where a product sits apart from a shared package.
-- [`docs/design/DYNAMIC_KNOWLEDGE_LAYER_2026-12-09.md`](./docs/design/DYNAMIC_KNOWLEDGE_LAYER_2026-12-09.md) is the target for how content moves through that graph. A model fills a declared slot once, and derivation runs until a person is needed.
+- [`docs/master/MASTER_ARCHITECTURE.md`](./docs/master/MASTER_ARCHITECTURE.md) is the master architecture map, and [EE-301](./docs/decisions/EE-301.json) names the box and its seven points.
 - [`AGENTS.md`](./AGENTS.md) is the fullest map of this repository, and every check it runs. An agent reads it first.
 - [`packages/naive/src/README.md`](./packages/naive/src/README.md) is the code, unit by unit.
 - `docs/decisions/` is the decision log, one file per decision. To add one, write `docs/decisions/EE-<NNN>.json`. Readers compose the log from those files. There is no combined file to regenerate, so two pull requests that each add a decision do not edit the same file, unless they take the same id, which conflicts in that decision file. A pull request that took an id another one took is renamed to the next free id. Every decision here is cited by id (`EE-NNN`), never by a vault path, because this repository may be cloned alone.

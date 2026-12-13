@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-// The baseline and the gap end to end (EE-267, EE-269, docs/design/MAKERS_TARGET_BASELINE_GAP_2026-11-29.md sections 3
-// and 5) on a venture made with init-venture, in Discovery: five accepted parts of the business target read against
+// The baseline and the gap end to end (EE-267, EE-269)
+// on a venture made with init-venture, in Discovery: five accepted parts of the business target read against
 // their baselines (a market cell with an evidence item is met, an industry cell with a value and no evidence is open
 // unknown, a linked goal a person set met is met, an ICP field a person wrote that differs is open differs, and a Lean
 // Canvas box with no record is open unknown); only the two whose slots read a record type the Discovery gate names

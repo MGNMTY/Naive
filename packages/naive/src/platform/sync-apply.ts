@@ -1,4 +1,4 @@
-// Applying a decided sync conflict (EE-174, docs/design/OFFLINE_SYNC_2026-11-25.md). merge() in decisions.ts calls
+// Applying a decided sync conflict (EE-174). merge() in decisions.ts calls
 // these when a decision carries sync_conflict; sync-conflicts.ts files those decisions. Pure: no I/O.
 
 import { pathText } from "./merge.ts";

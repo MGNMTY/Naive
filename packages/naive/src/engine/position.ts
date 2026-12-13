@@ -1,6 +1,5 @@
 #!/usr/bin/env node
-// Where a business is (P2 of docs/design/PHASES_SUBPHASES_BUILD_PLAN_2026-11-30.md, after the design in
-// docs/design/PHASES_SUBPHASES_AND_PLAYBOOKS_2026-11-30.md): the venture's phase, the subphases active inside it,
+// Where a business is: the venture's phase, the subphases active inside it,
 // every checkpoint met or unmet with what it still needs, and what each next checkpoint unlocks.
 //
 //   node packages/naive/src/engine/position.ts <venture dir> [--json]

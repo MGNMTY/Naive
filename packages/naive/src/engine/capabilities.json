@@ -1,7 +1,7 @@
 {
   "$schema": "../records/capability-registry.schema.json",
   "version": "0.1.0",
-  "note": "The capabilities a subphase's exit unlocks (docs/design/PHASES_SUBPHASES_AND_PLAYBOOKS_2026-11-30.md), and what each one covers. Which checkpoint unlocks one is each subphase's `unlocks` in its phase module, the one source; this file says only what the capability reaches. A capability is the doing, so packages/naive/src/engine/capabilities.ts refuses a write, an append, a claim or a run on a covered route while the capability is locked, and leaves every read open. A capability whose routes are empty locks nothing yet: its note says what it waits for, and the phase data is ready for it. The workflows are named so a reader sees which work a checkpoint opens; only the check and `naive capabilities` read them, because a workflow's steps are already held by the routes they write.",
+  "note": "The capabilities a subphase's exit unlocks, and what each one covers. Which checkpoint unlocks one is each subphase's `unlocks` in its phase module, the one source; this file says only what the capability reaches. A capability is the doing, so packages/naive/src/engine/capabilities.ts refuses a write, an append, a claim or a run on a covered route while the capability is locked, and leaves every read open. A capability whose routes are empty locks nothing yet: its note says what it waits for, and the phase data is ready for it. The workflows are named so a reader sees which work a checkpoint opens; only the check and `naive capabilities` read them, because a workflow's steps are already held by the routes they write.",
   "capabilities": [
     {
       "id": "strategy-intake",

@@ -1,6 +1,6 @@
 // Tests reading a person's edits to the business folder's pages back into the records
-// (packages/naive/src/interfaces/folders-read.ts, docs/design/PLUGIN_SETUP_AND_BUSINESS_FOLDER_2026-12-06.md section
-// 4.2 and section 9 row 4), on the coaching example moved onto the hidden layout and rendered: an untouched folder
+// (packages/naive/src/interfaces/folders-read.ts),
+// on the coaching example moved onto the hidden layout and rendered: an untouched folder
 // reads back nothing, an edited sentence, table cell and written section become writes through the router in the
 // person's name with their provenance, an edit the read-back cannot place is refused with what to do instead, an
 // edited question is left as it was with the command that answers it, a record that changed is rendered again over

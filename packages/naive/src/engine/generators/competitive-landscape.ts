@@ -1,5 +1,5 @@
-// Record generator for what signals say about the competitive field as a whole (signal library design,
-// everything-ecosystem docs/design/SIGNAL_LIBRARY_2026-11-06.md). Only the signal projector writes
+// Record generator for what signals say about the competitive field as a whole (the signal
+// library, see ../signals/README.md). Only the signal projector writes
 // competition/landscape.json (writer projection in the data model), so the generator asks a person nothing: it
 // drafts the record the projector starts from, from the time of its first salient signal. It is one record, not one
 // per competitor, so it names no subject.

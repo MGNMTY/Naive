@@ -1,5 +1,5 @@
-// As-of reads (everything-ecosystem docs/design/AUTORESEARCH_RECORDS_2026-11-06.md, "As-of reads (Naive)", build plan
-// item 2): a record as it was at transaction time t, from the provenance log and the blob store.
+// As-of reads:
+// a record as it was at transaction time t, from the provenance log and the blob store.
 //
 // readAsOf(dir, routeOrPath, t) takes the last provenance line for that path whose `at` is at or before t, and
 // returns the blob its sha256 names. It never reads the record's current file, so nothing written after t can

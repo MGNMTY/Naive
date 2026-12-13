@@ -1,4 +1,4 @@
-// human-capital/7-8-2-conduct-employee-engagement-surveys as a TypeScript module (docs/design/WORKFLOWS_AS_EFFECT_PROGRAMS_2026-12-07.md, shape A).
+// human-capital/7-8-2-conduct-employee-engagement-surveys as a TypeScript module (packages/naive/src/engine/workflow-module.ts).
 // 7-8-2-conduct-employee-engagement-surveys.json beside it is generated from this module by scripts/workflow-json.ts and must not be edited by hand.
 //
 // scripts/workflow-module.ts wrote this module from that JSON. Every step keeps the engine the JSON declared, and

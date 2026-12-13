@@ -1,4 +1,4 @@
-// The second door (EE-271, docs/design/MAKERS_TARGET_BASELINE_GAP_2026-11-29.md section 8) as check-functions holds
+// The second door (EE-271) as check-functions holds
 // it: strategy/second-door passes, asks the maker what they had in mind before anything else, proposes target parts
 // only as candidates on a decision, waits for the maker to accept, reads the baseline and shows the gap with naive
 // target gap, and writes no foundation record, so it needs no pre-registration. On a copy of the repository, a step

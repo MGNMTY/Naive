@@ -1,4 +1,4 @@
-// The agent host hook and the OpenShell bridge (docs/design/AGENT_STACK_2026-12-01.md sections 6.5 and 6.6).
+// The agent host hook and the OpenShell bridge.
 // A stand-in command runner: activate creates once, suspend stops, resume creates generation 2 and deletes generation 1,
 // end deletes, a create that fails halfway deletes what it made,
 // a rerun of sync does nothing, a worker wider than its role is refused before any command, and an agent

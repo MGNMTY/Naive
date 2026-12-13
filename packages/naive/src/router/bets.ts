@@ -1,4 +1,4 @@
-// The freeze on a bet, at the router (EE-221, docs/design/BETS_2026-11-26.md). Every write of foundation/bets/<id>
+// The freeze on a bet, at the router (EE-221). Every write of foundation/bets/<id>
 // passes through here, after the schema and before the gate, so a write that would change a registered claim, put
 // odds on a bet as an agent or resolve one as an agent is refused outright and never waits as a draft.
 //

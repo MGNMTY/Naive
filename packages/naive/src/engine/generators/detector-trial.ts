@@ -1,4 +1,4 @@
-// Record generator for a detection ledger line (EE-099; docs/design/SIGNAL_DETECTION_2026-11-07.md). For a trial
+// Record generator for a detection ledger line (EE-099). For a trial
 // the agent gives the detector, the score and the criterion in force; the generator makes the call from them (at
 // or above yes is yes, at or below no is no, between is unsure; the sides swap under yes_when below). Under route person the agent gives the person's call. For a resolution it gives the trial, the outcome
 // and who settled it. The generator fills an id, the time (now when absent) and chains the line as the first of a

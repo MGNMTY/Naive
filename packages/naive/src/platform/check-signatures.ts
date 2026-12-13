@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Signed identity at rest (docs/design/SIGNED_IDENTITY_2026-12-08.md): the router judges a signed act before the action
+// Signed identity at rest (EE-313): the router judges a signed act before the action
 // runs and keeps it on every provenance line the action writes, inside the line's hash; this check reads the log back
 // and judges each kept act again against the business's signing keys, so a line edited or forged after the fact fails
 // here even when its chain was rebuilt.

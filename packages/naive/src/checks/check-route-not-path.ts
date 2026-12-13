@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Route, not path (docs/design/AGENT_STACK_2026-12-01.md section 12, tier 1): an agent writes a record through the
+// Route, not path: an agent writes a record through the
 // router, so the words that tell an agent what to write name the route, never the file. Skills (SKILL.md), function
 // agents (agent.md) and the harness adapters are read clause by clause; a clause where a write verb comes before a
 // record file a write route serves, and names neither that route nor a naive or mentura command, fails, with the route to name. The

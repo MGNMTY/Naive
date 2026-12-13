@@ -1,5 +1,5 @@
-// Tests the business folder renderer (packages/naive/src/interfaces/folders.ts, docs/design/
-// PLUGIN_SETUP_AND_BUSINESS_FOLDER_2026-12-06.md section 4, section 9 row 2): the pure placement and page rules
+// Tests the business folder renderer (packages/naive/src/interfaces/folders.ts):
+// the pure placement and page rules
 // without a business, then the coaching example moved onto the hidden layout and rendered, where every function it
 // runs gets a plain-named folder of readable pages, each open question shows once under the function the decision
 // queue gives it, a rerun writes nothing, a page it no longer renders is removed with the folder it emptied, and a

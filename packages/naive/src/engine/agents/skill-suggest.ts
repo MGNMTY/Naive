@@ -1,5 +1,5 @@
-// Skill suggestion for an agent's brief (EE-263, Typesafe's skill_suggestion pattern, docs/design/JEV_IN_NAIVE_2026-11-28.md
-// "Agent cost"). Naive ships about 150 skills in the 13 function modules. A brief that lists every skill of a function
+// Skill suggestion for an agent's brief (EE-263, Typesafe's skill_suggestion pattern).
+// Naive ships about 150 skills in the 13 function modules. A brief that lists every skill of a function
 // makes the agent pick, and a wrong or needless skill load costs tokens on every run. So the judge suggests, in two
 // staged requests through the one judge seam (judge() in packages/naive/src/engine/caching.ts), with the questions in
 // skill-suggestion.questions.json beside this module:

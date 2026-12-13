@@ -293,7 +293,7 @@ export const recordEffect = Effect.fnUntraced(function* (dir: string, { entity, 
   const at = new Date().toISOString();
   const fields: Record<string, unknown> = { at, entity, route, activity, agent,
     derived_from: derived_from?.length ? derived_from : undefined, span, decision, note, override, confidence, confidence_by, agent_confidence, source, statement, statements, sha256: hash,
-    // The act the call was signed with (docs/design/SIGNED_IDENTITY_2026-12-08.md), inside the line's hash, when the
+    // The act the call was signed with, inside the line's hash, when the
     // line is the signer's own: a line the call writes for anyone else does not carry another's signature.
     signature: signedFor(agent) };
   for (const [k, v] of Object.entries(fields)) if (v === undefined) delete fields[k];

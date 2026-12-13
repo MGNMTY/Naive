@@ -1,4 +1,4 @@
-// finance/9-3-4-perform-financial-reporting as a TypeScript module (docs/design/WORKFLOWS_AS_EFFECT_PROGRAMS_2026-12-07.md, shape A).
+// finance/9-3-4-perform-financial-reporting as a TypeScript module (packages/naive/src/engine/workflow-module.ts).
 // 9-3-4-perform-financial-reporting.json beside it is generated from this module by scripts/workflow-json.ts and must not be edited by hand.
 //
 // Two steps to consider carry a test, because their `when` names a record: the board statements read the board

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// `naive bets` (EE-221, docs/design/BETS_2026-11-26.md): read a venture's bets, register one, put odds on one,
+// `naive bets` (EE-221): read a venture's bets, register one, put odds on one,
 // resolve one, and score the ones that resolved. Every write goes through the router, so the freeze
 // (packages/naive/src/router/bets.ts), the gate and the provenance line all apply, and the version this command
 // registered is in the blob store for packages/naive/src/checks/check-bets.ts to compare with.

@@ -1,5 +1,5 @@
-// What a lead agent is, derived from Naive's own data (lead agents design, Naive docs/design/LEAD_AGENTS_2026-11-08.md,
-// build plan item 4). There is no list of leads here: a lead is any role in the installed Naive's role library with a
+// What a lead agent is, derived from Naive's own data.
+// There is no list of leads here: a lead is any role in the installed Naive's role library with a
 // portfolio, and everything the lead needs comes from data Naive already ships.
 //
 //   src/roles/<id>/role.json               the id, name, portfolio, default measure kinds, grantable classes and skill

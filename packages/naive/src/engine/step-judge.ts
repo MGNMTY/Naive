@@ -1,4 +1,4 @@
-// Judge steps in an observed workflow run (EE-256, EE-263, docs/design/JEV_IN_NAIVE_2026-11-28.md build items 4 and 10).
+// Judge steps in an observed workflow run (EE-256, EE-263).
 // A step whose engine is judge (EE-254) is asked through the one judge seam (judgeEffect in
 // packages/naive/src/engine/caching.ts), not handed to the agent harness: the runner looks up the step's judge site in
 // SITES, the site's code looks first and either settles the step by a rule (nothing to judge, no judge asked) or builds

@@ -191,7 +191,7 @@
       "pattern": "^[0-9a-f]{64}$",
       "description": "Hash of the file's content as written"
     },
-    "signature": { "$ref": "signed-act.schema.json", "description": "The act its holder signed for the call that wrote this line (docs/design/SIGNED_IDENTITY_2026-12-08.md), inside the line's hash. Absent on a line no signature stood behind: an agent's write, a person's write before the business had an active person key, and every line written before signed identity." },
+    "signature": { "$ref": "signed-act.schema.json", "description": "The act its holder signed for the call that wrote this line (EE-313), inside the line's hash. Absent on a line no signature stood behind: an agent's write, a person's write before the business had an active person key, and every line written before signed identity." },
     "prev": {
       "type": "string",
       "pattern": "^([0-9a-f]{64}|genesis)$",
@@ -225,7 +225,7 @@
         "working_copy"
       ],
       "additionalProperties": false,
-      "description": "A line a working copy wrote offline and a push wrote again on top of the store's chain (EE-177, docs/design/OFFLINE_SYNC_2026-11-25.md). The line keeps its own time, entity, activity and agent, so the push does not claim the write; prev and hash are the store chain's. This block names where the line came from, as a rebase keeps the original commit, and makes the original hash checkable: it is the hash of this line with prev set to rechained_from.prev and this block left out.",
+      "description": "A line a working copy wrote offline and a push wrote again on top of the store's chain (EE-177). The line keeps its own time, entity, activity and agent, so the push does not claim the write; prev and hash are the store chain's. This block names where the line came from, as a rebase keeps the original commit, and makes the original hash checkable: it is the hash of this line with prev set to rechained_from.prev and this block left out.",
       "properties": {
         "hash": {
           "type": "string",

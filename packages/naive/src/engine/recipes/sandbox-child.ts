@@ -1,7 +1,7 @@
 // The sandbox child: the process that runs one batch of recipe calls. The host (sandbox.ts) never runs this
 // file as a module. It reads the text, strips the types and starts it with `node --permission -e`, so the
-// child needs no file system read grant, not even for itself. Design: everything-ecosystem
-// docs/design/AUTORESEARCH_RECORDS_2026-11-06.md, "The sandbox (Naive)".
+// child needs no file system read grant, not even for itself. See
+// README.md.
 //
 // Protocol: one JSON job on stdin, one JSON reply on stdout, then exit.
 //   job:   { realm, module, prelude, script, callMs, memoryMb, calls: [{ input, knobs, mode }] }, every value a

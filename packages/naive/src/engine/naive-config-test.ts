@@ -1,5 +1,5 @@
 // Tests that the engine's config readers (naive-config.ts) read through the NaiveConfig service with their old
-// shapes and messages (phase 3 of docs/design/TYPESCRIPT_AND_EFFECT_RUNTIME_2026-11-22.md).
+// shapes and messages.
 import assert from "node:assert/strict";
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";

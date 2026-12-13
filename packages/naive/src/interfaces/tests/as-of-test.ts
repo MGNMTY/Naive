@@ -1,5 +1,5 @@
-// Tests for the blob store and as-of reads (everything-ecosystem docs/design/AUTORESEARCH_RECORDS_2026-11-06.md,
-// "As-of reads (Naive)", build plan item 2): a record written three times through the router reads back, as of each
+// Tests for the blob store and as-of reads:
+// a record written three times through the router reads back, as of each
 // write's transaction time, as that write and nothing later; a time before the first write reads null; the same
 // content twice is one blob; a version with no blob (written before the store existed) reads null and never an older
 // version; a damaged blob is never served; a move ends the old path. Every venture lives in a temporary workspace.

@@ -1,5 +1,5 @@
-// Tests the handoff claim through the router (docs/design/LEAD_AGENTS_2026-11-08.md, "The handoff claim", build plan
-// item 5): two claims race from separate processes and exactly one wins; a claim on a handoff that is not ready, is
+// Tests the handoff claim through the router:
+// two claims race from separate processes and exactly one wins; a claim on a handoff that is not ready, is
 // addressed to another role or is already claimed is refused; after a claim only the claimant writes progress and
 // evidence and only the requester (requested_by) writes the verification and acceptance, so a lead cannot accept a
 // handoff it did not request and a claimant cannot verify its own work; the requester sends work back and it is

@@ -1,5 +1,5 @@
-// Tests the hidden layout end to end (docs/design/PLUGIN_SETUP_AND_BUSINESS_FOLDER_2026-12-06.md section 4,
-// shape B, section 9 row 1): init-venture --layout hidden writes a folder whose top holds the rules for agents and
+// Tests the hidden layout end to end:
+// init-venture --layout hidden writes a folder whose top holds the rules for agents and
 // one folder per function it runs, every record route reads and writes through the router, provenance and the blob store work, sync
 // lists the same records as before and still leaves the store's own internals out, and naive upgrade --layout
 // hidden moves a venture there with every logical path resolving where the files went.

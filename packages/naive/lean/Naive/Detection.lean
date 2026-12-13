@@ -1,5 +1,5 @@
 /-
-  Signal detection (docs/design/SIGNAL_DETECTION_2026-11-07.md). A detector makes yes or no calls on evidence: a
+  Signal detection (packages/naive/src/engine/detection.ts). A detector makes yes or no calls on evidence: a
   sensor turns each case into a score, and the call is yes when the score is at or above the criterion. A resolved
   call is a hit (yes, and the answer was yes), a miss (no, and the answer was yes), a false alarm (yes, and the
   answer was no) or a correct rejection (no, and the answer was no). The terms detector, trial, hit, miss,

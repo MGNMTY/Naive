@@ -1,5 +1,5 @@
-// Record generator for a competitor's master record (EE-099; signal library design, everything-ecosystem
-// docs/design/SIGNAL_LIBRARY_2026-11-06.md). A person gives the name and, if they like, any other field the schema has (the domain, what it is and whom it is
+// Record generator for a competitor's master record (EE-099; the signal library,
+// see ../signals/README.md). A person gives the name and, if they like, any other field the schema has (the domain, what it is and whom it is
 // for, its price, its sources, their stance and notes); the id is the name's slug unless given. The draft is for competitors/<id>.json, which the person owns.
 import { cli, drop, questions, schemaOf, slug, validate } from "./generate.ts";
 import type { Competitor } from "../../records/types/records.d.ts";

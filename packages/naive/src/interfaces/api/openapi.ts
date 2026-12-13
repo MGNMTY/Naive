@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // The HTTP API's contract as an OpenAPI 3.1 document, generated from the route table and the record
-// schemas so it cannot drift from what the server answers (docs/design/WORKSPACE_KNOWLEDGE_REPOSITORIES_2026-11-30.md, step 1).
+// schemas so it cannot drift from what the server answers.
 // OpenAPI 3.1 uses JSON Schema 2020-12, the dialect every record schema is written in, so each record
 // schema becomes a component as it is, with its references rewritten to point inside the document.
 //

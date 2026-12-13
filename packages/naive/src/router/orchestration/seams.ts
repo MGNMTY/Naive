@@ -1,4 +1,4 @@
-// Seam detectors at run time (docs/design/LEAD_AGENTS_2026-11-08.md, "Seam detectors", build plan item 6). For each
+// Seam detectors at run time. For each
 // built seam (packages/naive/src/checks/check-seams.ts SEAMS) whose detector is in force for the venture (its own
 // governance/detectors/<id>.json, else Naive's shipped default):
 //

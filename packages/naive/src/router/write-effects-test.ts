@@ -1,4 +1,4 @@
-// Tests the router's write steps as Effects (phase 8 of docs/design/TYPESCRIPT_AND_EFFECT_RUNTIME_2026-11-22.md):
+// Tests the router's write steps as Effects (EE-125):
 // the schema check through RecordValidator, the gate through Gate, that a provided service replaces each, and that a
 // connector's failure reaches the write path as a tagged error (readItem, writeItem).
 import assert from "node:assert/strict";

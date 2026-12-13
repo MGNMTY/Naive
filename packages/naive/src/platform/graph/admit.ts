@@ -91,7 +91,7 @@ export function authorityTable(all: ReadonlyMap<KindId, RegisteredKind>): readon
 /** An actor as the worker's commands and the tests name one: a person, or an agent. A blank id is nobody. */
 export function actorOf(principal: "person" | "agent", id: string | null): Actor {
   if (principal === "person") {
-    // Verified only when the running call was signed by a key this person holds (docs/design/SIGNED_IDENTITY_2026-12-08.md).
+    // Verified only when the running call was signed by a key this person holds (EE-313).
     const named = id?.trim() || "a person", signed = currentSigned();
     return { kind: "person", id: named, verified: !!signed && signed.act.holder.kind === "person" && signed.act.holder.id === named };
   }

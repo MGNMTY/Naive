@@ -1,4 +1,4 @@
-// Migration strategy-elements (foundation package 0.6.0, EE-283, docs/design/STRATEGY_BUILDING_BLOCKS_2026-12-01.md):
+// Migration strategy-elements (foundation package 0.6.0, EE-283):
 // the telos, the exit criteria, the constraints and venture.json's core fields are folded into the strategy records
 // that are now each element's one home.
 //

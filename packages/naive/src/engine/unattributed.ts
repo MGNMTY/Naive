@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Unattributed record changes (docs/design/AGENT_STACK_2026-12-01.md section 12, tier 0). On a laptop anything that
+// Unattributed record changes. On a laptop anything that
 // can write the business folder can change a record without the router, and Naive only learns of it when the bytes
 // no longer match the record's last provenance line. This finds every such record and turns each into a decision a
 // person settles at once: adopt the change as their own edit, or restore the last version the log recorded.

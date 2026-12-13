@@ -1,5 +1,4 @@
-// Scoring a recipe (everything-ecosystem docs/design/AUTORESEARCH_RECORDS_2026-11-06.md, "The metric" and "The eval
-// plan", build plan item 5). Pure: no I/O, no clock, no Math.random. Every number here is a function of its
+// Scoring a recipe (see README.md). Pure: no I/O, no clock, no Math.random. Every number here is a function of its
 // arguments, and the bootstrap draws from a generator seeded by the plan's sha, so the same rows give the same
 // verdict on every run.
 //
