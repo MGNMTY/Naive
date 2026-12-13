@@ -26,6 +26,7 @@ flowchart TD
 ### December 2026
 
 - 2026-12-13 [Concurrency and coordination](./CONCURRENCY_COORDINATION_2026-12-13.md)
+- 2026-12-13 [The interface: decision queue, batches and plan view](./DECISION_QUEUE_INTERFACE_2026-12-13.md)
 - 2026-12-13 [Initiative phases, raw sources and the event log](./PHASES_RAW_SOURCES_AND_OWNERSHIP_2026-12-13.md)
 - 2026-12-12 [Discovery exit requirements, derived](./DISCOVERY_EXIT_DERIVATION_2026-12-12.md)
 - 2026-12-12 [Effect types for 1.1.1](./EFFECT_TYPES_1_1_1_2026-12-12.md)

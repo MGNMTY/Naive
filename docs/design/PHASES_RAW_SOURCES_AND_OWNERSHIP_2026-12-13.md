@@ -141,11 +141,11 @@ No record is handwritten. A form answer, a transcript or a gate decision is a ra
 - Register one handler with `EventLog.group`. The handler folds the event into the record and writes it through the existing single record writer, with the event ids in provenance.
 - Other workflows call `EventLog.makeClient` and emit events. They do not write the record.
 
-This also settles the multi-writer records. `product` has 9 producing workflows and `customer` has 10 (`research/record-producers/inventory.csv`). Each gets one owning process. The other writers become event emitters. Which field changes comes from the event, so there is no per-field writer table.
+This also settles the multi-writer records. `product` has 9 producing workflows and `customer` has 10 (`research/record-producers/inventory.csv`, not in repo). Each gets one owning process. The other writers become event emitters. Which field changes comes from the event, so there is no per-field writer table.
 
 Event envelope, shared by every source: initiative, actor, action, object, time, properties, mode. This is the Segment spec and Activity Streams shape. `mode` is `synthetic` for sandbox and test data and `live` otherwise. A record is synthetic if any event folded into it is synthetic.
 
-A working sketch ran against the repo's Effect: [sketch/projection.ts](sketch/projection.ts) writes two charges, one synthetic, and the projection ends with `synthetic: true`.
+A working sketch ran against the repo's Effect: sketch/projection.ts (not in repo) writes two charges, one synthetic, and the projection ends with `synthetic: true`.
 
 ## 4. The Validation goal records
 
@@ -172,7 +172,7 @@ Each raw source is one file that declares its id, its read-tool allowlist and it
 | Sandbox | The same request against fictional data. |
 | Missing | Fails with the typed error `SourceUnavailable`. |
 
-Read-only is enforced once, around every Layer. A call to a tool that is not on the source's allowlist fails with `ReadOnlyViolation`. [sketch/source.ts](sketch/source.ts) ran: a sandbox read succeeds, a missing source fails with `SourceUnavailable`, and an ACH write attempt fails with `ReadOnlyViolation`.
+Read-only is enforced once, around every Layer. A call to a tool that is not on the source's allowlist fails with `ReadOnlyViolation`. sketch/source.ts (not in repo) ran: a sandbox read succeeds, a missing source fails with `SourceUnavailable`, and an ACH write attempt fails with `ReadOnlyViolation`.
 
 One conformance test iterates every source file and checks four things: a workflow step declares it (new `sources` field on the workflow), the sandbox request succeeds, the missing Layer fails with `SourceUnavailable`, and a non-allowlisted call fails with `ReadOnlyViolation`. A new source needs no new test file.
 
@@ -191,7 +191,7 @@ The existing `connection` record stays the per-venture instance (what a venture'
 | `person.input` | form, decision, answer, captured by a process step | harness | scripted founder persona | tracking plan, the gate decision |
 | `email`, `calendar`, `code.github`, `support.inbound` | Gmail or Outlook, Google or Outlook calendar, GitHub (GitLab BYO), contact form plus Intercom and Zendesk webhooks | integrated, except the owned contact form | no sandbox chosen yet | CRM, meetings, shipping, support |
 
-Stripe's MCP accepts only restricted agent keys from Jan 11, 2027, so each venture gets one read-only restricted key. Torian's rule that Gmail is never read unless he asks means the email sandbox needs a separate test mailbox. Both facts come from [research/raw-sources/RAW_SOURCES.md](../raw-sources/RAW_SOURCES.md).
+Stripe's MCP accepts only restricted agent keys from Jan 11, 2027, so each venture gets one read-only restricted key. Torian's rule that Gmail is never read unless he asks means the email sandbox needs a separate test mailbox. Both facts come from docs/raw-sources/RAW_SOURCES.md (not in repo).
 
 ## 6. What Naive owns and what it integrates
 
@@ -219,7 +219,7 @@ A subphase is done when its goal condition holds. That means every required reco
 
 The gate decision is a person's choice. It is the only stored gate artifact, and it enters as a raw source like any other input.
 
-The cycle check builds one `Graph.directed` over every process and every record, with an edge from a writer to each reader. It calls `Graph.findCycle` and fails with the named path, for example "A writes X, which B reads to write Y, which A reads". [sketch/cycle.ts](sketch/cycle.ts) ran and printed `A -> B -> C -> A via X, Y, Z`. It becomes a cheap step in the existing `test.ts` suite, which runs the cheap checks first and skips the full suite on docs-only pull requests. It replaces `cyclesOf` in `graph.ts` and the second copy in `packages/naive/src/terms/catalog-test.ts`.
+The cycle check builds one `Graph.directed` over every process and every record, with an edge from a writer to each reader. It calls `Graph.findCycle` and fails with the named path, for example "A writes X, which B reads to write Y, which A reads". sketch/cycle.ts (not in repo) ran and printed `A -> B -> C -> A via X, Y, Z`. It becomes a cheap step in the existing `test.ts` suite, which runs the cheap checks first and skips the full suite on docs-only pull requests. It replaces `cyclesOf` in `graph.ts` and the second copy in `packages/naive/src/terms/catalog-test.ts`.
 
 ## 8. The test run
 
@@ -233,11 +233,11 @@ One end-to-end test targets the Validation gate decision. It feeds labeled synth
 | 2. Delete | Exit `evidence` requirements (d4-test-interest, v2-experiments). The handoff runner, durable runner and review module with their tests. The `evidence` schema and the example handoff and evidence files. Two hand-rolled `cyclesOf` functions. In `graph.ts`: `DISCOVERY_MAPPED`, `SEEDS`, `START_REASONS`, `GATE_QUESTIONS`, `LEGACY`. The `SourceUnavailable` test per source, and the CI workflow and path-filter edits. |
 | 3. Simplify | One new folder, not built, `packages/naive/src/source-events/`, so `scripts/layers.json` changes once. One envelope. One conformance test. The owning process is an Effect event handler, not a new projector service. Synthetic status is one field on the event and one taint rule on the record. |
 | 4. Accelerate | After Wave 0, Waves 1 and 2 run as parallel pull requests (four, then seven). The longest chain is six pull requests: source-events core, usage source, tracking plan owner, product-market-fit owner, readiness, synthetic run. Deletions land first and run in parallel with each other. |
-| 5. Automate | The conformance test, the cycle check and the readiness query read the declarations, so adding a source or a workflow needs no new check. The counts in section 10 regenerate with [hand-authored-counts.py](hand-authored-counts.py). The one-glob test step removes the need to register new tests by hand. |
+| 5. Automate | The conformance test, the cycle check and the readiness query read the declarations, so adding a source or a workflow needs no new check. The counts in section 10 regenerate with hand-authored-counts.py (not in repo). The one-glob test step removes the need to register new tests by hand. |
 
 ## 10. Hand-authored checks that duplicate the graph
 
-Counts are at commit 6bcc237 and regenerate with `python3 /workspace/research/design-2026-12-13/hand-authored-counts.py` run from the repo root.
+Counts are at commit 6bcc237 and regenerate with `python3 /workspace/research/design-2026-12-13/hand-authored-counts.py` (not in repo) run from the repo root.
 
 | Where | What is hand-written | Derive from |
 |---|---|---|
@@ -327,4 +327,4 @@ Each pull request updates the README of the folder it touches, as the docs conve
 6. The existing [CONCURRENCY_COORDINATION_2026-12-13.md](CONCURRENCY_COORDINATION_2026-12-13.md) has the L3 workflow commit once through its L2 writer. Here the event handler is that writer. The two pages should be reconciled when O1 lands.
 7. This page replaces three rows of [BUILD_OR_INTEGRATE_2026-11-30.md](BUILD_OR_INTEGRATE_2026-11-30.md): the ledger (was "integrate now, build later"), booking (was integrate), and bank feeds (was Plaid or the bank's feed, now Rho first). That doc needs a pointer.
 8. Not verified: how `prerequisites.ts` consumes `exit.requires` (E3 reads it first), which tests `D2` must delete beyond those I found by grep, whether `D3`'s example edits keep `check-ventures` green, and the contents of the `site/lib/templates/catalog.mjs` mentions of `run-handoff` (a separate template, left alone).
-9. The Rho sandbox facts and the Stripe key change come from [RAW_SOURCES.md](../raw-sources/RAW_SOURCES.md) and its linked docs, not re-fetched today.
+9. The Rho sandbox facts and the Stripe key change come from docs/raw-sources/RAW_SOURCES.md (not in repo) and its linked docs, not re-fetched today.
