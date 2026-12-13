@@ -11,7 +11,7 @@
 <rect x="40" y="130" width="2920" height="250" rx="14" fill="#f4f7fb" stroke="#1d4e89" stroke-width="3"/>
 <text x="64" y="172" font-size="26" font-weight="bold" fill="#1d4e89">Executor Layer, a placeholder</text>
 <rect x="70" y="200" width="680" height="140" rx="12" fill="#ffffff" stroke="#1d4e89" stroke-width="2"/>
-<text x="90" y="252" font-size="24" font-weight="bold">Verb to capability</text>
+<text x="90" y="252" font-size="24" font-weight="bold">Capability to provider</text>
 <text x="90" y="292" font-size="20" fill="#333">Static table in Config. No router.</text>
 <rect x="790" y="200" width="680" height="140" rx="12" fill="#ffffff" stroke="#1d4e89" stroke-width="2"/>
 <text x="810" y="252" font-size="24" font-weight="bold">Semaphores</text>

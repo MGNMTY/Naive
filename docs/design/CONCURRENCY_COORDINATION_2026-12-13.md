@@ -1,6 +1,6 @@
 # Concurrency and coordination
 
-Date: Sunday, Dec 13, 2026. Status: agreed by Torian on Dec 12 and 13. This page records the decisions. The scaffold code is unchanged by this page. The research brief is [../research/COORDINATION_BRIEF_2026-12-12.md](../research/COORDINATION_BRIEF_2026-12-12.md). Where that brief disagrees, this page wins: one model provider, and no cross-family verifier.
+Date: Sunday, Dec 13, 2026. Status: agreed by Torian on Dec 12 and 13. D1 is provisional: Torian is still researching coordination. This page records the decisions. The scaffold code is unchanged by this page. The research brief is [../research/COORDINATION_BRIEF_2026-12-12.md](../research/COORDINATION_BRIEF_2026-12-12.md). Where that brief disagrees, this page wins: one model provider, and no cross-family verifier.
 
 The Effect channels this implies are in [EFFECT_TYPES_1_1_1_2026-12-12.md](EFFECT_TYPES_1_1_1_2026-12-12.md). The order of processes stays [PROCESS_DEPENDENCIES_2026-12-12.md](PROCESS_DEPENDENCIES_2026-12-12.md). Diagram: CONCURRENCY_COORDINATION_2026-12-13.png in this folder.
 
@@ -14,7 +14,7 @@ flowchart TD
   L3 -->|seal check| Judge[DecisionModel]
   Judge -->|pass| Commit[Single commit]
   Commit -->|idempotent write| Journal[Journal]
-  Exec[Executor Layer] -->|verb, cap, budget, timeout| Acts
+  Exec[Executor Layer] -->|capability, budget, timeout| Acts
 ```
 
 ## C1. Write access is at the process
@@ -55,23 +55,25 @@ The coordination strategy is the Layer that provides the executor service in R. 
 
 ## D1. Routing
 
-For v1, routing is a static verb-to-capability table in Config. There is no LLM router and no bidding. Revisit the table after the first measurements. Each activity declares the verb or the capability it needs.
+Provisional: Torian is still researching coordination.
 
-The same verb does not touch the same resources, so the v1 key is the element id, and the verb is the label the element declares. The table for the 1.1.1 scaffold, read from the element modules:
+The routing key is the capabilities the element declares. Each element names the executor resources it needs, `model`, `search`, or both. A record read is a snapshot read, so it is not an executor resource. The executor routes on those capabilities through a static capability-to-provider table in Config. There is no LLM router and no bidding. The verb stays a label.
 
-| Element | Verb | Resources it touches |
-|---|---|---|
-| 1.1.1.1 Identify competitors | identify | outside world, offering, product portfolio, demographic segment |
-| 1.1.1.1.N1 Identify competitor key people | identify | outside world |
-| 1.1.1.2 Analyze and evaluate competition | analyze | outside world, company, signals, product portfolio, ICP, industry |
-| 1.1.1.3 Identify potential product or service alternatives | identify | outside world, company, product portfolio, ICP, problem |
-| 1.1.1.4 Identify economic trends | identify | outside world, product portfolio, trend catalog, ICP, venture profile |
-| 1.1.1.5 Identify political and regulatory factors | identify | outside world, trend catalog, ICP, product portfolio, venture profile, jurisdictions, industry regulation, regulatory compliance |
-| 1.1.1.6 Identify environmental factors | identify | outside world, founder, trend catalog, product portfolio, ICP, signals |
-| 1.1.1.7 Identify social and cultural changes | identify | outside world, trend catalog, customer needs, signals, ICP |
-| 1.1.1.8 Assess new technologies | assess | outside world, founder, product portfolio, trend catalog, industry |
-| 1.1.1.9 Analyze demographics | analyze | outside world, market, demographic segment, ICP |
-| 1.1.1.10 Evaluate intellectual property | evaluate | venture profile, product portfolio, company, industry, IP portfolio |
+Reason: the table shows a verb does not predict the resources. Ten of the eleven 1.1.1 elements need `model` and `search`. 1.1.1.10 needs `model` only. A key on the verb, or on the element id, adds nothing.
+
+| Element | Verb | Capabilities | Resources it touches |
+|---|---|---|---|
+| 1.1.1.1 Identify competitors | identify | model, search | outside world, offering, product portfolio, demographic segment |
+| 1.1.1.1.N1 Identify competitor key people | identify | model, search | outside world |
+| 1.1.1.2 Analyze and evaluate competition | analyze | model, search | outside world, company, signals, product portfolio, ICP, industry |
+| 1.1.1.3 Identify potential product or service alternatives | identify | model, search | outside world, company, product portfolio, ICP, problem |
+| 1.1.1.4 Identify economic trends | identify | model, search | outside world, product portfolio, trend catalog, ICP, venture profile |
+| 1.1.1.5 Identify political and regulatory factors | identify | model, search | outside world, trend catalog, ICP, product portfolio, venture profile, jurisdictions, industry regulation, regulatory compliance |
+| 1.1.1.6 Identify environmental factors | identify | model, search | outside world, founder, trend catalog, product portfolio, ICP, signals |
+| 1.1.1.7 Identify social and cultural changes | identify | model, search | outside world, trend catalog, customer needs, signals, ICP |
+| 1.1.1.8 Assess new technologies | assess | model, search | outside world, founder, product portfolio, trend catalog, industry |
+| 1.1.1.9 Analyze demographics | analyze | model, search | outside world, market, demographic segment, ICP |
+| 1.1.1.10 Evaluate intellectual property | evaluate | model | venture profile, product portfolio, company, industry, IP portfolio |
 
 ## D2. A specialist is a provider
 
