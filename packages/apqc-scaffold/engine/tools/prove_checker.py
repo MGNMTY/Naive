@@ -469,7 +469,7 @@ def part_two_writers(r): sub(os.path.join(r, "engine/venture-records/venture-pro
 def writer_outside_l2(r): sub(g(r, "records/jurisdictions.ts"), 'writer: "1.1.4.1"', 'writer: "1.2.5"')
 def writer_undeclared(r): sub(g(r, "records/jurisdictions.ts"), 'writer: "1.1.4.1"', 'writer: "1.1.9.9"')
 def skill_owner_mismatch(r): sub(os.path.join(r, "engine/report-skills/competitor-landscape.ts"), '  owner: "1.1",', '  owner: "1.2",')
-def pointer_owner_process(r): sub(g(r, "pointers.ts"), 'route: "foundation/icp", owner: "1.2"', 'route: "foundation/icp", owner: "1.2.1"')
+def pointer_owner_process(r): sub(g(r, "pointers.ts"), 'route: "foundation/icp", owner: "3.1"', 'route: "foundation/icp", owner: "3.1.1"')
 def vp_industry_unknown(r): edit(r + VP, lambda d: d["properties"]["industry"]["value"].__setitem__("id", "no-such-industry"))
 def baseline_no_industry_pin(r): bm_edit(r, lambda d: d["pins"].pop("industry.catalog"))
 def activity_writes_other_part(r): sub(g(r, "05-identify-political-and-regulatory-factors.ts"), '  writes: [\n', '  writes: [\n    { record: "venture/venture-profile", properties: ["name"] },\n')
@@ -548,10 +548,10 @@ def c35_icon_dangling(r): put(r, VA + "/icon.ts", 'import type { AssetPointer } 
 def c36_failures_removed(r): os.remove(r + EE + "/failures.json")
 def c36_other_l2_failure(r): edit(r + EE + "/failures.json", lambda d: d["properties"].__setitem__("failures[]", {"state": "written", "value": [{"process": "1.2.1", "error": "StoreError", "message": "x", "action": "stop", "attempts": 1, "trace_id": "0" * 32, "at": "2026-12-12T19:00:00Z"}], "writer": "platform:error-boundary", "at": "2026-12-12T19:00:00Z"}))
 def c36_schema_writer(r): resub(g(r, "records/failures.ts"), r'writer: "platform:error-boundary"', 'writer: "1.1.1.1"')
-ICP = '{ record: "1.2/icp", from: ["1.2"], need: PENDING'
-def c37_seal_unsealed(r): sub(r + L3F + "/inputs.ts", ICP, '{ record: "1.2/icp", from: ["1.2"], need: "seal"'); seal(r)
+ICP = '{ record: "3.1/icp", from: ["3.1.1.2"], need: "start"'
+def c37_seal_unsealed(r): sub(r + L3F + "/inputs.ts", ICP, '{ record: "3.1/icp", from: ["3.1.1.2"], need: "seal"'); seal(r)
 def c37_undeclared(r): resub(r + L3F + "/inputs.ts", r'    \{ record: "3\.2/offering".*\n', "")
-def c37_bad_label(r): sub(r + L3F + "/inputs.ts", ICP, '{ record: "1.2/icp", from: ["1.2"], need: "maybe"')
+def c37_bad_label(r): sub(r + L3F + "/inputs.ts", ICP, '{ record: "3.1/icp", from: ["3.1.1.2"], need: "maybe"')
 RF = "/engine/effect/refusal.ts"
 def c38_no_next(r): sub(r + RF, '"not-built": { gate: "proxy", rule: "C33", next: ["escalate", "wait"], ', '"not-built": { gate: "proxy", rule: "C33", ')
 def c38_empty_next(r): sub(r + RF, '"unknown-kind": { gate: "proxy", rule: "C4", next: ["escalate"]', '"unknown-kind": { gate: "proxy", rule: "C4", next: []')
@@ -592,8 +592,8 @@ def k_boundaries_below(r):
     shutil.copyfile(r + EE + "/error.ts", r + EE + "/companies/error.ts"); shutil.copyfile(r + EE + "/companies/loading.ts", r + EE + "/trends/loading.ts")
     put(r, EE + "/companies/route.ts", 'import { serveFolder, type Route } from "@naive/engine/effect/conventions.ts"\nexport default serveFolder("strategy/business-concept/companies") satisfies Route\n')
 def k_public_asset(r): put(r, VA + "/public/assets/logo.png", "PNG")
-def k_seal_label_draft(r): sub(r + L3F + "/inputs.ts", ICP, '{ record: "1.2/icp", from: ["1.2"], need: "seal"')
-def k_start_label(r): sub(r + L3F + "/inputs.ts", ICP, '{ record: "1.2/icp", from: ["1.2"], need: "start"')
+def k_seal_label_draft(r): sub(r + L3F + "/inputs.ts", ICP, '{ record: "3.1/icp", from: ["3.1.1.2"], need: "seal"')
+def k_start_label(r): sub(r + L3F + "/inputs.ts", ICP, '{ record: "3.1/icp", from: ["3.1.1.2"], need: "start"')
 def k_route_export(r): edit(r + VA + "/package.json", lambda d: d["exports"].__setitem__("./strategy/business-concept/route.ts", "./strategy/business-concept/route.ts"))
 CONV_CONTROLS = [("D7a a _drafts/ folder holding .ts, .pdf, .md and a broken _bad.json", k_drafts), ("D11 layout.ts in the L1 folder strategy/", k_layout_l1),
                  ("D12/16/13 error.ts, loading.ts and route.ts in collection folders", k_boundaries_below), ("D14 an asset under public/assets/", k_public_asset),
@@ -632,5 +632,33 @@ b4 = [l for l in before if "market-analysis.tenant" in l]; af = [l for l in afte
 ma_drop = rc1 == 0 and bool(af) and "does not exist" in af[0] and "does not exist" not in b4[0]
 print("== temp copy: baseline, remove the market analysis -> checker exit", rc1, "| before:", b4[0] if b4 else None, "| after:", af[0] if af else None, "| dropped:", ma_drop)
 shutil.rmtree(d)
+def c39_start_cycle(r):
+    sub(r + "/engine/graph.ts", "export const EXTRA: readonly ProcessDecl[] = []",
+        'export const EXTRA: readonly ProcessDecl[] = [{ process: "3.1.1.2", inputs: [{ record: "1.1/company-relationship", from: ["1.1.1"], need: "start", readBy: ["3.1.1.2"] }] }]')
+def c40_seal_cycle(r):
+    sub(r + "/engine/graph.ts", "export const EXTRA: readonly ProcessDecl[] = []",
+        'export const EXTRA: readonly ProcessDecl[] = [{ process: "1.1.4.1", inputs: [{ record: "1.1/company-relationship", from: ["1.1.1"], need: "seal", readBy: ["1.1.4.1"] }] }]')
+def c41_later_phase(r):
+    sub(r + L3F + "/inputs.ts", '{ record: "3.1/icp", from: ["3.1.1.2"], need: "start"', '{ record: "3.1/icp", from: ["1.2"], need: "start"')
+def c42_scope(r):
+    sub(r + L3F + "/inputs.ts", '{ record: "venture/venture-profile", from: ["1.1.4.1", "1.2.5"], need: "seal"', '{ record: "venture/venture-profile", from: ["1.1.4.1", "1.2.5"], need: "start"')
+def c43_unmapped(r):
+    sub(r + "/engine/graph.ts", '["1.1.4", "2.2.1", "3.1.1", "1.1.1", "1.1.2", "3.2.1"]', '["1.1.4", "2.2.1", "1.1.1", "1.1.2", "3.2.1"]')
+def c44_banned(r):
+    p = r + "/engine/graph.ts"
+    s = open(p).read()
+    open(p, "w").write(s + "\n// " + "te" + "los\n")
+def c45_no_producer(r):
+    sub(r + L3F + "/inputs.ts", '{ record: "1.1.2/customer-needs", from: ["1.1.2"], need: "seal"', '{ record: "1.1.2/customer-needs", from: [], need: "seal"')
+for n, code, fn in [
+    ("C39 a start cycle between 1.1.1 and 3.1.1.2", "C39", c39_start_cycle),
+    ("C40 a seal cycle between 1.1.1 and 1.1.4.1", "C40", c40_seal_cycle),
+    ("C41 1.1.1 starts on an ICP written by 1.2, a later phase", "C41", c41_later_phase),
+    ("C42 venture profile labelled start without a scope reason", "C42", c42_scope),
+    ("C43 3.1.1 removed from the Discovery mapping", "C43", c43_unmapped),
+    ("C44 the retired goals term written into the engine", "C44", c44_banned),
+    ("C45 customer-needs with no producing process", "C45", c45_no_producer),
+]:
+    trial2(n, code, fn)
 print("== temp-copy breaks caught:", TALLY[0], "/", TALLY[1], "| control passes:", ctrl, sum(CTRL), "/", len(CTRL), "ownership controls", sum(CONV_CTRL), "/", len(CONV_CTRL), "conventions controls", "| market-analysis drop:", ma_drop)
 print("== tsc gate trials:", TSC_RESULTS)

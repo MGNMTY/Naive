@@ -94,7 +94,8 @@ export const cellValue = (c: unknown): string => {
 }
 
 // inputs.ts (beside a process's element.ts; decision 20): each upstream input is needed to start or needed to seal.
-//   "start" a required Effect service (inputs.ts in this folder: StartInputs, NotReady): no run at all, not even a draft
+//   "start" a required Effect service. A draft of the record satisfies it. NotReady while the record does not exist,
+//           so the process cannot run at all until that draft is there.
 //   "seal"  drafts run without it; a baseline seals only once the input is itself sealed (checker C37)
 export type InputNeed = "start" | "seal"
 export interface ProcessInput { readonly record: string; readonly from: readonly string[]; readonly need: InputNeed | Undefined; readonly readBy: readonly string[] }

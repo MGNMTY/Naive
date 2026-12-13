@@ -95,7 +95,7 @@ const noRun = await Effect.runPromiseExit(needs.pipe(Effect.provide(Layer.provid
 const tagOfExit = (e: typeof noRun) => (Exit.isFailure(e) ? JSON.stringify(e.cause).match(/"_tag":"(NotReady)"/)?.[1] ?? "other failure" : "success")
 check("start input present: the process gets its StartInputs service and runs", Exit.isSuccess(okRun), Exit.isSuccess(okRun) ? okRun.value.join(", ") : "")
 check("start input missing: the Layer fails with NotReady, so the process cannot run at all, not even a draft", tagOfExit(noRun) === "NotReady", tagOfExit(noRun))
-check("loading.ts lists 1.1.1's upstream inputs with their labels pending", r1.html.includes("Inputs missing") && r1.html.includes("1.2/icp (needed to start or seal: label pending; from 1.2)") && PROCESS_INPUTS["1.1.1"]!.inputs.length === 13, PROCESS_INPUTS["1.1.1"]!.inputs.length + " inputs")
+check("loading.ts lists 1.1.1's start inputs as offering and ICP, and the other inputs as seal", r1.html.includes("Inputs missing") && r1.html.includes("3.1/icp (needed to start; from 3.1.1.2)") && r1.html.includes("3.2/offering (needed to start; from 3.2.1.1)") && PROCESS_INPUTS["1.1.1"]!.inputs.length === 9, PROCESS_INPUTS["1.1.1"]!.inputs.length + " inputs")
 
 // 7. decision 21: no gate fails silently. Each refusal is a typed error carrying a complete Refusal, traced with the next action.
 const errOf = (e: Exit.Exit<unknown, unknown>): any => (Exit.isFailure(e) ? Cause.squash(e.cause) : null)

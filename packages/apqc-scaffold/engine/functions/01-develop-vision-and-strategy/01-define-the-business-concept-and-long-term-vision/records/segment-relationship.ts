@@ -13,7 +13,7 @@ export const schema = record({
   route: "strategy/business-concept/segments/[segment]",
   keyedBy: null,
   properties: {
-    "icp": prop({ type: ptr("1.2/icp"), writer: "1.1.1.9", none: false, note: "the ICP this targeting is derived from" }),
+    "icp": prop({ type: ptr("3.1/icp"), writer: "1.1.1.9", none: false, note: "the ICP this targeting is derived from, written by 3.1.1.2" }),
     "why_targeted": prop({ type: str(), writer: "1.1.1.9", none: true, note: "why this venture targets the segment" }),
     "segment_version_at_entry": prop({ type: int(), writer: "1.1.1.9", none: false, note: "the catalog segment version (N of v<N>.json) current when the relationship was created; only a number" }),
   },

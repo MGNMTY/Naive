@@ -278,7 +278,7 @@ export type ElementDecl = {
   readonly undefinedReads: readonly Undefined[]
   readonly docOnlyReads?: readonly Read[]           // in the 1.1.1 doc, absent from merged.json: flagged, not part of the derived graph
 }
-export const defineElement = (e: ElementDecl): ElementDecl => e
+export const defineElement = <const E extends ElementDecl>(e: E): E => e
 export type L3Decl = {
   readonly id: "1.1.1"; readonly pcf: number; readonly name: string; readonly level: 3; readonly parent: "1.1"; readonly origin: "apqc"
   readonly platformWriters: readonly PlatformWriter[]

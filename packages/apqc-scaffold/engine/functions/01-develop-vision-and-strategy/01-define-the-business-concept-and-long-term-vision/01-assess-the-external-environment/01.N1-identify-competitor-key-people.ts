@@ -1,4 +1,5 @@
 import { defineElement, undef } from "../../../../model.ts"
+import { activity } from "../../../../effect/activity.ts"
 
 export const element = defineElement({
   id: "1.1.1.1.N1",
@@ -15,3 +16,5 @@ export const element = defineElement({
   external: ["external-world"],
   undefinedReads: [undef("P08", "which competitor the task works on, and whether it reads the competitor identity: the doc says only that reads follow the element reach")],
 })
+
+export const { read, write, run } = activity(element)

@@ -1,4 +1,5 @@
 import { defineElement, undef } from "../../../../model.ts"
+import { activity } from "../../../../effect/activity.ts"
 
 export const element = defineElement({
   id: "1.1.1.5",
@@ -12,7 +13,7 @@ export const element = defineElement({
   ],
   reads: [
     { record: "1.1/trend", properties: "*", coarse: true, evidence: "declared" },
-    { record: "1.2/icp", properties: "*", coarse: true, evidence: "declared" },
+    { record: "3.1/icp", properties: "*", coarse: true, evidence: "declared" },
     { record: "2.1/product-portfolio", properties: ["performance-of-existing-products-services-against-market-opportunities"], fix: "F11", evidence: "declared" },
     { record: "venture/venture-profile", properties: "*", coarse: true, evidence: "declared" },
     { record: "1.1/jurisdictions", properties: ["jurisdictions[]"], evidence: "declared" },
@@ -22,3 +23,5 @@ export const element = defineElement({
   external: ["external-world"],
   undefinedReads: [],
 })
+
+export const { read, write, run } = activity(element)

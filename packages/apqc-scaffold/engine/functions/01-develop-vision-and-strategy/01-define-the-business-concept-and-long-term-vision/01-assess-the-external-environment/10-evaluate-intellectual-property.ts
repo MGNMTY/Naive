@@ -1,4 +1,5 @@
 import { defineElement, undef } from "../../../../model.ts"
+import { activity } from "../../../../effect/activity.ts"
 
 export const element = defineElement({
   id: "1.1.1.10",
@@ -20,3 +21,5 @@ export const element = defineElement({
   external: [],
   undefinedReads: [undef("P09", "where IP threats are found: the PCF definition names no source")],
 })
+
+export const { read, write, run } = activity(element)

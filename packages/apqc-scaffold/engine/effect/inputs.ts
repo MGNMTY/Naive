@@ -1,5 +1,5 @@
 // Start inputs (conventions, decision 20): a process requires the StartInputs service. Its Layer reads each "start" input and
-// fails with a typed NotReady error while one is missing, so the process cannot run at all, not even a draft.
+// fails with a typed NotReady error while one is missing. A draft of the record satisfies a start input.
 // Seal inputs never block a run; the checker (C37) refuses to seal a baseline while one of them is unsealed.
 import { Context, Data, Effect, Layer } from "effect"
 import type { ProcessInputs } from "./conventions.ts"

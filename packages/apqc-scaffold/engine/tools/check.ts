@@ -33,9 +33,15 @@
 //   C36 every L2 whose kinds are written by processes owns a failures kind written by the error boundary; every L2 folder that
 //       holds such records has its failures record; failure entries belong to that L2's processes
 //   C37 inputs.ts declares every upstream input of the process as needed to start or to seal (UNDEFINED while pending);
-//       a baseline is sealed only when every seal input is itself sealed (decision 20)
+//       a draft satisfies a start input; a baseline is sealed only when every seal input is itself sealed (decision 20)
 //   C38 no gate fails silently: every refusal a run-time gate can raise builds a complete Refusal (gate, what, rule, process,
 //       explanation, missing input and owner, next actions) naming a rule enforced here, and every gate error carries one (decision 21)
+//   C39 the start graph has no cycle. C40 the seal graph has no cycle. A @prior writer is an earlier round, not an edge.
+//   C41 a start input's writer is not mapped to a later phase than the reader.
+//   C42 every start input names a scope (offering, customer, industry, where) or is listed with a reason.
+//   C43 every element the derived Discovery exit needs is in the Discovery mapping.
+//   C44 the scaffold engine and the scaffold design docs do not use the retired goals term.
+//   C45 every input of 1.1.1 names at least one producing process id.
 //   C20 every industry and industry-regulation cell uses one adopted scale (scales.ts), each level described (answer 5)
 //   C21 approval applies to records only: catalog versions are approved by naive, venture parts by the venture,
 //       and a sealed baseline needs every pinned record approved (answer 6)
@@ -43,7 +49,7 @@
 //   C23 an industry-regulation id is <industry>--<jurisdiction> and its industry exists in the catalog (answer 4)
 import { readdirSync, readFileSync, existsSync } from "node:fs"
 import { createHash } from "node:crypto"
-import { join, resolve } from "node:path"
+import { dirname, extname, join, resolve } from "node:path"
 import { pathToFileURL } from "node:url"
 import { Cause, Effect, Exit } from "effect"
 //   C5  every property has exactly one scope (catalog or tenant) or is marked UNDEFINED, in the classification list
@@ -53,6 +59,7 @@ import { isUndefined, isOpen, conforms, slugOf, isByRole, isByCategory, writerFo
 import { SCALES, CELL_SCALE, levelsOf } from "../scales.ts"
 import { L1_FOLDERS, L2_FOLDERS, VENTURE, VENTURE_ROOT_FILES, RESERVED_FILES, RESERVED_CODE_FILES, ROOT_FILES, PUBLIC_FOLDER, RETIRED_FOLDERS, IMPORT_ALLOWED, DEPENDENCY_ALLOWED, SENSITIVE_FIELD_NAMES } from "../conventions.ts"
 import { externalWriters } from "../external-writers.ts"
+import { cyclesOf, deriveDiscovery, edgesOf, laterPhaseStarts, scopeMisses } from "../graph.ts"
 import type { Scale } from "../scales.ts"
 import { TREND_CATEGORIES } from "../functions/01-develop-vision-and-strategy/01-define-the-business-concept-and-long-term-vision/records/trend-relationship.ts"
 import type { PropertySpec, Role } from "../model.ts"
@@ -1106,6 +1113,53 @@ for (const x of manifests as any[]) {
 }
 notes.push("process inputs of " + inputsDecl.process + ": " + inputsDecl.inputs.length + " declared, " + inputsPending + " with the label pending (D20)")
 
+// ---- C45 every 1.1.1 input names a producing process. An empty from, or a name that is not a PCF id, fails.
+{
+  const producer = /^\d+(\.\d+)+$/
+  for (const i of inputsDecl.inputs) if (i.from.length === 0 || !i.from.every((p) => producer.test(p)))
+    fail("C45", "input " + i.record + " has no producing process (" + (i.from.join(", ") || "none") + ")")
+}
+
+// ---- C44 the retired goals term is banned in the scaffold engine and in the scaffold design docs.
+// The letters are split so this file does not contain the term it bans. packages/naive is not scanned.
+{
+  const banned = ["t", "e", "l", "o", "s"].join("")
+  const bannedRe = new RegExp("(^|[^a-z])" + banned + "([^a-z]|$)", "i")
+  const textExt = new Set([".ts", ".md", ".json", ".py", ".svg"])
+  const hit = (file: string) => {
+    if (!textExt.has(extname(file))) return
+    if (!bannedRe.test(readFileSync(file, "utf8"))) return
+    const where = file.startsWith(scaffoldRoot + "/") ? labelOf(file) : file
+    fail("C44", where + " uses a retired term")
+  }
+  for (const f of allFiles(scaffoldRoot)) hit(f)
+  const repoRoot = dirname(dirname(scaffoldRoot))
+  for (const rel of [
+    "docs/design/SCAFFOLD_1_1_1_2026-12-12.md",
+    "docs/design/PROCESS_DEPENDENCIES_2026-12-12.md",
+    "docs/design/DISCOVERY_EXIT_DERIVATION_2026-12-12.md",
+    "docs/design/INPUTS_1_1_1_2026-12-12.md",
+    "docs/design/EFFECT_TYPES_1_1_1_2026-12-12.md",
+  ]) {
+    const p = join(repoRoot, rel)
+    if (existsSync(p)) hit(p)
+  }
+}
+
+// ---- C39 to C43. Order is derived from the dependency graph. Discovery's exit list is derived the same way.
+{
+  const live = children.map((e) => ({ id: e.id, name: e.name, level: e.level, writes: e.writes }))
+  for (const c of cyclesOf(edgesOf("start"))) fail("C39", "start cycle " + c.join(" -> "))
+  for (const c of cyclesOf(edgesOf("seal"))) fail("C40", "seal cycle " + c.join(" -> "))
+  for (const x of laterPhaseStarts()) fail("C41", x.reader + " starts on " + x.record + " written by " + x.writer + ", which is mapped to a later phase")
+  for (const x of scopeMisses()) fail("C42", x.process + " start input " + x.record + " does not set scope and has no reason")
+  const derived = deriveDiscovery(live)
+  for (const p of derived.missingFromMap) fail("C43", "Discovery exit needs " + p + ", which is not in the Discovery mapping")
+  notes.push("discovery exit: " + derived.rows.map((r) => r.element + " writes " + r.record).join("; "))
+  notes.push("discovery gaps: " + (derived.gaps.map((g) => g.legacy + " " + g.gap).join(", ") || "none"))
+  notes.push("legacy discovery records deleted or replaced are a migration table, not exit requirements")
+}
+
 // ---- C38 no gate fails silently (decision 21): every refusal a run-time gate can raise has a full explanation. Each code in
 // REFUSALS must build a Refusal that decodes (gate, what was refused, rule, process, explanation, missing, next actions), name
 // a rule this checker enforces, and every gate error in engine/effect is constructed with its refusal.
@@ -1121,7 +1175,7 @@ notes.push("process inputs of " + inputsDecl.process + ": " + inputsDecl.inputs.
     const ex = decode(sample)
     if (!Exit.isSuccess(ex)) fail("C38", "refusal " + c + ": does not build a complete refusal (" + String(Cause.squash(ex.cause)).split("\n").slice(0, 2).join(" ").slice(0, 200) + ")")
     const n = Number(String(sp?.rule ?? "").slice(1))
-    if (!(n >= 1 && n <= 38)) fail("C38", "refusal " + c + ": rule " + JSON.stringify(sp?.rule) + " is not a rule this checker enforces")
+    if (!(n >= 1 && n <= 45)) fail("C38", "refusal " + c + ": rule " + JSON.stringify(sp?.rule) + " is not a rule this checker enforces")
   }
   for (const f of allFiles(join(scaffoldRoot, "engine/effect")).filter((x) => x.endsWith(".ts"))) {
     const t = readFileSync(f, "utf8")
@@ -1146,4 +1200,4 @@ if (fails.length) { console.log("FAIL (" + fails.length + ")"); for (const f of 
 console.log("venture + catalog files " + treeFiles.length + " (" + treeFiles.filter((f) => f.endsWith(".json")).length + " json, " + treeFiles.filter((f) => f.endsWith(".md")).length + " md)")
 for (const l of completenessLines) console.log(l)
 console.log("catalog versions: " + versionSummary.join(", ") + "; version pins checked " + pins)
-console.log("PASS " + Array.from({ length: 38 }, (_, i) => "C" + (i + 1)).join(" "))
+console.log("PASS " + Array.from({ length: 45 }, (_, i) => "C" + (i + 1)).join(" "))
