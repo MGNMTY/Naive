@@ -1,0 +1,81 @@
+flowchart LR
+  subgraph KEY["LEGEND"]
+    direction TB
+    K1["Owned by Naive"]
+    K2["Integrated: money stays elsewhere"]
+    K3["Shared plumbing"]
+  end
+  subgraph SRC["1. RAW SOURCES (read-only)"]
+    direction TB
+    subgraph INT["INTEGRATED: money, liability, identity"]
+      direction TB
+      I1["Bank: Rho"]
+      I2["Payments: Stripe"]
+      I3["Email and calendar"]
+      I4["Code: GitHub"]
+    end
+    subgraph OWN["OWNED capture: hosted by Naive, no signup"]
+      direction TB
+      O1["Usage events and website analytics"]
+      O2["Surveys (Ellis question built in)"]
+      O3["Contact form and support webhooks"]
+      O4["Interview transcripts"]
+    end
+    subgraph HAR["HARNESS built-ins"]
+      direction TB
+      H1["Web search and fetch (snapshot saved)"]
+      H2["Person input: form, decision"]
+    end
+  end
+
+  subgraph CON["2. SOURCE CONTRACT: one Effect service per source"]
+    direction TB
+    C1["Harness connector<br/>read-tool allowlist only"]
+    C2["Sandbox<br/>real request, fictional data"]
+    C3["Missing<br/>typed SourceUnavailable"]
+  end
+
+  LOG[("3. EVENT LOG (effect/eventlog)<br/>every event labeled real or synthetic")]
+
+  subgraph PRO["4. OWNING PROCESSES: exactly one per record (APQC)"]
+    direction TB
+    P1["2.3.2<br/>Test market"]
+    P2["3.2.3<br/>Define pricing strategy"]
+    P3["3.3.5<br/>Track customer measures"]
+    P4["3.3.1<br/>Set measures"]
+    P5["CRM, books, support,<br/>meetings, shipping"]
+  end
+
+  subgraph REC["5. RECORDS: projections over events"]
+    direction TB
+    R1["validation-solution"]
+    R2["validation-pricing"]
+    R3["validation-product-<br/>market-fit"]
+    R4["validation-<br/>tracking-plan (new)"]
+    R5["Owned capabilities: CRM customer,<br/>double-entry journal entries,<br/>support, meetings, shipping"]
+  end
+
+  READY("6. EXIT READINESS<br/>computed, never stored<br/>goal condition holds:<br/>every required record exists,<br/>has its one owner,<br/>traces to real raw sources")
+  GATE["7. GATE DECISION<br/>a person's choice<br/>the only stored<br/>gate artifact"]
+
+  SRC --> CON
+  CON -->|"typed facts, or SourceUnavailable"| LOG
+  LOG -->|"events"| PRO
+  P1 --> R1
+  P2 --> R2
+  P3 --> R3
+  P4 --> R4
+  P5 --> R5
+  R1 --> READY
+  R2 --> READY
+  R3 --> READY
+  R4 --> READY
+  READY -->|"evaluates synthetic events, never passes on them"| GATE
+  GATE -.->|"captured as a raw source"| LOG
+
+  classDef integrated fill:#fde8c8,stroke:#b8741a,stroke-width:2px,color:#000;
+  classDef owned fill:#d6f0d9,stroke:#2e7d32,stroke-width:2px,color:#000;
+  classDef neutral fill:#e3ecf9,stroke:#3b5b9a,stroke-width:2px,color:#000;
+  class I1,I2,I3,I4,K2 integrated;
+  class K1,O1,O2,O3,O4,R1,R2,R3,R4,R5 owned;
+  class K3,H1,H2,C1,C2,C3,P1,P2,P3,P4,P5,LOG,READY,GATE neutral;
