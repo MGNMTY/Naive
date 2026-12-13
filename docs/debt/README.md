@@ -66,6 +66,7 @@ owns the work re-routes what is not its own, and the owner of an entry may chang
 | `F-standards` | Standards and terms: a noun's standard as an id, the ontology catalog's imports, references that name the standard they cite, and the house prose style |
 | `F-config` | The venture and workspace configuration: settings that flow down a scope level (EE-264) and the environment overrides the config service does not read |
 | `F-onboarding` | The idea generator (EE-279): the slot engine, the idea commands it names and the seeding of a business's records when an idea resolves |
+| `F-ship` | How a pull request lands (EE-333): the merge queue in front of main, GitHub's native stacked pull requests in place of the ship steward moving children, and a review budget |
 | `F-obsidian` | The Obsidian mirror: reading back an edit to a record note, and the one wording of a `Source:` line |
 | `F-code-runner` | The code-step runner, so a workflow step of engine `code` runs code instead of going to an agent |
 | `F-lean` | The Lean models still owed for a lifecycle that has none |
