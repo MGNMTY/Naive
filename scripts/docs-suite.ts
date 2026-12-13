@@ -16,7 +16,9 @@ const root = fileURLToPath(new URL("..", import.meta.url));
 
 const design = Effect.fnUntraced(function* (files: readonly string[]): Effect.fn.Return<void, IoError | NotFound | CannotRun, "naive/VentureFs"> {
   const fs = yield* VentureFs;
-  const wanted = files.filter(isDesignDoc);
+  const wanted: string[] = [];
+  // A deleted design doc has nothing left to check against the code.
+  for (const file of files.filter(isDesignDoc)) if (yield* fs.exists(join(root, file))) wanted.push(file);
   if (wanted.length === 0) {
     yield* out("no changed design doc");
     return;
