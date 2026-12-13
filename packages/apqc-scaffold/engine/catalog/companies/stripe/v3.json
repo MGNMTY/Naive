@@ -1,0 +1,99 @@
+{
+  "kind": "company",
+  "scope": "catalog",
+  "key": {
+    "id": {
+      "state": "written",
+      "value": "stripe"
+    }
+  },
+  "properties": {
+    "id": {
+      "state": "written",
+      "value": "stripe",
+      "writer": "naive.catalog-writer",
+      "at": "2026-12-12T14:00:00Z"
+    },
+    "name": {
+      "state": "written",
+      "value": "Stripe",
+      "writer": "naive.catalog-writer",
+      "at": "2026-12-12T14:00:00Z"
+    },
+    "domain": {
+      "state": "written",
+      "value": "stripe.com",
+      "writer": "naive.catalog-writer",
+      "at": "2026-12-12T14:00:00Z"
+    },
+    "last_checked": {
+      "state": "unwritten"
+    },
+    "products[]": {
+      "state": "written",
+      "value": [
+        {
+          "id": "payments",
+          "name": "Stripe Payments",
+          "for": "online merchants",
+          "does": [
+            "accepts card and wallet payments"
+          ],
+          "pricing": {
+            "model": "usage"
+          }
+        },
+        {
+          "id": "billing",
+          "name": "Stripe Billing",
+          "for": "subscription businesses",
+          "does": [
+            "recurring invoicing"
+          ],
+          "pricing": {
+            "model": "usage"
+          }
+        }
+      ],
+      "writer": "naive.catalog-writer",
+      "at": "2026-12-12T17:00:00Z"
+    },
+    "strategy.positioning": {
+      "state": "written",
+      "value": "Financial infrastructure for the internet",
+      "writer": "naive.catalog-writer",
+      "at": "2026-12-12T16:00:00Z"
+    },
+    "strategy.go_to_market": {
+      "state": "unwritten"
+    },
+    "strategy.target_customer": {
+      "state": "unwritten"
+    },
+    "sources[]": {
+      "state": "unwritten"
+    },
+    "key_people[]": {
+      "state": "written",
+      "value": [
+        {
+          "name": "Patrick Collison",
+          "title": "CEO"
+        },
+        {
+          "name": "John Collison",
+          "title": "President"
+        }
+      ],
+      "writer": "naive.catalog-writer",
+      "at": "2026-12-12T17:00:00Z"
+    }
+  },
+  "review": {
+    "naive.catalog-writer": {
+      "state": "draft"
+    }
+  },
+  "version": 3,
+  "previous_sha256": "326c2bf27a1440b86c815896fd3b944fd98a1d473ed369eb53191a6091f189d3"
+}

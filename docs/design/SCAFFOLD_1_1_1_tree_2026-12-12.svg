@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2000" height="1900" viewBox="0 0 2000 1900" font-family="DejaVu Sans, Arial, sans-serif">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text x="40" y="62" font-size="38" fill="#111" text-anchor="start" font-weight="bold">The venture tree the customer receives: venture/acme/</text>
+<text x="40" y="104" font-size="24" fill="#333" text-anchor="start">Package @ventures/acme. Records are plain JSON; code only under reserved names (Next.js names, Effect behaviour); reports go to public/.</text>
+<rect x="40" y="140" width="760" height="1720" rx="18" fill="#fdf7fb" stroke="#a97aa0" stroke-width="3"/>
+<text x="64" y="190" font-size="32" fill="#111" text-anchor="start" font-weight="bold">The 13 PCF categories (L1)</text>
+<text x="64" y="228" font-size="23" fill="#333" text-anchor="start">A folder is built once its README.md exists.</text>
+<text x="64" y="260" font-size="23" fill="#333" text-anchor="start">No folder = not built yet: proxy.ts refuses writes.</text>
+<rect x="64" y="296" width="712" height="104" rx="10" fill="#e3ecff" stroke="#2f4fa0" stroke-width="3"/>
+<text x="84" y="338" font-size="27" fill="#111" text-anchor="start" font-weight="bold" font-family="DejaVu Sans Mono, monospace" xml:space="preserve">strategy/</text>
+<text x="84" y="376" font-size="22" fill="#333" text-anchor="start">PCF 1  Vision and Strategy   built; holds L2 1.1 records</text>
+<rect x="64" y="414" width="712" height="104" rx="10" fill="#f6f6f6" stroke="#aaa" stroke-width="3" stroke-dasharray="10 8"/>
+<text x="84" y="456" font-size="27" fill="#777" text-anchor="start" font-weight="bold" font-family="DejaVu Sans Mono, monospace" xml:space="preserve">products/</text>
+<text x="84" y="494" font-size="22" fill="#777" text-anchor="start">PCF 2  Products and Services   not built yet</text>
+<rect x="64" y="532" width="712" height="104" rx="10" fill="#f6f6f6" stroke="#aaa" stroke-width="3" stroke-dasharray="10 8"/>
+<text x="84" y="574" font-size="27" fill="#777" text-anchor="start" font-weight="bold" font-family="DejaVu Sans Mono, monospace" xml:space="preserve">marketing-and-sales/</text>
+<text x="84" y="612" font-size="22" fill="#777" text-anchor="start">PCF 3  Market and Sell   not built yet</text>
+<rect x="64" y="650" width="712" height="104" rx="10" fill="#f6f6f6" stroke="#aaa" stroke-width="3" stroke-dasharray="10 8"/>
+<text x="84" y="692" font-size="27" fill="#777" text-anchor="start" font-weight="bold" font-family="DejaVu Sans Mono, monospace" xml:space="preserve">supply-chain/</text>
+<text x="84" y="730" font-size="22" fill="#777" text-anchor="start">PCF 4  Supply Chain   not built yet</text>
+<rect x="64" y="768" width="712" height="104" rx="10" fill="#f6f6f6" stroke="#aaa" stroke-width="3" stroke-dasharray="10 8"/>
+<text x="84" y="810" font-size="27" fill="#777" text-anchor="start" font-weight="bold" font-family="DejaVu Sans Mono, monospace" xml:space="preserve">service-delivery/</text>
+<text x="84" y="848" font-size="22" fill="#777" text-anchor="start">PCF 5  Deliver Services   not built yet</text>
+<rect x="64" y="886" width="712" height="104" rx="10" fill="#f6f6f6" stroke="#aaa" stroke-width="3" stroke-dasharray="10 8"/>
+<text x="84" y="928" font-size="27" fill="#777" text-anchor="start" font-weight="bold" font-family="DejaVu Sans Mono, monospace" xml:space="preserve">customer-service/</text>
+<text x="84" y="966" font-size="22" fill="#777" text-anchor="start">PCF 6  Customer Service   not built yet</text>
+<rect x="64" y="1004" width="712" height="104" rx="10" fill="#f6f6f6" stroke="#aaa" stroke-width="3" stroke-dasharray="10 8"/>
+<text x="84" y="1046" font-size="27" fill="#777" text-anchor="start" font-weight="bold" font-family="DejaVu Sans Mono, monospace" xml:space="preserve">people/</text>
+<text x="84" y="1084" font-size="22" fill="#777" text-anchor="start">PCF 7  Human Resources   not built yet</text>
+<rect x="64" y="1122" width="712" height="104" rx="10" fill="#f6f6f6" stroke="#aaa" stroke-width="3" stroke-dasharray="10 8"/>
+<text x="84" y="1164" font-size="27" fill="#777" text-anchor="start" font-weight="bold" font-family="DejaVu Sans Mono, monospace" xml:space="preserve">technology/</text>
+<text x="84" y="1202" font-size="22" fill="#777" text-anchor="start">PCF 8  Information Technology   not built yet</text>
+<rect x="64" y="1240" width="712" height="104" rx="10" fill="#f6f6f6" stroke="#aaa" stroke-width="3" stroke-dasharray="10 8"/>
+<text x="84" y="1282" font-size="27" fill="#777" text-anchor="start" font-weight="bold" font-family="DejaVu Sans Mono, monospace" xml:space="preserve">finance/</text>
+<text x="84" y="1320" font-size="22" fill="#777" text-anchor="start">PCF 9  Financial Resources   not built yet</text>
+<rect x="64" y="1358" width="712" height="104" rx="10" fill="#f6f6f6" stroke="#aaa" stroke-width="3" stroke-dasharray="10 8"/>
+<text x="84" y="1400" font-size="27" fill="#777" text-anchor="start" font-weight="bold" font-family="DejaVu Sans Mono, monospace" xml:space="preserve">assets/</text>
+<text x="84" y="1438" font-size="22" fill="#777" text-anchor="start">PCF 10  Assets   not built yet</text>
+<rect x="64" y="1476" width="712" height="104" rx="10" fill="#f6f6f6" stroke="#aaa" stroke-width="3" stroke-dasharray="10 8"/>
+<text x="84" y="1518" font-size="27" fill="#777" text-anchor="start" font-weight="bold" font-family="DejaVu Sans Mono, monospace" xml:space="preserve">risk-and-compliance/</text>
+<text x="84" y="1556" font-size="22" fill="#777" text-anchor="start">PCF 11  Risk, Compliance, Resiliency   not built yet</text>
+<rect x="64" y="1594" width="712" height="104" rx="10" fill="#f6f6f6" stroke="#aaa" stroke-width="3" stroke-dasharray="10 8"/>
+<text x="84" y="1636" font-size="27" fill="#777" text-anchor="start" font-weight="bold" font-family="DejaVu Sans Mono, monospace" xml:space="preserve">external-relationships/</text>
+<text x="84" y="1674" font-size="22" fill="#777" text-anchor="start">PCF 12  External Relationships   not built yet</text>
+<rect x="64" y="1712" width="712" height="104" rx="10" fill="#f6f6f6" stroke="#aaa" stroke-width="3" stroke-dasharray="10 8"/>
+<text x="84" y="1754" font-size="27" fill="#777" text-anchor="start" font-weight="bold" font-family="DejaVu Sans Mono, monospace" xml:space="preserve">business-capabilities/</text>
+<text x="84" y="1792" font-size="22" fill="#777" text-anchor="start">PCF 13  Business Capabilities   not built yet</text>
+<rect x="840" y="140" width="1120" height="1720" rx="18" fill="#f7f9fc" stroke="#4a67b3" stroke-width="3"/>
+<text x="864" y="190" font-size="32" fill="#111" text-anchor="start" font-weight="bold">venture/acme/ expanded</text>
+<text x="870" y="246" font-size="24" fill="#111" text-anchor="start" font-family="DejaVu Sans Mono, monospace" xml:space="preserve">README.md  package.json  tsconfig.json</text>
+<text x="870" y="284" font-size="24" fill="#7a4b00" text-anchor="start" font-family="DejaVu Sans Mono, monospace" xml:space="preserve">.gitignore  .env.example          secrets: names only</text>
+<text x="870" y="322" font-size="24" fill="#1d6b3a" text-anchor="start" font-family="DejaVu Sans Mono, monospace" xml:space="preserve">naive.config.ts  instrumentation.ts  proxy.ts</text>
+<text x="870" y="360" font-size="24" fill="#1d6b3a" text-anchor="start" font-family="DejaVu Sans Mono, monospace" xml:space="preserve">global-error.ts  layout.ts  sitemap.ts  robots.ts</text>
+<text x="870" y="398" font-size="24" fill="#111" text-anchor="start" font-family="DejaVu Sans Mono, monospace" xml:space="preserve">venture.json                      venture profile</text>
+<text x="870" y="436" font-size="24" fill="#6a3d9a" text-anchor="start" font-family="DejaVu Sans Mono, monospace" xml:space="preserve">public/  README.md                sealed snapshots</text>
+<text x="870" y="474" font-size="24" fill="#111" text-anchor="start" font-family="DejaVu Sans Mono, monospace" xml:space="preserve">strategy/                         L1  PCF 1</text>
+<text x="904" y="512" font-size="24" fill="#111" text-anchor="start" font-family="DejaVu Sans Mono, monospace" xml:space="preserve">README.md</text>
+<text x="904" y="550" font-size="24" fill="#111" text-anchor="start" font-family="DejaVu Sans Mono, monospace" xml:space="preserve">business-concept/                 L2  PCF 1.1 (owner)</text>
+<text x="938" y="588" font-size="24" fill="#1d6b3a" text-anchor="start" font-family="DejaVu Sans Mono, monospace" xml:space="preserve">README.md  layout.ts  error.ts  route.ts</text>
+<text x="938" y="626" font-size="24" fill="#111" text-anchor="start" font-family="DejaVu Sans Mono, monospace" xml:space="preserve">companies/</text>
+<text x="972" y="664" font-size="24" fill="#111" text-anchor="start" font-family="DejaVu Sans Mono, monospace" xml:space="preserve">README.md  stripe.json</text>
+<text x="972" y="702" font-size="24" fill="#1d6b3a" text-anchor="start" font-family="DejaVu Sans Mono, monospace" xml:space="preserve">template.ts  report.ts  loading.ts</text>
+<text x="938" y="740" font-size="24" fill="#111" text-anchor="start" font-family="DejaVu Sans Mono, monospace" xml:space="preserve">trends/  segments/  markets/</text>
+<text x="972" y="778" font-size="24" fill="#1d6b3a" text-anchor="start" font-family="DejaVu Sans Mono, monospace" xml:space="preserve">README.md  &lt;slug&gt;.json  template.ts</text>
+<text x="938" y="816" font-size="24" fill="#111" text-anchor="start" font-family="DejaVu Sans Mono, monospace" xml:space="preserve">baselines/</text>
+<text x="972" y="854" font-size="24" fill="#1d6b3a" text-anchor="start" font-family="DejaVu Sans Mono, monospace" xml:space="preserve">README.md  1.1.1-v1.json  template.ts</text>
+<text x="938" y="892" font-size="24" fill="#111" text-anchor="start" font-family="DejaVu Sans Mono, monospace" xml:space="preserve">comparison-dimensions.json        venture-wide</text>
+<text x="938" y="930" font-size="24" fill="#111" text-anchor="start" font-family="DejaVu Sans Mono, monospace" xml:space="preserve">jurisdictions.json                venture-wide</text>
+<text x="938" y="968" font-size="24" fill="#b00020" text-anchor="start" font-family="DejaVu Sans Mono, monospace" xml:space="preserve">failures.json                     error boundary</text>
+<text x="938" y="1006" font-size="24" fill="#111" text-anchor="start" font-family="DejaVu Sans Mono, monospace" xml:space="preserve">sealed.lock.json                  L2 root only</text>
+<text x="938" y="1044" font-size="24" fill="#777" text-anchor="start" font-family="DejaVu Sans Mono, monospace" xml:space="preserve">_drafts/  notes.md                private, ignored</text>
+<text x="904" y="1082" font-size="24" fill="#111" text-anchor="start" font-family="DejaVu Sans Mono, monospace" xml:space="preserve">business-strategy/      L2 1.2  README.md</text>
+<text x="904" y="1120" font-size="24" fill="#111" text-anchor="start" font-family="DejaVu Sans Mono, monospace" xml:space="preserve">strategic-initiatives/  L2 1.3  README.md</text>
+<text x="904" y="1158" font-size="24" fill="#111" text-anchor="start" font-family="DejaVu Sans Mono, monospace" xml:space="preserve">business-models/        L2 1.4  README.md</text>
+<rect x="870" y="1205" width="26" height="26" fill="#1d6b3a"/>
+<text x="910" y="1226" font-size="23" fill="#333" text-anchor="start">green: reserved code files (each satisfies a type; tsc checks it)</text>
+<rect x="870" y="1245" width="26" height="26" fill="#6a3d9a"/>
+<text x="910" y="1266" font-size="23" fill="#333" text-anchor="start">purple: public/, the only place rendered reports are saved</text>
+<rect x="870" y="1285" width="26" height="26" fill="#b00020"/>
+<text x="910" y="1306" font-size="23" fill="#333" text-anchor="start">red: failures record, written only by the error boundary</text>
+<rect x="870" y="1325" width="26" height="26" fill="#7a4b00"/>
+<text x="910" y="1346" font-size="23" fill="#333" text-anchor="start">brown: secrets convention (.env* is never committed)</text>
+<rect x="870" y="1365" width="26" height="26" fill="#777"/>
+<text x="910" y="1386" font-size="23" fill="#333" text-anchor="start">grey: _folders, committed but never read by Naive</text>
+<text x="870" y="1456" font-size="23" fill="#333" text-anchor="start">Folders below an L2 are acme&#x27;s choice; moving a record within its L2 changes nothing.</text>
+<text x="870" y="1492" font-size="23" fill="#333" text-anchor="start">template.ts replaces _empty.json; the old reports/ folder is retired.</text>
+<text x="870" y="1528" font-size="23" fill="#333" text-anchor="start">Checker: node engine/tools/check.ts  -&gt;  PASS C1 ... C38</text>
+</svg>

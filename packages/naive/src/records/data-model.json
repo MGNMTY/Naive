@@ -8009,6 +8009,10 @@
       "reason": "The site's own configuration, lockfile, frozen facts and gate lists (site/AGENTS.md); the site is an app in this repository, not records"
     },
     {
+      "path": "packages/apqc-scaffold/**/*.json",
+      "reason": "The APQC 1.1.1 scaffold is a separate workspace package. Its catalog and package files are its own, not records of this data model"
+    },
+    {
       "path": "naive.data-model.json",
       "reason": "An app's own record types and ignore entries, merged into this data model by packages/naive/src/records when the file sits at the root of the repository being checked; not a record"
     },

@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2000" height="1780" viewBox="0 0 2000 1780" font-family="DejaVu Sans, Arial, sans-serif">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text x="40" y="62" font-size="40" fill="#111" text-anchor="start" font-weight="bold">The venture tree the customer receives: venture/acme/</text>
+<text x="40" y="106" font-size="26" fill="#333" text-anchor="start">Only the customer&#x27;s records, READMEs and saved reports. No catalog, no code. The 13 PCF functions; only 1.1.1 is defined so far.</text>
+<rect x="40" y="140" width="860" height="1510" rx="18" fill="#fdf7fb" stroke="#a97aa0" stroke-width="3"/>
+<text x="64" y="190" font-size="32" fill="#111" text-anchor="start" font-weight="bold">venture/acme/</text>
+<text x="64" y="226" font-size="24" fill="#333" text-anchor="start" font-family="DejaVu Sans Mono, monospace" xml:space="preserve">README.md  (what the tree is, how to read it)</text>
+<rect x="64" y="262" width="812" height="76" rx="10" fill="#e3ecff" stroke="#2f4fa0" stroke-width="3"/>
+<text x="84" y="296" font-size="27" fill="#111" text-anchor="start" font-weight="bold" font-family="DejaVu Sans Mono, monospace" xml:space="preserve">strategy/</text>
+<text x="84" y="326" font-size="22" fill="#333" text-anchor="start">PCF 1  Develop Vision and Strategy   (defined: 1.1.1)</text>
+<rect x="64" y="346" width="812" height="76" rx="10" fill="#f2f2f2" stroke="#999" stroke-width="3"/>
+<text x="84" y="380" font-size="27" fill="#111" text-anchor="start" font-weight="bold" font-family="DejaVu Sans Mono, monospace" xml:space="preserve">products/</text>
+<text x="84" y="410" font-size="22" fill="#333" text-anchor="start">PCF 2  Develop and Manage Products and Services   not defined yet</text>
+<rect x="64" y="430" width="812" height="76" rx="10" fill="#f2f2f2" stroke="#999" stroke-width="3"/>
+<text x="84" y="464" font-size="27" fill="#111" text-anchor="start" font-weight="bold" font-family="DejaVu Sans Mono, monospace" xml:space="preserve">marketing-and-sales/</text>
+<text x="84" y="494" font-size="22" fill="#333" text-anchor="start">PCF 3  Market and Sell Products and Services   not defined yet</text>
+<rect x="64" y="514" width="812" height="76" rx="10" fill="#f2f2f2" stroke="#999" stroke-width="3"/>
+<text x="84" y="548" font-size="27" fill="#111" text-anchor="start" font-weight="bold" font-family="DejaVu Sans Mono, monospace" xml:space="preserve">supply-chain/</text>
+<text x="84" y="578" font-size="22" fill="#333" text-anchor="start">PCF 4  Manage Supply Chain for Physical Products   not defined yet</text>
+<rect x="64" y="598" width="812" height="76" rx="10" fill="#f2f2f2" stroke="#999" stroke-width="3"/>
+<text x="84" y="632" font-size="27" fill="#111" text-anchor="start" font-weight="bold" font-family="DejaVu Sans Mono, monospace" xml:space="preserve">service-delivery/</text>
+<text x="84" y="662" font-size="22" fill="#333" text-anchor="start">PCF 5  Deliver Services   not defined yet</text>
+<rect x="64" y="682" width="812" height="76" rx="10" fill="#f2f2f2" stroke="#999" stroke-width="3"/>
+<text x="84" y="716" font-size="27" fill="#111" text-anchor="start" font-weight="bold" font-family="DejaVu Sans Mono, monospace" xml:space="preserve">customer-service/</text>
+<text x="84" y="746" font-size="22" fill="#333" text-anchor="start">PCF 6  Manage Customer Service   not defined yet</text>
+<rect x="64" y="766" width="812" height="76" rx="10" fill="#f2f2f2" stroke="#999" stroke-width="3"/>
+<text x="84" y="800" font-size="27" fill="#111" text-anchor="start" font-weight="bold" font-family="DejaVu Sans Mono, monospace" xml:space="preserve">people/</text>
+<text x="84" y="830" font-size="22" fill="#333" text-anchor="start">PCF 7  Develop and Manage Human Resources   not defined yet</text>
+<rect x="64" y="850" width="812" height="76" rx="10" fill="#f2f2f2" stroke="#999" stroke-width="3"/>
+<text x="84" y="884" font-size="27" fill="#111" text-anchor="start" font-weight="bold" font-family="DejaVu Sans Mono, monospace" xml:space="preserve">technology/</text>
+<text x="84" y="914" font-size="22" fill="#333" text-anchor="start">PCF 8  Manage Information Technology (IT)   not defined yet</text>
+<rect x="64" y="934" width="812" height="76" rx="10" fill="#f2f2f2" stroke="#999" stroke-width="3"/>
+<text x="84" y="968" font-size="27" fill="#111" text-anchor="start" font-weight="bold" font-family="DejaVu Sans Mono, monospace" xml:space="preserve">finance/</text>
+<text x="84" y="998" font-size="22" fill="#333" text-anchor="start">PCF 9  Manage Financial Resources   not defined yet</text>
+<rect x="64" y="1018" width="812" height="76" rx="10" fill="#f2f2f2" stroke="#999" stroke-width="3"/>
+<text x="84" y="1052" font-size="27" fill="#111" text-anchor="start" font-weight="bold" font-family="DejaVu Sans Mono, monospace" xml:space="preserve">assets/</text>
+<text x="84" y="1082" font-size="22" fill="#333" text-anchor="start">PCF 10  Acquire, Construct, and Manage Assets   not defined yet</text>
+<rect x="64" y="1102" width="812" height="76" rx="10" fill="#f2f2f2" stroke="#999" stroke-width="3"/>
+<text x="84" y="1136" font-size="27" fill="#111" text-anchor="start" font-weight="bold" font-family="DejaVu Sans Mono, monospace" xml:space="preserve">risk-and-compliance/</text>
+<text x="84" y="1166" font-size="22" fill="#333" text-anchor="start">PCF 11  Manage Enterprise Risk, Compliance, ...   not defined yet</text>
+<rect x="64" y="1186" width="812" height="76" rx="10" fill="#f2f2f2" stroke="#999" stroke-width="3"/>
+<text x="84" y="1220" font-size="27" fill="#111" text-anchor="start" font-weight="bold" font-family="DejaVu Sans Mono, monospace" xml:space="preserve">external-relationships/</text>
+<text x="84" y="1250" font-size="22" fill="#333" text-anchor="start">PCF 12  Manage External Relationships   not defined yet</text>
+<rect x="64" y="1270" width="812" height="76" rx="10" fill="#f2f2f2" stroke="#999" stroke-width="3"/>
+<text x="84" y="1304" font-size="27" fill="#111" text-anchor="start" font-weight="bold" font-family="DejaVu Sans Mono, monospace" xml:space="preserve">business-capabilities/</text>
+<text x="84" y="1334" font-size="22" fill="#333" text-anchor="start">PCF 13  Develop and Manage Business Capabilities   not defined yet</text>
+<rect x="980" y="140" width="980" height="1510" rx="18" fill="#f7f9fc" stroke="#4a67b3" stroke-width="3"/>
+<text x="1004" y="190" font-size="32" fill="#111" text-anchor="start" font-weight="bold">strategy/  expanded to 1.1.1</text>
+<text x="1010" y="250" font-size="25" fill="#111" text-anchor="start" font-family="DejaVu Sans Mono, monospace" xml:space="preserve">strategy/                                  PCF 1</text>
+<text x="1046" y="290" font-size="25" fill="#111" text-anchor="start" font-family="DejaVu Sans Mono, monospace" xml:space="preserve">README.md</text>
+<text x="1046" y="330" font-size="25" fill="#111" text-anchor="start" font-family="DejaVu Sans Mono, monospace" xml:space="preserve">business-concept/                        PCF 1.1</text>
+<text x="1082" y="370" font-size="25" fill="#111" text-anchor="start" font-family="DejaVu Sans Mono, monospace" xml:space="preserve">README.md</text>
+<text x="1082" y="410" font-size="25" fill="#111" text-anchor="start" font-family="DejaVu Sans Mono, monospace" xml:space="preserve">external-environment/                  PCF 1.1.1</text>
+<text x="1118" y="450" font-size="25" fill="#111" text-anchor="start" font-family="DejaVu Sans Mono, monospace" xml:space="preserve">README.md</text>
+<text x="1118" y="490" font-size="25" fill="#111" text-anchor="start" font-family="DejaVu Sans Mono, monospace" xml:space="preserve">companies/</text>
+<text x="1154" y="530" font-size="25" fill="#111" text-anchor="start" font-family="DejaVu Sans Mono, monospace" xml:space="preserve">README.md</text>
+<text x="1154" y="570" font-size="25" fill="#111" text-anchor="start" font-family="DejaVu Sans Mono, monospace" xml:space="preserve">stripe.json    acme&#x27;s relationship to Stripe</text>
+<text x="1154" y="610" font-size="25" fill="#111" text-anchor="start" font-family="DejaVu Sans Mono, monospace" xml:space="preserve">_empty.json</text>
+<text x="1118" y="650" font-size="25" fill="#111" text-anchor="start" font-family="DejaVu Sans Mono, monospace" xml:space="preserve">trends/</text>
+<text x="1154" y="690" font-size="25" fill="#111" text-anchor="start" font-family="DejaVu Sans Mono, monospace" xml:space="preserve">README.md</text>
+<text x="1154" y="730" font-size="25" fill="#111" text-anchor="start" font-family="DejaVu Sans Mono, monospace" xml:space="preserve">instant-payments-adoption.json</text>
+<text x="1154" y="770" font-size="25" fill="#111" text-anchor="start" font-family="DejaVu Sans Mono, monospace" xml:space="preserve">_empty.json</text>
+<text x="1118" y="810" font-size="25" fill="#111" text-anchor="start" font-family="DejaVu Sans Mono, monospace" xml:space="preserve">segments/</text>
+<text x="1154" y="850" font-size="25" fill="#111" text-anchor="start" font-family="DejaVu Sans Mono, monospace" xml:space="preserve">README.md</text>
+<text x="1154" y="890" font-size="25" fill="#111" text-anchor="start" font-family="DejaVu Sans Mono, monospace" xml:space="preserve">us-adults-25-34.json</text>
+<text x="1154" y="930" font-size="25" fill="#111" text-anchor="start" font-family="DejaVu Sans Mono, monospace" xml:space="preserve">_empty.json</text>
+<text x="1118" y="970" font-size="25" fill="#111" text-anchor="start" font-family="DejaVu Sans Mono, monospace" xml:space="preserve">baselines/</text>
+<text x="1154" y="1010" font-size="25" fill="#111" text-anchor="start" font-family="DejaVu Sans Mono, monospace" xml:space="preserve">README.md</text>
+<text x="1154" y="1050" font-size="25" fill="#111" text-anchor="start" font-family="DejaVu Sans Mono, monospace" xml:space="preserve">v1.json   baseline pin manifest</text>
+<text x="1154" y="1090" font-size="25" fill="#111" text-anchor="start" font-family="DejaVu Sans Mono, monospace" xml:space="preserve">_empty.json</text>
+<text x="1118" y="1130" font-size="25" fill="#111" text-anchor="start" font-family="DejaVu Sans Mono, monospace" xml:space="preserve">comparison-dimensions.json</text>
+<text x="1118" y="1170" font-size="25" fill="#111" text-anchor="start" font-family="DejaVu Sans Mono, monospace" xml:space="preserve">market-analysis.json</text>
+<text x="1118" y="1210" font-size="25" fill="#111" text-anchor="start" font-family="DejaVu Sans Mono, monospace" xml:space="preserve">reports/</text>
+<text x="1154" y="1250" font-size="25" fill="#111" text-anchor="start" font-family="DejaVu Sans Mono, monospace" xml:space="preserve">README.md   (saved reports, any format)</text>
+<text x="1010" y="1290" font-size="23" fill="#333" text-anchor="start">Every folder has a README.md with its PCF id and full PCF name.</text>
+<text x="1010" y="1326" font-size="23" fill="#333" text-anchor="start">Records are .json. _empty.json is the scaffolding default.</text>
+<text x="1010" y="1362" font-size="23" fill="#333" text-anchor="start">Saved reports come from report skills, saved only if the customer chooses.</text>
+<text x="1010" y="1410" font-size="23" fill="#333" text-anchor="start">companies/, trends/, segments/: one file per catalog entity acme has a</text>
+<text x="1010" y="1446" font-size="23" fill="#333" text-anchor="start">relationship to. The file holds acme&#x27;s relationship and pins the catalog</text>
+<text x="1010" y="1482" font-size="23" fill="#333" text-anchor="start">version it used (a version number only, never catalog fields).</text>
+<text x="1010" y="1518" font-size="23" fill="#333" text-anchor="start">A company relationship has one entry per acme product, each with a role:</text>
+<text x="1010" y="1554" font-size="23" fill="#333" text-anchor="start">competitor or substitute.</text>
+<text x="1010" y="1590" font-size="23" fill="#333" text-anchor="start">No landscape file: the landscape is derived by the report skill.</text>
+<text x="1010" y="1630" font-size="23" fill="#333" text-anchor="start">baselines/: the pin manifest of each baseline, v&lt;N&gt;.json. It records</text>
+<text x="1010" y="1666" font-size="23" fill="#333" text-anchor="start">the exact catalog version of every catalog record the baseline includes.</text>
+</svg>

@@ -1,0 +1,42 @@
+{
+  "kind": "trend-relationship",
+  "scope": "tenant",
+  "key": {
+    "tenant": {
+      "state": "written",
+      "value": "acme"
+    },
+    "trendId": {
+      "state": "written",
+      "value": "instant-payments-adoption"
+    }
+  },
+  "properties": {
+    "relevance": {
+      "state": "written",
+      "value": "acme's checkout product serves US merchants who take instant payments",
+      "writer": "1.1.1.4",
+      "at": "2026-12-12T14:30:00Z"
+    },
+    "impact": {
+      "state": "written",
+      "value": "positive",
+      "writer": "1.1.1.4",
+      "at": "2026-12-12T14:30:00Z"
+    },
+    "sources[]": {
+      "state": "unwritten"
+    },
+    "trend_version_at_entry": {
+      "state": "written",
+      "value": 1,
+      "writer": "1.1.1.4",
+      "at": "2026-12-12T14:30:00Z"
+    }
+  },
+  "review": {
+    "1.1.1.4": {
+      "state": "draft"
+    }
+  }
+}

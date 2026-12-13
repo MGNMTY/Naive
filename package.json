@@ -4,6 +4,10 @@
   "description": "Naive, a venture development framework: conventions, routes, records, checks and an agent interface for building a venture.",
   "type": "module",
   "license": "MIT",
+  "workspaces": [
+    "packages/apqc-scaffold/engine",
+    "packages/apqc-scaffold/venture/*"
+  ],
   "repository": {
     "type": "git",
     "url": "git+https://github.com/tchjhnsn/naive.git"
@@ -91,6 +95,7 @@
     "!**/*.steps.ts",
     "!**/*.feature",
     "!packages/create-venture/package.json",
+    "!packages/apqc-scaffold/**",
     "!**/.env*",
     "!**/*.pem",
     "!**/*.key",

@@ -1,0 +1,62 @@
+{
+  "kind": "demographic-segment",
+  "scope": "catalog",
+  "key": {
+    "id": {
+      "state": "written",
+      "value": "us-adults-25-34"
+    }
+  },
+  "properties": {
+    "id": {
+      "state": "written",
+      "value": "us-adults-25-34",
+      "writer": "naive.catalog-writer",
+      "at": "2026-12-12T14:30:00Z"
+    },
+    "count": {
+      "state": "written",
+      "value": 45000000,
+      "writer": "naive.catalog-writer",
+      "at": "2026-12-12T14:30:00Z"
+    },
+    "query": {
+      "state": "written",
+      "value": "US residents aged 25 to 34",
+      "writer": "naive.catalog-writer",
+      "at": "2026-12-12T14:30:00Z"
+    },
+    "dataset_id": {
+      "state": "written",
+      "value": "acs-2025-b01001",
+      "writer": "naive.catalog-writer",
+      "at": "2026-12-12T14:30:00Z"
+    },
+    "source": {
+      "state": "written",
+      "value": {
+        "url": "https://example.org/acs",
+        "fetched_at": "2026-12-12T14:30:00Z",
+        "quote": "45,000,000",
+        "page_hash": "sha256:0000",
+        "source_class": "official-primary",
+        "basis": "stated"
+      },
+      "writer": "naive.catalog-writer",
+      "at": "2026-12-12T14:30:00Z"
+    },
+    "date": {
+      "state": "written",
+      "value": "2026-12-01",
+      "writer": "naive.catalog-writer",
+      "at": "2026-12-12T14:30:00Z"
+    }
+  },
+  "review": {
+    "naive.catalog-writer": {
+      "state": "draft"
+    }
+  },
+  "version": 1,
+  "previous_sha256": null
+}

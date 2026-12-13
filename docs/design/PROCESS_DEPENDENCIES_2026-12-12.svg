@@ -1,0 +1,100 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2920" height="1760" viewBox="0 0 2920 1760" font-family="DejaVu Sans, Arial, sans-serif">
+<defs><marker id="a" markerWidth="16" markerHeight="16" refX="14" refY="8" orient="auto"><path d="M0,0 L16,8 L0,16 z" fill="#1d4e89"/></marker><marker id="d" markerWidth="16" markerHeight="16" refX="14" refY="8" orient="auto"><path d="M0,0 L16,8 L0,16 z" fill="#8a5a00"/></marker><marker id="p" markerWidth="16" markerHeight="16" refX="14" refY="8" orient="auto"><path d="M0,0 L16,8 L0,16 z" fill="#6a3d9a"/></marker></defs>
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text x="40" y="58" font-size="40" fill="#111" text-anchor="start" font-weight="bold">Discovery process dependencies</text>
+<text x="40" y="100" font-size="24" fill="#333" text-anchor="start">Solid arrow: start, a draft is enough. Dashed arrow: seal. Each arrow is the record it carries.</text>
+<rect x="36" y="140" width="500" height="1480" rx="14" fill="#f4f7fb" stroke="#1d4e89" stroke-width="3"/>
+<text x="56" y="184" font-size="24" fill="#1d4e89" text-anchor="start" font-weight="bold">Seeds a founder can draft</text>
+<rect x="56" y="210" width="460" height="110" rx="14" fill="#ffffff" stroke="#1d4e89" stroke-width="2"/>
+<text x="76" y="258" font-size="26" fill="#111" text-anchor="start" font-weight="bold">1.1/mission</text>
+<text x="76" y="294" font-size="20" fill="#333" text-anchor="start">Sets what 1.1.4 frames</text>
+<rect x="56" y="560" width="460" height="120" rx="14" fill="#ffffff" stroke="#1d4e89" stroke-width="2"/>
+<text x="76" y="612" font-size="26" fill="#111" text-anchor="start" font-weight="bold">3.1/icp</text>
+<text x="76" y="650" font-size="20" fill="#333" text-anchor="start">Known customer, before research</text>
+<rect x="56" y="1020" width="460" height="120" rx="14" fill="#ffffff" stroke="#1d4e89" stroke-width="2"/>
+<text x="76" y="1072" font-size="26" fill="#111" text-anchor="start" font-weight="bold">3.2/offering</text>
+<text x="76" y="1110" font-size="20" fill="#333" text-anchor="start">Product idea, before research</text>
+<text x="56" y="1220" font-size="24" fill="#111" text-anchor="start" font-weight="bold">Nike example</text>
+<text x="56" y="1260" font-size="20" fill="#111" text-anchor="start">Only the mission exists.</text>
+<text x="56" y="1292" font-size="20" fill="#111" text-anchor="start">Ready: 1.1.4 and 2.2.1.</text>
+<text x="56" y="1324" font-size="20" fill="#111" text-anchor="start">1.1.1 is not ready.</text>
+<text x="56" y="1356" font-size="20" fill="#111" text-anchor="start">It still needs the ICP</text>
+<text x="56" y="1388" font-size="20" fill="#111" text-anchor="start">and the offering.</text>
+<text x="56" y="1448" font-size="22" fill="#111" text-anchor="start" font-weight="bold">Entry is not the same as ready.</text>
+<text x="56" y="1488" font-size="20" fill="#111" text-anchor="start">1.1.1, 1.1.2, 3.1.1.2 and</text>
+<text x="56" y="1520" font-size="20" fill="#111" text-anchor="start">3.2.1 can start from seeds.</text>
+<text x="56" y="1552" font-size="20" fill="#111" text-anchor="start">1.2 waits on discovery/d5.</text>
+<rect x="620" y="140" width="1720" height="1480" rx="14" fill="#f7fbf4" stroke="#1d6b3a" stroke-width="3"/>
+<text x="644" y="184" font-size="24" fill="#1d6b3a" text-anchor="start" font-weight="bold">Mapped to Discovery</text>
+<rect x="820" y="210" width="500" height="120" rx="14" fill="#e7f6ea" stroke="#1d6b3a" stroke-width="3"/>
+<text x="840" y="258" font-size="26" fill="#1d6b3a" text-anchor="start" font-weight="bold">1.1.4  ready</text>
+<text x="840" y="298" font-size="20" fill="#111" text-anchor="start">Establish strategic vision</text>
+<rect x="820" y="390" width="500" height="130" rx="14" fill="#e7f6ea" stroke="#1d6b3a" stroke-width="3"/>
+<text x="840" y="440" font-size="26" fill="#1d6b3a" text-anchor="start" font-weight="bold">2.2.1  ready</text>
+<text x="840" y="482" font-size="20" fill="#111" text-anchor="start">Perform discovery research</text>
+<rect x="820" y="575" width="500" height="140" rx="14" fill="#fff8e8" stroke="#8a5a00" stroke-width="3"/>
+<text x="840" y="625" font-size="26" fill="#8a5a00" text-anchor="start" font-weight="bold">3.1.1.2  not ready</text>
+<text x="840" y="665" font-size="20" fill="#111" text-anchor="start">Identify market segments</text>
+<text x="840" y="695" font-size="18" fill="#333" text-anchor="start">Starts from the ICP seed.</text>
+<rect x="820" y="800" width="500" height="130" rx="14" fill="#ffffff" stroke="#1d6b3a" stroke-width="2"/>
+<text x="840" y="850" font-size="26" fill="#111" text-anchor="start" font-weight="bold">1.1.2</text>
+<text x="840" y="892" font-size="20" fill="#111" text-anchor="start">Survey customer needs</text>
+<rect x="820" y="1005" width="500" height="150" rx="14" fill="#fff8e8" stroke="#8a5a00" stroke-width="3"/>
+<text x="840" y="1055" font-size="26" fill="#8a5a00" text-anchor="start" font-weight="bold">3.2.1.1  not ready</text>
+<text x="840" y="1097" font-size="20" fill="#111" text-anchor="start">Define offering and positioning</text>
+<text x="840" y="1129" font-size="18" fill="#333" text-anchor="start">Starts from the offering seed.</text>
+<rect x="820" y="1210" width="500" height="150" rx="14" fill="#fdeceb" stroke="#8a1c1c" stroke-width="2"/>
+<text x="840" y="1260" font-size="24" fill="#8a1c1c" text-anchor="start" font-weight="bold">Pre-registration  G43</text>
+<text x="840" y="1300" font-size="18" fill="#111" text-anchor="start">Question 3 needs a registered test.</text>
+<text x="840" y="1332" font-size="18" fill="#333" text-anchor="start">No PCF element writes it.</text>
+<rect x="1760" y="360" width="560" height="800" rx="14" fill="#fff8e8" stroke="#8a5a00" stroke-width="3"/>
+<text x="1788" y="420" font-size="28" fill="#8a5a00" text-anchor="start" font-weight="bold">1.1.1  not ready</text>
+<text x="1788" y="462" font-size="20" fill="#111" text-anchor="start">Assess the external environment</text>
+<text x="1788" y="530" font-size="18" fill="#333" text-anchor="start">Start ports: ICP and offering.</text>
+<text x="1788" y="562" font-size="18" fill="#333" text-anchor="start">Seal ports: problem and customer needs.</text>
+<text x="1788" y="610" font-size="18" fill="#333" text-anchor="start">A draft runs once both starts exist.</text>
+<rect x="2380" y="140" width="500" height="560" rx="14" fill="#ffffff" stroke="#6a3d9a" stroke-width="3"/>
+<text x="2404" y="184" font-size="24" fill="#6a3d9a" text-anchor="start" font-weight="bold">Outside Discovery</text>
+<rect x="2404" y="210" width="452" height="150" rx="14" fill="#f6f0fa" stroke="#6a3d9a" stroke-width="2"/>
+<text x="2424" y="268" font-size="26" fill="#111" text-anchor="start" font-weight="bold">discovery/d5</text>
+<text x="2424" y="308" font-size="20" fill="#111" text-anchor="start">A person decides go,</text>
+<text x="2424" y="340" font-size="20" fill="#111" text-anchor="start">recycle or stop.</text>
+<rect x="2404" y="430" width="452" height="180" rx="14" fill="#f6f0fa" stroke="#6a3d9a" stroke-width="2"/>
+<text x="2424" y="488" font-size="26" fill="#111" text-anchor="start" font-weight="bold">1.2</text>
+<text x="2424" y="528" font-size="20" fill="#111" text-anchor="start">Validation and Beachhead.</text>
+<text x="2424" y="560" font-size="20" fill="#111" text-anchor="start">Starts by reading d5.</text>
+<text x="2424" y="592" font-size="20" fill="#111" text-anchor="start">Writes 1.2/target-segment.</text>
+<text x="1760" y="1280" font-size="20" fill="#111" text-anchor="start">These processes overlap once their start inputs exist.</text>
+<text x="1760" y="1320" font-size="20" fill="#111" text-anchor="start">Nothing here is ordered by a precedence list.</text>
+<text x="1760" y="1380" font-size="20" fill="#333" text-anchor="start">Green: ready from the mission alone.</text>
+<text x="1760" y="1420" font-size="20" fill="#333" text-anchor="start">Amber: waiting on a start input.</text>
+<path d="M516,265 L820,265" fill="none" stroke="#1d4e89" stroke-width="4" stroke-linejoin="round" marker-end="url(#a)"/>
+<rect x="526" y="234" width="140" height="26" rx="6" fill="#ffffff"/>
+<text x="530" y="252" font-size="18" fill="#111" text-anchor="start" font-weight="bold">1.1/mission</text>
+<path d="M516,620 L820,620" fill="none" stroke="#1d4e89" stroke-width="4" stroke-linejoin="round" marker-end="url(#a)"/>
+<rect x="526" y="588" width="96" height="26" rx="6" fill="#ffffff"/>
+<text x="530" y="606" font-size="18" fill="#111" text-anchor="start" font-weight="bold">3.1/icp</text>
+<path d="M516,1080 L820,1080" fill="none" stroke="#1d4e89" stroke-width="4" stroke-linejoin="round" marker-end="url(#a)"/>
+<rect x="526" y="1048" width="151" height="26" rx="6" fill="#ffffff"/>
+<text x="530" y="1066" font-size="18" fill="#111" text-anchor="start" font-weight="bold">3.2/offering</text>
+<path d="M1070,715 L1070,800" fill="none" stroke="#1d4e89" stroke-width="4" stroke-linejoin="round" marker-end="url(#a)"/>
+<rect x="1084" y="752" width="96" height="26" rx="6" fill="#ffffff"/>
+<text x="1088" y="770" font-size="18" fill="#111" text-anchor="start" font-weight="bold">3.1/icp</text>
+<path d="M1320,645 L1760,645" fill="none" stroke="#1d4e89" stroke-width="4" stroke-linejoin="round" marker-end="url(#a)"/>
+<rect x="1376" y="614" width="96" height="26" rx="6" fill="#ffffff"/>
+<text x="1380" y="632" font-size="18" fill="#111" text-anchor="start" font-weight="bold">3.1/icp</text>
+<path d="M1320,1080 L1760,1080" fill="none" stroke="#1d4e89" stroke-width="4" stroke-linejoin="round" marker-end="url(#a)"/>
+<rect x="1396" y="1048" width="151" height="26" rx="6" fill="#ffffff"/>
+<text x="1400" y="1066" font-size="18" fill="#111" text-anchor="start" font-weight="bold">3.2/offering</text>
+<path d="M1320,455 L1760,455" fill="none" stroke="#8a5a00" stroke-width="4" stroke-linejoin="round" marker-end="url(#d)" stroke-dasharray="12 8"/>
+<rect x="1396" y="424" width="140" height="26" rx="6" fill="#ffffff"/>
+<text x="1400" y="442" font-size="18" fill="#111" text-anchor="start" font-weight="bold">1.1/problem</text>
+<path d="M1320,865 L1760,865" fill="none" stroke="#8a5a00" stroke-width="4" stroke-linejoin="round" marker-end="url(#d)" stroke-dasharray="12 8"/>
+<rect x="1356" y="834" width="241" height="26" rx="6" fill="#ffffff"/>
+<text x="1360" y="852" font-size="18" fill="#111" text-anchor="start" font-weight="bold">1.1.2/customer-needs</text>
+<path d="M2630,360 L2630,430" fill="none" stroke="#6a3d9a" stroke-width="4" stroke-linejoin="round" marker-end="url(#p)"/>
+<rect x="2646" y="390" width="151" height="26" rx="6" fill="#ffffff"/>
+<text x="2650" y="408" font-size="18" fill="#111" text-anchor="start" font-weight="bold">discovery/d5</text>
+<text x="40" y="1688" font-size="22" fill="#333" text-anchor="start">Checker rules C39 to C45 compute cycles, later-phase starts, scope labels, producers and this exit list.</text>
+<text x="40" y="1728" font-size="22" fill="#333" text-anchor="start">Removing a required process from the Discovery mapping fails C43.</text>
+</svg>

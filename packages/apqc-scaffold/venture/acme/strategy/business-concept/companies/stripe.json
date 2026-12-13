@@ -1,0 +1,89 @@
+{
+  "kind": "company-relationship",
+  "scope": "tenant",
+  "key": {
+    "tenant": {
+      "state": "written",
+      "value": "acme"
+    },
+    "companyId": {
+      "state": "written",
+      "value": "stripe"
+    }
+  },
+  "properties": {},
+  "relationships": [
+    {
+      "against": {
+        "state": "written",
+        "value": "acme-checkout",
+        "writer": "1.1.1.1",
+        "at": "2026-12-12T14:00:00Z"
+      },
+      "role": {
+        "state": "written",
+        "value": "competitor",
+        "writer": "1.1.1.1",
+        "at": "2026-12-12T14:00:00Z"
+      },
+      "status": {
+        "state": "written",
+        "value": "tracked",
+        "writer": "1.1.1.1",
+        "at": "2026-12-12T14:00:00Z"
+      },
+      "dropped_reason": {
+        "state": "written",
+        "value": null,
+        "writer": "1.1.1.1",
+        "at": "2026-12-12T14:00:00Z"
+      },
+      "claims[]": {
+        "state": "written",
+        "value": [
+          {
+            "dimension": "checkout-conversion",
+            "against": "acme-checkout",
+            "verdict": "better",
+            "judged_against_company_version": 2,
+            "sources": [
+              {
+                "url": "https://example.org/rules",
+                "fetched_at": "2026-12-12T14:00:00Z",
+                "quote": "licence required",
+                "page_hash": "sha256:0000",
+                "source_class": "official-primary",
+                "basis": "stated"
+              }
+            ]
+          }
+        ],
+        "writer": "1.1.1.1",
+        "at": "2026-12-12T16:10:00Z"
+      },
+      "strategy.target_customers[]": {
+        "state": "unwritten"
+      },
+      "strategy.price_position": {
+        "state": "unwritten"
+      },
+      "anticipated_moves[]": {
+        "state": "unwritten"
+      },
+      "against_company_product": {
+        "state": "unwritten"
+      },
+      "company_version_at_entry": {
+        "state": "written",
+        "value": 1,
+        "writer": "1.1.1.1",
+        "at": "2026-12-12T14:00:00Z"
+      }
+    }
+  ],
+  "review": {
+    "1.1.1.1": {
+      "state": "draft"
+    }
+  }
+}

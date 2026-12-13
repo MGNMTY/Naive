@@ -28,7 +28,9 @@ const failing = [...all.errors, ...strict.errors];
 
 // repos/ is vendored reference source (AGENTS.md, Vendored repositories), excluded in tsconfig.json too.
 const tracked = spawnSync("git", ["ls-files", "*.mjs", "*.ts", ":!repos"], { cwd: root, encoding: "utf8" }).stdout.split("\n");
-const suppressed = tracked.filter((f) => f && !f.startsWith("site/") && existsSync(join(root, f))
+// packages/apqc-scaffold/engine/tools/compile_gate.ts marks illegal writes with the directive this scan looks for.
+// That proof is the scaffold's own typecheck. Naive's own files still may not suppress a type error.
+const suppressed = tracked.filter((f) => f && !f.startsWith("site/") && !f.startsWith("packages/apqc-scaffold/") && existsSync(join(root, f))
   && new RegExp(SUPPRESS).test(readFileSync(join(root, f), "utf8")));
 
 for (const l of failing) console.log(`FAIL  ${l}`);

@@ -1,0 +1,16 @@
+{
+  "kind": "failures",
+  "scope": "tenant",
+  "key": {
+    "tenant": {
+      "state": "written",
+      "value": "acme"
+    }
+  },
+  "properties": {
+    "failures[]": {
+      "state": "unwritten"
+    }
+  },
+  "review": {}
+}
