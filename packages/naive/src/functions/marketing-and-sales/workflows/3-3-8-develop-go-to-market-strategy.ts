@@ -1,4 +1,4 @@
-// marketing-and-sales/3-3-8-develop-go-to-market-strategy as a TypeScript module (docs/design/WORKFLOWS_AS_EFFECT_PROGRAMS_2026-12-07.md, shape A).
+// marketing-and-sales/3-3-8-develop-go-to-market-strategy as a TypeScript module (packages/naive/src/engine/workflow-module.ts).
 // 3-3-8-develop-go-to-market-strategy.json beside it is generated from this module by scripts/workflow-json.ts and must not be edited by hand.
 //
 // scripts/workflow-module.ts wrote this module from that JSON. Every step keeps the engine the JSON declared, and

@@ -1,4 +1,4 @@
-// strategy/1-1-3-assess-the-internal-environment as a TypeScript module (docs/design/WORKFLOWS_AS_EFFECT_PROGRAMS_2026-12-07.md, shape A).
+// strategy/1-1-3-assess-the-internal-environment as a TypeScript module (packages/naive/src/engine/workflow-module.ts).
 // 1-1-3-assess-the-internal-environment.json beside it is generated from this module by scripts/workflow-json.ts and must not be edited by hand.
 //
 // scripts/workflow-module.ts wrote this module from that JSON. Every step keeps the engine the JSON declared, and

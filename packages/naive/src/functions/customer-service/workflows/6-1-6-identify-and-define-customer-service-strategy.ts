@@ -1,4 +1,4 @@
-// customer-service/6-1-6-identify-and-define-customer-service-strategy as a TypeScript module (docs/design/WORKFLOWS_AS_EFFECT_PROGRAMS_2026-12-07.md, shape A).
+// customer-service/6-1-6-identify-and-define-customer-service-strategy as a TypeScript module (packages/naive/src/engine/workflow-module.ts).
 // 6-1-6-identify-and-define-customer-service-strategy.json beside it is generated from this module by scripts/workflow-json.ts and must not be edited by hand.
 //
 // What moved from prose into code: whether the venture has a tool connected is the connection records' own status,

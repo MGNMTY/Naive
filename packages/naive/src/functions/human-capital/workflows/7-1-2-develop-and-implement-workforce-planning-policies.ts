@@ -1,4 +1,4 @@
-// human-capital/7-1-2-develop-and-implement-workforce-planning-policies as a TypeScript module (docs/design/WORKFLOWS_AS_EFFECT_PROGRAMS_2026-12-07.md, shape A).
+// human-capital/7-1-2-develop-and-implement-workforce-planning-policies as a TypeScript module (packages/naive/src/engine/workflow-module.ts).
 // 7-1-2-develop-and-implement-workforce-planning-policies.json beside it is generated from this module by scripts/workflow-json.ts and must not be edited by hand.
 //
 // scripts/workflow-module.ts wrote this module from that JSON. What has moved from prose into code since: who works

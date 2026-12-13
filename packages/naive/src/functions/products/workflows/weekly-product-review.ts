@@ -1,4 +1,4 @@
-// products/weekly-product-review as a TypeScript module (docs/design/WORKFLOWS_AS_EFFECT_PROGRAMS_2026-12-07.md, shape A).
+// products/weekly-product-review as a TypeScript module (packages/naive/src/engine/workflow-module.ts).
 // weekly-product-review.json beside it is generated from this module by scripts/workflow-json.ts and must not be edited by hand.
 //
 // What moved from prose into code: counting the week's touchpoints is a count of the interview and feedback records

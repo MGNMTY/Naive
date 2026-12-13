@@ -1,4 +1,4 @@
-// it/intake as a TypeScript module (docs/design/WORKFLOWS_AS_EFFECT_PROGRAMS_2026-12-07.md, shape A).
+// it/intake as a TypeScript module (packages/naive/src/engine/workflow-module.ts).
 // intake.json beside it is generated from this module by scripts/workflow-json.ts and must not be edited by hand.
 //
 // All three steps to consider carry a test: each turns on how far the business stands and whether it holds a

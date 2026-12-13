@@ -1,4 +1,4 @@
-// finance/intake as a TypeScript module (docs/design/WORKFLOWS_AS_EFFECT_PROGRAMS_2026-12-07.md, shape A).
+// finance/intake as a TypeScript module (packages/naive/src/engine/workflow-module.ts).
 // intake.json beside it is generated from this module by scripts/workflow-json.ts and must not be edited by hand.
 //
 // Every step to consider carries a test, because each one's `when` names the phase or a record: the accounts, the

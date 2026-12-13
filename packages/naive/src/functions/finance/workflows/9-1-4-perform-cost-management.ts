@@ -1,4 +1,4 @@
-// finance/9-1-4-perform-cost-management as a TypeScript module (docs/design/WORKFLOWS_AS_EFFECT_PROGRAMS_2026-12-07.md, shape A).
+// finance/9-1-4-perform-cost-management as a TypeScript module (packages/naive/src/engine/workflow-module.ts).
 // 9-1-4-perform-cost-management.json beside it is generated from this module by scripts/workflow-json.ts and must not be edited by hand.
 //
 // One step to consider carries a test: whether the venture owns or leases an asset is the asset register and the

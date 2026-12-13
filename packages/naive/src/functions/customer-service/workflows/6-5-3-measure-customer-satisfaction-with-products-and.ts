@@ -1,4 +1,4 @@
-// customer-service/6-5-3-measure-customer-satisfaction-with-products-and as a TypeScript module (docs/design/WORKFLOWS_AS_EFFECT_PROGRAMS_2026-12-07.md, shape A).
+// customer-service/6-5-3-measure-customer-satisfaction-with-products-and as a TypeScript module (packages/naive/src/engine/workflow-module.ts).
 // 6-5-3-measure-customer-satisfaction-with-products-and.json beside it is generated from this module by scripts/workflow-json.ts and must not be edited by hand.
 //
 // One step to consider carries a test: whether the venture answers customers on more than one channel is read from

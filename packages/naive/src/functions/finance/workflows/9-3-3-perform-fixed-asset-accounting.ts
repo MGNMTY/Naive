@@ -1,4 +1,4 @@
-// finance/9-3-3-perform-fixed-asset-accounting as a TypeScript module (docs/design/WORKFLOWS_AS_EFFECT_PROGRAMS_2026-12-07.md, shape A).
+// finance/9-3-3-perform-fixed-asset-accounting as a TypeScript module (packages/naive/src/engine/workflow-module.ts).
 // 9-3-3-perform-fixed-asset-accounting.json beside it is generated from this module by scripts/workflow-json.ts and must not be edited by hand.
 //
 // scripts/workflow-module.ts wrote this module from that JSON. What has moved from prose into code since: three

@@ -1,4 +1,4 @@
-// assets/10-4-9-provide-government-reporting as a TypeScript module (docs/design/WORKFLOWS_AS_EFFECT_PROGRAMS_2026-12-07.md, shape A).
+// assets/10-4-9-provide-government-reporting as a TypeScript module (packages/naive/src/engine/workflow-module.ts).
 // 10-4-9-provide-government-reporting.json beside it is generated from this module by scripts/workflow-json.ts and must not be edited by hand.
 //
 // scripts/workflow-module.ts wrote this module from that JSON. Every step keeps the engine the JSON declared, and
