@@ -1,6 +1,6 @@
 # Process dependencies
 
-Date: Saturday, Dec 12, 2026. Status: applied in `packages/apqc-scaffold/engine/graph.ts`. The Discovery exit list is derived beside it: [DISCOVERY_EXIT_DERIVATION_2026-12-12.md](DISCOVERY_EXIT_DERIVATION_2026-12-12.md).
+Date: Saturday, Dec 12, 2026. Status: applied in `packages/apqc-scaffold/engine/graph.ts`. The Discovery exit list is derived beside it: [DISCOVERY_EXIT_DERIVATION_2026-12-12.md](DISCOVERY_EXIT_DERIVATION_2026-12-12.md). How those ready children run together is [CONCURRENCY_COORDINATION_2026-12-13.md](CONCURRENCY_COORDINATION_2026-12-13.md).
 
 Order between processes comes only from data dependencies. There is no precedence list. A start input is satisfied by a draft. Sealing still needs every seal input sealed, which is checker rule C37. A cycle in the start graph is C39. A cycle in the seal graph is C40. A writer id ending in `@prior` is an earlier round's sealed baseline, a different record, and not an edge.
 
