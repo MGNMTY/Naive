@@ -77,7 +77,6 @@ if (changed.some((f) => code(f) && !under(f, "site"))) add(cheap.find(([n]) => n
 // A generated doc's stale check, when a file it is rendered from changed.
 const renderedFrom: [string, string[]][] = [
   ["packages/naive/src/terms/ontology.md", ["packages/naive/src/terms", "packages/naive/src/checks/check-nouns.ts"]],
-  ["docs/design/LAYERS_AND_KITS", ["packages/naive/src/records", "packages/naive/src/functions", "packages/naive/library", "packages/naive/src/checks/check-data-model.ts"]],
   ["docs/reference/ROUTES.md", ["packages/naive/src/records", "packages/naive/src/functions", "packages/naive/library", "packages/naive/src/router"]],
   // The generator reads every decision file in the folder and names none of them, so the --check rule below would not select it.
   ["docs/decisions/", ["docs/decisions"]],

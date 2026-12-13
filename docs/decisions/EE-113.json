@@ -16,12 +16,6 @@
   "affects": [
     {
       "kind": "path",
-      "target": "docs/design/ONTOLOGY_CORE_2026-11-04.md",
-      "root": "repo",
-      "expect": "exists"
-    },
-    {
-      "kind": "path",
       "target": "schema/ontology-metamodel.schema.json",
       "root": "repo",
       "expect": "exists"

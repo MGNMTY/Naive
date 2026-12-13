@@ -9,12 +9,5 @@
     "EE-048",
     "EE-082"
   ],
-  "affects": [
-    {
-      "kind": "path",
-      "target": "docs/design/MAKERS_TARGET_BASELINE_GAP_2026-11-29.md",
-      "root": "repo",
-      "expect": "exists"
-    }
-  ]
+  "affects": []
 }

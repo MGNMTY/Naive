@@ -40,12 +40,6 @@
       "target": "packages/naive/src/records/industry-anatomy.schema.json",
       "root": "repo",
       "expect": "exists"
-    },
-    {
-      "kind": "path",
-      "target": "docs/design/VENTURE_ANATOMY_MATRIX_2026-11-22.md",
-      "root": "repo",
-      "expect": "exists"
     }
   ]
 }

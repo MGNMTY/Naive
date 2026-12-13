@@ -10,12 +10,5 @@
     "EE-190",
     "EE-198"
   ],
-  "affects": [
-    {
-      "kind": "path",
-      "target": "docs/design/SIMULATION_2026-11-26.md",
-      "root": "repo",
-      "expect": "exists"
-    }
-  ]
+  "affects": []
 }

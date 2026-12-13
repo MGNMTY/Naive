@@ -26,12 +26,6 @@
       "target": "packages/naive/src/engine/documents-test.ts",
       "root": "repo",
       "expect": "exists"
-    },
-    {
-      "kind": "path",
-      "target": "docs/design/BUSINESS_DOCUMENTS_2026-12-01.md",
-      "root": "repo",
-      "expect": "exists"
     }
   ]
 }
