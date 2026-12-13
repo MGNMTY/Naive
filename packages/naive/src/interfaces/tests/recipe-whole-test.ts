@@ -1,5 +1,5 @@
-// A recipe for a pattern with no [id] (everything-ecosystem docs/design/AUTORESEARCH_RECORDS_2026-11-06.md, build
-// plan items 5 and 9): competition/landscape is one record for the whole venture, folded from every heard signal
+// A recipe for a pattern with no [id]:
+// competition/landscape is one record for the whole venture, folded from every heard signal
 // whatever company each is about. A venture reads one filesystem library whose signal type field-round projects
 // there. naive recipes init writes the starter; a pull renders the record through it with its receptions beside it,
 // and a pull after a pull writes nothing; naive recipes plan freezes an eval set whose one subject is the pattern

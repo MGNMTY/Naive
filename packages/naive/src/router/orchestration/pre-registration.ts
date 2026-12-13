@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// `naive prereg` (EE-220, docs/design/PRE_REGISTRATION_2026-11-26.md): read a venture's pre-registrations, register
+// `naive prereg` (EE-220): read a venture's pre-registrations, register
 // one, and record what was observed for a measure. Every write goes through the router, so the freeze
 // (packages/naive/src/router/pre-registration.ts), the gate and the provenance line all apply, and the version this
 // command registered is in the blob store for packages/naive/src/checks/check-pre-registration.ts to compare with.

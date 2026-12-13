@@ -1,4 +1,4 @@
-// The signal pull end to end (everything-ecosystem docs/design/SIGNAL_LIBRARY_2026-11-06.md, build plan item 5): two
+// The signal pull end to end: two
 // ventures read one shared filesystem library and keep their own local libraries. Each renders what the signals say
 // through its own listeners: salient at one venture and noise at the other; a person's competitor record admits the
 // signals that were noise; a local superseding signal corrects one venture and never the other; a library that

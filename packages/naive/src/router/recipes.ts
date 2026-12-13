@@ -1,5 +1,5 @@
-// Recipe writes through the router (everything-ecosystem docs/design/AUTORESEARCH_RECORDS_2026-11-06.md, "Keep and
-// discard through the router", build plan item 6). The route is recipes/<pattern> (recipes/competitors/[id]/signals).
+// Recipe writes through the router.
+// The route is recipes/<pattern> (recipes/competitors/[id]/signals).
 //
 //   read    { pattern, tip, source, live, draft, plan, spent, state }: the tip is the recipe a write edits from (the
 //           last candidate in the experiment log that moved it, a keep or a person's discard, else the live

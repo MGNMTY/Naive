@@ -1,4 +1,4 @@
-// Re-chaining provenance for offline sync (EE-177, docs/design/OFFLINE_SYNC_2026-11-25.md, "Provenance").
+// Re-chaining provenance for offline sync (EE-177).
 // A working copy that was away from its business store wrote its own provenance lines (EE-031), each chained
 // onto the line before it in the working copy's log. The store's log is a chain of its own, so those lines
 // cannot be appended as they are: their prev names a line the store does not have. On a push each local line

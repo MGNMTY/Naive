@@ -1,4 +1,4 @@
-// The freeze on a pre-registration, at the router (EE-220, docs/design/PRE_REGISTRATION_2026-11-26.md). Every write of
+// The freeze on a pre-registration, at the router (EE-220). Every write of
 // foundation/pre-registration/<id> passes through here, after the schema and before the gate, so a write that would
 // change a registered field is refused outright and never waits as a draft.
 //

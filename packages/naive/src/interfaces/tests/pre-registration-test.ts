@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// The pre-registration freeze, end to end (EE-220, docs/design/PRE_REGISTRATION_2026-11-26.md): a draft is written
+// The pre-registration freeze, end to end (EE-220): a draft is written
 // freely, a person registers it with naive prereg, and from then on its thesis, assumptions, method, measures,
 // thresholds, dates, exclusions and decision rules do not change, for a person either. The two ways on both work: a
 // deviation appended beside it, and a new version that supersedes it. Results are append-only, a measure's pass or

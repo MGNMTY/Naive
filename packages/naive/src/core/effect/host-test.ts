@@ -1,4 +1,4 @@
-// Tests HostRuntime and Judge as layers (phase 4 of docs/design/TYPESCRIPT_AND_EFFECT_RUNTIME_2026-11-22.md):
+// Tests HostRuntime and Judge as layers (EE-125):
 // the fixed Laptop and Hosted layers, the live layer reading NAIVE_RUNTIME and registerHook at each call, and the
 // judge on each of them.
 import assert from "node:assert/strict";

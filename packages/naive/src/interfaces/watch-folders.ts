@@ -1,5 +1,5 @@
 // naive watch over a business folder: the read-back of a person's edited pages on every tick of the watch, not only
-// before it starts (docs/design/PLUGIN_SETUP_AND_BUSINESS_FOLDER_2026-12-06.md section 4.2).
+// before it starts.
 //
 // The watch loop is the engine's (`watch` in packages/naive/src/engine/unattributed.ts), and the read-back is this
 // layer's (`readPagesBack` in ./folders-read.ts), which the engine may not import. So the loop takes the read-back as

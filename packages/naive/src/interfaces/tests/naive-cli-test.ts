@@ -63,7 +63,7 @@ t("naive check runs every checker that reads a venture, and honours checks.off a
   assert.match(off.stdout, /^off\s+where-used: turned off/m, off.stdout + off.stderr);
 });
 
-// The hidden layout (docs/design/PLUGIN_SETUP_AND_BUSINESS_FOLDER_2026-12-06.md section 4): the venture record moves
+// The hidden layout: the venture record moves
 // into the store, so a command finds the venture through isVentureDir and reads the record through ventureFile.
 t("a command finds a hidden venture and reads its venture record in the store", () => {
   const up = naive(dir, "upgrade", dir, "--layout", "hidden");

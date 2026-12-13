@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-// Borrowed parts recommended from the original parts end to end (EE-268, docs/design/MAKERS_TARGET_BASELINE_GAP_2026-11-29.md
-// section 7a) on a venture made with init-venture, with a stand-in judge: with no judge, and with no consent, the short
+// Borrowed parts recommended from the original parts end to end (EE-268)
+// on a venture made with init-venture, with a stand-in judge: with no judge, and with no consent, the short
 // list for the empty business model slot is shown in catalog order, says why and files nothing; the judge ranks it;
 // --propose files target-borrow-business-model drafted by strategy-agent with each recommended block as a candidate
 // part adopted from the library; a rerun files nothing; an agent cannot adopt; a person adopts through decide and

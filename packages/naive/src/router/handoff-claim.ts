@@ -1,4 +1,4 @@
-// The handoff claim (docs/design/LEAD_AGENTS_2026-11-08.md, "The handoff claim", build plan item 5). Two parts:
+// The handoff claim. Two parts:
 //
 //   claim   the router's claim action on operations/handoff/<id>. It succeeds only when the handoff is ready,
 //           unclaimed and its role is the acting role, and it sets claimed_by and status in-progress in one

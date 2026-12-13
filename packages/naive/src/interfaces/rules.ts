@@ -1,5 +1,5 @@
-// The rules a person's agents read in the business folder, and the harness settings that back them
-// (docs/design/PLUGIN_SETUP_AND_BUSINESS_FOLDER_2026-12-06.md section 5, section 9 row 3). The business itself is
+// The rules a person's agents read in the business folder, and the harness settings that back them.
+// The business itself is
 // hidden under .naive/ on the hidden layout, so the rules stay where a harness already looks for them: a visible
 // AGENTS.md at the top of the folder, one inside each function folder, and the hidden folders Claude Code and Cursor
 // read. Rules alone are a request, so the same install writes the settings that make the harness itself refuse a

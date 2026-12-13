@@ -1,4 +1,4 @@
-// A signal's address (signal library design, everything-ecosystem docs/design/SIGNAL_LIBRARY_2026-11-06.md):
+// A signal's address:
 // the first 24 hex characters of the sha256 of the canonical JSON of every field but id. Canonical JSON is
 // JSON.stringify of the value with object keys sorted at every level and no whitespace, the rule the
 // provenance log hashes lines by. Anyone can recompute it offline, so an address names fixed content.

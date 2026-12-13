@@ -1,5 +1,5 @@
-// Tests the researcher's read clamp (packages/naive/src/router/reads-as-of.ts; everything-ecosystem
-// docs/design/AUTORESEARCH_RECORDS_2026-11-06.md, build plan item 7): a <function>-researcher role reads through the
+// Tests the researcher's read clamp (packages/naive/src/router/reads-as-of.ts):
+// a <function>-researcher role reads through the
 // router and the agent filesystem only as of its cut. No read answers with anything written after the cut, a list
 // holds only what existed then, a signal observed after the cut is left out, a researcher read with no cut is
 // refused, actions that read the venture live are refused as of a cut, writes are not clamped, and nothing under

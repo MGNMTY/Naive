@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // strategy/run-experiment, the one workflow that runs any experiment of the catalog
-// (packages/naive/src/functions/strategy/workflows/run-experiment.json,
-// docs/design/PHASES_SUBPHASES_AND_PLAYBOOKS_2026-11-30.md): the subject rules, the workflow as check-functions holds
+// (packages/naive/src/functions/strategy/workflows/run-experiment.json):
+// the subject rules, the workflow as check-functions holds
 // it, and one non-public experiment run end to end on a copy of the software example venture with a stand-in agent.
 //
 //   node packages/naive/src/interfaces/tests/run-experiment-test.ts

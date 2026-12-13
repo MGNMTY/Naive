@@ -77,7 +77,7 @@ export const loopHook = (hook: AgentHook | undefined): AgentLoopHook | undefined
   (hook !== undefined && Reflect.get(hook, "loop") === true ? hook as AgentLoopHook : undefined);
 
 /**
- * The `signer` hook (docs/design/SIGNED_IDENTITY_2026-12-08.md): signs one act with one of the keys named, which the
+ * The `signer` hook: signs one act with one of the keys named, which the
  * business has for the act's holder, and returns null when the host holds none of them. The private key stays with the
  * host. A laptop with no hook signs from the key store outside the business (packages/naive/src/platform/key-store.ts).
  */

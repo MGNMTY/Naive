@@ -1,4 +1,4 @@
-// naive.config.json as an Effect service (EE-125, phase 3 of docs/design/TYPESCRIPT_AND_EFFECT_RUNTIME_2026-11-22.md).
+// naive.config.json as an Effect service (EE-125).
 // Code that needs a venture's config asks for NaiveConfig and calls `read(dir)` instead of reading the file. The
 // default layer, NaiveConfigFile, reads <venture>/naive.config.json through VentureFs, so a MemoryFs test sees its
 // own files. NaiveConfigOf gives fixed configs by folder, for a test or a host that keeps the config elsewhere.

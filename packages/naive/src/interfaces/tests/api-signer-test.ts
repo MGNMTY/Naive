@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-// A client signs one router act and the HTTP API treats a person signature as a person act
-// (docs/design/SIGNED_IDENTITY_2026-12-08.md). The fixture is the signed-identity test's: init-venture,
+// A client signs one router act and the HTTP API treats a person signature as a person act.
+// The fixture is the signed-identity test's: init-venture,
 // two people, keys outside the venture, the root bootstraps. route() is called directly. Nothing listens.
 //
 //   node packages/naive/src/interfaces/tests/api-signer-test.ts

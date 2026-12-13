@@ -1,5 +1,5 @@
 // The router's append action: one line added to the end of a log route, such as the detection ledger
-// (governance/detector-trial/<detector>, docs/design/SIGNAL_DETECTION_2026-11-07.md). Only the routes the route table
+// (governance/detector-trial/<detector>). Only the routes the route table
 // gives an append action take one (APPENDS in packages/naive/src/records/routes/routes.ts).
 //
 //   input   { line, base? }   line: the line without prev and hash; base: the log's version the caller read,

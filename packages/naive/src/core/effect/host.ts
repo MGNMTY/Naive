@@ -1,4 +1,4 @@
-// Naive's judge, as an Effect service (EE-125, phase 4 of docs/design/TYPESCRIPT_AND_EFFECT_RUNTIME_2026-11-22.md).
+// Naive's judge, as an Effect service (EE-125).
 //
 // Judge asks System 1 a question through whichever judge this run has: hosted, the host's judge hook, refused
 // with a HostedRefusal when there is none; on a laptop, the command in NAIVE_JUDGE_CMD (or the one a caller

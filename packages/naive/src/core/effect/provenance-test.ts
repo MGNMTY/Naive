@@ -1,4 +1,4 @@
-// Tests Provenance as a service (phase 7 of docs/design/TYPESCRIPT_AND_EFFECT_RUNTIME_2026-11-22.md): the file log
+// Tests Provenance as a service (EE-125): the file log
 // over a MemoryFs is a memory log that chains and stores blobs, a runtime override replaces it, and two ventures'
 // runtimes keep their logs apart.
 import assert from "node:assert/strict";

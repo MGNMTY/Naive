@@ -1,5 +1,5 @@
-// Tests the run event stream over HTTP and over MCP (EE-227, build item 8 of
-// docs/design/WORKFLOWS_AS_EFFECT_PROGRAMS_2026-12-07.md): `naive api` serves one workflow run's events as
+// Tests the run event stream over HTTP and over MCP (EE-227):
+// `naive api` serves one workflow run's events as
 // Server-Sent Events while a stand-in agent drives the run, and the MCP tool mentura_run_events gives the same
 // events after a cursor, because MCP over HTTP has no Server-Sent Events here. Neither writes anything.
 //

@@ -1,4 +1,4 @@
-// A signed act (docs/design/SIGNED_IDENTITY_2026-12-08.md): the statement a caller signs for one router action, and
+// A signed act: the statement a caller signs for one router action, and
 // the Ed25519 arithmetic that signs and checks it. Pure: no file, no clock and no model, so a client of the HTTP API
 // builds the same bytes the router checks.
 //

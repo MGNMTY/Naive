@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Bets end to end (EE-221, docs/design/BETS_2026-11-26.md): a proposed bet is written freely, a person registers
+// Bets end to end (EE-221): a proposed bet is written freely, a person registers
 // it, puts odds on it and resolves it, and from then on the claim does not change, for a person either. An agent
 // drafts the bet and gathers evidence for and against it, and is refused outright when it tries to put odds on one,
 // resolve one or move one on. A pre-registration that names the bet freezes the claim when a person registers the

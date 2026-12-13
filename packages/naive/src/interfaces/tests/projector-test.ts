@@ -1,5 +1,5 @@
-// Tests one writer per file (everything-ecosystem docs/design/SIGNAL_LIBRARY_2026-11-06.md, "Records people own and
-// records the projector owns", build plan item 4): a record type with writer projection in the data model
+// Tests one writer per file:
+// a record type with writer projection in the data model
 // (competitors/<id>/signals.json) is written only by the signal projector. A person, an ordinary agent, the MCP
 // server, the agent filesystem and the CLI are refused with the hint to emit a superseding signal; the role id
 // projector cannot be claimed without the in-process symbol; the projector's write is never held as a draft; reads

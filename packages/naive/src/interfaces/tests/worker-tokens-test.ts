@@ -1,4 +1,4 @@
-// Tests worker tokens (docs/design/AGENT_STACK_2026-12-01.md, build step 1): the pure lookup and revocation, the store
+// Tests worker tokens (packages/naive/src/platform/worker-tokens.ts): the pure lookup and revocation, the store
 // keeping only hashes with mode 0600, only a person issuing a token and only to an active worker, the HTTP API acting
 // as the worker a token names and writing it, with the token's id, on the provenance line, a header naming anyone else
 // refused, a token that no longer answers (revoked, suspended, ended) refused, --require-token refusing a request with

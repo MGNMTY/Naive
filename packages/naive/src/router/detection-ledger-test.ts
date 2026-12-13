@@ -1,4 +1,4 @@
-// Tests for the detection ledger through the router (docs/design/SIGNAL_DETECTION_2026-11-07.md, build plan item 4): a
+// Tests for the detection ledger through the router: a
 // held draft a person accepts resolves the gate's yes call as a false alarm; an accepted write a person reverts
 // resolves its no call as a miss; a venture without governance/detectors/gate-confidence.json writes no ledger line
 // and answers as before; the chain holds after parallel appends from separate processes; a duplicate or unknown

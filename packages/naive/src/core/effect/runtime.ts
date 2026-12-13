@@ -6,8 +6,8 @@
 // NAIVE_JUDGE_CMD, over that HostRuntime), NaiveProcess (Node's child-process spawner on a laptop, refused when
 // hosted, over that HostRuntime), Model (where the reasoning loop asks a model: the OpenAI-compatible adapter
 // over that NaiveConfig, ModelFake in tests) and Effect's Tracer, NaiveTracer for `dir` (core/effect/tracer.ts),
-// which writes every Effect span to the venture's trace files when traces are on. The other services in docs/design/TYPESCRIPT_AND_EFFECT_RUNTIME_2026-11-22.md
-// join the layer one phase at a time, and those that read the venture's files read under `dir`, so callers that
+// which writes every Effect span to the venture's trace files when traces are on. Other services (EE-125)
+// join the layer as they are built, and those that read the venture's files read under `dir`, so callers that
 // pass it now do not change when they arrive.
 import { Layer, ManagedRuntime, Tracer } from "effect";
 import { NaiveConfigFile } from "./config.ts";

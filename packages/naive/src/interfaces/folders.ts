@@ -1,5 +1,5 @@
-// The business folder a person sees (docs/design/PLUGIN_SETUP_AND_BUSINESS_FOLDER_2026-12-06.md section 4, shape B,
-// and section 9 row 2): one plain-named folder per function the business runs, each holding that function's readable
+// The business folder a person sees:
+// one plain-named folder per function the business runs, each holding that function's readable
 // pages and its own open questions. No developer words: no src/, no decisions/ at the top, no record anywhere in it.
 //
 //   naive render folders [--json] [--venture <dir>]

@@ -1,5 +1,5 @@
-// Tests the hidden layout's path mapping (docs/design/PLUGIN_SETUP_AND_BUSINESS_FOLDER_2026-12-06.md section 4,
-// shape B): where each logical path sits under .naive/, that every mapping reads back as the path it came from,
+// Tests the hidden layout's path mapping in venture-paths.ts:
+// where each logical path sits under .naive/, that every mapping reads back as the path it came from,
 // that the names the layout reserves inside .naive/ are free, and that an internal of the store stays where it is.
 // Pure: `hiddenPath` and `hiddenLogical` take a path and nothing else, so no venture is made here. The end-to-end
 // test, with a venture on disk, is packages/naive/src/interfaces/tests/hidden-layout-test.ts.

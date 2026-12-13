@@ -1,4 +1,4 @@
-// Signed identity at the door (docs/design/SIGNED_IDENTITY_2026-12-08.md): which acts must be signed in a business,
+// Signed identity at the door: which acts must be signed in a business,
 // whether a signed act stands, and the signed act the current call carries down to its provenance lines.
 //
 //   readIdentity(dir)                         Effect: the business's id, its signing keys, its people and who holds the root

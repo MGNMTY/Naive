@@ -1,4 +1,4 @@
-// Tests the NaiveConfig service (phase 3 of docs/design/TYPESCRIPT_AND_EFFECT_RUNTIME_2026-11-22.md): the file layer
+// Tests the NaiveConfig service (EE-125): the file layer
 // over MemoryFs and over disk, fixed configs, the venture runtime's override, and the engine reading through it.
 import assert from "node:assert/strict";
 import { Effect, Exit, Layer } from "effect";

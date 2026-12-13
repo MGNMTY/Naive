@@ -1,4 +1,4 @@
-// Tests Connectors as a service (phase 7 of docs/design/TYPESCRIPT_AND_EFFECT_RUNTIME_2026-11-22.md): with no layer
+// Tests Connectors as a service (EE-125): with no layer
 // the registry's filesystem connector reads and writes a venture's records, a source map routes a record type to
 // another folder, and a host's Connectors replaces the registry.
 import assert from "node:assert/strict";

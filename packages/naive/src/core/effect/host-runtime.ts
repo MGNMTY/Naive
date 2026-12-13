@@ -1,4 +1,4 @@
-// Where Naive runs, as an Effect service (EE-125, phase 4 of docs/design/TYPESCRIPT_AND_EFFECT_RUNTIME_2026-11-22.md).
+// Where Naive runs, as an Effect service (EE-125).
 //
 // HostRuntime says whether this run is hosted, which host hooks it has and which environment commands it reads.
 // Its default layer, HostRuntimeLive, asks core/runtime.ts at each call, so NAIVE_RUNTIME and a host's
