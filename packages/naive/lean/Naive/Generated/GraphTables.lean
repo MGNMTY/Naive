@@ -1066,6 +1066,41 @@ def incident : Table := {
     { src := "in-progress", event := "withdraw", to := some "withdrawn", guards := [] }
   ]
 }
+/-- The initiative kind's table, as describe in machine.ts gives it. -/
+def initiative : Table := {
+  states := [
+    { name := "absent", stage := .absent, absorbing := false },
+    { name := "proposed", stage := .proposed, absorbing := false },
+    { name := "active", stage := .«open», absorbing := false },
+    { name := "suspended", stage := .«open», absorbing := false },
+    { name := "done", stage := .done, absorbing := true },
+    { name := "dropped", stage := .gone, absorbing := true }
+  ],
+  events := [
+    { kind := "propose", cls := .act, fire := .anyone, agent := .hold, overridable := false },
+    { kind := "start", cls := .act, fire := .person, agent := .hold, overridable := false },
+    { kind := "activity", cls := .reaction, fire := .system "projector", agent := .refuse, overridable := false },
+    { kind := "notice", cls := .timer, fire := .system "clock", agent := .refuse, overridable := false },
+    { kind := "suspend", cls := .timer, fire := .system "clock", agent := .refuse, overridable := false },
+    { kind := "resume", cls := .act, fire := .person, agent := .refuse, overridable := false },
+    { kind := "finish", cls := .act, fire := .person, agent := .hold, overridable := false },
+    { kind := "drop", cls := .act, fire := .person, agent := .hold, overridable := false }
+  ],
+  moves := [
+    { src := "absent", event := "propose", to := some "proposed", guards := [] },
+    { src := "proposed", event := "start", to := some "active", guards := [] },
+    { src := "active", event := "activity", to := none, guards := [] },
+    { src := "suspended", event := "activity", to := none, guards := [] },
+    { src := "active", event := "notice", to := none, guards := ["unnoticed"] },
+    { src := "active", event := "suspend", to := some "suspended", guards := ["noticed"] },
+    { src := "suspended", event := "resume", to := some "active", guards := [] },
+    { src := "active", event := "finish", to := some "done", guards := [] },
+    { src := "suspended", event := "finish", to := some "done", guards := [] },
+    { src := "proposed", event := "drop", to := some "dropped", guards := [] },
+    { src := "active", event := "drop", to := some "dropped", guards := [] },
+    { src := "suspended", event := "drop", to := some "dropped", guards := [] }
+  ]
+}
 /-- The instruction-file kind's table, as describe in machine.ts gives it. -/
 def instruction_file : Table := {
   states := [

@@ -12724,8 +12724,10 @@ export type StrategicInitiative = {
     evidence_route?: string;
     status?: "planned" | "reached" | "missed" | "dropped";
   }[];
-  /** proposed until a person commits to it */
-  status?: "proposed" | "active" | "done" | "dropped";
+  /** proposed until a person starts it; suspended once it went quiet for 30 days after a notice, until a person resumes it. The initiative node kind (packages/naive/src/engine/kinds/initiative.ts) is what moves it */
+  status?: "proposed" | "active" | "suspended" | "done" | "dropped";
+  /** The phase this initiative stands in, its own phase node (phase/<id>). Left out, it stands where its business stands. venture.json's phase is the furthest along of the started initiatives' phases */
+  phase?: "discovery" | "validation" | "beachhead" | "scale" | "platform";
   /**
    * When a person last changed it
    * @format date

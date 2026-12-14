@@ -17,6 +17,7 @@ import Naive.Graph.Causes
 import Naive.Graph.Machine
 import Naive.Graph.Propagate
 import Naive.IdeaSlots
+import Naive.Initiatives
 import Naive.Labels
 import Naive.Layer
 import Naive.Org

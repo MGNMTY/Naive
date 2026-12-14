@@ -12,6 +12,27 @@ The reasoning loop is a kind too, after the TLC-checked `Reason.tla`: one run of
 
 The door does not admit a profile write (not built).
 
+The initiative is a kind too ([`initiative.ts`](initiative.ts), the APQC fold's sections 2.3 and 6.4): one strategic initiative, `initiative/<id>`, projected into its record at `foundation/initiatives/<id>.json` (record type `strategic-initiative`). It is proposed, active, suspended, done or dropped, and done and dropped are absorbing; the design's one `closed` state is those two, because they are the words the record already held. Suspension is two clock timers: `notice` is owed 23 days after the last activity while no notice came after it, and `suspend` 30 days after, through the guard `noticed`, which holds only when the last notice is at or after the last activity. Both instants are folded from the timeline on every replay, never kept as a flag, after the TLC-checked `Suspension.tla`: its bug path, `SuspensionFlag.cfg`, keeps a `warned` flag that a payment on day 25 never clears and suspends on day 55 with no notice for that stretch, and `initiative-test.ts` runs that flag version and shows it breaks `NoticeBeforeSuspend` while this table holds it on every trace of a small horizon. Activity is the projector's reaction, and while suspended it is logged and moves nothing. Only a person resumes, and an agent is refused; a resume is activity. No write suspends an initiative, a person's included, because only the clock does. The router admits every write of the record through `initiativeAdmission`. The initiative owns its phase: the phase kind's table, unchanged, keyed `phase/<initiative>` and stored in the record's `phase`, which a record leaves out to stand where its business stands. venture.json's phase is a projection of the initiatives (`projectPhase`): when two started initiatives stand in different phases it is the furthest along, the lower id on a tie, with the others shown beside it, which settles the fold's open item 2 as it proposed. `packages/naive/lean/Naive/Initiatives.lean` proves only a person resumes, only the clock suspends and only through `noticed`, and done and dropped absorb.
+
+```mermaid
+stateDiagram-v2
+  [*] --> absent
+  absent --> proposed: propose
+  proposed --> active: start (person)
+  active --> active: activity (projector), notice (clock, 23 days quiet)
+  active --> suspended: suspend (clock, 30 days quiet, noticed)
+  suspended --> active: resume (person; an agent is refused)
+  active --> done: finish (person)
+  suspended --> done: finish (person)
+  proposed --> dropped: drop (person)
+  active --> dropped: drop (person)
+  suspended --> dropped: drop (person)
+```
+
+The projector firing an initiative's activity from the sources journal and a person's input, the clock writing a suspension into the record, the notification a notice raises, and the scheduler that skips a suspended initiative are not built.
+
+A door that moves one initiative's phase is not built, so a write that changes an initiative's `phase` is refused, and nothing writes venture.json from `projectPhase` yet (not built).
+
 ```mermaid
 stateDiagram-v2
   [*] --> locked

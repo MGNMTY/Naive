@@ -74,6 +74,7 @@ import { eventBetween, fieldRules, transition, worker, REGISTERED as WORKER_KIND
 import type { Actor, Phase, WorkerEvent } from "../kinds/worker.ts";
 import { targetAdmission } from "../kinds/target-part.ts";
 import { connectionAdmission } from "../kinds/connection.ts";
+import { initiativeAdmission } from "../kinds/initiative.ts";
 import { roleAdmission } from "../kinds/role.ts";
 import { permissionAdmission } from "../kinds/permission.ts";
 import { reachCheck, readToolFacts, roleOf, toolCapFrom, toolingAsks, type ToolFacts } from "../permissions.ts";
@@ -925,7 +926,7 @@ export const defaultSponsor = (dir: string): string => founderName(dir);
 
 /**
  * Loads every node kind into the door's registry (engine/kinds/index.ts) and the decoders of the worker, the target
- * part, the connection, the role and the permission configuration. The router already imports this module, so a
+ * part, the connection, the role, the initiative and the permission configuration. The router already imports this module, so a
  * write finds the decoders without a new import from the router into the kinds. Called once.
  *
  * The permission decoder measures the ceiling against the business the write lands in, which the door hands it as
@@ -951,6 +952,9 @@ export function loadAuthority(): void {
   // Every record type whose schema carries a transitions block (EE-305), from the one generated list, so giving a
   // record type a lifecycle adds no line here and the router never names one of them.
   for (const [record, door] of recordDoors(BLOCKS)) registerBlockDecoder(record, (before, after, actor) => door(before, after, actor));
+  // The initiative is written by hand because its suspension is two clock timers, which a transitions block cannot
+  // say, and the router asks it through the same generic door, so it names no record type for it either.
+  registerBlockDecoder("strategic-initiative", (before, after, actor) => initiativeAdmission(before, after, actor));
   registerDecoder("permission", (before, after, actor, where) => permissionAdmission(before, after, actor, reachCheck(before, after, {
     reachOf: (role) => derivedReach(role, where.dir),
     delegation: (where.delegation ?? null) as Delegation | null,

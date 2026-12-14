@@ -110,10 +110,21 @@
       "enum": [
         "proposed",
         "active",
+        "suspended",
         "done",
         "dropped"
       ],
-      "description": "proposed until a person commits to it"
+      "description": "proposed until a person starts it; suspended once it went quiet for 30 days after a notice, until a person resumes it. The initiative node kind (packages/naive/src/engine/kinds/initiative.ts) is what moves it"
+    },
+    "phase": {
+      "enum": [
+        "discovery",
+        "validation",
+        "beachhead",
+        "scale",
+        "platform"
+      ],
+      "description": "The phase this initiative stands in, its own phase node (phase/<id>). Left out, it stands where its business stands. venture.json's phase is the furthest along of the started initiatives' phases"
     },
     "updated": {
       "type": "string",

@@ -1,0 +1,6 @@
+{
+  "file": "packages/naive/src/engine/kinds/README.md",
+  "anchor": "02759e8b17a987a1",
+  "owner": "F-phases-gates",
+  "text": "A door that moves one initiative's phase is not built, so a write that changes an initiative's `phase` is refused, and nothing writes venture.json from `projectPhase` yet (not built)."
+}
