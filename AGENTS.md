@@ -196,7 +196,7 @@ It moves with its pin in the same pull request, and `node scripts/vendored.ts` f
 - The agent marks the pull request ready, enables auto-merge with `gh pr merge <number> --auto --squash`, and stops.
   It does not merge by hand and does not wait on CI.
 - The ruleset on main requires `test`, `docs-required` and `verifier`.
-  `.github/workflows/verifier-agent.yml` runs the independent verifier on every ready head and posts the `verifier` status.
+  `.github/workflows/verifier-agent.yml` runs the independent verifier on every ready head from this repository and posts the `verifier` status; the verifier never pushes or merges.
   `.github/workflows/verifier.yml` turns a trusted comment whose first line is `PASS <sha>`, `PASS+NOTES <sha>` or `FAIL <sha>` for the current head into that status.
   The author never comments PASS on their own pull request.
 - A verdict covers one head; a later head keeps it only when its `git patch-id` matches (EE-333).
