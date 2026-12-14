@@ -1,0 +1,200 @@
+{
+ "schema": "target-architecture.schema.json",
+ "oracle": "the hand-written target-architecture.schema.json at git c45ceaf, read by packages/naive/src/records/validate.ts",
+ "examples": [
+  {
+   "level": "business",
+   "concept_of_operations": {
+    "id": "concept-of-operations",
+    "slot": {
+     "record": "foundation/telos"
+    },
+    "origin": {
+     "kind": "original"
+    },
+    "accepted_by": "p-maya",
+    "accepted_at": "2026-04-16T15:00:00Z",
+    "why": "The end everything else serves"
+   },
+   "parts": [
+    {
+     "id": "customer-reach",
+     "slot": {
+      "anatomy": "customer",
+      "cell": "motion"
+     },
+     "value": "marketing-led",
+     "origin": {
+      "kind": "original"
+     },
+     "accepted_by": "p-maya",
+     "accepted_at": "2026-08-01T15:00:00Z",
+     "why": "Instagram and referrals bring clients; Maya does not sell one to one"
+    },
+    {
+     "id": "consumer-market",
+     "slot": {
+      "anatomy": "market",
+      "cell": "customer_type"
+     },
+     "value": "consumer",
+     "origin": {
+      "kind": "original"
+     },
+     "accepted_by": "p-maya",
+     "accepted_at": "2026-08-01T15:00:00Z",
+     "why": "Parents pay for themselves; no employer or insurer in between"
+    },
+    {
+     "id": "subscription",
+     "slot": {
+      "anatomy": "business-model",
+      "cell": "model"
+     },
+     "value": "subscription",
+     "origin": {
+      "kind": "adopted",
+      "block": "st-gallen-business-models/subscription"
+     },
+     "accepted_by": "p-maya",
+     "accepted_at": "2026-06-01T15:00:00Z",
+     "why": "Coaching is ongoing, so a monthly fee matches the work"
+    },
+    {
+     "id": "lean-industry",
+     "slot": {
+      "anatomy": "industry",
+      "cell": "capital_intensity"
+     },
+     "value": "low",
+     "origin": {
+      "kind": "original"
+     },
+     "accepted_by": "p-maya",
+     "accepted_at": "2026-04-16T15:00:00Z",
+     "why": "Bootstrapped: no investment, so nothing that needs capital before revenue"
+    },
+    {
+     "id": "revenue-goal",
+     "slot": {
+      "record": "foundation/goals/revenue-12k"
+     },
+     "origin": {
+      "kind": "original"
+     },
+     "accepted_by": "p-maya",
+     "accepted_at": "2026-08-01T15:00:00Z"
+    },
+    {
+     "id": "three-hours",
+     "slot": {
+      "record": "foundation/requirements/three-hours"
+     },
+     "origin": {
+      "kind": "original"
+     },
+     "accepted_by": "p-maya",
+     "accepted_at": "2026-04-16T15:00:00Z"
+    },
+    {
+     "id": "two-coaches",
+     "slot": {
+      "anatomy": "team"
+     },
+     "value": "A head coach and one assistant coach, with agents drafting the back office and Maya approving",
+     "origin": {
+      "kind": "original"
+     },
+     "accepted_by": "p-maya",
+     "accepted_at": "2026-09-28T15:00:00Z",
+     "why": "Daniel takes 20 clients so check-ins stay within 24 hours"
+    },
+    {
+     "id": "workshops",
+     "slot": {
+      "record": "foundation/bets/workshops-reduce-churn"
+     },
+     "origin": {
+      "kind": "original"
+     },
+     "why": "Proposed by strategy-agent with the in-person-workshops decision; Maya has not accepted it"
+    }
+   ]
+  },
+  {
+   "level": "product",
+   "product": "coaching",
+   "parent": "foundation/target",
+   "parts": [
+    {
+     "id": "promise",
+     "slot": {
+      "product_anatomy": "promise_delivery"
+     },
+     "value": "A parent who follows the plan trains three hours a week or less and gets stronger every month, missed weeks included",
+     "origin": {
+      "kind": "original"
+     },
+     "accepted_by": "p-maya",
+     "accepted_at": "2026-04-16T15:00:00Z"
+    },
+    {
+     "id": "revenue",
+     "slot": {
+      "product_anatomy": "revenue"
+     },
+     "value": "$189 a month, or $499 for the twelve-week reset",
+     "origin": {
+      "kind": "original"
+     },
+     "accepted_by": "p-maya",
+     "accepted_at": "2026-06-01T15:00:00Z"
+    },
+    {
+     "id": "competence",
+     "slot": {
+      "product_anatomy": "competence_draw"
+     },
+     "value": "Writing strength programs that fit around a family's week",
+     "origin": {
+      "kind": "original"
+     },
+     "accepted_by": "p-maya",
+     "accepted_at": "2026-04-16T15:00:00Z"
+    },
+    {
+     "id": "missed-week",
+     "slot": {
+      "record": "foundation/requirements/missed-week"
+     },
+     "origin": {
+      "kind": "original"
+     },
+     "accepted_by": "p-maya",
+     "accepted_at": "2026-04-16T15:00:00Z"
+    },
+    {
+     "id": "reply-24h",
+     "slot": {
+      "record": "foundation/requirements/reply-24h"
+     },
+     "origin": {
+      "kind": "original"
+     },
+     "accepted_by": "p-maya",
+     "accepted_at": "2026-09-28T15:00:00Z"
+    }
+   ]
+  }
+ ],
+ "literals": [
+  "original",
+  "adopted",
+  "business",
+  "product",
+  "foundation/target"
+ ],
+ "cases": 2996,
+ "sha256": "e3f145909974fa089e1de08fd3cf5cbc2afc5b4dd94a33dc8e9fe97a6e1da432",
+ "verdicts": "10000000000000000000010010000000000000000000000001010000000000011110000000000000000000000000000000000000000000000000000000000000000000000000000000000001000000011110000000000111110011111000000000011111100111100000000001111100000000000000010000001000000000000000000000000101000000000001111000000000000000000000000001010000000000011110100111100000000001111110011110000000000111110000000000000000000000000000000000000001000000011110000000000111110011111000000000011111100111100000000001111110000000000000000000000001010000000000011110000000000000000000000000010100000000000111101001111000000000011111100111100000000001111100000000000000000000000000000000000000010000000111100000000001111100111110000000000111111001111000000000011111100000000000000000000000010100000000000111100000000000000000000000000101000000000001111010011110000000000111111001111000000000011111000000000000000000000000000000000000000010000000000000000000000001000111100000000001111100111110000000000111111001111000000000011111100000000000000000000000010100000000000111100000000000000000000000000101000000000001111010011110000000000111111001111000000000011111000000000000000000000000000000000000000100000001111000000000011111001111100000000001111110011110000000000111111000000000000000000000000101000000000001111000000000000000000000000000000000000000000000000000000000000000000000000000000000000100000001111000000000011111001111100000000001111110000000000000000000000001010000000000011110000000000000000000000000000000000000000000000000000000000000000000000000000000000001000000011110000000000111110011111000000000011111100000000000000000000000010100000000000111100000000000000000000000000101000000000001111010011110000000000111110000000000000000000000000000000000000001000000011110000000000111110011111000000000011111100111100000000001111110000000000000000000000001010000000000011110000000000000000000000000000000000000000000000000000000000000000000000000000000000001000010011110000000000111111000000000000000000000100001010000000000011110000000000000000000000100000000000000010000001000000000000000000000000101000000000001111000000000000000000000000001000000000000011110100111100000000001111100000000000000000000000000000000000000010000000111100000000001111100111110000000000111111000000000000000000000000101000000000001111000000000000000000000000001000000000000011110100111100000000001111100000000000000000000000000000000000000010000000111100000000001111100111110000000000111111000000000000000000000000101000000000001111000000000000000000000000001000000000000011110100111100000000001111100000000000000000000000000000000000000010000000111100000000001111100111110000000000111111000000000000000000000000101000000000001111000000000000000000000000000000000000000000000000000000000000000000000000000000000000100000001111000000000011111001111100000000001111110000000000000000000000001010000000000011110000000000000000000000000000000000000000000000000000000000000000000000000000000000001000000011110000000000111110011111000000000011111"
+}

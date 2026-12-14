@@ -832,11 +832,11 @@ export type Bet = {
   /** For a selection rule: whom or what the venture backs and does not back, and the test that tells them apart. A rule is not true or false; what can be checked is whether the test is observable and whether the bets under it hold */
   rule?: {
     /** Whom or what the venture backs, defined by an observable test */
-    back?: string;
+    back: string;
     /** Whom or what it does not back, defined by an observable test */
-    do_not_back?: string;
+    do_not_back: string;
     /** What anyone could look at to say which side of the rule a case falls on. A rule whose test is a judgment of character is a stated value, and it says so here */
-    observable_test?: string;
+    observable_test: string;
   };
   /** The observation that would show the bet is wrong, and the date by which it would be looked for. A claim with no possible counter-observation is not a bet (Popper); a kill criterion pairs a state with a date, set in advance so the decision is not made in the moment (Duke, Quit, 2022) */
   falsified_by?: string;
@@ -923,7 +923,16 @@ export type Bet = {
   updated?: string;
   note?: string;
   /** The founder's messages this record was made from (naive diagnose catches), so a reader of the bet alone can read the words it came from */
-  conversation?: ConversationRef[];
+  conversation?: BetConversationRef[];
+};
+
+/** Where a record came from in the founder's own words: the transcript file, the message's timestamp and the sha256 of the redacted message, as kept in raw/sources/conversations-<date>/messages.jsonl (naive diagnose) */
+export type BetConversationRef = {
+  /** The raw source holding the message: conversations-<date>[-n] */
+  source?: string;
+  file: string;
+  timestamp: string;
+  sha256: string;
 };
 
 /** The plugin beta's capabilities in the order they unlock, at beta/capabilities.json. Core capabilities start unlocked. Every other capability unlocks once the tester has given the checkpoint feedback of the one before it (packages/naive/src/interfaces/beta-gate.ts). */
@@ -3875,14 +3884,14 @@ export type Experiment = {
   /** experiment: one write of the recipe, scored. holdout: one holdout check, run when a person accepts the tip */
   kind: "experiment" | "holdout";
   id: string;
-  at: EvalPlanTime;
-  pattern: EvalPlanPattern;
+  at: ExperimentTime;
+  pattern: ExperimentPattern;
   /** The sha of the eval plan in force */
-  plan: EvalPlanSha;
+  plan: ExperimentSha;
   /** sha256 of the candidate recipe's source, which the blob store keeps under that hash (packages/naive/src/core/blobs.ts). On a holdout line, the tip that was checked */
-  candidate: EvalPlanSha;
+  candidate: ExperimentSha;
   /** The tip the candidate was edited from, or null for a recipe's first write. A write whose base is not the tip is refused before it is scored and logs no line */
-  base?: EvalPlanSha | null;
+  base?: ExperimentSha | null;
   /** keep: beats the tip on dev by the margin, or is strictly smaller and no worse; it becomes the tip as a held draft. discard: refused with this verdict. fail: lint, a throw, a timeout or invalid output on training or dev; not counted against the budget */
   verdict?: "keep" | "discard" | "fail";
   /** On a keep: better (gain above the margin) or smaller (a strictly smaller source that is no worse) */
@@ -3924,6 +3933,15 @@ export type Experiment = {
   prev: ExperimentPrev;
   hash: ExperimentHash;
 };
+
+/** A UTC timestamp */
+export type ExperimentTime = string;
+
+/** The projected route pattern the recipe makes, as its file path without .recipe.ts: competitors/[id]/signals, market/rounds */
+export type ExperimentPattern = string;
+
+/** A sha256 in lowercase hex */
+export type ExperimentSha = string;
 
 /** Who acted, shaped as a provenance line's agent (provenance-entry.schema.json) */
 export type ExperimentAgent = {
@@ -5342,77 +5360,206 @@ export type IdeaProfile = {
   /** The ten slots of the idea generator's asked components (EE-278). An absent slot is one nobody has filled. */
   slots: {
     /** What the business would produce, as a NAICS code. */
-    industry?: IdeaProfileSlot & {
-      value?: IdeaProfileIndustry;
-      [key: string]: unknown;
+    industry?: {
+      /** What the slot holds, in this slot's own shape. */
+      value: IdeaProfileIndustry;
+      /** How sure the reading is, from 0 to 1. It is the model's own number, so a value the person stated themselves (source person) is 1. */
+      confidence: number;
+      /** inferred: a model read it out of what the person said. person: the person stated or picked it. */
+      source: "inferred" | "person";
+      /** The person has looked at this value and stands behind it. Only a person sets it. */
+      confirmed?: boolean;
+      /** The person who confirmed it, by their person id or name. Only a person sets it. */
+      confirmed_by?: string;
+      /**
+       * When the person confirmed it.
+       * @format date-time
+       */
+      confirmed_at?: string;
+      /** The person's own words this value was read from, quoted verbatim. An inferred value always carries them, so no reading in the profile rests on the model alone. */
+      words?: string;
     };
     /** What it would sell, in plain words. NAPCS codes are not built (plan item 2). */
-    offering?: IdeaProfileSlot & {
-      value?: string[];
-      [key: string]: unknown;
+    offering?: {
+      /** What the slot holds, in this slot's own shape. */
+      value: string[];
+      /** How sure the reading is, from 0 to 1. It is the model's own number, so a value the person stated themselves (source person) is 1. */
+      confidence: number;
+      /** inferred: a model read it out of what the person said. person: the person stated or picked it. */
+      source: "inferred" | "person";
+      /** The person has looked at this value and stands behind it. Only a person sets it. */
+      confirmed?: boolean;
+      /** The person who confirmed it, by their person id or name. Only a person sets it. */
+      confirmed_by?: string;
+      /**
+       * When the person confirmed it.
+       * @format date-time
+       */
+      confirmed_at?: string;
+      /** The person's own words this value was read from, quoted verbatim. An inferred value always carries them, so no reading in the profile rests on the model alone. */
+      words?: string;
     };
     /** Who would buy it. */
-    customer?: IdeaProfileSlot & {
-      value?: IdeaProfileCustomer;
-      [key: string]: unknown;
+    customer?: {
+      /** What the slot holds, in this slot's own shape. */
+      value: IdeaProfileCustomer;
+      /** How sure the reading is, from 0 to 1. It is the model's own number, so a value the person stated themselves (source person) is 1. */
+      confidence: number;
+      /** inferred: a model read it out of what the person said. person: the person stated or picked it. */
+      source: "inferred" | "person";
+      /** The person has looked at this value and stands behind it. Only a person sets it. */
+      confirmed?: boolean;
+      /** The person who confirmed it, by their person id or name. Only a person sets it. */
+      confirmed_by?: string;
+      /**
+       * When the person confirmed it.
+       * @format date-time
+       */
+      confirmed_at?: string;
+      /** The person's own words this value was read from, quoted verbatim. An inferred value always carries them, so no reading in the profile rests on the model alone. */
+      words?: string;
     };
     /** The problem it would solve, in the person's words. It becomes foundation/problem.json as a hypothesis on resolve, never as a finding. */
-    problem?: IdeaProfileSlot & {
-      value?: string;
-      [key: string]: unknown;
+    problem?: {
+      /** What the slot holds, in this slot's own shape. */
+      value: string;
+      /** How sure the reading is, from 0 to 1. It is the model's own number, so a value the person stated themselves (source person) is 1. */
+      confidence: number;
+      /** inferred: a model read it out of what the person said. person: the person stated or picked it. */
+      source: "inferred" | "person";
+      /** The person has looked at this value and stands behind it. Only a person sets it. */
+      confirmed?: boolean;
+      /** The person who confirmed it, by their person id or name. Only a person sets it. */
+      confirmed_by?: string;
+      /**
+       * When the person confirmed it.
+       * @format date-time
+       */
+      confirmed_at?: string;
+      /** The person's own words this value was read from, quoted verbatim. An inferred value always carries them, so no reading in the profile rests on the model alone. */
+      words?: string;
     };
     /** How it would make money, in the person's words. The same words become the product card's revenue_description on resolve; the St. Gallen business model blocks are matched later (EE-268). */
-    revenue?: IdeaProfileSlot & {
-      value?: string;
-      [key: string]: unknown;
+    revenue?: {
+      /** What the slot holds, in this slot's own shape. */
+      value: string;
+      /** How sure the reading is, from 0 to 1. It is the model's own number, so a value the person stated themselves (source person) is 1. */
+      confidence: number;
+      /** inferred: a model read it out of what the person said. person: the person stated or picked it. */
+      source: "inferred" | "person";
+      /** The person has looked at this value and stands behind it. Only a person sets it. */
+      confirmed?: boolean;
+      /** The person who confirmed it, by their person id or name. Only a person sets it. */
+      confirmed_by?: string;
+      /**
+       * When the person confirmed it.
+       * @format date-time
+       */
+      confirmed_at?: string;
+      /** The person's own words this value was read from, quoted verbatim. An inferred value always carries them, so no reading in the profile rests on the model alone. */
+      words?: string;
     };
     /** Where it would work. */
-    place?: IdeaProfileSlot & {
-      value?: IdeaProfilePlace;
-      [key: string]: unknown;
+    place?: {
+      /** What the slot holds, in this slot's own shape. */
+      value: IdeaProfilePlace;
+      /** How sure the reading is, from 0 to 1. It is the model's own number, so a value the person stated themselves (source person) is 1. */
+      confidence: number;
+      /** inferred: a model read it out of what the person said. person: the person stated or picked it. */
+      source: "inferred" | "person";
+      /** The person has looked at this value and stands behind it. Only a person sets it. */
+      confirmed?: boolean;
+      /** The person who confirmed it, by their person id or name. Only a person sets it. */
+      confirmed_by?: string;
+      /**
+       * When the person confirmed it.
+       * @format date-time
+       */
+      confirmed_at?: string;
+      /** The person's own words this value was read from, quoted verbatim. An inferred value always carries them, so no reading in the profile rests on the model alone. */
+      words?: string;
     };
     /** Who would do the work, with their skills and hours a week. */
-    team?: IdeaProfileSlot & {
-      value?: IdeaProfileMember[];
-      [key: string]: unknown;
+    team?: {
+      /** What the slot holds, in this slot's own shape. */
+      value: IdeaProfileMember[];
+      /** How sure the reading is, from 0 to 1. It is the model's own number, so a value the person stated themselves (source person) is 1. */
+      confidence: number;
+      /** inferred: a model read it out of what the person said. person: the person stated or picked it. */
+      source: "inferred" | "person";
+      /** The person has looked at this value and stands behind it. Only a person sets it. */
+      confirmed?: boolean;
+      /** The person who confirmed it, by their person id or name. Only a person sets it. */
+      confirmed_by?: string;
+      /**
+       * When the person confirmed it.
+       * @format date-time
+       */
+      confirmed_at?: string;
+      /** The person's own words this value was read from, quoted verbatim. An inferred value always carries them, so no reading in the profile rests on the model alone. */
+      words?: string;
     };
     /** How the work would be done, across industry codes: regenerative, organic, mobile. A practices vocabulary with its certifying bodies is not built (plan item 4), so this is a plain term. */
-    practice?: IdeaProfileSlot & {
-      value?: string;
-      [key: string]: unknown;
+    practice?: {
+      /** What the slot holds, in this slot's own shape. */
+      value: string;
+      /** How sure the reading is, from 0 to 1. It is the model's own number, so a value the person stated themselves (source person) is 1. */
+      confidence: number;
+      /** inferred: a model read it out of what the person said. person: the person stated or picked it. */
+      source: "inferred" | "person";
+      /** The person has looked at this value and stands behind it. Only a person sets it. */
+      confirmed?: boolean;
+      /** The person who confirmed it, by their person id or name. Only a person sets it. */
+      confirmed_by?: string;
+      /**
+       * When the person confirmed it.
+       * @format date-time
+       */
+      confirmed_at?: string;
+      /** The person's own words this value was read from, quoted verbatim. An inferred value always carries them, so no reading in the profile rests on the model alone. */
+      words?: string;
     };
     /** What the person already has and the month they need income by. */
-    resources?: IdeaProfileSlot & {
-      value?: IdeaProfileResources;
-      [key: string]: unknown;
+    resources?: {
+      /** What the slot holds, in this slot's own shape. */
+      value: IdeaProfileResources;
+      /** How sure the reading is, from 0 to 1. It is the model's own number, so a value the person stated themselves (source person) is 1. */
+      confidence: number;
+      /** inferred: a model read it out of what the person said. person: the person stated or picked it. */
+      source: "inferred" | "person";
+      /** The person has looked at this value and stands behind it. Only a person sets it. */
+      confirmed?: boolean;
+      /** The person who confirmed it, by their person id or name. Only a person sets it. */
+      confirmed_by?: string;
+      /**
+       * When the person confirmed it.
+       * @format date-time
+       */
+      confirmed_at?: string;
+      /** The person's own words this value was read from, quoted verbatim. An inferred value always carries them, so no reading in the profile rests on the model alone. */
+      words?: string;
     };
     /** How far the business means to go. The tiers of the ambition-tier framework, as venture.json ambition holds them; it becomes the scale goal on resolve. */
-    ambition?: IdeaProfileSlot & {
-      value?: "hobby" | "survival" | "lifestyle" | "managed-growth" | "aggressive-growth";
-      [key: string]: unknown;
+    ambition?: {
+      /** What the slot holds, in this slot's own shape. */
+      value: "hobby" | "survival" | "lifestyle" | "managed-growth" | "aggressive-growth";
+      /** How sure the reading is, from 0 to 1. It is the model's own number, so a value the person stated themselves (source person) is 1. */
+      confidence: number;
+      /** inferred: a model read it out of what the person said. person: the person stated or picked it. */
+      source: "inferred" | "person";
+      /** The person has looked at this value and stands behind it. Only a person sets it. */
+      confirmed?: boolean;
+      /** The person who confirmed it, by their person id or name. Only a person sets it. */
+      confirmed_by?: string;
+      /**
+       * When the person confirmed it.
+       * @format date-time
+       */
+      confirmed_at?: string;
+      /** The person's own words this value was read from, quoted verbatim. An inferred value always carries them, so no reading in the profile rests on the model alone. */
+      words?: string;
     };
   };
-};
-
-/** One slot of the profile: what was read, how sure the reading is, and the words behind it. */
-export type IdeaProfileSlot = {
-  /** What the slot holds. Each slot names its own shape; this base leaves it open. */
-  value: unknown;
-  /** How sure the reading is, from 0 to 1. It is the model's own number, so a value the person stated themselves (source person) is 1. */
-  confidence: number;
-  /** inferred: a model read it out of what the person said. person: the person stated or picked it. */
-  source: "inferred" | "person";
-  /** The person has looked at this value and stands behind it. Only a person sets it. */
-  confirmed?: boolean;
-  /** The person who confirmed it, by their person id or name. Only a person sets it. */
-  confirmed_by?: string;
-  /**
-   * When the person confirmed it.
-   * @format date-time
-   */
-  confirmed_at?: string;
-  /** The person's own words this value was read from, quoted verbatim. An inferred value always carries them, so no reading in the profile rests on the model alone. */
-  words?: string;
 };
 
 /** What the business would produce, as an industry code. The same shape as venture.json industry, so resolve copies it across: NAICS at any level from two to six digits. Census publishes three sectors as a range (31-33, 44-45, 48-49), which no business records, so a person who says "manufacturing" narrows to a subsector. */
@@ -10983,15 +11130,30 @@ export type Reception = {
   /** The record these receptions are for, as a logical path in the venture */
   record: string;
   /** sha256 of the recipe source that rendered the record */
-  recipe: EvalPlanSha;
+  recipe: ReceptionSha;
   /** The transaction time of the render: every signal observed at or before it was heard */
-  as_of: EvalPlanTime;
+  as_of: ReceptionTime;
   /** One per heard signal, in (time, id) order, none twice */
   receptions: ReceptionReception[];
 };
 
+/** A sha256 in lowercase hex */
+export type ReceptionSha = string;
+
+/** A UTC timestamp */
+export type ReceptionTime = string;
+
+/** A signal's address: the first 24 hex characters of the sha256 of its canonical JSON */
+export type ReceptionAddress = string;
+
+/** Valid time: when the thing happened, a date or a UTC timestamp. Projections fold signals in (time, id) order */
+export type ReceptionValidTime = string;
+
+/** Transaction time: when the producer recorded it, a UTC timestamp */
+export type ReceptionTransactionTime = string;
+
 export type ReceptionReception = {
-  signal: SignalAddress;
+  signal: ReceptionAddress;
   /** salient: the record depends on the signal. noise: the recipe makes a byte-identical record without it */
   kind: "salient" | "noise";
   /** On a salient reception, the record fields the signal fed */
@@ -11012,7 +11174,7 @@ export type ReceptionReception = {
   /** The signal's transaction time */
   observed: ReceptionTransactionTime;
   /** When a later signal retracting or superseding it was observed, as known at the render; null while it stands */
-  withdrawn_at: EvalPlanTime | null;
+  withdrawn_at: ReceptionTime | null;
   /** Bitemporal factors the engine computes as of the render. Recipes read them and cannot define them */
   factors: {
     /** Seconds from valid time to transaction time */
@@ -11030,18 +11192,12 @@ export type ReceptionReception = {
   hindsight?: {
     label: "helpful" | "inert" | "harmful";
     /** The recipe the comparison ran with */
-    recipe: EvalPlanSha;
-    at: EvalPlanTime;
+    recipe: ReceptionSha;
+    at: ReceptionTime;
     loss_with?: number;
     loss_without?: number;
   };
 };
-
-/** Valid time: when the thing happened, a date or a UTC timestamp. Projections fold signals in (time, id) order */
-export type ReceptionValidTime = string;
-
-/** Transaction time: when the producer recorded it, a UTC timestamp */
-export type ReceptionTransactionTime = string;
 
 /** What a recipe declares. A recipe is one pure TypeScript module per projected route pattern, at <pattern>.recipe.ts beside the records it makes (competitors/[id]/signals.recipe.ts makes every competitor's competitors/<id>/signals.json). The file is source, not JSON, so the data model gives the record type the form typescript and this schema governs only the data the module exports, as packages/naive/src/engine/recipes/sandbox.ts recipeExports reads it: hears (the signal type ranges and named facts it reads) and knobs (numbers and short lists a knob search may step). The default export, render(input, knobs) returning { record, receptions }, is checked by the sandbox, not here. Nothing reads recipes from a venture yet: the routes, the gate rule and the pull are later build items. */
 export type Recipe = {

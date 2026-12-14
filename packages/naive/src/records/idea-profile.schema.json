@@ -4,123 +4,1426 @@
   "title": "Idea profile",
   "description": "What a conversation-first onboarding read out of a person's own words about one idea of theirs (EE-279), at people/<person-id>/ideas/<id>.profile.json, beside the founder-idea it belongs to. The idea's text stays in that record, verbatim (EE-114); this one holds the ten slots the idea generator asks for, each with the value, how sure the reading is, whether the person or the model put it there, whether the person has confirmed it, and the words it came from. A slot nobody filled is absent, never guessed. Only a person confirms a slot, so confirmed, confirmed_by and confirmed_at are a person's to set. The router serves no workspace-level record, so naive idea (packages/naive/src/engine/idea.ts) is the write path that enforces it: each slot is a node of the idea-slot kind (packages/naive/src/engine/kinds/idea-slot.ts), and an agent that confirms, sets or clears one is refused. The slots are also where the business's own records come from when a person runs naive capture resolve: industry seeds venture.json industry and ambition venture.json ambition, which are built; revenue would seed the product card's revenue_description, team the people record's skills and hours_per_week, and ambition the scale goal, which are not built.",
   "type": "object",
-  "required": ["idea", "slots"],
+  "required": [
+    "idea",
+    "slots"
+  ],
   "additionalProperties": false,
-  "$defs": {
-    "slot": {
-      "type": "object",
-      "description": "One slot of the profile: what was read, how sure the reading is, and the words behind it.",
-      "required": ["value", "confidence", "source"],
-      "additionalProperties": false,
-      "properties": {
-        "value": { "description": "What the slot holds. Each slot names its own shape; this base leaves it open." },
-        "confidence": { "type": "number", "minimum": 0, "maximum": 1, "description": "How sure the reading is, from 0 to 1. It is the model's own number, so a value the person stated themselves (source person) is 1." },
-        "source": { "enum": ["inferred", "person"], "description": "inferred: a model read it out of what the person said. person: the person stated or picked it." },
-        "confirmed": { "type": "boolean", "description": "The person has looked at this value and stands behind it. Only a person sets it." },
-        "confirmed_by": { "type": "string", "minLength": 1, "description": "The person who confirmed it, by their person id or name. Only a person sets it." },
-        "confirmed_at": { "type": "string", "format": "date-time", "description": "When the person confirmed it." },
-        "words": { "type": "string", "minLength": 1, "description": "The person's own words this value was read from, quoted verbatim. An inferred value always carries them, so no reading in the profile rests on the model alone." }
-      },
-      "dependentRequired": { "confirmed_by": ["confirmed", "confirmed_at"], "confirmed_at": ["confirmed", "confirmed_by"] },
-      "allOf": [
-        { "if": { "required": ["source"], "properties": { "source": { "const": "person" } } }, "then": { "properties": { "confidence": { "const": 1 } } } },
-        { "if": { "required": ["source"], "properties": { "source": { "const": "inferred" } } }, "then": { "required": ["words"] } },
-        { "if": { "required": ["confirmed"], "properties": { "confirmed": { "const": true } } }, "then": { "required": ["confirmed_by", "confirmed_at"] } }
-      ]
+  "properties": {
+    "idea": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$",
+      "description": "The founder-idea this profile belongs to: the id in people/<person-id>/ideas/<id>.json, which is also the file's own name before .profile.json."
     },
+    "updated": {
+      "type": "string",
+      "description": "When a slot last changed.",
+      "format": "date-time"
+    },
+    "slots": {
+      "type": "object",
+      "properties": {
+        "industry": {
+          "type": "object",
+          "properties": {
+            "value": {
+              "$ref": "#/$defs/industry",
+              "description": "What the slot holds, in this slot's own shape."
+            },
+            "confidence": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1,
+              "description": "How sure the reading is, from 0 to 1. It is the model's own number, so a value the person stated themselves (source person) is 1."
+            },
+            "source": {
+              "type": "string",
+              "enum": [
+                "inferred",
+                "person"
+              ],
+              "description": "inferred: a model read it out of what the person said. person: the person stated or picked it."
+            },
+            "confirmed": {
+              "type": "boolean",
+              "description": "The person has looked at this value and stands behind it. Only a person sets it."
+            },
+            "confirmed_by": {
+              "type": "string",
+              "minLength": 1,
+              "description": "The person who confirmed it, by their person id or name. Only a person sets it."
+            },
+            "confirmed_at": {
+              "type": "string",
+              "description": "When the person confirmed it.",
+              "format": "date-time"
+            },
+            "words": {
+              "type": "string",
+              "minLength": 1,
+              "description": "The person's own words this value was read from, quoted verbatim. An inferred value always carries them, so no reading in the profile rests on the model alone."
+            }
+          },
+          "required": [
+            "value",
+            "confidence",
+            "source"
+          ],
+          "additionalProperties": false,
+          "description": "What the business would produce, as a NAICS code.",
+          "allOf": [
+            {
+              "dependentRequired": {
+                "confirmed_by": [
+                  "confirmed",
+                  "confirmed_at"
+                ],
+                "confirmed_at": [
+                  "confirmed",
+                  "confirmed_by"
+                ]
+              }
+            },
+            {
+              "description": "A value the person stated is certain",
+              "if": {
+                "required": [
+                  "source"
+                ],
+                "properties": {
+                  "source": {
+                    "const": "person"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "confidence": {
+                    "const": 1
+                  }
+                }
+              }
+            },
+            {
+              "description": "An inferred value carries the words it was read from",
+              "if": {
+                "required": [
+                  "source"
+                ],
+                "properties": {
+                  "source": {
+                    "const": "inferred"
+                  }
+                }
+              },
+              "then": {
+                "required": [
+                  "words"
+                ]
+              }
+            },
+            {
+              "description": "A confirmed slot names who confirmed it and when",
+              "if": {
+                "required": [
+                  "confirmed"
+                ],
+                "properties": {
+                  "confirmed": {
+                    "const": true
+                  }
+                }
+              },
+              "then": {
+                "required": [
+                  "confirmed_by",
+                  "confirmed_at"
+                ]
+              }
+            }
+          ]
+        },
+        "offering": {
+          "type": "object",
+          "properties": {
+            "value": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "uniqueItems": true,
+              "minItems": 1,
+              "description": "What the slot holds, in this slot's own shape."
+            },
+            "confidence": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1,
+              "description": "How sure the reading is, from 0 to 1. It is the model's own number, so a value the person stated themselves (source person) is 1."
+            },
+            "source": {
+              "type": "string",
+              "enum": [
+                "inferred",
+                "person"
+              ],
+              "description": "inferred: a model read it out of what the person said. person: the person stated or picked it."
+            },
+            "confirmed": {
+              "type": "boolean",
+              "description": "The person has looked at this value and stands behind it. Only a person sets it."
+            },
+            "confirmed_by": {
+              "type": "string",
+              "minLength": 1,
+              "description": "The person who confirmed it, by their person id or name. Only a person sets it."
+            },
+            "confirmed_at": {
+              "type": "string",
+              "description": "When the person confirmed it.",
+              "format": "date-time"
+            },
+            "words": {
+              "type": "string",
+              "minLength": 1,
+              "description": "The person's own words this value was read from, quoted verbatim. An inferred value always carries them, so no reading in the profile rests on the model alone."
+            }
+          },
+          "required": [
+            "value",
+            "confidence",
+            "source"
+          ],
+          "additionalProperties": false,
+          "description": "What it would sell, in plain words. NAPCS codes are not built (plan item 2).",
+          "allOf": [
+            {
+              "dependentRequired": {
+                "confirmed_by": [
+                  "confirmed",
+                  "confirmed_at"
+                ],
+                "confirmed_at": [
+                  "confirmed",
+                  "confirmed_by"
+                ]
+              }
+            },
+            {
+              "description": "A value the person stated is certain",
+              "if": {
+                "required": [
+                  "source"
+                ],
+                "properties": {
+                  "source": {
+                    "const": "person"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "confidence": {
+                    "const": 1
+                  }
+                }
+              }
+            },
+            {
+              "description": "An inferred value carries the words it was read from",
+              "if": {
+                "required": [
+                  "source"
+                ],
+                "properties": {
+                  "source": {
+                    "const": "inferred"
+                  }
+                }
+              },
+              "then": {
+                "required": [
+                  "words"
+                ]
+              }
+            },
+            {
+              "description": "A confirmed slot names who confirmed it and when",
+              "if": {
+                "required": [
+                  "confirmed"
+                ],
+                "properties": {
+                  "confirmed": {
+                    "const": true
+                  }
+                }
+              },
+              "then": {
+                "required": [
+                  "confirmed_by",
+                  "confirmed_at"
+                ]
+              }
+            }
+          ]
+        },
+        "customer": {
+          "type": "object",
+          "properties": {
+            "value": {
+              "$ref": "#/$defs/customer",
+              "description": "What the slot holds, in this slot's own shape."
+            },
+            "confidence": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1,
+              "description": "How sure the reading is, from 0 to 1. It is the model's own number, so a value the person stated themselves (source person) is 1."
+            },
+            "source": {
+              "type": "string",
+              "enum": [
+                "inferred",
+                "person"
+              ],
+              "description": "inferred: a model read it out of what the person said. person: the person stated or picked it."
+            },
+            "confirmed": {
+              "type": "boolean",
+              "description": "The person has looked at this value and stands behind it. Only a person sets it."
+            },
+            "confirmed_by": {
+              "type": "string",
+              "minLength": 1,
+              "description": "The person who confirmed it, by their person id or name. Only a person sets it."
+            },
+            "confirmed_at": {
+              "type": "string",
+              "description": "When the person confirmed it.",
+              "format": "date-time"
+            },
+            "words": {
+              "type": "string",
+              "minLength": 1,
+              "description": "The person's own words this value was read from, quoted verbatim. An inferred value always carries them, so no reading in the profile rests on the model alone."
+            }
+          },
+          "required": [
+            "value",
+            "confidence",
+            "source"
+          ],
+          "additionalProperties": false,
+          "description": "Who would buy it.",
+          "allOf": [
+            {
+              "dependentRequired": {
+                "confirmed_by": [
+                  "confirmed",
+                  "confirmed_at"
+                ],
+                "confirmed_at": [
+                  "confirmed",
+                  "confirmed_by"
+                ]
+              }
+            },
+            {
+              "description": "A value the person stated is certain",
+              "if": {
+                "required": [
+                  "source"
+                ],
+                "properties": {
+                  "source": {
+                    "const": "person"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "confidence": {
+                    "const": 1
+                  }
+                }
+              }
+            },
+            {
+              "description": "An inferred value carries the words it was read from",
+              "if": {
+                "required": [
+                  "source"
+                ],
+                "properties": {
+                  "source": {
+                    "const": "inferred"
+                  }
+                }
+              },
+              "then": {
+                "required": [
+                  "words"
+                ]
+              }
+            },
+            {
+              "description": "A confirmed slot names who confirmed it and when",
+              "if": {
+                "required": [
+                  "confirmed"
+                ],
+                "properties": {
+                  "confirmed": {
+                    "const": true
+                  }
+                }
+              },
+              "then": {
+                "required": [
+                  "confirmed_by",
+                  "confirmed_at"
+                ]
+              }
+            }
+          ]
+        },
+        "problem": {
+          "type": "object",
+          "properties": {
+            "value": {
+              "type": "string",
+              "minLength": 1,
+              "description": "What the slot holds, in this slot's own shape."
+            },
+            "confidence": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1,
+              "description": "How sure the reading is, from 0 to 1. It is the model's own number, so a value the person stated themselves (source person) is 1."
+            },
+            "source": {
+              "type": "string",
+              "enum": [
+                "inferred",
+                "person"
+              ],
+              "description": "inferred: a model read it out of what the person said. person: the person stated or picked it."
+            },
+            "confirmed": {
+              "type": "boolean",
+              "description": "The person has looked at this value and stands behind it. Only a person sets it."
+            },
+            "confirmed_by": {
+              "type": "string",
+              "minLength": 1,
+              "description": "The person who confirmed it, by their person id or name. Only a person sets it."
+            },
+            "confirmed_at": {
+              "type": "string",
+              "description": "When the person confirmed it.",
+              "format": "date-time"
+            },
+            "words": {
+              "type": "string",
+              "minLength": 1,
+              "description": "The person's own words this value was read from, quoted verbatim. An inferred value always carries them, so no reading in the profile rests on the model alone."
+            }
+          },
+          "required": [
+            "value",
+            "confidence",
+            "source"
+          ],
+          "additionalProperties": false,
+          "description": "The problem it would solve, in the person's words. It becomes foundation/problem.json as a hypothesis on resolve, never as a finding.",
+          "allOf": [
+            {
+              "dependentRequired": {
+                "confirmed_by": [
+                  "confirmed",
+                  "confirmed_at"
+                ],
+                "confirmed_at": [
+                  "confirmed",
+                  "confirmed_by"
+                ]
+              }
+            },
+            {
+              "description": "A value the person stated is certain",
+              "if": {
+                "required": [
+                  "source"
+                ],
+                "properties": {
+                  "source": {
+                    "const": "person"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "confidence": {
+                    "const": 1
+                  }
+                }
+              }
+            },
+            {
+              "description": "An inferred value carries the words it was read from",
+              "if": {
+                "required": [
+                  "source"
+                ],
+                "properties": {
+                  "source": {
+                    "const": "inferred"
+                  }
+                }
+              },
+              "then": {
+                "required": [
+                  "words"
+                ]
+              }
+            },
+            {
+              "description": "A confirmed slot names who confirmed it and when",
+              "if": {
+                "required": [
+                  "confirmed"
+                ],
+                "properties": {
+                  "confirmed": {
+                    "const": true
+                  }
+                }
+              },
+              "then": {
+                "required": [
+                  "confirmed_by",
+                  "confirmed_at"
+                ]
+              }
+            }
+          ]
+        },
+        "revenue": {
+          "type": "object",
+          "properties": {
+            "value": {
+              "type": "string",
+              "minLength": 1,
+              "description": "What the slot holds, in this slot's own shape."
+            },
+            "confidence": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1,
+              "description": "How sure the reading is, from 0 to 1. It is the model's own number, so a value the person stated themselves (source person) is 1."
+            },
+            "source": {
+              "type": "string",
+              "enum": [
+                "inferred",
+                "person"
+              ],
+              "description": "inferred: a model read it out of what the person said. person: the person stated or picked it."
+            },
+            "confirmed": {
+              "type": "boolean",
+              "description": "The person has looked at this value and stands behind it. Only a person sets it."
+            },
+            "confirmed_by": {
+              "type": "string",
+              "minLength": 1,
+              "description": "The person who confirmed it, by their person id or name. Only a person sets it."
+            },
+            "confirmed_at": {
+              "type": "string",
+              "description": "When the person confirmed it.",
+              "format": "date-time"
+            },
+            "words": {
+              "type": "string",
+              "minLength": 1,
+              "description": "The person's own words this value was read from, quoted verbatim. An inferred value always carries them, so no reading in the profile rests on the model alone."
+            }
+          },
+          "required": [
+            "value",
+            "confidence",
+            "source"
+          ],
+          "additionalProperties": false,
+          "description": "How it would make money, in the person's words. The same words become the product card's revenue_description on resolve; the St. Gallen business model blocks are matched later (EE-268).",
+          "allOf": [
+            {
+              "dependentRequired": {
+                "confirmed_by": [
+                  "confirmed",
+                  "confirmed_at"
+                ],
+                "confirmed_at": [
+                  "confirmed",
+                  "confirmed_by"
+                ]
+              }
+            },
+            {
+              "description": "A value the person stated is certain",
+              "if": {
+                "required": [
+                  "source"
+                ],
+                "properties": {
+                  "source": {
+                    "const": "person"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "confidence": {
+                    "const": 1
+                  }
+                }
+              }
+            },
+            {
+              "description": "An inferred value carries the words it was read from",
+              "if": {
+                "required": [
+                  "source"
+                ],
+                "properties": {
+                  "source": {
+                    "const": "inferred"
+                  }
+                }
+              },
+              "then": {
+                "required": [
+                  "words"
+                ]
+              }
+            },
+            {
+              "description": "A confirmed slot names who confirmed it and when",
+              "if": {
+                "required": [
+                  "confirmed"
+                ],
+                "properties": {
+                  "confirmed": {
+                    "const": true
+                  }
+                }
+              },
+              "then": {
+                "required": [
+                  "confirmed_by",
+                  "confirmed_at"
+                ]
+              }
+            }
+          ]
+        },
+        "place": {
+          "type": "object",
+          "properties": {
+            "value": {
+              "$ref": "#/$defs/place",
+              "description": "What the slot holds, in this slot's own shape."
+            },
+            "confidence": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1,
+              "description": "How sure the reading is, from 0 to 1. It is the model's own number, so a value the person stated themselves (source person) is 1."
+            },
+            "source": {
+              "type": "string",
+              "enum": [
+                "inferred",
+                "person"
+              ],
+              "description": "inferred: a model read it out of what the person said. person: the person stated or picked it."
+            },
+            "confirmed": {
+              "type": "boolean",
+              "description": "The person has looked at this value and stands behind it. Only a person sets it."
+            },
+            "confirmed_by": {
+              "type": "string",
+              "minLength": 1,
+              "description": "The person who confirmed it, by their person id or name. Only a person sets it."
+            },
+            "confirmed_at": {
+              "type": "string",
+              "description": "When the person confirmed it.",
+              "format": "date-time"
+            },
+            "words": {
+              "type": "string",
+              "minLength": 1,
+              "description": "The person's own words this value was read from, quoted verbatim. An inferred value always carries them, so no reading in the profile rests on the model alone."
+            }
+          },
+          "required": [
+            "value",
+            "confidence",
+            "source"
+          ],
+          "additionalProperties": false,
+          "description": "Where it would work.",
+          "allOf": [
+            {
+              "dependentRequired": {
+                "confirmed_by": [
+                  "confirmed",
+                  "confirmed_at"
+                ],
+                "confirmed_at": [
+                  "confirmed",
+                  "confirmed_by"
+                ]
+              }
+            },
+            {
+              "description": "A value the person stated is certain",
+              "if": {
+                "required": [
+                  "source"
+                ],
+                "properties": {
+                  "source": {
+                    "const": "person"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "confidence": {
+                    "const": 1
+                  }
+                }
+              }
+            },
+            {
+              "description": "An inferred value carries the words it was read from",
+              "if": {
+                "required": [
+                  "source"
+                ],
+                "properties": {
+                  "source": {
+                    "const": "inferred"
+                  }
+                }
+              },
+              "then": {
+                "required": [
+                  "words"
+                ]
+              }
+            },
+            {
+              "description": "A confirmed slot names who confirmed it and when",
+              "if": {
+                "required": [
+                  "confirmed"
+                ],
+                "properties": {
+                  "confirmed": {
+                    "const": true
+                  }
+                }
+              },
+              "then": {
+                "required": [
+                  "confirmed_by",
+                  "confirmed_at"
+                ]
+              }
+            }
+          ]
+        },
+        "team": {
+          "type": "object",
+          "properties": {
+            "value": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/member"
+              },
+              "minItems": 1,
+              "description": "What the slot holds, in this slot's own shape."
+            },
+            "confidence": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1,
+              "description": "How sure the reading is, from 0 to 1. It is the model's own number, so a value the person stated themselves (source person) is 1."
+            },
+            "source": {
+              "type": "string",
+              "enum": [
+                "inferred",
+                "person"
+              ],
+              "description": "inferred: a model read it out of what the person said. person: the person stated or picked it."
+            },
+            "confirmed": {
+              "type": "boolean",
+              "description": "The person has looked at this value and stands behind it. Only a person sets it."
+            },
+            "confirmed_by": {
+              "type": "string",
+              "minLength": 1,
+              "description": "The person who confirmed it, by their person id or name. Only a person sets it."
+            },
+            "confirmed_at": {
+              "type": "string",
+              "description": "When the person confirmed it.",
+              "format": "date-time"
+            },
+            "words": {
+              "type": "string",
+              "minLength": 1,
+              "description": "The person's own words this value was read from, quoted verbatim. An inferred value always carries them, so no reading in the profile rests on the model alone."
+            }
+          },
+          "required": [
+            "value",
+            "confidence",
+            "source"
+          ],
+          "additionalProperties": false,
+          "description": "Who would do the work, with their skills and hours a week.",
+          "allOf": [
+            {
+              "dependentRequired": {
+                "confirmed_by": [
+                  "confirmed",
+                  "confirmed_at"
+                ],
+                "confirmed_at": [
+                  "confirmed",
+                  "confirmed_by"
+                ]
+              }
+            },
+            {
+              "description": "A value the person stated is certain",
+              "if": {
+                "required": [
+                  "source"
+                ],
+                "properties": {
+                  "source": {
+                    "const": "person"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "confidence": {
+                    "const": 1
+                  }
+                }
+              }
+            },
+            {
+              "description": "An inferred value carries the words it was read from",
+              "if": {
+                "required": [
+                  "source"
+                ],
+                "properties": {
+                  "source": {
+                    "const": "inferred"
+                  }
+                }
+              },
+              "then": {
+                "required": [
+                  "words"
+                ]
+              }
+            },
+            {
+              "description": "A confirmed slot names who confirmed it and when",
+              "if": {
+                "required": [
+                  "confirmed"
+                ],
+                "properties": {
+                  "confirmed": {
+                    "const": true
+                  }
+                }
+              },
+              "then": {
+                "required": [
+                  "confirmed_by",
+                  "confirmed_at"
+                ]
+              }
+            }
+          ]
+        },
+        "practice": {
+          "type": "object",
+          "properties": {
+            "value": {
+              "type": "string",
+              "minLength": 1,
+              "description": "What the slot holds, in this slot's own shape."
+            },
+            "confidence": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1,
+              "description": "How sure the reading is, from 0 to 1. It is the model's own number, so a value the person stated themselves (source person) is 1."
+            },
+            "source": {
+              "type": "string",
+              "enum": [
+                "inferred",
+                "person"
+              ],
+              "description": "inferred: a model read it out of what the person said. person: the person stated or picked it."
+            },
+            "confirmed": {
+              "type": "boolean",
+              "description": "The person has looked at this value and stands behind it. Only a person sets it."
+            },
+            "confirmed_by": {
+              "type": "string",
+              "minLength": 1,
+              "description": "The person who confirmed it, by their person id or name. Only a person sets it."
+            },
+            "confirmed_at": {
+              "type": "string",
+              "description": "When the person confirmed it.",
+              "format": "date-time"
+            },
+            "words": {
+              "type": "string",
+              "minLength": 1,
+              "description": "The person's own words this value was read from, quoted verbatim. An inferred value always carries them, so no reading in the profile rests on the model alone."
+            }
+          },
+          "required": [
+            "value",
+            "confidence",
+            "source"
+          ],
+          "additionalProperties": false,
+          "description": "How the work would be done, across industry codes: regenerative, organic, mobile. A practices vocabulary with its certifying bodies is not built (plan item 4), so this is a plain term.",
+          "allOf": [
+            {
+              "dependentRequired": {
+                "confirmed_by": [
+                  "confirmed",
+                  "confirmed_at"
+                ],
+                "confirmed_at": [
+                  "confirmed",
+                  "confirmed_by"
+                ]
+              }
+            },
+            {
+              "description": "A value the person stated is certain",
+              "if": {
+                "required": [
+                  "source"
+                ],
+                "properties": {
+                  "source": {
+                    "const": "person"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "confidence": {
+                    "const": 1
+                  }
+                }
+              }
+            },
+            {
+              "description": "An inferred value carries the words it was read from",
+              "if": {
+                "required": [
+                  "source"
+                ],
+                "properties": {
+                  "source": {
+                    "const": "inferred"
+                  }
+                }
+              },
+              "then": {
+                "required": [
+                  "words"
+                ]
+              }
+            },
+            {
+              "description": "A confirmed slot names who confirmed it and when",
+              "if": {
+                "required": [
+                  "confirmed"
+                ],
+                "properties": {
+                  "confirmed": {
+                    "const": true
+                  }
+                }
+              },
+              "then": {
+                "required": [
+                  "confirmed_by",
+                  "confirmed_at"
+                ]
+              }
+            }
+          ]
+        },
+        "resources": {
+          "type": "object",
+          "properties": {
+            "value": {
+              "$ref": "#/$defs/resources",
+              "description": "What the slot holds, in this slot's own shape."
+            },
+            "confidence": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1,
+              "description": "How sure the reading is, from 0 to 1. It is the model's own number, so a value the person stated themselves (source person) is 1."
+            },
+            "source": {
+              "type": "string",
+              "enum": [
+                "inferred",
+                "person"
+              ],
+              "description": "inferred: a model read it out of what the person said. person: the person stated or picked it."
+            },
+            "confirmed": {
+              "type": "boolean",
+              "description": "The person has looked at this value and stands behind it. Only a person sets it."
+            },
+            "confirmed_by": {
+              "type": "string",
+              "minLength": 1,
+              "description": "The person who confirmed it, by their person id or name. Only a person sets it."
+            },
+            "confirmed_at": {
+              "type": "string",
+              "description": "When the person confirmed it.",
+              "format": "date-time"
+            },
+            "words": {
+              "type": "string",
+              "minLength": 1,
+              "description": "The person's own words this value was read from, quoted verbatim. An inferred value always carries them, so no reading in the profile rests on the model alone."
+            }
+          },
+          "required": [
+            "value",
+            "confidence",
+            "source"
+          ],
+          "additionalProperties": false,
+          "description": "What the person already has and the month they need income by.",
+          "allOf": [
+            {
+              "dependentRequired": {
+                "confirmed_by": [
+                  "confirmed",
+                  "confirmed_at"
+                ],
+                "confirmed_at": [
+                  "confirmed",
+                  "confirmed_by"
+                ]
+              }
+            },
+            {
+              "description": "A value the person stated is certain",
+              "if": {
+                "required": [
+                  "source"
+                ],
+                "properties": {
+                  "source": {
+                    "const": "person"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "confidence": {
+                    "const": 1
+                  }
+                }
+              }
+            },
+            {
+              "description": "An inferred value carries the words it was read from",
+              "if": {
+                "required": [
+                  "source"
+                ],
+                "properties": {
+                  "source": {
+                    "const": "inferred"
+                  }
+                }
+              },
+              "then": {
+                "required": [
+                  "words"
+                ]
+              }
+            },
+            {
+              "description": "A confirmed slot names who confirmed it and when",
+              "if": {
+                "required": [
+                  "confirmed"
+                ],
+                "properties": {
+                  "confirmed": {
+                    "const": true
+                  }
+                }
+              },
+              "then": {
+                "required": [
+                  "confirmed_by",
+                  "confirmed_at"
+                ]
+              }
+            }
+          ]
+        },
+        "ambition": {
+          "type": "object",
+          "properties": {
+            "value": {
+              "type": "string",
+              "enum": [
+                "hobby",
+                "survival",
+                "lifestyle",
+                "managed-growth",
+                "aggressive-growth"
+              ],
+              "description": "What the slot holds, in this slot's own shape."
+            },
+            "confidence": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1,
+              "description": "How sure the reading is, from 0 to 1. It is the model's own number, so a value the person stated themselves (source person) is 1."
+            },
+            "source": {
+              "type": "string",
+              "enum": [
+                "inferred",
+                "person"
+              ],
+              "description": "inferred: a model read it out of what the person said. person: the person stated or picked it."
+            },
+            "confirmed": {
+              "type": "boolean",
+              "description": "The person has looked at this value and stands behind it. Only a person sets it."
+            },
+            "confirmed_by": {
+              "type": "string",
+              "minLength": 1,
+              "description": "The person who confirmed it, by their person id or name. Only a person sets it."
+            },
+            "confirmed_at": {
+              "type": "string",
+              "description": "When the person confirmed it.",
+              "format": "date-time"
+            },
+            "words": {
+              "type": "string",
+              "minLength": 1,
+              "description": "The person's own words this value was read from, quoted verbatim. An inferred value always carries them, so no reading in the profile rests on the model alone."
+            }
+          },
+          "required": [
+            "value",
+            "confidence",
+            "source"
+          ],
+          "additionalProperties": false,
+          "description": "How far the business means to go. The tiers of the ambition-tier framework, as venture.json ambition holds them; it becomes the scale goal on resolve.",
+          "allOf": [
+            {
+              "dependentRequired": {
+                "confirmed_by": [
+                  "confirmed",
+                  "confirmed_at"
+                ],
+                "confirmed_at": [
+                  "confirmed",
+                  "confirmed_by"
+                ]
+              }
+            },
+            {
+              "description": "A value the person stated is certain",
+              "if": {
+                "required": [
+                  "source"
+                ],
+                "properties": {
+                  "source": {
+                    "const": "person"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "confidence": {
+                    "const": 1
+                  }
+                }
+              }
+            },
+            {
+              "description": "An inferred value carries the words it was read from",
+              "if": {
+                "required": [
+                  "source"
+                ],
+                "properties": {
+                  "source": {
+                    "const": "inferred"
+                  }
+                }
+              },
+              "then": {
+                "required": [
+                  "words"
+                ]
+              }
+            },
+            {
+              "description": "A confirmed slot names who confirmed it and when",
+              "if": {
+                "required": [
+                  "confirmed"
+                ],
+                "properties": {
+                  "confirmed": {
+                    "const": true
+                  }
+                }
+              },
+              "then": {
+                "required": [
+                  "confirmed_by",
+                  "confirmed_at"
+                ]
+              }
+            }
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "description": "The ten slots of the idea generator's asked components (EE-278). An absent slot is one nobody has filled."
+    }
+  },
+  "$defs": {
     "industry": {
       "type": "object",
-      "description": "What the business would produce, as an industry code. The same shape as venture.json industry, so resolve copies it across: NAICS at any level from two to six digits. Census publishes three sectors as a range (31-33, 44-45, 48-49), which no business records, so a person who says \"manufacturing\" narrows to a subsector.",
-      "required": ["system", "code"],
-      "additionalProperties": false,
       "properties": {
-        "system": { "const": "naics", "description": "NAICS (North American Industry Classification System), production-oriented. The codes are packages/naive/src/functions/naics.json." },
-        "code": { "type": "string", "pattern": "^\\d{2,6}$", "description": "The NAICS code, two to six digits." },
-        "label": { "type": "string", "minLength": 1, "description": "The code's title, as the person reads it." }
-      }
+        "system": {
+          "type": "string",
+          "enum": [
+            "naics"
+          ],
+          "description": "NAICS (North American Industry Classification System), production-oriented. The codes are packages/naive/src/functions/naics.json."
+        },
+        "code": {
+          "type": "string",
+          "pattern": "^\\d{2,6}$",
+          "description": "The NAICS code, two to six digits."
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The code's title, as the person reads it."
+        }
+      },
+      "required": [
+        "system",
+        "code"
+      ],
+      "additionalProperties": false,
+      "description": "What the business would produce, as an industry code. The same shape as venture.json industry, so resolve copies it across: NAICS at any level from two to six digits. Census publishes three sectors as a range (31-33, 44-45, 48-49), which no business records, so a person who says \"manufacturing\" narrows to a subsector."
     },
     "customer": {
       "type": "object",
-      "description": "Who would buy: the customer type the market record uses, and the segment in the person's own words.",
-      "required": ["type"],
-      "additionalProperties": false,
       "properties": {
-        "type": { "enum": ["business", "consumer", "government", "mixed"], "description": "The customer_type of the market record (packages/naive/src/records/market-anatomy.schema.json)." },
-        "segment": { "type": "string", "minLength": 1, "description": "Which of them, in the person's words: households, restaurants, county road crews." }
-      }
+        "type": {
+          "type": "string",
+          "enum": [
+            "business",
+            "consumer",
+            "government",
+            "mixed"
+          ],
+          "description": "The customer_type of the market record (packages/naive/src/records/market-anatomy.schema.json)."
+        },
+        "segment": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Which of them, in the person's words: households, restaurants, county road crews."
+        }
+      },
+      "required": [
+        "type"
+      ],
+      "additionalProperties": false,
+      "description": "Who would buy: the customer type the market record uses, and the segment in the person's own words."
     },
     "place": {
-      "description": "Where the business would work. Online has no place; anything else is a free label until the places reference is built, after which a label becomes a country, state, metro or county code.",
       "oneOf": [
         {
           "type": "object",
-          "required": ["kind"],
-          "additionalProperties": false,
-          "properties": { "kind": { "const": "online", "description": "The business has no place of its own: it works wherever its customers are." } }
+          "properties": {
+            "kind": {
+              "type": "string",
+              "enum": [
+                "online"
+              ],
+              "description": "The business has no place of its own: it works wherever its customers are."
+            }
+          },
+          "required": [
+            "kind"
+          ],
+          "additionalProperties": false
         },
         {
           "type": "object",
-          "required": ["kind", "label"],
-          "additionalProperties": false,
           "properties": {
-            "kind": { "const": "label", "description": "A place in the person's own words, with no code behind it yet." },
-            "label": { "type": "string", "minLength": 1, "description": "The place as the person said it: \"near Austin\", \"the Rio Grande Valley\"." }
-          }
+            "kind": {
+              "type": "string",
+              "enum": [
+                "label"
+              ],
+              "description": "A place in the person's own words, with no code behind it yet."
+            },
+            "label": {
+              "type": "string",
+              "minLength": 1,
+              "description": "The place as the person said it: \"near Austin\", \"the Rio Grande Valley\"."
+            }
+          },
+          "required": [
+            "kind",
+            "label"
+          ],
+          "additionalProperties": false
         }
-      ]
+      ],
+      "description": "Where the business would work. Online has no place; anything else is a free label until the places reference is built, after which a label becomes a country, state, metro or county code."
     },
     "member": {
       "type": "object",
-      "description": "One person who would do the work. The same two fields the business's people record keeps (skills and hours_per_week), because a confirmed team seeds it on resolve.",
-      "required": ["name"],
-      "additionalProperties": false,
       "properties": {
-        "name": { "type": "string", "minLength": 1, "description": "What the person calls them. A person of the workspace may not exist yet, so this is a name and not an id." },
-        "skills": { "type": "array", "items": { "type": "string", "minLength": 1 }, "uniqueItems": true, "description": "What they can do, in plain words. O*NET skill ids are not imported (not built)." },
-        "hours_per_week": { "type": "number", "minimum": 0, "description": "Hours a week they would give the business." }
-      }
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "description": "What the person calls them. A person of the workspace may not exist yet, so this is a name and not an id."
+        },
+        "skills": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true,
+          "description": "What they can do, in plain words. O*NET skill ids are not imported (not built)."
+        },
+        "hours_per_week": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Hours a week they would give the business."
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "additionalProperties": false,
+      "description": "One person who would do the work. The same two fields the business's people record keeps (skills and hours_per_week), because a confirmed team seeds it on resolve."
     },
     "resources": {
       "type": "object",
-      "description": "What the person already has and what they need. Every field is optional: what nobody said is absent, not zero.",
-      "additionalProperties": false,
       "properties": {
         "money_on_hand": {
           "type": "object",
-          "description": "Money the person can put in now.",
-          "required": ["amount", "currency"],
-          "additionalProperties": false,
           "properties": {
-            "amount": { "type": "number", "minimum": 0 },
-            "currency": { "type": "string", "pattern": "^[A-Z]{3}$", "description": "ISO 4217 code, such as USD." }
-          }
+            "amount": {
+              "type": "number",
+              "minimum": 0
+            },
+            "currency": {
+              "type": "string",
+              "pattern": "^[A-Z]{3}$",
+              "description": "ISO 4217 code, such as USD."
+            }
+          },
+          "required": [
+            "amount",
+            "currency"
+          ],
+          "additionalProperties": false,
+          "description": "Money the person can put in now."
         },
-        "land": { "type": "string", "minLength": 1, "description": "Land they hold, in their words: \"five acres outside Elgin\"." },
-        "equipment": { "type": "array", "items": { "type": "string", "minLength": 1 }, "uniqueItems": true, "description": "Equipment they hold, in their words." },
-        "existing_customers": { "type": "string", "minLength": 1, "description": "Who already buys from them, in their words. A business that has none says so, and a slot nobody filled is absent." },
-        "income_needed_by": { "type": "string", "pattern": "^\\d{4}-(0[1-9]|1[0-2])$", "description": "The month the business has to pay the person by, as YYYY-MM. A month and not a date, because that is how people say it." }
-      }
-    }
-  },
-  "properties": {
-    "idea": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "The founder-idea this profile belongs to: the id in people/<person-id>/ideas/<id>.json, which is also the file's own name before .profile.json." },
-    "updated": { "type": "string", "format": "date-time", "description": "When a slot last changed." },
-    "slots": {
-      "type": "object",
-      "description": "The ten slots of the idea generator's asked components (EE-278). An absent slot is one nobody has filled.",
+        "land": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Land they hold, in their words: \"five acres outside Elgin\"."
+        },
+        "equipment": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true,
+          "description": "Equipment they hold, in their words."
+        },
+        "existing_customers": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Who already buys from them, in their words. A business that has none says so, and a slot nobody filled is absent."
+        },
+        "income_needed_by": {
+          "type": "string",
+          "pattern": "^\\d{4}-(0[1-9]|1[0-2])$",
+          "description": "The month the business has to pay the person by, as YYYY-MM. A month and not a date, because that is how people say it."
+        }
+      },
       "additionalProperties": false,
-      "properties": {
-        "industry": { "description": "What the business would produce, as a NAICS code.", "allOf": [{ "$ref": "#/$defs/slot" }, { "properties": { "value": { "$ref": "#/$defs/industry" } } }] },
-        "offering": { "description": "What it would sell, in plain words. NAPCS codes are not built (plan item 2).", "allOf": [{ "$ref": "#/$defs/slot" }, { "properties": { "value": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "type": "string", "minLength": 1 } } } }] },
-        "customer": { "description": "Who would buy it.", "allOf": [{ "$ref": "#/$defs/slot" }, { "properties": { "value": { "$ref": "#/$defs/customer" } } }] },
-        "problem": { "description": "The problem it would solve, in the person's words. It becomes foundation/problem.json as a hypothesis on resolve, never as a finding.", "allOf": [{ "$ref": "#/$defs/slot" }, { "properties": { "value": { "type": "string", "minLength": 1 } } }] },
-        "revenue": { "description": "How it would make money, in the person's words. The same words become the product card's revenue_description on resolve; the St. Gallen business model blocks are matched later (EE-268).", "allOf": [{ "$ref": "#/$defs/slot" }, { "properties": { "value": { "type": "string", "minLength": 1 } } }] },
-        "place": { "description": "Where it would work.", "allOf": [{ "$ref": "#/$defs/slot" }, { "properties": { "value": { "$ref": "#/$defs/place" } } }] },
-        "team": { "description": "Who would do the work, with their skills and hours a week.", "allOf": [{ "$ref": "#/$defs/slot" }, { "properties": { "value": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/member" } } } }] },
-        "practice": { "description": "How the work would be done, across industry codes: regenerative, organic, mobile. A practices vocabulary with its certifying bodies is not built (plan item 4), so this is a plain term.", "allOf": [{ "$ref": "#/$defs/slot" }, { "properties": { "value": { "type": "string", "minLength": 1 } } }] },
-        "resources": { "description": "What the person already has and the month they need income by.", "allOf": [{ "$ref": "#/$defs/slot" }, { "properties": { "value": { "$ref": "#/$defs/resources" } } }] },
-        "ambition": { "description": "How far the business means to go. The tiers of the ambition-tier framework, as venture.json ambition holds them; it becomes the scale goal on resolve.", "allOf": [{ "$ref": "#/$defs/slot" }, { "properties": { "value": { "enum": ["hobby", "survival", "lifestyle", "managed-growth", "aggressive-growth"] } } }] }
-      }
+      "description": "What the person already has and what they need. Every field is optional: what nobody said is absent, not zero."
     }
   }
 }

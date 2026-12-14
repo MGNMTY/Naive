@@ -16,124 +16,9 @@
     "hash"
   ],
   "additionalProperties": false,
-  "allOf": [
-    {
-      "if": {
-        "properties": {
-          "kind": {
-            "const": "experiment"
-          }
-        }
-      },
-      "then": {
-        "required": [
-          "base",
-          "verdict"
-        ],
-        "not": {
-          "anyOf": [
-            {
-              "required": [
-                "result"
-              ]
-            },
-            {
-              "required": [
-                "over_holdout"
-              ]
-            }
-          ]
-        }
-      }
-    },
-    {
-      "if": {
-        "properties": {
-          "kind": {
-            "const": "holdout"
-          }
-        }
-      },
-      "then": {
-        "required": [
-          "result",
-          "over_holdout"
-        ],
-        "properties": {
-          "actor": {
-            "properties": {
-              "kind": {
-                "const": "person"
-              }
-            }
-          }
-        },
-        "not": {
-          "anyOf": [
-            {
-              "required": [
-                "verdict"
-              ]
-            },
-            {
-              "required": [
-                "dev"
-              ]
-            },
-            {
-              "required": [
-                "training"
-              ]
-            }
-          ]
-        }
-      }
-    },
-    {
-      "if": {
-        "required": [
-          "verdict"
-        ],
-        "properties": {
-          "verdict": {
-            "enum": [
-              "keep",
-              "discard"
-            ]
-          }
-        }
-      },
-      "then": {
-        "required": [
-          "dev"
-        ]
-      }
-    },
-    {
-      "if": {
-        "required": [
-          "verdict"
-        ],
-        "properties": {
-          "verdict": {
-            "const": "fail"
-          }
-        }
-      },
-      "then": {
-        "required": [
-          "reason"
-        ],
-        "not": {
-          "required": [
-            "dev"
-          ]
-        }
-      }
-    }
-  ],
   "properties": {
     "kind": {
+      "type": "string",
       "enum": [
         "experiment",
         "holdout"
@@ -145,31 +30,32 @@
       "minLength": 1
     },
     "at": {
-      "$ref": "eval-plan.schema.json#/$defs/time"
+      "$ref": "#/$defs/time"
     },
     "pattern": {
-      "$ref": "eval-plan.schema.json#/$defs/pattern"
+      "$ref": "#/$defs/pattern"
     },
     "plan": {
-      "$ref": "eval-plan.schema.json#/$defs/sha",
+      "$ref": "#/$defs/sha",
       "description": "The sha of the eval plan in force"
     },
     "candidate": {
-      "$ref": "eval-plan.schema.json#/$defs/sha",
+      "$ref": "#/$defs/sha",
       "description": "sha256 of the candidate recipe's source, which the blob store keeps under that hash (packages/naive/src/core/blobs.ts). On a holdout line, the tip that was checked"
     },
     "base": {
-      "description": "The tip the candidate was edited from, or null for a recipe's first write. A write whose base is not the tip is refused before it is scored and logs no line",
       "anyOf": [
         {
-          "$ref": "eval-plan.schema.json#/$defs/sha"
+          "$ref": "#/$defs/sha"
         },
         {
           "type": "null"
         }
-      ]
+      ],
+      "description": "The tip the candidate was edited from, or null for a recipe's first write. A write whose base is not the tip is refused before it is scored and logs no line"
     },
     "verdict": {
+      "type": "string",
       "enum": [
         "keep",
         "discard",
@@ -178,6 +64,7 @@
       "description": "keep: beats the tip on dev by the margin, or is strictly smaller and no worse; it becomes the tip as a held draft. discard: refused with this verdict. fail: lint, a throw, a timeout or invalid output on training or dev; not counted against the budget"
     },
     "kept_as": {
+      "type": "string",
       "enum": [
         "better",
         "smaller"
@@ -186,15 +73,6 @@
     },
     "dev": {
       "type": "object",
-      "required": [
-        "score",
-        "stderr",
-        "tip_score",
-        "margin",
-        "rows"
-      ],
-      "additionalProperties": false,
-      "description": "The one aggregate dev gives per experiment, scored against the tip on paired rows",
       "properties": {
         "score": {
           "type": "number",
@@ -207,11 +85,15 @@
           "description": "The standard error of the paired difference, from the block bootstrap seeded by the plan's sha"
         },
         "tip_score": {
-          "type": [
-            "number",
-            "null"
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
           ],
-          "minimum": 0,
           "description": "The tip's settled loss on the same rows, or null for a recipe's first write"
         },
         "margin": {
@@ -222,18 +104,22 @@
         "rows": {
           "type": "integer",
           "minimum": 1,
+          "maximum": 9007199254740991,
           "description": "The (record, as-of point) rows scored"
         }
-      }
-    },
-    "training": {
-      "type": "object",
+      },
       "required": [
         "score",
+        "stderr",
+        "tip_score",
+        "margin",
         "rows"
       ],
       "additionalProperties": false,
-      "description": "The training run's settled loss. Its per-row losses are shown by naive recipes check, never logged here",
+      "description": "The one aggregate dev gives per experiment, scored against the tip on paired rows"
+    },
+    "training": {
+      "type": "object",
       "properties": {
         "score": {
           "type": "number",
@@ -241,11 +127,19 @@
         },
         "rows": {
           "type": "integer",
-          "minimum": 1
+          "minimum": 1,
+          "maximum": 9007199254740991
         }
-      }
+      },
+      "required": [
+        "score",
+        "rows"
+      ],
+      "additionalProperties": false,
+      "description": "The training run's settled loss. Its per-row losses are shown by naive recipes check, never logged here"
     },
     "result": {
+      "type": "string",
       "enum": [
         "pass",
         "fail"
@@ -277,6 +171,7 @@
     "seq": {
       "type": "integer",
       "minimum": 1,
+      "maximum": 9007199254740991,
       "description": "This line's place on the venture's one timeline (EE-300). Absent on a line written before the counter."
     },
     "timeline_key": {
@@ -291,17 +186,159 @@
       "$ref": "#/$defs/hash"
     }
   },
+  "allOf": [
+    {
+      "description": "An experiment line has a base and a verdict, and no holdout result",
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "experiment"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "base",
+          "verdict"
+        ],
+        "not": {
+          "anyOf": [
+            {
+              "required": [
+                "result"
+              ]
+            },
+            {
+              "required": [
+                "over_holdout"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "description": "A holdout line has a result, and no verdict or score",
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "holdout"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "result",
+          "over_holdout"
+        ],
+        "not": {
+          "anyOf": [
+            {
+              "required": [
+                "verdict"
+              ]
+            },
+            {
+              "required": [
+                "dev"
+              ]
+            },
+            {
+              "required": [
+                "training"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "description": "A holdout line is a person's",
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "holdout"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "actor": {
+            "properties": {
+              "kind": {
+                "const": "person"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "description": "A scored verdict carries its dev score",
+      "if": {
+        "required": [
+          "verdict"
+        ],
+        "properties": {
+          "verdict": {
+            "enum": [
+              "keep",
+              "discard"
+            ]
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "dev"
+        ]
+      }
+    },
+    {
+      "description": "A fail says why and carries no dev score",
+      "if": {
+        "required": [
+          "verdict"
+        ],
+        "properties": {
+          "verdict": {
+            "const": "fail"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "reason"
+        ],
+        "not": {
+          "required": [
+            "dev"
+          ]
+        }
+      }
+    }
+  ],
   "$defs": {
+    "time": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]+)?Z$",
+      "description": "A UTC timestamp"
+    },
+    "pattern": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]*(\\/([a-z0-9][a-z0-9-]*|\\[id\\]))*$",
+      "description": "The projected route pattern the recipe makes, as its file path without .recipe.ts: competitors/[id]/signals, market/rounds"
+    },
+    "sha": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$",
+      "description": "A sha256 in lowercase hex"
+    },
     "agent": {
       "type": "object",
-      "required": [
-        "kind",
-        "via"
-      ],
-      "additionalProperties": false,
-      "description": "Who acted, shaped as a provenance line's agent (provenance-entry.schema.json)",
       "properties": {
         "kind": {
+          "type": "string",
           "enum": [
             "person",
             "agent",
@@ -330,6 +367,7 @@
           "description": "The agent harness, such as Claude Code or Cursor, as it named itself"
         },
         "via": {
+          "type": "string",
           "enum": [
             "cli",
             "mcp",
@@ -340,27 +378,32 @@
           "description": "The interface the write came through"
         }
       },
-      "if": {
-        "required": [
-          "account"
-        ]
-      },
-      "then": {
-        "properties": {
-          "kind": {
-            "const": "person"
+      "required": [
+        "kind",
+        "via"
+      ],
+      "additionalProperties": false,
+      "description": "Who acted, shaped as a provenance line's agent (provenance-entry.schema.json)",
+      "allOf": [
+        {
+          "description": "An account is a person's",
+          "if": {
+            "required": [
+              "account"
+            ]
+          },
+          "then": {
+            "properties": {
+              "kind": {
+                "const": "person"
+              }
+            }
           }
         }
-      }
+      ]
     },
     "span": {
       "type": "object",
-      "required": [
-        "trace_id",
-        "span_id"
-      ],
-      "additionalProperties": false,
-      "description": "The trace span the write was made inside (traces/<session>.jsonl), so what changed points to the agent step that changed it",
       "properties": {
         "trace_id": {
           "type": "string"
@@ -372,7 +415,13 @@
           "type": "string",
           "description": "The trace file's session, when it differs from the trace id"
         }
-      }
+      },
+      "required": [
+        "trace_id",
+        "span_id"
+      ],
+      "additionalProperties": false,
+      "description": "The trace span the write was made inside (traces/<session>.jsonl), so what changed points to the agent step that changed it"
     },
     "prev": {
       "type": "string",

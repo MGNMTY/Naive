@@ -70,6 +70,7 @@ owns the work re-routes what is not its own, and the owner of an entry may chang
 | `F-obsidian` | The Obsidian mirror: reading back an edit to a record note, and the one wording of a `Source:` line |
 | `F-code-runner` | The code-step runner, so a workflow step of engine `code` runs code instead of going to an agent |
 | `F-lean` | The Lean models still owed for a lifecycle that has none |
+| `M2` | Record types as Effect Schema modules: the record types whose JSON Schema is still written by hand, each converted to a module in `packages/naive/src/records/modules/` with its schema generated (master design section 13) |
 | `F-operator-console` | The operator console, paused on 2026-05-14 and not restarted |
 
 Two workstreams of the program own no line here, because their debt is counted by another ledger: `V2`, the process

@@ -1,0 +1,43 @@
+{
+ "schema": "reception.schema.json",
+ "oracle": "the hand-written reception.schema.json at git c45ceaf, read by packages/naive/src/records/validate.ts",
+ "examples": [
+  {
+   "record": "competitors/acme-robotics/signals.json",
+   "recipe": "95394745f5433dd136a3deb9f3816fe6af9925ff4f5fae663c953bdce8aa93bc",
+   "as_of": "2026-11-06T12:00:00Z",
+   "receptions": [
+    {
+     "signal": "3a50ad6dfb3a46b0f160cc36",
+     "kind": "salient",
+     "fields": [
+      "funding",
+      "first_seen",
+      "last_seen",
+      "p_raise_90d"
+     ],
+     "time": "2026-11-05",
+     "observed": "2026-11-06T09:30:00Z",
+     "withdrawn_at": null,
+     "factors": {
+      "lag": 120600,
+      "age": 9000,
+      "producer_confirmed": null,
+      "producer_withdrawn": null,
+      "uptake": null
+     }
+    }
+   ]
+  }
+ ],
+ "literals": [
+  "noise",
+  "salient",
+  "helpful",
+  "inert",
+  "harmful"
+ ],
+ "cases": 464,
+ "sha256": "f67287121f29fbdc89066082778c883abc8c96b1d34e42965e90a2206bd3b544",
+ "verdicts": "10000000000000000000000000000000000000000000000000001000000000000000000000000000000100000010000000000000000000000000000000000000000000000000000000000000100010000000000000010000001011111000000000011111101111100000000001111110111110000000000111111011111000000000011111000001100000000000000000000010000000000000000100001000000000000000000000000000000000000000000001111110000000000000000011111000000000010000001110000000000001000000111000000000000100000011100000000000"
+}

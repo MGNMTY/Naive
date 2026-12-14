@@ -114,6 +114,13 @@ for (const [folder, scripts] of dataChecks) {
   for (const step of steps) if (scripts.includes(step[2][0]) && step[2].length === 1) add(step);
 }
 
+// The record type modules: the generator names only the modules' index, and a generated schema is a data file, so a
+// change to a module, the generator, the oracle or any schema runs the generator's --check and the regression test.
+const recordModules = ["packages/naive/src/records/modules", "scripts/record-modules.ts", "scripts/record-modules-test.ts", "scripts/fixtures/record-modules"];
+if (changed.some((f) => under(f, ...recordModules) || /^packages\/naive\/src\/records\/[^/]+\.schema\.json$/.test(f))) {
+  for (const step of [...cheap, ...steps]) if (/^scripts\/record-modules(-test)?\.ts$/.test(step[2][0] ?? "")) add(step);
+}
+
 // The docs claims check, when a Markdown file changed.
 if (changed.some((f) => /\.mdx?$/.test(f))) add(["docs claim only what is built (check-docs-claims.ts)", "node", ["packages/naive/src/checks/check-docs-claims.ts"]]);
 
