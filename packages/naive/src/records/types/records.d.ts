@@ -590,6 +590,8 @@ export type AudienceCatalog = {
     needs: string;
     /** How far words written for this audience may travel. public may be published. confidential stays with that reader. team stays inside the business. */
     max_visibility: "public" | "confidential" | "team";
+    /** The highest field visibility level a document rendered for this audience may show (packages/naive/src/engine/visibility.ts). A field above it is withheld. public shows public fields only, partner adds fields a person set as partner, internal adds every internal field. confidential is never a clearance: only a record's access list grants it. */
+    clearance: "public" | "partner" | "internal";
     /** The function in packages/naive/src/functions/departments.json that answers for this reader, or null when no one function does. */
     function: string | null;
     /** Reference ids for why this audience is one the vocabulary names. */

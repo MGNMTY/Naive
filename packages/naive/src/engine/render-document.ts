@@ -1,10 +1,13 @@
 // naive render (EE-218): write a document's reading copy from the records the catalog says it is made of, and say
 // what to do for every other format.
 //
-//   node packages/naive/src/engine/render-document.ts <venture dir> [<document kind>] [--format md|pdf|docx|pptx|html|site] [--json]
+//   node packages/naive/src/engine/render-document.ts <venture dir> [<document kind>] [--format md|pdf|docx|pptx|html|site] [--audience <id>] [--json]
 //
 //   naive render                     the catalog: every kind, its formats, the rung it climbs to and why
 //   naive render one-pager           writes artifacts/one-pager-reading-copy.md and its artifact record
+//   naive render one-pager --audience investor
+//                                    writes artifacts/one-pager-reading-copy-for-investor.md: every field above the
+//                                    investor's clearance (audiences.json) shows "Withheld for Investor"
 //   naive render one-pager --format pdf
 //                                    does not render: prints what the harness must do, because the heavy format
 //                                    renderers are the harness's (its adapter names the skill), not Naive's
@@ -18,17 +21,19 @@
 // the agent's work; approving is a person's, through the gate, and this command never approves.
 
 import { createHash } from "node:crypto";
+import { join } from "node:path";
 import { Effect } from "effect";
 import { Refused } from "../core/effect/errors.ts";
 import { readJson, VentureFs } from "../core/effect/fs.ts";
 import { runMain } from "../core/effect/run.ts";
 import { ventureFile } from "../core/venture-paths.ts";
-import { artifactPath, catalog, climbTo, kind, outputPath, prerequisites, rung, format as formatOf, renderMarkdown, type Requires } from "./documents.ts";
+import { AUDIENCES, artifactPath, catalog, climbTo, kind, outputPath, prerequisites, rung, format as formatOf, renderMarkdown, type Requires } from "./documents.ts";
+import { confidentialIn, fieldVisibility, personIn, type Level, type SidecarField } from "./visibility.ts";
 import { passagePath, readsOf } from "./document-sources.ts";
 import { decisionFiles } from "./decisions.ts";
 import { gatherFacts, judge, requirementsIn } from "./prerequisites.ts";
 import { readDataModel, venturePaths } from "../records/index.ts";
-import type { Artifact, DocumentCatalog } from "../records/types/records.d.ts";
+import type { Artifact, AudienceCatalog, DocumentCatalog } from "../records/types/records.d.ts";
 import { writeRecordEffect, programWriter } from "../store/record-write.ts";
 import { nowIso } from "../platform/clock.ts";
 
@@ -36,6 +41,34 @@ import { nowIso } from "../platform/clock.ts";
 export type Rendered = { kind: string; rung: string; format: string; output?: string; record?: string; instructions: string[] };
 
 const sha = (text: string) => createHash("sha256").update(text).digest("hex");
+const repo = new URL("../../../..", import.meta.url).pathname;
+
+/**
+ * The level of each field of the records a render cites, from their visibility sidecars and people/people.json
+ * (visibility.ts's rules: a level a person did not set reads as internal). A record confidential as a whole gives
+ * confidential for every field. A record that is not JSON has no sidecar and its fields are internal.
+ */
+const levelsOf = Effect.fnUntraced(function* (venture: string, records: readonly { path: string; body: unknown }[]) {
+  const fs = yield* VentureFs;
+  const optional = Effect.fnUntraced(function* (rel: string) {
+    const file = ventureFile(venture, rel);
+    return (yield* fs.exists(file)) ? yield* readJson(file) : null;
+  });
+  const people = yield* optional("people/people.json");
+  const sides = new Map<string, unknown>();
+  const bodies = new Map<string, unknown>();
+  for (const { path, body } of records) {
+    if (!path.endsWith(".json") || sides.has(path)) continue;
+    bodies.set(path, body);
+    sides.set(path, yield* optional(path.replace(/\.json$/, ".visibility.json")));
+  }
+  return (path: string, field: string): Level => {
+    const side = sides.get(path);
+    if (confidentialIn(side)) return "confidential";
+    const fields = (side as { fields?: Record<string, SidecarField> } | null)?.fields ?? {};
+    return fieldVisibility(Object.hasOwn(fields, field) ? fields[field] : undefined, field, () => bodies.get(path), (id) => personIn(people, id)).visibility;
+  };
+});
 
 /** Party names for an artifact's readers, and the paths to write back. Missing parties keep the id. */
 const readerNames = Effect.fnUntraced(function* (venture: string, artifact: string) {
@@ -122,11 +155,22 @@ const unmet = Effect.fnUntraced(function* (venture: string, kindId: string, belo
   return out;
 });
 
-/** The catalog's kind, format and rung for one render, or a refusal with what stands in the way, the ladder included. */
-const plan = Effect.fnUntraced(function* (venture: string, kindId: string, want: string) {
+type Audience = Pick<AudienceCatalog["audiences"][number], "id" | "title" | "clearance">;
+
+/** The catalog's kind, format, rung and audience for one render, or a refusal with what stands in the way, the ladder included. */
+const plan = Effect.fnUntraced(function* (venture: string, kindId: string, want: string, audienceId?: string) {
   const c: DocumentCatalog = catalog();
   const k = kind(c, kindId);
   if (!k) return yield* Effect.fail(new Refused({ rule: "unknown-document-kind", message: `no document kind ${kindId}`, hint: `the catalog has ${c.kinds.map((x) => x.id).join(", ")}; a new kind is a pull request against packages/naive/src/functions/documents.json` }));
+  // A copy for one audience: an id from the audience catalog that this kind is written for.
+  let audience: Audience | undefined;
+  if (audienceId !== undefined) {
+    const known = ((yield* readJson(join(repo, AUDIENCES))) as AudienceCatalog).audiences;
+    const a = known.find((x) => x.id === audienceId);
+    if (!a) return yield* Effect.fail(new Refused({ rule: "unknown-audience", message: `no audience ${audienceId}.`, hint: `The audiences are ${known.map((x) => x.id).join(", ")} (${AUDIENCES}).` }));
+    if (!k.audience.some((x) => x === a.id)) return yield* Effect.fail(new Refused({ rule: "audience-not-for-kind", message: `${k.title} is not written for ${a.id}.`, hint: `It is written for ${k.audience.join(", ")}.` }));
+    audience = { id: a.id, title: a.title, clearance: a.clearance };
+  }
   if (!k.formats.includes(want as Artifact["format"] & string)) return yield* Effect.fail(new Refused({ rule: "format-not-for-kind", message: `${k.title} is not made as ${want}`, hint: `It is made as ${k.formats.join(", ")} only, because ${k.why_format.charAt(0).toLowerCase()}${k.why_format.slice(1)}` }));
   const f = formatOf(c, want);
   const r = f ? rung(c, f.rung) : null;
@@ -137,18 +181,24 @@ const plan = Effect.fnUntraced(function* (venture: string, kindId: string, want:
   const below = climbTo(c, r.id).at(-2);
   const blocked = yield* unmet(venture, k.id, below ? artifactPath(k.id, below.id) : null, prerequisites(c, k.id, r.id));
   if (blocked.length) return yield* Effect.fail(new Refused({ rule: "ladder-order", message: `${k.title} cannot be built as ${want} yet: ${blocked.join("; ")}`, hint: `${c.ladder.note} Render the rung below first with naive render ${k.id}.` }));
-  return { c, k, f, r };
+  return { c, k, f, r, audience };
 });
 
 /** The reading copy's bytes and every record they cite, read once, so the document cites exactly those bytes. Writes nothing. */
-const readingCopy = Effect.fnUntraced(function* (venture: string, c: DocumentCatalog, k: DocumentCatalog["kinds"][number], at: string, readers: readonly string[] | undefined) {
+const readingCopy = Effect.fnUntraced(function* (venture: string, c: DocumentCatalog, k: DocumentCatalog["kinds"][number], at: string, readers: readonly string[] | undefined, audience?: Audience) {
   const fs = yield* VentureFs;
   const found = new Map<string, { path: string; body: unknown }[]>();
   for (const s of k.sections) if (s.from !== undefined && !found.has(s.from)) found.set(s.from, yield* readSection(venture, s.from));
   // The document's own passages (EE-282): the written sections and the holes a person filled, read when any section is one.
   if (k.sections.some((s) => s.write !== undefined || s.hole !== undefined)) found.set(passagePath(k.id), yield* readSection(venture, passagePath(k.id)));
   const profile = (yield* fs.exists(ventureFile(venture, "venture.json"))) ? (yield* readJson(ventureFile(venture, "venture.json"))) as { name?: unknown } : {};
-  const md = renderMarkdown(c, k.id, (from) => found.get(from) ?? [], { at, ...(typeof profile.name === "string" ? { business: profile.name } : {}), ...(readers?.length ? { readers } : {}) });
+  const levelOf = audience ? yield* levelsOf(venture, [...found.values()].flat()) : null;
+  const md = renderMarkdown(c, k.id, (from) => found.get(from) ?? [], {
+    at,
+    ...(typeof profile.name === "string" ? { business: profile.name } : {}),
+    ...(readers?.length ? { readers } : {}),
+    ...(audience && levelOf ? { audience: { title: audience.title, clearance: audience.clearance, levelOf } } : {}),
+  });
   const cited = new Map([...found.values()].flat().map((s) => [s.path, s.body] as const));
   return { md, cited };
 });
@@ -158,36 +208,37 @@ const readingCopy = Effect.fnUntraced(function* (venture: string, c: DocumentCat
  * date and the reader names given, so the same records give the same bytes. Writes nothing: naive disclose keeps the
  * bytes in the blob store and compares a later render with them (EE-334).
  */
-export const compose = Effect.fn("compose")(function* (venture: string, kindId: string, { at, readers }: { at: string; readers?: readonly string[] }) {
-  const { c, k } = yield* plan(venture, kindId, "md");
-  return { kind: k.id, ...(yield* readingCopy(venture, c, k, at, readers)) };
+export const compose = Effect.fn("compose")(function* (venture: string, kindId: string, { at, readers, audience: audienceId }: { at: string; readers?: readonly string[]; audience?: string }) {
+  const { c, k, audience } = yield* plan(venture, kindId, "md", audienceId);
+  return { kind: k.id, ...(yield* readingCopy(venture, c, k, at, readers, audience)) };
 });
 
 /** Renders one document kind in one format, or refuses with what stands in the way. */
-export const render = Effect.fn("render")(function* (venture: string, kindId: string, want: string, { now = nowIso() }: { now?: string } = {}) {
-  const { c, k, f, r } = yield* plan(venture, kindId, want);
+export const render = Effect.fn("render")(function* (venture: string, kindId: string, want: string, { now = nowIso(), audience: audienceId }: { now?: string; audience?: string } = {}) {
+  const { c, k, f, r, audience } = yield* plan(venture, kindId, want, audienceId);
 
   // Only the reading copy is rendered here. Every other format is the harness's, so this prints its instructions.
   if (f.renderer !== "naive")
     return { kind: k.id, rung: r.id, format: want, instructions: [
       `${k.title} as ${f.name} is the harness's to render, not Naive's: ${f.why}`,
-      `Read the approved reading copy at ${outputPath(k.id, climbTo(c, r.id).at(-2)?.id ?? "reading-copy", "md")} and build the ${want} from it, changing no fact.`,
+      `Read the approved reading copy at ${outputPath(k.id, climbTo(c, r.id).at(-2)?.id ?? "reading-copy", "md", audience?.id)} and build the ${want} from it, changing no fact.`,
       f.renderer === "site-build" ? "Publishing is naive publish, under the gate a person approves (EE-025)." : "Your harness adapter names the skill for this format in its artifacts list; use it and nothing heavier.",
       `Style it from the venture's own brand, using only these fields: ${styleLine(k.style)}. A field the venture has not written is a hole to raise, never a style to invent.`,
       `Then give it to a person. Only a person approves a rung (${r.approved_by}).`,
     ] } satisfies Rendered;
 
-  const prior = yield* readerNames(venture, artifactPath(k.id, r.id));
-  const { md, cited } = yield* readingCopy(venture, c, k, now, prior?.names);
+  const file = artifactPath(k.id, r.id, audience?.id);
+  const prior = yield* readerNames(venture, file);
+  const { md, cited } = yield* readingCopy(venture, c, k, now, prior?.names, audience);
 
-  const out = outputPath(k.id, r.id, "md");
+  const out = outputPath(k.id, r.id, "md", audience?.id);
   const agent = programWriter("naive-render");
   yield* writeRecordEffect(venture, out, md, { agent, note: `naive render ${k.id}: the ${r.id}` });
   const record: Artifact = {
-    id: `${k.id}-${r.id}`,
+    id: `${k.id}-${r.id}${audience ? `-for-${audience.id}` : ""}`,
     kind: k.artifact_kind,
     title: k.title,
-    audience: k.audience,
+    audience: audience ? [audience.id] : k.audience,
     ...(prior ? { readers: prior.paths } : {}),
     document_kind: k.id,
     format: "md",
@@ -197,10 +248,9 @@ export const render = Effect.fn("render")(function* (venture: string, kindId: st
       : [{ record: "venture.json" }],
     output: { path: out, sha256: sha(md) },
   };
-  const file = artifactPath(k.id, r.id);
   yield* writeRecordEffect(venture, file, record, { agent, derived_from: [...cited.keys()], note: `naive render ${k.id}: the artifact record of the ${r.id}` });
   return { kind: k.id, rung: r.id, format: want, output: out, record: file, instructions: [
-    `Wrote ${out}, the reading copy, and ${file}, the artifact record naming every record it cites.`,
+    `Wrote ${out}, the reading copy${audience ? ` for ${audience.title}, every field above ${audience.clearance} withheld` : ""}, and ${file}, the artifact record naming every record it cites.`,
     "Read it end to end, then approve it as a person. No rung above it is built until you have.",
   ] } satisfies Rendered;
 });
@@ -220,11 +270,11 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const args = process.argv.slice(2);
   const json = args.includes("--json");
   const flag = (n: string) => { const i = args.indexOf(`--${n}`); return i >= 0 ? args[i + 1] : undefined; };
-  const plain = args.filter((a, i) => !a.startsWith("--") && !["--format"].includes(args[i - 1] ?? ""));
+  const plain = args.filter((a, i) => !a.startsWith("--") && !["--format", "--audience"].includes(args[i - 1] ?? ""));
   const [venture, kindId] = plain;
-  if (!venture) { console.error("usage: node packages/naive/src/engine/render-document.ts <venture dir> [<document kind>] [--format md] [--json]"); process.exitCode = 2; }
+  if (!venture) { console.error("usage: node packages/naive/src/engine/render-document.ts <venture dir> [<document kind>] [--format md] [--audience <id>] [--json]"); process.exitCode = 2; }
   else if (!kindId) { const lines = list(); console.log(json ? JSON.stringify({ catalog: catalog() }, null, 2) : lines.join("\n")); }
-  else await runMain(Effect.map(render(venture, kindId, flag("format") ?? "md"), (r) => {
+  else await runMain(Effect.map(render(venture, kindId, flag("format") ?? "md", flag("audience") === undefined ? {} : { audience: flag("audience") }), (r) => {
     if (json) console.log(JSON.stringify(r, null, 2));
     else for (const line of r.instructions) console.log(line);
   }));

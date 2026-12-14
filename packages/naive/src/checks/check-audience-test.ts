@@ -11,7 +11,7 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { draft } from "../engine/generators/audiences.ts";
 import type { AudienceCatalog } from "../records/types/records.d.ts";
-import { CATALOG, DATA_MODEL, DEPARTMENTS, DOCUMENTS, ENUM_SCHEMA, LAYERS } from "./check-audience.ts";
+import { CATALOG, catalogErrors, DATA_MODEL, DEPARTMENTS, DOCUMENTS, ENUM_SCHEMA, LAYERS } from "./check-audience.ts";
 
 const repo = new URL("../../../../", import.meta.url).pathname;
 const CHECK = join(repo, "packages/naive/src/checks/check-audience.ts");
@@ -74,6 +74,15 @@ fails("a catalog id the enum file does not list", (_cat, enumSchema) => { enumSc
 fails("an enum value the catalog does not list", (cat) => { cat.audiences = cat.audiences.filter((a) => a.id !== "public"); }, /audience public is in the audience enum and not in the catalog/);
 fails("an audience listed twice", (cat) => { cat.audiences.push(structuredClone(audience(cat, "founder"))); }, /audience founder is listed twice/);
 fails("a function that is not a department", (cat) => { audience(cat, "employee").function = "payroll"; }, /function payroll is not a departments\.json id/);
+fails("an audience with no clearance", (cat) => { delete (audience(cat, "investor") as { clearance?: string }).clearance; }, /clearance/);
+fails("an audience cleared to confidential: only a record's access list grants it", (cat) => { (audience(cat, "board") as { clearance: string }).clearance = "confidential"; }, /clearance/);
+{
+  // The rule itself, past the schema: the clearance is one of visibility.ts's clearances, so the two cannot drift.
+  const cat = structuredClone(original);
+  (audience(cat, "lender") as { clearance: string }).clearance = "secret";
+  const errs = catalogErrors(cat, { enumIds: new Set(cat.audiences.map((a) => a.id)), functions: new Set(cat.audiences.flatMap((a) => (a.function ? [a.function] : []))), references: new Set(cat.audiences.flatMap((a) => a.sources)) });
+  t("catalogErrors names a clearance outside public, partner and internal", errs.length === 1 && /audience lender: clearance secret is not one of public, partner, internal/.test(errs[0]), errs);
+}
 fails("a source that is not a reference id", (cat) => { audience(cat, "founder").sources = ["not-a-reference"]; }, /source not-a-reference is not a reference id/);
 
 const VENTURE_SCHEMA = "packages/naive/src/records/venture.schema.json";

@@ -14,7 +14,7 @@
       "description": "The audiences, in the order the catalog lists them. The check compares this set with audience.schema.json and ignores the order.",
       "items": {
         "type": "object",
-        "required": ["id", "title", "needs", "max_visibility", "function", "sources"],
+        "required": ["id", "title", "needs", "max_visibility", "clearance", "function", "sources"],
         "additionalProperties": false,
         "properties": {
           "id": { "$ref": "audience.schema.json" },
@@ -23,6 +23,10 @@
           "max_visibility": {
             "enum": ["public", "confidential", "team"],
             "description": "How far words written for this audience may travel. public may be published. confidential stays with that reader. team stays inside the business."
+          },
+          "clearance": {
+            "enum": ["public", "partner", "internal"],
+            "description": "The highest field visibility level a document rendered for this audience may show (packages/naive/src/engine/visibility.ts). A field above it is withheld. public shows public fields only, partner adds fields a person set as partner, internal adds every internal field. confidential is never a clearance: only a record's access list grants it."
           },
           "function": {
             "type": ["string", "null"],

@@ -39,7 +39,7 @@
 //   mentura decisions --venture <id> [--why <decision>] [--json]
 //                                                   the ranked decisions; --why prints one decision's reasons and citations
 //                                                   a new --answer on a decided decision makes its next version; --rollback restores one
-//   mentura visibility <record> [<field>] --venture <id> [--public --by <name> | --propose]   field visibility; a person approves public
+//   mentura visibility <record> [<field>] --venture <id> [--public|--partner --by <name> | --propose [--partner]]   field visibility; a person approves public or partner
 //   mentura merge <decision> --venture <id> --by <name> | --role <role> [--confirm <decision>]
 //   mentura index --venture <id> [--since <iso>] [--rebuild]   update the live decision index from provenance
 //   mentura impact <decision> --venture <id>       rebuild a merged decision's impact map across the functions
@@ -110,7 +110,7 @@ import { impact } from "../../engine/impact.ts";
 import { pick as pickDraft, settle as settleDraft } from "../../engine/gate-drafts.ts";
 import { asRouted, findVenture } from "./find-venture.ts";
 import { isVentureDir, ventureFile } from "../../core/venture-paths.ts";
-import { setPublic, visibilityOf } from "../../engine/visibility.ts";
+import { setLevel, visibilityOf } from "../../engine/visibility.ts";
 import type { StrategicFoundation } from "../../records/types/records.d.ts";
 import { blockingStdio } from "../../core/stdio.ts";
 
@@ -306,20 +306,22 @@ if (cmd === "accept") {
 
 if (cmd === "visibility") {
   // Field visibility (publishing gate): each field's level, or a person approves one as public, pinning
-  // its wording by sha256. An agent may only propose (--propose); the field stays as it was.
+  // its wording by sha256, or as partner (readable by an outside party cleared for partner, never published).
+  // An agent may only propose (--propose, public unless --partner); the field stays as it was.
   const venture = opt("venture"), rel = action;
   const dir = venture && ventureDir(venture, workspace);
   if (!dir || !rel) usage();
   const file = rel.endsWith(".json") ? rel : `${rel}.json`;
   const field = positional[2];
-  if (flag("public") || flag("propose")) {
-    if (!field) { console.error("name the field: mentura visibility <record> <field> --venture <id> --public --by <name>"); process.exit(2); }
+  if (flag("public") || flag("partner") || flag("propose")) {
+    if (!field) { console.error("name the field: mentura visibility <record> <field> --venture <id> --public|--partner --by <name>"); process.exit(2); }
+    const level = flag("partner") ? "partner" : "public";
     const by = opt("by") ?? process.env.MENTURA_PERSON;
     const actor = process.env.MENTURA_ACTOR_ID;
-    if (flag("public") && (process.env.MENTURA_ACTOR === "agent" || process.env.MENTURA_MODEL || (actor && actor !== by))) { console.error(`an agent (${actor ?? process.env.MENTURA_MODEL ?? "MENTURA_ACTOR"}) is acting: only a person approves a field as public; an agent proposes (--propose)`); process.exit(1); }
-    const r = setPublic(dir, file, field, flag("propose") ? { propose: true, agentId: opt("as") ?? process.env.MENTURA_ACTOR_ID } : { by });
+    if (!flag("propose") && (process.env.MENTURA_ACTOR === "agent" || process.env.MENTURA_MODEL || (actor && actor !== by))) { console.error(`an agent (${actor ?? process.env.MENTURA_MODEL ?? "MENTURA_ACTOR"}) is acting: only a person approves a field as ${level}; an agent proposes (--propose)`); process.exit(1); }
+    const r = setLevel(dir, file, field, level, flag("propose") ? { propose: true, agentId: opt("as") ?? process.env.MENTURA_ACTOR_ID } : { by });
     if (!r.ok) { console.error(r.error); process.exit(1); }
-    record(dir, { entity: file.replace(/\.json$/, ".visibility.json"), route: "governance/visibility", activity: flag("propose") ? "draft" : "accept", agent: agentFromEnv(flag("propose") ? "agent" : "person", "cli", flag("propose") ? {} : { id: by }), note: `${flag("propose") ? "proposed" : "approved"} ${file}#${field} as public` });
+    record(dir, { entity: file.replace(/\.json$/, ".visibility.json"), route: "governance/visibility", activity: flag("propose") ? "draft" : "accept", agent: agentFromEnv(flag("propose") ? "agent" : "person", "cli", flag("propose") ? {} : { id: by }), note: `${flag("propose") ? "proposed" : "approved"} ${file}#${field} as ${level}` });
     out(r.result);
     process.exit(0);
   }
