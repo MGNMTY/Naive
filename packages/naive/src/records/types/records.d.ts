@@ -3090,6 +3090,49 @@ export type DetectorLine = {
   decision?: string;
 };
 
+/** One snapshot of a document sent to an outside party, at governance/disclosures/<id>.json (route governance/disclosures/[id]), beside governance/publications.json, which logs what is published to everyone. The exact bytes are kept in the blob store under their sha256, which a person approves; the disclosure is logged only when the document rendered again has that same sha256, and delivered once, after it is logged. naive disclose writes it; naive disclose known and naive disclose changed read it. */
+export type Disclosure = {
+  id: string;
+  venture?: string;
+  /** The party it is sent to, a record at parties/<id>.json */
+  party: string;
+  /** Who the party is to the business, from the one audience vocabulary (EE-303) */
+  audience: Audience;
+  /** A document kind of the catalog (packages/naive/src/functions/documents.json) */
+  document_kind: string;
+  /** Where the exact bytes are, venture-relative: the blob store's file for sha256, which is the file a person sends */
+  artifact: string;
+  /** The sha256 of the rendered bytes. A person approves these bytes, and the disclosure is logged only when the document rendered again hashes to the same */
+  sha256: string;
+  /**
+   * The date the snapshot was rendered with, so rendering it again from the same records gives the same bytes
+   * @format date-time
+   */
+  rendered_at: string;
+  /** How it reaches the party */
+  channel: "email" | "meeting" | "data-room" | "portal" | "post" | "other";
+  status: "drafted" | "approved" | "logged" | "delivered" | "withdrawn";
+  /** The person who approved the bytes. Never an agent */
+  approved_by?: string;
+  /**
+   * @format date-time
+   */
+  approved_at?: string;
+  /**
+   * When the bytes were checked against sha256 and logged, before they were sent
+   * @format date-time
+   */
+  logged_at?: string;
+  /**
+   * When a person said they sent it
+   * @format date-time
+   */
+  delivered_at?: string;
+  /** The person who sent it */
+  delivered_by?: string;
+  note?: string;
+};
+
 /** Which documents a venture makes, in which format, from which records, and in what order (EE-218), at packages/naive/src/functions/documents.json. A record is the source of truth and a document is an artifact rendered from records, never the record. The catalog is opinionated: each format says what it is for and the rules say when slides beat a printed document, so an agent does not guess. The ladder is the order every document climbs, a printable reading copy a person approved before any interactive page and the page before the live site; each rung names the extra records and decision classes it needs, in the shape packages/naive/src/engine/prerequisites.ts reads (EE-217). packages/naive/src/checks/check-documents.ts checks what this schema cannot: one root rung, no cycle, every kind's rungs reachable, every format and function known, every section's record path in the data model, and a venture's own document artifacts climbing in order. */
 export type DocumentCatalog = {
   version: string;

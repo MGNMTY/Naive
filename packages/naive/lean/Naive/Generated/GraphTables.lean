@@ -681,6 +681,32 @@ def decision : Table := {
     { src := "decided", event := "reopen", to := some "open", guards := ["fluid"] }
   ]
 }
+/-- The disclosure kind's table, as describe in machine.ts gives it. -/
+def disclosure : Table := {
+  states := [
+    { name := "absent", stage := .absent, absorbing := false },
+    { name := "drafted", stage := .proposed, absorbing := false },
+    { name := "approved", stage := .«open», absorbing := false },
+    { name := "logged", stage := .«open», absorbing := false },
+    { name := "delivered", stage := .done, absorbing := true },
+    { name := "withdrawn", stage := .gone, absorbing := true }
+  ],
+  events := [
+    { kind := "draft", cls := .act, fire := .anyone, agent := .hold, overridable := false },
+    { kind := "approve", cls := .act, fire := .person, agent := .refuse, overridable := false },
+    { kind := "log", cls := .act, fire := .person, agent := .refuse, overridable := false },
+    { kind := "deliver", cls := .act, fire := .person, agent := .refuse, overridable := false },
+    { kind := "withdraw", cls := .act, fire := .person, agent := .refuse, overridable := false }
+  ],
+  moves := [
+    { src := "absent", event := "draft", to := some "drafted", guards := [] },
+    { src := "drafted", event := "approve", to := some "approved", guards := [] },
+    { src := "approved", event := "log", to := some "logged", guards := [] },
+    { src := "logged", event := "deliver", to := some "delivered", guards := [] },
+    { src := "drafted", event := "withdraw", to := some "withdrawn", guards := [] },
+    { src := "approved", event := "withdraw", to := some "withdrawn", guards := [] }
+  ]
+}
 /-- The document kind's table, as describe in machine.ts gives it. -/
 def document : Table := {
   states := [

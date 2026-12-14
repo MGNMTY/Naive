@@ -130,6 +130,11 @@ One row is one event of one kind. `by` is who may fire it. `agent` is what an ac
 | decision | revise | person | hold |  | only a person changes a decided answer, as its next version |
 | decision | withdraw | person | hold |  | only a person withdraws a decision |
 | decision | reopen | person | hold |  | only a person reopens a decided decision |
+| disclosure | draft | anyone | hold |  | anyone drafts a disclosure of {document_kind} for {party} |
+| disclosure | approve | person | refuse | person-originates | only a person approves the bytes {id} sends to {party} |
+| disclosure | log | person | refuse | person-originates | only a person logs {id}, as the step before sending it |
+| disclosure | deliver | person | refuse | person-originates | only a person says {id} was sent to {party} |
+| disclosure | withdraw | person | refuse | person-originates | only a person withdraws {id} |
 | element-retirement | create | anyone | hold |  | anyone writes {id} first as draft |
 | element-retirement | submit | anyone | hold |  | Anyone puts {id} forward for a person to look at. |
 | element-retirement | approve | person | hold |  | Only a person approves {id}, because approving is the business standing behind it. |
