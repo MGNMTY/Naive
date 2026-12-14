@@ -9,6 +9,7 @@
 import { catalog, footnoted, passagesFrom, passagesMarkdown, renderMarkdown, renderSections, unfootnoted, type Read } from "./documents.ts";
 import { passagePath } from "./document-sources.ts";
 import { draft } from "./generators/document-passages.ts";
+import { visibleTo, type Clearance, type Level } from "./visibility.ts";
 import type { DocumentCatalog } from "../records/types/records.d.ts";
 
 let failed = 0;
@@ -166,6 +167,45 @@ for (const k of base.kinds) {
   const parts = renderSections(base, k.id, () => []);
   t(`${k.id}: renders, and each section's Markdown is in the copy`, parts.length === k.sections.length && parts.every((s) => !s.markdown || unfootnoted(copy).includes(s.markdown)), k.id);
 }
+
+// A copy for one audience (EE-303): every bound value above its clearance is withheld, keeping its citation. The levels
+// are given by field; anything not named is internal, the default, and a record confidential as a whole is confidential.
+const levels: Record<string, Level> = {
+  "foundation/problem.json#statement": "public",
+  "service-delivery/offers/a.json#promise": "partner",
+  "service-delivery/offers/a.json#name": "public", "service-delivery/offers/a.json#price": "partner",
+  "service-delivery/offers/b.json#name": "public", "service-delivery/offers/b.json#price": "public",
+  "marketing/brand.json#colors": "partner",
+};
+const secret = new Set(["finance/budget/2027.json"]);
+const levelOf = (path: string, field: string): Level => (secret.has(path) ? "confidential" : levels[`${path}#${field}`] ?? "internal");
+const forAudience = (title: string, clearance: Clearance) => renderMarkdown(c, "plan", read(true), { at: "2026-12-01T00:00:00Z", audience: { title, clearance, levelOf } });
+const investor = unfootnoted(forAudience("Investor", "partner"));
+const everyone = unfootnoted(forAudience("Public", "public"));
+const board = unfootnoted(forAudience("Board", "internal"));
+t("visibleTo orders public < partner < internal < confidential, and no clearance reaches confidential",
+  visibleTo("public", "partner") && !visibleTo("internal", "partner") && !visibleTo("partner", "public") && visibleTo("partner", "partner")
+  && visibleTo("internal", "internal") && !visibleTo("confidential", "internal"), "");
+t("a variant field's own wording reaches partner and not the public", visibleTo("variant", "partner") && !visibleTo("variant", "public"), "");
+t("the title block names the audience the copy is for", forAudience("Investor", "partner").includes("\n\nWritten for Investor.\n"), "");
+t("a public field is shown to an investor", investor.includes("## The problem\n\nRunners stop after injury.\n\nSource: `foundation/problem.json` (`statement`)\n"), investor);
+t("a partner field is shown to an investor", investor.includes("- Run a 5k\n"), investor);
+t("an internal field is withheld from an investor, one bullet for the record, with its citation",
+  investor.includes("- Run a 5k\n- _Withheld for Investor._\n\nSource: `service-delivery/offers/a.json`, `service-delivery/offers/b.json` (`promise`)") && !investor.includes("Strength"), investor);
+t("a partner field is withheld from the public, and a public one shown",
+  everyone.includes("## The problem\n\nRunners stop after injury.") && !everyone.includes("Run a 5k") && everyone.includes("| Coaching \\| monthly | _Withheld for Public_ |"), everyone);
+t("a table withholds cell by cell: the investor sees the partner price and not the internal tags",
+  investor.includes("| Coaching \\| monthly | 120 | _Withheld for Investor_ |") && investor.includes("| Plan | 40 |  |"), investor);
+t("a record confidential as a whole is withheld whole, even from the board, its citation kept",
+  board.includes("- _Withheld for Board._\n- _Withheld for Board._\n\nSource: `finance/budget/2027.json` (`lines.label`)") && !board.includes("Rent") && !board.includes("900"), board);
+t("a withheld map is one row, so its keys do not reach the audience",
+  everyone.includes("| _Withheld for Public_ |  |") && !everyone.includes("Primary dark") && investor.includes("| Primary dark | #112233 |"), everyone);
+t("an internal clearance shows every internal field", board.includes("- Strength\n- Mobility\n") && board.includes("| Coaching \\| monthly | 120 | one, two |"), board);
+t("a written section is the person's words for this kind, shown to every audience", everyone.includes("We coach runners back."), everyone);
+t("a withheld value is never blank: the marker carries the footnote of the record it came from",
+  /\n- _Withheld for Investor\._ \[\^(\d+)\]\n[\s\S]*\n\[\^\1\]: Source: `service-delivery\/offers\/a\.json`/.test(forAudience("Investor", "partner")), forAudience("Investor", "partner"));
+t("with no audience nothing is withheld", !md.includes("Withheld"), md);
+t("the read-back takes a withheld marker as a placeholder, not words", passagesFrom("<!-- naive:section x -->\n## X\n\n_Withheld for Investor._\n\n<!-- naive:end -->").get("x") === "", "");
 
 // The generator drafts the passages file for a shipped kind.
 const d = draft({ kind: "business-plan", section: "executive-summary", text: "We coach runners." });

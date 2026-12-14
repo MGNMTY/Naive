@@ -7,6 +7,7 @@
 //   - the catalog does not match audience-catalog.schema.json;
 //   - a catalog id is not in the enum, or an enum value is not in the catalog (the two files agree both ways);
 //   - an audience is listed twice;
+//   - an audience has no clearance, or one that is not public, partner or internal (CLEARANCES in visibility.ts);
 //   - an audience's function is not a departments.json id and is not null;
 //   - an audience's source is not a reference id in some layer's references.json;
 //   - a document kind written for anyone outside the team reads a record or field marked private or sensitive;
@@ -22,6 +23,7 @@ import { describe, runMain } from "../core/effect/run.ts";
 import { EACH, fieldPathText, joinPaths, type PathStep } from "../core/field-path.ts";
 import { ventureFile } from "../core/venture-paths.ts";
 import { recordPaths, recordTypesOf, type RecordPaths } from "../engine/document-sources.ts";
+import { CLEARANCES, isClearance } from "../engine/visibility.ts";
 import { validateValue } from "../records/validate.ts";
 import type { AudienceCatalog, DataModel, DocumentCatalog } from "../records/types/records.d.ts";
 import { publicArtifactGaps } from "./check-publication.ts";
@@ -65,6 +67,7 @@ export function catalogErrors(cat: AudienceCatalog, known: Known): string[] {
     if (seen.has(a.id)) out.push(`audience ${a.id} is listed twice`);
     seen.add(a.id);
     if (!known.enumIds.has(a.id)) out.push(`audience ${a.id} is in the catalog and not in the audience enum`);
+    if (!isClearance(a.clearance)) out.push(`audience ${a.id}: clearance ${String(a.clearance ?? "(none)")} is not one of ${CLEARANCES.join(", ")}; confidential is granted only by a record's access list`);
     if (a.function !== null && !known.functions.has(a.function)) out.push(`audience ${a.id}: function ${a.function} is not a departments.json id`);
     for (const s of a.sources) if (!known.references.has(s)) out.push(`audience ${a.id}: source ${s} is not a reference id in ${LAYERS}/<layer>/references/references.json`);
   }
