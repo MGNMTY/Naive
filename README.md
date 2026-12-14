@@ -107,6 +107,8 @@ The first way in is the Claude Code plugin (EE-084). This repository is the plug
 /plugin install naive@naive
 ```
 
+From a clone, add it by path instead: `/plugin marketplace add /path/to/naive`, which uses `.claude-plugin/marketplace.json` here.
+
 From the terminal:
 
 ```text
