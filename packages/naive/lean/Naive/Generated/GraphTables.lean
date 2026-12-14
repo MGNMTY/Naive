@@ -665,7 +665,8 @@ def decision : Table := {
     { kind := "decide", cls := .act, fire := .person, agent := .hold, overridable := false },
     { kind := "revise", cls := .act, fire := .person, agent := .hold, overridable := false },
     { kind := "withdraw", cls := .act, fire := .person, agent := .hold, overridable := false },
-    { kind := "reopen", cls := .act, fire := .person, agent := .hold, overridable := true }
+    { kind := "reopen", cls := .act, fire := .person, agent := .hold, overridable := true },
+    { kind := "shown", cls := .observation, fire := .system "notifier", agent := .refuse, overridable := false }
   ],
   moves := [
     { src := "absent", event := "propose", to := some "open", guards := [] },
@@ -678,7 +679,8 @@ def decision : Table := {
     { src := "decided", event := "revise", to := none, guards := [] },
     { src := "open", event := "withdraw", to := some "withdrawn", guards := [] },
     { src := "deferred", event := "withdraw", to := some "withdrawn", guards := [] },
-    { src := "decided", event := "reopen", to := some "open", guards := ["fluid"] }
+    { src := "decided", event := "reopen", to := some "open", guards := ["fluid"] },
+    { src := "open", event := "shown", to := none, guards := [] }
   ]
 }
 /-- The document kind's table, as describe in machine.ts gives it. -/

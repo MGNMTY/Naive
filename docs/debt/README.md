@@ -71,6 +71,7 @@ owns the work re-routes what is not its own, and the owner of an entry may chang
 | `F-code-runner` | The code-step runner, so a workflow step of engine `code` runs code instead of going to an agent |
 | `F-lean` | The Lean models still owed for a lifecycle that has none |
 | `F-operator-console` | The operator console, paused on 2026-05-14 and not restarted |
+| `F-apqc-fold` | The APQC scaffold folded onto the graph machine and the decision queue it serves: the initiative kind, the batch builder, the queue views, and firing and reading a decision's `shown` |
 
 Two workstreams of the program own no line here, because their debt is counted by another ledger: `V2`, the process
 service over `effect/process`, which clears the `spawn-sync` counts of `effect-foundation.json`, and `L6`, the files

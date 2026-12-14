@@ -9,6 +9,7 @@
 
 import type { RegisteredKind } from "../../platform/graph/machine.ts";
 import { kinds, register } from "../../platform/graph/machine.ts";
+import { batch } from "./batch.ts";
 import { BLOCKS } from "./blocks.ts";
 import { connection } from "./connection.ts";
 import { copyElement } from "./copy-element.ts";
@@ -33,7 +34,7 @@ import { worker } from "./worker.ts";
 import { workflowRun } from "./workflow-run.ts";
 
 /** The kinds written by hand, each in its own module, in id order. */
-const HAND = [connection, copyElement, decision, document, gap, ideaSlot, loopOccurrence, permission, phase, publication, reasoningLoopKind, recipe, role, route, signingKey, start, syncCopy, targetPart, worker, workflowRun] as const;
+const HAND = [batch, connection, copyElement, decision, document, gap, ideaSlot, loopOccurrence, permission, phase, publication, reasoningLoopKind, recipe, role, route, signingKey, start, syncCopy, targetPart, worker, workflowRun] as const;
 
 /** The kinds generated from the record schemas' transitions blocks, in id order. */
 export const BLOCK_KINDS = BLOCKS.map(kindFrom);

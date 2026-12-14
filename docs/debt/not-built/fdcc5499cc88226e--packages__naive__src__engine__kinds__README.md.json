@@ -1,0 +1,6 @@
+{
+  "file": "packages/naive/src/engine/kinds/README.md",
+  "anchor": "fdcc5499cc88226e",
+  "owner": "F-apqc-fold",
+  "text": "| [`batch.ts`](./batch.ts) | A batch of decisions as a derived kind, `batch/<initiative>/<n>` (the APQC fold design, sections 2.4 and 6.3): locked, ready or done, with no events of its own and stored nowhere. It `contains` its decisions and `requires` every decision of the batches before it, because the derived pass cannot read one batch from another. Done when every decision in it is decided, withdrawn or deferred; ready when every decision before it is settled and one of its own is open; locked otherwise. `batchState` is the rule, `batchEdges` the edges one grouping gives, and `regroupProblems` the regroup rule the TLC-checked BatchSession model holds: order kept, a settled decision keeps its batch, and nothing unsettled goes into a done batch. The initiative kind is not built, so a batch is keyed by the venture's id as one initiative until it is. The batch builder that cuts the plan by effort and the queue views that read the batches are not built. |"
+}

@@ -13,7 +13,7 @@ Every rule Naive enforces about itself that the code names, marked by how far it
 
 | Source | Rules | proved | model-checked | tested | enforced | checked | not-on-machine |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Node kinds on the machine | 500 | 487 | 0 | 3 | 10 | 0 | 0 |
+| Node kinds on the machine | 501 | 488 | 0 | 3 | 10 | 0 | 0 |
 | Lean theorems on other models | 244 | 244 | 0 | 0 | 0 | 0 | 0 |
 | TLA+ models | 99 | 0 | 99 | 0 | 0 | 0 | 0 |
 | Refusal rules in code | 120 | 0 | 0 | 67 | 53 | 0 | 0 |
@@ -127,6 +127,7 @@ Every rule Naive enforces about itself that the code names, marked by how far it
 | decision.revise | Only a person fires revise on a decision: only a person changes a decided answer, as its next version | proved | packages/naive/src/engine/kinds/decision.ts | Naive/Graph/Machine.lean for every table; Generated/GraphCases.lean checks the code against it |
 | decision.withdraw | Only a person fires withdraw on a decision: only a person withdraws a decision | proved | packages/naive/src/engine/kinds/decision.ts | Naive/Graph/Machine.lean for every table; Generated/GraphCases.lean checks the code against it |
 | decision.reopen | Only a person fires reopen on a decision: only a person reopens a decided decision | proved | packages/naive/src/engine/kinds/decision.ts | Naive/Graph/Machine.lean for every table; Generated/GraphCases.lean checks the code against it |
+| decision.shown | Only the system (notifier) fires shown on a decision: only the notifier reports that the queue showed a decision to a person | proved | packages/naive/src/engine/kinds/decision.ts | Naive/Graph/Machine.lean for every table; Generated/GraphCases.lean checks the code against it |
 | decision.withdrawn | A decision that is withdrawn never leaves it. | proved | packages/naive/src/engine/kinds/decision.ts | Naive/Graph/Machine.lean for every table; Generated/GraphCases.lean checks the code against it |
 | document.approve | Only a person fires approve on a document: only a person approves a rung, by writing approved_by on its artifact record | proved | packages/naive/src/engine/kinds/document.ts | Naive/Graph/Machine.lean for every table; Generated/GraphCases.lean checks the code against it |
 | document.publish | Only a person fires publish on a document: publishing is a public commitment a person makes: a person publishes it, and only once a public-commitment decision is decided | proved | packages/naive/src/engine/kinds/document.ts | Naive/Graph/Machine.lean for every table; Generated/GraphCases.lean checks the code against it |
@@ -933,13 +934,13 @@ Every rule Naive enforces about itself that the code names, marked by how far it
 | ladder-order | ... stops at ... | enforced | packages/naive/src/engine/render-document.ts | no test names the rule id |
 | layout-not-hidden | ... is on the ... layout, where the records are the folder a person opens, so it has no rendered page to read back | tested | packages/naive/src/interfaces/folders-read.ts, packages/naive/src/interfaces/folders.ts, packages/naive/src/interfaces/rules.ts | 3 test file(s), e.g. packages/naive/src/interfaces/folders-read-test.ts |
 | leaks | internal term ...: ... | tested | packages/naive/src/engine/publish-lint.ts | 2 test file(s), e.g. packages/naive/src/engine/lint-findings-test.ts |
-| locked | ... is locked by another writer | tested | packages/naive/src/store/connectors/filesystem.ts | 2 test file(s), e.g. packages/naive/src/engine/kinds/route-test.ts |
+| locked | ... is locked by another writer | tested | packages/naive/src/store/connectors/filesystem.ts | 3 test file(s), e.g. packages/naive/src/engine/kinds/batch-test.ts |
 | missing-path | no such file or folder, so nothing was checked | tested | packages/naive/src/engine/publish-lint.ts | 1 test file(s), e.g. packages/naive/src/engine/publish-lint-test.ts |
 | name-the-run | ... is not a workflow of a function this venture lists | enforced | packages/naive/src/engine/workflow-run.ts | no test names the rule id |
 | name-the-step | a person runs naive workflow rerun <run> --from <step> --by <person> | tested | packages/naive/src/engine/workflow-run.ts | 1 test file(s), e.g. packages/naive/src/engine/workflow-rerun-test.ts |
-| no-event | ... cannot read what the record claims | tested | packages/naive/src/platform/graph/machine.ts | 4 test file(s), e.g. packages/naive/src/engine/kinds/phase-test.ts |
+| no-event | ... cannot read what the record claims | tested | packages/naive/src/platform/graph/machine.ts | 5 test file(s), e.g. packages/naive/src/engine/kinds/batch-test.ts |
 | no-mirror | ... holds no mirror of this business | enforced | packages/naive/src/interfaces/harness/obsidian-read.ts | no test names the rule id |
-| no-row | a withdrawn decision stays withdrawn: ask the question again as a new decision | tested | packages/naive/src/engine/kinds/decision.ts, packages/naive/src/platform/graph/machine.ts | 9 test file(s), e.g. packages/naive/src/engine/gap-state-test.ts |
+| no-row | a withdrawn decision stays withdrawn: ask the question again as a new decision | tested | packages/naive/src/engine/kinds/decision.ts, packages/naive/src/platform/graph/machine.ts | 10 test file(s), e.g. packages/naive/src/engine/gap-state-test.ts |
 | no-source | connect: no source to connect | enforced | packages/naive/src/store/connectors/index.ts | no test names the rule id |
 | no-venture | ... is no business folder: it holds no venture record | tested | packages/naive/src/interfaces/folders.ts, packages/naive/src/interfaces/rules.ts | 1 test file(s), e.g. packages/naive/src/terms/authorship-test.ts |
 | not-a-workflow | ... is not a workflow of a function this venture lists | enforced | packages/naive/src/engine/workflow-run.ts | no test names the rule id |
@@ -1001,7 +1002,7 @@ Every rule Naive enforces about itself that the code names, marked by how far it
 | worker-memory | ... may not write ...: a worker's memory is its own, written only by ... while it is active and by a person; hand what ... should remember to a person, or to ... as a handoff | tested | packages/naive/src/engine/agents/reach.ts | 2 test file(s), e.g. packages/naive/src/checks/role-program-test.ts |
 | worker-moved | Read it again (naive workers list) and retry if the change still holds. | tested | packages/naive/src/engine/agents/workers.ts | 1 test file(s), e.g. packages/naive/src/interfaces/tests/worker-teams-test.ts |
 | worker-reach | Refused with rule worker-reach (no sentence beside it in the code). | tested | packages/naive/src/engine/agents/reach.ts | 1 test file(s), e.g. packages/naive/src/interfaces/tests/workers-test.ts |
-| wrong-party | a record the rung binds was written, so the rung and every rung above it are stale | tested | packages/naive/src/engine/kinds/connection.ts, packages/naive/src/engine/kinds/copy-element.ts, packages/naive/src/engine/kinds/document.ts, packages/naive/src/engine/kinds/gap.ts, packages/naive/src/engine/kinds/loop-occurrence.ts, packages/naive/src/engine/kinds/publication.ts, packages/naive/src/engine/kinds/reasoning-loop.ts, packages/naive/src/engine/kinds/recipe.ts, packages/naive/src/engine/kinds/signing-key.ts, packages/naive/src/engine/kinds/start.ts, packages/naive/src/engine/kinds/sync-copy.ts, packages/naive/src/engine/kinds/worker.ts, packages/naive/src/engine/kinds/workflow-run.ts, packages/naive/src/platform/graph/conformance.ts, packages/naive/src/records/record-catalog.ts | 5 test file(s), e.g. packages/naive/src/engine/kinds/copy-element-test.ts |
+| wrong-party | only the notifier reports that the queue showed a decision to a person | tested | packages/naive/src/engine/kinds/connection.ts, packages/naive/src/engine/kinds/copy-element.ts, packages/naive/src/engine/kinds/decision.ts, packages/naive/src/engine/kinds/document.ts, packages/naive/src/engine/kinds/gap.ts, packages/naive/src/engine/kinds/loop-occurrence.ts, packages/naive/src/engine/kinds/publication.ts, packages/naive/src/engine/kinds/reasoning-loop.ts, packages/naive/src/engine/kinds/recipe.ts, packages/naive/src/engine/kinds/signing-key.ts, packages/naive/src/engine/kinds/start.ts, packages/naive/src/engine/kinds/sync-copy.ts, packages/naive/src/engine/kinds/worker.ts, packages/naive/src/engine/kinds/workflow-run.ts, packages/naive/src/platform/graph/conformance.ts, packages/naive/src/records/record-catalog.ts | 6 test file(s), e.g. packages/naive/src/engine/kinds/copy-element-test.ts |
 
 ## Checkers
 

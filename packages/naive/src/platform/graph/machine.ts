@@ -66,8 +66,11 @@ export function parseNodeId(raw: string): { readonly kind: KindId; readonly key:
   return { kind: head.slice(0, slash) as KindId, key: head.slice(slash + 1), part };
 }
 
-/** The systems that fire events of their own. No system is a person, and none holds a grant. */
-export type SystemId = "clock" | "projector" | "evidence" | "evaluator" | "monitor" | "release" | "sync" | "judge" | "runner";
+/**
+ * The systems that fire events of their own. No system is a person, and none holds a grant. `notifier` is the queue
+ * and the notification port: it reports that a person was shown something, which already happened.
+ */
+export type SystemId = "clock" | "projector" | "evidence" | "evaluator" | "monitor" | "release" | "sync" | "judge" | "runner" | "notifier";
 /** Who fired an event. One shape replaces every scattered test of whether a person or an agent is acting. */
 export type Actor =
   | { readonly kind: "person"; readonly id: string; readonly verified: boolean }

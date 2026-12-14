@@ -1,0 +1,6 @@
+{
+  "file": "AGENTS.md",
+  "anchor": "def97b72f519a087",
+  "owner": "F-apqc-fold",
+  "text": "The queue showing an open decision to a person is the kind's `shown` observation, which only the system `notifier` fires and which moves nothing, so effort is the time from `shown` to `decide` on the timeline; nothing fires it yet, because the queue views are not built."
+}

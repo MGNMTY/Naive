@@ -18,9 +18,15 @@
 // a reason passes it. The engine's reopen keeps its own two checks beside the table, that a one-way door is reopened
 // only by a founder and that the person is on the roster.
 //
+// One observation sits beside the acts: `shown`, fired by the system `notifier` when the decision queue shows an
+// open decision to a person (the APQC fold design, section 2.4). It moves nothing and stores nothing. Effort, the
+// time from `shown` to `decide`, is read from the timeline, so no field holds it. Only the notifier fires it, and
+// anyone else is refused, because it reports what a screen did and nobody else saw that.
+//
 // The reference model is docs/design/statecharts/plugin-setup/decision/Decision.tla (OnlyPersonDecides). Not built:
 // `stored.intents`, so `intentsOf` below is the decoder, and replay of a decision from the timeline, because a
-// decision's events are not logged as events yet.
+// decision's events are not logged as events yet. So nothing fires `shown` yet and nothing reads effort from it:
+// the queue views that would show a decision are not built either.
 
 import type { Actor, EventSpec, Instant, KindId, NodeKind, NodeState, Parsed, RegisteredKind, StepCtx } from "../../platform/graph/machine.ts";
 import { describe, nodeId } from "../../platform/graph/machine.ts";
@@ -46,9 +52,10 @@ export type DecisionEvents = {
   revise: Empty;
   withdraw: Empty;
   reopen: ReopenPayload;
+  shown: Empty;
 };
 export type DecisionEvent = keyof DecisionEvents;
-export const EVENTS = ["propose", "amend", "defer", "resume", "decide", "revise", "withdraw", "reopen"] as const satisfies readonly DecisionEvent[];
+export const EVENTS = ["propose", "amend", "defer", "resume", "decide", "revise", "withdraw", "reopen", "shown"] as const satisfies readonly DecisionEvent[];
 
 const asIs = <P,>(): ((raw: unknown) => Parsed<P>) => (raw: unknown): Parsed<P> => ({ ok: true, value: raw as P });
 const anyone = <P,>(why: string): EventSpec<P> => ({ class: "act", by: { who: "anyone" }, agent: "hold", refuse_rule: null, why, parse: asIs<P>() });
@@ -77,6 +84,10 @@ export const decision: NodeKind<Phase, Empty, DecisionEvents> = {
     revise: person("only a person changes a decided answer, as its next version"),
     withdraw: person("only a person withdraws a decision"),
     reopen: { ...person<ReopenPayload>("only a person reopens a decided decision"), overridable: true },
+    shown: {
+      class: "observation", by: { who: "system", id: "notifier" }, agent: "refuse", refuse_rule: "wrong-party",
+      why: "only the notifier reports that the queue showed a decision to a person", parse: asIs<Empty>(),
+    },
   },
   moves: [
     { from: "absent", on: "propose", to: "open" },
@@ -87,6 +98,7 @@ export const decision: NodeKind<Phase, Empty, DecisionEvents> = {
     { from: "decided", on: "revise", to: "same" },
     { from: ["open", "deferred"], on: "withdraw", to: "withdrawn" },
     { from: "decided", on: "reopen", to: "open", when: ["fluid"] },
+    { from: "open", on: "shown", to: "same" },
   ],
   guards: {
     fluid: ({ payload }) => ((payload as Partial<ReopenPayload> | null)?.late === true ? LATE : null),

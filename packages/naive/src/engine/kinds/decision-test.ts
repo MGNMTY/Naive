@@ -1,10 +1,12 @@
 // Tests the decision kind (EE-058, EE-300, EE-306, decision.ts) over every status, event and actor, then the door's
 // reading of a decision record's write. The properties are the reference model's (docs/design/statecharts/plugin-setup/
 // decision/Decision.tla): only a person decides, withdraws or reopens, and a reopen past Validation needs a person's
-// override with a reason.
+// override with a reason. Beside them, from the APQC fold design (section 2.4): only the notifier reports a decision
+// shown, and that moves nothing.
 //
 //   node packages/naive/src/engine/kinds/decision-test.ts
 
+import type { Actor, Instant } from "../../platform/graph/machine.ts";
 import { kindProblems } from "../../platform/graph/machine.ts";
 import { EVENTS, PHASES, REGISTERED, decision, decisionAdmission, transition } from "./decision.ts";
 
@@ -26,6 +28,13 @@ expect("a late reopen with no override is refused, and says to give one", lateNo
 expect("a late reopen passes with a person's override and reason", transition("decided", "reopen", "person", { late: true }, "The market moved").to === "open");
 expect("an agent's override passes nothing", transition("decided", "reopen", "agent", { late: true }, "I think so").refused?.rule === "guard");
 expect("anyone proposes, rewords, defers and resumes", ["agent", "person"].every((a) => transition("absent", "propose", a as "agent").to === "open" && transition("open", "amend", a as "agent").to === "open" && transition("open", "defer", a as "agent").to === "deferred" && transition("deferred", "resume", a as "agent").to === "open"));
+// shown: the queue showed an open decision to a person. Only the notifier reports it, and it moves nothing.
+const shownBy = (from: string, actor: Actor) => REGISTERED[0]!.stepRaw({ s: from, data: {}, causes: [] }, "shown", {}, { actor, at: "2026-12-14T00:00:00Z" as Instant, depends: () => [], override: null, party: () => false, admitted: false });
+const notifier: Actor = { kind: "system", id: "notifier" };
+const shownOpen = shownBy("open", notifier);
+expect("the notifier reports an open decision shown, and it stays open", shownOpen.moved && shownOpen.to.s === "open", shownOpen);
+expect("a person, an agent or another system reporting it shown is refused as the wrong party", ([{ kind: "person", id: "p", verified: true }, { kind: "agent", id: "a", session: null }, { kind: "system", id: "judge" }] as Actor[]).every((x) => shownBy("open", x).refused?.refuse_rule === "wrong-party"));
+expect("only an open decision is shown: a decided, deferred or withdrawn one has no row", ["decided", "deferred", "withdrawn", "absent"].every((p) => shownBy(p, notifier).refused?.rule === "no-row"));
 expect("the record's status is the machine's state", decision.stored?.read({ status: "deferred" })?.s === "deferred" && decision.stored?.read({ status: "maybe" }) === null);
 
 // The door, as the router asks it.

@@ -1,0 +1,6 @@
+{
+  "file": "packages/naive/src/engine/kinds/README.md",
+  "anchor": "73dfaa667261bda1",
+  "owner": "F-apqc-fold",
+  "text": "| [`decision.ts`](./decision.ts) | The decision (EE-058, EE-306): absent, open, deferred, decided and the absorbing withdrawn. Anyone proposes, amends, defers and resumes. Decide, revise, withdraw and reopen are a person's, and an agent's attempt is held. Reopen's `fluid` guard fails past Validation or on a one-way door, and only a person's override with a reason passes it. `shown` is an observation only the system `notifier` fires, when the queue shows an open decision to a person; it moves nothing, and effort is the time from it to `decide`, read from the timeline. Nothing fires it yet, because the queue views are not built. `transition` is the engine's read of the table, `intentsOf` reads a record's write as events and `decisionAdmission` is the router's door. |"
+}
