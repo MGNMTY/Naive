@@ -1,0 +1,6 @@
+{
+  "file": "packages/naive/src/platform/README.md",
+  "anchor": "fb8af36d31042d8e",
+  "owner": "L4",
+  "text": "- Writes that skip the router carry no signature, which is what `check-signatures.ts` warns on for each person line after the first key activation, and keeping signing keys in the operating system's keychain is not built."
+}

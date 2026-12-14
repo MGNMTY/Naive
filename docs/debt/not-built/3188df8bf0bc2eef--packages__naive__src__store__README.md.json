@@ -1,0 +1,6 @@
+{
+  "file": "packages/naive/src/store/README.md",
+  "anchor": "3188df8bf0bc2eef",
+  "owner": "V5",
+  "text": "Transaction time comes from the provenance log and the blob store. Application time (`valid_from`, `valid_to`) exists only on Venture Anatomy cells, and generalizing it to other record types is not built."
+}

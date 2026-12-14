@@ -72,3 +72,5 @@ flowchart BT
 ## Not built
 
 - The rest of layer A is not here yet, because each file still imports the framework: `engine/sync.ts` (imports `engine/naive-config.ts` and `engine/sync-conflicts.ts`, which imports `engine/decisions.ts`), `engine/screen.ts` (imports `engine/caching.ts`, which imports the judge protocol), the gate, freshness, the router and the HTTP API. R5 to R10 in the plan move them.
+- Moving the writes of each module listed in [`direct-writes.json`](./direct-writes.json) behind the router is not built, so that list only shrinks as each module moves.
+- Writes that skip the router carry no signature, which is what `check-signatures.ts` warns on for each person line after the first key activation, and keeping signing keys in the operating system's keychain is not built.

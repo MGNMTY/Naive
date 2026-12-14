@@ -1,0 +1,6 @@
+{
+  "file": "packages/naive/src/platform/README.md",
+  "anchor": "0730916b1fedff42",
+  "owner": "L4",
+  "text": "- Moving the writes of each module listed in [`direct-writes.json`](./direct-writes.json) behind the router is not built, so that list only shrinks as each module moves."
+}

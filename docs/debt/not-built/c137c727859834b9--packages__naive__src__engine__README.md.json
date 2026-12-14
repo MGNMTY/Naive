@@ -1,0 +1,6 @@
+{
+  "file": "packages/naive/src/engine/README.md",
+  "anchor": "c137c727859834b9",
+  "owner": "F-record-types",
+  "text": "| Purpose | Feature report (EE-228) | [`feature-report.ts`](./feature-report.ts) over `packages/naive/src/records/product-capability.schema.json` (with its optional `goals`, `requirements` and `rice`) and `bug.schema.json` (`capability`): one capability's place, status history, goals, RICE, bugs and support cases, feedback, telemetry and proof, and the portfolio of every capability; derived on each read and stored nowhere (`naive features`, route `product/features`). Launch readiness and a roadmap by date are not built. | defined |"
+}

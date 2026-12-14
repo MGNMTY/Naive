@@ -1,0 +1,6 @@
+{
+  "file": "packages/naive/src/engine/README.md",
+  "anchor": "23d2eb2b592a3a44",
+  "owner": "F-judge",
+  "text": "| Operations | The model cascade (EE-263) | [`cascade.ts`](./cascade.ts), pure: `cascadePlan` reads `cascade` in `naive.config.json` (each model named by the environment variable holding its command), `cascadeAsk` asks one field-wrong Noul per field ([`cascade-check.questions.json`](./cascade-check.questions.json)) and `cascadeCheck` keeps a cheap draft only when every field is at or below the no line. `naive copy draft` runs it ([`copy.ts`](../functions/marketing-and-sales/marketing/copy.ts)): the cheap command drafts, the field check is asked through the judge seam for each candidate, and only the elements it does not keep go to the stronger command. Tested by [`cascade-test.ts`](./cascade-test.ts) and [`copy-test.ts`](../functions/marketing-and-sales/marketing/copy-test.ts). Cascade sites other than `copy-draft` are not built. |"
+}

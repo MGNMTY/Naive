@@ -1,0 +1,6 @@
+{
+  "file": "packages/naive/src/platform/graph/README.md",
+  "anchor": "b418f44daa6b1bf8",
+  "owner": "V5",
+  "text": "- The loop that notices a new fact or document and places it among the elements, the dimensions and the documents. Nothing detects a new entry and relates it to what is already there."
+}
