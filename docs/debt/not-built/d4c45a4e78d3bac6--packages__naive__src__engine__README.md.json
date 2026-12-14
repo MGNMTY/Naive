@@ -1,0 +1,6 @@
+{
+  "file": "packages/naive/src/engine/README.md",
+  "anchor": "d4c45a4e78d3bac6",
+  "owner": "L4",
+  "text": "| Workspace | `packages/naive/src/records/workspace.schema.json`, `packages/naive/src/records/VERSION` | defined | Grouping folders carry no meaning. Always a vault; a code folder of repositories once a venture builds software (EE-020). `scope` is `global`, the workspace's scope level (EE-264, [`../core/scope.ts`](../core/README.md)), written by `ensureWorkspace` in `workspace.ts` A workspace keeps its own decisions in `decisions/<id>.decision.json` beside its file, written through the router at the workspace scope (`mentura decisions/<id> write --scope workspace`), and a decided one that sets fields of `naive.config.json` flows down to every venture in it ([`workspace-rules.ts`](./workspace-rules.ts), EE-264, tested by [`interfaces/tests/workspace-rules-test.ts`](../interfaces/tests/workspace-rules-test.ts)). Not built: the fail-open and fail-closed modes of the other lints, gate rules, delegation and decision rights flowing down, and a venture passing its own decisions to the ventures it holds. |"
+}

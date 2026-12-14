@@ -1,0 +1,6 @@
+{
+  "file": "packages/naive/src/router/README.md",
+  "anchor": "ef8dd82561a291aa",
+  "owner": "L4",
+  "text": "- A release ([`orchestration/releases.ts`](./orchestration/releases.ts)) is the venture's frozen static shell and not a product version, so a release that names its version scope is not built."
+}

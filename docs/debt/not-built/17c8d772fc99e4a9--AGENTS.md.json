@@ -1,6 +1,0 @@
-{
-  "file": "AGENTS.md",
-  "anchor": "17c8d772fc99e4a9",
-  "owner": "F-judge",
-  "text": "  Cascade sites other than `copy-draft` are not built (`node packages/naive/src/engine/cascade-test.ts`, `node packages/naive/src/functions/marketing-and-sales/marketing/copy-test.ts`)."
-}

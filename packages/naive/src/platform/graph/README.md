@@ -113,6 +113,8 @@ Replay is a left fold, so the fold of a prefix is always a sound place to resume
 ## Not built
 
 - An edge producer. `graphOf` takes its edges from the caller, and nothing yet reads a venture and emits them, so the only edges in use are the ones [`../../engine/kinds/document.ts`](../../engine/kinds/document.ts) emits for its own rungs. The route kind is resolved from whatever edges it is given, but its `requires` edges would point at a capability and a prerequisite, and neither is a node kind yet, so no producer can honestly emit them.
+- The loop that notices a new fact or document and places it among the elements, the dimensions and the documents. Nothing detects a new entry and relates it to what is already there.
+- The whole business as of a date. One record reads as it stood at any past time (`readAsOf` in [`../../store/as-of.ts`](../../store/as-of.ts)) and the elements read as of a date (`naive effects --at <iso>`), but no command reads every node of a business as of one date.
 - Moving a checkpoint forward inside the append's lock. The router does not, so the cache is filled by the reads that use it; there are no periodic checkpoints every 500 lines, so an as-of read before the newest checkpoint replays from the first line.
 - Caching effective state. Only own state is cached, so the second and third strata run on every read, and `stateOf` does not replay one node in a thousand from the first line to catch itself, which `checkState` does on demand instead.
 - The `deprecated` note the design's table puts on `instance-of` and `on`. `Raise.when` reads a dependency's stage, its standing and its pin, and a definition that is deprecated rather than retired is none of the three.
