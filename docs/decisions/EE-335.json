@@ -1,0 +1,18 @@
+{
+  "id": "EE-335",
+  "date": "2026-12-14",
+  "decision": "Naive keeps APQC's 13 PCF 8.0 Definitions and Key Measures articles, the PDFs exactly as APQC publishes them, in packages/naive/src/functions/pcf-definitions/, with APQC's attribution beside them. Naive's own element contracts are written in IDEF0 ICOM from these definitions and do not copy them; the PDFs stay the reference.",
+  "why": "Torian, 2026-12-14, in words (\"Store these files in the repo\"): EE-165 kept only each element's hierarchy id, name and element id and left the articles out, so every definition had to be uploaded again whenever a design needed one. The definitions are the source for deriving each element's requirements: its verb, what it acts on and what it must have before it can start.",
+  "status": "in-force",
+  "related": [
+    "EE-165"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "packages/naive/src/functions/pcf-definitions/README.md",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ]
+}
