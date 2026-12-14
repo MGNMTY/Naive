@@ -2742,6 +2742,21 @@
       "note": "Every place the venture has published: channel, artifact, url, the sha256 of the built output that is live, the person who approved it, when, earlier versions and any embargo. naive publish writes it; packages/naive/src/engine/check-publications.ts checks it"
     },
     {
+      "id": "disclosure",
+      "layer": "governance",
+      "function": null,
+      "level": "venture",
+      "data": "transactional",
+      "schema": "packages/naive/src/records/disclosure.schema.json",
+      "generator": "packages/naive/src/engine/generators/disclosure.ts",
+      "route": "governance/disclosures",
+      "paths": [
+        "instance/**/governance/disclosures/*.json",
+        "packages/naive/src/records/examples/**/governance/disclosures/*.json"
+      ],
+      "note": "One snapshot of a document sent to an outside party (EE-334): the party, its audience, the document kind, the sha256 of the exact bytes in the blob store, the channel, who approved it and when it was logged and delivered. Its status follows the disclosure kind its transitions block generates: only a person approves, logs, delivers or withdraws one. naive disclose writes it; naive disclose known and naive disclose changed read it. Route governance/disclosures/[id]"
+    },
+    {
       "id": "marketing-matrix",
       "layer": "operations",
       "function": "marketing-and-sales",

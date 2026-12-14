@@ -1,0 +1,27 @@
+{
+  "id": "EE-334",
+  "date": "2026-12-14",
+  "decision": "A business logs every snapshot of a document it sends to an outside party as a disclosure record at governance/disclosures/<id>.json, beside governance/publications.json, which logs what is published to everyone. A disclosure names the party, its audience, the document kind, the channel and the sha256 of the exact bytes, which are kept in the blob store. Its status is a node kind generated from the record's transitions block, after the TLC-checked Disclosure.tla: anyone drafts one; only a person approves it, logs it, delivers it or withdraws it, and an agent is refused; it is logged only when the document rendered again hashes to the approved sha256, so bytes that changed after approval need a new draft a person approves; it is delivered only after it is logged, and once. naive disclose draft, approve, sent and withdraw write it through the router, and naive disclose known and changed read it: what a party was last sent of each document kind, and which sections differ between the bytes sent and the document rendered now. Withholding a field above an audience's clearance when the snapshot is rendered is the audience clearances' work, not this record's.",
+  "why": "So that what an outside party knows, and what changed since it was told, has an exact answer instead of a memory of what was emailed. The design was checked in TLC, where approving by an agent, delivering before logging and skipping the hash check each break an invariant",
+  "status": "in-force",
+  "related": [
+    "EE-218",
+    "EE-300",
+    "EE-303",
+    "EE-305"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "packages/naive/src/records/disclosure.schema.json",
+      "root": "repo",
+      "expect": "exists"
+    },
+    {
+      "kind": "path",
+      "target": "packages/naive/src/router/orchestration/disclose.ts",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ]
+}

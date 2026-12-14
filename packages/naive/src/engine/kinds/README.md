@@ -119,6 +119,20 @@ stateDiagram-v2
   published --> stale: bound-record-changed
 ```
 
+A disclosure, generated from its record's transitions block (EE-334) and admitted at the same door. That the bytes logged are the bytes approved is `naive disclose sent`'s check, not a row's guard:
+
+```mermaid
+stateDiagram-v2
+  [*] --> drafted: draft (anyone)
+  drafted --> approved: approve (person)
+  approved --> logged: log (person, the bytes rendered again match the approved sha256)
+  logged --> delivered: deliver (person)
+  drafted --> withdrawn: withdraw (person)
+  approved --> withdrawn: withdraw (person)
+  delivered --> [*]
+  withdrawn --> [*]
+```
+
 A permission configuration, admitted at the same door:
 
 ```mermaid

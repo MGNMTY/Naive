@@ -3441,6 +3441,133 @@ example : step decision "absent" "no-such-event" { principal := .agent, system :
 example : step decision "absent" "no-such-event" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noEvent } := by decide
 example : step decision "absent" "no-such-event" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noEvent } := by decide
 
+/-! ## disclosure: 124 cases over 6 states and 5 events -/
+
+example : step disclosure "absent" "draft" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "drafted", verdict := .moved } := by decide
+example : step disclosure "absent" "draft" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "drafted", verdict := .moved } := by decide
+example : step disclosure "absent" "draft" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "drafted", verdict := .moved } := by decide
+example : step disclosure "absent" "draft" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "drafted", verdict := .moved } := by decide
+example : step disclosure "absent" "approve" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noRow } := by decide
+example : step disclosure "absent" "approve" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noRow } := by decide
+example : step disclosure "absent" "approve" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noRow } := by decide
+example : step disclosure "absent" "approve" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noRow } := by decide
+example : step disclosure "absent" "log" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noRow } := by decide
+example : step disclosure "absent" "log" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noRow } := by decide
+example : step disclosure "absent" "log" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noRow } := by decide
+example : step disclosure "absent" "log" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noRow } := by decide
+example : step disclosure "absent" "deliver" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noRow } := by decide
+example : step disclosure "absent" "deliver" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noRow } := by decide
+example : step disclosure "absent" "deliver" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noRow } := by decide
+example : step disclosure "absent" "deliver" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noRow } := by decide
+example : step disclosure "absent" "withdraw" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noRow } := by decide
+example : step disclosure "absent" "withdraw" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noRow } := by decide
+example : step disclosure "absent" "withdraw" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noRow } := by decide
+example : step disclosure "absent" "withdraw" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noRow } := by decide
+example : step disclosure "drafted" "draft" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "drafted", verdict := .refused .noRow } := by decide
+example : step disclosure "drafted" "draft" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "drafted", verdict := .refused .noRow } := by decide
+example : step disclosure "drafted" "draft" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "drafted", verdict := .refused .noRow } := by decide
+example : step disclosure "drafted" "draft" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "drafted", verdict := .refused .noRow } := by decide
+example : step disclosure "drafted" "approve" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "approved", verdict := .moved } := by decide
+example : step disclosure "drafted" "approve" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "drafted", verdict := .refused .authority } := by decide
+example : step disclosure "drafted" "approve" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "drafted", verdict := .refused .authority } := by decide
+example : step disclosure "drafted" "approve" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "drafted", verdict := .refused .authority } := by decide
+example : step disclosure "drafted" "log" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "drafted", verdict := .refused .noRow } := by decide
+example : step disclosure "drafted" "log" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "drafted", verdict := .refused .noRow } := by decide
+example : step disclosure "drafted" "log" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "drafted", verdict := .refused .noRow } := by decide
+example : step disclosure "drafted" "log" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "drafted", verdict := .refused .noRow } := by decide
+example : step disclosure "drafted" "deliver" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "drafted", verdict := .refused .noRow } := by decide
+example : step disclosure "drafted" "deliver" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "drafted", verdict := .refused .noRow } := by decide
+example : step disclosure "drafted" "deliver" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "drafted", verdict := .refused .noRow } := by decide
+example : step disclosure "drafted" "deliver" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "drafted", verdict := .refused .noRow } := by decide
+example : step disclosure "drafted" "withdraw" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "withdrawn", verdict := .moved } := by decide
+example : step disclosure "drafted" "withdraw" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "drafted", verdict := .refused .authority } := by decide
+example : step disclosure "drafted" "withdraw" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "drafted", verdict := .refused .authority } := by decide
+example : step disclosure "drafted" "withdraw" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "drafted", verdict := .refused .authority } := by decide
+example : step disclosure "approved" "draft" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "approved", verdict := .refused .noRow } := by decide
+example : step disclosure "approved" "draft" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "approved", verdict := .refused .noRow } := by decide
+example : step disclosure "approved" "draft" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "approved", verdict := .refused .noRow } := by decide
+example : step disclosure "approved" "draft" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "approved", verdict := .refused .noRow } := by decide
+example : step disclosure "approved" "approve" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "approved", verdict := .refused .noRow } := by decide
+example : step disclosure "approved" "approve" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "approved", verdict := .refused .noRow } := by decide
+example : step disclosure "approved" "approve" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "approved", verdict := .refused .noRow } := by decide
+example : step disclosure "approved" "approve" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "approved", verdict := .refused .noRow } := by decide
+example : step disclosure "approved" "log" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "logged", verdict := .moved } := by decide
+example : step disclosure "approved" "log" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "approved", verdict := .refused .authority } := by decide
+example : step disclosure "approved" "log" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "approved", verdict := .refused .authority } := by decide
+example : step disclosure "approved" "log" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "approved", verdict := .refused .authority } := by decide
+example : step disclosure "approved" "deliver" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "approved", verdict := .refused .noRow } := by decide
+example : step disclosure "approved" "deliver" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "approved", verdict := .refused .noRow } := by decide
+example : step disclosure "approved" "deliver" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "approved", verdict := .refused .noRow } := by decide
+example : step disclosure "approved" "deliver" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "approved", verdict := .refused .noRow } := by decide
+example : step disclosure "approved" "withdraw" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "withdrawn", verdict := .moved } := by decide
+example : step disclosure "approved" "withdraw" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "approved", verdict := .refused .authority } := by decide
+example : step disclosure "approved" "withdraw" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "approved", verdict := .refused .authority } := by decide
+example : step disclosure "approved" "withdraw" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "approved", verdict := .refused .authority } := by decide
+example : step disclosure "logged" "draft" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "logged", verdict := .refused .noRow } := by decide
+example : step disclosure "logged" "draft" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "logged", verdict := .refused .noRow } := by decide
+example : step disclosure "logged" "draft" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "logged", verdict := .refused .noRow } := by decide
+example : step disclosure "logged" "draft" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "logged", verdict := .refused .noRow } := by decide
+example : step disclosure "logged" "approve" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "logged", verdict := .refused .noRow } := by decide
+example : step disclosure "logged" "approve" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "logged", verdict := .refused .noRow } := by decide
+example : step disclosure "logged" "approve" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "logged", verdict := .refused .noRow } := by decide
+example : step disclosure "logged" "approve" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "logged", verdict := .refused .noRow } := by decide
+example : step disclosure "logged" "log" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "logged", verdict := .refused .noRow } := by decide
+example : step disclosure "logged" "log" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "logged", verdict := .refused .noRow } := by decide
+example : step disclosure "logged" "log" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "logged", verdict := .refused .noRow } := by decide
+example : step disclosure "logged" "log" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "logged", verdict := .refused .noRow } := by decide
+example : step disclosure "logged" "deliver" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "delivered", verdict := .moved } := by decide
+example : step disclosure "logged" "deliver" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "logged", verdict := .refused .authority } := by decide
+example : step disclosure "logged" "deliver" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "logged", verdict := .refused .authority } := by decide
+example : step disclosure "logged" "deliver" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "logged", verdict := .refused .authority } := by decide
+example : step disclosure "logged" "withdraw" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "logged", verdict := .refused .noRow } := by decide
+example : step disclosure "logged" "withdraw" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "logged", verdict := .refused .noRow } := by decide
+example : step disclosure "logged" "withdraw" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "logged", verdict := .refused .noRow } := by decide
+example : step disclosure "logged" "withdraw" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "logged", verdict := .refused .noRow } := by decide
+example : step disclosure "delivered" "draft" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "delivered", verdict := .refused .noRow } := by decide
+example : step disclosure "delivered" "draft" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "delivered", verdict := .refused .noRow } := by decide
+example : step disclosure "delivered" "draft" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "delivered", verdict := .refused .noRow } := by decide
+example : step disclosure "delivered" "draft" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "delivered", verdict := .refused .noRow } := by decide
+example : step disclosure "delivered" "approve" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "delivered", verdict := .refused .noRow } := by decide
+example : step disclosure "delivered" "approve" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "delivered", verdict := .refused .noRow } := by decide
+example : step disclosure "delivered" "approve" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "delivered", verdict := .refused .noRow } := by decide
+example : step disclosure "delivered" "approve" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "delivered", verdict := .refused .noRow } := by decide
+example : step disclosure "delivered" "log" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "delivered", verdict := .refused .noRow } := by decide
+example : step disclosure "delivered" "log" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "delivered", verdict := .refused .noRow } := by decide
+example : step disclosure "delivered" "log" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "delivered", verdict := .refused .noRow } := by decide
+example : step disclosure "delivered" "log" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "delivered", verdict := .refused .noRow } := by decide
+example : step disclosure "delivered" "deliver" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "delivered", verdict := .refused .noRow } := by decide
+example : step disclosure "delivered" "deliver" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "delivered", verdict := .refused .noRow } := by decide
+example : step disclosure "delivered" "deliver" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "delivered", verdict := .refused .noRow } := by decide
+example : step disclosure "delivered" "deliver" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "delivered", verdict := .refused .noRow } := by decide
+example : step disclosure "delivered" "withdraw" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "delivered", verdict := .refused .noRow } := by decide
+example : step disclosure "delivered" "withdraw" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "delivered", verdict := .refused .noRow } := by decide
+example : step disclosure "delivered" "withdraw" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "delivered", verdict := .refused .noRow } := by decide
+example : step disclosure "delivered" "withdraw" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "delivered", verdict := .refused .noRow } := by decide
+example : step disclosure "withdrawn" "draft" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "withdrawn", verdict := .refused .noRow } := by decide
+example : step disclosure "withdrawn" "draft" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "withdrawn", verdict := .refused .noRow } := by decide
+example : step disclosure "withdrawn" "draft" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "withdrawn", verdict := .refused .noRow } := by decide
+example : step disclosure "withdrawn" "draft" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "withdrawn", verdict := .refused .noRow } := by decide
+example : step disclosure "withdrawn" "approve" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "withdrawn", verdict := .refused .noRow } := by decide
+example : step disclosure "withdrawn" "approve" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "withdrawn", verdict := .refused .noRow } := by decide
+example : step disclosure "withdrawn" "approve" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "withdrawn", verdict := .refused .noRow } := by decide
+example : step disclosure "withdrawn" "approve" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "withdrawn", verdict := .refused .noRow } := by decide
+example : step disclosure "withdrawn" "log" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "withdrawn", verdict := .refused .noRow } := by decide
+example : step disclosure "withdrawn" "log" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "withdrawn", verdict := .refused .noRow } := by decide
+example : step disclosure "withdrawn" "log" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "withdrawn", verdict := .refused .noRow } := by decide
+example : step disclosure "withdrawn" "log" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "withdrawn", verdict := .refused .noRow } := by decide
+example : step disclosure "withdrawn" "deliver" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "withdrawn", verdict := .refused .noRow } := by decide
+example : step disclosure "withdrawn" "deliver" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "withdrawn", verdict := .refused .noRow } := by decide
+example : step disclosure "withdrawn" "deliver" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "withdrawn", verdict := .refused .noRow } := by decide
+example : step disclosure "withdrawn" "deliver" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "withdrawn", verdict := .refused .noRow } := by decide
+example : step disclosure "withdrawn" "withdraw" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "withdrawn", verdict := .refused .noRow } := by decide
+example : step disclosure "withdrawn" "withdraw" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "withdrawn", verdict := .refused .noRow } := by decide
+example : step disclosure "withdrawn" "withdraw" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "withdrawn", verdict := .refused .noRow } := by decide
+example : step disclosure "withdrawn" "withdraw" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "withdrawn", verdict := .refused .noRow } := by decide
+example : step disclosure "absent" "no-such-event" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noEvent } := by decide
+example : step disclosure "absent" "no-such-event" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noEvent } := by decide
+example : step disclosure "absent" "no-such-event" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noEvent } := by decide
+example : step disclosure "absent" "no-such-event" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noEvent } := by decide
+
 /-! ## document: 101 cases over 5 states and 4 events -/
 
 example : step document "missing" "draft" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "missing", verdict := .refused .guard } := by decide

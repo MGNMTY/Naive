@@ -122,9 +122,8 @@ const unmet = Effect.fnUntraced(function* (venture: string, kindId: string, belo
   return out;
 });
 
-/** Renders one document kind in one format, or refuses with what stands in the way. */
-export const render = Effect.fn("render")(function* (venture: string, kindId: string, want: string, { now = nowIso() }: { now?: string } = {}) {
-  const fs = yield* VentureFs;
+/** The catalog's kind, format and rung for one render, or a refusal with what stands in the way, the ladder included. */
+const plan = Effect.fnUntraced(function* (venture: string, kindId: string, want: string) {
   const c: DocumentCatalog = catalog();
   const k = kind(c, kindId);
   if (!k) return yield* Effect.fail(new Refused({ rule: "unknown-document-kind", message: `no document kind ${kindId}`, hint: `the catalog has ${c.kinds.map((x) => x.id).join(", ")}; a new kind is a pull request against packages/naive/src/functions/documents.json` }));
@@ -138,6 +137,35 @@ export const render = Effect.fn("render")(function* (venture: string, kindId: st
   const below = climbTo(c, r.id).at(-2);
   const blocked = yield* unmet(venture, k.id, below ? artifactPath(k.id, below.id) : null, prerequisites(c, k.id, r.id));
   if (blocked.length) return yield* Effect.fail(new Refused({ rule: "ladder-order", message: `${k.title} cannot be built as ${want} yet: ${blocked.join("; ")}`, hint: `${c.ladder.note} Render the rung below first with naive render ${k.id}.` }));
+  return { c, k, f, r };
+});
+
+/** The reading copy's bytes and every record they cite, read once, so the document cites exactly those bytes. Writes nothing. */
+const readingCopy = Effect.fnUntraced(function* (venture: string, c: DocumentCatalog, k: DocumentCatalog["kinds"][number], at: string, readers: readonly string[] | undefined) {
+  const fs = yield* VentureFs;
+  const found = new Map<string, { path: string; body: unknown }[]>();
+  for (const s of k.sections) if (s.from !== undefined && !found.has(s.from)) found.set(s.from, yield* readSection(venture, s.from));
+  // The document's own passages (EE-282): the written sections and the holes a person filled, read when any section is one.
+  if (k.sections.some((s) => s.write !== undefined || s.hole !== undefined)) found.set(passagePath(k.id), yield* readSection(venture, passagePath(k.id)));
+  const profile = (yield* fs.exists(ventureFile(venture, "venture.json"))) ? (yield* readJson(ventureFile(venture, "venture.json"))) as { name?: unknown } : {};
+  const md = renderMarkdown(c, k.id, (from) => found.get(from) ?? [], { at, ...(typeof profile.name === "string" ? { business: profile.name } : {}), ...(readers?.length ? { readers } : {}) });
+  const cited = new Map([...found.values()].flat().map((s) => [s.path, s.body] as const));
+  return { md, cited };
+});
+
+/**
+ * The reading copy of one document kind as `naive render` builds it, refused where `naive render` refuses, with the
+ * date and the reader names given, so the same records give the same bytes. Writes nothing: naive disclose keeps the
+ * bytes in the blob store and compares a later render with them (EE-334).
+ */
+export const compose = Effect.fn("compose")(function* (venture: string, kindId: string, { at, readers }: { at: string; readers?: readonly string[] }) {
+  const { c, k } = yield* plan(venture, kindId, "md");
+  return { kind: k.id, ...(yield* readingCopy(venture, c, k, at, readers)) };
+});
+
+/** Renders one document kind in one format, or refuses with what stands in the way. */
+export const render = Effect.fn("render")(function* (venture: string, kindId: string, want: string, { now = nowIso() }: { now?: string } = {}) {
+  const { c, k, f, r } = yield* plan(venture, kindId, want);
 
   // Only the reading copy is rendered here. Every other format is the harness's, so this prints its instructions.
   if (f.renderer !== "naive")
@@ -149,15 +177,8 @@ export const render = Effect.fn("render")(function* (venture: string, kindId: st
       `Then give it to a person. Only a person approves a rung (${r.approved_by}).`,
     ] } satisfies Rendered;
 
-  // Read every section's records once, then render from what was read, so the document cites exactly those bytes.
-  const found = new Map<string, { path: string; body: unknown }[]>();
-  for (const s of k.sections) if (s.from !== undefined && !found.has(s.from)) found.set(s.from, yield* readSection(venture, s.from));
-  // The document's own passages (EE-282): the written sections and the holes a person filled, read when any section is one.
-  if (k.sections.some((s) => s.write !== undefined || s.hole !== undefined)) found.set(passagePath(k.id), yield* readSection(venture, passagePath(k.id)));
-  const profile = (yield* fs.exists(ventureFile(venture, "venture.json"))) ? (yield* readJson(ventureFile(venture, "venture.json"))) as { name?: unknown } : {};
   const prior = yield* readerNames(venture, artifactPath(k.id, r.id));
-  const md = renderMarkdown(c, k.id, (from) => found.get(from) ?? [], { at: now, ...(typeof profile.name === "string" ? { business: profile.name } : {}), ...(prior ? { readers: prior.names } : {}) });
-  const cited = new Map([...found.values()].flat().map((s) => [s.path, s.body] as const));
+  const { md, cited } = yield* readingCopy(venture, c, k, now, prior?.names);
 
   const out = outputPath(k.id, r.id, "md");
   const agent = programWriter("naive-render");

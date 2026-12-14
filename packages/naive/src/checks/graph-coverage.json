@@ -27,6 +27,7 @@
     "schema:customer-journey.schema.json#status": "customer-journey",
     "schema:customs-declaration.schema.json#status": "customs-declaration",
     "schema:decision-record.schema.json#status": "decision",
+    "schema:disclosure.schema.json#status": "disclosure",
     "schema:element-retirement.schema.json#status": "element-retirement",
     "schema:exercise.schema.json#status": "exercise",
     "schema:expense-claim.schema.json#status": "expense-claim",
