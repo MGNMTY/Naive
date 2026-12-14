@@ -128,19 +128,14 @@
       "raises": [
         "strategy-or-constitution"
       ]
-    }
-  ],
-  "done_criteria": [
-    {
-      "id": "records-valid",
-      "kind": "conformance",
-      "check": "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\""
     },
     {
       "id": "program-justified-by-records",
-      "kind": "review",
-      "check": "Does the run either say with reasons that the venture should not run a loyalty program, or state what members get, what it costs and what it returns, each count citing the records it came from?",
-      "reviewer": "growth-lead"
+      "do": "Hold what this run wrote to growth-lead's review: does the run either say with reasons that the venture should not run a loyalty program, or state what members get, what it costs and what it returns, each count citing the records it came from? Unless the answer is yes, file an open decision for the founder that carries growth-lead's recommendation.",
+      "engine": "code",
+      "writes": [
+        "decisions/*"
+      ]
     }
   ]
 }

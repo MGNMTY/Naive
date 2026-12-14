@@ -105,19 +105,24 @@
       "raises": [
         "set-priorities"
       ]
-    }
-  ],
-  "done_criteria": [
-    {
-      "id": "records-valid",
-      "kind": "conformance",
-      "check": "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\""
     },
     {
       "id": "inside-an-existing-process",
-      "kind": "review",
-      "check": "Is the new way a step inside a process the venture already runs, with its cost per run known and one measure of whether it is used?",
-      "reviewer": "strategy-lead"
+      "do": "Hold what this run wrote to strategy-lead's review: is the new way a step inside a process the venture already runs, with its cost per run known and one measure of whether it is used? Unless the answer is yes, file an open decision for the founder that carries strategy-lead's recommendation.",
+      "engine": "judge",
+      "judge": {
+        "questions": [
+          {
+            "id": "inside-an-existing-process",
+            "type": "Noul",
+            "criteria": "Is the new way a step inside a process the venture already runs, with its cost per run known and one measure of whether it is used?"
+          }
+        ],
+        "detector": "step-criteria"
+      },
+      "writes": [
+        "decisions/*"
+      ]
     }
   ]
 }

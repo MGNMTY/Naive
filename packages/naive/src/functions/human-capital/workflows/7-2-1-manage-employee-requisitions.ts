@@ -27,9 +27,6 @@ export default workflow({
     code("manage-requisition-dates", { do: "Keep each requisition's opened, posted, target and close dates current, and flag every requisition past its close date for the founder to extend, refill or close.", skill: "recruit-source-and-select-employees", activity: "7.2.1.7" }),
     judge("feed-decisions", { do: "Match each finding of this run to the open decision it bears on, and attach it as evidence where the match is sure.", judge: { questions: "packages/naive/src/engine/feed-decisions.questions.json", detector: "feed-decisions" }, skill: "recruit-source-and-select-employees", writes: ["decisions/*"] }),
     generate("feed-decisions-write", { do: "Record each approved, changed or closed requisition against the decision that settled it, open a decision for any role still waiting on the founder, and recommend to the strategy lead which open requisition to work first.", skill: "recruit-source-and-select-employees", writes: ["decisions/*"], raises: ["set-priorities"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "requisitions-approved-and-aligned", kind: "review", check: "Does every open requisition trace to a role in the team plan and carry the founder's recorded approval with its cost and agent alternative?", reviewer: "strategy-lead" },
+    judge("requisitions-approved-and-aligned", { do: "Hold what this run wrote to strategy-lead's review: does every open requisition trace to a role in the team plan and carry the founder's recorded approval with its cost and agent alternative? Unless the answer is yes, file an open decision for the founder that carries strategy-lead's recommendation.", judge: { questions: [{ id: "requisitions-approved-and-aligned", type: "Noul", criteria: "Does every open requisition trace to a role in the team plan and carry the founder's recorded approval with its cost and agent alternative?" }], detector: "step-criteria" }, writes: ["decisions/*"] }),
   ],
 });

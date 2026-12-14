@@ -27,9 +27,6 @@ export default workflow({
     generate("document-outcome", { do: "After the window, record what went out, when, who approved it, what the checks said, whether it was rolled back and what the customers saw, and put the release notes and the log on the handoff as evidence.", skill: "deploy-services-solutions", activity: "8.6.3.7", writes: ["operations/handoff/[id]"], raises: ["domain-fact"] }),
     judge("feed-decisions", { do: "Match each finding of this run to the open decision it bears on, and attach it as evidence where the match is sure.", judge: { questions: "packages/naive/src/engine/feed-decisions.questions.json", detector: "feed-decisions" }, writes: ["decisions/*"] }),
     generate("feed-decisions-write", { do: "Add the outcome as evidence to the decision that approved the release, and raise to the product lead the changes held back and the order in which they should be made ready.", writes: ["decisions/*"], raises: ["set-priorities"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "approved-before-deployed", kind: "review", check: "Did the founder approve this release before anything went out, does the release name every change in it with its risk rating, and is the outcome recorded with whether it was rolled back?", reviewer: "product-lead" },
+    judge("approved-before-deployed", { do: "Hold what this run wrote to product-lead's review: did the founder approve this release before anything went out, does the release name every change in it with its risk rating, and is the outcome recorded with whether it was rolled back? Unless the answer is yes, file an open decision for the founder that carries product-lead's recommendation.", judge: { questions: [{ id: "approved-before-deployed", type: "Noul", criteria: "Did the founder approve this release before anything went out, does the release name every change in it with its risk rating, and is the outcome recorded with whether it was rolled back?" }], detector: "step-criteria" }, writes: ["decisions/*"] }),
   ],
 });

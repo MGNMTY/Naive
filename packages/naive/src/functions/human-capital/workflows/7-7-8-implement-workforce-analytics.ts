@@ -23,9 +23,6 @@ export default workflow({
     generate("communicate-outcomes", { do: "Write the one page the decision needs, the question, the answer, the confidence and the recommended action, and hand it to the founder, who says anything that goes outside the venture.", skill: "manage-employee-information-and-analytics", activity: "7.7.8.3", raises: ["public-commitment"] }),
     judge("feed-decisions", { do: "Match each finding of this run to the open decision it bears on, and attach it as evidence where the match is sure.", judge: { questions: "packages/naive/src/engine/feed-decisions.questions.json", detector: "feed-decisions" }, skill: "manage-employee-information-and-analytics", writes: ["decisions/*"] }),
     generate("feed-decisions-write", { do: "Add each answer as evidence to the decision the analysis was run for, open a decision where the answer changes what the venture should do, and tell the strategy lead what the analysis could not settle.", skill: "manage-employee-information-and-analytics", writes: ["decisions/*"], raises: ["set-priorities"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "answers-carry-their-uncertainty", kind: "review", check: "Does every answer state its uncertainty, what the data cannot tell and the alternative explanation that was not ruled out?", reviewer: "strategy-lead" },
+    judge("answers-carry-their-uncertainty", { do: "Hold what this run wrote to strategy-lead's review: does every answer state its uncertainty, what the data cannot tell and the alternative explanation that was not ruled out? Unless the answer is yes, file an open decision for the founder that carries strategy-lead's recommendation.", judge: { questions: [{ id: "answers-carry-their-uncertainty", type: "Noul", criteria: "Does every answer state its uncertainty, what the data cannot tell and the alternative explanation that was not ruled out?" }], detector: "step-criteria" }, writes: ["decisions/*"] }),
   ],
 });

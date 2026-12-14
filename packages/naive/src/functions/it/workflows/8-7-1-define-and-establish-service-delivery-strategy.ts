@@ -25,9 +25,6 @@ export default workflow({
     generate("sourcing-strategy", { do: "For each service, write whether the venture runs it itself, buys it or has someone else operate it, with the cost and the way out of each, and bring to the founder every change that would cost money or hand an outside party access.", skill: "create-and-manage-support-services-solutions", activity: "8.7.1.5", writes: ["operations/handoff/[id]"], raises: ["spend-money", "security-loosening", "cancel-or-downgrade"] }),
     judge("feed-decisions", { do: "Match each finding of this run to the open decision it bears on, and attach it as evidence where the match is sure.", judge: { questions: "packages/naive/src/engine/feed-decisions.questions.json", detector: "feed-decisions" }, writes: ["decisions/*"] }),
     generate("feed-decisions-write", { do: "Add the service list and its sourcing answers as evidence to the decision each one bears on, and raise to the product lead which service to make reliable or to stop running first.", writes: ["decisions/*"], raises: ["set-priorities"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "services-traced-to-goals", kind: "review", check: "Does every service on the list trace to a goal or a measure it keeps alive, name who operates it and where it runs, and carry one answer of run, buy or have operated?", reviewer: "product-lead" },
+    judge("services-traced-to-goals", { do: "Hold what this run wrote to product-lead's review: does every service on the list trace to a goal or a measure it keeps alive, name who operates it and where it runs, and carry one answer of run, buy or have operated? Unless the answer is yes, file an open decision for the founder that carries product-lead's recommendation.", judge: { questions: [{ id: "services-traced-to-goals", type: "Noul", criteria: "Does every service on the list trace to a goal or a measure it keeps alive, name who operates it and where it runs, and carry one answer of run, buy or have operated?" }], detector: "step-criteria" }, writes: ["decisions/*"] }),
   ],
 });

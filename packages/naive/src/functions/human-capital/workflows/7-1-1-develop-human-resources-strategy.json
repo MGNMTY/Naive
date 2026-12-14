@@ -158,19 +158,14 @@
       "raises": [
         "set-priorities"
       ]
-    }
-  ],
-  "done_criteria": [
-    {
-      "id": "records-valid",
-      "kind": "conformance",
-      "check": "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\""
     },
     {
       "id": "roles-costed-and-justified",
-      "kind": "review",
-      "check": "Does every proposed person role name the work an agent cannot do, cite the capability register entry and its date, and carry a fully loaded cost?",
-      "reviewer": "strategy-lead"
+      "do": "Hold what this run wrote to strategy-lead's review: does every proposed person role name the work an agent cannot do, cite the capability register entry and its date, and carry a fully loaded cost? Unless the answer is yes, file an open decision for the founder that carries strategy-lead's recommendation.",
+      "engine": "code",
+      "writes": [
+        "decisions/*"
+      ]
     }
   ]
 }

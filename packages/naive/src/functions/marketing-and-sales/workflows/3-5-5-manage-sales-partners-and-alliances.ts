@@ -24,9 +24,6 @@ export default workflow({
     generate("manage-sales-partner-alliance-master-data", { do: "Keep one record per partner with who it is, what it is allowed to sell and say, the agreement it signed and the accounts it holds, writing it on the customer record where the partner also buys, and record plainly when the venture has no partners.", skill: "develop-and-manage-sales-plans", activity: "3.5.5.4", writes: ["customers/[id]"] }),
     judge("feed-decisions", { do: "Match each finding of this run to the open decision it bears on, and attach it as evidence where the match is sure.", judge: { questions: "packages/naive/src/engine/feed-decisions.questions.json", detector: "feed-decisions" }, skill: "develop-and-manage-sales-plans", writes: ["decisions/*"] }),
     generate("feed-decisions-write", { do: "Add each partner's counted result to the decision or goal it bears on, and bring the founder as a decision anything a partner may now say in public.", skill: "develop-and-manage-sales-plans", writes: ["decisions/*"], raises: ["public-commitment"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "partners-equipped-and-counted", kind: "review", check: "Does every live partner have one record saying what it may sell and say, and is its result counted from the venture's own records rather than the partner's report?", reviewer: "growth-lead" },
+    judge("partners-equipped-and-counted", { do: "Hold what this run wrote to growth-lead's review: does every live partner have one record saying what it may sell and say, and is its result counted from the venture's own records rather than the partner's report? Unless the answer is yes, file an open decision for the founder that carries growth-lead's recommendation.", judge: { questions: [{ id: "partners-equipped-and-counted", type: "Noul", criteria: "Does every live partner have one record saying what it may sell and say, and is its result counted from the venture's own records rather than the partner's report?" }], detector: "step-criteria" }, writes: ["decisions/*"] }),
   ],
 });

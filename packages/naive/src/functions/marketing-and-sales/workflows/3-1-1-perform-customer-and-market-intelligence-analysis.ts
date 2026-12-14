@@ -41,9 +41,6 @@ export default workflow({
     generate("assess-internal-and-external-business-environment", { do: "List what inside the venture limits reaching the segment, such as the hours one founder has, the money in the budget and the capabilities the product holds, and what outside it does, such as a platform's terms, an obligation in the legal records or a buyer's procurement process, each with the record it was read from.", skill: "understand-markets-customers-and-capabilities", activity: "3.1.1.6", writes: ["operations/handoff/[id]"] }),
     judge("feed-decisions", { do: "Match each finding of this run to the open decision it bears on, and attach it as evidence where the match is sure.", judge: { questions: "packages/naive/src/engine/feed-decisions.questions.json", detector: "feed-decisions" }, skill: "understand-markets-customers-and-capabilities", writes: ["decisions/*"] }),
     generate("feed-decisions-write", { do: "For each finding name the open decision or goal it bears on and add it there as evidence, and propose to the growth lead which part of the market to study next, the one blocking the nearest decision first.", skill: "understand-markets-customers-and-capabilities", writes: ["decisions/*"], raises: ["set-priorities"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "market-record-sourced", kind: "review", check: "Does every cell written on the market record cite the record or public source it came from with the date it was read, and is every value that rests on a guess marked estimated rather than known?", reviewer: "growth-lead" },
+    code("market-record-sourced", { do: "Hold what this run wrote to growth-lead's review: does every cell written on the market record cite the record or public source it came from with the date it was read, and is every value that rests on a guess marked estimated rather than known? Unless the answer is yes, file an open decision for the founder that carries growth-lead's recommendation.", writes: ["decisions/*"] }),
   ],
 });

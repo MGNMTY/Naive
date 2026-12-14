@@ -107,19 +107,24 @@
       "raises": [
         "domain-fact"
       ]
-    }
-  ],
-  "done_criteria": [
-    {
-      "id": "records-valid",
-      "kind": "conformance",
-      "check": "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\""
     },
     {
       "id": "adjustments-within-policy",
-      "kind": "review",
-      "check": "Does every adjustment cite the promise it rests on and the founder's approval, and is the budget's revenue line corrected for each one?",
-      "reviewer": "finance-lead"
+      "do": "Hold what this run wrote to finance-lead's review: does every adjustment cite the promise it rests on and the founder's approval, and is the budget's revenue line corrected for each one? Unless the answer is yes, file an open decision for the founder that carries finance-lead's recommendation.",
+      "engine": "judge",
+      "judge": {
+        "questions": [
+          {
+            "id": "adjustments-within-policy",
+            "type": "Noul",
+            "criteria": "Does every adjustment cite the promise it rests on and the founder's approval, and is the budget's revenue line corrected for each one?"
+          }
+        ],
+        "detector": "step-criteria"
+      },
+      "writes": [
+        "decisions/*"
+      ]
     }
   ]
 }

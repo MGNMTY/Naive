@@ -67,19 +67,24 @@
       "raises": [
         "set-priorities"
       ]
-    }
-  ],
-  "done_criteria": [
-    {
-      "id": "records-valid",
-      "kind": "conformance",
-      "check": "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\""
     },
     {
       "id": "recall-evaluated",
-      "kind": "review",
-      "check": "Is every recall number compared with the recall's aim and its source cited, and is one change proposed with a number behind it?",
-      "reviewer": "growth-lead"
+      "do": "Hold what this run wrote to growth-lead's review: is every recall number compared with the recall's aim and its source cited, and is one change proposed with a number behind it? Unless the answer is yes, file an open decision for the founder that carries growth-lead's recommendation.",
+      "engine": "judge",
+      "judge": {
+        "questions": [
+          {
+            "id": "recall-evaluated",
+            "type": "Noul",
+            "criteria": "Is every recall number compared with the recall's aim and its source cited, and is one change proposed with a number behind it?"
+          }
+        ],
+        "detector": "step-criteria"
+      },
+      "writes": [
+        "decisions/*"
+      ]
     }
   ]
 }

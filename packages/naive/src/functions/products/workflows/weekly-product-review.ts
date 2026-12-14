@@ -52,9 +52,6 @@ export default workflow({
     generate("check-build-handoffs", { do: "For each handoff proposed as a build, check that all four risks have evidence; one that lacks it goes back as a discovery task.", skill: "four-risks-review" }),
     person("read-fit", { do: "Read retention and the product-market fit survey against the telos, and when the evidence contradicts the current direction, prepare a continue, stop or change decision for the founder with the evidence.", raises: ["continue-or-stop", "change-direction"] }),
     generate("propose-order", { do: "Propose the order of next week's product work to the product lead, with the bug or evidence behind each item.", raises: ["set-priorities"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "build-has-evidence", kind: "review", check: "Does every build handoff proposed this week cite evidence for value, usability, feasibility and viability?", reviewer: "product-lead" },
+    judge("build-has-evidence", { do: "Hold what this run wrote to product-lead's review: does every build handoff proposed this week cite evidence for value, usability, feasibility and viability? Unless the answer is yes, file an open decision for the founder that carries product-lead's recommendation.", judge: { questions: [{ id: "build-has-evidence", type: "Noul", criteria: "Does every build handoff proposed this week cite evidence for value, usability, feasibility and viability?" }], detector: "step-criteria" }, writes: ["decisions/*"] }),
   ],
 });

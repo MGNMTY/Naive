@@ -72,19 +72,24 @@
         "strategy-or-constitution",
         "defer-or-route"
       ]
-    }
-  ],
-  "done_criteria": [
-    {
-      "id": "records-valid",
-      "kind": "conformance",
-      "check": "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\""
     },
     {
       "id": "every-box-owned-and-classed",
-      "kind": "review",
-      "check": "Does every box of the model name an accountable role and the decision class a change to it falls under, with every gap against the venture's decision rights open as a decision?",
-      "reviewer": "strategy-lead"
+      "do": "Hold what this run wrote to strategy-lead's review: does every box of the model name an accountable role and the decision class a change to it falls under, with every gap against the venture's decision rights open as a decision? Unless the answer is yes, file an open decision for the founder that carries strategy-lead's recommendation.",
+      "engine": "judge",
+      "judge": {
+        "questions": [
+          {
+            "id": "every-box-owned-and-classed",
+            "type": "Noul",
+            "criteria": "Does every box of the model name an accountable role and the decision class a change to it falls under, with every gap against the venture's decision rights open as a decision?"
+          }
+        ],
+        "detector": "step-criteria"
+      },
+      "writes": [
+        "decisions/*"
+      ]
     }
   ]
 }

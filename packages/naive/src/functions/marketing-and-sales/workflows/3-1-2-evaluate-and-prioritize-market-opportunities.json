@@ -90,19 +90,24 @@
       "raises": [
         "set-priorities"
       ]
-    }
-  ],
-  "done_criteria": [
-    {
-      "id": "records-valid",
-      "kind": "conformance",
-      "check": "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\""
     },
     {
       "id": "opportunity-chosen-with-evidence",
-      "kind": "review",
-      "check": "Does the chosen opportunity carry its market numbers with the arithmetic behind them, and did the founder, not the agent, choose it?",
-      "reviewer": "growth-lead"
+      "do": "Hold what this run wrote to growth-lead's review: does the chosen opportunity carry its market numbers with the arithmetic behind them, and did the founder, not the agent, choose it? Unless the answer is yes, file an open decision for the founder that carries growth-lead's recommendation.",
+      "engine": "judge",
+      "judge": {
+        "questions": [
+          {
+            "id": "opportunity-chosen-with-evidence",
+            "type": "Noul",
+            "criteria": "Does the chosen opportunity carry its market numbers with the arithmetic behind them, and did the founder, not the agent, choose it?"
+          }
+        ],
+        "detector": "step-criteria"
+      },
+      "writes": [
+        "decisions/*"
+      ]
     }
   ]
 }

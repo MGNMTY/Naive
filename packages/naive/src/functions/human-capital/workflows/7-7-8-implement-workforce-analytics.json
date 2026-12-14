@@ -74,19 +74,24 @@
       "raises": [
         "set-priorities"
       ]
-    }
-  ],
-  "done_criteria": [
-    {
-      "id": "records-valid",
-      "kind": "conformance",
-      "check": "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\""
     },
     {
       "id": "answers-carry-their-uncertainty",
-      "kind": "review",
-      "check": "Does every answer state its uncertainty, what the data cannot tell and the alternative explanation that was not ruled out?",
-      "reviewer": "strategy-lead"
+      "do": "Hold what this run wrote to strategy-lead's review: does every answer state its uncertainty, what the data cannot tell and the alternative explanation that was not ruled out? Unless the answer is yes, file an open decision for the founder that carries strategy-lead's recommendation.",
+      "engine": "judge",
+      "judge": {
+        "questions": [
+          {
+            "id": "answers-carry-their-uncertainty",
+            "type": "Noul",
+            "criteria": "Does every answer state its uncertainty, what the data cannot tell and the alternative explanation that was not ruled out?"
+          }
+        ],
+        "detector": "step-criteria"
+      },
+      "writes": [
+        "decisions/*"
+      ]
     }
   ]
 }

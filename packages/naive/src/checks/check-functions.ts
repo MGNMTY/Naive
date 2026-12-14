@@ -17,8 +17,9 @@
 //   - the intake names a workflow the module has, and that workflow's trigger is intake;
 //   - every route a workflow or a step reads is one the router serves (readable below), and an event trigger's route
 //     is one too, since a trigger on no route never fires;
-//   - every workflow's measures are its function's, from function.json (EE-215); its goal and done criteria are
-//     required by the schema;
+//   - every workflow's measures are its function's, from function.json (EE-215); its goal is required by the schema,
+//     and it carries no done_criteria, because what a workflow checks at its end is its last steps
+//     (scripts/done-criteria-to-steps.ts);
 //   - a workflow that runs once per thing (`subject`) names a list this repository holds, inside the repository, whose
 //     items all carry an id, since a run names one of them with --for (packages/naive/src/engine/workflow-subject.ts),
 //     and its trigger is request, because naive due and naive loop start a workflow without naming a subject;
@@ -290,6 +291,7 @@ export const checkFunctions = Effect.gen(function* () {
       const file = rel(`workflows/${f}`);
       for (const e of schemaErrors("function-workflow.schema.json", w)) fail(fn, file, e);
       if (!isObject(w)) continue;
+      if ("done_criteria" in w) fail(fn, file, "it carries done_criteria, which a workflow no longer has: what it checks at its end is its last steps, a code step per checker and a review step (scripts/done-criteria-to-steps.ts writes them)");
       workflows.set(String(w.id), w);
       everyFlow.set(`${fn}/${String(w.id)}`, w as Flow);
       if (`${String(w.id)}.json` !== f) fail(fn, file, `id ${String(w.id)} is not the file's name`);

@@ -136,19 +136,24 @@
         "move-payment-method",
         "cancel-or-downgrade"
       ]
-    }
-  ],
-  "done_criteria": [
-    {
-      "id": "records-valid",
-      "kind": "conformance",
-      "check": "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\""
     },
     {
       "id": "statement-lines-matched",
-      "kind": "review",
-      "check": "Is every card statement line matched to a spend entry with a receipt or listed as unaccounted for, and was every card order, limit change and cancellation done by the founder?",
-      "reviewer": "finance-lead"
+      "do": "Hold what this run wrote to finance-lead's review: is every card statement line matched to a spend entry with a receipt or listed as unaccounted for, and was every card order, limit change and cancellation done by the founder? Unless the answer is yes, file an open decision for the founder that carries finance-lead's recommendation.",
+      "engine": "judge",
+      "judge": {
+        "questions": [
+          {
+            "id": "statement-lines-matched",
+            "type": "Noul",
+            "criteria": "Is every card statement line matched to a spend entry with a receipt or listed as unaccounted for, and was every card order, limit change and cancellation done by the founder?"
+          }
+        ],
+        "detector": "step-criteria"
+      },
+      "writes": [
+        "decisions/*"
+      ]
     }
   ]
 }

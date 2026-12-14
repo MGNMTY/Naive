@@ -5,7 +5,8 @@
 // no step carries a code body or a test yet, so each one goes to its engine as it did before. A rule a step's
 // sentence states in prose belongs in a body or a test here, written one step at a time.
 
-import { generate, judge, person, workflow } from "../../../engine/workflow-module.ts";
+import { code, generate, judge, passes, person, workflow } from "../../../engine/workflow-module.ts";
+import { checkConnections } from "../../../checks/check-connections.ts";
 
 export default workflow({
   id: "8-3-4-plan-and-manage-it-continuity",
@@ -23,10 +24,7 @@ export default workflow({
     generate("manage-it-business-continuity", { do: "Write the continuity plan per system in the order of ISO 22301's recover-and-resume thinking: what the venture does in the first hour, how the records come back, who does it, and what is accepted as lost, then test one restore and record the date and the result.", skill: "develop-and-manage-it-resilience-and-risk", activity: "8.3.4.3", writes: ["it/connections/[id]"] }),
     judge("feed-decisions", { do: "Match each finding of this run to the open decision it bears on, and attach it as evidence where the match is sure.", judge: { questions: "packages/naive/src/engine/feed-decisions.questions.json", detector: "feed-decisions" }, skill: "develop-and-manage-it-resilience-and-risk", writes: ["decisions/*"] }),
     person("feed-decisions-write", { do: "Record the tested restore and each gap as evidence on the decision it bears on, propose to the product lead which gap to close first, and raise for the founder anything needing a paid plan, new terms or a second provider.", skill: "develop-and-manage-it-resilience-and-risk", writes: ["decisions/*"], raises: ["set-priorities", "spend-money", "legal-or-terms", "new-dependency-free"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "connections-valid", kind: "conformance", check: "node packages/naive/src/checks/check-connections.ts \"$NAIVE_VENTURE\"" },
-    { id: "restore-tested", kind: "review", check: "Does every system say how old its newest usable copy is and who can restore it, and has at least one restore been tested with its date and result recorded?", reviewer: "product-lead" },
+    code("connections-valid", { do: "Check every connection of the business against the capability cluster catalog: each action that sends, pays or signs names its approval class, and no connection claims a field another source owns." }, passes("check-connections", checkConnections)),
+    code("restore-tested", { do: "Hold what this run wrote to product-lead's review: does every system say how old its newest usable copy is and who can restore it, and has at least one restore been tested with its date and result recorded? Unless the answer is yes, file an open decision for the founder that carries product-lead's recommendation.", writes: ["decisions/*"] }),
   ],
 });

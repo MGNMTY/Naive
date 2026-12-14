@@ -83,9 +83,6 @@ export default workflow({
     consider(generate("follow-the-reporting-process", { do: "Say which functions reported their risks in the last cycle and name the ones that reported nothing, so a silent function is not read as a safe one.", skill: "manage-enterprise-risk", activity: "11.1.2.9" }), { why: "Silence from a function looks the same as good news until someone counts who reported.", when: "The venture runs more than one function and a reporting cycle has closed." }),
     judge("feed-decisions", { do: "Match each finding of this run to the open decision it bears on, and attach it as evidence where the match is sure.", judge: { questions: "packages/naive/src/engine/feed-decisions.questions.json", detector: "feed-decisions" }, writes: ["decisions/*"] }),
     generate("feed-decisions-write", { do: "For each risk above tolerance with no treatment and each treatment with no evidence, add the finding to the decision it bears on, and raise to the finance lead which risks to treat this quarter.", writes: ["decisions/*"], raises: ["set-priorities"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "register-ranked-and-owned", kind: "review", check: "Does every live risk carry a 90% likelihood and impact range with a source or a stated basis, an owner, a review date, and either a treatment or a recorded reason to accept it?", reviewer: "finance-lead" },
+    code("register-ranked-and-owned", { do: "Hold what this run wrote to finance-lead's review: does every live risk carry a 90% likelihood and impact range with a source or a stated basis, an owner, a review date, and either a treatment or a recorded reason to accept it? Unless the answer is yes, file an open decision for the founder that carries finance-lead's recommendation.", writes: ["decisions/*"] }),
   ],
 });

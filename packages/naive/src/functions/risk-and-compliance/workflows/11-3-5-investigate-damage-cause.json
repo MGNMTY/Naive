@@ -72,19 +72,24 @@
       "raises": [
         "set-priorities"
       ]
-    }
-  ],
-  "done_criteria": [
-    {
-      "id": "records-valid",
-      "kind": "conformance",
-      "check": "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\""
     },
     {
       "id": "cause-traced-to-conditions",
-      "kind": "review",
-      "check": "Does each timeline entry cite a record or an account, are the conditions named without naming a person at fault, and does the register now hold a risk for each condition that still holds?",
-      "reviewer": "finance-lead"
+      "do": "Hold what this run wrote to finance-lead's review: does each timeline entry cite a record or an account, are the conditions named without naming a person at fault, and does the register now hold a risk for each condition that still holds? Unless the answer is yes, file an open decision for the founder that carries finance-lead's recommendation.",
+      "engine": "judge",
+      "judge": {
+        "questions": [
+          {
+            "id": "cause-traced-to-conditions",
+            "type": "Noul",
+            "criteria": "Does each timeline entry cite a record or an account, are the conditions named without naming a person at fault, and does the register now hold a risk for each condition that still holds?"
+          }
+        ],
+        "detector": "step-criteria"
+      },
+      "writes": [
+        "decisions/*"
+      ]
     }
   ]
 }

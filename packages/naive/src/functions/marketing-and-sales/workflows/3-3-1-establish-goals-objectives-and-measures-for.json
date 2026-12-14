@@ -74,19 +74,14 @@
       "raises": [
         "defer-or-route"
       ]
-    }
-  ],
-  "done_criteria": [
-    {
-      "id": "records-valid",
-      "kind": "conformance",
-      "check": "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\""
     },
     {
       "id": "every-pair-measured-or-declined",
-      "kind": "review",
-      "check": "Does every product by channel by segment pair the venture sells through have either a measure with a target and a date, or a recorded reason the founder left it unmeasured?",
-      "reviewer": "growth-lead"
+      "do": "Hold what this run wrote to growth-lead's review: does every product by channel by segment pair the venture sells through have either a measure with a target and a date, or a recorded reason the founder left it unmeasured? Unless the answer is yes, file an open decision for the founder that carries growth-lead's recommendation.",
+      "engine": "code",
+      "writes": [
+        "decisions/*"
+      ]
     }
   ]
 }

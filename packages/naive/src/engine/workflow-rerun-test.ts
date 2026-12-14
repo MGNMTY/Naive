@@ -53,12 +53,17 @@ const repo = new URL("../../../../", import.meta.url).pathname;
 const harness = join(ws, "harness.ts");
 const ran = join(ws, "ran.jsonl");
 // The stand-in agent writes a record of the kind each step declares, and notes the step it was asked for, so the
-// rerun can be held to running only the steps it did not carry.
+// rerun can be held to running only the steps it did not carry. The closing review, which no judge answers here, it
+// finds met, so it files no decision and has nothing to record.
 writeFileSync(harness, `
 import { appendFileSync, writeFileSync } from "node:fs";
 import { call } from ${JSON.stringify(join(repo, "packages/naive/src/router/router.ts"))};
 const step = process.env.NAIVE_STEP;
 appendFileSync(${JSON.stringify(ran)}, JSON.stringify({ run: process.env.NAIVE_RUN, step }) + "\\n");
+if (step === "every-initiative-serves-a-measure") {
+  writeFileSync(process.env.NAIVE_STEP_RESULT, JSON.stringify({ status: "nothing-to-record", why: "every initiative names its measure, so no decision is filed" }));
+  process.exit(0);
+}
 const handoff = step.startsWith("review-with");
 const route = handoff ? "operations/handoff/" + step : "foundation/goals/" + step;
 const input = handoff
@@ -109,9 +114,9 @@ expect("it carried the two steps before that one, each naming the run it was car
 expect("a carried step keeps the session it was proven under, which is the old run's, so its evidence is still its own",
   carried[0]?.session === sessionOf(was, "identify-strategic-priorities"), carried[0]?.session);
 expect("only the steps it did not carry were asked of the harness, and the two it carried were not run again",
-  asked(now).join() === "review-with-stakeholders", asked(now));
+  asked(now).join() === "review-with-stakeholders,every-initiative-serves-a-measure", asked(now));
 expect("the rerun verifies, and it claims every step of the workflow",
-  again.check?.verdict === "verified" && (line?.results ?? []).length === 5, again.check?.problems);
+  again.check?.verdict === "verified" && (line?.results ?? []).length === 6, again.check?.problems);
 expect("the rerun's run state is finished, because a carried step settles on the rerun itself", again.check?.state?.s === "finished", again.check?.state);
 expect("the run it reran is left as it was, so nothing is rewritten", lines().filter((r) => r.run === was).length === 1);
 

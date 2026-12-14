@@ -5,7 +5,7 @@
 // no step carries a code body or a test yet, so each one goes to its engine as it did before. A rule a step's
 // sentence states in prose belongs in a body or a test here, written one step at a time.
 
-import { generate, workflow } from "../../../engine/workflow-module.ts";
+import { code, generate, workflow } from "../../../engine/workflow-module.ts";
 
 export default workflow({
   id: "quarterly-risk-review",
@@ -19,9 +19,6 @@ export default workflow({
     generate("rerank", { do: "Recompute each open risk's expected loss from its ranges, update any range new evidence moves, and rank the register by expected loss.", skill: "risk-register", writes: ["legal/risks/[id]"] }),
     generate("prune", { do: "Close risks that no longer apply, keep about fifteen live risks at most, and flag any with no person owner or a review date in the past.", skill: "risk-register", writes: ["legal/risks/[id]"] }),
     generate("propose-treatments", { do: "For the top risks, propose a treatment (avoid first, then reduce, transfer or accept) with its cost against the budget, and raise which to treat this quarter to the finance lead.", skill: "risk-register", raises: ["set-priorities", "spend-money"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "owned-and-dated", kind: "review", check: "Does every open risk have a person owner, 90% ranges for likelihood and impact, and a review date in the future?", reviewer: "finance-lead" },
+    code("owned-and-dated", { do: "Hold what this run wrote to finance-lead's review: does every open risk have a person owner, 90% ranges for likelihood and impact, and a review date in the future? Unless the answer is yes, file an open decision for the founder that carries finance-lead's recommendation.", writes: ["decisions/*"] }),
   ],
 });

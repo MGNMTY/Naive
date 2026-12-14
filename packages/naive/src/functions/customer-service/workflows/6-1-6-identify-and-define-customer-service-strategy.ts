@@ -39,9 +39,6 @@ export default workflow({
     generate("write-the-integration-rules", { do: "Draft into the support policy, for each dependency, what support sends, what it waits for and how long it waits before chasing, and open as a handoff anything another function must agree to first.", skill: "develop-customer-service-strategy", writes: ["support/policy", "operations/handoff/[id]"], raises: ["defer-or-route"] }),
     judge("feed-decisions", { do: "Match each finding of this run to the open decision it bears on, and attach it as evidence where the match is sure.", judge: { questions: "packages/naive/src/engine/feed-decisions.questions.json", detector: "feed-decisions" }, writes: ["decisions/*"] }),
     generate("feed-decisions-write", { do: "Record each dependency with its owner, name the decision an unowned dependency bears on, and recommend to the growth lead which one to settle first.", writes: ["decisions/*"], raises: ["set-priorities"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "dependencies-owned", kind: "review", check: "Does every dependency in the policy name the handoff route and the role that answers it, and is each dependency with no owner open as a decision?", reviewer: "growth-lead" },
+    judge("dependencies-owned", { do: "Hold what this run wrote to growth-lead's review: does every dependency in the policy name the handoff route and the role that answers it, and is each dependency with no owner open as a decision? Unless the answer is yes, file an open decision for the founder that carries growth-lead's recommendation.", judge: { questions: [{ id: "dependencies-owned", type: "Noul", criteria: "Does every dependency in the policy name the handoff route and the role that answers it, and is each dependency with no owner open as a decision?" }], detector: "step-criteria" }, writes: ["decisions/*"] }),
   ],
 });

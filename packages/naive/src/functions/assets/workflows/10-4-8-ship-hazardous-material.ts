@@ -23,9 +23,6 @@ export default workflow({
     person("hand-it-to-a-person", { do: "Tell the founder that a hazardous shipment needs a named person to sign its declaration, say plainly whether this one looks like a job for a qualified shipper or a licensed disposal contractor instead, and stop until they decide.", skill: "manage-asset-end-of-life", ask: true, raises: ["legal-or-terms"] }),
     judge("feed-decisions", { do: "Match each finding of this run to the open decision it bears on, and attach it as evidence where the match is sure.", judge: { questions: "packages/naive/src/engine/feed-decisions.questions.json", detector: "feed-decisions" }, writes: ["decisions/*"] }),
     generate("feed-decisions-write", { do: "Attach the rules read, the prepared paperwork and the options to the decision in front of the founder, and record on the item's handoff what was shipped, by which carrier and on whose signature.", writes: ["decisions/*"], raises: ["spend-money"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "signed-by-a-person", kind: "review", check: "Does every hazardous item in this run have its current carrier rules and safety data sheet on the record, and was no shipment sent without a named person accepting and signing its declaration?", reviewer: "finance-lead" },
+    judge("signed-by-a-person", { do: "Hold what this run wrote to finance-lead's review: does every hazardous item in this run have its current carrier rules and safety data sheet on the record, and was no shipment sent without a named person accepting and signing its declaration? Unless the answer is yes, file an open decision for the founder that carries finance-lead's recommendation.", judge: { questions: [{ id: "signed-by-a-person", type: "Noul", criteria: "Does every hazardous item in this run have its current carrier rules and safety data sheet on the record, and was no shipment sent without a named person accepting and signing its declaration?" }], detector: "step-criteria" }, writes: ["decisions/*"] }),
   ],
 });

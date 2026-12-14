@@ -107,24 +107,29 @@
         "why": "A score over several resolved bets is the only check on whether the odds the founder puts on a bet mean anything.",
         "when": "At least one bet has both a prior and a resolved outcome."
       }
-    }
-  ],
-  "done_criteria": [
-    {
-      "id": "records-valid",
-      "kind": "conformance",
-      "check": "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\""
     },
     {
       "id": "register-holds",
-      "kind": "conformance",
-      "check": "node packages/naive/src/checks/check-bets.ts \"$NAIVE_VENTURE\""
+      "do": "Check the register of bets: each bet's form and links hold, and no field frozen when it was registered has moved.",
+      "engine": "code"
     },
     {
       "id": "evidence-against-was-looked-for",
-      "kind": "review",
-      "check": "Does every bet reviewed in this run name a rival and carry the queries aimed at evidence against it, and is every number in it one the founder set?",
-      "reviewer": "strategy-lead"
+      "do": "Hold what this run wrote to strategy-lead's review: does every bet reviewed in this run name a rival and carry the queries aimed at evidence against it, and is every number in it one the founder set? Unless the answer is yes, file an open decision for the founder that carries strategy-lead's recommendation.",
+      "engine": "judge",
+      "judge": {
+        "questions": [
+          {
+            "id": "evidence-against-was-looked-for",
+            "type": "Noul",
+            "criteria": "Does every bet reviewed in this run name a rival and carry the queries aimed at evidence against it, and is every number in it one the founder set?"
+          }
+        ],
+        "detector": "step-criteria"
+      },
+      "writes": [
+        "decisions/*"
+      ]
     }
   ]
 }

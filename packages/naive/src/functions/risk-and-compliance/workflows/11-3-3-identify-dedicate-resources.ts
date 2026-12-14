@@ -5,7 +5,7 @@
 // no step carries a code body or a test yet, so each one goes to its engine as it did before. A rule a step's
 // sentence states in prose belongs in a body or a test here, written one step at a time.
 
-import { generate, judge, person, workflow } from "../../../engine/workflow-module.ts";
+import { code, generate, judge, person, workflow } from "../../../engine/workflow-module.ts";
 
 export default workflow({
   id: "11-3-3-identify-dedicate-resources",
@@ -23,9 +23,6 @@ export default workflow({
     person("record-the-commitment", { do: "Once the founder has chosen, write the owner and the date onto each plan step, open one handoff per owner saying what they must produce, and add to the obligations register any dated duty the choice created.", skill: "manage-remediation-efforts", ask: true, writes: ["operations/handoff/[id]", "legal/obligations/[id]"] }),
     judge("feed-decisions", { do: "Match each finding of this run to the open decision it bears on, and attach it as evidence where the match is sure.", judge: { questions: "packages/naive/src/engine/feed-decisions.questions.json", detector: "feed-decisions" }, writes: ["decisions/*"] }),
     generate("feed-decisions-write", { do: "Add the allocation the founder chose to the decision the plan opened, and raise to the finance lead any step still without the hours or the money it needs.", writes: ["decisions/*"], raises: ["set-priorities"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "every-step-resourced", kind: "review", check: "Does every step of the plan have an owner, a date and the money or hours it needs, and did the founder decide what was dropped to make room?", reviewer: "finance-lead" },
+    code("every-step-resourced", { do: "Hold what this run wrote to finance-lead's review: does every step of the plan have an owner, a date and the money or hours it needs, and did the founder decide what was dropped to make room? Unless the answer is yes, file an open decision for the founder that carries finance-lead's recommendation.", writes: ["decisions/*"] }),
   ],
 });

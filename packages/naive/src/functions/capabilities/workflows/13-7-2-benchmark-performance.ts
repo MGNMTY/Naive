@@ -25,9 +25,6 @@ export default workflow({
     generate("establish-need-for-change", { do: "Say for each gap what it costs the venture per month in hours or money and what closing it would take, and bring the founder the one or two where the cost is worth the work.", skill: "measure-and-benchmark", activity: "13.7.2.5", writes: ["operations/handoff/[id]"], raises: ["set-priorities"] }),
     judge("feed-decisions", { do: "Match each finding of this run to the open decision it bears on, and attach it as evidence where the match is sure.", judge: { questions: "packages/naive/src/engine/feed-decisions.questions.json", detector: "feed-decisions" }, writes: ["decisions/*"] }),
     generate("feed-decisions-write", { do: "Raise to the strategy lead which gap to work on this cycle, with the comparison and its source behind it, and record every comparison as evidence on the handoff.", writes: ["decisions/*"], raises: ["set-priorities"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "like-for-like-and-sourced", kind: "review", check: "Does every outside figure cite a public source with the date it was read, and is every comparison on the same measure, unit and window, or marked as not comparable?", reviewer: "strategy-lead" },
+    code("like-for-like-and-sourced", { do: "Hold what this run wrote to strategy-lead's review: does every outside figure cite a public source with the date it was read, and is every comparison on the same measure, unit and window, or marked as not comparable? Unless the answer is yes, file an open decision for the founder that carries strategy-lead's recommendation.", writes: ["decisions/*"] }),
   ],
 });

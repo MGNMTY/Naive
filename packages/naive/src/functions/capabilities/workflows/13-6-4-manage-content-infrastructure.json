@@ -128,19 +128,24 @@
         "legal-or-terms",
         "set-priorities"
       ]
-    }
-  ],
-  "done_criteria": [
-    {
-      "id": "records-valid",
-      "kind": "conformance",
-      "check": "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\""
     },
     {
       "id": "breaches-tracked-to-the-piece",
-      "kind": "review",
-      "check": "Does every breach name the rule it breaks and stay open until the piece of content itself has changed?",
-      "reviewer": "strategy-lead"
+      "do": "Hold what this run wrote to strategy-lead's review: does every breach name the rule it breaks and stay open until the piece of content itself has changed? Unless the answer is yes, file an open decision for the founder that carries strategy-lead's recommendation.",
+      "engine": "judge",
+      "judge": {
+        "questions": [
+          {
+            "id": "breaches-tracked-to-the-piece",
+            "type": "Noul",
+            "criteria": "Does every breach name the rule it breaks and stay open until the piece of content itself has changed?"
+          }
+        ],
+        "detector": "step-criteria"
+      },
+      "writes": [
+        "decisions/*"
+      ]
     }
   ]
 }

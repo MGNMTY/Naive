@@ -23,9 +23,6 @@ export default workflow({
     generate("write-the-strategy", { do: "Write on the handoff how each dependency would be brought back inside its limit, who would do it and what it would cost, and write a risk record for every dependency whose honest answer is that nobody knows.", skill: "manage-business-resiliency", writes: ["legal/risks/[id]", "operations/handoff/[id]"] }),
     judge("feed-decisions", { do: "Match each finding of this run to the open decision it bears on, and attach it as evidence where the match is sure.", judge: { questions: "packages/naive/src/engine/feed-decisions.questions.json", detector: "feed-decisions" }, writes: ["decisions/*"] }),
     generate("feed-decisions-write", { do: "Add the limits the founder set and the dependencies with no answer to the decision they bear on, and raise to the finance lead which dependency to make recoverable first.", writes: ["decisions/*"], raises: ["set-priorities"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "limits-set-by-the-founder", kind: "review", check: "Has the founder set a time limit and a data-loss limit for each thing the venture cannot stop, and does every dependency with no recovery answer have a risk record?", reviewer: "finance-lead" },
+    judge("limits-set-by-the-founder", { do: "Hold what this run wrote to finance-lead's review: has the founder set a time limit and a data-loss limit for each thing the venture cannot stop, and does every dependency with no recovery answer have a risk record? Unless the answer is yes, file an open decision for the founder that carries finance-lead's recommendation.", judge: { questions: [{ id: "limits-set-by-the-founder", type: "Noul", criteria: "Has the founder set a time limit and a data-loss limit for each thing the venture cannot stop, and does every dependency with no recovery answer have a risk record?" }], detector: "step-criteria" }, writes: ["decisions/*"] }),
   ],
 });

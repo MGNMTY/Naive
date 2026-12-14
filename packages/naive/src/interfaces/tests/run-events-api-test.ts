@@ -43,6 +43,7 @@ if (step === "read-what-exists") {
   say({ status: "done" });
 } else if (step === "summarize") say({ status: "nothing-to-record", why: "no decision was needed from this intake" });
 else if (step === "summarize-check-citations") say({ status: "nothing-to-record", why: "every record the summary cites holds its sentence" });
+else if (step === "foundation-cites") say({ status: "nothing-to-record", why: "the closing review holds, so no decision is filed" });
 else { console.error("the runner handed " + step + " to the agent"); process.exit(3); }
 `);
 

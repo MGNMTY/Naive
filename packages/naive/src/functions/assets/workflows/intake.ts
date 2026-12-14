@@ -5,7 +5,7 @@
 // no step carries a code body or a test yet, so each one goes to its engine as it did before. A rule a step's
 // sentence states in prose belongs in a body or a test here, written one step at a time.
 
-import { consider, generate, judge, person, workflow } from "../../../engine/workflow-module.ts";
+import { code, consider, generate, judge, person, workflow } from "../../../engine/workflow-module.ts";
 
 export default workflow({
   id: "intake",
@@ -22,9 +22,6 @@ export default workflow({
     consider(person("ask-contributed", { do: "Ask whether any founder's own equipment was given to the venture, record it as contributed, and bring the ownership question to the founder.", ask: true, writes: ["assets/register/[id]"], raises: ["ownership-or-control"] }), { why: "Equipment a founder gave the venture is an ownership question.", when: "The business is in Scale or later, or a founder has given the venture equipment." }),
     generate("summarize", { do: "Tell the founder what the register and leases now hold: the item count and total cost, who holds which data device, and every lease date in the next 12 months, each citing its record." }),
     judge("summarize-check-citations", { do: "Check that each record the words before cite supports the sentence that cites it, and send back as an open decision any sentence a cited record contradicts or does not hold.", judge: { questions: "packages/naive/src/engine/citation-check.questions.json", detector: "citation-check" }, writes: ["decisions/*"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "every-lease-dated", kind: "review", check: "Does every active lease record its end date (or month-to-month), its notice days and whether a founder guarantees it?", reviewer: "finance-lead" },
+    code("every-lease-dated", { do: "Hold what this run wrote to finance-lead's review: does every active lease record its end date (or month-to-month), its notice days and whether a founder guarantees it? Unless the answer is yes, file an open decision for the founder that carries finance-lead's recommendation.", writes: ["decisions/*"] }),
   ],
 });

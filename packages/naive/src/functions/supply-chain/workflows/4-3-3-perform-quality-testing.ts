@@ -26,9 +26,6 @@ export default workflow({
     generate("perform-root-cause-analysis", { do: "For the failure type that carries most of the loss, work back from the evidence to the cause in the design, the part, the process or the handling, state what the cause predicts and what would show the cause wrong, and propose the fix with its cost.", skill: "produce-assemble-test-product", activity: "4.3.3.6" }),
     judge("feed-decisions", { do: "Match each finding of this run to the open decision it bears on, and attach it as evidence where the match is sure.", judge: { questions: "packages/naive/src/engine/feed-decisions.questions.json", detector: "feed-decisions" }, writes: ["decisions/*"] }),
     person("feed-decisions-write", { do: "Add a decision for each failing lot and each proposed fix, with the options, accept with a concession, rework, return to the supplier or scrap, each costed, and record the accept or reject verdict as a fact once the founder has decided.", writes: ["decisions/*"], raises: ["domain-fact", "legal-or-terms"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "every-lot-has-a-verdict", kind: "review", check: "Does every lot tested carry its sample, its measurements and a pass or fail against the written standard, and does the largest failure type have a cause and a costed fix?", reviewer: "product-lead" },
+    judge("every-lot-has-a-verdict", { do: "Hold what this run wrote to product-lead's review: does every lot tested carry its sample, its measurements and a pass or fail against the written standard, and does the largest failure type have a cause and a costed fix? Unless the answer is yes, file an open decision for the founder that carries product-lead's recommendation.", judge: { questions: [{ id: "every-lot-has-a-verdict", type: "Noul", criteria: "Does every lot tested carry its sample, its measurements and a pass or fail against the written standard, and does the largest failure type have a cause and a costed fix?" }], detector: "step-criteria" }, writes: ["decisions/*"] }),
   ],
 });

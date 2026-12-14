@@ -25,9 +25,6 @@ export default workflow({
     person("manage-customer-master-data", { do: "Run the customer lint, bring every customer record up to date from the opportunity, support and money records, list the records that look like the same customer twice with the evidence, and ask the founder before merging or deleting anything.", skill: "develop-and-manage-sales-plans", activity: "3.5.2.5", writes: ["customers/[id]"], raises: ["irreversible-data-change"] }),
     judge("feed-decisions", { do: "Match each finding of this run to the open decision it bears on, and attach it as evidence where the match is sure.", judge: { questions: "packages/naive/src/engine/feed-decisions.questions.json", detector: "feed-decisions" }, skill: "develop-and-manage-sales-plans", writes: ["decisions/*"] }),
     generate("feed-decisions-write", { do: "Add each account's position and risk to the decision or goal it bears on, and tell the growth lead which customer to speak to first and which account plan is going nowhere.", skill: "develop-and-manage-sales-plans", writes: ["decisions/*"], raises: ["set-priorities"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "customers-single-and-current", kind: "review", check: "Is each customer one record with no known duplicate left unflagged, and does every key account carry a plan with its steps marked as of this run?", reviewer: "growth-lead" },
+    judge("customers-single-and-current", { do: "Hold what this run wrote to growth-lead's review: is each customer one record with no known duplicate left unflagged, and does every key account carry a plan with its steps marked as of this run? Unless the answer is yes, file an open decision for the founder that carries growth-lead's recommendation.", judge: { questions: [{ id: "customers-single-and-current", type: "Noul", criteria: "Is each customer one record with no known duplicate left unflagged, and does every key account carry a plan with its steps marked as of this run?" }], detector: "step-criteria" }, writes: ["decisions/*"] }),
   ],
 });

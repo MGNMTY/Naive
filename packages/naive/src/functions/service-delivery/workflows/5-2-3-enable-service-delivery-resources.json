@@ -133,19 +133,24 @@
       "raises": [
         "set-priorities"
       ]
-    }
-  ],
-  "done_criteria": [
-    {
-      "id": "records-valid",
-      "kind": "conformance",
-      "check": "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\""
     },
     {
       "id": "nobody-untested-on-client-work",
-      "kind": "review",
-      "check": "Does every live offer have materials someone could learn it from, and has every performer other than the founder passed the test for the skills their assigned deliverables need?",
-      "reviewer": "product-lead"
+      "do": "Hold what this run wrote to product-lead's review: does every live offer have materials someone could learn it from, and has every performer other than the founder passed the test for the skills their assigned deliverables need? Unless the answer is yes, file an open decision for the founder that carries product-lead's recommendation.",
+      "engine": "judge",
+      "judge": {
+        "questions": [
+          {
+            "id": "nobody-untested-on-client-work",
+            "type": "Noul",
+            "criteria": "Does every live offer have materials someone could learn it from, and has every performer other than the founder passed the test for the skills their assigned deliverables need?"
+          }
+        ],
+        "detector": "step-criteria"
+      },
+      "writes": [
+        "decisions/*"
+      ]
     }
   ]
 }

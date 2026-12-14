@@ -24,9 +24,6 @@ export default workflow({
     generate("establish-storage-management-constraints", { do: "Write the rules goods must be stored under, temperature, humidity, stacking, separation of returns and rejects from sellable stock, and how long anything may sit before it is checked again, and name each rule that comes from the product rather than from preference.", skill: "plan-for-and-align-supply-chain-resources", activity: "4.1.6.4" }),
     judge("feed-decisions", { do: "Match each finding of this run to the open decision it bears on, and attach it as evidence where the match is sure.", judge: { questions: "packages/naive/src/engine/feed-decisions.questions.json", detector: "feed-decisions" }, writes: ["decisions/*"] }),
     generate("feed-decisions-write", { do: "Where a constraint blocks the plan the venture wants, add a decision with the ways round it, rent more space, hold less stock, ship more often or use a fulfilment partner, each costed, and hand the order of that work to the product lead.", writes: ["decisions/*"], raises: ["set-priorities", "spend-money"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "constraints-have-numbers", kind: "review", check: "Does every written constraint carry the number or rule that binds it, and is the one that caps monthly volume first named?", reviewer: "product-lead" },
+    judge("constraints-have-numbers", { do: "Hold what this run wrote to product-lead's review: does every written constraint carry the number or rule that binds it, and is the one that caps monthly volume first named? Unless the answer is yes, file an open decision for the founder that carries product-lead's recommendation.", judge: { questions: [{ id: "constraints-have-numbers", type: "Noul", criteria: "Does every written constraint carry the number or rule that binds it, and is the one that caps monthly volume first named?" }], detector: "step-criteria" }, writes: ["decisions/*"] }),
   ],
 });

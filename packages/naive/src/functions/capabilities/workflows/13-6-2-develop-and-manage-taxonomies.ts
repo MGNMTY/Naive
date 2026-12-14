@@ -23,9 +23,6 @@ export default workflow({
     generate("define-naming-and-tagging-standards", { do: "Write the file naming rule and the tags each kind must carry, enough that a piece can be found by its subject, its kind and its date, and check it by finding three existing pieces by name alone.", skill: "findability", activity: "13.6.2.3", writes: ["capabilities/processes/[id]"] }),
     judge("feed-decisions", { do: "Match each finding of this run to the open decision it bears on, and attach it as evidence where the match is sure.", judge: { questions: "packages/naive/src/engine/feed-decisions.questions.json", detector: "feed-decisions" }, writes: ["decisions/*"] }),
     person("feed-decisions-write", { do: "Record the taxonomy on the handoff as evidence, and raise any rename that would change a term already in the glossary or a path already published.", writes: ["decisions/*"], raises: ["implementation-detail", "irreversible-data-change"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "findable-by-name", kind: "review", check: "Were three existing pieces of content found using the naming and tagging rule alone, by someone who did not write them?", reviewer: "strategy-lead" },
+    judge("findable-by-name", { do: "Hold what this run wrote to strategy-lead's review: were three existing pieces of content found using the naming and tagging rule alone, by someone who did not write them? Unless the answer is yes, file an open decision for the founder that carries strategy-lead's recommendation.", judge: { questions: [{ id: "findable-by-name", type: "Noul", criteria: "Were three existing pieces of content found using the naming and tagging rule alone, by someone who did not write them?" }], detector: "step-criteria" }, writes: ["decisions/*"] }),
   ],
 });

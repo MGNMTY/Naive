@@ -5,7 +5,7 @@
 // no step carries a code body or a test yet, so each one goes to its engine as it did before. A rule a step's
 // sentence states in prose belongs in a body or a test here, written one step at a time.
 
-import { generate, judge, workflow } from "../../../engine/workflow-module.ts";
+import { code, generate, judge, workflow } from "../../../engine/workflow-module.ts";
 
 export default workflow({
   id: "11-4-4-maintain-continuous-business-operations",
@@ -23,9 +23,6 @@ export default workflow({
     generate("reprice-the-risks", { do: "Rewrite the ranges on the resiliency risks from what the last test and these changes showed, close the ones whose dependency the venture no longer has, and flag any whose review date has passed.", skill: "manage-business-resiliency", writes: ["legal/risks/[id]"] }),
     judge("feed-decisions", { do: "Match each finding of this run to the open decision it bears on, and attach it as evidence where the match is sure.", judge: { questions: "packages/naive/src/engine/feed-decisions.questions.json", detector: "feed-decisions" }, writes: ["decisions/*"] }),
     generate("feed-decisions-write", { do: "Add each stale part of the plan to the decision it bears on, and raise to the finance lead whether the plan is worth maintaining as written or worth rewriting.", writes: ["decisions/*"], raises: ["set-priorities"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "plan-matches-the-records", kind: "review", check: "Does the plan name only dependencies the records still show, and does every duty it created have a future date or evidence that it was met?", reviewer: "finance-lead" },
+    code("plan-matches-the-records", { do: "Hold what this run wrote to finance-lead's review: does the plan name only dependencies the records still show, and does every duty it created have a future date or evidence that it was met? Unless the answer is yes, file an open decision for the founder that carries finance-lead's recommendation.", writes: ["decisions/*"] }),
   ],
 });

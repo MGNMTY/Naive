@@ -28,9 +28,6 @@ export default workflow({
     generate("develop-performance-improvement-plan", { do: "Propose one change at the measure that is furthest from its goal, with the step it touches, what it would take and the reading that will judge it, and leave the choice to the founder or the strategy lead.", skill: "measure-and-benchmark", activity: "13.7.3.8", writes: ["operations/handoff/[id]"], raises: ["set-priorities"] }),
     judge("feed-decisions", { do: "Match each finding of this run to the open decision it bears on, and attach it as evidence where the match is sure.", judge: { questions: "packages/naive/src/engine/feed-decisions.questions.json", detector: "feed-decisions" }, writes: ["decisions/*"] }),
     generate("feed-decisions-write", { do: "Raise to the strategy lead which improvement to take this cycle, and record the reading and its data as evidence on the handoff.", writes: ["decisions/*"], raises: ["set-priorities"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "counts-and-gaps-shown", kind: "review", check: "Does every figure in the report show the count behind it, and does the report name the indicators whose data was missing instead of estimating them?", reviewer: "strategy-lead" },
+    code("counts-and-gaps-shown", { do: "Hold what this run wrote to strategy-lead's review: does every figure in the report show the count behind it, and does the report name the indicators whose data was missing instead of estimating them? Unless the answer is yes, file an open decision for the founder that carries strategy-lead's recommendation.", writes: ["decisions/*"] }),
   ],
 });

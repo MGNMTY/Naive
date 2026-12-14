@@ -115,19 +115,24 @@
       "raises": [
         "domain-fact"
       ]
-    }
-  ],
-  "done_criteria": [
-    {
-      "id": "records-valid",
-      "kind": "conformance",
-      "check": "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\""
     },
     {
       "id": "receipts-matched",
-      "kind": "review",
-      "check": "Is every customer receipt matched to an invoice or listed as unmatched, and does the money summary's figure for what is owed tie back to those invoices?",
-      "reviewer": "finance-lead"
+      "do": "Hold what this run wrote to finance-lead's review: is every customer receipt matched to an invoice or listed as unmatched, and does the money summary's figure for what is owed tie back to those invoices? Unless the answer is yes, file an open decision for the founder that carries finance-lead's recommendation.",
+      "engine": "judge",
+      "judge": {
+        "questions": [
+          {
+            "id": "receipts-matched",
+            "type": "Noul",
+            "criteria": "Is every customer receipt matched to an invoice or listed as unmatched, and does the money summary's figure for what is owed tie back to those invoices?"
+          }
+        ],
+        "detector": "step-criteria"
+      },
+      "writes": [
+        "decisions/*"
+      ]
     }
   ]
 }

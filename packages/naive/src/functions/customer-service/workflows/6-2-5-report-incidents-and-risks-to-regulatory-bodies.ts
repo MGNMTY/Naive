@@ -23,9 +23,6 @@ export default workflow({
     consider(person("draft-the-report", { do: "Draft the report the duty asks for, with the timeline from the cases, the number of customers affected and no personal detail the duty does not require, and hand it to the founder and counsel to file; never file it.", skill: "plan-and-manage-customer-service-contacts", raises: ["legal-or-terms"] }), { why: "A regulator reads a filing as the venture's own words, so only the founder and counsel may send one.", when: "A contact was found that one of the duties may cover." }),
     judge("feed-decisions", { do: "Match each finding of this run to the open decision it bears on, and attach it as evidence where the match is sure.", judge: { questions: "packages/naive/src/engine/feed-decisions.questions.json", detector: "feed-decisions" }, writes: ["decisions/*"] }),
     generate("feed-decisions-write", { do: "Record the verdict, reportable or not, with the duty it was read against and the cases behind it, and name the decision it bears on.", writes: ["decisions/*"], raises: ["domain-fact"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "reportable-answered", kind: "review", check: "Is there a written verdict naming the duty each contact was read against, and is any report that is owed drafted and held for the founder and counsel rather than sent?", reviewer: "growth-lead" },
+    judge("reportable-answered", { do: "Hold what this run wrote to growth-lead's review: is there a written verdict naming the duty each contact was read against, and is any report that is owed drafted and held for the founder and counsel rather than sent? Unless the answer is yes, file an open decision for the founder that carries growth-lead's recommendation.", judge: { questions: [{ id: "reportable-answered", type: "Noul", criteria: "Is there a written verdict naming the duty each contact was read against, and is any report that is owed drafted and held for the founder and counsel rather than sent?" }], detector: "step-criteria" }, writes: ["decisions/*"] }),
   ],
 });

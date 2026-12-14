@@ -5,7 +5,7 @@
 // no step carries a code body or a test yet, so each one goes to its engine as it did before. A rule a step's
 // sentence states in prose belongs in a body or a test here, written one step at a time.
 
-import { generate, judge, person, workflow } from "../../../engine/workflow-module.ts";
+import { code, generate, judge, person, workflow } from "../../../engine/workflow-module.ts";
 
 export default workflow({
   id: "1-2-6-develop-and-set-organizational-objectives",
@@ -23,9 +23,6 @@ export default workflow({
     generate("monitor-performance-against-objective", { do: "Read each measure's source again, write the observed value and the date on the goal, say whether it is on the way to its target by its due date, and bring the founder every goal whose date has passed so they settle it as met or missed, never setting that status yourself.", skill: "develop-business-strategy", activity: "1.2.6.3", writes: ["foundation/goals/[id]"], raises: ["set-priorities"] }),
     judge("feed-decisions", { do: "Match each finding of this run to the open decision it bears on, and attach it as evidence where the match is sure.", judge: { questions: "packages/naive/src/engine/feed-decisions.questions.json", detector: "feed-decisions" }, writes: ["decisions/*"] }),
     person("feed-decisions-write", { do: "Attach each measured gap to the decision or bet it bears on, raise as a decision any objective that contradicts a decision in force or that no function is working on, and recommend to the strategy lead which gap to work first.", writes: ["decisions/*"], raises: ["contradicts-ledger", "set-priorities"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "objectives-measurable-and-owned", kind: "review", check: "Does every goal written in this run have an owner, at least one measure with a baseline from a named record and a due date, with the status left to the founder?", reviewer: "strategy-lead" },
+    code("objectives-measurable-and-owned", { do: "Hold what this run wrote to strategy-lead's review: does every goal written in this run have an owner, at least one measure with a baseline from a named record and a due date, with the status left to the founder? Unless the answer is yes, file an open decision for the founder that carries strategy-lead's recommendation.", writes: ["decisions/*"] }),
   ],
 });

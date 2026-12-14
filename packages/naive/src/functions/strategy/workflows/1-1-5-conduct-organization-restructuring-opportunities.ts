@@ -5,7 +5,7 @@
 // no step carries a code body or a test yet, so each one goes to its engine as it did before. A rule a step's
 // sentence states in prose belongs in a body or a test here, written one step at a time.
 
-import { consider, generate, judge, workflow } from "../../../engine/workflow-module.ts";
+import { code, consider, generate, judge, workflow } from "../../../engine/workflow-module.ts";
 
 export default workflow({
   id: "1-1-5-conduct-organization-restructuring-opportunities",
@@ -23,9 +23,6 @@ export default workflow({
     consider(generate("analyze-deal-options", { do: "Write each option, acquiring, merging, demerging or divesting, as one row with what it costs in money and attention, what the venture would give up, who would own what afterwards and what would have to be true for it to pay off, and bring the founder the rows with the gaps named, never a price or a term.", skill: "define-the-business-concept-and-long-term-vision", activity: "1.1.5.3", raises: ["strategy-or-constitution"] }), { why: "A deal is a one-way door, and the comparison is worth writing only once a real option exists.", when: "At least two options survived the public due diligence." }),
     judge("feed-decisions", { do: "Match each finding of this run to the open decision it bears on, and attach it as evidence where the match is sure.", judge: { questions: "packages/naive/src/engine/feed-decisions.questions.json", detector: "feed-decisions" }, writes: ["decisions/*"] }),
     generate("feed-decisions-write", { do: "Open one decision carrying every surviving option with its evidence, say plainly what the records cannot answer and who would have to be asked, and hand any question of terms, tax or title to counsel through a handoff.", writes: ["decisions/*", "operations/handoff/[id]"], raises: ["strategy-or-constitution", "defer-or-route"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "no-contact-and-no-terms", kind: "review", check: "Was every fact about another party taken from a public source with its date, with no contact made and no price or term proposed by the agent?", reviewer: "strategy-lead" },
+    code("no-contact-and-no-terms", { do: "Hold what this run wrote to strategy-lead's review: was every fact about another party taken from a public source with its date, with no contact made and no price or term proposed by the agent? Unless the answer is yes, file an open decision for the founder that carries strategy-lead's recommendation.", writes: ["decisions/*"] }),
   ],
 });

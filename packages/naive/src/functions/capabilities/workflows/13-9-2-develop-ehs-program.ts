@@ -24,9 +24,6 @@ export default workflow({
     generate("record-and-manage-ehs-events", { do: "Write the one way an injury, a near miss or a spill is recorded and who is told, and record each event as a postmortem with its timeline, its causes as conditions and its actions with owners.", skill: "manage-environmental-health-and-safety-ehs", activity: "13.9.2.4", writes: ["capabilities/processes/[id]", "capabilities/postmortems/[id]"] }),
     judge("feed-decisions", { do: "Match each finding of this run to the open decision it bears on, and attach it as evidence where the match is sure.", judge: { questions: "packages/naive/src/engine/feed-decisions.questions.json", detector: "feed-decisions" }, writes: ["decisions/*"] }),
     person("feed-decisions-write", { do: "Raise to the founder every duty the venture may already be under and the policy for approval, and record the requirement list as evidence on the handoff.", writes: ["decisions/*"], raises: ["legal-or-terms", "set-priorities"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "duties-cited-not-assumed", kind: "review", check: "Does every duty in the list cite the obligation, contract or lease it comes from, with the guessed ones marked as guesses for counsel?", reviewer: "strategy-lead" },
+    judge("duties-cited-not-assumed", { do: "Hold what this run wrote to strategy-lead's review: does every duty in the list cite the obligation, contract or lease it comes from, with the guessed ones marked as guesses for counsel? Unless the answer is yes, file an open decision for the founder that carries strategy-lead's recommendation.", judge: { questions: [{ id: "duties-cited-not-assumed", type: "Noul", criteria: "Does every duty in the list cite the obligation, contract or lease it comes from, with the guessed ones marked as guesses for counsel?" }], detector: "step-criteria" }, writes: ["decisions/*"] }),
   ],
 });

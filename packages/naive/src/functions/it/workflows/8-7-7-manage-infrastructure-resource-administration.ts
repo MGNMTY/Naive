@@ -5,7 +5,8 @@
 // no step carries a code body or a test yet, so each one goes to its engine as it did before. A rule a step's
 // sentence states in prose belongs in a body or a test here, written one step at a time.
 
-import { generate, judge, person, workflow } from "../../../engine/workflow-module.ts";
+import { code, generate, judge, passes, person, workflow } from "../../../engine/workflow-module.ts";
+import { checkConnections } from "../../../checks/check-connections.ts";
 
 export default workflow({
   id: "8-7-7-manage-infrastructure-resource-administration",
@@ -26,10 +27,7 @@ export default workflow({
     generate("provide-infrastructure", { do: "Give each person and agent role the infrastructure its work needs, the account, the environment, the scoped credential and the quota, at the narrowest scope that does the work, and record what was provided to whom.", skill: "create-and-manage-support-services-solutions", activity: "8.7.7.6", writes: ["it/connections/[id]"], raises: ["security-loosening", "security-tightening"] }),
     judge("feed-decisions", { do: "Match each finding of this run to the open decision it bears on, and attach it as evidence where the match is sure.", judge: { questions: "packages/naive/src/engine/feed-decisions.questions.json", detector: "feed-decisions" }, writes: ["decisions/*"] }),
     generate("feed-decisions-write", { do: "Add the asset list, the pending updates and the renewal dates as evidence to the decision each bears on, and raise to the product lead what to renew, patch or drop first.", writes: ["decisions/*"], raises: ["set-priorities"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "connections-valid", kind: "conformance", check: "node packages/naive/src/checks/check-connections.ts \"$NAIVE_VENTURE\"" },
-    { id: "nothing-unaccounted-for", kind: "review", check: "Does every machine, account, domain and licence the venture depends on appear with its holder and its renewal date, are the critical security updates applied or named with a reason, and was no secret's value written into a record?", reviewer: "product-lead" },
+    code("connections-valid", { do: "Check every connection of the business against the capability cluster catalog: each action that sends, pays or signs names its approval class, and no connection claims a field another source owns." }, passes("check-connections", checkConnections)),
+    code("nothing-unaccounted-for", { do: "Hold what this run wrote to product-lead's review: does every machine, account, domain and licence the venture depends on appear with its holder and its renewal date, are the critical security updates applied or named with a reason, and was no secret's value written into a record? Unless the answer is yes, file an open decision for the founder that carries product-lead's recommendation.", writes: ["decisions/*"] }),
   ],
 });

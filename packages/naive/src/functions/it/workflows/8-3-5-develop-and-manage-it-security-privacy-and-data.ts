@@ -5,7 +5,8 @@
 // no step carries a code body or a test yet, so each one goes to its engine as it did before. A rule a step's
 // sentence states in prose belongs in a body or a test here, written one step at a time.
 
-import { consider, generate, judge, person, workflow } from "../../../engine/workflow-module.ts";
+import { code, consider, generate, judge, passes, person, workflow } from "../../../engine/workflow-module.ts";
+import { checkConnections } from "../../../checks/check-connections.ts";
 
 export default workflow({
   id: "8-3-5-develop-and-manage-it-security-privacy-and-data",
@@ -28,10 +29,7 @@ export default workflow({
     consider(generate("monitor-analyze-network-intrusion-detection-data-and-resolve-threats", { do: "Read what the providers already report (sign-in alerts, new-device notices, token use from an unexpected place, failed login bursts) and for each, write what it was, what it reached and what you changed, carrying out only the narrowing and telling the founder at once when customer data may have been reached.", skill: "develop-and-manage-it-resilience-and-risk", activity: "8.3.5.7", writes: ["it/connections/[id]"], raises: ["security-tightening"] }), { why: "The providers' own alerts are free and are the only intrusion signal a small venture has; a detection product is not worth buying yet.", when: "A provider has sent a security alert, or a system holds customer data." }),
     judge("feed-decisions", { do: "Match each finding of this run to the open decision it bears on, and attach it as evidence where the match is sure.", judge: { questions: "packages/naive/src/engine/feed-decisions.questions.json", detector: "feed-decisions" }, skill: "develop-and-manage-it-resilience-and-risk", writes: ["decisions/*"] }),
     person("feed-decisions-write", { do: "Record each check and each alert as evidence on the decision it bears on, propose the order of fixes to the product lead, and raise for the founder every widening of access to personal data, every set of data terms and every deletion.", skill: "develop-and-manage-it-resilience-and-risk", writes: ["decisions/*"], raises: ["set-priorities", "security-loosening", "legal-or-terms", "irreversible-data-change", "spend-money"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "connections-valid", kind: "conformance", check: "node packages/naive/src/checks/check-connections.ts \"$NAIVE_VENTURE\"" },
-    { id: "data-mapped", kind: "review", check: "Does every system say what personal or confidential data it holds, under which sourced rule, who may reach it and how long it is kept, and does every security check carry its date and result?", reviewer: "product-lead" },
+    code("connections-valid", { do: "Check every connection of the business against the capability cluster catalog: each action that sends, pays or signs names its approval class, and no connection claims a field another source owns." }, passes("check-connections", checkConnections)),
+    code("data-mapped", { do: "Hold what this run wrote to product-lead's review: does every system say what personal or confidential data it holds, under which sourced rule, who may reach it and how long it is kept, and does every security check carry its date and result? Unless the answer is yes, file an open decision for the founder that carries product-lead's recommendation.", writes: ["decisions/*"] }),
   ],
 });

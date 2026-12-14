@@ -74,19 +74,24 @@
       "raises": [
         "set-priorities"
       ]
-    }
-  ],
-  "done_criteria": [
-    {
-      "id": "records-valid",
-      "kind": "conformance",
-      "check": "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\""
     },
     {
       "id": "plan-names-who-says-each",
-      "kind": "review",
-      "check": "Does the plan name, for every message, its channel, its cadence and the person who says it, and is it adopted by the founder?",
-      "reviewer": "strategy-lead"
+      "do": "Hold what this run wrote to strategy-lead's review: does the plan name, for every message, its channel, its cadence and the person who says it, and is it adopted by the founder? Unless the answer is yes, file an open decision for the founder that carries strategy-lead's recommendation.",
+      "engine": "judge",
+      "judge": {
+        "questions": [
+          {
+            "id": "plan-names-who-says-each",
+            "type": "Noul",
+            "criteria": "Does the plan name, for every message, its channel, its cadence and the person who says it, and is it adopted by the founder?"
+          }
+        ],
+        "detector": "step-criteria"
+      },
+      "writes": [
+        "decisions/*"
+      ]
     }
   ]
 }

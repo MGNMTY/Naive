@@ -101,19 +101,24 @@
         "contradicts-ledger",
         "set-priorities"
       ]
-    }
-  ],
-  "done_criteria": [
-    {
-      "id": "records-valid",
-      "kind": "conformance",
-      "check": "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\""
     },
     {
       "id": "vision-is-the-founders-words",
-      "kind": "review",
-      "check": "Is the end state in the telos the founder's own answer, accepted by them, with every objection raised open as a decision rather than written out?",
-      "reviewer": "strategy-lead"
+      "do": "Hold what this run wrote to strategy-lead's review: is the end state in the telos the founder's own answer, accepted by them, with every objection raised open as a decision rather than written out? Unless the answer is yes, file an open decision for the founder that carries strategy-lead's recommendation.",
+      "engine": "judge",
+      "judge": {
+        "questions": [
+          {
+            "id": "vision-is-the-founders-words",
+            "type": "Noul",
+            "criteria": "Is the end state in the telos the founder's own answer, accepted by them, with every objection raised open as a decision rather than written out?"
+          }
+        ],
+        "detector": "step-criteria"
+      },
+      "writes": [
+        "decisions/*"
+      ]
     }
   ]
 }

@@ -198,19 +198,24 @@
         "strategy-or-constitution",
         "set-priorities"
       ]
-    }
-  ],
-  "done_criteria": [
-    {
-      "id": "records-valid",
-      "kind": "conformance",
-      "check": "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\""
     },
     {
       "id": "prices-costed-and-counted",
-      "kind": "review",
-      "check": "Does every price in use rest on a written per unit cost and a volume assumption, and does every change made this run name the founder's decision and the customers told?",
-      "reviewer": "growth-lead"
+      "do": "Hold what this run wrote to growth-lead's review: does every price in use rest on a written per unit cost and a volume assumption, and does every change made this run name the founder's decision and the customers told? Unless the answer is yes, file an open decision for the founder that carries growth-lead's recommendation.",
+      "engine": "judge",
+      "judge": {
+        "questions": [
+          {
+            "id": "prices-costed-and-counted",
+            "type": "Noul",
+            "criteria": "Does every price in use rest on a written per unit cost and a volume assumption, and does every change made this run name the founder's decision and the customers told?"
+          }
+        ],
+        "detector": "step-criteria"
+      },
+      "writes": [
+        "decisions/*"
+      ]
     }
   ]
 }

@@ -92,19 +92,24 @@
         "set-priorities",
         "legal-or-terms"
       ]
-    }
-  ],
-  "done_criteria": [
-    {
-      "id": "records-valid",
-      "kind": "conformance",
-      "check": "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\""
     },
     {
       "id": "no-control-overstated",
-      "kind": "review",
-      "check": "Does every report cite the period's tests, mark unaudited figures as unaudited, and avoid claiming a control the tests do not support?",
-      "reviewer": "finance-lead"
+      "do": "Hold what this run wrote to finance-lead's review: does every report cite the period's tests, mark unaudited figures as unaudited, and avoid claiming a control the tests do not support? Unless the answer is yes, file an open decision for the founder that carries finance-lead's recommendation.",
+      "engine": "judge",
+      "judge": {
+        "questions": [
+          {
+            "id": "no-control-overstated",
+            "type": "Noul",
+            "criteria": "Does every report cite the period's tests, mark unaudited figures as unaudited, and avoid claiming a control the tests do not support?"
+          }
+        ],
+        "detector": "step-criteria"
+      },
+      "writes": [
+        "decisions/*"
+      ]
     }
   ]
 }

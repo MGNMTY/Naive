@@ -91,19 +91,24 @@
         "set-priorities",
         "spend-money"
       ]
-    }
-  ],
-  "done_criteria": [
-    {
-      "id": "records-valid",
-      "kind": "conformance",
-      "check": "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\""
     },
     {
       "id": "next-competency-practised-on-real-work",
-      "kind": "review",
-      "check": "Does every person's next competency name the real task it will be practised on and how the venture will see whether it worked?",
-      "reviewer": "strategy-lead"
+      "do": "Hold what this run wrote to strategy-lead's review: does every person's next competency name the real task it will be practised on and how the venture will see whether it worked? Unless the answer is yes, file an open decision for the founder that carries strategy-lead's recommendation.",
+      "engine": "judge",
+      "judge": {
+        "questions": [
+          {
+            "id": "next-competency-practised-on-real-work",
+            "type": "Noul",
+            "criteria": "Does every person's next competency name the real task it will be practised on and how the venture will see whether it worked?"
+          }
+        ],
+        "detector": "step-criteria"
+      },
+      "writes": [
+        "decisions/*"
+      ]
     }
   ]
 }

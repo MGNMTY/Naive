@@ -5,7 +5,7 @@
 // no step carries a code body or a test yet, so each one goes to its engine as it did before. A rule a step's
 // sentence states in prose belongs in a body or a test here, written one step at a time.
 
-import { consider, generate, judge, person, workflow } from "../../../engine/workflow-module.ts";
+import { code, consider, generate, judge, person, workflow } from "../../../engine/workflow-module.ts";
 
 export default workflow({
   id: "10-4-4-manage-take-back-centers",
@@ -23,9 +23,6 @@ export default workflow({
     consider(person("plan-taking-the-venture-product-back", { do: "If the venture sells a physical product it may be asked to take back, draft how a returned item is received, inspected, sorted and then refurbished, recycled or scrapped, what it costs per item and who answers for it, and bring any public promise about it to the founder.", skill: "manage-asset-end-of-life", raises: ["legal-or-terms"] }), { why: "A venture that sells hardware is eventually asked to take it back, and the promise is a public commitment only the founder can make.", when: "The venture sells a physical product and has promised, or has been asked, to take it back." }),
     judge("feed-decisions", { do: "Match each finding of this run to the open decision it bears on, and attach it as evidence where the match is sure.", judge: { questions: "packages/naive/src/engine/feed-decisions.questions.json", detector: "feed-decisions" }, writes: ["decisions/*"] }),
     generate("feed-decisions-write", { do: "Attach the routes and their costs to the disposal decision they serve, and tell the finance lead where a take-back or trade-in changes what a replacement really costs.", writes: ["decisions/*"], raises: ["set-priorities"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "routes-sourced-and-used", kind: "review", check: "Does each recorded take-back route cite its source and the date it was read, and does every item sent through one carry its certificate or receipt as disposal evidence?", reviewer: "finance-lead" },
+    code("routes-sourced-and-used", { do: "Hold what this run wrote to finance-lead's review: does each recorded take-back route cite its source and the date it was read, and does every item sent through one carry its certificate or receipt as disposal evidence? Unless the answer is yes, file an open decision for the founder that carries finance-lead's recommendation.", writes: ["decisions/*"] }),
   ],
 });

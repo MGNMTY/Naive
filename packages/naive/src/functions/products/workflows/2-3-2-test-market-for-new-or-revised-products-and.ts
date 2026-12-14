@@ -24,9 +24,6 @@ export default workflow({
     generate("finalize-technical-requirements", { do: "Turn what the sessions changed into final technical requirements for the build: the ones that are settled, the ones still assumed with what would settle each, and the ones dropped with why, and record them against the capabilities the build will touch.", skill: "develop-products-and-services", activity: "2.3.2.4" }),
     judge("feed-decisions", { do: "Match each finding of this run to the open decision it bears on, and attach it as evidence where the match is sure.", judge: { questions: "packages/naive/src/engine/feed-decisions.questions.json", detector: "feed-decisions" }, writes: ["decisions/*"] }),
     person("feed-decisions-write", { do: "Attach each session's finding to the open decision it confirms or changes, say plainly if the evidence contradicts the direction the venture is on, and raise to the product lead what to build and what to test next.", writes: ["decisions/*"], raises: ["set-priorities", "continue-or-stop"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "tested-with-real-people", kind: "review", check: "Does every change to the product's characteristics name the session that caused it, and is every number in the market study either sourced or marked as the venture's estimate?", reviewer: "product-lead" },
+    judge("tested-with-real-people", { do: "Hold what this run wrote to product-lead's review: does every change to the product's characteristics name the session that caused it, and is every number in the market study either sourced or marked as the venture's estimate? Unless the answer is yes, file an open decision for the founder that carries product-lead's recommendation.", judge: { questions: [{ id: "tested-with-real-people", type: "Noul", criteria: "Does every change to the product's characteristics name the session that caused it, and is every number in the market study either sourced or marked as the venture's estimate?" }], detector: "step-criteria" }, writes: ["decisions/*"] }),
   ],
 });

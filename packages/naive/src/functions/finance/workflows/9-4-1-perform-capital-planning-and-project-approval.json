@@ -87,19 +87,24 @@
       "raises": [
         "set-priorities"
       ]
-    }
-  ],
-  "done_criteria": [
-    {
-      "id": "records-valid",
-      "kind": "conformance",
-      "check": "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\""
     },
     {
       "id": "projects-justified",
-      "kind": "review",
-      "check": "Does every proposed project carry its full cost, its payback and the assumption that carries the case, and is each one approved or refused by the founder?",
-      "reviewer": "finance-lead"
+      "do": "Hold what this run wrote to finance-lead's review: does every proposed project carry its full cost, its payback and the assumption that carries the case, and is each one approved or refused by the founder? Unless the answer is yes, file an open decision for the founder that carries finance-lead's recommendation.",
+      "engine": "judge",
+      "judge": {
+        "questions": [
+          {
+            "id": "projects-justified",
+            "type": "Noul",
+            "criteria": "Does every proposed project carry its full cost, its payback and the assumption that carries the case, and is each one approved or refused by the founder?"
+          }
+        ],
+        "detector": "step-criteria"
+      },
+      "writes": [
+        "decisions/*"
+      ]
     }
   ]
 }

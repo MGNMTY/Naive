@@ -31,9 +31,6 @@ export default workflow({
     generate("execute-technical-edits", { do: "Fix spelling, links, names, numbers and formatting, check that every link resolves and every number matches its record, and list what was changed.", skill: "manage-content", activity: "13.6.5.8", writes: ["operations/handoff/[id]"] }),
     judge("feed-decisions", { do: "Match each finding of this run to the open decision it bears on, and attach it as evidence where the match is sure.", judge: { questions: "packages/naive/src/engine/feed-decisions.questions.json", detector: "feed-decisions" }, writes: ["decisions/*"] }),
     person("feed-decisions-write", { do: "Hand the piece to the founder for approval with its citations and its open holes listed, and raise anything in it that would commit the venture in public.", writes: ["decisions/*"], raises: ["legal-or-terms"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "every-claim-cited", kind: "review", check: "Does every claim in the piece cite the record it came from, with each unanswered question left as a visible hole rather than filled in?", reviewer: "strategy-lead" },
+    judge("every-claim-cited", { do: "Hold what this run wrote to strategy-lead's review: does every claim in the piece cite the record it came from, with each unanswered question left as a visible hole rather than filled in? Unless the answer is yes, file an open decision for the founder that carries strategy-lead's recommendation.", judge: { questions: [{ id: "every-claim-cited", type: "Noul", criteria: "Does every claim in the piece cite the record it came from, with each unanswered question left as a visible hole rather than filled in?" }], detector: "step-criteria" }, writes: ["decisions/*"] }),
   ],
 });

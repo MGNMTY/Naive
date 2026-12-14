@@ -161,19 +161,24 @@
         "defer-or-route",
         "set-priorities"
       ]
-    }
-  ],
-  "done_criteria": [
-    {
-      "id": "records-valid",
-      "kind": "conformance",
-      "check": "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\""
     },
     {
       "id": "pipeline-true-and-dated",
-      "kind": "review",
-      "check": "Does every open opportunity carry a source, a stage its qualification fields support and a next step dated today or later, and does every call this run have its outcome written on the record?",
-      "reviewer": "growth-lead"
+      "do": "Hold what this run wrote to growth-lead's review: does every open opportunity carry a source, a stage its qualification fields support and a next step dated today or later, and does every call this run have its outcome written on the record? Unless the answer is yes, file an open decision for the founder that carries growth-lead's recommendation.",
+      "engine": "judge",
+      "judge": {
+        "questions": [
+          {
+            "id": "pipeline-true-and-dated",
+            "type": "Noul",
+            "criteria": "Does every open opportunity carry a source, a stage its qualification fields support and a next step dated today or later, and does every call this run have its outcome written on the record?"
+          }
+        ],
+        "detector": "step-criteria"
+      },
+      "writes": [
+        "decisions/*"
+      ]
     }
   ]
 }

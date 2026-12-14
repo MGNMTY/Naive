@@ -25,9 +25,6 @@ export default workflow({
     generate("schedule-and-perform-commissioning", { do: "Schedule the checks that prove the asset works as specified, record the result of each with its date and who witnessed it, and set the asset's status to in-use only once they pass, naming the date they passed in its note.", skill: "design-and-construct-assets", activity: "10.2.4.5", writes: ["assets/register/[id]"] }),
     judge("feed-decisions", { do: "Match each finding of this run to the open decision it bears on, and attach it as evidence where the match is sure.", judge: { questions: "packages/naive/src/engine/feed-decisions.questions.json", detector: "feed-decisions" }, writes: ["decisions/*"] }),
     generate("feed-decisions-write", { do: "Attach the defect list, the commissioning results and the final cost against the approved figure to the decision that approved the build, and bring the final payment and the release of any retention to the founder.", writes: ["decisions/*"], raises: ["spend-money"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "in-use-only-after-checks", kind: "review", check: "Is every asset this work produced recorded with its warranty end and where its documents are kept, and did each one reach status in-use only after its commissioning checks passed?", reviewer: "finance-lead" },
+    judge("in-use-only-after-checks", { do: "Hold what this run wrote to finance-lead's review: is every asset this work produced recorded with its warranty end and where its documents are kept, and did each one reach status in-use only after its commissioning checks passed? Unless the answer is yes, file an open decision for the founder that carries finance-lead's recommendation.", judge: { questions: [{ id: "in-use-only-after-checks", type: "Noul", criteria: "Is every asset this work produced recorded with its warranty end and where its documents are kept, and did each one reach status in-use only after its commissioning checks passed?" }], detector: "step-criteria" }, writes: ["decisions/*"] }),
   ],
 });

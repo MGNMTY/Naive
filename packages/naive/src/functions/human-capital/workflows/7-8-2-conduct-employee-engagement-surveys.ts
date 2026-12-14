@@ -24,9 +24,6 @@ export default workflow({
     consider(generate("report-and-answer", { do: "Report what the answers say theme by theme, what the venture will do about each and what it will not and why, and hand it to the founder, who tells the people who answered.", skill: "manage-employee-communication" }), { why: "A survey with no answer back is worse than no survey.", when: "A survey has been run and its answers are in." }),
     judge("feed-decisions", { do: "Match each finding of this run to the open decision it bears on, and attach it as evidence where the match is sure.", judge: { questions: "packages/naive/src/engine/feed-decisions.questions.json", detector: "feed-decisions" }, skill: "manage-employee-communication", writes: ["decisions/*"] }),
     generate("feed-decisions-write", { do: "Open a decision for each theme the venture would act on that costs money or changes a commitment, attach the themes as evidence, and tell the strategy lead which theme most people raised.", skill: "manage-employee-communication", writes: ["decisions/*"], raises: ["set-priorities", "spend-money"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "anonymity-or-no-survey", kind: "review", check: "Is there a recorded judgement that the venture is large enough for an anonymous survey, and does every reported group hide the individual?", reviewer: "strategy-lead" },
+    judge("anonymity-or-no-survey", { do: "Hold what this run wrote to strategy-lead's review: is there a recorded judgement that the venture is large enough for an anonymous survey, and does every reported group hide the individual? Unless the answer is yes, file an open decision for the founder that carries strategy-lead's recommendation.", judge: { questions: [{ id: "anonymity-or-no-survey", type: "Noul", criteria: "Is there a recorded judgement that the venture is large enough for an anonymous survey, and does every reported group hide the individual?" }], detector: "step-criteria" }, writes: ["decisions/*"] }),
   ],
 });

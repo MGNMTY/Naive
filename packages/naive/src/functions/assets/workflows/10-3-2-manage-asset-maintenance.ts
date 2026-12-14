@@ -5,7 +5,7 @@
 // no step carries a code body or a test yet, so each one goes to its engine as it did before. A rule a step's
 // sentence states in prose belongs in a body or a test here, written one step at a time.
 
-import { consider, generate, judge, person, workflow } from "../../../engine/workflow-module.ts";
+import { code, consider, generate, judge, person, workflow } from "../../../engine/workflow-module.ts";
 
 export default workflow({
   id: "10-3-2-manage-asset-maintenance",
@@ -27,9 +27,6 @@ export default workflow({
     consider(generate("monitor-maintenance-performance", { do: "Report each set target against its figure since the last run, and where a supplier holds a service contract, report what the contract promised (response time, included parts, uptime) against what it delivered, with the evidence for each.", skill: "maintain-assets", activity: "10.3.2.7" }), { why: "A service contract is only worth its price if someone checks what it actually delivered before it renews.", when: "The founder has set a maintenance target, or a supplier holds a service contract or warranty the venture relies on." }),
     judge("feed-decisions", { do: "Match each finding of this run to the open decision it bears on, and attach it as evidence where the match is sure.", judge: { questions: "packages/naive/src/engine/feed-decisions.questions.json", detector: "feed-decisions" }, writes: ["decisions/*"] }),
     generate("feed-decisions-write", { do: "Attach the job history and the target figures to the decisions they bear on (a supplier worth replacing, an item worth replacing instead of repairing, a service plan worth cancelling) and raise the order of the remaining jobs to the finance lead.", writes: ["decisions/*"], raises: ["set-priorities", "cancel-or-downgrade"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "every-job-closed-on-a-record", kind: "review", check: "Does every job finished in this run leave its item's record updated with the date, the cost and the next due date, and was each one checked against its work plan before it was closed?", reviewer: "finance-lead" },
+    code("every-job-closed-on-a-record", { do: "Hold what this run wrote to finance-lead's review: does every job finished in this run leave its item's record updated with the date, the cost and the next due date, and was each one checked against its work plan before it was closed? Unless the answer is yes, file an open decision for the founder that carries finance-lead's recommendation.", writes: ["decisions/*"] }),
   ],
 });

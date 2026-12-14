@@ -141,19 +141,24 @@
         "set-priorities",
         "strategy-or-constitution"
       ]
-    }
-  ],
-  "done_criteria": [
-    {
-      "id": "records-valid",
-      "kind": "conformance",
-      "check": "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\""
     },
     {
       "id": "every-activity-has-an-owner-on-purpose",
-      "kind": "review",
-      "check": "Does the run name every function with no one doing its work and every activity assigned only by default, and were assignments, owners and grants left for human capital and governance to change?",
-      "reviewer": "strategy-lead"
+      "do": "Hold what this run wrote to strategy-lead's review: does the run name every function with no one doing its work and every activity assigned only by default, and were assignments, owners and grants left for human capital and governance to change? Unless the answer is yes, file an open decision for the founder that carries strategy-lead's recommendation.",
+      "engine": "judge",
+      "judge": {
+        "questions": [
+          {
+            "id": "every-activity-has-an-owner-on-purpose",
+            "type": "Noul",
+            "criteria": "Does the run name every function with no one doing its work and every activity assigned only by default, and were assignments, owners and grants left for human capital and governance to change?"
+          }
+        ],
+        "detector": "step-criteria"
+      },
+      "writes": [
+        "decisions/*"
+      ]
     }
   ]
 }

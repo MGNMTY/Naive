@@ -5,7 +5,7 @@
 // no step carries a code body or a test yet, so each one goes to its engine as it did before. A rule a step's
 // sentence states in prose belongs in a body or a test here, written one step at a time.
 
-import { generate, person, workflow } from "../../../engine/workflow-module.ts";
+import { generate, judge, person, workflow } from "../../../engine/workflow-module.ts";
 
 export default workflow({
   id: "intake",
@@ -21,9 +21,6 @@ export default workflow({
     person("ask-others", { do: "Ask who else works on the venture, as contractor, advisor or employee, and on what terms; any agreement or grant goes to the founder.", ask: true, writes: ["people"], raises: ["legal-or-terms", "ownership-or-control"] }),
     person("draft-team-plan", { do: "Draft the team plan: the roles the work needs, agent or person for each from the capability register, and the human loops, as a proposed decision for the founder: only a person writes the team plan, because it sets every agent's reach.", skill: "team-design", raises: ["set-priorities"] }),
     generate("summarize", { do: "Summarize for the strategy lead who does what, which roles are open, and why each is a person or an agent.", writes: ["decisions/*"], raises: ["set-priorities"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "roles-justified", kind: "review", check: "Does every person role in the team plan say why an agent cannot do the work, citing the capability register?", reviewer: "strategy-lead" },
+    judge("roles-justified", { do: "Hold what this run wrote to strategy-lead's review: does every person role in the team plan say why an agent cannot do the work, citing the capability register? Unless the answer is yes, file an open decision for the founder that carries strategy-lead's recommendation.", judge: { questions: [{ id: "roles-justified", type: "Noul", criteria: "Does every person role in the team plan say why an agent cannot do the work, citing the capability register?" }], detector: "step-criteria" }, writes: ["decisions/*"] }),
   ],
 });

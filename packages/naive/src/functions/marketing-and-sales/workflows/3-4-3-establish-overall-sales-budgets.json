@@ -106,19 +106,24 @@
       "raises": [
         "spend-money"
       ]
-    }
-  ],
-  "done_criteria": [
-    {
-      "id": "records-valid",
-      "kind": "conformance",
-      "check": "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\""
     },
     {
       "id": "budget-rests-on-counted-costs",
-      "kind": "review",
-      "check": "Does the budget rest on a counted cost per sale and a counted fixed cost, each citing its records, and is the revenue reconciled between the opportunities and the money records?",
-      "reviewer": "growth-lead"
+      "do": "Hold what this run wrote to growth-lead's review: does the budget rest on a counted cost per sale and a counted fixed cost, each citing its records, and is the revenue reconciled between the opportunities and the money records? Unless the answer is yes, file an open decision for the founder that carries growth-lead's recommendation.",
+      "engine": "judge",
+      "judge": {
+        "questions": [
+          {
+            "id": "budget-rests-on-counted-costs",
+            "type": "Noul",
+            "criteria": "Does the budget rest on a counted cost per sale and a counted fixed cost, each citing its records, and is the revenue reconciled between the opportunities and the money records?"
+          }
+        ],
+        "detector": "step-criteria"
+      },
+      "writes": [
+        "decisions/*"
+      ]
     }
   ]
 }

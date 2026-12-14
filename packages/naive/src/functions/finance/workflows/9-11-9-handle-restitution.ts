@@ -5,7 +5,7 @@
 // no step carries a code body or a test yet, so each one goes to its engine as it did before. A rule a step's
 // sentence states in prose belongs in a body or a test here, written one step at a time.
 
-import { consider, generate, judge, person, workflow } from "../../../engine/workflow-module.ts";
+import { code, consider, generate, judge, person, workflow } from "../../../engine/workflow-module.ts";
 
 export default workflow({
   id: "9-11-9-handle-restitution",
@@ -23,9 +23,6 @@ export default workflow({
     consider(person("file-the-claim", { do: "Hand the founder or the broker the assembled claim with its amount and deadline, and once the money arrives record the receipt and the new balance from the statement; the agent never files with an authority.", skill: "perform-global-trade-services", ask: true, writes: ["money/[id]"], raises: ["legal-or-terms"] }), { why: "Filing with an authority and receiving money back are both acts only a person can do.", when: "A claim is assembled and still inside its deadline." }),
     judge("feed-decisions", { do: "Match each finding of this run to the open decision it bears on, and attach it as evidence where the match is sure.", judge: { questions: "packages/naive/src/engine/feed-decisions.questions.json", detector: "feed-decisions" }, writes: ["decisions/*"] }),
     generate("feed-decisions-write", { do: "Raise each claim whose evidence is incomplete as a decision for the founder, and tell the finance lead which deadline is nearest and worth the most.", writes: ["decisions/*"], raises: ["set-priorities"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "claims-have-deadlines", kind: "review", check: "Does every reclaim carry its ground, its evidence and the deadline it must be filed by, and was each one filed by the founder or their broker?", reviewer: "finance-lead" },
+    code("claims-have-deadlines", { do: "Hold what this run wrote to finance-lead's review: does every reclaim carry its ground, its evidence and the deadline it must be filed by, and was each one filed by the founder or their broker? Unless the answer is yes, file an open decision for the founder that carries finance-lead's recommendation.", writes: ["decisions/*"] }),
   ],
 });

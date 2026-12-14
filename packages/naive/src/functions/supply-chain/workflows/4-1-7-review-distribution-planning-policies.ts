@@ -5,7 +5,7 @@
 // no step carries a code body or a test yet, so each one goes to its engine as it did before. A rule a step's
 // sentence states in prose belongs in a body or a test here, written one step at a time.
 
-import { consider, generate, judge, person, workflow } from "../../../engine/workflow-module.ts";
+import { code, consider, generate, judge, person, workflow } from "../../../engine/workflow-module.ts";
 
 export default workflow({
   id: "4-1-7-review-distribution-planning-policies",
@@ -23,9 +23,6 @@ export default workflow({
     consider(generate("establish-dynamic-deployment-policies", { do: "Write the rule for moving stock between places when demand turns up somewhere it was not expected, what triggers a move, who approves it and what the move costs per unit, and say what the rule would have done over the last period.", skill: "plan-for-and-align-supply-chain-resources", activity: "4.1.7.3" }), { why: "A rule set in advance is what stops stock sitting in the wrong place while a customer waits.", when: "The venture holds finished goods in more than one place." }),
     judge("feed-decisions", { do: "Match each finding of this run to the open decision it bears on, and attach it as evidence where the match is sure.", judge: { questions: "packages/naive/src/engine/feed-decisions.questions.json", detector: "feed-decisions" }, writes: ["decisions/*"] }),
     generate("feed-decisions-write", { do: "Propose each change the review argues for, drop a hop, change a partner or ship direct from the maker, as a decision with the cost per unit and the days each option gives or takes, and hand the order of that work to the product lead.", writes: ["decisions/*"], raises: ["set-priorities"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "network-costed-end-to-end", kind: "review", check: "Does the review state the cost per unit and the days of every hop from maker to customer, and does each proposed change carry a costed alternative?", reviewer: "product-lead" },
+    code("network-costed-end-to-end", { do: "Hold what this run wrote to product-lead's review: does the review state the cost per unit and the days of every hop from maker to customer, and does each proposed change carry a costed alternative? Unless the answer is yes, file an open decision for the founder that carries product-lead's recommendation.", writes: ["decisions/*"] }),
   ],
 });

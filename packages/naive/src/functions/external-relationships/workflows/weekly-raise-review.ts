@@ -20,9 +20,6 @@ export default workflow({
     code("chase-follow-ups", { do: "List overdue follow-ups and targets with no touch in two weeks, and change their status only on evidence.", skill: "fundraise", writes: ["investor-relations/raises/[id]"] }),
     generate("propose-next", { do: "Propose the next investors to approach in order, raising it to the strategy lead.", writes: ["decisions/*"], raises: ["set-priorities"] }),
     generate("stop-date", { do: "When the stop date has passed, propose closing or abandoning the raise as a decision for the founder.", raises: ["strategy-or-constitution"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "follow-ups-current", kind: "review", check: "Does every meeting have a follow-up that is done or has a future due date, and is the stop date respected?", reviewer: "strategy-lead" },
+    code("follow-ups-current", { do: "Hold what this run wrote to strategy-lead's review: does every meeting have a follow-up that is done or has a future due date, and is the stop date respected? Unless the answer is yes, file an open decision for the founder that carries strategy-lead's recommendation.", writes: ["decisions/*"] }),
   ],
 });

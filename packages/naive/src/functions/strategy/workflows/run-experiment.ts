@@ -5,7 +5,8 @@
 // no step carries a code body or a test yet, so each one goes to its engine as it did before. A rule a step's
 // sentence states in prose belongs in a body or a test here, written one step at a time.
 
-import { code, consider, generate, person, workflow } from "../../../engine/workflow-module.ts";
+import { code, consider, generate, passes, person, workflow } from "../../../engine/workflow-module.ts";
+import { checkPreRegistrations } from "../../../checks/check-pre-registration.ts";
 
 export default workflow({
   id: "run-experiment",
@@ -26,10 +27,7 @@ export default workflow({
     consider(generate("hand-off-the-rest", { do: "Open one handoff to the function that owns each record type this experiment writes that strategy does not: a meeting, a raw source, a signal, a telemetry event, a marketing message, an opportunity, an account. Each handoff names this experiment, its pre-registration and what the record is evidence for.", skill: "run-experiment", writes: ["operations/handoff/[id]"] }), { why: "A run of an experiment usually leaves records another function owns, and strategy's agent may not write them.", when: "This experiment writes a record type strategy does not own." }),
     code("record-the-results", { do: "Record what was observed for each measure in one command, naive prereg result <id> --measure <measure>=<value> once per measure with --evidence <ref>, which reads each observation against the line the founder registered and writes its pass or fail. One command, because a write of the plan waits for the founder and a second write would not see the first. Record only what the registered method says counts, and argue no number across its line.", requires: { records: ["foundation/pre-registration"] }, skill: "run-experiment", writes: ["foundation/pre-registration/[id]"] }),
     person("bring-the-verdict", { do: "Bring the founder the registered plan unchanged, each measure's observed value with its pass or fail, every deviation, and the action the plan said it would take on this answer. The verdict over the whole test is theirs, written once, and so is the decision to persevere, pivot or stop. Never read a verdict off the results and never write one.", requires: { records: ["foundation/pre-registration"] }, skill: "run-experiment", writes: ["foundation/pre-registration/[id]", "decisions/*"], raises: ["continue-or-stop"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "plan-holds", kind: "conformance", check: "node packages/naive/src/checks/check-pre-registration.ts \"$NAIVE_VENTURE\"" },
-    { id: "the-line-and-the-verdict-are-the-founders", kind: "review", check: "Does this experiment's pre-registration carry a line and a date the founder set on every measure, a result for each measure read against that line, every departure from the registered method as a deviation, and a verdict the founder wrote?", reviewer: "strategy-lead" },
+    code("plan-holds", { do: "Check every pre-registration: each registered field is as it was registered, and each result's verdict is its measure read against the registered threshold." }, passes("check-pre-registration", checkPreRegistrations)),
+    code("the-line-and-the-verdict-are-the-founders", { do: "Hold what this run wrote to strategy-lead's review: does this experiment's pre-registration carry a line and a date the founder set on every measure, a result for each measure read against that line, every departure from the registered method as a deviation, and a verdict the founder wrote? Unless the answer is yes, file an open decision for the founder that carries strategy-lead's recommendation.", writes: ["decisions/*"] }),
   ],
 });

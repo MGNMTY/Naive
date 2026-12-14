@@ -29,9 +29,6 @@ export default workflow({
     generate("incorporate-learning-into-future-planned-consumer-promotions", { do: "Write what the result changes about the audience, the offer, the words or the channel, in one line each with the evidence, and attach it where the next promotion's plan will be read.", skill: "develop-and-manage-marketing-plans", activity: "3.3.4.8" }),
     judge("feed-decisions", { do: "Match each finding of this run to the open decision it bears on, and attach it as evidence where the match is sure.", judge: { questions: "packages/naive/src/engine/feed-decisions.questions.json", detector: "feed-decisions" }, skill: "develop-and-manage-marketing-plans", writes: ["decisions/*"] }),
     generate("feed-decisions-write", { do: "Add the promotion's result to the goal and the open decisions it bears on, and recommend to the growth lead whether to run it again, change it or stop.", skill: "develop-and-manage-marketing-plans", writes: ["decisions/*"], raises: ["set-priorities"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "promotion-judged-against-its-objective", kind: "review", check: "Did every piece that went out come from a message record a person approved, and is the result counted against the objective that was written before it started?", reviewer: "growth-lead" },
+    judge("promotion-judged-against-its-objective", { do: "Hold what this run wrote to growth-lead's review: did every piece that went out come from a message record a person approved, and is the result counted against the objective that was written before it started? Unless the answer is yes, file an open decision for the founder that carries growth-lead's recommendation.", judge: { questions: [{ id: "promotion-judged-against-its-objective", type: "Noul", criteria: "Did every piece that went out come from a message record a person approved, and is the result counted against the objective that was written before it started?" }], detector: "step-criteria" }, writes: ["decisions/*"] }),
   ],
 });

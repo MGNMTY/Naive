@@ -5,7 +5,7 @@
 // no step carries a code body or a test yet, so each one goes to its engine as it did before. A rule a step's
 // sentence states in prose belongs in a body or a test here, written one step at a time.
 
-import { consider, generate, judge, workflow } from "../../../engine/workflow-module.ts";
+import { code, consider, generate, judge, workflow } from "../../../engine/workflow-module.ts";
 
 export default workflow({
   id: "11-2-1-establish-compliance-framework-and-policies",
@@ -24,9 +24,6 @@ export default workflow({
     consider(generate("controls-technologies", { do: "List from the connections record which tool holds the evidence for each duty (the filing portal, the signature service, the password manager), name the duties whose evidence lives nowhere, and hand that gap to the IT function.", skill: "manage-compliance", activity: "11.2.1.4", writes: ["operations/handoff/[id]"] }), { why: "A venture whose evidence fits in one folder does not need tools for holding it.", when: "A duty's evidence sits in a tool no record names, or more than one person files." }),
     judge("feed-decisions", { do: "Match each finding of this run to the open decision it bears on, and attach it as evidence where the match is sure.", judge: { questions: "packages/naive/src/engine/feed-decisions.questions.json", detector: "feed-decisions" }, writes: ["decisions/*"] }),
     generate("feed-decisions-write", { do: "Add each duty with no owner and each piece of evidence that failed the audit to the decision it bears on, and raise to the finance lead which gaps to close first.", writes: ["decisions/*"], raises: ["set-priorities"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "every-class-has-an-obligation", kind: "review", check: "Does every class of duty in the written rules have at least one obligation with an owner, a due date and preparation days, and does every obligation marked met carry evidence that proves it?", reviewer: "finance-lead" },
+    code("every-class-has-an-obligation", { do: "Hold what this run wrote to finance-lead's review: does every class of duty in the written rules have at least one obligation with an owner, a due date and preparation days, and does every obligation marked met carry evidence that proves it? Unless the answer is yes, file an open decision for the founder that carries finance-lead's recommendation.", writes: ["decisions/*"] }),
   ],
 });

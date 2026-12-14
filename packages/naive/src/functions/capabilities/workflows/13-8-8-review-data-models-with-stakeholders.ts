@@ -23,9 +23,6 @@ export default workflow({
     generate("record-the-objections", { do: "Write each objection with the part of the model it touches and whether it would change the answer, and mark the ones that must be settled before anyone acts on it.", skill: "develop-manage-and-deliver-analytics", writes: ["operations/handoff/[id]"] }),
     judge("feed-decisions", { do: "Match each finding of this run to the open decision it bears on, and attach it as evidence where the match is sure.", judge: { questions: "packages/naive/src/engine/feed-decisions.questions.json", detector: "feed-decisions" }, writes: ["decisions/*"] }),
     generate("feed-decisions-write", { do: "Attach the review and its objections to the decision the analysis serves, and raise whether to refine the model or act on it as it stands.", writes: ["decisions/*"], raises: ["set-priorities"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "assumptions-tested-by-a-person", kind: "review", check: "Did the person who asked the question see every assumption in plain words, and is each of their objections recorded against the part of the model it touches?", reviewer: "strategy-lead" },
+    judge("assumptions-tested-by-a-person", { do: "Hold what this run wrote to strategy-lead's review: did the person who asked the question see every assumption in plain words, and is each of their objections recorded against the part of the model it touches? Unless the answer is yes, file an open decision for the founder that carries strategy-lead's recommendation.", judge: { questions: [{ id: "assumptions-tested-by-a-person", type: "Noul", criteria: "Did the person who asked the question see every assumption in plain words, and is each of their objections recorded against the part of the model it touches?" }], detector: "step-criteria" }, writes: ["decisions/*"] }),
   ],
 });

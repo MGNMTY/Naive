@@ -23,9 +23,6 @@ export default workflow({
     person("record-what-happened", { do: "Ask the person what the buyer actually said and did, write it on the opportunity with the commitment made, the stage it now supports and a dated next step, and route to the owning function anything the buyer asked for.", skill: "develop-and-manage-sales-plans", ask: true, writes: ["sales/opportunities/[id]", "operations/handoff/[id]"], raises: ["domain-fact", "defer-or-route"] }),
     judge("feed-decisions", { do: "Match each finding of this run to the open decision it bears on, and attach it as evidence where the match is sure.", judge: { questions: "packages/naive/src/engine/feed-decisions.questions.json", detector: "feed-decisions" }, skill: "develop-and-manage-sales-plans", writes: ["decisions/*"] }),
     generate("feed-decisions-write", { do: "Add what the visits showed to the decision or goal it bears on, and tell the growth lead whether visiting buyers earns its time against the other channels.", skill: "develop-and-manage-sales-plans", writes: ["decisions/*"], raises: ["set-priorities"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "visits-written-back", kind: "review", check: "Does every visit made since the last run have the buyer's own words, the commitment made and a dated next step on its opportunity record?", reviewer: "growth-lead" },
+    judge("visits-written-back", { do: "Hold what this run wrote to growth-lead's review: does every visit made since the last run have the buyer's own words, the commitment made and a dated next step on its opportunity record? Unless the answer is yes, file an open decision for the founder that carries growth-lead's recommendation.", judge: { questions: [{ id: "visits-written-back", type: "Noul", criteria: "Does every visit made since the last run have the buyer's own words, the commitment made and a dated next step on its opportunity record?" }], detector: "step-criteria" }, writes: ["decisions/*"] }),
   ],
 });

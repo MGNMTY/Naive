@@ -9,7 +9,7 @@
 
 import { Effect } from "effect";
 import { opportunities } from "../workflow-records.ts";
-import { consider, generate, judge, person, workflow, type StepContext } from "../../../engine/workflow-module.ts";
+import { code, consider, generate, judge, person, workflow, type StepContext } from "../../../engine/workflow-module.ts";
 
 /** The venture reaches buyers through more than one channel, counted from the opportunities. */
 export const moreThanOneChannel = Effect.fn("moreThanOneChannel")(function* (ctx: StepContext) {
@@ -42,9 +42,6 @@ export default workflow({
     consider(generate("define-and-manage-channel-store-format-strategy", { do: "Describe each place the venture appears as a storefront, such as an app store listing, a marketplace page or a physical outlet, say what it shows and what it may not, and record the listing or page in the sitemap.", skill: "develop-marketing-strategy", activity: "3.2.4.9" }), { why: "A storefront is a page the venture does not control, and what it shows there is a public commitment.", when: "The venture sells through a physical outlet, a marketplace or an app store." }),
     judge("feed-decisions", { do: "Match each finding of this run to the open decision it bears on, and attach it as evidence where the match is sure.", judge: { questions: "packages/naive/src/engine/feed-decisions.questions.json", detector: "feed-decisions" }, skill: "develop-marketing-strategy", writes: ["decisions/*"] }),
     generate("feed-decisions-write", { do: "Add each channel's objective, cost and result to the decision it bears on as evidence, and tell the growth lead which channel to stop and which to keep, cheapest qualified opportunity first.", skill: "develop-marketing-strategy", writes: ["decisions/*"], raises: ["set-priorities"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "channels-chosen-and-bounded", kind: "review", check: "Does every channel the venture is testing have one number it must deliver, a date it is judged on and a named segment, and did the founder choose it?", reviewer: "growth-lead" },
+    code("channels-chosen-and-bounded", { do: "Hold what this run wrote to growth-lead's review: does every channel the venture is testing have one number it must deliver, a date it is judged on and a named segment, and did the founder choose it? Unless the answer is yes, file an open decision for the founder that carries growth-lead's recommendation.", writes: ["decisions/*"] }),
   ],
 });

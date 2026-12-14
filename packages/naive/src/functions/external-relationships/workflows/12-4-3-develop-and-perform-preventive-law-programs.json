@@ -84,19 +84,24 @@
       "raises": [
         "set-priorities"
       ]
-    }
-  ],
-  "done_criteria": [
-    {
-      "id": "records-valid",
-      "kind": "conformance",
-      "check": "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\""
     },
     {
       "id": "each-risk-has-one-habit",
-      "kind": "review",
-      "check": "Does every place a dispute would start carry one habit that prevents it and one function that owns that habit?",
-      "reviewer": "strategy-lead"
+      "do": "Hold what this run wrote to strategy-lead's review: does every place a dispute would start carry one habit that prevents it and one function that owns that habit? Unless the answer is yes, file an open decision for the founder that carries strategy-lead's recommendation.",
+      "engine": "judge",
+      "judge": {
+        "questions": [
+          {
+            "id": "each-risk-has-one-habit",
+            "type": "Noul",
+            "criteria": "Does every place a dispute would start carry one habit that prevents it and one function that owns that habit?"
+          }
+        ],
+        "detector": "step-criteria"
+      },
+      "writes": [
+        "decisions/*"
+      ]
     }
   ]
 }

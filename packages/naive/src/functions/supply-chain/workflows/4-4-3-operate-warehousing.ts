@@ -31,9 +31,6 @@ export default workflow({
     consider(generate("manage-warehouse-transfers", { do: "Record each movement of stock between places as a transfer with its quantity, its date, its cost and the stock counts on both sides after it, so no unit is counted twice or lost in transit.", skill: "manage-logistics-and-warehousing", activity: "4.4.3.8" }), { why: "Stock in transit between two places of the venture's own is where inventory records usually go wrong.", when: "The venture holds stock in more than one place." }),
     judge("feed-decisions", { do: "Match each finding of this run to the open decision it bears on, and attach it as evidence where the match is sure.", judge: { questions: "packages/naive/src/engine/feed-decisions.questions.json", detector: "feed-decisions" }, writes: ["decisions/*"] }),
     generate("feed-decisions-write", { do: "Add a decision for each thing the stock position forces, write off what cannot be sold, discount what has not moved, hold less of what is overstocked or rent more room, each with the cash it frees or costs, and hand the order of that work to the product lead.", writes: ["decisions/*"], raises: ["set-priorities", "spend-money"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "stock-counted-and-committed-separated", kind: "review", check: "Does the stock position say how many units can be sold today from each place, is committed stock shown apart from free stock, and is the last count's difference from the record stated by item and value?", reviewer: "product-lead" },
+    code("stock-counted-and-committed-separated", { do: "Hold what this run wrote to product-lead's review: does the stock position say how many units can be sold today from each place, is committed stock shown apart from free stock, and is the last count's difference from the record stated by item and value? Unless the answer is yes, file an open decision for the founder that carries product-lead's recommendation.", writes: ["decisions/*"] }),
   ],
 });

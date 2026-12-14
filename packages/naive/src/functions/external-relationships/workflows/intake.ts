@@ -7,7 +7,7 @@
 // no record holds, so they stay sentences.
 
 import { Effect } from "effect";
-import { consider, generate, person, workflow, type StepContext } from "../../../engine/workflow-module.ts";
+import { consider, generate, judge, person, workflow, type StepContext } from "../../../engine/workflow-module.ts";
 import { atOrAfter, phaseOf } from "../../../engine/workflow-facts.ts";
 import { holdersBesidesFounders } from "../holders.ts";
 
@@ -36,9 +36,6 @@ export default workflow({
     person("ask-metrics", { do: "Ask which metrics investors should see every month, and find the record each comes from.", ask: true }),
     consider(person("draft-first-update", { do: "If anyone holds equity or a SAFE, draft the first investor update for the founder to approve and send.", skill: "stakeholder-update", writes: ["investor-relations/updates/[id]"], raises: ["public-commitment"] }), { why: "People who hold equity or a SAFE expect regular updates.", when: "The business is in Scale or later, or anyone holds equity or a SAFE." }, owesAnUpdate),
     generate("summarize", { do: "Summarize for the strategy lead: investors, the raise if any, and the next outreach in order.", writes: ["decisions/*"], raises: ["set-priorities"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "nothing-sent-unapproved", kind: "review", check: "Is every update and material still a draft or approved by a person, and does every metric cite its source record?", reviewer: "strategy-lead" },
+    judge("nothing-sent-unapproved", { do: "Hold what this run wrote to strategy-lead's review: is every update and material still a draft or approved by a person, and does every metric cite its source record? Unless the answer is yes, file an open decision for the founder that carries strategy-lead's recommendation.", judge: { questions: [{ id: "nothing-sent-unapproved", type: "Noul", criteria: "Is every update and material still a draft or approved by a person, and does every metric cite its source record?" }], detector: "step-criteria" }, writes: ["decisions/*"] }),
   ],
 });

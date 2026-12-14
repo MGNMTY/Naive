@@ -5,7 +5,7 @@
 // anybody besides the founders works on the venture is a rule over the people record and the founder records.
 
 import { Effect } from "effect";
-import { consider, generate, judge, person, workflow, type StepContext } from "../../../engine/workflow-module.ts";
+import { code, consider, generate, judge, person, workflow, type StepContext } from "../../../engine/workflow-module.ts";
 import { nonFounders, peopleOf } from "../../../engine/workflow-facts.ts";
 
 /** Somebody besides the founders works on the venture, so there is somebody to tell. */
@@ -39,9 +39,6 @@ export default workflow({
     consider(generate("design-the-employee-experience", { do: "Write what the first week, the first month and an ordinary week look like for someone who joins, from the access they get through how decisions reach them and how their work is reviewed, and name the parts the venture does not have yet.", skill: "develop-and-manage-human-resources-hr-planning", activity: "7.1.1.10" }), { why: "The experience is worth designing once a real person is about to live it.", when: "The founder has approved an open person role or someone is about to start." }),
     judge("feed-decisions", { do: "Match each finding of this run to the open decision it bears on, and attach it as evidence where the match is sure.", judge: { questions: "packages/naive/src/engine/feed-decisions.questions.json", detector: "feed-decisions" }, skill: "develop-and-manage-human-resources-hr-planning", writes: ["decisions/*"] }),
     generate("feed-decisions-write", { do: "For each gap, cost and proposal from this run, name the open decision it bears on and add it there as evidence, open a decision where none exists, and recommend to the strategy lead which people question to settle first.", skill: "develop-and-manage-human-resources-hr-planning", writes: ["decisions/*"], raises: ["set-priorities"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "roles-costed-and-justified", kind: "review", check: "Does every proposed person role name the work an agent cannot do, cite the capability register entry and its date, and carry a fully loaded cost?", reviewer: "strategy-lead" },
+    code("roles-costed-and-justified", { do: "Hold what this run wrote to strategy-lead's review: does every proposed person role name the work an agent cannot do, cite the capability register entry and its date, and carry a fully loaded cost? Unless the answer is yes, file an open decision for the founder that carries strategy-lead's recommendation.", writes: ["decisions/*"] }),
   ],
 });

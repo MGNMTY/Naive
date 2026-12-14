@@ -86,19 +86,24 @@
         "implementation-detail",
         "irreversible-data-change"
       ]
-    }
-  ],
-  "done_criteria": [
-    {
-      "id": "records-valid",
-      "kind": "conformance",
-      "check": "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\""
     },
     {
       "id": "findable-by-name",
-      "kind": "review",
-      "check": "Were three existing pieces of content found using the naming and tagging rule alone, by someone who did not write them?",
-      "reviewer": "strategy-lead"
+      "do": "Hold what this run wrote to strategy-lead's review: were three existing pieces of content found using the naming and tagging rule alone, by someone who did not write them? Unless the answer is yes, file an open decision for the founder that carries strategy-lead's recommendation.",
+      "engine": "judge",
+      "judge": {
+        "questions": [
+          {
+            "id": "findable-by-name",
+            "type": "Noul",
+            "criteria": "Were three existing pieces of content found using the naming and tagging rule alone, by someone who did not write them?"
+          }
+        ],
+        "detector": "step-criteria"
+      },
+      "writes": [
+        "decisions/*"
+      ]
     }
   ]
 }

@@ -25,9 +25,6 @@ export default workflow({
     consider(generate("file-payroll-tax-forms", { do: "Assemble each payroll tax return the venture owes with its figures and the records behind them, list anything still missing, and hand it to the founder or their preparer to file and sign.", skill: "process-payroll", activity: "9.5.3.5" }), { why: "A return is due whether or not anyone has assembled the figures.", when: "A payroll tax return is due." }),
     judge("feed-decisions", { do: "Match each finding of this run to the open decision it bears on, and attach it as evidence where the match is sure.", judge: { questions: "packages/naive/src/engine/feed-decisions.questions.json", detector: "feed-decisions" }, writes: ["decisions/*"] }),
     generate("feed-decisions-write", { do: "Raise every payroll tax the venture is not registered for as a decision for the founder, tell the finance lead which deadline is nearest and least covered by cash, and when the venture pays nobody through payroll record that as the reason each step was considered and not run.", writes: ["decisions/*"], raises: ["spend-money", "set-priorities"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "payroll-tax-dated", kind: "review", check: "Does every payroll tax the venture owes carry its rate, deadline and form, with the cash for it in the budget month it falls in?", reviewer: "finance-lead" },
+    code("payroll-tax-dated", { do: "Hold what this run wrote to finance-lead's review: does every payroll tax the venture owes carry its rate, deadline and form, with the cash for it in the budget month it falls in? Unless the answer is yes, file an open decision for the founder that carries finance-lead's recommendation.", writes: ["decisions/*"] }),
   ],
 });

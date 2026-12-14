@@ -39,9 +39,6 @@ export default workflow({
     judge("develop-km-measures-check-citations", { do: "Check that each record the words before cite supports the sentence that cites it, and send back as an open decision any sentence a cited record contradicts or does not hold.", judge: { questions: "packages/naive/src/engine/citation-check.questions.json", detector: "citation-check" }, writes: ["decisions/*"] }),
     judge("feed-decisions", { do: "Match each finding of this run to the open decision it bears on, and attach it as evidence where the match is sure.", judge: { questions: "packages/naive/src/engine/feed-decisions.questions.json", detector: "feed-decisions" }, writes: ["decisions/*"] }),
     generate("feed-decisions-write", { do: "Bring the founder the strategy as one page and raise which kind of knowledge to keep properly first, with what not having it has already cost in repeated work.", writes: ["decisions/*"], raises: ["set-priorities"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "serves-a-decision", kind: "review", check: "Does every kind of knowledge the strategy keeps name the live goal or decision it serves, and is each capture step placed inside a process the venture already runs?", reviewer: "strategy-lead" },
+    judge("serves-a-decision", { do: "Hold what this run wrote to strategy-lead's review: does every kind of knowledge the strategy keeps name the live goal or decision it serves, and is each capture step placed inside a process the venture already runs? Unless the answer is yes, file an open decision for the founder that carries strategy-lead's recommendation.", judge: { questions: [{ id: "serves-a-decision", type: "Noul", criteria: "Does every kind of knowledge the strategy keeps name the live goal or decision it serves, and is each capture step placed inside a process the venture already runs?" }], detector: "step-criteria" }, writes: ["decisions/*"] }),
   ],
 });

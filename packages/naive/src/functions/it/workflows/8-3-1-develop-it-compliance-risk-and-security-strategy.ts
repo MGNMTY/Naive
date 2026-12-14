@@ -5,7 +5,8 @@
 // no step carries a code body or a test yet, so each one goes to its engine as it did before. A rule a step's
 // sentence states in prose belongs in a body or a test here, written one step at a time.
 
-import { code, consider, generate, judge, person, workflow } from "../../../engine/workflow-module.ts";
+import { code, consider, generate, judge, passes, person, workflow } from "../../../engine/workflow-module.ts";
+import { checkConnections } from "../../../checks/check-connections.ts";
 
 export default workflow({
   id: "8-3-1-develop-it-compliance-risk-and-security-strategy",
@@ -30,10 +31,7 @@ export default workflow({
     generate("create-it-risk-mitigation-strategies-and-approaches", { do: "For each risk, write the mitigation and whether it avoids, reduces, transfers or accepts the risk, map it to the control it belongs to in a framework the venture has chosen (NIST Cybersecurity Framework or ISO/IEC 27001, whichever the founder picked, and name the choice if neither), and note any system that also controls physical equipment so its risks are not treated as ordinary software risks.", skill: "develop-and-manage-it-resilience-and-risk", activity: "8.3.1.10" }),
     judge("feed-decisions", { do: "Match each finding of this run to the open decision it bears on, and attach it as evidence where the match is sure.", judge: { questions: "packages/naive/src/engine/feed-decisions.questions.json", detector: "feed-decisions" }, skill: "develop-and-manage-it-resilience-and-risk", writes: ["decisions/*"] }),
     person("feed-decisions-write", { do: "Record the register, the tolerances and the mitigations as evidence on the decisions they bear on, and raise for the founder each risk whose only answer is to accept it, to spend money, to accept new terms or to widen access, and for the product lead the order of the fixes.", skill: "develop-and-manage-it-resilience-and-risk", writes: ["decisions/*"], raises: ["set-priorities", "security-tightening", "security-loosening", "spend-money", "legal-or-terms"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "connections-valid", kind: "conformance", check: "node packages/naive/src/checks/check-connections.ts \"$NAIVE_VENTURE\"" },
-    { id: "register-owned-and-sourced", kind: "review", check: "Does every risk have one owner who can act on it and a mitigation, did the founder set the tolerance numbers, and does every binding rule cite where it was read and name the evidence that would show it met?", reviewer: "product-lead" },
+    code("connections-valid", { do: "Check every connection of the business against the capability cluster catalog: each action that sends, pays or signs names its approval class, and no connection claims a field another source owns." }, passes("check-connections", checkConnections)),
+    judge("register-owned-and-sourced", { do: "Hold what this run wrote to product-lead's review: does every risk have one owner who can act on it and a mitigation, did the founder set the tolerance numbers, and does every binding rule cite where it was read and name the evidence that would show it met? Unless the answer is yes, file an open decision for the founder that carries product-lead's recommendation.", judge: { questions: [{ id: "register-owned-and-sourced", type: "Noul", criteria: "Does every risk have one owner who can act on it and a mitigation, did the founder set the tolerance numbers, and does every binding rule cite where it was read and name the evidence that would show it met?" }], detector: "step-criteria" }, writes: ["decisions/*"] }),
   ],
 });

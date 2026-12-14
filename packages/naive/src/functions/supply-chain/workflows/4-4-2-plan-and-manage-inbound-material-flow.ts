@@ -25,9 +25,6 @@ export default workflow({
     code("manage-disposition-of-returned-products", { do: "Judge each returned unit against the acceptance standard and send it one way, back to sellable stock, to rework or refurbishment, to salvage for parts or to scrap, record the choice with the cost of handling it and count the reasons so the pattern reaches the product records.", skill: "manage-logistics-and-warehousing", activity: "4.4.2.5", raises: ["domain-fact"] }),
     judge("feed-decisions", { do: "Match each finding of this run to the open decision it bears on, and attach it as evidence where the match is sure.", judge: { questions: "packages/naive/src/engine/feed-decisions.questions.json", detector: "feed-decisions" }, writes: ["decisions/*"] }),
     generate("feed-decisions-write", { do: "Add a decision for each inbound problem that costs money or weeks, a shipment stuck in customs, a short delivery to claim for or a return rate that makes the margin wrong, each with the amount and your recommendation, and hand the order of that work to the product lead.", writes: ["decisions/*"], raises: ["set-priorities", "spend-money"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "arrivals-and-returns-accounted", kind: "review", check: "Does every inbound shipment have an expected date and a recorded arrival with quantity and condition, and does every returned unit have a disposition and a location?", reviewer: "product-lead" },
+    code("arrivals-and-returns-accounted", { do: "Hold what this run wrote to product-lead's review: does every inbound shipment have an expected date and a recorded arrival with quantity and condition, and does every returned unit have a disposition and a location? Unless the answer is yes, file an open decision for the founder that carries product-lead's recommendation.", writes: ["decisions/*"] }),
   ],
 });

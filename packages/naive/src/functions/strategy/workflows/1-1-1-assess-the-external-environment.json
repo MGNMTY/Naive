@@ -192,19 +192,14 @@
       "raises": [
         "set-priorities"
       ]
-    }
-  ],
-  "done_criteria": [
-    {
-      "id": "records-valid",
-      "kind": "conformance",
-      "check": "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\""
     },
     {
       "id": "environment-cited-and-dated",
-      "kind": "review",
-      "check": "Does every competitor record and every industry cell written in this run carry a public source, the date it was read and a status of known or estimated, with nothing written from memory?",
-      "reviewer": "strategy-lead"
+      "do": "Hold what this run wrote to strategy-lead's review: does every competitor record and every industry cell written in this run carry a public source, the date it was read and a status of known or estimated, with nothing written from memory? Unless the answer is yes, file an open decision for the founder that carries strategy-lead's recommendation.",
+      "engine": "code",
+      "writes": [
+        "decisions/*"
+      ]
     }
   ]
 }

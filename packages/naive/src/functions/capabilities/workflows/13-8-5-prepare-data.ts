@@ -23,9 +23,6 @@ export default workflow({
     code("count-what-was-left-out", { do: "Count the rows dropped and say why for each reason, and name the reason that could bend the answer, such as dropping exactly the runs that failed.", skill: "develop-manage-and-deliver-analytics", writes: ["operations/handoff/[id]"] }),
     judge("feed-decisions", { do: "Match each finding of this run to the open decision it bears on, and attach it as evidence where the match is sure.", judge: { questions: "packages/naive/src/engine/feed-decisions.questions.json", detector: "feed-decisions" }, writes: ["decisions/*"] }),
     generate("feed-decisions-write", { do: "Attach the prepared set, its steps and its dropped counts to the handoff as evidence, and raise any cleaning rule that changes what the analysis can mean.", writes: ["decisions/*"], raises: ["implementation-detail"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "rebuildable", kind: "review", check: "Could the prepared set be rebuilt from the named sources using only the recorded steps, and is every dropped row counted with its reason?", reviewer: "strategy-lead" },
+    judge("rebuildable", { do: "Hold what this run wrote to strategy-lead's review: could the prepared set be rebuilt from the named sources using only the recorded steps, and is every dropped row counted with its reason? Unless the answer is yes, file an open decision for the founder that carries strategy-lead's recommendation.", judge: { questions: [{ id: "rebuildable", type: "Noul", criteria: "Could the prepared set be rebuilt from the named sources using only the recorded steps, and is every dropped row counted with its reason?" }], detector: "step-criteria" }, writes: ["decisions/*"] }),
   ],
 });

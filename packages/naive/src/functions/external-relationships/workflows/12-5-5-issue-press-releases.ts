@@ -5,7 +5,7 @@
 // no step carries a code body or a test yet, so each one goes to its engine as it did before. A rule a step's
 // sentence states in prose belongs in a body or a test here, written one step at a time.
 
-import { generate, judge, person, workflow } from "../../../engine/workflow-module.ts";
+import { code, generate, judge, person, workflow } from "../../../engine/workflow-module.ts";
 
 export default workflow({
   id: "12-5-5-issue-press-releases",
@@ -24,9 +24,6 @@ export default workflow({
     generate("record-where-it-went", { do: "After it has gone out, record each place it was published with its url and the date, and hand the list to marketing and sales, which owns the publications record.", skill: "manage-public-relations-program", writes: ["operations/handoff/[id]"] }),
     judge("feed-decisions", { do: "Match each finding of this run to the open decision it bears on, and attach it as evidence where the match is sure.", judge: { questions: "packages/naive/src/engine/feed-decisions.questions.json", detector: "feed-decisions" }, skill: "manage-public-relations-program", writes: ["decisions/*"] }),
     generate("feed-decisions-write", { do: "Add where it was published to the decision that approved it as evidence, and propose to the strategy lead what the next release should reach that this one did not.", skill: "manage-public-relations-program", writes: ["decisions/*"], raises: ["set-priorities"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "sent-as-approved", kind: "review", check: "Did the text go out exactly as the founder approved it, and is every place it was published recorded with its url and date?", reviewer: "strategy-lead" },
+    code("sent-as-approved", { do: "Hold what this run wrote to strategy-lead's review: did the text go out exactly as the founder approved it, and is every place it was published recorded with its url and date? Unless the answer is yes, file an open decision for the founder that carries strategy-lead's recommendation.", writes: ["decisions/*"] }),
   ],
 });

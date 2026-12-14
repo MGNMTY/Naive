@@ -96,19 +96,24 @@
         "public-commitment",
         "set-priorities"
       ]
-    }
-  ],
-  "done_criteria": [
-    {
-      "id": "records-valid",
-      "kind": "conformance",
-      "check": "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\""
     },
     {
       "id": "material-accounted-for",
-      "kind": "review",
-      "check": "Does every image on a planned page have a recorded origin and licence, and does every line of copy have a message record a person approved?",
-      "reviewer": "growth-lead"
+      "do": "Hold what this run wrote to growth-lead's review: does every image on a planned page have a recorded origin and licence, and does every line of copy have a message record a person approved? Unless the answer is yes, file an open decision for the founder that carries growth-lead's recommendation.",
+      "engine": "judge",
+      "judge": {
+        "questions": [
+          {
+            "id": "material-accounted-for",
+            "type": "Noul",
+            "criteria": "Does every image on a planned page have a recorded origin and licence, and does every line of copy have a message record a person approved?"
+          }
+        ],
+        "detector": "step-criteria"
+      },
+      "writes": [
+        "decisions/*"
+      ]
     }
   ]
 }

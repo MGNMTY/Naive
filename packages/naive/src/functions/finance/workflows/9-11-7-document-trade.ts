@@ -23,9 +23,6 @@ export default workflow({
     consider(code("retain-the-set", { do: "Keep the full document set where the records point to it, with the date it must be kept until under the rules of each country involved, and list anything missing from a past shipment.", skill: "perform-global-trade-services" }), { why: "A customs audit arrives years later and asks for the set.", when: "A shipment has completed." }),
     judge("feed-decisions", { do: "Match each finding of this run to the open decision it bears on, and attach it as evidence where the match is sure.", judge: { questions: "packages/naive/src/engine/feed-decisions.questions.json", detector: "feed-decisions" }, writes: ["decisions/*"] }),
     person("feed-decisions-write", { do: "Raise each disagreement between documents and each missing set as a decision for the founder, with what it exposes if a shipment is held or audited.", writes: ["decisions/*"], raises: ["legal-or-terms"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "documents-agree", kind: "review", check: "Do the description, quantity, value, origin and parties agree across every document in a shipment's set, and is each set retained with the date it must be kept until?", reviewer: "finance-lead" },
+    code("documents-agree", { do: "Hold what this run wrote to finance-lead's review: do the description, quantity, value, origin and parties agree across every document in a shipment's set, and is each set retained with the date it must be kept until? Unless the answer is yes, file an open decision for the founder that carries finance-lead's recommendation.", writes: ["decisions/*"] }),
   ],
 });

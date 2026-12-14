@@ -75,19 +75,24 @@
       "raises": [
         "domain-fact"
       ]
-    }
-  ],
-  "done_criteria": [
-    {
-      "id": "records-valid",
-      "kind": "conformance",
-      "check": "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\""
     },
     {
       "id": "reportable-answered",
-      "kind": "review",
-      "check": "Is there a written verdict naming the duty each contact was read against, and is any report that is owed drafted and held for the founder and counsel rather than sent?",
-      "reviewer": "growth-lead"
+      "do": "Hold what this run wrote to growth-lead's review: is there a written verdict naming the duty each contact was read against, and is any report that is owed drafted and held for the founder and counsel rather than sent? Unless the answer is yes, file an open decision for the founder that carries growth-lead's recommendation.",
+      "engine": "judge",
+      "judge": {
+        "questions": [
+          {
+            "id": "reportable-answered",
+            "type": "Noul",
+            "criteria": "Is there a written verdict naming the duty each contact was read against, and is any report that is owed drafted and held for the founder and counsel rather than sent?"
+          }
+        ],
+        "detector": "step-criteria"
+      },
+      "writes": [
+        "decisions/*"
+      ]
     }
   ]
 }

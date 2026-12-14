@@ -23,9 +23,6 @@ export default workflow({
     judge("determine-customer-value-for-each-priority-check-citations", { do: "Check that each record the words before cite supports the sentence that cites it, and send back as an open decision any sentence a cited record contradicts or does not hold.", judge: { questions: "packages/naive/src/engine/citation-check.questions.json", detector: "citation-check" }, writes: ["decisions/*"] }),
     judge("feed-decisions", { do: "Match each finding of this run to the open decision it bears on, and attach it as evidence where the match is sure.", judge: { questions: "packages/naive/src/engine/feed-decisions.questions.json", detector: "feed-decisions" }, writes: ["decisions/*"] }),
     generate("feed-decisions-write", { do: "Attach both valuations to the decision that will select the initiatives, say plainly which figures are estimates and which are observed, and recommend to the strategy lead which valuation to firm up before the choice is made.", writes: ["decisions/*"], raises: ["set-priorities"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "values-cited-or-marked-estimates", kind: "review", check: "Does every business and customer value carry the record it came from or stand marked as an estimate with the assumption it rests on?", reviewer: "strategy-lead" },
+    judge("values-cited-or-marked-estimates", { do: "Hold what this run wrote to strategy-lead's review: does every business and customer value carry the record it came from or stand marked as an estimate with the assumption it rests on? Unless the answer is yes, file an open decision for the founder that carries strategy-lead's recommendation.", judge: { questions: [{ id: "values-cited-or-marked-estimates", type: "Noul", criteria: "Does every business and customer value carry the record it came from or stand marked as an estimate with the assumption it rests on?" }], detector: "step-criteria" }, writes: ["decisions/*"] }),
   ],
 });

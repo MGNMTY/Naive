@@ -5,7 +5,7 @@
 // no step carries a code body or a test yet, so each one goes to its engine as it did before. A rule a step's
 // sentence states in prose belongs in a body or a test here, written one step at a time.
 
-import { generate, judge, person, workflow } from "../../../engine/workflow-module.ts";
+import { code, generate, judge, person, workflow } from "../../../engine/workflow-module.ts";
 
 export default workflow({
   id: "7-5-4-administer-payroll",
@@ -24,9 +24,6 @@ export default workflow({
     generate("record-the-run", { do: "Once the founder confirms payment, record on the handoff who was paid what on which date, the withholdings taken and the filings made, and update `people` where a term or an end date changed, and say plainly that Naive has no payroll run record route.", skill: "reward-and-retain-employees", writes: ["people"] }),
     judge("feed-decisions", { do: "Match each finding of this run to the open decision it bears on, and attach it as evidence where the match is sure.", judge: { questions: "packages/naive/src/engine/feed-decisions.questions.json", detector: "feed-decisions" }, skill: "reward-and-retain-employees", writes: ["decisions/*"] }),
     person("feed-decisions-write", { do: "Open a decision for every unexplained difference, every filing the venture has not made and any change to how payroll is run, and tell the strategy lead what the next filing date is.", skill: "reward-and-retain-employees", writes: ["decisions/*"], raises: ["set-priorities", "legal-or-terms"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "amounts-checked-and-filings-named", kind: "review", check: "Does every amount in this run show its arithmetic against the agreement, and is every withholding and filing named with its due date?", reviewer: "strategy-lead" },
+    code("amounts-checked-and-filings-named", { do: "Hold what this run wrote to strategy-lead's review: does every amount in this run show its arithmetic against the agreement, and is every withholding and filing named with its due date? Unless the answer is yes, file an open decision for the founder that carries strategy-lead's recommendation.", writes: ["decisions/*"] }),
   ],
 });

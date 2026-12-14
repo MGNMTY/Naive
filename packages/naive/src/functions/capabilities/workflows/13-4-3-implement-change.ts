@@ -25,9 +25,6 @@ export default workflow({
     generate("report-on-change", { do: "Report what is in force, what is still waiting and what fell back, with the runs behind each number, and say plainly whether the change is landing or not.", skill: "manage-change", activity: "13.4.3.5", writes: ["operations/handoff/[id]"] }),
     judge("feed-decisions", { do: "Match each finding of this run to the open decision it bears on, and attach it as evidence where the match is sure.", judge: { questions: "packages/naive/src/engine/feed-decisions.questions.json", detector: "feed-decisions" }, writes: ["decisions/*"] }),
     generate("feed-decisions-write", { do: "Raise to the strategy lead whether to carry on, pause or roll back, with what rolling back would cost now compared with a week ago.", writes: ["decisions/*"], raises: ["set-priorities"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "records-match-the-new-way", kind: "review", check: "Does every affected process record describe the way the work is now actually done, and is the fall-back rate reported from counted runs?", reviewer: "strategy-lead" },
+    judge("records-match-the-new-way", { do: "Hold what this run wrote to strategy-lead's review: does every affected process record describe the way the work is now actually done, and is the fall-back rate reported from counted runs? Unless the answer is yes, file an open decision for the founder that carries strategy-lead's recommendation.", judge: { questions: [{ id: "records-match-the-new-way", type: "Noul", criteria: "Does every affected process record describe the way the work is now actually done, and is the fall-back rate reported from counted runs?" }], detector: "step-criteria" }, writes: ["decisions/*"] }),
   ],
 });

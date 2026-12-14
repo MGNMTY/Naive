@@ -78,19 +78,14 @@
       "raises": [
         "legal-or-terms"
       ]
-    }
-  ],
-  "done_criteria": [
-    {
-      "id": "records-valid",
-      "kind": "conformance",
-      "check": "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\""
     },
     {
       "id": "documents-agree",
-      "kind": "review",
-      "check": "Do the description, quantity, value, origin and parties agree across every document in a shipment's set, and is each set retained with the date it must be kept until?",
-      "reviewer": "finance-lead"
+      "do": "Hold what this run wrote to finance-lead's review: do the description, quantity, value, origin and parties agree across every document in a shipment's set, and is each set retained with the date it must be kept until? Unless the answer is yes, file an open decision for the founder that carries finance-lead's recommendation.",
+      "engine": "code",
+      "writes": [
+        "decisions/*"
+      ]
     }
   ]
 }

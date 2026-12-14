@@ -24,9 +24,6 @@ export default workflow({
     generate("report-to-management", { do: "Write the one-page control report for the founder and the finance lead: which controls ran, which failed, what each failure let through, what is being fixed and the date each test was done.", skill: "manage-internal-controls", activity: "9.8.3.4" }),
     judge("feed-decisions", { do: "Match each finding of this run to the open decision it bears on, and attach it as evidence where the match is sure.", judge: { questions: "packages/naive/src/engine/feed-decisions.questions.json", detector: "feed-decisions" }, writes: ["decisions/*"] }),
     person("feed-decisions-write", { do: "Raise anything a report cannot support as a decision for the founder before it is sent, and tell the finance lead which recipient is owed something the venture cannot yet produce.", writes: ["decisions/*"], raises: ["set-priorities", "legal-or-terms"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "no-control-overstated", kind: "review", check: "Does every report cite the period's tests, mark unaudited figures as unaudited, and avoid claiming a control the tests do not support?", reviewer: "finance-lead" },
+    judge("no-control-overstated", { do: "Hold what this run wrote to finance-lead's review: does every report cite the period's tests, mark unaudited figures as unaudited, and avoid claiming a control the tests do not support? Unless the answer is yes, file an open decision for the founder that carries finance-lead's recommendation.", judge: { questions: [{ id: "no-control-overstated", type: "Noul", criteria: "Does every report cite the period's tests, mark unaudited figures as unaudited, and avoid claiming a control the tests do not support?" }], detector: "step-criteria" }, writes: ["decisions/*"] }),
   ],
 });

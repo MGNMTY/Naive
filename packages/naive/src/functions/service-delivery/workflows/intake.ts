@@ -10,7 +10,7 @@
 // reached a phase, so the test falls back to the records and never passes on a phase it could not read.
 
 import { Effect } from "effect";
-import { consider, generate, person, workflow, type StepContext } from "../../../engine/workflow-module.ts";
+import { consider, generate, judge, person, workflow, type StepContext } from "../../../engine/workflow-module.ts";
 import { addDays } from "../../../platform/clock.ts";
 import { engagements, offers, open, PHASE_UNKNOWN, phaseOf, reached, running, today } from "../workflow-records.ts";
 
@@ -62,9 +62,6 @@ export default workflow({
     consider(person("ask-engagements", { do: "Ask which client engagements are running or signed, and write one engagement each with its deliverables, due dates and the acceptance test for each deliverable.", skill: "engagement-delivery", ask: true, writes: ["service-delivery/engagements/[id]"] }), { why: "Running engagements carry deliverables and dates the venture must meet.", when: "The business is in Beachhead or later, or a client engagement is running or signed." }, engagementRunningOrSigned),
     consider(generate("open-handoffs", { do: "Open a handoff for each deliverable due in the next two weeks, with the acceptance test as its done criteria, and list it on the engagement.", writes: ["operations/handoff/[id]", "service-delivery/engagements/[id]"] }), { why: "Deliverables due soon need someone working on them.", when: "The business is in Beachhead or later (handoffs from Validation), or an engagement has a deliverable due in the next two weeks." }, deliverableDueSoon),
     person("summarize", { do: "Tell the founder in one message which engagements run, what is due in the next two weeks, every deliverable without an acceptance test and any unsigned statement of work, raising the order of work to the product lead.", writes: ["decisions/*"], raises: ["set-priorities", "legal-or-terms"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "every-deliverable-testable", kind: "review", check: "Does every deliverable of every active engagement have an acceptance test the client can apply?", reviewer: "product-lead" },
+    judge("every-deliverable-testable", { do: "Hold what this run wrote to product-lead's review: does every deliverable of every active engagement have an acceptance test the client can apply? Unless the answer is yes, file an open decision for the founder that carries product-lead's recommendation.", judge: { questions: [{ id: "every-deliverable-testable", type: "Noul", criteria: "Does every deliverable of every active engagement have an acceptance test the client can apply?" }], detector: "step-criteria" }, writes: ["decisions/*"] }),
   ],
 });

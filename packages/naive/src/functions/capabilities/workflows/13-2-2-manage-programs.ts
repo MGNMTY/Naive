@@ -25,9 +25,6 @@ export default workflow({
     judge("review-and-report-program-performance-check-citations", { do: "Check that each record the words before cite supports the sentence that cites it, and send back as an open decision any sentence a cited record contradicts or does not hold.", judge: { questions: "packages/naive/src/engine/citation-check.questions.json", detector: "citation-check" }, writes: ["decisions/*"] }),
     judge("feed-decisions", { do: "Match each finding of this run to the open decision it bears on, and attach it as evidence where the match is sure.", judge: { questions: "packages/naive/src/engine/feed-decisions.questions.json", detector: "feed-decisions" }, writes: ["decisions/*"] }),
     generate("feed-decisions-write", { do: "Raise to the strategy lead whether the program still serves its goal, and name the one project inside it to work next.", writes: ["decisions/*"], raises: ["set-priorities"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "outcome-not-activity", kind: "review", check: "Does the program report say what has been proved toward the shared outcome, rather than listing work performed, with each claim cited to a handoff or evidence record?", reviewer: "strategy-lead" },
+    judge("outcome-not-activity", { do: "Hold what this run wrote to strategy-lead's review: does the program report say what has been proved toward the shared outcome, rather than listing work performed, with each claim cited to a handoff or evidence record? Unless the answer is yes, file an open decision for the founder that carries strategy-lead's recommendation.", judge: { questions: [{ id: "outcome-not-activity", type: "Noul", criteria: "Does the program report say what has been proved toward the shared outcome, rather than listing work performed, with each claim cited to a handoff or evidence record?" }], detector: "step-criteria" }, writes: ["decisions/*"] }),
   ],
 });

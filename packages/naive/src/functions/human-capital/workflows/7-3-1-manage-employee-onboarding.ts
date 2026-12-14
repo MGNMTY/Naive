@@ -5,7 +5,7 @@
 // no step carries a code body or a test yet, so each one goes to its engine as it did before. A rule a step's
 // sentence states in prose belongs in a body or a test here, written one step at a time.
 
-import { consider, generate, judge, person, workflow } from "../../../engine/workflow-module.ts";
+import { code, consider, generate, judge, person, workflow } from "../../../engine/workflow-module.ts";
 
 export default workflow({
   id: "7-3-1-manage-employee-onboarding",
@@ -23,9 +23,6 @@ export default workflow({
     consider(generate("monitor-and-update-onboarding", { do: "After each onboarding, ask the person what was missing or late, fix the list, and record what changed and why so the next one is shorter.", skill: "manage-employee-onboarding-training-and", activity: "7.3.1.3" }), { why: "The list only improves from someone who has just been through it.", when: "Someone has finished onboarding since the last run." }),
     judge("feed-decisions", { do: "Match each finding of this run to the open decision it bears on, and attach it as evidence where the match is sure.", judge: { questions: "packages/naive/src/engine/feed-decisions.questions.json", detector: "feed-decisions" }, skill: "manage-employee-onboarding-training-and", writes: ["decisions/*"] }),
     generate("feed-decisions-write", { do: "Record the onboarding against the hire's decision with the dates each access was granted, open a decision for any access the founder withheld or any item the venture cannot provide, and tell the strategy lead how long it took to first real work.", skill: "manage-employee-onboarding-training-and", writes: ["decisions/*"], raises: ["set-priorities"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "first-week-complete", kind: "review", check: "Does every person who joined since the last run have each first-week item marked done with its date, and the date of their first real task recorded?", reviewer: "strategy-lead" },
+    code("first-week-complete", { do: "Hold what this run wrote to strategy-lead's review: does every person who joined since the last run have each first-week item marked done with its date, and the date of their first real task recorded? Unless the answer is yes, file an open decision for the founder that carries strategy-lead's recommendation.", writes: ["decisions/*"] }),
   ],
 });

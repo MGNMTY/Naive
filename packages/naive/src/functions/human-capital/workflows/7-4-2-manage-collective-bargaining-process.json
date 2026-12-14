@@ -81,19 +81,24 @@
       "raises": [
         "set-priorities"
       ]
-    }
-  ],
-  "done_criteria": [
-    {
-      "id": "records-valid",
-      "kind": "conformance",
-      "check": "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\""
     },
     {
       "id": "applicability-recorded",
-      "kind": "review",
-      "check": "Is there a dated record of whether collective bargaining reaches this venture, and where it does, is every clause's obligation written down?",
-      "reviewer": "strategy-lead"
+      "do": "Hold what this run wrote to strategy-lead's review: is there a dated record of whether collective bargaining reaches this venture, and where it does, is every clause's obligation written down? Unless the answer is yes, file an open decision for the founder that carries strategy-lead's recommendation.",
+      "engine": "judge",
+      "judge": {
+        "questions": [
+          {
+            "id": "applicability-recorded",
+            "type": "Noul",
+            "criteria": "Is there a dated record of whether collective bargaining reaches this venture, and where it does, is every clause's obligation written down?"
+          }
+        ],
+        "detector": "step-criteria"
+      },
+      "writes": [
+        "decisions/*"
+      ]
     }
   ]
 }

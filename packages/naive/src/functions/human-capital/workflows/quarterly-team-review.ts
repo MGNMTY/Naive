@@ -5,7 +5,7 @@
 // no step carries a code body or a test yet, so each one goes to its engine as it did before. A rule a step's
 // sentence states in prose belongs in a body or a test here, written one step at a time.
 
-import { generate, person, workflow } from "../../../engine/workflow-module.ts";
+import { generate, judge, person, workflow } from "../../../engine/workflow-module.ts";
 
 export default workflow({
   id: "quarterly-team-review",
@@ -20,9 +20,6 @@ export default workflow({
     person("recheck-contractors", { do: "Apply the behavioral, financial and relationship test to every contractor and raise any that looks like employment.", raises: ["legal-or-terms"] }),
     generate("propose-openings", { do: "Propose any person role the goals need, with its cost at about 1.4 times wages and a recruiting brief, as a decision for the founder.", skill: "recruiting", writes: ["decisions/*"], raises: ["strategy-or-constitution", "spend-money", "public-commitment"] }),
     generate("update-people", { do: "Update the people record with every change since last quarter.", writes: ["people"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "openings-decided-or-open", kind: "review", check: "Is every proposed role either decided by the founder or open as a decision with its cost and the agent alternative?", reviewer: "strategy-lead" },
+    judge("openings-decided-or-open", { do: "Hold what this run wrote to strategy-lead's review: is every proposed role either decided by the founder or open as a decision with its cost and the agent alternative? Unless the answer is yes, file an open decision for the founder that carries strategy-lead's recommendation.", judge: { questions: [{ id: "openings-decided-or-open", type: "Noul", criteria: "Is every proposed role either decided by the founder or open as a decision with its cost and the agent alternative?" }], detector: "step-criteria" }, writes: ["decisions/*"] }),
   ],
 });

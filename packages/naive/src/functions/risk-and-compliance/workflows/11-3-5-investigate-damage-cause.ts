@@ -23,9 +23,6 @@ export default workflow({
     generate("update-the-register", { do: "Rewrite the risk record the event proves with what the investigation found, including the range the event itself now gives, and write a risk for each condition that still holds and the register did not have.", skill: "manage-remediation-efforts", writes: ["legal/risks/[id]"] }),
     judge("feed-decisions", { do: "Match each finding of this run to the open decision it bears on, and attach it as evidence where the match is sure.", judge: { questions: "packages/naive/src/engine/feed-decisions.questions.json", detector: "feed-decisions" }, writes: ["decisions/*"] }),
     generate("feed-decisions-write", { do: "Add the cause and the conditions to the decision the event opened, and raise to the finance lead which condition to remove first.", writes: ["decisions/*"], raises: ["set-priorities"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "cause-traced-to-conditions", kind: "review", check: "Does each timeline entry cite a record or an account, are the conditions named without naming a person at fault, and does the register now hold a risk for each condition that still holds?", reviewer: "finance-lead" },
+    judge("cause-traced-to-conditions", { do: "Hold what this run wrote to finance-lead's review: does each timeline entry cite a record or an account, are the conditions named without naming a person at fault, and does the register now hold a risk for each condition that still holds? Unless the answer is yes, file an open decision for the founder that carries finance-lead's recommendation.", judge: { questions: [{ id: "cause-traced-to-conditions", type: "Noul", criteria: "Does each timeline entry cite a record or an account, are the conditions named without naming a person at fault, and does the register now hold a risk for each condition that still holds?" }], detector: "step-criteria" }, writes: ["decisions/*"] }),
   ],
 });

@@ -5,7 +5,7 @@
 // no step carries a code body or a test yet, so each one goes to its engine as it did before. A rule a step's
 // sentence states in prose belongs in a body or a test here, written one step at a time.
 
-import { generate, judge, person, workflow } from "../../../engine/workflow-module.ts";
+import { code, generate, judge, person, workflow } from "../../../engine/workflow-module.ts";
 
 export default workflow({
   id: "1-3-7-refine-strategic-initiatives-and-project-plans-as",
@@ -24,9 +24,6 @@ export default workflow({
     generate("write-the-decided-changes", { do: "Once the founder has decided, write the changed scope, measure or date onto the goal and the changed assumption with its test and date into the validation plan, leaving the goal's status for them, and supersede rather than overwrite anything they had adopted.", skill: "develop-and-measure-strategic-initiatives", writes: ["foundation/goals/[id]"] }),
     judge("feed-decisions", { do: "Match each finding of this run to the open decision it bears on, and attach it as evidence where the match is sure.", judge: { questions: "packages/naive/src/engine/feed-decisions.questions.json", detector: "feed-decisions" }, writes: ["decisions/*"] }),
     generate("feed-decisions-write", { do: "Record for each gap left unchanged the reason and the date it is looked at again, raise any change that alters the strategy rather than the plan, and recommend to the strategy lead the order of the remaining changes.", writes: ["decisions/*"], raises: ["strategy-or-constitution", "set-priorities"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "every-gap-changed-or-reasoned", kind: "review", check: "Does every gap from the last review have either a change the founder decided, now written in the goal and the validation plan, or a recorded reason and a date to look again?", reviewer: "strategy-lead" },
+    code("every-gap-changed-or-reasoned", { do: "Hold what this run wrote to strategy-lead's review: does every gap from the last review have either a change the founder decided, now written in the goal and the validation plan, or a recorded reason and a date to look again? Unless the answer is yes, file an open decision for the founder that carries strategy-lead's recommendation.", writes: ["decisions/*"] }),
   ],
 });

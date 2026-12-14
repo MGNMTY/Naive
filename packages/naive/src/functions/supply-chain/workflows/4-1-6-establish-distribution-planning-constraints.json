@@ -81,19 +81,24 @@
         "set-priorities",
         "spend-money"
       ]
-    }
-  ],
-  "done_criteria": [
-    {
-      "id": "records-valid",
-      "kind": "conformance",
-      "check": "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\""
     },
     {
       "id": "constraints-have-numbers",
-      "kind": "review",
-      "check": "Does every written constraint carry the number or rule that binds it, and is the one that caps monthly volume first named?",
-      "reviewer": "product-lead"
+      "do": "Hold what this run wrote to product-lead's review: does every written constraint carry the number or rule that binds it, and is the one that caps monthly volume first named? Unless the answer is yes, file an open decision for the founder that carries product-lead's recommendation.",
+      "engine": "judge",
+      "judge": {
+        "questions": [
+          {
+            "id": "constraints-have-numbers",
+            "type": "Noul",
+            "criteria": "Does every written constraint carry the number or rule that binds it, and is the one that caps monthly volume first named?"
+          }
+        ],
+        "detector": "step-criteria"
+      },
+      "writes": [
+        "decisions/*"
+      ]
     }
   ]
 }

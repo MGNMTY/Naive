@@ -24,9 +24,6 @@ export default workflow({
     person("hand-it-over-for-approval", { do: "Raise the decision for the founder to approve the exact text, and change not one word after approval without raising it again.", skill: "manage-public-relations-program", writes: ["decisions/*"], raises: ["public-commitment"] }),
     judge("feed-decisions", { do: "Match each finding of this run to the open decision it bears on, and attach it as evidence where the match is sure.", judge: { questions: "packages/naive/src/engine/feed-decisions.questions.json", detector: "feed-decisions" }, skill: "manage-public-relations-program", writes: ["decisions/*"] }),
     generate("feed-decisions-write", { do: "Add the approved release to the decision it serves as evidence, and propose to the strategy lead whether the next thing that happens is worth a release at all.", skill: "manage-public-relations-program", writes: ["decisions/*"], raises: ["set-priorities"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "release-checkable", kind: "review", check: "Does every figure in the release name the record it came from, is the quote one the founder approved, and does no line fail the publication policy or the raise exemption?", reviewer: "strategy-lead" },
+    judge("release-checkable", { do: "Hold what this run wrote to strategy-lead's review: does every figure in the release name the record it came from, is the quote one the founder approved, and does no line fail the publication policy or the raise exemption? Unless the answer is yes, file an open decision for the founder that carries strategy-lead's recommendation.", judge: { questions: [{ id: "release-checkable", type: "Noul", criteria: "Does every figure in the release name the record it came from, is the quote one the founder approved, and does no line fail the publication policy or the raise exemption?" }], detector: "step-criteria" }, writes: ["decisions/*"] }),
   ],
 });

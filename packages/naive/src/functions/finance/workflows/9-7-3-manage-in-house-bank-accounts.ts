@@ -27,9 +27,6 @@ export default workflow({
     consider(generate("internal-statements", { do: "Produce a statement for each entity, its opening balance, receipts, payments, interest and closing balance, and hand it to the founder for that entity's records.", skill: "manage-treasury-operations", activity: "9.7.3.7" }), { why: "Each entity's own books need a statement it can reconcile to.", when: "The venture holds money for an entity that keeps its own books." }),
     judge("feed-decisions", { do: "Match each finding of this run to the open decision it bears on, and attach it as evidence where the match is sure.", judge: { questions: "packages/naive/src/engine/feed-decisions.questions.json", detector: "feed-decisions" }, writes: ["decisions/*"] }),
     person("feed-decisions-write", { do: "Raise every internal loan with no agreement and every unclaimed receipt as a decision for the founder, and record on the handoff that this process does not apply when the venture is a single entity.", writes: ["decisions/*"], raises: ["legal-or-terms"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "both-sides-recorded", kind: "review", check: "Does every internal transfer, loan and charge between the venture's entities appear on both sides with the same amount and date, and does each entity's statement balance?", reviewer: "finance-lead" },
+    code("both-sides-recorded", { do: "Hold what this run wrote to finance-lead's review: does every internal transfer, loan and charge between the venture's entities appear on both sides with the same amount and date, and does each entity's statement balance? Unless the answer is yes, file an open decision for the founder that carries finance-lead's recommendation.", writes: ["decisions/*"] }),
   ],
 });

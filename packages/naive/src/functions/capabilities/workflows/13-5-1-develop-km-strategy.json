@@ -170,19 +170,24 @@
       "raises": [
         "set-priorities"
       ]
-    }
-  ],
-  "done_criteria": [
-    {
-      "id": "records-valid",
-      "kind": "conformance",
-      "check": "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\""
     },
     {
       "id": "serves-a-decision",
-      "kind": "review",
-      "check": "Does every kind of knowledge the strategy keeps name the live goal or decision it serves, and is each capture step placed inside a process the venture already runs?",
-      "reviewer": "strategy-lead"
+      "do": "Hold what this run wrote to strategy-lead's review: does every kind of knowledge the strategy keeps name the live goal or decision it serves, and is each capture step placed inside a process the venture already runs? Unless the answer is yes, file an open decision for the founder that carries strategy-lead's recommendation.",
+      "engine": "judge",
+      "judge": {
+        "questions": [
+          {
+            "id": "serves-a-decision",
+            "type": "Noul",
+            "criteria": "Does every kind of knowledge the strategy keeps name the live goal or decision it serves, and is each capture step placed inside a process the venture already runs?"
+          }
+        ],
+        "detector": "step-criteria"
+      },
+      "writes": [
+        "decisions/*"
+      ]
     }
   ]
 }

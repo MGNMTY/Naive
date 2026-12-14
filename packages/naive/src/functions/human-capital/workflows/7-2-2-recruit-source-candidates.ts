@@ -26,9 +26,6 @@ export default workflow({
     generate("manage-recruitment-channels", { do: "Record for each channel how many candidates it produced, how many reached an interview and what it cost, and recommend dropping every channel that produced none.", skill: "recruit-source-and-select-employees", activity: "7.2.2.6" }),
     judge("feed-decisions", { do: "Match each finding of this run to the open decision it bears on, and attach it as evidence where the match is sure.", judge: { questions: "packages/naive/src/engine/feed-decisions.questions.json", detector: "feed-decisions" }, skill: "recruit-source-and-select-employees", writes: ["decisions/*"] }),
     generate("feed-decisions-write", { do: "Attach the pool and the channel counts to the requisition's decision, open a decision where a channel needs money or a vendor, and tell the strategy lead which channel to put the next hour into.", skill: "recruit-source-and-select-employees", writes: ["decisions/*"], raises: ["set-priorities"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "pool-sourced-and-cited", kind: "review", check: "Does every candidate in the pool name where they came from, and does every claim about a candidate cite a public source or something the candidate sent?", reviewer: "strategy-lead" },
+    judge("pool-sourced-and-cited", { do: "Hold what this run wrote to strategy-lead's review: does every candidate in the pool name where they came from, and does every claim about a candidate cite a public source or something the candidate sent? Unless the answer is yes, file an open decision for the founder that carries strategy-lead's recommendation.", judge: { questions: [{ id: "pool-sourced-and-cited", type: "Noul", criteria: "Does every candidate in the pool name where they came from, and does every claim about a candidate cite a public source or something the candidate sent?" }], detector: "step-criteria" }, writes: ["decisions/*"] }),
   ],
 });

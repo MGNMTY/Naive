@@ -89,19 +89,14 @@
         "strategy-or-constitution",
         "defer-or-route"
       ]
-    }
-  ],
-  "done_criteria": [
-    {
-      "id": "records-valid",
-      "kind": "conformance",
-      "check": "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\""
     },
     {
       "id": "no-contact-and-no-terms",
-      "kind": "review",
-      "check": "Was every fact about another party taken from a public source with its date, with no contact made and no price or term proposed by the agent?",
-      "reviewer": "strategy-lead"
+      "do": "Hold what this run wrote to strategy-lead's review: was every fact about another party taken from a public source with its date, with no contact made and no price or term proposed by the agent? Unless the answer is yes, file an open decision for the founder that carries strategy-lead's recommendation.",
+      "engine": "code",
+      "writes": [
+        "decisions/*"
+      ]
     }
   ]
 }

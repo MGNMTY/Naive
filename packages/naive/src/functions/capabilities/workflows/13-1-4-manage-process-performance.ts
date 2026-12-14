@@ -23,9 +23,6 @@ export default workflow({
     code("measure-and-report-process-performance", { do: "Count this window's runs from the handoffs, compute median cycle time from trigger to done, the share of runs reopened and the share whose done criteria passed on the first try, write them with the as-of date, and name any further measure the process needs that the record has no field for.", skill: "manage-business-processes", activity: "13.1.4.3", writes: ["capabilities/processes/[id]"], raises: ["domain-fact"] }),
     judge("feed-decisions", { do: "Match each finding of this run to the open decision it bears on, and attach it as evidence where the match is sure.", judge: { questions: "packages/naive/src/engine/feed-decisions.questions.json", detector: "feed-decisions" }, writes: ["decisions/*"] }),
     generate("feed-decisions-write", { do: "Report each process as faster, slower or unchanged since the last window with the handoffs behind the number, and raise to the strategy lead the one process whose measures say it should be worked on next.", writes: ["decisions/*"], raises: ["set-priorities"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "measures-cited", kind: "review", check: "Does every measure written in this run name the handoffs it was counted from and the date it is as of, with no number carried over unchanged from an earlier window?", reviewer: "strategy-lead" },
+    code("measures-cited", { do: "Hold what this run wrote to strategy-lead's review: does every measure written in this run name the handoffs it was counted from and the date it is as of, with no number carried over unchanged from an earlier window? Unless the answer is yes, file an open decision for the founder that carries strategy-lead's recommendation.", writes: ["decisions/*"] }),
   ],
 });

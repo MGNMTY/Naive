@@ -93,19 +93,14 @@
       "writes": [
         "decisions/*"
       ]
-    }
-  ],
-  "done_criteria": [
-    {
-      "id": "records-valid",
-      "kind": "conformance",
-      "check": "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\""
     },
     {
       "id": "obligations-cited-and-dated",
-      "kind": "review",
-      "check": "Does every labour obligation in this run cite the statute or authority and the date it was read, and is every question for counsel written out rather than answered?",
-      "reviewer": "strategy-lead"
+      "do": "Hold what this run wrote to strategy-lead's review: does every labour obligation in this run cite the statute or authority and the date it was read, and is every question for counsel written out rather than answered? Unless the answer is yes, file an open decision for the founder that carries strategy-lead's recommendation.",
+      "engine": "code",
+      "writes": [
+        "decisions/*"
+      ]
     }
   ]
 }

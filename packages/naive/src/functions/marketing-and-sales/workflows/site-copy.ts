@@ -5,7 +5,8 @@
 // no step carries a code body or a test yet, so each one goes to its engine as it did before. A rule a step's
 // sentence states in prose belongs in a body or a test here, written one step at a time.
 
-import { generate, judge, person, workflow } from "../../../engine/workflow-module.ts";
+import { code, generate, judge, passes, person, workflow } from "../../../engine/workflow-module.ts";
+import { gate } from "../marketing/copy.ts";
 
 export default workflow({
   id: "site-copy",
@@ -23,10 +24,7 @@ export default workflow({
     person("ask-which", { do: "Bring the founder each element's decision in turn with the state of the records under it, and write the words they dictate as that element's record when they word their own; they decide and merge, and you never pick.", ask: true, writes: ["marketing/message/[id]"], raises: ["public-commitment"] }),
     generate("handoff-to-builder", { do: "Once every element has a record the founder stands behind, hand the page to whoever builds it with the approved records and the sitemap alone, and nothing of your own.", writes: ["operations/handoff/[id]"] }),
     generate("publish-check", { do: "Run the publish build for the channel and bring the founder its result: the copy gate refuses while any element is unapproved, and marks the pages unapproved when they chose the one-shot path.", raises: ["public-commitment"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "text-approved", kind: "conformance", check: "node packages/naive/src/functions/marketing-and-sales/marketing/copy.ts \"$NAIVE_VENTURE\" check" },
-    { id: "words-trace", kind: "review", check: "Does every element of every page have a record the founder approved, with the records its words come from named on it, or did the founder choose the one-shot path knowing what it costs?", reviewer: "growth-lead" },
+    code("text-approved", { do: "Hold the site's words to the copy gate: every element a page plans has a record a person stands behind, unless a person chose the one-shot path." }, passes("the copy gate", gate)),
+    judge("words-trace", { do: "Hold what this run wrote to growth-lead's review: does every element of every page have a record the founder approved, with the records its words come from named on it, or did the founder choose the one-shot path knowing what it costs? Unless the answer is yes, file an open decision for the founder that carries growth-lead's recommendation.", judge: { questions: [{ id: "words-trace", type: "Noul", criteria: "Does every element of every page have a record the founder approved, with the records its words come from named on it, or did the founder choose the one-shot path knowing what it costs?" }], detector: "step-criteria" }, writes: ["decisions/*"] }),
   ],
 });

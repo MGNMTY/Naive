@@ -7,7 +7,7 @@
 // when there is no board seat and no investor at all, which settles it for a venture that has neither.
 
 import { Effect } from "effect";
-import { consider, generate, judge, person, workflow, type StepContext } from "../../../engine/workflow-module.ts";
+import { code, consider, generate, judge, person, workflow, type StepContext } from "../../../engine/workflow-module.ts";
 import { readRecord, recordsUnder } from "../../../engine/workflow-facts.ts";
 import type { Board, DataMaster } from "../../../records/types/records.d.ts";
 
@@ -37,9 +37,6 @@ export default workflow({
     consider(person("ask-to-send", { do: "Raise the decision for the founder to approve and send the findings report, and set its status to sent only after the founder has sent it, with the date.", skill: "manage-relations-with-board-of-directors", writes: ["decisions/*", "investor-relations/updates/[id]"], raises: ["public-commitment"] }), { why: "Nothing goes to a board without the founder approving the exact words.", when: "A findings report has been drafted." }),
     judge("feed-decisions", { do: "Match each finding of this run to the open decision it bears on, and attach it as evidence where the match is sure.", judge: { questions: "packages/naive/src/engine/feed-decisions.questions.json", detector: "feed-decisions" }, skill: "manage-relations-with-board-of-directors", writes: ["decisions/*"] }),
     generate("feed-decisions-write", { do: "Name the open decision each unfixed finding bears on and add it there as evidence, and propose to the strategy lead which finding to fix first, worst cost of doing nothing first.", skill: "manage-relations-with-board-of-directors", writes: ["decisions/*"], raises: ["set-priorities"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "findings-owned-and-ordered", kind: "review", check: "Does every finding name what was checked, what failed, its owner and the date the fix is due, and are they ordered by the cost of doing nothing?", reviewer: "strategy-lead" },
+    code("findings-owned-and-ordered", { do: "Hold what this run wrote to strategy-lead's review: does every finding name what was checked, what failed, its owner and the date the fix is due, and are they ordered by the cost of doing nothing? Unless the answer is yes, file an open decision for the founder that carries strategy-lead's recommendation.", writes: ["decisions/*"] }),
   ],
 });

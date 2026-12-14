@@ -88,19 +88,24 @@
       "raises": [
         "set-priorities"
       ]
-    }
-  ],
-  "done_criteria": [
-    {
-      "id": "records-valid",
-      "kind": "conformance",
-      "check": "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\""
     },
     {
       "id": "experience-written",
-      "kind": "review",
-      "check": "Does the policy say what the customer is told at each stage and by when, and does every stage named as broken cite the cases behind it?",
-      "reviewer": "growth-lead"
+      "do": "Hold what this run wrote to growth-lead's review: does the policy say what the customer is told at each stage and by when, and does every stage named as broken cite the cases behind it? Unless the answer is yes, file an open decision for the founder that carries growth-lead's recommendation.",
+      "engine": "judge",
+      "judge": {
+        "questions": [
+          {
+            "id": "experience-written",
+            "type": "Noul",
+            "criteria": "Does the policy say what the customer is told at each stage and by when, and does every stage named as broken cite the cases behind it?"
+          }
+        ],
+        "detector": "step-criteria"
+      },
+      "writes": [
+        "decisions/*"
+      ]
     }
   ]
 }

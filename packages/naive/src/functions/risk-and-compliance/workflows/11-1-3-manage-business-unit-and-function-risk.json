@@ -126,19 +126,24 @@
       "raises": [
         "set-priorities"
       ]
-    }
-  ],
-  "done_criteria": [
-    {
-      "id": "records-valid",
-      "kind": "conformance",
-      "check": "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\""
     },
     {
       "id": "function-risks-comparable",
-      "kind": "review",
-      "check": "Does every risk this run wrote for the named function carry a range with its source or basis, an owner and a treatment, and did its lead get the page?",
-      "reviewer": "finance-lead"
+      "do": "Hold what this run wrote to finance-lead's review: does every risk this run wrote for the named function carry a range with its source or basis, an owner and a treatment, and did its lead get the page? Unless the answer is yes, file an open decision for the founder that carries finance-lead's recommendation.",
+      "engine": "judge",
+      "judge": {
+        "questions": [
+          {
+            "id": "function-risks-comparable",
+            "type": "Noul",
+            "criteria": "Does every risk this run wrote for the named function carry a range with its source or basis, an owner and a treatment, and did its lead get the page?"
+          }
+        ],
+        "detector": "step-criteria"
+      },
+      "writes": [
+        "decisions/*"
+      ]
     }
   ]
 }

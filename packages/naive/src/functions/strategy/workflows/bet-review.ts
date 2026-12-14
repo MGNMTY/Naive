@@ -5,7 +5,8 @@
 // there is anything to score is a rule, because a bet carries its prior and its resolution as fields.
 
 import { Effect } from "effect";
-import { consider, generate, judge, person, workflow, type StepContext } from "../../../engine/workflow-module.ts";
+import { code, consider, generate, judge, passes, person, workflow, type StepContext } from "../../../engine/workflow-module.ts";
+import { checkBets } from "../../../checks/check-bets.ts";
 import { recordsUnder } from "../../../engine/workflow-facts.ts";
 import type { Bet } from "../../../records/types/records.d.ts";
 
@@ -36,10 +37,7 @@ export default workflow({
     generate("attack-the-premises", { do: "Attack each bet rather than defend it: run naive lint premises over the register, write the rival claim beside each bet and the observation that would tell them apart, write a pre-mortem that assumes the bet was wrong and says why, and answer each generated question or raise it as a decision. The agent that ran the search does not run this step, because the builder is not the verifier.", writes: ["foundation/bets/[id]", "decisions/*"], raises: ["set-priorities"] }),
     person("bring-the-resolution", { do: "For each bet whose date has arrived, bring the founder the registered claim unchanged, the evidence for and against with its grade, the premise findings still standing, the deviations, and what the record would be resolved as, with the registered claim's outcome and the verdict kept apart. Only the founder resolves a bet (naive bets resolve) and only the founder puts odds on one; a selection rule is never resolved by evidence.", raises: ["continue-or-stop"] }),
     consider(generate("score-the-odds", { do: "Once bets have resolved, report the Brier score of each prior and the mean (naive bets score), with the bets the venture worked to make true reported apart and never as foresight, and say plainly what the score does and does not say about the next bet." }), { why: "A score over several resolved bets is the only check on whether the odds the founder puts on a bet mean anything.", when: "At least one bet has both a prior and a resolved outcome." }, scorableBets),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "register-holds", kind: "conformance", check: "node packages/naive/src/checks/check-bets.ts \"$NAIVE_VENTURE\"" },
-    { id: "evidence-against-was-looked-for", kind: "review", check: "Does every bet reviewed in this run name a rival and carry the queries aimed at evidence against it, and is every number in it one the founder set?", reviewer: "strategy-lead" },
+    code("register-holds", { do: "Check the register of bets: each bet's form and links hold, and no field frozen when it was registered has moved." }, passes("check-bets", checkBets)),
+    judge("evidence-against-was-looked-for", { do: "Hold what this run wrote to strategy-lead's review: does every bet reviewed in this run name a rival and carry the queries aimed at evidence against it, and is every number in it one the founder set? Unless the answer is yes, file an open decision for the founder that carries strategy-lead's recommendation.", judge: { questions: [{ id: "evidence-against-was-looked-for", type: "Noul", criteria: "Does every bet reviewed in this run name a rival and carry the queries aimed at evidence against it, and is every number in it one the founder set?" }], detector: "step-criteria" }, writes: ["decisions/*"] }),
   ],
 });

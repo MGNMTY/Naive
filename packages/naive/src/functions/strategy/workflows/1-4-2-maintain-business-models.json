@@ -101,19 +101,14 @@
         "strategy-or-constitution",
         "set-priorities"
       ]
-    }
-  ],
-  "done_criteria": [
-    {
-      "id": "records-valid",
-      "kind": "conformance",
-      "check": "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\""
     },
     {
       "id": "changes-trace-to-feedback",
-      "kind": "review",
-      "check": "Does every box changed in this run cite the feedback record behind it, and does every box of the model have an assumption in the validation plan with a test and a date?",
-      "reviewer": "strategy-lead"
+      "do": "Hold what this run wrote to strategy-lead's review: does every box changed in this run cite the feedback record behind it, and does every box of the model have an assumption in the validation plan with a test and a date? Unless the answer is yes, file an open decision for the founder that carries strategy-lead's recommendation.",
+      "engine": "code",
+      "writes": [
+        "decisions/*"
+      ]
     }
   ]
 }

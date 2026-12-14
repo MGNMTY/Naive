@@ -5,7 +5,8 @@
 // no step carries a code body or a test yet, so each one goes to its engine as it did before. A rule a step's
 // sentence states in prose belongs in a body or a test here, written one step at a time.
 
-import { code, consider, generate, judge, person, workflow } from "../../../engine/workflow-module.ts";
+import { code, consider, generate, judge, passes, person, workflow } from "../../../engine/workflow-module.ts";
+import { checkConnections } from "../../../checks/check-connections.ts";
 
 export default workflow({
   id: "8-3-3-control-it-risk-compliance-and-security",
@@ -31,10 +32,7 @@ export default workflow({
     code("identify-supervise-and-monitor-it-risk-mitigation-measures", { do: "Track every open mitigation to its date, narrow access yourself where that is the mitigation, and name each mitigation that has slipped twice so the founder sees it is not getting done.", skill: "develop-and-manage-it-resilience-and-risk", activity: "8.3.3.10", writes: ["it/connections/[id]"], raises: ["security-tightening"] }),
     judge("feed-decisions", { do: "Match each finding of this run to the open decision it bears on, and attach it as evidence where the match is sure.", judge: { questions: "packages/naive/src/engine/feed-decisions.questions.json", detector: "feed-decisions" }, skill: "develop-and-manage-it-resilience-and-risk", writes: ["decisions/*"] }),
     person("feed-decisions-write", { do: "Record every fail and every could-not-check as evidence on the decision it bears on, propose the order of fixes to the product lead, and raise for the founder anything that needs money, new terms, wider access or deleting data.", skill: "develop-and-manage-it-resilience-and-risk", writes: ["decisions/*"], raises: ["set-priorities", "spend-money", "legal-or-terms", "security-loosening", "irreversible-data-change"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "connections-valid", kind: "conformance", check: "node packages/naive/src/checks/check-connections.ts \"$NAIVE_VENTURE\"" },
-    { id: "requirements-checked", kind: "review", check: "Does every requirement trace to an obligation and carry a dated pass, fail or could-not-check with what was looked at, and is no secret written in any record or message produced by this run?", reviewer: "product-lead" },
+    code("connections-valid", { do: "Check every connection of the business against the capability cluster catalog: each action that sends, pays or signs names its approval class, and no connection claims a field another source owns." }, passes("check-connections", checkConnections)),
+    judge("requirements-checked", { do: "Hold what this run wrote to product-lead's review: does every requirement trace to an obligation and carry a dated pass, fail or could-not-check with what was looked at, and is no secret written in any record or message produced by this run? Unless the answer is yes, file an open decision for the founder that carries product-lead's recommendation.", judge: { questions: [{ id: "requirements-checked", type: "Noul", criteria: "Does every requirement trace to an obligation and carry a dated pass, fail or could-not-check with what was looked at, and is no secret written in any record or message produced by this run?" }], detector: "step-criteria" }, writes: ["decisions/*"] }),
   ],
 });

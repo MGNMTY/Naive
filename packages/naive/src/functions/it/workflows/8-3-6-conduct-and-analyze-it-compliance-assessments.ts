@@ -5,7 +5,8 @@
 // no step carries a code body or a test yet, so each one goes to its engine as it did before. A rule a step's
 // sentence states in prose belongs in a body or a test here, written one step at a time.
 
-import { code, consider, generate, judge, person, workflow } from "../../../engine/workflow-module.ts";
+import { code, consider, generate, judge, passes, person, workflow } from "../../../engine/workflow-module.ts";
+import { checkConnections } from "../../../checks/check-connections.ts";
 
 export default workflow({
   id: "8-3-6-conduct-and-analyze-it-compliance-assessments",
@@ -25,10 +26,7 @@ export default workflow({
     consider(person("support-external-audits-and-reports", { do: "Assemble what an outside auditor, a customer's security questionnaire or an insurer asks for from the records, flag every answer that would be a guess, and hand the pack to the founder, who answers and signs; you never send it and never speak for the venture.", skill: "develop-and-manage-it-resilience-and-risk", activity: "8.3.6.5", ask: true }), { why: "Someone outside the venture has to ask before there is anything to assemble.", when: "An auditor, a customer, an insurer or a regulator has asked the venture for evidence." }),
     judge("feed-decisions", { do: "Match each finding of this run to the open decision it bears on, and attach it as evidence where the match is sure.", judge: { questions: "packages/naive/src/engine/feed-decisions.questions.json", detector: "feed-decisions" }, skill: "develop-and-manage-it-resilience-and-risk", writes: ["decisions/*"] }),
     generate("feed-decisions-write", { do: "Record the report and every failure as evidence on the decision it bears on, and name on the handoff each requirement the venture is choosing not to meet yet, with the date that choice was made.", skill: "develop-and-manage-it-resilience-and-risk", writes: ["decisions/*"], raises: ["domain-fact", "set-priorities"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "connections-valid", kind: "conformance", check: "node packages/naive/src/checks/check-connections.ts \"$NAIVE_VENTURE\"" },
-    { id: "results-are-evidence", kind: "review", check: "Does every control carry a dated result and the evidence it was tested against, is no control reported as met because a fix is planned, and did the founder answer anything sent outside the venture?", reviewer: "product-lead" },
+    code("connections-valid", { do: "Check every connection of the business against the capability cluster catalog: each action that sends, pays or signs names its approval class, and no connection claims a field another source owns." }, passes("check-connections", checkConnections)),
+    judge("results-are-evidence", { do: "Hold what this run wrote to product-lead's review: does every control carry a dated result and the evidence it was tested against, is no control reported as met because a fix is planned, and did the founder answer anything sent outside the venture? Unless the answer is yes, file an open decision for the founder that carries product-lead's recommendation.", judge: { questions: [{ id: "results-are-evidence", type: "Noul", criteria: "Does every control carry a dated result and the evidence it was tested against, is no control reported as met because a fix is planned, and did the founder answer anything sent outside the venture?" }], detector: "step-criteria" }, writes: ["decisions/*"] }),
   ],
 });

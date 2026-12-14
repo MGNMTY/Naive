@@ -149,19 +149,24 @@
       "raises": [
         "set-priorities"
       ]
-    }
-  ],
-  "done_criteria": [
-    {
-      "id": "records-valid",
-      "kind": "conformance",
-      "check": "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\""
     },
     {
       "id": "orders-checked-against-delivery",
-      "kind": "review",
-      "check": "Was every accepted order checked against the approved quote and against what the records say can be delivered, and is the customer record current for each one?",
-      "reviewer": "growth-lead"
+      "do": "Hold what this run wrote to growth-lead's review: was every accepted order checked against the approved quote and against what the records say can be delivered, and is the customer record current for each one? Unless the answer is yes, file an open decision for the founder that carries growth-lead's recommendation.",
+      "engine": "judge",
+      "judge": {
+        "questions": [
+          {
+            "id": "orders-checked-against-delivery",
+            "type": "Noul",
+            "criteria": "Was every accepted order checked against the approved quote and against what the records say can be delivered, and is the customer record current for each one?"
+          }
+        ],
+        "detector": "step-criteria"
+      },
+      "writes": [
+        "decisions/*"
+      ]
     }
   ]
 }

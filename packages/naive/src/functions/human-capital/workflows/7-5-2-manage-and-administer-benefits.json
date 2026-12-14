@@ -104,19 +104,24 @@
         "set-priorities",
         "spend-money"
       ]
-    }
-  ],
-  "done_criteria": [
-    {
-      "id": "records-valid",
-      "kind": "conformance",
-      "check": "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\""
     },
     {
       "id": "coverage-matches-invoices",
-      "kind": "review",
-      "check": "Does every provider invoice in this run match the people the records show were covered that month, with each difference raised?",
-      "reviewer": "strategy-lead"
+      "do": "Hold what this run wrote to strategy-lead's review: does every provider invoice in this run match the people the records show were covered that month, with each difference raised? Unless the answer is yes, file an open decision for the founder that carries strategy-lead's recommendation.",
+      "engine": "judge",
+      "judge": {
+        "questions": [
+          {
+            "id": "coverage-matches-invoices",
+            "type": "Noul",
+            "criteria": "Does every provider invoice in this run match the people the records show were covered that month, with each difference raised?"
+          }
+        ],
+        "detector": "step-criteria"
+      },
+      "writes": [
+        "decisions/*"
+      ]
     }
   ]
 }

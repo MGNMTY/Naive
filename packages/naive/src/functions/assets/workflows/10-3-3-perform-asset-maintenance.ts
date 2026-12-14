@@ -25,9 +25,6 @@ export default workflow({
     generate("perform-unplanned-maintenance-and-repairs", { do: "Fix or arrange the fix for a fault that is stopping work now, record what it cost and what it kept running, and tell the founder the same day when the item cannot be fixed or replaced quickly so they can choose a way around it.", skill: "maintain-assets", activity: "10.3.3.5", writes: ["assets/register/[id]"], raises: ["spend-money"] }),
     judge("feed-decisions", { do: "Match each finding of this run to the open decision it bears on, and attach it as evidence where the match is sure.", judge: { questions: "packages/naive/src/engine/feed-decisions.questions.json", detector: "feed-decisions" }, writes: ["decisions/*"] }),
     generate("feed-decisions-write", { do: "Attach each repair's cost and downtime to the decision it bears on, and recommend to the finance lead which open faults to fix now and which to leave until the item is replaced.", writes: ["decisions/*"], raises: ["set-priorities"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "no-silent-faults", kind: "review", check: "Is every fault found or reported in this run either fixed with its cost recorded on the item or open as a decision for the founder, and does every item away for repair show status in-repair?", reviewer: "finance-lead" },
+    judge("no-silent-faults", { do: "Hold what this run wrote to finance-lead's review: is every fault found or reported in this run either fixed with its cost recorded on the item or open as a decision for the founder, and does every item away for repair show status in-repair? Unless the answer is yes, file an open decision for the founder that carries finance-lead's recommendation.", judge: { questions: [{ id: "no-silent-faults", type: "Noul", criteria: "Is every fault found or reported in this run either fixed with its cost recorded on the item or open as a decision for the founder, and does every item away for repair show status in-repair?" }], detector: "step-criteria" }, writes: ["decisions/*"] }),
   ],
 });

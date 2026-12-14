@@ -75,10 +75,13 @@ const step = (id: string) => flow.steps.find((s) => s.id === id);
 const order = flow.steps.map((s) => s.id);
 expect("it is strategy's, runs on request, and moves a measure strategy lists",
   flow.function === "strategy" && flow.trigger.kind === "request" && flow.measures.includes("learning"), { fn: flow.function, trigger: flow.trigger, measures: flow.measures });
-expect("the order is read, draft, the founder's lines, the page, run, record, hand off, results, verdict",
+expect("the order is read, draft, the founder's lines, the page, run, record, hand off, results, verdict, then the closing check and review",
   order.indexOf("draft-the-plan") < order.indexOf("ask-the-lines") && order.indexOf("ask-the-lines") < order.indexOf("build-the-page")
   && order.indexOf("build-the-page") < order.indexOf("run-the-method") && order.indexOf("run-the-method") < order.indexOf("record-the-results")
-  && order.indexOf("record-the-results") < order.indexOf("bring-the-verdict") && order.at(-1) === "bring-the-verdict", order);
+  && order.indexOf("record-the-results") < order.indexOf("bring-the-verdict") && order.slice(order.indexOf("bring-the-verdict") + 1).join(",") === "plan-holds,the-line-and-the-verdict-are-the-founders", order);
+expect("the plan's check is a closing code step and the review the last step, a code step because its question names a date, writing only decisions",
+  step("plan-holds")?.engine === "code" && step("the-line-and-the-verdict-are-the-founders")?.engine === "code"
+  && JSON.stringify(step("the-line-and-the-verdict-are-the-founders")?.writes) === JSON.stringify(["decisions/*"]), [step("plan-holds"), step("the-line-and-the-verdict-are-the-founders")]);
 expect("the lines and the dates are a person's step, asked of them, through the pre-registration skill",
   step("ask-the-lines")?.engine === "person" && step("ask-the-lines")?.ask === true && step("ask-the-lines")?.skill === "pre-registration", step("ask-the-lines"));
 expect("the page is a step to consider, for a public experiment, and it writes only a handoff",
@@ -97,7 +100,7 @@ expect("every step names its engine and every step but two is required",
     // The question files a judge step names, so the copy carries no finding of its own.
     for (const f of readdirSync(join(repo, "packages/naive/src/engine")).filter((x) => x.endsWith(".questions.json"))) cpSync(join(repo, "packages/naive/src/engine", f), join(d, "packages/naive/src/engine", f));
     const copy = JSON.parse(readFileSync(join(d, FILE), "utf8")) as FunctionWorkflow;
-    copy.steps[copy.steps.length - 1].engine = "generate";
+    copy.steps.find((s) => s.id === "bring-the-verdict")!.engine = "generate";
     writeFileSync(join(d, FILE), JSON.stringify(copy, null, 2) + "\n");
     const broken = checkFunctions(d);
     expect("a verdict step handed to an agent would fail: continue-or-stop is a one-way door, and nothing else on the copy fails",

@@ -5,7 +5,8 @@
 // no step carries a code body or a test yet, so each one goes to its engine as it did before. A rule a step's
 // sentence states in prose belongs in a body or a test here, written one step at a time.
 
-import { code, generate, person, workflow } from "../../../engine/workflow-module.ts";
+import { code, generate, judge, passes, person, workflow } from "../../../engine/workflow-module.ts";
+import { targetErrors } from "../../../engine/target.ts";
 
 export default workflow({
   id: "second-door",
@@ -21,10 +22,7 @@ export default workflow({
     person("maker-accepts", { do: "The maker reads each proposed part and accepts the ones that say what they had in mind with naive target accept <part> --by <person>, or withdraws the rest. Only the maker accepts a part; the agent waits." }),
     code("read-the-baseline", { do: "Read the baseline of each accepted part from what exists with naive target gap --json: a slot's value counts only when its record carries supporting evidence or a person wrote it, so a value with neither is unknown. For each unknown part, name what exists that could show it (a product card, the repository, an interview, a telemetry count) and the record that would hold the evidence." }),
     code("show-the-gap", { do: "Show the maker the gap with naive target gap, part by part as met, open because it differs or open because the baseline is unknown, and file one decision for each gap the current phase gate reads with naive target gap --propose, whose candidates are change the thing and change the target. Only the maker decides each one.", writes: ["decisions/*"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "target-holds", kind: "conformance", check: "node packages/naive/src/checks/check-target.ts \"$NAIVE_VENTURE\"" },
-    { id: "the-idea-came-first", kind: "review", check: "Was every proposed part drafted from the maker's answer to what they had in mind rather than from what exists, and was every accepted part accepted by the maker?", reviewer: "strategy-lead" },
+    code("target-holds", { do: "Check the target architecture: every part fills a slot that exists, links only what the business holds, adopts a block the library has, and is accepted only by a person." }, passes("check-target", targetErrors)),
+    judge("the-idea-came-first", { do: "Hold what this run wrote to strategy-lead's review: was every proposed part drafted from the maker's answer to what they had in mind rather than from what exists, and was every accepted part accepted by the maker? Unless the answer is yes, file an open decision for the founder that carries strategy-lead's recommendation.", judge: { questions: [{ id: "the-idea-came-first", type: "Noul", criteria: "Was every proposed part drafted from the maker's answer to what they had in mind rather than from what exists, and was every accepted part accepted by the maker?" }], detector: "step-criteria" }, writes: ["decisions/*"] }),
   ],
 });

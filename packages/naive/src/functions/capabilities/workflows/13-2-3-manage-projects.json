@@ -141,19 +141,24 @@
       "raises": [
         "set-priorities"
       ]
-    }
-  ],
-  "done_criteria": [
-    {
-      "id": "records-valid",
-      "kind": "conformance",
-      "check": "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\""
     },
     {
       "id": "judged-by-its-own-measures",
-      "kind": "review",
-      "check": "Is the project reported against the measures its own scope named, and does its close leave an owned process record for the recurring work it created?",
-      "reviewer": "strategy-lead"
+      "do": "Hold what this run wrote to strategy-lead's review: is the project reported against the measures its own scope named, and does its close leave an owned process record for the recurring work it created? Unless the answer is yes, file an open decision for the founder that carries strategy-lead's recommendation.",
+      "engine": "judge",
+      "judge": {
+        "questions": [
+          {
+            "id": "judged-by-its-own-measures",
+            "type": "Noul",
+            "criteria": "Is the project reported against the measures its own scope named, and does its close leave an owned process record for the recurring work it created?"
+          }
+        ],
+        "detector": "step-criteria"
+      },
+      "writes": [
+        "decisions/*"
+      ]
     }
   ]
 }

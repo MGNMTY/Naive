@@ -87,19 +87,24 @@
       "raises": [
         "set-priorities"
       ]
-    }
-  ],
-  "done_criteria": [
-    {
-      "id": "records-valid",
-      "kind": "conformance",
-      "check": "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\""
     },
     {
       "id": "values-cited-or-marked-estimates",
-      "kind": "review",
-      "check": "Does every business and customer value carry the record it came from or stand marked as an estimate with the assumption it rests on?",
-      "reviewer": "strategy-lead"
+      "do": "Hold what this run wrote to strategy-lead's review: does every business and customer value carry the record it came from or stand marked as an estimate with the assumption it rests on? Unless the answer is yes, file an open decision for the founder that carries strategy-lead's recommendation.",
+      "engine": "judge",
+      "judge": {
+        "questions": [
+          {
+            "id": "values-cited-or-marked-estimates",
+            "type": "Noul",
+            "criteria": "Does every business and customer value carry the record it came from or stand marked as an estimate with the assumption it rests on?"
+          }
+        ],
+        "detector": "step-criteria"
+      },
+      "writes": [
+        "decisions/*"
+      ]
     }
   ]
 }

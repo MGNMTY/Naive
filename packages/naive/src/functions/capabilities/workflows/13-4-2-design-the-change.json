@@ -147,19 +147,24 @@
       "raises": [
         "set-priorities"
       ]
-    }
-  ],
-  "done_criteria": [
-    {
-      "id": "records-valid",
-      "kind": "conformance",
-      "check": "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\""
     },
     {
       "id": "reversible-and-owned",
-      "kind": "review",
-      "check": "Is the change broken into handoffs that can be undone one at a time, and does every step after the change have exactly one owner?",
-      "reviewer": "strategy-lead"
+      "do": "Hold what this run wrote to strategy-lead's review: is the change broken into handoffs that can be undone one at a time, and does every step after the change have exactly one owner? Unless the answer is yes, file an open decision for the founder that carries strategy-lead's recommendation.",
+      "engine": "judge",
+      "judge": {
+        "questions": [
+          {
+            "id": "reversible-and-owned",
+            "type": "Noul",
+            "criteria": "Is the change broken into handoffs that can be undone one at a time, and does every step after the change have exactly one owner?"
+          }
+        ],
+        "detector": "step-criteria"
+      },
+      "writes": [
+        "decisions/*"
+      ]
     }
   ]
 }

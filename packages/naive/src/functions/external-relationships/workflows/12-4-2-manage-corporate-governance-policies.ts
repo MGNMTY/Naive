@@ -23,9 +23,6 @@ export default workflow({
     person("propose-the-smallest-change", { do: "For each conflict propose the smallest change that settles it, in the words the record would carry, as a decision for the founder, and edit no governance record yourself.", skill: "manage-legal-and-ethical-issues", writes: ["decisions/*"], raises: ["strategy-or-constitution", "ownership-or-control"] }),
     judge("feed-decisions", { do: "Match each finding of this run to the open decision it bears on, and attach it as evidence where the match is sure.", judge: { questions: "packages/naive/src/engine/feed-decisions.questions.json", detector: "feed-decisions" }, skill: "manage-legal-and-ethical-issues", writes: ["decisions/*"] }),
     generate("feed-decisions-write", { do: "Name the open decision each conflict blocks and add it there as evidence, and propose to the strategy lead which governance gap to close first, the one holding up work.", skill: "manage-legal-and-ethical-issues", writes: ["decisions/*"], raises: ["set-priorities"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "conflicts-named-and-answered", kind: "review", check: "Is every conflict between two governance records named with what breaks if nobody fixes it, and does each one carry a proposed change the founder can decide?", reviewer: "strategy-lead" },
+    judge("conflicts-named-and-answered", { do: "Hold what this run wrote to strategy-lead's review: is every conflict between two governance records named with what breaks if nobody fixes it, and does each one carry a proposed change the founder can decide? Unless the answer is yes, file an open decision for the founder that carries strategy-lead's recommendation.", judge: { questions: [{ id: "conflicts-named-and-answered", type: "Noul", criteria: "Is every conflict between two governance records named with what breaks if nobody fixes it, and does each one carry a proposed change the founder can decide?" }], detector: "step-criteria" }, writes: ["decisions/*"] }),
   ],
 });

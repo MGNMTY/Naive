@@ -25,9 +25,6 @@ export default workflow({
     generate("develop-plan-for-channel-improvements", { do: "Propose one change per channel that falls short, the smallest change that would move its measure, with what it costs, what it would take to try and the number that would show it worked.", skill: "develop-marketing-strategy", activity: "3.2.5.5", raises: ["set-priorities"] }),
     judge("feed-decisions", { do: "Match each finding of this run to the open decision it bears on, and attach it as evidence where the match is sure.", judge: { questions: "packages/naive/src/engine/feed-decisions.questions.json", detector: "feed-decisions" }, skill: "develop-marketing-strategy", writes: ["decisions/*"] }),
     generate("feed-decisions-write", { do: "Add each channel's number and its explanation to the decision or goal it bears on, and recommend to the growth lead which channel to keep, which to change and which to stop.", skill: "develop-marketing-strategy", writes: ["decisions/*"], raises: ["set-priorities"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "every-channel-number-counted", kind: "review", check: "Does every channel number in the report name the records it was counted from, and is each shortfall either explained by a named event or carried into a proposed change?", reviewer: "growth-lead" },
+    judge("every-channel-number-counted", { do: "Hold what this run wrote to growth-lead's review: does every channel number in the report name the records it was counted from, and is each shortfall either explained by a named event or carried into a proposed change? Unless the answer is yes, file an open decision for the founder that carries growth-lead's recommendation.", judge: { questions: [{ id: "every-channel-number-counted", type: "Noul", criteria: "Does every channel number in the report name the records it was counted from, and is each shortfall either explained by a named event or carried into a proposed change?" }], detector: "step-criteria" }, writes: ["decisions/*"] }),
   ],
 });

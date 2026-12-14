@@ -104,19 +104,14 @@
       "raises": [
         "set-priorities"
       ]
-    }
-  ],
-  "done_criteria": [
-    {
-      "id": "records-valid",
-      "kind": "conformance",
-      "check": "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\""
     },
     {
       "id": "requirements-traced",
-      "kind": "review",
-      "check": "Does every requirement in the support policy cite the promise, case count or obligation it came from, and is the draft waiting on the founder rather than already published?",
-      "reviewer": "growth-lead"
+      "do": "Hold what this run wrote to growth-lead's review: does every requirement in the support policy cite the promise, case count or obligation it came from, and is the draft waiting on the founder rather than already published? Unless the answer is yes, file an open decision for the founder that carries growth-lead's recommendation.",
+      "engine": "code",
+      "writes": [
+        "decisions/*"
+      ]
     }
   ]
 }

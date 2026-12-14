@@ -25,9 +25,6 @@ export default workflow({
     consider(generate("utilization", { do: "Report for each person the share of paid hours that reached billable or goal-serving work, naming the engagements the hours were booked to.", skill: "process-payroll", activity: "9.5.1.5" }), { why: "The share of paid hours that reached paying work is what says whether the delivery price holds.", when: "The venture bills a customer for someone's time." }),
     judge("feed-decisions", { do: "Match each finding of this run to the open decision it bears on, and attach it as evidence where the match is sure.", judge: { questions: "packages/naive/src/engine/feed-decisions.questions.json", detector: "feed-decisions" }, writes: ["decisions/*"] }),
     generate("feed-decisions-write", { do: "Put the period's hours, leave and cost on the handoff for the pay run, raise every missing or disputed hour as a decision for the founder, and when the venture pays nobody for their time record that as the reason each step was considered and not run.", writes: ["decisions/*"], raises: ["set-priorities"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "hours-sourced", kind: "review", check: "Does every hour in the period's figures come from a record or from the person who worked it, and is every missing or disputed hour open as a decision?", reviewer: "finance-lead" },
+    judge("hours-sourced", { do: "Hold what this run wrote to finance-lead's review: does every hour in the period's figures come from a record or from the person who worked it, and is every missing or disputed hour open as a decision? Unless the answer is yes, file an open decision for the founder that carries finance-lead's recommendation.", judge: { questions: [{ id: "hours-sourced", type: "Noul", criteria: "Does every hour in the period's figures come from a record or from the person who worked it, and is every missing or disputed hour open as a decision?" }], detector: "step-criteria" }, writes: ["decisions/*"] }),
   ],
 });

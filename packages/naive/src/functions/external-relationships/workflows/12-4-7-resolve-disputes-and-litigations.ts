@@ -24,9 +24,6 @@ export default workflow({
     person("cost-the-options", { do: "Set out settle, defend and do nothing with what each costs in money and in the founder's weeks and what would have to be true for each to be right, and leave the choice and anything filed to the founder and counsel.", skill: "manage-legal-and-ethical-issues", writes: ["decisions/*"], raises: ["legal-or-terms", "spend-money"] }),
     judge("feed-decisions", { do: "Match each finding of this run to the open decision it bears on, and attach it as evidence where the match is sure.", judge: { questions: "packages/naive/src/engine/feed-decisions.questions.json", detector: "feed-decisions" }, skill: "manage-legal-and-ethical-issues", writes: ["decisions/*"] }),
     generate("feed-decisions-write", { do: "Name the open decision the dispute blocks and add the timeline and the costed options there as evidence, and propose to the strategy lead what the venture should stop doing while it is open.", skill: "manage-legal-and-ethical-issues", writes: ["decisions/*"], raises: ["set-priorities"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "timeline-and-options", kind: "review", check: "Is the timeline built from records alone with its gaps marked, and does every option name what it costs in money and in the founder's weeks?", reviewer: "strategy-lead" },
+    judge("timeline-and-options", { do: "Hold what this run wrote to strategy-lead's review: is the timeline built from records alone with its gaps marked, and does every option name what it costs in money and in the founder's weeks? Unless the answer is yes, file an open decision for the founder that carries strategy-lead's recommendation.", judge: { questions: [{ id: "timeline-and-options", type: "Noul", criteria: "Is the timeline built from records alone with its gaps marked, and does every option name what it costs in money and in the founder's weeks?" }], detector: "step-criteria" }, writes: ["decisions/*"] }),
   ],
 });

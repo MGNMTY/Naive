@@ -27,9 +27,6 @@ export default workflow({
     generate("close-projects", { do: "Close the project's handoffs, write the recurring work it leaves behind as a process record with an owner, and record what would be done differently next time as lessons another project can reuse.", skill: "manage-portfolio-program-and-project", activity: "13.2.3.6", writes: ["capabilities/processes/[id]", "operations/handoff/[id]"] }),
     judge("feed-decisions", { do: "Match each finding of this run to the open decision it bears on, and attach it as evidence where the match is sure.", judge: { questions: "packages/naive/src/engine/feed-decisions.questions.json", detector: "feed-decisions" }, writes: ["decisions/*"] }),
     generate("feed-decisions-write", { do: "Raise to the strategy lead whether the project met what it was started for, and what the venture should do with the capability it now has.", writes: ["decisions/*"], raises: ["set-priorities"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "judged-by-its-own-measures", kind: "review", check: "Is the project reported against the measures its own scope named, and does its close leave an owned process record for the recurring work it created?", reviewer: "strategy-lead" },
+    judge("judged-by-its-own-measures", { do: "Hold what this run wrote to strategy-lead's review: is the project reported against the measures its own scope named, and does its close leave an owned process record for the recurring work it created? Unless the answer is yes, file an open decision for the founder that carries strategy-lead's recommendation.", judge: { questions: [{ id: "judged-by-its-own-measures", type: "Noul", criteria: "Is the project reported against the measures its own scope named, and does its close leave an owned process record for the recurring work it created?" }], detector: "step-criteria" }, writes: ["decisions/*"] }),
   ],
 });

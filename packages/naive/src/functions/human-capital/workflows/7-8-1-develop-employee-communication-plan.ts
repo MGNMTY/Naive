@@ -23,9 +23,6 @@ export default workflow({
     generate("draft-the-plan", { do: "Write the plan as one page, naming for each message who decides it and who delivers it, and hand it to the founder to adopt, because what the venture tells its people is the founder's to commit to.", skill: "manage-employee-communication" }),
     judge("feed-decisions", { do: "Match each finding of this run to the open decision it bears on, and attach it as evidence where the match is sure.", judge: { questions: "packages/naive/src/engine/feed-decisions.questions.json", detector: "feed-decisions" }, skill: "manage-employee-communication", writes: ["decisions/*"] }),
     generate("feed-decisions-write", { do: "Open a decision for the plan's adoption and for any message the law requires that the venture does not yet send, and tell the strategy lead which message is most overdue.", skill: "manage-employee-communication", writes: ["decisions/*"], raises: ["set-priorities"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "plan-names-who-says-each", kind: "review", check: "Does the plan name, for every message, its channel, its cadence and the person who says it, and is it adopted by the founder?", reviewer: "strategy-lead" },
+    judge("plan-names-who-says-each", { do: "Hold what this run wrote to strategy-lead's review: does the plan name, for every message, its channel, its cadence and the person who says it, and is it adopted by the founder? Unless the answer is yes, file an open decision for the founder that carries strategy-lead's recommendation.", judge: { questions: [{ id: "plan-names-who-says-each", type: "Noul", criteria: "Does the plan name, for every message, its channel, its cadence and the person who says it, and is it adopted by the founder?" }], detector: "step-criteria" }, writes: ["decisions/*"] }),
   ],
 });

@@ -118,19 +118,14 @@
       "raises": [
         "set-priorities"
       ]
-    }
-  ],
-  "done_criteria": [
-    {
-      "id": "records-valid",
-      "kind": "conformance",
-      "check": "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\""
     },
     {
       "id": "market-record-sourced",
-      "kind": "review",
-      "check": "Does every cell written on the market record cite the record or public source it came from with the date it was read, and is every value that rests on a guess marked estimated rather than known?",
-      "reviewer": "growth-lead"
+      "do": "Hold what this run wrote to growth-lead's review: does every cell written on the market record cite the record or public source it came from with the date it was read, and is every value that rests on a guess marked estimated rather than known? Unless the answer is yes, file an open decision for the founder that carries growth-lead's recommendation.",
+      "engine": "code",
+      "writes": [
+        "decisions/*"
+      ]
     }
   ]
 }

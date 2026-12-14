@@ -71,19 +71,24 @@
       "raises": [
         "set-priorities"
       ]
-    }
-  ],
-  "done_criteria": [
-    {
-      "id": "records-valid",
-      "kind": "conformance",
-      "check": "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\""
     },
     {
       "id": "measures-have-thresholds-and-actions",
-      "kind": "review",
-      "check": "Does every customer measure say how it is counted, how often, and the number at which a person is told, with what they would do about it?",
-      "reviewer": "growth-lead"
+      "do": "Hold what this run wrote to growth-lead's review: does every customer measure say how it is counted, how often, and the number at which a person is told, with what they would do about it? Unless the answer is yes, file an open decision for the founder that carries growth-lead's recommendation.",
+      "engine": "judge",
+      "judge": {
+        "questions": [
+          {
+            "id": "measures-have-thresholds-and-actions",
+            "type": "Noul",
+            "criteria": "Does every customer measure say how it is counted, how often, and the number at which a person is told, with what they would do about it?"
+          }
+        ],
+        "detector": "step-criteria"
+      },
+      "writes": [
+        "decisions/*"
+      ]
     }
   ]
 }

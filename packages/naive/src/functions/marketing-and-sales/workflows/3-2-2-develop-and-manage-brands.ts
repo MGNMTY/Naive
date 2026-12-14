@@ -25,9 +25,6 @@ export default workflow({
     generate("assess-brand-performance-management", { do: "Run the brand lint and read the site presence score, list every published page or message that departs from the brand's voice rules, colors or marks with the page it sits on, and report to the growth lead which departure to fix first.", skill: "develop-marketing-strategy", activity: "3.2.2.4", writes: ["operations/handoff/[id]"], raises: ["set-priorities"] }),
     judge("feed-decisions", { do: "Match each finding of this run to the open decision it bears on, and attach it as evidence where the match is sure.", judge: { questions: "packages/naive/src/engine/feed-decisions.questions.json", detector: "feed-decisions" }, skill: "develop-marketing-strategy", writes: ["decisions/*"] }),
     generate("feed-decisions-write", { do: "Bring each brand change to the founder as one decision with what it changes, where it already appears and what it would cost to change everywhere, and add every mention and departure as evidence on the decision it bears on.", skill: "develop-marketing-strategy", writes: ["decisions/*"], raises: ["public-commitment"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "brand-approved-and-checked", kind: "review", check: "Did the founder accept every brand value written here, and does each design system choice name the record it follows from?", reviewer: "growth-lead" },
+    judge("brand-approved-and-checked", { do: "Hold what this run wrote to growth-lead's review: did the founder accept every brand value written here, and does each design system choice name the record it follows from? Unless the answer is yes, file an open decision for the founder that carries growth-lead's recommendation.", judge: { questions: [{ id: "brand-approved-and-checked", type: "Noul", criteria: "Did the founder accept every brand value written here, and does each design system choice name the record it follows from?" }], detector: "step-criteria" }, writes: ["decisions/*"] }),
   ],
 });

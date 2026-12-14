@@ -23,9 +23,6 @@ export default workflow({
     generate("say-whether-it-is-good-enough", { do: "Say whether the refined model now answers the question well enough for the decision it was built for, and when it does not, say what would be needed instead of refining further.", skill: "develop-manage-and-deliver-analytics", writes: ["operations/handoff/[id]"] }),
     judge("feed-decisions", { do: "Match each finding of this run to the open decision it bears on, and attach it as evidence where the match is sure.", judge: { questions: "packages/naive/src/engine/feed-decisions.questions.json", detector: "feed-decisions" }, writes: ["decisions/*"] }),
     generate("feed-decisions-write", { do: "Attach the refinement history and the final error to the handoff as evidence, and raise to the strategy lead whether to stop here.", writes: ["decisions/*"], raises: ["set-priorities"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "one-change-at-a-time", kind: "review", check: "Was every refinement made one at a time with its effect on the error recorded, and is the verdict on whether the model is good enough written down?", reviewer: "strategy-lead" },
+    judge("one-change-at-a-time", { do: "Hold what this run wrote to strategy-lead's review: was every refinement made one at a time with its effect on the error recorded, and is the verdict on whether the model is good enough written down? Unless the answer is yes, file an open decision for the founder that carries strategy-lead's recommendation.", judge: { questions: [{ id: "one-change-at-a-time", type: "Noul", criteria: "Was every refinement made one at a time with its effect on the error recorded, and is the verdict on whether the model is good enough written down?" }], detector: "step-criteria" }, writes: ["decisions/*"] }),
   ],
 });

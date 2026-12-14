@@ -23,9 +23,6 @@ export default workflow({
     generate("name-the-product-on-cases", { do: "On every open case record the product and the version the contact is about, so a contact reason can later be counted per version instead of per customer.", skill: "service-products-after-sales", writes: ["support/cases/[id]"], raises: ["domain-fact"] }),
     judge("feed-decisions", { do: "Match each finding of this run to the open decision it bears on, and attach it as evidence where the match is sure.", judge: { questions: "packages/naive/src/engine/feed-decisions.questions.json", detector: "feed-decisions" }, writes: ["decisions/*"] }),
     generate("feed-decisions-write", { do: "Report how many customers have a known purchase and how many do not, name the decision this bears on, and recommend to the growth lead whether keeping a purchase record is worth the founder's time yet.", writes: ["decisions/*"], raises: ["set-priorities"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "purchases-known", kind: "review", check: "Does every open case name the product and version it is about, and is every customer whose purchase is unknown listed for the founder?", reviewer: "growth-lead" },
+    judge("purchases-known", { do: "Hold what this run wrote to growth-lead's review: does every open case name the product and version it is about, and is every customer whose purchase is unknown listed for the founder? Unless the answer is yes, file an open decision for the founder that carries growth-lead's recommendation.", judge: { questions: [{ id: "purchases-known", type: "Noul", criteria: "Does every open case name the product and version it is about, and is every customer whose purchase is unknown listed for the founder?" }], detector: "step-criteria" }, writes: ["decisions/*"] }),
   ],
 });

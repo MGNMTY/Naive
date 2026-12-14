@@ -5,7 +5,7 @@
 // no step carries a code body or a test yet, so each one goes to its engine as it did before. A rule a step's
 // sentence states in prose belongs in a body or a test here, written one step at a time.
 
-import { generate, judge, person, workflow } from "../../../engine/workflow-module.ts";
+import { code, generate, judge, person, workflow } from "../../../engine/workflow-module.ts";
 
 export default workflow({
   id: "9-2-2-invoice-customer",
@@ -25,9 +25,6 @@ export default workflow({
     generate("billing-inquiries", { do: "For each billing question a customer raises, work out the correct amount from the deal, the price and the delivery records and draft the answer for the founder to send, naming where the figure came from.", skill: "perform-revenue-accounting", activity: "9.2.2.5" }),
     judge("feed-decisions", { do: "Match each finding of this run to the open decision it bears on, and attach it as evidence where the match is sure.", judge: { questions: "packages/naive/src/engine/feed-decisions.questions.json", detector: "feed-decisions" }, writes: ["decisions/*"] }),
     generate("feed-decisions-write", { do: "Attach the invoice list and the amounts owed to the open decision each one bears on, and raise as a decision any amount the records cannot support so the founder settles what the customer owes.", writes: ["decisions/*"], raises: ["domain-fact"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "invoice-traces-to-delivery", kind: "review", check: "Does every invoice trace to a delivery and a price in the records, and was each one sent by the founder with the date it went out recorded?", reviewer: "finance-lead" },
+    code("invoice-traces-to-delivery", { do: "Hold what this run wrote to finance-lead's review: does every invoice trace to a delivery and a price in the records, and was each one sent by the founder with the date it went out recorded? Unless the answer is yes, file an open decision for the founder that carries finance-lead's recommendation.", writes: ["decisions/*"] }),
   ],
 });

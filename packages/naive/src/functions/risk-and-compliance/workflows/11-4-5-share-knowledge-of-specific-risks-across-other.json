@@ -70,19 +70,24 @@
       "raises": [
         "set-priorities"
       ]
-    }
-  ],
-  "done_criteria": [
-    {
-      "id": "records-valid",
-      "kind": "conformance",
-      "check": "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\""
     },
     {
       "id": "shared-and-answered",
-      "kind": "review",
-      "check": "Did every function that owns a record a shared risk names get one handoff, and is each answer recorded on the risk with who said it and when?",
-      "reviewer": "finance-lead"
+      "do": "Hold what this run wrote to finance-lead's review: did every function that owns a record a shared risk names get one handoff, and is each answer recorded on the risk with who said it and when? Unless the answer is yes, file an open decision for the founder that carries finance-lead's recommendation.",
+      "engine": "judge",
+      "judge": {
+        "questions": [
+          {
+            "id": "shared-and-answered",
+            "type": "Noul",
+            "criteria": "Did every function that owns a record a shared risk names get one handoff, and is each answer recorded on the risk with who said it and when?"
+          }
+        ],
+        "detector": "step-criteria"
+      },
+      "writes": [
+        "decisions/*"
+      ]
     }
   ]
 }

@@ -25,9 +25,6 @@ export default workflow({
     person("renew-or-replace-assets", { do: "When the work replaces an asset, register the new item and close the old one with its disposal date, method and proceeds, and bring the wipe of any device that holds data to the founder before it happens.", skill: "design-and-construct-assets", activity: "10.2.3.5", writes: ["assets/register/[id]"], raises: ["irreversible-data-change"] }),
     judge("feed-decisions", { do: "Match each finding of this run to the open decision it bears on, and attach it as evidence where the match is sure.", judge: { questions: "packages/naive/src/engine/feed-decisions.questions.json", detector: "feed-decisions" }, writes: ["decisions/*"] }),
     generate("feed-decisions-write", { do: "Attach what the work has cost so far and every slipped date to the decision that approved it, and raise to the founder any change that would cost more than the approved figure before the work goes on.", writes: ["decisions/*"], raises: ["spend-money"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "every-asset-registered", kind: "review", check: "Is every asset this work created, extended or replaced on the register with its cost and date, and was every purchase placed only after the founder approved it?", reviewer: "finance-lead" },
+    code("every-asset-registered", { do: "Hold what this run wrote to finance-lead's review: is every asset this work created, extended or replaced on the register with its cost and date, and was every purchase placed only after the founder approved it? Unless the answer is yes, file an open decision for the founder that carries finance-lead's recommendation.", writes: ["decisions/*"] }),
   ],
 });

@@ -77,19 +77,24 @@
       "raises": [
         "set-priorities"
       ]
-    }
-  ],
-  "done_criteria": [
-    {
-      "id": "records-valid",
-      "kind": "conformance",
-      "check": "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\""
     },
     {
       "id": "build-has-evidence",
-      "kind": "review",
-      "check": "Does every build handoff proposed this week cite evidence for value, usability, feasibility and viability?",
-      "reviewer": "product-lead"
+      "do": "Hold what this run wrote to product-lead's review: does every build handoff proposed this week cite evidence for value, usability, feasibility and viability? Unless the answer is yes, file an open decision for the founder that carries product-lead's recommendation.",
+      "engine": "judge",
+      "judge": {
+        "questions": [
+          {
+            "id": "build-has-evidence",
+            "type": "Noul",
+            "criteria": "Does every build handoff proposed this week cite evidence for value, usability, feasibility and viability?"
+          }
+        ],
+        "detector": "step-criteria"
+      },
+      "writes": [
+        "decisions/*"
+      ]
     }
   ]
 }

@@ -5,7 +5,7 @@
 // no step carries a code body or a test yet, so each one goes to its engine as it did before. A rule a step's
 // sentence states in prose belongs in a body or a test here, written one step at a time.
 
-import { generate, judge, person, workflow } from "../../../engine/workflow-module.ts";
+import { code, generate, judge, person, workflow } from "../../../engine/workflow-module.ts";
 
 export default workflow({
   id: "7-7-7-develop-workforce-analytics",
@@ -25,9 +25,6 @@ export default workflow({
     person("gather-workforce-data", { do: "Collect the named data as of one date, keep it to what the questions need, record where each piece came from and when, and aggregate anything about an identifiable person before it leaves its record.", skill: "manage-employee-information-and-analytics", activity: "7.7.7.5", raises: ["legal-or-terms"] }),
     judge("feed-decisions", { do: "Match each finding of this run to the open decision it bears on, and attach it as evidence where the match is sure.", judge: { questions: "packages/naive/src/engine/feed-decisions.questions.json", detector: "feed-decisions" }, skill: "manage-employee-information-and-analytics", writes: ["decisions/*"] }),
     generate("feed-decisions-write", { do: "Record the decision this analysis serves and the method chosen against it, open a decision where a question cannot be answered at all, and tell the strategy lead whether the analysis is worth running.", skill: "manage-employee-information-and-analytics", writes: ["decisions/*"], raises: ["set-priorities"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "analysis-tied-to-a-decision", kind: "review", check: "Does the analysis name the decision and date it serves, the method the founder chose, and a source for every question or a note that nothing answers it?", reviewer: "strategy-lead" },
+    code("analysis-tied-to-a-decision", { do: "Hold what this run wrote to strategy-lead's review: does the analysis name the decision and date it serves, the method the founder chose, and a source for every question or a note that nothing answers it? Unless the answer is yes, file an open decision for the founder that carries strategy-lead's recommendation.", writes: ["decisions/*"] }),
   ],
 });

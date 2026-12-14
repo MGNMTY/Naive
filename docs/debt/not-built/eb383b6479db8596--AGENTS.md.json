@@ -1,0 +1,6 @@
+{
+  "file": "AGENTS.md",
+  "anchor": "eb383b6479db8596",
+  "owner": "F-code-runner",
+  "text": "A code step whose module holds no body for it still goes to the agent, which is every code step of the 399 converted modules but the closing checks below: each one declares the engine its JSON declared and carries no body and no test yet, so nothing a run does changed when they were written, and the rules their sentences state in prose are not built (`node packages/naive/src/engine/workflow-module-test.ts`, `node scripts/workflow-module-test.ts`, `node packages/naive/src/functions/strategy/workflows/competitor-review-test.ts`)."
+}

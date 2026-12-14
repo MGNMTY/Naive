@@ -5,7 +5,8 @@
 // no step carries a code body or a test yet, so each one goes to its engine as it did before. A rule a step's
 // sentence states in prose belongs in a body or a test here, written one step at a time.
 
-import { generate, judge, person, workflow } from "../../../engine/workflow-module.ts";
+import { code, generate, judge, passes, person, workflow } from "../../../engine/workflow-module.ts";
+import { checkConnections } from "../../../checks/check-connections.ts";
 
 export default workflow({
   id: "8-3-2-develop-it-resilience-strategy",
@@ -24,10 +25,7 @@ export default workflow({
     generate("establish-mitigation-approaches-for-it-risks", { do: "For each risk the founder put at the top, write the mitigation, its owner, its date and how anyone would know it is in place, carry out the part that only narrows access or adds a backup, and leave every widening, purchase or new term to the founder.", skill: "develop-and-manage-it-resilience-and-risk", activity: "8.3.2.4", writes: ["it/connections/[id]"], raises: ["security-tightening", "spend-money", "security-loosening"] }),
     judge("feed-decisions", { do: "Match each finding of this run to the open decision it bears on, and attach it as evidence where the match is sure.", judge: { questions: "packages/naive/src/engine/feed-decisions.questions.json", detector: "feed-decisions" }, skill: "develop-and-manage-it-resilience-and-risk", writes: ["decisions/*"] }),
     generate("feed-decisions-write", { do: "Record the order the founder set and each mitigation as evidence on the decision it settles, and name on the handoff every accepted risk with the date it was accepted so it is revisited rather than forgotten.", skill: "develop-and-manage-it-resilience-and-risk", writes: ["decisions/*"], raises: ["domain-fact"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "connections-valid", kind: "conformance", check: "node packages/naive/src/checks/check-connections.ts \"$NAIVE_VENTURE\"" },
-    { id: "critical-risks-ordered", kind: "review", check: "Does every system say how long the venture could work without it, did the founder order the critical risks and name the ones it accepts, and does every top risk have a mitigation with an owner and a date?", reviewer: "product-lead" },
+    code("connections-valid", { do: "Check every connection of the business against the capability cluster catalog: each action that sends, pays or signs names its approval class, and no connection claims a field another source owns." }, passes("check-connections", checkConnections)),
+    code("critical-risks-ordered", { do: "Hold what this run wrote to product-lead's review: does every system say how long the venture could work without it, did the founder order the critical risks and name the ones it accepts, and does every top risk have a mitigation with an owner and a date? Unless the answer is yes, file an open decision for the founder that carries product-lead's recommendation.", writes: ["decisions/*"] }),
   ],
 });

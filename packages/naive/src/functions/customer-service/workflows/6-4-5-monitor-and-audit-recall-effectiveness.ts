@@ -24,9 +24,6 @@ export default workflow({
     judge("report-the-numbers-check-citations", { do: "Check that each record the words before cite supports the sentence that cites it, and send back as an open decision any sentence a cited record contradicts or does not hold.", judge: { questions: "packages/naive/src/engine/citation-check.questions.json", detector: "citation-check" }, writes: ["decisions/*"] }),
     judge("feed-decisions", { do: "Match each finding of this run to the open decision it bears on, and attach it as evidence where the match is sure.", judge: { questions: "packages/naive/src/engine/feed-decisions.questions.json", detector: "feed-decisions" }, writes: ["decisions/*"] }),
     generate("feed-decisions-write", { do: "Name the decision the week's reach bears on, add the counts there as evidence, and recommend to the growth lead whether to widen the recall, change the message or keep going.", writes: ["decisions/*"], raises: ["set-priorities"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "reach-counted", kind: "review", check: "Does each week of the recall have counts of reached, acted and outstanding customers that cite their records, and is every unreached customer named?", reviewer: "growth-lead" },
+    code("reach-counted", { do: "Hold what this run wrote to growth-lead's review: does each week of the recall have counts of reached, acted and outstanding customers that cite their records, and is every unreached customer named? Unless the answer is yes, file an open decision for the founder that carries growth-lead's recommendation.", writes: ["decisions/*"] }),
   ],
 });

@@ -18,7 +18,7 @@ const ctx = (step: string): StepContext => ({ dir: "/v", workflow: "strategy/w",
 // ---- The builders.
 const holds = () => Effect.succeed({ ok: true, why: "the rule holds for this business" });
 const m = workflow({
-  id: "w", function: "strategy", title: "T", goal: "G", measures: ["learning"], trigger: { kind: "request" }, done_criteria: [],
+  id: "w", function: "strategy", title: "T", goal: "G", measures: ["learning"], trigger: { kind: "request" },
   steps: [
     code("c", { writes: ["decisions/*"], do: "Check a rule." }, holds),
     code("f", { writes: ["decisions/*"], do: "Check another rule." }, () => Effect.succeed({ ok: false, why: "the rule fails here" })),
@@ -29,8 +29,8 @@ const m = workflow({
 });
 expect("each builder names its engine and keeps the fields in one order, whatever order they were written in",
   JSON.stringify(m.definition.steps.map((s) => [s.id, s.engine, Object.keys(s)])) === JSON.stringify([["c", "code", ["id", "do", "engine", "writes"]], ["f", "code", ["id", "do", "engine", "writes"]], ["g", "generate", ["id", "do", "engine", "skill", "consider"]], ["p", "person", ["id", "do", "engine"]], ["n", "code", ["id", "do", "engine"]]]), m.definition.steps);
-expect("a workflow's own keys are kept in one order too, the steps before the done criteria",
-  Object.keys(m.definition).join(",") === "id,function,title,goal,measures,trigger,steps,done_criteria", Object.keys(m.definition));
+expect("a workflow's own keys are kept in one order too, whatever order they were written in",
+  Object.keys(m.definition).join(",") === "id,function,title,goal,measures,trigger,steps", Object.keys(m.definition));
 expect("a body and a test are kept by step id, apart from the definition", m.bodies.has("c") && m.tests.has("g") && !m.bodies.has("p") && m.definition.steps.every((s) => !("body" in s) && !("test" in s)), [...m.bodies.keys(), ...m.tests.keys()]);
 expect("a step to consider keeps its why and its when, and leaves out a when it was not given",
   JSON.stringify(m.definition.steps[2].consider) === JSON.stringify({ why: "Because.", when: "Something holds." }) && !("when" in (consider(person("x", { do: "d" }), { why: "w" }).definition.consider ?? {})));

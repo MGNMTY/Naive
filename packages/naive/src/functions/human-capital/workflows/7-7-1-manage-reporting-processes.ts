@@ -23,9 +23,6 @@ export default workflow({
     person("produce-this-period", { do: "Produce the reports due this period from those records, show the arithmetic beside each number, and hand each one to the founder, who sends anything that leaves the venture.", skill: "manage-employee-information-and-analytics", raises: ["legal-or-terms"] }),
     judge("feed-decisions", { do: "Match each finding of this run to the open decision it bears on, and attach it as evidence where the match is sure.", judge: { questions: "packages/naive/src/engine/feed-decisions.questions.json", detector: "feed-decisions" }, skill: "manage-employee-information-and-analytics", writes: ["decisions/*"] }),
     generate("feed-decisions-write", { do: "Open a decision for each report the records cannot yet produce and each one whose due date has passed, attach the produced reports as evidence, and tell the strategy lead which due date comes next.", skill: "manage-employee-information-and-analytics", writes: ["decisions/*"], raises: ["set-priorities"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "numbers-traced-to-records", kind: "review", check: "Does every number in the reports produced this run name the record and field it came from, or stand as a named hole?", reviewer: "strategy-lead" },
+    judge("numbers-traced-to-records", { do: "Hold what this run wrote to strategy-lead's review: does every number in the reports produced this run name the record and field it came from, or stand as a named hole? Unless the answer is yes, file an open decision for the founder that carries strategy-lead's recommendation.", judge: { questions: [{ id: "numbers-traced-to-records", type: "Noul", criteria: "Does every number in the reports produced this run name the record and field it came from, or stand as a named hole?" }], detector: "step-criteria" }, writes: ["decisions/*"] }),
   ],
 });

@@ -92,19 +92,14 @@
       "raises": [
         "set-priorities"
       ]
-    }
-  ],
-  "done_criteria": [
-    {
-      "id": "records-valid",
-      "kind": "conformance",
-      "check": "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\""
     },
     {
       "id": "every-class-has-an-obligation",
-      "kind": "review",
-      "check": "Does every class of duty in the written rules have at least one obligation with an owner, a due date and preparation days, and does every obligation marked met carry evidence that proves it?",
-      "reviewer": "finance-lead"
+      "do": "Hold what this run wrote to finance-lead's review: does every class of duty in the written rules have at least one obligation with an owner, a due date and preparation days, and does every obligation marked met carry evidence that proves it? Unless the answer is yes, file an open decision for the founder that carries finance-lead's recommendation.",
+      "engine": "code",
+      "writes": [
+        "decisions/*"
+      ]
     }
   ]
 }

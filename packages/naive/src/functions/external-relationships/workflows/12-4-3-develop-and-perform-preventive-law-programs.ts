@@ -35,9 +35,6 @@ export default workflow({
     consider(generate("check-the-public-claims", { do: "Read the marketing messages and content and list each public claim with no record behind it, the cheapest dispute the venture can prevent, and hand the list to marketing and sales.", skill: "manage-legal-and-ethical-issues", writes: ["operations/handoff/[id]"] }), { why: "A claim nobody can check is the dispute that arrives with no warning.", when: "The venture has published a page, a message or a piece of content." }, hasPublicWords),
     judge("feed-decisions", { do: "Match each finding of this run to the open decision it bears on, and attach it as evidence where the match is sure.", judge: { questions: "packages/naive/src/engine/feed-decisions.questions.json", detector: "feed-decisions" }, skill: "manage-legal-and-ethical-issues", writes: ["decisions/*"] }),
     generate("feed-decisions-write", { do: "Name the open decision each prevented dispute bears on and add it there as evidence, and propose to the strategy lead which habit to start this month, worst cost first.", skill: "manage-legal-and-ethical-issues", writes: ["decisions/*"], raises: ["set-priorities"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "each-risk-has-one-habit", kind: "review", check: "Does every place a dispute would start carry one habit that prevents it and one function that owns that habit?", reviewer: "strategy-lead" },
+    judge("each-risk-has-one-habit", { do: "Hold what this run wrote to strategy-lead's review: does every place a dispute would start carry one habit that prevents it and one function that owns that habit? Unless the answer is yes, file an open decision for the founder that carries strategy-lead's recommendation.", judge: { questions: [{ id: "each-risk-has-one-habit", type: "Noul", criteria: "Does every place a dispute would start carry one habit that prevents it and one function that owns that habit?" }], detector: "step-criteria" }, writes: ["decisions/*"] }),
   ],
 });

@@ -24,9 +24,6 @@ export default workflow({
     consider(generate("ask-what-records-cannot-answer", { do: "Where the records cannot answer something the venture needs to know about its own work, draft the few questions to put to the people who do it and hand them to the founder to ask.", skill: "reward-and-retain-employees" }), { why: "Asking people questions costs their time, so it is worth it only when a record cannot answer.", when: "A live decision turns on something no record holds." }),
     judge("feed-decisions", { do: "Match each finding of this run to the open decision it bears on, and attach it as evidence where the match is sure.", judge: { questions: "packages/naive/src/engine/feed-decisions.questions.json", detector: "feed-decisions" }, skill: "reward-and-retain-employees", writes: ["decisions/*"] }),
     generate("feed-decisions-write", { do: "Open a decision for each suggestion the venture would act on that costs money or changes a commitment, attach the grouped suggestions as evidence, and recommend to the strategy lead which one to act on first.", skill: "reward-and-retain-employees", writes: ["decisions/*"], raises: ["set-priorities", "spend-money"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "every-suggestion-answered", kind: "review", check: "Does every suggestion group have either an answer the founder gave or a recorded reason there is none?", reviewer: "strategy-lead" },
+    judge("every-suggestion-answered", { do: "Hold what this run wrote to strategy-lead's review: does every suggestion group have either an answer the founder gave or a recorded reason there is none? Unless the answer is yes, file an open decision for the founder that carries strategy-lead's recommendation.", judge: { questions: [{ id: "every-suggestion-answered", type: "Noul", criteria: "Does every suggestion group have either an answer the founder gave or a recorded reason there is none?" }], detector: "step-criteria" }, writes: ["decisions/*"] }),
   ],
 });

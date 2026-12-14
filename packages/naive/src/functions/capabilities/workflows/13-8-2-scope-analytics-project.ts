@@ -23,9 +23,6 @@ export default workflow({
     generate("write-the-scope", { do: "Write what is in and out of scope, the window the analysis covers and the question it will not answer, and open the handoff with those done criteria.", skill: "develop-manage-and-deliver-analytics", writes: ["operations/handoff/[id]"] }),
     judge("feed-decisions", { do: "Match each finding of this run to the open decision it bears on, and attach it as evidence where the match is sure.", judge: { questions: "packages/naive/src/engine/feed-decisions.questions.json", detector: "feed-decisions" }, writes: ["decisions/*"] }),
     generate("feed-decisions-write", { do: "Raise to the strategy lead whether to run the small version, the full one or neither, with what each would cost and what it could settle.", writes: ["decisions/*"], raises: ["set-priorities"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "answerable-from-the-records", kind: "review", check: "Does the scope name the records the answer will come from and say plainly which part of the question they cannot answer?", reviewer: "strategy-lead" },
+    judge("answerable-from-the-records", { do: "Hold what this run wrote to strategy-lead's review: does the scope name the records the answer will come from and say plainly which part of the question they cannot answer? Unless the answer is yes, file an open decision for the founder that carries strategy-lead's recommendation.", judge: { questions: [{ id: "answerable-from-the-records", type: "Noul", criteria: "Does the scope name the records the answer will come from and say plainly which part of the question they cannot answer?" }], detector: "step-criteria" }, writes: ["decisions/*"] }),
   ],
 });

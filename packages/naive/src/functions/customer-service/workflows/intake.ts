@@ -55,9 +55,6 @@ export default workflow({
     consider(person("ask-open-cases", { do: "Ask which customer questions, problems or complaints are open now, and write one case for each, tagged with a contact reason.", skill: "support-triage", ask: true, writes: ["support/cases/[id]"] }), { why: "Open customer problems should not be lost.", when: "The business is in Beachhead or later, or a customer question, problem or complaint is open now." }, beachheadOrOpenCase),
     generate("summarize", { do: "Tell the founder how many cases are open, which are past the response target, which are complaints, and the most common contact reasons, each count citing the cases." }),
     judge("summarize-check-citations", { do: "Check that each record the words before cite supports the sentence that cites it, and send back as an open decision any sentence a cited record contradicts or does not hold.", judge: { questions: "packages/naive/src/engine/citation-check.questions.json", detector: "citation-check" }, writes: ["decisions/*"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "policy-and-cases", kind: "review", check: "Is the support policy drafted for the founder with channels, targets and a refund rule, and does every open contact the founder named have a case with a kind, a reason and a status?", reviewer: "growth-lead" },
+    judge("policy-and-cases", { do: "Hold what this run wrote to growth-lead's review: is the support policy drafted for the founder with channels, targets and a refund rule, and does every open contact the founder named have a case with a kind, a reason and a status? Unless the answer is yes, file an open decision for the founder that carries growth-lead's recommendation.", judge: { questions: [{ id: "policy-and-cases", type: "Noul", criteria: "Is the support policy drafted for the founder with channels, targets and a refund rule, and does every open contact the founder named have a case with a kind, a reason and a status?" }], detector: "step-criteria" }, writes: ["decisions/*"] }),
   ],
 });

@@ -143,24 +143,19 @@
       "raises": [
         "continue-or-stop"
       ]
-    }
-  ],
-  "done_criteria": [
-    {
-      "id": "records-valid",
-      "kind": "conformance",
-      "check": "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\""
     },
     {
       "id": "plan-holds",
-      "kind": "conformance",
-      "check": "node packages/naive/src/checks/check-pre-registration.ts \"$NAIVE_VENTURE\""
+      "do": "Check every pre-registration: each registered field is as it was registered, and each result's verdict is its measure read against the registered threshold.",
+      "engine": "code"
     },
     {
       "id": "the-line-and-the-verdict-are-the-founders",
-      "kind": "review",
-      "check": "Does this experiment's pre-registration carry a line and a date the founder set on every measure, a result for each measure read against that line, every departure from the registered method as a deviation, and a verdict the founder wrote?",
-      "reviewer": "strategy-lead"
+      "do": "Hold what this run wrote to strategy-lead's review: does this experiment's pre-registration carry a line and a date the founder set on every measure, a result for each measure read against that line, every departure from the registered method as a deviation, and a verdict the founder wrote? Unless the answer is yes, file an open decision for the founder that carries strategy-lead's recommendation.",
+      "engine": "code",
+      "writes": [
+        "decisions/*"
+      ]
     }
   ]
 }

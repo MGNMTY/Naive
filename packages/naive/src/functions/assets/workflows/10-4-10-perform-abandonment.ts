@@ -5,7 +5,7 @@
 // no step carries a code body or a test yet, so each one goes to its engine as it did before. A rule a step's
 // sentence states in prose belongs in a body or a test here, written one step at a time.
 
-import { consider, generate, judge, person, workflow } from "../../../engine/workflow-module.ts";
+import { code, consider, generate, judge, person, workflow } from "../../../engine/workflow-module.ts";
 
 export default workflow({
   id: "10-4-10-perform-abandonment",
@@ -24,9 +24,6 @@ export default workflow({
     person("prepare-handover", { do: "Assemble the handover for the landlord or new operator (keys, badges and codes, drawings, manuals, certificates, final meter readings and an inventory of what stays and what goes), update each listed item's record, and get written acceptance before the deposit is asked for.", skill: "manage-asset-end-of-life", activity: "10.4.10.4", writes: ["assets/register/[id]", "assets/leases/[id]"], raises: ["legal-or-terms"] }),
     judge("feed-decisions", { do: "Match each finding of this run to the open decision it bears on, and attach it as evidence where the match is sure.", judge: { questions: "packages/naive/src/engine/feed-decisions.questions.json", detector: "feed-decisions" }, writes: ["decisions/*"] }),
     person("feed-decisions-write", { do: "Attach the restoration evidence, the written acceptance and the final cost against the deposit to the decision that ends the lease, and raise to the founder every obligation that continues after the venture has gone.", writes: ["decisions/*"], raises: ["legal-or-terms"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "restored-to-the-clause", kind: "review", check: "Was the site restored to what the lease's clause requires and no more, is the work evidenced with dates and sign-off, and is the landlord's or new operator's acceptance in writing before the deposit was claimed?", reviewer: "finance-lead" },
+    code("restored-to-the-clause", { do: "Hold what this run wrote to finance-lead's review: was the site restored to what the lease's clause requires and no more, is the work evidenced with dates and sign-off, and is the landlord's or new operator's acceptance in writing before the deposit was claimed? Unless the answer is yes, file an open decision for the founder that carries finance-lead's recommendation.", writes: ["decisions/*"] }),
   ],
 });

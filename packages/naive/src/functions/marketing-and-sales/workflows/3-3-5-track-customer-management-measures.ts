@@ -25,9 +25,6 @@ export default workflow({
     generate("revise-customer-strategies-objectives-and-plans-based-on-metrics", { do: "Propose what the numbers say to change, which segment to serve more, which to stop pursuing and which customer to speak to before they leave, each with the count behind it and the smallest next step.", skill: "develop-and-manage-marketing-plans", activity: "3.3.5.5", raises: ["set-priorities"] }),
     judge("feed-decisions", { do: "Match each finding of this run to the open decision it bears on, and attach it as evidence where the match is sure.", judge: { questions: "packages/naive/src/engine/feed-decisions.questions.json", detector: "feed-decisions" }, skill: "develop-and-manage-marketing-plans", writes: ["decisions/*"] }),
     generate("feed-decisions-write", { do: "Add each count to the goal or open decision it bears on, and bring the founder as a decision any change to which segment the venture serves.", skill: "develop-and-manage-marketing-plans", writes: ["decisions/*"], raises: ["strategy-or-constitution"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "customer-numbers-counted-and-dated", kind: "review", check: "Does every customer number written this run show its arithmetic, name the records counted and carry the date it was counted, so the next run can compare it?", reviewer: "growth-lead" },
+    code("customer-numbers-counted-and-dated", { do: "Hold what this run wrote to growth-lead's review: does every customer number written this run show its arithmetic, name the records counted and carry the date it was counted, so the next run can compare it? Unless the answer is yes, file an open decision for the founder that carries growth-lead's recommendation.", writes: ["decisions/*"] }),
   ],
 });

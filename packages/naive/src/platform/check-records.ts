@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 // Validates one business's records against their schemas: every file in the venture whose logical path a venture
-// record type's paths match (the most specific glob wins), checked with Naive's validator. It is the done criterion
-// records-valid that the function workflows name. Before it, they ran `node packages/naive/src/records/validate.ts`,
-// which validates the records in Naive's own checkout (its examples), so a business with a broken record passed.
+// record type's paths match (the most specific glob wins), checked with Naive's validator. A handoff's conformance
+// criterion runs it. The function workflows named it as records-valid until their done criteria became steps
+// (scripts/done-criteria-to-steps.ts), which dropped it because the router checks every write against its schema.
 //
 // Held drafts (_drafts/), hidden folders, _eval/ and _private/ are not records and are skipped, and so is a nested
 // venture. A record type whose form is not JSON (prose, markdown, TypeScript) is not checked here.

@@ -24,9 +24,6 @@ export default workflow({
     generate("financial-justification", { do: "Work out for each project what it costs in full, what it saves or earns, how many months until the cash comes back and what would have to be true for that to hold, and name the single assumption that carries the case.", skill: "manage-fixed-asset-project-accounting", activity: "9.4.1.4" }),
     judge("feed-decisions", { do: "Match each finding of this run to the open decision it bears on, and attach it as evidence where the match is sure.", judge: { questions: "packages/naive/src/engine/feed-decisions.questions.json", detector: "feed-decisions" }, writes: ["decisions/*"] }),
     generate("feed-decisions-write", { do: "File each proposed project as an open decision with its case and the alternative of waiting, and raise to the finance lead the order to fund them in when the budget cannot carry all.", writes: ["decisions/*"], raises: ["set-priorities"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "projects-justified", kind: "review", check: "Does every proposed project carry its full cost, its payback and the assumption that carries the case, and is each one approved or refused by the founder?", reviewer: "finance-lead" },
+    judge("projects-justified", { do: "Hold what this run wrote to finance-lead's review: does every proposed project carry its full cost, its payback and the assumption that carries the case, and is each one approved or refused by the founder? Unless the answer is yes, file an open decision for the founder that carries finance-lead's recommendation.", judge: { questions: [{ id: "projects-justified", type: "Noul", criteria: "Does every proposed project carry its full cost, its payback and the assumption that carries the case, and is each one approved or refused by the founder?" }], detector: "step-criteria" }, writes: ["decisions/*"] }),
   ],
 });

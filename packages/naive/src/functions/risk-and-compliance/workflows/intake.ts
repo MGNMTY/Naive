@@ -8,7 +8,7 @@
 // only for one before Beachhead with no risk written anywhere.
 
 import { Effect } from "effect";
-import { consider, generate, judge, person, workflow, type StepContext } from "../../../engine/workflow-module.ts";
+import { code, consider, generate, judge, person, workflow, type StepContext } from "../../../engine/workflow-module.ts";
 import { atOrAfter, phaseOf, readRecord, recordsUnder } from "../../../engine/workflow-facts.ts";
 import type { Risk, Venture } from "../../../records/types/records.d.ts";
 
@@ -45,9 +45,6 @@ export default workflow({
     consider(person("draft-risks", { do: "Draft the five to ten risks that could hurt the venture most, each with a cause, a consequence, likelihood and impact as 90% ranges and a proposed treatment, and ask the founder to name an owner for each.", skill: "risk-register", ask: true, writes: ["legal/risks/[id]"] }), { why: "A short risk register says what could hurt the venture most.", when: "The business is in Beachhead or later, or a risk the founder named could end the venture." }, risksWorthDrafting),
     generate("summarize", { do: "Tell the founder the next five deadlines and the top three risks by expected loss, each citing its record, and raise which risks to treat first to the finance lead.", writes: ["decisions/*"], raises: ["set-priorities"] }),
     judge("summarize-check-citations", { do: "Check that each record the words before cite supports the sentence that cites it, and send back as an open decision any sentence a cited record contradicts or does not hold.", judge: { questions: "packages/naive/src/engine/citation-check.questions.json", detector: "citation-check" }, writes: ["decisions/*"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "no-uncurable-gap", kind: "review", check: "Does every duty that cannot be cured if missed (such as an 83(b) election) have an obligation with an owner and a due date, and does every risk have a person owner?", reviewer: "finance-lead" },
+    code("no-uncurable-gap", { do: "Hold what this run wrote to finance-lead's review: does every duty that cannot be cured if missed (such as an 83(b) election) have an obligation with an owner and a due date, and does every risk have a person owner? Unless the answer is yes, file an open decision for the founder that carries finance-lead's recommendation.", writes: ["decisions/*"] }),
   ],
 });

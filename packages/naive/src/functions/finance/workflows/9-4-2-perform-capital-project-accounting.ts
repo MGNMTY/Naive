@@ -25,9 +25,6 @@ export default workflow({
     consider(code("project-returns", { do: "Measure what each closed project actually saved or earned against the case that approved it, and say plainly where the payback did not happen and why.", skill: "manage-fixed-asset-project-accounting", activity: "9.4.2.5" }), { why: "A venture that never checks a payback keeps approving the same kind of project.", when: "A capital project closed more than one period ago." }),
     judge("feed-decisions", { do: "Match each finding of this run to the open decision it bears on, and attach it as evidence where the match is sure.", judge: { questions: "packages/naive/src/engine/feed-decisions.questions.json", detector: "feed-decisions" }, writes: ["decisions/*"] }),
     generate("feed-decisions-write", { do: "Raise any project heading past its approved amount as a decision for the founder, with the choice to stop, to fund more or to change scope, and tell the finance lead what the closed projects say about the next approval.", writes: ["decisions/*"], raises: ["spend-money", "set-priorities"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "project-costs-tied", kind: "review", check: "Does every cost charged to a project cite its document and an approval, and does each closed project carry what it actually cost against what was approved?", reviewer: "finance-lead" },
+    judge("project-costs-tied", { do: "Hold what this run wrote to finance-lead's review: does every cost charged to a project cite its document and an approval, and does each closed project carry what it actually cost against what was approved? Unless the answer is yes, file an open decision for the founder that carries finance-lead's recommendation.", judge: { questions: [{ id: "project-costs-tied", type: "Noul", criteria: "Does every cost charged to a project cite its document and an approval, and does each closed project carry what it actually cost against what was approved?" }], detector: "step-criteria" }, writes: ["decisions/*"] }),
   ],
 });

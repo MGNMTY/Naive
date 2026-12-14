@@ -92,19 +92,24 @@
         "move-payment-method",
         "set-priorities"
       ]
-    }
-  ],
-  "done_criteria": [
-    {
-      "id": "records-valid",
-      "kind": "conformance",
-      "check": "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\""
     },
     {
       "id": "effective-rate-recorded",
-      "kind": "review",
-      "check": "Does every conversion carry the rate quoted, the fees and the effective rate once they are counted, taken from the statement?",
-      "reviewer": "finance-lead"
+      "do": "Hold what this run wrote to finance-lead's review: does every conversion carry the rate quoted, the fees and the effective rate once they are counted, taken from the statement? Unless the answer is yes, file an open decision for the founder that carries finance-lead's recommendation.",
+      "engine": "judge",
+      "judge": {
+        "questions": [
+          {
+            "id": "effective-rate-recorded",
+            "type": "Noul",
+            "criteria": "Does every conversion carry the rate quoted, the fees and the effective rate once they are counted, taken from the statement?"
+          }
+        ],
+        "detector": "step-criteria"
+      },
+      "writes": [
+        "decisions/*"
+      ]
     }
   ]
 }

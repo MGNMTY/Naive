@@ -27,9 +27,6 @@ export default workflow({
     consider(generate("deliver-opportunity", { do: "Open a handoff to marketing and sales carrying the customer record, the case and the customer's own words, and link it from the case so the same interest is not passed on twice.", skill: "plan-and-manage-customer-service-contacts", activity: "6.2.2.6", writes: ["operations/handoff/[id]", "support/cases/[id]"], raises: ["defer-or-route"] }), { why: "An interest noted on a case and never passed on is a sale the venture loses quietly.", when: "A case carries a noted opportunity." }),
     judge("feed-decisions", { do: "Match each finding of this run to the open decision it bears on, and attach it as evidence where the match is sure.", judge: { questions: "packages/naive/src/engine/feed-decisions.questions.json", detector: "feed-decisions" }, writes: ["decisions/*"] }),
     generate("feed-decisions-write", { do: "Report the period's contacts by reason with the cases behind each count, name the open decision the counts bear on, and recommend to the growth lead which reason to remove next.", writes: ["decisions/*"], raises: ["set-priorities"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "contacts-answered", kind: "review", check: "Does every contact received have a case with a kind, a reason, and either a recorded first response or an open escalation, inside the policy's target?", reviewer: "growth-lead" },
+    judge("contacts-answered", { do: "Hold what this run wrote to growth-lead's review: does every contact received have a case with a kind, a reason, and either a recorded first response or an open escalation, inside the policy's target? Unless the answer is yes, file an open decision for the founder that carries growth-lead's recommendation.", judge: { questions: [{ id: "contacts-answered", type: "Noul", criteria: "Does every contact received have a case with a kind, a reason, and either a recorded first response or an open escalation, inside the policy's target?" }], detector: "step-criteria" }, writes: ["decisions/*"] }),
   ],
 });

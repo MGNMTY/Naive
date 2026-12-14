@@ -193,19 +193,24 @@
         "cancel-or-downgrade",
         "set-priorities"
       ]
-    }
-  ],
-  "done_criteria": [
-    {
-      "id": "records-valid",
-      "kind": "conformance",
-      "check": "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\""
     },
     {
       "id": "bills-matched-and-approved",
-      "kind": "review",
-      "check": "Was every payment approved by the founder, and does every bill in the spend register cite its document and match what was ordered and received?",
-      "reviewer": "finance-lead"
+      "do": "Hold what this run wrote to finance-lead's review: was every payment approved by the founder, and does every bill in the spend register cite its document and match what was ordered and received? Unless the answer is yes, file an open decision for the founder that carries finance-lead's recommendation.",
+      "engine": "judge",
+      "judge": {
+        "questions": [
+          {
+            "id": "bills-matched-and-approved",
+            "type": "Noul",
+            "criteria": "Was every payment approved by the founder, and does every bill in the spend register cite its document and match what was ordered and received?"
+          }
+        ],
+        "detector": "step-criteria"
+      },
+      "writes": [
+        "decisions/*"
+      ]
     }
   ]
 }

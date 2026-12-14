@@ -25,9 +25,6 @@ export default workflow({
     generate("develop-km-measures", { do: "Write the measure for the new way, the share of runs that produced the record and the time to find it afterwards, on the process record with its as-of date, so the next reading can be compared.", skill: "develop-and-manage-enterprise-wide-knowledge", activity: "13.5.3.5", writes: ["capabilities/processes/[id]"], raises: ["domain-fact"] }),
     judge("feed-decisions", { do: "Match each finding of this run to the open decision it bears on, and attach it as evidence where the match is sure.", judge: { questions: "packages/naive/src/engine/feed-decisions.questions.json", detector: "feed-decisions" }, writes: ["decisions/*"] }),
     generate("feed-decisions-write", { do: "Record the first runs as evidence on the handoff, and raise to the strategy lead whether to keep the new way, simplify it or drop it.", writes: ["decisions/*"], raises: ["set-priorities"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "inside-an-existing-process", kind: "review", check: "Is the new way a step inside a process the venture already runs, with its cost per run known and one measure of whether it is used?", reviewer: "strategy-lead" },
+    judge("inside-an-existing-process", { do: "Hold what this run wrote to strategy-lead's review: is the new way a step inside a process the venture already runs, with its cost per run known and one measure of whether it is used? Unless the answer is yes, file an open decision for the founder that carries strategy-lead's recommendation.", judge: { questions: [{ id: "inside-an-existing-process", type: "Noul", criteria: "Is the new way a step inside a process the venture already runs, with its cost per run known and one measure of whether it is used?" }], detector: "step-criteria" }, writes: ["decisions/*"] }),
   ],
 });

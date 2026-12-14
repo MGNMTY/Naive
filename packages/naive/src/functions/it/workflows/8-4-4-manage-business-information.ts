@@ -5,7 +5,8 @@
 // no step carries a code body or a test yet, so each one goes to its engine as it did before. A rule a step's
 // sentence states in prose belongs in a body or a test here, written one step at a time.
 
-import { code, consider, generate, judge, workflow } from "../../../engine/workflow-module.ts";
+import { code, consider, generate, judge, passes, workflow } from "../../../engine/workflow-module.ts";
+import { checkConnections } from "../../../checks/check-connections.ts";
 
 export default workflow({
   id: "8-4-4-manage-business-information",
@@ -24,10 +25,7 @@ export default workflow({
     generate("administer-access", { do: "Remove from each connection the read and write permissions the audit found unused, record the narrowed scope, and bring every request for wider access to the founder with the reason and the narrowest scope that would do.", skill: "manage-information", activity: "8.4.4.4", writes: ["it/connections/[id]"], raises: ["security-tightening", "security-loosening"] }),
     judge("feed-decisions", { do: "Match each finding of this run to the open decision it bears on, and attach it as evidence where the match is sure.", judge: { questions: "packages/naive/src/engine/feed-decisions.questions.json", detector: "feed-decisions" }, writes: ["decisions/*"] }),
     generate("feed-decisions-write", { do: "Add each unrepaired feed and each unexpected read as evidence to the decision it bears on, and raise to the product lead the order of the fixes, worst exposure and most-used record first.", writes: ["decisions/*"], raises: ["set-priorities"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "connections-valid", kind: "conformance", check: "node packages/naive/src/checks/check-connections.ts \"$NAIVE_VENTURE\"" },
-    { id: "feeds-current", kind: "review", check: "Does every feed say when it last ran and what it wrote, is every stale record either refreshed or named with its reason, and is every widening of access open as a decision rather than applied?", reviewer: "product-lead" },
+    code("connections-valid", { do: "Check every connection of the business against the capability cluster catalog: each action that sends, pays or signs names its approval class, and no connection claims a field another source owns." }, passes("check-connections", checkConnections)),
+    judge("feeds-current", { do: "Hold what this run wrote to product-lead's review: does every feed say when it last ran and what it wrote, is every stale record either refreshed or named with its reason, and is every widening of access open as a decision rather than applied? Unless the answer is yes, file an open decision for the founder that carries product-lead's recommendation.", judge: { questions: [{ id: "feeds-current", type: "Noul", criteria: "Does every feed say when it last ran and what it wrote, is every stale record either refreshed or named with its reason, and is every widening of access open as a decision rather than applied?" }], detector: "step-criteria" }, writes: ["decisions/*"] }),
   ],
 });

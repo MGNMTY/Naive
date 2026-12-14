@@ -75,19 +75,14 @@
       "raises": [
         "set-priorities"
       ]
-    }
-  ],
-  "done_criteria": [
-    {
-      "id": "records-valid",
-      "kind": "conformance",
-      "check": "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\""
     },
     {
       "id": "plan-matches-the-records",
-      "kind": "review",
-      "check": "Does the plan name only dependencies the records still show, and does every duty it created have a future date or evidence that it was met?",
-      "reviewer": "finance-lead"
+      "do": "Hold what this run wrote to finance-lead's review: does the plan name only dependencies the records still show, and does every duty it created have a future date or evidence that it was met? Unless the answer is yes, file an open decision for the founder that carries finance-lead's recommendation.",
+      "engine": "code",
+      "writes": [
+        "decisions/*"
+      ]
     }
   ]
 }

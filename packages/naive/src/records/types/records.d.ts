@@ -4654,7 +4654,7 @@ export type FunctionModule = {
   note?: string;
 };
 
-/** One recurring piece of a function's work, at packages/naive/src/functions/<id>/workflows/<workflow id>.json: what the run is for (goal) and which telos measure kinds it moves (measures), what one run is about when the workflow runs once per thing (subject), what starts it, the steps the function's agent takes, the records each step writes through the router, the decision classes a step may raise, the activity a step performs, whether a step is required or one to consider, and the done criteria in the handoff's form (handoff.schema.json done_criteria), so a workflow run can be handed off and verified like any other work. Every route a step writes must be in the function's write reach, and every class it raises must have a row in the function's decisions.json and every activity a step names must be an APQC activity or a catalog activity under the function's APQC category, every measure must be one of the function's in function.json, and every workflow has a goal, a done criterion and at least one required step (packages/naive/src/checks/check-functions.ts). */
+/** One recurring piece of a function's work, at packages/naive/src/functions/<id>/workflows/<workflow id>.json: what the run is for (goal) and which telos measure kinds it moves (measures), what one run is about when the workflow runs once per thing (subject), what starts it, the steps the function's agent takes, the records each step writes through the router, the decision classes a step may raise, the activity a step performs, and whether a step is required or one to consider. A workflow carries no done criteria: what it checks at its end is its last steps, a code step for each checker and a review step whose question a judge or a rule answers (scripts/done-criteria-to-steps.ts), so a run is verified by the run proof of its steps like any other step. Every route a step writes must be in the function's write reach, and every class it raises must have a row in the function's decisions.json and every activity a step names must be an APQC activity or a catalog activity under the function's APQC category, every measure must be one of the function's in function.json, and every workflow has a goal and at least one required step (packages/naive/src/checks/check-functions.ts). */
 export type FunctionWorkflow = {
   /** The file's name without .json. */
   id: string;
@@ -4725,12 +4725,6 @@ export type FunctionWorkflow = {
     };
     /** The activity this step performs: the hierarchy id of an APQC level 4 activity in packages/naive/src/functions/pcf.json, such as 3.5.1.6, or the id of an activity in packages/naive/src/functions/activities.json. It must sit under the function's APQC category. */
     activity?: string;
-  }[];
-  done_criteria: {
-    id: string;
-    kind: "conformance" | "self-proof" | "review";
-    check: string;
-    reviewer?: string;
   }[];
 };
 

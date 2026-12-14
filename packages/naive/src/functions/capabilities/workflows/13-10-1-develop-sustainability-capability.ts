@@ -25,9 +25,6 @@ export default workflow({
     generate("create-sustainability-plans", { do: "Write the plan as the next two or three things to be done with an owner and a date each, the smallest first, and say what the venture is deliberately not doing yet.", skill: "manage-sustainability", activity: "13.10.1.5", writes: ["operations/handoff/[id]"] }),
     judge("feed-decisions", { do: "Match each finding of this run to the open decision it bears on, and attach it as evidence where the match is sure.", judge: { questions: "packages/naive/src/engine/feed-decisions.questions.json", detector: "feed-decisions" }, writes: ["decisions/*"] }),
     person("feed-decisions-write", { do: "Raise the goals and the policy to the founder for approval, and record who asks the venture for what as evidence on the handoff.", writes: ["decisions/*"], raises: ["legal-or-terms", "set-priorities"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "asked-for-and-measurable", kind: "review", check: "Does every requirement name who asks for it, and can every measure be computed from a record the venture already keeps?", reviewer: "strategy-lead" },
+    judge("asked-for-and-measurable", { do: "Hold what this run wrote to strategy-lead's review: does every requirement name who asks for it, and can every measure be computed from a record the venture already keeps? Unless the answer is yes, file an open decision for the founder that carries strategy-lead's recommendation.", judge: { questions: [{ id: "asked-for-and-measurable", type: "Noul", criteria: "Does every requirement name who asks for it, and can every measure be computed from a record the venture already keeps?" }], detector: "step-criteria" }, writes: ["decisions/*"] }),
   ],
 });

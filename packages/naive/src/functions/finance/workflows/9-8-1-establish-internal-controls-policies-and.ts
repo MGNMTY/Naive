@@ -25,9 +25,6 @@ export default workflow({
     person("risk-tolerances", { do: "Ask the founder for the numbers that mark their limits, the smallest cash balance, the most that may be owed by one customer, the largest spend nobody need approve and the longest an account may sit unreconciled, and record the answers they give.", skill: "manage-internal-controls", activity: "9.8.1.5", ask: true, raises: ["set-priorities"] }),
     judge("feed-decisions", { do: "Match each finding of this run to the open decision it bears on, and attach it as evidence where the match is sure.", judge: { questions: "packages/naive/src/engine/feed-decisions.questions.json", detector: "feed-decisions" }, writes: ["decisions/*"] }),
     person("feed-decisions-write", { do: "File each unassigned control and each uncovered risk as a decision for the founder with what it would take to close it, and tell the finance lead which gap is widest against the tolerances they set.", writes: ["decisions/*"], raises: ["set-priorities", "legal-or-terms"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "controls-have-owners", kind: "review", check: "Does every money control name who performs it and who checks it, and are the risk tolerances numbers the founder actually gave?", reviewer: "finance-lead" },
+    judge("controls-have-owners", { do: "Hold what this run wrote to finance-lead's review: does every money control name who performs it and who checks it, and are the risk tolerances numbers the founder actually gave? Unless the answer is yes, file an open decision for the founder that carries finance-lead's recommendation.", judge: { questions: [{ id: "controls-have-owners", type: "Noul", criteria: "Does every money control name who performs it and who checks it, and are the risk tolerances numbers the founder actually gave?" }], detector: "step-criteria" }, writes: ["decisions/*"] }),
   ],
 });

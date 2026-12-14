@@ -25,9 +25,6 @@ export default workflow({
     consider(person("investigate-doubtful-claims", { do: "List the claims whose purchase record, dates or history disagree with what was claimed, with the records that disagree, and hand them to the founder without writing any accusation to the customer.", skill: "evaluate-customer-service-operations-and-customer", activity: "6.5.4.5", raises: ["legal-or-terms"] }), { why: "A claim whose records contradict each other is judged by a person, never by an agent.", when: "A claim's purchase record, dates or history disagree with what the customer said." }),
     judge("feed-decisions", { do: "Match each finding of this run to the open decision it bears on, and attach it as evidence where the match is sure.", judge: { questions: "packages/naive/src/engine/feed-decisions.questions.json", detector: "feed-decisions" }, writes: ["decisions/*"] }),
     generate("feed-decisions-write", { do: "Name the decision the top claim cause and the warranty cost bear on, add the counts there as evidence, and recommend to the growth lead whether to change the product, the terms or the price.", writes: ["decisions/*"], raises: ["set-priorities"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "warranty-measured", kind: "review", check: "Do the period's claim counts and costs cite their cases and spend records, and does the top cause have a proposed change behind a number?", reviewer: "growth-lead" },
+    code("warranty-measured", { do: "Hold what this run wrote to growth-lead's review: do the period's claim counts and costs cite their cases and spend records, and does the top cause have a proposed change behind a number? Unless the answer is yes, file an open decision for the founder that carries growth-lead's recommendation.", writes: ["decisions/*"] }),
   ],
 });

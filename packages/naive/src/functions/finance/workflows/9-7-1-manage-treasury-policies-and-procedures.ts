@@ -28,9 +28,6 @@ export default workflow({
     generate("security-requirements", { do: "State what protects access to the money, who holds which credential by its variable name only and never its value, where multi-factor authentication is required, and which connections can start a payment rather than only read one.", skill: "manage-treasury-operations", activity: "9.7.1.8" }),
     judge("feed-decisions", { do: "Match each finding of this run to the open decision it bears on, and attach it as evidence where the match is sure.", judge: { questions: "packages/naive/src/engine/feed-decisions.questions.json", detector: "feed-decisions" }, writes: ["decisions/*"] }),
     person("feed-decisions-write", { do: "Raise each missing control and each unapproved rule as a decision for the founder, and tell the finance lead which gap exposes the most cash.", writes: ["decisions/*"], raises: ["legal-or-terms", "set-priorities"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "money-controls-named", kind: "review", check: "Does every way money can leave the venture name an approval step, a control and who performs it, and has the founder approved the treasury rules?", reviewer: "finance-lead" },
+    judge("money-controls-named", { do: "Hold what this run wrote to finance-lead's review: does every way money can leave the venture name an approval step, a control and who performs it, and has the founder approved the treasury rules? Unless the answer is yes, file an open decision for the founder that carries finance-lead's recommendation.", judge: { questions: [{ id: "money-controls-named", type: "Noul", criteria: "Does every way money can leave the venture name an approval step, a control and who performs it, and has the founder approved the treasury rules?" }], detector: "step-criteria" }, writes: ["decisions/*"] }),
   ],
 });

@@ -28,9 +28,6 @@ export default workflow({
     consider(generate("hedge-accounting", { do: "Record each hedge with the exposure it covers, what it cost and what it is worth now, and prepare the entries and the note the books need.", skill: "manage-treasury-operations", activity: "9.7.5.6" }), { why: "A hedge has its own value and its own accounting, separate from the thing it covers.", when: "The venture holds a hedge." }),
     judge("feed-decisions", { do: "Match each finding of this run to the open decision it bears on, and attach it as evidence where the match is sure.", judge: { questions: "packages/naive/src/engine/feed-decisions.questions.json", detector: "feed-decisions" }, writes: ["decisions/*"] }),
     person("feed-decisions-write", { do: "Raise each exposure past what the rules allow as a decision for the founder with the cover available and its cost, and tell the finance lead which exposure would hurt the runway first.", writes: ["decisions/*"], raises: ["legal-or-terms", "set-priorities"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "exposures-measured", kind: "review", check: "Is each rate, currency and customer concentration exposure measured with its source and set against the limit, and was every hedge transacted by the founder?", reviewer: "finance-lead" },
+    judge("exposures-measured", { do: "Hold what this run wrote to finance-lead's review: is each rate, currency and customer concentration exposure measured with its source and set against the limit, and was every hedge transacted by the founder? Unless the answer is yes, file an open decision for the founder that carries finance-lead's recommendation.", judge: { questions: [{ id: "exposures-measured", type: "Noul", criteria: "Is each rate, currency and customer concentration exposure measured with its source and set against the limit, and was every hedge transacted by the founder?" }], detector: "step-criteria" }, writes: ["decisions/*"] }),
   ],
 });

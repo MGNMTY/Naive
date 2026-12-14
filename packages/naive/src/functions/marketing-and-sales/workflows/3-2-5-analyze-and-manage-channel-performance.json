@@ -104,19 +104,24 @@
       "raises": [
         "set-priorities"
       ]
-    }
-  ],
-  "done_criteria": [
-    {
-      "id": "records-valid",
-      "kind": "conformance",
-      "check": "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\""
     },
     {
       "id": "every-channel-number-counted",
-      "kind": "review",
-      "check": "Does every channel number in the report name the records it was counted from, and is each shortfall either explained by a named event or carried into a proposed change?",
-      "reviewer": "growth-lead"
+      "do": "Hold what this run wrote to growth-lead's review: does every channel number in the report name the records it was counted from, and is each shortfall either explained by a named event or carried into a proposed change? Unless the answer is yes, file an open decision for the founder that carries growth-lead's recommendation.",
+      "engine": "judge",
+      "judge": {
+        "questions": [
+          {
+            "id": "every-channel-number-counted",
+            "type": "Noul",
+            "criteria": "Does every channel number in the report name the records it was counted from, and is each shortfall either explained by a named event or carried into a proposed change?"
+          }
+        ],
+        "detector": "step-criteria"
+      },
+      "writes": [
+        "decisions/*"
+      ]
     }
   ]
 }

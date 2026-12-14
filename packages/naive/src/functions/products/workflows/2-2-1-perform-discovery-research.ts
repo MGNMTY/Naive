@@ -23,9 +23,6 @@ export default workflow({
     generate("assess-feasibility", { do: "For each concept that depends on one of these technologies, say whether it can be built with the venture's time, skills, money and the limits in the constraints record, name the one open question that would sink it and the test that would settle it, and record the verdict as the feasibility risk on the product card.", skill: "generate-and-define-new-product-service-ideas", activity: "2.2.1.3", writes: ["product/[id]"] }),
     judge("feed-decisions", { do: "Match each finding of this run to the open decision it bears on, and attach it as evidence where the match is sure.", judge: { questions: "packages/naive/src/engine/feed-decisions.questions.json", detector: "feed-decisions" }, writes: ["decisions/*"] }),
     generate("feed-decisions-write", { do: "Attach each verdict to the decision it bears on, say plainly which concepts are not feasible today and why, and raise to the product lead which trial to run next and what it would cost.", writes: ["decisions/*"], raises: ["set-priorities"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "feasibility-answered", kind: "review", check: "Does every technology named cite a public source with the date it was read, and does every concept that depends on one carry a feasibility verdict naming the open question and the test that would settle it?", reviewer: "product-lead" },
+    code("feasibility-answered", { do: "Hold what this run wrote to product-lead's review: does every technology named cite a public source with the date it was read, and does every concept that depends on one carry a feasibility verdict naming the open question and the test that would settle it? Unless the answer is yes, file an open decision for the founder that carries product-lead's recommendation.", writes: ["decisions/*"] }),
   ],
 });

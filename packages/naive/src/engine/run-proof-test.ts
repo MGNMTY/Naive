@@ -132,7 +132,7 @@ if (step === "read-what-exists") {
   process.env.MENTURA_SESSION = "run:someone-else/summarize";
   await write("foundation/pre-registration/second", { id: "second", status: "draft", thesis: { statement: "A second thesis", falsified_if: "It fails" } });
   say({ status: "done" });
-}
+} else if (step === "foundation-cites") say({ status: "nothing-to-record", why: "the review holds: the drafted record names its source, so no decision is filed" });
 else say({ status: "skipped", why: "the runner should never hand this step to the agent" });
 `);
 writeFileSync(join(ws, "v.json"), "{}");
@@ -153,6 +153,7 @@ try {
     person.every((id) => !ran[id] && v.get(id)?.verdict === "skipped" && byResult.get(id)?.engine?.by === "person" && /a person's step/.test(byResult.get(id)?.why ?? "")), { ran, results: person.map((id) => byResult.get(id)) });
   expect("a citation check over records that cite nothing is settled by a rule in code, no agent started; its nothing to record is reasoned",
     !ran["summarize-check-citations"] && byResult.get("summarize-check-citations")?.engine?.by === "rule" && /cite no record/.test(byResult.get("summarize-check-citations")?.why ?? "") && v.get("summarize-check-citations")?.verdict === "reasoned", byResult.get("summarize-check-citations"));
+  expect("the closing review, with no judge, goes to the agent, which may find it met and file no decision", ran["foundation-cites"] === 1 && v.get("foundation-cites")?.verdict === "reasoned", v.get("foundation-cites"));
   expect("the run does not verify, and says why step by step", r.check.verdict === "unverified" && r.check.counts.skipped === person.length, r.check);
   const ledger = runSync(skippedFor(dir, new Date().toISOString()));
   expect("the skipped ledger lists the step claimed done but not proven and each person's step, not the proven one", ledger.some((i) => i.id === "strategy/intake#summarize") && ledger.some((i) => i.id === "strategy/intake#ask-telos") && !ledger.some((i) => i.id === "strategy/intake#read-what-exists"), ledger.map((i) => i.id));

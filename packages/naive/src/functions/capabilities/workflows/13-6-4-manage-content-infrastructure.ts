@@ -26,9 +26,6 @@ export default workflow({
     generate("track-non-compliance-resolution", { do: "Open one handoff per breach with its owner and due date, report the ones still open past their date, and close a breach only when the piece itself has changed.", skill: "manage-content", activity: "13.6.4.6", writes: ["operations/handoff/[id]"] }),
     judge("feed-decisions", { do: "Match each finding of this run to the open decision it bears on, and attach it as evidence where the match is sure.", judge: { questions: "packages/naive/src/engine/feed-decisions.questions.json", detector: "feed-decisions" }, writes: ["decisions/*"] }),
     person("feed-decisions-write", { do: "Raise to the founder any breach that touches a public claim or a contract term, and to the strategy lead which breaches to fix first.", writes: ["decisions/*"], raises: ["legal-or-terms", "set-priorities"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "breaches-tracked-to-the-piece", kind: "review", check: "Does every breach name the rule it breaks and stay open until the piece of content itself has changed?", reviewer: "strategy-lead" },
+    judge("breaches-tracked-to-the-piece", { do: "Hold what this run wrote to strategy-lead's review: does every breach name the rule it breaks and stay open until the piece of content itself has changed? Unless the answer is yes, file an open decision for the founder that carries strategy-lead's recommendation.", judge: { questions: [{ id: "breaches-tracked-to-the-piece", type: "Noul", criteria: "Does every breach name the rule it breaks and stay open until the piece of content itself has changed?" }], detector: "step-criteria" }, writes: ["decisions/*"] }),
   ],
 });

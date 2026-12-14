@@ -24,9 +24,6 @@ export default workflow({
     person("name-what-is-blocked", { do: "For every handoff that has not moved, name what blocks it, a decision nobody has made, a workflow still locked by its prerequisites, a role nobody holds or money not budgeted, and say which of those only the founder can clear.", skill: "develop-and-measure-strategic-initiatives" }),
     judge("feed-decisions", { do: "Match each finding of this run to the open decision it bears on, and attach it as evidence where the match is sure.", judge: { questions: "packages/naive/src/engine/feed-decisions.questions.json", detector: "feed-decisions" }, writes: ["decisions/*"] }),
     person("feed-decisions-write", { do: "Open one decision for each block the founder must clear, attach the handoff and its evidence, and recommend to the strategy lead whether to wait, reroute the work or stop the initiative.", writes: ["decisions/*"], raises: ["set-priorities", "continue-or-stop"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "every-initiative-is-a-handoff-or-a-block", kind: "review", check: "Does every selected initiative have either a claimed handoff with done criteria or a named block with what would clear it?", reviewer: "strategy-lead" },
+    judge("every-initiative-is-a-handoff-or-a-block", { do: "Hold what this run wrote to strategy-lead's review: does every selected initiative have either a claimed handoff with done criteria or a named block with what would clear it? Unless the answer is yes, file an open decision for the founder that carries strategy-lead's recommendation.", judge: { questions: [{ id: "every-initiative-is-a-handoff-or-a-block", type: "Noul", criteria: "Does every selected initiative have either a claimed handoff with done criteria or a named block with what would clear it?" }], detector: "step-criteria" }, writes: ["decisions/*"] }),
   ],
 });

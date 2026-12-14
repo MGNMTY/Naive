@@ -5,7 +5,7 @@
 // has no code step: every step of it asks the founder or writes a record.
 
 import { Effect } from "effect";
-import { consider, generate, person, workflow, type StepContext } from "../../../engine/workflow-module.ts";
+import { consider, generate, judge, person, workflow, type StepContext } from "../../../engine/workflow-module.ts";
 import { atLeast, liveNamed, liveProducts, phaseOf } from "../workflow-rules.ts";
 
 /** The test of "the business is in Validation or later, or users already use a product". */
@@ -33,9 +33,6 @@ export default workflow({
     person("ask-risks", { do: "For the product being built now, ask what evidence exists for each of the four risks (value, usability, feasibility, viability) and note each one with no evidence on its product card.", skill: "four-risks-review", ask: true, writes: ["product/[id]"] }),
     consider(person("ask-bugs", { do: "Ask which known defects users hit today, and write one bug record per defect with its priority.", ask: true, writes: ["product/bugs/[id]"] }), { why: "Known defects shape what to fix first once people use the product.", when: "The business is in Validation or later, or users already use a product." }, validationOrAProductInUse),
     generate("summarize", { do: "Tell the founder in one message which products exist, which risks lack evidence, the open P0 and P1 bugs, and what to build or test next, raising the order of work to the product lead.", writes: ["decisions/*"], raises: ["set-priorities"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "risks-named", kind: "review", check: "Does the product being built now name evidence, or the lack of it, for each of the four risks?", reviewer: "product-lead" },
+    judge("risks-named", { do: "Hold what this run wrote to product-lead's review: does the product being built now name evidence, or the lack of it, for each of the four risks? Unless the answer is yes, file an open decision for the founder that carries product-lead's recommendation.", judge: { questions: [{ id: "risks-named", type: "Noul", criteria: "Does the product being built now name evidence, or the lack of it, for each of the four risks?" }], detector: "step-criteria" }, writes: ["decisions/*"] }),
   ],
 });

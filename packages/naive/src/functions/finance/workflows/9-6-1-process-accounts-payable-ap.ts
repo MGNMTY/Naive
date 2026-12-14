@@ -31,9 +31,6 @@ export default workflow({
     generate("adjust-records", { do: "Correct the spend register and the account balances for every duplicate, overpayment, credit note and miscategorized charge found, and record on each entry what was changed and why.", skill: "process-accounts-payable-and-expense", activity: "9.6.1.11", writes: ["finance/spend/[id]", "money/[id]"], raises: ["domain-fact"] }),
     judge("feed-decisions", { do: "Match each finding of this run to the open decision it bears on, and attach it as evidence where the match is sure.", judge: { questions: "packages/naive/src/engine/feed-decisions.questions.json", detector: "feed-decisions" }, writes: ["decisions/*"] }),
     generate("feed-decisions-write", { do: "Raise each disputed or duplicated bill and each cost nobody wants any more as a decision for the founder, and tell the finance lead which bills to pay first when the balance cannot cover them all.", writes: ["decisions/*"], raises: ["spend-money", "cancel-or-downgrade", "set-priorities"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "bills-matched-and-approved", kind: "review", check: "Was every payment approved by the founder, and does every bill in the spend register cite its document and match what was ordered and received?", reviewer: "finance-lead" },
+    judge("bills-matched-and-approved", { do: "Hold what this run wrote to finance-lead's review: was every payment approved by the founder, and does every bill in the spend register cite its document and match what was ordered and received? Unless the answer is yes, file an open decision for the founder that carries finance-lead's recommendation.", judge: { questions: [{ id: "bills-matched-and-approved", type: "Noul", criteria: "Was every payment approved by the founder, and does every bill in the spend register cite its document and match what was ordered and received?" }], detector: "step-criteria" }, writes: ["decisions/*"] }),
   ],
 });

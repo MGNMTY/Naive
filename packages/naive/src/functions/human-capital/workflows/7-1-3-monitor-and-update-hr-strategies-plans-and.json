@@ -91,19 +91,24 @@
       "raises": [
         "set-priorities"
       ]
-    }
-  ],
-  "done_criteria": [
-    {
-      "id": "records-valid",
-      "kind": "conformance",
-      "check": "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\""
     },
     {
       "id": "readings-sourced",
-      "kind": "review",
-      "check": "Does every reading in this run name the record and period it came from, and does every proposed change to the plan say what it costs and what it stops?",
-      "reviewer": "strategy-lead"
+      "do": "Hold what this run wrote to strategy-lead's review: does every reading in this run name the record and period it came from, and does every proposed change to the plan say what it costs and what it stops? Unless the answer is yes, file an open decision for the founder that carries strategy-lead's recommendation.",
+      "engine": "judge",
+      "judge": {
+        "questions": [
+          {
+            "id": "readings-sourced",
+            "type": "Noul",
+            "criteria": "Does every reading in this run name the record and period it came from, and does every proposed change to the plan say what it costs and what it stops?"
+          }
+        ],
+        "detector": "step-criteria"
+      },
+      "writes": [
+        "decisions/*"
+      ]
     }
   ]
 }

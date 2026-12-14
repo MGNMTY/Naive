@@ -140,19 +140,24 @@
       "raises": [
         "set-priorities"
       ]
-    }
-  ],
-  "done_criteria": [
-    {
-      "id": "records-valid",
-      "kind": "conformance",
-      "check": "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\""
     },
     {
       "id": "promotion-judged-against-its-objective",
-      "kind": "review",
-      "check": "Did every piece that went out come from a message record a person approved, and is the result counted against the objective that was written before it started?",
-      "reviewer": "growth-lead"
+      "do": "Hold what this run wrote to growth-lead's review: did every piece that went out come from a message record a person approved, and is the result counted against the objective that was written before it started? Unless the answer is yes, file an open decision for the founder that carries growth-lead's recommendation.",
+      "engine": "judge",
+      "judge": {
+        "questions": [
+          {
+            "id": "promotion-judged-against-its-objective",
+            "type": "Noul",
+            "criteria": "Did every piece that went out come from a message record a person approved, and is the result counted against the objective that was written before it started?"
+          }
+        ],
+        "detector": "step-criteria"
+      },
+      "writes": [
+        "decisions/*"
+      ]
     }
   ]
 }

@@ -5,7 +5,8 @@
 // no step carries a code body or a test yet, so each one goes to its engine as it did before. A rule a step's
 // sentence states in prose belongs in a body or a test here, written one step at a time.
 
-import { generate, judge, person, workflow } from "../../../engine/workflow-module.ts";
+import { code, generate, judge, passes, person, workflow } from "../../../engine/workflow-module.ts";
+import { checkConnections } from "../../../checks/check-connections.ts";
 
 export default workflow({
   id: "quarterly-access-review",
@@ -21,9 +22,7 @@ export default workflow({
     person("check-baseline", { do: "Check MFA, credential rotation dates and the last tested restore of the venture's records, and prepare a decision for anything that needs wider access, a paid plan or new terms.", skill: "access-review", raises: ["security-loosening", "spend-money", "legal-or-terms"] }),
     judge("match-spend", { do: "Compare the connections with the spend register and flag any paid tool with no connection or no use, proposing cancel, downgrade or keep for the founder.", judge: { questions: "packages/naive/src/engine/spend-match.questions.json", detector: "spend-match" }, raises: ["cancel-or-downgrade"] }),
     generate("propose-order", { do: "Propose the order of this quarter's IT fixes to the product lead, worst exposure first.", raises: ["set-priorities"] }),
-  ],
-  done_criteria: [
-    { id: "connections-valid", kind: "conformance", check: "node packages/naive/src/checks/check-connections.ts \"$NAIVE_VENTURE\"" },
-    { id: "least-privilege", kind: "review", check: "Does every agent role hold its own credential with no scope it did not use this quarter, and is every widening open as a decision for the founder?", reviewer: "product-lead" },
+    code("connections-valid", { do: "Check every connection of the business against the capability cluster catalog: each action that sends, pays or signs names its approval class, and no connection claims a field another source owns." }, passes("check-connections", checkConnections)),
+    judge("least-privilege", { do: "Hold what this run wrote to product-lead's review: does every agent role hold its own credential with no scope it did not use this quarter, and is every widening open as a decision for the founder? Unless the answer is yes, file an open decision for the founder that carries product-lead's recommendation.", judge: { questions: [{ id: "least-privilege", type: "Noul", criteria: "Does every agent role hold its own credential with no scope it did not use this quarter, and is every widening open as a decision for the founder?" }], detector: "step-criteria" }, writes: ["decisions/*"] }),
   ],
 });

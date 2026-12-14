@@ -5,7 +5,7 @@
 // no step carries a code body or a test yet, so each one goes to its engine as it did before. A rule a step's
 // sentence states in prose belongs in a body or a test here, written one step at a time.
 
-import { generate, judge, person, workflow } from "../../../engine/workflow-module.ts";
+import { code, generate, judge, person, workflow } from "../../../engine/workflow-module.ts";
 
 export default workflow({
   id: "11-3-2-contact-and-confer-with-experts",
@@ -23,9 +23,6 @@ export default workflow({
     person("record-the-answer", { do: "After the founder has spoken to the expert, record what the expert said, on what date and who said it, keep it marked as the expert's words rather than yours, and move the range or the treatment on the risks the answer bears on.", skill: "manage-remediation-efforts", ask: true, writes: ["legal/risks/[id]", "operations/handoff/[id]"] }),
     judge("feed-decisions", { do: "Match each finding of this run to the open decision it bears on, and attach it as evidence where the match is sure.", judge: { questions: "packages/naive/src/engine/feed-decisions.questions.json", detector: "feed-decisions" }, writes: ["decisions/*"] }),
     generate("feed-decisions-write", { do: "Add the expert's answer to the decision that waited on it, and raise to the finance lead what still needs an answer and what it would cost.", writes: ["decisions/*"], raises: ["set-priorities"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "question-and-answer-sourced", kind: "review", check: "Does the question name its facts, the record behind each and the date it is needed by, and is the expert's answer recorded as the expert's words with the date it was given?", reviewer: "finance-lead" },
+    code("question-and-answer-sourced", { do: "Hold what this run wrote to finance-lead's review: does the question name its facts, the record behind each and the date it is needed by, and is the expert's answer recorded as the expert's words with the date it was given? Unless the answer is yes, file an open decision for the founder that carries finance-lead's recommendation.", writes: ["decisions/*"] }),
   ],
 });

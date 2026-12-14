@@ -80,19 +80,24 @@
       "raises": [
         "domain-fact"
       ]
-    }
-  ],
-  "done_criteria": [
-    {
-      "id": "records-valid",
-      "kind": "conformance",
-      "check": "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\""
     },
     {
       "id": "recall-closed",
-      "kind": "review",
-      "check": "Has the founder answered the exit test, is every recall case resolved or its remainder named, and is a preventing change proposed?",
-      "reviewer": "growth-lead"
+      "do": "Hold what this run wrote to growth-lead's review: has the founder answered the exit test, is every recall case resolved or its remainder named, and is a preventing change proposed? Unless the answer is yes, file an open decision for the founder that carries growth-lead's recommendation.",
+      "engine": "judge",
+      "judge": {
+        "questions": [
+          {
+            "id": "recall-closed",
+            "type": "Noul",
+            "criteria": "Has the founder answered the exit test, is every recall case resolved or its remainder named, and is a preventing change proposed?"
+          }
+        ],
+        "detector": "step-criteria"
+      },
+      "writes": [
+        "decisions/*"
+      ]
     }
   ]
 }

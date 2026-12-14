@@ -5,7 +5,8 @@
 // connection, and both are records. Every other step goes to its engine as it did before.
 
 import { Effect } from "effect";
-import { consider, generate, person, workflow } from "../../../engine/workflow-module.ts";
+import { code, consider, generate, judge, passes, person, workflow } from "../../../engine/workflow-module.ts";
+import { checkConnections } from "../../../checks/check-connections.ts";
 import type { StepContext } from "../../../engine/workflow-module.ts";
 import { atPhaseOrLater, connectionsOf } from "../workflow-rules.ts";
 
@@ -37,10 +38,7 @@ export default workflow({
     consider(person("ask-access", { do: "Ask which person and which agent role holds credentials for each system, whether any credential is shared, and whether MFA is on for every account that can move money, change DNS, push code or read customer data.", skill: "access-review", ask: true, writes: ["it/connections/[id]"] }), { why: "Shared credentials and accounts without MFA are the commonest way in.", when: "The business is in Validation or later, or a connection record exists." }, validationOrAnyConnection),
     consider(person("tighten", { do: "Remove scopes no role needs and propose MFA where it is off; any widening of access, paid plan or new terms goes to the founder.", skill: "access-review", writes: ["it/connections/[id]"], raises: ["security-tightening", "security-loosening", "spend-money", "legal-or-terms"] }), { why: "Scopes no role needs widen what a leak could reach.", when: "The business is in Validation or later, or a connection record exists." }, validationOrAnyConnection),
     generate("summarize", { do: "Tell the founder in one message which systems the venture connects, which accounts lack MFA, which credentials are shared or wider than their role needs, and which connections have no exit plan, raising the order of fixes to the product lead.", writes: ["decisions/*"], raises: ["set-priorities"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "connections-valid", kind: "conformance", check: "node packages/naive/src/checks/check-connections.ts \"$NAIVE_VENTURE\"" },
-    { id: "access-named", kind: "review", check: "Does every connection name who and which agent role holds access, with what scope, and is every account that can move money, change DNS, push code or read customer data on MFA or open as a decision?", reviewer: "product-lead" },
+    code("connections-valid", { do: "Check every connection of the business against the capability cluster catalog: each action that sends, pays or signs names its approval class, and no connection claims a field another source owns." }, passes("check-connections", checkConnections)),
+    judge("access-named", { do: "Hold what this run wrote to product-lead's review: does every connection name who and which agent role holds access, with what scope, and is every account that can move money, change DNS, push code or read customer data on MFA or open as a decision? Unless the answer is yes, file an open decision for the founder that carries product-lead's recommendation.", judge: { questions: [{ id: "access-named", type: "Noul", criteria: "Does every connection name who and which agent role holds access, with what scope, and is every account that can move money, change DNS, push code or read customer data on MFA or open as a decision?" }], detector: "step-criteria" }, writes: ["decisions/*"] }),
   ],
 });

@@ -5,7 +5,7 @@
 // no step carries a code body or a test yet, so each one goes to its engine as it did before. A rule a step's
 // sentence states in prose belongs in a body or a test here, written one step at a time.
 
-import { generate, judge, workflow } from "../../../engine/workflow-module.ts";
+import { code, generate, judge, workflow } from "../../../engine/workflow-module.ts";
 
 export default workflow({
   id: "12-4-4-ensure-compliance",
@@ -22,9 +22,6 @@ export default workflow({
     generate("execute-compliance-program", { do: "For each obligation due in the next quarter, find the evidence it was met in the evidence records and the records it names, list what is late or unproven with the days remaining, and hand each gap to its owner with its due date.", skill: "manage-legal-and-ethical-issues", activity: "12.4.4.2", writes: ["operations/handoff/[id]"] }),
     judge("feed-decisions", { do: "Match each finding of this run to the open decision it bears on, and attach it as evidence where the match is sure.", judge: { questions: "packages/naive/src/engine/feed-decisions.questions.json", detector: "feed-decisions" }, skill: "manage-legal-and-ethical-issues", writes: ["decisions/*"] }),
     generate("feed-decisions-write", { do: "Name the open decision each gap bears on and add it there as evidence, and propose to the strategy lead which obligation to close first, nearest due date and worst penalty first.", skill: "manage-legal-and-ethical-issues", writes: ["decisions/*"], raises: ["set-priorities"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "every-due-obligation-proven", kind: "review", check: "Does every obligation due this quarter either carry evidence it was met or a gap handed to its owner with a due date?", reviewer: "strategy-lead" },
+    code("every-due-obligation-proven", { do: "Hold what this run wrote to strategy-lead's review: does every obligation due this quarter either carry evidence it was met or a gap handed to its owner with a due date? Unless the answer is yes, file an open decision for the founder that carries strategy-lead's recommendation.", writes: ["decisions/*"] }),
   ],
 });

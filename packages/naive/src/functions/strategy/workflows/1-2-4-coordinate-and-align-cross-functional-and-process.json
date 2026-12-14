@@ -80,19 +80,24 @@
         "set-priorities",
         "contradicts-ledger"
       ]
-    }
-  ],
-  "done_criteria": [
-    {
-      "id": "records-valid",
-      "kind": "conformance",
-      "check": "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\""
     },
     {
       "id": "every-conflict-is-one-decision",
-      "kind": "review",
-      "check": "Is every conflict between two functions' plans open as a single decision with both sides and their costs, and is every live goal either worked on by a function or named as unserved?",
-      "reviewer": "strategy-lead"
+      "do": "Hold what this run wrote to strategy-lead's review: is every conflict between two functions' plans open as a single decision with both sides and their costs, and is every live goal either worked on by a function or named as unserved? Unless the answer is yes, file an open decision for the founder that carries strategy-lead's recommendation.",
+      "engine": "judge",
+      "judge": {
+        "questions": [
+          {
+            "id": "every-conflict-is-one-decision",
+            "type": "Noul",
+            "criteria": "Is every conflict between two functions' plans open as a single decision with both sides and their costs, and is every live goal either worked on by a function or named as unserved?"
+          }
+        ],
+        "detector": "step-criteria"
+      },
+      "writes": [
+        "decisions/*"
+      ]
     }
   ]
 }

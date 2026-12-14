@@ -23,9 +23,6 @@ export default workflow({
     generate("recommend-the-spares-to-hold", { do: "Recommend which spares are worth holding, weighing what the item costs the venture in lost days when it fails and how long the part takes to arrive against what holding it ties up, and leave the level to the founder.", skill: "manage-asset-end-of-life", raises: ["set-priorities", "spend-money"] }),
     judge("feed-decisions", { do: "Match each finding of this run to the open decision it bears on, and attach it as evidence where the match is sure.", judge: { questions: "packages/naive/src/engine/feed-decisions.questions.json", detector: "feed-decisions" }, writes: ["decisions/*"] }),
     generate("feed-decisions-write", { do: "Attach the parts list and the holding recommendation to the decisions they bear on (a spare to buy, a part to let go, a supplier whose lead time makes a spare necessary) and tell the finance lead what the recommendation costs.", writes: ["decisions/*"], raises: ["set-priorities"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "parts-list-matches-reality", kind: "review", check: "Does the parts list name what each part fits, how many there are and where they are kept, and is every part that fits nothing the venture still owns flagged?", reviewer: "finance-lead" },
+    judge("parts-list-matches-reality", { do: "Hold what this run wrote to finance-lead's review: does the parts list name what each part fits, how many there are and where they are kept, and is every part that fits nothing the venture still owns flagged? Unless the answer is yes, file an open decision for the founder that carries finance-lead's recommendation.", judge: { questions: [{ id: "parts-list-matches-reality", type: "Noul", criteria: "Does the parts list name what each part fits, how many there are and where they are kept, and is every part that fits nothing the venture still owns flagged?" }], detector: "step-criteria" }, writes: ["decisions/*"] }),
   ],
 });

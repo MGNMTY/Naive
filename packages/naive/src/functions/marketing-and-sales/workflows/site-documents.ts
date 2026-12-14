@@ -5,7 +5,8 @@
 // no step carries a code body or a test yet, so each one goes to its engine as it did before. A rule a step's
 // sentence states in prose belongs in a body or a test here, written one step at a time.
 
-import { consider, generate, workflow } from "../../../engine/workflow-module.ts";
+import { code, consider, generate, judge, passes, workflow } from "../../../engine/workflow-module.ts";
+import { checkDocuments } from "../../../checks/check-documents.ts";
 
 export default workflow({
   id: "site-documents",
@@ -21,10 +22,7 @@ export default workflow({
     generate("hand-it-over", { do: "Give the printed reading copy to the person who decides and say plainly that nothing above this rung is built until they have approved it." }),
     consider(generate("interactive", { do: "Once a person has approved the reading copy, build the one interactive page from it, changing no fact, with the harness skill the adapter names for html." }), { why: "A question about how a reader moves through the page can only be answered by clicking it.", when: "A person approved the reading copy and the open question is layout or interaction, not what the words say." }),
     consider(generate("publish", { do: "Once a person has approved the page, publish it through the publishing gate (naive publish), which is a one-way door in public and the founder's to approve.", raises: ["public-commitment"] }), { why: "Published words cannot be unpublished, so the live site is the last rung and never the first.", when: "A person approved the interactive page and the venture's publication policy names the channel." }),
-  ],
-  done_criteria: [
-    { id: "documents-climb-in-order", kind: "conformance", check: "node packages/naive/src/checks/check-documents.ts \"$NAIVE_VENTURE\"" },
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "every-claim-cited", kind: "review", check: "Does every sentence in the reading copy trace to a record it cites, with no fact the records do not hold?", reviewer: "growth-lead" },
+    code("documents-climb-in-order", { do: "Check that every rendered document of the business climbs the ladder in order, each rung built only on an approved rung below it." }, passes("check-documents", (dir) => checkDocuments([dir]))),
+    judge("every-claim-cited", { do: "Hold what this run wrote to growth-lead's review: does every sentence in the reading copy trace to a record it cites, with no fact the records do not hold? Unless the answer is yes, file an open decision for the founder that carries growth-lead's recommendation.", judge: { questions: [{ id: "every-claim-cited", type: "Noul", criteria: "Does every sentence in the reading copy trace to a record it cites, with no fact the records do not hold?" }], detector: "step-criteria" }, writes: ["decisions/*"] }),
   ],
 });

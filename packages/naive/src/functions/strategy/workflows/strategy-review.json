@@ -85,19 +85,24 @@
       "raises": [
         "set-priorities"
       ]
-    }
-  ],
-  "done_criteria": [
-    {
-      "id": "records-valid",
-      "kind": "conformance",
-      "check": "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\""
     },
     {
       "id": "every-choice-decided-or-open",
-      "kind": "review",
-      "check": "Is every strategic choice the evidence put in question either confirmed by the founder or open as a decision with options and evidence?",
-      "reviewer": "strategy-lead"
+      "do": "Hold what this run wrote to strategy-lead's review: is every strategic choice the evidence put in question either confirmed by the founder or open as a decision with options and evidence? Unless the answer is yes, file an open decision for the founder that carries strategy-lead's recommendation.",
+      "engine": "judge",
+      "judge": {
+        "questions": [
+          {
+            "id": "every-choice-decided-or-open",
+            "type": "Noul",
+            "criteria": "Is every strategic choice the evidence put in question either confirmed by the founder or open as a decision with options and evidence?"
+          }
+        ],
+        "detector": "step-criteria"
+      },
+      "writes": [
+        "decisions/*"
+      ]
     }
   ]
 }

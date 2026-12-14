@@ -5,7 +5,7 @@
 // no step carries a code body or a test yet, so each one goes to its engine as it did before. A rule a step's
 // sentence states in prose belongs in a body or a test here, written one step at a time.
 
-import { consider, generate, judge, person, workflow } from "../../../engine/workflow-module.ts";
+import { code, consider, generate, judge, person, workflow } from "../../../engine/workflow-module.ts";
 
 export default workflow({
   id: "12-2-1-manage-government-relations",
@@ -26,9 +26,6 @@ export default workflow({
     consider(person("liaise-with-authorities", { do: "Prepare the contact for the founder, the one question, the records that answer it, the form or filing it belongs on and the wording, and leave the call, the letter and the filing to the founder, who speaks for the venture.", skill: "manage-government-and-industry-relationships", activity: "12.2.1.6", writes: ["operations/handoff/[id]"], raises: ["public-commitment"] }), { why: "A question a body's published guidance does not answer has to be asked by a person who can be held to the answer.", when: "A filing or a deadline cannot be settled from the body's published guidance." }),
     judge("feed-decisions", { do: "Match each finding of this run to the open decision it bears on, and attach it as evidence where the match is sure.", judge: { questions: "packages/naive/src/engine/feed-decisions.questions.json", detector: "feed-decisions" }, skill: "manage-government-and-industry-relationships", writes: ["decisions/*"] }),
     generate("feed-decisions-write", { do: "Name the open decision each change in guidance bears on and add it there as evidence, and propose to the strategy lead which body matters most this quarter, nearest deadline and worst harm first.", skill: "manage-government-and-industry-relationships", writes: ["decisions/*"], raises: ["set-priorities"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "bodies-named-and-owned", kind: "review", check: "Does every government body in the assessment name what it decides about the venture, who may speak to it and the next date that matters, and was every change in guidance handed to the owner of the obligation it affects?", reviewer: "strategy-lead" },
+    code("bodies-named-and-owned", { do: "Hold what this run wrote to strategy-lead's review: does every government body in the assessment name what it decides about the venture, who may speak to it and the next date that matters, and was every change in guidance handed to the owner of the obligation it affects? Unless the answer is yes, file an open decision for the founder that carries strategy-lead's recommendation.", writes: ["decisions/*"] }),
   ],
 });

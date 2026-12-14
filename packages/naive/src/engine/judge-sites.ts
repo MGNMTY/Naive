@@ -15,7 +15,7 @@
 //                    find-unused, it/quarterly-access-review  naming a connection that is not    connection, and whether
 //                    match-spend                              connected; a line no tool shares   two lines pay for one tool
 //                                                             a word with (the short list)
-//   step-criteria    97 steps whose questions are inline      no record written before the step; whether what the run
+//   step-criteria    379 steps whose questions are inline     no record written before the step; whether what the run
 //                    (detector step-criteria)                 a criterion that asks for          wrote already meets each
 //                                                             arithmetic, a date or word for     criterion (a Noul, or a
 //                                                             word equality (codeCheckIn)        Choice over its options)

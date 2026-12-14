@@ -29,9 +29,6 @@ export default workflow({
     generate("bank-fees", { do: "Pull every fee charged on each account for the period into the spend register, set each against the service it paid for and the alternatives, and bring the founder the fees worth questioning or moving.", skill: "manage-treasury-operations", activity: "9.7.2.8", writes: ["finance/spend/[id]"], raises: ["cancel-or-downgrade"] }),
     judge("feed-decisions", { do: "Match each finding of this run to the open decision it bears on, and attach it as evidence where the match is sure.", judge: { questions: "packages/naive/src/engine/feed-decisions.questions.json", detector: "feed-decisions" }, writes: ["decisions/*"] }),
     generate("feed-decisions-write", { do: "Attach the forecast to the open decision each short week bears on and raise to the finance lead what to do first about the nearest week the balance goes below the minimum.", writes: ["decisions/*"], raises: ["set-priorities", "cancel-or-downgrade"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "thirteen-week-forecast", kind: "review", check: "Is every account's balance set from its statement, and does the cash forecast cover the next thirteen weeks with the records behind each line?", reviewer: "finance-lead" },
+    judge("thirteen-week-forecast", { do: "Hold what this run wrote to finance-lead's review: is every account's balance set from its statement, and does the cash forecast cover the next thirteen weeks with the records behind each line? Unless the answer is yes, file an open decision for the founder that carries finance-lead's recommendation.", judge: { questions: [{ id: "thirteen-week-forecast", type: "Noul", criteria: "Is every account's balance set from its statement, and does the cash forecast cover the next thirteen weeks with the records behind each line?" }], detector: "step-criteria" }, writes: ["decisions/*"] }),
   ],
 });

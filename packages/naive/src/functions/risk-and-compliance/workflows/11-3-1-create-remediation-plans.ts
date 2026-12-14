@@ -5,7 +5,7 @@
 // no step carries a code body or a test yet, so each one goes to its engine as it did before. A rule a step's
 // sentence states in prose belongs in a body or a test here, written one step at a time.
 
-import { generate, judge, person, workflow } from "../../../engine/workflow-module.ts";
+import { code, generate, judge, person, workflow } from "../../../engine/workflow-module.ts";
 
 export default workflow({
   id: "11-3-1-create-remediation-plans",
@@ -24,9 +24,6 @@ export default workflow({
     person("record-the-deadlines", { do: "Add every duty the event creates to the obligations register with its deadline, such as a notification window, a filing or a customer's contractual notice, the ones that cannot be cured first, and bring each to the founder as a decision.", skill: "manage-remediation-efforts", writes: ["legal/obligations/[id]"], raises: ["legal-or-terms"] }),
     judge("feed-decisions", { do: "Match each finding of this run to the open decision it bears on, and attach it as evidence where the match is sure.", judge: { questions: "packages/naive/src/engine/feed-decisions.questions.json", detector: "feed-decisions" }, writes: ["decisions/*"] }),
     generate("feed-decisions-write", { do: "Add the plan and its deadlines to the decision the event opened, and raise to the finance lead which steps come before the venture's other work this week.", writes: ["decisions/*"], raises: ["set-priorities"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "plan-owned-and-dated", kind: "review", check: "Does the plan keep stopping the harm apart from putting it right, with one owner and a date on every step, and is every deadline the event created an obligation?", reviewer: "finance-lead" },
+    code("plan-owned-and-dated", { do: "Hold what this run wrote to finance-lead's review: does the plan keep stopping the harm apart from putting it right, with one owner and a date on every step, and is every deadline the event created an obligation? Unless the answer is yes, file an open decision for the founder that carries finance-lead's recommendation.", writes: ["decisions/*"] }),
   ],
 });

@@ -23,9 +23,6 @@ export default workflow({
     consider(person("instruct-the-bank", { do: "Prepare what the bank needs and the amendments the venture must ask for, and hand it to the founder, who agrees the terms and instructs the bank; the agent never opens or amends a letter of credit.", skill: "perform-global-trade-services", ask: true, raises: ["legal-or-terms"] }), { why: "Opening or amending a letter of credit is an instruction to a bank and a commitment in the venture's name.", when: "The founder has agreed to a letter of credit's terms." }),
     judge("feed-decisions", { do: "Match each finding of this run to the open decision it bears on, and attach it as evidence where the match is sure.", judge: { questions: "packages/naive/src/engine/feed-decisions.questions.json", detector: "feed-decisions" }, writes: ["decisions/*"] }),
     person("feed-decisions-write", { do: "Raise each term the venture could not meet as a decision for the founder before anything is agreed, with the amendment to ask for and what the fees would cost.", writes: ["decisions/*"], raises: ["legal-or-terms", "spend-money"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "every-term-can-be-met", kind: "review", check: "Does the review name every term the venture could not meet exactly as worded, and did the founder agree the terms and instruct the bank?", reviewer: "finance-lead" },
+    judge("every-term-can-be-met", { do: "Hold what this run wrote to finance-lead's review: does the review name every term the venture could not meet exactly as worded, and did the founder agree the terms and instruct the bank? Unless the answer is yes, file an open decision for the founder that carries finance-lead's recommendation.", judge: { questions: [{ id: "every-term-can-be-met", type: "Noul", criteria: "Does the review name every term the venture could not meet exactly as worded, and did the founder agree the terms and instruct the bank?" }], detector: "step-criteria" }, writes: ["decisions/*"] }),
   ],
 });

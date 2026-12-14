@@ -5,7 +5,7 @@
 // no step carries a code body or a test yet, so each one goes to its engine as it did before. A rule a step's
 // sentence states in prose belongs in a body or a test here, written one step at a time.
 
-import { generate, judge, person, workflow } from "../../../engine/workflow-module.ts";
+import { code, generate, judge, person, workflow } from "../../../engine/workflow-module.ts";
 
 export default workflow({
   id: "3-4-4-establish-sales-goals-and-measures",
@@ -23,9 +23,6 @@ export default workflow({
     person("ask-for-the-targets", { do: "Ask the founder for the target and the date on each measure, say what the current number is before asking, and record each answer with the date it was given.", skill: "develop-sales-strategy", ask: true }),
     judge("feed-decisions", { do: "Match each finding of this run to the open decision it bears on, and attach it as evidence where the match is sure.", judge: { questions: "packages/naive/src/engine/feed-decisions.questions.json", detector: "feed-decisions" }, skill: "develop-sales-strategy", writes: ["decisions/*"] }),
     generate("feed-decisions-write", { do: "Open a handoff to the strategy function with the agreed measures, targets and dates so they land on the goal records, and tell the growth lead which measure the venture cannot yet count and what it would take.", skill: "develop-sales-strategy", writes: ["operations/handoff/[id]", "decisions/*"], raises: ["defer-or-route", "set-priorities"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "measures-countable-and-targeted", kind: "review", check: "Does every sales measure say how it is counted from which records, carry the number it stands at now, and have a target and date the founder gave?", reviewer: "growth-lead" },
+    code("measures-countable-and-targeted", { do: "Hold what this run wrote to growth-lead's review: does every sales measure say how it is counted from which records, carry the number it stands at now, and have a target and date the founder gave? Unless the answer is yes, file an open decision for the founder that carries growth-lead's recommendation.", writes: ["decisions/*"] }),
   ],
 });

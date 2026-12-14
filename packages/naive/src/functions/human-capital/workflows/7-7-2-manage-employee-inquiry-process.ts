@@ -5,7 +5,7 @@
 // no step carries a code body or a test yet, so each one goes to its engine as it did before. A rule a step's
 // sentence states in prose belongs in a body or a test here, written one step at a time.
 
-import { consider, generate, judge, person, workflow } from "../../../engine/workflow-module.ts";
+import { code, consider, generate, judge, person, workflow } from "../../../engine/workflow-module.ts";
 
 export default workflow({
   id: "7-7-2-manage-employee-inquiry-process",
@@ -24,9 +24,6 @@ export default workflow({
     consider(judge("report-what-keeps-being-asked", { do: "Group the questions asked since the last run and name the record or the written policy whose absence causes each group, so the questions stop rather than being answered again.", judge: { questions: [{ id: "meets", type: "Noul", criteria: "Group the questions asked since the last run and name the record or the written policy whose absence causes each group, so the questions stop rather than being answered again." }], detector: "step-criteria" }, skill: "manage-employee-information-and-analytics" }), { why: "A question asked repeatedly is a missing record, not a missing answer.", when: "At least three questions have been asked since the last run." }),
     judge("feed-decisions", { do: "Match each finding of this run to the open decision it bears on, and attach it as evidence where the match is sure.", judge: { questions: "packages/naive/src/engine/feed-decisions.questions.json", detector: "feed-decisions" }, skill: "manage-employee-information-and-analytics", writes: ["decisions/*"] }),
     generate("feed-decisions-write", { do: "Open a decision for each missing record or policy the questions exposed, attach the question groups as evidence, and tell the strategy lead which gap would stop the most questions.", skill: "manage-employee-information-and-analytics", writes: ["decisions/*"], raises: ["set-priorities"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "answers-quote-a-record", kind: "review", check: "Does every answer given in this run quote the record and date it came from, or say that no record holds it?", reviewer: "strategy-lead" },
+    code("answers-quote-a-record", { do: "Hold what this run wrote to strategy-lead's review: does every answer given in this run quote the record and date it came from, or say that no record holds it? Unless the answer is yes, file an open decision for the founder that carries strategy-lead's recommendation.", writes: ["decisions/*"] }),
   ],
 });

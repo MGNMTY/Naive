@@ -90,6 +90,8 @@ const cases: [string, (d: string) => void, RegExp][] = [
   ["a subject naming a path outside this repository fails", (d) => edit(d, `${FIN}/workflows/intake.json`, (j) => { j.subject = { ...SUBJECT, from: "../elsewhere/list.json" }; }), /its subject names \.\.\/elsewhere\/list\.json, which is not a path inside this repository/],
   ["a subject on anything but a request trigger fails, because the loop would start it with none named", (d) => edit(d, "packages/naive/src/functions/finance/workflows/monthly-spend-review.json", (j) => { j.subject = SUBJECT; }), /it runs once per experiment but its trigger is schedule/],
   ["a subject that does not say what naming one means fails the schema", (d) => edit(d, `${FIN}/workflows/intake.json`, (j) => { j.subject = { kind: SUBJECT.kind, from: SUBJECT.from, list: SUBJECT.list }; }), /means|subject/],
+  // The done criteria became steps (scripts/done-criteria-to-steps.ts), so a workflow that carries them again fails.
+  ["a workflow that carries done_criteria fails", (d) => edit(d, `${FIN}/workflows/intake.json`, (j) => { Object.assign(j, { done_criteria: [{ id: "r", kind: "review", check: "Is it done?", reviewer: "finance-lead" }] }); }), /it carries done_criteria, which a workflow no longer has/],
   // EE-254: the engine of every step.
   ["a step with no engine fails the schema", (d) => edit(d, `${FIN}/workflows/intake.json`, (j) => { delete j.steps[0].engine; }), /engine/],
   ["a judge step with no detector fails the schema", (d) => edit(d, `${FIN}/workflows/intake.json`, (j) => { j.steps[0].engine = "judge"; j.steps[0].judge = { questions: [{ id: "q", type: "Noul", criteria: "Is it a tool?" }] }; }), /detector|judge/],

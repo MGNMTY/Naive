@@ -20,9 +20,6 @@ export default workflow({
     judge("find-new-repeats", { do: "Find work done three or more times with no process record and draft one.", judge: { questions: [{ id: "meets", type: "Noul", criteria: "Find work done three or more times with no process record and draft one." }], detector: "step-criteria" }, skill: "working-procedure", writes: ["capabilities/processes/[id]"] }),
     generate("find-bottleneck", { do: "Name the step with the longest queue of waiting handoffs and propose one change to it, raising the order to the strategy lead.", writes: ["decisions/*"], raises: ["set-priorities"] }),
     generate("chase-actions", { do: "List postmortem actions past due and open a handoff for each that has none.", writes: ["operations/handoff/[id]"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "one-change-proposed", kind: "review", check: "Is exactly one change proposed, at the bottleneck, with the measure that will show whether it worked?", reviewer: "strategy-lead" },
+    judge("one-change-proposed", { do: "Hold what this run wrote to strategy-lead's review: is exactly one change proposed, at the bottleneck, with the measure that will show whether it worked? Unless the answer is yes, file an open decision for the founder that carries strategy-lead's recommendation.", judge: { questions: [{ id: "one-change-proposed", type: "Noul", criteria: "Is exactly one change proposed, at the bottleneck, with the measure that will show whether it worked?" }], detector: "step-criteria" }, writes: ["decisions/*"] }),
   ],
 });

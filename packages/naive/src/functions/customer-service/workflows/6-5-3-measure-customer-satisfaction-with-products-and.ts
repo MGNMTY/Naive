@@ -6,7 +6,7 @@
 // asks for judgment or names something no record holds.
 
 import { Effect } from "effect";
-import { consider, generate, judge, workflow } from "../../../engine/workflow-module.ts";
+import { code, consider, generate, judge, workflow } from "../../../engine/workflow-module.ts";
 import type { StepContext } from "../../../engine/workflow-module.ts";
 import { casesOf, policyOf } from "../workflow-rules.ts";
 
@@ -44,9 +44,6 @@ export default workflow({
     judge("feed-the-teams-check-citations", { do: "Check that each record the words before cite supports the sentence that cites it, and send back as an open decision any sentence a cited record contradicts or does not hold.", judge: { questions: "packages/naive/src/engine/citation-check.questions.json", detector: "citation-check" }, writes: ["decisions/*"] }),
     judge("feed-decisions", { do: "Match each finding of this run to the open decision it bears on, and attach it as evidence where the match is sure.", judge: { questions: "packages/naive/src/engine/feed-decisions.questions.json", detector: "feed-decisions" }, writes: ["decisions/*"] }),
     generate("feed-decisions-write", { do: "Name the open decision each finding confirms or changes and add it there as evidence, and recommend to the growth lead which finding to act on first.", writes: ["decisions/*"], raises: ["set-priorities"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "satisfaction-gathered", kind: "review", check: "Is every finding about the product or the service backed by a count and a customer's own words, and has each one gone to the function that can act on it?", reviewer: "growth-lead" },
+    code("satisfaction-gathered", { do: "Hold what this run wrote to growth-lead's review: is every finding about the product or the service backed by a count and a customer's own words, and has each one gone to the function that can act on it? Unless the answer is yes, file an open decision for the founder that carries growth-lead's recommendation.", writes: ["decisions/*"] }),
   ],
 });

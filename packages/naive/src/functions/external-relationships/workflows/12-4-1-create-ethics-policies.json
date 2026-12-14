@@ -78,19 +78,24 @@
       "raises": [
         "set-priorities"
       ]
-    }
-  ],
-  "done_criteria": [
-    {
-      "id": "records-valid",
-      "kind": "conformance",
-      "check": "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\""
     },
     {
       "id": "rules-bite",
-      "kind": "review",
-      "check": "Does every rule name a real case it would have decided differently, and does the record say who hears a concern and what happens next?",
-      "reviewer": "strategy-lead"
+      "do": "Hold what this run wrote to strategy-lead's review: does every rule name a real case it would have decided differently, and does the record say who hears a concern and what happens next? Unless the answer is yes, file an open decision for the founder that carries strategy-lead's recommendation.",
+      "engine": "judge",
+      "judge": {
+        "questions": [
+          {
+            "id": "rules-bite",
+            "type": "Noul",
+            "criteria": "Does every rule name a real case it would have decided differently, and does the record say who hears a concern and what happens next?"
+          }
+        ],
+        "detector": "step-criteria"
+      },
+      "writes": [
+        "decisions/*"
+      ]
     }
   ]
 }

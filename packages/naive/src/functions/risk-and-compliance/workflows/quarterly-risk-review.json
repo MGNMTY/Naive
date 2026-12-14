@@ -46,19 +46,14 @@
         "set-priorities",
         "spend-money"
       ]
-    }
-  ],
-  "done_criteria": [
-    {
-      "id": "records-valid",
-      "kind": "conformance",
-      "check": "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\""
     },
     {
       "id": "owned-and-dated",
-      "kind": "review",
-      "check": "Does every open risk have a person owner, 90% ranges for likelihood and impact, and a review date in the future?",
-      "reviewer": "finance-lead"
+      "do": "Hold what this run wrote to finance-lead's review: does every open risk have a person owner, 90% ranges for likelihood and impact, and a review date in the future? Unless the answer is yes, file an open decision for the founder that carries finance-lead's recommendation.",
+      "engine": "code",
+      "writes": [
+        "decisions/*"
+      ]
     }
   ]
 }

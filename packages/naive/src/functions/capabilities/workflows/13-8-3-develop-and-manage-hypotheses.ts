@@ -23,9 +23,6 @@ export default workflow({
     generate("fix-them-before-looking", { do: "Fix the hypotheses and their lines on the handoff before any data is read, and when a later run changes one, append the change with its reason rather than overwriting it.", skill: "develop-manage-and-deliver-analytics", writes: ["operations/handoff/[id]"] }),
     judge("feed-decisions", { do: "Match each finding of this run to the open decision it bears on, and attach it as evidence where the match is sure.", judge: { questions: "packages/naive/src/engine/feed-decisions.questions.json", detector: "feed-decisions" }, writes: ["decisions/*"] }),
     person("feed-decisions-write", { do: "Hand the claims that belong in the venture's bet register to the strategy function as a handoff, and raise anything the analysis would settle that a decision in force already assumes.", writes: ["decisions/*"], raises: ["contradicts-ledger"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "falsifiable-and-fixed-first", kind: "review", check: "Does every hypothesis name the measure, the line and what would show it wrong, and were they all written down before any data was read?", reviewer: "strategy-lead" },
+    judge("falsifiable-and-fixed-first", { do: "Hold what this run wrote to strategy-lead's review: does every hypothesis name the measure, the line and what would show it wrong, and were they all written down before any data was read? Unless the answer is yes, file an open decision for the founder that carries strategy-lead's recommendation.", judge: { questions: [{ id: "falsifiable-and-fixed-first", type: "Noul", criteria: "Does every hypothesis name the measure, the line and what would show it wrong, and were they all written down before any data was read?" }], detector: "step-criteria" }, writes: ["decisions/*"] }),
   ],
 });

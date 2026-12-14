@@ -22,9 +22,6 @@ export default workflow({
     generate("determine-lot-use", { do: "Record for each lot what went into it, which purchase orders and supplier lots supplied its materials, its test results, how many units it yielded and where those units went, so a field failure can be traced back and a recall could name the units affected.", skill: "produce-assemble-test-product", activity: "4.3.4.2", writes: ["supply-chain/purchase-orders/[id]"], raises: ["domain-fact"] }),
     judge("feed-decisions", { do: "Match each finding of this run to the open decision it bears on, and attach it as evidence where the match is sure.", judge: { questions: "packages/naive/src/engine/feed-decisions.questions.json", detector: "feed-decisions" }, writes: ["decisions/*"] }),
     generate("feed-decisions-write", { do: "Name every break in the chain, a lot whose materials cannot be traced or units shipped without a lot recorded, add it as a decision with what it would cost to close the gap and what it would cost in a recall, and hand the order of that work to the product lead.", writes: ["decisions/*"], raises: ["set-priorities"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "chain-unbroken", kind: "review", check: "Can a shipped unit be traced to its lot, and that lot to its supplier lots and test results, and is every break in that chain an open decision?", reviewer: "product-lead" },
+    judge("chain-unbroken", { do: "Hold what this run wrote to product-lead's review: can a shipped unit be traced to its lot, and that lot to its supplier lots and test results, and is every break in that chain an open decision? Unless the answer is yes, file an open decision for the founder that carries product-lead's recommendation.", judge: { questions: [{ id: "chain-unbroken", type: "Noul", criteria: "Can a shipped unit be traced to its lot, and that lot to its supplier lots and test results, and is every break in that chain an open decision?" }], detector: "step-criteria" }, writes: ["decisions/*"] }),
   ],
 });

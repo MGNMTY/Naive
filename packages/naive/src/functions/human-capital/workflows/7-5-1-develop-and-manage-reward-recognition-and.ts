@@ -29,9 +29,6 @@ export default workflow({
     consider(person("review-benefits-and-rewards-plan", { do: "Report what each benefit and reward cost last period from `finance/spend`, how many people used it, and which to keep, change or drop, for the founder to decide.", skill: "reward-and-retain-employees", activity: "7.5.1.9", raises: ["spend-money"] }), { why: "A benefit nobody uses is a standing cost.", when: "The venture has paid for a benefit or reward for at least one full period." }),
     judge("feed-decisions", { do: "Match each finding of this run to the open decision it bears on, and attach it as evidence where the match is sure.", judge: { questions: "packages/naive/src/engine/feed-decisions.questions.json", detector: "feed-decisions" }, skill: "reward-and-retain-employees", writes: ["decisions/*"] }),
     person("feed-decisions-write", { do: "Open a decision for the pay structure and for every range, raise, reward or benefit that commits money or equity, attach the cited ranges and the runway arithmetic as evidence, and tell the strategy lead which pay question to settle first.", skill: "reward-and-retain-employees", writes: ["decisions/*"], raises: ["set-priorities", "spend-money", "ownership-or-control"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "ranges-cited-and-affordable", kind: "review", check: "Does every pay range cite a public source with its date, and does every proposed package say what it costs in months of runway?", reviewer: "strategy-lead" },
+    code("ranges-cited-and-affordable", { do: "Hold what this run wrote to strategy-lead's review: does every pay range cite a public source with its date, and does every proposed package say what it costs in months of runway? Unless the answer is yes, file an open decision for the founder that carries strategy-lead's recommendation.", writes: ["decisions/*"] }),
   ],
 });

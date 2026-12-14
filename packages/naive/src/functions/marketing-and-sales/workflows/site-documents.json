@@ -61,24 +61,29 @@
         "why": "Published words cannot be unpublished, so the live site is the last rung and never the first.",
         "when": "A person approved the interactive page and the venture's publication policy names the channel."
       }
-    }
-  ],
-  "done_criteria": [
-    {
-      "id": "documents-climb-in-order",
-      "kind": "conformance",
-      "check": "node packages/naive/src/checks/check-documents.ts \"$NAIVE_VENTURE\""
     },
     {
-      "id": "records-valid",
-      "kind": "conformance",
-      "check": "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\""
+      "id": "documents-climb-in-order",
+      "do": "Check that every rendered document of the business climbs the ladder in order, each rung built only on an approved rung below it.",
+      "engine": "code"
     },
     {
       "id": "every-claim-cited",
-      "kind": "review",
-      "check": "Does every sentence in the reading copy trace to a record it cites, with no fact the records do not hold?",
-      "reviewer": "growth-lead"
+      "do": "Hold what this run wrote to growth-lead's review: does every sentence in the reading copy trace to a record it cites, with no fact the records do not hold? Unless the answer is yes, file an open decision for the founder that carries growth-lead's recommendation.",
+      "engine": "judge",
+      "judge": {
+        "questions": [
+          {
+            "id": "every-claim-cited",
+            "type": "Noul",
+            "criteria": "Does every sentence in the reading copy trace to a record it cites, with no fact the records do not hold?"
+          }
+        ],
+        "detector": "step-criteria"
+      },
+      "writes": [
+        "decisions/*"
+      ]
     }
   ]
 }

@@ -188,19 +188,24 @@
       "raises": [
         "set-priorities"
       ]
-    }
-  ],
-  "done_criteria": [
-    {
-      "id": "records-valid",
-      "kind": "conformance",
-      "check": "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\""
     },
     {
       "id": "claims-decided",
-      "kind": "review",
-      "check": "Does every claim carry a coverage verdict naming its term, the founder's decision, a sent notice and a recorded outcome on its case?",
-      "reviewer": "growth-lead"
+      "do": "Hold what this run wrote to growth-lead's review: does every claim carry a coverage verdict naming its term, the founder's decision, a sent notice and a recorded outcome on its case? Unless the answer is yes, file an open decision for the founder that carries growth-lead's recommendation.",
+      "engine": "judge",
+      "judge": {
+        "questions": [
+          {
+            "id": "claims-decided",
+            "type": "Noul",
+            "criteria": "Does every claim carry a coverage verdict naming its term, the founder's decision, a sent notice and a recorded outcome on its case?"
+          }
+        ],
+        "detector": "step-criteria"
+      },
+      "writes": [
+        "decisions/*"
+      ]
     }
   ]
 }

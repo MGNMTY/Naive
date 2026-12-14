@@ -26,9 +26,6 @@ export default workflow({
     judge("feed-decisions", { do: "Match each finding of this run to the open decision it bears on, and attach it as evidence where the match is sure.", judge: { questions: "packages/naive/src/engine/feed-decisions.questions.json", detector: "feed-decisions" }, skill: "develop-marketing-strategy", writes: ["decisions/*"] }),
     generate("feed-decisions-write", { do: "Record the approved prices and guidelines on the decision that settles them with every source cited, and tell the growth lead which pricing assumption is now the weakest and what would test it.", skill: "develop-marketing-strategy", writes: ["decisions/*"], raises: ["set-priorities"] }),
     judge("feed-decisions-write-check-citations", { do: "Check that each record the words before cite supports the sentence that cites it, and send back as an open decision any sentence a cited record contradicts or does not hold.", judge: { questions: "packages/naive/src/engine/citation-check.questions.json", detector: "citation-check" }, writes: ["decisions/*"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "prices-approved-with-evidence", kind: "review", check: "Does every approved price point name the evidence for what a buyer will pay and the cost floor under it, and did the founder approve it rather than the agent?", reviewer: "growth-lead" },
+    judge("prices-approved-with-evidence", { do: "Hold what this run wrote to growth-lead's review: does every approved price point name the evidence for what a buyer will pay and the cost floor under it, and did the founder approve it rather than the agent? Unless the answer is yes, file an open decision for the founder that carries growth-lead's recommendation.", judge: { questions: [{ id: "prices-approved-with-evidence", type: "Noul", criteria: "Does every approved price point name the evidence for what a buyer will pay and the cost floor under it, and did the founder approve it rather than the agent?" }], detector: "step-criteria" }, writes: ["decisions/*"] }),
   ],
 });

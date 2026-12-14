@@ -77,19 +77,24 @@
       "raises": [
         "set-priorities"
       ]
-    }
-  ],
-  "done_criteria": [
-    {
-      "id": "records-valid",
-      "kind": "conformance",
-      "check": "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\""
     },
     {
       "id": "returns-recorded",
-      "kind": "review",
-      "check": "Does every authorized return name the founder's decision, the amount and the customer's own reason on its case?",
-      "reviewer": "growth-lead"
+      "do": "Hold what this run wrote to growth-lead's review: does every authorized return name the founder's decision, the amount and the customer's own reason on its case? Unless the answer is yes, file an open decision for the founder that carries growth-lead's recommendation.",
+      "engine": "judge",
+      "judge": {
+        "questions": [
+          {
+            "id": "returns-recorded",
+            "type": "Noul",
+            "criteria": "Does every authorized return name the founder's decision, the amount and the customer's own reason on its case?"
+          }
+        ],
+        "detector": "step-criteria"
+      },
+      "writes": [
+        "decisions/*"
+      ]
     }
   ]
 }

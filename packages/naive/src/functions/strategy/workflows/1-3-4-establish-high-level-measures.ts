@@ -5,7 +5,7 @@
 // no step carries a code body or a test yet, so each one goes to its engine as it did before. A rule a step's
 // sentence states in prose belongs in a body or a test here, written one step at a time.
 
-import { generate, judge, workflow } from "../../../engine/workflow-module.ts";
+import { code, generate, judge, workflow } from "../../../engine/workflow-module.ts";
 
 export default workflow({
   id: "1-3-4-establish-high-level-measures",
@@ -24,9 +24,6 @@ export default workflow({
     judge("monitor-performance-against-baselines-check-citations", { do: "Check that each record the words before cite supports the sentence that cites it, and send back as an open decision any sentence a cited record contradicts or does not hold.", judge: { questions: "packages/naive/src/engine/citation-check.questions.json", detector: "citation-check" }, writes: ["decisions/*"] }),
     judge("feed-decisions", { do: "Match each finding of this run to the open decision it bears on, and attach it as evidence where the match is sure.", judge: { questions: "packages/naive/src/engine/feed-decisions.questions.json", detector: "feed-decisions" }, writes: ["decisions/*"] }),
     generate("feed-decisions-write", { do: "Attach every reading to the goal, bet or decision it bears on, raise to the founder any driver that cannot be read from a record and any measure that no longer tells the venture anything, and recommend to the strategy lead which reading to put a source behind first.", writes: ["decisions/*"], raises: ["strategy-or-constitution", "set-priorities"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "every-measure-has-a-source", kind: "review", check: "Does every measure name the route it is read from and a baseline with its date, or stand named as a measure no record can supply yet?", reviewer: "strategy-lead" },
+    code("every-measure-has-a-source", { do: "Hold what this run wrote to strategy-lead's review: does every measure name the route it is read from and a baseline with its date, or stand named as a measure no record can supply yet? Unless the answer is yes, file an open decision for the founder that carries strategy-lead's recommendation.", writes: ["decisions/*"] }),
   ],
 });

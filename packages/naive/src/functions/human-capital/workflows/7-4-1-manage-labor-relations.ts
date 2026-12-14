@@ -5,7 +5,7 @@
 // no step carries a code body or a test yet, so each one goes to its engine as it did before. A rule a step's
 // sentence states in prose belongs in a body or a test here, written one step at a time.
 
-import { generate, judge, person, workflow } from "../../../engine/workflow-module.ts";
+import { code, generate, judge, person, workflow } from "../../../engine/workflow-module.ts";
 
 export default workflow({
   id: "7-4-1-manage-labor-relations",
@@ -25,9 +25,6 @@ export default workflow({
     judge("feed-decisions", { do: "Match each finding of this run to the open decision it bears on, and attach it as evidence where the match is sure.", judge: { questions: "packages/naive/src/engine/feed-decisions.questions.json", detector: "feed-decisions" }, skill: "manage-employee-relations", writes: ["decisions/*"] }),
     generate("feed-decisions-write", { do: "Open a decision for each obligation the venture is not meeting and each question counsel must answer, attach the citations as evidence, and tell the strategy lead which one carries the nearest date.", skill: "manage-employee-relations", writes: ["decisions/*"], raises: ["set-priorities"] }),
     judge("feed-decisions-write-check-citations", { do: "Check that each record the words before cite supports the sentence that cites it, and send back as an open decision any sentence a cited record contradicts or does not hold.", judge: { questions: "packages/naive/src/engine/citation-check.questions.json", detector: "citation-check" }, writes: ["decisions/*"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "obligations-cited-and-dated", kind: "review", check: "Does every labour obligation in this run cite the statute or authority and the date it was read, and is every question for counsel written out rather than answered?", reviewer: "strategy-lead" },
+    code("obligations-cited-and-dated", { do: "Hold what this run wrote to strategy-lead's review: does every labour obligation in this run cite the statute or authority and the date it was read, and is every question for counsel written out rather than answered? Unless the answer is yes, file an open decision for the founder that carries strategy-lead's recommendation.", writes: ["decisions/*"] }),
   ],
 });

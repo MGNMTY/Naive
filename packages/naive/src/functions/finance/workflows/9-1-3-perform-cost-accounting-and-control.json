@@ -116,19 +116,24 @@
       "raises": [
         "set-priorities"
       ]
-    }
-  ],
-  "done_criteria": [
-    {
-      "id": "records-valid",
-      "kind": "conformance",
-      "check": "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\""
     },
     {
       "id": "unit-cost-sourced",
-      "kind": "review",
-      "check": "Is the cost to serve one customer and to deliver each product traced to entries in the spend register, with every estimate marked as one?",
-      "reviewer": "finance-lead"
+      "do": "Hold what this run wrote to finance-lead's review: is the cost to serve one customer and to deliver each product traced to entries in the spend register, with every estimate marked as one? Unless the answer is yes, file an open decision for the founder that carries finance-lead's recommendation.",
+      "engine": "judge",
+      "judge": {
+        "questions": [
+          {
+            "id": "unit-cost-sourced",
+            "type": "Noul",
+            "criteria": "Is the cost to serve one customer and to deliver each product traced to entries in the spend register, with every estimate marked as one?"
+          }
+        ],
+        "detector": "step-criteria"
+      },
+      "writes": [
+        "decisions/*"
+      ]
     }
   ]
 }

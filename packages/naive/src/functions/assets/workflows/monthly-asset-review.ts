@@ -21,9 +21,6 @@ export default workflow({
     code("check-warranties-and-life", { do: "Flag assets whose warranty ends within 60 days or that have passed their useful life, and propose repair, replace or keep with the cost of each.", raises: ["spend-money"] }),
     person("record-disposals", { do: "For each item leaving the venture, prepare its disposal (method, wipe evidence for a data device, proceeds) and bring a data device's wipe to the founder before it happens.", writes: ["assets/register/[id]"], raises: ["irreversible-data-change"] }),
     generate("check-against-budget", { do: "Compare this month's equipment and rent spend with the budget's lines for those categories, and raise priorities to the finance lead when they run over.", raises: ["set-priorities"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "no-silent-dates", kind: "review", check: "Is every lease notice date in the next 90 days open as a decision for the founder, and is every item held by a departed person flagged?", reviewer: "finance-lead" },
+    code("no-silent-dates", { do: "Hold what this run wrote to finance-lead's review: is every lease notice date in the next 90 days open as a decision for the founder, and is every item held by a departed person flagged? Unless the answer is yes, file an open decision for the founder that carries finance-lead's recommendation.", writes: ["decisions/*"] }),
   ],
 });

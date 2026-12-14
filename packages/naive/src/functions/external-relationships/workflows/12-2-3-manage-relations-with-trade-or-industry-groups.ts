@@ -5,7 +5,7 @@
 // no step carries a code body or a test yet, so each one goes to its engine as it did before. A rule a step's
 // sentence states in prose belongs in a body or a test here, written one step at a time.
 
-import { consider, generate, judge, workflow } from "../../../engine/workflow-module.ts";
+import { code, consider, generate, judge, workflow } from "../../../engine/workflow-module.ts";
 
 export default workflow({
   id: "12-2-3-manage-relations-with-trade-or-industry-groups",
@@ -23,9 +23,6 @@ export default workflow({
     consider(generate("extend-or-change-the-relationships", { do: "For each membership whose renewal falls in the next ninety days, propose renew, change the tier or leave, with the fee and what it produced beside each option, and leave the choice to the founder.", skill: "manage-government-and-industry-relationships", activity: "12.2.3.3", writes: ["decisions/*"], raises: ["spend-money"] }), { why: "A renewal date is the only cheap moment to leave a group.", when: "A membership renews within ninety days." }),
     judge("feed-decisions", { do: "Match each finding of this run to the open decision it bears on, and attach it as evidence where the match is sure.", judge: { questions: "packages/naive/src/engine/feed-decisions.questions.json", detector: "feed-decisions" }, skill: "manage-government-and-industry-relationships", writes: ["decisions/*"] }),
     generate("feed-decisions-write", { do: "Name the open decision each membership bears on and add what it produced there as evidence, and propose to the strategy lead which group is worth the founder's hours this quarter.", skill: "manage-government-and-industry-relationships", writes: ["decisions/*"], raises: ["set-priorities"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "memberships-earn-their-keep", kind: "review", check: "Does every group the venture belongs to name what it cost and what it produced since joining, and does every renewal inside ninety days carry an option set the founder can decide?", reviewer: "strategy-lead" },
+    code("memberships-earn-their-keep", { do: "Hold what this run wrote to strategy-lead's review: does every group the venture belongs to name what it cost and what it produced since joining, and does every renewal inside ninety days carry an option set the founder can decide? Unless the answer is yes, file an open decision for the founder that carries strategy-lead's recommendation.", writes: ["decisions/*"] }),
   ],
 });

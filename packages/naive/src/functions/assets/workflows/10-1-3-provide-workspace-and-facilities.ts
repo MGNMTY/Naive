@@ -5,7 +5,7 @@
 // no step carries a code body or a test yet, so each one goes to its engine as it did before. A rule a step's
 // sentence states in prose belongs in a body or a test here, written one step at a time.
 
-import { generate, judge, person, workflow } from "../../../engine/workflow-module.ts";
+import { code, generate, judge, person, workflow } from "../../../engine/workflow-module.ts";
 
 export default workflow({
   id: "10-1-3-provide-workspace-and-facilities",
@@ -23,9 +23,6 @@ export default workflow({
     generate("change-fit-form-function", { do: "Record each change to a space the venture already uses (more desks, a quieter room, a different membership tier, a sublet of part of it) with what it adds or saves each month and what it changes in the lease record, and raise the cost or the downgrade to the founder before it is committed.", skill: "plan-and-acquire-assets", activity: "10.1.3.2", writes: ["assets/leases/[id]"], raises: ["spend-money", "cancel-or-downgrade"] }),
     judge("feed-decisions", { do: "Match each finding of this run to the open decision it bears on, and attach it as evidence where the match is sure.", judge: { questions: "packages/naive/src/engine/feed-decisions.questions.json", detector: "feed-decisions" }, writes: ["decisions/*"] }),
     person("feed-decisions-write", { do: "Name every workspace question the records now leave open (an insurance the lease requires and the venture does not hold, a notice date inside 90 days, a space the team has outgrown) and attach each one to the decision it belongs to, handing the insurance gap to risk and compliance as a handoff.", writes: ["decisions/*"], raises: ["legal-or-terms"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "every-space-is-a-record", kind: "review", check: "Does every place and membership the venture pays for have a live lease record with its notice days, its auto-renewal and whether a founder guarantees it, each cited to a clause of the signed document?", reviewer: "finance-lead" },
+    code("every-space-is-a-record", { do: "Hold what this run wrote to finance-lead's review: does every place and membership the venture pays for have a live lease record with its notice days, its auto-renewal and whether a founder guarantees it, each cited to a clause of the signed document? Unless the answer is yes, file an open decision for the founder that carries finance-lead's recommendation.", writes: ["decisions/*"] }),
   ],
 });

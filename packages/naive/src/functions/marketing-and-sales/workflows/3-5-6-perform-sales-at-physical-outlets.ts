@@ -23,9 +23,6 @@ export default workflow({
     generate("prepare-what-the-outlet-needs", { do: "Draft what the outlet needs to sell correctly, the price list, the words to use about the offering, the answers to the questions buyers keep asking and the receipt or form wording, and hand it to the founder to approve.", skill: "develop-and-manage-sales-plans", raises: ["public-commitment"] }),
     judge("feed-decisions", { do: "Match each finding of this run to the open decision it bears on, and attach it as evidence where the match is sure.", judge: { questions: "packages/naive/src/engine/feed-decisions.questions.json", detector: "feed-decisions" }, skill: "develop-and-manage-sales-plans", writes: ["decisions/*"] }),
     generate("feed-decisions-write", { do: "Add the outlet's takings and what buyers asked for to the decision or goal it bears on, and tell the growth lead whether the outlet earns the time it costs.", skill: "develop-and-manage-sales-plans", writes: ["decisions/*"], raises: ["set-priorities"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "outlet-sales-in-the-records", kind: "review", check: "Does every sale taken at an outlet since the last run exist as a record with its outlet and amount, reconciled with the money records?", reviewer: "growth-lead" },
+    judge("outlet-sales-in-the-records", { do: "Hold what this run wrote to growth-lead's review: does every sale taken at an outlet since the last run exist as a record with its outlet and amount, reconciled with the money records? Unless the answer is yes, file an open decision for the founder that carries growth-lead's recommendation.", judge: { questions: [{ id: "outlet-sales-in-the-records", type: "Noul", criteria: "Does every sale taken at an outlet since the last run exist as a record with its outlet and amount, reconciled with the money records?" }], detector: "step-criteria" }, writes: ["decisions/*"] }),
   ],
 });

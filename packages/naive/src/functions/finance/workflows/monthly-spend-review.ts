@@ -21,9 +21,6 @@ export default workflow({
     generate("propose-cuts", { do: "For each flagged item, propose cancel, downgrade or keep, with the saving and the evidence, as a decision for the founder.", raises: ["cancel-or-downgrade"] }),
     code("compare-to-budget", { do: "Compare this month's actual spend and revenue with the budget's lines by category, flag categories more than 10% over, and revise the budget's future lines from the facts, leaving past months as planned.", skill: "budget-and-runway", writes: ["finance/budget/[id]"] }),
     generate("update-summary", { do: "Rewrite the money summary with this month's burn and the runway projected from the revised budget, and raise priorities to the finance lead if runway fell under six months. Set source to records and as_of to the time you write it, and leave synced_at out, since it is only for a summary that came from a sync.", writes: ["purpose/money/summary"], raises: ["set-priorities"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "every-flag-decided-or-open", kind: "review", check: "Is every flagged spend item either kept with a reason or open as a decision for the founder?", reviewer: "finance-lead" },
+    judge("every-flag-decided-or-open", { do: "Hold what this run wrote to finance-lead's review: is every flagged spend item either kept with a reason or open as a decision for the founder? Unless the answer is yes, file an open decision for the founder that carries finance-lead's recommendation.", judge: { questions: [{ id: "every-flag-decided-or-open", type: "Noul", criteria: "Is every flagged spend item either kept with a reason or open as a decision for the founder?" }], detector: "step-criteria" }, writes: ["decisions/*"] }),
   ],
 });

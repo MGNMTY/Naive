@@ -26,9 +26,6 @@ export default workflow({
     generate("related-entries", { do: "Record each approved adjustment against the invoice it changes, reduce the expected receipt in the budget's revenue line by that amount, and note the reason and the approval on the entry.", skill: "perform-revenue-accounting", activity: "9.2.5.6", writes: ["finance/budget/[id]"] }),
     judge("feed-decisions", { do: "Match each finding of this run to the open decision it bears on, and attach it as evidence where the match is sure.", judge: { questions: "packages/naive/src/engine/feed-decisions.questions.json", detector: "feed-decisions" }, writes: ["decisions/*"] }),
     generate("feed-decisions-write", { do: "Raise every adjustment the rule does not cover as a decision for the founder, and attach the pattern of adjustments to the open decision about price, promise or delivery that it bears on.", writes: ["decisions/*"], raises: ["domain-fact"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "adjustments-within-policy", kind: "review", check: "Does every adjustment cite the promise it rests on and the founder's approval, and is the budget's revenue line corrected for each one?", reviewer: "finance-lead" },
+    judge("adjustments-within-policy", { do: "Hold what this run wrote to finance-lead's review: does every adjustment cite the promise it rests on and the founder's approval, and is the budget's revenue line corrected for each one? Unless the answer is yes, file an open decision for the founder that carries finance-lead's recommendation.", judge: { questions: [{ id: "adjustments-within-policy", type: "Noul", criteria: "Does every adjustment cite the promise it rests on and the founder's approval, and is the budget's revenue line corrected for each one?" }], detector: "step-criteria" }, writes: ["decisions/*"] }),
   ],
 });

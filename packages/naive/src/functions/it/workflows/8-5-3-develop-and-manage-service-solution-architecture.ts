@@ -5,7 +5,7 @@
 // no step carries a code body or a test yet, so each one goes to its engine as it did before. A rule a step's
 // sentence states in prose belongs in a body or a test here, written one step at a time.
 
-import { consider, generate, judge, workflow } from "../../../engine/workflow-module.ts";
+import { code, consider, generate, judge, workflow } from "../../../engine/workflow-module.ts";
 
 export default workflow({
   id: "8-5-3-develop-and-manage-service-solution-architecture",
@@ -28,9 +28,6 @@ export default workflow({
     consider(generate("architectural-exceptions", { do: "Record each departure the venture chooses to keep as an exception with its reason, its end date and what would have to be true to close it, and bring to the founder any exception that puts customer data, money or a commitment at risk.", skill: "develop-and-manage-services-solutions", activity: "8.5.3.8", writes: ["operations/handoff/[id]"], raises: ["security-loosening"] }), { why: "An exception with no end date is a permanent change pretending to be temporary.", when: "The conformance check found a departure the venture is not going to fix now." }),
     judge("feed-decisions", { do: "Match each finding of this run to the open decision it bears on, and attach it as evidence where the match is sure.", judge: { questions: "packages/naive/src/engine/feed-decisions.questions.json", detector: "feed-decisions" }, writes: ["decisions/*"] }),
     generate("feed-decisions-write", { do: "Add the architecture and each departure as evidence to the decision it bears on, and raise to the product lead the order in which the departures should be closed.", writes: ["decisions/*"], raises: ["set-priorities"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "design-answers-constraints", kind: "review", check: "Does the architecture name every part, every exchange between parts and the constraint each choice answers, and does every departure from it carry either a fix or an exception with an end date?", reviewer: "product-lead" },
+    code("design-answers-constraints", { do: "Hold what this run wrote to product-lead's review: does the architecture name every part, every exchange between parts and the constraint each choice answers, and does every departure from it carry either a fix or an exception with an end date? Unless the answer is yes, file an open decision for the founder that carries product-lead's recommendation.", writes: ["decisions/*"] }),
   ],
 });

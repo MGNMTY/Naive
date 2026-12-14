@@ -98,19 +98,24 @@
       "raises": [
         "set-priorities"
       ]
-    }
-  ],
-  "done_criteria": [
-    {
-      "id": "records-valid",
-      "kind": "conformance",
-      "check": "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\""
     },
     {
       "id": "every-box-a-record-or-a-hole",
-      "kind": "review",
-      "check": "Does every box of the assembled model point at a record with its evidence or stand reported as a hole with its owning function, and did the founder adopt the model rather than the agent?",
-      "reviewer": "strategy-lead"
+      "do": "Hold what this run wrote to strategy-lead's review: does every box of the assembled model point at a record with its evidence or stand reported as a hole with its owning function, and did the founder adopt the model rather than the agent? Unless the answer is yes, file an open decision for the founder that carries strategy-lead's recommendation.",
+      "engine": "judge",
+      "judge": {
+        "questions": [
+          {
+            "id": "every-box-a-record-or-a-hole",
+            "type": "Noul",
+            "criteria": "Does every box of the assembled model point at a record with its evidence or stand reported as a hole with its owning function, and did the founder adopt the model rather than the agent?"
+          }
+        ],
+        "detector": "step-criteria"
+      },
+      "writes": [
+        "decisions/*"
+      ]
     }
   ]
 }

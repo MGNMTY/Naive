@@ -5,7 +5,7 @@
 // no step carries a code body or a test yet, so each one goes to its engine as it did before. A rule a step's
 // sentence states in prose belongs in a body or a test here, written one step at a time.
 
-import { consider, generate, judge, person, workflow } from "../../../engine/workflow-module.ts";
+import { code, consider, generate, judge, person, workflow } from "../../../engine/workflow-module.ts";
 
 export default workflow({
   id: "7-6-2-manage-separation",
@@ -24,9 +24,6 @@ export default workflow({
     consider(generate("implement-outplacement", { do: "List what the venture can honestly do to help someone leaving find other work, with its cost and its limit, and leave every reference, introduction and public word to the founder.", skill: "redeploy-and-retire-employees", activity: "7.6.2.4", raises: ["spend-money"] }), { why: "Outplacement costs money the venture may not have, and a reference is the founder's word to give.", when: "The venture is ending someone's engagement and the founder asks what it can offer." }),
     judge("feed-decisions", { do: "Match each finding of this run to the open decision it bears on, and attach it as evidence where the match is sure.", judge: { questions: "packages/naive/src/engine/feed-decisions.questions.json", detector: "feed-decisions" }, skill: "redeploy-and-retire-employees", writes: ["decisions/*"] }),
     generate("feed-decisions-write", { do: "Open a decision for the final pay, the notice and any obligation that survives, record each closed access against the separation, and tell the strategy lead what work the departure leaves unowned.", skill: "redeploy-and-retire-employees", writes: ["decisions/*"], raises: ["set-priorities", "spend-money"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "access-closed-and-obligations-named", kind: "review", check: "Does every separation in this run show each access closed with its date, the final pay settled, and the obligations that survive written down?", reviewer: "strategy-lead" },
+    code("access-closed-and-obligations-named", { do: "Hold what this run wrote to strategy-lead's review: does every separation in this run show each access closed with its date, the final pay settled, and the obligations that survive written down? Unless the answer is yes, file an open decision for the founder that carries strategy-lead's recommendation.", writes: ["decisions/*"] }),
   ],
 });

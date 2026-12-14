@@ -56,9 +56,6 @@ export default workflow({
     judge("screen-leads", { do: "Screen each new lead with no first response: is it a prospective buyer, and does it ask for an answer right away.", judge: { questions: "packages/naive/src/engine/lead-screen.questions.json", detector: "lead-screen" } }),
     generate("answer-leads", { do: "For each new lead with no first response that the screen did not screen out, write the opportunity and draft the reply for the founder to send.", skill: "pipeline-review", writes: ["sales/opportunities/[id]"], raises: ["public-commitment"] }),
     generate("propose-change", { do: "When responses fall short of the goal's pace, propose to the growth lead one change to the message or the channel for tomorrow.", raises: ["set-priorities"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "every-lead-answered", kind: "review", check: "Does every lead that came in during the campaign have an opportunity and a reply sent or drafted?", reviewer: "growth-lead" },
+    judge("every-lead-answered", { do: "Hold what this run wrote to growth-lead's review: does every lead that came in during the campaign have an opportunity and a reply sent or drafted? Unless the answer is yes, file an open decision for the founder that carries growth-lead's recommendation.", judge: { questions: [{ id: "every-lead-answered", type: "Noul", criteria: "Does every lead that came in during the campaign have an opportunity and a reply sent or drafted?" }], detector: "step-criteria" }, writes: ["decisions/*"] }),
   ],
 });

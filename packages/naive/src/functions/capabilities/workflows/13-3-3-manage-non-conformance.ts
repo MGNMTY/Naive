@@ -5,7 +5,7 @@
 // no step carries a code body or a test yet, so each one goes to its engine as it did before. A rule a step's
 // sentence states in prose belongs in a body or a test here, written one step at a time.
 
-import { generate, judge, person, workflow } from "../../../engine/workflow-module.ts";
+import { code, generate, judge, person, workflow } from "../../../engine/workflow-module.ts";
 
 export default workflow({
   id: "13-3-3-manage-non-conformance",
@@ -25,9 +25,6 @@ export default workflow({
     generate("close-non-conformance", { do: "Close the postmortem only when every action is done or dropped with a reason, after a person has reviewed it, and record the lessons another process can reuse.", skill: "manage-enterprise-quality", activity: "13.3.3.5", writes: ["capabilities/postmortems/[id]"] }),
     judge("feed-decisions", { do: "Match each finding of this run to the open decision it bears on, and attach it as evidence where the match is sure.", judge: { questions: "packages/naive/src/engine/feed-decisions.questions.json", detector: "feed-decisions" }, writes: ["decisions/*"] }),
     generate("feed-decisions-write", { do: "Record the postmortem as evidence on the handoff that failed, and raise to the strategy lead which preventive action to do first when several are open.", writes: ["decisions/*"], raises: ["set-priorities"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "blameless-and-owned", kind: "review", check: "Is every contributing cause a condition of the process or system rather than a person, and does every action name one owner and a due date?", reviewer: "strategy-lead" },
+    code("blameless-and-owned", { do: "Hold what this run wrote to strategy-lead's review: is every contributing cause a condition of the process or system rather than a person, and does every action name one owner and a due date? Unless the answer is yes, file an open decision for the founder that carries strategy-lead's recommendation.", writes: ["decisions/*"] }),
   ],
 });

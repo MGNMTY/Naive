@@ -84,19 +84,24 @@
       "raises": [
         "set-priorities"
       ]
-    }
-  ],
-  "done_criteria": [
-    {
-      "id": "records-valid",
-      "kind": "conformance",
-      "check": "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\""
     },
     {
       "id": "every-line-serves-a-goal",
-      "kind": "review",
-      "check": "Does every line of the asset purchase plan name the goal it serves, its cost and the month it is needed, and is actual spend reported against each line from the spend register rather than from memory?",
-      "reviewer": "finance-lead"
+      "do": "Hold what this run wrote to finance-lead's review: does every line of the asset purchase plan name the goal it serves, its cost and the month it is needed, and is actual spend reported against each line from the spend register rather than from memory? Unless the answer is yes, file an open decision for the founder that carries finance-lead's recommendation.",
+      "engine": "judge",
+      "judge": {
+        "questions": [
+          {
+            "id": "every-line-serves-a-goal",
+            "type": "Noul",
+            "criteria": "Does every line of the asset purchase plan name the goal it serves, its cost and the month it is needed, and is actual spend reported against each line from the spend register rather than from memory?"
+          }
+        ],
+        "detector": "step-criteria"
+      },
+      "writes": [
+        "decisions/*"
+      ]
     }
   ]
 }

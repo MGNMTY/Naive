@@ -24,9 +24,6 @@ export default workflow({
     person("ask-to-send", { do: "Raise the decision for the founder to approve and send the report, and set its status to sent only after the founder has sent it, with the date.", skill: "manage-relations-with-board-of-directors", writes: ["decisions/*", "investor-relations/updates/[id]"], raises: ["public-commitment"] }),
     judge("feed-decisions", { do: "Match each finding of this run to the open decision it bears on, and attach it as evidence where the match is sure.", judge: { questions: "packages/naive/src/engine/feed-decisions.questions.json", detector: "feed-decisions" }, skill: "manage-relations-with-board-of-directors", writes: ["decisions/*"] }),
     generate("feed-decisions-write", { do: "Name the open decision each figure that moved against plan bears on and add it there as evidence, and propose to the strategy lead what the next report should add or drop.", skill: "manage-relations-with-board-of-directors", writes: ["decisions/*"], raises: ["set-priorities"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "figures-sourced-and-stable", kind: "review", check: "Does every figure in the board report name the record it came from and keep last period's definition, and is the report still a draft or approved by the founder?", reviewer: "strategy-lead" },
+    judge("figures-sourced-and-stable", { do: "Hold what this run wrote to strategy-lead's review: does every figure in the board report name the record it came from and keep last period's definition, and is the report still a draft or approved by the founder? Unless the answer is yes, file an open decision for the founder that carries strategy-lead's recommendation.", judge: { questions: [{ id: "figures-sourced-and-stable", type: "Noul", criteria: "Does every figure in the board report name the record it came from and keep last period's definition, and is the report still a draft or approved by the founder?" }], detector: "step-criteria" }, writes: ["decisions/*"] }),
   ],
 });

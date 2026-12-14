@@ -76,19 +76,24 @@
       "raises": [
         "set-priorities"
       ]
-    }
-  ],
-  "done_criteria": [
-    {
-      "id": "records-valid",
-      "kind": "conformance",
-      "check": "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\""
     },
     {
       "id": "single-sources-named",
-      "kind": "review",
-      "check": "Is every bottleneck or strategic item with a single source named in the summary with a proposed response?",
-      "reviewer": "product-lead"
+      "do": "Hold what this run wrote to product-lead's review: is every bottleneck or strategic item with a single source named in the summary with a proposed response? Unless the answer is yes, file an open decision for the founder that carries product-lead's recommendation.",
+      "engine": "judge",
+      "judge": {
+        "questions": [
+          {
+            "id": "single-sources-named",
+            "type": "Noul",
+            "criteria": "Is every bottleneck or strategic item with a single source named in the summary with a proposed response?"
+          }
+        ],
+        "detector": "step-criteria"
+      },
+      "writes": [
+        "decisions/*"
+      ]
     }
   ]
 }

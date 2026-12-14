@@ -27,9 +27,6 @@ export default workflow({
     code("variance", { do: "Compare the period's actual spend and revenue with the budget and the last forecast line by line, list every category more than 10% off with the amount and the cause, and revise the future lines from the facts while leaving past months as they were planned.", skill: "perform-planning-and-management-accounting", activity: "9.1.2.5", writes: ["finance/budget/[id]"] }),
     judge("feed-decisions", { do: "Match each finding of this run to the open decision it bears on, and attach it as evidence where the match is sure.", judge: { questions: "packages/naive/src/engine/feed-decisions.questions.json", detector: "feed-decisions" }, writes: ["decisions/*"] }),
     generate("feed-decisions-write", { do: "Name the open decision each variance or funding gap bears on and add it there as evidence, and raise to the finance lead which lines to cut first when the forecast puts runway under six months.", writes: ["decisions/*"], raises: ["set-priorities"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "every-line-cited", kind: "review", check: "Does every budget line cite a record or carry an assumption with what would show it wrong, and is every category more than 10% off its line explained or open as a decision?", reviewer: "finance-lead" },
+    code("every-line-cited", { do: "Hold what this run wrote to finance-lead's review: does every budget line cite a record or carry an assumption with what would show it wrong, and is every category more than 10% off its line explained or open as a decision? Unless the answer is yes, file an open decision for the founder that carries finance-lead's recommendation.", writes: ["decisions/*"] }),
   ],
 });

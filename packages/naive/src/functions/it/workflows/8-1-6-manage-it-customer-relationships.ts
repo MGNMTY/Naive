@@ -25,9 +25,6 @@ export default workflow({
     generate("manage-it-requirements", { do: "Keep one list on the handoff of every request IT has received with who asked, what for, its state (open, in progress, done, refused with the reason) and the decision it waits on, and close nothing silently.", skill: "develop-and-manage-it-customer-relationships", activity: "8.1.6.5" }),
     judge("feed-decisions", { do: "Match each finding of this run to the open decision it bears on, and attach it as evidence where the match is sure.", judge: { questions: "packages/naive/src/engine/feed-decisions.questions.json", detector: "feed-decisions" }, skill: "develop-and-manage-it-customer-relationships", writes: ["decisions/*"] }),
     generate("feed-decisions-write", { do: "Add each unanswered request and each system the records lack to the decision it bears on as evidence, and propose to the product lead the order in which to answer them.", skill: "develop-and-manage-it-customer-relationships", writes: ["decisions/*"], raises: ["set-priorities", "security-loosening", "domain-fact"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "requests-tracked", kind: "review", check: "Does every request IT has received have a state and either an answer or the decision it waits on, and does every system a function works in have a connection record?", reviewer: "product-lead" },
+    judge("requests-tracked", { do: "Hold what this run wrote to product-lead's review: does every request IT has received have a state and either an answer or the decision it waits on, and does every system a function works in have a connection record? Unless the answer is yes, file an open decision for the founder that carries product-lead's recommendation.", judge: { questions: [{ id: "requests-tracked", type: "Noul", criteria: "Does every request IT has received have a state and either an answer or the decision it waits on, and does every system a function works in have a connection record?" }], detector: "step-criteria" }, writes: ["decisions/*"] }),
   ],
 });

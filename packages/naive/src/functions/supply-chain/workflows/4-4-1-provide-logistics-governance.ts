@@ -29,9 +29,6 @@ export default workflow({
     generate("define-reverse-logistics-strategy", { do: "Write what happens when a customer sends something back, who pays the return freight, where it goes, how fast it is judged and whether it can be resold, refurbished or only scrapped, and state the cost per return that follows.", skill: "manage-logistics-and-warehousing", activity: "4.4.1.7" }),
     judge("feed-decisions", { do: "Match each finding of this run to the open decision it bears on, and attach it as evidence where the match is sure.", judge: { questions: "packages/naive/src/engine/feed-decisions.questions.json", detector: "feed-decisions" }, writes: ["decisions/*"] }),
     generate("feed-decisions-write", { do: "Add a decision for each logistics choice the founder must make, which network to run, which carrier to use, what to promise publicly and who pays for returns, each with its cost per order and its delivery time, and hand the order of that work to the product lead.", writes: ["decisions/*"], raises: ["set-priorities", "public-commitment"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "promise-costed-and-approved", kind: "review", check: "Does the written delivery promise carry the cost per order of keeping it, and was every word meant for customers approved by a person?", reviewer: "product-lead" },
+    judge("promise-costed-and-approved", { do: "Hold what this run wrote to product-lead's review: does the written delivery promise carry the cost per order of keeping it, and was every word meant for customers approved by a person? Unless the answer is yes, file an open decision for the founder that carries product-lead's recommendation.", judge: { questions: [{ id: "promise-costed-and-approved", type: "Noul", criteria: "Does the written delivery promise carry the cost per order of keeping it, and was every word meant for customers approved by a person?" }], detector: "step-criteria" }, writes: ["decisions/*"] }),
   ],
 });

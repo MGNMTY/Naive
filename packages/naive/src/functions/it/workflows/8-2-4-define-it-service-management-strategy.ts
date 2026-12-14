@@ -27,9 +27,6 @@ export default workflow({
     generate("monitor-and-report-it-performance", { do: "Write the one short report that says how IT did against those two or three things, with each number traced to the record it came from, and name where a number does not exist yet.", skill: "develop-and-manage-it-business-strategy", activity: "8.2.4.7" }),
     judge("feed-decisions", { do: "Match each finding of this run to the open decision it bears on, and attach it as evidence where the match is sure.", judge: { questions: "packages/naive/src/engine/feed-decisions.questions.json", detector: "feed-decisions" }, skill: "develop-and-manage-it-business-strategy", writes: ["decisions/*"] }),
     person("feed-decisions-write", { do: "Record the kept practices and the catalog as evidence on the decision they settle, and raise for the product lead which practice to make real first and for the founder anything that would cost money or need new terms.", skill: "develop-and-manage-it-business-strategy", writes: ["decisions/*"], raises: ["set-priorities", "new-dependency-free", "spend-money", "legal-or-terms"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "practices-runnable", kind: "review", check: "Does every kept practice name the record or route it runs in and the workflow step that performs it, and does the catalog list only services that exist today?", reviewer: "product-lead" },
+    judge("practices-runnable", { do: "Hold what this run wrote to product-lead's review: does every kept practice name the record or route it runs in and the workflow step that performs it, and does the catalog list only services that exist today? Unless the answer is yes, file an open decision for the founder that carries product-lead's recommendation.", judge: { questions: [{ id: "practices-runnable", type: "Noul", criteria: "Does every kept practice name the record or route it runs in and the workflow step that performs it, and does the catalog list only services that exist today?" }], detector: "step-criteria" }, writes: ["decisions/*"] }),
   ],
 });

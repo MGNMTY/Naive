@@ -49,19 +49,24 @@
       "raises": [
         "public-commitment"
       ]
-    }
-  ],
-  "done_criteria": [
-    {
-      "id": "records-valid",
-      "kind": "conformance",
-      "check": "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\""
     },
     {
       "id": "same-metrics-cited",
-      "kind": "review",
-      "check": "Does the update report the same metrics as last month, each citing its source, with no more than three specific asks?",
-      "reviewer": "strategy-lead"
+      "do": "Hold what this run wrote to strategy-lead's review: does the update report the same metrics as last month, each citing its source, with no more than three specific asks? Unless the answer is yes, file an open decision for the founder that carries strategy-lead's recommendation.",
+      "engine": "judge",
+      "judge": {
+        "questions": [
+          {
+            "id": "same-metrics-cited",
+            "type": "Noul",
+            "criteria": "Does the update report the same metrics as last month, each citing its source, with no more than three specific asks?"
+          }
+        ],
+        "detector": "step-criteria"
+      },
+      "writes": [
+        "decisions/*"
+      ]
     }
   ]
 }

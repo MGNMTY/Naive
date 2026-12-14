@@ -23,9 +23,6 @@ export default workflow({
     generate("name-the-gap", { do: "Name each part that is missing, at its limit or held by a single supplier, with what it would cost, how long it takes to put in place and the week it is first needed, and bring any purchase or commitment to the founder as a decision.", skill: "manage-and-operate-service-delivery-system", writes: ["operations/handoff/[id]"], raises: ["spend-money"] }),
     judge("feed-decisions", { do: "Match each finding of this run to the open decision it bears on, and attach it as evidence where the match is sure.", judge: { questions: "packages/naive/src/engine/feed-decisions.questions.json", detector: "feed-decisions" }, writes: ["decisions/*"] }),
     generate("feed-decisions-write", { do: "Add the gaps to the decisions they bear on as evidence, and recommend to the product lead which part to put in place first and which load to refuse instead.", writes: ["decisions/*"], raises: ["set-priorities"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "every-part-named-and-sized", kind: "review", check: "Is every part each live offer's delivery depends on listed with its owner, and does each gap name its cost and the week it is first needed?", reviewer: "product-lead" },
+    judge("every-part-named-and-sized", { do: "Hold what this run wrote to product-lead's review: is every part each live offer's delivery depends on listed with its owner, and does each gap name its cost and the week it is first needed? Unless the answer is yes, file an open decision for the founder that carries product-lead's recommendation.", judge: { questions: [{ id: "every-part-named-and-sized", type: "Noul", criteria: "Is every part each live offer's delivery depends on listed with its owner, and does each gap name its cost and the week it is first needed?" }], detector: "step-criteria" }, writes: ["decisions/*"] }),
   ],
 });

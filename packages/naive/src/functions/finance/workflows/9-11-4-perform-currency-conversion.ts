@@ -24,9 +24,6 @@ export default workflow({
     consider(generate("record-the-cost", { do: "Record the conversion cost, the fee plus the distance from the mid-market rate, in the spend register as its own line, so the venture can see what moving money between currencies costs it.", skill: "perform-global-trade-services", writes: ["finance/spend/[id]"] }), { why: "A conversion cost nobody records is a cost the venture never sees in its spend.", when: "A conversion carried a fee or a spread the records do not yet show." }),
     judge("feed-decisions", { do: "Match each finding of this run to the open decision it bears on, and attach it as evidence where the match is sure.", judge: { questions: "packages/naive/src/engine/feed-decisions.questions.json", detector: "feed-decisions" }, writes: ["decisions/*"] }),
     generate("feed-decisions-write", { do: "Bring the founder the cheaper route where one exists, with what it would have saved on the period's conversions, since moving to another provider or account is theirs to decide.", writes: ["decisions/*"], raises: ["cancel-or-downgrade", "move-payment-method", "set-priorities"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "effective-rate-recorded", kind: "review", check: "Does every conversion carry the rate quoted, the fees and the effective rate once they are counted, taken from the statement?", reviewer: "finance-lead" },
+    judge("effective-rate-recorded", { do: "Hold what this run wrote to finance-lead's review: does every conversion carry the rate quoted, the fees and the effective rate once they are counted, taken from the statement? Unless the answer is yes, file an open decision for the founder that carries finance-lead's recommendation.", judge: { questions: [{ id: "effective-rate-recorded", type: "Noul", criteria: "Does every conversion carry the rate quoted, the fees and the effective rate once they are counted, taken from the statement?" }], detector: "step-criteria" }, writes: ["decisions/*"] }),
   ],
 });

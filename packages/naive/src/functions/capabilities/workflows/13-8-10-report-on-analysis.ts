@@ -5,7 +5,7 @@
 // no step carries a code body or a test yet, so each one goes to its engine as it did before. A rule a step's
 // sentence states in prose belongs in a body or a test here, written one step at a time.
 
-import { generate, judge, workflow } from "../../../engine/workflow-module.ts";
+import { code, generate, judge, workflow } from "../../../engine/workflow-module.ts";
 
 export default workflow({
   id: "13-8-10-report-on-analysis",
@@ -23,9 +23,6 @@ export default workflow({
     generate("attach-it-to-the-decision", { do: "Record the report as evidence on the open decision it was run for, and when it settles the question say so in the decision rather than only in the report.", skill: "develop-manage-and-deliver-analytics", writes: ["decisions/*"], raises: ["domain-fact"] }),
     judge("feed-decisions", { do: "Match each finding of this run to the open decision it bears on, and attach it as evidence where the match is sure.", judge: { questions: "packages/naive/src/engine/feed-decisions.questions.json", detector: "feed-decisions" }, writes: ["decisions/*"] }),
     generate("feed-decisions-write", { do: "Raise to the strategy lead what the answer implies for what to do next, leaving the decision itself to the person who holds it.", writes: ["decisions/*"], raises: ["set-priorities"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "answer-and-limits-together", kind: "review", check: "Does the report answer the question asked in its first sentence, with the counts and limits beside the answer, and is it attached to the decision it serves?", reviewer: "strategy-lead" },
+    code("answer-and-limits-together", { do: "Hold what this run wrote to strategy-lead's review: does the report answer the question asked in its first sentence, with the counts and limits beside the answer, and is it attached to the decision it serves? Unless the answer is yes, file an open decision for the founder that carries strategy-lead's recommendation.", writes: ["decisions/*"] }),
   ],
 });

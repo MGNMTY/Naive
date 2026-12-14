@@ -23,9 +23,6 @@ export default workflow({
     generate("propose-targets", { do: "Propose a first response and a resolution target per segment with what meeting it would cost in the founder's hours, and raise it for the founder, because a target told to customers is a promise.", skill: "develop-customer-service-strategy", writes: ["support/policy"], raises: ["public-commitment"] }),
     judge("feed-decisions", { do: "Match each finding of this run to the open decision it bears on, and attach it as evidence where the match is sure.", judge: { questions: "packages/naive/src/engine/feed-decisions.questions.json", detector: "feed-decisions" }, writes: ["decisions/*"] }),
     generate("feed-decisions-write", { do: "Record the proposed targets next to what the cases show today, name the decision they bear on, and recommend to the growth lead which segment's target to meet first.", writes: ["decisions/*"], raises: ["set-priorities"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "targets-per-segment", kind: "review", check: "Does every segment have a target in the policy, and is each target reported next to what the closed cases show the venture achieves today?", reviewer: "growth-lead" },
+    judge("targets-per-segment", { do: "Hold what this run wrote to growth-lead's review: does every segment have a target in the policy, and is each target reported next to what the closed cases show the venture achieves today? Unless the answer is yes, file an open decision for the founder that carries growth-lead's recommendation.", judge: { questions: [{ id: "targets-per-segment", type: "Noul", criteria: "Does every segment have a target in the policy, and is each target reported next to what the closed cases show the venture achieves today?" }], detector: "step-criteria" }, writes: ["decisions/*"] }),
   ],
 });

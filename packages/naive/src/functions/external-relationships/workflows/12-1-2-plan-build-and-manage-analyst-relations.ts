@@ -5,7 +5,7 @@
 // no step carries a code body or a test yet, so each one goes to its engine as it did before. A rule a step's
 // sentence states in prose belongs in a body or a test here, written one step at a time.
 
-import { consider, generate, judge, person, workflow } from "../../../engine/workflow-module.ts";
+import { code, consider, generate, judge, person, workflow } from "../../../engine/workflow-module.ts";
 
 export default workflow({
   id: "12-1-2-plan-build-and-manage-analyst-relations",
@@ -23,9 +23,6 @@ export default workflow({
     consider(generate("track-what-they-publish", { do: "Each time one of them publishes about the category, record what it says about the venture and its rivals with the date read, and name every claim about the venture that is wrong together with the record that corrects it.", skill: "build-investor-relationships", writes: ["operations/handoff/[id]"] }), { why: "A wrong claim in print is cheapest to correct in the week it appears.", when: "An analyst or publication has written about the venture or its category since the last run." }),
     judge("feed-decisions", { do: "Match each finding of this run to the open decision it bears on, and attach it as evidence where the match is sure.", judge: { questions: "packages/naive/src/engine/feed-decisions.questions.json", detector: "feed-decisions" }, skill: "build-investor-relationships", writes: ["decisions/*"] }),
     generate("feed-decisions-write", { do: "Name the open decision each piece of coverage bears on and add it there as evidence, and propose to the strategy lead whether briefing an analyst is worth the founder's hours this quarter.", skill: "build-investor-relationships", writes: ["decisions/*"], raises: ["set-priorities"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "coverage-dated", kind: "review", check: "Does every analyst in the list name the last thing they published and the date it was read, and is every briefing still a draft or approved by the founder?", reviewer: "strategy-lead" },
+    code("coverage-dated", { do: "Hold what this run wrote to strategy-lead's review: does every analyst in the list name the last thing they published and the date it was read, and is every briefing still a draft or approved by the founder? Unless the answer is yes, file an open decision for the founder that carries strategy-lead's recommendation.", writes: ["decisions/*"] }),
   ],
 });

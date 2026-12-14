@@ -77,19 +77,14 @@
         "domain-fact",
         "set-priorities"
       ]
-    }
-  ],
-  "done_criteria": [
-    {
-      "id": "records-valid",
-      "kind": "conformance",
-      "check": "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\""
     },
     {
       "id": "rates-sourced",
-      "kind": "review",
-      "check": "Does every rate carry its source and the date and time it was read, and is the rate used for each purpose the one the policy names?",
-      "reviewer": "finance-lead"
+      "do": "Hold what this run wrote to finance-lead's review: does every rate carry its source and the date and time it was read, and is the rate used for each purpose the one the policy names? Unless the answer is yes, file an open decision for the founder that carries finance-lead's recommendation.",
+      "engine": "code",
+      "writes": [
+        "decisions/*"
+      ]
     }
   ]
 }

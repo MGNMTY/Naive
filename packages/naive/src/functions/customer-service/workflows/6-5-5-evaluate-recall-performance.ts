@@ -23,9 +23,6 @@ export default workflow({
     generate("name-the-change", { do: "Name the one change in how the venture records, reaches or supports its customers that would most shorten the next recall, with the number from this one that justifies it.", skill: "evaluate-customer-service-operations-and-customer", raises: ["set-priorities"] }),
     judge("feed-decisions", { do: "Match each finding of this run to the open decision it bears on, and attach it as evidence where the match is sure.", judge: { questions: "packages/naive/src/engine/feed-decisions.questions.json", detector: "feed-decisions" }, writes: ["decisions/*"] }),
     generate("feed-decisions-write", { do: "Record the recall's result against its aim, name the decision the proposed change bears on, and leave the numbers and their sources as evidence on the handoff.", writes: ["decisions/*"], raises: ["set-priorities"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "recall-evaluated", kind: "review", check: "Is every recall number compared with the recall's aim and its source cited, and is one change proposed with a number behind it?", reviewer: "growth-lead" },
+    judge("recall-evaluated", { do: "Hold what this run wrote to growth-lead's review: is every recall number compared with the recall's aim and its source cited, and is one change proposed with a number behind it? Unless the answer is yes, file an open decision for the founder that carries growth-lead's recommendation.", judge: { questions: [{ id: "recall-evaluated", type: "Noul", criteria: "Is every recall number compared with the recall's aim and its source cited, and is one change proposed with a number behind it?" }], detector: "step-criteria" }, writes: ["decisions/*"] }),
   ],
 });

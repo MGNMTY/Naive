@@ -24,9 +24,6 @@ export default workflow({
     judge("keep-it-unidentifying", { do: "Check before reporting that no group is small enough to point at one person, and merge or withhold any that is.", judge: { questions: [{ id: "meets", type: "Noul", criteria: "Check before reporting that no group is small enough to point at one person, and merge or withhold any that is." }], detector: "step-criteria" }, skill: "manage-employee-information-and-analytics" }),
     judge("feed-decisions", { do: "Match each finding of this run to the open decision it bears on, and attach it as evidence where the match is sure.", judge: { questions: "packages/naive/src/engine/feed-decisions.questions.json", detector: "feed-decisions" }, skill: "manage-employee-information-and-analytics", writes: ["decisions/*"] }),
     generate("feed-decisions-write", { do: "Open a decision for each group the venture should act on, add the counts as evidence to the decision they bear on, and tell the strategy lead which group has grown most since the last run.", skill: "manage-employee-information-and-analytics", writes: ["decisions/*"], raises: ["set-priorities"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "entries-in-one-shape", kind: "review", check: "Is every entry in the defined shape with the text as it was given, and is no reported group small enough to identify one person?", reviewer: "strategy-lead" },
+    judge("entries-in-one-shape", { do: "Hold what this run wrote to strategy-lead's review: is every entry in the defined shape with the text as it was given, and is no reported group small enough to identify one person? Unless the answer is yes, file an open decision for the founder that carries strategy-lead's recommendation.", judge: { questions: [{ id: "entries-in-one-shape", type: "Noul", criteria: "Is every entry in the defined shape with the text as it was given, and is no reported group small enough to identify one person?" }], detector: "step-criteria" }, writes: ["decisions/*"] }),
   ],
 });

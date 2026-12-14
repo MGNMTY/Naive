@@ -24,9 +24,6 @@ export default workflow({
     generate("perform-process-governance", { do: "Run the review the governance approach names: compare each active process record with its last ten handoffs, list the records whose steps, owner or measures have drifted from what the work now does, and open one handoff per record for its owner to correct it.", skill: "manage-business-processes", activity: "13.1.1.4", writes: ["operations/handoff/[id]"] }),
     judge("feed-decisions", { do: "Match each finding of this run to the open decision it bears on, and attach it as evidence where the match is sure.", judge: { questions: "packages/naive/src/engine/feed-decisions.questions.json", detector: "feed-decisions" }, writes: ["decisions/*"] }),
     generate("feed-decisions-write", { do: "Record the review's findings as evidence on the handoff, and raise to the strategy lead which drifted process to correct first, with what each one costs the venture in waiting time.", writes: ["decisions/*"], raises: ["set-priorities"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "one-owner-and-one-rule", kind: "review", check: "Does the catalog have one written rule for changing a process record, and does every active process record name exactly one owner the founder confirmed?", reviewer: "strategy-lead" },
+    judge("one-owner-and-one-rule", { do: "Hold what this run wrote to strategy-lead's review: does the catalog have one written rule for changing a process record, and does every active process record name exactly one owner the founder confirmed? Unless the answer is yes, file an open decision for the founder that carries strategy-lead's recommendation.", judge: { questions: [{ id: "one-owner-and-one-rule", type: "Noul", criteria: "Does the catalog have one written rule for changing a process record, and does every active process record name exactly one owner the founder confirmed?" }], detector: "step-criteria" }, writes: ["decisions/*"] }),
   ],
 });

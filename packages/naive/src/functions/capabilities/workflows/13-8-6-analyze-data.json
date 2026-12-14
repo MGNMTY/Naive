@@ -83,19 +83,14 @@
       "raises": [
         "contradicts-ledger"
       ]
-    }
-  ],
-  "done_criteria": [
-    {
-      "id": "records-valid",
-      "kind": "conformance",
-      "check": "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\""
     },
     {
       "id": "method-before-result",
-      "kind": "review",
-      "check": "Was each test's method recorded before its result, is every figure shown with its count, and is every unsettled hypothesis reported as unsettled?",
-      "reviewer": "strategy-lead"
+      "do": "Hold what this run wrote to strategy-lead's review: was each test's method recorded before its result, is every figure shown with its count, and is every unsettled hypothesis reported as unsettled? Unless the answer is yes, file an open decision for the founder that carries strategy-lead's recommendation.",
+      "engine": "code",
+      "writes": [
+        "decisions/*"
+      ]
     }
   ]
 }

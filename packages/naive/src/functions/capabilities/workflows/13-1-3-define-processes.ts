@@ -25,9 +25,6 @@ export default workflow({
     generate("publish-processes", { do: "Move the record from draft to active once its owner has read it, and open a handoff to the owner naming the first run that will be measured against it.", skill: "manage-business-processes", activity: "13.1.3.5", writes: ["capabilities/processes/[id]", "operations/handoff/[id]"] }),
     judge("feed-decisions", { do: "Match each finding of this run to the open decision it bears on, and attach it as evidence where the match is sure.", judge: { questions: "packages/naive/src/engine/feed-decisions.questions.json", detector: "feed-decisions" }, writes: ["decisions/*"] }),
     generate("feed-decisions-write", { do: "Record the new procedure on the handoff as evidence with the runs it was written from, and raise any step whose rewording would change what another function must deliver.", writes: ["decisions/*"], raises: ["implementation-detail"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "followable-and-controlled", kind: "review", check: "Could a person who has never done this work run it from the record's steps alone, and is every step where a run is checked before it goes on marked as a control point?", reviewer: "strategy-lead" },
+    judge("followable-and-controlled", { do: "Hold what this run wrote to strategy-lead's review: could a person who has never done this work run it from the record's steps alone, and is every step where a run is checked before it goes on marked as a control point? Unless the answer is yes, file an open decision for the founder that carries strategy-lead's recommendation.", judge: { questions: [{ id: "followable-and-controlled", type: "Noul", criteria: "Could a person who has never done this work run it from the record's steps alone, and is every step where a run is checked before it goes on marked as a control point?" }], detector: "step-criteria" }, writes: ["decisions/*"] }),
   ],
 });

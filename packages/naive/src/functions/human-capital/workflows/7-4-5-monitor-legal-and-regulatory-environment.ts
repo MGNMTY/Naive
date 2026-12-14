@@ -24,9 +24,6 @@ export default workflow({
     person("say-what-each-change-requires", { do: "For each recorded change, write in one sentence what the venture must now do, by when and at what cost, and mark the ones where only counsel can say whether it applies.", skill: "manage-employee-relations", raises: ["legal-or-terms"] }),
     judge("feed-decisions", { do: "Match each finding of this run to the open decision it bears on, and attach it as evidence where the match is sure.", judge: { questions: "packages/naive/src/engine/feed-decisions.questions.json", detector: "feed-decisions" }, skill: "manage-employee-relations", writes: ["decisions/*"] }),
     generate("feed-decisions-write", { do: "Open a decision for each change that needs money, a policy edit or counsel, add the quotations as evidence, and tell the strategy lead which change has the nearest deadline.", skill: "manage-employee-relations", writes: ["decisions/*"], raises: ["set-priorities"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "sources-read-since-last-run", kind: "review", check: "Was every listed source read since the previous run's date, and does every recorded change quote its source and say what the venture must now do and by when?", reviewer: "strategy-lead" },
+    code("sources-read-since-last-run", { do: "Hold what this run wrote to strategy-lead's review: was every listed source read since the previous run's date, and does every recorded change quote its source and say what the venture must now do and by when? Unless the answer is yes, file an open decision for the founder that carries strategy-lead's recommendation.", writes: ["decisions/*"] }),
   ],
 });

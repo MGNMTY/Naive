@@ -71,19 +71,24 @@
       "raises": [
         "legal-or-terms"
       ]
-    }
-  ],
-  "done_criteria": [
-    {
-      "id": "records-valid",
-      "kind": "conformance",
-      "check": "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\""
     },
     {
       "id": "finding-dated-either-way",
-      "kind": "review",
-      "check": "Is there a dated finding on the venture's physical impacts, including a plain statement of none where that is the truth, with the condition that would change it?",
-      "reviewer": "strategy-lead"
+      "do": "Hold what this run wrote to strategy-lead's review: is there a dated finding on the venture's physical impacts, including a plain statement of none where that is the truth, with the condition that would change it? Unless the answer is yes, file an open decision for the founder that carries strategy-lead's recommendation.",
+      "engine": "judge",
+      "judge": {
+        "questions": [
+          {
+            "id": "finding-dated-either-way",
+            "type": "Noul",
+            "criteria": "Is there a dated finding on the venture's physical impacts, including a plain statement of none where that is the truth, with the condition that would change it?"
+          }
+        ],
+        "detector": "step-criteria"
+      },
+      "writes": [
+        "decisions/*"
+      ]
     }
   ]
 }

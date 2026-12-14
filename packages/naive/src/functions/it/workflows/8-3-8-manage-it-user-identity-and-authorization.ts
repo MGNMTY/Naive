@@ -5,7 +5,8 @@
 // no step carries a code body or a test yet, so each one goes to its engine as it did before. A rule a step's
 // sentence states in prose belongs in a body or a test here, written one step at a time.
 
-import { code, consider, generate, judge, person, workflow } from "../../../engine/workflow-module.ts";
+import { code, consider, generate, judge, passes, person, workflow } from "../../../engine/workflow-module.ts";
+import { checkConnections } from "../../../checks/check-connections.ts";
 
 export default workflow({
   id: "8-3-8-manage-it-user-identity-and-authorization",
@@ -28,10 +29,7 @@ export default workflow({
     consider(judge("audit-integration-of-user-identity-and-authorization-systems", { do: "Check the joins between systems (a sign-in that grants access to another system, a token one service holds for another, an agent credential reused across two systems) and write what each join would let through if the first system were taken over.", judge: { questions: [{ id: "meets", type: "Noul", criteria: "Check the joins between systems (a sign-in that grants access to another system, a token one service holds for another, an agent credential reused across two systems) and write what each join would let through if the first system were taken over." }], detector: "step-criteria" }, skill: "access-review", activity: "8.3.8.8", writes: ["it/connections/[id]"] }), { why: "A join between systems turns one compromised account into several, and matters once two systems trust each other.", when: "One system grants access to another, or a service holds a token for another." }),
     judge("feed-decisions", { do: "Match each finding of this run to the open decision it bears on, and attach it as evidence where the match is sure.", judge: { questions: "packages/naive/src/engine/feed-decisions.questions.json", detector: "feed-decisions" }, skill: "access-review", writes: ["decisions/*"] }),
     generate("feed-decisions-write", { do: "Record every removal, every rotation and every disagreement found as evidence on the decision it bears on, propose the order of access fixes to the product lead, and raise every widening for the founder with what it would reach.", skill: "access-review", writes: ["decisions/*"], raises: ["set-priorities", "security-loosening", "domain-fact"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "connections-valid", kind: "conformance", check: "node packages/naive/src/checks/check-connections.ts \"$NAIVE_VENTURE\"" },
-    { id: "least-privilege-held", kind: "review", check: "Does every person and agent role hold its own identity with no scope its work did not use, is a second factor on or open as a decision for every account that can move money, change DNS, push code or read customer data, and was every widening approved by the founder?", reviewer: "product-lead" },
+    code("connections-valid", { do: "Check every connection of the business against the capability cluster catalog: each action that sends, pays or signs names its approval class, and no connection claims a field another source owns." }, passes("check-connections", checkConnections)),
+    judge("least-privilege-held", { do: "Hold what this run wrote to product-lead's review: does every person and agent role hold its own identity with no scope its work did not use, is a second factor on or open as a decision for every account that can move money, change DNS, push code or read customer data, and was every widening approved by the founder? Unless the answer is yes, file an open decision for the founder that carries product-lead's recommendation.", judge: { questions: [{ id: "least-privilege-held", type: "Noul", criteria: "Does every person and agent role hold its own identity with no scope its work did not use, is a second factor on or open as a decision for every account that can move money, change DNS, push code or read customer data, and was every widening approved by the founder?" }], detector: "step-criteria" }, writes: ["decisions/*"] }),
   ],
 });

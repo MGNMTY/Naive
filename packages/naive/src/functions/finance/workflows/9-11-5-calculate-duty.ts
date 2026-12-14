@@ -23,9 +23,6 @@ export default workflow({
     consider(generate("check-the-landed-cost", { do: "Add the duty, import tax, freight and fees into the product's cost so the landed cost is what margin is calculated from, and flag every product whose margin goes negative once they are counted.", skill: "perform-global-trade-services", writes: ["finance/spend/[id]"] }), { why: "Margin calculated before duty and freight is margin the venture does not have.", when: "A duty calculation changes what a product costs to land or what it must sell for." }),
     judge("feed-decisions", { do: "Match each finding of this run to the open decision it bears on, and attach it as evidence where the match is sure.", judge: { questions: "packages/naive/src/engine/feed-decisions.questions.json", detector: "feed-decisions" }, writes: ["decisions/*"] }),
     generate("feed-decisions-write", { do: "Raise each shipment whose duty changes the decision to send it as a decision for the founder, and tell the finance lead which product's margin the landed cost breaks.", writes: ["decisions/*"], raises: ["spend-money", "set-priorities"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "duty-shown-with-source", kind: "review", check: "Does each duty calculation name the classification, the value basis and where the rate was published, and is the duty counted in the product's landed cost?", reviewer: "finance-lead" },
+    judge("duty-shown-with-source", { do: "Hold what this run wrote to finance-lead's review: does each duty calculation name the classification, the value basis and where the rate was published, and is the duty counted in the product's landed cost? Unless the answer is yes, file an open decision for the founder that carries finance-lead's recommendation.", judge: { questions: [{ id: "duty-shown-with-source", type: "Noul", criteria: "Does each duty calculation name the classification, the value basis and where the rate was published, and is the duty counted in the product's landed cost?" }], detector: "step-criteria" }, writes: ["decisions/*"] }),
   ],
 });

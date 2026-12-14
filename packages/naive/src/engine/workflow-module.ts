@@ -37,6 +37,21 @@ type Fields = Omit<StepDefinition, "id" | "engine" | "consider" | "group" | "cal
  * did before its module was written.
  */
 export const code = (id: string, fields: Fields, body?: CodeBody): BuiltStep => ({ definition: made(id, "code", fields), ...(body ? { body } : {}) });
+/** What a checker gives back that a code step reads: its findings, none when its rules hold. */
+export type Findings = { readonly errors: readonly string[] };
+
+/**
+ * A code body that runs a checker's rules on the business and holds when they find nothing, so a workflow closes on
+ * the check its done criterion once ran as a separate command (scripts/done-criteria-to-steps.ts). The why names the
+ * checker and, when it fails, its first findings.
+ */
+export const passes = (checker: string, check: (dir: string) => Effect.Effect<Findings, NaiveError, "naive/VentureFs">): CodeBody =>
+  Effect.fnUntraced(function* (ctx: StepContext) {
+    const { errors } = yield* check(ctx.dir);
+    if (!errors.length) return { ok: true, why: `${checker} found nothing wrong in this business` };
+    return { ok: false, why: `${checker} found ${errors.length} problem${errors.length === 1 ? "" : "s"}: ${errors.slice(0, 5).join("; ")}${errors.length > 5 ? "; and more" : ""}` };
+  });
+
 /** A step a model writes, run by the agent under the gate. */
 export const generate = (id: string, fields: Fields): BuiltStep => ({ definition: made(id, "generate", fields) });
 /** A step the judge answers through the judge seam (step-judge.ts). */
@@ -130,7 +145,7 @@ export const moduleOf = Effect.fn("moduleOf")(function* (fn: string, id: string)
  * the order the shipped files already held where they agreed: 398 of the 400 workflows and 2367 of the 2737 steps
  * kept their own key order when the modules were written (scripts/workflow-module.ts).
  */
-export const WORKFLOW_FIELDS = ["id", "function", "process", "title", "goal", "measures", "subject", "trigger", "requires", "reads", "steps", "done_criteria"] as const;
+export const WORKFLOW_FIELDS = ["id", "function", "process", "title", "goal", "measures", "subject", "trigger", "requires", "reads", "steps"] as const;
 export const STEP_FIELDS = ["judge", "requires", "skill", "activity", "ask", "writes", "raises"] as const;
 
 /** `v` with the named keys first, in that order, then any other key it holds. A key with no value is left out. Pure. */

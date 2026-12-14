@@ -105,19 +105,24 @@
       "raises": [
         "set-priorities"
       ]
-    }
-  ],
-  "done_criteria": [
-    {
-      "id": "records-valid",
-      "kind": "conformance",
-      "check": "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\""
     },
     {
       "id": "complaints-closed",
-      "kind": "review",
-      "check": "Does every complaint case carry an acknowledgement, the founder's redress decision and a sent reply, and are the causes counted?",
-      "reviewer": "growth-lead"
+      "do": "Hold what this run wrote to growth-lead's review: does every complaint case carry an acknowledgement, the founder's redress decision and a sent reply, and are the causes counted? Unless the answer is yes, file an open decision for the founder that carries growth-lead's recommendation.",
+      "engine": "judge",
+      "judge": {
+        "questions": [
+          {
+            "id": "complaints-closed",
+            "type": "Noul",
+            "criteria": "Does every complaint case carry an acknowledgement, the founder's redress decision and a sent reply, and are the causes counted?"
+          }
+        ],
+        "detector": "step-criteria"
+      },
+      "writes": [
+        "decisions/*"
+      ]
     }
   ]
 }

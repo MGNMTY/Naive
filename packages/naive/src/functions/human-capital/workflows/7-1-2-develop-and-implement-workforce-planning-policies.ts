@@ -66,9 +66,6 @@ export default workflow({
     generate("maintain-job-descriptions", { do: "For each role the plan keeps, write what the role is for, what it decides, what it must be able to do, what it is measured by and why an agent cannot do it, and update the description whenever the work changes.", skill: "develop-and-manage-human-resources-hr-planning", activity: "7.1.2.16" }),
     judge("feed-decisions", { do: "Match each finding of this run to the open decision it bears on, and attach it as evidence where the match is sure.", judge: { questions: "packages/naive/src/engine/feed-decisions.questions.json", detector: "feed-decisions" }, skill: "develop-and-manage-human-resources-hr-planning", writes: ["decisions/*"] }),
     generate("feed-decisions-write", { do: "Attach each drafted plan, policy, range and description to the open decision it belongs to, open a decision for every one the founder must adopt, and recommend to the strategy lead which of them to settle first.", skill: "develop-and-manage-human-resources-hr-planning", writes: ["decisions/*"], raises: ["set-priorities"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "plan-and-policies-decided", kind: "review", check: "Is every pay range, policy and planned role either adopted by the founder or open as a decision with its cost and its obligations named?", reviewer: "strategy-lead" },
+    judge("plan-and-policies-decided", { do: "Hold what this run wrote to strategy-lead's review: is every pay range, policy and planned role either adopted by the founder or open as a decision with its cost and its obligations named? Unless the answer is yes, file an open decision for the founder that carries strategy-lead's recommendation.", judge: { questions: [{ id: "plan-and-policies-decided", type: "Noul", criteria: "Is every pay range, policy and planned role either adopted by the founder or open as a decision with its cost and its obligations named?" }], detector: "step-criteria" }, writes: ["decisions/*"] }),
   ],
 });

@@ -9,7 +9,7 @@
 
 import { Effect } from "effect";
 import { customers, open, opportunities, PHASE_UNKNOWN, phaseOf, reached } from "../workflow-records.ts";
-import { consider, generate, judge, person, workflow, type StepContext } from "../../../engine/workflow-module.ts";
+import { code, consider, generate, judge, person, workflow, type StepContext } from "../../../engine/workflow-module.ts";
 
 /** A customer record exists with a name on it. */
 export const aCustomerExists = Effect.fn("aCustomerExists")(function* (ctx: StepContext) {
@@ -45,9 +45,6 @@ export default workflow({
     consider(person("ask-brand", { do: "Ask for the venture's name as customers see it, its voice rules and its colors, and draft the brand record for the founder to accept.", ask: true, writes: ["marketing/brand"], raises: ["public-commitment"] }), { why: "One brand record keeps every page and message consistent once the venture shows itself in public.", when: "The business is in Validation or later, or the venture is about to publish under its name." }),
     generate("summarize", { do: "Tell the founder how many customers and open opportunities there are, which have no reply or no next step, and which channel most opportunities came from, each count citing the records; propose to the growth lead which channels to test first.", writes: ["decisions/*"], raises: ["set-priorities"] }),
     judge("summarize-check-citations", { do: "Check that each record the words before cite supports the sentence that cites it, and send back as an open decision any sentence a cited record contradicts or does not hold.", judge: { questions: "packages/naive/src/engine/citation-check.questions.json", detector: "citation-check" }, writes: ["decisions/*"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "pipeline-complete", kind: "review", check: "Does every buyer the founder named have an opportunity with a stage, a source and a next step, and does every count in the summary cite its records?", reviewer: "growth-lead" },
+    code("pipeline-complete", { do: "Hold what this run wrote to growth-lead's review: does every buyer the founder named have an opportunity with a stage, a source and a next step, and does every count in the summary cite its records? Unless the answer is yes, file an open decision for the founder that carries growth-lead's recommendation.", writes: ["decisions/*"] }),
   ],
 });

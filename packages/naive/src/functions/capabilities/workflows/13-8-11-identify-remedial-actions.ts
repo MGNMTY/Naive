@@ -23,9 +23,6 @@ export default workflow({
     generate("set-the-date-to-look-again", { do: "Write when each action's measure will be read and by whom, and put that date on the process record the action changes.", skill: "develop-manage-and-deliver-analytics", writes: ["capabilities/processes/[id]"] }),
     judge("feed-decisions", { do: "Match each finding of this run to the open decision it bears on, and attach it as evidence where the match is sure.", judge: { questions: "packages/naive/src/engine/feed-decisions.questions.json", detector: "feed-decisions" }, writes: ["decisions/*"] }),
     person("feed-decisions-write", { do: "Raise to the strategy lead which action to take first, and to the founder anything that would undo a decision in force.", writes: ["decisions/*"], raises: ["set-priorities", "contradicts-ledger"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "every-finding-settled", kind: "review", check: "Does every finding either have an action with an owner and a measure, or a written record that it was dropped and why?", reviewer: "strategy-lead" },
+    judge("every-finding-settled", { do: "Hold what this run wrote to strategy-lead's review: does every finding either have an action with an owner and a measure, or a written record that it was dropped and why? Unless the answer is yes, file an open decision for the founder that carries strategy-lead's recommendation.", judge: { questions: [{ id: "every-finding-settled", type: "Noul", criteria: "Does every finding either have an action with an owner and a measure, or a written record that it was dropped and why?" }], detector: "step-criteria" }, writes: ["decisions/*"] }),
   ],
 });

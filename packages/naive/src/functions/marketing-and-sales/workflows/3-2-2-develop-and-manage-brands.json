@@ -118,19 +118,24 @@
       "raises": [
         "public-commitment"
       ]
-    }
-  ],
-  "done_criteria": [
-    {
-      "id": "records-valid",
-      "kind": "conformance",
-      "check": "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\""
     },
     {
       "id": "brand-approved-and-checked",
-      "kind": "review",
-      "check": "Did the founder accept every brand value written here, and does each design system choice name the record it follows from?",
-      "reviewer": "growth-lead"
+      "do": "Hold what this run wrote to growth-lead's review: did the founder accept every brand value written here, and does each design system choice name the record it follows from? Unless the answer is yes, file an open decision for the founder that carries growth-lead's recommendation.",
+      "engine": "judge",
+      "judge": {
+        "questions": [
+          {
+            "id": "brand-approved-and-checked",
+            "type": "Noul",
+            "criteria": "Did the founder accept every brand value written here, and does each design system choice name the record it follows from?"
+          }
+        ],
+        "detector": "step-criteria"
+      },
+      "writes": [
+        "decisions/*"
+      ]
     }
   ]
 }

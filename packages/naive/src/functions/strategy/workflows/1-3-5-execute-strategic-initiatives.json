@@ -83,19 +83,24 @@
         "set-priorities",
         "continue-or-stop"
       ]
-    }
-  ],
-  "done_criteria": [
-    {
-      "id": "records-valid",
-      "kind": "conformance",
-      "check": "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\""
     },
     {
       "id": "every-initiative-is-a-handoff-or-a-block",
-      "kind": "review",
-      "check": "Does every selected initiative have either a claimed handoff with done criteria or a named block with what would clear it?",
-      "reviewer": "strategy-lead"
+      "do": "Hold what this run wrote to strategy-lead's review: does every selected initiative have either a claimed handoff with done criteria or a named block with what would clear it? Unless the answer is yes, file an open decision for the founder that carries strategy-lead's recommendation.",
+      "engine": "judge",
+      "judge": {
+        "questions": [
+          {
+            "id": "every-initiative-is-a-handoff-or-a-block",
+            "type": "Noul",
+            "criteria": "Does every selected initiative have either a claimed handoff with done criteria or a named block with what would clear it?"
+          }
+        ],
+        "detector": "step-criteria"
+      },
+      "writes": [
+        "decisions/*"
+      ]
     }
   ]
 }

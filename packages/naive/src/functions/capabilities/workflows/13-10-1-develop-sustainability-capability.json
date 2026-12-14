@@ -110,19 +110,24 @@
         "legal-or-terms",
         "set-priorities"
       ]
-    }
-  ],
-  "done_criteria": [
-    {
-      "id": "records-valid",
-      "kind": "conformance",
-      "check": "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\""
     },
     {
       "id": "asked-for-and-measurable",
-      "kind": "review",
-      "check": "Does every requirement name who asks for it, and can every measure be computed from a record the venture already keeps?",
-      "reviewer": "strategy-lead"
+      "do": "Hold what this run wrote to strategy-lead's review: does every requirement name who asks for it, and can every measure be computed from a record the venture already keeps? Unless the answer is yes, file an open decision for the founder that carries strategy-lead's recommendation.",
+      "engine": "judge",
+      "judge": {
+        "questions": [
+          {
+            "id": "asked-for-and-measurable",
+            "type": "Noul",
+            "criteria": "Does every requirement name who asks for it, and can every measure be computed from a record the venture already keeps?"
+          }
+        ],
+        "detector": "step-criteria"
+      },
+      "writes": [
+        "decisions/*"
+      ]
     }
   ]
 }

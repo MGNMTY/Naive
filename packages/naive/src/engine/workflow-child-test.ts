@@ -87,7 +87,8 @@ function venture(name: string): string {
 const repo = new URL("../../../../", import.meta.url).pathname;
 const harness = join(ws, "harness.ts");
 // The stand-in agent writes a record of the kind each step the child hands it declares, so the child's steps are
-// proven, unless NAIVE_CHILD_IDLE says to do nothing, which is how the failing child is made.
+// proven, unless NAIVE_CHILD_IDLE says to do nothing, which is how the failing child is made. The child's closing
+// review, which no judge answers here, it finds met, so it files no decision and has nothing to record.
 writeFileSync(harness, `
 import { writeFileSync } from "node:fs";
 import { call } from ${JSON.stringify(join(repo, "packages/naive/src/router/router.ts"))};
@@ -100,6 +101,7 @@ const input = handoff
   ? { id: step, title: "Review the initiatives", venture, role: "strategy-agent", brief: "Read the initiatives and say what is missing.", decision_classes: ["strategy-or-constitution"], done_criteria: [{ id: "read", kind: "self-proof", check: "the initiatives were read and what is missing is written down" }], status: "ready", attempts: 0, max_attempts: 1, run_cap: "1h" }
   : { id: step, statement: "Reach ten paying businesses by March", kind: "venture" };
 if (process.env.NAIVE_CHILD_IDLE) say({ status: "skipped", why: "the stand-in agent does no work" });
+else if (step === "every-initiative-serves-a-measure") say({ status: "nothing-to-record", why: "every initiative names its measure, so no decision is filed" });
 else {
   const r = await call({ workspace: process.env.NAIVE_CHILD_WS, venture, route, action: "write", actor: "agent", actor_id: process.env.MENTURA_ACTOR_ID, input });
   if (!r.ok) { console.error(JSON.stringify(r)); process.exit(3); }

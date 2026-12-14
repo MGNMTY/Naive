@@ -23,9 +23,6 @@ export default workflow({
     generate("track-replies", { do: "Write a case for every reply the recall brings, tagged with the recall as its reason, and report how many replied, what they asked and which question the messages failed to answer.", skill: "manage-product-recalls-and-regulatory-audits", writes: ["support/cases/[id]"] }),
     judge("feed-decisions", { do: "Match each finding of this run to the open decision it bears on, and attach it as evidence where the match is sure.", judge: { questions: "packages/naive/src/engine/feed-decisions.questions.json", detector: "feed-decisions" }, writes: ["decisions/*"] }),
     generate("feed-decisions-write", { do: "Name what the replies change in the next message and open that change as a decision for the founder, leaving which message went to whom and when as evidence on the handoff.", writes: ["decisions/*"], raises: ["public-commitment"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "messages-accounted", kind: "review", check: "Does every audience have a drafted message the founder has sent or held, and is every reply a case linked to the recall?", reviewer: "growth-lead" },
+    judge("messages-accounted", { do: "Hold what this run wrote to growth-lead's review: does every audience have a drafted message the founder has sent or held, and is every reply a case linked to the recall? Unless the answer is yes, file an open decision for the founder that carries growth-lead's recommendation.", judge: { questions: [{ id: "messages-accounted", type: "Noul", criteria: "Does every audience have a drafted message the founder has sent or held, and is every reply a case linked to the recall?" }], detector: "step-criteria" }, writes: ["decisions/*"] }),
   ],
 });

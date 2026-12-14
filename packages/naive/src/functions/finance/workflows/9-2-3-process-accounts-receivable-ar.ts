@@ -26,9 +26,6 @@ export default workflow({
     generate("post-ar-entries", { do: "Prepare the entries the venture's bookkeeping needs for each receipt and each amount still owed and put them on the handoff for the founder or the bookkeeper to post, because Naive keeps no ledger of its own.", skill: "perform-revenue-accounting", activity: "9.2.3.5" }),
     judge("feed-decisions", { do: "Match each finding of this run to the open decision it bears on, and attach it as evidence where the match is sure.", judge: { questions: "packages/naive/src/engine/feed-decisions.questions.json", detector: "feed-decisions" }, writes: ["decisions/*"] }),
     generate("feed-decisions-write", { do: "Raise every unmatched receipt and every invoice no receipt covers as a decision for the founder to settle, and attach the receivable report to the open decision it bears on.", writes: ["decisions/*"], raises: ["domain-fact"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "receipts-matched", kind: "review", check: "Is every customer receipt matched to an invoice or listed as unmatched, and does the money summary's figure for what is owed tie back to those invoices?", reviewer: "finance-lead" },
+    judge("receipts-matched", { do: "Hold what this run wrote to finance-lead's review: is every customer receipt matched to an invoice or listed as unmatched, and does the money summary's figure for what is owed tie back to those invoices? Unless the answer is yes, file an open decision for the founder that carries finance-lead's recommendation.", judge: { questions: [{ id: "receipts-matched", type: "Noul", criteria: "Is every customer receipt matched to an invoice or listed as unmatched, and does the money summary's figure for what is owed tie back to those invoices?" }], detector: "step-criteria" }, writes: ["decisions/*"] }),
   ],
 });

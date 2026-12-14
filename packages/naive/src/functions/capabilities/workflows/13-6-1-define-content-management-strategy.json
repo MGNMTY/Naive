@@ -159,19 +159,24 @@
       "raises": [
         "set-priorities"
       ]
-    }
-  ],
-  "done_criteria": [
-    {
-      "id": "records-valid",
-      "kind": "conformance",
-      "check": "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\""
     },
     {
       "id": "approval-line-matches-policy",
-      "kind": "review",
-      "check": "Does the governance model take its approval line from the venture's publication policy, and does every kind of content name one reader and one owner?",
-      "reviewer": "strategy-lead"
+      "do": "Hold what this run wrote to strategy-lead's review: does the governance model take its approval line from the venture's publication policy, and does every kind of content name one reader and one owner? Unless the answer is yes, file an open decision for the founder that carries strategy-lead's recommendation.",
+      "engine": "judge",
+      "judge": {
+        "questions": [
+          {
+            "id": "approval-line-matches-policy",
+            "type": "Noul",
+            "criteria": "Does the governance model take its approval line from the venture's publication policy, and does every kind of content name one reader and one owner?"
+          }
+        ],
+        "detector": "step-criteria"
+      },
+      "writes": [
+        "decisions/*"
+      ]
     }
   ]
 }

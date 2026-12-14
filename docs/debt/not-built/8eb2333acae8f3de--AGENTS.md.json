@@ -1,0 +1,6 @@
+{
+  "file": "AGENTS.md",
+  "anchor": "8eb2333acae8f3de",
+  "owner": "F-code-runner",
+  "text": "The 118 reviews whose question `codeCheckIn` flags as arithmetic, a date or exact equality are code steps instead, and a body for each of them is not built, so their agent answers them (`node scripts/done-criteria-to-steps-test.ts`)."
+}

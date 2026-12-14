@@ -119,19 +119,24 @@
       "writes": [
         "decisions/*"
       ]
-    }
-  ],
-  "done_criteria": [
-    {
-      "id": "records-valid",
-      "kind": "conformance",
-      "check": "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\""
     },
     {
       "id": "prices-approved-with-evidence",
-      "kind": "review",
-      "check": "Does every approved price point name the evidence for what a buyer will pay and the cost floor under it, and did the founder approve it rather than the agent?",
-      "reviewer": "growth-lead"
+      "do": "Hold what this run wrote to growth-lead's review: does every approved price point name the evidence for what a buyer will pay and the cost floor under it, and did the founder approve it rather than the agent? Unless the answer is yes, file an open decision for the founder that carries growth-lead's recommendation.",
+      "engine": "judge",
+      "judge": {
+        "questions": [
+          {
+            "id": "prices-approved-with-evidence",
+            "type": "Noul",
+            "criteria": "Does every approved price point name the evidence for what a buyer will pay and the cost floor under it, and did the founder approve it rather than the agent?"
+          }
+        ],
+        "detector": "step-criteria"
+      },
+      "writes": [
+        "decisions/*"
+      ]
     }
   ]
 }

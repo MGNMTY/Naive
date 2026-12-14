@@ -24,9 +24,6 @@ export default workflow({
     generate("report-the-result", { do: "Write what the test proved against the limit, how long recovery took, what was lost and which step failed, and move the ranges on the resiliency risks the result changed.", skill: "manage-business-resiliency", writes: ["legal/risks/[id]", "operations/handoff/[id]"] }),
     judge("feed-decisions", { do: "Match each finding of this run to the open decision it bears on, and attach it as evidence where the match is sure.", judge: { questions: "packages/naive/src/engine/feed-decisions.questions.json", detector: "feed-decisions" }, writes: ["decisions/*"] }),
     generate("feed-decisions-write", { do: "Add the test result to the decision the limit belongs to, and raise to the finance lead which failed step to fix before the next test.", writes: ["decisions/*"], raises: ["set-priorities"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "result-against-the-limit", kind: "review", check: "Does the result say how long recovery took and what was lost against the founder's limit, and was nothing touching live data run without the founder's decision?", reviewer: "finance-lead" },
+    judge("result-against-the-limit", { do: "Hold what this run wrote to finance-lead's review: does the result say how long recovery took and what was lost against the founder's limit, and was nothing touching live data run without the founder's decision? Unless the answer is yes, file an open decision for the founder that carries finance-lead's recommendation.", judge: { questions: [{ id: "result-against-the-limit", type: "Noul", criteria: "Does the result say how long recovery took and what was lost against the founder's limit, and was nothing touching live data run without the founder's decision?" }], detector: "step-criteria" }, writes: ["decisions/*"] }),
   ],
 });

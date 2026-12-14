@@ -26,9 +26,6 @@ export default workflow({
     generate("monitor-capacity", { do: "Update the hours committed against the hours available from the handoffs worked since the last run, flag any week where delivery took more than half the founder's working time, and say which deliverable took it.", skill: "manage-service-delivery-resources", activity: "5.2.2.6", writes: ["operations/handoff/[id]"] }),
     judge("feed-decisions", { do: "Match each finding of this run to the open decision it bears on, and attach it as evidence where the match is sure.", judge: { questions: "packages/naive/src/engine/feed-decisions.questions.json", detector: "feed-decisions" }, writes: ["decisions/*"] }),
     generate("feed-decisions-write", { do: "Add the capacity gaps and the uncovered critical resources to the decisions they bear on as evidence, and recommend to the product lead the order of work for the next eight weeks.", writes: ["decisions/*"], raises: ["set-priorities"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "every-deliverable-has-a-performer", kind: "review", check: "Does every deliverable due in the next eight weeks have a named performer, its hours and an open handoff, and is every week over capacity named with the deliverable at risk?", reviewer: "product-lead" },
+    judge("every-deliverable-has-a-performer", { do: "Hold what this run wrote to product-lead's review: does every deliverable due in the next eight weeks have a named performer, its hours and an open handoff, and is every week over capacity named with the deliverable at risk? Unless the answer is yes, file an open decision for the founder that carries product-lead's recommendation.", judge: { questions: [{ id: "every-deliverable-has-a-performer", type: "Noul", criteria: "Does every deliverable due in the next eight weeks have a named performer, its hours and an open handoff, and is every week over capacity named with the deliverable at risk?" }], detector: "step-criteria" }, writes: ["decisions/*"] }),
   ],
 });

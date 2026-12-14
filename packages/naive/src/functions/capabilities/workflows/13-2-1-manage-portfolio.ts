@@ -23,9 +23,6 @@ export default workflow({
     generate("monitor-and-control-portfolio", { do: "For each piece in flight, report days since its last evidence, whether it is blocked and on what, and name the pieces that should be stopped or paused so the rest can finish.", skill: "manage-portfolio-program-and-project", activity: "13.2.1.3", writes: ["operations/handoff/[id]"] }),
     judge("feed-decisions", { do: "Match each finding of this run to the open decision it bears on, and attach it as evidence where the match is sure.", judge: { questions: "packages/naive/src/engine/feed-decisions.questions.json", detector: "feed-decisions" }, writes: ["decisions/*"] }),
     generate("feed-decisions-write", { do: "Raise to the strategy lead the order of the portfolio for this cycle, naming what to carry on, what to pause and what to stop, each with the goal it serves or fails to serve.", writes: ["decisions/*"], raises: ["set-priorities"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "every-piece-has-a-goal", kind: "review", check: "Does every piece of work in flight name the live goal and measure it serves, and is each piece that names none proposed for stopping?", reviewer: "strategy-lead" },
+    judge("every-piece-has-a-goal", { do: "Hold what this run wrote to strategy-lead's review: does every piece of work in flight name the live goal and measure it serves, and is each piece that names none proposed for stopping? Unless the answer is yes, file an open decision for the founder that carries strategy-lead's recommendation.", judge: { questions: [{ id: "every-piece-has-a-goal", type: "Noul", criteria: "Does every piece of work in flight name the live goal and measure it serves, and is each piece that names none proposed for stopping?" }], detector: "step-criteria" }, writes: ["decisions/*"] }),
   ],
 });

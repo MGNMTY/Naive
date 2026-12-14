@@ -44,9 +44,6 @@ export default workflow({
     generate("create-budget", { do: "Draft the sales budget for the period line by line with the amount, the month and the goal each line serves, and open a handoff to finance to put it in the books.", skill: "develop-sales-strategy", activity: "3.4.3.6", writes: ["operations/handoff/[id]"], raises: ["spend-money"] }),
     judge("feed-decisions", { do: "Match each finding of this run to the open decision it bears on, and attach it as evidence where the match is sure.", judge: { questions: "packages/naive/src/engine/feed-decisions.questions.json", detector: "feed-decisions" }, skill: "develop-sales-strategy", writes: ["decisions/*"] }),
     generate("feed-decisions-write", { do: "Put the budget to the founder as one spend decision with the profit arithmetic behind it, and add the per product numbers to the goal they bear on.", skill: "develop-sales-strategy", writes: ["decisions/*"], raises: ["spend-money"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "budget-rests-on-counted-costs", kind: "review", check: "Does the budget rest on a counted cost per sale and a counted fixed cost, each citing its records, and is the revenue reconciled between the opportunities and the money records?", reviewer: "growth-lead" },
+    judge("budget-rests-on-counted-costs", { do: "Hold what this run wrote to growth-lead's review: does the budget rest on a counted cost per sale and a counted fixed cost, each citing its records, and is the revenue reconciled between the opportunities and the money records? Unless the answer is yes, file an open decision for the founder that carries growth-lead's recommendation.", judge: { questions: [{ id: "budget-rests-on-counted-costs", type: "Noul", criteria: "Does the budget rest on a counted cost per sale and a counted fixed cost, each citing its records, and is the revenue reconciled between the opportunities and the money records?" }], detector: "step-criteria" }, writes: ["decisions/*"] }),
   ],
 });

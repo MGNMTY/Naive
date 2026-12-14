@@ -99,19 +99,24 @@
       "raises": [
         "implementation-detail"
       ]
-    }
-  ],
-  "done_criteria": [
-    {
-      "id": "records-valid",
-      "kind": "conformance",
-      "check": "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\""
     },
     {
       "id": "followable-and-controlled",
-      "kind": "review",
-      "check": "Could a person who has never done this work run it from the record's steps alone, and is every step where a run is checked before it goes on marked as a control point?",
-      "reviewer": "strategy-lead"
+      "do": "Hold what this run wrote to strategy-lead's review: could a person who has never done this work run it from the record's steps alone, and is every step where a run is checked before it goes on marked as a control point? Unless the answer is yes, file an open decision for the founder that carries strategy-lead's recommendation.",
+      "engine": "judge",
+      "judge": {
+        "questions": [
+          {
+            "id": "followable-and-controlled",
+            "type": "Noul",
+            "criteria": "Could a person who has never done this work run it from the record's steps alone, and is every step where a run is checked before it goes on marked as a control point?"
+          }
+        ],
+        "detector": "step-criteria"
+      },
+      "writes": [
+        "decisions/*"
+      ]
     }
   ]
 }

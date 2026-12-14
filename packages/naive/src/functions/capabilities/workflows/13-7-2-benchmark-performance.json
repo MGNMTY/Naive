@@ -105,19 +105,14 @@
       "raises": [
         "set-priorities"
       ]
-    }
-  ],
-  "done_criteria": [
-    {
-      "id": "records-valid",
-      "kind": "conformance",
-      "check": "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\""
     },
     {
       "id": "like-for-like-and-sourced",
-      "kind": "review",
-      "check": "Does every outside figure cite a public source with the date it was read, and is every comparison on the same measure, unit and window, or marked as not comparable?",
-      "reviewer": "strategy-lead"
+      "do": "Hold what this run wrote to strategy-lead's review: does every outside figure cite a public source with the date it was read, and is every comparison on the same measure, unit and window, or marked as not comparable? Unless the answer is yes, file an open decision for the founder that carries strategy-lead's recommendation.",
+      "engine": "code",
+      "writes": [
+        "decisions/*"
+      ]
     }
   ]
 }

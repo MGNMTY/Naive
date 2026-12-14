@@ -84,9 +84,6 @@ export default workflow({
     person("set-the-thresholds", { do: "Ask the founder the number at which each measure should bring a customer to their attention and what they would do then, and record the threshold with the action beside it.", skill: "develop-sales-strategy", ask: true }),
     judge("feed-decisions", { do: "Match each finding of this run to the open decision it bears on, and attach it as evidence where the match is sure.", judge: { questions: "packages/naive/src/engine/feed-decisions.questions.json", detector: "feed-decisions" }, skill: "develop-sales-strategy", writes: ["decisions/*"] }),
     generate("feed-decisions-write", { do: "Put the measures and thresholds to the founder as one decision, and tell the growth lead which customers already sit past a threshold.", skill: "develop-sales-strategy", writes: ["decisions/*"], raises: ["set-priorities"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "measures-have-thresholds-and-actions", kind: "review", check: "Does every customer measure say how it is counted, how often, and the number at which a person is told, with what they would do about it?", reviewer: "growth-lead" },
+    judge("measures-have-thresholds-and-actions", { do: "Hold what this run wrote to growth-lead's review: does every customer measure say how it is counted, how often, and the number at which a person is told, with what they would do about it? Unless the answer is yes, file an open decision for the founder that carries growth-lead's recommendation.", judge: { questions: [{ id: "measures-have-thresholds-and-actions", type: "Noul", criteria: "Does every customer measure say how it is counted, how often, and the number at which a person is told, with what they would do about it?" }], detector: "step-criteria" }, writes: ["decisions/*"] }),
   ],
 });

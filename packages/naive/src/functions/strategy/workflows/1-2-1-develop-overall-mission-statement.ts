@@ -24,9 +24,6 @@ export default workflow({
     generate("communicate-mission", { do: "List every place the mission now has to agree with itself, the agent briefs, the goals, the site copy records and any investor material, name which of them disagree with the new wording today, and hand the public ones to marketing and sales rather than changing them here.", skill: "develop-business-strategy", activity: "1.2.1.3", writes: ["operations/handoff/[id]"] }),
     judge("feed-decisions", { do: "Match each finding of this run to the open decision it bears on, and attach it as evidence where the match is sure.", judge: { questions: "packages/naive/src/engine/feed-decisions.questions.json", detector: "feed-decisions" }, writes: ["decisions/*"] }),
     person("feed-decisions-write", { do: "Attach the chosen mission to the decision that settled it, name every goal, bet or constraint it now contradicts, and recommend to the strategy lead the order in which those are rewritten.", writes: ["decisions/*"], raises: ["contradicts-ledger", "set-priorities"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "mission-chosen-and-cited", kind: "review", check: "Did the founder choose the mission from candidates the agent prepared, and does every clause of the current-business description cite a record or stand marked as a gap?", reviewer: "strategy-lead" },
+    judge("mission-chosen-and-cited", { do: "Hold what this run wrote to strategy-lead's review: did the founder choose the mission from candidates the agent prepared, and does every clause of the current-business description cite a record or stand marked as a gap? Unless the answer is yes, file an open decision for the founder that carries strategy-lead's recommendation.", judge: { questions: [{ id: "mission-chosen-and-cited", type: "Noul", criteria: "Did the founder choose the mission from candidates the agent prepared, and does every clause of the current-business description cite a record or stand marked as a gap?" }], detector: "step-criteria" }, writes: ["decisions/*"] }),
   ],
 });

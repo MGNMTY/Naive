@@ -58,9 +58,6 @@ export default workflow({
     person("ask-which-stay-open", { do: "Ask the founder which channels stay open, which close and what a closed one should say, and draft the answer into the support policy with hours and a first response target for each open channel.", skill: "develop-customer-service-strategy", ask: true, writes: ["support/policy"], raises: ["public-commitment"] }),
     judge("feed-decisions", { do: "Match each finding of this run to the open decision it bears on, and attach it as evidence where the match is sure.", judge: { questions: "packages/naive/src/engine/feed-decisions.questions.json", detector: "feed-decisions" }, writes: ["decisions/*"] }),
     generate("feed-decisions-write", { do: "Record the channel decision with the counts that support it, name the decisions it changes, and recommend to the growth lead which channel to close or automate first.", writes: ["decisions/*"], raises: ["set-priorities"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "channels-named", kind: "review", check: "Does the policy name every open channel with its hours and first response target, and say plainly what a channel the venture does not answer tells a customer?", reviewer: "growth-lead" },
+    judge("channels-named", { do: "Hold what this run wrote to growth-lead's review: does the policy name every open channel with its hours and first response target, and say plainly what a channel the venture does not answer tells a customer? Unless the answer is yes, file an open decision for the founder that carries growth-lead's recommendation.", judge: { questions: [{ id: "channels-named", type: "Noul", criteria: "Does the policy name every open channel with its hours and first response target, and say plainly what a channel the venture does not answer tells a customer?" }], detector: "step-criteria" }, writes: ["decisions/*"] }),
   ],
 });

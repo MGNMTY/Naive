@@ -23,9 +23,6 @@ export default workflow({
     person("close-the-gaps", { do: "Recommend at most one change, a system to add, drop or connect, with its yearly cost, the data obligations it creates and the hours it would save, for the founder to decide.", skill: "manage-employee-information-and-analytics", raises: ["spend-money", "legal-or-terms"] }),
     judge("feed-decisions", { do: "Match each finding of this run to the open decision it bears on, and attach it as evidence where the match is sure.", judge: { questions: "packages/naive/src/engine/feed-decisions.questions.json", detector: "feed-decisions" }, skill: "manage-employee-information-and-analytics", writes: ["decisions/*"] }),
     generate("feed-decisions-write", { do: "Open a decision for the recommended change and for every field two systems claim, attach the system list as evidence, and tell the strategy lead which copy of people data is most at risk of being wrong.", skill: "manage-employee-information-and-analytics", writes: ["decisions/*"], raises: ["set-priorities"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "one-source-of-truth-per-field", kind: "review", check: "Does every people data field name exactly one system as its source of truth, or stand as an open decision?", reviewer: "strategy-lead" },
+    judge("one-source-of-truth-per-field", { do: "Hold what this run wrote to strategy-lead's review: does every people data field name exactly one system as its source of truth, or stand as an open decision? Unless the answer is yes, file an open decision for the founder that carries strategy-lead's recommendation.", judge: { questions: [{ id: "one-source-of-truth-per-field", type: "Noul", criteria: "Does every people data field name exactly one system as its source of truth, or stand as an open decision?" }], detector: "step-criteria" }, writes: ["decisions/*"] }),
   ],
 });

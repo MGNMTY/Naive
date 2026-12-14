@@ -137,19 +137,24 @@
       "raises": [
         "set-priorities"
       ]
-    }
-  ],
-  "done_criteria": [
-    {
-      "id": "records-valid",
-      "kind": "conformance",
-      "check": "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\""
     },
     {
       "id": "accepted-and-unchanged-scope",
-      "kind": "review",
-      "check": "Did every deliverable marked accepted pass its own acceptance test with an evidence record, and was no change request worked before the founder approved it?",
-      "reviewer": "product-lead"
+      "do": "Hold what this run wrote to product-lead's review: did every deliverable marked accepted pass its own acceptance test with an evidence record, and was no change request worked before the founder approved it? Unless the answer is yes, file an open decision for the founder that carries product-lead's recommendation.",
+      "engine": "judge",
+      "judge": {
+        "questions": [
+          {
+            "id": "accepted-and-unchanged-scope",
+            "type": "Noul",
+            "criteria": "Did every deliverable marked accepted pass its own acceptance test with an evidence record, and was no change request worked before the founder approved it?"
+          }
+        ],
+        "detector": "step-criteria"
+      },
+      "writes": [
+        "decisions/*"
+      ]
     }
   ]
 }

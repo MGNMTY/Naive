@@ -78,19 +78,24 @@
       "raises": [
         "cancel-or-downgrade"
       ]
-    }
-  ],
-  "done_criteria": [
-    {
-      "id": "records-valid",
-      "kind": "conformance",
-      "check": "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\""
     },
     {
       "id": "nothing-still-depends-on-it",
-      "kind": "review",
-      "check": "For every asset taken out of service in this run, is its data destroyed with evidence, is each recurring cost that ran with it either stopped or in front of the founder, and does its record say when and why it left service?",
-      "reviewer": "finance-lead"
+      "do": "Hold what this run wrote to finance-lead's review: for every asset taken out of service in this run, is its data destroyed with evidence, is each recurring cost that ran with it either stopped or in front of the founder, and does its record say when and why it left service? Unless the answer is yes, file an open decision for the founder that carries finance-lead's recommendation.",
+      "engine": "judge",
+      "judge": {
+        "questions": [
+          {
+            "id": "nothing-still-depends-on-it",
+            "type": "Noul",
+            "criteria": "For every asset taken out of service in this run, is its data destroyed with evidence, is each recurring cost that ran with it either stopped or in front of the founder, and does its record say when and why it left service?"
+          }
+        ],
+        "detector": "step-criteria"
+      },
+      "writes": [
+        "decisions/*"
+      ]
     }
   ]
 }

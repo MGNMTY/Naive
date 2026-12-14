@@ -6,7 +6,7 @@
 // the run when nobody but the founders holds. The steps after it write records, so they keep their engine.
 
 import { Effect } from "effect";
-import { code, generate, person, workflow, type StepContext } from "../../../engine/workflow-module.ts";
+import { code, generate, judge, person, workflow, type StepContext } from "../../../engine/workflow-module.ts";
 import { holdersBesidesFounders } from "../holders.ts";
 
 /** Somebody outside the founders holds the venture, so there is an investor to write the month's update to. */
@@ -29,9 +29,6 @@ export default workflow({
     generate("gather", { do: "Read last month's update and gather the same metrics, defined the same way, from their source records." }),
     generate("draft", { do: "Draft the update with a headline, metrics, highlights, lowlights first when there is bad news, at most three asks and runway.", skill: "stakeholder-update", writes: ["investor-relations/updates/[id]"] }),
     person("ask-to-send", { do: "Raise a decision for the founder to approve and send it; record sent only after the founder sends it.", writes: ["decisions/*"], raises: ["public-commitment"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "same-metrics-cited", kind: "review", check: "Does the update report the same metrics as last month, each citing its source, with no more than three specific asks?", reviewer: "strategy-lead" },
+    judge("same-metrics-cited", { do: "Hold what this run wrote to strategy-lead's review: does the update report the same metrics as last month, each citing its source, with no more than three specific asks? Unless the answer is yes, file an open decision for the founder that carries strategy-lead's recommendation.", judge: { questions: [{ id: "same-metrics-cited", type: "Noul", criteria: "Does the update report the same metrics as last month, each citing its source, with no more than three specific asks?" }], detector: "step-criteria" }, writes: ["decisions/*"] }),
   ],
 });

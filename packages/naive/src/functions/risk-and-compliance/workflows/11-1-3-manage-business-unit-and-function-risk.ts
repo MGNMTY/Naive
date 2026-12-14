@@ -27,9 +27,6 @@ export default workflow({
     generate("report-function-risk-activities", { do: "Give that function's lead one page: its risks by expected loss, the treatments done and still open with their evidence, the risks closed and why, and the one thing you need from the lead.", skill: "manage-enterprise-risk", activity: "11.1.3.7", writes: ["operations/handoff/[id]"] }),
     judge("feed-decisions", { do: "Match each finding of this run to the open decision it bears on, and attach it as evidence where the match is sure.", judge: { questions: "packages/naive/src/engine/feed-decisions.questions.json", detector: "feed-decisions" }, writes: ["decisions/*"] }),
     generate("feed-decisions-write", { do: "Add each finding to the decision it bears on, and raise to the finance lead which of this function's risks to treat before the next run.", writes: ["decisions/*"], raises: ["set-priorities"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "function-risks-comparable", kind: "review", check: "Does every risk this run wrote for the named function carry a range with its source or basis, an owner and a treatment, and did its lead get the page?", reviewer: "finance-lead" },
+    judge("function-risks-comparable", { do: "Hold what this run wrote to finance-lead's review: does every risk this run wrote for the named function carry a range with its source or basis, an owner and a treatment, and did its lead get the page? Unless the answer is yes, file an open decision for the founder that carries finance-lead's recommendation.", judge: { questions: [{ id: "function-risks-comparable", type: "Noul", criteria: "Does every risk this run wrote for the named function carry a range with its source or basis, an owner and a treatment, and did its lead get the page?" }], detector: "step-criteria" }, writes: ["decisions/*"] }),
   ],
 });

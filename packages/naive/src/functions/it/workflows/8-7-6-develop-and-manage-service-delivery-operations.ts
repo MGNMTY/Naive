@@ -5,7 +5,8 @@
 // no step carries a code body or a test yet, so each one goes to its engine as it did before. A rule a step's
 // sentence states in prose belongs in a body or a test here, written one step at a time.
 
-import { code, consider, generate, judge, workflow } from "../../../engine/workflow-module.ts";
+import { code, consider, generate, judge, passes, workflow } from "../../../engine/workflow-module.ts";
+import { checkConnections } from "../../../checks/check-connections.ts";
 
 export default workflow({
   id: "8-7-6-develop-and-manage-service-delivery-operations",
@@ -28,10 +29,7 @@ export default workflow({
     code("manage-recovery", { do: "Check that a current backup exists for every system that holds records the venture could not rebuild, restore one of them into a scratch copy and compare it with the live records, and record the date and the result on the connection.", skill: "create-and-manage-support-services-solutions", activity: "8.7.6.8", writes: ["it/connections/[id]"] }),
     judge("feed-decisions", { do: "Match each finding of this run to the open decision it bears on, and attach it as evidence where the match is sure.", judge: { questions: "packages/naive/src/engine/feed-decisions.questions.json", detector: "feed-decisions" }, writes: ["decisions/*"] }),
     generate("feed-decisions-write", { do: "Add the failures, the headroom figures and the unaccounted security signals as evidence to the decision each bears on, and raise to the product lead the order of the fixes, worst exposure and most customer harm first.", writes: ["decisions/*"], raises: ["set-priorities"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "connections-valid", kind: "conformance", check: "node packages/naive/src/checks/check-connections.ts \"$NAIVE_VENTURE\"" },
-    { id: "watched-not-assumed", kind: "review", check: "Does every live service and scheduled job say when it was last seen working, was a restore actually run and compared rather than assumed, and is every security signal nobody can account for named?", reviewer: "product-lead" },
+    code("connections-valid", { do: "Check every connection of the business against the capability cluster catalog: each action that sends, pays or signs names its approval class, and no connection claims a field another source owns." }, passes("check-connections", checkConnections)),
+    judge("watched-not-assumed", { do: "Hold what this run wrote to product-lead's review: does every live service and scheduled job say when it was last seen working, was a restore actually run and compared rather than assumed, and is every security signal nobody can account for named? Unless the answer is yes, file an open decision for the founder that carries product-lead's recommendation.", judge: { questions: [{ id: "watched-not-assumed", type: "Noul", criteria: "Does every live service and scheduled job say when it was last seen working, was a restore actually run and compared rather than assumed, and is every security signal nobody can account for named?" }], detector: "step-criteria" }, writes: ["decisions/*"] }),
   ],
 });

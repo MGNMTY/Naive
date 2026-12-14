@@ -23,9 +23,6 @@ export default workflow({
     generate("record-what-came-back", { do: "Record each answer on the risk it changes with who said it and when, move the range only when the answer is evidence rather than an opinion, and close the handoff with what it produced.", skill: "manage-business-resiliency", writes: ["legal/risks/[id]"] }),
     judge("feed-decisions", { do: "Match each finding of this run to the open decision it bears on, and attach it as evidence where the match is sure.", judge: { questions: "packages/naive/src/engine/feed-decisions.questions.json", detector: "feed-decisions" }, writes: ["decisions/*"] }),
     generate("feed-decisions-write", { do: "Add each answer that changed a range to the decision the risk bears on, and raise to the finance lead any function that answered nothing on a risk it owns.", writes: ["decisions/*"], raises: ["set-priorities"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "shared-and-answered", kind: "review", check: "Did every function that owns a record a shared risk names get one handoff, and is each answer recorded on the risk with who said it and when?", reviewer: "finance-lead" },
+    judge("shared-and-answered", { do: "Hold what this run wrote to finance-lead's review: did every function that owns a record a shared risk names get one handoff, and is each answer recorded on the risk with who said it and when? Unless the answer is yes, file an open decision for the founder that carries finance-lead's recommendation.", judge: { questions: [{ id: "shared-and-answered", type: "Noul", criteria: "Did every function that owns a record a shared risk names get one handoff, and is each answer recorded on the risk with who said it and when?" }], detector: "step-criteria" }, writes: ["decisions/*"] }),
   ],
 });

@@ -23,9 +23,6 @@ export default workflow({
     generate("carry-the-lesson", { do: "Propose the one product, process or policy change that would stop this recall happening again, with the cases that justify it, and draft the policy part of it for the founder.", skill: "manage-product-recalls-and-regulatory-audits", writes: ["support/policy"], raises: ["set-priorities"] }),
     judge("feed-decisions", { do: "Match each finding of this run to the open decision it bears on, and attach it as evidence where the match is sure.", judge: { questions: "packages/naive/src/engine/feed-decisions.questions.json", detector: "feed-decisions" }, writes: ["decisions/*"] }),
     generate("feed-decisions-write", { do: "Record the end of the recall with the founder's answer to the exit test, name the decision the proposed change bears on, and leave the final counts as evidence on the handoff.", writes: ["decisions/*"], raises: ["domain-fact"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "recall-closed", kind: "review", check: "Has the founder answered the exit test, is every recall case resolved or its remainder named, and is a preventing change proposed?", reviewer: "growth-lead" },
+    judge("recall-closed", { do: "Hold what this run wrote to growth-lead's review: has the founder answered the exit test, is every recall case resolved or its remainder named, and is a preventing change proposed? Unless the answer is yes, file an open decision for the founder that carries growth-lead's recommendation.", judge: { questions: [{ id: "recall-closed", type: "Noul", criteria: "Has the founder answered the exit test, is every recall case resolved or its remainder named, and is a preventing change proposed?" }], detector: "step-criteria" }, writes: ["decisions/*"] }),
   ],
 });

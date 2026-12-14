@@ -23,9 +23,6 @@ export default workflow({
     generate("feed-product", { do: "Hand products the top contact reasons with their counts, the cases behind them and what customers said in their own words, as a handoff products can answer.", skill: "evaluate-customer-service-operations-and-customer", activity: "6.5.1.3", writes: ["operations/handoff/[id]"], raises: ["defer-or-route"] }),
     judge("feed-decisions", { do: "Match each finding of this run to the open decision it bears on, and attach it as evidence where the match is sure.", judge: { questions: "packages/naive/src/engine/feed-decisions.questions.json", detector: "feed-decisions" }, writes: ["decisions/*"] }),
     generate("feed-decisions-write", { do: "Name the open decision the period's counts bear on and add them there as evidence, and recommend to the growth lead which reason to remove first.", writes: ["decisions/*"], raises: ["set-priorities"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "handling-measured", kind: "review", check: "Does the period have counts of response time, repeat contacts and contacts per customer that cite their cases, and have the top reasons gone to products?", reviewer: "growth-lead" },
+    code("handling-measured", { do: "Hold what this run wrote to growth-lead's review: does the period have counts of response time, repeat contacts and contacts per customer that cite their cases, and have the top reasons gone to products? Unless the answer is yes, file an open decision for the founder that carries growth-lead's recommendation.", writes: ["decisions/*"] }),
   ],
 });

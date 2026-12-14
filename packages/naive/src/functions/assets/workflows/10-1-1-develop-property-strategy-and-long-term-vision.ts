@@ -23,9 +23,6 @@ export default workflow({
     person("build-buy-or-lease", { do: "Put staying remote with a stipend, coworking, a short lease and buying side by side over the same period with rent, deposit, fit-out, insurance, utilities and the cost to exit each, say how many months of runway each one uses, recommend one and raise the choice to the founder, who decides.", skill: "plan-and-acquire-assets", activity: "10.1.1.3", raises: ["spend-money", "legal-or-terms"] }),
     judge("feed-decisions", { do: "Match each finding of this run to the open decision it bears on, and attach it as evidence where the match is sure.", judge: { questions: "packages/naive/src/engine/feed-decisions.questions.json", detector: "feed-decisions" }, writes: ["decisions/*"] }),
     generate("feed-decisions-write", { do: "Attach the position and the costed options to the open decision they answer, and recommend to the finance lead which property question to settle first and which to leave until the venture knows its headcount.", writes: ["decisions/*"], raises: ["set-priorities"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "options-costed-to-exit", kind: "review", check: "Does the position name the place requirements the venture's live goals imply, and does every build, buy or lease option carry its total cost over the same period including the cost to exit?", reviewer: "finance-lead" },
+    code("options-costed-to-exit", { do: "Hold what this run wrote to finance-lead's review: does the position name the place requirements the venture's live goals imply, and does every build, buy or lease option carry its total cost over the same period including the cost to exit? Unless the answer is yes, file an open decision for the founder that carries finance-lead's recommendation.", writes: ["decisions/*"] }),
   ],
 });

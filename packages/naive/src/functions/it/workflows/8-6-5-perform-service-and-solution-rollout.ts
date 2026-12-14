@@ -27,9 +27,6 @@ export default workflow({
     generate("record-rollout-issues", { do: "Write each issue the rollout raised with the group that hit it, how often, what was done about it and whether it is closed, and mark the ones that should hold the next group back.", skill: "deploy-services-solutions", activity: "8.6.5.7", writes: ["operations/handoff/[id]"], raises: ["domain-fact"] }),
     judge("feed-decisions", { do: "Match each finding of this run to the open decision it bears on, and attach it as evidence where the match is sure.", judge: { questions: "packages/naive/src/engine/feed-decisions.questions.json", detector: "feed-decisions" }, writes: ["decisions/*"] }),
     generate("feed-decisions-write", { do: "Add the rollout record and its open issues as evidence to the decision the rollout serves, and raise to the product lead whether to carry on to the next group, hold, or roll the change back.", writes: ["decisions/*"], raises: ["set-priorities"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "every-group-reached", kind: "review", check: "Does the record name every group the change reached with the date it was switched, was every message sent by the founder rather than by the agent, and does every issue raised carry an answer or a reason it is still open?", reviewer: "product-lead" },
+    code("every-group-reached", { do: "Hold what this run wrote to product-lead's review: does the record name every group the change reached with the date it was switched, was every message sent by the founder rather than by the agent, and does every issue raised carry an answer or a reason it is still open? Unless the answer is yes, file an open decision for the founder that carries product-lead's recommendation.", writes: ["decisions/*"] }),
   ],
 });

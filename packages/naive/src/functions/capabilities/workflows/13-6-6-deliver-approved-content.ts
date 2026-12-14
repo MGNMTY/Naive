@@ -5,7 +5,7 @@
 // no step carries a code body or a test yet, so each one goes to its engine as it did before. A rule a step's
 // sentence states in prose belongs in a body or a test here, written one step at a time.
 
-import { generate, judge, person, workflow } from "../../../engine/workflow-module.ts";
+import { code, generate, judge, person, workflow } from "../../../engine/workflow-module.ts";
 
 export default workflow({
   id: "13-6-6-deliver-approved-content",
@@ -23,9 +23,6 @@ export default workflow({
     generate("store-approved-content", { do: "Put the approved version where the storage rule says, with who approved it, when, and the version that went out, and record its next review date.", skill: "manage-content", activity: "13.6.6.3", writes: ["capabilities/processes/[id]", "operations/handoff/[id]"] }),
     judge("feed-decisions", { do: "Match each finding of this run to the open decision it bears on, and attach it as evidence where the match is sure.", judge: { questions: "packages/naive/src/engine/feed-decisions.questions.json", detector: "feed-decisions" }, writes: ["decisions/*"] }),
     person("feed-decisions-write", { do: "Record the approval and the handover as evidence on the handoff, and raise anything that was published without the approval the policy requires.", writes: ["decisions/*"], raises: ["contradicts-ledger"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "approved-by-a-person", kind: "review", check: "Does every piece delivered in this run name the person who approved it and the date, with the publishing done by the function that owns the channel?", reviewer: "strategy-lead" },
+    code("approved-by-a-person", { do: "Hold what this run wrote to strategy-lead's review: does every piece delivered in this run name the person who approved it and the date, with the publishing done by the function that owns the channel? Unless the answer is yes, file an open decision for the founder that carries strategy-lead's recommendation.", writes: ["decisions/*"] }),
   ],
 });

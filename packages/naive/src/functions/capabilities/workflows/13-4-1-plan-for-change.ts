@@ -65,9 +65,6 @@ export default workflow({
     generate("identify-resources-and-develop-measures", { do: "Say what the change needs in hours, money and tools, and name the two or three measures that will show whether it took, each with where it is read and when, and bring any spending to the founder.", skill: "manage-change", activity: "13.4.1.15", writes: ["operations/handoff/[id]"], raises: ["set-priorities"] }),
     judge("feed-decisions", { do: "Match each finding of this run to the open decision it bears on, and attach it as evidence where the match is sure.", judge: { questions: "packages/naive/src/engine/feed-decisions.questions.json", detector: "feed-decisions" }, writes: ["decisions/*"] }),
     generate("feed-decisions-write", { do: "Bring the founder the plan as one page, the scope, the future state, the risks and the measures, and raise whether to start it now, start it smaller or not at all.", writes: ["decisions/*"], raises: ["set-priorities"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "future-state-measurable", kind: "review", check: "Is the future state written as steps with the measures that will show whether the change took, and is the current state written from actual runs rather than from the process record alone?", reviewer: "strategy-lead" },
+    judge("future-state-measurable", { do: "Hold what this run wrote to strategy-lead's review: is the future state written as steps with the measures that will show whether the change took, and is the current state written from actual runs rather than from the process record alone? Unless the answer is yes, file an open decision for the founder that carries strategy-lead's recommendation.", judge: { questions: [{ id: "future-state-measurable", type: "Noul", criteria: "Is the future state written as steps with the measures that will show whether the change took, and is the current state written from actual runs rather than from the process record alone?" }], detector: "step-criteria" }, writes: ["decisions/*"] }),
   ],
 });

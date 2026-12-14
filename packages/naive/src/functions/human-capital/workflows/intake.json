@@ -64,19 +64,24 @@
       "raises": [
         "set-priorities"
       ]
-    }
-  ],
-  "done_criteria": [
-    {
-      "id": "records-valid",
-      "kind": "conformance",
-      "check": "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\""
     },
     {
       "id": "roles-justified",
-      "kind": "review",
-      "check": "Does every person role in the team plan say why an agent cannot do the work, citing the capability register?",
-      "reviewer": "strategy-lead"
+      "do": "Hold what this run wrote to strategy-lead's review: does every person role in the team plan say why an agent cannot do the work, citing the capability register? Unless the answer is yes, file an open decision for the founder that carries strategy-lead's recommendation.",
+      "engine": "judge",
+      "judge": {
+        "questions": [
+          {
+            "id": "roles-justified",
+            "type": "Noul",
+            "criteria": "Does every person role in the team plan say why an agent cannot do the work, citing the capability register?"
+          }
+        ],
+        "detector": "step-criteria"
+      },
+      "writes": [
+        "decisions/*"
+      ]
     }
   ]
 }

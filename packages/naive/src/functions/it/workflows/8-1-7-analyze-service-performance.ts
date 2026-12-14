@@ -5,7 +5,7 @@
 // no step carries a code body or a test yet, so each one goes to its engine as it did before. A rule a step's
 // sentence states in prose belongs in a body or a test here, written one step at a time.
 
-import { generate, judge, person, workflow } from "../../../engine/workflow-module.ts";
+import { code, generate, judge, person, workflow } from "../../../engine/workflow-module.ts";
 
 export default workflow({
   id: "8-1-7-analyze-service-performance",
@@ -24,9 +24,6 @@ export default workflow({
     generate("synthesize-and-distribute-it-performance-information", { do: "Write one message: which levels held, which were missed and at what cost, what feedback came in, and the one fix you recommend next, with every number traced to the record it came from.", skill: "develop-and-manage-it-customer-relationships", activity: "8.1.7.4" }),
     judge("feed-decisions", { do: "Match each finding of this run to the open decision it bears on, and attach it as evidence where the match is sure.", judge: { questions: "packages/naive/src/engine/feed-decisions.questions.json", detector: "feed-decisions" }, skill: "develop-and-manage-it-customer-relationships", writes: ["decisions/*"] }),
     generate("feed-decisions-write", { do: "Record each miss and its cause as evidence on the decision it bears on, propose the order of fixes to the product lead, and raise a plan change, a cancellation or new terms for the founder when the provider is the cause.", skill: "develop-and-manage-it-customer-relationships", writes: ["decisions/*"], raises: ["set-priorities", "spend-money", "cancel-or-downgrade", "domain-fact"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "misses-explained", kind: "review", check: "Does every agreed level say held or missed with its dates and its evidence, and does every miss name its cause, its cost and the one change that would prevent it?", reviewer: "product-lead" },
+    code("misses-explained", { do: "Hold what this run wrote to product-lead's review: does every agreed level say held or missed with its dates and its evidence, and does every miss name its cause, its cost and the one change that would prevent it? Unless the answer is yes, file an open decision for the founder that carries product-lead's recommendation.", writes: ["decisions/*"] }),
   ],
 });

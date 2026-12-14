@@ -5,7 +5,7 @@
 // no step carries a code body or a test yet, so each one goes to its engine as it did before. A rule a step's
 // sentence states in prose belongs in a body or a test here, written one step at a time.
 
-import { generate, person, workflow } from "../../../engine/workflow-module.ts";
+import { generate, judge, person, workflow } from "../../../engine/workflow-module.ts";
 
 export default workflow({
   id: "monthly-supply-review",
@@ -20,9 +20,6 @@ export default workflow({
     person("review-suppliers", { do: "List suppliers whose re-evaluation is due or whose deliveries were late or defective, and prepare a keep, condition or suspend decision for each.", skill: "supplier-and-purchasing", writes: ["supply-chain/suppliers/[id]"], raises: ["legal-or-terms"] }),
     generate("check-supply-risk", { do: "For each bottleneck or strategic item with a single source, propose a second source, buffer stock or accepting the risk, and bring the order of that work to the product lead.", skill: "supplier-and-purchasing", raises: ["set-priorities"] }),
     person("propose-reorders", { do: "Where stock on hand will not cover demand over the supplier's lead time, draft a reorder as a purchase order with its total, for the founder to approve and send.", skill: "supplier-and-purchasing", writes: ["supply-chain/purchase-orders/[id]"], raises: ["spend-money", "public-commitment"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "orders-decided-or-open", kind: "review", check: "Is every drafted order either approved by a person or open as a spend decision, and every late order flagged?", reviewer: "product-lead" },
+    judge("orders-decided-or-open", { do: "Hold what this run wrote to product-lead's review: is every drafted order either approved by a person or open as a spend decision, and every late order flagged? Unless the answer is yes, file an open decision for the founder that carries product-lead's recommendation.", judge: { questions: [{ id: "orders-decided-or-open", type: "Noul", criteria: "Is every drafted order either approved by a person or open as a spend decision, and every late order flagged?" }], detector: "step-criteria" }, writes: ["decisions/*"] }),
   ],
 });

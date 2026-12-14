@@ -56,9 +56,6 @@ export default workflow({
     code("measure", { do: "Count this week's cases per active customer by reason, the share answered within target, and repeat contacts within seven days.", skill: "support-triage" }, measureContacts),
     code("send-to-product", { do: "Send products the top contact reasons with counts and the cases behind them, as a handoff.", writes: ["operations/handoff/[id]"], raises: ["defer-or-route"] }),
     generate("propose-removal", { do: "For the top contact reason by volume, propose to the growth lead whether to remove it with a product or policy fix, answer it with published help, or keep handling it.", raises: ["set-priorities"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "top-reason-decided", kind: "review", check: "Does the top contact reason this week have a proposal open or decided, and does every count cite the cases it came from?", reviewer: "growth-lead" },
+    code("top-reason-decided", { do: "Hold what this run wrote to growth-lead's review: does the top contact reason this week have a proposal open or decided, and does every count cite the cases it came from? Unless the answer is yes, file an open decision for the founder that carries growth-lead's recommendation.", writes: ["decisions/*"] }),
   ],
 });

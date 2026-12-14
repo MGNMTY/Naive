@@ -92,19 +92,14 @@
       "raises": [
         "set-priorities"
       ]
-    }
-  ],
-  "done_criteria": [
-    {
-      "id": "records-valid",
-      "kind": "conformance",
-      "check": "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\""
     },
     {
       "id": "service-recorded",
-      "kind": "review",
-      "check": "Does every service case carry its agreed outcome and date, what was done, and either the customer's answer or the reason it failed?",
-      "reviewer": "growth-lead"
+      "do": "Hold what this run wrote to growth-lead's review: does every service case carry its agreed outcome and date, what was done, and either the customer's answer or the reason it failed? Unless the answer is yes, file an open decision for the founder that carries growth-lead's recommendation.",
+      "engine": "code",
+      "writes": [
+        "decisions/*"
+      ]
     }
   ]
 }

@@ -25,9 +25,6 @@ export default workflow({
     generate("draft-the-experience", { do: "Draft the experience into the support policy stage by stage, what the customer is told and by when, and raise it for the founder, because every stage of it is a promise.", skill: "develop-customer-service-strategy", writes: ["support/policy"], raises: ["public-commitment"] }),
     judge("feed-decisions", { do: "Match each finding of this run to the open decision it bears on, and attach it as evidence where the match is sure.", judge: { questions: "packages/naive/src/engine/feed-decisions.questions.json", detector: "feed-decisions" }, writes: ["decisions/*"] }),
     generate("feed-decisions-write", { do: "Name the decision each break bears on, add the cases there as evidence, and recommend to the growth lead which stage to fix first.", writes: ["decisions/*"], raises: ["set-priorities"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "experience-written", kind: "review", check: "Does the policy say what the customer is told at each stage and by when, and does every stage named as broken cite the cases behind it?", reviewer: "growth-lead" },
+    judge("experience-written", { do: "Hold what this run wrote to growth-lead's review: does the policy say what the customer is told at each stage and by when, and does every stage named as broken cite the cases behind it? Unless the answer is yes, file an open decision for the founder that carries growth-lead's recommendation.", judge: { questions: [{ id: "experience-written", type: "Noul", criteria: "Does the policy say what the customer is told at each stage and by when, and does every stage named as broken cite the cases behind it?" }], detector: "step-criteria" }, writes: ["decisions/*"] }),
   ],
 });

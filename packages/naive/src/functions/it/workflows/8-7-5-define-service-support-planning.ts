@@ -57,9 +57,6 @@ export default workflow({
     generate("monitor-support-performance", { do: "Report, for the period, how long first answers took against the promise, how many cases were reopened, how many went up an escalation, and what the askers said, and name the one number to improve next.", skill: "create-and-manage-support-services-solutions", activity: "8.7.5.10", writes: ["operations/handoff/[id]"] }),
     judge("feed-decisions", { do: "Match each finding of this run to the open decision it bears on, and attach it as evidence where the match is sure.", judge: { questions: "packages/naive/src/engine/feed-decisions.questions.json", detector: "feed-decisions" }, writes: ["decisions/*"] }),
     generate("feed-decisions-write", { do: "Add the demand count and the performance figures as evidence to the decision they bear on, and raise to the product lead whether to fix the cause, write the answer down or buy the hours.", writes: ["decisions/*"], raises: ["set-priorities"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "planned-against-real-demand", kind: "review", check: "Is the support plan built on a count of what actually arrived rather than a guess, does every request seen twice have a written answer, and does escalation name who is reached, how and within what time?", reviewer: "product-lead" },
+    code("planned-against-real-demand", { do: "Hold what this run wrote to product-lead's review: is the support plan built on a count of what actually arrived rather than a guess, does every request seen twice have a written answer, and does escalation name who is reached, how and within what time? Unless the answer is yes, file an open decision for the founder that carries product-lead's recommendation.", writes: ["decisions/*"] }),
   ],
 });

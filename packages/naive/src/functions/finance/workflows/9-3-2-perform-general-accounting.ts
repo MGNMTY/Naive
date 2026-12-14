@@ -29,9 +29,6 @@ export default workflow({
     consider(generate("management-adjustments", { do: "Prepare each management adjustment apart from the ledger figures, state why it is made, and keep the unadjusted figure visible beside the adjusted one.", skill: "perform-general-accounting-and-reporting", activity: "9.3.2.9" }), { why: "A report figure that differs from the ledger is defensible only while the reason is written down.", when: "A figure in a report must differ from the ledger for a reason that can be stated." }),
     judge("feed-decisions", { do: "Match each finding of this run to the open decision it bears on, and attach it as evidence where the match is sure.", judge: { questions: "packages/naive/src/engine/feed-decisions.questions.json", detector: "feed-decisions" }, writes: ["decisions/*"] }),
     generate("feed-decisions-write", { do: "Raise every unexplained difference as a decision for the founder to settle, and attach the reconciled period figures to the open decision each one bears on.", writes: ["decisions/*"], raises: ["domain-fact"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "every-difference-explained", kind: "review", check: "Does every money account match its statement or carry a written reason for the difference, and does every shared cost split add back up to the amount paid?", reviewer: "finance-lead" },
+    judge("every-difference-explained", { do: "Hold what this run wrote to finance-lead's review: does every money account match its statement or carry a written reason for the difference, and does every shared cost split add back up to the amount paid? Unless the answer is yes, file an open decision for the founder that carries finance-lead's recommendation.", judge: { questions: [{ id: "every-difference-explained", type: "Noul", criteria: "Does every money account match its statement or carry a written reason for the difference, and does every shared cost split add back up to the amount paid?" }], detector: "step-criteria" }, writes: ["decisions/*"] }),
   ],
 });

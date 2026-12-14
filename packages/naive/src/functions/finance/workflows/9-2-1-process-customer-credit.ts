@@ -28,9 +28,6 @@ export default workflow({
     consider(person("suspend-or-reinstate", { do: "Prepare the case for suspending or reinstating an account against the written terms, with what is owed and for how long, and leave both the choice and the conversation to the founder.", skill: "perform-revenue-accounting", activity: "9.2.1.7", raises: ["legal-or-terms"] }), { why: "Stopping work for an unpaid account protects cash but can end the relationship.", when: "An account is past due beyond the days the credit terms allow." }),
     judge("feed-decisions", { do: "Match each finding of this run to the open decision it bears on, and attach it as evidence where the match is sure.", judge: { questions: "packages/naive/src/engine/feed-decisions.questions.json", detector: "feed-decisions" }, writes: ["decisions/*"] }),
     generate("feed-decisions-write", { do: "Attach the credit report to the open decision it bears on and raise to the finance lead which accounts to chase first when what is owed is holding more cash than the runway can spare.", writes: ["decisions/*"], raises: ["set-priorities"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "credit-terms-approved", kind: "review", check: "Are the credit terms approved by the founder, and does every limit, suspension and reinstatement cite what is owed and the terms it rests on?", reviewer: "finance-lead" },
+    judge("credit-terms-approved", { do: "Hold what this run wrote to finance-lead's review: are the credit terms approved by the founder, and does every limit, suspension and reinstatement cite what is owed and the terms it rests on? Unless the answer is yes, file an open decision for the founder that carries finance-lead's recommendation.", judge: { questions: [{ id: "credit-terms-approved", type: "Noul", criteria: "Are the credit terms approved by the founder, and does every limit, suspension and reinstatement cite what is owed and the terms it rests on?" }], detector: "step-criteria" }, writes: ["decisions/*"] }),
   ],
 });

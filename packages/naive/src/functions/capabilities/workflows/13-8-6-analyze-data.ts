@@ -24,9 +24,6 @@ export default workflow({
     generate("say-what-is-unsettled", { do: "Write which hypotheses the data settles, which it leaves open and which it cannot reach at all, and never report an open one as settled.", skill: "develop-manage-and-deliver-analytics", writes: ["operations/handoff/[id]"] }),
     judge("feed-decisions", { do: "Match each finding of this run to the open decision it bears on, and attach it as evidence where the match is sure.", judge: { questions: "packages/naive/src/engine/feed-decisions.questions.json", detector: "feed-decisions" }, writes: ["decisions/*"] }),
     person("feed-decisions-write", { do: "Attach the results to the decision they bear on with their counts and limits, and raise any result that contradicts a decision already in force.", writes: ["decisions/*"], raises: ["contradicts-ledger"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "method-before-result", kind: "review", check: "Was each test's method recorded before its result, is every figure shown with its count, and is every unsettled hypothesis reported as unsettled?", reviewer: "strategy-lead" },
+    code("method-before-result", { do: "Hold what this run wrote to strategy-lead's review: was each test's method recorded before its result, is every figure shown with its count, and is every unsettled hypothesis reported as unsettled? Unless the answer is yes, file an open decision for the founder that carries strategy-lead's recommendation.", writes: ["decisions/*"] }),
   ],
 });

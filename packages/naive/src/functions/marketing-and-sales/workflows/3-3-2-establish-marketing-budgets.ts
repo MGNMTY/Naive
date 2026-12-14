@@ -5,7 +5,7 @@
 // no step carries a code body or a test yet, so each one goes to its engine as it did before. A rule a step's
 // sentence states in prose belongs in a body or a test here, written one step at a time.
 
-import { generate, judge, workflow } from "../../../engine/workflow-module.ts";
+import { code, generate, judge, workflow } from "../../../engine/workflow-module.ts";
 
 export default workflow({
   id: "3-3-2-establish-marketing-budgets",
@@ -24,9 +24,6 @@ export default workflow({
     generate("determine-projected-roi-for-marketing-investment", { do: "For each line write the return it is expected to produce with the arithmetic and the inputs it uses, name the assumption it rests on and mark it unvalidated where no record supports it, and rank the lines by return per dollar.", skill: "develop-and-manage-marketing-plans", activity: "3.3.2.4" }),
     judge("feed-decisions", { do: "Match each finding of this run to the open decision it bears on, and attach it as evidence where the match is sure.", judge: { questions: "packages/naive/src/engine/feed-decisions.questions.json", detector: "feed-decisions" }, skill: "develop-and-manage-marketing-plans", writes: ["decisions/*"] }),
     generate("feed-decisions-write", { do: "Put the budget to the founder as one spend decision with the ranked lines, what each is expected to return and what is dropped if it is cut, and add the costs and returns to the goal they bear on.", skill: "develop-and-manage-marketing-plans", writes: ["decisions/*"], raises: ["spend-money"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "every-line-has-a-goal-and-a-return", kind: "review", check: "Does every budget line name the live goal it serves and the return expected with its arithmetic, and is the total inside what the finance records show is available?", reviewer: "growth-lead" },
+    code("every-line-has-a-goal-and-a-return", { do: "Hold what this run wrote to growth-lead's review: does every budget line name the live goal it serves and the return expected with its arithmetic, and is the total inside what the finance records show is available? Unless the answer is yes, file an open decision for the founder that carries growth-lead's recommendation.", writes: ["decisions/*"] }),
   ],
 });

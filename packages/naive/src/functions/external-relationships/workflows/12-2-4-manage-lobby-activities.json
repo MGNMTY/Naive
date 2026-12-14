@@ -121,19 +121,24 @@
       "raises": [
         "set-priorities"
       ]
-    }
-  ],
-  "done_criteria": [
-    {
-      "id": "records-valid",
-      "kind": "conformance",
-      "check": "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\""
     },
     {
       "id": "position-and-line-written",
-      "kind": "review",
-      "check": "Does the record either say the venture does not lobby, or name the position, the registration and reporting line it would cross with its source, and the founder's decision?",
-      "reviewer": "strategy-lead"
+      "do": "Hold what this run wrote to strategy-lead's review: does the record either say the venture does not lobby, or name the position, the registration and reporting line it would cross with its source, and the founder's decision? Unless the answer is yes, file an open decision for the founder that carries strategy-lead's recommendation.",
+      "engine": "judge",
+      "judge": {
+        "questions": [
+          {
+            "id": "position-and-line-written",
+            "type": "Noul",
+            "criteria": "Does the record either say the venture does not lobby, or name the position, the registration and reporting line it would cross with its source, and the founder's decision?"
+          }
+        ],
+        "detector": "step-criteria"
+      },
+      "writes": [
+        "decisions/*"
+      ]
     }
   ]
 }

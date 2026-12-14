@@ -23,9 +23,6 @@ export default workflow({
     generate("keep-the-record", { do: "After each meeting, record on the handoff its date, who was there, what was agreed and what was left open, reading `operations/meeting` for anything already recorded there so nothing is written twice.", skill: "manage-employee-relations" }),
     judge("feed-decisions", { do: "Match each finding of this run to the open decision it bears on, and attach it as evidence where the match is sure.", judge: { questions: "packages/naive/src/engine/feed-decisions.questions.json", detector: "feed-decisions" }, skill: "manage-employee-relations", writes: ["decisions/*"] }),
     generate("feed-decisions-write", { do: "Open a decision for every forum whose authority the delegation does not back and for every agreement that binds the venture, and tell the strategy lead which forum is deciding things nobody delegated to it.", skill: "manage-employee-relations", writes: ["decisions/*"], raises: ["set-priorities"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "authority-backed-by-delegation", kind: "review", check: "Does every forum's stated authority trace to a live grant in the delegation, or stand as an open decision?", reviewer: "strategy-lead" },
+    judge("authority-backed-by-delegation", { do: "Hold what this run wrote to strategy-lead's review: does every forum's stated authority trace to a live grant in the delegation, or stand as an open decision? Unless the answer is yes, file an open decision for the founder that carries strategy-lead's recommendation.", judge: { questions: [{ id: "authority-backed-by-delegation", type: "Noul", criteria: "Does every forum's stated authority trace to a live grant in the delegation, or stand as an open decision?" }], detector: "step-criteria" }, writes: ["decisions/*"] }),
   ],
 });

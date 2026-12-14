@@ -76,19 +76,14 @@
       "raises": [
         "set-priorities"
       ]
-    }
-  ],
-  "done_criteria": [
-    {
-      "id": "records-valid",
-      "kind": "conformance",
-      "check": "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\""
     },
     {
       "id": "question-and-answer-sourced",
-      "kind": "review",
-      "check": "Does the question name its facts, the record behind each and the date it is needed by, and is the expert's answer recorded as the expert's words with the date it was given?",
-      "reviewer": "finance-lead"
+      "do": "Hold what this run wrote to finance-lead's review: does the question name its facts, the record behind each and the date it is needed by, and is the expert's answer recorded as the expert's words with the date it was given? Unless the answer is yes, file an open decision for the founder that carries finance-lead's recommendation.",
+      "engine": "code",
+      "writes": [
+        "decisions/*"
+      ]
     }
   ]
 }

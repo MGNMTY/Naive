@@ -23,9 +23,6 @@ export default workflow({
     person("perform-sustainability-reporting", { do: "Compute each measure for the window from the records its definition names, draft the statement with the figure, the window and the method beside it and every gap shown as a gap, and hand it to the founder, since publishing it commits the venture.", skill: "manage-sustainability", activity: "13.10.2.3", ask: true, writes: ["capabilities/processes/[id]", "operations/handoff/[id]"], raises: ["domain-fact"] }),
     judge("feed-decisions", { do: "Match each finding of this run to the open decision it bears on, and attach it as evidence where the match is sure.", judge: { questions: "packages/naive/src/engine/feed-decisions.questions.json", detector: "feed-decisions" }, writes: ["decisions/*"] }),
     person("feed-decisions-write", { do: "Raise every statement to the founder for approval before it leaves the venture, and to the strategy lead which unanswerable question is worth starting to record.", writes: ["decisions/*"], raises: ["legal-or-terms", "set-priorities"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "computed-and-approved", kind: "review", check: "Is every reported figure computed from the records its definition names, with its gaps shown, and approved by the founder before it left the venture?", reviewer: "strategy-lead" },
+    judge("computed-and-approved", { do: "Hold what this run wrote to strategy-lead's review: is every reported figure computed from the records its definition names, with its gaps shown, and approved by the founder before it left the venture? Unless the answer is yes, file an open decision for the founder that carries strategy-lead's recommendation.", judge: { questions: [{ id: "computed-and-approved", type: "Noul", criteria: "Is every reported figure computed from the records its definition names, with its gaps shown, and approved by the founder before it left the venture?" }], detector: "step-criteria" }, writes: ["decisions/*"] }),
   ],
 });

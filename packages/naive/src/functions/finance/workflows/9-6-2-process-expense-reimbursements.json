@@ -113,19 +113,24 @@
       "raises": [
         "spend-money"
       ]
-    }
-  ],
-  "done_criteria": [
-    {
-      "id": "records-valid",
-      "kind": "conformance",
-      "check": "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\""
     },
     {
       "id": "claims-have-receipts",
-      "kind": "review",
-      "check": "Does every reimbursed claim carry a receipt, the rule it falls under and the founder's approval, and is each one recorded in the right spend category?",
-      "reviewer": "finance-lead"
+      "do": "Hold what this run wrote to finance-lead's review: does every reimbursed claim carry a receipt, the rule it falls under and the founder's approval, and is each one recorded in the right spend category? Unless the answer is yes, file an open decision for the founder that carries finance-lead's recommendation.",
+      "engine": "judge",
+      "judge": {
+        "questions": [
+          {
+            "id": "claims-have-receipts",
+            "type": "Noul",
+            "criteria": "Does every reimbursed claim carry a receipt, the rule it falls under and the founder's approval, and is each one recorded in the right spend category?"
+          }
+        ],
+        "detector": "step-criteria"
+      },
+      "writes": [
+        "decisions/*"
+      ]
     }
   ]
 }

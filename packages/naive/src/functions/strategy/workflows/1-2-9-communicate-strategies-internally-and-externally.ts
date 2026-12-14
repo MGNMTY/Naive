@@ -25,9 +25,6 @@ export default workflow({
     judge("feed-decisions", { do: "Match each finding of this run to the open decision it bears on, and attach it as evidence where the match is sure.", judge: { questions: "packages/naive/src/engine/feed-decisions.questions.json", detector: "feed-decisions" }, writes: ["decisions/*"] }),
     generate("feed-decisions-write", { do: "Open a decision for every sentence the founder must approve before it is said outside, attach the records each cites, and recommend to the strategy lead when the statement is next refreshed.", writes: ["decisions/*"], raises: ["set-priorities"] }),
     judge("feed-decisions-write-check-citations", { do: "Check that each record the words before cite supports the sentence that cites it, and send back as an open decision any sentence a cited record contradicts or does not hold.", judge: { questions: "packages/naive/src/engine/citation-check.questions.json", detector: "citation-check" }, writes: ["decisions/*"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "nothing-published-from-here", kind: "review", check: "Does every sentence meant for outside cite the record it rests on and sit on a handoff to marketing and sales awaiting the founder's approval, with nothing published by this function?", reviewer: "strategy-lead" },
+    judge("nothing-published-from-here", { do: "Hold what this run wrote to strategy-lead's review: does every sentence meant for outside cite the record it rests on and sit on a handoff to marketing and sales awaiting the founder's approval, with nothing published by this function? Unless the answer is yes, file an open decision for the founder that carries strategy-lead's recommendation.", judge: { questions: [{ id: "nothing-published-from-here", type: "Noul", criteria: "Does every sentence meant for outside cite the record it rests on and sit on a handoff to marketing and sales awaiting the founder's approval, with nothing published by this function?" }], detector: "step-criteria" }, writes: ["decisions/*"] }),
   ],
 });

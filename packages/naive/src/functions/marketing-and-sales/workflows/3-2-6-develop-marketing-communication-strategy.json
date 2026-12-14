@@ -165,19 +165,24 @@
         "public-commitment",
         "set-priorities"
       ]
-    }
-  ],
-  "done_criteria": [
-    {
-      "id": "records-valid",
-      "kind": "conformance",
-      "check": "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\""
     },
     {
       "id": "communication-rules-written",
-      "kind": "review",
-      "check": "Does the plan say for every audience what is said, where, how often and who approves it, and do the publish terms now hold every name that must not appear in public copy?",
-      "reviewer": "growth-lead"
+      "do": "Hold what this run wrote to growth-lead's review: does the plan say for every audience what is said, where, how often and who approves it, and do the publish terms now hold every name that must not appear in public copy? Unless the answer is yes, file an open decision for the founder that carries growth-lead's recommendation.",
+      "engine": "judge",
+      "judge": {
+        "questions": [
+          {
+            "id": "communication-rules-written",
+            "type": "Noul",
+            "criteria": "Does the plan say for every audience what is said, where, how often and who approves it, and do the publish terms now hold every name that must not appear in public copy?"
+          }
+        ],
+        "detector": "step-criteria"
+      },
+      "writes": [
+        "decisions/*"
+      ]
     }
   ]
 }

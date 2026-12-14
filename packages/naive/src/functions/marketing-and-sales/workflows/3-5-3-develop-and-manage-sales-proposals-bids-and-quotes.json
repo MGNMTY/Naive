@@ -236,19 +236,24 @@
         "defer-or-route",
         "set-priorities"
       ]
-    }
-  ],
-  "done_criteria": [
-    {
-      "id": "records-valid",
-      "kind": "conformance",
-      "check": "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\""
     },
     {
       "id": "proposal-approved-before-it-left",
-      "kind": "review",
-      "check": "Did the founder approve the price, the terms and the commitments before the proposal was sent, and does the opportunity record what was sent and what came back?",
-      "reviewer": "growth-lead"
+      "do": "Hold what this run wrote to growth-lead's review: did the founder approve the price, the terms and the commitments before the proposal was sent, and does the opportunity record what was sent and what came back? Unless the answer is yes, file an open decision for the founder that carries growth-lead's recommendation.",
+      "engine": "judge",
+      "judge": {
+        "questions": [
+          {
+            "id": "proposal-approved-before-it-left",
+            "type": "Noul",
+            "criteria": "Did the founder approve the price, the terms and the commitments before the proposal was sent, and does the opportunity record what was sent and what came back?"
+          }
+        ],
+        "detector": "step-criteria"
+      },
+      "writes": [
+        "decisions/*"
+      ]
     }
   ]
 }

@@ -24,9 +24,6 @@ export default workflow({
     person("ask-the-founder-what-only-they-decide", { do: "Ask the founder what the records cannot settle, what to sell first, what the venture will not sell, which buyer to go to before any other and the promise it will keep, one question at a time.", skill: "develop-and-manage-marketing-plans", ask: true }),
     judge("feed-decisions", { do: "Match each finding of this run to the open decision it bears on, and attach it as evidence where the match is sure.", judge: { questions: "packages/naive/src/engine/feed-decisions.questions.json", detector: "feed-decisions" }, skill: "develop-and-manage-marketing-plans", writes: ["decisions/*"] }),
     generate("feed-decisions-write", { do: "Put the plan to the founder as one decision with its assumptions listed and the first test attached, and tell the growth lead which assumption carries the most of the plan.", skill: "develop-and-manage-marketing-plans", writes: ["decisions/*"], raises: ["strategy-or-constitution", "set-priorities"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "plan-cited-or-assumed", kind: "review", check: "Does each of the five parts of the plan either cite a live record or stand written as an assumption with what would show it wrong, and did the founder decide the plan?", reviewer: "growth-lead" },
+    judge("plan-cited-or-assumed", { do: "Hold what this run wrote to growth-lead's review: does each of the five parts of the plan either cite a live record or stand written as an assumption with what would show it wrong, and did the founder decide the plan? Unless the answer is yes, file an open decision for the founder that carries growth-lead's recommendation.", judge: { questions: [{ id: "plan-cited-or-assumed", type: "Noul", criteria: "Does each of the five parts of the plan either cite a live record or stand written as an assumption with what would show it wrong, and did the founder decide the plan?" }], detector: "step-criteria" }, writes: ["decisions/*"] }),
   ],
 });

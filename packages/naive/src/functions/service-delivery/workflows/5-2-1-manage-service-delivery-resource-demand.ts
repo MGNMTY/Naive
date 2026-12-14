@@ -28,9 +28,6 @@ export default workflow({
     code("forecast-accuracy", { do: "Compute the last forecast's error as the absolute percentage difference between forecast and delivered hours for each week it covered, and keep the series on the handoff so the error can be read over time.", skill: "manage-service-delivery-resources", activity: "5.2.1.8", writes: ["operations/handoff/[id]"] }),
     judge("feed-decisions", { do: "Match each finding of this run to the open decision it bears on, and attach it as evidence where the match is sure.", judge: { questions: "packages/naive/src/engine/feed-decisions.questions.json", detector: "feed-decisions" }, writes: ["decisions/*"] }),
     generate("feed-decisions-write", { do: "Name the open decision each gap bears on, add the forecast and the skills gap there as evidence, and recommend to the product lead which order to take and which to decline or delay.", writes: ["decisions/*"], raises: ["set-priorities"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "one-forecast-the-founder-stands-behind", kind: "review", check: "Is there one agreed hours-per-week forecast for the next quarter, with every departure from the baseline explained and the last forecast's error measured?", reviewer: "product-lead" },
+    judge("one-forecast-the-founder-stands-behind", { do: "Hold what this run wrote to product-lead's review: is there one agreed hours-per-week forecast for the next quarter, with every departure from the baseline explained and the last forecast's error measured? Unless the answer is yes, file an open decision for the founder that carries product-lead's recommendation.", judge: { questions: [{ id: "one-forecast-the-founder-stands-behind", type: "Noul", criteria: "Is there one agreed hours-per-week forecast for the next quarter, with every departure from the baseline explained and the last forecast's error measured?" }], detector: "step-criteria" }, writes: ["decisions/*"] }),
   ],
 });

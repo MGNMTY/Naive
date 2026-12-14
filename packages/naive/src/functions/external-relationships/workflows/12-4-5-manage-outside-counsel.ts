@@ -26,9 +26,6 @@ export default workflow({
     consider(generate("track-legal-activity-performance", { do: "Per matter record what was spent against what was budgeted, how long each answer took and whether the outcome matched what counsel predicted, so the next engagement can be compared with this one.", skill: "manage-legal-and-ethical-issues", activity: "12.4.5.6", writes: ["operations/handoff/[id]"] }), { why: "A record of what counsel actually cost and predicted is what makes the next choice of counsel cheap.", when: "The venture has closed at least one matter with outside counsel." }),
     judge("feed-decisions", { do: "Match each finding of this run to the open decision it bears on, and attach it as evidence where the match is sure.", judge: { questions: "packages/naive/src/engine/feed-decisions.questions.json", detector: "feed-decisions" }, skill: "manage-legal-and-ethical-issues", writes: ["decisions/*"] }),
     generate("feed-decisions-write", { do: "Name the open decision each answer from counsel settles or changes and add it there as evidence, and propose to the strategy lead which matter is worth spending on next.", skill: "manage-legal-and-ethical-issues", writes: ["decisions/*"], raises: ["set-priorities"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "counsel-spend-checked", kind: "review", check: "Is every invoice line checked against the engagement letter's rate and the approved budget before the founder pays, and does the matter record name every deadline inside fourteen days?", reviewer: "strategy-lead" },
+    code("counsel-spend-checked", { do: "Hold what this run wrote to strategy-lead's review: is every invoice line checked against the engagement letter's rate and the approved budget before the founder pays, and does the matter record name every deadline inside fourteen days? Unless the answer is yes, file an open decision for the founder that carries strategy-lead's recommendation.", writes: ["decisions/*"] }),
   ],
 });

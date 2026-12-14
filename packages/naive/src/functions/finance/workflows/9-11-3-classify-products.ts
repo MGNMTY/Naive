@@ -23,9 +23,6 @@ export default workflow({
     consider(code("record-and-review", { do: "Keep each confirmed classification with its date, its source and the name of whoever confirmed it, and review it when the product, its materials or the tariff schedule changes.", skill: "perform-global-trade-services" }), { why: "A classification that was right two years ago can be wrong after a change of materials or of the tariff schedule.", when: "A product's classification was set more than a year ago, or the product has changed." }),
     judge("feed-decisions", { do: "Match each finding of this run to the open decision it bears on, and attach it as evidence where the match is sure.", judge: { questions: "packages/naive/src/engine/feed-decisions.questions.json", detector: "feed-decisions" }, writes: ["decisions/*"] }),
     person("feed-decisions-write", { do: "Raise each unconfirmed classification as a decision for the founder with what a wrong one would cost in duty and penalty, since only they or their broker can confirm it.", writes: ["decisions/*"], raises: ["legal-or-terms"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "classification-confirmed", kind: "review", check: "Does every classification carry its reasoning, its published source, and the date and name of whoever confirmed it?", reviewer: "finance-lead" },
+    code("classification-confirmed", { do: "Hold what this run wrote to finance-lead's review: does every classification carry its reasoning, its published source, and the date and name of whoever confirmed it? Unless the answer is yes, file an open decision for the founder that carries finance-lead's recommendation.", writes: ["decisions/*"] }),
   ],
 });

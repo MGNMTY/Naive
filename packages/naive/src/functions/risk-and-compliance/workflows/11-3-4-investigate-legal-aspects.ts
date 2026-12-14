@@ -24,9 +24,6 @@ export default workflow({
     person("name-what-needs-a-lawyer", { do: "Say plainly which questions a licensed lawyer must answer, write each as the question to put to counsel with the facts it needs, and give nothing in this run as legal advice.", skill: "manage-remediation-efforts", raises: ["legal-or-terms", "spend-money"] }),
     judge("feed-decisions", { do: "Match each finding of this run to the open decision it bears on, and attach it as evidence where the match is sure.", judge: { questions: "packages/naive/src/engine/feed-decisions.questions.json", detector: "feed-decisions" }, writes: ["decisions/*"] }),
     generate("feed-decisions-write", { do: "Add the exposure and its deadlines to the decision the event opened, and raise to the finance lead which question goes to counsel first.", writes: ["decisions/*"], raises: ["set-priorities"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "exposure-sourced", kind: "review", check: "Is every clause quoted with its source and date, is the exposure a range with its basis and deadline, and is each question needing a licensed lawyer written as a question for counsel?", reviewer: "finance-lead" },
+    code("exposure-sourced", { do: "Hold what this run wrote to finance-lead's review: is every clause quoted with its source and date, is the exposure a range with its basis and deadline, and is each question needing a licensed lawyer written as a question for counsel? Unless the answer is yes, file an open decision for the founder that carries finance-lead's recommendation.", writes: ["decisions/*"] }),
   ],
 });

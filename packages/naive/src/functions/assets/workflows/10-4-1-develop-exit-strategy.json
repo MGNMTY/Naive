@@ -75,19 +75,24 @@
       "raises": [
         "set-priorities"
       ]
-    }
-  ],
-  "done_criteria": [
-    {
-      "id": "records-valid",
-      "kind": "conformance",
-      "check": "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\""
     },
     {
       "id": "every-aging-item-has-a-proposal",
-      "kind": "review",
-      "check": "Does every item past or near the end of its useful life, warranty or lease have a costed keep, repair, replace or do-without proposal in front of the founder, with its resale value named?",
-      "reviewer": "finance-lead"
+      "do": "Hold what this run wrote to finance-lead's review: does every item past or near the end of its useful life, warranty or lease have a costed keep, repair, replace or do-without proposal in front of the founder, with its resale value named? Unless the answer is yes, file an open decision for the founder that carries finance-lead's recommendation.",
+      "engine": "judge",
+      "judge": {
+        "questions": [
+          {
+            "id": "every-aging-item-has-a-proposal",
+            "type": "Noul",
+            "criteria": "Does every item past or near the end of its useful life, warranty or lease have a costed keep, repair, replace or do-without proposal in front of the founder, with its resale value named?"
+          }
+        ],
+        "detector": "step-criteria"
+      },
+      "writes": [
+        "decisions/*"
+      ]
     }
   ]
 }

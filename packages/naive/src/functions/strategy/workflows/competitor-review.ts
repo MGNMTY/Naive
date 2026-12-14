@@ -124,9 +124,6 @@ export default workflow({
     ),
     judge("feed-decisions", { do: "Match each finding of this run to the open decision it bears on, and attach it as evidence where the match is sure.", judge: { questions: "packages/naive/src/engine/feed-decisions.questions.json", detector: "feed-decisions" }, writes: ["decisions/*"] }),
     generate("feed-decisions-write", { do: "For each finding, name the open decision it confirms or changes and add it there as evidence, and raise what to look into next to the strategy lead.", writes: ["decisions/*"], raises: ["set-priorities"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "every-claim-sourced", kind: "review", check: "Does every competitor record written in this review cite a public source and the date it was read, and is every alternative with no interview behind it marked a guess?", reviewer: "strategy-lead" },
+    code("every-claim-sourced", { do: "Hold what this run wrote to strategy-lead's review: does every competitor record written in this review cite a public source and the date it was read, and is every alternative with no interview behind it marked a guess? Unless the answer is yes, file an open decision for the founder that carries strategy-lead's recommendation.", writes: ["decisions/*"] }),
   ],
 });

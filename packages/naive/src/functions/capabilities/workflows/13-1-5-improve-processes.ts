@@ -5,7 +5,7 @@
 // no step carries a code body or a test yet, so each one goes to its engine as it did before. A rule a step's
 // sentence states in prose belongs in a body or a test here, written one step at a time.
 
-import { generate, judge, person, workflow } from "../../../engine/workflow-module.ts";
+import { code, generate, judge, person, workflow } from "../../../engine/workflow-module.ts";
 
 export default workflow({
   id: "13-1-5-improve-processes",
@@ -24,9 +24,6 @@ export default workflow({
     generate("perform-continuous-improvement", { do: "Once the change is in force, rewrite the affected steps of the process record, read the measure again after the number of runs agreed in advance, and write whether the change helped, did nothing or hurt.", skill: "manage-business-processes", activity: "13.1.5.4", writes: ["capabilities/processes/[id]"] }),
     judge("feed-decisions", { do: "Match each finding of this run to the open decision it bears on, and attach it as evidence where the match is sure.", judge: { questions: "packages/naive/src/engine/feed-decisions.questions.json", detector: "feed-decisions" }, writes: ["decisions/*"] }),
     generate("feed-decisions-write", { do: "Record the before and after measures as evidence on the handoff, and raise to the strategy lead whether to keep the change, undo it or take the next bottleneck.", writes: ["decisions/*"], raises: ["set-priorities"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "one-change-one-measure", kind: "review", check: "Is exactly one change in force, at the process the measures named as the bottleneck, with the measure and the date that will show whether it worked?", reviewer: "strategy-lead" },
+    code("one-change-one-measure", { do: "Hold what this run wrote to strategy-lead's review: is exactly one change in force, at the process the measures named as the bottleneck, with the measure and the date that will show whether it worked? Unless the answer is yes, file an open decision for the founder that carries strategy-lead's recommendation.", writes: ["decisions/*"] }),
   ],
 });

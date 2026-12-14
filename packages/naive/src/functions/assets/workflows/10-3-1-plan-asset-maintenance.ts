@@ -6,7 +6,7 @@
 // as equipment beyond a computer or a phone, an asset still under warranty, or a live lease that names cover the
 // venture must hold. Every other step keeps the engine the JSON declared and goes to it as before.
 
-import { consider, generate, judge, workflow } from "../../../engine/workflow-module.ts";
+import { code, consider, generate, judge, workflow } from "../../../engine/workflow-module.ts";
 import { needsServicing } from "../workflow-rules.ts";
 
 export default workflow({
@@ -29,9 +29,6 @@ export default workflow({
     consider(generate("create-work-plans", { do: "Write the work plan for each task (the steps in order, the parts, the tools, the time it takes, who may do it and how anyone can tell it is done) and put it on the handoff as the plan the next maintenance run follows.", skill: "maintain-assets", activity: "10.3.1.7" }), { why: "A written work plan is how a task moves from the founder to anyone else without losing anything.", when: "A task recurs, or someone other than the person who wrote it will do it." }),
     judge("feed-decisions", { do: "Match each finding of this run to the open decision it bears on, and attach it as evidence where the match is sure.", judge: { questions: "packages/naive/src/engine/feed-decisions.questions.json", detector: "feed-decisions" }, writes: ["decisions/*"] }),
     generate("feed-decisions-write", { do: "Attach the plan and its cost to the decision it needs (money for a service plan, an item worth replacing instead of maintaining) and recommend to the finance lead the order the tasks should be done in.", writes: ["decisions/*"], raises: ["set-priorities", "spend-money"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "every-class-has-an-approach", kind: "review", check: "Does every class of asset on the register have a stated maintenance approach with a reason, and does every item the plan services carry its next service date in its record?", reviewer: "finance-lead" },
+    code("every-class-has-an-approach", { do: "Hold what this run wrote to finance-lead's review: does every class of asset on the register have a stated maintenance approach with a reason, and does every item the plan services carry its next service date in its record? Unless the answer is yes, file an open decision for the founder that carries finance-lead's recommendation.", writes: ["decisions/*"] }),
   ],
 });

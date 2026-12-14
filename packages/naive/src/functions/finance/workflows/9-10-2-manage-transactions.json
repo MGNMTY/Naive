@@ -93,19 +93,24 @@
         "cancel-or-downgrade",
         "legal-or-terms"
       ]
-    }
-  ],
-  "done_criteria": [
-    {
-      "id": "records-valid",
-      "kind": "conformance",
-      "check": "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\""
     },
     {
       "id": "both-currencies-recorded",
-      "kind": "review",
-      "check": "Is every cross-border transaction recorded in both currencies with the rate applied, and are its fees separated from the amount?",
-      "reviewer": "finance-lead"
+      "do": "Hold what this run wrote to finance-lead's review: is every cross-border transaction recorded in both currencies with the rate applied, and are its fees separated from the amount? Unless the answer is yes, file an open decision for the founder that carries finance-lead's recommendation.",
+      "engine": "judge",
+      "judge": {
+        "questions": [
+          {
+            "id": "both-currencies-recorded",
+            "type": "Noul",
+            "criteria": "Is every cross-border transaction recorded in both currencies with the rate applied, and are its fees separated from the amount?"
+          }
+        ],
+        "detector": "step-criteria"
+      },
+      "writes": [
+        "decisions/*"
+      ]
     }
   ]
 }

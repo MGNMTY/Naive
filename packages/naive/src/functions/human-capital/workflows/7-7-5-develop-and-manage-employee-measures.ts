@@ -23,9 +23,6 @@ export default workflow({
     generate("read-and-report", { do: "Read each measure for the current period from those records, show the arithmetic, and say which measures the records cannot yet produce and what record would be needed.", skill: "manage-employee-information-and-analytics" }),
     judge("feed-decisions", { do: "Match each finding of this run to the open decision it bears on, and attach it as evidence where the match is sure.", judge: { questions: "packages/naive/src/engine/feed-decisions.questions.json", detector: "feed-decisions" }, skill: "manage-employee-information-and-analytics", writes: ["decisions/*"] }),
     generate("feed-decisions-write", { do: "Open a decision for each measure the venture should start keeping a record for, add the readings as evidence to the decisions they bear on, and tell the strategy lead which measure is worth the most and costs the least to read.", skill: "manage-employee-information-and-analytics", writes: ["decisions/*"], raises: ["set-priorities", "strategy-or-constitution"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "measures-reproducible", kind: "review", check: "Does every measure name its definition, its records and its period precisely enough that a second run would produce the same number?", reviewer: "strategy-lead" },
+    judge("measures-reproducible", { do: "Hold what this run wrote to strategy-lead's review: does every measure name its definition, its records and its period precisely enough that a second run would produce the same number? Unless the answer is yes, file an open decision for the founder that carries strategy-lead's recommendation.", judge: { questions: [{ id: "measures-reproducible", type: "Noul", criteria: "Does every measure name its definition, its records and its period precisely enough that a second run would produce the same number?" }], detector: "step-criteria" }, writes: ["decisions/*"] }),
   ],
 });

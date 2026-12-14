@@ -86,19 +86,24 @@
         "set-priorities",
         "spend-money"
       ]
-    }
-  ],
-  "done_criteria": [
-    {
-      "id": "records-valid",
-      "kind": "conformance",
-      "check": "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\""
     },
     {
       "id": "anonymity-or-no-survey",
-      "kind": "review",
-      "check": "Is there a recorded judgement that the venture is large enough for an anonymous survey, and does every reported group hide the individual?",
-      "reviewer": "strategy-lead"
+      "do": "Hold what this run wrote to strategy-lead's review: is there a recorded judgement that the venture is large enough for an anonymous survey, and does every reported group hide the individual? Unless the answer is yes, file an open decision for the founder that carries strategy-lead's recommendation.",
+      "engine": "judge",
+      "judge": {
+        "questions": [
+          {
+            "id": "anonymity-or-no-survey",
+            "type": "Noul",
+            "criteria": "Is there a recorded judgement that the venture is large enough for an anonymous survey, and does every reported group hide the individual?"
+          }
+        ],
+        "detector": "step-criteria"
+      },
+      "writes": [
+        "decisions/*"
+      ]
     }
   ]
 }

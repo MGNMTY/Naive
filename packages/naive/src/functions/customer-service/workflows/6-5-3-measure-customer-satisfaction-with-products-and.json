@@ -137,19 +137,14 @@
       "raises": [
         "set-priorities"
       ]
-    }
-  ],
-  "done_criteria": [
-    {
-      "id": "records-valid",
-      "kind": "conformance",
-      "check": "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\""
     },
     {
       "id": "satisfaction-gathered",
-      "kind": "review",
-      "check": "Is every finding about the product or the service backed by a count and a customer's own words, and has each one gone to the function that can act on it?",
-      "reviewer": "growth-lead"
+      "do": "Hold what this run wrote to growth-lead's review: is every finding about the product or the service backed by a count and a customer's own words, and has each one gone to the function that can act on it? Unless the answer is yes, file an open decision for the founder that carries growth-lead's recommendation.",
+      "engine": "code",
+      "writes": [
+        "decisions/*"
+      ]
     }
   ]
 }

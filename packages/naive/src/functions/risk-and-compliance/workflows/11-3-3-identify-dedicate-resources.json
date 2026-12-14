@@ -75,19 +75,14 @@
       "raises": [
         "set-priorities"
       ]
-    }
-  ],
-  "done_criteria": [
-    {
-      "id": "records-valid",
-      "kind": "conformance",
-      "check": "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\""
     },
     {
       "id": "every-step-resourced",
-      "kind": "review",
-      "check": "Does every step of the plan have an owner, a date and the money or hours it needs, and did the founder decide what was dropped to make room?",
-      "reviewer": "finance-lead"
+      "do": "Hold what this run wrote to finance-lead's review: does every step of the plan have an owner, a date and the money or hours it needs, and did the founder decide what was dropped to make room? Unless the answer is yes, file an open decision for the founder that carries finance-lead's recommendation.",
+      "engine": "code",
+      "writes": [
+        "decisions/*"
+      ]
     }
   ]
 }

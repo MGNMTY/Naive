@@ -24,9 +24,6 @@ export default workflow({
     generate("track-the-covenants", { do: "For each lender keep on its investor record the covenant in plain words, the figure it tests, the record that figure comes from and the next date it is tested, and name every covenant the current figure would fail.", skill: "build-investor-relationships", writes: ["investors/[id]"] }),
     judge("feed-decisions", { do: "Match each finding of this run to the open decision it bears on, and attach it as evidence where the match is sure.", judge: { questions: "packages/naive/src/engine/feed-decisions.questions.json", detector: "feed-decisions" }, skill: "build-investor-relationships", writes: ["decisions/*"] }),
     generate("feed-decisions-write", { do: "Name the open decision each lender finding bears on and add it there as evidence, and propose to the strategy lead which lender conversation to have first, nearest covenant test first.", skill: "build-investor-relationships", writes: ["decisions/*"], raises: ["set-priorities"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "lender-records-true", kind: "review", check: "Does every lender record name the principal outstanding, its covenant and the next report due, and does every figure in the lender packet name the record it came from?", reviewer: "strategy-lead" },
+    judge("lender-records-true", { do: "Hold what this run wrote to strategy-lead's review: does every lender record name the principal outstanding, its covenant and the next report due, and does every figure in the lender packet name the record it came from? Unless the answer is yes, file an open decision for the founder that carries strategy-lead's recommendation.", judge: { questions: [{ id: "lender-records-true", type: "Noul", criteria: "Does every lender record name the principal outstanding, its covenant and the next report due, and does every figure in the lender packet name the record it came from?" }], detector: "step-criteria" }, writes: ["decisions/*"] }),
   ],
 });

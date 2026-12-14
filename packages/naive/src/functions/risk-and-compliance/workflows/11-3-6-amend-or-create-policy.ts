@@ -25,9 +25,6 @@ export default workflow({
     person("carry-it-into-the-records", { do: "Once the founder has decided, turn the rule into the records that enforce it, a dated duty on the obligations register and a review date and treatment on the risk it covers, and name the workflow step that will check it.", skill: "manage-remediation-efforts", ask: true, writes: ["legal/obligations/[id]", "legal/risks/[id]"] }),
     judge("feed-decisions", { do: "Match each finding of this run to the open decision it bears on, and attach it as evidence where the match is sure.", judge: { questions: "packages/naive/src/engine/feed-decisions.questions.json", detector: "feed-decisions" }, writes: ["decisions/*"] }),
     generate("feed-decisions-write", { do: "Add the decided rule to the decision the failure opened, and raise to the finance lead any rule the founder left alone that a live risk still needs.", writes: ["decisions/*"], raises: ["set-priorities"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "rule-change-recorded", kind: "review", check: "Does the change name the rule that failed and the cause behind it, did the founder decide it, and does a record now carry the duty or the review the rule creates?", reviewer: "finance-lead" },
+    judge("rule-change-recorded", { do: "Hold what this run wrote to finance-lead's review: does the change name the rule that failed and the cause behind it, did the founder decide it, and does a record now carry the duty or the review the rule creates? Unless the answer is yes, file an open decision for the founder that carries finance-lead's recommendation.", judge: { questions: [{ id: "rule-change-recorded", type: "Noul", criteria: "Does the change name the rule that failed and the cause behind it, did the founder decide it, and does a record now carry the duty or the review the rule creates?" }], detector: "step-criteria" }, writes: ["decisions/*"] }),
   ],
 });

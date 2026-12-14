@@ -72,19 +72,24 @@
       "raises": [
         "defer-or-route"
       ]
-    }
-  ],
-  "done_criteria": [
-    {
-      "id": "records-valid",
-      "kind": "conformance",
-      "check": "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\""
     },
     {
       "id": "triaged",
-      "kind": "review",
-      "check": "Does the case have a kind and a reason, and is its reply drafted or its escalation open as a decision within the policy's first response target?",
-      "reviewer": "growth-lead"
+      "do": "Hold what this run wrote to growth-lead's review: does the case have a kind and a reason, and is its reply drafted or its escalation open as a decision within the policy's first response target? Unless the answer is yes, file an open decision for the founder that carries growth-lead's recommendation.",
+      "engine": "judge",
+      "judge": {
+        "questions": [
+          {
+            "id": "triaged",
+            "type": "Noul",
+            "criteria": "Does the case have a kind and a reason, and is its reply drafted or its escalation open as a decision within the policy's first response target?"
+          }
+        ],
+        "detector": "step-criteria"
+      },
+      "writes": [
+        "decisions/*"
+      ]
     }
   ]
 }

@@ -94,19 +94,24 @@
       "raises": [
         "set-priorities"
       ]
-    }
-  ],
-  "done_criteria": [
-    {
-      "id": "records-valid",
-      "kind": "conformance",
-      "check": "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\""
     },
     {
       "id": "nothing-sent-unapproved",
-      "kind": "review",
-      "check": "Is every update and material still a draft or approved by a person, and does every metric cite its source record?",
-      "reviewer": "strategy-lead"
+      "do": "Hold what this run wrote to strategy-lead's review: is every update and material still a draft or approved by a person, and does every metric cite its source record? Unless the answer is yes, file an open decision for the founder that carries strategy-lead's recommendation.",
+      "engine": "judge",
+      "judge": {
+        "questions": [
+          {
+            "id": "nothing-sent-unapproved",
+            "type": "Noul",
+            "criteria": "Is every update and material still a draft or approved by a person, and does every metric cite its source record?"
+          }
+        ],
+        "detector": "step-criteria"
+      },
+      "writes": [
+        "decisions/*"
+      ]
     }
   ]
 }

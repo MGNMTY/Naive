@@ -114,19 +114,24 @@
       "raises": [
         "set-priorities"
       ]
-    }
-  ],
-  "done_criteria": [
-    {
-      "id": "records-valid",
-      "kind": "conformance",
-      "check": "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\""
     },
     {
       "id": "hours-sourced",
-      "kind": "review",
-      "check": "Does every hour in the period's figures come from a record or from the person who worked it, and is every missing or disputed hour open as a decision?",
-      "reviewer": "finance-lead"
+      "do": "Hold what this run wrote to finance-lead's review: does every hour in the period's figures come from a record or from the person who worked it, and is every missing or disputed hour open as a decision? Unless the answer is yes, file an open decision for the founder that carries finance-lead's recommendation.",
+      "engine": "judge",
+      "judge": {
+        "questions": [
+          {
+            "id": "hours-sourced",
+            "type": "Noul",
+            "criteria": "Does every hour in the period's figures come from a record or from the person who worked it, and is every missing or disputed hour open as a decision?"
+          }
+        ],
+        "detector": "step-criteria"
+      },
+      "writes": [
+        "decisions/*"
+      ]
     }
   ]
 }

@@ -72,19 +72,24 @@
       "raises": [
         "set-priorities"
       ]
-    }
-  ],
-  "done_criteria": [
-    {
-      "id": "records-valid",
-      "kind": "conformance",
-      "check": "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\""
     },
     {
       "id": "authority-backed-by-delegation",
-      "kind": "review",
-      "check": "Does every forum's stated authority trace to a live grant in the delegation, or stand as an open decision?",
-      "reviewer": "strategy-lead"
+      "do": "Hold what this run wrote to strategy-lead's review: does every forum's stated authority trace to a live grant in the delegation, or stand as an open decision? Unless the answer is yes, file an open decision for the founder that carries strategy-lead's recommendation.",
+      "engine": "judge",
+      "judge": {
+        "questions": [
+          {
+            "id": "authority-backed-by-delegation",
+            "type": "Noul",
+            "criteria": "Does every forum's stated authority trace to a live grant in the delegation, or stand as an open decision?"
+          }
+        ],
+        "detector": "step-criteria"
+      },
+      "writes": [
+        "decisions/*"
+      ]
     }
   ]
 }

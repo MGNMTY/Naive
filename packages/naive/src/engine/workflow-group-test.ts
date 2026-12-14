@@ -42,7 +42,7 @@ expect("a workflow with no group at all has nothing to refuse", groupProblems(pl
 
 // ---- The builder and the shipped pilot.
 const m = workflow({
-  id: "w", function: "strategy", title: "T", goal: "G", measures: ["learning"], trigger: { kind: "request" }, done_criteria: [],
+  id: "w", function: "strategy", title: "T", goal: "G", measures: ["learning"], trigger: { kind: "request" },
   steps: [
     code("a", { do: "Check." }, () => Effect.succeed({ ok: true, why: "it holds" })),
     group("g", [generate("p", { do: "One." }), consider(generate("q", { do: "Two." }), { why: "Because." })]),

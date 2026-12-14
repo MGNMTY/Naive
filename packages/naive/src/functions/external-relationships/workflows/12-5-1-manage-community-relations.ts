@@ -23,9 +23,6 @@ export default workflow({
     generate("prepare-every-post-for-approval", { do: "Draft each post or answer from approved records and the voice record, with the record behind every claim and nothing about a raise while the venture relies on an exemption that forbids it, and leave the posting to a person.", skill: "manage-public-relations-program", writes: ["operations/handoff/[id]"], raises: ["public-commitment"] }),
     judge("feed-decisions", { do: "Match each finding of this run to the open decision it bears on, and attach it as evidence where the match is sure.", judge: { questions: "packages/naive/src/engine/feed-decisions.questions.json", detector: "feed-decisions" }, skill: "manage-public-relations-program", writes: ["decisions/*"] }),
     generate("feed-decisions-write", { do: "Name the open decision each thing learned in a community bears on and add it there as evidence, and propose to the strategy lead which community is worth the founder's hours.", skill: "manage-public-relations-program", writes: ["decisions/*"], raises: ["set-priorities"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "who-speaks-where", kind: "review", check: "Does every community in the list name who speaks there for the venture, and is every post still a draft or approved by a person?", reviewer: "strategy-lead" },
+    judge("who-speaks-where", { do: "Hold what this run wrote to strategy-lead's review: does every community in the list name who speaks there for the venture, and is every post still a draft or approved by a person? Unless the answer is yes, file an open decision for the founder that carries strategy-lead's recommendation.", judge: { questions: [{ id: "who-speaks-where", type: "Noul", criteria: "Does every community in the list name who speaks there for the venture, and is every post still a draft or approved by a person?" }], detector: "step-criteria" }, writes: ["decisions/*"] }),
   ],
 });

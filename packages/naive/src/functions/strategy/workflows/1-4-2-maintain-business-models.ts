@@ -5,7 +5,7 @@
 // no step carries a code body or a test yet, so each one goes to its engine as it did before. A rule a step's
 // sentence states in prose belongs in a body or a test here, written one step at a time.
 
-import { generate, judge, person, workflow } from "../../../engine/workflow-module.ts";
+import { code, generate, judge, person, workflow } from "../../../engine/workflow-module.ts";
 
 export default workflow({
   id: "1-4-2-maintain-business-models",
@@ -25,9 +25,6 @@ export default workflow({
     judge("update-existing-models-check-citations", { do: "Check that each record the words before cite supports the sentence that cites it, and send back as an open decision any sentence a cited record contradicts or does not hold.", judge: { questions: "packages/naive/src/engine/citation-check.questions.json", detector: "citation-check" }, writes: ["decisions/*"] }),
     judge("feed-decisions", { do: "Match each finding of this run to the open decision it bears on, and attach it as evidence where the match is sure.", judge: { questions: "packages/naive/src/engine/feed-decisions.questions.json", detector: "feed-decisions" }, writes: ["decisions/*"] }),
     generate("feed-decisions-write", { do: "Attach each acted-on item to the decision it settles, raise to the founder any feedback that would change whom the venture serves or how it is paid, and recommend to the strategy lead when the model is reviewed again.", writes: ["decisions/*"], raises: ["strategy-or-constitution", "set-priorities"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "changes-trace-to-feedback", kind: "review", check: "Does every box changed in this run cite the feedback record behind it, and does every box of the model have an assumption in the validation plan with a test and a date?", reviewer: "strategy-lead" },
+    code("changes-trace-to-feedback", { do: "Hold what this run wrote to strategy-lead's review: does every box changed in this run cite the feedback record behind it, and does every box of the model have an assumption in the validation plan with a test and a date? Unless the answer is yes, file an open decision for the founder that carries strategy-lead's recommendation.", writes: ["decisions/*"] }),
   ],
 });

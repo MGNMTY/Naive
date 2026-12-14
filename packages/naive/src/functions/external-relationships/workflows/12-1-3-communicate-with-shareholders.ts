@@ -24,9 +24,6 @@ export default workflow({
     person("ask-to-send", { do: "Raise the decision for the founder to approve and send the update, and set its status to sent only after the founder has sent it, with the date.", skill: "build-investor-relationships", writes: ["decisions/*", "investor-relations/updates/[id]"], raises: ["public-commitment"] }),
     judge("feed-decisions", { do: "Match each finding of this run to the open decision it bears on, and attach it as evidence where the match is sure.", judge: { questions: "packages/naive/src/engine/feed-decisions.questions.json", detector: "feed-decisions" }, skill: "build-investor-relationships", writes: ["decisions/*"] }),
     generate("feed-decisions-write", { do: "Name the open decision each shareholder question and each metric that moved bears on and add it there as evidence, and propose to the strategy lead which shareholder conversation the founder should have next.", skill: "build-investor-relationships", writes: ["decisions/*"], raises: ["set-priorities"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "every-holder-heard", kind: "review", check: "Does every holder of shares, a SAFE or a note have a record naming what the venture owes them in information, and was the update marked sent only after the founder sent it?", reviewer: "strategy-lead" },
+    judge("every-holder-heard", { do: "Hold what this run wrote to strategy-lead's review: does every holder of shares, a SAFE or a note have a record naming what the venture owes them in information, and was the update marked sent only after the founder sent it? Unless the answer is yes, file an open decision for the founder that carries strategy-lead's recommendation.", judge: { questions: [{ id: "every-holder-heard", type: "Noul", criteria: "Does every holder of shares, a SAFE or a note have a record naming what the venture owes them in information, and was the update marked sent only after the founder sent it?" }], detector: "step-criteria" }, writes: ["decisions/*"] }),
   ],
 });

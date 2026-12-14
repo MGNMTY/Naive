@@ -5,7 +5,8 @@
 // no step carries a code body or a test yet, so each one goes to its engine as it did before. A rule a step's
 // sentence states in prose belongs in a body or a test here, written one step at a time.
 
-import { consider, generate, judge, person, workflow } from "../../../engine/workflow-module.ts";
+import { code, consider, generate, judge, passes, person, workflow } from "../../../engine/workflow-module.ts";
+import { checkConnections } from "../../../checks/check-connections.ts";
 
 export default workflow({
   id: "8-1-5-develop-and-manage-it-service-levels",
@@ -27,10 +28,7 @@ export default workflow({
     consider(generate("develop-and-maintain-improvement-processes", { do: "After each missed level, write on the handoff what was missed, what it cost in hours or money, the one change that would stop it and whether that change is yours to make or the founder's.", skill: "develop-and-manage-it-customer-relationships", activity: "8.1.5.7" }), { why: "A level that is missed twice for the same reason is a process problem, not an accident.", when: "A service level has been missed since the last run of this workflow." }),
     judge("feed-decisions", { do: "Match each finding of this run to the open decision it bears on, and attach it as evidence where the match is sure.", judge: { questions: "packages/naive/src/engine/feed-decisions.questions.json", detector: "feed-decisions" }, skill: "develop-and-manage-it-customer-relationships", writes: ["decisions/*"] }),
     generate("feed-decisions-write", { do: "Add each level the founder agreed and each term that changed to the decision it bears on as evidence, and propose to the product lead which missing level to close first.", skill: "develop-and-manage-it-customer-relationships", writes: ["decisions/*"], raises: ["set-priorities", "domain-fact"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "connections-valid", kind: "conformance", check: "node packages/naive/src/checks/check-connections.ts \"$NAIVE_VENTURE\"" },
-    { id: "levels-agreed", kind: "review", check: "Does every service level name a number, a window and a consequence, and has the founder agreed in a decision every level that binds the venture or accepts a provider's terms?", reviewer: "product-lead" },
+    code("connections-valid", { do: "Check every connection of the business against the capability cluster catalog: each action that sends, pays or signs names its approval class, and no connection claims a field another source owns." }, passes("check-connections", checkConnections)),
+    judge("levels-agreed", { do: "Hold what this run wrote to product-lead's review: does every service level name a number, a window and a consequence, and has the founder agreed in a decision every level that binds the venture or accepts a provider's terms? Unless the answer is yes, file an open decision for the founder that carries product-lead's recommendation.", judge: { questions: [{ id: "levels-agreed", type: "Noul", criteria: "Does every service level name a number, a window and a consequence, and has the founder agreed in a decision every level that binds the venture or accepts a provider's terms?" }], detector: "step-criteria" }, writes: ["decisions/*"] }),
   ],
 });

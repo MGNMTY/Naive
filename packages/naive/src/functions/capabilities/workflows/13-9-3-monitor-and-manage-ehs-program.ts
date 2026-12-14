@@ -26,9 +26,6 @@ export default workflow({
     generate("provide-ehs-support", { do: "Answer the questions the work raises from the program's own records, keep a list of the questions the program does not answer, and send anything that needs a professional to the founder rather than answering it here.", skill: "manage-environmental-health-and-safety-ehs", activity: "13.9.3.6", writes: ["operations/handoff/[id]"] }),
     judge("feed-decisions", { do: "Match each finding of this run to the open decision it bears on, and attach it as evidence where the match is sure.", judge: { questions: "packages/naive/src/engine/feed-decisions.questions.json", detector: "feed-decisions" }, writes: ["decisions/*"] }),
     person("feed-decisions-write", { do: "Raise to the founder anything the venture is not doing that a cited duty requires, and to the strategy lead what to put in place first.", writes: ["decisions/*"], raises: ["legal-or-terms", "set-priorities"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "read-and-not-assumed", kind: "review", check: "Are the EHS measures read with their window and as-of date, and is every part of the program either in place or recorded as not needed with the reason?", reviewer: "strategy-lead" },
+    code("read-and-not-assumed", { do: "Hold what this run wrote to strategy-lead's review: are the EHS measures read with their window and as-of date, and is every part of the program either in place or recorded as not needed with the reason? Unless the answer is yes, file an open decision for the founder that carries strategy-lead's recommendation.", writes: ["decisions/*"] }),
   ],
 });

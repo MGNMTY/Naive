@@ -22,9 +22,6 @@ export default workflow({
     generate("assess-results-of-tests", { do: "Say how much the sample can support, given how few runs it covers, summarize which characteristics held and which failed and how often, recommend the action for each, and leave the choice of which to act on to the founder.", skill: "manage-enterprise-quality", activity: "13.3.2.2", writes: ["capabilities/processes/[id]"], raises: ["set-priorities"] }),
     judge("feed-decisions", { do: "Match each finding of this run to the open decision it bears on, and attach it as evidence where the match is sure.", judge: { questions: "packages/naive/src/engine/feed-decisions.questions.json", detector: "feed-decisions" }, writes: ["decisions/*"] }),
     generate("feed-decisions-write", { do: "Attach the results and the summary to the handoff as evidence, and raise each failed characteristic that needs a decision the agent may not take.", writes: ["decisions/*"], raises: ["set-priorities"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "results-and-limits-stated", kind: "review", check: "Is every check result recorded with its disposition, and does the summary say plainly how few runs it rests on before it recommends anything?", reviewer: "strategy-lead" },
+    judge("results-and-limits-stated", { do: "Hold what this run wrote to strategy-lead's review: is every check result recorded with its disposition, and does the summary say plainly how few runs it rests on before it recommends anything? Unless the answer is yes, file an open decision for the founder that carries strategy-lead's recommendation.", judge: { questions: [{ id: "results-and-limits-stated", type: "Noul", criteria: "Is every check result recorded with its disposition, and does the summary say plainly how few runs it rests on before it recommends anything?" }], detector: "step-criteria" }, writes: ["decisions/*"] }),
   ],
 });

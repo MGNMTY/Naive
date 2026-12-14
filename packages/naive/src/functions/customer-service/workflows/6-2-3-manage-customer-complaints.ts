@@ -49,9 +49,6 @@ export default workflow({
     code("analyze-complaints", { do: "Count the complaints by cause, the days from complaint to redress and how many customers accepted the redress, and name every cause that produced more than one complaint.", skill: "plan-and-manage-customer-service-contacts", activity: "6.2.3.5" }, analyzeComplaints),
     judge("feed-decisions", { do: "Match each finding of this run to the open decision it bears on, and attach it as evidence where the match is sure.", judge: { questions: "packages/naive/src/engine/feed-decisions.questions.json", detector: "feed-decisions" }, writes: ["decisions/*"] }),
     generate("feed-decisions-write", { do: "Name the decision each recurring cause bears on, add the complaint counts there as evidence, and recommend to the growth lead which cause to remove first.", writes: ["decisions/*"], raises: ["set-priorities"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "complaints-closed", kind: "review", check: "Does every complaint case carry an acknowledgement, the founder's redress decision and a sent reply, and are the causes counted?", reviewer: "growth-lead" },
+    judge("complaints-closed", { do: "Hold what this run wrote to growth-lead's review: does every complaint case carry an acknowledgement, the founder's redress decision and a sent reply, and are the causes counted? Unless the answer is yes, file an open decision for the founder that carries growth-lead's recommendation.", judge: { questions: [{ id: "complaints-closed", type: "Noul", criteria: "Does every complaint case carry an acknowledgement, the founder's redress decision and a sent reply, and are the causes counted?" }], detector: "step-criteria" }, writes: ["decisions/*"] }),
   ],
 });

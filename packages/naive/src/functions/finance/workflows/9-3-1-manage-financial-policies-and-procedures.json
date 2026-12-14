@@ -104,19 +104,24 @@
       "raises": [
         "set-priorities"
       ]
-    }
-  ],
-  "done_criteria": [
-    {
-      "id": "records-valid",
-      "kind": "conformance",
-      "check": "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\""
     },
     {
       "id": "policies-chosen-by-founder",
-      "kind": "review",
-      "check": "Has the founder chosen each accounting policy and the approval limit, and does the published page name the figure and the records each policy governs?",
-      "reviewer": "finance-lead"
+      "do": "Hold what this run wrote to finance-lead's review: has the founder chosen each accounting policy and the approval limit, and does the published page name the figure and the records each policy governs? Unless the answer is yes, file an open decision for the founder that carries finance-lead's recommendation.",
+      "engine": "judge",
+      "judge": {
+        "questions": [
+          {
+            "id": "policies-chosen-by-founder",
+            "type": "Noul",
+            "criteria": "Has the founder chosen each accounting policy and the approval limit, and does the published page name the figure and the records each policy governs?"
+          }
+        ],
+        "detector": "step-criteria"
+      },
+      "writes": [
+        "decisions/*"
+      ]
     }
   ]
 }

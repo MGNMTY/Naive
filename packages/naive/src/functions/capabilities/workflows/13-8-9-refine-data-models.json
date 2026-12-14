@@ -73,19 +73,24 @@
       "raises": [
         "set-priorities"
       ]
-    }
-  ],
-  "done_criteria": [
-    {
-      "id": "records-valid",
-      "kind": "conformance",
-      "check": "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\""
     },
     {
       "id": "one-change-at-a-time",
-      "kind": "review",
-      "check": "Was every refinement made one at a time with its effect on the error recorded, and is the verdict on whether the model is good enough written down?",
-      "reviewer": "strategy-lead"
+      "do": "Hold what this run wrote to strategy-lead's review: was every refinement made one at a time with its effect on the error recorded, and is the verdict on whether the model is good enough written down? Unless the answer is yes, file an open decision for the founder that carries strategy-lead's recommendation.",
+      "engine": "judge",
+      "judge": {
+        "questions": [
+          {
+            "id": "one-change-at-a-time",
+            "type": "Noul",
+            "criteria": "Was every refinement made one at a time with its effect on the error recorded, and is the verdict on whether the model is good enough written down?"
+          }
+        ],
+        "detector": "step-criteria"
+      },
+      "writes": [
+        "decisions/*"
+      ]
     }
   ]
 }

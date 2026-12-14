@@ -71,19 +71,24 @@
       "raises": [
         "ownership-or-control"
       ]
-    }
-  ],
-  "done_criteria": [
-    {
-      "id": "records-valid",
-      "kind": "conformance",
-      "check": "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\""
     },
     {
       "id": "wiped-before-sold",
-      "kind": "review",
-      "check": "Was every item sold or traded in this run wiped first where it held data, sold at a price the founder agreed, and closed on the register with its proceeds and its evidence?",
-      "reviewer": "finance-lead"
+      "do": "Hold what this run wrote to finance-lead's review: was every item sold or traded in this run wiped first where it held data, sold at a price the founder agreed, and closed on the register with its proceeds and its evidence? Unless the answer is yes, file an open decision for the founder that carries finance-lead's recommendation.",
+      "engine": "judge",
+      "judge": {
+        "questions": [
+          {
+            "id": "wiped-before-sold",
+            "type": "Noul",
+            "criteria": "Was every item sold or traded in this run wiped first where it held data, sold at a price the founder agreed, and closed on the register with its proceeds and its evidence?"
+          }
+        ],
+        "detector": "step-criteria"
+      },
+      "writes": [
+        "decisions/*"
+      ]
     }
   ]
 }

@@ -24,9 +24,6 @@ export default workflow({
     generate("close-and-fix", { do: "Record what was recovered or lost, correct the account balance and the spend entry from the statement, and then name the control that would have caught it and what is missing today.", skill: "manage-treasury-operations", writes: ["money/[id]", "finance/spend/[id]"], raises: ["domain-fact"] }),
     judge("feed-decisions", { do: "Match each finding of this run to the open decision it bears on, and attach it as evidence where the match is sure.", judge: { questions: "packages/naive/src/engine/feed-decisions.questions.json", detector: "feed-decisions" }, writes: ["decisions/*"] }),
     generate("feed-decisions-write", { do: "Raise the missing control as a decision for the founder with what it would cost to put in place, and tell the finance lead how much the period's cases cost in total.", writes: ["decisions/*"], raises: ["set-priorities"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "cases-closed-with-cause", kind: "review", check: "Does every case carry its evidence, the amount recovered or lost, and the control that would have caught it?", reviewer: "finance-lead" },
+    judge("cases-closed-with-cause", { do: "Hold what this run wrote to finance-lead's review: does every case carry its evidence, the amount recovered or lost, and the control that would have caught it? Unless the answer is yes, file an open decision for the founder that carries finance-lead's recommendation.", judge: { questions: [{ id: "cases-closed-with-cause", type: "Noul", criteria: "Does every case carry its evidence, the amount recovered or lost, and the control that would have caught it?" }], detector: "step-criteria" }, writes: ["decisions/*"] }),
   ],
 });

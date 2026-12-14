@@ -86,19 +86,14 @@
       "raises": [
         "set-priorities"
       ]
-    }
-  ],
-  "done_criteria": [
-    {
-      "id": "records-valid",
-      "kind": "conformance",
-      "check": "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\""
     },
     {
       "id": "exposure-sourced",
-      "kind": "review",
-      "check": "Is every clause quoted with its source and date, is the exposure a range with its basis and deadline, and is each question needing a licensed lawyer written as a question for counsel?",
-      "reviewer": "finance-lead"
+      "do": "Hold what this run wrote to finance-lead's review: is every clause quoted with its source and date, is the exposure a range with its basis and deadline, and is each question needing a licensed lawyer written as a question for counsel? Unless the answer is yes, file an open decision for the founder that carries finance-lead's recommendation.",
+      "engine": "code",
+      "writes": [
+        "decisions/*"
+      ]
     }
   ]
 }

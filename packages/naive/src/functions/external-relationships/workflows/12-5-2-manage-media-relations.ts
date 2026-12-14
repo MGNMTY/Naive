@@ -5,7 +5,7 @@
 // no step carries a code body or a test yet, so each one goes to its engine as it did before. A rule a step's
 // sentence states in prose belongs in a body or a test here, written one step at a time.
 
-import { consider, generate, judge, person, workflow } from "../../../engine/workflow-module.ts";
+import { code, consider, generate, judge, person, workflow } from "../../../engine/workflow-module.ts";
 
 export default workflow({
   id: "12-5-2-manage-media-relations",
@@ -24,9 +24,6 @@ export default workflow({
     consider(generate("handle-an-inquiry", { do: "When a journalist asks, assemble the same day what the records say, what the publication policy allows and what must not be said while the venture relies on a raise exemption that forbids it, and hand it to the founder, who speaks for the venture.", skill: "manage-public-relations-program", writes: ["operations/handoff/[id]"], raises: ["public-commitment"] }), { why: "A reporter's deadline is hours, and an unanswered question is printed without the venture in it.", when: "A journalist has asked the venture something." }),
     judge("feed-decisions", { do: "Match each finding of this run to the open decision it bears on, and attach it as evidence where the match is sure.", judge: { questions: "packages/naive/src/engine/feed-decisions.questions.json", detector: "feed-decisions" }, skill: "manage-public-relations-program", writes: ["decisions/*"] }),
     generate("feed-decisions-write", { do: "Name the open decision each piece of coverage bears on and add it there as evidence, and propose to the strategy lead whether press is worth the founder's hours this quarter.", skill: "manage-public-relations-program", writes: ["decisions/*"], raises: ["set-priorities"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "press-answers-ready", kind: "review", check: "Does every journalist in the list name what they last wrote and the date it was read, and did every approach and reply wait on the founder?", reviewer: "strategy-lead" },
+    code("press-answers-ready", { do: "Hold what this run wrote to strategy-lead's review: does every journalist in the list name what they last wrote and the date it was read, and did every approach and reply wait on the founder? Unless the answer is yes, file an open decision for the founder that carries strategy-lead's recommendation.", writes: ["decisions/*"] }),
   ],
 });

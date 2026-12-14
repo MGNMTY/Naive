@@ -25,9 +25,6 @@ export default workflow({
     person("recommend-a-route", { do: "Recommend one route with the evidence for it and the point at which it would have to change, ask the founder what they will and will not accept, and leave taking money or giving up ownership to them as a decision.", skill: "perform-planning-and-management-accounting", ask: true, raises: ["ownership-or-control", "legal-or-terms"] }),
     judge("feed-decisions", { do: "Match each finding of this run to the open decision it bears on, and attach it as evidence where the match is sure.", judge: { questions: "packages/naive/src/engine/feed-decisions.questions.json", detector: "feed-decisions" }, writes: ["decisions/*"] }),
     generate("feed-decisions-write", { do: "Attach the plan and the position to the open decision each one bears on as evidence, and raise to the finance lead which part of the plan to fund first if the routes cannot cover all of it.", writes: ["decisions/*"], raises: ["set-priorities"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "strategy-cites-records", kind: "review", check: "Does the money plan name the goals it funds, cite the account, spend and budget records behind every figure, and leave the funding route to the founder?", reviewer: "finance-lead" },
+    judge("strategy-cites-records", { do: "Hold what this run wrote to finance-lead's review: does the money plan name the goals it funds, cite the account, spend and budget records behind every figure, and leave the funding route to the founder? Unless the answer is yes, file an open decision for the founder that carries finance-lead's recommendation.", judge: { questions: [{ id: "strategy-cites-records", type: "Noul", criteria: "Does the money plan name the goals it funds, cite the account, spend and budget records behind every figure, and leave the funding route to the founder?" }], detector: "step-criteria" }, writes: ["decisions/*"] }),
   ],
 });

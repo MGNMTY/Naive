@@ -86,19 +86,14 @@
       "raises": [
         "set-priorities"
       ]
-    }
-  ],
-  "done_criteria": [
-    {
-      "id": "records-valid",
-      "kind": "conformance",
-      "check": "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\""
     },
     {
       "id": "claims-have-deadlines",
-      "kind": "review",
-      "check": "Does every reclaim carry its ground, its evidence and the deadline it must be filed by, and was each one filed by the founder or their broker?",
-      "reviewer": "finance-lead"
+      "do": "Hold what this run wrote to finance-lead's review: does every reclaim carry its ground, its evidence and the deadline it must be filed by, and was each one filed by the founder or their broker? Unless the answer is yes, file an open decision for the founder that carries finance-lead's recommendation.",
+      "engine": "code",
+      "writes": [
+        "decisions/*"
+      ]
     }
   ]
 }

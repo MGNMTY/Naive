@@ -28,9 +28,6 @@ export default workflow({
     consider(code("manage-documentation-and-reporting", { do: "Keep the disposal paperwork (manifests, receipts, certificates, weights) with its dates in one place named on the handoff, and draft any return a rule requires for a person to check and sign.", skill: "manage-asset-end-of-life", activity: "10.4.11.8" }), { why: "The paperwork is the only proof the venture disposed of a material properly, and it is asked for years later.", when: "The venture has disposed of hazardous material or holds a permit that requires a return." }),
     judge("feed-decisions", { do: "Match each finding of this run to the open decision it bears on, and attach it as evidence where the match is sure.", judge: { questions: "packages/naive/src/engine/feed-decisions.questions.json", detector: "feed-decisions" }, writes: ["decisions/*"] }),
     generate("feed-decisions-write", { do: "Attach the material list, the written requirements and the costed disposal routes to the decisions they settle, and hand to risk and compliance as a handoff anything that is a duty of the venture rather than a fact about an asset.", writes: ["decisions/*"], raises: ["set-priorities"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "sheet-rule-and-receipt", kind: "review", check: "Does every hazardous material the venture holds have a current safety data sheet, a written requirement with its source and date, and a dated disposal record with its paperwork where it has left?", reviewer: "finance-lead" },
+    code("sheet-rule-and-receipt", { do: "Hold what this run wrote to finance-lead's review: does every hazardous material the venture holds have a current safety data sheet, a written requirement with its source and date, and a dated disposal record with its paperwork where it has left? Unless the answer is yes, file an open decision for the founder that carries finance-lead's recommendation.", writes: ["decisions/*"] }),
   ],
 });

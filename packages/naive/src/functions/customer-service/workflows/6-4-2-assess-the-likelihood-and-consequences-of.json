@@ -69,19 +69,24 @@
       "raises": [
         "set-priorities"
       ]
-    }
-  ],
-  "done_criteria": [
-    {
-      "id": "records-valid",
-      "kind": "conformance",
-      "check": "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\""
     },
     {
       "id": "hazards-rated",
-      "kind": "review",
-      "check": "Does every hazard carry a likelihood, a consequence and the cases or bugs behind it, and has the ranking gone on with its evidence?",
-      "reviewer": "growth-lead"
+      "do": "Hold what this run wrote to growth-lead's review: does every hazard carry a likelihood, a consequence and the cases or bugs behind it, and has the ranking gone on with its evidence? Unless the answer is yes, file an open decision for the founder that carries growth-lead's recommendation.",
+      "engine": "judge",
+      "judge": {
+        "questions": [
+          {
+            "id": "hazards-rated",
+            "type": "Noul",
+            "criteria": "Does every hazard carry a likelihood, a consequence and the cases or bugs behind it, and has the ranking gone on with its evidence?"
+          }
+        ],
+        "detector": "step-criteria"
+      },
+      "writes": [
+        "decisions/*"
+      ]
     }
   ]
 }

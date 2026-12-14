@@ -24,9 +24,6 @@ export default workflow({
     judge("route-asks", { do: "Send features buyers asked for to products and service complaints to customer service as handoffs.", judge: { questions: [{ id: "meets", type: "Noul", criteria: "Send features buyers asked for to products and service complaints to customer service as handoffs." }], detector: "step-criteria" }, writes: ["operations/handoff/[id]"], raises: ["defer-or-route"] }),
     consider(code("competitive-pricing", { do: "Compare the venture's price and terms with each competitor's published price, citing each pricing page and the date it was read, and report the differences to the growth lead.", activity: "3.3.3.11", raises: ["set-priorities"] }), { why: "A buyer compares prices, so a price set without the alternatives in view can lose a sale or leave money unasked for.", when: "The venture has a price and at least one competitor publishes one." }),
     code("propose-focus", { do: "Count this week's loss reasons and sources, and propose to the growth lead which opportunities and channels to work next week.", raises: ["set-priorities"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "every-opportunity-current", kind: "review", check: "Does every open opportunity have a next step dated this week or later, every lead a reply sent or drafted, and every closed one an outcome?", reviewer: "growth-lead" },
+    judge("every-opportunity-current", { do: "Hold what this run wrote to growth-lead's review: does every open opportunity have a next step dated this week or later, every lead a reply sent or drafted, and every closed one an outcome? Unless the answer is yes, file an open decision for the founder that carries growth-lead's recommendation.", judge: { questions: [{ id: "every-opportunity-current", type: "Noul", criteria: "Does every open opportunity have a next step dated this week or later, every lead a reply sent or drafted, and every closed one an outcome?" }], detector: "step-criteria" }, writes: ["decisions/*"] }),
   ],
 });

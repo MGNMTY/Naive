@@ -107,19 +107,24 @@
       "raises": [
         "strategy-or-constitution"
       ]
-    }
-  ],
-  "done_criteria": [
-    {
-      "id": "records-valid",
-      "kind": "conformance",
-      "check": "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\""
     },
     {
       "id": "packages-written-and-consistent",
-      "kind": "review",
-      "check": "Does one record say what each package contains and who it is for, and do the public words and the offer records say the same thing about it?",
-      "reviewer": "growth-lead"
+      "do": "Hold what this run wrote to growth-lead's review: does one record say what each package contains and who it is for, and do the public words and the offer records say the same thing about it? Unless the answer is yes, file an open decision for the founder that carries growth-lead's recommendation.",
+      "engine": "judge",
+      "judge": {
+        "questions": [
+          {
+            "id": "packages-written-and-consistent",
+            "type": "Noul",
+            "criteria": "Does one record say what each package contains and who it is for, and do the public words and the offer records say the same thing about it?"
+          }
+        ],
+        "detector": "step-criteria"
+      },
+      "writes": [
+        "decisions/*"
+      ]
     }
   ]
 }

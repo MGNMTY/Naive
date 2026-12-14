@@ -27,9 +27,6 @@ export default workflow({
     generate("continuous-improvement", { do: "List every cut, downgrade and renegotiation made since the last run with the saving it actually produced, and name each proposed saving that did not happen and why.", skill: "perform-planning-and-management-accounting", activity: "9.1.5.7" }),
     judge("feed-decisions", { do: "Match each finding of this run to the open decision it bears on, and attach it as evidence where the match is sure.", judge: { questions: "packages/naive/src/engine/feed-decisions.questions.json", detector: "feed-decisions" }, writes: ["decisions/*"] }),
     generate("feed-decisions-write", { do: "Attach each profitability finding to the open decision it confirms or changes and raise to the finance lead what to look at next, naming the measure it would move.", writes: ["decisions/*"], raises: ["set-priorities"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "mix-recommended-not-decided", kind: "review", check: "Is every profitability figure traced to revenue and cost records, and is the mix recommended to the founder rather than changed by the agent?", reviewer: "finance-lead" },
+    judge("mix-recommended-not-decided", { do: "Hold what this run wrote to finance-lead's review: is every profitability figure traced to revenue and cost records, and is the mix recommended to the founder rather than changed by the agent? Unless the answer is yes, file an open decision for the founder that carries finance-lead's recommendation.", judge: { questions: [{ id: "mix-recommended-not-decided", type: "Noul", criteria: "Is every profitability figure traced to revenue and cost records, and is the mix recommended to the founder rather than changed by the agent?" }], detector: "step-criteria" }, writes: ["decisions/*"] }),
   ],
 });

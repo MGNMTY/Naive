@@ -23,9 +23,6 @@ export default workflow({
     generate("take-corrective-action", { do: "For each measure that slipped back toward where it was, name the step where runs now fall back, propose the one correction, and open a handoff for it with the measure that will judge it.", skill: "manage-change", activity: "13.4.4.3", writes: ["operations/handoff/[id]"] }),
     judge("feed-decisions", { do: "Match each finding of this run to the open decision it bears on, and attach it as evidence where the match is sure.", judge: { questions: "packages/naive/src/engine/feed-decisions.questions.json", detector: "feed-decisions" }, writes: ["decisions/*"] }),
     generate("feed-decisions-write", { do: "Raise to the strategy lead whether the improvement has held, needs one more correction or should be reverted to the old way on the record.", writes: ["decisions/*"], raises: ["set-priorities"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "held-or-slipped-stated", kind: "review", check: "Does the run say plainly whether the improvement held, over how many runs, and does every slip have one named correction with an owner?", reviewer: "strategy-lead" },
+    judge("held-or-slipped-stated", { do: "Hold what this run wrote to strategy-lead's review: does the run say plainly whether the improvement held, over how many runs, and does every slip have one named correction with an owner? Unless the answer is yes, file an open decision for the founder that carries strategy-lead's recommendation.", judge: { questions: [{ id: "held-or-slipped-stated", type: "Noul", criteria: "Does the run say plainly whether the improvement held, over how many runs, and does every slip have one named correction with an owner?" }], detector: "step-criteria" }, writes: ["decisions/*"] }),
   ],
 });

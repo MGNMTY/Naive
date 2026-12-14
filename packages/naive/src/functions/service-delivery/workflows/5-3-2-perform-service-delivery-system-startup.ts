@@ -23,9 +23,6 @@ export default workflow({
     person("confirm-start", { do: "Put the readiness list and the dry run's result in front of the founder, and once the founder confirms, write the start date on the engagement and open the handoff for its first deliverable.", skill: "manage-and-operate-service-delivery-system", ask: true, writes: ["service-delivery/engagements/[id]", "operations/handoff/[id]"] }),
     judge("feed-decisions", { do: "Match each finding of this run to the open decision it bears on, and attach it as evidence where the match is sure.", judge: { questions: "packages/naive/src/engine/feed-decisions.questions.json", detector: "feed-decisions" }, writes: ["decisions/*"] }),
     generate("feed-decisions-write", { do: "Record what is still missing on the decision that bears on the start, and recommend to the product lead whether this engagement starts now or waits for the missing part.", writes: ["decisions/*"], raises: ["set-priorities"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "ready-before-the-client-work", kind: "review", check: "Was every prerequisite checked and the procedure run once on something that is not the client's work before the first deliverable was opened, and did the founder confirm the start?", reviewer: "product-lead" },
+    judge("ready-before-the-client-work", { do: "Hold what this run wrote to product-lead's review: was every prerequisite checked and the procedure run once on something that is not the client's work before the first deliverable was opened, and did the founder confirm the start? Unless the answer is yes, file an open decision for the founder that carries product-lead's recommendation.", judge: { questions: [{ id: "ready-before-the-client-work", type: "Noul", criteria: "Was every prerequisite checked and the procedure run once on something that is not the client's work before the first deliverable was opened, and did the founder confirm the start?" }], detector: "step-criteria" }, writes: ["decisions/*"] }),
   ],
 });

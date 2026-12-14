@@ -26,9 +26,6 @@ export default workflow({
     generate("profitability", { do: "Write margin per product and per customer into the money summary with the cost and revenue figures behind each, and say plainly which of them are negative. Set source to records and as_of to the time you write it, and leave synced_at out, since it is only for a summary that came from a sync.", skill: "perform-planning-and-management-accounting", activity: "9.1.3.6", writes: ["purpose/money/summary"] }),
     judge("feed-decisions", { do: "Match each finding of this run to the open decision it bears on, and attach it as evidence where the match is sure.", judge: { questions: "packages/naive/src/engine/feed-decisions.questions.json", detector: "feed-decisions" }, writes: ["decisions/*"] }),
     generate("feed-decisions-write", { do: "Attach each negative margin and each cost that grew faster than the revenue it serves to the open decision it bears on, and raise to the finance lead which of them to act on first.", writes: ["decisions/*"], raises: ["set-priorities"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "unit-cost-sourced", kind: "review", check: "Is the cost to serve one customer and to deliver each product traced to entries in the spend register, with every estimate marked as one?", reviewer: "finance-lead" },
+    judge("unit-cost-sourced", { do: "Hold what this run wrote to finance-lead's review: is the cost to serve one customer and to deliver each product traced to entries in the spend register, with every estimate marked as one? Unless the answer is yes, file an open decision for the founder that carries finance-lead's recommendation.", judge: { questions: [{ id: "unit-cost-sourced", type: "Noul", criteria: "Is the cost to serve one customer and to deliver each product traced to entries in the spend register, with every estimate marked as one?" }], detector: "step-criteria" }, writes: ["decisions/*"] }),
   ],
 });

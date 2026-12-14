@@ -78,19 +78,14 @@
         "set-priorities",
         "legal-or-terms"
       ]
-    }
-  ],
-  "done_criteria": [
-    {
-      "id": "records-valid",
-      "kind": "conformance",
-      "check": "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\""
     },
     {
       "id": "controls-tested-on-evidence",
-      "kind": "review",
-      "check": "Was each control tested against what actually happened in the period rather than against the written policy, and does every failure carry a fix with an owner and a date?",
-      "reviewer": "finance-lead"
+      "do": "Hold what this run wrote to finance-lead's review: was each control tested against what actually happened in the period rather than against the written policy, and does every failure carry a fix with an owner and a date? Unless the answer is yes, file an open decision for the founder that carries finance-lead's recommendation.",
+      "engine": "code",
+      "writes": [
+        "decisions/*"
+      ]
     }
   ]
 }

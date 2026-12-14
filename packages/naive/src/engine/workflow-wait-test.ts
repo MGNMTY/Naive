@@ -77,7 +77,8 @@ const ws = mkdtempSync(join(tmpdir(), "workflow-wait-"));
 const harness = join(ws, "harness.ts");
 /** Where the stand-in agent counts its runs, outside the venture it runs in. */
 const count = (dir: string) => join(ws, `${dir.split("/").at(-1)}-count.json`);
-// The stand-in agent: it writes a record for the step that reads what exists, and fails loudly on a person's step, which it must never be handed.
+// The stand-in agent: it writes a record for the step that reads what exists, finds the closing review met (no judge
+// answers it here, so it is handed to the agent), and fails loudly on a person's step, which it must never be handed.
 writeFileSync(harness, `
 import { readFileSync, writeFileSync, existsSync } from "node:fs";
 import { call } from ${JSON.stringify(join(repo, "packages/naive/src/router/router.ts"))};
@@ -94,6 +95,7 @@ if (step === "read-what-exists") {
   if (!r.ok) { console.error(r.error); process.exit(3); }
   say({ status: "done" });
 } else if (step === "summarize") say({ status: "done" });
+else if (step === "foundation-cites") say({ status: "nothing-to-record", why: "the drafted record names its source, so no decision is filed" });
 else { console.error("the runner handed " + step + " to the agent"); process.exit(3); }
 `);
 const cmd = `${process.execPath} ${harness}`;

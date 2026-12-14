@@ -5,7 +5,7 @@
 // no step carries a code body or a test yet, so each one goes to its engine as it did before. A rule a step's
 // sentence states in prose belongs in a body or a test here, written one step at a time.
 
-import { generate, judge, person, workflow } from "../../../engine/workflow-module.ts";
+import { code, generate, judge, person, workflow } from "../../../engine/workflow-module.ts";
 
 export default workflow({
   id: "13-8-1-identify-needs-from-stakeholders",
@@ -23,9 +23,6 @@ export default workflow({
     generate("state-what-each-answer-would-change", { do: "For each answer the question could have, write what the venture would do differently, and when the answers all lead to the same action say that the analysis is not worth running.", skill: "develop-manage-and-deliver-analytics", writes: ["operations/handoff/[id]"] }),
     judge("feed-decisions", { do: "Match each finding of this run to the open decision it bears on, and attach it as evidence where the match is sure.", judge: { questions: "packages/naive/src/engine/feed-decisions.questions.json", detector: "feed-decisions" }, writes: ["decisions/*"] }),
     generate("feed-decisions-write", { do: "Attach the question, its date and what each answer would change to the decision it serves, and raise to the strategy lead whether it is worth the hours.", writes: ["decisions/*"], raises: ["set-priorities"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "answer-would-change-something", kind: "review", check: "Does the question name an open decision, a date, and at least two answers that would lead the venture to act differently?", reviewer: "strategy-lead" },
+    code("answer-would-change-something", { do: "Hold what this run wrote to strategy-lead's review: does the question name an open decision, a date, and at least two answers that would lead the venture to act differently? Unless the answer is yes, file an open decision for the founder that carries strategy-lead's recommendation.", writes: ["decisions/*"] }),
   ],
 });

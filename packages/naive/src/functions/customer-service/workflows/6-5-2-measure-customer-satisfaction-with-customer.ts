@@ -23,9 +23,6 @@ export default workflow({
     code("identify-common-complaints", { do: "Group the period's complaints into the few that recur, say which of them share one cause, and record the grouping on the cases so the count still holds next period.", skill: "evaluate-customer-service-operations-and-customer", activity: "6.5.2.3", writes: ["support/cases/[id]"], raises: ["domain-fact"] }),
     judge("feed-decisions", { do: "Match each finding of this run to the open decision it bears on, and attach it as evidence where the match is sure.", judge: { questions: "packages/naive/src/engine/feed-decisions.questions.json", detector: "feed-decisions" }, writes: ["decisions/*"] }),
     generate("feed-decisions-write", { do: "Name the decision each recurring complaint bears on, add its count and the customers' words there, and recommend to the growth lead whether to fix the cause or the handling first.", writes: ["decisions/*"], raises: ["set-priorities"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "complaints-measured", kind: "review", check: "Is every closed complaint either answered by its customer or recorded as unanswered, and are the recurring complaints named with their counts?", reviewer: "growth-lead" },
+    code("complaints-measured", { do: "Hold what this run wrote to growth-lead's review: is every closed complaint either answered by its customer or recorded as unanswered, and are the recurring complaints named with their counts? Unless the answer is yes, file an open decision for the founder that carries growth-lead's recommendation.", writes: ["decisions/*"] }),
   ],
 });

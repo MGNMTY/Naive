@@ -25,9 +25,6 @@ export default workflow({
     person("finalize-quality-plan", { do: "Bring the founder the finished list of characteristics, lines and checks for the one yes or no it needs, and on approval set the process record active with the checks in place as control points.", skill: "manage-enterprise-quality", activity: "13.3.1.5", ask: true, writes: ["capabilities/processes/[id]"] }),
     judge("feed-decisions", { do: "Match each finding of this run to the open decision it bears on, and attach it as evidence where the match is sure.", judge: { questions: "packages/naive/src/engine/feed-decisions.questions.json", detector: "feed-decisions" }, writes: ["decisions/*"] }),
     person("feed-decisions-write", { do: "Record the plan and its proving runs as evidence on the handoff, and raise any line that a contract or a regulation fixes rather than the venture.", writes: ["decisions/*"], raises: ["legal-or-terms"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "lines-and-checks-real", kind: "review", check: "Does every characteristic have a line that can be judged the same way twice, and was every check proved on a known good and a known bad case before it was made a control point?", reviewer: "strategy-lead" },
+    judge("lines-and-checks-real", { do: "Hold what this run wrote to strategy-lead's review: does every characteristic have a line that can be judged the same way twice, and was every check proved on a known good and a known bad case before it was made a control point? Unless the answer is yes, file an open decision for the founder that carries strategy-lead's recommendation.", judge: { questions: [{ id: "lines-and-checks-real", type: "Noul", criteria: "Does every characteristic have a line that can be judged the same way twice, and was every check proved on a known good and a known bad case before it was made a control point?" }], detector: "step-criteria" }, writes: ["decisions/*"] }),
   ],
 });

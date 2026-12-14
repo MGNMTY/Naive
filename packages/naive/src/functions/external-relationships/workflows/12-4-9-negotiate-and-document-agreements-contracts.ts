@@ -24,9 +24,6 @@ export default workflow({
     generate("record-what-was-agreed", { do: "Once the founder has signed, record the parties, the dates, the fee, the term and how it ends with where the signed file sits, and hand each obligation it creates to the function that must meet it with its due date.", skill: "manage-legal-and-ethical-issues", writes: ["operations/handoff/[id]"] }),
     judge("feed-decisions", { do: "Match each finding of this run to the open decision it bears on, and attach it as evidence where the match is sure.", judge: { questions: "packages/naive/src/engine/feed-decisions.questions.json", detector: "feed-decisions" }, skill: "manage-legal-and-ethical-issues", writes: ["decisions/*"] }),
     generate("feed-decisions-write", { do: "Name the open decision the agreement settles and add the signed terms there as evidence, and propose to the strategy lead which term to change at the next renewal.", skill: "manage-legal-and-ethical-issues", writes: ["decisions/*"], raises: ["set-priorities"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "terms-traced-and-handed-on", kind: "review", check: "Does every conflicting term name the record it conflicts with, and after signing is every obligation the agreement creates handed to the function that must meet it?", reviewer: "strategy-lead" },
+    judge("terms-traced-and-handed-on", { do: "Hold what this run wrote to strategy-lead's review: does every conflicting term name the record it conflicts with, and after signing is every obligation the agreement creates handed to the function that must meet it? Unless the answer is yes, file an open decision for the founder that carries strategy-lead's recommendation.", judge: { questions: [{ id: "terms-traced-and-handed-on", type: "Noul", criteria: "Does every conflicting term name the record it conflicts with, and after signing is every obligation the agreement creates handed to the function that must meet it?" }], detector: "step-criteria" }, writes: ["decisions/*"] }),
   ],
 });

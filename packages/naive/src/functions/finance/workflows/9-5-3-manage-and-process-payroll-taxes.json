@@ -110,19 +110,14 @@
         "spend-money",
         "set-priorities"
       ]
-    }
-  ],
-  "done_criteria": [
-    {
-      "id": "records-valid",
-      "kind": "conformance",
-      "check": "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\""
     },
     {
       "id": "payroll-tax-dated",
-      "kind": "review",
-      "check": "Does every payroll tax the venture owes carry its rate, deadline and form, with the cash for it in the budget month it falls in?",
-      "reviewer": "finance-lead"
+      "do": "Hold what this run wrote to finance-lead's review: does every payroll tax the venture owes carry its rate, deadline and form, with the cash for it in the budget month it falls in? Unless the answer is yes, file an open decision for the founder that carries finance-lead's recommendation.",
+      "engine": "code",
+      "writes": [
+        "decisions/*"
+      ]
     }
   ]
 }

@@ -24,9 +24,6 @@ export default workflow({
     code("ensure-quality", { do: "List the service cases closed and the ones that failed or ran past the promised date, draft one short question to each served customer about what was delivered for the founder to send, and record their answers on the cases as reasons.", skill: "service-products-after-sales", activity: "6.3.4.4", writes: ["support/cases/[id]"], raises: ["public-commitment"] }),
     judge("feed-decisions", { do: "Match each finding of this run to the open decision it bears on, and attach it as evidence where the match is sure.", judge: { questions: "packages/naive/src/engine/feed-decisions.questions.json", detector: "feed-decisions" }, writes: ["decisions/*"] }),
     generate("feed-decisions-write", { do: "Report how many services were delivered on the agreed date and what the failures had in common, name the decision they bear on, and recommend to the growth lead whether to change the promise, the schedule or the product.", writes: ["decisions/*"], raises: ["set-priorities"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "service-recorded", kind: "review", check: "Does every service case carry its agreed outcome and date, what was done, and either the customer's answer or the reason it failed?", reviewer: "growth-lead" },
+    code("service-recorded", { do: "Hold what this run wrote to growth-lead's review: does every service case carry its agreed outcome and date, what was done, and either the customer's answer or the reason it failed? Unless the answer is yes, file an open decision for the founder that carries growth-lead's recommendation.", writes: ["decisions/*"] }),
   ],
 });

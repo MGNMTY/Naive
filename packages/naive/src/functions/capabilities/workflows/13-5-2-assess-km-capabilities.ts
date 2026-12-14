@@ -23,9 +23,6 @@ export default workflow({
     generate("identify-km-gaps-and-needs", { do: "Write the gaps as questions the venture has had to answer twice and cannot answer from its records, with the hours each repeat cost, and use the findability check to say which answers exist but cannot be found.", skill: "findability", activity: "13.5.2.3", writes: ["operations/handoff/[id]"] }),
     judge("feed-decisions", { do: "Match each finding of this run to the open decision it bears on, and attach it as evidence where the match is sure.", judge: { questions: "packages/naive/src/engine/feed-decisions.questions.json", detector: "feed-decisions" }, writes: ["decisions/*"] }),
     generate("feed-decisions-write", { do: "Raise to the strategy lead which gap to close first, with the repeated work it would save, and record the assessment as evidence on the handoff.", writes: ["decisions/*"], raises: ["set-priorities"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "gaps-are-questions", kind: "review", check: "Is every gap written as a question the venture could not answer from its records, with the cost of answering it again, rather than as a missing document?", reviewer: "strategy-lead" },
+    judge("gaps-are-questions", { do: "Hold what this run wrote to strategy-lead's review: is every gap written as a question the venture could not answer from its records, with the cost of answering it again, rather than as a missing document? Unless the answer is yes, file an open decision for the founder that carries strategy-lead's recommendation.", judge: { questions: [{ id: "gaps-are-questions", type: "Noul", criteria: "Is every gap written as a question the venture could not answer from its records, with the cost of answering it again, rather than as a missing document?" }], detector: "step-criteria" }, writes: ["decisions/*"] }),
   ],
 });

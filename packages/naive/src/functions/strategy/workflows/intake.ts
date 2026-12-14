@@ -24,9 +24,6 @@ export default workflow({
     person("ask-goals-and-kill-criteria", { do: "Ask for this quarter's goal and the state and date that would end the current bet, and draft a goal and an exit criterion.", requires: { records: ["foundation/pre-registration"] }, ask: true, writes: ["foundation/goals/[id]", "foundation/exit-criteria/[id]"], raises: ["strategy-or-constitution"] }),
     generate("summarize", { do: "Summarize the foundation in a decision for the founder: what is confirmed, what is drafted, and the first assumption to test, each citing its record.", writes: ["decisions/*"], raises: ["set-priorities"] }),
     judge("summarize-check-citations", { do: "Check that each record the words before cite supports the sentence that cites it, and send back as an open decision any sentence a cited record contradicts or does not hold.", judge: { questions: "packages/naive/src/engine/citation-check.questions.json", detector: "citation-check" }, writes: ["decisions/*"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "foundation-cites", kind: "review", check: "Does each drafted foundation record name its source, and is the first assumption to test the one the founder is least sure of?", reviewer: "strategy-lead" },
+    judge("foundation-cites", { do: "Hold what this run wrote to strategy-lead's review: does each drafted foundation record name its source, and is the first assumption to test the one the founder is least sure of? Unless the answer is yes, file an open decision for the founder that carries strategy-lead's recommendation.", judge: { questions: [{ id: "foundation-cites", type: "Noul", criteria: "Does each drafted foundation record name its source, and is the first assumption to test the one the founder is least sure of?" }], detector: "step-criteria" }, writes: ["decisions/*"] }),
   ],
 });

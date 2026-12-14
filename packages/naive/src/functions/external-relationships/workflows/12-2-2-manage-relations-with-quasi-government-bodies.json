@@ -106,19 +106,24 @@
       "raises": [
         "set-priorities"
       ]
-    }
-  ],
-  "done_criteria": [
-    {
-      "id": "records-valid",
-      "kind": "conformance",
-      "check": "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\""
     },
     {
       "id": "contacts-logged",
-      "kind": "review",
-      "check": "Does the log hold a dated line for every contact with such a body, and does every answer to an inquiry name the record behind each fact?",
-      "reviewer": "strategy-lead"
+      "do": "Hold what this run wrote to strategy-lead's review: does the log hold a dated line for every contact with such a body, and does every answer to an inquiry name the record behind each fact? Unless the answer is yes, file an open decision for the founder that carries strategy-lead's recommendation.",
+      "engine": "judge",
+      "judge": {
+        "questions": [
+          {
+            "id": "contacts-logged",
+            "type": "Noul",
+            "criteria": "Does the log hold a dated line for every contact with such a body, and does every answer to an inquiry name the record behind each fact?"
+          }
+        ],
+        "detector": "step-criteria"
+      },
+      "writes": [
+        "decisions/*"
+      ]
     }
   ]
 }

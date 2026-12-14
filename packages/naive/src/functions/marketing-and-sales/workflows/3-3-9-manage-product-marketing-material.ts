@@ -23,9 +23,6 @@ export default workflow({
     judge("manage-product-copy-check-citations", { do: "Check that each record the words before cite supports the sentence that cites it, and send back as an open decision any sentence a cited record contradicts or does not hold.", judge: { questions: "packages/naive/src/engine/citation-check.questions.json", detector: "citation-check" }, writes: ["decisions/*"] }),
     judge("feed-decisions", { do: "Match each finding of this run to the open decision it bears on, and attach it as evidence where the match is sure.", judge: { questions: "packages/naive/src/engine/feed-decisions.questions.json", detector: "feed-decisions" }, skill: "develop-and-manage-marketing-plans", writes: ["decisions/*"] }),
     generate("feed-decisions-write", { do: "Put each unapproved element and each unlicensed image to the founder as a decision with what the page would say or show without it, and tell the growth lead how many elements are still waiting.", skill: "develop-and-manage-marketing-plans", writes: ["decisions/*"], raises: ["public-commitment", "set-priorities"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "material-accounted-for", kind: "review", check: "Does every image on a planned page have a recorded origin and licence, and does every line of copy have a message record a person approved?", reviewer: "growth-lead" },
+    judge("material-accounted-for", { do: "Hold what this run wrote to growth-lead's review: does every image on a planned page have a recorded origin and licence, and does every line of copy have a message record a person approved? Unless the answer is yes, file an open decision for the founder that carries growth-lead's recommendation.", judge: { questions: [{ id: "material-accounted-for", type: "Noul", criteria: "Does every image on a planned page have a recorded origin and licence, and does every line of copy have a message record a person approved?" }], detector: "step-criteria" }, writes: ["decisions/*"] }),
   ],
 });

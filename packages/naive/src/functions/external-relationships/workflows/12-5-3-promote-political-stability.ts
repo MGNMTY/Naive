@@ -5,7 +5,7 @@
 // no step carries a code body or a test yet, so each one goes to its engine as it did before. A rule a step's
 // sentence states in prose belongs in a body or a test here, written one step at a time.
 
-import { consider, generate, judge, workflow } from "../../../engine/workflow-module.ts";
+import { code, consider, generate, judge, workflow } from "../../../engine/workflow-module.ts";
 
 export default workflow({
   id: "12-5-3-promote-political-stability",
@@ -23,9 +23,6 @@ export default workflow({
     consider(generate("propose-what-the-venture-says-and-does-not-say", { do: "Propose whether the venture takes a public position on a political question in any of those places, with what each option costs it in customers, people and attention, and leave the choice to the founder and the saying of it to a person.", skill: "manage-public-relations-program", writes: ["decisions/*"], raises: ["public-commitment"] }), { why: "A position taken in passing is read as the venture's position everywhere it operates.", when: "A political question in one of those places reaches the venture's customers, its people or its ability to operate." }),
     judge("feed-decisions", { do: "Match each finding of this run to the open decision it bears on, and attach it as evidence where the match is sure.", judge: { questions: "packages/naive/src/engine/feed-decisions.questions.json", detector: "feed-decisions" }, skill: "manage-public-relations-program", writes: ["decisions/*"] }),
     generate("feed-decisions-write", { do: "Name the open decision each dependency on a place bears on and add it there as evidence, and propose to the strategy lead which dependency to reduce first.", skill: "manage-public-relations-program", writes: ["decisions/*"], raises: ["set-priorities"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "places-and-sources", kind: "review", check: "Does every place the venture depends on name what would stop working there, and does every assessment cite its source and the date it was read?", reviewer: "strategy-lead" },
+    code("places-and-sources", { do: "Hold what this run wrote to strategy-lead's review: does every place the venture depends on name what would stop working there, and does every assessment cite its source and the date it was read? Unless the answer is yes, file an open decision for the founder that carries strategy-lead's recommendation.", writes: ["decisions/*"] }),
   ],
 });

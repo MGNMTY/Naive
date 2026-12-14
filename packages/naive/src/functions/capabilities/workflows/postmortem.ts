@@ -5,7 +5,7 @@
 // no step carries a code body or a test yet, so each one goes to its engine as it did before. A rule a step's
 // sentence states in prose belongs in a body or a test here, written one step at a time.
 
-import { generate, judge, workflow } from "../../../engine/workflow-module.ts";
+import { code, generate, judge, workflow } from "../../../engine/workflow-module.ts";
 
 export default workflow({
   id: "postmortem",
@@ -20,9 +20,6 @@ export default workflow({
     generate("draft", { do: "Draft a blameless postmortem with timeline, contributing causes, actions and lessons, citing every source.", skill: "postmortem", writes: ["capabilities/postmortems/[id]"] }),
     judge("draft-check-citations", { do: "Check that each record the words before cite supports the sentence that cites it, and send back as an open decision any sentence a cited record contradicts or does not hold.", judge: { questions: "packages/naive/src/engine/citation-check.questions.json", detector: "citation-check" }, writes: ["decisions/*"] }),
     generate("act", { do: "Update the affected process record and open a handoff for each action that needs work.", writes: ["capabilities/processes/[id]", "operations/handoff/[id]"], raises: ["implementation-detail"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "blameless-and-owned", kind: "review", check: "Does the postmortem name no person as a cause, and does every action have one owner and a due date?", reviewer: "strategy-lead" },
+    code("blameless-and-owned", { do: "Hold what this run wrote to strategy-lead's review: does the postmortem name no person as a cause, and does every action have one owner and a due date? Unless the answer is yes, file an open decision for the founder that carries strategy-lead's recommendation.", writes: ["decisions/*"] }),
   ],
 });

@@ -29,9 +29,6 @@ export default workflow({
     person("identify-budget-and-roles", { do: "Total the hours and the money the plan needs, by handoff, name the role each hour falls on, and bring the total to the founder as the ask before any of it is spent.", skill: "manage-change", activity: "13.4.2.9", ask: true, writes: ["operations/handoff/[id]"], raises: ["set-priorities"] }),
     judge("feed-decisions", { do: "Match each finding of this run to the open decision it bears on, and attach it as evidence where the match is sure.", judge: { questions: "packages/naive/src/engine/feed-decisions.questions.json", detector: "feed-decisions" }, writes: ["decisions/*"] }),
     generate("feed-decisions-write", { do: "Raise the plan to the founder for a yes or no as a whole, with the order of the handoffs and the point at which it could still be stopped.", writes: ["decisions/*"], raises: ["set-priorities"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "reversible-and-owned", kind: "review", check: "Is the change broken into handoffs that can be undone one at a time, and does every step after the change have exactly one owner?", reviewer: "strategy-lead" },
+    judge("reversible-and-owned", { do: "Hold what this run wrote to strategy-lead's review: is the change broken into handoffs that can be undone one at a time, and does every step after the change have exactly one owner? Unless the answer is yes, file an open decision for the founder that carries strategy-lead's recommendation.", judge: { questions: [{ id: "reversible-and-owned", type: "Noul", criteria: "Is the change broken into handoffs that can be undone one at a time, and does every step after the change have exactly one owner?" }], detector: "step-criteria" }, writes: ["decisions/*"] }),
   ],
 });

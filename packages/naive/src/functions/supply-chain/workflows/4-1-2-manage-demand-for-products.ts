@@ -27,9 +27,6 @@ export default workflow({
     consider(code("measure-demand-forecast-accuracy", { do: "Compute the forecast error per product for each closed month as the absolute difference over actual sales, show the run of errors rather than one number, and say in which direction the forecast is biased.", skill: "plan-for-and-align-supply-chain-resources", activity: "4.1.2.7" }), { why: "Safety stock and reorder points are only as good as the known error of the forecast behind them.", when: "At least three months of sales have closed against a recorded forecast." }),
     judge("feed-decisions", { do: "Match each finding of this run to the open decision it bears on, and attach it as evidence where the match is sure.", judge: { questions: "packages/naive/src/engine/feed-decisions.questions.json", detector: "feed-decisions" }, writes: ["decisions/*"] }),
     generate("feed-decisions-write", { do: "Record the consensus forecast and its measured error as a fact, name the decisions that move with it, how much to order and what to promise a customer, and hand the order of that work to the product lead.", writes: ["decisions/*"], raises: ["domain-fact", "set-priorities"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "one-forecast-with-a-basis", kind: "review", check: "Is there exactly one forecast per product per month that the venture plans against, does it say whether it came from orders, a customer commitment or the founder's plan, and is the quantity that can be promised today stated with a date?", reviewer: "product-lead" },
+    code("one-forecast-with-a-basis", { do: "Hold what this run wrote to product-lead's review: is there exactly one forecast per product per month that the venture plans against, does it say whether it came from orders, a customer commitment or the founder's plan, and is the quantity that can be promised today stated with a date? Unless the answer is yes, file an open decision for the founder that carries product-lead's recommendation.", writes: ["decisions/*"] }),
   ],
 });

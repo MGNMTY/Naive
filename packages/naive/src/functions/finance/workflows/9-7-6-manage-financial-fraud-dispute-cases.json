@@ -85,19 +85,24 @@
       "raises": [
         "set-priorities"
       ]
-    }
-  ],
-  "done_criteria": [
-    {
-      "id": "records-valid",
-      "kind": "conformance",
-      "check": "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\""
     },
     {
       "id": "cases-closed-with-cause",
-      "kind": "review",
-      "check": "Does every case carry its evidence, the amount recovered or lost, and the control that would have caught it?",
-      "reviewer": "finance-lead"
+      "do": "Hold what this run wrote to finance-lead's review: does every case carry its evidence, the amount recovered or lost, and the control that would have caught it? Unless the answer is yes, file an open decision for the founder that carries finance-lead's recommendation.",
+      "engine": "judge",
+      "judge": {
+        "questions": [
+          {
+            "id": "cases-closed-with-cause",
+            "type": "Noul",
+            "criteria": "Does every case carry its evidence, the amount recovered or lost, and the control that would have caught it?"
+          }
+        ],
+        "detector": "step-criteria"
+      },
+      "writes": [
+        "decisions/*"
+      ]
     }
   ]
 }

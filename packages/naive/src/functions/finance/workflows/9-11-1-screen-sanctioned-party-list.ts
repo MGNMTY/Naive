@@ -23,9 +23,6 @@ export default workflow({
     consider(person("stop-on-a-match", { do: "Stop the transaction, record exactly what matched and what differs, and hand it to the founder and their counsel; the agent never clears a match and never contacts the party.", skill: "perform-global-trade-services", ask: true, raises: ["legal-or-terms"] }), { why: "Dealing with a restricted party is an offence in its own right, and clearing a match wrongly is worse than stopping a good transaction.", when: "A screening result is a possible match." }),
     judge("feed-decisions", { do: "Match each finding of this run to the open decision it bears on, and attach it as evidence where the match is sure.", judge: { questions: "packages/naive/src/engine/feed-decisions.questions.json", detector: "feed-decisions" }, writes: ["decisions/*"] }),
     person("feed-decisions-write", { do: "Raise every possible match and every party the venture cannot screen as a decision for the founder, and record on the handoff the date the venture was last screened in full.", writes: ["decisions/*"], raises: ["legal-or-terms", "set-priorities"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "screening-dated-and-versioned", kind: "review", check: "Does every screening result carry the list, its version and the date of the check, and was every possible match stopped and handed to the founder?", reviewer: "finance-lead" },
+    code("screening-dated-and-versioned", { do: "Hold what this run wrote to finance-lead's review: does every screening result carry the list, its version and the date of the check, and was every possible match stopped and handed to the founder? Unless the answer is yes, file an open decision for the founder that carries finance-lead's recommendation.", writes: ["decisions/*"] }),
   ],
 });

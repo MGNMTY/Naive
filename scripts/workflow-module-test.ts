@@ -66,8 +66,8 @@ try {
     if (w.id === "bet-review") one = mod.default;
   }
   expect(`all ${files.length} shipped workflows convert to a module that gives back the same workflow`, bad.length === 0, bad.slice(0, 5));
-  expect("the JSON a module writes holds its keys in one order, the steps before the done criteria and each step's engine after its sentence",
-    !!one && Object.keys(one.definition).join(",") === "id,function,title,goal,measures,trigger,requires,reads,steps,done_criteria"
+  expect("the JSON a module writes holds its keys in one order, the steps last and each step's engine after its sentence",
+    !!one && Object.keys(one.definition).join(",") === "id,function,title,goal,measures,trigger,requires,reads,steps"
     && Object.keys(one.definition.steps[1]).join(",") === "id,do,engine,skill,ask,writes,raises"
     && definitionText(one).startsWith('{\n  "id": "bet-review"'), one && [Object.keys(one.definition), Object.keys(one.definition.steps[1])]);
 

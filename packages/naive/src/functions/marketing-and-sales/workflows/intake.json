@@ -96,19 +96,14 @@
       "writes": [
         "decisions/*"
       ]
-    }
-  ],
-  "done_criteria": [
-    {
-      "id": "records-valid",
-      "kind": "conformance",
-      "check": "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\""
     },
     {
       "id": "pipeline-complete",
-      "kind": "review",
-      "check": "Does every buyer the founder named have an opportunity with a stage, a source and a next step, and does every count in the summary cite its records?",
-      "reviewer": "growth-lead"
+      "do": "Hold what this run wrote to growth-lead's review: does every buyer the founder named have an opportunity with a stage, a source and a next step, and does every count in the summary cite its records? Unless the answer is yes, file an open decision for the founder that carries growth-lead's recommendation.",
+      "engine": "code",
+      "writes": [
+        "decisions/*"
+      ]
     }
   ]
 }

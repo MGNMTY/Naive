@@ -21,9 +21,6 @@ export default workflow({
     generate("draft-reply", { do: "Draft the reply from what the records and published help say, and raise it for the founder to send.", skill: "support-triage", raises: ["public-commitment"] }),
     generate("propose-refund", { do: "When the policy's refund rule applies, propose the refund or credit with its amount and the rule it follows.", raises: ["spend-money"] }),
     judge("route", { do: "Send a reproducible defect to products and buying interest to marketing and sales as handoffs, as case triage's route answer says, and link them from the case.", judge: { questions: "packages/naive/src/engine/case-triage.questions.json", detector: "case-triage" }, writes: ["operations/handoff/[id]", "support/cases/[id]"], raises: ["defer-or-route"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "triaged", kind: "review", check: "Does the case have a kind and a reason, and is its reply drafted or its escalation open as a decision within the policy's first response target?", reviewer: "growth-lead" },
+    judge("triaged", { do: "Hold what this run wrote to growth-lead's review: does the case have a kind and a reason, and is its reply drafted or its escalation open as a decision within the policy's first response target? Unless the answer is yes, file an open decision for the founder that carries growth-lead's recommendation.", judge: { questions: [{ id: "triaged", type: "Noul", criteria: "Does the case have a kind and a reason, and is its reply drafted or its escalation open as a decision within the policy's first response target?" }], detector: "step-criteria" }, writes: ["decisions/*"] }),
   ],
 });

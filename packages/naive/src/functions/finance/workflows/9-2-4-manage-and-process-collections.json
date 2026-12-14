@@ -128,19 +128,14 @@
       "raises": [
         "set-priorities"
       ]
-    }
-  ],
-  "done_criteria": [
-    {
-      "id": "records-valid",
-      "kind": "conformance",
-      "check": "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\""
     },
     {
       "id": "no-customer-contacted-by-agent",
-      "kind": "review",
-      "check": "Was every message to an overdue customer sent by the founder, and does every write-off carry what was tried and the founder's decision?",
-      "reviewer": "finance-lead"
+      "do": "Hold what this run wrote to finance-lead's review: was every message to an overdue customer sent by the founder, and does every write-off carry what was tried and the founder's decision? Unless the answer is yes, file an open decision for the founder that carries finance-lead's recommendation.",
+      "engine": "code",
+      "writes": [
+        "decisions/*"
+      ]
     }
   ]
 }

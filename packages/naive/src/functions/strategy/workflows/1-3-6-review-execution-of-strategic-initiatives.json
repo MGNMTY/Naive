@@ -77,19 +77,24 @@
         "change-direction",
         "set-priorities"
       ]
-    }
-  ],
-  "done_criteria": [
-    {
-      "id": "records-valid",
-      "kind": "conformance",
-      "check": "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\""
     },
     {
       "id": "finished-not-merely-performed",
-      "kind": "review",
-      "check": "Does the review separate finished work with evidence from work merely performed, and is every judgement to continue or stop open as a decision rather than made by the agent?",
-      "reviewer": "strategy-lead"
+      "do": "Hold what this run wrote to strategy-lead's review: does the review separate finished work with evidence from work merely performed, and is every judgement to continue or stop open as a decision rather than made by the agent? Unless the answer is yes, file an open decision for the founder that carries strategy-lead's recommendation.",
+      "engine": "judge",
+      "judge": {
+        "questions": [
+          {
+            "id": "finished-not-merely-performed",
+            "type": "Noul",
+            "criteria": "Does the review separate finished work with evidence from work merely performed, and is every judgement to continue or stop open as a decision rather than made by the agent?"
+          }
+        ],
+        "detector": "step-criteria"
+      },
+      "writes": [
+        "decisions/*"
+      ]
     }
   ]
 }

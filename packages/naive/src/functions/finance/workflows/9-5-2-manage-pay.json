@@ -155,19 +155,24 @@
       "raises": [
         "spend-money"
       ]
-    }
-  ],
-  "done_criteria": [
-    {
-      "id": "records-valid",
-      "kind": "conformance",
-      "check": "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\""
     },
     {
       "id": "pay-run-approved",
-      "kind": "review",
-      "check": "Was every payment approved and made by the founder, and does each person's net pay trace to collected hours, agreed earnings and recorded deductions?",
-      "reviewer": "finance-lead"
+      "do": "Hold what this run wrote to finance-lead's review: was every payment approved and made by the founder, and does each person's net pay trace to collected hours, agreed earnings and recorded deductions? Unless the answer is yes, file an open decision for the founder that carries finance-lead's recommendation.",
+      "engine": "judge",
+      "judge": {
+        "questions": [
+          {
+            "id": "pay-run-approved",
+            "type": "Noul",
+            "criteria": "Was every payment approved and made by the founder, and does each person's net pay trace to collected hours, agreed earnings and recorded deductions?"
+          }
+        ],
+        "detector": "step-criteria"
+      },
+      "writes": [
+        "decisions/*"
+      ]
     }
   ]
 }

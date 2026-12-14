@@ -23,9 +23,6 @@ export default workflow({
     person("close-the-parent-record", { do: "Close the dismantled item's record with the disposal date, the method, whether its data-holding parts were wiped or destroyed, and a note naming the parts kept from it, so the register shows parts rather than a machine.", skill: "manage-asset-end-of-life", writes: ["assets/register/[id]"], raises: ["irreversible-data-change"] }),
     judge("feed-decisions", { do: "Match each finding of this run to the open decision it bears on, and attach it as evidence where the match is sure.", judge: { questions: "packages/naive/src/engine/feed-decisions.questions.json", detector: "feed-decisions" }, writes: ["decisions/*"] }),
     person("feed-decisions-write", { do: "Attach what the dismantling recovered and what it cost to the decision that approved it, and raise to the founder any part that needs a licensed handler before it can leave.", writes: ["decisions/*"], raises: ["legal-or-terms"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "parent-closed-and-parts-named", kind: "review", check: "Is every dismantled item's record closed with its disposal and the parts kept from it named, and was each part that holds data or is hazardous handled before anything else came out?", reviewer: "finance-lead" },
+    judge("parent-closed-and-parts-named", { do: "Hold what this run wrote to finance-lead's review: is every dismantled item's record closed with its disposal and the parts kept from it named, and was each part that holds data or is hazardous handled before anything else came out? Unless the answer is yes, file an open decision for the founder that carries finance-lead's recommendation.", judge: { questions: [{ id: "parent-closed-and-parts-named", type: "Noul", criteria: "Is every dismantled item's record closed with its disposal and the parts kept from it named, and was each part that holds data or is hazardous handled before anything else came out?" }], detector: "step-criteria" }, writes: ["decisions/*"] }),
   ],
 });

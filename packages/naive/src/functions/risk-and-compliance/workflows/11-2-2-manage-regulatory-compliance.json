@@ -158,19 +158,24 @@
       "raises": [
         "set-priorities"
       ]
-    }
-  ],
-  "done_criteria": [
-    {
-      "id": "records-valid",
-      "kind": "conformance",
-      "check": "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\""
     },
     {
       "id": "shortfalls-closed-or-open",
-      "kind": "review",
-      "check": "Does every rule on the register cite the rule itself, and is every shortfall this run found either closed with evidence or open as a decision for the founder?",
-      "reviewer": "finance-lead"
+      "do": "Hold what this run wrote to finance-lead's review: does every rule on the register cite the rule itself, and is every shortfall this run found either closed with evidence or open as a decision for the founder? Unless the answer is yes, file an open decision for the founder that carries finance-lead's recommendation.",
+      "engine": "judge",
+      "judge": {
+        "questions": [
+          {
+            "id": "shortfalls-closed-or-open",
+            "type": "Noul",
+            "criteria": "Does every rule on the register cite the rule itself, and is every shortfall this run found either closed with evidence or open as a decision for the founder?"
+          }
+        ],
+        "detector": "step-criteria"
+      },
+      "writes": [
+        "decisions/*"
+      ]
     }
   ]
 }

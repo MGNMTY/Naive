@@ -120,19 +120,24 @@
         "set-priorities",
         "contradicts-ledger"
       ]
-    }
-  ],
-  "done_criteria": [
-    {
-      "id": "records-valid",
-      "kind": "conformance",
-      "check": "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\""
     },
     {
       "id": "capacity-stated-from-records",
-      "kind": "review",
-      "check": "Is every claim about what the venture can do, spend or run quoted from a record or marked as an assumption with what would show it wrong?",
-      "reviewer": "strategy-lead"
+      "do": "Hold what this run wrote to strategy-lead's review: is every claim about what the venture can do, spend or run quoted from a record or marked as an assumption with what would show it wrong? Unless the answer is yes, file an open decision for the founder that carries strategy-lead's recommendation.",
+      "engine": "judge",
+      "judge": {
+        "questions": [
+          {
+            "id": "capacity-stated-from-records",
+            "type": "Noul",
+            "criteria": "Is every claim about what the venture can do, spend or run quoted from a record or marked as an assumption with what would show it wrong?"
+          }
+        ],
+        "detector": "step-criteria"
+      },
+      "writes": [
+        "decisions/*"
+      ]
     }
   ]
 }

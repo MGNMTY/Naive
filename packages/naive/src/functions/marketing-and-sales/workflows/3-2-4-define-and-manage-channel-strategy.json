@@ -171,19 +171,14 @@
       "raises": [
         "set-priorities"
       ]
-    }
-  ],
-  "done_criteria": [
-    {
-      "id": "records-valid",
-      "kind": "conformance",
-      "check": "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\""
     },
     {
       "id": "channels-chosen-and-bounded",
-      "kind": "review",
-      "check": "Does every channel the venture is testing have one number it must deliver, a date it is judged on and a named segment, and did the founder choose it?",
-      "reviewer": "growth-lead"
+      "do": "Hold what this run wrote to growth-lead's review: does every channel the venture is testing have one number it must deliver, a date it is judged on and a named segment, and did the founder choose it? Unless the answer is yes, file an open decision for the founder that carries growth-lead's recommendation.",
+      "engine": "code",
+      "writes": [
+        "decisions/*"
+      ]
     }
   ]
 }

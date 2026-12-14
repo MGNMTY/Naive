@@ -23,9 +23,6 @@ export default workflow({
     consider(person("answer-a-query", { do: "Assemble the facts, documents and dated timeline the query asks about, say plainly what cannot be produced, and hand it to the founder and the broker, who reply.", skill: "perform-global-trade-services", ask: true, raises: ["legal-or-terms"] }), { why: "A query has its own deadline, and the first reply sets what the rest of the matter argues about.", when: "A customs authority has raised a query, a hold or an audit request." }),
     judge("feed-decisions", { do: "Match each finding of this run to the open decision it bears on, and attach it as evidence where the match is sure.", judge: { questions: "packages/naive/src/engine/feed-decisions.questions.json", detector: "feed-decisions" }, writes: ["decisions/*"] }),
     person("feed-decisions-write", { do: "Raise each field no document supports and each query deadline as a decision for the founder, with what a wrong or late answer would cost.", writes: ["decisions/*"], raises: ["legal-or-terms", "spend-money"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "broker-filed-everything", kind: "review", check: "Was every declaration and every reply filed by the founder or a licensed broker, and does each one list the fields no document supports?", reviewer: "finance-lead" },
+    judge("broker-filed-everything", { do: "Hold what this run wrote to finance-lead's review: was every declaration and every reply filed by the founder or a licensed broker, and does each one list the fields no document supports? Unless the answer is yes, file an open decision for the founder that carries finance-lead's recommendation.", judge: { questions: [{ id: "broker-filed-everything", type: "Noul", criteria: "Was every declaration and every reply filed by the founder or a licensed broker, and does each one list the fields no document supports?" }], detector: "step-criteria" }, writes: ["decisions/*"] }),
   ],
 });

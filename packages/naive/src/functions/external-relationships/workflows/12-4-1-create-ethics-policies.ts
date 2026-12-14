@@ -23,9 +23,6 @@ export default workflow({
     person("name-how-a-concern-is-raised", { do: "Ask the founder who hears a concern about conduct, how someone raises it and what happens next, and write the answer plainly, including that in a one-person venture the answer is the founder alone.", skill: "manage-legal-and-ethical-issues", ask: true, writes: ["operations/handoff/[id]"] }),
     judge("feed-decisions", { do: "Match each finding of this run to the open decision it bears on, and attach it as evidence where the match is sure.", judge: { questions: "packages/naive/src/engine/feed-decisions.questions.json", detector: "feed-decisions" }, skill: "manage-legal-and-ethical-issues", writes: ["decisions/*"] }),
     generate("feed-decisions-write", { do: "Name the open decision each rule bears on and add it there as evidence, and propose to the strategy lead which rule to adopt first, the one a waiting decision needs.", skill: "manage-legal-and-ethical-issues", writes: ["decisions/*"], raises: ["set-priorities"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "rules-bite", kind: "review", check: "Does every rule name a real case it would have decided differently, and does the record say who hears a concern and what happens next?", reviewer: "strategy-lead" },
+    judge("rules-bite", { do: "Hold what this run wrote to strategy-lead's review: does every rule name a real case it would have decided differently, and does the record say who hears a concern and what happens next? Unless the answer is yes, file an open decision for the founder that carries strategy-lead's recommendation.", judge: { questions: [{ id: "rules-bite", type: "Noul", criteria: "Does every rule name a real case it would have decided differently, and does the record say who hears a concern and what happens next?" }], detector: "step-criteria" }, writes: ["decisions/*"] }),
   ],
 });

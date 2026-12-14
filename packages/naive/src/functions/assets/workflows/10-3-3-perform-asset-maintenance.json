@@ -98,19 +98,24 @@
       "raises": [
         "set-priorities"
       ]
-    }
-  ],
-  "done_criteria": [
-    {
-      "id": "records-valid",
-      "kind": "conformance",
-      "check": "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\""
     },
     {
       "id": "no-silent-faults",
-      "kind": "review",
-      "check": "Is every fault found or reported in this run either fixed with its cost recorded on the item or open as a decision for the founder, and does every item away for repair show status in-repair?",
-      "reviewer": "finance-lead"
+      "do": "Hold what this run wrote to finance-lead's review: is every fault found or reported in this run either fixed with its cost recorded on the item or open as a decision for the founder, and does every item away for repair show status in-repair? Unless the answer is yes, file an open decision for the founder that carries finance-lead's recommendation.",
+      "engine": "judge",
+      "judge": {
+        "questions": [
+          {
+            "id": "no-silent-faults",
+            "type": "Noul",
+            "criteria": "Is every fault found or reported in this run either fixed with its cost recorded on the item or open as a decision for the founder, and does every item away for repair show status in-repair?"
+          }
+        ],
+        "detector": "step-criteria"
+      },
+      "writes": [
+        "decisions/*"
+      ]
     }
   ]
 }

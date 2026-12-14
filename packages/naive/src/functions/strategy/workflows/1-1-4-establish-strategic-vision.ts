@@ -24,9 +24,6 @@ export default workflow({
     judge("communicate-strategic-vision-to-stakeholders-check-citations", { do: "Check that each record the words before cite supports the sentence that cites it, and send back as an open decision any sentence a cited record contradicts or does not hold.", judge: { questions: "packages/naive/src/engine/citation-check.questions.json", detector: "citation-check" }, writes: ["decisions/*"] }),
     judge("feed-decisions", { do: "Match each finding of this run to the open decision it bears on, and attach it as evidence where the match is sure.", judge: { questions: "packages/naive/src/engine/feed-decisions.questions.json", detector: "feed-decisions" }, writes: ["decisions/*"] }),
     person("feed-decisions-write", { do: "Attach the chosen end state and every objection to the decision that settles it, name which existing goals or bets it contradicts, and recommend to the strategy lead what must be rewritten next because the end state changed.", writes: ["decisions/*"], raises: ["contradicts-ledger", "set-priorities"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "vision-is-the-founders-words", kind: "review", check: "Is the end state in the telos the founder's own answer, accepted by them, with every objection raised open as a decision rather than written out?", reviewer: "strategy-lead" },
+    judge("vision-is-the-founders-words", { do: "Hold what this run wrote to strategy-lead's review: is the end state in the telos the founder's own answer, accepted by them, with every objection raised open as a decision rather than written out? Unless the answer is yes, file an open decision for the founder that carries strategy-lead's recommendation.", judge: { questions: [{ id: "vision-is-the-founders-words", type: "Noul", criteria: "Is the end state in the telos the founder's own answer, accepted by them, with every objection raised open as a decision rather than written out?" }], detector: "step-criteria" }, writes: ["decisions/*"] }),
   ],
 });

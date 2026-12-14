@@ -5,7 +5,7 @@
 // no step carries a code body or a test yet, so each one goes to its engine as it did before. A rule a step's
 // sentence states in prose belongs in a body or a test here, written one step at a time.
 
-import { generate, judge, workflow } from "../../../engine/workflow-module.ts";
+import { code, generate, judge, workflow } from "../../../engine/workflow-module.ts";
 
 export default workflow({
   id: "12-4-8-provide-legal-advice-counseling",
@@ -24,9 +24,6 @@ export default workflow({
     generate("mark-what-needs-counsel", { do: "Say plainly which part of the answer is legal judgment the venture should not take from an agent, and hand that part to the founder with the page already written, so counsel starts from it rather than from nothing.", skill: "manage-legal-and-ethical-issues", writes: ["decisions/*"], raises: ["spend-money"] }),
     judge("feed-decisions", { do: "Match each finding of this run to the open decision it bears on, and attach it as evidence where the match is sure.", judge: { questions: "packages/naive/src/engine/feed-decisions.questions.json", detector: "feed-decisions" }, skill: "manage-legal-and-ethical-issues", writes: ["decisions/*"] }),
     generate("feed-decisions-write", { do: "Add the answer to the decision it unblocks as evidence, and propose to the strategy lead which open legal question is worth paying to settle.", skill: "manage-legal-and-ethical-issues", writes: ["decisions/*"], raises: ["set-priorities"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "every-answer-quoted", kind: "review", check: "Does every part of the answer quote the clause or rule it rests on with the date read, and is the part that needs legal judgment marked and handed to the founder?", reviewer: "strategy-lead" },
+    code("every-answer-quoted", { do: "Hold what this run wrote to strategy-lead's review: does every part of the answer quote the clause or rule it rests on with the date read, and is the part that needs legal judgment marked and handed to the founder? Unless the answer is yes, file an open decision for the founder that carries strategy-lead's recommendation.", writes: ["decisions/*"] }),
   ],
 });

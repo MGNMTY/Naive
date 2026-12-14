@@ -86,19 +86,24 @@
         "legal-or-terms",
         "spend-money"
       ]
-    }
-  ],
-  "done_criteria": [
-    {
-      "id": "records-valid",
-      "kind": "conformance",
-      "check": "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\""
     },
     {
       "id": "every-term-can-be-met",
-      "kind": "review",
-      "check": "Does the review name every term the venture could not meet exactly as worded, and did the founder agree the terms and instruct the bank?",
-      "reviewer": "finance-lead"
+      "do": "Hold what this run wrote to finance-lead's review: does the review name every term the venture could not meet exactly as worded, and did the founder agree the terms and instruct the bank? Unless the answer is yes, file an open decision for the founder that carries finance-lead's recommendation.",
+      "engine": "judge",
+      "judge": {
+        "questions": [
+          {
+            "id": "every-term-can-be-met",
+            "type": "Noul",
+            "criteria": "Does the review name every term the venture could not meet exactly as worded, and did the founder agree the terms and instruct the bank?"
+          }
+        ],
+        "detector": "step-criteria"
+      },
+      "writes": [
+        "decisions/*"
+      ]
     }
   ]
 }

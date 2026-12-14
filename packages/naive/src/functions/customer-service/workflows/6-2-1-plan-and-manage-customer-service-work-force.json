@@ -85,19 +85,24 @@
       "raises": [
         "set-priorities"
       ]
-    }
-  ],
-  "done_criteria": [
-    {
-      "id": "records-valid",
-      "kind": "conformance",
-      "check": "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\""
     },
     {
       "id": "forecast-and-hours",
-      "kind": "review",
-      "check": "Is the next period's forecast on the handoff with its assumptions, and are the proposed hours enough to meet the policy's targets or the shortfall open as a decision?",
-      "reviewer": "growth-lead"
+      "do": "Hold what this run wrote to growth-lead's review: is the next period's forecast on the handoff with its assumptions, and are the proposed hours enough to meet the policy's targets or the shortfall open as a decision? Unless the answer is yes, file an open decision for the founder that carries growth-lead's recommendation.",
+      "engine": "judge",
+      "judge": {
+        "questions": [
+          {
+            "id": "forecast-and-hours",
+            "type": "Noul",
+            "criteria": "Is the next period's forecast on the handoff with its assumptions, and are the proposed hours enough to meet the policy's targets or the shortfall open as a decision?"
+          }
+        ],
+        "detector": "step-criteria"
+      },
+      "writes": [
+        "decisions/*"
+      ]
     }
   ]
 }

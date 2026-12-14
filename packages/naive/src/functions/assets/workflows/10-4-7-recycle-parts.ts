@@ -23,9 +23,6 @@ export default workflow({
     generate("record-the-receipt", { do: "Record on each item's disposal the route used, the date it left, the method recycled and where the certificate, weight receipt or drop-off confirmation is kept, and close the record.", skill: "manage-asset-end-of-life", writes: ["assets/register/[id]"] }),
     judge("feed-decisions", { do: "Match each finding of this run to the open decision it bears on, and attach it as evidence where the match is sure.", judge: { questions: "packages/naive/src/engine/feed-decisions.questions.json", detector: "feed-decisions" }, writes: ["decisions/*"] }),
     generate("feed-decisions-write", { do: "Attach the routes and their costs to the disposal decision, and raise to the founder anything a recycler refused to take and what it would cost to dispose of another way.", writes: ["decisions/*"], raises: ["spend-money"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "evidence-for-every-item", kind: "review", check: "Does every item recycled in this run name its route and carry its certificate or receipt as disposal evidence, with its data destroyed before it left?", reviewer: "finance-lead" },
+    judge("evidence-for-every-item", { do: "Hold what this run wrote to finance-lead's review: does every item recycled in this run name its route and carry its certificate or receipt as disposal evidence, with its data destroyed before it left? Unless the answer is yes, file an open decision for the founder that carries finance-lead's recommendation.", judge: { questions: [{ id: "evidence-for-every-item", type: "Noul", criteria: "Does every item recycled in this run name its route and carry its certificate or receipt as disposal evidence, with its data destroyed before it left?" }], detector: "step-criteria" }, writes: ["decisions/*"] }),
   ],
 });

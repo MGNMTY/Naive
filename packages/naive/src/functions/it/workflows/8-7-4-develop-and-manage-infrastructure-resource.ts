@@ -25,9 +25,6 @@ export default workflow({
     code("licence-volumes", { do: "Count the seats and licences the venture holds against the people and agent roles that actually use them, project what the next year costs at the venture's expected size, and propose dropping the seats nobody opened.", skill: "create-and-manage-support-services-solutions", activity: "8.7.4.5", writes: ["operations/handoff/[id]"], raises: ["cancel-or-downgrade", "spend-money"] }),
     judge("feed-decisions", { do: "Match each finding of this run to the open decision it bears on, and attach it as evidence where the match is sure.", judge: { questions: "packages/naive/src/engine/feed-decisions.questions.json", detector: "feed-decisions" }, writes: ["decisions/*"] }),
     generate("feed-decisions-write", { do: "Add the headroom figures and the projected cost as evidence to the decision they bear on, and raise to the product lead which limit the venture will hit first and what to do about it.", writes: ["decisions/*"], raises: ["set-priorities"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "headroom-known", kind: "review", check: "Does every part the venture runs on name its present use against its limit, is the limit the venture will hit first named with its date, and is every seat nobody used open as a decision for the founder?", reviewer: "product-lead" },
+    code("headroom-known", { do: "Hold what this run wrote to product-lead's review: does every part the venture runs on name its present use against its limit, is the limit the venture will hit first named with its date, and is every seat nobody used open as a decision for the founder? Unless the answer is yes, file an open decision for the founder that carries product-lead's recommendation.", writes: ["decisions/*"] }),
   ],
 });

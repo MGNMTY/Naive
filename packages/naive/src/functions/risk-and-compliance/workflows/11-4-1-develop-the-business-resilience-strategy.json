@@ -77,19 +77,24 @@
       "raises": [
         "set-priorities"
       ]
-    }
-  ],
-  "done_criteria": [
-    {
-      "id": "records-valid",
-      "kind": "conformance",
-      "check": "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\""
     },
     {
       "id": "limits-set-by-the-founder",
-      "kind": "review",
-      "check": "Has the founder set a time limit and a data-loss limit for each thing the venture cannot stop, and does every dependency with no recovery answer have a risk record?",
-      "reviewer": "finance-lead"
+      "do": "Hold what this run wrote to finance-lead's review: has the founder set a time limit and a data-loss limit for each thing the venture cannot stop, and does every dependency with no recovery answer have a risk record? Unless the answer is yes, file an open decision for the founder that carries finance-lead's recommendation.",
+      "engine": "judge",
+      "judge": {
+        "questions": [
+          {
+            "id": "limits-set-by-the-founder",
+            "type": "Noul",
+            "criteria": "Has the founder set a time limit and a data-loss limit for each thing the venture cannot stop, and does every dependency with no recovery answer have a risk record?"
+          }
+        ],
+        "detector": "step-criteria"
+      },
+      "writes": [
+        "decisions/*"
+      ]
     }
   ]
 }

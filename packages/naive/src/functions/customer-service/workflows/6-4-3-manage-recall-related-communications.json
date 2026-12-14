@@ -70,19 +70,24 @@
       "raises": [
         "public-commitment"
       ]
-    }
-  ],
-  "done_criteria": [
-    {
-      "id": "records-valid",
-      "kind": "conformance",
-      "check": "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\""
     },
     {
       "id": "messages-accounted",
-      "kind": "review",
-      "check": "Does every audience have a drafted message the founder has sent or held, and is every reply a case linked to the recall?",
-      "reviewer": "growth-lead"
+      "do": "Hold what this run wrote to growth-lead's review: does every audience have a drafted message the founder has sent or held, and is every reply a case linked to the recall? Unless the answer is yes, file an open decision for the founder that carries growth-lead's recommendation.",
+      "engine": "judge",
+      "judge": {
+        "questions": [
+          {
+            "id": "messages-accounted",
+            "type": "Noul",
+            "criteria": "Does every audience have a drafted message the founder has sent or held, and is every reply a case linked to the recall?"
+          }
+        ],
+        "detector": "step-criteria"
+      },
+      "writes": [
+        "decisions/*"
+      ]
     }
   ]
 }

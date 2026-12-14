@@ -5,7 +5,7 @@
 // no step carries a code body or a test yet, so each one goes to its engine as it did before. A rule a step's
 // sentence states in prose belongs in a body or a test here, written one step at a time.
 
-import { generate, judge, person, workflow } from "../../../engine/workflow-module.ts";
+import { code, generate, judge, person, workflow } from "../../../engine/workflow-module.ts";
 
 export default workflow({
   id: "13-6-3-define-content-systems-of-record-and-storage",
@@ -22,9 +22,6 @@ export default workflow({
     person("develop-content-audit-and-retention-requirements", { do: "Write how long each kind is kept and when it is checked, taking any period a contract or a regulation fixes from the obligations record and citing it, and leave every shortening of a period to the founder and counsel.", skill: "manage-content", activity: "13.6.3.2", writes: ["capabilities/processes/[id]"], raises: ["legal-or-terms"] }),
     judge("feed-decisions", { do: "Match each finding of this run to the open decision it bears on, and attach it as evidence where the match is sure.", judge: { questions: "packages/naive/src/engine/feed-decisions.questions.json", detector: "feed-decisions" }, writes: ["decisions/*"] }),
     generate("feed-decisions-write", { do: "Raise to the founder each kind of content whose one true place is still ambiguous, and record the storage and retention rules as evidence on the handoff.", writes: ["decisions/*"], raises: ["set-priorities"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "retention-cited", kind: "review", check: "Does every retention period that a contract or regulation fixes cite the obligation it comes from, and does every kind of content name one place that counts?", reviewer: "strategy-lead" },
+    code("retention-cited", { do: "Hold what this run wrote to strategy-lead's review: does every retention period that a contract or regulation fixes cite the obligation it comes from, and does every kind of content name one place that counts? Unless the answer is yes, file an open decision for the founder that carries strategy-lead's recommendation.", writes: ["decisions/*"] }),
   ],
 });

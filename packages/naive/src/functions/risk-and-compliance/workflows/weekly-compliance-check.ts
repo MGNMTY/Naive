@@ -49,9 +49,6 @@ export default workflow({
     code("record-met", { do: "Mark each obligation met only with its evidence (a filing receipt or proof of mailing), and roll a recurring one forward to its next due date.", writes: ["legal/obligations/[id]"] }),
     judge("catch-new", { do: "Judge each new ownership grant and new lease for the duties it creates, leaving every due date to code.", judge: { questions: "packages/naive/src/engine/compliance-duties.questions.json", detector: "compliance-duties" } }),
     person("catch-new-write", { do: "Check new ownership grants and new leases for duties they create (an 83(b) within 30 days of a grant, a lease's notice date) and add each as an obligation.", writes: ["legal/obligations/[id]"], raises: ["ownership-or-control"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "nothing-due-silent", kind: "review", check: "Is every obligation past its alert date either met with evidence or open as a decision for the founder?", reviewer: "finance-lead" },
+    code("nothing-due-silent", { do: "Hold what this run wrote to finance-lead's review: is every obligation past its alert date either met with evidence or open as a decision for the founder? Unless the answer is yes, file an open decision for the founder that carries finance-lead's recommendation.", writes: ["decisions/*"] }),
   ],
 });

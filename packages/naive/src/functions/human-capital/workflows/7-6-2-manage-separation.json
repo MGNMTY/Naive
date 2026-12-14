@@ -112,19 +112,14 @@
         "set-priorities",
         "spend-money"
       ]
-    }
-  ],
-  "done_criteria": [
-    {
-      "id": "records-valid",
-      "kind": "conformance",
-      "check": "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\""
     },
     {
       "id": "access-closed-and-obligations-named",
-      "kind": "review",
-      "check": "Does every separation in this run show each access closed with its date, the final pay settled, and the obligations that survive written down?",
-      "reviewer": "strategy-lead"
+      "do": "Hold what this run wrote to strategy-lead's review: does every separation in this run show each access closed with its date, the final pay settled, and the obligations that survive written down? Unless the answer is yes, file an open decision for the founder that carries strategy-lead's recommendation.",
+      "engine": "code",
+      "writes": [
+        "decisions/*"
+      ]
     }
   ]
 }

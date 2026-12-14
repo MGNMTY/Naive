@@ -23,9 +23,6 @@ export default workflow({
     generate("close-the-record", { do: "Once the item has gone, close its record with the disposal date, the method sold or traded, the proceeds, whether it was wiped, and where the buyer's receipt and the wipe evidence are kept, and tell finance which spend or income line the proceeds belong to.", skill: "manage-asset-end-of-life", writes: ["assets/register/[id]"] }),
     judge("feed-decisions", { do: "Match each finding of this run to the open decision it bears on, and attach it as evidence where the match is sure.", judge: { questions: "packages/naive/src/engine/feed-decisions.questions.json", detector: "feed-decisions" }, writes: ["decisions/*"] }),
     person("feed-decisions-write", { do: "Attach the valuation and the closed record to the decision that approved the sale, and raise to the founder any item worth more than the records assumed or any that cannot be sold because of what it holds.", writes: ["decisions/*"], raises: ["ownership-or-control"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "wiped-before-sold", kind: "review", check: "Was every item sold or traded in this run wiped first where it held data, sold at a price the founder agreed, and closed on the register with its proceeds and its evidence?", reviewer: "finance-lead" },
+    judge("wiped-before-sold", { do: "Hold what this run wrote to finance-lead's review: was every item sold or traded in this run wiped first where it held data, sold at a price the founder agreed, and closed on the register with its proceeds and its evidence? Unless the answer is yes, file an open decision for the founder that carries finance-lead's recommendation.", judge: { questions: [{ id: "wiped-before-sold", type: "Noul", criteria: "Was every item sold or traded in this run wiped first where it held data, sold at a price the founder agreed, and closed on the register with its proceeds and its evidence?" }], detector: "step-criteria" }, writes: ["decisions/*"] }),
   ],
 });

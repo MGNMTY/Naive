@@ -5,7 +5,7 @@
 // no step carries a code body or a test yet, so each one goes to its engine as it did before. A rule a step's
 // sentence states in prose belongs in a body or a test here, written one step at a time.
 
-import { generate, judge, person, workflow } from "../../../engine/workflow-module.ts";
+import { code, generate, judge, person, workflow } from "../../../engine/workflow-module.ts";
 
 export default workflow({
   id: "5-4-1-initiate-service-delivery",
@@ -27,9 +27,6 @@ export default workflow({
     generate("plan-for-service-delivery", { do: "Lay the assigned deliverables into weeks against the hours each performer has, name the first week's work, and open one handoff per deliverable with its acceptance test as the done criteria and its id listed on the engagement.", skill: "deliver-service-to-customer", activity: "5.4.1.7", writes: ["operations/handoff/[id]", "service-delivery/engagements/[id]"] }),
     judge("feed-decisions", { do: "Match each finding of this run to the open decision it bears on, and attach it as evidence where the match is sure.", judge: { questions: "packages/naive/src/engine/feed-decisions.questions.json", detector: "feed-decisions" }, writes: ["decisions/*"] }),
     generate("feed-decisions-write", { do: "Put every deliverable without an acceptance test, every unmet prerequisite and every term the venture cannot meet in front of the founder as a decision, and recommend to the product lead the order of the first weeks.", writes: ["decisions/*"], raises: ["set-priorities"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "engagement-ready-to-work", kind: "review", check: "Does every deliverable on this engagement have an acceptance test, a performer, a date and an open handoff where it is due soon, and are the engagement rules and the approved plan on the record?", reviewer: "product-lead" },
+    code("engagement-ready-to-work", { do: "Hold what this run wrote to product-lead's review: does every deliverable on this engagement have an acceptance test, a performer, a date and an open handoff where it is due soon, and are the engagement rules and the approved plan on the record? Unless the answer is yes, file an open decision for the founder that carries product-lead's recommendation.", writes: ["decisions/*"] }),
   ],
 });

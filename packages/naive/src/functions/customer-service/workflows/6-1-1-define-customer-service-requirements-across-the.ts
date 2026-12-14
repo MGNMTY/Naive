@@ -26,9 +26,6 @@ export default workflow({
     judge("draft-requirements-check-citations", { do: "Check that each record the words before cite supports the sentence that cites it, and send back as an open decision any sentence a cited record contradicts or does not hold.", judge: { questions: "packages/naive/src/engine/citation-check.questions.json", detector: "citation-check" }, writes: ["decisions/*"] }),
     judge("feed-decisions", { do: "Match each finding of this run to the open decision it bears on, and attach it as evidence where the match is sure.", judge: { questions: "packages/naive/src/engine/feed-decisions.questions.json", detector: "feed-decisions" }, writes: ["decisions/*"] }),
     generate("feed-decisions-write", { do: "Name the open decision each requirement bears on and add the requirement there as evidence, and recommend to the growth lead which requirement to meet first.", writes: ["decisions/*"], raises: ["set-priorities"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "requirements-traced", kind: "review", check: "Does every requirement in the support policy cite the promise, case count or obligation it came from, and is the draft waiting on the founder rather than already published?", reviewer: "growth-lead" },
+    code("requirements-traced", { do: "Hold what this run wrote to growth-lead's review: does every requirement in the support policy cite the promise, case count or obligation it came from, and is the draft waiting on the founder rather than already published? Unless the answer is yes, file an open decision for the founder that carries growth-lead's recommendation.", writes: ["decisions/*"] }),
   ],
 });

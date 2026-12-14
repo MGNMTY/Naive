@@ -23,9 +23,6 @@ export default workflow({
     generate("test-it-on-data-it-has-not-seen", { do: "Hold back part of the data or a later window, run the model against it, and write how far off it was and where it was worst, against the baseline.", skill: "develop-manage-and-deliver-analytics", writes: ["operations/handoff/[id]"] }),
     judge("feed-decisions", { do: "Match each finding of this run to the open decision it bears on, and attach it as evidence where the match is sure.", judge: { questions: "packages/naive/src/engine/feed-decisions.questions.json", detector: "feed-decisions" }, writes: ["decisions/*"] }),
     generate("feed-decisions-write", { do: "Attach the model, its baseline and its error to the handoff as evidence, and raise to the strategy lead whether it is good enough to act on.", writes: ["decisions/*"], raises: ["set-priorities"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "beats-a-baseline", kind: "review", check: "Is the model written down well enough to be recomputed by hand, and was it measured on data it had not seen against a simple baseline?", reviewer: "strategy-lead" },
+    judge("beats-a-baseline", { do: "Hold what this run wrote to strategy-lead's review: is the model written down well enough to be recomputed by hand, and was it measured on data it had not seen against a simple baseline? Unless the answer is yes, file an open decision for the founder that carries strategy-lead's recommendation.", judge: { questions: [{ id: "beats-a-baseline", type: "Noul", criteria: "Is the model written down well enough to be recomputed by hand, and was it measured on data it had not seen against a simple baseline?" }], detector: "step-criteria" }, writes: ["decisions/*"] }),
   ],
 });

@@ -23,9 +23,6 @@ export default workflow({
     person("check-kill-criteria", { do: "Check each live bet's kill criteria and raise a decision for the founder when one is met or has no date.", skill: "strategy-review", raises: ["continue-or-stop"] }),
     person("check-direction", { do: "Compare intended with realized strategy and the default-alive test, and raise a change of customer, product or model when the evidence contradicts the current one.", skill: "strategy-review", raises: ["change-direction", "strategy-or-constitution"] }),
     generate("next-assumption", { do: "Propose the next assumption to test and update the goal drafts, raising the order to the strategy lead.", writes: ["foundation/goals/[id]", "decisions/*"], raises: ["set-priorities"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "every-choice-decided-or-open", kind: "review", check: "Is every strategic choice the evidence put in question either confirmed by the founder or open as a decision with options and evidence?", reviewer: "strategy-lead" },
+    judge("every-choice-decided-or-open", { do: "Hold what this run wrote to strategy-lead's review: is every strategic choice the evidence put in question either confirmed by the founder or open as a decision with options and evidence? Unless the answer is yes, file an open decision for the founder that carries strategy-lead's recommendation.", judge: { questions: [{ id: "every-choice-decided-or-open", type: "Noul", criteria: "Is every strategic choice the evidence put in question either confirmed by the founder or open as a decision with options and evidence?" }], detector: "step-criteria" }, writes: ["decisions/*"] }),
   ],
 });

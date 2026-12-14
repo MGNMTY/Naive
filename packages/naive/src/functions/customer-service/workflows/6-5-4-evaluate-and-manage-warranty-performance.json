@@ -103,19 +103,14 @@
       "raises": [
         "set-priorities"
       ]
-    }
-  ],
-  "done_criteria": [
-    {
-      "id": "records-valid",
-      "kind": "conformance",
-      "check": "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\""
     },
     {
       "id": "warranty-measured",
-      "kind": "review",
-      "check": "Do the period's claim counts and costs cite their cases and spend records, and does the top cause have a proposed change behind a number?",
-      "reviewer": "growth-lead"
+      "do": "Hold what this run wrote to growth-lead's review: do the period's claim counts and costs cite their cases and spend records, and does the top cause have a proposed change behind a number? Unless the answer is yes, file an open decision for the founder that carries growth-lead's recommendation.",
+      "engine": "code",
+      "writes": [
+        "decisions/*"
+      ]
     }
   ]
 }

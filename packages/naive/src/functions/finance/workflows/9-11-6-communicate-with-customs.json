@@ -88,19 +88,24 @@
         "legal-or-terms",
         "spend-money"
       ]
-    }
-  ],
-  "done_criteria": [
-    {
-      "id": "records-valid",
-      "kind": "conformance",
-      "check": "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\""
     },
     {
       "id": "broker-filed-everything",
-      "kind": "review",
-      "check": "Was every declaration and every reply filed by the founder or a licensed broker, and does each one list the fields no document supports?",
-      "reviewer": "finance-lead"
+      "do": "Hold what this run wrote to finance-lead's review: was every declaration and every reply filed by the founder or a licensed broker, and does each one list the fields no document supports? Unless the answer is yes, file an open decision for the founder that carries finance-lead's recommendation.",
+      "engine": "judge",
+      "judge": {
+        "questions": [
+          {
+            "id": "broker-filed-everything",
+            "type": "Noul",
+            "criteria": "Was every declaration and every reply filed by the founder or a licensed broker, and does each one list the fields no document supports?"
+          }
+        ],
+        "detector": "step-criteria"
+      },
+      "writes": [
+        "decisions/*"
+      ]
     }
   ]
 }

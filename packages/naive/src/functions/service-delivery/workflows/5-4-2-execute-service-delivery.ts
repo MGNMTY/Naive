@@ -27,9 +27,6 @@ export default workflow({
     generate("deploy-solution", { do: "Hand over or deploy each passed deliverable by the offer's procedure inside the window the client agreed, record what was deployed, when and against which acceptance test, and leave anything sent to the client to the founder.", skill: "deliver-service-to-customer", activity: "5.4.2.7", writes: ["service-delivery/engagements/[id]"], raises: ["public-commitment"] }),
     judge("feed-decisions", { do: "Match each finding of this run to the open decision it bears on, and attach it as evidence where the match is sure.", judge: { questions: "packages/naive/src/engine/feed-decisions.questions.json", detector: "feed-decisions" }, writes: ["decisions/*"] }),
     generate("feed-decisions-write", { do: "Add each failed acceptance test, each change request and each build-or-buy recommendation to the decision it bears on, and recommend to the product lead what is worked next.", writes: ["decisions/*"], raises: ["set-priorities"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "accepted-and-unchanged-scope", kind: "review", check: "Did every deliverable marked accepted pass its own acceptance test with an evidence record, and was no change request worked before the founder approved it?", reviewer: "product-lead" },
+    judge("accepted-and-unchanged-scope", { do: "Hold what this run wrote to product-lead's review: did every deliverable marked accepted pass its own acceptance test with an evidence record, and was no change request worked before the founder approved it? Unless the answer is yes, file an open decision for the founder that carries product-lead's recommendation.", judge: { questions: [{ id: "accepted-and-unchanged-scope", type: "Noul", criteria: "Did every deliverable marked accepted pass its own acceptance test with an evidence record, and was no change request worked before the founder approved it?" }], detector: "step-criteria" }, writes: ["decisions/*"] }),
   ],
 });

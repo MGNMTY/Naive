@@ -5,7 +5,7 @@
 // no step carries a code body or a test yet, so each one goes to its engine as it did before. A rule a step's
 // sentence states in prose belongs in a body or a test here, written one step at a time.
 
-import { generate, judge, person, workflow } from "../../../engine/workflow-module.ts";
+import { code, generate, judge, person, workflow } from "../../../engine/workflow-module.ts";
 
 export default workflow({
   id: "3-3-1-establish-goals-objectives-and-measures-for",
@@ -23,9 +23,6 @@ export default workflow({
     person("ask-for-the-targets", { do: "Ask the founder for the target and the date on each measure no record can set, one at a time and most needed first, and record the answer beside the measure with the date they gave it.", skill: "develop-and-manage-marketing-plans", ask: true }),
     judge("feed-decisions", { do: "Match each finding of this run to the open decision it bears on, and attach it as evidence where the match is sure.", judge: { questions: "packages/naive/src/engine/feed-decisions.questions.json", detector: "feed-decisions" }, skill: "develop-and-manage-marketing-plans", writes: ["decisions/*"] }),
     generate("feed-decisions-write", { do: "Open a handoff to the strategy function with each agreed measure, target and date so it lands on the goal record, and add to the decision it bears on any pair the founder chose to leave unmeasured and why.", skill: "develop-and-manage-marketing-plans", writes: ["operations/handoff/[id]", "decisions/*"], raises: ["defer-or-route"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "every-pair-measured-or-declined", kind: "review", check: "Does every product by channel by segment pair the venture sells through have either a measure with a target and a date, or a recorded reason the founder left it unmeasured?", reviewer: "growth-lead" },
+    code("every-pair-measured-or-declined", { do: "Hold what this run wrote to growth-lead's review: does every product by channel by segment pair the venture sells through have either a measure with a target and a date, or a recorded reason the founder left it unmeasured? Unless the answer is yes, file an open decision for the founder that carries growth-lead's recommendation.", writes: ["decisions/*"] }),
   ],
 });

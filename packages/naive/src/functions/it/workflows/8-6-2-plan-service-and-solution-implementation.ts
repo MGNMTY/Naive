@@ -5,7 +5,7 @@
 // no step carries a code body or a test yet, so each one goes to its engine as it did before. A rule a step's
 // sentence states in prose belongs in a body or a test here, written one step at a time.
 
-import { consider, generate, judge, person, workflow } from "../../../engine/workflow-module.ts";
+import { code, consider, generate, judge, person, workflow } from "../../../engine/workflow-module.ts";
 
 export default workflow({
   id: "8-6-2-plan-service-and-solution-implementation",
@@ -27,9 +27,6 @@ export default workflow({
     person("roll-back-procedure", { do: "Write the roll-back as its own ordered procedure, with the point of no return named, what happens to data written after the change went out, and the result of actually running it in a scratch copy, not merely the intention to.", skill: "deploy-services-solutions", activity: "8.6.2.7", writes: ["operations/handoff/[id]"], raises: ["irreversible-data-change"] }),
     judge("feed-decisions", { do: "Match each finding of this run to the open decision it bears on, and attach it as evidence where the match is sure.", judge: { questions: "packages/naive/src/engine/feed-decisions.questions.json", detector: "feed-decisions" }, writes: ["decisions/*"] }),
     generate("feed-decisions-write", { do: "Put the plan, the risks and the tried roll-back on the decision that authorises this implementation, and raise to the product lead anything missing that would delay the date.", writes: ["decisions/*"], raises: ["set-priorities"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "roll-back-tried", kind: "review", check: "Does the plan carry a date and an order for every part, a prerequisite list marked present or missing, and a roll-back that was actually run in a scratch copy with its result recorded?", reviewer: "product-lead" },
+    code("roll-back-tried", { do: "Hold what this run wrote to product-lead's review: does the plan carry a date and an order for every part, a prerequisite list marked present or missing, and a roll-back that was actually run in a scratch copy with its result recorded? Unless the answer is yes, file an open decision for the founder that carries product-lead's recommendation.", writes: ["decisions/*"] }),
   ],
 });

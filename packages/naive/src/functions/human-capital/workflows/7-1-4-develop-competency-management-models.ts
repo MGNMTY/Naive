@@ -5,7 +5,7 @@
 // no step carries a code body or a test yet, so each one goes to its engine as it did before. A rule a step's
 // sentence states in prose belongs in a body or a test here, written one step at a time.
 
-import { generate, judge, workflow } from "../../../engine/workflow-module.ts";
+import { code, generate, judge, workflow } from "../../../engine/workflow-module.ts";
 
 export default workflow({
   id: "7-1-4-develop-competency-management-models",
@@ -25,9 +25,6 @@ export default workflow({
     generate("set-the-bar-per-role", { do: "For each role the plan keeps, record the competencies it requires at which level, so a candidate or an agent can be judged against the same list twice.", skill: "develop-and-manage-human-resources-hr-planning" }),
     judge("feed-decisions", { do: "Match each finding of this run to the open decision it bears on, and attach it as evidence where the match is sure.", judge: { questions: "packages/naive/src/engine/feed-decisions.questions.json", detector: "feed-decisions" }, skill: "develop-and-manage-human-resources-hr-planning", writes: ["decisions/*"] }),
     generate("feed-decisions-write", { do: "Open a decision for each competency nothing holds, naming whether to learn it, hire it, contract it or drop the work, and recommend to the strategy lead which gap to close first.", skill: "develop-and-manage-human-resources-hr-planning", writes: ["decisions/*"], raises: ["set-priorities"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "competencies-held-or-named", kind: "review", check: "Does every competency name who or what holds it today, with the capability register entry and its date, or say that nothing holds it?", reviewer: "strategy-lead" },
+    code("competencies-held-or-named", { do: "Hold what this run wrote to strategy-lead's review: does every competency name who or what holds it today, with the capability register entry and its date, or say that nothing holds it? Unless the answer is yes, file an open decision for the founder that carries strategy-lead's recommendation.", writes: ["decisions/*"] }),
   ],
 });

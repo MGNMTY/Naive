@@ -28,9 +28,6 @@ export default workflow({
     consider(generate("payroll-inquiries", { do: "Answer a pay question from the collected hours, the agreed earnings and the recorded deductions, show the calculation, and hand anything about someone's own terms to the founder.", skill: "process-payroll", activity: "9.5.2.8" }), { why: "A pay question answered from the records settles it; answered from memory it reopens.", when: "Someone the venture pays has asked a question about their pay." }),
     judge("feed-decisions", { do: "Match each finding of this run to the open decision it bears on, and attach it as evidence where the match is sure.", judge: { questions: "packages/naive/src/engine/feed-decisions.questions.json", detector: "feed-decisions" }, writes: ["decisions/*"] }),
     generate("feed-decisions-write", { do: "Put the pay run and its checks on the handoff as evidence, raise every difference between collected hours and paid hours as a decision for the founder, and when the venture pays nobody record that as the reason each step was considered and not run.", writes: ["decisions/*"], raises: ["spend-money"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "pay-run-approved", kind: "review", check: "Was every payment approved and made by the founder, and does each person's net pay trace to collected hours, agreed earnings and recorded deductions?", reviewer: "finance-lead" },
+    judge("pay-run-approved", { do: "Hold what this run wrote to finance-lead's review: was every payment approved and made by the founder, and does each person's net pay trace to collected hours, agreed earnings and recorded deductions? Unless the answer is yes, file an open decision for the founder that carries finance-lead's recommendation.", judge: { questions: [{ id: "pay-run-approved", type: "Noul", criteria: "Was every payment approved and made by the founder, and does each person's net pay trace to collected hours, agreed earnings and recorded deductions?" }], detector: "step-criteria" }, writes: ["decisions/*"] }),
   ],
 });

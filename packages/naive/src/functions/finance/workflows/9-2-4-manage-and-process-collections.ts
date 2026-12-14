@@ -5,7 +5,7 @@
 // no step carries a code body or a test yet, so each one goes to its engine as it did before. A rule a step's
 // sentence states in prose belongs in a body or a test here, written one step at a time.
 
-import { consider, generate, judge, person, workflow } from "../../../engine/workflow-module.ts";
+import { code, consider, generate, judge, person, workflow } from "../../../engine/workflow-module.ts";
 
 export default workflow({
   id: "9-2-4-manage-and-process-collections",
@@ -27,9 +27,6 @@ export default workflow({
     consider(generate("default-accounts", { do: "Keep the record of each defaulted account, what was owed, what was agreed and what the founder decided, and mark the customer so no further credit is offered without them.", skill: "perform-revenue-accounting", activity: "9.2.4.7" }), { why: "A customer who defaulted once should not get credit again by accident.", when: "An account is past due beyond the write-off point the policy sets." }),
     judge("feed-decisions", { do: "Match each finding of this run to the open decision it bears on, and attach it as evidence where the match is sure.", judge: { questions: "packages/naive/src/engine/feed-decisions.questions.json", detector: "feed-decisions" }, writes: ["decisions/*"] }),
     generate("feed-decisions-write", { do: "Attach the ageing report to the open decision it bears on and raise to the finance lead which overdue accounts to pursue first, by cash at stake and not by the age of the invoice alone.", writes: ["decisions/*"], raises: ["set-priorities"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "no-customer-contacted-by-agent", kind: "review", check: "Was every message to an overdue customer sent by the founder, and does every write-off carry what was tried and the founder's decision?", reviewer: "finance-lead" },
+    code("no-customer-contacted-by-agent", { do: "Hold what this run wrote to finance-lead's review: was every message to an overdue customer sent by the founder, and does every write-off carry what was tried and the founder's decision? Unless the answer is yes, file an open decision for the founder that carries finance-lead's recommendation.", writes: ["decisions/*"] }),
   ],
 });

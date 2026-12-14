@@ -23,9 +23,6 @@ export default workflow({
     person("record-the-change", { do: "Once the founder has decided and told the person, update `people` with the new role, terms and effective date, and name the change the delegation needs so the person's reach matches the role.", skill: "redeploy-and-retire-employees", writes: ["people", "decisions/*"], raises: ["legal-or-terms"] }),
     judge("feed-decisions", { do: "Match each finding of this run to the open decision it bears on, and attach it as evidence where the match is sure.", judge: { questions: "packages/naive/src/engine/feed-decisions.questions.json", detector: "feed-decisions" }, skill: "redeploy-and-retire-employees", writes: ["decisions/*"] }),
     generate("feed-decisions-write", { do: "Open a decision for every proposed move the founder has not settled and for each delegation change a settled move requires, and tell the strategy lead which move the plan needs next.", skill: "redeploy-and-retire-employees", writes: ["decisions/*"], raises: ["set-priorities"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "moves-judged-against-one-test", kind: "review", check: "Was every proposed move judged against the written test, with its yearly cost and its delegation change named?", reviewer: "strategy-lead" },
+    judge("moves-judged-against-one-test", { do: "Hold what this run wrote to strategy-lead's review: was every proposed move judged against the written test, with its yearly cost and its delegation change named? Unless the answer is yes, file an open decision for the founder that carries strategy-lead's recommendation.", judge: { questions: [{ id: "moves-judged-against-one-test", type: "Noul", criteria: "Was every proposed move judged against the written test, with its yearly cost and its delegation change named?" }], detector: "step-criteria" }, writes: ["decisions/*"] }),
   ],
 });

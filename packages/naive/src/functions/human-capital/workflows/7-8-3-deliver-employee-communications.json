@@ -79,19 +79,14 @@
       "raises": [
         "set-priorities"
       ]
-    }
-  ],
-  "done_criteria": [
-    {
-      "id": "records-valid",
-      "kind": "conformance",
-      "check": "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\""
     },
     {
       "id": "sent-by-a-person-and-recorded",
-      "kind": "review",
-      "check": "Was every message sent by the founder or the lead whose message it is, and is each one recorded with its date, audience and what it promised?",
-      "reviewer": "strategy-lead"
+      "do": "Hold what this run wrote to strategy-lead's review: was every message sent by the founder or the lead whose message it is, and is each one recorded with its date, audience and what it promised? Unless the answer is yes, file an open decision for the founder that carries strategy-lead's recommendation.",
+      "engine": "code",
+      "writes": [
+        "decisions/*"
+      ]
     }
   ]
 }

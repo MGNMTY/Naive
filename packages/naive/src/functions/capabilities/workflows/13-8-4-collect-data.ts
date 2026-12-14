@@ -5,7 +5,7 @@
 // no step carries a code body or a test yet, so each one goes to its engine as it did before. A rule a step's
 // sentence states in prose belongs in a body or a test here, written one step at a time.
 
-import { generate, judge, person, workflow } from "../../../engine/workflow-module.ts";
+import { code, generate, judge, person, workflow } from "../../../engine/workflow-module.ts";
 
 export default workflow({
   id: "13-8-4-collect-data",
@@ -23,9 +23,6 @@ export default workflow({
     generate("record-the-gaps", { do: "Write what could not be collected and why, a source that was unreadable, a window with no records, a measure nobody was keeping, and say what the analysis therefore cannot claim.", skill: "develop-manage-and-deliver-analytics", writes: ["operations/handoff/[id]"] }),
     judge("feed-decisions", { do: "Match each finding of this run to the open decision it bears on, and attach it as evidence where the match is sure.", judge: { questions: "packages/naive/src/engine/feed-decisions.questions.json", detector: "feed-decisions" }, writes: ["decisions/*"] }),
     generate("feed-decisions-write", { do: "Record the collected sets and their gaps as evidence on the handoff, and raise to the strategy lead whether to start recording something the venture does not keep today.", writes: ["decisions/*"], raises: ["set-priorities"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "origin-and-gaps-recorded", kind: "review", check: "Does every collected set name its source, window and read date, and are the gaps written down with what the analysis cannot claim because of them?", reviewer: "strategy-lead" },
+    code("origin-and-gaps-recorded", { do: "Hold what this run wrote to strategy-lead's review: does every collected set name its source, window and read date, and are the gaps written down with what the analysis cannot claim because of them? Unless the answer is yes, file an open decision for the founder that carries strategy-lead's recommendation.", writes: ["decisions/*"] }),
   ],
 });

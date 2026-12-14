@@ -6,7 +6,7 @@
 // (packages/naive/src/functions/finance/workflow-rules.ts), so that step to consider carries a test and no
 // longer waits for an agent to read the sentence.
 
-import { consider, generate, judge, workflow } from "../../../engine/workflow-module.ts";
+import { code, consider, generate, judge, workflow } from "../../../engine/workflow-module.ts";
 import { moreThanOneCurrency } from "../workflow-rules.ts";
 
 export default workflow({
@@ -25,9 +25,6 @@ export default workflow({
     consider(generate("report-the-movement", { do: "Report how far each rate has moved since the last run and what that move did to the cash position, to what is owed to the venture and to what it owes, naming the records behind each figure.", skill: "manage-international-funds-consolidation" }), { why: "A rate move can take more out of the position than a month of spend.", when: "A rate recorded in an earlier run has moved enough to matter to the cash position." }),
     judge("feed-decisions", { do: "Match each finding of this run to the open decision it bears on, and attach it as evidence where the match is sure.", judge: { questions: "packages/naive/src/engine/feed-decisions.questions.json", detector: "feed-decisions" }, writes: ["decisions/*"] }),
     generate("feed-decisions-write", { do: "Raise any rate the records cannot source as a decision for the founder to settle, and record on the handoff that this process does not apply when the venture deals in one currency only.", writes: ["decisions/*"], raises: ["domain-fact", "set-priorities"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "rates-sourced", kind: "review", check: "Does every rate carry its source and the date and time it was read, and is the rate used for each purpose the one the policy names?", reviewer: "finance-lead" },
+    code("rates-sourced", { do: "Hold what this run wrote to finance-lead's review: does every rate carry its source and the date and time it was read, and is the rate used for each purpose the one the policy names? Unless the answer is yes, file an open decision for the founder that carries finance-lead's recommendation.", writes: ["decisions/*"] }),
   ],
 });

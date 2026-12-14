@@ -5,7 +5,7 @@
 // no step carries a code body or a test yet, so each one goes to its engine as it did before. A rule a step's
 // sentence states in prose belongs in a body or a test here, written one step at a time.
 
-import { consider, generate, person, workflow } from "../../../engine/workflow-module.ts";
+import { consider, generate, judge, person, workflow } from "../../../engine/workflow-module.ts";
 
 export default workflow({
   id: "intake",
@@ -21,9 +21,6 @@ export default workflow({
     consider(person("ask-suppliers", { do: "Ask who supplies parts, manufacturing, packaging, freight and storage, and draft one supplier entry each as a candidate with what it supplies, its lead time and minimum order; approving one goes to the founder.", skill: "supplier-and-purchasing", ask: true, writes: ["supply-chain/suppliers/[id]"], raises: ["legal-or-terms"] }), { why: "Suppliers matter only for a venture that makes, buys or ships physical goods.", when: "The founder said the venture makes, buys or ships physical goods." }),
     consider(person("ask-orders", { do: "Ask which orders are open or planned, and write each as a purchase order with its lines, currency, Incoterms rule and delivery date; a new order goes to the founder as a spend decision.", skill: "supplier-and-purchasing", ask: true, writes: ["supply-chain/purchase-orders/[id]"], raises: ["spend-money"] }), { why: "Open orders commit money before goods arrive.", when: "The founder said the venture makes, buys or ships physical goods and an order is open or planned." }),
     generate("summarize", { do: "Tell the founder in one message who supplies what, which critical items have a single source, what the open orders commit and what is missing to compute landed cost per unit, raising the order of work to the product lead.", skill: "supplier-and-purchasing", writes: ["decisions/*"], raises: ["set-priorities"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "single-sources-named", kind: "review", check: "Is every bottleneck or strategic item with a single source named in the summary with a proposed response?", reviewer: "product-lead" },
+    judge("single-sources-named", { do: "Hold what this run wrote to product-lead's review: is every bottleneck or strategic item with a single source named in the summary with a proposed response? Unless the answer is yes, file an open decision for the founder that carries product-lead's recommendation.", judge: { questions: [{ id: "single-sources-named", type: "Noul", criteria: "Is every bottleneck or strategic item with a single source named in the summary with a proposed response?" }], detector: "step-criteria" }, writes: ["decisions/*"] }),
   ],
 });

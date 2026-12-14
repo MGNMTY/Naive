@@ -28,9 +28,6 @@ export default workflow({
     consider(generate("provide-product-tracking", { do: "Record for each open order where it stands and the reference a buyer can use to check it, and say plainly which orders the records cannot track.", skill: "develop-and-manage-sales-plans", activity: "3.5.4.7" }), { why: "A buyer asking where their order is should not need a person to find out.", when: "The venture ships something physical or delivers in stages." }),
     judge("feed-decisions", { do: "Match each finding of this run to the open decision it bears on, and attach it as evidence where the match is sure.", judge: { questions: "packages/naive/src/engine/feed-decisions.questions.json", detector: "feed-decisions" }, skill: "develop-and-manage-sales-plans", writes: ["decisions/*"] }),
     generate("feed-decisions-write", { do: "Add each order and each mismatch to the decision or goal it bears on, and tell the growth lead which part of taking an order keeps going wrong.", skill: "develop-and-manage-sales-plans", writes: ["decisions/*"], raises: ["set-priorities"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "orders-checked-against-delivery", kind: "review", check: "Was every accepted order checked against the approved quote and against what the records say can be delivered, and is the customer record current for each one?", reviewer: "growth-lead" },
+    judge("orders-checked-against-delivery", { do: "Hold what this run wrote to growth-lead's review: was every accepted order checked against the approved quote and against what the records say can be delivered, and is the customer record current for each one? Unless the answer is yes, file an open decision for the founder that carries growth-lead's recommendation.", judge: { questions: [{ id: "orders-checked-against-delivery", type: "Noul", criteria: "Was every accepted order checked against the approved quote and against what the records say can be delivered, and is the customer record current for each one?" }], detector: "step-criteria" }, writes: ["decisions/*"] }),
   ],
 });

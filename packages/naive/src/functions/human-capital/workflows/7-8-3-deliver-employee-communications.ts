@@ -5,7 +5,7 @@
 // no step carries a code body or a test yet, so each one goes to its engine as it did before. A rule a step's
 // sentence states in prose belongs in a body or a test here, written one step at a time.
 
-import { generate, judge, workflow } from "../../../engine/workflow-module.ts";
+import { code, generate, judge, workflow } from "../../../engine/workflow-module.ts";
 
 export default workflow({
   id: "7-8-3-deliver-employee-communications",
@@ -24,9 +24,6 @@ export default workflow({
     generate("check-against-what-was-decided", { do: "Before each message goes, check it against the decisions in `decisions` it reports, and flag every sentence that says more than the decision settled.", skill: "manage-employee-communication", raises: ["public-commitment"] }),
     judge("feed-decisions", { do: "Match each finding of this run to the open decision it bears on, and attach it as evidence where the match is sure.", judge: { questions: "packages/naive/src/engine/feed-decisions.questions.json", detector: "feed-decisions" }, skill: "manage-employee-communication", writes: ["decisions/*"] }),
     generate("feed-decisions-write", { do: "Open a decision for every promise a message would make that nobody has decided, record each sent message against the decision it reports, and tell the strategy lead which promise is outstanding.", skill: "manage-employee-communication", writes: ["decisions/*"], raises: ["set-priorities"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "sent-by-a-person-and-recorded", kind: "review", check: "Was every message sent by the founder or the lead whose message it is, and is each one recorded with its date, audience and what it promised?", reviewer: "strategy-lead" },
+    code("sent-by-a-person-and-recorded", { do: "Hold what this run wrote to strategy-lead's review: was every message sent by the founder or the lead whose message it is, and is each one recorded with its date, audience and what it promised? Unless the answer is yes, file an open decision for the founder that carries strategy-lead's recommendation.", writes: ["decisions/*"] }),
   ],
 });

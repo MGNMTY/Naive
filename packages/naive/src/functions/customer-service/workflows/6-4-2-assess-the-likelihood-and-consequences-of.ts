@@ -23,9 +23,6 @@ export default workflow({
     generate("rank-and-hand", { do: "Rank the hazards by consequence first and hand the ranking to risk and compliance as a handoff with its evidence, naming the hazards support cannot do anything about on its own.", skill: "manage-product-recalls-and-regulatory-audits", writes: ["operations/handoff/[id]"], raises: ["defer-or-route"] }),
     judge("feed-decisions", { do: "Match each finding of this run to the open decision it bears on, and attach it as evidence where the match is sure.", judge: { questions: "packages/naive/src/engine/feed-decisions.questions.json", detector: "feed-decisions" }, writes: ["decisions/*"] }),
     generate("feed-decisions-write", { do: "Name the decision each top hazard bears on, add its rating and evidence there, and recommend to the growth lead which hazard to answer before the next release.", writes: ["decisions/*"], raises: ["set-priorities"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "hazards-rated", kind: "review", check: "Does every hazard carry a likelihood, a consequence and the cases or bugs behind it, and has the ranking gone on with its evidence?", reviewer: "growth-lead" },
+    judge("hazards-rated", { do: "Hold what this run wrote to growth-lead's review: does every hazard carry a likelihood, a consequence and the cases or bugs behind it, and has the ranking gone on with its evidence? Unless the answer is yes, file an open decision for the founder that carries growth-lead's recommendation.", judge: { questions: [{ id: "hazards-rated", type: "Noul", criteria: "Does every hazard carry a likelihood, a consequence and the cases or bugs behind it, and has the ranking gone on with its evidence?" }], detector: "step-criteria" }, writes: ["decisions/*"] }),
   ],
 });

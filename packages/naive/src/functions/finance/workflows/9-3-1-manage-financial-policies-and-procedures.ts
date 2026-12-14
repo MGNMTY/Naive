@@ -25,9 +25,6 @@ export default workflow({
     generate("financial-systems", { do: "Compare the bank, bookkeeping, invoicing and payment tools the venture uses or could use against what the policies and the records need, with the cost, the lock-in and the records each one would make visible, and bring the founder the choice.", skill: "perform-general-accounting-and-reporting", activity: "9.3.1.5", raises: ["spend-money"] }),
     judge("feed-decisions", { do: "Match each finding of this run to the open decision it bears on, and attach it as evidence where the match is sure.", judge: { questions: "packages/naive/src/engine/feed-decisions.questions.json", detector: "feed-decisions" }, writes: ["decisions/*"] }),
     generate("feed-decisions-write", { do: "File each unchosen policy and the approval limit as open decisions with the options and the recommendation, and raise to the finance lead which of them blocks other work first.", writes: ["decisions/*"], raises: ["set-priorities"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "policies-chosen-by-founder", kind: "review", check: "Has the founder chosen each accounting policy and the approval limit, and does the published page name the figure and the records each policy governs?", reviewer: "finance-lead" },
+    judge("policies-chosen-by-founder", { do: "Hold what this run wrote to finance-lead's review: has the founder chosen each accounting policy and the approval limit, and does the published page name the figure and the records each policy governs? Unless the answer is yes, file an open decision for the founder that carries finance-lead's recommendation.", judge: { questions: [{ id: "policies-chosen-by-founder", type: "Noul", criteria: "Has the founder chosen each accounting policy and the approval limit, and does the published page name the figure and the records each policy governs?" }], detector: "step-criteria" }, writes: ["decisions/*"] }),
   ],
 });

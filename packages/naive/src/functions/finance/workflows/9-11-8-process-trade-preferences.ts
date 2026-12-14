@@ -23,9 +23,6 @@ export default workflow({
     consider(person("claim-or-decline", { do: "Hand the founder each claim worth making with the duty it saves and the evidence behind it, and recommend declining where the evidence is weak; only they or their broker claim a preference.", skill: "perform-global-trade-services", ask: true, raises: ["legal-or-terms"] }), { why: "A claim that fails an audit is repaid with interest and a penalty, years later.", when: "A product's origin evidence has been tested." }),
     judge("feed-decisions", { do: "Match each finding of this run to the open decision it bears on, and attach it as evidence where the match is sure.", judge: { questions: "packages/naive/src/engine/feed-decisions.questions.json", detector: "feed-decisions" }, writes: ["decisions/*"] }),
     person("feed-decisions-write", { do: "Raise each weak claim and each missing supplier origin statement as a decision for the founder, and tell the finance lead which preference is worth the most duty.", writes: ["decisions/*"], raises: ["legal-or-terms", "set-priorities"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "claims-backed-by-origin-evidence", kind: "review", check: "Does every preference claim name the agreement, the origin rule and the evidence that proves it, and is every weakly supported claim declined?", reviewer: "finance-lead" },
+    judge("claims-backed-by-origin-evidence", { do: "Hold what this run wrote to finance-lead's review: does every preference claim name the agreement, the origin rule and the evidence that proves it, and is every weakly supported claim declined? Unless the answer is yes, file an open decision for the founder that carries finance-lead's recommendation.", judge: { questions: [{ id: "claims-backed-by-origin-evidence", type: "Noul", criteria: "Does every preference claim name the agreement, the origin rule and the evidence that proves it, and is every weakly supported claim declined?" }], detector: "step-criteria" }, writes: ["decisions/*"] }),
   ],
 });

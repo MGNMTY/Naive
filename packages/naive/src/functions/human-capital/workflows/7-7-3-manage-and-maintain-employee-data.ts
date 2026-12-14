@@ -5,7 +5,7 @@
 // no step carries a code body or a test yet, so each one goes to its engine as it did before. A rule a step's
 // sentence states in prose belongs in a body or a test here, written one step at a time.
 
-import { generate, judge, person, workflow } from "../../../engine/workflow-module.ts";
+import { code, generate, judge, person, workflow } from "../../../engine/workflow-module.ts";
 
 export default workflow({
   id: "7-7-3-manage-and-maintain-employee-data",
@@ -24,9 +24,6 @@ export default workflow({
     person("set-access-and-retention", { do: "Record who may read each field and how long the venture keeps it, taken from the obligation that sets it, and flag everything held past its date.", skill: "manage-employee-information-and-analytics", raises: ["legal-or-terms"] }),
     judge("feed-decisions", { do: "Match each finding of this run to the open decision it bears on, and attach it as evidence where the match is sure.", judge: { questions: "packages/naive/src/engine/feed-decisions.questions.json", detector: "feed-decisions" }, skill: "manage-employee-information-and-analytics", writes: ["decisions/*"] }),
     generate("feed-decisions-write", { do: "Open a decision for each removal now due and each field held with no source, attach the field inventory as evidence, and tell the strategy lead which retention date falls next.", skill: "manage-employee-information-and-analytics", writes: ["decisions/*"], raises: ["set-priorities"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "every-field-sourced-and-needed", kind: "review", check: "Does every field held about a person name its source, its date and the work that needs it, or stand as an open removal decision?", reviewer: "strategy-lead" },
+    code("every-field-sourced-and-needed", { do: "Hold what this run wrote to strategy-lead's review: does every field held about a person name its source, its date and the work that needs it, or stand as an open removal decision? Unless the answer is yes, file an open decision for the founder that carries strategy-lead's recommendation.", writes: ["decisions/*"] }),
   ],
 });

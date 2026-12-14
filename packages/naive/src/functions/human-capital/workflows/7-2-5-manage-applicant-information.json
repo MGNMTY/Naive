@@ -94,19 +94,14 @@
       "raises": [
         "set-priorities"
       ]
-    }
-  ],
-  "done_criteria": [
-    {
-      "id": "records-valid",
-      "kind": "conformance",
-      "check": "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\""
     },
     {
       "id": "only-what-was-shared",
-      "kind": "review",
-      "check": "Does every applicant entry hold only what the applicant shared or the work requires, and does every non-hire carry a close date and a removal date?",
-      "reviewer": "strategy-lead"
+      "do": "Hold what this run wrote to strategy-lead's review: does every applicant entry hold only what the applicant shared or the work requires, and does every non-hire carry a close date and a removal date? Unless the answer is yes, file an open decision for the founder that carries strategy-lead's recommendation.",
+      "engine": "code",
+      "writes": [
+        "decisions/*"
+      ]
     }
   ]
 }

@@ -24,9 +24,6 @@ export default workflow({
     person("file-it-with-a-person", { do: "Bring the drafted return to the founder to check, sign and file, because only a person files with a government body, then record the filing date and where the copy and the acknowledgement are kept.", skill: "manage-asset-end-of-life", ask: true, raises: ["legal-or-terms"] }),
     judge("feed-decisions", { do: "Match each finding of this run to the open decision it bears on, and attach it as evidence where the match is sure.", judge: { questions: "packages/naive/src/engine/feed-decisions.questions.json", detector: "feed-decisions" }, writes: ["decisions/*"] }),
     generate("feed-decisions-write", { do: "Attach each obligation, its due date and its draft to the decision in front of the founder, and hand to risk and compliance as a handoff any obligation that reaches beyond assets so one function is not holding it alone.", writes: ["decisions/*"], raises: ["set-priorities"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "every-figure-traced", kind: "review", check: "Does every obligation name its body, form and due date with the source read, does every figure in a draft cite the record it came from, and was each return filed only by a person?", reviewer: "finance-lead" },
+    code("every-figure-traced", { do: "Hold what this run wrote to finance-lead's review: does every obligation name its body, form and due date with the source read, does every figure in a draft cite the record it came from, and was each return filed only by a person? Unless the answer is yes, file an open decision for the founder that carries finance-lead's recommendation.", writes: ["decisions/*"] }),
   ],
 });

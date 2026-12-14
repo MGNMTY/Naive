@@ -55,7 +55,6 @@ export function moduleText(w: FunctionWorkflow, from: string = BUILDERS): string
   const fields = inOrder(w as unknown as Record<string, unknown>, WORKFLOW_FIELDS);
   const lines = Object.entries(fields).map(([k, v]) => {
     if (k === "steps") return `  steps: [\n${w.steps.map((s) => `    ${stepText(s)},`).join("\n")}\n  ],`;
-    if (k === "done_criteria") return `  done_criteria: [\n${w.done_criteria.map((d) => `    ${literal(d)},`).join("\n")}\n  ],`;
     return `  ${k}: ${literal(v)},`;
   });
   return [

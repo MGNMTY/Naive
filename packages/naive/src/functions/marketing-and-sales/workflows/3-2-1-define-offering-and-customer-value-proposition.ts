@@ -26,9 +26,6 @@ export default workflow({
     judge("feed-decisions", { do: "Match each finding of this run to the open decision it bears on, and attach it as evidence where the match is sure.", judge: { questions: "packages/naive/src/engine/feed-decisions.questions.json", detector: "feed-decisions" }, skill: "develop-marketing-strategy", writes: ["decisions/*"] }),
     generate("feed-decisions-write", { do: "Bring the founder each element in turn as a decision with the wordings, the buyers' answers and the records cited, and write the one they choose; raise to the growth lead which segment's words to test next.", skill: "develop-marketing-strategy", writes: ["decisions/*"], raises: ["public-commitment", "set-priorities"] }),
     judge("feed-decisions-write-check-citations", { do: "Check that each record the words before cite supports the sentence that cites it, and send back as an open decision any sentence a cited record contradicts or does not hold.", judge: { questions: "packages/naive/src/engine/citation-check.questions.json", detector: "citation-check" }, writes: ["decisions/*"] }),
-  ],
-  done_criteria: [
-    { id: "records-valid", kind: "conformance", check: "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\"" },
-    { id: "every-claim-cited", kind: "review", check: "Does every message record written here cite the record each claim rests on, and did the founder approve the wording before it left the venture?", reviewer: "growth-lead" },
+    judge("every-claim-cited", { do: "Hold what this run wrote to growth-lead's review: does every message record written here cite the record each claim rests on, and did the founder approve the wording before it left the venture? Unless the answer is yes, file an open decision for the founder that carries growth-lead's recommendation.", judge: { questions: [{ id: "every-claim-cited", type: "Noul", criteria: "Does every message record written here cite the record each claim rests on, and did the founder approve the wording before it left the venture?" }], detector: "step-criteria" }, writes: ["decisions/*"] }),
   ],
 });
