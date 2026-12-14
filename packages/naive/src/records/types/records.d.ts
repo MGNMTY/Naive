@@ -9124,6 +9124,35 @@ export type Payment = {
   updated?: string;
 };
 
+/** APQC's element definitions and suggested KPIs for one version of the Process Classification Framework, at packages/naive/src/functions/pcf-definitions.json, verbatim from APQC's Definitions and Key Measures articles, with the attribution APQC's licence requires. Each entry names an element of pcf.json by its hierarchy id, in pcf.json's order, and every element of pcf.json has one. Written by scripts/import-pcf-definitions.ts through packages/naive/src/engine/generators/pcf-definitions.ts, which refuses an id pcf.json lacks and an element left out; docs/reference/PCF.html is rendered from it by packages/naive/src/engine/pcf-page.ts. */
+export type PcfDefinitions = {
+  /** The PCF version, which is pcf.json's. */
+  version: string;
+  /** Which PCF this is. Only the cross-industry edition is carried. */
+  edition: "cross-industry";
+  /** The year and month APQC published the articles. */
+  published: string;
+  /** A reference id in packages/naive/src/records/layers/<layer>/references/references.json. */
+  source: string;
+  /** The attribution APQC's licence requires in every copy and derivative work of the PCF, verbatim. */
+  attribution: string;
+  note?: string;
+  /** One entry per element of pcf.json, in its order. */
+  definitions: {
+    /** The element's hierarchy id in pcf.json. */
+    id: string;
+    /** APQC's definition, verbatim, its paragraphs separated by a blank line. An element id it cites stays in brackets, as APQC writes it. */
+    definition: string;
+    /** APQC's suggested KPIs for the element, in APQC's order. Most elements have none. */
+    kpis: {
+      /** APQC's metric id in its Benchmarks on Demand portal. */
+      metric: string;
+      /** The KPI, verbatim. */
+      kpi: string;
+    }[];
+  }[];
+};
+
 /** The PCF side of the link between roles and APQC's Process Classification Framework (EE-232), at packages/naive/src/functions/pcf-roles.json: for each element some role in the role library names in its pcf field, every such role with its RACI part. The role side is the source: packages/naive/src/engine/generators/pcf-roles.ts writes this file from packages/naive/src/roles/<id>/role.json and its --check fails when the file is stale, so the link is held both ways and cannot drift. Never edited by hand. It names PCF hierarchy ids, so it carries APQC's attribution. */
 export type PcfRoles = {
   /** The version of packages/naive/src/functions/pcf.json the hierarchy ids belong to. */

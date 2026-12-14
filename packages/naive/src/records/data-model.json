@@ -1554,6 +1554,30 @@
       "note": "The identifiers of one SPDX License List release (EE-264): the license identifiers, the deprecated ones and the license exception identifiers, and no license text. Written by scripts/import-spdx.ts; packages/naive/src/engine/spdx.ts parses a product's or an artifact's license expression against it"
     },
     {
+      "id": "pcf-definitions",
+      "layer": "operations",
+      "function": null,
+      "level": "method",
+      "schema": "packages/naive/src/records/pcf-definitions.schema.json",
+      "generator": "packages/naive/src/engine/generators/pcf-definitions.ts",
+      "paths": [
+        "packages/naive/src/functions/pcf-definitions.json"
+      ],
+      "refs": [
+        {
+          "field": "source",
+          "to": "reference",
+          "checked_by": "packages/naive/src/engine/generators/pcf-definitions.ts"
+        },
+        {
+          "field": "definitions[].id",
+          "to": "pcf",
+          "checked_by": "packages/naive/src/engine/generators/pcf-definitions.ts"
+        }
+      ],
+      "note": "APQC's definition and suggested KPIs for every element of pcf.json, verbatim from APQC's 13 Definitions and Key Measures articles for PCF 8.0, with the attribution APQC's licence requires. Written by scripts/import-pcf-definitions.ts; docs/reference/PCF.html, one navigable page of the PCF, is rendered from it and pcf.json by packages/naive/src/engine/pcf-page.ts"
+    },
+    {
       "id": "pcf-roles",
       "layer": "operations",
       "function": null,
