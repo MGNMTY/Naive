@@ -105,6 +105,7 @@ type Rule = { back: string; do_not_back: string; observable_test: string };
 const typed = {
   aSelectionRuleWithItsRuleTypes: true satisfies Fits<{ id: string; kind: "selection-rule"; statement: string; rule: Rule }, Bet>,
   aSelectionRuleWithoutItsRuleDoesNot: false satisfies Fits<{ id: string; kind: "selection-rule"; statement: string }, Bet>,
+  aSelectionRuleWhoseRuleLacksItsTestDoesNot: false satisfies Fits<{ id: string; kind: "selection-rule"; statement: string; rule: { back: string; do_not_back: string } }, Bet>,
   aSelectionRuleWithAClaimDoesNot: false satisfies Fits<{ id: string; kind: "selection-rule"; statement: string; rule: Rule; claim: object }, Bet>,
   aForecastWithARuleDoesNot: false satisfies Fits<{ id: string; kind: "forecast"; statement: string; rule: Rule }, Bet>,
 };
@@ -112,7 +113,7 @@ const typed = {
 function compare(): number {
   let failed = 0;
   const expect = (name: string, ok: boolean, detail = "") => { console.log(`${ok ? "pass" : "FAIL"}  ${name}${ok ? "" : `  ${detail.slice(0, 1200)}`}`); if (!ok) failed++; };
-  expect("bet: the kind rule is a type (a selection rule needs its rule and takes no claim; no other kind takes a rule)", Object.values(typed).length === 4);
+  expect("bet: the kind rule is a type (a selection rule needs its whole rule and takes no claim; no other kind takes a rule)", Object.values(typed).length === 5);
   const reg = registryOf(RECORDS);
   const v = new Validator(reg);
   for (const { type, file, schema: module } of MODULES) {

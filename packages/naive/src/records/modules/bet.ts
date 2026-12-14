@@ -20,9 +20,9 @@ const Claim = Schema.Struct({
 }).annotate({ description: "The parts the fixed sentence form is built from, for an empirical claim, a forecast, a causal claim or a premise. A claim with a population, a measure, a comparator, a threshold and a date is verifiable; one without is not, whatever its sentence says (ISO/IEC/IEEE 29148 verifiable; AsPredicted question 3 on the dependent variable and how it is measured)" });
 
 const Rule = Schema.Struct({
-  back: nonEmpty.annotate({ description: "Whom or what the venture backs, defined by an observable test" }),
-  do_not_back: nonEmpty.annotate({ description: "Whom or what it does not back, defined by an observable test" }),
-  observable_test: nonEmpty.annotate({ description: "What anyone could look at to say which side of the rule a case falls on. A rule whose test is a judgment of character is a stated value, and it says so here" }),
+  back: Schema.optionalKey(nonEmpty.annotate({ description: "Whom or what the venture backs, defined by an observable test" })),
+  do_not_back: Schema.optionalKey(nonEmpty.annotate({ description: "Whom or what it does not back, defined by an observable test" })),
+  observable_test: Schema.optionalKey(nonEmpty.annotate({ description: "What anyone could look at to say which side of the rule a case falls on. A rule whose test is a judgment of character is a stated value, and it says so here" })),
 }).annotate({ description: "For a selection rule: whom or what the venture backs and does not back, and the test that tells them apart. A rule is not true or false; what can be checked is whether the test is observable and whether the bets under it hold" });
 
 const Fields = Schema.Struct({
@@ -87,13 +87,13 @@ const Fields = Schema.Struct({
 type Fields = typeof Fields.Type;
 type Rule = typeof Rule.Type;
 /** A selection rule carries its rule and never a claim. */
-export type SelectionRuleBet = Fields & { readonly kind: "selection-rule"; readonly rule: Rule; readonly claim?: never };
+export type SelectionRuleBet = Fields & { readonly kind: "selection-rule"; readonly rule: Required<Rule>; readonly claim?: never };
 /** Every other kind carries no rule. */
 export type ClaimBet = Fields & { readonly kind: Exclude<(typeof KINDS)[number], "selection-rule">; readonly rule?: never };
 
 // The kind rule is a type as well as a check: a selection rule without its rule, or with a claim, does not type.
 const kindRule = rule(
-  { has: ["kind"], eq: { kind: "selection-rule" } }, { require: ["rule"], forbid: ["claim"] },
+  { has: ["kind"], eq: { kind: "selection-rule" } }, { require: ["rule"], forbid: ["claim"], within: { rule: ["back", "do_not_back", "observable_test"] } },
   "A selection rule carries its rule and its observable test, and never a numeric claim; every other kind carries no rule",
   { forbid: ["rule"] },
 );

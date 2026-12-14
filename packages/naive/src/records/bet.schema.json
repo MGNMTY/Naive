@@ -154,11 +154,6 @@
           "description": "What anyone could look at to say which side of the rule a case falls on. A rule whose test is a judgment of character is a stated value, and it says so here"
         }
       },
-      "required": [
-        "back",
-        "do_not_back",
-        "observable_test"
-      ],
       "additionalProperties": false,
       "description": "For a selection rule: whom or what the venture backs and does not back, and the test that tells them apart. A rule is not true or false; what can be checked is whether the test is observable and whether the bets under it hold"
     },
@@ -509,6 +504,15 @@
         "required": [
           "rule"
         ],
+        "properties": {
+          "rule": {
+            "required": [
+              "back",
+              "do_not_back",
+              "observable_test"
+            ]
+          }
+        },
         "not": {
           "required": [
             "claim"

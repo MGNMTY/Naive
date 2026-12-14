@@ -54,8 +54,16 @@ export const ConversationRef = Schema.Struct({
 
 /** When a record matches: every key in `has` is present, and each key in `eq` or `in`, where present, takes that value. */
 export type Cond = { readonly has?: readonly string[]; readonly eq?: Readonly<Record<string, unknown>>; readonly in?: Readonly<Record<string, readonly unknown[]>> };
-/** What then holds: every key in `require` is present, no key in `forbid` is, and each key in `eq`, where present, takes that value. */
-export type Then = { readonly require?: readonly string[]; readonly forbid?: readonly string[]; readonly eq?: Readonly<Record<string, unknown>> };
+/**
+ * What then holds: every key in `require` is present, no key in `forbid` is, each key in `eq`, where present, takes that
+ * value, and each object in `within`, where present, holds every key listed for it.
+ */
+export type Then = {
+  readonly require?: readonly string[];
+  readonly forbid?: readonly string[];
+  readonly eq?: Readonly<Record<string, unknown>>;
+  readonly within?: Readonly<Record<string, readonly string[]>>;
+};
 
 type Obj = Readonly<Record<string, unknown>>;
 const holds = (o: Obj, c: Cond): boolean =>
@@ -75,7 +83,10 @@ const forbidJson = (keys: readonly string[]) => (keys.length === 1 ? { required:
 
 const thenJson = (t: Then) => ({
   ...(t.require ? { required: [...t.require] } : {}),
-  ...(t.eq ? { properties: Object.fromEntries(Object.entries(t.eq).map(([k, v]) => [k, { const: v }])) } : {}),
+  ...(t.eq || t.within ? { properties: Object.fromEntries([
+    ...Object.entries(t.eq ?? {}).map(([k, v]) => [k, { const: v }]),
+    ...Object.entries(t.within ?? {}).map(([k, keys]) => [k, { required: [...keys] }]),
+  ]) } : {}),
   ...(t.forbid ? { not: forbidJson(t.forbid) } : {}),
 });
 
@@ -84,6 +95,11 @@ const broken = (o: Obj, t: Then, why: string): { path: string[]; issue: string }
   for (const k of t.require ?? []) if (!(k in o)) return { path: [k], issue: `${why}: ${k} is required` };
   for (const k of t.forbid ?? []) if (k in o) return { path: [k], issue: `${why}: ${k} is not allowed` };
   for (const [k, v] of Object.entries(t.eq ?? {})) if (k in o && o[k] !== v) return { path: [k], issue: `${why}: ${k} must be ${JSON.stringify(v)}` };
+  for (const [k, keys] of Object.entries(t.within ?? {})) {
+    const inner = o[k];
+    if (typeof inner !== "object" || inner === null || Array.isArray(inner)) continue;
+    for (const n of keys) if (!(n in inner)) return { path: [k, n], issue: `${why}: ${k}.${n} is required` };
+  }
   return null;
 };
 

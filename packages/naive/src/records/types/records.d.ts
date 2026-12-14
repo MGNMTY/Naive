@@ -832,11 +832,11 @@ export type Bet = {
   /** For a selection rule: whom or what the venture backs and does not back, and the test that tells them apart. A rule is not true or false; what can be checked is whether the test is observable and whether the bets under it hold */
   rule?: {
     /** Whom or what the venture backs, defined by an observable test */
-    back: string;
+    back?: string;
     /** Whom or what it does not back, defined by an observable test */
-    do_not_back: string;
+    do_not_back?: string;
     /** What anyone could look at to say which side of the rule a case falls on. A rule whose test is a judgment of character is a stated value, and it says so here */
-    observable_test: string;
+    observable_test?: string;
   };
   /** The observation that would show the bet is wrong, and the date by which it would be looked for. A claim with no possible counter-observation is not a bet (Popper); a kill criterion pairs a state with a date, set in advance so the decision is not made in the moment (Duke, Quit, 2022) */
   falsified_by?: string;
