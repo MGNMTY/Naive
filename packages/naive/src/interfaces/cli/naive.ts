@@ -306,11 +306,13 @@
 //                                                   no record a person stands behind, and names each one
 //   naive copy one-shot --by <person> [--why <text>]  a person skips approving the text: recorded as a decision, and
 //                                                   every page built from then on is marked unapproved
-//   naive render [<document kind>] [--format md|pdf|docx|pptx|html|site] [--json]
+//   naive render [<document kind>] [--format md|pdf|docx|pptx|html|site] [--audience <id>] [--json]
 //                                                   the document catalog, or one document's reading copy written from
 //                                                   the records it cites. Markdown is rendered here; a heavier format
 //                                                   is the harness's, and a rung above the reading copy is refused
-//                                                   until a person approved the one below (EE-218)
+//                                                   until a person approved the one below (EE-218). With --audience,
+//                                                   a copy for that audience: every field above its clearance shows
+//                                                   "Withheld for <audience>" (EE-303)
 //   naive render folders [--json]                   the business folder a person sees: one plain-named folder per
 //                                                   function the business runs, its pages rendered from the records
 //                                                   and its open questions under the function that owns them. It
@@ -885,7 +887,7 @@ else if (cmd === "build" || cmd === "start") {
   process.exit(run("packages/naive/src/engine/skipped.ts", [here(), ...args]));
 } else if (cmd === "render") {
   // A document's reading copy from the records the catalog says it is made of (packages/naive/src/engine/render-document.ts,
-  // EE-218). With no kind it prints the catalog. --format and --json pass through; a rung above the reading copy is
+  // EE-218). With no kind it prints the catalog. --format, --audience and --json pass through; a rung above the reading copy is
   // refused until a person approved the one below, and the heavier formats are the harness's, not Naive's.
   // naive render folders writes the whole business folder instead: every function's pages and its open questions
   // (packages/naive/src/interfaces/folders.ts). "folders" is no document kind, so the two never collide. With

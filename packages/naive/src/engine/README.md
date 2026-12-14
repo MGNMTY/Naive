@@ -878,6 +878,24 @@ The function and lead agent specs live in [`agents/`](./agents/README.md) (EE-12
 
 [`view-draft.ts`](./view-draft.ts) drafts a saved view from a person's words, behind `POST /ventures/<venture>/views/draft`. `draftPrompt` is pure and gives the model only the viewed record type's columns (`columnsOf` in [`../records/tables.ts`](../records/README.md)), the saved-view schema and the request, never a record, so no record's value can reach it; a record type that is private as a whole is refused. `askHarness` is the one call out, to `NAIVE_AGENT_CMD` through the process service ([`../core/effect/process.ts`](../core/effect/README.md)), so a hosted run is refused there and a test stands in for it; it is an Effect, and the HTTP API runs it, because that is where the edge runs one. With no harness the answer carries the prompt instead of a view, so the caller can run it elsewhere. `parseDraft` reads the outermost JSON object of the reply, and `checkDraft` stamps the view with its record type, its layout, the acting actor as owner and `drafted_by` as the agent with the request, then checks it against `saved-view.schema.json` and `viewProblems`. Nothing is written here: saving is a PUT to `views/<id>`, which meets the gate.
 
+## Field visibility and audience clearance (EE-303)
+
+[`visibility.ts`](./visibility.ts) gives each field of a record a level in a sidecar beside it, `<record>.visibility.json`. The levels are ordered public, partner, internal, confidential. A field with no entry is internal. A partner field is readable by an outside party cleared for partner and is never published: the public reader and the publish check see only public fields and approved variants. Only a person sets a field public or partner (`setLevel`, `setPublic` for public, `mentura visibility <record> <field> --public|--partner --by <name>`), an agent only proposes (`--propose`, with `--partner` for partner), and a level that no person in `people/people.json` set reads as internal. Only public pins the wording by sha256. A public field whose wording changed reads as variant, and a variant field's own wording ranks with partner, because only its approved variant is public.
+
+Each audience in [`../functions/audiences.json`](../functions/audiences.json) has a clearance: public for the public, partner for investors, lenders, advisors, counsel, customers, partners, suppliers and regulators, and internal for the founder, the team, employees and the board. Confidential is never a clearance: only a record's access list grants it. `visibleTo(level, clearance)` is the one comparison.
+
+`naive render <kind> --audience <id>` ([`render-document.ts`](./render-document.ts)) writes a copy for that audience beside the full reading copy, at `artifacts/<kind>-<rung>-for-<id>.md` with its artifact record written for that audience alone. It reads each cited record's sidecar and passes the level of each field into the pure render in [`documents.ts`](./documents.ts) (`renderMarkdown(..., { audience })`). Every bound value above the audience's clearance shows `Withheld for <title>` and keeps its citation footnote. A withheld list row is one bullet, a withheld table cell one cell, and a withheld map one row, so the count of strings or keys does not reach the audience. A record confidential as a whole gives confidential for every field, so it is withheld whole. A written section or a filled hole is the person's words for that document kind and is shown. An unknown audience is refused with the valid ids, and an audience the kind is not written for is refused with the kind's audiences.
+
+```mermaid
+flowchart LR
+  side["record.visibility.json<br/>field level, record access"] --> lookup["levelOf(path, field)<br/>render-document.ts"]
+  people["people/people.json"] --> lookup
+  cat["audiences.json<br/>clearance"] --> render
+  lookup --> render["renderMarkdown with audience<br/>documents.ts, pure"]
+  render -->|"visibleTo(level, clearance)"| shown["value and footnote"]
+  render -->|"above the clearance"| held["Withheld for title, and footnote"]
+```
+
 ## Fail closed on what is not there
 
 - `publish-lint.ts check <path>` reports a path that does not exist as a `missing-path` error and exits 1. A mistyped path never reads as a clean pass.
