@@ -1495,10 +1495,10 @@ Until the renaming is done:
   The command is `gh pr merge <number> --auto --squash`, the squash merge the steward uses.
   GitHub merges that pull request when every required check on its head is green.
   The ruleset on main requires `test`, `docs-required`, and `verifier`.
-  The independent verifier only comments, and the first line is `PASS <sha>`, `PASS+NOTES <sha>`, or `FAIL <sha>` for the current head.
+  The independent verifier never pushes or merges: it only comments, and the first line is `PASS <sha>`, `PASS+NOTES <sha>`, or `FAIL <sha>` for the current head.
   `.github/workflows/verifier.yml` reads that comment from a trusted author and posts a commit status on that head, context `verifier`, success for PASS or PASS+NOTES and failure for FAIL.
   The verifier is a workflow, not a chat session: `.github/workflows/verifier-agent.yml` runs Claude on every ready pull request from this repository and on each new head, reads the change cold, posts its verdict as a comment and sets the `verifier` status on that head itself, so no agent posts PASS on its own pull request.
-  A comment whose sha is not a prefix of the head posts nothing, and a new push has no status until a new comment names it.
+  A comment whose sha is not a prefix of the head posts nothing, and a new push has no status until the workflow's run on it or a new comment names it.
   The workflow runs from main, because a comment uses the workflow on the default branch.
   The author does not comment PASS on their own pull request.
   A verdict covers one head: a later head keeps it only when its `git patch-id` matches the verdict's head, and auto-merge is armed only while the verdict covers the current head (EE-333, pstack's Shipping playbook).
