@@ -16,7 +16,7 @@ Every rule Naive enforces about itself that the code names, marked by how far it
 | Node kinds on the machine | 506 | 493 | 0 | 3 | 10 | 0 | 0 |
 | Lean theorems on other models | 244 | 244 | 0 | 0 | 0 | 0 | 0 |
 | TLA+ models | 107 | 0 | 107 | 0 | 0 | 0 | 0 |
-| Refusal rules in code | 120 | 0 | 0 | 67 | 53 | 0 | 0 |
+| Refusal rules in code | 122 | 0 | 0 | 69 | 53 | 0 | 0 |
 | Checkers | 85 | 0 | 0 | 85 | 0 | 0 | 0 |
 | Stateful, not on the machine yet | 54 | 0 | 0 | 0 | 0 | 0 | 54 |
 
@@ -900,6 +900,7 @@ Every rule Naive enforces about itself that the code names, marked by how far it
 | adr-cites-decision | ... is an ADR built from no decision record (decisions/<id>.decision.json in built_from) | tested | packages/naive/src/roles/architect/role.ts | 1 test file(s), e.g. packages/naive/src/checks/role-program-test.ts |
 | agent-reach | ... may not write ...: a function agent writes only its reach (decisions, handoffs and the routes of the record types the data model gives ...), which is ...; hand the change to the function that owns ... through a handoff, or a person writes it | tested | packages/naive/src/engine/agents/reach.ts | 5 test file(s), e.g. packages/naive/src/engine/permissions-test.ts |
 | answer-first | Refused with rule answer-first (no sentence beside it in the code). | enforced | packages/naive/src/engine/workflow-run.ts | no test names the rule id |
+| audience-not-for-kind | no audience .... | tested | packages/naive/src/engine/render-document.ts | 1 test file(s), e.g. packages/naive/src/engine/render-document-test.ts |
 | author-from-process | faithful author refused this line: ... | enforced | packages/naive/src/terms/authorship.ts | no test names the rule id |
 | authority | Refused with rule authority (no sentence beside it in the code). | tested | packages/naive/src/engine/kinds/idea-slot.ts, packages/naive/src/platform/graph/machine.ts | 6 test file(s), e.g. packages/naive/src/engine/kinds/loop-occurrence-test.ts |
 | borrow-decision | Refused with rule borrow-decision (no sentence beside it in the code). | enforced | packages/naive/src/engine/borrowed-parts.ts | no test names the rule id |
@@ -915,7 +916,7 @@ Every rule Naive enforces about itself that the code names, marked by how far it
 | door-elsewhere | a lead or a person proposes a role for one business | tested | packages/naive/src/engine/kinds/role.ts, packages/naive/src/engine/kinds/target-part.ts | 3 test file(s), e.g. packages/naive/src/engine/gap-state-test.ts |
 | drafter | ... is not a lead, and a lead drafts the staffing plan | tested | packages/naive/src/engine/staffing.ts | 1 test file(s), e.g. packages/naive/src/engine/staffing-test.ts |
 | filesystem-options | the filesystem connector needs a root folder | enforced | packages/naive/src/store/connectors/filesystem.ts | no test names the rule id |
-| format-not-for-kind | no document kind ... | enforced | packages/naive/src/engine/render-document.ts | no test names the rule id |
+| format-not-for-kind | ... is not written for .... | enforced | packages/naive/src/engine/render-document.ts | no test names the rule id |
 | function-only | ... is written only by the ... function's agent, the role ..., or a person (writer function in the data model): ${projector ? "the signal projector" : role ? | tested | packages/naive/src/engine/gate.ts | 2 test file(s), e.g. packages/naive/src/interfaces/tests/permission-config-test.ts |
 | gap-decision | The maker keeps the target and works on what is made until the evidence matches. | enforced | packages/naive/src/engine/gap.ts | no test names the rule id |
 | gate-sidecar | Refused with rule gate-sidecar (no sentence beside it in the code). | enforced | packages/naive/src/core/provenance.ts | no test names the rule id |
@@ -1008,6 +1009,7 @@ Every rule Naive enforces about itself that the code names, marked by how far it
 | token-by-person | only a person of the venture issues a worker token${by ? | enforced | packages/naive/src/engine/agents/workers.ts | no test names the rule id |
 | token-live-worker | only a person of the venture issues a worker token${by ? | enforced | packages/naive/src/engine/agents/workers.ts | no test names the rule id |
 | unattributed | ... has no venture.json | enforced | packages/naive/src/engine/unattributed.ts | no test names the rule id |
+| unknown-audience | no audience .... | tested | packages/naive/src/engine/render-document.ts | 1 test file(s), e.g. packages/naive/src/engine/render-document-test.ts |
 | unknown-document-kind | no document kind ... | enforced | packages/naive/src/engine/render-document.ts | no test names the rule id |
 | unknown-format | It is made as ... only, because ...... | enforced | packages/naive/src/engine/render-document.ts | no test names the rule id |
 | who | ... is acting, so it may not write a role in the name of ... | tested | packages/naive/src/engine/agents/workers.ts | 3 test file(s), e.g. packages/naive/src/checks/check-problems-test.ts |
