@@ -141,14 +141,14 @@ flowchart LR
 
 ## 4. Readiness is the EE-217 judge, not a new engine
 
-#555's E1 put readiness in `packages/apqc-scaffold/engine/readiness.ts`. Instead:
+#555's E1 put readiness in a new readiness.ts in the scaffold engine. Instead:
 
 - `phases/goals.ts` (moved from the scaffold's B3) declares each phase's goal records. A generator writes each subphase's `exit.requires` in `phase.json` from it, with `--check`, so the hand lists in section 10 of #555 go and the one judge stays.
 - `prerequisites.ts` `gatherFacts` gains two facts per record: its one owner (from the workflow `sources` and owning process declarations) and whether any event folded into it is synthetic (the record's `synthetic` cause).
 - The derived kind `goal-condition` reads `requires` edges to the goal records and gives `not-ready`, `synthetic` or `ready`. Add `synthetic` to `CauseKind` in `machine.ts`, weight `impaired`, and one rule to `EDGE_RULES` in `propagate.ts` so taint flows along `derives` edges.
 - `position.ts` keeps its walk. A subphase's exit is met when its goal-condition node is ready, which is the same judge.
 
-## 5. The 819 done criteria
+## 5. The 819 done criteria: the plan
 
 Counted at `24c0caa` over `packages/naive/src/functions/*/workflows/*.json`: 819 criteria in 400 workflows.
 
@@ -415,7 +415,7 @@ Then the fold, where each of the 45 checker rules goes:
 
 The proxy's seven refusals map to the door: `not-owner` and `not-part-writer` to `wrong-party`, `invalid-value` to the schema, `unknown-kind` to no route, `ignored-folder` to `syncable`, `raw-sensitive` to `check-private`, `not-built` to the route kind's `locked`. The 18 Python scripts are deleted: the `patch_*` and `make_*` ones were one-off migrations already applied, `generate.py` reads a file this repo does not hold, `prove_checker.py` is replaced by the `checks/test.ts` broken-copy pattern, and the drawings are mermaid in the docs. `@ventures/acme` becomes an example venture under `packages/naive/src/records/examples/`.
 
-## 9. Amendments
+## 9. Amendments to the build plan
 
 To #555 (PHASES_RAW_SOURCES_AND_OWNERSHIP):
 
