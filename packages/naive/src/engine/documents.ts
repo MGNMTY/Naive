@@ -8,6 +8,7 @@
 //   prerequisites(c, "site-copy", "live")   what that rung needs before it is built, in the shape EE-217 reads
 //   renderSections(c, kind, read)   each section as structured parts: its kind, how it shows, its sources, its Markdown
 //   renderMarkdown(c, kind, read)   the reading copy, with every section citing the record it came from
+//   renderMarkdown(c, kind, read, { audience })   the copy for one audience: a field above its clearance is withheld
 //
 // Everything here but catalog() and audienceTitles() is pure: it takes the catalog and, for the render, a function
 // that reads a record. renderMarkdown reads audience titles through audienceTitles(). Readers are names already resolved.
@@ -19,6 +20,7 @@ import { join } from "node:path";
 import { parseFieldPath, valueAt } from "../core/field-path.ts";
 import { passagePath, sourceOf } from "./document-sources.ts";
 import type { DocumentCatalog } from "../records/types/records.d.ts";
+import { visibleTo, type Clearance, type Level } from "./visibility.ts";
 
 const root = new URL("../../../..", import.meta.url).pathname;
 export const CATALOG = "packages/naive/src/functions/documents.json";
@@ -94,14 +96,14 @@ export function prerequisites(c: DocumentCatalog, kindId: string, rungId: string
   };
 }
 
-/** Where the artifact record of one kind at one rung lives, as a logical path. */
-export const artifactPath = (kindId: string, rungId: string): string => `artifacts/${kindId}-${rungId}.json`;
+/** Where the artifact record of one kind at one rung lives, as a logical path. A copy for one audience has its own. */
+export const artifactPath = (kindId: string, rungId: string, audience?: string): string => `artifacts/${kindId}-${rungId}${audience ? `-for-${audience}` : ""}.json`;
 /** Where the reading copy itself lives, beside its artifact record. */
-export const outputPath = (kindId: string, rungId: string, ext: string): string => `artifacts/${kindId}-${rungId}.${ext}`;
+export const outputPath = (kindId: string, rungId: string, ext: string, audience?: string): string => `artifacts/${kindId}-${rungId}${audience ? `-for-${audience}` : ""}.${ext}`;
 
 const SECTION = /<!-- naive:section ([a-z0-9-]+) -->\n([\s\S]*?)<!-- naive:end -->/g;
 /** A line a render writes that is not the person's words: a placeholder for what is missing, or a citation. */
-const MACHINE = /^(_(Not recorded|To write|Still to prepare|Not written yet|To be written from)[^_]*_|Source: .*|\[\^\d+\]: .*)$/;
+const MACHINE = /^(_(Not recorded|To write|Still to prepare|Not written yet|To be written from|Withheld for)[^_]*_|Source: .*|\[\^\d+\]: .*)$/;
 
 /**
  * Each marked section of a Markdown document, by id, as the person's words: the heading, placeholders, citations and
@@ -167,7 +169,16 @@ export type RenderedSection = {
  * (`renderSections(...).sources`), so nothing reads the rows marker, and on a page a person reads every day that
  * marker is one line of up to forty-six paths. The business folder's pages ask for `"sections"`.
  */
-export type RenderOptions = { markers?: boolean | "sections"; link?: (_path: string, _text: string) => string | null };
+export type RenderOptions = { markers?: boolean | "sections"; link?: (_path: string, _text: string) => string | null; audience?: Audience };
+/**
+ * Who a copy is rendered for (EE-303): the audience's title, its clearance from audiences.json, and the level of each
+ * cited field, which the caller reads from the records' visibility sidecars. A record that is confidential as a whole
+ * gives confidential for every field. A bound field whose value sits above the clearance is shown as "Withheld for
+ * <title>", keeping its citation; a written section or a hole is the person's words for this kind and is shown.
+ */
+export type Audience = { title: string; clearance: Clearance; levelOf: (_path: string, _field: string) => Level };
+/** The marker a withheld value shows, without the italics. */
+export const withheld = (a: Audience): string => `Withheld for ${a.title}`;
 
 const isObject = (v: unknown): v is Record<string, unknown> => v !== null && typeof v === "object" && !Array.isArray(v);
 /** The last field a path names, for the phrase a missing section shows ("the problem's statement"). */
@@ -246,6 +257,11 @@ function section(s: Section, kindId: string, read: Read, opts: RenderOptions): M
     return { id: s.id, title: s.title, kind, as, sources: [at], value: text, lines, ...(text === null ? { missing: s.hole !== undefined ? firstSentence(s.hole) : "not written yet" } : {}) };
   }
   const found = src === null ? [] : read(src.from);
+  const who = opts.audience;
+  /** Whether the value at this record's field sits above the audience's clearance. */
+  const hidden = (path: string, field: string): boolean => who !== undefined && !visibleTo(who.levelOf(path, field), who.clearance);
+  const mark = who ? `_${withheld(who)}_` : "";
+  const markLine = who ? `_${withheld(who)}._` : "";
   const made = (lines: string[], sources: SectionSource[], value: RenderedSection["value"], missing?: string): Made =>
     ({ id: s.id, title: s.title, kind: "bound", as, sources, value, lines: lines.length ? [...head, ...lines] : [], ...(missing && lines.length ? { missing } : {}) });
   const what = s.from === undefined ? "its record" : `the ${noun(s.from)}${s.field && as !== "table" ? `${noun(s.from).endsWith("s") ? "'" : "'s"} ${humanize(leafName(s.field)).toLowerCase()}` : ""}`;
@@ -256,7 +272,10 @@ function section(s: Section, kindId: string, read: Read, opts: RenderOptions): M
     const columns = s.columns ?? [];
     const rows = rowsOf(s, found);
     if (!rows.length) return made(...gap());
-    const value = rows.map((r) => columns.map((c) => cell(columnValue(c.field, r))));
+    const value = rows.map((r) => columns.map((c) => {
+      const v = cell(columnValue(c.field, r));
+      return v !== null && v !== "" && hidden(r.path, columnCite(s, c.field)) ? mark : v;
+    }));
     const body = rows.map((r, i) => value[i].map((c, j) => {
       const text = cellText(c);
       return (j === 0 && opts.link ? opts.link(r.path, text || r.path) : null) ?? text;
@@ -275,16 +294,19 @@ function section(s: Section, kindId: string, read: Read, opts: RenderOptions): M
 
   if (as === "entries" && s.field) {
     const name = s.field;
+    // A withheld map is one row, so neither its keys nor how many it has reach the audience.
     const rows = found.flatMap(({ path, body }) => {
       const map = valueAt(body, name);
-      return isObject(map) ? Object.entries(map).map(([key, v]) => ({ path, key, v: cell(v) })) : [];
+      if (!isObject(map)) return [];
+      if (hidden(path, name)) return [{ path, key: mark, v: null, shown: mark }];
+      return Object.entries(map).map(([key, v]) => ({ path, key, v: cell(v), shown: humanize(key) }));
     });
     if (!rows.length) return made(...gap());
     const lines = [
       ...(opts.markers === true ? [`<!-- naive:rows ${rows.map((r) => `${r.path}#entries/${r.key}`).join(",")} -->`] : []),
       "| Key | Value |",
       "| --- | --- |",
-      ...rows.map((r) => `| ${cellText(humanize(r.key))} | ${cellText(r.v)} |`),
+      ...rows.map((r) => `| ${cellText(r.shown)} | ${cellText(r.v)} |`),
       "",
       cite(rows.map((r) => r.path), [name]),
       "",
@@ -294,10 +316,15 @@ function section(s: Section, kindId: string, read: Read, opts: RenderOptions): M
 
   if (as === "list" && s.field) {
     const name = s.field;
-    const rows = rowsOf(s, found).flatMap((r) => (strings(valueAt(r.row, name)) ?? []).map((v) => ({ ...r, v: v.trim() }))).filter((r) => r.v);
+    const cited = s.items ? `${s.items}.${name}` : name;
+    // A withheld row is one bullet, however many strings it holds.
+    const rows = rowsOf(s, found).flatMap((r) => {
+      const vs = (strings(valueAt(r.row, name)) ?? []).map((v) => v.trim()).filter(Boolean);
+      return vs.length && hidden(r.path, cited) ? [{ ...r, v: markLine }] : vs.map((v) => ({ ...r, v }));
+    });
     if (!rows.length) return made(...gap());
     const sources = rows.map((r) => ({ path: r.path, field: name, ...(r.item === undefined ? {} : { item: r.item }) }));
-    return made([...rows.map((r) => `- ${r.v}`), "", cite(rows.map((r) => r.path), [s.items ? `${s.items}.${name}` : name]), ""], sources, rows.map((r) => r.v));
+    return made([...rows.map((r) => `- ${r.v}`), "", cite(rows.map((r) => r.path), [cited]), ""], sources, rows.map((r) => r.v));
   }
 
   const body: string[] = [];
@@ -311,7 +338,9 @@ function section(s: Section, kindId: string, read: Read, opts: RenderOptions): M
       continue;
     }
     const v = valueAt(record, s.field);
-    if (typeof v === "string" && v.trim()) { body.push(v.trim(), ""); value = found.length === 1 ? v.trim() : null; }
+    const filled = (typeof v === "string" && v.trim()) || (Array.isArray(v) && v.length && v.every((x) => typeof x === "string"));
+    if (filled && hidden(path, s.field)) { body.push(markLine, ""); value = found.length === 1 ? mark : null; }
+    else if (typeof v === "string" && v.trim()) { body.push(v.trim(), ""); value = found.length === 1 ? v.trim() : null; }
     else if (Array.isArray(v) && v.every((x) => typeof x === "string") && v.length) { body.push(...v.map((x) => `- ${x}`), ""); value = found.length === 1 ? v as string[] : null; }
     else { if (!s.optional) { body.push(`_Still to prepare: ${what}._`, ""); missing = what; } continue; }
     body.push(`Source: \`${path}\` (\`${s.field}\`)`, "");
@@ -407,7 +436,7 @@ export function renderMarkdown(c: DocumentCatalog, kindId: string, read: Read, {
   if (!k) throw new Error(`no document kind ${kindId} in ${CATALOG}: ${c.kinds.map((x) => x.id).join(", ")}`);
   const made = sectionsOf(c, k.id, read, opts);
   const state = status === "approved" ? `Approved${approved_by ? ` by ${approved_by}` : ""}` : status === "ready" ? "Ready for review" : "Draft";
-  const who = joinNames(k.audience.map((id) => audienceTitles().get(id) ?? id));
+  const who = opts.audience ? opts.audience.title : joinNames(k.audience.map((id) => audienceTitles().get(id) ?? id));
   const named = readers?.length ? `: ${joinNames(readers)}` : "";
   const lines = [`# ${k.title}`, "", [business ? `**${business}**` : null, longDate(at), state].filter(Boolean).join(" · "), "", `Written for ${who}${named}.`, ""];
   const { body, notes } = footnoted(made.flatMap((m) => m.lines));

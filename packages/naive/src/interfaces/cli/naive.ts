@@ -306,11 +306,13 @@
 //                                                   no record a person stands behind, and names each one
 //   naive copy one-shot --by <person> [--why <text>]  a person skips approving the text: recorded as a decision, and
 //                                                   every page built from then on is marked unapproved
-//   naive render [<document kind>] [--format md|pdf|docx|pptx|html|site] [--json]
+//   naive render [<document kind>] [--format md|pdf|docx|pptx|html|site] [--audience <id>] [--json]
 //                                                   the document catalog, or one document's reading copy written from
 //                                                   the records it cites. Markdown is rendered here; a heavier format
 //                                                   is the harness's, and a rung above the reading copy is refused
-//                                                   until a person approved the one below (EE-218)
+//                                                   until a person approved the one below (EE-218). With --audience,
+//                                                   a copy for that audience: every field above its clearance shows
+//                                                   "Withheld for <audience>" (EE-303)
 //   naive render folders [--json]                   the business folder a person sees: one plain-named folder per
 //                                                   function the business runs, its pages rendered from the records
 //                                                   and its open questions under the function that owns them. It
@@ -321,6 +323,16 @@
 //                                                   through the router in their name. An edit it cannot place is
 //                                                   refused with what to do instead, and an edited question is
 //                                                   left as it was, because only naive decide answers one
+//   naive disclose draft <party> <document kind> [--audience <id>] [--channel <c>] [--by <person>]
+//                                                   a snapshot of a document for an outside party: its reading copy
+//                                                   written for the party, the bytes kept in the blob store and their
+//                                                   sha256 recorded at governance/disclosures/<id>.json (EE-334)
+//   naive disclose approve <id> --by <person>       a person approves those exact bytes; an agent is refused
+//   naive disclose sent <id> --by <person>          logs it only when the kind renders again to the approved bytes,
+//                                                   then marks it delivered, once
+//   naive disclose withdraw <id> --by <person>      a person withdraws one that was not logged
+//   naive disclose known <party> [--json]           the latest delivered disclosure of each document kind to a party
+//   naive disclose changed <id> [--json]            the sections that differ between what was sent and what renders now
 //   naive lint premises [<route>] [--drafts] [--json] [--propose]
 //                                                   attack the premises of the venture's goals, requirements, exit criteria,
 //                                                   constraints and decisions; --propose writes findings as open decisions
@@ -875,7 +887,7 @@ else if (cmd === "build" || cmd === "start") {
   process.exit(run("packages/naive/src/engine/skipped.ts", [here(), ...args]));
 } else if (cmd === "render") {
   // A document's reading copy from the records the catalog says it is made of (packages/naive/src/engine/render-document.ts,
-  // EE-218). With no kind it prints the catalog. --format and --json pass through; a rung above the reading copy is
+  // EE-218). With no kind it prints the catalog. --format, --audience and --json pass through; a rung above the reading copy is
   // refused until a person approved the one below, and the heavier formats are the harness's, not Naive's.
   // naive render folders writes the whole business folder instead: every function's pages and its open questions
   // (packages/naive/src/interfaces/folders.ts). "folders" is no document kind, so the two never collide. With
@@ -887,6 +899,11 @@ else if (cmd === "build" || cmd === "start") {
     ? (args.includes("--read") ? "packages/naive/src/interfaces/folders-read.ts" : "packages/naive/src/interfaces/folders.ts")
     : "packages/naive/src/engine/render-document.ts";
   process.exit(run(script, [here(), ...(folders ? args.slice(1).filter((a) => a !== "--read") : args)]));
+} else if (cmd === "disclose") {
+  // The log of document snapshots sent to outside parties (packages/naive/src/router/orchestration/disclose.ts,
+  // EE-334). approve, sent and withdraw are a person's; known and changed read only.
+  const args = rest.filter((a, i) => a !== "--venture" && rest[i - 1] !== "--venture");
+  process.exit(run("packages/naive/src/router/orchestration/disclose.ts", [here(), ...args]));
 } else if (cmd === "problems") {
   // The customer problem tree and its ranking (packages/naive/src/engine/problems.ts, EE-219). The subcommand, tree or
   // rank, and --json pass through. It reads only.

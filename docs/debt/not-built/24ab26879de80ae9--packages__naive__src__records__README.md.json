@@ -1,0 +1,6 @@
+{
+  "file": "packages/naive/src/records/README.md",
+  "anchor": "24ab26879de80ae9",
+  "owner": "L4",
+  "text": "- A write through the route that changes an approved disclosure's `sha256`, `party` or `document_kind` while keeping its status is not refused at the door (not built)."
+}

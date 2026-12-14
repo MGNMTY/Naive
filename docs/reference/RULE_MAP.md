@@ -13,10 +13,10 @@ Every rule Naive enforces about itself that the code names, marked by how far it
 
 | Source | Rules | proved | model-checked | tested | enforced | checked | not-on-machine |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Node kinds on the machine | 500 | 487 | 0 | 3 | 10 | 0 | 0 |
+| Node kinds on the machine | 506 | 493 | 0 | 3 | 10 | 0 | 0 |
 | Lean theorems on other models | 244 | 244 | 0 | 0 | 0 | 0 | 0 |
 | TLA+ models | 107 | 0 | 107 | 0 | 0 | 0 | 0 |
-| Refusal rules in code | 120 | 0 | 0 | 67 | 53 | 0 | 0 |
+| Refusal rules in code | 122 | 0 | 0 | 69 | 53 | 0 | 0 |
 | Checkers | 85 | 0 | 0 | 85 | 0 | 0 | 0 |
 | Stateful, not on the machine yet | 54 | 0 | 0 | 0 | 0 | 0 | 54 |
 
@@ -128,6 +128,12 @@ Every rule Naive enforces about itself that the code names, marked by how far it
 | decision.withdraw | Only a person fires withdraw on a decision: only a person withdraws a decision | proved | packages/naive/src/engine/kinds/decision.ts | Naive/Graph/Machine.lean for every table; Generated/GraphCases.lean checks the code against it |
 | decision.reopen | Only a person fires reopen on a decision: only a person reopens a decided decision | proved | packages/naive/src/engine/kinds/decision.ts | Naive/Graph/Machine.lean for every table; Generated/GraphCases.lean checks the code against it |
 | decision.withdrawn | A decision that is withdrawn never leaves it. | proved | packages/naive/src/engine/kinds/decision.ts | Naive/Graph/Machine.lean for every table; Generated/GraphCases.lean checks the code against it |
+| disclosure.approve | Only a person fires approve on a disclosure: only a person approves the bytes {id} sends to {party} | proved | packages/naive/src/engine/kinds/disclosure.ts | Naive/Graph/Machine.lean for every table; Generated/GraphCases.lean checks the code against it |
+| disclosure.log | Only a person fires log on a disclosure: only a person logs {id}, as the step before sending it | proved | packages/naive/src/engine/kinds/disclosure.ts | Naive/Graph/Machine.lean for every table; Generated/GraphCases.lean checks the code against it |
+| disclosure.deliver | Only a person fires deliver on a disclosure: only a person says {id} was sent to {party} | proved | packages/naive/src/engine/kinds/disclosure.ts | Naive/Graph/Machine.lean for every table; Generated/GraphCases.lean checks the code against it |
+| disclosure.withdraw | Only a person fires withdraw on a disclosure: only a person withdraws {id} | proved | packages/naive/src/engine/kinds/disclosure.ts | Naive/Graph/Machine.lean for every table; Generated/GraphCases.lean checks the code against it |
+| disclosure.delivered | A disclosure that is delivered never leaves it. | proved | packages/naive/src/engine/kinds/disclosure.ts | Naive/Graph/Machine.lean for every table; Generated/GraphCases.lean checks the code against it |
+| disclosure.withdrawn | A disclosure that is withdrawn never leaves it. | proved | packages/naive/src/engine/kinds/disclosure.ts | Naive/Graph/Machine.lean for every table; Generated/GraphCases.lean checks the code against it |
 | document.approve | Only a person fires approve on a document: only a person approves a rung, by writing approved_by on its artifact record | proved | packages/naive/src/engine/kinds/document.ts | Naive/Graph/Machine.lean for every table; Generated/GraphCases.lean checks the code against it |
 | document.publish | Only a person fires publish on a document: publishing is a public commitment a person makes: a person publishes it, and only once a public-commitment decision is decided | proved | packages/naive/src/engine/kinds/document.ts | Naive/Graph/Machine.lean for every table; Generated/GraphCases.lean checks the code against it |
 | document.bound-record-changed | Only the system (projector) fires bound-record-changed on a document: a record the rung binds was written, so the rung and every rung above it are stale | proved | packages/naive/src/engine/kinds/document.ts | Naive/Graph/Machine.lean for every table; Generated/GraphCases.lean checks the code against it |
@@ -894,6 +900,7 @@ Every rule Naive enforces about itself that the code names, marked by how far it
 | adr-cites-decision | ... is an ADR built from no decision record (decisions/<id>.decision.json in built_from) | tested | packages/naive/src/roles/architect/role.ts | 1 test file(s), e.g. packages/naive/src/checks/role-program-test.ts |
 | agent-reach | ... may not write ...: a function agent writes only its reach (decisions, handoffs and the routes of the record types the data model gives ...), which is ...; hand the change to the function that owns ... through a handoff, or a person writes it | tested | packages/naive/src/engine/agents/reach.ts | 5 test file(s), e.g. packages/naive/src/engine/permissions-test.ts |
 | answer-first | Refused with rule answer-first (no sentence beside it in the code). | enforced | packages/naive/src/engine/workflow-run.ts | no test names the rule id |
+| audience-not-for-kind | no audience .... | tested | packages/naive/src/engine/render-document.ts | 1 test file(s), e.g. packages/naive/src/engine/render-document-test.ts |
 | author-from-process | faithful author refused this line: ... | enforced | packages/naive/src/terms/authorship.ts | no test names the rule id |
 | authority | Refused with rule authority (no sentence beside it in the code). | tested | packages/naive/src/engine/kinds/idea-slot.ts, packages/naive/src/platform/graph/machine.ts | 6 test file(s), e.g. packages/naive/src/engine/kinds/loop-occurrence-test.ts |
 | borrow-decision | Refused with rule borrow-decision (no sentence beside it in the code). | enforced | packages/naive/src/engine/borrowed-parts.ts | no test names the rule id |
@@ -909,7 +916,7 @@ Every rule Naive enforces about itself that the code names, marked by how far it
 | door-elsewhere | a lead or a person proposes a role for one business | tested | packages/naive/src/engine/kinds/role.ts, packages/naive/src/engine/kinds/target-part.ts | 3 test file(s), e.g. packages/naive/src/engine/gap-state-test.ts |
 | drafter | ... is not a lead, and a lead drafts the staffing plan | tested | packages/naive/src/engine/staffing.ts | 1 test file(s), e.g. packages/naive/src/engine/staffing-test.ts |
 | filesystem-options | the filesystem connector needs a root folder | enforced | packages/naive/src/store/connectors/filesystem.ts | no test names the rule id |
-| format-not-for-kind | no document kind ... | enforced | packages/naive/src/engine/render-document.ts | no test names the rule id |
+| format-not-for-kind | ... is not written for .... | enforced | packages/naive/src/engine/render-document.ts | no test names the rule id |
 | function-only | ... is written only by the ... function's agent, the role ..., or a person (writer function in the data model): ${projector ? "the signal projector" : role ? | tested | packages/naive/src/engine/gate.ts | 2 test file(s), e.g. packages/naive/src/interfaces/tests/permission-config-test.ts |
 | gap-decision | The maker keeps the target and works on what is made until the evidence matches. | enforced | packages/naive/src/engine/gap.ts | no test names the rule id |
 | gate-sidecar | Refused with rule gate-sidecar (no sentence beside it in the code). | enforced | packages/naive/src/core/provenance.ts | no test names the rule id |
@@ -961,7 +968,7 @@ Every rule Naive enforces about itself that the code names, marked by how far it
 | path-inside-source | Refused with rule path-inside-source (no sentence beside it in the code). | enforced | packages/naive/src/store/connectors/contract.ts | no test names the rule id |
 | permission-lifecycle | Refused with rule permission-lifecycle (no sentence beside it in the code). | tested | packages/naive/src/router/router.ts | 1 test file(s), e.g. packages/naive/src/interfaces/tests/permission-config-test.ts |
 | person-only | ... is not a goal status | tested | packages/naive/src/engine/gate.ts, packages/naive/src/engine/goals.ts, packages/naive/src/engine/idea-resolve.ts, packages/naive/src/engine/idea.ts, packages/naive/src/engine/recipes/probe-outcomes.ts, packages/naive/src/engine/staffing.ts, packages/naive/src/engine/target.ts, packages/naive/src/engine/workflow-run.ts | 4 test file(s), e.g. packages/naive/src/engine/recipes/probe-outcomes-test.ts |
-| person-originates | only a person approves a rung, by writing approved_by on its artifact record | tested | packages/naive/src/engine/kinds/document.ts, packages/naive/src/engine/kinds/idea-slot.ts, packages/naive/src/engine/kinds/permission.ts, packages/naive/src/engine/kinds/phase.ts, packages/naive/src/engine/kinds/publication.ts, packages/naive/src/engine/kinds/reasoning-loop.ts, packages/naive/src/engine/kinds/recipe.ts, packages/naive/src/engine/kinds/role.ts, packages/naive/src/engine/kinds/sync-copy.ts, packages/naive/src/engine/kinds/workflow-run.ts | 8 test file(s), e.g. packages/naive/src/engine/kinds/document-test.ts |
+| person-originates | only a person approves a rung, by writing approved_by on its artifact record | tested | packages/naive/src/engine/kinds/document.ts, packages/naive/src/engine/kinds/idea-slot.ts, packages/naive/src/engine/kinds/permission.ts, packages/naive/src/engine/kinds/phase.ts, packages/naive/src/engine/kinds/publication.ts, packages/naive/src/engine/kinds/reasoning-loop.ts, packages/naive/src/engine/kinds/recipe.ts, packages/naive/src/engine/kinds/role.ts, packages/naive/src/engine/kinds/sync-copy.ts, packages/naive/src/engine/kinds/workflow-run.ts | 9 test file(s), e.g. packages/naive/src/engine/kinds/document-test.ts |
 | person-sets-mode | a mode is one of ... | enforced | packages/naive/src/engine/loop.ts | no test names the rule id |
 | phase | ... names no phase the lifecycle knows (...) | tested | packages/naive/src/engine/freshness.ts | 11 test file(s), e.g. packages/naive/src/checks/premise-lint-test.ts |
 | pinned-version | Refused with rule pinned-version (no sentence beside it in the code). | tested | packages/naive/src/engine/gate.ts | 1 test file(s), e.g. packages/naive/src/interfaces/tests/gate-test.ts |
@@ -1002,6 +1009,7 @@ Every rule Naive enforces about itself that the code names, marked by how far it
 | token-by-person | only a person of the venture issues a worker token${by ? | enforced | packages/naive/src/engine/agents/workers.ts | no test names the rule id |
 | token-live-worker | only a person of the venture issues a worker token${by ? | enforced | packages/naive/src/engine/agents/workers.ts | no test names the rule id |
 | unattributed | ... has no venture.json | enforced | packages/naive/src/engine/unattributed.ts | no test names the rule id |
+| unknown-audience | no audience .... | tested | packages/naive/src/engine/render-document.ts | 1 test file(s), e.g. packages/naive/src/engine/render-document-test.ts |
 | unknown-document-kind | no document kind ... | enforced | packages/naive/src/engine/render-document.ts | no test names the rule id |
 | unknown-format | It is made as ... only, because ...... | enforced | packages/naive/src/engine/render-document.ts | no test names the rule id |
 | who | ... is acting, so it may not write a role in the name of ... | tested | packages/naive/src/engine/agents/workers.ts | 3 test file(s), e.g. packages/naive/src/checks/check-problems-test.ts |

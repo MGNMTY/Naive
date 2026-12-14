@@ -1,0 +1,59 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "disclosure.schema.json",
+  "title": "Disclosure",
+  "description": "One snapshot of a document sent to an outside party, at governance/disclosures/<id>.json (route governance/disclosures/[id]), beside governance/publications.json, which logs what is published to everyone. The exact bytes are kept in the blob store under their sha256, which a person approves; the disclosure is logged only when the document rendered again has that same sha256, and delivered once, after it is logged. naive disclose writes it; naive disclose known and naive disclose changed read it.",
+  "type": "object",
+  "required": ["id", "party", "audience", "document_kind", "artifact", "sha256", "rendered_at", "channel", "status"],
+  "additionalProperties": false,
+  "properties": {
+    "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$" },
+    "venture": { "type": "string" },
+    "party": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$", "description": "The party it is sent to, a record at parties/<id>.json" },
+    "audience": { "$ref": "audience.schema.json", "description": "Who the party is to the business, from the one audience vocabulary (EE-303)" },
+    "document_kind": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$", "description": "A document kind of the catalog (packages/naive/src/functions/documents.json)" },
+    "artifact": { "type": "string", "description": "Where the exact bytes are, venture-relative: the blob store's file for sha256, which is the file a person sends" },
+    "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$", "description": "The sha256 of the rendered bytes. A person approves these bytes, and the disclosure is logged only when the document rendered again hashes to the same" },
+    "rendered_at": { "type": "string", "format": "date-time", "description": "The date the snapshot was rendered with, so rendering it again from the same records gives the same bytes" },
+    "channel": { "enum": ["email", "meeting", "data-room", "portal", "post", "other"], "description": "How it reaches the party" },
+    "status": { "enum": ["drafted", "approved", "logged", "delivered", "withdrawn"] },
+    "approved_by": { "type": "string", "description": "The person who approved the bytes. Never an agent" },
+    "approved_at": { "type": "string", "format": "date-time" },
+    "logged_at": { "type": "string", "format": "date-time", "description": "When the bytes were checked against sha256 and logged, before they were sent" },
+    "delivered_at": { "type": "string", "format": "date-time", "description": "When a person said they sent it" },
+    "delivered_by": { "type": "string", "description": "The person who sent it" },
+    "note": { "type": "string" }
+  },
+  "allOf": [
+    { "if": { "properties": { "status": { "enum": ["approved", "logged", "delivered"] } }, "required": ["status"] }, "then": { "required": ["approved_by", "approved_at"] } },
+    { "if": { "properties": { "status": { "enum": ["logged", "delivered"] } }, "required": ["status"] }, "then": { "required": ["logged_at"] } },
+    { "if": { "properties": { "status": { "const": "delivered" } }, "required": ["status"] }, "then": { "required": ["delivered_at", "delivered_by"] } }
+  ],
+  "transitions": [
+    {
+      "field": "status",
+      "says": "A disclosure is drafted, a person approves its exact bytes, it is logged and then delivered once; a person may withdraw it before it is logged",
+      "states": {
+        "drafted": { "stage": "proposed", "says": "The snapshot is rendered and its bytes are in the blob store" },
+        "approved": { "stage": "open", "says": "A person approved these bytes for this party" },
+        "logged": { "stage": "open", "says": "The bytes rendered again matched the approved sha256, and the disclosure is on the log" },
+        "delivered": { "stage": "done", "absorbing": true, "says": "A person sent it. It is never sent twice" },
+        "withdrawn": { "stage": "gone", "absorbing": true, "says": "A person withdrew it before it was logged" }
+      },
+      "events": {
+        "draft": { "by": "anyone", "why": "anyone drafts a disclosure of {document_kind} for {party}" },
+        "approve": { "by": "person", "agent": "refuse", "refuse_rule": "person-originates", "why": "only a person approves the bytes {id} sends to {party}" },
+        "log": { "by": "person", "agent": "refuse", "refuse_rule": "person-originates", "why": "only a person logs {id}, as the step before sending it" },
+        "deliver": { "by": "person", "agent": "refuse", "refuse_rule": "person-originates", "why": "only a person says {id} was sent to {party}" },
+        "withdraw": { "by": "person", "agent": "refuse", "refuse_rule": "person-originates", "why": "only a person withdraws {id}" }
+      },
+      "moves": [
+        { "from": "absent", "on": "draft", "to": "drafted" },
+        { "from": "drafted", "on": "approve", "to": "approved" },
+        { "from": "approved", "on": "log", "to": "logged" },
+        { "from": "logged", "on": "deliver", "to": "delivered" },
+        { "from": ["drafted", "approved"], "on": "withdraw", "to": "withdrawn" }
+      ]
+    }
+  ]
+}

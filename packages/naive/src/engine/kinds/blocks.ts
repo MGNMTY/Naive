@@ -1997,6 +1997,101 @@ export const BLOCKS: readonly ResolvedBlock[] = [
     ]
   },
   {
+    "kind": "disclosure",
+    "record": "disclosure",
+    "schema": "disclosure.schema.json",
+    "field": "status",
+    "list": null,
+    "at": "status",
+    "part_id": null,
+    "says": "A disclosure is drafted, a person approves its exact bytes, it is logged and then delivered once; a person may withdraw it before it is logged",
+    "fallback": null,
+    "states": {
+      "drafted": {
+        "stage": "proposed",
+        "says": "The snapshot is rendered and its bytes are in the blob store"
+      },
+      "approved": {
+        "stage": "open",
+        "says": "A person approved these bytes for this party"
+      },
+      "logged": {
+        "stage": "open",
+        "says": "The bytes rendered again matched the approved sha256, and the disclosure is on the log"
+      },
+      "delivered": {
+        "stage": "done",
+        "absorbing": true,
+        "says": "A person sent it. It is never sent twice"
+      },
+      "withdrawn": {
+        "stage": "gone",
+        "absorbing": true,
+        "says": "A person withdrew it before it was logged"
+      }
+    },
+    "events": {
+      "draft": {
+        "by": "anyone",
+        "why": "anyone drafts a disclosure of {document_kind} for {party}"
+      },
+      "approve": {
+        "by": "person",
+        "agent": "refuse",
+        "refuse_rule": "person-originates",
+        "why": "only a person approves the bytes {id} sends to {party}"
+      },
+      "log": {
+        "by": "person",
+        "agent": "refuse",
+        "refuse_rule": "person-originates",
+        "why": "only a person logs {id}, as the step before sending it"
+      },
+      "deliver": {
+        "by": "person",
+        "agent": "refuse",
+        "refuse_rule": "person-originates",
+        "why": "only a person says {id} was sent to {party}"
+      },
+      "withdraw": {
+        "by": "person",
+        "agent": "refuse",
+        "refuse_rule": "person-originates",
+        "why": "only a person withdraws {id}"
+      }
+    },
+    "moves": [
+      {
+        "from": "absent",
+        "on": "draft",
+        "to": "drafted"
+      },
+      {
+        "from": "drafted",
+        "on": "approve",
+        "to": "approved"
+      },
+      {
+        "from": "approved",
+        "on": "log",
+        "to": "logged"
+      },
+      {
+        "from": "logged",
+        "on": "deliver",
+        "to": "delivered"
+      },
+      {
+        "from": [
+          "drafted",
+          "approved"
+        ],
+        "on": "withdraw",
+        "to": "withdrawn"
+      }
+    ]
+  },
+  {
     "kind": "element-retirement",
     "record": "element-retirement",
     "schema": "element-retirement.schema.json",

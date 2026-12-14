@@ -63,6 +63,19 @@ try {
   const asAgent = cli(["visibility", "foundation/problem", "segment", "--public", "--by", "Founder"], { MENTURA_ACTOR: "agent" });
   expect("MENTURA_ACTOR=agent cannot approve a field as public, even naming a person", asAgent.status === 1 && /only a person approves/.test(asAgent.stderr) && visibilityOf(v, "foundation/problem.json", "segment").visibility === "internal", asAgent.stdout + asAgent.stderr);
 
+  // Partner: readable by an outside party cleared for partner, never published. Only a person sets it.
+  const partnerAgent = cli(["visibility", "foundation/problem", "segment", "--partner", "--by", "Founder"], { MENTURA_ACTOR: "agent" });
+  expect("an agent cannot set a field as partner, even naming a person", partnerAgent.status === 1 && /only a person approves a field as partner/.test(partnerAgent.stderr) && visibilityOf(v, "foundation/problem.json", "segment").visibility === "internal", partnerAgent.stdout + partnerAgent.stderr);
+  const partnerProp = cli(["visibility", "foundation/problem", "segment", "--propose", "--partner"], { MENTURA_ACTOR_ID: "marketing-lead" });
+  const proposed = JSON.parse(readFileSync(join(v, "foundation/problem.visibility.json"), "utf8")).fields.segment;
+  expect("an agent proposes partner, and the field stays internal", partnerProp.status === 0 && proposed.proposed?.visibility === "partner" && visibilityOf(v, "foundation/problem.json", "segment").visibility === "internal", proposed);
+  const partner = cli(["visibility", "foundation/problem", "segment", "--partner", "--by", "Founder"]);
+  const partnerSide = JSON.parse(readFileSync(join(v, "foundation/problem.visibility.json"), "utf8")).fields.segment;
+  expect("a person sets partner: no wording pin", partner.status === 0 && partnerSide.visibility === "partner" && partnerSide.sha256 === undefined && visibilityOf(v, "foundation/problem.json", "segment").visibility === "partner", partnerSide);
+  expect("the router's public reader never sees a partner field", !cli(["foundation/problem", "read", "--as", "public", "--json"]).stdout.includes("INTERNAL-SEGMENT"));
+  w("foundation/problem.visibility.json", { fields: { ...JSON.parse(readFileSync(join(v, "foundation/problem.visibility.json"), "utf8")).fields, segment: { visibility: "partner", approved_by: "marketing-lead" } } });
+  expect("a partner field a role set reads as internal", visibilityOf(v, "foundation/problem.json", "segment").visibility === "internal");
+
   w("customers/acme-secret-deal.json", { id: "acme-secret-deal" });
   for (const args of [["foundation", "view"], ["foundation", "read"], ["venture", "read"]]) {
     const r = cli([...args, "--as", "public", "--json"]);
