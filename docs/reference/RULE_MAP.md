@@ -15,7 +15,7 @@ Every rule Naive enforces about itself that the code names, marked by how far it
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Node kinds on the machine | 500 | 487 | 0 | 3 | 10 | 0 | 0 |
 | Lean theorems on other models | 244 | 244 | 0 | 0 | 0 | 0 | 0 |
-| TLA+ models | 99 | 0 | 99 | 0 | 0 | 0 | 0 |
+| TLA+ models | 107 | 0 | 107 | 0 | 0 | 0 | 0 |
 | Refusal rules in code | 120 | 0 | 0 | 67 | 53 | 0 | 0 |
 | Checkers | 85 | 0 | 0 | 85 | 0 | 0 | 0 |
 | Stateful, not on the machine yet | 54 | 0 | 0 | 0 | 0 | 0 | 54 |
@@ -778,6 +778,14 @@ Every rule Naive enforces about itself that the code names, marked by how far it
 
 | Id | Rule | Colour | Where | Evidence |
 | --- | --- | --- | --- | --- |
+| apqc-fold.AtMostOnce | Batches of person decisions (PR #557 section 4, folded: a batch is a derived kind over decision nodes). Invariant AtMostOnce. | model-checked | docs/design/models/apqc-fold/ | TLC checks it in Notify.cfg, NotifySendFirst.cfg; a model of the code, not the code |
+| apqc-fold.DoneNeverChanges | Batches of person decisions (PR #557 section 4, folded: a batch is a derived kind over decision nodes). Invariant DoneNeverChanges. | model-checked | docs/design/models/apqc-fold/ | TLC checks it in BatchSession.cfg, BatchSessionRegroupAll.cfg; a model of the code, not the code |
+| apqc-fold.FoldedOnce | Batches of person decisions (PR #557 section 4, folded: a batch is a derived kind over decision nodes). Invariant FoldedOnce. | model-checked | docs/design/models/apqc-fold/ | TLC checks it in SourceProjection.cfg, SourceProjectionHandlerFirst.cfg; a model of the code, not the code |
+| apqc-fold.NoPassOnSynthetic | Batches of person decisions (PR #557 section 4, folded: a batch is a derived kind over decision nodes). Invariant NoPassOnSynthetic. | model-checked | docs/design/models/apqc-fold/ | TLC checks it in GateRun.cfg, GateRunShown.cfg; a model of the code, not the code |
+| apqc-fold.NoticeBeforeSuspend | Batches of person decisions (PR #557 section 4, folded: a batch is a derived kind over decision nodes). Invariant NoticeBeforeSuspend. | model-checked | docs/design/models/apqc-fold/ | TLC checks it in Suspension.cfg, SuspensionFlag.cfg; a model of the code, not the code |
+| apqc-fold.NotSilent | Batches of person decisions (PR #557 section 4, folded: a batch is a derived kind over decision nodes). Invariant NotSilent. | model-checked | docs/design/models/apqc-fold/ | TLC checks it in Notify.cfg, NotifySendFirst.cfg; a model of the code, not the code |
+| apqc-fold.OrderHolds | Batches of person decisions (PR #557 section 4, folded: a batch is a derived kind over decision nodes). Invariant OrderHolds. | model-checked | docs/design/models/apqc-fold/ | TLC checks it in BatchSession.cfg, BatchSessionRegroupAll.cfg; a model of the code, not the code |
+| apqc-fold.TracesToEvent | Batches of person decisions (PR #557 section 4, folded: a batch is a derived kind over decision nodes). Invariant TracesToEvent. | model-checked | docs/design/models/apqc-fold/ | TLC checks it in SourceProjection.cfg, SourceProjectionHandlerFirst.cfg; a model of the code, not the code |
 | audit-2026-12-06.ApprovedByPerson | Proposed root kind: the business. Phase moves forward only through its gate (or a person's override with a reason); back only by a person's recycle. Invariant ApprovedByPerson. | model-checked | docs/design/models/audit-2026-12-06/ | TLC checks it in DocRung.cfg; a model of the code, not the code |
 | audit-2026-12-06.ClosedAbsorbs | Proposed root kind: the business. Phase moves forward only through its gate (or a person's override with a reason); back only by a person's recycle. Invariant ClosedAbsorbs. | model-checked | docs/design/models/audit-2026-12-06/ | TLC checks it in Business.cfg; a model of the code, not the code |
 | audit-2026-12-06.NoMoveWhileNotActive | Proposed root kind: the business. Phase moves forward only through its gate (or a person's override with a reason); back only by a person's recycle. Invariant NoMoveWhileNotActive. | model-checked | docs/design/models/audit-2026-12-06/ | TLC checks it in Business.cfg; a model of the code, not the code |
