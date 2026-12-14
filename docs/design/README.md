@@ -6,7 +6,7 @@ Up: [Naive](../../README.md)
 
 Dated designs, handoffs, and the reports of checked models. A dated design records what was true when it was written. The living docs are the READMEs, `AGENTS.md`, and each `SKILL.md`.
 
-This index lists 25 files: 13 dated designs, 0 handoffs, and 12 model reports.
+This index lists 26 files: 14 dated designs, 0 handoffs, and 12 model reports.
 
 ```mermaid
 flowchart TD
@@ -19,6 +19,7 @@ flowchart TD
 
 ### December 2026
 
+- 2026-12-13 [The APQC scaffold on the graph machine](./APQC_SCAFFOLD_ON_THE_GRAPH_MACHINE_2026-12-13.md)
 - 2026-12-13 [Concurrency and coordination](./CONCURRENCY_COORDINATION_2026-12-13.md)
 - 2026-12-13 [The interface: decision queue, batches and plan view](./DECISION_QUEUE_INTERFACE_2026-12-13.md)
 - 2026-12-13 [Initiative phases, raw sources and the event log](./PHASES_RAW_SOURCES_AND_OWNERSHIP_2026-12-13.md)
