@@ -1,0 +1,6 @@
+{
+  "file": "packages/naive/src/platform/graph/README.md",
+  "anchor": "25b8fc9dd89d83c3",
+  "owner": "V5",
+  "text": "- A raw source's projection over the timeline event journal. No event group is registered over it yet, so no handler writes its record through `writeRecordEffect` as the projector with the event's sequence number in provenance, and a handler that fails raises no anomaly cause on the record; this is not built."
+}

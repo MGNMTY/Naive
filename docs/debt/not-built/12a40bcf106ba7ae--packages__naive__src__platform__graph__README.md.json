@@ -1,0 +1,6 @@
+{
+  "file": "packages/naive/src/platform/graph/README.md",
+  "anchor": "12a40bcf106ba7ae",
+  "owner": "F-sync",
+  "text": "- Syncing the sources journal with a remote. `writeFromRemote`, `withRemoteUncommited`, `writeRemoteAcks` and `nextRemoteSequence` fail, because `naive sync` carries the run log and not this journal, so a remote of the timeline event journal is not built."
+}

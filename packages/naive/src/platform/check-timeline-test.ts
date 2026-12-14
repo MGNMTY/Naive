@@ -33,7 +33,7 @@ test("every example venture's old logs decode to the records as they stand", () 
     ventures += report.ventures;
   }
   assert.ok(lines > 0 && explained > 0, "the examples have provenance the log explains");
-  console.log(`  ${reportText({ errors: [], warnings: [], ventures, lines, explained, baseline })}`);
+  console.log(`  ${reportText({ errors: [], warnings: [], ventures, lines, explained, baseline, sources: 0 })}`);
 });
 
 test("a hand-edited judge line fails the chain, and a line from before the chain does not", () => {
@@ -107,6 +107,29 @@ test("a detector's ledger and an experiment log share the one timeline, so a num
   writeFileSync(join(dir, "competitors/[id]/signals.experiments.jsonl"), `${JSON.stringify({ ...experiment, seq: 2 })}\n`);
   const shared = checkTree(dir).errors;
   assert.ok(shared.some((e) => e.includes("sequence 2") && e.includes("gate-confidence.trials.jsonl:1") && e.includes("signals.experiments.jsonl:1")), shared.join("\n"));
+});
+
+test("the sources journal is counted, chained and numbered by the one counter", () => {
+  const dir = mkdtempSync(join(tmpdir(), "timeline-sources-"));
+  writeFileSync(join(dir, "venture.json"), `${JSON.stringify({ id: "t", name: "T" })}\n`);
+  writeFileSync(join(dir, "a.json"), "{}\n");
+  mkdirSync(join(dir, ".naive"));
+  const fact = { event: "ChargeSeen", primary_key: "ch_1", entry_id: "0".repeat(32), payload: "" };
+  const first = chainLine("genesis", { at: "2026-01-01T00:00:00.000Z", ...fact, seq: 1, timeline_key: "s1" });
+  const prov = chainLine("genesis", { at: "2026-01-01T00:00:01.000Z", entity: "a.json", activity: "write", sha256: "aa", seq: 2, timeline_key: "p" });
+  const second = chainLine(String(first.hash), { at: "2026-01-01T00:00:02.000Z", ...fact, primary_key: "ch_2", seq: 3, timeline_key: "s2" });
+  const file = join(dir, ".naive/sources.jsonl");
+  writeFileSync(join(dir, "provenance.jsonl"), `${JSON.stringify(prov)}\n`);
+  writeFileSync(file, `${JSON.stringify(first)}\n${JSON.stringify(second)}\n`);
+  const held = checkTree(dir);
+  assert.deepEqual(held.errors, [], held.errors.join("\n"));
+  assert.equal(held.sources, 2);
+  assert.match(reportText(held), /2 source events/);
+  writeFileSync(file, `${JSON.stringify({ ...first, primary_key: "ch_9" })}\n${JSON.stringify(second)}\n`);
+  assert.ok(checkTree(dir).errors.some((e) => e.includes("sources")), "an edited source line breaks its chain");
+  writeFileSync(file, `${JSON.stringify(first)}\n${JSON.stringify(chainLine(String(first.hash), { ...second, seq: 2, prev: undefined, hash: undefined }))}\n`);
+  const shared = checkTree(dir).errors;
+  assert.ok(shared.some((e) => e.includes("sequence 2") && e.includes("provenance:1") && e.includes("sources:2")), shared.join("\n"));
 });
 
 console.log(`\n${passed} tests passed`);

@@ -3,8 +3,9 @@
 // bytes are the state it claims. A last line whose hash is the file's is explained by the log. A last line whose
 // blob is gone is a baseline of the record as it stands. A record whose bytes changed after its last line was
 // written outside the router, which is a warning as check-provenance's is, because git holds that history.
-// A broken chain or a line that does not decode is an error. The judge log and the run log are checked as chains: a line
-// written before the chain is left as it is, and a line rewritten after the chain began fails.
+// A broken chain or a line that does not decode is an error. The judge log, the run log and the sources journal (one
+// line per raw-source event, `.naive/sources.jsonl`) are checked as chains: a line written before the chain is left
+// as it is, and a line rewritten after the chain began fails. The report counts the source events.
 // A sequence number is one place on the timeline, so the same number in two journals is an error. The ledgers
 // count too: every detector's ledger (`governance/detectors/<id>.trials.jsonl`) and every recipe's experiment log
 // (`<pattern>.experiments.jsonl`). Their chains are check-detectors' and check-recipes' to check.
@@ -28,6 +29,8 @@ export interface TimelineReport {
   readonly lines: number;
   readonly explained: number;
   readonly baseline: number;
+  /** Lines on the sources journal. */
+  readonly sources: number;
 }
 
 const sha256 = (bytes: Buffer): string => createHash("sha256").update(bytes).digest("hex");
@@ -124,10 +127,12 @@ export function checkVenture(dir: string): Omit<TimelineReport, "ventures"> {
     }
     errors.push(...chainErrors(id, "provenance", log));
   }
-  for (const journal of ["judge", "runs"] as const) {
+  for (const journal of ["judge", "runs", "sources"] as const) {
     const path = journalFile(dir, journal);
     if (path) errors.push(...chainErrors(id, journal, path));
   }
+  const sourcesFile = journalFile(dir, "sources");
+  const sources = sourcesFile ? (textOf(sourcesFile) ?? "").split("\n").filter((l) => l.trim()).length : 0;
   const seen = new Map<number, string>();
   const files: [string, string][] = [];
   for (const journal of JOURNALS) {
@@ -148,7 +153,7 @@ export function checkVenture(dir: string): Omit<TimelineReport, "ventures"> {
       else seen.set(line.seq, where);
     }
   }
-  return { errors, warnings, lines, explained, baseline };
+  return { errors, warnings, lines, explained, baseline, sources };
 }
 
 /** Every venture under `dir`, including `dir` itself when it is one. */
@@ -162,11 +167,12 @@ export function checkTree(dir: string): TimelineReport {
     lines: all.reduce((n, r) => n + r.lines, 0),
     explained: all.reduce((n, r) => n + r.explained, 0),
     baseline: all.reduce((n, r) => n + r.baseline, 0),
+    sources: all.reduce((n, r) => n + r.sources, 0),
   };
 }
 
 export function reportText(r: TimelineReport): string {
-  const head = `timeline: ${r.ventures} ventures, ${r.lines} provenance lines, ${r.explained} records explained by the log, ${r.baseline} baseline`;
+  const head = `timeline: ${r.ventures} ventures, ${r.lines} provenance lines, ${r.explained} records explained by the log, ${r.baseline} baseline, ${r.sources} source events`;
   return r.errors.length ? `${head}; ${r.errors.length} errors` : `${head}; chains hold`;
 }
 

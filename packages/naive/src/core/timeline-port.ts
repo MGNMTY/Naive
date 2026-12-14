@@ -10,6 +10,10 @@
 // experiment log, so an append names the journal and the ledger (`{ journal, name }`). Its counter moves before its
 // line is written, so a crash leaves a gap and never a number the counter has not passed, and the repair never has
 // to find every ledger. The definitions ledger is not built, so `definitions` names no file.
+//
+// `sources` is one file, `.naive/sources.jsonl`: one line per raw-source event, written by the timeline event
+// journal (`platform/graph/event-journal.ts`) before any record is folded from it, so a source event and the
+// record writes projected from it take their numbers from the same counter under the same lock.
 
 import { createHash } from "node:crypto";
 import { Data, Effect } from "effect";
@@ -20,7 +24,7 @@ import { registerTimelineAppend } from "./timeline-registry.ts";
 import { ventureFile } from "./venture-paths.ts";
 
 /** The journals the counter numbers, in rank order. */
-export const JOURNALS = ["provenance", "workspace", "runs", "judge", "detection", "experiments", "definitions"] as const;
+export const JOURNALS = ["provenance", "workspace", "runs", "judge", "detection", "experiments", "sources", "definitions"] as const;
 export type JournalId = (typeof JOURNALS)[number];
 /** The journals kept as one file per ledger. */
 export const LEDGERS = ["detection", "experiments"] as const;
@@ -63,6 +67,7 @@ const FILE: Partial<Record<JournalId, string>> = {
   provenance: "provenance.jsonl",
   runs: ".naive/workflow-runs.jsonl",
   judge: ".naive/judge-answers.jsonl",
+  sources: ".naive/sources.jsonl",
 };
 
 /** A detector id, as detector-trial.schema.json has it. */
