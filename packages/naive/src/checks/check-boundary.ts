@@ -31,9 +31,22 @@ type Read = IoError | NotFound | ParseError;
 /** Folders of the apps that depend on Naive; none of them is in this repository. */
 export const APP_FOLDERS = ["platform", "console"];
 // repos/ is vendored reference source (AGENTS.md, Vendored repositories), never imported by Naive; dist/ is the compiled copy (EE-159).
-// packages/apqc-scaffold is a separate workspace package. Its record routes use the prefix platform/, which is a route, not Mentura's platform module.
-const SKIP = /^(\.git|node_modules|\.next|_pagefind|out|generated|preserved|repos|dist|apqc-scaffold)$/;
+const SKIP = /^(\.git|node_modules|\.next|_pagefind|out|generated|preserved|repos|dist)$/;
 const CODE = /\.(mjs|cjs|js|jsx|ts|tsx|mts|cts)$/;
+/** Literals that name a record by its logical id (`<owner>/<slug>`), not an app's module, each with the file that holds
+ *  it. The APQC scaffold names the platform's decisions record by that id; renaming it changes the scaffold's data, so it
+ *  waits for the fold that moves the scaffold into packages/naive/src. An id is kept here as owner and slug, because the
+ *  joined literal is what this check refuses. The list may only shrink: an entry whose file no longer holds the literal
+ *  fails, so it is removed in the change that removes the literal. */
+const SCAFFOLD_ASSESS = "packages/apqc-scaffold/engine/functions/01-develop-vision-and-strategy/01-define-the-business-concept-and-long-term-vision/01-assess-the-external-environment";
+const PLATFORM_DECISIONS = { owner: "platform", slug: "decisions" } as const;
+export const RECORD_LITERALS: Readonly<Record<string, readonly { readonly owner: string; readonly slug: string }[]>> = {
+  "packages/apqc-scaffold/engine/effect/one-one-one.ts": [PLATFORM_DECISIONS],
+  [`${SCAFFOLD_ASSESS}/03-identify-potential-product-or-service-alternatives.ts`]: [PLATFORM_DECISIONS],
+  [`${SCAFFOLD_ASSESS}/09-analyze-demographics.ts`]: [PLATFORM_DECISIONS],
+  [`${SCAFFOLD_ASSESS}/pointers.ts`]: [PLATFORM_DECISIONS],
+};
+const recordLiteral = (rel: string, literal: string): boolean => RECORD_LITERALS[rel]?.some((r) => `${r.owner}/${r.slug}` === literal) ?? false;
 
 // Comments dropped, line by line: a line that starts a comment (//, /* or a block comment's *), and a
 // trailing comment after whitespace. A URL in a string keeps its // because a colon comes before it.
@@ -62,6 +75,7 @@ export const checkBoundary = Effect.fn("checkBoundary")(function* (root: string)
   const fs = yield* VentureFs;
   const errors: string[] = [];
   let files = 0;
+  const used = new Set<string>();
   for (const f of yield* codeUnder(root)) {
     files++;
     const rel = relative(root, f);
@@ -69,6 +83,7 @@ export const checkBoundary = Effect.fn("checkBoundary")(function* (root: string)
     for (const m of src.matchAll(LITERAL)) {
       const at = resolve(dirname(f), m[2]);
       const own = m[2].startsWith(".") && !relative(root, at).startsWith("..") && (yield* fs.exists(at));
+      if (recordLiteral(rel, m[2])) { used.add(`${rel}\0${m[2]}`); continue; }
       if (!own) errors.push(`${rel} names ${m[2]}: Naive never names an app's module; take it by configuration`);
     }
     for (const m of src.matchAll(SPEC)) {
@@ -77,6 +92,10 @@ export const checkBoundary = Effect.fn("checkBoundary")(function* (root: string)
       const out = relative(root, resolve(dirname(f), spec));
       if (out.startsWith("..")) errors.push(`${rel} imports ${spec}, outside the repository: Naive never imports an app's code`);
     }
+  }
+
+  for (const [rel, ids] of Object.entries(RECORD_LITERALS)) for (const { owner, slug } of ids) {
+    if (!used.has(`${rel}\0${owner}/${slug}`)) errors.push(`${rel}: RECORD_LITERALS lists the record ${owner}/${slug}, which the file no longer names; remove the entry (the list may only shrink)`);
   }
 
   // 2. Connectors in the registry.

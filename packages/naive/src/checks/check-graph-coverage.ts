@@ -9,6 +9,12 @@
 //   - every field of a record schema (packages/naive/src/records/*.schema.json) named status, state, stage, lifecycle,
 //     phase, outcome, verdict, resolution or firmness, or ending in `_` and one of them (pipeline_stage), that holds an
 //     enum, keyed `schema:<file>#<field path>`;
+//   - the APQC scaffold (packages/apqc-scaffold), whose record schemas are TypeScript and not JSON Schema files, until
+//     the fold moves it into packages/naive/src (scaffoldStatusFields): each stored record's cells, keyed
+//     `scaffold:<stored record>#cells`, each status-like enum inside a record's values, keyed
+//     `scaffold:<stored record>#<path>`, each baseline, keyed `scaffold:baseline/<process>`, and each process's inputs,
+//     keyed `scaffold:inputs/<process>`. A copy with no scaffold (the installed package) reads none of them and does not
+//     count their listed keys as stale;
 //   - the venture graph's kinds (KINDS in ../engine/kinds/index.ts);
 //   - graph-coverage.json beside this file: `covered`, each key with the kind that covers it, and `exceptions`, each
 //     key with a reason that starts with its class (not-built, event, payload, reference, grade, classification).
@@ -23,6 +29,7 @@
 // --report prints the exceptions by class. Findings exit 1; a file that cannot be read exits 2.
 
 import { join } from "node:path";
+import { pathToFileURL } from "node:url";
 import { Effect } from "effect";
 import { CannotRun } from "../core/effect/errors.ts";
 import { readJson, VentureFs } from "../core/effect/fs.ts";
@@ -68,6 +75,57 @@ export function statusFields(file: string, schema: unknown): Found[] {
   return out;
 }
 
+/** Where the APQC scaffold keeps what has a state: its stored record schemas, its baseline definitions and the inputs
+ *  of each process. Read from its own modules, because its schemas are TypeScript. */
+const SCAFFOLD = "packages/apqc-scaffold/engine";
+export const SCAFFOLD_MODULES = {
+  records: `${SCAFFOLD}/functions/01-develop-vision-and-strategy/01-define-the-business-concept-and-long-term-vision/records/index.ts`,
+  baselines: `${SCAFFOLD}/baselines/baseline-1-1-1.ts`,
+  inputs: `${SCAFFOLD}/effect/inputs.ts`,
+} as const;
+/** The prefix of every key the scaffold adds. */
+export const SCAFFOLD_KEY = "scaffold:";
+
+/** Every stateful thing in the APQC scaffold, read from its exports: `stored` (the stored record schemas), `baselines`
+ *  (the baseline definitions) and `PROCESS_INPUTS` (each process's inputs). Every stored record holds cells, each
+ *  unwritten or written with its writer's review draft or approved. A value type is walked as statusFields walks a JSON
+ *  Schema: a property or object field with a status-like name that holds an enum is a key, and a list adds `[]`. Pure. */
+export function scaffoldStatusFields(stored: unknown, baselines: unknown, inputs: unknown): Found[] {
+  const out: Found[] = [];
+  const named = (path: string): string => path.split(".").pop()?.replace(/\[\]$/, "") ?? "";
+  const walk = (id: string, type: unknown, path: string): void => {
+    if (!isObject(type)) return;
+    if (type["kind"] === "enum" && Array.isArray(type["values"]) && STATUS_NAME.test(named(path))) out.push({ key: `${SCAFFOLD_KEY}${id}#${path}`, values: type["values"].map(String) });
+    if (type["kind"] === "list") walk(id, type["of"], path.endsWith("[]") ? path : `${path}[]`);
+    if (type["kind"] === "object" && isObject(type["fields"])) for (const [k, v] of Object.entries(type["fields"])) walk(id, v, `${path}.${k}`);
+  };
+  const props = (id: string, properties: unknown, at: string): void => {
+    if (isObject(properties)) for (const [name, p] of Object.entries(properties)) if (isObject(p)) walk(id, p["type"], `${at}${name}`);
+  };
+  for (const st of Array.isArray(stored) ? stored : []) {
+    if (!isObject(st) || typeof st["id"] !== "string") continue;
+    out.push({ key: `${SCAFFOLD_KEY}${st["id"]}#cells`, values: [] });
+    props(st["id"], st["properties"], "");
+    const entry = st["entrySpec"];
+    if (isObject(entry) && typeof entry["name"] === "string") props(st["id"], entry["properties"], `${entry["name"]}.`);
+  }
+  for (const b of Array.isArray(baselines) ? baselines : []) if (isObject(b) && typeof b["process"] === "string") out.push({ key: `${SCAFFOLD_KEY}baseline/${b["process"]}`, values: [] });
+  if (isObject(inputs)) for (const process of Object.keys(inputs)) out.push({ key: `${SCAFFOLD_KEY}inputs/${process}`, values: [] });
+  return out;
+}
+
+/** The scaffold's keys, or null when this copy has no scaffold. */
+const scaffoldKeys = Effect.gen(function* () {
+  const fs = yield* VentureFs;
+  if (!(yield* fs.exists(join(root, SCAFFOLD_MODULES.records)))) return null;
+  const load = (path: string) => Effect.tryPromise({
+    try: (): Promise<Record<string, unknown>> => import(pathToFileURL(join(root, path)).href),
+    catch: (cause) => new CannotRun({ message: `${path}: ${String(cause)}`, cause }),
+  });
+  const records = yield* load(SCAFFOLD_MODULES.records), baselines = yield* load(SCAFFOLD_MODULES.baselines), inputs = yield* load(SCAFFOLD_MODULES.inputs);
+  return scaffoldStatusFields(records["stored"], baselines["baselines"], inputs["PROCESS_INPUTS"]).map((x) => x.key);
+});
+
 /** Every finding, pure, so the test can break each rule on a copy. */
 export function coverageErrors(found: readonly string[], kinds: readonly string[], coverage: Coverage): string[] {
   const out: string[] = [];
@@ -98,8 +156,12 @@ export const foundKeys = Effect.gen(function* () {
 });
 
 export const checkGraphCoverage = Effect.gen(function* () {
-  const coverage = (yield* readJson(join(root, COVERAGE)).pipe(Effect.mapError((e) => new CannotRun({ message: `${COVERAGE}: ${describe(e)}`, cause: e })))) as Coverage;
-  const found = yield* foundKeys;
+  const listed = (yield* readJson(join(root, COVERAGE)).pipe(Effect.mapError((e) => new CannotRun({ message: `${COVERAGE}: ${describe(e)}`, cause: e })))) as Coverage;
+  const scaffold = yield* scaffoldKeys;
+  // A copy with no scaffold cannot tell its listed keys from stale ones, so it leaves them out.
+  const mine = (o: Readonly<Record<string, string>>) => Object.fromEntries(Object.entries(o).filter(([k]) => scaffold !== null || !k.startsWith(SCAFFOLD_KEY)));
+  const coverage: Coverage = { ...listed, covered: mine(listed.covered), exceptions: mine(listed.exceptions) };
+  const found = [...(yield* foundKeys), ...(scaffold ?? [])];
   const kinds = KINDS.map((k) => k.id as string);
   return { found, kinds, coverage, errors: coverageErrors(found, kinds, coverage) };
 });

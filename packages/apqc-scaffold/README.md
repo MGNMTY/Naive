@@ -35,6 +35,15 @@ From the repository root, after `npm install`:
 
 These scripts are the package's own checks. They are not steps of `node test.ts`, so a pull request that does not touch this folder does not run them.
 
+Naive's own repository checks read this folder too, as they read `packages/naive`:
+
+- `node packages/naive/src/checks/check-types.ts` type-checks it with both root configs. The compiler gate, `engine/tools/compile_gate.ts`, is the one file allowed an `@ts-expect-error`, listed in `MAY_SUPPRESS` there.
+- ESLint holds it to `no-explicit-any`. The checker reads JSON records through the loose shapes at the top of `engine/tools/check.ts`.
+- `scripts/layers.json` puts `engine/` and `venture/` in layer B, and `scripts/stack-layers.json` puts them in the business layer.
+- `check-boundary.ts` reads it. Four files name the record `platform/decisions` by its logical id, listed in `RECORD_LITERALS` there.
+- `check-effect-foundation.ts` counts it, with today's counts as its baseline in `effect-foundation.json`.
+- `check-graph-coverage.ts` reads its stored records, its baseline and its process inputs, keyed `scaffold:`, each listed in `graph-coverage.json` with the reason it is not a node kind yet.
+
 ## How it connects
 
 - Called by: nothing in `packages/naive`. This scaffold does not change that package's behavior.

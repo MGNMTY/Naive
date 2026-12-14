@@ -28,6 +28,7 @@ Up: [apqc-scaffold](../README.md)
 - `npm run prove-runtime -w @naive/engine` prints `RUNTIME PASS`.
 - `npm run ready-set -w @naive/engine` prints `READY-SET PASS`.
 - `npm run typecheck -w @naive/engine` is `tsc -p tsconfig.json`.
+- Naive's own checks read this package too: the type gate, ESLint, the layer, stack and boundary rules, the Effect foundation baseline and graph coverage. See [apqc-scaffold](../README.md).
 
 ## How it connects
 

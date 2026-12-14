@@ -98,7 +98,7 @@ check("start input missing: the Layer fails with NotReady, so the process cannot
 check("loading.ts lists 1.1.1's start inputs as offering and ICP, and the other inputs as seal", r1.html.includes("Inputs missing") && r1.html.includes("3.1/icp (needed to start; from 3.1.1.2)") && r1.html.includes("3.2/offering (needed to start; from 3.2.1.1)") && PROCESS_INPUTS["1.1.1"]!.inputs.length === 9, PROCESS_INPUTS["1.1.1"]!.inputs.length + " inputs")
 
 // 7. decision 21: no gate fails silently. Each refusal is a typed error carrying a complete Refusal, traced with the next action.
-const errOf = (e: Exit.Exit<unknown, unknown>): any => (Exit.isFailure(e) ? Cause.squash(e.cause) : null)
+const errOf = (e: Exit.Exit<unknown, unknown>): { readonly refusal?: Refusal } | null => (Exit.isFailure(e) ? (Cause.squash(e.cause) as { readonly refusal?: Refusal }) : null)
 const pw = errOf(await tryWrite({ process: "1.1.1.9", path: T, kind: "trend-relationship", part: "relevance", value: "x", at }))?.refusal
 check("proxy refusal explains itself: what, rule, process, next actions", pw?.gate === "proxy" && pw?.rule === "C24" && pw?.process === "1.1.1.9" && pw?.refused.includes(T) && pw?.next.join() === "escalate", JSON.stringify(pw))
 const nr = errOf(noRun)?.refusal

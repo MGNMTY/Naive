@@ -65,6 +65,29 @@ import { TREND_CATEGORIES } from "../functions/01-develop-vision-and-strategy/01
 import type { PropertySpec, Role } from "../model.ts"
 import type { RecordSchema, ElementDecl, PointerRecord, Read, Undefined, StoredSchema, ScopeOrUndefined } from "../model.ts"
 import type { Classified } from "../scope-classification.ts"
+import type { BaselineDefinition } from "../baselines/baseline-1-1-1.ts"
+import type { Completeness, InstanceLike, PinManifest, evaluateBaseline as EvaluateBaseline, includedCatalogIds as IncludedCatalogIds } from "../baselines/completeness.ts"
+import type { ReportSkill } from "../report-skills/competitor-landscape.ts"
+import type { REFUSALS as Refusals, Refusal as RefusalSchema } from "../effect/refusal.ts"
+
+// The shapes the checker reads out of JSON files. They name the fields it looks at, not what a file holds:
+// every field is optional, and the checker tests each one before it relies on it.
+type CellJson = { readonly state?: string; readonly value?: unknown; readonly writer?: string; readonly at: string; readonly by?: string }
+type CellsJson = Readonly<Record<string, CellJson | undefined>>
+type KeyCellJson = { readonly state?: string; readonly value: string }   // a written key cell holds a string (C4)
+type RecordJson = {
+  [field: string]: unknown
+  kind?: string; scope?: string; record?: string; path?: string; version?: unknown; previous_sha256?: unknown
+  key?: Readonly<Record<string, KeyCellJson | undefined>>; properties?: CellsJson; review?: CellsJson; relationships?: CellsJson[]
+  tenant?: unknown; process?: string; baseline?: number | null; state?: string; pins?: Readonly<Record<string, Readonly<Record<string, unknown>> | undefined>>
+}
+type InstanceJson = RecordJson & { record: string; path: string }   // a record file, with the fields the checker derives
+type ManifestEntry = { readonly f: string; readonly label: string; readonly m: RecordJson }
+type VersionsLockJson = Readonly<Record<string, Readonly<Record<string, { readonly latest?: unknown; readonly tip_sha256?: unknown } | undefined>> | undefined>>
+type PinnedJson = { readonly judged_against_company_version?: unknown } | null | undefined
+type IdJson = { readonly id?: unknown } | null | undefined
+type TypeJson = { readonly kind?: string; readonly values?: readonly string[]; readonly of?: TypeJson; readonly fields?: Readonly<Record<string, TypeJson | undefined>> }
+type PackageJson = { readonly name?: unknown; readonly private?: unknown; readonly exports?: Readonly<Record<string, unknown>>; readonly [section: string]: unknown }
 
 const root = resolve(import.meta.dirname, "..")
 const L3DIR = join(root, "functions/01-develop-vision-and-strategy/01-define-the-business-concept-and-long-term-vision/01-assess-the-external-environment")
@@ -292,21 +315,21 @@ const labelOf = (f: string) => f.slice(scaffoldRoot.length + 1)
 const LOCK = join(catalogRoot, "versions.lock.json")
 const baseOf = (f: string) => f.split("/").pop()!
 const isSealedLock = (f: string) => baseOf(f) === "sealed.lock.json"          // reserved name: one per L2 folder
-const jsonOf = new Map<string, any>()                                          // every JSON file, parsed once; the record states its own kind (answer R3)
+const jsonOf = new Map<string, RecordJson>()                                          // every JSON file, parsed once; the record states its own kind (answer R3)
 const isRecordJson = (f: string) => f.endsWith(".json") && !isPublic(f) && !isRootPackageFile(f)
 for (const f of treeFiles.filter(isRecordJson)) { try { jsonOf.set(f, JSON.parse(readFileSync(f, "utf8"))) } catch { /* reported by C4 */ } }
 // decision 17: template.ts replaces _empty.json. Each template is run; the record it builds is checked like any empty instance (C28).
-const templateBuilt = new Map<string, any>()
+const templateBuilt = new Map<string, RecordJson>()
 for (const f of treeFiles.filter((x) => baseOf(x) === "template.ts")) {
   try {
     const t = ((await import(pathToFileURL(f).href)) as { default: { kind: string; build: Effect.Effect<unknown, unknown> } }).default
     const ex = await Effect.runPromiseExit(t.build)
-    if (Exit.isSuccess(ex)) { templateBuilt.set(f, ex.value); jsonOf.set(f, ex.value) }
+    if (Exit.isSuccess(ex)) { templateBuilt.set(f, ex.value as RecordJson); jsonOf.set(f, ex.value as RecordJson) }
     else fail("C28", labelOf(f) + ": the template does not build a record that decodes with the Schema of kind " + t.kind)
   } catch (e) { fail("C28", labelOf(f) + ": the template does not load: " + String(e).split("\n")[0]!.slice(0, 200)) }
 }
 const readText = (f: string): string => (templateBuilt.has(f) ? JSON.stringify(templateBuilt.get(f)) : readFileSync(f, "utf8"))
-const recOf = (d: any) => String(d?.kind ?? "") + "." + String(d?.scope ?? "")   // the stored record id of a file: its kind in its scope
+const recOf = (d: RecordJson | undefined) => String(d?.kind ?? "") + "." + String(d?.scope ?? "")   // the stored record id of a file: its kind in its scope
 const isManifestFile = (f: string) => !isSealedLock(f) && jsonOf.get(f)?.kind === "baseline"   // found by kind, not by folder
 const files = treeFiles.filter((f) => (isRecordJson(f) || templateBuilt.has(f)) && f !== LOCK && !isSealedLock(f) && !isManifestFile(f)).sort()   // baseline pin manifests are checked by C17/C18
 // an instance is "empty" when a template.ts built it, or it is a single-instance tenant record file that is all unwritten
@@ -319,13 +342,13 @@ const isEmptyFile = (f: string) => {
 }
 const isoOk = (t: unknown) => typeof t === "string" && !Number.isNaN(Date.parse(t)) && /^\d{4}-\d{2}-\d{2}T/.test(t)
 const catalogIds = new Map<string, Set<string>>()   // catalog stored id -> written ids
-const parsed: { f: string; label: string; inst: any }[] = []
+const parsed: { f: string; label: string; inst: InstanceJson }[] = []
 for (const f of files) {
   instances++
   const label = labelOf(f)
   const text = readText(f)
   if (/UNDEFINED/.test(text)) fail("C4", label + ": contains the word UNDEFINED")
-  let inst: any
+  let inst: InstanceJson
   try { inst = JSON.parse(text) } catch { fail("C4", label + ": not JSON"); continue }
   const hasUndefKey = (x: unknown): boolean => typeof x === "object" && x !== null && (("undefined" in (x as object)) || Object.values(x).some(hasUndefKey))
   if (hasUndefKey(inst)) fail("C4", label + ": contains an undefined marker object")
@@ -349,7 +372,7 @@ for (const { f, label, inst } of parsed) {
   for (const k of keyNames) if (!haveKey.includes(k)) fail("C6", label + ": key part " + k + " is missing")
   for (const k of haveKey) if (!keyNames.includes(k)) fail("C6", label + ": key part " + k + " does not belong to a " + s.scope + " record")
   for (const k of haveKey) {
-    const c = inst.key[k]
+    const c = inst.key![k]
     if (c?.state === "unwritten") { if (Object.keys(c).length !== 1) fail("C4", label + ": unwritten key " + k + " carries more than state") }
     else if (c?.state === "written") { if (typeof c.value !== "string" || c.value.length === 0) fail("C4", label + ": key " + k + " must be a non-empty string") }
     else fail("C4", label + ": key " + k + " must be unwritten or written")
@@ -396,7 +419,7 @@ for (const { f, label, inst } of parsed) {
     const en = s.entrySpec
     if (!Array.isArray(inst.relationships)) fail("C12", label + ": " + en.name + " is missing (an empty list when nothing is tracked)")
     const seen = new Set<string>()
-    const ents: any[] = Array.isArray(inst.relationships) ? inst.relationships : []
+    const ents: CellsJson[] = Array.isArray(inst.relationships) ? inst.relationships : []
     for (let i = 0; i < ents.length; i++) {
       const ent = ents[i]
       const at = label + "#" + en.name + "[" + i + "]"
@@ -406,7 +429,7 @@ for (const { f, label, inst } of parsed) {
       // the role picks the writer of every cell in the entry, so it must be written
       const rc = ent[en.roleField]
       let role: Role | null = null
-      if (rc?.state === "written" && (en.roles as readonly string[]).includes(rc.value)) role = rc.value as Role
+      if (rc?.state === "written" && (en.roles as readonly string[]).includes(rc.value as string)) role = rc.value as Role
       else fail("C12", at + "." + en.roleField + ": an entry needs a written role (" + en.roles.join(" | ") + ")")
       // key (product, company): against must be written, and unique within the record
       const ac = ent["against"]
@@ -429,7 +452,7 @@ for (const { f, label, inst } of parsed) {
     }
   } else if (inst.relationships !== undefined) fail("C12", label + ": has entries, but its record has none")
   const writersOfRecord = new Set([...(Object.values(s.properties).flatMap((p) => writersOf(p.writer)) as string[]), ...entryWriters])
-  for (const [w, r] of Object.entries(inst.review ?? {}) as [string, any][]) {
+  for (const [w, r] of Object.entries(inst.review ?? {}) as [string, CellJson][]) {
     if (!writersOfRecord.has(w)) fail("C4", label + ": review entry for " + w + ", which writes nothing in this record")
     if (!latest.has(w)) fail("C4", label + ": review entry for " + w + " but it has written nothing")
     if (r.state === "approved") {
@@ -455,7 +478,7 @@ for (const f of files) {
 }
 // a keyed instance with a written entity id is named by that entity slug
 for (const f of files) {
-  let d: any; try { d = JSON.parse(readText(f)) } catch { continue }
+  let d: RecordJson; try { d = JSON.parse(readText(f)) } catch { continue }
   const stK = storedByInst.get(recOf(d))
   const pf = d.scope === "tenant" ? (stK?.key.kind === "tenant" ? stK.key.fields[1] : undefined) : "id"
   const idKey = pf === undefined ? undefined : d.key?.[pf]
@@ -489,7 +512,7 @@ const skillsDir = join(root, "report-skills")
 const skillFiles = existsSync(skillsDir) ? readdirSync(skillsDir).filter((f) => f.endsWith(".ts")).sort() : []
 let skillReads = 0
 for (const sf of skillFiles) {
-  const mod = (await import(pathToFileURL(join(skillsDir, sf)).href)) as { reportSkill?: any }
+  const mod = (await import(pathToFileURL(join(skillsDir, sf)).href)) as { reportSkill?: ReportSkill }
   const sk = mod.reportSkill
   if (!sk) { fail("C9", sf + ": does not export reportSkill"); continue }
   if (sk.approvedOnly !== true) fail("C9", sf + ": approvedOnly must be true")
@@ -510,12 +533,12 @@ console.log("report skills " + skillFiles.length + ", reads checked " + skillRea
 
 // ---- C10 baselines: standard reports read only records in their baseline; every essential record exists as a stored record schema
 const baseDir = join(root, "baselines")
-const { baselines } = (await import(pathToFileURL(join(baseDir, "baseline-1-1-1.ts")).href)) as { baselines: readonly any[] }
-const { evaluateBaseline, includedCatalogIds } = (await import(pathToFileURL(join(baseDir, "completeness.ts")).href)) as { evaluateBaseline: (b: any, i: any[], m?: any) => any; includedCatalogIds: (i: any[]) => Record<string, Set<string>> }
-const skills = new Map<string, any>()
-for (const sf of skillFiles) { const m = (await import(pathToFileURL(join(skillsDir, sf)).href)) as { reportSkill?: any }; if (m.reportSkill) skills.set(m.reportSkill.id, m.reportSkill) }
+const { baselines } = (await import(pathToFileURL(join(baseDir, "baseline-1-1-1.ts")).href)) as { baselines: readonly BaselineDefinition[] }
+const { evaluateBaseline, includedCatalogIds } = (await import(pathToFileURL(join(baseDir, "completeness.ts")).href)) as { evaluateBaseline: typeof EvaluateBaseline; includedCatalogIds: typeof IncludedCatalogIds }
+const skills = new Map<string, ReportSkill>()
+for (const sf of skillFiles) { const m = (await import(pathToFileURL(join(skillsDir, sf)).href)) as { reportSkill?: ReportSkill }; if (m.reportSkill) skills.set(m.reportSkill.id, m.reportSkill) }
 for (const b of baselines) {
-  const inBaseline = new Set<string>(b.essential.map((e: any) => e.record))   // undecided records are not in the baseline until decided
+  const inBaseline = new Set<string>(b.essential.map((e) => e.record))   // undecided records are not in the baseline until decided
   for (const e of b.essential) if (!stored.some((x) => x.id === e.record)) fail("C10", "baseline " + b.process + ": essential record " + e.record + " has no stored record schema")
   if (b.standardReports.length < 1 || b.standardReports.length > 2) fail("C10", "baseline " + b.process + ": a baseline has one or two standard reports")
   for (const id of b.standardReports) {
@@ -559,7 +582,7 @@ for (const f of ventureFiles) {
     if (!name.endsWith(".json") || !(name in VENTURE_ROOT_FILES)) { fail("C25", label + ": only README.md and the reserved record files (" + Object.keys(VENTURE_ROOT_FILES).join(", ") + ") may sit at the venture root"); continue }
     const d = jsonOf.get(f); placed++
     if (d?.kind !== VENTURE_ROOT_FILES[name]) fail("C25", label + ": the reserved file " + name + " holds kind " + VENTURE_ROOT_FILES[name] + ", not " + JSON.stringify(d?.kind))
-    else if (ownerOfKind(recOf(d)) !== VENTURE) fail("C25", label + ": kind " + d.kind + " is not owned by the venture")
+    else if (ownerOfKind(recOf(d)) !== VENTURE) fail("C25", label + ": kind " + d!.kind + " is not owned by the venture")
     continue
   }
   if (segs[0] === PUBLIC_FOLDER) continue           // C34
@@ -589,7 +612,7 @@ for (const e of children) for (const w of e.writes) if (versionedLogical.has(w.r
 
 // ---- C14 catalog versions are append-only: v1..vN consecutive, hash chain intact, lock anchors the tip (every versioned entity type)
 const sha256 = (f: string) => createHash("sha256").update(readFileSync(f)).digest("hex")
-let lock: any = null
+let lock: VersionsLockJson | null = null
 if (!existsSync(LOCK)) fail("C14", "engine/catalog/versions.lock.json is missing")
 else { try { lock = JSON.parse(readFileSync(LOCK, "utf8")) } catch { fail("C14", "engine/catalog/versions.lock.json is not JSON") } }
 const versionsByRecord = new Map<string, Map<string, Map<number, string>>>()   // stored catalog record -> entity id -> version -> file
@@ -614,7 +637,7 @@ for (const vc of VERSIONED_CATALOG) {
     count += ns.length
     ns.forEach((n, i) => { if (n !== i + 1) fail("C14", "engine/catalog/" + vc.dir + "/" + id + ": versions must be v1..vN with no gaps, found v" + ns.join(", v")) })
     for (const n of ns) {
-      let d: any; try { d = JSON.parse(readFileSync(vs.get(n)!, "utf8")) } catch { continue }
+      let d: RecordJson; try { d = JSON.parse(readFileSync(vs.get(n)!, "utf8")) } catch { continue }
       if (recOf(d) !== vc.record) fail("C14", labelOf(vs.get(n)!) + ": not a " + vc.record + " record")
       if (d.version !== n) fail("C14", labelOf(vs.get(n)!) + ": version field " + JSON.stringify(d.version) + " is not " + n)
       if (n === 1) { if (d.previous_sha256 !== null) fail("C14", labelOf(vs.get(n)!) + ": v1 has previous_sha256 null") }
@@ -622,7 +645,7 @@ for (const vc of VERSIONED_CATALOG) {
         const want = sha256(vs.get(n - 1)!)
         if (d.previous_sha256 !== want) fail("C14", "engine/catalog/" + vc.dir + "/" + id + "/v" + (n - 1) + ".json was changed after v" + n + " sealed it (hash chain broken), or the chain was rewritten")
       }
-      for (const [pn, c] of Object.entries(d.properties ?? {}) as [string, any][]) if (c?.state === "written" && c.writer !== CATALOG_WRITER) fail("C13", labelOf(vs.get(n)!) + "#" + pn + ": written by " + c.writer + ", not " + CATALOG_WRITER)
+      for (const [pn, c] of Object.entries(d.properties ?? {}) as [string, CellJson | undefined][]) if (c?.state === "written" && c.writer !== CATALOG_WRITER) fail("C13", labelOf(vs.get(n)!) + "#" + pn + ": written by " + c.writer + ", not " + CATALOG_WRITER)
     }
     const l = lock?.[vc.dir]?.[id]
     if (!l) { fail("C14", "engine/catalog/versions.lock.json has no " + vc.dir + " entry for " + id); continue }
@@ -648,18 +671,18 @@ for (const { f, label, inst } of parsed) {
   if (inst.record !== "company-relationship.tenant" || !Array.isArray(inst.relationships)) continue
   const cid = inst.key?.companyId?.state === "written" ? inst.key.companyId.value : null
   const checkPin = pinChecker("company.catalog", "company", cid)
-  inst.relationships.forEach((ent: any, i: number) => {
+  inst.relationships.forEach((ent: CellsJson | undefined, i: number) => {
     const at = label + "#relationships[][" + i + "]"
     const cv = ent?.company_version_at_entry
     if (cv?.state === "written") checkPin(cv.value, at + ".company_version_at_entry")
     else fail("C15", at + ".company_version_at_entry: an entry records the company version current when it was created")
     const am = ent?.["anticipated_moves[]"]
-    if (am?.state === "written" && Array.isArray(am.value)) am.value.forEach((c: any, j: number) => {
+    if (am?.state === "written" && Array.isArray(am.value)) am.value.forEach((c: PinnedJson, j: number) => {
       if (c?.judged_against_company_version === undefined) fail("C15", at + ".anticipated_moves[][" + j + "]: an anticipated move pins the company version it was judged against")
       else checkPin(c.judged_against_company_version, at + ".anticipated_moves[][" + j + "].judged_against_company_version")
     })
     const cl = ent?.["claims[]"]
-    if (cl?.state === "written" && Array.isArray(cl.value)) cl.value.forEach((c: any, j: number) => {
+    if (cl?.state === "written" && Array.isArray(cl.value)) cl.value.forEach((c: PinnedJson, j: number) => {
       if (c?.judged_against_company_version === undefined) fail("C15", at + ".claims[][" + j + "]: a claim pins the company version it was judged against")
       else checkPin(c.judged_against_company_version, at + ".claims[][" + j + "].judged_against_company_version")
     })
@@ -682,7 +705,7 @@ for (const [rec, field, ptr, cat, kind] of [
     const st = storedByInst.get(rec)!
     let category: string | null = null
     if (eid !== null && pv?.state === "written" && Number.isInteger(pv.value)) {
-      const vf = versionsFor(cat, eid).get(pv.value)
+      const vf = versionsFor(cat, eid).get(pv.value as number)
       if (vf) { try { const c = JSON.parse(readFileSync(vf, "utf8")).properties?.category; if (c?.state === "written") category = c.value } catch {} }
     }
     for (const [n, spec] of Object.entries(st.properties)) {
@@ -700,14 +723,14 @@ for (const { f, label, inst } of parsed) {
   if (inst.record !== "venture-profile.tenant" || isEmptyFile(f)) continue
   const c = inst.properties?.industry
   if (c?.state !== "written") continue
-  const iv = c.value
+  const iv = c.value as { readonly id?: unknown; readonly version?: unknown } | null | undefined
   pinChecker("industry.catalog", "industry", typeof iv?.id === "string" ? iv.id : null)(iv?.version, label + "#industry")
 }
 
 // ---- C16 no stored landscape record: the landscape is a derived view over the companies a tenant tracks (T03 closed)
 for (const sch of schemas) if (slugOf(sch.id) === "landscape") fail("C16", sch.id + ": landscape is a derived view, not a stored record")
 for (const f of treeFiles.filter((x) => x.endsWith(".json"))) {
-  let d: any; try { d = JSON.parse(readText(f)) } catch { continue }
+  let d: RecordJson; try { d = JSON.parse(readText(f)) } catch { continue }
   if (String(d.kind ?? "") === "landscape" || /(^|\/)landscape(\/|\.json$)/.test(labelOf(f)) || /\/landscape\.json$/.test(f)) fail("C16", labelOf(f) + ": a stored landscape record; the landscape is derived by the report skill")
 }
 
@@ -737,7 +760,7 @@ for (const pr of pointers) {
 notes.push("pointer records whose owner is not yet an L2 id (platform or UNDEFINED, outside the answers): " + pointerOutside)
 for (const p of pointers) if (typeof p.owner === "string" && /^\d+\.\d+\.\d+/.test(p.owner)) fail("C24", p.id + ": owner " + p.owner + " is a process; a record is owned by its L2 group")
 for (const [id, sk] of skills) {
-  const b = baselines.find((bb: any) => bb.standardReports.includes(id))
+  const b = baselines.find((bb) => bb.standardReports.includes(id))
   if (typeof sk.owner !== "string" || !OWNER_IDS.has(sk.owner)) fail("C24", "report skill " + id + ": owner must be an L2 id (reports stay owned by their L2 group)")
   else if (b && !String(b.process).startsWith(sk.owner + ".")) fail("C24", "report skill " + id + ": owned by " + sk.owner + " but reports baseline " + b.process)
 }
@@ -752,7 +775,7 @@ for (const [rid, sp] of Object.entries(CELL_SCALE)) {
     const name = sp.cells[n]
     if (name === undefined) { fail("C20", rid + "#" + n + ": a rated cell with no adopted scale"); continue }
     const sc: Scale = SCALES[name]
-    const t: any = p.type
+    const t = p.type as TypeJson | undefined
     const rating = t?.kind === "object" ? t.fields?.rating : undefined
     if (sc.kind === "levels") {
       if (sc.levels.length === 0 || sc.levels.some((l) => l.description.trim() === "")) fail("C20", "scale " + name + ": every level needs a one-line description")
@@ -769,7 +792,7 @@ for (const [rid, sp] of Object.entries(CELL_SCALE)) {
 const versionedRecords = new Set<string>(VERSIONED_CATALOG.map((v) => v.record))
 for (const { f, label, inst } of parsed) {
   if (isEmptyFile(f)) continue
-  const rv = Object.entries(inst.review ?? {}) as [string, any][]
+  const rv = Object.entries(inst.review ?? {}) as [string, CellJson | undefined][]
   if (versionedRecords.has(inst.record)) {
     for (const [w, r] of rv) {
       if (w !== CATALOG_WRITER) fail("C21", label + ": a catalog version is reviewed as one part, " + CATALOG_WRITER + ", not " + w)
@@ -784,52 +807,52 @@ for (const { f, label, inst } of parsed) {
 const productIdsAt = (cid: string, v: number): Set<string> | null => {
   const vf = versionsFor("company.catalog", cid).get(v)
   if (!vf) return null
-  try { const c = JSON.parse(readFileSync(vf, "utf8")).properties?.["products[]"]; return new Set(c?.state === "written" && Array.isArray(c.value) ? c.value.map((x: any) => x?.id) : []) } catch { return null }
+  try { const c = JSON.parse(readFileSync(vf, "utf8")).properties?.["products[]"]; return new Set(c?.state === "written" && Array.isArray(c.value) ? c.value.map((x: IdJson) => x?.id as string) : []) } catch { return null }
 }
 for (const [cid, vs] of versionsByRecord.get("company.catalog") ?? new Map()) for (const [n, vf] of vs) {
-  let c: any; try { c = JSON.parse(readFileSync(vf, "utf8")).properties?.["products[]"] } catch { continue }
+  let c: CellJson | undefined; try { c = JSON.parse(readFileSync(vf, "utf8")).properties?.["products[]"] } catch { continue }
   if (c?.state !== "written" || !Array.isArray(c.value)) continue
-  const ids = c.value.map((x: any) => x?.id)
+  const ids = c.value.map((x: IdJson) => x?.id)
   if (ids.some((x: unknown) => typeof x !== "string" || x === "")) fail("C22", labelOf(vf) + ": every product has a non-empty id")
   if (new Set(ids).size !== ids.length) fail("C22", labelOf(vf) + ": product ids repeat in " + cid + " v" + n)
 }
 for (const { label, inst } of parsed) {
   if (inst.record !== "company-relationship.tenant" || !Array.isArray(inst.relationships)) continue
   const cid = inst.key?.companyId?.state === "written" ? inst.key.companyId.value : null
-  inst.relationships.forEach((ent: any, i: number) => {
+  inst.relationships.forEach((ent: CellsJson | undefined, i: number) => {
     const ap = ent?.against_company_product
     if (ap?.state !== "written" || ap.value === null) return
     const v = ent?.company_version_at_entry?.value
-    const ids = cid !== null && Number.isInteger(v) ? productIdsAt(cid, v) : null
+    const ids = cid !== null && Number.isInteger(v) ? productIdsAt(cid, v as number) : null
     if (ids === null) fail("C22", label + "#relationships[][" + i + "].against_company_product: no pinned company version to look the product up in")
-    else if (!ids.has(ap.value)) fail("C22", label + "#relationships[][" + i + "].against_company_product: product " + JSON.stringify(ap.value) + " is not in " + cid + " v" + v)
+    else if (!ids.has(ap.value as string)) fail("C22", label + "#relationships[][" + i + "].against_company_product: product " + JSON.stringify(ap.value) + " is not in " + cid + " v" + v)
   })
 }
 
 // ---- C23 industry-regulation keys (answer 4): id = <industry>--<jurisdiction>, and the industry is a catalog industry
 for (const [id, vs] of versionsByRecord.get("industry-regulation.catalog") ?? new Map()) for (const [, vf] of vs) {
-  let d: any; try { d = JSON.parse(readFileSync(vf, "utf8")) } catch { continue }
+  let d: RecordJson; try { d = JSON.parse(readFileSync(vf, "utf8")) } catch { continue }
   const ind = d.properties?.industry, jur = d.properties?.jurisdiction
   if (ind?.state !== "written" || jur?.state !== "written") { fail("C23", labelOf(vf) + ": industry and jurisdiction are written; they are the key"); continue }
   if (id !== ind.value + "--" + jur.value) fail("C23", labelOf(vf) + ": id " + id + " is not " + ind.value + "--" + jur.value)
-  if (!versionsByRecord.get("industry.catalog")?.has(ind.value)) fail("C23", labelOf(vf) + ": industry " + ind.value + " is not a catalog industry")
+  if (!versionsByRecord.get("industry.catalog")?.has(ind.value as string)) fail("C23", labelOf(vf) + ": industry " + ind.value + " is not a catalog industry")
 }
 
 // completeness of each tenant's baseline, evaluated on the instances in venture/ and engine/catalog/
-const treeInstances: any[] = []
+const treeInstances: InstanceJson[] = []
 for (const f of files) { try { const d = JSON.parse(readText(f)); d.path = labelOf(f); d.record = recOf(d); treeInstances.push(d) } catch {} }
 
 // ---- C17 baseline pin manifest: every pin exists in the catalog; every essential catalog record the baseline includes is pinned
 // ---- C18 sealed baselines are immutable and append-only: consecutive v1..vN, hash chain, sealed.lock.json anchors each sealed baseline
 // ---- C19 the standard report renders from the pinned versions, never from "latest"
-const manifests: any[] = []   // { f, label, m }
-const sealedLocks = new Map<string, any>()   // L2 folder -> its sealed.lock.json (reserved name, one per L2 folder)
+const manifests: ManifestEntry[] = []   // { f, label, m }
+const sealedLocks = new Map<string, RecordJson>()   // L2 folder -> its sealed.lock.json (reserved name, one per L2 folder)
 for (const f of treeFiles.filter(isSealedLock)) { const d = jsonOf.get(f); if (d === undefined) fail("C18", labelOf(f) + ": not JSON"); else sealedLocks.set(f.slice(0, f.lastIndexOf("/")), d) }
-for (const f of treeFiles.filter(isManifestFile).sort()) manifests.push({ f, label: labelOf(f), m: jsonOf.get(f) })
+for (const f of treeFiles.filter(isManifestFile).sort()) manifests.push({ f, label: labelOf(f), m: jsonOf.get(f)! })
 const l2DirOf = (f: string): string | null => { const rel = f.slice(ventureRoot.length + 1).split("/"); return rel.length >= 5 ? join(ventureRoot, rel[0]!, rel[1]!, rel[2]!) : null }   // venture/<tenant>/<L1>/<L2>
-const CATALOG_ESSENTIAL = (b: any) => b.essential.map((e: any) => e.record).filter((r: string) => VERSIONED_CATALOG.some((v) => v.record === r))
+const CATALOG_ESSENTIAL = (b: BaselineDefinition) => b.essential.map((e) => e.record).filter((r: string) => VERSIONED_CATALOG.some((v) => v.record === r))
 // a baseline is owned by an L2 folder and scoped per process: one chain per (L2 folder, process), files <process>-v<N>.json
-const groups = new Map<string, { l2: string; process: string; byN: Map<number, any> }>()
+const groups = new Map<string, { l2: string; process: string; byN: Map<number, ManifestEntry> }>()
 for (const x of manifests) {
   const base = baseOf(x.f)
   if (base === "template.ts") continue
@@ -849,7 +872,7 @@ for (const x of manifests) {
   if (m.state !== "draft" && m.state !== "sealed") fail("C18", x.label + ": state must be draft or sealed")
   // only ids and version numbers, never catalog fields
   for (const k of Object.keys(m)) if (!["kind", "scope", "tenant", "process", "baseline", "state", "pins", "previous_sha256"].includes(k)) fail("C17", x.label + ": field " + k + " is not allowed; a manifest holds only ids and version numbers")
-  for (const [rec, pins] of Object.entries(m.pins ?? {}) as [string, any][]) {
+  for (const [rec, pins] of Object.entries(m.pins ?? {}) as [string, Readonly<Record<string, unknown>> | undefined][]) {
     if (!VERSIONED_CATALOG.some((v) => v.record === rec)) { fail("C17", x.label + ": pins " + rec + ", which is not a versioned catalog record"); continue }
     for (const [id, v] of Object.entries(pins ?? {})) {
       if (!Number.isInteger(v) || (v as number) < 1) { fail("C17", x.label + ": pin " + rec + " " + id + " must be a whole version number from 1"); continue }
@@ -863,9 +886,9 @@ for (const g of groups.values()) {
   const lk = (n: number) => g.process + "-v" + n
   ns.forEach((n, i) => { if (n !== i + 1) fail("C18", labelOf(g.l2) + ": baselines of " + g.process + " must be v1..vN with no gaps, found v" + ns.join(", v")) })
   for (const n of ns) {
-    const x = g.byN.get(n)
+    const x = g.byN.get(n)!
     if (n === 1) { if (x.m.previous_sha256 !== null) fail("C18", x.label + ": v1 has previous_sha256 null") }
-    else if (g.byN.has(n - 1) && x.m.previous_sha256 !== sha256(g.byN.get(n - 1).f)) fail("C18", labelOf(g.byN.get(n - 1).f) + " was changed after baseline v" + n + " sealed the chain, or the chain was rewritten")
+    else if (g.byN.has(n - 1) && x.m.previous_sha256 !== sha256(g.byN.get(n - 1)!.f)) fail("C18", labelOf(g.byN.get(n - 1)!.f) + " was changed after baseline v" + n + " sealed the chain, or the chain was rewritten")
     if (n < ns[ns.length - 1]! && x.m.state !== "sealed") fail("C18", x.label + ": an earlier baseline must be sealed before the next one starts")
     if (x.m.state === "sealed") {
       if (slock[lk(n)] !== sha256(x.f)) fail("C18", x.label + ": sealed baseline changed, or sealed.lock.json does not anchor it")
@@ -873,13 +896,13 @@ for (const g of groups.values()) {
   }
   // C17 coverage: the newest baseline pins every essential catalog record it includes
   if (ns.length) {
-    const x = g.byN.get(ns[ns.length - 1]!)
+    const x = g.byN.get(ns[ns.length - 1]!)!
     const tenant = x.f.slice(ventureRoot.length + 1).split("/")[0]!
-    const b = baselines.find((bb: any) => bb.process === x.m.process)
+    const b = baselines.find((bb) => bb.process === x.m.process)
     if (!b) fail("C17", x.label + ": process " + JSON.stringify(x.m.process) + " has no baseline definition")
     else {
       const ventureInst = treeInstances.filter((i) => !i.path.startsWith("venture/") || i.path.startsWith("venture/" + tenant + "/"))
-      const included = includedCatalogIds(ventureInst)
+      const included = includedCatalogIds(ventureInst as readonly InstanceLike[])
       for (const rec of CATALOG_ESSENTIAL(b)) for (const id of [...(included[rec] ?? new Set<string>())].sort())
         if (x.m.pins?.[rec]?.[id] === undefined) fail("C17", x.label + ": baseline does not pin " + rec + " " + id + ", an essential catalog record it includes")
       for (const rec of Object.keys(x.m.pins ?? {})) if (!CATALOG_ESSENTIAL(b).includes(rec)) fail("C17", x.label + ": pins " + rec + ", which is not an essential catalog record of baseline " + b.process)
@@ -901,25 +924,25 @@ for (const b of baselines) for (const id of b.standardReports) {
 // C21: a sealed baseline needs every pinned record approved (and every essential record present)
 for (const x of manifests) {
   if (x.m.state !== "sealed") continue
-  const b = baselines.find((bb: any) => bb.process === x.m.process)
+  const b = baselines.find((bb) => bb.process === x.m.process)
   if (!b) continue
   const tenant = x.f.slice(ventureRoot.length + 1).split("/")[0]!
   const inst = treeInstances.filter((i) => !i.path.startsWith("venture/") || i.path.startsWith("venture/" + tenant + "/"))
-  const c = evaluateBaseline(b, inst, x.m)
-  if (!c.complete) fail("C21", x.label + ": sealed, but not every pinned record is approved: " + c.records.filter((r: any) => !r.ok).flatMap((r: any) => r.reasons).join("; "))
+  const c = evaluateBaseline(b, inst as readonly InstanceLike[], x.m as PinManifest)
+  if (!c.complete) fail("C21", x.label + ": sealed, but not every pinned record is approved: " + c.records.filter((r) => !r.ok).flatMap((r) => r.reasons).join("; "))
 }
 
 const completenessLines: string[] = []
 for (const b of baselines) {
   const mans = manifests.filter((x) => x.m.process === b.process && !x.f.endsWith("/template.ts")).sort((a, c) => (a.m.baseline ?? 0) - (c.m.baseline ?? 0))
   const cur = mans[mans.length - 1]
-  const report = (c: any, head: string) => {
+  const report = (c: Completeness, head: string) => {
     completenessLines.push(head + ": " + (c.complete ? "complete" : "incomplete") + " [" + c.basis + "]")
     for (const r of c.records) completenessLines.push("  " + (r.ok ? "ok     " : "missing") + " " + r.record + (r.reasons.length ? ": " + r.reasons.join("; ") : ""))
     completenessLines.push("  undecided (not counted): " + (c.undecided.join(", ") || "none"))
   }
-  if (cur) report(evaluateBaseline(b, treeInstances, cur.m), "baseline " + b.process + " v" + cur.m.baseline + " for acme (" + cur.m.state + ")")
-  const latest = evaluateBaseline(b, treeInstances)
+  if (cur) report(evaluateBaseline(b, treeInstances as readonly InstanceLike[], cur.m as PinManifest), "baseline " + b.process + " v" + cur.m.baseline + " for acme (" + cur.m.state + ")")
+  const latest = evaluateBaseline(b, treeInstances as readonly InstanceLike[])
   if (!cur || cur.m.state === "sealed") report(latest, "readiness of the next draft baseline " + b.process + " for acme")
   else completenessLines.push("readiness on latest versions: same as above while v" + cur.m.baseline + " is a draft that pins the latest versions" + (latest.complete ? " (complete)" : " (incomplete)"))
 }
@@ -990,19 +1013,19 @@ for (const [f, text] of codeText) {
   if (/\bRedacted\.value\(/.test(text)) fail("C30", labelOf(f) + ": unwraps a Redacted secret in venture code; only adapters may")
 }
 // ---- C31 sensitive fields are typed vaultRef() (values are checked in C4 and reported as C31)
-const sensWalk = (t: any, at: string, sid: string): void => {
+const sensWalk = (t: TypeJson | undefined, at: string, sid: string): void => {
   if (!t || typeof t !== "object" || isUndefined(t)) return
   const leaf = at.split(/[.#]/).pop()!.replace(/\[\]$/, "")
   if (SENSITIVE_FIELD_NAMES.test(leaf) && t.kind !== "vault-ref" && !(t.kind === "list" && t.of?.kind === "vault-ref")) fail("C31", sid + "#" + at + ": a sensitive field must be typed vaultRef(); the tree holds only a vault reference")
   if (t.kind === "list") sensWalk(t.of, at, sid)
   if (t.kind === "object") for (const [k, y] of Object.entries(t.fields ?? {})) sensWalk(y, at + "." + k, sid)
 }
-for (const sc of schemas) for (const [n, p] of Object.entries(sc.properties)) sensWalk((p as any).type, n, sc.id)
+for (const sc of schemas) for (const [n, p] of Object.entries(sc.properties)) sensWalk(p.type as TypeJson, n, sc.id)
 // ---- C32 the venture is a workspace package; dependencies go one way
 const EXPORT_OK = (k: string) => k === "./venture.json" || k === "./package.json" || k === "./public/*" || k === "./*/route.ts" || /^\.\/[a-z0-9\-/]+\/route\.ts$/.test(k)
 for (const v of ventureDirs) {
   const pf = join(ventureRoot, v, "package.json"); if (!existsSync(pf)) continue
-  let pkg: any; try { pkg = JSON.parse(readFileSync(pf, "utf8")) } catch { fail("C32", "venture/" + v + "/package.json is not JSON"); continue }
+  let pkg: PackageJson; try { pkg = JSON.parse(readFileSync(pf, "utf8")) } catch { fail("C32", "venture/" + v + "/package.json is not JSON"); continue }
   if (pkg.name !== "@ventures/" + v) fail("C32", "venture/" + v + "/package.json: name must be @ventures/" + v)
   if (pkg.private !== true) fail("C32", "venture/" + v + "/package.json: must be private (never published to a registry)")
   for (const k of Object.keys(pkg.exports ?? {})) if (!EXPORT_OK(k)) fail("C32", "venture/" + v + "/package.json exports " + k + "; apps may depend only on venture.json, public/ and route.ts files")
@@ -1042,7 +1065,7 @@ for (const f of ventureFiles.filter(isPublic)) {
   const rep = ((await import(pathToFileURL(rp).href)) as { default: { skill: { id: string }; render: string } }).default
   if (rep.skill.id !== m[1]) fail("C34", labelOf(f) + ": names skill " + m[1] + ", but " + labelOf(rp) + " renders " + rep.skill.id)
   if (rep.render !== "snapshot") fail("C34", labelOf(f) + ": " + labelOf(rp) + " renders on demand; on-demand reports are never saved")
-  const sealedHere = manifests.some((x: any) => x.f.startsWith(T + "/") && x.m.process === m[2] && x.m.baseline === Number(m[3]) && x.m.state === "sealed")
+  const sealedHere = manifests.some((x) => x.f.startsWith(T + "/") && x.m.process === m[2] && x.m.baseline === Number(m[3]) && x.m.state === "sealed")
   if (!sealedHere) fail("C34", labelOf(f) + ": baseline " + m[2] + "-v" + m[3] + " is not sealed; drafts render on demand and are never saved")
 }
 // ---- C35 brand-asset pointers
@@ -1056,11 +1079,11 @@ for (const v of ventureDirs) for (const n of ["icon.ts", "opengraph-image.ts"]) 
 }
 // ---- C36 failures records
 const processWritten = new Set<string>()
-for (const sc of schemas) if (typeof sc.owner === "string" && sc.owner !== VENTURE && !String(sc.id).endsWith("/failures")) for (const p of Object.values(sc.properties)) for (const w of writersOf((p as any).writer)) if (/^\d/.test(String(w))) processWritten.add(sc.owner)
+for (const sc of schemas) if (typeof sc.owner === "string" && sc.owner !== VENTURE && !String(sc.id).endsWith("/failures")) for (const p of Object.values(sc.properties)) for (const w of writersOf(p.writer)) if (/^\d/.test(String(w))) processWritten.add(sc.owner)
 for (const l2 of processWritten) {
   const fs = schemas.find((x) => x.owner === l2 && String(x.id).endsWith("/failures"))
   if (!fs) fail("C36", "L2 " + l2 + " owns process-written kinds but no failures kind")
-  else if ((fs.properties as any)["failures[]"]?.writer !== "platform:error-boundary") fail("C36", fs.id + "#failures[]: written only by platform:error-boundary")
+  else if (fs.properties["failures[]"]?.writer !== "platform:error-boundary") fail("C36", fs.id + "#failures[]: written only by platform:error-boundary")
 }
 for (const v of ventureDirs) for (const l1 of L1_FOLDERS) for (const l2 of L2_FOLDERS[l1.folder] ?? []) {
   const dir = join(ventureRoot, v, l1.folder, l2.folder) + "/"
@@ -1078,17 +1101,17 @@ for (const f of files) {
 // the StartInputs Layer); a sealed baseline needs every seal input sealed by its producer in the same venture.
 const { default: inputsDecl } = (await load("inputs.ts")) as { default: { process: string; inputs: readonly { record: string; from: readonly string[]; need: unknown; readBy: readonly string[] }[] } }
 const upstream = new Map<string, Set<string>>()
-for (const e of children) for (const rd of ((e as any).reads ?? []) as any[]) {
+for (const e of children) for (const rd of (e.reads ?? [])) {
   const rec = String(rd.record), sc = byId.get(rec)
-  const props: string[] = sc ? (rd.properties === "*" ? Object.keys(sc.properties) : rd.properties) : []
-  const specOf = (p: string): any => {   // a read names a logical property; its spec lives in the stored schemas (entries included)
-    for (const st of stored.filter((x) => x.logical === rec) as any[]) {
+  const props: readonly string[] = sc ? (rd.properties === "*" ? Object.keys(sc.properties) : rd.properties) : []
+  const specOf = (p: string): PropertySpec | undefined => {   // a read names a logical property; its spec lives in the stored schemas (entries included)
+    for (const st of stored.filter((x) => x.logical === rec)) {
       const hit = st.properties?.[p] ?? (st.entrySpec && p.startsWith(st.entrySpec.name + ".") ? st.entrySpec.properties?.[p.slice(st.entrySpec.name.length + 1)] : undefined)
       if (hit) return hit
     }
-    return (sc!.properties as any)[p]
+    return sc!.properties[p]
   }
-  const ext = !sc || props.some((p) => specOf(p) !== undefined && writersOf(specOf(p).writer).some((w) => !(inside as Set<string>).has(String(w)) && w !== CATALOG_WRITER && !l3.platformWriters.includes(String(w))))   // the L3's own platform writers are not upstream
+  const ext = !sc || props.some((p) => specOf(p) !== undefined && writersOf(specOf(p)!.writer).some((w) => !(inside as Set<string>).has(String(w)) && w !== CATALOG_WRITER && !l3.platformWriters.includes(String(w))))   // the L3's own platform writers are not upstream
   if (ext) { if (!upstream.has(rec)) upstream.set(rec, new Set()); upstream.get(rec)!.add(e.id) }
 }
 const declared = new Map(inputsDecl.inputs.map((i) => [i.record, i]))
@@ -1104,8 +1127,8 @@ for (const i of inputsDecl.inputs) {
   if (isUndefined(i.need)) inputsPending++
   else if (i.need !== "start" && i.need !== "seal") fail("C37", "inputs.ts: " + i.record + " need must be start, seal or UNDEFINED, got " + JSON.stringify(i.need))
 }
-const sealedBy = (tenant: string, p: string) => manifests.some((y: any) => y.f.startsWith(tenant + "/") && y.m.state === "sealed" && typeof y.m.process === "string" && (p === y.m.process || p.startsWith(y.m.process + ".") || y.m.process.startsWith(p + ".")))
-for (const x of manifests as any[]) {
+const sealedBy = (tenant: string, p: string) => manifests.some((y) => y.f.startsWith(tenant + "/") && y.m.state === "sealed" && typeof y.m.process === "string" && (p === y.m.process || p.startsWith(y.m.process + ".") || y.m.process.startsWith(p + ".")))
+for (const x of manifests) {
   if (x.m.state !== "sealed" || x.m.process !== inputsDecl.process) continue
   const T = tenantRootOf(x.f)
   for (const i of inputsDecl.inputs) if (i.need === "seal" && (i.from.length === 0 || !i.from.every((p) => sealedBy(T, p))))
@@ -1164,7 +1187,7 @@ notes.push("process inputs of " + inputsDecl.process + ": " + inputsDecl.inputs.
 // REFUSALS must build a Refusal that decodes (gate, what was refused, rule, process, explanation, missing, next actions), name
 // a rule this checker enforces, and every gate error in engine/effect is constructed with its refusal.
 {
-  const R = (await import(pathToFileURL(join(scaffoldRoot, "engine/effect/refusal.ts")).href)) as { REFUSALS: Record<string, any>; Refusal: any }
+  const R = (await import(pathToFileURL(join(scaffoldRoot, "engine/effect/refusal.ts")).href)) as { REFUSALS: typeof Refusals; Refusal: typeof RefusalSchema }
   const { Schema } = await import("effect")
   const decode = Schema.decodeUnknownExit(R.Refusal)
   const codes = new Set(Object.keys(R.REFUSALS))

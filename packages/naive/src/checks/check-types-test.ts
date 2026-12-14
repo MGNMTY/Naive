@@ -37,6 +37,7 @@ const cases: [string, Record<string, string>, number][] = [
   ["a type error in a new top-level folder fails", { "brand-new/bad.ts": BAD_TYPE }, 1],
   ["a type error in a root file fails", { "bad.ts": BAD_TYPE }, 1],
   ["a syntax error fails", { "scripts/broken.mjs": "const = ;\n" }, 1],
+  ["a file allowed to suppress that no longer does fails, so the list only shrinks", { "packages/apqc-scaffold/engine/tools/compile_gate.ts": "export const n = 1;\n" }, 1],
 ];
 
 let failed = 0;

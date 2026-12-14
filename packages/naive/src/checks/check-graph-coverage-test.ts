@@ -1,7 +1,7 @@
 // Breaks each rule of check-graph-coverage.ts on copies, and runs it on the repository (EE-305).
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { coverageErrors, statusFields, checkGraphCoverage } from "./check-graph-coverage.ts";
+import { coverageErrors, statusFields, checkGraphCoverage, scaffoldStatusFields } from "./check-graph-coverage.ts";
 import { runMain } from "../core/effect/run.ts";
 
 const found = ["graph:worker", "schema:bug.schema.json#status"];
@@ -36,10 +36,31 @@ test("status fields are found at the top, inside arrays, inside definitions and 
   };
   assert.deepEqual(statusFields("t.schema.json", schema).map((f) => f.key).sort(), ["schema:t.schema.json##part.stage", "schema:t.schema.json#items[].state", "schema:t.schema.json#pipeline_stage", "schema:t.schema.json#status"]);
 });
+test("the APQC scaffold gives each stored record's cells, each status-like enum in its values, each baseline and each process's inputs", () => {
+  const status = { kind: "enum", values: ["tracked", "dropped"] };
+  const stored = [
+    { id: "company.catalog", properties: { name: { type: { kind: "string" } }, "strategy.go_to_market": { type: { kind: "enum", values: ["self-serve"] } } } },
+    { id: "company-relationship.tenant", properties: {}, entrySpec: { name: "relationships[]", properties: {
+      status: { type: status },
+      "claims[]": { type: { kind: "list", of: { kind: "object", fields: { verdict: { kind: "enum", values: ["better", "worse"] }, gap: { undefined: true } } } } },
+    } } },
+  ];
+  const keys = scaffoldStatusFields(stored, [{ process: "1.1.1" }], { "1.1.1": {} }).map((f) => f.key).sort();
+  assert.deepEqual(keys, [
+    "scaffold:baseline/1.1.1",
+    "scaffold:company-relationship.tenant#cells",
+    "scaffold:company-relationship.tenant#relationships[].claims[].verdict",
+    "scaffold:company-relationship.tenant#relationships[].status",
+    "scaffold:company.catalog#cells",
+    "scaffold:inputs/1.1.1",
+  ]);
+  assert.deepEqual(scaffoldStatusFields(undefined, undefined, undefined), []);
+});
 test("the repository passes, and the route and the worker are on the graph", async () => {
   const r = await runMain(checkGraphCoverage);
   assert.ok(r, "the check ran");
   assert.deepEqual(r.errors, []);
   assert.equal(r.coverage.covered["graph:route"], "route");
   assert.ok(r.kinds.includes("route"));
+  assert.ok(r.found.includes("scaffold:baseline/1.1.1"), "the scaffold is read");
 });

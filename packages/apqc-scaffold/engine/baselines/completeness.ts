@@ -35,15 +35,15 @@ const isEmpty = (i: InstanceLike) =>
 export const VERSIONED_CATALOG_RECORDS: readonly string[] = VERSIONED_CATALOG.map((v) => v.record)
 
 // the entity id of a catalog version file: engine/catalog/<dir>/<id>/v<N>.json
-export const entityIdOf = (i: InstanceLike): string => (i.key as any)?.id?.value ?? i.path?.split("/").slice(-2, -1)[0] ?? ""
+export const entityIdOf = (i: InstanceLike): string => i.key?.id?.value ?? i.path?.split("/").slice(-2, -1)[0] ?? ""
 
 // companies this tenant tracks: a company relationship with at least one entry whose status is not dropped
 export function trackedCompanies(instances: readonly InstanceLike[]): Set<string> {
   const tracked = new Set<string>()
   for (const r of instances.filter((i) => i.record === "company-relationship.tenant")) {
-    const cid = (r.key as any).companyId
+    const cid = r.key.companyId
     if (cid?.state !== "written") continue
-    if (((r.relationships ?? []) as any[]).some((en) => en.status?.value !== "dropped")) tracked.add(cid.value)
+    if ((r.relationships ?? []).some((en) => en.status?.value !== "dropped")) tracked.add(cid.value!)
   }
   return tracked
 }
