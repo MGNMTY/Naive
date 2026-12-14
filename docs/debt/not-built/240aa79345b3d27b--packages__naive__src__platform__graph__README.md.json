@@ -1,0 +1,6 @@
+{
+  "file": "packages/naive/src/platform/graph/README.md",
+  "anchor": "240aa79345b3d27b",
+  "owner": "V5",
+  "text": "- The whole business as of a date. One record reads as it stood at any past time (`readAsOf` in [`../../store/as-of.ts`](../../store/as-of.ts)) and the elements read as of a date (`naive effects --at <iso>`), but no command reads every node of a business as of one date."
+}

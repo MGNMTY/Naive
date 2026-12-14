@@ -1,0 +1,6 @@
+{
+  "file": "packages/naive/src/interfaces/README.md",
+  "anchor": "a7b6fbaaeff7a5ef",
+  "owner": "F-obsidian",
+  "text": "Not built: the `Source:` lines a rendered document prints keep their own wording, which [`../checks/artifact-lint.ts`](../checks/artifact-lint.ts) and [`../engine/citations.ts`](../engine/citations.ts) read with their own readers rather than the field path grammar, and the read-back refuses a section whose path names a list rather than writing back to the wrong field."
+}

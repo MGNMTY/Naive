@@ -127,3 +127,8 @@ The router and `boundaries.ts` validate each record before a write in process, w
 ## Time
 
 Code here reads business time from the one clock, `packages/naive/src/platform/clock.ts` (`now`, `nowMs`, `nowIso`), so `NAIVE_NOW` pins it for a simulation or a test, and reads `wallClock()` only for elapsed time, timeouts, lock staleness and unique names (EE-281). `node packages/naive/src/checks/check-clock.ts` fails on a direct read of the system clock.
+
+## Not built
+
+- The write pipeline's own wrappers (the action scope, vitals, who is acting, and `around` in [`writes.ts`](./writes.ts)) are Promise code over `AsyncLocalStorage`, so they are not interruptible in themselves, and the reach rule, the detection ledger hook and the recipe route still run an Effect in the middle of a program.
+- A release ([`orchestration/releases.ts`](./orchestration/releases.ts)) is the venture's frozen static shell and not a product version, so a release that names its version scope is not built.

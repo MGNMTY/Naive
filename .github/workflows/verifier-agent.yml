@@ -1,0 +1,99 @@
+# The independent verifier, run by GitHub instead of by a chat session (EE-333).
+# On every ready pull request and every new head, Claude reads the diff cold and writes a verdict.
+# This workflow then posts the `verifier` commit status on that head and the verdict as a comment.
+# No chat session posts PASS on its own pull request, so a thread never needs a person's OK to land green work.
+# A comment by this workflow's token starts no other workflow, so verifier.yml does not run twice;
+# verifier.yml stays for a person's or Cursor's PASS comment.
+# A fork pull request gets no secrets, so the verifier does not run on one and a person verifies it.
+name: verifier-agent
+
+on:
+  pull_request:
+    types: [opened, reopened, ready_for_review, synchronize]
+
+concurrency:
+  group: verifier-agent-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    if: >-
+      !github.event.pull_request.draft &&
+      github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    # setupGitHubToken in anthropics/claude-code-action@v1 calls core.getIDToken unless github_token is set, so id-token: write.
+    permissions:
+      contents: read
+      pull-requests: write
+      statuses: write
+      id-token: write
+    env:
+      HEAD: ${{ github.event.pull_request.head.sha }}
+      PR: ${{ github.event.pull_request.number }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Mark the verifier pending on this head
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api "repos/${GITHUB_REPOSITORY}/statuses/${HEAD}" -f state=pending -f context=verifier \
+            -f description="The verifier agent is reading this head" >/dev/null
+
+      - name: Read the change cold
+        id: claude
+        uses: anthropics/claude-code-action@v1
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          prompt: |
+            You are the independent verifier for pull request #${{ github.event.pull_request.number }} in ${{ github.repository }}, head ${{ github.event.pull_request.head.sha }}.
+            You did not write it. Read it cold. Do not edit, commit, push, comment, approve or merge anything.
+
+            1. Read AGENTS.md and CLAUDE.md for the repository's rules.
+            2. Read what it says it does: `git log origin/${{ github.event.pull_request.base.ref }}..HEAD`.
+            3. Read the change: `git diff origin/${{ github.event.pull_request.base.ref }}...HEAD` and the changed files in full where you need them.
+            4. Judge it against the rules, at least:
+               - It does what its title and body say, and nothing unrelated.
+               - No secrets, credentials, tokens, `.env` content or personal email addresses.
+               - New or changed code has a test that exercises it, and a shrink-only list (effect-foundation.json, layer-rules.json, graph-coverage.json exceptions, direct-writes.json) never grows without a stated reason.
+               - Docs that the change makes false are updated in the same pull request, or the body says "No docs change: " with a real reason.
+               - Nothing is claimed as built that is not.
+               Never read `.env*` files.
+            5. Give your verdict as the structured output: `verdict` is PASS, PASS+NOTES or FAIL, and `body` is a short list of what you checked and, for PASS+NOTES or FAIL, each finding with its file and line.
+               FAIL only for a real defect: a bug, a broken rule above, or a false claim. Style alone is a note.
+          claude_args: |
+            --permission-mode default
+            --max-turns 40
+            --allowedTools "Read,Grep,Glob,Bash(git diff:*),Bash(git log:*),Bash(git show:*),Bash(git status:*),Bash(git ls-files:*)"
+            --json-schema '{"type":"object","properties":{"verdict":{"type":"string","enum":["PASS","PASS+NOTES","FAIL"]},"body":{"type":"string"}},"required":["verdict","body"],"additionalProperties":false}'
+
+      - name: Post the verdict
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          OUT: ${{ steps.claude.outputs.structured_output }}
+        run: |
+          set -eu
+          now=$(gh api "repos/${GITHUB_REPOSITORY}/pulls/${PR}" --jq .head.sha)
+          if [ "$now" != "$HEAD" ]; then
+            echo "The head moved to $now while this ran; the run for that head posts its own verdict."
+            exit 0
+          fi
+          word=$(printf '%s' "${OUT:-}" | jq -r '.verdict // empty' 2>/dev/null || true)
+          case "$word" in
+            "PASS+NOTES"|PASS) state=success ;;
+            FAIL) state=failure ;;
+            *)
+              gh api "repos/${GITHUB_REPOSITORY}/statuses/${HEAD}" -f state=error -f context=verifier \
+                -f description="The verifier agent gave no verdict" >/dev/null
+              exit 1 ;;
+          esac
+          { printf '%s %s\n\n' "$word" "$HEAD"; printf '%s' "$OUT" | jq -r '.body'; printf '\n\n---\n_Generated by [Claude Code](https://claude.ai/code) in the verifier-agent workflow_\n'; } > comment.md
+          gh api "repos/${GITHUB_REPOSITORY}/issues/${PR}/comments" -F body=@comment.md >/dev/null
+          gh api "repos/${GITHUB_REPOSITORY}/statuses/${HEAD}" -f state="$state" -f context=verifier \
+            -f description="verifier agent: $word" >/dev/null
+          [ "$state" = success ]

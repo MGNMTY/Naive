@@ -1,0 +1,6 @@
+{
+  "file": "packages/naive/src/engine/kinds/README.md",
+  "anchor": "e46ee2e7f37a7bda",
+  "owner": "F-record-types",
+  "text": "- Dimensions, members and facts as node kinds. The model places them around the elements beside the other objects with a lifecycle, and none of them is built."
+}

@@ -1,0 +1,6 @@
+{
+  "file": "packages/naive/src/router/README.md",
+  "anchor": "1463c64ce67d1637",
+  "owner": "L4",
+  "text": "- The write pipeline's own wrappers (the action scope, vitals, who is acting, and `around` in [`writes.ts`](./writes.ts)) are Promise code over `AsyncLocalStorage`, so they are not interruptible in themselves, and the reach rule, the detection ledger hook and the recipe route still run an Effect in the middle of a program."
+}
