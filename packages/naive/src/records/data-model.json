@@ -8079,29 +8079,125 @@
       "kind": "derived",
       "reason": "An artifact's rendered reading copy beside its record, built from the records the artifact names; packages/naive/src/checks/artifact-lint.ts reads it"
     },
-    {"path": "instance/**/operations/handoffs/*.md", "kind": "record", "reason": "A handoff's brief beside its handoff record, read by packages/naive/src/checks/check-execution.ts"},
-    {"path": "instance/**/governance/departments/**/charter.md", "kind": "record", "reason": "A department's charter in prose beside its department record"},
-    {"path": "instance/**/governance/founder-agreement.md", "kind": "record", "reason": "The founder agreement in prose beside governance/founder-agreement.json"},
-    {"path": "instance/**/governance/agreements/*.md", "kind": "record", "reason": "A signed agreement in prose"},
-    {"path": "instance/**/knowledge/research/*.md", "kind": "record", "reason": "A research note the venture's evidence cites"},
-    {"path": "instance/**/.naive/decision-index.json", "kind": "derived", "reason": "The live decision index's cache, rebuilt on each run (packages/naive/src/engine/decision-index.ts)"},
-    {"path": "instance/**/.naive/graph/checkpoints.json", "kind": "derived", "reason": "The venture graph's checkpoint cache (packages/naive/src/platform/graph/checkpoints.ts, EE-300): the fold of a prefix of each node's events, keyed by the prefix's chain head, the kind's table and the clock. Safe to delete: a read with no checkpoint replays from the first line"},
-    {"path": "instance/**/.naive/cache/**/*", "kind": "derived", "reason": "The venture's route cache (packages/naive/src/engine/caching.ts), which prune and clear may drop"},
-    {"path": "instance/**/.naive/types/**/*", "kind": "derived", "reason": "Types written by naive typegen from the route table and the MCP tools"},
-    {"path": "instance/**/.naive/upgrade/**/*", "kind": "derived", "reason": "A staged upgrade's copy of the venture (packages/naive/src/engine/upgrades.ts), discarded or landed"},
-    {"path": "instance/**/.naive/publish/**/*", "kind": "derived", "reason": "Published frameworks built from the venture's folder (packages/naive/src/engine/user-frameworks.ts)"},
-    {"path": "instance/**/.naive/sync.json", "kind": "derived", "reason": "One working copy's own sync state (packages/naive/src/engine/sync.ts): the host, the business, this copy's id, the sync point and the base version of each record. Local to this copy, never sent to a host, and rebuilt by a full pull if it is lost"},
-    {"path": "instance/**/.naive/decision-index-history.jsonl", "kind": "log", "reason": "Rank history of the decision index, one line per re-score"},
-    {"path": "instance/**/.naive/trigger-errors.jsonl", "kind": "log", "reason": "Failed trigger runs, one line each (packages/naive/src/router/orchestration/triggers.ts)"},
-    {"path": "instance/**/.naive/events.jsonl", "kind": "log", "reason": "Instrumentation events when instrumentation is on (packages/naive/src/core/instrumentation.ts)"},
-    {"path": "instance/**/.naive/blobs/**/*", "kind": "record", "reason": "The blob store: the bytes each provenance line names, under their SHA-256 (packages/naive/src/core/blobs.ts). Content-addressed and never changed, so it is committed like a record; an as-of read (packages/naive/src/store/as-of.ts) needs it and cannot rebuild it"},
-    {"path": "instance/**/_eval/**/*", "kind": "record", "reason": "A recipe's frozen eval set, <venture>/_eval/<sha>/eval-set.json, written by naive recipes plan (packages/naive/src/engine/recipes/eval-set.ts): the as-of points, the frozen signal index, each fact's versions and the settled outcomes. It cannot be rebuilt (a library that backfills later must not leak into it), so a host commits it whole; it never changes once frozen, so a base check can only pass. The router never serves it. Its files must not take a path a log record type names"},
-    {"path": "instance/**/.naive/triggers.json", "kind": "record", "reason": "The trigger cursor and every run's state; not rebuildable, so kept whole"},
-    {"path": "instance/**/.naive/beta.json", "kind": "record", "reason": "The plugin beta's unlock state per tester (packages/naive/src/interfaces/beta-gate.ts)"},
-    {"path": "instance/**/.naive/adapters.json", "kind": "record", "reason": "What the harness adapters wrote, so an upgrade never overwrites a file it did not write"},
-    {"path": "instance/**/.naive/stale.json", "kind": "record", "reason": "Summaries marked stale when a source changed (packages/naive/src/engine/stale.ts)"},
-    {"path": "instance/**/.naive/telemetry-sent.json", "kind": "record", "reason": "How far the telemetry log has been sent"},
-    {"path": "instance/**/.naive/telemetry-salt", "kind": "record", "reason": "The per-venture salt that hashes the venture id in telemetry; never sent"},
-    {"path": "instance/**/.naive/.gitignore", "kind": "record", "reason": "Keeps .naive/ out of git"}
+    {
+      "path": "instance/**/operations/handoffs/*.md",
+      "kind": "record",
+      "reason": "A handoff's brief beside its handoff record, read by packages/naive/src/checks/check-execution.ts"
+    },
+    {
+      "path": "instance/**/governance/departments/**/charter.md",
+      "kind": "record",
+      "reason": "A department's charter in prose beside its department record"
+    },
+    {
+      "path": "instance/**/governance/founder-agreement.md",
+      "kind": "record",
+      "reason": "The founder agreement in prose beside governance/founder-agreement.json"
+    },
+    {
+      "path": "instance/**/governance/agreements/*.md",
+      "kind": "record",
+      "reason": "A signed agreement in prose"
+    },
+    {
+      "path": "instance/**/knowledge/research/*.md",
+      "kind": "record",
+      "reason": "A research note the venture's evidence cites"
+    },
+    {
+      "path": "instance/**/.naive/decision-index.json",
+      "kind": "derived",
+      "reason": "The live decision index's cache, rebuilt on each run (packages/naive/src/engine/decision-index.ts)"
+    },
+    {
+      "path": "instance/**/.naive/graph/checkpoints.json",
+      "kind": "derived",
+      "reason": "The venture graph's checkpoint cache (packages/naive/src/platform/graph/checkpoints.ts, EE-300): the fold of a prefix of each node's events, keyed by the prefix's chain head, the kind's table and the clock. Safe to delete: a read with no checkpoint replays from the first line"
+    },
+    {
+      "path": "instance/**/.naive/cache/**/*",
+      "kind": "derived",
+      "reason": "The venture's route cache (packages/naive/src/engine/caching.ts), which prune and clear may drop"
+    },
+    {
+      "path": "instance/**/.naive/types/**/*",
+      "kind": "derived",
+      "reason": "Types written by naive typegen from the route table and the MCP tools"
+    },
+    {
+      "path": "instance/**/.naive/upgrade/**/*",
+      "kind": "derived",
+      "reason": "A staged upgrade's copy of the venture (packages/naive/src/engine/upgrades.ts), discarded or landed"
+    },
+    {
+      "path": "instance/**/.naive/publish/**/*",
+      "kind": "derived",
+      "reason": "Published frameworks built from the venture's folder (packages/naive/src/engine/user-frameworks.ts)"
+    },
+    {
+      "path": "instance/**/.naive/sync.json",
+      "kind": "derived",
+      "reason": "One working copy's own sync state (packages/naive/src/engine/sync.ts): the host, the business, this copy's id, the sync point and the base version of each record. Local to this copy, never sent to a host, and rebuilt by a full pull if it is lost"
+    },
+    {
+      "path": "instance/**/.naive/decision-index-history.jsonl",
+      "kind": "log",
+      "reason": "Rank history of the decision index, one line per re-score"
+    },
+    {
+      "path": "instance/**/.naive/trigger-errors.jsonl",
+      "kind": "log",
+      "reason": "Failed trigger runs, one line each (packages/naive/src/router/orchestration/triggers.ts)"
+    },
+    {
+      "path": "instance/**/.naive/events.jsonl",
+      "kind": "log",
+      "reason": "Instrumentation events when instrumentation is on (packages/naive/src/core/instrumentation.ts)"
+    },
+    {
+      "path": "instance/**/.naive/blobs/**/*",
+      "kind": "record",
+      "reason": "The blob store: the bytes each provenance line names, under their SHA-256 (packages/naive/src/core/blobs.ts). Content-addressed and never changed, so it is committed like a record; an as-of read (packages/naive/src/store/as-of.ts) needs it and cannot rebuild it"
+    },
+    {
+      "path": "instance/**/_eval/**/*",
+      "kind": "record",
+      "reason": "A recipe's frozen eval set, <venture>/_eval/<sha>/eval-set.json, written by naive recipes plan (packages/naive/src/engine/recipes/eval-set.ts): the as-of points, the frozen signal index, each fact's versions and the settled outcomes. It cannot be rebuilt (a library that backfills later must not leak into it), so a host commits it whole; it never changes once frozen, so a base check can only pass. The router never serves it. Its files must not take a path a log record type names"
+    },
+    {
+      "path": "instance/**/.naive/triggers.json",
+      "kind": "record",
+      "reason": "The trigger cursor and every run's state; not rebuildable, so kept whole"
+    },
+    {
+      "path": "instance/**/.naive/beta.json",
+      "kind": "record",
+      "reason": "The plugin beta's unlock state per tester (packages/naive/src/interfaces/beta-gate.ts)"
+    },
+    {
+      "path": "instance/**/.naive/adapters.json",
+      "kind": "record",
+      "reason": "What the harness adapters wrote, so an upgrade never overwrites a file it did not write"
+    },
+    {
+      "path": "instance/**/.naive/stale.json",
+      "kind": "record",
+      "reason": "Summaries marked stale when a source changed (packages/naive/src/engine/stale.ts)"
+    },
+    {
+      "path": "instance/**/.naive/telemetry-sent.json",
+      "kind": "record",
+      "reason": "How far the telemetry log has been sent"
+    },
+    {
+      "path": "instance/**/.naive/telemetry-salt",
+      "kind": "record",
+      "reason": "The per-venture salt that hashes the venture id in telemetry; never sent"
+    },
+    {
+      "path": "instance/**/.naive/.gitignore",
+      "kind": "record",
+      "reason": "Keeps .naive/ out of git"
+    }
   ]
 }
