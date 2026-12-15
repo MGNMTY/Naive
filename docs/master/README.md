@@ -70,7 +70,7 @@ Each D view names its platform in its header: the Effect platform (D1 to D6, D9)
 | D1 | [The levels in Effect](D1-the-levels-in-effect/README.md) | design definition | analysis | models/wiring, models/scope | no | no |
 | D2 | [Element and record-type modules in Effect](D2-element-and-record-type-modules-in-effect/README.md) | design definition | demonstration (spike) | spike-record-modules/RESULTS.md | no | no |
 | D3 | [Models and AI](D3-models-and-ai/README.md) | design definition | inspection (Torian verified 03:30Z) | - | no | no |
-| D4 | [Durability: cluster and workers](D4-durability-cluster-and-workers/README.md) | design definition | analysis | models/door-entity | no | no |
+| D4 | [Durability: cluster and workers](D4-durability-cluster-and-workers/README.md) | design definition | analysis | models/door-entity, models/durable-run (DurableRun.tla, design.cfg passes, onewait.cfg and memory.cfg fail) | no | partly (program runs on SingleRunner over SQLite) |
 | D5 | [Other Effect modules](D5-other-effect-modules/README.md) | design definition | inspection (Torian verified 03:30Z) | - | no | no |
 | D6 | [Our harness](D6-our-harness/README.md) | design definition; parts implemented since 12-07 | analysis (Session.tla) | - | no | partly |
 | D7 | [What ships per harness](D7-what-ships-per-harness/README.md) | design definition | none | - | no | no |
