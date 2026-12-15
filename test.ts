@@ -277,6 +277,8 @@ export const steps: Step[] = [
   ["element anatomy check: each rule breaks on a copy of the parts and the profiles (EE-302)", "node", ["packages/naive/src/checks/check-anatomy-test.ts"]],
   ["venture graph coverage: every element graph node kind and every schema status field is a node kind or listed with a reason of a fixed class, and the list only shrinks (EE-305)", "node", ["packages/naive/src/checks/check-graph-coverage.ts"]],
   ["venture graph coverage check: each rule breaks on a copy (EE-305)", "node", ["packages/naive/src/checks/check-graph-coverage-test.ts"]],
+  ["gap tables: every master design view and node kind answers the 12 gap questions, or is listed as missing, and the list only shrinks (EE-341)", "node", ["packages/naive/src/checks/check-gap-table.ts"]],
+  ["gap table check: each rule breaks on a copy (EE-341)", "node", ["packages/naive/src/checks/check-gap-table-test.ts"]],
   ["build kind: the state is the first unmet gate (views, five-step coverage, decisions), derived and never stored, and a build has no events (EE-339)", "node", ["packages/naive/src/engine/kinds/build-test.ts"]],
   ["route kind: locked beats held beats open, and a route has no events of its own (EE-305)", "node", ["packages/naive/src/engine/kinds/route-test.ts"]],
   ["decision kind: only a person decides, withdraws or reopens, withdrawn absorbing, a late reopen only with an override and a reason, and the door reading a decision record's write (EE-306)", "node", ["packages/naive/src/engine/kinds/decision-test.ts"]],
