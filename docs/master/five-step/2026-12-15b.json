@@ -387,6 +387,11 @@
       "paths": "packages/naive/src/functions/*/programs/**/*",
       "verdict": "keep",
       "why": "Program modules gain triggers and requires carried from their workflow files, and the intake tasks the case-by-case list puts on each function's first process (B15 section 9)."
+    },
+    {
+      "paths": "package.json",
+      "verdict": "keep",
+      "why": "The package's files list ships scripts/run-program.ts, because the loop starts a due program through it in its own process (B15 section 9). Without it an installed package has no dist/scripts/run-program.mjs and naive loop in auto mode cannot start a program."
     }
   ]
 }
