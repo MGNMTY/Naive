@@ -1,6 +1,0 @@
-{
-  "file": "docs/master/D10-the-web-app/README.md",
-  "anchor": "14727dd6275b5de9",
-  "owner": "F-master",
-  "text": "| 12 | open | the door verifies the passkey assertion against the person's keys ([part 4](#4-how-a-persons-act-is-signed-and-sent)); the full WebAuthn checks and passkey enrolment are not built (owner F-master) |"
-}

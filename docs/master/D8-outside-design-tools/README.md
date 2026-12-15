@@ -34,6 +34,10 @@ What each tool allows (checked 2026-12-14): Google Slides reads and writes every
 
 Each connection's capability manifest (A3, a Naive platform record; declared, verified or broken) names its tier.
 
+### What may go out
+
+Each design tool is an audience on the visibility ladder with a clearance a person sets (EE-342, [B12 section 9](../B12-authority-and-threat-model/README.md#9-what-may-leave-the-box-outside-services-are-audiences)). An export carries only the passages whose fields the tool's clearance covers, C2 and C3 records only when the tool is on the record's access list, and C4 never; a passage it may not carry is left out of the export and marked so in the snapshot. What goes out cannot be recalled, so the filter runs before the export, at the door, not only in the lint on the way back. Not built: design tools as audiences and the export filter.
+
 ### The lint at the door
 
 Every return is a new snapshot version, linted before anything else:
@@ -101,7 +105,7 @@ The 12 questions of the [gap table](../README.md#gap-table) for this view.
 | 6 | answered | a return is keyed by the tool's revision, so a repeat adds no snapshot version ([Returns](#returns-what-they-compare-duplicates-order-and-cost)) |
 | 7 | answered | the lint at the door: locked wording, citation check, artifact and publish lints, audience checks ([The lint at the door](#the-lint-at-the-door)) |
 | 8 | answered | tool calls through `RateLimiter` and `CircuitBreaker`; a generate-only call is budget-checked and metered ([Returns](#returns-what-they-compare-duplicates-order-and-cost)) |
-| 9 | open | export already puts content in the tool, where it can be shared without a return; what may be exported to a tool's sharing scope is not built (owner F-master) |
+| 9 | answered | a design tool is an audience: an export carries only the passages the tool's clearance and the records' access lists allow, filtered before it leaves ([what may go out](#what-may-go-out); [B12 section 9](../B12-authority-and-threat-model/README.md#9-what-may-leave-the-box-outside-services-are-audiences), EE-342) |
 | 10 | answered | returns of one document go through the door one at a time; the first wins and a later one is diffed three ways ([Returns](#returns-what-they-compare-duplicates-order-and-cost)) |
 | 11 | answered | revoking a connection is the one retire act, which handles its outstanding exports and pending returns ([B15 8.7](../B15-programs/README.md#87-one-retire-act-for-everything-that-ends), [Retire.tla](../models/retire/Retire.tla)) |
 | 12 | answered | credentials stay outside the box, and only a person with authority updates a record to clear a finding ([Design tools](#design-tools-decided-1352z-to-1356z), [The lint at the door](#the-lint-at-the-door)) |

@@ -1,6 +1,0 @@
-{
-  "file": "docs/master/D5-other-effect-modules/README.md",
-  "anchor": "631c9213c08a046b",
-  "owner": "F-master",
-  "text": "| 12 | open | `Signature` verifies Ed25519 and ES256 ([module families](#the-module-families-0327z-decided-0330z), `crypto` row); the WebAuthn checks around the passkey path are not built (owner F-master) |"
-}
