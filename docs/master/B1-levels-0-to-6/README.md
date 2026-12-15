@@ -118,6 +118,8 @@ Holds:
 
 **One key event in a run of its process: one state the process run passes through.** Activities that happen at the same time are parallel regions of the run's statechart. APQC: "key events performed when executing a process".
 
+An activity performs nothing: it is a definition, an entry guard and an exit check, and its tasks and steps do the work ([B15](../B15-programs/README.md)). Every activity has at least one task, and every task at least one step.
+
 Tests:
 - **Its output is used:** the process wires it to a sibling or carries it up.
 - **Distinct and jointly exhaustive.**
