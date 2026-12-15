@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/D12-roadmap-state/README.md",
+  "anchor": "2356947bae3e1de3",
+  "owner": "F-master",
+  "text": "1. **The roadmap file**, `docs/master/roadmap.json` (not built). It is the only record a person writes for the roadmap. Each item has an `id`, a `phase` (0 to 6), a `title`, `after` (the item ids it waits on) and `views` (the master design view ids it covers). Changing the plan is a pull request to this file."
+}

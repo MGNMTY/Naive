@@ -392,6 +392,11 @@
       "paths": "package.json",
       "verdict": "keep",
       "why": "Kept, with one line to add in the build for B15 section 9: that build makes the loop start a due program through scripts/run-program.ts in its own process, so it adds that script to the package's files list. Today the list does not name it and nothing on main needs it."
+    },
+    {
+      "paths": "scripts/roadmap-state*.ts",
+      "verdict": "add",
+      "why": "D12's roadmap state, a script of this repository beside scripts/preflight.ts. Nothing on main derives where the roadmap stands: `naive roadmap` and packages/naive/src/engine/roadmaps.ts and check-roadmap.ts are a business's decision roadmaps, a different thing, and keep their name."
     }
   ]
 }
