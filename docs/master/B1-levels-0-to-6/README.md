@@ -10,7 +10,7 @@ Up: [the master design](../README.md)
 | Platform (MDA, relative) | Independent of the Effect platform |
 | Stage (ISO/IEC/IEEE 15288) | design definition |
 | Verification method | inspection (Torian verified 02:48Z) |
-| Evidence | Superseded text from sections 1 and 17 kept below 24's until the fold pass. |
+| Evidence | - |
 | Encoded as schema | no |
 | Implemented | no |
 | Sources | 24 Level 0: venture; 24 Level 1: function; 24 Level 2: process group; 24 Level 3: process; 24 Level 4: activity; 24 Level 5: task; 24 Level 6: step; 17 1. The rule; 17 2. The levels; 1 4. Levels |
@@ -24,7 +24,7 @@ Levels nest. Only level 1 declares arrows that cross a function's boundary: inpu
 
 | Level | Is | Names from | Owns records | ICOM |
 |---|---|---|---|---|
-| 0 Venture | the versioned model of one enterprise (A-0) | Naive | records owned across functions ([B7](../B7-ownership-and-master-records/README.md)) | the A-0 context: every crossing arrow |
+| 0 Venture | the versioned model of one enterprise (A-0 context and A0 wiring) | Naive | records owned across functions ([B7](../B7-ownership-and-master-records/README.md)) | A-0: the arrows between the venture and the outside. A0: the arrows between functions |
 | 1 Function | a lasting division of work by kind of result | APQC PCF 8.0 category, verbatim (13) | records owned across its process groups | computed from children |
 | 2 Process group | one coherent part of a function's work | APQC, verbatim | the lowest level that owns records; one master record | computed |
 | 3 Process | a repeatable transformation with a trigger | APQC, verbatim | none | authored here first |
@@ -32,13 +32,13 @@ Levels nest. Only level 1 declares arrows that cross a function's boundary: inpu
 | 5 Task | the smallest piece for one performer | APQC, or Naive's own after the membership test | none | refines its parent's |
 | 6 Step | one act on one node by one engine | Naive | none | refines its task's |
 
-APQC names and definitions stay word for word as reference notes (`check-pcf` holds them); authored definitions are kept separate from them. Naive extends activities and tasks before it adds a process, and never adds an element without the membership test ([B5](../B5-needs-amendments-and-the-membership-test/README.md)).
+APQC names and definitions stay word for word as reference notes; authored definitions are kept separate from them. Naive extends activities and tasks before it adds a process, and never adds an element without the membership test ([B5](../B5-needs-amendments-and-the-membership-test/README.md)).
 
 ## Level 0: venture
 
 - **Is:** the versioned model of one enterprise: records, rules, roles and one timeline. It is not the company, the people, the Naive platform or a harness.
 - **Names:** its functions, each with what it adds.
-- **ICOM:** the A-0 context diagram. Every crossing arrow crosses here.
+- **ICOM:** two IDEF0 diagrams. The A-0 context diagram holds the arrows between the venture and the outside. The A0 diagram wires the functions to each other.
 - **End:** authored by the person (open).
 - **Ontology fix owed:** "venture" is filed under party. The company is the party; the venture is the box.
 
@@ -164,17 +164,7 @@ Agreed points:
   - Person-only acts stay the person's.
   - A generated plan cannot invent record types. A missing type becomes a need.
   - Plans that deliver verified outcomes cheaply become candidate templates, promoted through 13.1.2.
-- **Research suggestions (02:48Z to 02:51Z):**
-  - Every research task's contract requires suggestions: candidate record types, document types, computations and compilations that are missing.
-  - Each suggestion enters as a need (section 22, source 5) and is ranked in one store.
-  - **The three loops:** research produces candidates; accepted candidates improve the framework; research plans whose candidates are accepted get promoted.
-  - **Stopping:** theoretical saturation (several rounds in a row add nothing new after duplicates are removed) or the budget, whichever comes first.
-  - **Duplicates** are removed through the term engine.
-  - **Evidence** is graded: standards body, filings, practitioner, then the model's own idea. Independent confirmation raises rank.
-  - **Scope:** keyed by industry (NAICS). A candidate becomes cross-industry when confirmed in 3 or more.
-  - **Promotion is gated** by 13.1.2, with a person deciding.
-  - **Sharing:** only abstract suggestions leave the box (type shapes, formulas, citations to public sources), after a redaction check, and never a business's records. Each business is asked at its first research run whether to share, and the answer is kept (decided 02:51Z).
-  - **Confidential:** this is the research engine, so it stays out of public docs.
+- **Research suggestions:** every research task's contract requires suggestions of missing record types, document types, computations and compilations. Each enters as a need ([B5](../B5-needs-amendments-and-the-membership-test/README.md), source 5).
 
 ## Level 6: step
 
@@ -188,7 +178,7 @@ Allowed pairs of operation and engine:
 | compute | code only |
 | compile | code only |
 | judge | the judge, answering a written question; code reads the answer at a line |
-| decide | person; code only when a rule settles it and it is not a one-way door |
+| decide | person only. When a rule settles the answer, the step is a compute, not a decide |
 | communicate | code sends only what a person approved, or what falls under a standing approval |
 
 Tests:
@@ -208,6 +198,7 @@ Holds:
 It has no members.
 
 ## Folded out of this view
+- pstack review 2026-12-15: the research suggestions block was cut to one line (it was confidential and this repository is public; kept in private project files); the decide row says person only (a rule-settled answer is a compute); level 0 names both IDEF0 diagrams, A-0 and A0; the stale evidence note and the `check-pcf` name were dropped.
 - Section 17's level table is replaced by the table above. Its line "level 0 owns the router, decision queue and timeline" is dropped: under the 12-14 box versus platform decision the router and the decision queue are the Naive platform; the venture holds only their records and its timeline (confirmed by Torian 04:18Z).
 - "The process is an Effect program" moves to [D1](../D1-the-levels-in-effect/README.md), so this view stays independent of the Effect platform.
 - Owner placement (lowest common ancestor, never below level 2) lives in [B7](../B7-ownership-and-master-records/README.md); documents as rendered views live in [B9](../B9-documents-and-snapshots/README.md).

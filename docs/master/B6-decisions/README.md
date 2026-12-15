@@ -19,8 +19,8 @@ Up: [the master design](../README.md)
 ## 1. Decisions
 
 The PCF already pairs evaluating with choosing:
-- 173 element names begin with an evaluate verb;
-- 107 begin with a decide verb (determine, select, prioritize, approve, set, finalize, authorize, decide);
+- many element names begin with an evaluate verb;
+- many begin with a decide verb (determine, select, prioritize, approve, set, finalize, authorize, decide);
 - 13.3.2.2 spells out the pattern in so many words: summarize, then "Recommend actions", then "Decide next steps".
 
 Our version generalizes that pattern. Every element whose parsed verb is a decide verb gets a built-in decision step, and its sibling evaluate elements become its scoring inputs. That gives us the inventory of every place a decision must take place, found from the definitions.
@@ -36,7 +36,7 @@ Our version generalizes that pattern. Every element whose parsed verb is a decid
 | Rank | weighted score | code | `Compiled<"ranking">` |
 | Analyse | flip analysis (smallest weight change that changes the top option); value of information (one fact that would flip it) | code | attached to the ranking |
 | Recommend | top option, deciding factors, margin to the runner-up, or "find this out first" | code | recommendation |
-| Decide | the person picks. A rule-settled decision is code's, unless it is a one-way door | person (or code) | Stored decision with rationale and reversal conditions |
+| Decide | the person picks. When a rule settles the answer, the step is a compute and no decision is asked | person | Stored decision with rationale and reversal conditions |
 | Watch | each reversal condition becomes a watched state | Naive platform clock and loop | alerts |
 | Outcome | what happened, against each checkable forecast | person or source signal | outcome; calibration entry |
 
@@ -49,7 +49,6 @@ Our version generalizes that pattern. Every element whose parsed verb is a decid
   4. A surprising choice (the person picks an option ranked low) triggers a question: what decided it? The answer is either a missing factor, which becomes a need on that kind of decision so future frames ask it, or a fact that changes a score.
   5. Weights are kept per decider.
   6. Learned weights are only ever proposals the person can see and edit. They change what is wanted, never what is believed true.
-  7. Later, noted and not designed: fit factors computed from people profiles (fit to the venture, to the founder, and to each other) for hires, cofounders, investors and lenders. The profiles would come from Reflect's person graph, with each person's consent, and enter the box as pointers.
 - **Calibration.** Every score is a forecast. When the outcome arrives it is scored against the forecast (for example with a Brier score), and scorers whose forecasts keep missing lose weight. A forecast is checkable when it names an observable (a record field or source signal) and a due date; code decides this, never a list (decided 01:28Z). The road not taken is never observed, so its forecasts are not scored.
 
 ### 1.3 Constraints and lifting requirements
@@ -86,7 +85,7 @@ Split by the two existing rules (a rule for every business goes to the Naive pla
 | Calibration ledger | venture | written by outcome steps in every function (T8) |
 | Constraint register | venture, derived | union of constraints owned at their sources: budget Finance, law 11.2.2.2, contract its function, policy its author |
 | Decision rights | venture | decided earlier as a venture-owned control |
-| Each decision record | the deciding element | T8 on its writers. Pricing belongs to 3.2.3.4. A venture-owned decision would be a catch-all and would break the sandbox |
+| Each decision record | the deciding element | T8 on its writers. Pricing belongs to 3.2, the process group that holds 3.2.3.4. A venture-owned decision would be a catch-all and would break the sandbox |
 | New objective from lifting a requirement | Strategy 1.2.6 | owns objectives (decided 15:11Z) |
 | Needs | venture | they arise at the boundary as requests |
 | Amendment procedure | 13.1.2 and 13.1.5 | in Naive's business for Naive's PCF; in a business's own 13.1.2 for its process model |
@@ -94,8 +93,8 @@ Split by the two existing rules (a rule for every business goes to the Naive pla
 ## 3. Model check: the decision lifecycle
 
 `models/decision/Decision.tla`: facts can change while a decision waits on the person.
-- Invariants: `DecidedOnCurrentFacts`, `OneWayByPerson` and `DepthBounded`.
-- `fresh.cfg`: no error, 332 distinct states.
+- Invariants: `DecidedOnCurrentFacts`, `ByPerson` (every decision is a person's) and `DepthBounded`.
+- `fresh.cfg`: no error, 83 distinct states (pstack statechart, TLC 1.7.4, 2026-12-15).
 - `stale.cfg`: `DecidedOnCurrentFacts` violated.
 
 ```mermaid
@@ -106,7 +105,7 @@ stateDiagram-v2
   ranked --> ranked: lift a requirement (child decision, depth limit)
   ranked --> recommended
   recommended --> scored: facts changed since ranking (rerank)
-  recommended --> decided: person; or code if rule-settled and not a one-way door
+  recommended --> decided: person
   decided --> watching
   watching --> outcome
   watching --> reversed: a reversal condition fired
@@ -128,11 +127,12 @@ Trigger: 7.2.3.4 Select and reject candidates opens a decision.
 Failure scenario, from the TLC bug path:
 1. Ranking finishes.
 2. The budget record changes.
-3. A rule-settled decision is decided by code on the stale ranking.
+3. The person is asked to decide on the stale ranking.
 
 The design refuses this: deciding requires the ranking to be built on the current facts, otherwise it reranks first.
 
 ## Folded out of this view
+- pstack review 2026-12-15: only a person decides; a rule-settled answer is a compute step. `Decision.tla` lost its code-decides actions and its `OneWayByPerson` rule became `ByPerson`; rerun with pstack's statechart script: fresh holds (83 states), stale still breaks DecidedOnCurrentFacts. Pricing is owned at 3.2, not 3.2.3.4 (T8 never places below level 2). The PCF verb counts and the not-designed fit-factor note were dropped.
 - Section 22's open questions are removed: all three were decided. Q2 (no minimum count; informed prior, Bayesian updating) and Q3 (checkable by rule) were already in part 1.2 word for word; Q1 (a need is its own node kind) moved to [B5](../B5-needs-amendments-and-the-membership-test/README.md).
 - The decision model check (22 s8.2) and the hire runtime view (22 s9.2) moved here from B5.
 - "platform" is qualified as the Naive platform in the Watch step and the ownership table.
