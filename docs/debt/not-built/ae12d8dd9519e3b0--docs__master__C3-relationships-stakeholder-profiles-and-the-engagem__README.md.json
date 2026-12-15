@@ -1,6 +1,0 @@
-{
-  "file": "docs/master/C3-relationships-stakeholder-profiles-and-the-engagem/README.md",
-  "anchor": "ae12d8dd9519e3b0",
-  "owner": "F-master",
-  "text": "The customer profile is the customer role's stakeholder profile: `icp-profile` merges into it at `foundation/stakeholders/customer` (not built), one shape for all roles (decided 2026-12-14 02:49Z)."
-}

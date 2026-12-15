@@ -14,7 +14,7 @@ Up: [the master design](../README.md)
 | Encoded as schema | no |
 | Implemented | no |
 | Sources | 2 1. Goal; 2 4. The three objects; 2 5. The relationship statechart; 2 6. Model check (pstack statechart, TLC 2.19); 2 7. Runtime views; 2 10. The engagement program |
-| Fold pass | folded 2026-12-15, verified by Torian 04:32Z |
+| Fold pass | folded 2026-12-15, verified by Torian 04:32Z; group C review fixes verified by Torian 14:51Z |
 
 ## 1. Goal
 
@@ -25,8 +25,8 @@ Give every outside party the venture deals with one way to be on the graph, from
 ### 4.1 Stakeholder profile (process group 1.1 owns it; 1.1.4.2 writes it)
 
 One record per role the venture needs: who we are looking for, why, what they must believe or bring, and how many. It names kinds of people, never a person.
-Record type `stakeholder-profile` at `foundation/stakeholders/<role>.json`, owned by process group 1.1 (T8: 1.1.4.2 is its only writer), written by element 1.1.4.2 (verb: map). Lifecycle: the shared `document` lifecycle in `records/lifecycles.json` (draft, approved, retired); only a person approves. No new statechart.
-The customer profile is the customer role's stakeholder profile: `icp-profile` merges into it at `foundation/stakeholders/customer` (not built), one shape for all roles (decided 2026-12-14 02:49Z).
+Record type `stakeholder-profile`, one per role, owned by process group 1.1 (T8: 1.1.4.2 is its only writer), written by element 1.1.4.2 (verb: map). Lifecycle: the shared `document` lifecycle in `records/lifecycles.json` (draft, approved, retired); only a person approves. No new statechart.
+The customer profile is the customer role's stakeholder profile: `icp-profile` merges into it as the customer role's profile (not built), one shape for all roles (decided 2026-12-14 02:49Z).
 
 ### 4.2 Relationship (port functions write it)
 
@@ -34,12 +34,12 @@ One node per party per role: `relationship/<party>/<role>`. A party may hold sev
 
 | Role | Port function that finds and keeps it | Element (membership test still to run) | Commit means |
 |---|---|---|---|
-| cofounder | 7 Human resources | 7.2.2.3 Develop and maintain candidate pool | founder agreement signed (governance) |
-| employee, advisor | 7 Human resources | 7.2.2.3 | offer accepted |
+| cofounder | 7 Human capital | 7.2.2.3 Develop and maintain candidate pool | founder agreement signed (governance) |
+| employee, advisor | 7 Human capital | 7.2.2.3 | offer accepted |
 | customer | 3 Marketing and sales | 3.5.1.1 Identify potential customers | first sale |
-| investor | 12 External relationships | under 12.1 (test decides 12.1.3 or a new process) | instrument signed, entered in `governance/ownership.json` |
+| investor | 12 External relationships | 12.1.N1 Plan, build, and manage investor relations (membership test passed) | instrument signed, entered in the cap table (Finance) |
 | lender | 12 External relationships | 12.1.1 | loan signed, entered as a financial instrument |
-| board member | 12 External relationships | under 12.3 | appointment recorded in governance |
+| board member | 12 External relationships | 12.3.N1 Manage relations with directors (membership test passed) | appointment recorded on the board record (the venture's, [C1](../C1-the-venture-and-the-13-functions/README.md) E4) |
 
 The role list is data, and adding a role passes the membership test ([B5](../B5-needs-amendments-and-the-membership-test/README.md)).
 
@@ -114,7 +114,7 @@ sequenceDiagram
   S->>R: write stakeholder profile (investor), draft
   Fo->>R: signed act: approve profile
   Note over R: profile investor: draft to approved (document lifecycle built; record type not built)
-  R->>X: handoff: find investors matching the profile
+  R->>X: request (B8): find parties matching the investor profile
   X->>R: propose 3 relationships from the founder's network export
   Note over R: relationship x3: proposed
   Fo->>R: signed act: accept 2, drop 1
@@ -157,7 +157,7 @@ sequenceDiagram
   end
 ```
 
-Credentials: outreach uses the founder's own connection; no credential enters a record. Money: the SAFE is the founder's signed act, recorded by Finance in `governance/ownership.json`.
+Credentials: outreach uses the founder's own connection; no credential enters a record. Money: the SAFE is the founder's signed act, recorded by Finance in the cap table.
 
 ## 10. The engagement program
 
@@ -165,19 +165,19 @@ Decided 2026-12-14 (Torian): an engagement is a program (in Effect: [D1](../D1-t
 
 ### 10.1 The shape
 
-- An engagement is one run of the workflow-run kind (`engine/kinds/workflow-run.ts`), keyed by the relationship it serves (`relationship/<party>/<role>`) or, for an internal meeting, by the team (`operations/teams/<id>`).
-- Each round is one meeting node (`meeting` kind: planned, open, closed, abandoned). A follow-up meeting is a new meeting record, as the meeting kind already says.
-- Before each round, a person sets that round's goals. Goals are `goal` records with `parent` naming the engagement's goal, so dependent goals are ordered by `parent` and goals with no order between them are judged together at the end of the round. A round with no goals set does not open.
+- An engagement is one run of the workflow-run kind, keyed by the relationship it serves or, for an internal meeting, by the team.
+- Each round is one meeting node (the meeting kind's states are in [C4](../C4-meetings-and-scheduling/README.md)). A follow-up meeting is a new meeting record.
+- Before each round, a person sets that round's goals on the meeting's agenda. They are fields of the meeting, not `goal` records: `goal` is Strategy's organizational objective, written only by 1.2.6 and owned by 1.2 ([C2.1](../C2-1-strategy-apqc-1-0/README.md)). A round with no goals set does not open.
 - The program is durable: each round is one step of the run, the wait between rounds is a durable timer, and a person's act inside a round (open it, judge it, commit) is a durable wait completed by the person's signed act. How this is written in Effect is in [D1](../D1-the-levels-in-effect/README.md) and [D4](../D4-durability-cluster-and-workers/README.md).
 - A round ends in one tagged result, read from the meeting's evidence by code:
   - `AllMet`: every goal of the round is met. The engagement moves on (for a relationship: engaged, or committed when a person commits).
-  - `GoalsUnmet { factors }`: the counterpart named what is missing ("come back when you have 10 paying customers"). Each factor becomes a goal record owned by the function that produces it (finance, products, sales), and the engagement waits on it.
+  - `GoalsUnmet { factors }`: the counterpart named what is missing ("come back when you have 10 paying customers"). Each factor becomes a request ([B8](../B8-inputs-import-fail-request/README.md)) to the function that produces it (finance, products, sales), and the engagement waits on that request.
   - `NoReply`: nothing came back. The engagement waits out the spacing.
   - `Declined`: the counterpart said no. The program stops; the relationship moves to declined.
 - The program retries while the result is not `Declined`. There is no attempt cap built in. A founder may set one.
 - The wait before the next round is both: the founder's spacing has passed, and every factor the counterpart named is met. Spacing alone is not enough (the TLC bug path in 10.3).
-- The spacing is a schedule written as data, under `engagements` in `naive.config.json`, per role or per engagement, with `set_by` a person. Naive ships a default as an unvalidated prior, as `engine/loop.json` does for the loop's retries. Naive may recommend a spacing; only the founder sets one.
-- Agents may draft the next round's agenda, propose goals and prepare materials. Only a person opens a round (contacts the counterpart), sets its goals and commits.
+- The spacing is a schedule written as data, in the business's settings, per role or per engagement, with `set_by` a person. Naive ships a default as an unvalidated prior, as the loop's retries do. Naive may recommend a spacing; only the founder sets one.
+- Agents may draft the next round's agenda, propose round goals and prepare materials. Only a person opens a round (contacts the counterpart), sets its goals and commits.
 
 ### 10.2 One program for every engagement
 
@@ -203,7 +203,7 @@ Model: `models/engagement/Engagement.tla`. It covers one engagement over at most
 | `EngagementRetryDecline.cfg` | retry on every error, a decline included | `NoStartAfterDecline` breaks in 8 states |
 
 Bug paths, which are the failure scenarios below:
-- In memory: SetGoals, Start, GoalsUnmet (factors named), SetGoals, Tick, Tick, Crash (factors forgotten), Start. The founder goes back to the investor with nothing they asked for. Fix: factors are goal records and the program is durable, so a restart reads them again.
+- In memory: SetGoals, Start, GoalsUnmet (factors named), SetGoals, Tick, Tick, Crash (factors forgotten), Start. The founder goes back to the investor with nothing they asked for. Fix: factors are request records and the program is durable, so a restart reads them again.
 - Spacing only: SetGoals, Start, GoalsUnmet, SetGoals, Tick, Tick, Start. The spacing passed, so the round opened with the factor still unmet. Fix: the wait asks for spacing and factors.
 - Retry decline: SetGoals, Start, Declined, SetGoals, Tick, Tick, Start. Fix: the retry stops on `Declined`. Reaching out again after a decline is a person's act on the relationship (declined to contacted, part 5), which starts a new engagement.
 
@@ -211,12 +211,12 @@ Bug paths, which are the failure scenarios below:
 
 Trigger: the founder opens a first meeting with an investor. Actors: founder (outside), investor (outside), the External Relationships function agent, the Sales function, the engagement program. Everything except the people runs on the Naive platform, hosted or on the founder's laptop, under the router.
 
-1. The founder sets the round's goals: `goal/raise-intro` (proposed to active, person). The engagement run starts (workflow-run: running). Route `goals/[id]`: open.
-2. An agent drafts the agenda: `meeting/m1` planned, agenda items written. Route `meetings/[id]`: open for drafts.
-3. The founder opens the round (a durable wait answered by a person): `meeting/m1` planned to open. `relationship/acme-vc/investor` prospect to contacted (person). An agent's attempt is refused (`grants-reach` style rule: contacting is a person's act).
-4. The meeting closes with the result `GoalsUnmet { factors: ["10 paying customers"] }`. `meeting/m1` open to closed. Code writes `goal/ten-paying-customers` (proposed) owned by Sales, with `parent` the engagement goal. A person activates it.
-5. The program waits: a durable timer for the founder's spacing (say 6 weeks), and a durable wait that completes only when `goal/ten-paying-customers` is met. The workflow run is waiting. The relationship is engaged and not quiet, so it gets no overdue cause.
-6. Sales work moves the goal to met (a person settles it). Spacing has passed. The program asks the founder to set the next round's goals and open it (`meeting/m2`).
+1. The founder sets the round's goals on the agenda of meeting m1 (person). The engagement run starts (workflow-run: running).
+2. An agent drafts the rest of the agenda. Meeting m1: proposed.
+3. The founder opens the round (a durable wait answered by a person): Meeting m1: proposed to booked. Relationship acme-vc (investor): prospect to contacted (person). An agent's attempt is refused: contacting is a person's act.
+4. The meeting closes with the result `GoalsUnmet { factors: ["10 paying customers"] }`. Meeting m1: booked to held. Code writes request r1 "ten paying customers" to Marketing and sales (request: none to requested). A person accepts it.
+5. The program waits: a durable timer for the founder's spacing (say 6 weeks), and a durable wait that completes only when request r1 is made. The workflow run is waiting. The relationship is engaged and not quiet, so it gets no overdue cause.
+6. Sales work makes request r1 (a person settles that the condition is met). Spacing has passed. The program asks the founder to set the next round's goals and open it (`meeting/m2`).
 7. End state: either `AllMet` and a person commits (relationship engaged to committed), or `Declined` (relationship to declined, run finished), or the founder stops the engagement (run abandoned, person only).
 
 ```mermaid
@@ -228,32 +228,50 @@ sequenceDiagram
   box Inside the box
     participant P as Engagement program
     participant M as meeting node
-    participant G as goal nodes
+    participant G as request nodes
     participant S as Sales function
   end
-  F->>G: set round goals
-  Note over G: goal/raise-intro proposed to active
+  F->>M: set round goals on the agenda
   F->>P: open round (durable wait for the person)
-  P->>M: m1 planned to open
+  P->>M: m1 proposed to booked
   F->>I: meets (outside the box)
   I-->>F: "come back with 10 customers"
   F->>M: close with evidence
-  Note over M: m1 open to closed
+  Note over M: m1 booked to held
   M->>P: GoalsUnmet { factors }
-  P->>G: write goal/ten-paying-customers (owner Sales)
+  P->>G: write request r1 to Marketing and sales
   loop until spacing passed AND factors met, or Declined, or a person stops it
     P->>P: durable timer (spacing)
     S->>G: work toward the factor
-    G-->>P: durable wait completes when the goal is met
+    G-->>P: durable wait completes when r1 is made
   end
   alt crash while waiting
-    Note over P: restart reads goal records, factors survive (InMemory bug path refused)
+    Note over P: restart reads request records, factors survive (InMemory bug path refused)
   end
   P->>F: set next round's goals and open m2
   Note over P: not built: the whole program
 ```
 
-Not built: the engagement program and its schedule config, goal records per round, the tagged result from a meeting's outcome, and writing factors as goals (detail in the [not-built list](../outside-the-design/not-built-and-checks.md)).
+Not built: the engagement program and its schedule config, round goals on the agenda, the tagged result from a meeting's outcome, and writing factors as requests (detail in the [not-built list](../outside-the-design/not-built-and-checks.md)).
+
+## Gap table
+
+The 12 questions of the [gap table](../README.md#gap-table).
+
+| # | Answer |
+|---|---|
+| 1 | role coverage is derived (4.3), so it follows a changed profile; open, not built (owner F-master): a relationship engaged under an earlier profile |
+| 2 | 4.3 (derived) and 10.4 (factors are B8 requests) |
+| 3 | section 5: an agent proposes and a person accepts; 10.2: only a person opens a round (`OnlyPersonOpens`) |
+| 4 | 10.4: the missing factor is request r1 |
+| 5 | section 5: the follow-up timer (model Relationship) |
+| 6 | open, not built (owner F-master): the same introduction arriving twice |
+| 7 | section 5: `AlignmentHasEvidence`; section 6 bug paths |
+| 8 | 10.3: at most 3 rounds, spaced 2 apart |
+| 9 | section 5: only a person contacts or commits; what is sent is a [C5](../C5-channels-activities-conversations-identity-and-con/README.md) delivery |
+| 10 | 4.2: one relationship per party and role |
+| 11 | section 5: `EndedStays` |
+| 12 | section 5: only a person accepts, drops, contacts, re-engages, commits or ends |
 
 ## Folded out of this view
 - Alignment is computed, not stored: derived from evidence against the profile, compiled into the 1.1.4.2 map (confirmed by Torian 04:32Z).
@@ -262,3 +280,11 @@ Not built: the engagement program and its schedule config, goal records per roun
 - The router is labelled as the Naive platform (B1, confirmed 04:18Z). "Hosted cloud" is the Naive platform.
 - Part 10.5's not-built table becomes one line here; its detail goes to the not-built list (to move there).
 - Section references now point to views. Stakeholder profile owner is process group 1.1 (T8, 1.1.4.2 its only writer) (confirmed by Torian 04:32Z).
+
+## Folded out of this view (pstack review of group C, 2026-12-15, to verify)
+- File paths and code names (`foundation/stakeholders/...`, `governance/ownership.json`, `engine/kinds/workflow-run.ts`, `naive.config.json`) removed; their binding belongs in D1 and D2.
+- "7 Human resources" corrected to Human capital, the function's name.
+- Investor and board member rows now name the amendments Torian added at 08:37Z (12.1.N1, 12.3.N1).
+- Runtime view 7.1: the handoff arrow becomes a B8 request ([C1](../C1-the-venture-and-the-13-functions/README.md) R4).
+- Engagement round goals become fields on the meeting's agenda, and a counterpart's factors become B8 requests. Before, both were `goal` records, which would give `goal` writers outside Strategy and move its owner to the venture by T8. The Engagement model is unchanged: it checks that factors are durable and met, not which record holds them.
+- Meeting states now point to C4, which keeps them on the meeting only.
