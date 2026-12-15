@@ -9992,24 +9992,6 @@ export type ProductionOrder = {
   updated?: string;
 };
 
-/** The library of attributes a founder profile can add, each with the types its entries may take, and the templates that start a profile from a set of them. */
-export type ProfileAttributes = {
-  version: string;
-  note?: string;
-  attributes: {
-    id: string;
-    label: string;
-    /** How a mentor opens it */
-    question: string;
-    types?: string[];
-  }[];
-  templates: {
-    id: string;
-    label: string;
-    attributes: string[];
-  }[];
-};
-
 /** One person or organisation a project or a change affects or depends on: what they stand to gain or lose, how much they can influence it, where they stand today, and who in the business holds the relationship. It carries no contact details; those sit on the party or people record it points at. At <business>/capabilities/stakeholders/<id>.json (ISO 21502:2020 4.4 stakeholder engagement; IAP2 levels of engagement). */
 export type ProjectStakeholderRegister = {
   /** The business this record belongs to */
