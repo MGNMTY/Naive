@@ -2,6 +2,8 @@
 
 Restructured 2026-12-15 (approved by Torian 04:10Z) as an architecture description under ISO/IEC/IEEE 42010. Each view opens with a header: viewpoint, MOF layer, MDA platform (relative: always says which platform), ISO/IEC/IEEE 15288 stage, verification method and evidence. Status is written by hand today; a check that computes it is planned (not built).
 
+pstack review: not done for any view. The views were restructured and folded on 2026-12-15 without pstack's skills (technical-writing, unslop, architect, statechart); a pstack pass over every view is planned (not built).
+
 Fold pass: every view folded and verified by Torian (04:18Z, 04:32Z, 04:43Z, 04:52Z). C2.1 to C2.13 had a light fold; each ends with a To re-derive list (38 items) for re-derivation under the new metamodel, Strategy first.
 
 Platform rule: "platform" always names which one (the Naive platform, the Effect platform, a harness platform). C2 rule: one view per function; authored parts only, contracts generated; all 13 re-derived under the new metamodel, Strategy first.
@@ -71,6 +73,7 @@ Platform rule: "platform" always names which one (the Naive platform, the Effect
 | D8 | [Outside design tools](D8-outside-design-tools/README.md) | design definition | none | - | no | no |
 | D9 | [Observability](D9-observability/README.md) | design definition | analysis | none yet | no | no |
 | D10 | [The web app](D10-the-web-app/README.md) | design definition | analysis | models/webapp (LiveView.tla, cursor.cfg passes, head.cfg fails) | no | no |
+| D11 | [Build readiness (the preflight)](D11-build-readiness/README.md) | design definition | analysis (Torian verified 13:14Z) | models/build (Build.tla, derived.cfg passes, cached.cfg fails) | no | no |
 
 ## Outside the design
 
