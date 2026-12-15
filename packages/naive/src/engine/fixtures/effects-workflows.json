@@ -1,0 +1,2610 @@
+{
+ "about": "The hand-written function workflows as the element graph read them before the programs (B4), kept so the element-effects rules are tested on a fixed scenario.",
+ "workflows": [
+  {
+   "id": "intake",
+   "function": "assets",
+   "title": "Learn the venture's equipment and space",
+   "trigger": {
+    "kind": "intake"
+   },
+   "reads": [
+    "venture",
+    "assets/register",
+    "assets/leases",
+    "finance/spend",
+    "people"
+   ],
+   "measures": [
+    "compliance_met"
+   ],
+   "steps": [
+    {
+     "id": "read-what-exists",
+     "do": "Read the asset register, the leases, the spend register and the people record, and list what is missing, most needed first: leases and personal guarantees, then devices that hold data, then the rest.",
+     "engine": "generate"
+    },
+    {
+     "id": "ask-space",
+     "do": "Ask the founder where the venture works (home, coworking, an office) and, for every lease or membership, its term, rent, notice days, auto-renewal and any personal guarantee, and abstract each into a lease record.",
+     "engine": "person",
+     "skill": "lease-review",
+     "writes": [
+      "assets/leases/[id]"
+     ],
+     "raises": [
+      "legal-or-terms"
+     ]
+    },
+    {
+     "id": "ask-equipment",
+     "do": "Ask which devices and equipment the venture owns, leases or uses, who holds each, and what it cost; register every item above the capitalization threshold and every device that holds data.",
+     "engine": "person",
+     "skill": "asset-register",
+     "writes": [
+      "assets/register/[id]"
+     ]
+    },
+    {
+     "id": "ask-contributed",
+     "do": "Ask whether any founder's own equipment was given to the venture, record it as contributed, and bring the ownership question to the founder.",
+     "engine": "person",
+     "writes": [
+      "assets/register/[id]"
+     ],
+     "raises": [
+      "ownership-or-control"
+     ]
+    },
+    {
+     "id": "summarize",
+     "do": "Tell the founder what the register and leases now hold: the item count and total cost, who holds which data device, and every lease date in the next 12 months, each citing its record.",
+     "engine": "generate"
+    },
+    {
+     "id": "summarize-check-citations",
+     "do": "Check that each record the words before cite supports the sentence that cites it, and send back as an open decision any sentence a cited record contradicts or does not hold.",
+     "engine": "judge",
+     "writes": [
+      "decisions/*"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "monthly-asset-review",
+   "function": "assets",
+   "title": "Review equipment custody and lease dates each month",
+   "trigger": {
+    "kind": "schedule",
+    "cadence": "monthly"
+   },
+   "reads": [
+    "assets/register",
+    "assets/leases",
+    "people",
+    "finance/spend",
+    "finance/budget"
+   ],
+   "measures": [
+    "compliance_met",
+    "cost_or_time_saved"
+   ],
+   "steps": [
+    {
+     "id": "check-custody",
+     "do": "Compare each asset's custodian with the people record and flag any item held by someone who has left, or a data device with no custodian.",
+     "engine": "judge",
+     "skill": "asset-register",
+     "writes": [
+      "assets/register/[id]"
+     ]
+    },
+    {
+     "id": "check-lease-dates",
+     "do": "List every lease whose last notice date falls in the next 90 days, and bring each to the founder as a decision to renew, renegotiate or give notice, with the rent, the alternatives and the cost of each.",
+     "engine": "person",
+     "skill": "lease-review",
+     "raises": [
+      "legal-or-terms"
+     ]
+    },
+    {
+     "id": "check-warranties-and-life",
+     "do": "Flag assets whose warranty ends within 60 days or that have passed their useful life, and propose repair, replace or keep with the cost of each.",
+     "engine": "code",
+     "raises": [
+      "spend-money"
+     ]
+    },
+    {
+     "id": "record-disposals",
+     "do": "For each item leaving the venture, prepare its disposal (method, wipe evidence for a data device, proceeds) and bring a data device's wipe to the founder before it happens.",
+     "engine": "person",
+     "writes": [
+      "assets/register/[id]"
+     ],
+     "raises": [
+      "irreversible-data-change"
+     ]
+    },
+    {
+     "id": "check-against-budget",
+     "do": "Compare this month's equipment and rent spend with the budget's lines for those categories, and raise priorities to the finance lead when they run over.",
+     "engine": "generate",
+     "raises": [
+      "set-priorities"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "intake",
+   "function": "capabilities",
+   "title": "Learn how the venture works",
+   "trigger": {
+    "kind": "intake"
+   },
+   "reads": [
+    "venture",
+    "operations/handoff",
+    "evidence",
+    "capabilities/processes",
+    "people/team-plan"
+   ],
+   "measures": [
+    "flow_and_lead_time"
+   ],
+   "steps": [
+    {
+     "id": "read-what-exists",
+     "do": "Read the handoffs, evidence and process records, and list each kind of work done three or more times with no process record, most runs first.",
+     "engine": "generate"
+    },
+    {
+     "id": "ask-owners",
+     "do": "Ask the founder which of that recurring work matters most and who owns each, one owner per process.",
+     "engine": "person"
+    },
+    {
+     "id": "write-processes",
+     "do": "Draft a process record for each, with its trigger, inputs, outputs, steps, control points and measures from the handoffs.",
+     "engine": "generate",
+     "skill": "working-procedure",
+     "writes": [
+      "capabilities/processes/[id]"
+     ]
+    },
+    {
+     "id": "ask-postmortem-triggers",
+     "do": "Ask whether anything has failed in a way the founder wants never to repeat, and draft a postmortem for each.",
+     "engine": "person",
+     "skill": "postmortem",
+     "writes": [
+      "capabilities/postmortems/[id]"
+     ]
+    },
+    {
+     "id": "summarize",
+     "do": "Summarize the process catalog for the strategy lead: each process, its owner and health, and the bottleneck to work first.",
+     "engine": "generate",
+     "writes": [
+      "decisions/*"
+     ],
+     "raises": [
+      "set-priorities"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "postmortem",
+   "function": "capabilities",
+   "title": "Write a postmortem when work fails",
+   "trigger": {
+    "kind": "event",
+    "route": "operations/handoff/[id]"
+   },
+   "reads": [
+    "operations/handoff",
+    "evidence",
+    "product/bugs",
+    "decisions/*",
+    "capabilities/processes"
+   ],
+   "measures": [
+    "flow_and_lead_time",
+    "cost_or_time_saved"
+   ],
+   "steps": [
+    {
+     "id": "check-trigger",
+     "do": "Check whether the change meets a postmortem trigger: a handoff failed twice, a customer-visible failure, data loss, a reversed one-way door, a security event or a request.",
+     "engine": "judge"
+    },
+    {
+     "id": "draft",
+     "do": "Draft a blameless postmortem with timeline, contributing causes, actions and lessons, citing every source.",
+     "engine": "generate",
+     "skill": "postmortem",
+     "writes": [
+      "capabilities/postmortems/[id]"
+     ]
+    },
+    {
+     "id": "draft-check-citations",
+     "do": "Check that each record the words before cite supports the sentence that cites it, and send back as an open decision any sentence a cited record contradicts or does not hold.",
+     "engine": "judge",
+     "writes": [
+      "decisions/*"
+     ]
+    },
+    {
+     "id": "act",
+     "do": "Update the affected process record and open a handoff for each action that needs work.",
+     "engine": "generate",
+     "writes": [
+      "capabilities/processes/[id]",
+      "operations/handoff/[id]"
+     ],
+     "raises": [
+      "implementation-detail"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "weekly-process-review",
+   "function": "capabilities",
+   "title": "Review process health each week",
+   "trigger": {
+    "kind": "schedule",
+    "cadence": "weekly"
+   },
+   "reads": [
+    "capabilities/processes",
+    "operations/handoff",
+    "evidence",
+    "capabilities/postmortems"
+   ],
+   "measures": [
+    "flow_and_lead_time"
+   ],
+   "steps": [
+    {
+     "id": "measure",
+     "do": "Update each active process's runs, cycle time, rework rate and first-pass yield from this week's handoffs and evidence.",
+     "engine": "generate",
+     "writes": [
+      "capabilities/processes/[id]"
+     ]
+    },
+    {
+     "id": "find-new-repeats",
+     "do": "Find work done three or more times with no process record and draft one.",
+     "engine": "judge",
+     "skill": "working-procedure",
+     "writes": [
+      "capabilities/processes/[id]"
+     ]
+    },
+    {
+     "id": "find-bottleneck",
+     "do": "Name the step with the longest queue of waiting handoffs and propose one change to it, raising the order to the strategy lead.",
+     "engine": "generate",
+     "writes": [
+      "decisions/*"
+     ],
+     "raises": [
+      "set-priorities"
+     ]
+    },
+    {
+     "id": "chase-actions",
+     "do": "List postmortem actions past due and open a handoff for each that has none.",
+     "engine": "generate",
+     "writes": [
+      "operations/handoff/[id]"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "case-triage",
+   "function": "customer-service",
+   "title": "Triage each new support case",
+   "trigger": {
+    "kind": "event",
+    "route": "support/cases/[id]"
+   },
+   "reads": [
+    "support/policy",
+    "support/cases",
+    "customers",
+    "product/bugs"
+   ],
+   "measures": [
+    "usage_or_adoption"
+   ],
+   "steps": [
+    {
+     "id": "classify",
+     "do": "Run case triage (node packages/naive/src/engine/case-triage.ts <venture dir> <case id>) and write its proposed case: the contact reason from the policy's reason list, the severity, the capability or open bug it concerns, and an earlier case on the same issue. Set the kind, and any field it left, yourself.",
+     "engine": "judge",
+     "skill": "support-triage",
+     "writes": [
+      "support/cases/[id]"
+     ]
+    },
+    {
+     "id": "check-escalation",
+     "do": "If the case matches anything in the policy's escalate_when list, bring it to the founder at once with the case and what is known.",
+     "engine": "person",
+     "skill": "support-triage",
+     "raises": [
+      "legal-or-terms",
+      "irreversible-data-change"
+     ]
+    },
+    {
+     "id": "draft-reply",
+     "do": "Draft the reply from what the records and published help say, and raise it for the founder to send.",
+     "engine": "generate",
+     "skill": "support-triage",
+     "raises": [
+      "public-commitment"
+     ]
+    },
+    {
+     "id": "propose-refund",
+     "do": "When the policy's refund rule applies, propose the refund or credit with its amount and the rule it follows.",
+     "engine": "generate",
+     "raises": [
+      "spend-money"
+     ]
+    },
+    {
+     "id": "route",
+     "do": "Send a reproducible defect to products and buying interest to marketing and sales as handoffs, as case triage's route answer says, and link them from the case.",
+     "engine": "judge",
+     "writes": [
+      "operations/handoff/[id]",
+      "support/cases/[id]"
+     ],
+     "raises": [
+      "defer-or-route"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "intake",
+   "function": "customer-service",
+   "title": "Learn how the venture supports its customers",
+   "trigger": {
+    "kind": "intake"
+   },
+   "reads": [
+    "venture",
+    "foundation/telos",
+    "customers",
+    "support/policy",
+    "support/cases",
+    "product/bugs",
+    "it/connections"
+   ],
+   "measures": [
+    "usage_or_adoption"
+   ],
+   "steps": [
+    {
+     "id": "read-what-exists",
+     "do": "Read the support policy, open cases, customers, open bugs and any helpdesk connection, and list what is missing, most needed first.",
+     "engine": "generate"
+    },
+    {
+     "id": "ask-channels",
+     "do": "Ask the founder where customers reach the venture, when each channel is answered and how fast a first reply should come, and draft the support policy's channels and targets.",
+     "engine": "person",
+     "writes": [
+      "support/policy"
+     ],
+     "raises": [
+      "public-commitment"
+     ]
+    },
+    {
+     "id": "ask-refunds",
+     "do": "Ask when a customer gets a refund or credit and up to how much, and what must always go to a person, and add it to the draft policy.",
+     "engine": "person",
+     "writes": [
+      "support/policy"
+     ],
+     "raises": [
+      "legal-or-terms"
+     ]
+    },
+    {
+     "id": "ask-open-cases",
+     "do": "Ask which customer questions, problems or complaints are open now, and write one case for each, tagged with a contact reason.",
+     "engine": "person",
+     "skill": "support-triage",
+     "writes": [
+      "support/cases/[id]"
+     ]
+    },
+    {
+     "id": "summarize",
+     "do": "Tell the founder how many cases are open, which are past the response target, which are complaints, and the most common contact reasons, each count citing the cases.",
+     "engine": "generate"
+    },
+    {
+     "id": "summarize-check-citations",
+     "do": "Check that each record the words before cite supports the sentence that cites it, and send back as an open decision any sentence a cited record contradicts or does not hold.",
+     "engine": "judge",
+     "writes": [
+      "decisions/*"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "weekly-contact-review",
+   "function": "customer-service",
+   "title": "Review contact reasons and response times each week",
+   "trigger": {
+    "kind": "schedule",
+    "cadence": "weekly"
+   },
+   "reads": [
+    "support/policy",
+    "support/cases",
+    "customers",
+    "product/bugs"
+   ],
+   "measures": [
+    "usage_or_adoption",
+    "revenue"
+   ],
+   "steps": [
+    {
+     "id": "close-stale",
+     "do": "Close cases resolved more than seven days ago with no reply from the customer, and reopen any the customer wrote about again.",
+     "engine": "generate",
+     "writes": [
+      "support/cases/[id]"
+     ]
+    },
+    {
+     "id": "measure",
+     "do": "Count this week's cases per active customer by reason, the share answered within target, and repeat contacts within seven days.",
+     "engine": "code",
+     "skill": "support-triage"
+    },
+    {
+     "id": "send-to-product",
+     "do": "Send products the top contact reasons with counts and the cases behind them, as a handoff.",
+     "engine": "code",
+     "writes": [
+      "operations/handoff/[id]"
+     ],
+     "raises": [
+      "defer-or-route"
+     ]
+    },
+    {
+     "id": "propose-removal",
+     "do": "For the top contact reason by volume, propose to the growth lead whether to remove it with a product or policy fix, answer it with published help, or keep handling it.",
+     "engine": "generate",
+     "raises": [
+      "set-priorities"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "intake",
+   "function": "external-relationships",
+   "title": "Learn the venture's investors and raise",
+   "trigger": {
+    "kind": "intake"
+   },
+   "reads": [
+    "venture",
+    "investors",
+    "investor-relations/raises",
+    "investor-relations/updates",
+    "governance/ownership",
+    "purpose/money/summary"
+   ],
+   "measures": [
+    "learning"
+   ],
+   "steps": [
+    {
+     "id": "read-what-exists",
+     "do": "Read the investor, raise, update and ownership records, and list what is missing, most needed first.",
+     "engine": "generate"
+    },
+    {
+     "id": "ask-investors",
+     "do": "Ask who already holds equity, a SAFE or a note, and who the founder has talked to about investing, and record one investor record each.",
+     "engine": "person",
+     "writes": [
+      "investors/[id]"
+     ]
+    },
+    {
+     "id": "ask-raise",
+     "do": "Ask whether the venture is raising or means to, and if so draft the raise with its ask, milestone and stop date for the founder to decide.",
+     "engine": "person",
+     "skill": "fundraise",
+     "writes": [
+      "investor-relations/raises/[id]"
+     ],
+     "raises": [
+      "strategy-or-constitution"
+     ]
+    },
+    {
+     "id": "ask-metrics",
+     "do": "Ask which metrics investors should see every month, and find the record each comes from.",
+     "engine": "person"
+    },
+    {
+     "id": "draft-first-update",
+     "do": "If anyone holds equity or a SAFE, draft the first investor update for the founder to approve and send.",
+     "engine": "person",
+     "skill": "stakeholder-update",
+     "writes": [
+      "investor-relations/updates/[id]"
+     ],
+     "raises": [
+      "public-commitment"
+     ]
+    },
+    {
+     "id": "summarize",
+     "do": "Summarize for the strategy lead: investors, the raise if any, and the next outreach in order.",
+     "engine": "generate",
+     "writes": [
+      "decisions/*"
+     ],
+     "raises": [
+      "set-priorities"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "monthly-investor-update",
+   "function": "external-relationships",
+   "title": "Draft the monthly investor update",
+   "trigger": {
+    "kind": "schedule",
+    "cadence": "monthly"
+   },
+   "reads": [
+    "investor-relations/updates",
+    "purpose/money/summary",
+    "foundation/goals",
+    "decisions/*",
+    "investors",
+    "governance/ownership"
+   ],
+   "measures": [
+    "compliance_met",
+    "learning"
+   ],
+   "steps": [
+    {
+     "id": "check-holders",
+     "do": "Stop here unless someone holds equity or a SAFE in the venture besides its founders, by the ownership record or the investor records.",
+     "engine": "code"
+    },
+    {
+     "id": "gather",
+     "do": "Read last month's update and gather the same metrics, defined the same way, from their source records.",
+     "engine": "generate"
+    },
+    {
+     "id": "draft",
+     "do": "Draft the update with a headline, metrics, highlights, lowlights first when there is bad news, at most three asks and runway.",
+     "engine": "generate",
+     "skill": "stakeholder-update",
+     "writes": [
+      "investor-relations/updates/[id]"
+     ]
+    },
+    {
+     "id": "ask-to-send",
+     "do": "Raise a decision for the founder to approve and send it; record sent only after the founder sends it.",
+     "engine": "person",
+     "writes": [
+      "decisions/*"
+     ],
+     "raises": [
+      "public-commitment"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "weekly-raise-review",
+   "function": "external-relationships",
+   "title": "Review an open raise each week",
+   "trigger": {
+    "kind": "schedule",
+    "cadence": "weekly"
+   },
+   "reads": [
+    "investor-relations/raises",
+    "investors",
+    "purpose/money/summary"
+   ],
+   "measures": [
+    "learning"
+   ],
+   "steps": [
+    {
+     "id": "check-open",
+     "do": "Stop here unless a raise is open.",
+     "engine": "generate"
+    },
+    {
+     "id": "chase-follow-ups",
+     "do": "List overdue follow-ups and targets with no touch in two weeks, and change their status only on evidence.",
+     "engine": "code",
+     "skill": "fundraise",
+     "writes": [
+      "investor-relations/raises/[id]"
+     ]
+    },
+    {
+     "id": "propose-next",
+     "do": "Propose the next investors to approach in order, raising it to the strategy lead.",
+     "engine": "generate",
+     "writes": [
+      "decisions/*"
+     ],
+     "raises": [
+      "set-priorities"
+     ]
+    },
+    {
+     "id": "stop-date",
+     "do": "When the stop date has passed, propose closing or abandoning the raise as a decision for the founder.",
+     "engine": "generate",
+     "raises": [
+      "strategy-or-constitution"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "intake",
+   "function": "finance",
+   "title": "Learn the venture's money",
+   "trigger": {
+    "kind": "intake"
+   },
+   "reads": [
+    "venture",
+    "foundation/telos",
+    "finance/spend",
+    "finance/budget",
+    "money",
+    "governance/ownership"
+   ],
+   "measures": [
+    "cost_or_time_saved"
+   ],
+   "steps": [
+    {
+     "id": "read-what-exists",
+     "do": "Read the money accounts, spend register, budget and ownership record, and list what is missing, most needed first.",
+     "engine": "generate"
+    },
+    {
+     "id": "ask-accounts",
+     "do": "Ask the founder which bank, card and payment accounts the venture uses and their balances today.",
+     "engine": "person",
+     "writes": [
+      "money/[id]"
+     ]
+    },
+    {
+     "id": "ask-spend",
+     "do": "Ask which subscriptions and recurring costs the venture pays, and draft one spend register entry for each.",
+     "engine": "person",
+     "writes": [
+      "finance/spend/[id]"
+     ],
+     "raises": [
+      "spend-register-upkeep"
+     ]
+    },
+    {
+     "id": "ask-ownership",
+     "do": "Ask who owns the venture and in what shares, and record it; any change to it goes to the founder.",
+     "engine": "person",
+     "skill": "equity-and-share-classes",
+     "writes": [
+      "governance/ownership"
+     ],
+     "raises": [
+      "ownership-or-control"
+     ]
+    },
+    {
+     "id": "draft-budget",
+     "do": "Draft a base budget for the next 12 months from the spend register, the accounts and what the founder expects to earn, one line per category and month, each citing its record or marked as an assumption, and ask the founder to confirm the categories.",
+     "engine": "person",
+     "skill": "budget-and-runway",
+     "writes": [
+      "finance/budget/[id]"
+     ]
+    },
+    {
+     "id": "summarize",
+     "do": "Write the money summary: cash, monthly burn and months of runway projected from the budget, each figure citing the records it came from. Set source to records and as_of to the time you write it, and leave synced_at out, since it is only for a summary that came from a sync.",
+     "engine": "generate",
+     "writes": [
+      "purpose/money/summary"
+     ]
+    },
+    {
+     "id": "summarize-check-citations",
+     "do": "Check that each record the words before cite supports the sentence that cites it, and send back as an open decision any sentence a cited record contradicts or does not hold.",
+     "engine": "judge",
+     "writes": [
+      "decisions/*"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "monthly-spend-review",
+   "function": "finance",
+   "title": "Review spend and runway each month",
+   "trigger": {
+    "kind": "schedule",
+    "cadence": "monthly"
+   },
+   "reads": [
+    "finance/spend",
+    "finance/budget",
+    "money",
+    "purpose/money/summary",
+    "it/connections/[id]"
+   ],
+   "measures": [
+    "cost_or_time_saved",
+    "revenue"
+   ],
+   "steps": [
+    {
+     "id": "refresh-balances",
+     "do": "Update each money account's balance from its statement or connection.",
+     "engine": "generate",
+     "writes": [
+      "money/[id]"
+     ]
+    },
+    {
+     "id": "find-unused",
+     "do": "Compare the spend register with the tools in use and flag anything unused, duplicated or renewing soon.",
+     "engine": "judge"
+    },
+    {
+     "id": "propose-cuts",
+     "do": "For each flagged item, propose cancel, downgrade or keep, with the saving and the evidence, as a decision for the founder.",
+     "engine": "generate",
+     "raises": [
+      "cancel-or-downgrade"
+     ]
+    },
+    {
+     "id": "compare-to-budget",
+     "do": "Compare this month's actual spend and revenue with the budget's lines by category, flag categories more than 10% over, and revise the budget's future lines from the facts, leaving past months as planned.",
+     "engine": "code",
+     "skill": "budget-and-runway",
+     "writes": [
+      "finance/budget/[id]"
+     ]
+    },
+    {
+     "id": "update-summary",
+     "do": "Rewrite the money summary with this month's burn and the runway projected from the revised budget, and raise priorities to the finance lead if runway fell under six months. Set source to records and as_of to the time you write it, and leave synced_at out, since it is only for a summary that came from a sync.",
+     "engine": "generate",
+     "writes": [
+      "purpose/money/summary"
+     ],
+     "raises": [
+      "set-priorities"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "intake",
+   "function": "human-capital",
+   "title": "Learn who works on the venture",
+   "trigger": {
+    "kind": "intake"
+   },
+   "reads": [
+    "venture",
+    "people",
+    "people/founders",
+    "people/team-plan",
+    "governance/ownership"
+   ],
+   "measures": [
+    "cost_or_time_saved"
+   ],
+   "steps": [
+    {
+     "id": "read-what-exists",
+     "do": "Read the people, founder and team plan records, and list what is missing, most needed first.",
+     "engine": "generate"
+    },
+    {
+     "id": "ask-founders",
+     "do": "Ask who the founders are, what each one does and which functions each owns, and record them.",
+     "engine": "person",
+     "writes": [
+      "people/founders/[id]",
+      "people"
+     ]
+    },
+    {
+     "id": "ask-others",
+     "do": "Ask who else works on the venture, as contractor, advisor or employee, and on what terms; any agreement or grant goes to the founder.",
+     "engine": "person",
+     "writes": [
+      "people"
+     ],
+     "raises": [
+      "legal-or-terms",
+      "ownership-or-control"
+     ]
+    },
+    {
+     "id": "draft-team-plan",
+     "do": "Draft the team plan: the roles the work needs, agent or person for each from the capability register, and the human loops, as a proposed decision for the founder: only a person writes the team plan, because it sets every agent's reach.",
+     "engine": "person",
+     "skill": "team-design",
+     "raises": [
+      "set-priorities"
+     ]
+    },
+    {
+     "id": "summarize",
+     "do": "Summarize for the strategy lead who does what, which roles are open, and why each is a person or an agent.",
+     "engine": "generate",
+     "writes": [
+      "decisions/*"
+     ],
+     "raises": [
+      "set-priorities"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "quarterly-team-review",
+   "function": "human-capital",
+   "title": "Review the team plan each quarter",
+   "trigger": {
+    "kind": "schedule",
+    "cadence": "quarterly"
+   },
+   "reads": [
+    "people",
+    "people/team-plan",
+    "people/founders",
+    "foundation/goals",
+    "purpose/money/summary"
+   ],
+   "measures": [
+    "cost_or_time_saved",
+    "compliance_met"
+   ],
+   "steps": [
+    {
+     "id": "recheck-roles",
+     "do": "For each role, check again whether an agent can now do the work, using the capability register's dated entries, as a proposed decision for the founder: only a person writes the team plan, because it sets every agent's reach.",
+     "engine": "person",
+     "skill": "team-design"
+    },
+    {
+     "id": "recheck-contractors",
+     "do": "Apply the behavioral, financial and relationship test to every contractor and raise any that looks like employment.",
+     "engine": "person",
+     "raises": [
+      "legal-or-terms"
+     ]
+    },
+    {
+     "id": "propose-openings",
+     "do": "Propose any person role the goals need, with its cost at about 1.4 times wages and a recruiting brief, as a decision for the founder.",
+     "engine": "generate",
+     "skill": "recruiting",
+     "writes": [
+      "decisions/*"
+     ],
+     "raises": [
+      "strategy-or-constitution",
+      "spend-money",
+      "public-commitment"
+     ]
+    },
+    {
+     "id": "update-people",
+     "do": "Update the people record with every change since last quarter.",
+     "engine": "generate",
+     "writes": [
+      "people"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "intake",
+   "function": "it",
+   "title": "Learn the venture's systems and access",
+   "trigger": {
+    "kind": "intake"
+   },
+   "reads": [
+    "venture",
+    "it/connections",
+    "finance/spend",
+    "knowledge/knowledge-sources",
+    "people/team-plan",
+    "governance/delegation"
+   ],
+   "measures": [
+    "compliance_met"
+   ],
+   "steps": [
+    {
+     "id": "read-what-exists",
+     "do": "Read the connections, spend register, source map and team plan, and list what is missing, most needed first.",
+     "engine": "generate"
+    },
+    {
+     "id": "ask-systems",
+     "do": "Ask the founder which outside systems the venture uses (email, domain, code host, hosting, payments, storage, any tool an agent acts in), and write one connection each with its capability cluster, what it is authoritative for and its access scopes.",
+     "engine": "person",
+     "writes": [
+      "it/connections/[id]"
+     ]
+    },
+    {
+     "id": "ask-access",
+     "do": "Ask which person and which agent role holds credentials for each system, whether any credential is shared, and whether MFA is on for every account that can move money, change DNS, push code or read customer data.",
+     "engine": "person",
+     "skill": "access-review",
+     "writes": [
+      "it/connections/[id]"
+     ]
+    },
+    {
+     "id": "tighten",
+     "do": "Remove scopes no role needs and propose MFA where it is off; any widening of access, paid plan or new terms goes to the founder.",
+     "engine": "person",
+     "skill": "access-review",
+     "writes": [
+      "it/connections/[id]"
+     ],
+     "raises": [
+      "security-tightening",
+      "security-loosening",
+      "spend-money",
+      "legal-or-terms"
+     ]
+    },
+    {
+     "id": "summarize",
+     "do": "Tell the founder in one message which systems the venture connects, which accounts lack MFA, which credentials are shared or wider than their role needs, and which connections have no exit plan, raising the order of fixes to the product lead.",
+     "engine": "generate",
+     "writes": [
+      "decisions/*"
+     ],
+     "raises": [
+      "set-priorities"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "quarterly-access-review",
+   "function": "it",
+   "title": "Review access and tools each quarter",
+   "trigger": {
+    "kind": "schedule",
+    "cadence": "quarterly"
+   },
+   "reads": [
+    "it/connections",
+    "finance/spend",
+    "people/team-plan",
+    "governance/delegation",
+    "knowledge/knowledge-sources"
+   ],
+   "measures": [
+    "compliance_met",
+    "cost_or_time_saved"
+   ],
+   "steps": [
+    {
+     "id": "review-scopes",
+     "do": "For each connection, compare the scopes each person and agent role holds with what its work used this quarter, and remove what was not used.",
+     "engine": "generate",
+     "skill": "access-review",
+     "writes": [
+      "it/connections/[id]"
+     ],
+     "raises": [
+      "security-tightening"
+     ]
+    },
+    {
+     "id": "check-leavers",
+     "do": "Check that every person who left and every retired agent role has no remaining access, and revoke what remains.",
+     "engine": "judge",
+     "skill": "access-review",
+     "writes": [
+      "it/connections/[id]"
+     ],
+     "raises": [
+      "security-tightening"
+     ]
+    },
+    {
+     "id": "check-baseline",
+     "do": "Check MFA, credential rotation dates and the last tested restore of the venture's records, and prepare a decision for anything that needs wider access, a paid plan or new terms.",
+     "engine": "person",
+     "skill": "access-review",
+     "raises": [
+      "security-loosening",
+      "spend-money",
+      "legal-or-terms"
+     ]
+    },
+    {
+     "id": "match-spend",
+     "do": "Compare the connections with the spend register and flag any paid tool with no connection or no use, proposing cancel, downgrade or keep for the founder.",
+     "engine": "judge",
+     "raises": [
+      "cancel-or-downgrade"
+     ]
+    },
+    {
+     "id": "propose-order",
+     "do": "Propose the order of this quarter's IT fixes to the product lead, worst exposure first.",
+     "engine": "generate",
+     "raises": [
+      "set-priorities"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "campaign-daily-review",
+   "function": "marketing-and-sales",
+   "title": "Review an open campaign each day",
+   "trigger": {
+    "kind": "schedule",
+    "cadence": "daily",
+    "during": "campaign"
+   },
+   "reads": [
+    "operations/time-box/[id]",
+    "sales/opportunities",
+    "foundation/icp",
+    "governance/publication-policy"
+   ],
+   "measures": [
+    "revenue",
+    "usage_or_adoption"
+   ],
+   "steps": [
+    {
+     "id": "count-responses",
+     "do": "Count the leads and replies that came in since the campaign started, by channel, and compare them with the campaign's goal.",
+     "engine": "code",
+     "skill": "pipeline-review"
+    },
+    {
+     "id": "screen-leads",
+     "do": "Screen each new lead with no first response: is it a prospective buyer, and does it ask for an answer right away.",
+     "engine": "judge"
+    },
+    {
+     "id": "answer-leads",
+     "do": "For each new lead with no first response that the screen did not screen out, write the opportunity and draft the reply for the founder to send.",
+     "engine": "generate",
+     "skill": "pipeline-review",
+     "writes": [
+      "sales/opportunities/[id]"
+     ],
+     "raises": [
+      "public-commitment"
+     ]
+    },
+    {
+     "id": "propose-change",
+     "do": "When responses fall short of the goal's pace, propose to the growth lead one change to the message or the channel for tomorrow.",
+     "engine": "generate",
+     "raises": [
+      "set-priorities"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "intake",
+   "function": "marketing-and-sales",
+   "title": "Learn who the venture sells to and where each sale stands",
+   "trigger": {
+    "kind": "intake"
+   },
+   "reads": [
+    "venture",
+    "foundation/telos",
+    "foundation/icp",
+    "customers",
+    "sales/opportunities",
+    "marketing/brand",
+    "governance/publication-policy"
+   ],
+   "measures": [
+    "revenue"
+   ],
+   "steps": [
+    {
+     "id": "read-what-exists",
+     "do": "Read the customer profiles, customers, opportunities, brand and publication policy, and list what is missing, most needed first.",
+     "engine": "generate"
+    },
+    {
+     "id": "ask-customers",
+     "do": "Ask the founder who pays or uses the venture today, and write one customer record for each.",
+     "engine": "person",
+     "writes": [
+      "customers/[id]"
+     ]
+    },
+    {
+     "id": "ask-pipeline",
+     "do": "Ask who is talking to the venture about buying, how each one arrived and what is known about their buyer, pain and decision, and write one opportunity for each.",
+     "engine": "person",
+     "skill": "pipeline-review",
+     "activity": "3.5.1.2",
+     "writes": [
+      "sales/opportunities/[id]"
+     ]
+    },
+    {
+     "id": "ask-brand",
+     "do": "Ask for the venture's name as customers see it, its voice rules and its colors, and draft the brand record for the founder to accept.",
+     "engine": "person",
+     "writes": [
+      "marketing/brand"
+     ],
+     "raises": [
+      "public-commitment"
+     ]
+    },
+    {
+     "id": "summarize",
+     "do": "Tell the founder how many customers and open opportunities there are, which have no reply or no next step, and which channel most opportunities came from, each count citing the records; propose to the growth lead which channels to test first.",
+     "engine": "generate",
+     "writes": [
+      "decisions/*"
+     ],
+     "raises": [
+      "set-priorities"
+     ]
+    },
+    {
+     "id": "summarize-check-citations",
+     "do": "Check that each record the words before cite supports the sentence that cites it, and send back as an open decision any sentence a cited record contradicts or does not hold.",
+     "engine": "judge",
+     "writes": [
+      "decisions/*"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "site-copy",
+   "function": "marketing-and-sales",
+   "title": "Write a page's words as records, and have the founder approve them, before anything is designed",
+   "trigger": {
+    "kind": "request"
+   },
+   "reads": [
+    "venture",
+    "marketing/sitemap",
+    "marketing/message/*",
+    "marketing/brand",
+    "foundation/core",
+    "foundation/problem",
+    "foundation/icp",
+    "foundation/telos",
+    "foundation/goals",
+    "purpose/competitor",
+    "governance/publication-policy",
+    "decisions/*"
+   ],
+   "measures": [
+    "usage_or_adoption"
+   ],
+   "steps": [
+    {
+     "id": "gap-report",
+     "do": "Run naive copy gaps and name, element by element, which record holds the words and which record upstream of it is missing, held as a draft or undecided, including the ones only a person writes.",
+     "engine": "person",
+     "skill": "site-copy"
+    },
+    {
+     "id": "offer-the-two-paths",
+     "do": "Tell the founder the order of work (text first, then the page) and that they may skip approving the text with naive copy one-shot, what that costs, and that you will never choose it for them.",
+     "engine": "person",
+     "skill": "site-copy"
+    },
+    {
+     "id": "draft-options",
+     "do": "Run naive copy draft --propose so each missing or undecided element becomes one open decision with two or three options, each a whole record citing the records its words come from and saying which of those are not settled.",
+     "engine": "generate",
+     "skill": "site-copy",
+     "writes": [
+      "marketing/message/[id]"
+     ],
+     "raises": [
+      "public-commitment"
+     ]
+    },
+    {
+     "id": "draft-options-check-citations",
+     "do": "Check that each record the words before cite supports the sentence that cites it, and send back as an open decision any sentence a cited record contradicts or does not hold.",
+     "engine": "judge",
+     "writes": [
+      "decisions/*"
+     ]
+    },
+    {
+     "id": "ask-which",
+     "do": "Bring the founder each element's decision in turn with the state of the records under it, and write the words they dictate as that element's record when they word their own; they decide and merge, and you never pick.",
+     "engine": "person",
+     "writes": [
+      "marketing/message/[id]"
+     ],
+     "raises": [
+      "public-commitment"
+     ]
+    },
+    {
+     "id": "handoff-to-builder",
+     "do": "Once every element has a record the founder stands behind, hand the page to whoever builds it with the approved records and the sitemap alone, and nothing of your own.",
+     "engine": "generate",
+     "writes": [
+      "operations/handoff/[id]"
+     ]
+    },
+    {
+     "id": "publish-check",
+     "do": "Run the publish build for the channel and bring the founder its result: the copy gate refuses while any element is unapproved, and marks the pages unapproved when they chose the one-shot path.",
+     "engine": "generate",
+     "raises": [
+      "public-commitment"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "site-documents",
+   "function": "marketing-and-sales",
+   "title": "Read the settled site copy as one document before anyone builds a page",
+   "trigger": {
+    "kind": "request"
+   },
+   "reads": [
+    "marketing/sitemap",
+    "marketing/message/*",
+    "purpose/foundation",
+    "foundation/icp",
+    "foundation/problem",
+    "governance/publication-policy",
+    "identity/lean-canvas"
+   ],
+   "measures": [
+    "usage_or_adoption"
+   ],
+   "steps": [
+    {
+     "id": "reading-copy",
+     "do": "This workflow runs after site-copy, which settles the copy records element by element; those records are what it reads. Follow the writing-documents skill and render the site-copy document kind, the catalog's name for the site's words as one reading copy (naive render site-copy), then read it for holes: a fact with no record is a record to write, never a sentence to invent.",
+     "engine": "generate"
+    },
+    {
+     "id": "fill-the-holes",
+     "do": "For each hole the reading copy shows, hand the record it names to the function that owns it (the problem and the customer profiles are strategy's, and the promise and what the venture will not claim sit in venture.json, which no route writes, so raise those for the founder) or raise the question, then render again once that record is live, so the copy is a view of records and not a draft of its own.",
+     "engine": "generate",
+     "writes": [
+      "operations/handoff/[id]",
+      "decisions/*"
+     ],
+     "raises": [
+      "defer-or-route"
+     ]
+    },
+    {
+     "id": "hand-it-over",
+     "do": "Give the printed reading copy to the person who decides and say plainly that nothing above this rung is built until they have approved it.",
+     "engine": "generate"
+    },
+    {
+     "id": "interactive",
+     "do": "Once a person has approved the reading copy, build the one interactive page from it, changing no fact, with the harness skill the adapter names for html.",
+     "engine": "generate"
+    },
+    {
+     "id": "publish",
+     "do": "Once a person has approved the page, publish it through the publishing gate (naive publish), which is a one-way door in public and the founder's to approve.",
+     "engine": "generate",
+     "raises": [
+      "public-commitment"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "weekly-pipeline-review",
+   "function": "marketing-and-sales",
+   "title": "Review the sales pipeline each week",
+   "trigger": {
+    "kind": "schedule",
+    "cadence": "weekly"
+   },
+   "reads": [
+    "sales/opportunities",
+    "customers",
+    "foundation/icp",
+    "purpose/competitor",
+    "governance/publication-policy"
+   ],
+   "measures": [
+    "revenue"
+   ],
+   "steps": [
+    {
+     "id": "find-unanswered",
+     "do": "List leads with no first response, and for each draft the reply for the founder to send.",
+     "engine": "generate",
+     "skill": "pipeline-review",
+     "raises": [
+      "public-commitment"
+     ]
+    },
+    {
+     "id": "check-stages",
+     "do": "Judge each open opportunity's record against each criterion of its stage and of the stage after it.",
+     "engine": "judge"
+    },
+    {
+     "id": "check-stages-write",
+     "do": "For each open opportunity, check its qualification against its stage and its stage age, move it where the evidence says, and propose closing the ones with no next step.",
+     "engine": "generate",
+     "skill": "pipeline-review",
+     "activity": "3.5.1.6",
+     "writes": [
+      "sales/opportunities/[id]"
+     ]
+    },
+    {
+     "id": "record-outcomes",
+     "do": "For each opportunity closed this week, write the win-loss reason and who gave it, and write a customer record for each win.",
+     "engine": "generate",
+     "skill": "pipeline-review",
+     "writes": [
+      "sales/opportunities/[id]",
+      "customers/[id]"
+     ]
+    },
+    {
+     "id": "route-asks",
+     "do": "Send features buyers asked for to products and service complaints to customer service as handoffs.",
+     "engine": "judge",
+     "writes": [
+      "operations/handoff/[id]"
+     ],
+     "raises": [
+      "defer-or-route"
+     ]
+    },
+    {
+     "id": "competitive-pricing",
+     "do": "Compare the venture's price and terms with each competitor's published price, citing each pricing page and the date it was read, and report the differences to the growth lead.",
+     "engine": "code",
+     "activity": "3.3.3.11",
+     "raises": [
+      "set-priorities"
+     ]
+    },
+    {
+     "id": "propose-focus",
+     "do": "Count this week's loss reasons and sources, and propose to the growth lead which opportunities and channels to work next week.",
+     "engine": "code",
+     "raises": [
+      "set-priorities"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "intake",
+   "function": "products",
+   "title": "Learn the venture's products",
+   "trigger": {
+    "kind": "intake"
+   },
+   "reads": [
+    "venture",
+    "foundation/telos",
+    "foundation/icp",
+    "foundation/core",
+    "product",
+    "product/bugs",
+    "validation/solution",
+    "validation/product-market-fit",
+    "validation/interviews"
+   ],
+   "measures": [
+    "learning",
+    "usage_or_adoption"
+   ],
+   "steps": [
+    {
+     "id": "read-what-exists",
+     "do": "Read the product cards, bugs, interviews and validation records, and list what is missing, most needed first.",
+     "engine": "generate"
+    },
+    {
+     "id": "ask-products",
+     "do": "Ask the founder what each product is, who it is for, the job it does and its status, and write or correct one product card per product.",
+     "engine": "person",
+     "writes": [
+      "product/[id]"
+     ]
+    },
+    {
+     "id": "ask-risks",
+     "do": "For the product being built now, ask what evidence exists for each of the four risks (value, usability, feasibility, viability) and note each one with no evidence on its product card.",
+     "engine": "person",
+     "skill": "four-risks-review",
+     "writes": [
+      "product/[id]"
+     ]
+    },
+    {
+     "id": "ask-bugs",
+     "do": "Ask which known defects users hit today, and write one bug record per defect with its priority.",
+     "engine": "person",
+     "writes": [
+      "product/bugs/[id]"
+     ]
+    },
+    {
+     "id": "summarize",
+     "do": "Tell the founder in one message which products exist, which risks lack evidence, the open P0 and P1 bugs, and what to build or test next, raising the order of work to the product lead.",
+     "engine": "generate",
+     "writes": [
+      "decisions/*"
+     ],
+     "raises": [
+      "set-priorities"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "weekly-product-review",
+   "function": "products",
+   "title": "Review discovery, bugs and the next build each week",
+   "trigger": {
+    "kind": "schedule",
+    "cadence": "weekly"
+   },
+   "reads": [
+    "product",
+    "product/capabilities",
+    "product/bugs",
+    "validation/interviews",
+    "validation/feedback",
+    "validation/product-market-fit",
+    "operations/handoff",
+    "foundation/telos"
+   ],
+   "measures": [
+    "usage_or_adoption",
+    "flow_and_lead_time"
+   ],
+   "steps": [
+    {
+     "id": "triage-bugs",
+     "do": "Judge each new or untriaged open bug's severity on the bug scale and the capability it breaks, walking the product tree one level at a time.",
+     "engine": "judge"
+    },
+    {
+     "id": "triage-bugs-write",
+     "do": "Give every new bug a priority from P0 to P3 with its steps to reproduce and the capability it breaks, raise a P0 or P1 the judge was unsure of to the product lead, and list open P0 and P1 bugs.",
+     "engine": "generate",
+     "writes": [
+      "product/bugs/[id]"
+     ]
+    },
+    {
+     "id": "read-feature-reports",
+     "do": "Read the portfolio with naive features, then the report of each feature with an open P0 or P1 bug, new feedback or no goal it serves (naive features report <id>), and carry its goals, RICE, quality, adoption and every hole it names into the proposed order.",
+     "engine": "generate"
+    },
+    {
+     "id": "check-touchpoints",
+     "do": "Count this week's customer interviews, usability sessions and calls, and flag the week if there were none.",
+     "engine": "code",
+     "skill": "four-risks-review"
+    },
+    {
+     "id": "check-build-handoffs",
+     "do": "For each handoff proposed as a build, check that all four risks have evidence; one that lacks it goes back as a discovery task.",
+     "engine": "generate",
+     "skill": "four-risks-review"
+    },
+    {
+     "id": "read-fit",
+     "do": "Read retention and the product-market fit survey against the telos, and when the evidence contradicts the current direction, prepare a continue, stop or change decision for the founder with the evidence.",
+     "engine": "person",
+     "raises": [
+      "continue-or-stop",
+      "change-direction"
+     ]
+    },
+    {
+     "id": "propose-order",
+     "do": "Propose the order of next week's product work to the product lead, with the bug or evidence behind each item.",
+     "engine": "generate",
+     "raises": [
+      "set-priorities"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "intake",
+   "function": "risk-and-compliance",
+   "title": "Learn the venture's legal duties and risks",
+   "trigger": {
+    "kind": "intake"
+   },
+   "reads": [
+    "venture",
+    "foundation/constraints",
+    "governance/ownership",
+    "governance/decision-rights",
+    "legal/obligations",
+    "legal/risks",
+    "assets/leases",
+    "it/connections/[id]"
+   ],
+   "measures": [
+    "compliance_met"
+   ],
+   "steps": [
+    {
+     "id": "read-what-exists",
+     "do": "Read the venture, its constraints, ownership, leases and connections, the obligations register and the risk register, and list what is missing, most needed first: duties that cannot be cured if missed (an 83(b) window), then dated filings, then risks.",
+     "engine": "generate"
+    },
+    {
+     "id": "ask-entity",
+     "do": "Ask the founder the venture's legal form, where it is registered and when, and whether any founder holds stock subject to vesting, and record each duty that follows (franchise tax, annual report, registered agent, 83(b) within 30 days of a grant) as an obligation.",
+     "engine": "person",
+     "skill": "compliance-calendar",
+     "writes": [
+      "legal/obligations/[id]"
+     ],
+     "raises": [
+      "ownership-or-control"
+     ]
+    },
+    {
+     "id": "ask-data-and-contracts",
+     "do": "Ask whether the venture collects personal data, raises money, employs anyone or works in a regulated field, and which contracts have notice or renewal dates, and record each duty that follows as an obligation.",
+     "engine": "person",
+     "skill": "compliance-calendar",
+     "writes": [
+      "legal/obligations/[id]"
+     ],
+     "raises": [
+      "legal-or-terms"
+     ]
+    },
+    {
+     "id": "draft-risks",
+     "do": "Draft the five to ten risks that could hurt the venture most, each with a cause, a consequence, likelihood and impact as 90% ranges and a proposed treatment, and ask the founder to name an owner for each.",
+     "engine": "person",
+     "skill": "risk-register",
+     "writes": [
+      "legal/risks/[id]"
+     ]
+    },
+    {
+     "id": "summarize",
+     "do": "Tell the founder the next five deadlines and the top three risks by expected loss, each citing its record, and raise which risks to treat first to the finance lead.",
+     "engine": "generate",
+     "writes": [
+      "decisions/*"
+     ],
+     "raises": [
+      "set-priorities"
+     ]
+    },
+    {
+     "id": "summarize-check-citations",
+     "do": "Check that each record the words before cite supports the sentence that cites it, and send back as an open decision any sentence a cited record contradicts or does not hold.",
+     "engine": "judge",
+     "writes": [
+      "decisions/*"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "quarterly-risk-review",
+   "function": "risk-and-compliance",
+   "title": "Review the risk register each quarter",
+   "trigger": {
+    "kind": "schedule",
+    "cadence": "quarterly"
+   },
+   "reads": [
+    "legal/risks",
+    "legal/obligations",
+    "foundation/telos",
+    "purpose/money/summary",
+    "finance/budget"
+   ],
+   "measures": [
+    "compliance_met",
+    "cost_or_time_saved"
+   ],
+   "steps": [
+    {
+     "id": "rerank",
+     "do": "Recompute each open risk's expected loss from its ranges, update any range new evidence moves, and rank the register by expected loss.",
+     "engine": "generate",
+     "skill": "risk-register",
+     "writes": [
+      "legal/risks/[id]"
+     ]
+    },
+    {
+     "id": "prune",
+     "do": "Close risks that no longer apply, keep about fifteen live risks at most, and flag any with no person owner or a review date in the past.",
+     "engine": "generate",
+     "skill": "risk-register",
+     "writes": [
+      "legal/risks/[id]"
+     ]
+    },
+    {
+     "id": "propose-treatments",
+     "do": "For the top risks, propose a treatment (avoid first, then reduce, transfer or accept) with its cost against the budget, and raise which to treat this quarter to the finance lead.",
+     "engine": "generate",
+     "skill": "risk-register",
+     "raises": [
+      "set-priorities",
+      "spend-money"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "weekly-compliance-check",
+   "function": "risk-and-compliance",
+   "title": "Check the compliance calendar each week",
+   "trigger": {
+    "kind": "schedule",
+    "cadence": "weekly"
+   },
+   "reads": [
+    "legal/obligations",
+    "governance/ownership",
+    "assets/leases",
+    "evidence"
+   ],
+   "measures": [
+    "compliance_met"
+   ],
+   "steps": [
+    {
+     "id": "find-due",
+     "do": "List every upcoming obligation whose alert date (twice its preparation days before the due date) has passed, most urgent first, not curable before late fee before curable.",
+     "engine": "code",
+     "skill": "compliance-calendar"
+    },
+    {
+     "id": "prepare",
+     "do": "For each one due, prepare what the owner needs to file, sign or pay (the form, the figures and the fee) and bring it to the founder as a decision.",
+     "engine": "person",
+     "skill": "compliance-calendar",
+     "raises": [
+      "legal-or-terms",
+      "spend-money"
+     ]
+    },
+    {
+     "id": "record-met",
+     "do": "Mark each obligation met only with its evidence (a filing receipt or proof of mailing), and roll a recurring one forward to its next due date.",
+     "engine": "code",
+     "writes": [
+      "legal/obligations/[id]"
+     ]
+    },
+    {
+     "id": "catch-new",
+     "do": "Judge each new ownership grant and new lease for the duties it creates, leaving every due date to code.",
+     "engine": "judge"
+    },
+    {
+     "id": "catch-new-write",
+     "do": "Check new ownership grants and new leases for duties they create (an 83(b) within 30 days of a grant, a lease's notice date) and add each as an obligation.",
+     "engine": "person",
+     "writes": [
+      "legal/obligations/[id]"
+     ],
+     "raises": [
+      "ownership-or-control"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "intake",
+   "function": "service-delivery",
+   "title": "Learn the venture's services and engagements",
+   "trigger": {
+    "kind": "intake"
+   },
+   "reads": [
+    "venture",
+    "foundation/telos",
+    "product",
+    "customers",
+    "validation/pricing",
+    "service-delivery/offers",
+    "service-delivery/engagements",
+    "operations/handoff"
+   ],
+   "measures": [
+    "revenue",
+    "flow_and_lead_time"
+   ],
+   "steps": [
+    {
+     "id": "read-what-exists",
+     "do": "Read the service offers, engagements, customers and handoffs, and list what is missing, most needed first.",
+     "engine": "generate"
+    },
+    {
+     "id": "ask-offers",
+     "do": "Ask the founder which services the venture sells, with the outcome, what each includes and excludes and how it is priced, and draft one offer per service; any new or retired offer goes to the founder.",
+     "engine": "person",
+     "writes": [
+      "service-delivery/offers/[id]"
+     ],
+     "raises": [
+      "strategy-or-constitution"
+     ]
+    },
+    {
+     "id": "ask-engagements",
+     "do": "Ask which client engagements are running or signed, and write one engagement each with its deliverables, due dates and the acceptance test for each deliverable.",
+     "engine": "person",
+     "skill": "engagement-delivery",
+     "writes": [
+      "service-delivery/engagements/[id]"
+     ]
+    },
+    {
+     "id": "open-handoffs",
+     "do": "Open a handoff for each deliverable due in the next two weeks, with the acceptance test as its done criteria, and list it on the engagement.",
+     "engine": "generate",
+     "writes": [
+      "operations/handoff/[id]",
+      "service-delivery/engagements/[id]"
+     ]
+    },
+    {
+     "id": "summarize",
+     "do": "Tell the founder in one message which engagements run, what is due in the next two weeks, every deliverable without an acceptance test and any unsigned statement of work, raising the order of work to the product lead.",
+     "engine": "person",
+     "writes": [
+      "decisions/*"
+     ],
+     "raises": [
+      "set-priorities",
+      "legal-or-terms"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "weekly-engagement-review",
+   "function": "service-delivery",
+   "title": "Review every engagement each week",
+   "trigger": {
+    "kind": "schedule",
+    "cadence": "weekly"
+   },
+   "reads": [
+    "service-delivery/engagements",
+    "service-delivery/offers",
+    "operations/handoff",
+    "evidence",
+    "operations/activity",
+    "customers"
+   ],
+   "measures": [
+    "revenue",
+    "flow_and_lead_time",
+    "cost_or_time_saved"
+   ],
+   "steps": [
+    {
+     "id": "update-status",
+     "do": "Update each deliverable's status from its handoffs and evidence, and mark any that passed its due date.",
+     "engine": "generate",
+     "writes": [
+      "service-delivery/engagements/[id]"
+     ]
+    },
+    {
+     "id": "log-changes",
+     "do": "Write every scope change the client asked for as a change request with its price and date impact, and bring each to the founder before work on it starts.",
+     "engine": "person",
+     "skill": "engagement-delivery",
+     "writes": [
+      "service-delivery/engagements/[id]"
+     ],
+     "raises": [
+      "legal-or-terms"
+     ]
+    },
+    {
+     "id": "check-margin-and-capacity",
+     "do": "Compare each engagement's budget with the effort spent, flag any forecast margin under 35% and any week where delivery took more than half of the founder's time, and propose the order of work to the product lead.",
+     "engine": "code",
+     "skill": "engagement-delivery",
+     "raises": [
+      "set-priorities"
+     ]
+    },
+    {
+     "id": "prepare-deliveries",
+     "do": "For each deliverable ready to go to the client, prepare the message and the evidence that it meets its acceptance test, for the founder to send.",
+     "engine": "generate",
+     "raises": [
+      "public-commitment"
+     ]
+    },
+    {
+     "id": "close-and-review",
+     "do": "For each engagement whose deliverables are all accepted, write the close review (what went well, why anything overran, what can be reused) and close it; on the third delivery of the same request, propose a fixed-scope offer.",
+     "engine": "generate",
+     "skill": "engagement-delivery",
+     "writes": [
+      "service-delivery/engagements/[id]",
+      "service-delivery/offers/[id]"
+     ],
+     "raises": [
+      "strategy-or-constitution"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "bet-review",
+   "function": "strategy",
+   "title": "Register a bet, look for evidence against it, and bring the founder the resolution",
+   "trigger": {
+    "kind": "event",
+    "route": "foundation/bets"
+   },
+   "reads": [
+    "foundation/bets",
+    "foundation/pre-registration",
+    "foundation/goals",
+    "foundation/requirements",
+    "validation/*",
+    "evidence",
+    "decisions/*"
+   ],
+   "measures": [
+    "learning"
+   ],
+   "steps": [
+    {
+     "id": "read-the-register",
+     "do": "Read every bet with its status, the bets it rests on, the evidence for and against it, the odds on it and the pre-registrations that test it, and list the ones with a hole in them, the ones whose date has arrived and the ones nothing tests.",
+     "engine": "generate"
+    },
+    {
+     "id": "write-the-claim",
+     "do": "Rewrite each bet as one claim in the fixed form for its kind, naming the population, the measure, the comparator, the date and the source, and ask the founder for the line and the date rather than offering either. Leave what they have not given as a gap, split a sentence that joins several claims into several bets, and return a reason given for a bet as a premise of it, not a bet of its own.",
+     "engine": "person",
+     "skill": "bet-writing",
+     "writes": [
+      "foundation/bets/[id]"
+     ],
+     "raises": [
+      "strategy-or-constitution"
+     ]
+    },
+    {
+     "id": "pre-register-the-test",
+     "do": "For each bet about to be tested, name the pre-registration that will test it and the bet's place in that plan's tests, so registering the plan fixes the claim the search was written against. The plan itself is written by strategy/intake's pre-register-the-first-test step or by the founder with naive prereg, and only the founder registers either; nothing an agent writes registers anything. A bet with no plan behind it stops here and is raised rather than searched.",
+     "engine": "person",
+     "skill": "pre-registration",
+     "raises": [
+      "strategy-or-constitution"
+     ]
+    },
+    {
+     "id": "search-for-and-against",
+     "do": "Run the registered plan's method as it was written, with a set of queries aimed at evidence against, and record every item screened in or out as evidence on the bet with supports true or false, the source and the date it was read, with the counts found, screened and excluded. Append a deviation to the plan for anything done differently, and state the denominator or say it is unknown.",
+     "engine": "generate",
+     "writes": [
+      "foundation/bets/[id]"
+     ]
+    },
+    {
+     "id": "screen-evidence",
+     "do": "Screen each evidence item the search appended to a bet in this run: does it bear on the claim, does it support it, contradict it or say nothing, and does a registered exclusion rule it out.",
+     "engine": "judge"
+    },
+    {
+     "id": "screen-evidence-write",
+     "do": "For each evidence item the screen flagged, append a correcting entry with what the item shows and the entry it corrects in its note, or raise it to the founder as a decision, never editing or removing an entry and never resolving the bet.",
+     "engine": "generate",
+     "writes": [
+      "foundation/bets/[id]",
+      "decisions/*"
+     ]
+    },
+    {
+     "id": "attack-the-premises",
+     "do": "Attack each bet rather than defend it: run naive lint premises over the register, write the rival claim beside each bet and the observation that would tell them apart, write a pre-mortem that assumes the bet was wrong and says why, and answer each generated question or raise it as a decision. The agent that ran the search does not run this step, because the builder is not the verifier.",
+     "engine": "generate",
+     "writes": [
+      "foundation/bets/[id]",
+      "decisions/*"
+     ],
+     "raises": [
+      "set-priorities"
+     ]
+    },
+    {
+     "id": "bring-the-resolution",
+     "do": "For each bet whose date has arrived, bring the founder the registered claim unchanged, the evidence for and against with its grade, the premise findings still standing, the deviations, and what the record would be resolved as, with the registered claim's outcome and the verdict kept apart. Only the founder resolves a bet (naive bets resolve) and only the founder puts odds on one; a selection rule is never resolved by evidence.",
+     "engine": "person",
+     "raises": [
+      "continue-or-stop"
+     ]
+    },
+    {
+     "id": "score-the-odds",
+     "do": "Once bets have resolved, report the Brier score of each prior and the mean (naive bets score), with the bets the venture worked to make true reported apart and never as foresight, and say plainly what the score does and does not say about the next bet.",
+     "engine": "generate"
+    }
+   ]
+  },
+  {
+   "id": "competitor-review",
+   "function": "strategy",
+   "title": "Review competitors and the customer's alternatives",
+   "trigger": {
+    "kind": "schedule",
+    "cadence": "monthly"
+   },
+   "reads": [
+    "decisions/*",
+    "foundation/icp",
+    "foundation/problem",
+    "product",
+    "purpose/competitor",
+    "purpose/competitor-signals",
+    "sales/opportunities",
+    "validation/*"
+   ],
+   "measures": [
+    "learning"
+   ],
+   "steps": [
+    {
+     "id": "name-the-decision",
+     "do": "Name the open decisions this review serves, those that settle a competitor, a product, a customer profile, the problem, a bet or the value proposition, with the date each is due, and when there is none say so and keep the review to bringing the records up to date.",
+     "engine": "code"
+    },
+    {
+     "id": "identify-competitors",
+     "do": "List who serves the same customer with an offering that can replace the venture's, from public sources only, and write or update one competitor record each, naming every source and the date it was read.",
+     "engine": "generate",
+     "skill": "competitor-research",
+     "activity": "1.1.1.1",
+     "writes": [
+      "purpose/competitor/[id]"
+     ],
+     "group": "who-else-serves-them"
+    },
+    {
+     "id": "identify-alternatives",
+     "do": "List what the customer does today in place of the venture's offering, doing nothing included, from the interview records, and mark each one a guess where no interview says it.",
+     "engine": "generate",
+     "skill": "competitor-research",
+     "activity": "1.1.1.3",
+     "writes": [
+      "purpose/competitor/[id]"
+     ],
+     "group": "who-else-serves-them"
+    },
+    {
+     "id": "check-sources",
+     "do": "Check that every competitor resting on public sources cites at least one source and that no source is dated after today, and stop the review when one does not.",
+     "engine": "code"
+    },
+    {
+     "id": "evaluate",
+     "do": "For each competitor that bears on the decision, write what it does and does not do next to the venture's product as the records describe it, and say which claims rest on the competitor's own words.",
+     "engine": "generate",
+     "skill": "competitor-research",
+     "activity": "1.1.1.2",
+     "writes": [
+      "purpose/competitor/[id]"
+     ]
+    },
+    {
+     "id": "predict-next-move",
+     "do": "For each competitor that bears on the decision, write what it is likely to do next from its goals, its assumptions, its present strategy and its capabilities, and what would show the prediction wrong.",
+     "engine": "generate",
+     "skill": "competitor-research",
+     "activity": "1.1.1.2"
+    },
+    {
+     "id": "try-the-product",
+     "do": "Sign up for the competitor's product as an ordinary customer under the venture's real name, use it for the customer's main task, and record what it does.",
+     "engine": "person"
+    },
+    {
+     "id": "win-loss",
+     "do": "Count the won and lost sales that record a reason, by the competitor the buyer chose and by the kind of reason.",
+     "engine": "code"
+    },
+    {
+     "id": "propose-stance",
+     "do": "Propose the venture's stance toward a competitor (compete, ignore, partner or build on) as a decision for the founder, with the evidence for each option.",
+     "engine": "generate",
+     "skill": "competitor-research",
+     "raises": [
+      "strategy-or-constitution"
+     ]
+    },
+    {
+     "id": "feed-decisions",
+     "do": "Match each finding of this run to the open decision it bears on, and attach it as evidence where the match is sure.",
+     "engine": "judge",
+     "writes": [
+      "decisions/*"
+     ]
+    },
+    {
+     "id": "feed-decisions-write",
+     "do": "For each finding, name the open decision it confirms or changes and add it there as evidence, and raise what to look into next to the strategy lead.",
+     "engine": "generate",
+     "writes": [
+      "decisions/*"
+     ],
+     "raises": [
+      "set-priorities"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "intake",
+   "function": "strategy",
+   "title": "Learn the venture's strategy",
+   "trigger": {
+    "kind": "intake"
+   },
+   "reads": [
+    "venture",
+    "foundation/pre-registration",
+    "foundation/telos",
+    "foundation/problem",
+    "foundation/icp",
+    "foundation/goals",
+    "foundation/constraints",
+    "foundation/exit-criteria",
+    "purpose/competitor"
+   ],
+   "measures": [
+    "learning"
+   ],
+   "steps": [
+    {
+     "id": "read-what-exists",
+     "do": "Read the pre-registrations, telos, problem, customer profiles, goals, constraints and exit criteria, and list what is missing, most needed first.",
+     "engine": "generate"
+    },
+    {
+     "id": "pre-register-the-first-test",
+     "do": "Before the mission and the vision, ask what would have to be true for the venture to be worth building, and draft a pre-registration: the thesis and what would falsify it, the assumptions under it, the method, the measures with the founder's own thresholds and the dates they are judged by, what does not count as evidence, and the action on a pass and on a fail. Never offer a threshold as the answer: ask for it, or raise it as a decision. A person registers it (naive prereg register <id> --by <person>), and from then on nothing registered changes.",
+     "engine": "person",
+     "skill": "pre-registration",
+     "writes": [
+      "foundation/pre-registration/[id]"
+     ],
+     "raises": [
+      "strategy-or-constitution"
+     ]
+    },
+    {
+     "id": "ask-telos",
+     "do": "Once a pre-registration record is live (registering it is the founder's next step, and this lock does not wait for it), ask what the venture is for when it has done its job and how anyone would know, and draft the venture goal telos (the end and its measures) for the founder to confirm. The mission and the vision read differently once there is something they have to survive.",
+     "engine": "person",
+     "skill": "telos",
+     "writes": [
+      "foundation/goals/[id]"
+     ],
+     "raises": [
+      "strategy-or-constitution"
+     ]
+    },
+    {
+     "id": "ask-problem-and-customer",
+     "do": "Ask which problem the venture solves and for whom, and draft the problem and one primary customer profile.",
+     "engine": "person",
+     "writes": [
+      "foundation/problem",
+      "foundation/icp/[id]"
+     ],
+     "raises": [
+      "strategy-or-constitution"
+     ]
+    },
+    {
+     "id": "ask-limits",
+     "do": "Ask for the hard limits on money, time and values, and record them as constraints.",
+     "engine": "person",
+     "writes": [
+      "foundation/constraints"
+     ]
+    },
+    {
+     "id": "ask-goals-and-kill-criteria",
+     "do": "Ask for this quarter's goal and the state and date that would end the current bet, and draft a goal and an exit criterion.",
+     "engine": "person",
+     "writes": [
+      "foundation/goals/[id]",
+      "foundation/exit-criteria/[id]"
+     ],
+     "raises": [
+      "strategy-or-constitution"
+     ]
+    },
+    {
+     "id": "summarize",
+     "do": "Summarize the foundation in a decision for the founder: what is confirmed, what is drafted, and the first assumption to test, each citing its record.",
+     "engine": "generate",
+     "writes": [
+      "decisions/*"
+     ],
+     "raises": [
+      "set-priorities"
+     ]
+    },
+    {
+     "id": "summarize-check-citations",
+     "do": "Check that each record the words before cite supports the sentence that cites it, and send back as an open decision any sentence a cited record contradicts or does not hold.",
+     "engine": "judge",
+     "writes": [
+      "decisions/*"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "run-experiment",
+   "function": "strategy",
+   "title": "Run one experiment from the catalog, from its registered plan to the founder's verdict",
+   "trigger": {
+    "kind": "request"
+   },
+   "reads": [
+    "venture",
+    "foundation/pre-registration",
+    "foundation/problem",
+    "foundation/icp",
+    "foundation/goals",
+    "marketing/message/*",
+    "validation/*",
+    "decisions/*"
+   ],
+   "measures": [
+    "learning"
+   ],
+   "steps": [
+    {
+     "id": "read-the-experiment",
+     "do": "Read this run's experiment in the catalog and what the venture already holds for it, and say in one short list what it tests, what one run of it costs in money and time, whether it shows the offer to people outside, the page kind it needs if it does, and which record types a run of it writes.",
+     "engine": "generate",
+     "skill": "run-experiment"
+    },
+    {
+     "id": "draft-the-plan",
+     "do": "Write the plan this experiment is a template for with naive prereg draft <id> --experiment <experiment>, then put the venture's own words in its place: the thesis as this business would state it and what would falsify it here, the assumptions this test is for, and the method as it will really be run. Leave every measure with no line and no date, because the numbers in the catalog are examples of a line and never one.",
+     "engine": "generate",
+     "skill": "run-experiment",
+     "writes": [
+      "foundation/pre-registration/[id]"
+     ]
+    },
+    {
+     "id": "ask-the-lines",
+     "do": "Bring the founder each measure in turn, with the catalog's example named as an example and offered as nothing more, and write the line and the date they give as that measure's threshold and the date it is judged by. Naive ships no line: never supply one as the answer, and propose one only as a decision they settle. Then they register the plan with naive prereg register <id> --by <person>, which fixes it.",
+     "engine": "person",
+     "skill": "pre-registration",
+     "writes": [
+      "foundation/pre-registration/[id]"
+     ],
+     "raises": [
+      "strategy-or-constitution"
+     ]
+    },
+    {
+     "id": "build-the-page",
+     "do": "For an experiment the catalog marks public, hand the page it needs to marketing-and-sales/site-copy with the page kind the catalog names, and wait: that workflow has the founder approve every word the page shows, which is the gate on a public run today. The capabilities site-build and site-publish are what a checkpoint unlocks, and the capability registry that refuses the write at the router is a later change, so until it lands the founder's approval is the only thing between a draft and the public. Build nothing yourself and publish nothing.",
+     "engine": "generate",
+     "skill": "run-experiment",
+     "writes": [
+      "operations/handoff/[id]"
+     ]
+    },
+    {
+     "id": "run-the-method",
+     "do": "Run the method the plan registered, as it was registered, until the dates it is judged by. Append anything done differently to the plan's deviations with what was done, why and when, and never change the method itself.",
+     "engine": "generate",
+     "skill": "run-experiment",
+     "writes": [
+      "foundation/pre-registration/[id]"
+     ]
+    },
+    {
+     "id": "write-what-the-run-produced",
+     "do": "Write one record for each thing the run observed, in the record types this experiment writes that strategy owns: the interviews, the feedback, the solution, the pricing evidence, the competitors. Name the pre-registration each record is evidence for, and leave out anything a registered exclusion rules out.",
+     "engine": "generate",
+     "skill": "run-experiment",
+     "writes": [
+      "validation/interviews/[id]",
+      "validation/feedback/[id]",
+      "validation/solution",
+      "validation/pricing",
+      "purpose/competitor/[id]"
+     ]
+    },
+    {
+     "id": "hand-off-the-rest",
+     "do": "Open one handoff to the function that owns each record type this experiment writes that strategy does not: a meeting, a raw source, a signal, a telemetry event, a marketing message, an opportunity, an account. Each handoff names this experiment, its pre-registration and what the record is evidence for.",
+     "engine": "generate",
+     "skill": "run-experiment",
+     "writes": [
+      "operations/handoff/[id]"
+     ]
+    },
+    {
+     "id": "record-the-results",
+     "do": "Record what was observed for each measure in one command, naive prereg result <id> --measure <measure>=<value> once per measure with --evidence <ref>, which reads each observation against the line the founder registered and writes its pass or fail. One command, because a write of the plan waits for the founder and a second write would not see the first. Record only what the registered method says counts, and argue no number across its line.",
+     "engine": "code",
+     "skill": "run-experiment",
+     "writes": [
+      "foundation/pre-registration/[id]"
+     ]
+    },
+    {
+     "id": "bring-the-verdict",
+     "do": "Bring the founder the registered plan unchanged, each measure's observed value with its pass or fail, every deviation, and the action the plan said it would take on this answer. The verdict over the whole test is theirs, written once, and so is the decision to persevere, pivot or stop. Never read a verdict off the results and never write one.",
+     "engine": "person",
+     "skill": "run-experiment",
+     "writes": [
+      "foundation/pre-registration/[id]",
+      "decisions/*"
+     ],
+     "raises": [
+      "continue-or-stop"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "second-door",
+   "function": "strategy",
+   "title": "Start from what the maker already made: ask what they had in mind, then show the gap",
+   "trigger": {
+    "kind": "request"
+   },
+   "reads": [
+    "venture",
+    "foundation/target",
+    "foundation/target/products/[id]",
+    "foundation/target/gap",
+    "product",
+    "markets",
+    "industries",
+    "identity/venture-anatomy",
+    "decisions/*"
+   ],
+   "measures": [
+    "learning"
+   ],
+   "steps": [
+    {
+     "id": "ask-what-you-had-in-mind",
+     "do": "Before reading anything that exists, ask the maker what they had in mind when they set out to make the thing: what it is for, who it is for, what it does for them and how the business around it works. Take the answer in the maker's own words, and do not describe what was made back to them, so the answer is the idea and not the thing.",
+     "engine": "person"
+    },
+    {
+     "id": "draft-target-parts",
+     "do": "Turn the maker's answer into parts of the target architecture, one per slot the answer speaks to (a sub-matrix of the Venture Anatomy Matrix, a column of the Product Anatomy Matrix, or a linked goal, requirement or bet), each in the maker's words with origin original, and propose each with naive target propose so it lands as a candidate on the target's open decision. Never give a part accepted_by or accepted_at, and leave a slot the answer does not speak to empty.",
+     "engine": "generate",
+     "writes": [
+      "decisions/*"
+     ],
+     "raises": [
+      "strategy-or-constitution"
+     ]
+    },
+    {
+     "id": "maker-accepts",
+     "do": "The maker reads each proposed part and accepts the ones that say what they had in mind with naive target accept <part> --by <person>, or withdraws the rest. Only the maker accepts a part; the agent waits.",
+     "engine": "person"
+    },
+    {
+     "id": "read-the-baseline",
+     "do": "Read the baseline of each accepted part from what exists with naive target gap --json: a slot's value counts only when its record carries supporting evidence or a person wrote it, so a value with neither is unknown. For each unknown part, name what exists that could show it (a product card, the repository, an interview, a telemetry count) and the record that would hold the evidence.",
+     "engine": "code"
+    },
+    {
+     "id": "show-the-gap",
+     "do": "Show the maker the gap with naive target gap, part by part as met, open because it differs or open because the baseline is unknown, and file one decision for each gap the current phase gate reads with naive target gap --propose, whose candidates are change the thing and change the target. Only the maker decides each one.",
+     "engine": "code",
+     "writes": [
+      "decisions/*"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "strategy-review",
+   "function": "strategy",
+   "title": "Review the strategy against the evidence",
+   "trigger": {
+    "kind": "schedule",
+    "cadence": "monthly"
+   },
+   "reads": [
+    "foundation/telos",
+    "foundation/goals",
+    "foundation/exit-criteria",
+    "validation/*",
+    "purpose/competitor-signals",
+    "purpose/money/summary",
+    "decisions/*"
+   ],
+   "measures": [
+    "learning",
+    "impact"
+   ],
+   "steps": [
+    {
+     "id": "read-evidence",
+     "do": "Read every validation record, competitor signal, decision and money figure since the last review, citing each by route.",
+     "engine": "generate"
+    },
+    {
+     "id": "read-evidence-check-citations",
+     "do": "Check that each record the words before cite supports the sentence that cites it, and send back as an open decision any sentence a cited record contradicts or does not hold.",
+     "engine": "judge",
+     "writes": [
+      "decisions/*"
+     ]
+    },
+    {
+     "id": "test-kernel",
+     "do": "Write the diagnosis, guiding policy and coherent actions the records support, and say plainly where they hold only goals.",
+     "engine": "generate",
+     "skill": "strategy-review"
+    },
+    {
+     "id": "check-kill-criteria",
+     "do": "Check each live bet's kill criteria and raise a decision for the founder when one is met or has no date.",
+     "engine": "person",
+     "skill": "strategy-review",
+     "raises": [
+      "continue-or-stop"
+     ]
+    },
+    {
+     "id": "check-direction",
+     "do": "Compare intended with realized strategy and the default-alive test, and raise a change of customer, product or model when the evidence contradicts the current one.",
+     "engine": "person",
+     "skill": "strategy-review",
+     "raises": [
+      "change-direction",
+      "strategy-or-constitution"
+     ]
+    },
+    {
+     "id": "next-assumption",
+     "do": "Propose the next assumption to test and update the goal drafts, raising the order to the strategy lead.",
+     "engine": "generate",
+     "writes": [
+      "foundation/goals/[id]",
+      "decisions/*"
+     ],
+     "raises": [
+      "set-priorities"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "intake",
+   "function": "supply-chain",
+   "title": "Learn the venture's suppliers and orders",
+   "trigger": {
+    "kind": "intake"
+   },
+   "reads": [
+    "venture",
+    "foundation/telos",
+    "foundation/constraints",
+    "product",
+    "finance/spend",
+    "supply-chain/suppliers",
+    "supply-chain/purchase-orders"
+   ],
+   "measures": [
+    "cost_or_time_saved",
+    "flow_and_lead_time"
+   ],
+   "steps": [
+    {
+     "id": "read-what-exists",
+     "do": "Read the product cards, spend register, suppliers and purchase orders, and list what is missing, most needed first.",
+     "engine": "generate"
+    },
+    {
+     "id": "ask-physical",
+     "do": "Ask the founder whether the venture makes, buys or ships physical goods; if it does not, say the function has nothing to do and stop.",
+     "engine": "person"
+    },
+    {
+     "id": "ask-suppliers",
+     "do": "Ask who supplies parts, manufacturing, packaging, freight and storage, and draft one supplier entry each as a candidate with what it supplies, its lead time and minimum order; approving one goes to the founder.",
+     "engine": "person",
+     "skill": "supplier-and-purchasing",
+     "writes": [
+      "supply-chain/suppliers/[id]"
+     ],
+     "raises": [
+      "legal-or-terms"
+     ]
+    },
+    {
+     "id": "ask-orders",
+     "do": "Ask which orders are open or planned, and write each as a purchase order with its lines, currency, Incoterms rule and delivery date; a new order goes to the founder as a spend decision.",
+     "engine": "person",
+     "skill": "supplier-and-purchasing",
+     "writes": [
+      "supply-chain/purchase-orders/[id]"
+     ],
+     "raises": [
+      "spend-money"
+     ]
+    },
+    {
+     "id": "summarize",
+     "do": "Tell the founder in one message who supplies what, which critical items have a single source, what the open orders commit and what is missing to compute landed cost per unit, raising the order of work to the product lead.",
+     "engine": "generate",
+     "skill": "supplier-and-purchasing",
+     "writes": [
+      "decisions/*"
+     ],
+     "raises": [
+      "set-priorities"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "monthly-supply-review",
+   "function": "supply-chain",
+   "title": "Review suppliers, orders and supply risk each month",
+   "trigger": {
+    "kind": "schedule",
+    "cadence": "monthly"
+   },
+   "reads": [
+    "supply-chain/suppliers",
+    "supply-chain/purchase-orders",
+    "product",
+    "finance/spend",
+    "money"
+   ],
+   "measures": [
+    "cost_or_time_saved",
+    "flow_and_lead_time"
+   ],
+   "steps": [
+    {
+     "id": "update-orders",
+     "do": "Update each purchase order's status and delivery date from the supplier's confirmations and what arrived, and flag any order that is late or short.",
+     "engine": "generate",
+     "writes": [
+      "supply-chain/purchase-orders/[id]"
+     ]
+    },
+    {
+     "id": "review-suppliers",
+     "do": "List suppliers whose re-evaluation is due or whose deliveries were late or defective, and prepare a keep, condition or suspend decision for each.",
+     "engine": "person",
+     "skill": "supplier-and-purchasing",
+     "writes": [
+      "supply-chain/suppliers/[id]"
+     ],
+     "raises": [
+      "legal-or-terms"
+     ]
+    },
+    {
+     "id": "check-supply-risk",
+     "do": "For each bottleneck or strategic item with a single source, propose a second source, buffer stock or accepting the risk, and bring the order of that work to the product lead.",
+     "engine": "generate",
+     "skill": "supplier-and-purchasing",
+     "raises": [
+      "set-priorities"
+     ]
+    },
+    {
+     "id": "propose-reorders",
+     "do": "Where stock on hand will not cover demand over the supplier's lead time, draft a reorder as a purchase order with its total, for the founder to approve and send.",
+     "engine": "person",
+     "skill": "supplier-and-purchasing",
+     "writes": [
+      "supply-chain/purchase-orders/[id]"
+     ],
+     "raises": [
+      "spend-money",
+      "public-commitment"
+     ]
+    }
+   ]
+  }
+ ]
+}

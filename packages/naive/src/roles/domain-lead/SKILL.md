@@ -11,8 +11,6 @@ An agent holds this role. Act only within the decision classes delegation grants
 
 Function: capabilities. Default tier: frontier. Verified by: chief-of-staff. Classes it may be granted: domain-fact.
 
-The role's work draws on `packages/naive/src/functions/capabilities/skills/find-reference/SKILL.md`.
-
 ## What it decides
 
 - what the sources say and how reliable they are

@@ -18,7 +18,6 @@ An agent holds this role. Act only within the decision classes delegation grants
 
 - You read `telemetry-event`, `goal` and `evidence`.
 - You make the brief document (`brief`).
-- The work draws on `packages/naive/src/functions/capabilities/skills/develop-manage-and-deliver-analytics/SKILL.md`.
 
 ## Who verifies you
 

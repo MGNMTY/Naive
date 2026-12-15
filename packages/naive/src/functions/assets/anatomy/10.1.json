@@ -6,11 +6,6 @@
   "outcome": "Each option the founder weighs shows deposit, fit-out, running costs, exit cost and months of runway spent, and each signed lease has its terms abstracted in a lease record.",
   "practices": [
     {
-      "name": "Lease review under ASC 842 and IFRS 16",
-      "ref": "packages/naive/src/functions/assets/skills/lease-review/SKILL.md",
-      "note": "Hard-to-exit terms are flagged and a lease of 12 months or less is preferred until revenue is visible that far ahead."
-    },
-    {
       "name": "Property strategy",
       "ref": "packages/naive/src/functions/assets/workflows/10-1-1-develop-property-strategy-and-long-term-vision.json",
       "note": "The venture writes one position on where it works for the next twelve months, and the build, buy or lease question goes to the founder with the total cost of each option."
@@ -22,12 +17,6 @@
       "framework": "onet",
       "code": "11-3013.00",
       "name": "Facilities Managers"
-    }
-  ],
-  "skills": [
-    {
-      "id": "plan-and-acquire-assets",
-      "fact": "The SKILL.md names process_group 10.1, which is the membership. This record holds that the skill covers the whole group and not one process."
     }
   ],
   "controls": [

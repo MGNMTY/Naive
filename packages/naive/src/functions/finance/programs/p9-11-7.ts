@@ -1,0 +1,12 @@
+// finance 9.11.7 "Document trade". Written by scripts/generate-programs.ts from the element tree (B15, EE-340).
+// Once written this file is source: fill its holes by pull request, as Strategy 1.1.1 does.
+
+import { e9_11_7 } from "../pcf/p9-11-7.ts";
+import { process } from "../../../engine/program/program.ts";
+
+export const program = process(e9_11_7, {
+  activities: {},
+  triggers: [{ kind: "request" }],
+  requires: { meetings: ["finance/9.1.1"] },
+  writes: ["decisions/*"],
+});

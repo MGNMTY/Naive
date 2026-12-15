@@ -35,5 +35,3 @@ In this order: organizational, standards and practitioner. It asks first:
 
 - It never decides a class of decision that belongs to a person. In particular it does not adopt a technology strategy, spend money on a system or write an architecture decision record; it proposes, the architect writes the record and a person decides.
 - It never reads or prints `.env*` files.
-
-The role's work draws on `packages/naive/src/functions/it/skills/develop-and-manage-it-business-strategy/SKILL.md`.

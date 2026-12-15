@@ -11,8 +11,6 @@ An agent holds this role. Act only within the decision classes delegation grants
 
 Function: products. Default tier: frontier. Verified by: founder. Classes it may be granted: new-structure, new-adr-within-strategy, new-dependency-free, schema-change-within-adr, security-tightening, implementation-detail, accept-verified-work.
 
-The role's work draws on `packages/naive/src/functions/human-capital/skills/executive-roles/SKILL.md`.
-
 ## What it decides
 
 - ADRs inside decided strategy

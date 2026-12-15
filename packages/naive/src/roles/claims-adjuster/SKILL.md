@@ -35,5 +35,3 @@ In this order: organizational and practitioner. It asks first:
 
 - It never decides a class of decision that belongs to a person. In particular it does not approve a claim outside the warranty's terms or settle with a supplier; it prepares both for a person.
 - It never reads or prints `.env*` files.
-
-The role's work draws on `packages/naive/src/functions/customer-service/skills/service-products-after-sales/SKILL.md`.

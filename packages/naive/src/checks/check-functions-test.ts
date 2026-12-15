@@ -62,13 +62,11 @@ const cases: [string, (d: string) => void, RegExp][] = [
   ["a step whose APQC activity is under another function's category fails", (d) => edit(d, `${FIN}/workflows/intake.json`, (j) => { j.steps[0].activity = "3.5.1.6"; }), /performs activity 3\.5\.1\.6, which is under APQC category 3\.0, not the function's 9\.0/],
   ["a step whose activity the catalog does not have fails", (d) => edit(d, `${FIN}/workflows/intake.json`, (j) => { j.steps[0].activity = "no-such-activity"; }), /performs activity no-such-activity, which is not an activity in activities\.json/],
   ["a step whose catalog activity is under another function's category fails", (d) => edit(d, `${FIN}/workflows/intake.json`, (j) => { j.steps[0].activity = CATALOG_ACTIVITY; }), /which is under APQC category 3\.0, not the function's 9\.0/],
-  ["a step that loads a missing skill fails", (d) => edit(d, `${FIN}/workflows/intake.json`, (j) => { j.steps[0].skill = "no-such-skill"; }), /skills\/ does not have/],
   ["an intake that is not a workflow fails", (d) => edit(d, `${FIN}/function.json`, (j) => { j.intake = "missing"; }), /intake missing is not a workflow/],
   ["an unknown capability cluster fails", (d) => edit(d, `${FIN}/function.json`, (j) => { j.clusters = ["vendor-x"]; }), /cluster vendor-x is not in capability-clusters/],
   ["an approver who holds no grant of the class fails", (d) => edit(d, "packages/naive/src/functions/it/decisions.json", (j) => { const row = j.rows.find((r) => r.class === "new-dependency-free"); if (row) row.approver = "product-lead"; }), /class new-dependency-free names approver product-lead, who holds no live grant of new-dependency-free reaching founder/],
   ["an approver whose grants miss a folder of the function's records fails", (d) => edit(d, "packages/naive/template/governance/delegation.json", (j) => { j.grants = j.grants.filter((g) => g.id !== "chief-of-staff-to-finance-lead-priorities-fund"); }), /class set-priorities names approver finance-lead, whose grants of set-priorities do not cover fund, where the function's records sit/],
-  ["an agent.md that names another role fails", (d) => writeFileSync(join(d, `${FIN}/agent.md`), "---\nrole: strategy-agent\nfunction: finance\n---\n"), /does not name role: finance-agent/],
-  // EE-215: goals, measures, the reach in prose, and the sections an agent reads.
+  // EE-215: goals and measures.
   ["a workflow measure the function does not list fails", (d) => edit(d, `${FIN}/workflows/intake.json`, (j) => { j.measures = ["learning"]; }), /moves measure kind learning, which function\.json does not list for finance/],
   ["a workflow with no goal fails the schema", (d) => editText(d, `${FIN}/workflows/intake.json`, (t) => t.replace(/^ {2}"goal":.*\n/m, "")), /goal/],
   ["a schedule with no cadence fails the schema", (d) => edit(d, `${FIN}/workflows/monthly-spend-review.json`, (j) => { delete j.trigger?.cadence; }), /cadence|trigger/],
@@ -77,13 +75,6 @@ const cases: [string, (d: string) => void, RegExp][] = [
   ["an event trigger watching a route no route serves fails", (d) => edit(d, "packages/naive/src/functions/customer-service/workflows/case-triage.json", (j) => { if (j.trigger) j.trigger.route = "support/nowhere"; }), /event trigger watches support\/nowhere, which no route serves/],
   ["a step that writes a route the router serves without a write action fails", (d) => edit(d, "packages/naive/src/functions/products/workflows/intake.json", (j) => { j.steps[0].writes = ["product/anatomy-answers"]; }), /writes product\/anatomy-answers, which the router serves without a write action/],
   ["a recommend row whose approver is not in the function's line fails", (d) => edit(d, `${FIN}/decisions.json`, (j) => { const row = j.rows.find((r) => r.class === "set-priorities"); if (row) row.approver = "no-such-role"; }), /recommends to no-such-role, who is not in this function's line/],
-  ["an agent.md with no \"When you do not know\" section fails", (d) => editText(d, `${FIN}/agent.md`, (t) => t.replace("## When you do not know", "## Notes")), /has no "## When you do not know" section/],
-  ["an agent.md whose sections are out of order fails", (d) => editText(d, `${FIN}/agent.md`, (t) => t.replace("## What you work toward", "## Skills").replace(/## Skills\n\nLoad a skill/, "## What you work toward\n\nLoad a skill")), /sections are out of order/],
-  ["an agent.md whose Writes line claims a route outside the reach fails", (d) => editText(d, `${FIN}/agent.md`, (t) => t.replace("Writes: ", "Writes: the team plan (`people/team-plan`), ")), /Writes line claims people\/team-plan, which is outside the function's write reach/],
-  ["an agent.md whose Writes line leaves out a route fails", (d) => editText(d, `${FIN}/agent.md`, (t) => t.replace("exits (`governance/exit`) and", "exits and")), /Writes line leaves out governance\/exit/],
-  ["an agent.md with no Writes line fails", (d) => editText(d, `${FIN}/agent.md`, (t) => t.replace("\nWrites: ", "\nIt writes ")), /has no "Writes: " line/],
-  ["an agent.md that never names a skill the module ships fails", (d) => editText(d, `${FIN}/agent.md`, (t) => t.replaceAll("`exit-planning`", "exit planning")), /never names skill exit-planning, which the module ships/],
-  ["an agent.md naming a lead whose portfolio does not hold the function fails", (d) => editText(d, `${FIN}/agent.md`, (t) => t.replace("lead: finance-lead", "lead: growth-lead")), /names lead growth-lead, but finance-lead is the lead whose portfolio holds finance/],
   // A workflow that runs once per thing: the list its subjects come from must resolve.
   ["a subject naming a file this repository does not have fails", (d) => edit(d, `${FIN}/workflows/intake.json`, (j) => { j.subject = { ...SUBJECT, from: "packages/naive/src/functions/strategy/no-such.json" }; }), /its subject names packages\/naive\/src\/functions\/strategy\/no-such\.json, which this repository does not have/],
   ["a subject naming a list the file has not fails", (d) => edit(d, `${FIN}/workflows/intake.json`, (j) => { j.subject = { ...SUBJECT, list: "trials" }; }), /its subject names the list trials in packages\/naive\/src\/functions\/strategy\/experiments\.json, which has no such array/],
@@ -130,7 +121,7 @@ if (part === 1) {
   expect("every one of the 13 modules is complete", complete.status === 0 && /13 checked, every one complete/.test(complete.stdout), complete.stdout);
   {
     const d = copy();
-    try { rmSync(join(d, `${FIN}/agent.md`)); const r = run(d, "--complete"); expect("--complete names a missing piece", r.status === 1 && /finance\/agent.md: missing/.test(r.stdout), r.stdout); }
+    try { rmSync(join(d, `${FIN}/decisions.json`)); const r = run(d, "--complete"); expect("--complete names a missing piece", r.status === 1 && /finance\/decisions.json: missing/.test(r.stdout), r.stdout); }
     finally { rmSync(d, { recursive: true, force: true }); }
   }
 }

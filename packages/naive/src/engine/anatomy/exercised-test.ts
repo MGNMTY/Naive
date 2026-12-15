@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-// Tests exercised.ts: a record type is exercised by one example that passes its schema, a workflow by its own
-// test, and nothing else counts; the shipped repository exercises competitor-review and at least one record type.
+// Tests exercised.ts: a record type is exercised by one example that passes its schema, a program by the saved answers
+// that replay it, and nothing else counts; the shipped repository exercises program 1.1.1 and at least one record type.
 import { runSync } from "../../core/effect/run.ts";
 import { EXAMPLES, exercisedBy, loadExercised } from "./exercised.ts";
 
@@ -24,7 +24,7 @@ t("a workflow test exercises its workflow", run([], ["strategy/competitor-review
 t("nothing else is exercised", run([], []).size === 0);
 
 const shipped = runSync(loadExercised());
-t("the shipped repository exercises strategy/competitor-review", shipped.has("workflow:strategy/competitor-review"));
+t("the shipped repository exercises the strategy 1.1.1 program, which its saved answers replay", shipped.has("workflow:strategy/1.1.1"));
 t("the shipped repository exercises the customer record type", shipped.has("record:customer"));
 t("every key is a record or a workflow", [...shipped].every((k) => k.startsWith("record:") || k.startsWith("workflow:")));
 

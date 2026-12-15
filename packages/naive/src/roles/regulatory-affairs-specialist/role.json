@@ -9,7 +9,7 @@
   "default_tier": "frontier",
   "lint_suites": [],
   "verified_by": "growth-lead",
-  "skill": "packages/naive/src/functions/customer-service/skills/manage-product-recalls-and-regulatory-audits/SKILL.md",
+  "skill": "packages/naive/src/roles/regulatory-affairs-specialist/SKILL.md",
   "pcf": [
     {
       "id": "6.4",

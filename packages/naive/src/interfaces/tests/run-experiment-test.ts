@@ -121,6 +121,9 @@ try {
   const venture = JSON.parse(readFileSync(join(dir, "venture.json"), "utf8")) as Record<string, unknown>;
   // The example venture lists no departments, and a workflow runs only for a function the venture lists.
   writeFileSync(join(dir, "venture.json"), JSON.stringify({ ...venture, departments: ["strategy"] }, null, 2) + "\n");
+  // An experiment runs in strategy 1.1.2 (B15 section 9), which waits on the strategy intake (1.1.1) and a live
+  // pre-registration. The example has neither, and this run drafts its own plan, so the founder opens that lock.
+  writeFileSync(join(dir, "naive.config.json"), JSON.stringify({ prerequisites: { set_by: { person: "Ada", at: "2026-12-01T09:00:00Z" }, workflows: { "strategy/1.1.2": { off: ["record foundation/pre-registration", "meeting strategy/1.1.1"] } } } }, null, 2) + "\n");
 
   // The stand-in agent: one step at a time, through the router, under the session the runner set. It does what the
   // state allows and says why when it does not: no method is run before the founder has registered the plan.
@@ -236,9 +239,12 @@ else if (step === "run-the-method") {
     && accept("foundation/pre-registration/plan-search-trend-analysis").status === 0
     && (JSON.parse(readFileSync(otherPlan, "utf8")) as PreRegistration).experiment === "search-trend-analysis"
     && plan().experiment === EXPERIMENT, { for: other.run.for, runs: runSync(readRuns(dir)).map((r) => [r.workflow, r.for]) });
-  const phase = phaseProofSync(dir, "discovery").work.filter((w) => w.workflow === "strategy/run-experiment");
-  expect("the phase is proven per experiment: one row each, naming its own run and how to run that one again",
-    phase.length === 2 && new Set(phase.map((w) => w.subject)).size === 2 && phase.every((w) => !w.why.includes("--for") || w.why.includes(`--for ${w.subject}`)), phase.map((w) => [w.subject, w.verdict]));
+  // Phase proof reads programs (B15 section 9): these runs are recorded under the old workflow key, which it reads under
+  // strategy/1.1.2 and cannot check, so they neither prove nor block it. packages/naive/src/engine/phase-proof-test.ts
+  // proves a program per subject.
+  const phase = phaseProofSync(dir, "discovery").work.filter((w) => w.workflow === "strategy/1.1.2");
+  expect("phase proof reads the observed runs under strategy/1.1.2 and says they cannot be checked, without blocking the phase",
+    phase.length === 1 && phase[0].ok && phase[0].run === null && /Its run under strategy\/run-experiment was recorded before the programs and cannot be checked/.test(phase[0].why), phase);
   const checked = runSync(verifyRuns(dir));
   const { latest } = latestRuns(checked);
   expect("each experiment's latest run is counted on its own, so one never stands for another",

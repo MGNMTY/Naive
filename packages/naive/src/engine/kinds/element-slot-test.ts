@@ -1,0 +1,60 @@
+// The element slot kind (EE-302, B1): a proposal never lands over a choice, only a person declares, clears or
+// confirms, a proof verifies only a declared value below level 1, and a proof that stops holding never takes back a
+// person's confirmation. Each guard here is one the TLC model (docs/master/models/element-slot) breaks without.
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { kindProblems, kinds } from "../../platform/graph/machine.ts";
+import { registerKinds } from "./index.ts";
+import { EVENTS, STATUSES, transition, type SlotState } from "./element-slot.ts";
+
+const at = (s: SlotState, method: "producer" | "person" | null = null) => ({ s, data: { source: null, method } });
+const proposal = { source: "model: verb from APQC's name", p: 0.8 };
+
+test("the table breaks no rule of the machine", () => {
+  registerKinds();
+  assert.ok(kinds().has("element-slot" as never));
+  assert.deepEqual(kindProblems(kinds()).filter((p) => p.startsWith("element-slot")), []);
+});
+
+test("anyone proposes with a source, and a proposal never lands over a declared or verified value", () => {
+  assert.equal(transition(at("absent"), "propose", "agent", proposal).to.s, "proposed");
+  assert.equal(transition(at("absent"), "propose", "agent", { source: " ", p: null }).refused?.rule, "guard");
+  for (const s of ["declared", "verified"] as const) assert.equal(transition(at(s), "propose", "person", proposal).refused?.rule, "no-row");
+});
+
+test("only a person declares or clears: an agent's is held for a person", () => {
+  for (const [from, event] of [["proposed", "declare"], ["declared", "clear"]] as const) {
+    const agent = transition(at(from), event, "agent");
+    assert.equal(agent.held, true);
+    assert.equal(agent.to.s, from);
+    assert.equal(transition(at(from), event, "person").refused, null);
+  }
+});
+
+test("a proof verifies a declared value below level 1 and never a proposal", () => {
+  assert.equal(transition(at("declared"), "prove", "evidence", { method: "producer", level: 3 }).to.s, "verified");
+  assert.equal(transition(at("proposed"), "prove", "evidence", { method: "producer", level: 3 }).refused?.rule, "no-row");
+  const contract = transition(at("declared"), "prove", "evidence", { method: "producer", level: 1 });
+  assert.equal(contract.to.s, "declared");
+  assert.match(contract.refused?.why ?? "", /level 1 contract/);
+  assert.equal(transition(at("declared"), "prove", "evidence", { method: "person", level: 3 }).refused?.rule, "guard");
+});
+
+test("only a person confirms, and only the evidence reader proves", () => {
+  assert.equal(transition(at("declared"), "confirm", "agent").refused?.rule, "authority");
+  assert.equal(transition(at("declared"), "confirm", "person").to.data.method, "person");
+  assert.equal(transition(at("declared"), "prove", "person", { method: "producer", level: 3 }).refused?.rule, "authority");
+});
+
+test("a proof that stops holding takes back its own verification, never a person's", () => {
+  assert.equal(transition(at("verified", "producer"), "proof-fails", "evidence").to.s, "declared");
+  assert.equal(transition(at("verified", "person"), "proof-fails", "evidence").refused?.rule, "guard");
+});
+
+test("the machine is total over every state, event and actor", () => {
+  for (const s of STATUSES) for (const e of EVENTS) for (const by of ["agent", "person", "evidence"] as const) {
+    const r = transition(at(s), e, by, { ...proposal, method: "producer", level: 3 });
+    assert.ok(STATUSES.includes(r.to.s));
+    if (r.refused || r.held) assert.equal(r.to.s, s);
+  }
+});

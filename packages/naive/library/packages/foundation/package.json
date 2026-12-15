@@ -48,9 +48,6 @@
     "packages/naive/src/records/constraints.schema.json",
     "packages/naive/src/records/corporate-transaction.schema.json"
   ],
-  "templates": [
-    "packages/naive/src/functions/strategy/templates/telos-based-smart.md"
-  ],
   "checks": [
     "packages/naive/src/checks/check-telos.ts",
     "packages/naive/src/checks/check-goals.ts",

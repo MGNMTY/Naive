@@ -59,7 +59,7 @@ const owed: [string, string, string][] = [
   ["a lint owes the checks README", "packages/naive/src/checks/lint-finance.ts\n", "packages/naive/src/checks/README.md"],
   ["a playbook with no README in its package owes none", "packages/naive/library/packages/finance/playbooks/bessemer-saas-metrics.md\n", ""],
   ["a playbook JSON next to a README owes none", "purpose/deep/playbooks/first.json\n", ""],
-  ["a playbook schema is code and owes its README", "packages/naive/src/records/playbook.schema.json\n", "packages/naive/src/records/README.md"],
+  ["a playbook schema is code and owes its README", "packages/naive/src/records/lifecycle-playbook.schema.json\n", "packages/naive/src/records/README.md"],
   ["changing the README pays it", "packages/naive/src/engine/x.mjs\npackages/naive/src/engine/README.md\n", ""],
   ["the nearest README is the one owed", "purpose/deep/x.mjs\n", "purpose/deep/README.md"],
   ["code with no README in its top folder owes none", "interface/x.mjs\n", ""],
@@ -95,7 +95,7 @@ check("the failure message never offers the placeholder", message !== "" && !wor
 const codeLine = workflow.split("\n").find((l) => l.trim().startsWith("code="))?.trim() ?? "";
 const codeOf = (changed: string) => spawnSync("bash", ["-c", `${codeLine}\nprintf %s "$code"`], { cwd: repo, encoding: "utf8", env: { ...process.env, changed } }).stdout.trim();
 check("the workflow's code is any non-Markdown file", codeOf("schema/notes.md\npurpose/x.mdx\ndocs/a.mjs") === "" && codeOf("schema/data.json\nschema/notes.md") === "schema/data.json", codeLine);
-check("the workflow's code skips playbooks but keeps playbook schemas", codeOf("packages/naive/src/functions/strategy/playbooks/torians-playbook.json\npackages/naive/library/packages/finance/playbooks/x.json") === "" && codeOf("packages/naive/src/records/playbook.schema.json") === "packages/naive/src/records/playbook.schema.json", codeLine);
+check("the workflow's code skips playbooks but keeps playbook schemas", codeOf("packages/naive/library/packages/finance/playbooks/x.json") === "" && codeOf("packages/naive/src/records/lifecycle-playbook.schema.json") === "packages/naive/src/records/lifecycle-playbook.schema.json", codeLine);
 const all = spawnSync("node", ["packages/naive/src/checks/check-docs-claims.ts"], { cwd: repo, encoding: "utf8" });
 if (all.status !== 0) failed++;
 console.log(`${all.status === 0 ? "pass" : "FAIL"}  the docs, master docs, playbooks, skills and READMEs claim only what is built${all.status === 0 ? "" : `\n${all.stdout}${all.stderr}`}`);

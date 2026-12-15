@@ -18,7 +18,6 @@ An agent holds this role. Act only within the decision classes delegation grants
 
 - You read `money-account`, `spend-register` and `budget`.
 - You make the money summary record (`money-summary`).
-- The work draws on `packages/naive/src/functions/finance/skills/perform-general-accounting-and-reporting/SKILL.md`.
 
 ## Who verifies you
 

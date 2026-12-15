@@ -1,11 +1,9 @@
 // Tests the function and lead agent specs (moved here from everything-ecosystem platform/agents/): one function agent
-// per departments.json id with its module's instructions, workflows and matrix; write reach that covers what its
-// workflows write and never the team plan; four leads whose portfolios cover the 13 functions once; and the routing
+// per departments.json id with its module's instructions, programs (by key and title, B15 section 9) and matrix; write
+// reach that covers what its programs write and never the team plan; four leads whose portfolios cover the 13 functions once; and the routing
 // answer for one function, one portfolio, across portfolios and a one-way door. No model and no venture is needed.
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
 import { routeGlob } from "../../platform/access.ts";
-import { functionAgent, functionIds, reachesTeamPlan, teamPlanEntry } from "./function-spec.ts";
+import { functionAgent, functionIds, programFacts, reachesTeamPlan, teamPlanEntry } from "./function-spec.ts";
 import { beyondLead, leadAgent, leadIds, leadTeamPlanEntry, routeFor } from "./lead-spec.ts";
 
 let failed = 0;
@@ -15,17 +13,18 @@ const ids = functionIds();
 expect("one function agent per departments.json id, 13 in all", ids.length === 13, ids);
 for (const id of ids) {
   const s = functionAgent(id);
-  expect(`${id}: role ${id}-agent with its module's agent.md, intake and decision matrix`, s.role === `${id}-agent` && !!s.instructions && !!s.intake && s.workflows.includes(s.intake ?? "") && !!s.decisions, s);
+  const mine = programFacts().programs.filter((p) => p.function === id);
+  expect(`${id}: role ${id}-agent with its role's SKILL.md, its programs by key and title, the one that runs once, and decision matrix`, s.role === `${id}-agent` && !!s.instructions && s.programs.length === mine.length && s.programs.every((p, i) => p.key === mine[i].key && p.title === mine[i].title && p.title.length > 0) && !!s.intake && s.programs.some((p) => p.key === s.intake) && !!s.decisions, s);
   expect(`${id}: writes decisions, handoffs and at least one record route of its own, never the team plan`, s.writes[0] === "decisions/*" && s.writes[1] === "operations/handoff/*" && s.writes.length > 2 && !reachesTeamPlan(s.writes), s.writes);
   const outside: string[] = [];
-  for (const w of s.workflows) {
-    const wf = JSON.parse(readFileSync(join(s.module, "workflows", `${w}.json`), "utf8")) as { steps: { writes?: string[] }[] };
-    for (const r of wf.steps.flatMap((x) => x.writes ?? [])) {
+  for (const p of mine) {
+    for (const r of p.writes) {
+      // A task writes a record type (`industries`), which its items carry; a carried route names one (`industries/[id]`).
       const concrete = r.replace(/\[id\]/g, "x");
-      if (!s.writes.some((g) => routeGlob(g).test(concrete))) outside.push(`${w}: ${r}`);
+      if (!s.writes.some((g) => routeGlob(g).test(concrete) || routeGlob(g).test(`${concrete}/x`))) outside.push(`${p.key}: ${r}`);
     }
   }
-  expect(`${id}: every route its workflows write is in its write reach`, outside.length === 0, outside);
+  expect(`${id}: every route its programs write is in its write reach`, outside.length === 0, outside);
   const entry = teamPlanEntry(s, "discovery");
   expect(`${id}: the team-plan entry a person adds staffs the agent with exactly that reach`, entry.id === s.role && entry.occupant === "agent" && entry.routes.write.join() === s.writes.join(), entry);
 }

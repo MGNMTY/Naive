@@ -9,11 +9,6 @@
       "name": "Weekly compliance check",
       "ref": "packages/naive/src/functions/risk-and-compliance/workflows/weekly-compliance-check.json",
       "note": "Each week the register is read for duties past their alert date and for new grants or leases that create duties."
-    },
-    {
-      "name": "Compliance calendar after ISO 37301",
-      "ref": "packages/naive/src/functions/risk-and-compliance/skills/compliance-calendar/SKILL.md",
-      "note": "Each duty cites its rule in its basis, and a duty that cannot be cured if missed is marked so and raised first."
     }
   ],
   "service_offered": "Each filing, signature and notice the venture owes, prepared and brought to the founder in time to act.",
@@ -22,12 +17,6 @@
       "framework": "onet",
       "code": "11-9199.02",
       "name": "Compliance Managers"
-    }
-  ],
-  "skills": [
-    {
-      "id": "manage-compliance",
-      "fact": "The SKILL.md names process_group 11.2, which is the membership. This record holds that the skill covers the whole group and not one process, and that agent.md names it as the one skill for 11.2."
     }
   ],
   "controls": [

@@ -33,10 +33,27 @@ type Args = { route: string, action?: string, input?: unknown, actor?: string, a
 const ask = async (a: Args): Promise<Reply> => await call({ venture: "clamp", workspace: ws, action: "read", ...a }) as Reply;
 const statementOf = (r: Reply): unknown => (r.result as { statement?: string } | null)?.statement;
 
+// validation/solution is written by strategy 1.1.2, the program the old run-experiment became (B15 section 9). It waits
+// on a meeting that walked strategy 1.1.1 and on a live pre-registration (EE-217, EE-220). prerequisites-test.ts tests
+// that lock, so a person's meeting and plan settle it here first.
+const settleStrategyLocks = (d: string): void => {
+  mkdirSync(join(d, "operations/meetings"), { recursive: true });
+  writeFileSync(join(d, "operations/meetings/strategy-intake.json"), JSON.stringify({ id: "strategy-intake", title: "Strategy intake", goal: "Settle the strategy foundation.", outcome_expected: ["a record"], workflow: "strategy/1.1.1", called_by: "founder", attendees: [{ id: "founder", kind: "person" }], status: "closed", agenda: [{ id: "work", title: "Work", status: "done" }], outcome: { reached: "yes", summary: "Settled." } }, null, 2) + "\n");
+  mkdirSync(join(d, "foundation/pre-registration"), { recursive: true });
+  writeFileSync(join(d, "foundation/pre-registration/first-plan.json"), JSON.stringify({ id: "first-plan", status: "draft",
+    thesis: { statement: "Clinics lose bookings to missed calls", falsified_if: "Fewer than half of the clinics asked say so" },
+    assumptions: [{ id: "clinics-answer", statement: "A clinic answers the question", criticality: "high", uncertainty: "high" }],
+    method: { who: "small clinics", how_many: 10, recruitment: "every clinic in the sample frame, no selection", asked_or_observed: "how many bookings a missed call loses" },
+    measures: [{ id: "share", statement: "the share that say they lose bookings", threshold: { operator: ">=", value: 50, unit: "%", set_by: "founder" }, judged_by: "2027-06-30" }],
+    exclusions: [{ statement: "a clinic that is a customer already", why: "it has answered already" }],
+    on_pass: { action: "persevere", what: "build the booking line" }, on_fail: { action: "pivot", what: "ask a different clinic" } }, null, 2) + "\n");
+};
+
 try {
   const made = cli("init", join(ws, "ventures/clamp"), "--id", "clamp", "--layers", "purpose,knowledge");
   if (made.status !== 0) throw new Error(made.stderr);
   const dir = join(ws, "ventures/clamp");
+  settleStrategyLocks(dir);
 
   // Two versions of one record and one competitor, written by a person through the router, with a cut between them.
   const w1 = await ask({ route: "validation/solution", action: "write", input: solution("first"), actor: "person" });

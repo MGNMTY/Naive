@@ -11,14 +11,17 @@ the workflow content written before the master design is deleted (plan row D2 of
 
 Each file ends in `CODE_STEPS`, one entry per step that uses a body or a test: the APQC element it serves (the step's
 activity, else the workflow's process, else `null` for an intake or review that names neither), the workflow and step it
-came from, its kind and the function itself. The element programs attach each entry to a task or a step under its
-element; that attachment is not built (plan row B4). Today the old workflow modules under
-`functions/<id>/workflows/` import these functions, so behaviour is unchanged.
+came from, its kind and the function itself. The element programs attach each entry by those keys (plan row B4,
+[`../program/`](../program/README.md)): a test to its activity's `when`, a body as a rule task, and one that names a
+process to that program's `unplaced` list. The entries that name no element, the intakes' and reviews' steps, wait on
+the intake and review mapping and are listed in [`programs.json`](../../checks/programs.json). The old workflow
+modules under `functions/<id>/workflows/` still import these functions too, until they are deleted (plan row D2).
 
 ## Where things are
 
 | Path | Holds |
 |---|---|
+| [`index.ts`](./index.ts) | `ALL_CODE_STEPS`, and `codeStep`, the lookup a program attaches one by |
 | [`types.ts`](./types.ts) | `CodeStep`: the element, the workflow and step it came from, `body` or `test`, and the function |
 | [`assets.ts`](./assets.ts) | 1 code step |
 | [`capabilities.ts`](./capabilities.ts) | 5 code steps |
@@ -41,7 +44,7 @@ element; that attachment is not built (plan row B4). Today the old workflow modu
 
 ## How it connects
 
-- Called by: the workflow modules in `functions/<id>/workflows/`, through [`../workflow-module.ts`](../workflow-module.ts).
+- Called by: the programs in `functions/<id>/programs/`, through [`../program/run.ts`](../program/run.ts), and the old workflow modules in `functions/<id>/workflows/`, through [`../workflow-module.ts`](../workflow-module.ts).
 - Calls: [`../workflow-facts.ts`](../workflow-facts.ts), [`../due.ts`](../due.ts), the record store through `VentureFs`
   and the business clock.
 - Reads records only. No code step writes.

@@ -19,12 +19,6 @@
       "name": "Architectural and Engineering Managers"
     }
   ],
-  "skills": [
-    {
-      "id": "govern-and-manage-product-service-development",
-      "fact": "The SKILL.md names process_group 2.1, which is the membership. This record holds that the skill covers the whole group and not one process."
-    }
-  ],
   "controls": [
     {
       "id": "router",

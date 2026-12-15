@@ -9,7 +9,7 @@
   "default_tier": "frontier",
   "lint_suites": [],
   "verified_by": "strategy-lead",
-  "skill": "packages/naive/src/functions/strategy/skills/develop-business-strategy/SKILL.md",
+  "skill": "packages/naive/src/roles/management-analyst/SKILL.md",
   "pcf": [
     {
       "id": "1.2",

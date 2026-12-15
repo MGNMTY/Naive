@@ -9,7 +9,7 @@
   "default_tier": "workhorse",
   "lint_suites": [],
   "verified_by": "finance-lead",
-  "skill": "packages/naive/src/functions/finance/skills/perform-revenue-accounting/SKILL.md",
+  "skill": "packages/naive/src/roles/billing-and-posting-clerk/SKILL.md",
   "pcf": [
     {
       "id": "9.2",

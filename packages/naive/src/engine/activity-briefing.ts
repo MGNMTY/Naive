@@ -20,9 +20,7 @@ import { runMain } from "../core/effect/run.ts";
 import { readCatalog, readGroups, readPcf } from "./activity-proposals.ts";
 import { assignedActivities, readAssignments } from "./agents/assignments.ts";
 import type { AssignedActivity } from "./agents/assignments.ts";
-import { functionAgent } from "./agents/function-spec.ts";
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
+import { workflowFilesOf } from "./workflow-files.ts";
 import { functionsOf } from "./research-programs.ts";
 import type { ActivityCatalog, Pcf } from "../records/types/records.d.ts";
 
@@ -108,10 +106,8 @@ export const briefingFor = Effect.fn("briefingFor")(function* (dir: string, only
   const functions = functionsOf(dir).filter((f) => only === undefined || f === only);
   const groups = yield* readGroups();
   const shipped = new Set(groups.values());
-  const workflows = new Map(functions.filter((f) => shipped.has(f)).map((f) => {
-    const spec = functionAgent(f);
-    return [f, spec.workflows.map((w): unknown => JSON.parse(readFileSync(join(spec.module, "workflows", `${w}.json`), "utf8")))] as const;
-  }));
+  const workflows = new Map<string, unknown[]>();
+  for (const f of functions.filter((x) => shipped.has(x))) workflows.set(f, yield* workflowFilesOf(f));
   return briefing(yield* readCatalog(), groups, yield* readPcf(), functions, yield* readAssignments(dir), workflows);
 });
 

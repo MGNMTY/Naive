@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Route, not path: an agent writes a record through the
-// router, so the words that tell an agent what to write name the route, never the file. Skills (SKILL.md), function
-// agents (agent.md) and the harness adapters are read clause by clause; a clause where a write verb comes before a
+// router, so the words that tell an agent what to write name the route, never the file. Skills (SKILL.md) and the
+// harness adapters are read clause by clause; a clause where a write verb comes before a
 // record file a write route serves, and names neither that route nor a naive or mentura command, fails, with the route to name. The
 // file may stay in the line beside the route, for a reader who wants to find it.
 //
@@ -58,9 +58,9 @@ export function findingsIn(file: string, text: string, table: readonly WriteRout
   return out;
 }
 
-/** The files the check reads, by path from the root: every tracked SKILL.md and agent.md, and the harness adapters. */
+/** The files the check reads, by path from the root: every tracked SKILL.md and the harness adapters. */
 export function filesUnder(root: string): string[] {
-  const tracked = execFileSync("git", ["ls-files", "*SKILL.md", "*agent.md", "packages/naive/src/interfaces/adapters/*.json"], { cwd: root, encoding: "utf8" });
+  const tracked = execFileSync("git", ["ls-files", "*SKILL.md", "packages/naive/src/interfaces/adapters/*.json"], { cwd: root, encoding: "utf8" });
   return tracked.split("\n").filter((f) => f && !f.startsWith("repos/")).sort();
 }
 

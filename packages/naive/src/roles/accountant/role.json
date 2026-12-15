@@ -9,7 +9,7 @@
   "default_tier": "workhorse",
   "lint_suites": [],
   "verified_by": "finance-lead",
-  "skill": "packages/naive/src/functions/finance/skills/perform-general-accounting-and-reporting/SKILL.md",
+  "skill": "packages/naive/src/roles/accountant/SKILL.md",
   "pcf": [
     {
       "id": "9.3",

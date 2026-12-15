@@ -9,7 +9,7 @@
   "default_tier": "frontier",
   "lint_suites": [],
   "verified_by": "product-lead",
-  "skill": "packages/naive/src/functions/it/skills/develop-and-manage-it-customer-relationships/SKILL.md",
+  "skill": "packages/naive/src/roles/computer-systems-analyst/SKILL.md",
   "pcf": [
     {
       "id": "8.1",

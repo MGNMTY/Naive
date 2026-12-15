@@ -9,7 +9,7 @@
   "default_tier": "frontier",
   "lint_suites": [],
   "verified_by": "product-lead",
-  "skill": "packages/naive/src/functions/supply-chain/skills/produce-assemble-test-product/SKILL.md",
+  "skill": "packages/naive/src/roles/industrial-production-manager/SKILL.md",
   "pcf": [
     {
       "id": "4.3",

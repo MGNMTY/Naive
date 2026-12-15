@@ -9,12 +9,12 @@ Up: [the master design](../README.md)
 | Layer (MOF) | M1, model |
 | Platform (MDA, relative) | Independent of the Effect platform |
 | Stage (ISO/IEC/IEEE 15288) | design definition, written before the metamodel |
-| Verification method | none |
-| Evidence | none yet |
+| Verification method | analysis: R3 by TLC (`models/prereq-lock`); R1, R5, R6, R7 and R10 by the cross-function check over the 13 function tables and the venture table |
+| Evidence | the cross-function check of review C (2026-12-15) over the 13 function tables and [venture.json](venture.json), run outside the repository, exit 0; that check in the repository is not built (owner F-master) |
 | Encoded as schema | no |
 | Implemented | no |
 | Sources | 10 1. The whole venture; 10 2. The rules decided so far (sections 6 to 9), as one list; 11 10. Result across the nine; 11 11. Edge cases no rule settles |
-| Fold pass | folded 2026-12-15, verified by Torian 04:32Z |
+| Fold pass | folded 2026-12-15, verified by Torian 04:32Z; group C review fixes verified by Torian 14:51Z |
 
 ## 1. What this view holds
 
@@ -32,18 +32,47 @@ What spans functions: the rules every function's contract follows, the target ac
 8. **R8 Mirrors of rails are synced, not original:** a record whose custody is a rail's (payments, payroll, tax, ledger) has system of record external or synced ([A3](../A3-the-outside-boundary-roles-system-of-record-capabi/README.md), [C2.9](../C2-9-finance-apqc-9-0/README.md)).
 9. **R9 New activities pass the membership test** (record type plus writes edge) before they are added; the test is the last gate of the need procedure ([B5](../B5-needs-amendments-and-the-membership-test/README.md)); values under 1.2.1 is the first.
 
-## 3. Target across the nine remaining functions
+## 3. Level 0: the venture
 
-Every owned record type in the nine functions is bound to at least one producing process, except the types moved or folded by decisions already made (investor, partner, raise, founder, deal). Every catch-all (supplier, connection, process, obligation, people) is narrowed to the processes whose element it is. The coverage check (planned, see the not-built list) then runs per function; the numbers come from the generator once the contracts are code.
+The venture is level 0, the box itself. It has no APQC element. Only person acts and the door write at level 0; the derived records are computed there on read. Its table is [venture.json](venture.json).
 
-This target was set before the metamodel; each function is re-derived in its C2 view ([C2.1](../C2-1-strategy-apqc-1-0/README.md) first).
+| Act at level 0 | Trigger | By | Writes |
+|---|---|---|---|
+| Intake | the founder starts the business | the founder (person act) | venture (name, location, form, industry), venture-goal, party |
+| Governance | a founder or the board acts | founders, board members (person acts) | function-switch, founder-agreement, decision-rights, delegation, publication-policy, board, board-meeting |
+| The door | an event arrives, an import misses, a need is raised | code | activity, party, ask, request, need |
+
+Owned at level 0 by T8, because writers sit in two or more functions: relationship (3, 7, 12), project (13, 8), policy, control and control-test (9, 11). Their writers stay in the function tables.
+
+Computed at level 0: activity-summary, the stakeholder list ([C6](../C6-the-stakeholder-list/README.md)), and `contracts`, the union of each function's contract class.
+
+R10 **One table set, checked together.** The 13 function tables and the venture table are checked as one: a record type has one function and one kind everywhere, an owner equal to T8 over every writer in every table, and every read has a writer, a computing element, a request or a need somewhere. A count of producers is computed, never typed into a table.
 
 ## 4. Edge cases, settled
 
-- **E1 The venture's own machinery.** `handoff` (written by 439 steps across all 13 functions), `activity` (founder time from transcripts) and `activity-summary` are owned by the venture; `activity-summary` is derived. **Decided 2026-12-14 (Torian).** Under T8 the venture is also the lowest common ancestor of writers in all 13 functions.
+- **E1 The venture's own machinery.** `activity` and `activity-summary` are owned by the venture; `activity-summary` is derived. The `handoff` record type is deleted: its 439 writing steps become B8 requests (R4).
 - **E2 One promise, three homes** and **E3 Surveys.** Reopened by T8 ([B3](../B3-theorems-t1-to-t8/README.md)): split by service and by audience, each part owned where its writers' lowest common ancestor is. (Their first answers, one `service-level` owned by Service delivery and one `survey` owned by Customer service, are superseded.)
 - **E4 Legal.** Contracts split by counterparty role and live with their functions; `legal-matter` goes to Risk and compliance, `ip-asset` to Products, `board-meeting` to the venture, and function 12 compiles.
-- **E5 Product registration has no record type.** 6.3.1 Register products records which customer holds which unit (an installed base). No schema holds it. Recommendation: no new type now; a field on the support-case kind is not right, so the activity stays uncovered and is listed as a gap until a business needs it (R9 decides membership when it is added). Under [B5](../B5-needs-amendments-and-the-membership-test/README.md) this gap is a need when a business raises it.
+- **E5 Product registration has no record type.** 6.3.1 Register products records which customer holds which unit (an installed base). No schema holds it. Under [B5](../B5-needs-amendments-and-the-membership-test/README.md) this gap is a need when a business raises it.
+
+## Gap table
+
+The 12 questions of the [gap table](../README.md#gap-table).
+
+| # | State | Answer |
+|---|---|---|
+| 1 | answered | each process run is pinned to its program's version ([B15](../B15-programs/README.md) 8.1); a table change reaches runs only through that |
+| 2 | answered | derived records are computed on read (R6); a stored record that a run read is handled by [B15](../B15-programs/README.md) 8.2 |
+| 3 | answered | [section 3](#3-level-0-the-venture): only person acts and the door write at level 0; level 0 never starts itself |
+| 4 | answered | [R4](#2-rules-for-every-functions-contract) and [R10](#3-level-0-the-venture): a missing read raises a B8 request, and every read has a writer, a computing element, a request or a need |
+| 5 | open | not built (owner F-master): an intake the founder starts and never finishes |
+| 6 | open | not built (owner F-master): a second intake for the same business |
+| 7 | answered | [R10](#3-level-0-the-venture), checked together over all tables; a person confirms each drafted item |
+| 8 | not applicable | at level 0: acts are person acts and door code; runs below are bounded by [B15](../B15-programs/README.md) 8.4 rule 7 |
+| 9 | not applicable | at level 0: what leaves the box is a C5 delivery |
+| 10 | answered | [R1](#2-rules-for-every-functions-contract) and [T8](../B3-theorems-t1-to-t8/README.md): one owner per record type, so two writers in two functions place the owner at level 0 |
+| 11 | open | not built (owner F-master): closing the business part way |
+| 12 | answered | section 3: founders and board members by person acts, the door by code ([B12](../B12-authority-and-threat-model/README.md)) |
 
 ## Folded out of this view
 - Section 10 part 1's table (counts per function at `c45ceaf`) moves to assessments: it measures code from before the metamodel.
@@ -52,3 +81,11 @@ This target was set before the metamodel; each function is re-derived in its C2 
 - R6, R8 and R9 now link the views that define them; R9 places the membership test as the last gate of the need procedure.
 - E2 and E3's first decisions (one `service-level`, one `survey`) are superseded by the T8 splits; E4's original recommendation (contract and legal-matter in 12) is withdrawn and replaced by the T8 line. Section 11 part 11's history lines are folded into each case.
 - "The coverage check of section 6" now points to the planned check in the not-built list.
+
+## Folded out of this view (pstack review of group C, 2026-12-15, to verify)
+- Section 3, the target across nine functions, is removed: all 13 are re-derived, and a target is a plan.
+- New section 3: level 0, the venture, with its own table. Before, 51 requests went to venture types that no table wrote.
+- R10 added: the tables are checked together; each per-function check had passed while the tables contradicted each other.
+- E1: the `handoff` record type is deleted (R4 had already dropped the concept).
+- E5's recommendation is removed; the gap is a need when a business raises it.
+- Header: verification method and evidence now name the TLC model for R3 and the cross-function check.

@@ -9,7 +9,7 @@
   "default_tier": "frontier",
   "lint_suites": [],
   "verified_by": "strategy-lead",
-  "skill": "packages/naive/src/functions/capabilities/skills/develop-manage-and-deliver-analytics/SKILL.md",
+  "skill": "packages/naive/src/roles/data-scientist/SKILL.md",
   "pcf": [
     {
       "id": "13.8",

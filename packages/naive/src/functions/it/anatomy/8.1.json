@@ -8,7 +8,7 @@
     {
       "name": "ITIL 4 service level management",
       "ref": "packages/naive/src/functions/it/workflows/8-1-5-develop-and-manage-it-service-levels.json",
-      "note": "The skill takes ITIL 4's shape for a level: agree what is measured, then measure what happened, and bring any promise to the founder."
+      "note": "The work takes ITIL 4's shape for a level: agree what is measured, then measure what happened, and bring any promise to the founder."
     }
   ],
   "service_offered": "A written account of what each internal user can rely on from the venture's systems, which the founder uses before promising anything to a customer.",
@@ -17,12 +17,6 @@
       "framework": "onet",
       "code": "15-1211.00",
       "name": "Computer Systems Analysts"
-    }
-  ],
-  "skills": [
-    {
-      "id": "develop-and-manage-it-customer-relationships",
-      "fact": "The SKILL.md names process_group 8.1, which is the membership. This record holds that the skill covers the whole group and not one process."
     }
   ],
   "controls": [

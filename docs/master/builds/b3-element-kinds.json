@@ -1,0 +1,6 @@
+{
+  "id": "b3-element-kinds",
+  "realizes": ["B1", "D1", "D2"],
+  "five_step": "2026-12-15b",
+  "decisions": ["EE-302", "EE-336"]
+}

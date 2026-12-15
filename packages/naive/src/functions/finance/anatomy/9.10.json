@@ -19,12 +19,6 @@
       "name": "Treasurers and Controllers"
     }
   ],
-  "skills": [
-    {
-      "id": "manage-international-funds-consolidation",
-      "fact": "The SKILL.md names process_group 9.10, which is the membership. This record holds that the skill covers the whole group and not one process."
-    }
-  ],
   "controls": [
     {
       "id": "router",

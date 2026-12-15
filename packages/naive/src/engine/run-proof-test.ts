@@ -13,7 +13,8 @@ import { runSync } from "../core/effect/run.ts";
 import { actOf, keyIdOf, newKeyPair, signAct } from "../core/signing.ts";
 import { entriesEffect, type Entry } from "../core/provenance.ts";
 import type { SigningKey } from "../records/types/records.d.ts";
-import type { DueWorkflow, WorkflowRun } from "./due.ts";
+import type { WorkflowRun } from "./due.ts";
+import type { DueWorkflow } from "./workflow-files.ts";
 import { chainBreak, sessionOf, verifyRun, verifyRuns, verifyStep, type ProofFacts, type Step } from "./run-proof.ts";
 import { skippedFor } from "./skipped.ts";
 import { finished, runWorkflow } from "./workflow-run.ts";
@@ -154,8 +155,10 @@ try {
   expect("a citation check over records that cite nothing is settled by a rule in code, no agent started; its nothing to record is reasoned",
     !ran["summarize-check-citations"] && byResult.get("summarize-check-citations")?.engine?.by === "rule" && /cite no record/.test(byResult.get("summarize-check-citations")?.why ?? "") && v.get("summarize-check-citations")?.verdict === "reasoned", byResult.get("summarize-check-citations"));
   expect("the run does not verify, and says why step by step", r.check.verdict === "unverified" && r.check.counts.skipped === person.length, r.check);
+  // The skipped ledger reads programs (B15 section 9): a run under the old workflow key reports steps, not activities
+  // of strategy/1.1.1, so it puts nothing there; what it left unproven is run proof's to show, as below.
   const ledger = runSync(skippedFor(dir, new Date().toISOString()));
-  expect("the skipped ledger lists the step claimed done but not proven and each person's step, not the proven one", ledger.some((i) => i.id === "strategy/intake#summarize") && ledger.some((i) => i.id === "strategy/intake#ask-telos") && !ledger.some((i) => i.id === "strategy/intake#read-what-exists"), ledger.map((i) => i.id));
+  expect("an observed run under the old workflow key puts no step on the skipped ledger, which lists activities of programs", !ledger.some((i) => i.kind === "activity" || i.id.includes("#")), ledger.map((i) => i.id));
   const listed = spawnSync(process.execPath, [join(repo, "packages/naive/src/engine/run-proof.ts"), dir, "verify", r.run.run as string], { encoding: "utf8" });
   expect("naive runs verify exits 1 on a run that does not verify, naming the unproven steps", listed.status === 1 && /NOT VERIFIED/.test(listed.stdout) && /summarize: unproven/.test(listed.stdout), listed.stdout + listed.stderr);
   expect("with no consent, naive runs verify says the judge's review was not asked, and why (EE-261)", /review: not asked \(no person has let/.test(listed.stdout) && !/flags from the judge/.test(listed.stdout), listed.stdout);

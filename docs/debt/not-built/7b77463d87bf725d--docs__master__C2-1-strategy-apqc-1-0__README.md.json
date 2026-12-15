@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/C2-1-strategy-apqc-1-0/README.md",
+  "anchor": "7b77463d87bf725d",
+  "owner": "F-master",
+  "text": "| N2 | long-term-strategy | 1.2.3 output; read by 1.2.4, 1.2.5, 1.2.6, 1.2.9, 1.3.1 and the strategic plan | 1.2 (writers 1.2.3.1, .2, .4 to .7) | new record type, a keyed map per area in the business-strategy master record | accepted 2026-12-15 08:40Z (Torian: \"add those new types and anything else missing\"); design only, code not built (drafted, person confirms) |"
+}

@@ -22,7 +22,9 @@ SystemVerify(p) == link[p] = "proposed" /\ (ev[p] = "exact" \/ AutoVerifyGuess) 
 PersonVerify(p) == link[p] = "proposed" /\ Free(p)
        /\ link' = [link EXCEPT ![p] = "verified"] /\ by' = [by EXCEPT ![p] = "person"] /\ UNCHANGED <<ev, proposals>>
 Reject(p) == link[p] = "proposed" /\ link' = [link EXCEPT ![p] = "rejected"] /\ UNCHANGED <<ev, by, proposals>>
-Next == \E p \in Parties : (\E e \in Evidence : Propose(p, e)) \/ SystemVerify(p) \/ PersonVerify(p) \/ Reject(p)
+\* End state: no step is left
+Done == ~(ENABLED (\E p \in Parties : (\E e \in Evidence : Propose(p, e)) \/ SystemVerify(p) \/ PersonVerify(p) \/ Reject(p))) /\ UNCHANGED vars
+Next == \E p \in Parties : (\E e \in Evidence : Propose(p, e)) \/ SystemVerify(p) \/ PersonVerify(p) \/ Reject(p) \/ Done
 Spec == Init /\ [][Next]_vars
 OneParty == \A p, q \in Parties : (p /= q /\ link[p] = "verified") => link[q] /= "verified"
 GuessNeedsPerson == \A p \in Parties : (link[p] = "verified" /\ by[p] = "system") => ev[p] = "exact"

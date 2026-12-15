@@ -237,9 +237,7 @@ How Business participates in overlap zones with Product and Brand:
 
 ## Methodology mechanisms that touch Business
 
-- **Skills:** `business-pillar` (auto-loads on Business work), `metrics-review` (overlap with Product on analytics), `articulation-closure` (Business-pillar deliverable matrix's gating), `deliverable-discovery`.
 - **Hooks:** `pre-deploy` (gates on Business deliverables that are deploy-blocking — e.g., ToS, privacy policy, app-store listing readiness).
-- **Selective slash commands:** `/metrics-review`, `/stakeholder-update` (composes a stakeholder update from project state).
 
 ---
 

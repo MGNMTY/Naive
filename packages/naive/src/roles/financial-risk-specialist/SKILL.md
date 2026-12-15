@@ -18,7 +18,6 @@ An agent holds this role. Act only within the decision classes delegation grants
 
 - You read `obligation`, `budget` and `money-summary`.
 - You make the risk record (`risk`).
-- The work draws on `packages/naive/src/functions/risk-and-compliance/skills/manage-enterprise-risk/SKILL.md`.
 
 ## Who verifies you
 

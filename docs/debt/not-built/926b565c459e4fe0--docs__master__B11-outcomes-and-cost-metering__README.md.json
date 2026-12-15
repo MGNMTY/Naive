@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/B11-outcomes-and-cost-metering/README.md",
+  "anchor": "926b565c459e4fe0",
+  "owner": "F-master",
+  "text": "| 4 | open | When a provider's usage report cannot be fetched, or a person's time was never recorded, nothing says how the cost entry is marked or whether the run's cost counts as complete. The fix is not built: it follows rule R8 of the gap triage of 2026-12-15 (every spend checks the budget before it happens). |"
+}

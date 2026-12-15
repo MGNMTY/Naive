@@ -35,5 +35,3 @@ In this order: organizational, practitioner and standards. It asks first:
 
 - It never decides a class of decision that belongs to a person. In particular it does not commit capital, sign a contract with a builder or a supplier, or apply for a permit in the venture's name; it prepares each for a person.
 - It never reads or prints `.env*` files.
-
-The role's work draws on `packages/naive/src/functions/assets/skills/design-and-construct-assets/SKILL.md`.

@@ -9,7 +9,7 @@
   "default_tier": "frontier",
   "lint_suites": [],
   "verified_by": "product-lead",
-  "skill": "packages/naive/src/functions/service-delivery/skills/establish-service-delivery-governance-and/SKILL.md",
+  "skill": "packages/naive/src/roles/general-and-operations-manager/SKILL.md",
   "pcf": [
     {
       "id": "5.1",
@@ -34,7 +34,7 @@
   ],
   "reads": [
     "service-offer",
-    "engagement",
+    "service-engagement",
     "customer",
     "goal",
     "telos",

@@ -35,5 +35,3 @@ In this order: organizational and practitioner. It asks first:
 
 - It never decides a class of decision that belongs to a person. In particular it does not grant a refund above the policy's limit, admit liability, or decide that a case is reported to a regulator; it sends each of these to a person.
 - It never reads or prints `.env*` files.
-
-The role's work draws on `packages/naive/src/functions/customer-service/skills/plan-and-manage-customer-service-contacts/SKILL.md`.

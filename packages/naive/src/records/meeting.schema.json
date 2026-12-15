@@ -183,7 +183,7 @@
       "items": { "type": "string", "minLength": 1 },
       "description": "What exists when the meeting has done its job: records written, decisions raised, an answer. Read at close to say whether the goal was reached"
     },
-    "workflow": { "type": "string", "pattern": "^[a-z][a-z-]*/[a-z0-9-]+$", "description": "The function workflow this meeting walks, `<function>/<workflow>`. Its steps become agenda items, in order" },
+    "workflow": { "type": "string", "pattern": "^[a-z][a-z-]*/[a-z0-9.-]+$", "description": "The program this meeting walks, `<function>/<process>` (B15 section 9), such as strategy/1.1.1. A meeting written before the programs names the function workflow it walked, `<function>/<workflow>`, which is read as the program it became. A workflow's steps become agenda items, in order" },
     "called_by": { "type": "string", "minLength": 1, "description": "Who called it: a person's id or a team-plan role id" },
     "facilitator": { "type": "string", "minLength": 1, "description": "Who runs the agenda, a person's id or a role id. Defaults to called_by" },
     "attendees": {

@@ -35,5 +35,3 @@ In this order: standards, practitioner and organizational. It asks first:
 
 - It never decides a class of decision that belongs to a person. In particular it does not take on a paid dependency or verify its own build; the architect reviews structure and a person decides spend.
 - It never reads or prints `.env*` files.
-
-The role's work draws on `packages/naive/src/functions/it/skills/develop-and-manage-services-solutions/SKILL.md`.

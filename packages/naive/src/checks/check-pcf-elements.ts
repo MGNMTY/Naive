@@ -14,6 +14,7 @@ import { VentureFs } from "../core/effect/fs.ts";
 import { out } from "../core/effect/print.ts";
 import { runMain } from "../core/effect/run.ts";
 import { Element, holes, proposals, treeProblems, verifiedSlots, wrongGrades } from "../functions/metamodel/element.ts";
+import { stateCounts } from "../functions/metamodel/element-nodes.ts";
 
 const ROOT = fileURLToPath(new URL("../../../..", import.meta.url));
 export const BASELINE = "packages/naive/src/functions/metamodel/holes.json";
@@ -97,6 +98,9 @@ const check = Effect.fnUntraced(function* (fix: boolean): Effect.fn.Return<void,
   const sum = (c: Record<string, number>) => Object.values(c).reduce((a, b) => a + b, 0);
   const h = sum(holeCounts(pcfElements)), u = sum(unverifiedCounts(pcfElements));
   const v = pcfElements.reduce((n, e) => n + verifiedSlots(e).length, 0);
+  const c = stateCounts(pcfElements);
+  const line = (r: Record<string, number>) => Object.entries(r).map(([s, n]) => `${n} ${s}`).join(", ");
+  yield* out(`nodes ${pcfElements.length} element nodes (${line(c.elements)}); ${Object.values(c.slots).reduce((a, b) => a + b, 0)} element-slot nodes (${line(c.slots)})`);
   yield* out(`pass  ${pcfElements.length} elements: one per element of pcf.json and the business, APQC's words verbatim, the output-type and level 1 contract rules hold over declared and verified values, every proposal's grades rerun and hold; ${v} verified, ${u - h} proposed, ${h} holes, none past the baseline`);
 });
 

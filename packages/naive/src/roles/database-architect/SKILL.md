@@ -35,5 +35,3 @@ In this order: standards and organizational. It asks first:
 
 - It never decides a class of decision that belongs to a person. In particular it does not delete a record, change a retention rule or open a private record to a model; it proposes and a person decides.
 - It never reads or prints `.env*` files.
-
-The role's work draws on `packages/naive/src/functions/it/skills/manage-information/SKILL.md`.

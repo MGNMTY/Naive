@@ -5,7 +5,7 @@
 // version; a damaged blob is never served; a move ends the old path. Every venture lives in a temporary workspace.
 
 import { spawnSync } from "node:child_process";
-import { existsSync, mkdtempSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { call } from "../../router/router.ts";
@@ -25,6 +25,22 @@ const solution = (statement: string) => ({ venture: "asof", statement, alternati
 const FILE = "validation/solution.json";
 const ROUTE = "validation/solution";
 
+// validation/solution is written by strategy 1.1.2, the program the old run-experiment became (B15 section 9). It waits
+// on a meeting that walked strategy 1.1.1 and on a live pre-registration (EE-217, EE-220). prerequisites-test.ts tests
+// that lock, so a person's meeting and plan settle it here first.
+const settleStrategyLocks = (d: string): void => {
+  mkdirSync(join(d, "operations/meetings"), { recursive: true });
+  writeFileSync(join(d, "operations/meetings/strategy-intake.json"), JSON.stringify({ id: "strategy-intake", title: "Strategy intake", goal: "Settle the strategy foundation.", outcome_expected: ["a record"], workflow: "strategy/1.1.1", called_by: "founder", attendees: [{ id: "founder", kind: "person" }], status: "closed", agenda: [{ id: "work", title: "Work", status: "done" }], outcome: { reached: "yes", summary: "Settled." } }, null, 2) + "\n");
+  mkdirSync(join(d, "foundation/pre-registration"), { recursive: true });
+  writeFileSync(join(d, "foundation/pre-registration/first-plan.json"), JSON.stringify({ id: "first-plan", status: "draft",
+    thesis: { statement: "Clinics lose bookings to missed calls", falsified_if: "Fewer than half of the clinics asked say so" },
+    assumptions: [{ id: "clinics-answer", statement: "A clinic answers the question", criticality: "high", uncertainty: "high" }],
+    method: { who: "small clinics", how_many: 10, recruitment: "every clinic in the sample frame, no selection", asked_or_observed: "how many bookings a missed call loses" },
+    measures: [{ id: "share", statement: "the share that say they lose bookings", threshold: { operator: ">=", value: 50, unit: "%", set_by: "founder" }, judged_by: "2027-06-30" }],
+    exclusions: [{ statement: "a clinic that is a customer already", why: "it has answered already" }],
+    on_pass: { action: "persevere", what: "build the booking line" }, on_fail: { action: "pivot", what: "ask a different clinic" } }, null, 2) + "\n");
+};
+
 interface Line { at: string, entity: string, activity: string, sha256: string }
 interface Reply { ok: boolean, error?: string, result?: { written?: string, draft?: boolean } }
 
@@ -32,6 +48,7 @@ try {
   const made = cli("init", join(ws, "ventures/asof"), "--id", "asof", "--layers", "purpose");
   if (made.status !== 0) throw new Error(made.stderr);
   const dir = join(ws, "ventures/asof");
+  settleStrategyLocks(dir);
   const blobs = (): string[] => existsSync(join(dir, BLOBS)) ? readdirSync(join(dir, BLOBS), { recursive: true, withFileTypes: true }).filter((e) => e.isFile()).map((e) => e.name) : [];
   const write = async (input: unknown): Promise<Reply> => await call({ venture: "asof", route: ROUTE, action: "write", input, workspace: ws, actor: "person" }) as Reply;
   const linesFor = (entity: string): Line[] => (entries(dir) as Line[]).filter((l) => l.entity === entity);

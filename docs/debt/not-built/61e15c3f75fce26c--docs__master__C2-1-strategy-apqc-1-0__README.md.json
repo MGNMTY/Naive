@@ -1,6 +1,0 @@
-{
-  "file": "docs/master/C2-1-strategy-apqc-1-0/README.md",
-  "anchor": "61e15c3f75fce26c",
-  "owner": "F-master",
-  "text": "Built or not: the router, the gate, decision cards, the durable wait for a person and the prerequisites lock are built. `element`, `hand`, `pass`, the import and its missing-record error ([B8](../B8-inputs-import-fail-request/README.md); Effect names in [D2](../D2-element-and-record-type-modules-in-effect/README.md)), the request node, the master document view and checks C1 to C5 are not built."
-}

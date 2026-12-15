@@ -299,7 +299,6 @@ function sparse(edit: (_ontology: { nouns: Record<string, unknown>[] }) => void)
   const dir = join(tmp, `ont-${++n}`);
   for (const rel of [
     "packages/naive/src/records/layers/purpose/references/references.json",
-    "packages/naive/src/functions/strategy/kits/validation/references/references.json",
     "packages/naive/src/records/layers/governance/references/references.json",
     "packages/naive/src/records/layers/operations/references/references.json",
     "packages/naive/src/records/layers/interface/references/references.json",

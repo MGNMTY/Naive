@@ -1184,59 +1184,6 @@ export type BusinessModel = {
   updated?: string;
 };
 
-/** One event, one file (calendar/events/<uid>.json), in the shape of a JSCalendar Event (RFC 8984): a start in local time with its IANA time zone and a duration. Events derived from dated records (open decisions with a due time, releases) are never stored; packages/naive/src/engine/calendar.ts computes them each time the calendar is read. */
-export type CalendarEvent = {
-  "@type": "Event";
-  /** Globally unique; the file's name without .json */
-  uid: string;
-  title: string;
-  description?: string;
-  /** A JSCalendar LocalDateTime: the wall-clock time in timeZone, with no offset */
-  start: string;
-  /** An IANA time zone, for example America/New_York */
-  timeZone: string;
-  /** An RFC 8984 Duration, for example PT1H */
-  duration?: string;
-  /** Optional RFC 8984 recurrence rules; stored, not yet expanded by the list view */
-  recurrenceRules?: {
-    "@type"?: "RecurrenceRule";
-    frequency: "yearly" | "monthly" | "weekly" | "daily" | "hourly" | "minutely" | "secondly";
-    interval?: number;
-    count?: number;
-    until?: string;
-    byDay?: unknown[];
-    [key: string]: unknown;
-  }[];
-  /** The calendar it belongs to, by id (calendar/calendars/<id>.json) */
-  calendar: string;
-  /**
-   * @format date-time
-   */
-  created?: string;
-  /**
-   * @format date-time
-   */
-  updated?: string;
-};
-
-/** One calendar in a workspace (calendar/calendars/<id>.json): who owns it, who is on it, and who may see it. Events name it by id. A workspace is initiated with the default calendar, default, named Venture (Torian, 2026-10-30; packages/naive/src/engine/calendar.ts). */
-export type Calendar = {
-  /** The calendar's id, the file's name without .json */
-  id: string;
-  name: string;
-  /** The person who owns it, by id, or null when the owner is not known. An observed venture does not put the named subject here. */
-  owner: string | null;
-  /** People on the calendar, by id */
-  members: string[];
-  /** private: the owner only; members: those listed; workspace: everyone in the workspace */
-  visibility: "private" | "members" | "workspace";
-  description?: string;
-  /**
-   * @format date-time
-   */
-  created?: string;
-};
-
 /** One promotion, launch, trade program or run of outreach: what it offers, who it goes to, which channels carry it, when it runs and what came back. A person activates it, because a campaign speaks in public and usually spends money. At <business>/marketing/campaigns/<id>.json (Schema.org Event (name, startDate, endDate, audience, offers); UTM parameters for attribution). */
 export type Campaign = {
   /** The business this record belongs to */
@@ -3266,41 +3213,7 @@ export type DocumentCatalog = {
   }[];
 };
 
-/** One function's essential documents and the elements they are made of, each element with exactly one home: one record type and the fields of it that hold the element (EE-283). The registry sits in the function module at packages/naive/src/functions/<function>/elements.json. packages/naive/src/checks/check-elements.ts holds it to the data model: every home is a record type with those fields, no field is the home of two elements, every element a document names exists, and every element is used by a document. Building a document from records starts here: a section reads an element's home and nothing else. */
-export type DocumentElements = {
-  /** The function id (packages/naive/src/functions/departments.json) */
-  function: string;
-  /** The function's APQC PCF level 1 category */
-  apqc?: string;
-  /** Where the analysis behind the registry is written down */
-  spec?: string;
-  /** The decision that adopted it (EE-NNN) */
-  decided?: string;
-  documents: {
-    id: string;
-    name: string;
-    /** The document kind in packages/naive/src/functions/documents.json that renders it, or null when the catalog has none yet */
-    kind?: string | null;
-    /** Who needs it and when */
-    why?: string;
-    elements: string[];
-  }[];
-  elements: {
-    id: string;
-    name: string;
-    /** What the element is, in a sentence */
-    says?: string;
-    home: {
-      /** The record type that holds it */
-      record: string;
-      /** The fields of that record type that hold it, each a field path (EE-300): a top-level field, a.b into one, a[].b for every item of a list, a[key].b for one */
-      fields: string[];
-    };
-    note?: string;
-  }[];
-};
-
-/** One APQC element's home for the seven anatomy parts no other record holds (EE-302): purpose, outcome, practices, service offered, external links, and the skill and control facts that no SKILL.md or control record holds. One record per element, keyed by hierarchy id, under the function that owns the element, at packages/naive/src/functions/<function>/anatomy/<element>.json. An agent drafts it and the provenance says so; a person has not approved the wording. This is not anatomy-cell.schema.json, which is one cell of the Venture Anatomy Matrix (EE-157). packages/naive/src/checks/check-element-anatomy.ts holds each record to the PCF, the function, the skill files, the O*NET catalog and the control catalog. */
+/** One APQC element's home for the six anatomy parts no other record holds (EE-302): purpose, outcome, practices, service offered, external links, and the control facts that no control record holds. One record per element, keyed by hierarchy id, under the function that owns the element, at packages/naive/src/functions/<function>/anatomy/<element>.json. An agent drafts it and the provenance says so; a person has not approved the wording. This is not anatomy-cell.schema.json, which is one cell of the Venture Anatomy Matrix (EE-157). packages/naive/src/checks/check-element-anatomy.ts holds each record to the PCF, the function, the practice files, the O*NET catalog and the control catalog. */
 export type ElementAnatomy = {
   /** The APQC hierarchy id, which is also the file name */
   element: string;
@@ -3328,11 +3241,6 @@ export type ElementAnatomy = {
     code: string;
     /** Naive's name for the link */
     name: string;
-  }[];
-  /** Skill facts no SKILL.md holds. The id is a skill folder under the function. Membership by process_group stays on the SKILL.md */
-  skills: {
-    id: string;
-    fact: string;
   }[];
   /** Control facts no other record holds. state says whether that control is enforced in code today. The catalog in element-anatomy.ts is what the state is checked against */
   controls: {
@@ -3402,65 +3310,6 @@ export type ElementRetirement = {
    * @format date
    */
   updated?: string;
-};
-
-/** One client engagement, at service-delivery/engagements/<id>.json (route service-delivery/engagements/[id]): the client, the offer it delivers, each deliverable with its acceptance criteria and due date, approved and pending change requests, the budget and the status. It follows APQC PCF 5.3 (deliver service to customer: initiate, execute and complete service delivery). The work itself runs as handoffs, which the engagement lists by id. The service-delivery function owns it, and only the service-delivery agent (role service-delivery-agent) or a person writes it. Signing the statement of work is a legal-or-terms decision, and the engagement only records that it was signed. */
-export type Engagement = {
-  /** The engagement's id, the file name without .json */
-  id: string;
-  /** The client by reference: the id of a customer record (customers/<id>.json) */
-  client: string;
-  /** The service offer it delivers, by id, or absent for custom work */
-  offer?: string;
-  title: string;
-  /**
-   * The date both sides signed the statement of work, or null before then
-   * @format date
-   */
-  sow_signed?: string | null;
-  /**
-   * @format date
-   */
-  start?: string | null;
-  /**
-   * The planned end, or the actual end once closed
-   * @format date
-   */
-  end?: string | null;
-  deliverables: {
-    id: string;
-    description: string;
-    /** The test the client applies to accept it. No deliverable starts without one */
-    acceptance: string;
-    /**
-     * @format date
-     */
-    due?: string | null;
-    status: "planned" | "in-progress" | "delivered" | "accepted" | "rejected";
-    /** The evidence record that shows the client accepted it */
-    evidence?: string;
-  }[];
-  /** Change requests (APQC 5.3.2.4 to 5.3.2.5): every scope change, with its effect on price and date, approved before the work */
-  changes?: {
-    id: string;
-    change: string;
-    /** Added (or, negative, removed) price in the engagement's currency */
-    price_impact?: number;
-    /** Days added to (or, negative, removed from) the end date */
-    days_impact?: number;
-    status: "requested" | "approved" | "rejected";
-  }[];
-  price_model?: "fixed" | "value" | "time-and-materials" | "retainer" | "subscription";
-  /** The agreed price, or the cap for time and materials */
-  budget?: number;
-  /** ISO 4217 code, such as USD */
-  currency?: string;
-  /** The ids of the handoffs that carry the work (operations/handoffs/<id>.json) */
-  handoffs?: string[];
-  status: "proposed" | "active" | "paused" | "closed" | "cancelled";
-  /** The close review (APQC 5.3.3): what went well, why anything overran, what can be reused, the client's feedback */
-  review?: string;
-  note?: string;
 };
 
 /** One frozen version of how a recipe is scored, at <pattern>.plan.json beside the recipe: the as-of points of each window, the horizon and the gap between windows, the read cut, the row weights, the margin a keep needs and the budgets. A person makes it with naive recipes plan (packages/naive/src/engine/recipes/eval-set.ts); its sha is on every experiment line, and its eval set is frozen at <venture>/_eval/<sha>/, a folder no agent reads through the router. The windows run training, a gap, dev, a gap, holdout, and the researcher sees the venture only as of read_cut. That the windows are ordered and purged is checked by the plan command, not by this schema. */
@@ -4289,7 +4138,7 @@ export type FounderAgreement = {
   deadlock?: string;
 };
 
-/** One idea of a person's (people/<person-id>/ideas/<id>.json, EE-114), owned by the person, not a venture. It exists before any venture and outlives one; a venture cites the idea it grew from. The text is the person's, verbatim; an agent never rewrites it. Ideas under founders/<handle>/ideas/ still validate until the founders folder moves (not built yet). Its relations and scope are checked through the EE-095 term engine (term typed-link): node packages/naive/src/functions/strategy/frameworks/idea-map/graph.ts check <ideas folder>. */
+/** One idea of a person's (people/<person-id>/ideas/<id>.json, EE-114), owned by the person, not a venture. It exists before any venture and outlives one; a venture cites the idea it grew from. The text is the person's, verbatim; an agent never rewrites it. Ideas under founders/<handle>/ideas/ still validate until the founders folder moves (not built yet). Its relations and scope are the EE-095 term engine's (term typed-link). */
 export type FounderIdea = {
   id: string;
   /** The idea in its owner's own words */
@@ -4346,10 +4195,10 @@ export type FounderIdea = {
 /** The business the idea became: its folder, relative to the workspace */
 export type FounderIdeaBusiness = string;
 
-/** How this idea relates to the one it names: broader, narrower and related (SKOS), part-of and derived-from (preserved PR 157), builds-on (the idea graph), supports and contradicts (AIF, IBIS). The idea relations in packages/naive/src/terms/relations.ts, which packages/naive/src/functions/strategy/frameworks/idea-map/test.ts keeps equal to this list */
+/** How this idea relates to the one it names: broader, narrower and related (SKOS), part-of and derived-from (preserved PR 157), builds-on (the idea graph), supports and contradicts (AIF, IBIS). The idea relations in packages/naive/src/terms/relations.ts, which packages/naive/src/terms/lean-agreement-test.ts keeps equal to this list */
 export type FounderIdeaRelation = "broader" | "narrower" | "related" | "part-of" | "derived-from" | "builds-on" | "supports" | "contradicts";
 
-/** How the idea attaches to its scope. The scope attachments in packages/naive/src/terms/relations.ts, which packages/naive/src/functions/strategy/frameworks/idea-map/test.ts keeps equal to this list */
+/** How the idea attaches to its scope. The scope attachments in packages/naive/src/terms/relations.ts, which packages/naive/src/terms/lean-agreement-test.ts keeps equal to this list */
 export type FounderIdeaAttachment = "creates" | "amends" | "appends-to" | "derives-from";
 
 /** A person who inspires the founder, and what about them invokes the founder's zeal (founders/<handle>/inspirations/<id>.json). A public figure may be named; a private person is an opaque id whose name sits in founders/<handle>/_private/. */
@@ -4434,7 +4283,7 @@ export type Founder = {
   profile?: FounderProfile;
 };
 
-/** Who the founder is, as a mentor learns it (Torian's playbook). Built from a template of attributes in packages/naive/src/functions/strategy/frameworks/founder-profile/attributes.json; any attribute from that library can be added. Each attribute is a list of entries, prose in the founder's words with an optional type */
+/** Who the founder is, as a mentor learns it (Torian's playbook). Each attribute is a list of entries, prose in the founder's words with an optional type */
 export type FounderProfile = {
   /** The template it started from; default if absent */
   template?: string;
@@ -4444,7 +4293,7 @@ export type FounderProfile = {
     [key: string]: {
       /** In the founder's own words */
       text: string;
-      /** One of the attribute's types in packages/naive/src/functions/strategy/frameworks/founder-profile/attributes.json */
+      /** The entry's type, a word the founder or mentor chooses */
       type?: string;
       /** For a strength or weakness of type venture-function: the venture function it is about */
       function?: string;
@@ -4684,7 +4533,7 @@ export type FunctionDecisions = {
   }[];
 };
 
-/** The manifest of one function module, at packages/naive/src/functions/<id>/function.json. A function module is one of the 13 functions in packages/naive/src/functions/departments.json, as a folder: this manifest, the agent's instructions (agent.md), its workflows (workflows/<id>.json), its decision matrix (decisions.json), its skills and templates. What the manifest does not hold is derived, never typed twice: the record types the function owns come from the function field in data-model.json, its lead from the portfolios of the lead role templates, and its agent's write reach from the routes of the packages it owns. packages/naive/src/checks/check-functions.ts checks a module against all of it. */
+/** The manifest of one function module, at packages/naive/src/functions/<id>/function.json. A function module is one of the 13 functions in packages/naive/src/functions/departments.json, as a folder: this manifest, its workflows (workflows/<id>.json), its decision matrix (decisions.json), its skills and templates. What the manifest does not hold is derived, never typed twice: the record types the function owns come from the function field in data-model.json, its lead from the portfolios of the lead role templates, and its agent's write reach from the routes of the packages it owns. packages/naive/src/checks/check-functions.ts checks a module against all of it. */
 export type FunctionModule = {
   /** A departments.json id, the same as the folder's name. */
   id: string;
@@ -4705,7 +4554,7 @@ export type FunctionWorkflow = {
   id: string;
   function: string;
   title: string;
-  /** The APQC level 3 process this workflow performs, by hierarchy id in packages/naive/src/functions/pcf.json, such as 9.2.1. It must sit under the function's APQC category, one module names a process in one workflow, and every step's activity then sits under it (packages/naive/src/checks/check-pcf-coverage.ts, EE-226). */
+  /** The APQC level 3 process this workflow performs, by hierarchy id in packages/naive/src/functions/pcf.json, such as 9.2.1 (EE-226). */
   process?: string;
   /** What one run is for, in one plain sentence: the state the venture's records are in when the run is done. The title names the work; the goal names the outcome, so an agent can tell a finished run from a performed one. */
   goal: string;
@@ -4795,7 +4644,7 @@ export type FunctionWorkflowQuestion = {
 export type FunctionWorkflowRequires = {
   /** Record routes whose record must be live in the venture, such as foundation/problem. A draft the gate holds is not live until a person accepts it. */
   records?: string[];
-  /** Function workflows, `<function>/<workflow>`, that a meeting must have walked and closed with its goal reached (meeting.schema.json, EE-200). This is how a person's meeting, and the records drafted in it, come before the work. */
+  /** Programs, `<function>/<process>` (B15 section 9), or in a workflow file the function workflows, `<function>/<workflow>`, that a meeting must have walked and closed with its goal reached (meeting.schema.json, EE-200). This is how a person's meeting, and the records drafted in it, come before the work. A phase module's checkpoint uses this shape too. */
   meetings?: string[];
   /** Decisions a person must have decided. A shipped workflow names none, because a venture's decision ids are its own; only its naive.config.json does. */
   decisions?: string[];
@@ -5313,7 +5162,7 @@ export type IcpProfile = {
   conversation?: ConversationRef[];
 };
 
-/** The structured form of a founder's idea map (EE-060): a Merkle DAG. Each idea's hash covers its text and the hashes of the ideas it builds on, so a change upstream changes every hash downstream. Written by packages/naive/src/functions/strategy/frameworks/idea-map/graph.ts; it holds no decisions. */
+/** The structured form of a founder's idea map (EE-060): a Merkle DAG. Each idea's hash covers its text and the hashes of the ideas it builds on, so a change upstream changes every hash downstream. It holds no decisions. */
 export type IdeaGraph = {
   version: string;
   venture: string;
@@ -5999,7 +5848,7 @@ export type JudgeAnswer = {
    * @format date-time
    */
   at: string;
-  /** The judge site that asked, such as model-steps, venture-type, product-anatomy, design-coverage, feedback-route, frames or system/judge */
+  /** The judge site that asked, such as model-steps, venture-type, product-anatomy, feedback-route, frames or system/judge */
   site: string;
   /** The versioned model that answered, as the judge reported it; null when every answer came from the cache or the judge did not say */
   model?: string | null;
@@ -6746,7 +6595,7 @@ export type LifecycleCatalogBlock = {
   moves?: LifecycleCatalogMove[];
 };
 
-/** An ordering of the venture development lifecycle, at packages/naive/src/functions/products/frameworks/product-anatomy/playbooks/<id>.json. The five phases, their questions and their gates are fixed in the phase modules (packages/naive/src/phases/<id>/phase.json); a playbook varies the order of decisions, which decisions gate which phase, and the evidence that clears each gate. A venture names its playbook in venture.json lifecycle_playbook (default product-first); packages/naive/src/engine/lifecycle.ts reads the gate and its evidence from it. The founder chooses the playbook. */
+/** An ordering of the venture development lifecycle, at packages/naive/src/engine/playbooks/<id>.json. The five phases, their questions and their gates are fixed in the phase modules (packages/naive/src/phases/<id>/phase.json); a playbook varies the order of decisions, which decisions gate which phase, and the evidence that clears each gate. A venture names its playbook in venture.json lifecycle_playbook (default product-first); packages/naive/src/engine/lifecycle.ts reads the gate and its evidence from it. The founder chooses the playbook. */
 export type LifecyclePlaybook = {
   id: string;
   title: string;
@@ -7608,7 +7457,7 @@ export type Meeting = {
   goal: string;
   /** What exists when the meeting has done its job: records written, decisions raised, an answer. Read at close to say whether the goal was reached */
   outcome_expected: string[];
-  /** The function workflow this meeting walks, `<function>/<workflow>`. Its steps become agenda items, in order */
+  /** The program this meeting walks, `<function>/<process>` (B15 section 9), such as strategy/1.1.1. A meeting written before the programs names the function workflow it walked, `<function>/<workflow>`, which is read as the program it became. A workflow's steps become agenda items, in order */
   workflow?: string;
   /** Who called it: a person's id or a team-plan role id */
   called_by: string;
@@ -7803,7 +7652,7 @@ export type NaiveConfig = {
         off?: string[];
         /** Record routes this venture adds. */
         records?: string[];
-        /** Workflows a meeting must have walked and closed, that this venture adds. */
+        /** Programs (`<function>/<process>`, B15 section 9) a meeting must have walked and closed, that this venture adds. An old workflow key is read as the program it became. */
         meetings?: string[];
         /** Decisions a person must have decided, that this venture adds. */
         decisions?: string[];
@@ -7999,15 +7848,9 @@ export type NaiveConfig = {
       };
     };
   };
-  /** Thresholds by name: confidence (the gate's confidence routing), idea-map (when a System 1 answer becomes a tag) */
+  /** Thresholds by name: confidence (the gate's confidence routing) */
   thresholds?: {
     [key: string]: number;
-  };
-  /** Which System 1 questions run, by framework (idea-map): off lists question kinds, the part of a question key before the colon (exists, dept.legal, rec.*) */
-  questions?: {
-    [key: string]: {
-      off?: string[];
-    };
   };
   /** Pinned package versions (U-4): package name to the version the venture uses. A write to a pinned package whose installed version differs is refused until the pin or the install changes. A pin is a version string, or { version, early, channel } as naive upgrade writes it (U-5) */
   packages?: {
@@ -8082,7 +7925,7 @@ export type NaiveConfig = {
     threshold?: number;
     stale_hours?: number;
   };
-  /** The venture's own weights for ranking its customer problems (EE-219), in place of the unvalidated priors in packages/naive/src/functions/strategy/problem-priority.json. A weight left out keeps the prior, and a person sets them (set_by), because what counts as evidence of a problem is a judgment. */
+  /** The venture's own weights for ranking its customer problems (EE-219), in place of the unvalidated priors in packages/naive/src/engine/problems.ts (DEFINITION). A weight left out keeps the prior, and a person sets them (set_by), because what counts as evidence of a problem is a judgment. */
   problems?: {
     weights: {
       raised_unprompted?: number;
@@ -9462,7 +9305,7 @@ export type PhaseModule = {
       source: string;
     }[];
   };
-  /** The function workflows active in the phase, as <function>/<workflow> (packages/naive/src/functions/<function>/workflows/<workflow>.json). */
+  /** The programs active in the phase, as <function>/<process> (B15 section 9), the keys in packages/naive/src/functions/programs-facts.json, such as strategy/1.1.1. */
   workflows: string[];
   /** How much each function's open decisions count when decisions are ranked across functions in this phase. One entry per departments.json id, summing to 1. */
   weights: {
@@ -9484,37 +9327,6 @@ export type PhaseModuleCheckpoint = {
   requires: FunctionWorkflowRequires;
   /** What the `requires` shape cannot say, such as a count a pre-registration sets or a field a record must carry. */
   note?: string;
-};
-
-/** A step-by-step guide a venture function runs, in conversation with the founder (a template is the empty shape of one record; a playbook is the order of the work). Each step says what the agent is trying to learn, how to hold the conversation, which records it writes and when the step is done. An agent proposes; the founder confirms what is written. */
-export type Playbook = {
-  id: string;
-  title: string;
-  /** What the founder has at the end */
-  purpose: string;
-  /** When an agent should offer this playbook */
-  when: string;
-  /** The venture function that owns it */
-  function?: string;
-  phase?: "discovery" | "validation" | "beachhead" | "scale" | "platform";
-  /** Ideas the playbook is built on */
-  sources?: string[];
-  steps: {
-    id: string;
-    title: string;
-    /** What the agent is trying to learn or settle */
-    goal: string;
-    /** How to hold the conversation: questions, moves, what to avoid */
-    conversation: string[];
-    writes?: {
-      route: string;
-      as?: "draft" | "proposal" | "evidence" | "decision";
-      note?: string;
-    }[];
-    done_when: string;
-    /** The view to build for the founder at this step, per the choosing-artifacts skill */
-    artifact?: string;
-  }[];
 };
 
 /** One request to depart from a rule a policy sets, with the reason, what holds the risk down meanwhile and the date it lapses. Approving one widens what the rules permit, so a person approves it and it always expires. At <business>/legal/policy-exceptions/<id>.json (ISO/IEC 27001:2022 Annex A 5.1 policies for information security; ISO 37301:2021 clause 8.1). */
@@ -9910,38 +9722,6 @@ export type PriceList = {
   updated?: string;
 };
 
-/** How the framework ranks a venture's customer problems and what holds its problem tree together (EE-219), at packages/naive/src/functions/strategy/problem-priority.json. The weights are unvalidated priors a venture replaces under problems in naive.config.json; the labels are a view of the computed order and are never stored on a problem. */
-export type ProblemPriority = {
-  version: string;
-  note?: string;
-  standards?: {
-    name: string;
-    source: string;
-    /** What in Naive this standard governs, so a reader can tell the parts apart */
-    used_for: string;
-  }[];
-  /** The weight on each evidence count from the validation interviews (validation-interview.schema.json problems). Unvalidated priors. */
-  weights: {
-    raised_unprompted: number;
-    ranked_first: number;
-    pays_for_workaround: number;
-  };
-  weights_why?: string;
-  /** The statuses a problem must have to be in the ranking; one with any other status is listed with its status and no rank */
-  ranked_statuses: ("open" | "target" | "parked" | "dropped")[];
-  /** The label for each rank, from that rank onward: primary at 1, secondary at 2, tertiary at 3 and below */
-  labels: {
-    from: number;
-    label: string;
-  }[];
-  /** The record types that are written only once the primary profile's core problem and the venture's target problem exist. The fail-closed rule of packages/naive/src/checks/check-problems.ts */
-  requires_target?: {
-    /** Record types in data-model.json, whose venture paths say which files wait */
-    records: string[];
-    why: string;
-  };
-};
-
 /** One recurring business process in the venture's process catalog, at capabilities/processes/<id>.json (route capabilities/processes/[id]): its purpose and one owner, what starts it, its suppliers, inputs, outputs and customers (SIPOC), its working procedure as steps with the control points marked, and three health measures (cycle time, rework rate, first-pass yield). It follows APQC PCF 13.1 (manage business processes: assign process ownership 13.1.1, define processes and control points 13.1.3, measure process performance 13.1.4). The capabilities function owns it, and only its agent (capabilities-agent) or a person writes it (writer function). A process that crosses functions names each one. */
 export type Process = {
   /** The process's id, the file name without .json */
@@ -10212,22 +9992,42 @@ export type ProductionOrder = {
   updated?: string;
 };
 
-/** The library of attributes a founder profile can add, each with the types its entries may take, and the templates that start a profile from a set of them. */
-export type ProfileAttributes = {
-  version: string;
-  note?: string;
-  attributes: {
-    id: string;
-    label: string;
-    /** How a mentor opens it */
-    question: string;
-    types?: string[];
-  }[];
-  templates: {
-    id: string;
-    label: string;
-    attributes: string[];
-  }[];
+/** One person or organisation a project or a change affects or depends on: what they stand to gain or lose, how much they can influence it, where they stand today, and who in the business holds the relationship. It carries no contact details; those sit on the party or people record it points at. At <business>/capabilities/stakeholders/<id>.json (ISO 21502:2020 4.4 stakeholder engagement; IAP2 levels of engagement). */
+export type ProjectStakeholderRegister = {
+  /** The business this record belongs to */
+  venture?: string;
+  id: string;
+  /** Where it stands in the register lifecycle; it starts proposed and moves only along that lifecycle's rows */
+  status?: "proposed" | "active" | "retired";
+  /** What to call them in the register */
+  name: string;
+  /** The party id, when the stakeholder is an organisation the business already knows */
+  party?: string;
+  /** The id in people/people.json, when the stakeholder works for the business */
+  person?: string;
+  /** What they are to the work: the one who signs it off, the one who has to use it, the one who pays */
+  role?: string;
+  /** The project or change this entry is for */
+  project?: string;
+  /** What they stand to gain or lose, in their terms and not the business's */
+  interest: string;
+  /** How much they can help or stop it */
+  influence?: "low" | "medium" | "high";
+  /** Where they stand today, which is read from what they have done and not from hope */
+  attitude?: "champion" | "supporter" | "neutral" | "sceptic" | "blocker";
+  /** What the business owes them: to tell them, to ask them, to work with them */
+  engagement?: "inform" | "consult" | "involve" | "collaborate";
+  /** What they must know and be able to do before the change lands */
+  needs?: string;
+  /** How often they hear from the business, such as weekly or at each milestone */
+  frequency?: string;
+  /** The person or role who holds the relationship */
+  owner?: string;
+  /**
+   * When it last changed
+   * @format date
+   */
+  updated?: string;
 };
 
 /** One piece of work with a start, an end and a budget that is not part of the running of the business: a build, a fit-out, a system change, a move or a process change. Its portfolio field says which portfolio or program it sits in, its milestones say where it stands, and its benefits name the measures it is meant to move. Activating one is a person's decision, because it commits money and people. At <business>/capabilities/projects/<id>.json (ISO 21502:2020 project management guidance (sponsor, scope, schedule, cost and benefits); ISO 21504:2022 for the portfolio field). */
@@ -11637,45 +11437,6 @@ export type SavedView = {
   note?: string;
 };
 
-/** Naive's knowledge of the software development life cycle (R-26), after ISO/IEC/IEEE 12207: process groups, processes, activities and tasks, each task with the decision classes it needs, the phase it is first needed in and its owning role. It holds no execution detail: MAD owns how (R-27) and the agent router owns who does it (R-25). A task is referred to as <mad_module>/<activity>/<task>, the form MAD's method-request uses. Checked across files by packages/naive/src/checks/check-sdlc-catalog.ts. */
-export type SdlcCatalog = {
-  sdlc_catalog: "0.2.0";
-  version: string;
-  standard: string;
-  note?: string;
-  groups: {
-    id: "agreement" | "organizational-project-enabling" | "technical-management" | "technical";
-    name: string;
-    processes: {
-      id: string;
-      name: string;
-      clause: string;
-      /** The venture function (one of the 13 APQC categories in packages/naive/src/functions/departments.json) whose work this process is. The software processes are mostly the products function's; operating the software is IT's, and the organizational processes belong where APQC files them. The check makes sure it names a department. */
-      function: string;
-      /** Technical processes only: the MAD process module that routes its methods, or null when it is not MAD's (business or mission analysis is the product function's). */
-      mad_module?: "requirements" | "system-design" | "implementation" | "integration" | "verification" | "transition" | "validation" | "operation" | "maintenance" | null;
-      /** Other groups: the MAD layer whose questions cover how it is run. */
-      mad_layer?: "governance" | "delivery" | "software-engineering" | "automation";
-      owner_role: string;
-      note?: string;
-      activities?: {
-        id: "prepare" | "perform" | "manage-results";
-        name: string;
-        tasks: {
-          id: string;
-          name: string;
-          /** Decision classes the task needs, from the venture's decision rights. */
-          decision_classes: string[];
-          /** The earliest phase in which a venture building software needs this task. */
-          needed_from: "discovery" | "validation" | "beachhead" | "scale" | "platform";
-          /** The role that owns the task's decisions, a role template id. */
-          owner_role: string;
-        }[];
-      }[];
-    }[];
-  }[];
-};
-
 /** One group of buyers the business treats as one: how a buyer is placed in it, how many there are, what one is worth and whether it is being pursued. It narrows a customer profile and sits inside a market. At <business>/marketing/segments/<id>.json (ISO 20252:2019 market, opinion and social research (universe, sampling frame, population definition)). */
 export type Segment = {
   /** The business this record belongs to */
@@ -11718,6 +11479,65 @@ export type Segment = {
    * @format date
    */
   updated?: string;
+};
+
+/** One client engagement, at service-delivery/engagements/<id>.json (route service-delivery/engagements/[id]): the client, the offer it delivers, each deliverable with its acceptance criteria and due date, approved and pending change requests, the budget and the status. It follows APQC PCF 5.3 (deliver service to customer: initiate, execute and complete service delivery). The work itself runs as handoffs, which the engagement lists by id. The service-delivery function owns it, and only the service-delivery agent (role service-delivery-agent) or a person writes it. Signing the statement of work is a legal-or-terms decision, and the engagement only records that it was signed. */
+export type ServiceEngagement = {
+  /** The engagement's id, the file name without .json */
+  id: string;
+  /** The client by reference: the id of a customer record (customers/<id>.json) */
+  client: string;
+  /** The service offer it delivers, by id, or absent for custom work */
+  offer?: string;
+  title: string;
+  /**
+   * The date both sides signed the statement of work, or null before then
+   * @format date
+   */
+  sow_signed?: string | null;
+  /**
+   * @format date
+   */
+  start?: string | null;
+  /**
+   * The planned end, or the actual end once closed
+   * @format date
+   */
+  end?: string | null;
+  deliverables: {
+    id: string;
+    description: string;
+    /** The test the client applies to accept it. No deliverable starts without one */
+    acceptance: string;
+    /**
+     * @format date
+     */
+    due?: string | null;
+    status: "planned" | "in-progress" | "delivered" | "accepted" | "rejected";
+    /** The evidence record that shows the client accepted it */
+    evidence?: string;
+  }[];
+  /** Change requests (APQC 5.3.2.4 to 5.3.2.5): every scope change, with its effect on price and date, approved before the work */
+  changes?: {
+    id: string;
+    change: string;
+    /** Added (or, negative, removed) price in the engagement's currency */
+    price_impact?: number;
+    /** Days added to (or, negative, removed from) the end date */
+    days_impact?: number;
+    status: "requested" | "approved" | "rejected";
+  }[];
+  price_model?: "fixed" | "value" | "time-and-materials" | "retainer" | "subscription";
+  /** The agreed price, or the cap for time and materials */
+  budget?: number;
+  /** ISO 4217 code, such as USD */
+  currency?: string;
+  /** The ids of the handoffs that carry the work (operations/handoffs/<id>.json) */
+  handoffs?: string[];
+  status: "proposed" | "active" | "paused" | "closed" | "cancelled";
+  /** The close review (APQC 5.3.3): what went well, why anything overran, what can be reused, the client's feedback */
+  review?: string;
+  note?: string;
 };
 
 /** One promise about how well a service is delivered: the targets it is measured against, the hours they hold in, what is left out and what the customer gets when a target is missed. One record is the standard promise for an offer, or the promise made to one customer. At <business>/service-delivery/service-levels/<id>.json (ISO/IEC 20000-1:2018 8.3.3 service level management). */
@@ -12606,44 +12426,6 @@ export type StakeholderUpdate = {
   note?: string;
 };
 
-/** One person or organisation a project or a change affects or depends on: what they stand to gain or lose, how much they can influence it, where they stand today, and who in the business holds the relationship. It carries no contact details; those sit on the party or people record it points at. At <business>/capabilities/stakeholders/<id>.json (ISO 21502:2020 4.4 stakeholder engagement; IAP2 levels of engagement). */
-export type Stakeholder = {
-  /** The business this record belongs to */
-  venture?: string;
-  id: string;
-  /** Where it stands in the register lifecycle; it starts proposed and moves only along that lifecycle's rows */
-  status?: "proposed" | "active" | "retired";
-  /** What to call them in the register */
-  name: string;
-  /** The party id, when the stakeholder is an organisation the business already knows */
-  party?: string;
-  /** The id in people/people.json, when the stakeholder works for the business */
-  person?: string;
-  /** What they are to the work: the one who signs it off, the one who has to use it, the one who pays */
-  role?: string;
-  /** The project or change this entry is for */
-  project?: string;
-  /** What they stand to gain or lose, in their terms and not the business's */
-  interest: string;
-  /** How much they can help or stop it */
-  influence?: "low" | "medium" | "high";
-  /** Where they stand today, which is read from what they have done and not from hope */
-  attitude?: "champion" | "supporter" | "neutral" | "sceptic" | "blocker";
-  /** What the business owes them: to tell them, to ask them, to work with them */
-  engagement?: "inform" | "consult" | "involve" | "collaborate";
-  /** What they must know and be able to do before the change lands */
-  needs?: string;
-  /** How often they hear from the business, such as weekly or at each milestone */
-  frequency?: string;
-  /** The person or role who holds the relationship */
-  owner?: string;
-  /**
-   * When it last changed
-   * @format date
-   */
-  updated?: string;
-};
-
 /** One outside standard the Everything Ecosystem uses, maps to, has considered or has rejected, one file per standard at packages/naive/src/terms/standards/<id>.json (EE-150). It says what we take from the standard, which of our nouns and record types use it, and the gaps we found in it. That the id matches the file name, that every noun and record type it names exists, and that an adopted or mapped standard names at least one user are checked by node packages/naive/src/terms/standards-test.ts, not here. A citation of a specific source (a book, paper or page) stays a reference record (reference.schema.json); a standard is the thing many references and nouns rest on. */
 export type Standard = {
   /** The file name without .json. */
@@ -13071,7 +12853,7 @@ export type TargetArchitectureSlot = {
   /** The cell within the sub-matrix, when the part fills one cell rather than the whole sub-matrix */
   cell?: string;
 } | {
-  /** A column of the Product Anatomy Matrix: a question id of packages/naive/src/functions/products/frameworks/product-anatomy/product-anatomy.questions.json, or spillover. The row is the target's product */
+  /** A column of the Product Anatomy Matrix: a column of packages/naive/src/engine/product-anatomy.json, or spillover. The row is the target's product */
   product_anatomy: string;
 } | {
   /** The route of a linked telos, goal, requirement or bet. Its words stay in that record, which keeps its one writer */
@@ -13341,7 +13123,7 @@ export type TimeBox = {
   status: "active" | "closed" | "cancelled";
   /** The functions whose workflows it covers, ids in packages/naive/src/functions/departments.json */
   functions?: ("strategy" | "products" | "marketing-and-sales" | "supply-chain" | "service-delivery" | "customer-service" | "human-capital" | "it" | "finance" | "assets" | "risk-and-compliance" | "external-relationships" | "capabilities")[];
-  /** Workflows it covers by name, `<function>/<workflow>`, as a phase module names them */
+  /** Programs it covers by key, `<function>/<process>`, as a phase module names them (B15 section 9). A time box written before the programs names a workflow, `<function>/<workflow>`, which is read as the program it became */
   workflows?: string[];
   /** The loop mode for the workflows it covers while it is open. A mode set in naive.config.json for a workflow by name still wins */
   loop_mode?: "manual" | "ask" | "auto";
@@ -13393,7 +13175,7 @@ export type TimeBox = {
   /** The functions whose workflows it covers, ids in packages/naive/src/functions/departments.json */
   functions: ("strategy" | "products" | "marketing-and-sales" | "supply-chain" | "service-delivery" | "customer-service" | "human-capital" | "it" | "finance" | "assets" | "risk-and-compliance" | "external-relationships" | "capabilities")[];
 } | {
-  /** Workflows it covers by name, `<function>/<workflow>`, as a phase module names them */
+  /** Programs it covers by key, `<function>/<process>`, as a phase module names them (B15 section 9). A time box written before the programs names a workflow, `<function>/<workflow>`, which is read as the program it became */
   workflows: string[];
 });
 
@@ -14451,9 +14233,9 @@ export type Venture = {
   parent: string | null;
   /** How far the venture has come (EE-012). discovery: does a real problem exist, and who has it. validation: will people adopt this solution and keep using it. beachhead: can it win one segment repeatably at a profitable cost. scale: how fast can it take the mass market. platform: what will others build on. Gates and references: the phase modules, packages/naive/src/phases/<phase>/phase.json. */
   phase: "discovery" | "validation" | "beachhead" | "scale" | "platform";
-  /** The venture's IANA time zone, when it differs from its workspace's (packages/naive/src/platform/clock.ts); its dates, activity days and derived calendar events are read in it. Unset: the workspace's, else the system's */
+  /** The venture's IANA time zone, when it differs from its workspace's (packages/naive/src/platform/clock.ts); its dates and activity days are read in it. Unset: the workspace's, else the system's */
   timeZone?: string;
-  /** The lifecycle playbook the venture follows (packages/naive/src/functions/products/frameworks/product-anatomy/playbooks/<id>.json): the order of its decisions and the evidence that clears each phase gate. Absent means product-first, Naive's default. */
+  /** The lifecycle playbook the venture follows (packages/naive/src/engine/playbooks/<id>.json): the order of its decisions and the evidence that clears each phase gate. Absent means product-first, Naive's default. */
   lifecycle_playbook?: string;
   /** Why the venture exists and how far through the phases it means to go. hobby follows the IRS sense: not engaged in for profit. */
   ambition?: "hobby" | "survival" | "lifestyle" | "managed-growth" | "aggressive-growth";
@@ -15068,7 +14850,7 @@ export type WorkspaceFounder = {
     /** The founder's idea (ideas/<id>.json) the venture grew from, if any */
     from_idea?: string;
   }[];
-  /** Who the founder is: attributes from packages/naive/src/functions/strategy/frameworks/founder-profile/attributes.json in the founder's own words. An agent may draft it; only the founder confirms it */
+  /** Who the founder is: attributes in the founder's own words. An agent may draft it; only the founder confirms it */
   profile?: FounderProfile;
   /** Who confirmed the profile reads true. Must be this founder (kind person, id = this id); an agent never confirms */
   confirmed_by?: {
@@ -15111,6 +14893,4 @@ export type Workspace = {
   founder?: string;
   /** The workspace's IANA time zone (for example America/New_York): the clock's zone (packages/naive/src/platform/clock.ts). Set when the workspace is initiated, from the system's zone unless given; a venture.json timeZone overrides it for that venture */
   timeZone?: string;
-  /** The calendar folder, relative to the workspace (calendar/): calendars/<id>.json and events/<uid>.json (packages/naive/src/engine/calendar.ts). Created with the workspace */
-  calendar?: string;
 };

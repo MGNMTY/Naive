@@ -25,7 +25,7 @@ Two streams leave a run, and they never mix:
 | | The timeline | Telemetry |
 |---|---|---|
 | What | facts: signed acts, writes, state moves | traces, metrics, logs about how the work ran |
-| Who may read it as truth | everyone; checks and proofs read only this | operators and dashboards only |
+| Who may read it as truth | everyone; checks and proofs read only this | the Naive platform's on-call staff and dashboards only |
 | Lost if the collector is down | never (written through the door first) | may be lost; nothing depends on it |
 | Lives | inside the box (zone 2) | outside the box, in a collector (zone 3) |
 
@@ -47,6 +47,8 @@ Spans come from `Effect.fn("name")` and `Effect.withSpan`, which Naive code alre
 
 - **Metrics** (`Metric`): counters and histograms for runs started, finished and failed per process; step duration per engine; door refusals per reason; mailbox depth of the Business entity (D4); conformance results per harness and model pair (D3). Exported as OTLP or read as Prometheus (`PrometheusMetrics`).
 - **Logs** (`Logger`): structured, tied to the current span. A log line is never the only record of something that matters.
+- **Replays count once.** A workflow replays its body from the journal after every wake, so code in the body runs again. Run and step metrics are incremented only inside an `Activity` (recorded once, not rerun on replay) or by the door after the timeline append, never in the replayed body. A span emitted during a replay carries a `replay` attribute and the attempt, and counters leave those spans out.
+- **Volume.** Traces are sampled per business by head sampling set in `Config`, and every trace with an error is kept. Logs below the configured level are dropped at the source. Sampling can never lose a cost, because cost comes from the provider's report on the timeline, not from telemetry ([B11](../B11-outcomes-and-cost-metering/README.md), [D3](../D3-models-and-ai/README.md)).
 
 ## 4. Redaction
 
@@ -56,11 +58,31 @@ Spans come from `Effect.fn("name")` and `Effect.withSpan`, which Naive code alre
 
 ## 5. Export
 
-`effect/observability`'s `Otlp.layer` installs the OTLP logger, metrics exporter and tracer from one configuration, over HTTP as JSON or protobuf, to an OpenTelemetry Collector or a vendor endpoint. `OtlpProxy` lets the web app's browser spans go through our own server rather than straight to a vendor. The collector is outside the box; which vendor is generic (A0: integrate, not build). Like every Effect module, it sits behind a Naive port with the version pinned (D5).
+`effect/observability`'s `Otlp.layer` installs the OTLP logger, metrics exporter and tracer from one configuration, over HTTP as JSON or protobuf, to an OpenTelemetry Collector or a vendor endpoint. `OtlpProxy` lets the web app's browser spans go through our own server rather than straight to a vendor. The collector is outside the box; which vendor is generic (A0: integrate, not build). Like every Effect module, it sits behind a Naive port with the version pinned (D5). The vendored OTLP exporters bound their pending queue (`maxQueueSize`) and drop new items on overflow, reporting the count to `onDrop`, so a dead collector cannot exhaust memory.
 
 ## 6. Not built
 
 Everything in this view: the span naming per level, the seq and run attributes, the metrics list, the redaction rules and the OTLP layer.
 
+## Gap table
+
+The 12 questions of the [gap table](../README.md#gap-table) for this view.
+
+| # | State | Answer |
+|---|---|---|
+| 1 | not applicable | telemetry is never read as a fact, so a renamed span or metric changes no outcome, only dashboards ([section 1](#1-the-rule-telemetry-is-never-a-fact)) |
+| 2 | not applicable | telemetry reads nothing back as truth; it carries the seq it read as of or wrote, which never changes ([section 2](#2-what-is-traced)) |
+| 3 | answered | spans come from `Effect.fn` and `Effect.withSpan` at each level, and metrics from the code doing the work ([section 2](#2-what-is-traced), [section 3](#3-metrics-and-logs)) |
+| 4 | answered | a collector that is down loses telemetry, and nothing depends on it ([section 1](#1-the-rule-telemetry-is-never-a-fact)) |
+| 5 | answered | a collector that never answers loses telemetry; the OTLP exporter's queue is bounded ([section 1](#1-the-rule-telemetry-is-never-a-fact), [section 5](#5-export)) |
+| 6 | answered | replays count once: metrics only inside an `Activity` or at the door, and replay spans marked ([section 3](#3-metrics-and-logs)) |
+| 7 | answered | no check, gate, proof or decision reads telemetry ([section 1](#1-the-rule-telemetry-is-never-a-fact)) |
+| 8 | answered | head sampling per business, every error trace kept, logs dropped below the level ([section 3](#3-metrics-and-logs)) |
+| 9 | answered | only ids, kinds, states and counts leave; secrets are `Redacted`; prompt text is off by default ([section 4](#4-redaction)) |
+| 10 | not applicable | spans and metric points from concurrent runs are separate records; telemetry has no shared state two writers could corrupt |
+| 11 | not applicable | a trace cut short loses only telemetry, which nothing depends on ([section 1](#1-the-rule-telemetry-is-never-a-fact)) |
+| 12 | open | which operators may read which business's traces in a shared collector is not built (owner F-master) |
+
 ## Folded out of this view
+- 2026-12-15 gap rule (R10) and local fix: replays count once, and sampling bounds the volume. [D1](../D1-the-levels-in-effect/README.md)'s coverage table no longer names `Telemetry` as a source of usage, which contradicted section 1.
 - 2026-12-15 review: the "Points for Torian" list is deleted. Torian confirmed both points at 05:49Z, and the text above records them.

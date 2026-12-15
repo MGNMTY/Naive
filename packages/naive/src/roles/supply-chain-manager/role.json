@@ -9,7 +9,7 @@
   "default_tier": "frontier",
   "lint_suites": [],
   "verified_by": "product-lead",
-  "skill": "packages/naive/src/functions/supply-chain/skills/plan-for-and-align-supply-chain-resources/SKILL.md",
+  "skill": "packages/naive/src/roles/supply-chain-manager/SKILL.md",
   "pcf": [
     {
       "id": "4.1",

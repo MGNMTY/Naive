@@ -35,5 +35,3 @@ In this order: organizational and standards. It asks first:
 
 - It never decides a class of decision that belongs to a person. In particular it does not collect personal data the venture has no need for, show a private field to a model, or decide who may read a person's record.
 - It never reads or prints `.env*` files.
-
-The role's work draws on `packages/naive/src/functions/human-capital/skills/manage-employee-information-and-analytics/SKILL.md`.

@@ -35,7 +35,8 @@ Platform rule: "platform" always names which one (the Naive platform, the Effect
 | B10 | [Wiring, hand-off and resource lifetime](B10-wiring-hand-off-and-resource-lifetime/README.md) | design definition | analysis | models/wiring, models/scope | no | no |
 | B11 | [Outcomes and cost metering](B11-outcomes-and-cost-metering/README.md) | design definition | analysis | ../models/metering/Metering.tla (journal.cfg, buffer.cfg) | no | no |
 | B12 | [Authority and threat model](B12-authority-and-threat-model/README.md) | design definition | analysis | ../models/authority/WorkerReach.tla (revoke.cfg, sync.cfg); `packages/naive/src/engine/agents/reach.ts`; `packages/naive/src/router/orchestration/keys.ts`; 12-07 Worker.tla finding (hosted-worker) | no | no |
-| B15 | [Programs: process, activity, task and step](B15-programs/README.md) | design definition | analysis (Torian verified 14:14Z) | models/activity (Activity.tla, design.cfg passes, noguard.cfg and noreturn.cfg fail) | no | no |
+| B14 | [Operators](B14-operators/README.md) | design definition | analysis (Torian verified 14:49Z) | models/operators (Operators.tla, design.cfg passes, 5 bug configs fail) | no | partly |
+| B15 | [Programs: process, activity, task and step](B15-programs/README.md) | design definition | analysis (Torian verified 14:14Z; run lifecycle 14:38Z) | models/activity (Activity.tla, design.cfg passes, noguard.cfg and noreturn.cfg fail), models/run-lifecycle (3 models, design configs pass, 6 bug configs fail) | no | no |
 
 ## C. Model
 
@@ -69,7 +70,7 @@ Each D view names its platform in its header: the Effect platform (D1 to D6, D9)
 | D1 | [The levels in Effect](D1-the-levels-in-effect/README.md) | design definition | analysis | models/wiring, models/scope | no | no |
 | D2 | [Element and record-type modules in Effect](D2-element-and-record-type-modules-in-effect/README.md) | design definition | demonstration (spike) | spike-record-modules/RESULTS.md | no | no |
 | D3 | [Models and AI](D3-models-and-ai/README.md) | design definition | inspection (Torian verified 03:30Z) | - | no | no |
-| D4 | [Durability: cluster and workers](D4-durability-cluster-and-workers/README.md) | design definition | analysis | models/door-entity | no | no |
+| D4 | [Durability: cluster and workers](D4-durability-cluster-and-workers/README.md) | design definition | analysis | models/door-entity, models/durable-run (DurableRun.tla, design.cfg passes, onewait.cfg and memory.cfg fail) | no | partly (program runs on SingleRunner over SQLite) |
 | D5 | [Other Effect modules](D5-other-effect-modules/README.md) | design definition | inspection (Torian verified 03:30Z) | - | no | no |
 | D6 | [Our harness](D6-our-harness/README.md) | design definition; parts implemented since 12-07 | analysis (Session.tla) | - | no | partly |
 | D7 | [What ships per harness](D7-what-ships-per-harness/README.md) | design definition | none | - | no | no |
@@ -77,6 +78,30 @@ Each D view names its platform in its header: the Effect platform (D1 to D6, D9)
 | D9 | [Observability](D9-observability/README.md) | design definition | analysis | none yet | no | no |
 | D10 | [The web app](D10-the-web-app/README.md) | design definition | analysis | models/webapp (LiveView.tla, cursor.cfg passes, head.cfg fails) | no | no |
 | D11 | [Build readiness (the preflight)](D11-build-readiness/README.md) | design definition | analysis (Torian verified 13:14Z; gate table and merge queue decided 13:32Z, EE-339) | models/build (Build.tla, derived.cfg passes, cached.cfg fails) | yes | partly |
+| D13 | [The hosted Naive platform](D13-hosted-platform/README.md) | design definition | analysis (Torian verified 21:16Z) | models/box-lifecycle (BoxLifecycle.tla, design.cfg passes, noshred.cfg and noexport.cfg fail) | no | no |
+
+## Gap table
+
+Every view and every node kind answers the same 12 questions (Torian 2026-12-15 14:30Z asked for a consistent way to find gaps; 14:38Z verified). The questions are HAZOP guide words applied to a design, and they stay fixed: a new question is added for every view at once, never for one. Each row is answered (a link to the section or model), not applicable (one reason), or open (an owner in `docs/debt/not-built/`). Rows 1, 2, 3, 5 and 11 are about time and need a statechart model.
+
+| # | Question | Guide word |
+|---|---|---|
+| 1 | The definition changes while an instance is live | OTHER THAN |
+| 2 | Something it read changes | AFTER |
+| 3 | What starts it, and can it start itself | MORE, REVERSE |
+| 4 | An input is missing | NO, LESS |
+| 5 | A person or outside party answers late or never | LATE, NO |
+| 6 | The same event arrives twice | AS WELL AS |
+| 7 | An answer is wrong, and how that is caught | OTHER THAN |
+| 8 | What bounds its cost and time | MORE |
+| 9 | What leaves the box and cannot be undone | REVERSE |
+| 10 | Two of it run at once on the same thing | AS WELL AS |
+| 11 | It is ended, cancelled or retired part way | PART OF |
+| 12 | Who may act on it, and who decides | OTHER THAN |
+
+A table sits in a view's README under a heading that holds "Gap table". When the heading names a kind in backticks the table is that kind's, otherwise it is the view's own. It has the columns `| # | State | Answer |` and the rows 1 to 12 in order. State is `answered` (the answer links the section or model), `not applicable` (the answer is the reason) or `open` (the row says `not built` in plain text, so the not-built ledger gives it an owner).
+
+The first table written is the `workflow-run` kind's, in [B15 section 8.10](B15-programs/README.md#810-gap-table-for-the-workflow-run-kind). The second is B14 Operators, in [section 9](B14-operators/README.md#9-gap-table). [`check-gap-table.ts`](../../packages/naive/src/checks/check-gap-table.ts) fails when a view or a registered node kind has no table, a table breaks this shape, or an open row has no ledger entry. Every view and kind without a table is listed in [`gap-table.json`](../../packages/naive/src/checks/gap-table.json), which may only shrink (EE-341).
 
 ## Outside the design
 

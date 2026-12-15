@@ -762,6 +762,40 @@ def element_retirement : Table := {
     { src := "draft", event := "cancel-draft", to := some "cancelled", guards := [] }
   ]
 }
+/-- The element-slot kind's table, as describe in machine.ts gives it. -/
+def element_slot : Table := {
+  states := [
+    { name := "absent", stage := .absent, absorbing := false },
+    { name := "proposed", stage := .proposed, absorbing := false },
+    { name := "declared", stage := .«open», absorbing := false },
+    { name := "verified", stage := .done, absorbing := false }
+  ],
+  events := [
+    { kind := "propose", cls := .act, fire := .anyone, agent := .hold, overridable := false },
+    { kind := "declare", cls := .act, fire := .person, agent := .hold, overridable := false },
+    { kind := "prove", cls := .observation, fire := .system "evidence", agent := .refuse, overridable := false },
+    { kind := "confirm", cls := .act, fire := .person, agent := .refuse, overridable := false },
+    { kind := "proof-fails", cls := .observation, fire := .system "evidence", agent := .refuse, overridable := false },
+    { kind := "clear", cls := .act, fire := .person, agent := .hold, overridable := false }
+  ],
+  moves := [
+    { src := "absent", event := "propose", to := some "proposed", guards := ["sourced"] },
+    { src := "proposed", event := "propose", to := some "proposed", guards := ["sourced"] },
+    { src := "absent", event := "declare", to := some "declared", guards := [] },
+    { src := "proposed", event := "declare", to := some "declared", guards := [] },
+    { src := "declared", event := "declare", to := some "declared", guards := [] },
+    { src := "verified", event := "declare", to := some "declared", guards := [] },
+    { src := "declared", event := "prove", to := some "verified", guards := ["structural", "below-contract"] },
+    { src := "verified", event := "prove", to := some "verified", guards := ["structural", "below-contract"] },
+    { src := "declared", event := "confirm", to := some "verified", guards := [] },
+    { src := "verified", event := "confirm", to := some "verified", guards := [] },
+    { src := "verified", event := "proof-fails", to := some "declared", guards := ["proved"] },
+    { src := "proposed", event := "clear", to := some "absent", guards := [] },
+    { src := "declared", event := "clear", to := some "absent", guards := [] },
+    { src := "verified", event := "clear", to := some "absent", guards := [] },
+    { src := "absent", event := "clear", to := none, guards := [] }
+  ]
+}
 /-- The exercise kind's table, as describe in machine.ts gives it. -/
 def exercise : Table := {
   states := [
@@ -1945,6 +1979,27 @@ def project : Table := {
     { src := "on-hold", event := "cancel", to := some "cancelled", guards := [] }
   ]
 }
+/-- The project-stakeholder-register kind's table, as describe in machine.ts gives it. -/
+def project_stakeholder_register : Table := {
+  states := [
+    { name := "absent", stage := .absent, absorbing := false },
+    { name := "proposed", stage := .proposed, absorbing := false },
+    { name := "active", stage := .done, absorbing := false },
+    { name := "retired", stage := .gone, absorbing := true }
+  ],
+  events := [
+    { kind := "create", cls := .act, fire := .anyone, agent := .hold, overridable := false },
+    { kind := "activate", cls := .act, fire := .person, agent := .hold, overridable := false },
+    { kind := "retire", cls := .act, fire := .person, agent := .hold, overridable := false },
+    { kind := "retire-proposed", cls := .act, fire := .anyone, agent := .hold, overridable := false }
+  ],
+  moves := [
+    { src := "absent", event := "create", to := some "proposed", guards := [] },
+    { src := "proposed", event := "activate", to := some "active", guards := [] },
+    { src := "active", event := "retire", to := some "retired", guards := [] },
+    { src := "proposed", event := "retire-proposed", to := some "retired", guards := [] }
+  ]
+}
 /-- The property-option kind's table, as describe in machine.ts gives it. -/
 def property_option : Table := {
   states := [
@@ -2518,27 +2573,6 @@ def software_release : Table := {
     { src := "running", event := "fail", to := some "failed", guards := [] },
     { src := "planned", event := "cancel", to := some "cancelled", guards := [] },
     { src := "approved", event := "cancel", to := some "cancelled", guards := [] }
-  ]
-}
-/-- The stakeholder kind's table, as describe in machine.ts gives it. -/
-def stakeholder : Table := {
-  states := [
-    { name := "absent", stage := .absent, absorbing := false },
-    { name := "proposed", stage := .proposed, absorbing := false },
-    { name := "active", stage := .done, absorbing := false },
-    { name := "retired", stage := .gone, absorbing := true }
-  ],
-  events := [
-    { kind := "create", cls := .act, fire := .anyone, agent := .hold, overridable := false },
-    { kind := "activate", cls := .act, fire := .person, agent := .hold, overridable := false },
-    { kind := "retire", cls := .act, fire := .person, agent := .hold, overridable := false },
-    { kind := "retire-proposed", cls := .act, fire := .anyone, agent := .hold, overridable := false }
-  ],
-  moves := [
-    { src := "absent", event := "create", to := some "proposed", guards := [] },
-    { src := "proposed", event := "activate", to := some "active", guards := [] },
-    { src := "active", event := "retire", to := some "retired", guards := [] },
-    { src := "proposed", event := "retire-proposed", to := some "retired", guards := [] }
   ]
 }
 /-- The start kind's table, as describe in machine.ts gives it. -/

@@ -6,11 +6,6 @@
   "outcome": "Each item the venture buys has a chosen supplier with the comparison behind the choice, an approval by a person, and the agreed terms written where the next order can read them.",
   "practices": [
     {
-      "name": "Supplier and purchasing",
-      "ref": "packages/naive/src/functions/supply-chain/skills/supplier-and-purchasing/SKILL.md",
-      "note": "Suppliers start as candidates until a person approves them, and each is re-evaluated a year after approval."
-    },
-    {
       "name": "Supplier selection workflow",
       "ref": "packages/naive/src/functions/supply-chain/workflows/4-2-3-select-suppliers-and-develop-maintain-contracts.json",
       "note": "Compare the quotes, have a person certify and approve the supplier, then record the terms the founder agreed."
@@ -22,12 +17,6 @@
       "framework": "onet",
       "code": "13-1023.00",
       "name": "Purchasing Agents, Except Wholesale, Retail, and Farm Products"
-    }
-  ],
-  "skills": [
-    {
-      "id": "procure-materials-and-services",
-      "fact": "The SKILL.md names process_group 4.2, which is the membership. This record holds that the skill covers the whole group and not one process."
     }
   ],
   "controls": [

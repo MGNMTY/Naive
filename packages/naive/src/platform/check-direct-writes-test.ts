@@ -37,7 +37,7 @@ test("counts each call that puts bytes on disk and skips comments", () => {
 
 test("reads the units outside the router and leaves out tests, fixtures, connectors and the writer", () => {
   assert.ok(inScope(E));
-  assert.ok(inScope("packages/naive/src/functions/strategy/frameworks/idea-map/ideamap.ts"));
+  assert.ok(inScope("packages/naive/src/functions/marketing-and-sales/marketing/copy.ts"));
   assert.ok(inScope("packages/naive/src/interfaces/cli/naive.ts"));
   for (const f of [WRITER, "packages/naive/src/core/provenance.ts", "packages/naive/src/router/router.ts", "packages/naive/src/store/connectors/filesystem.ts",
     "packages/naive/src/engine/thing-test.ts", "packages/naive/src/checks/test.ts", "packages/naive/src/interfaces/tests/x.ts", "packages/naive/src/functions/a/features/b.steps.ts",

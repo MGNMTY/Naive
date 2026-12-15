@@ -9,7 +9,7 @@
   "default_tier": "workhorse",
   "lint_suites": [],
   "verified_by": "product-lead",
-  "skill": "packages/naive/src/functions/supply-chain/skills/procure-materials-and-services/SKILL.md",
+  "skill": "packages/naive/src/roles/purchasing-agent/SKILL.md",
   "tools": {
     "preferred": [
       {

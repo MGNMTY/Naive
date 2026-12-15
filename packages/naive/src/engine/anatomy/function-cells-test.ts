@@ -9,6 +9,7 @@ import { frameworkCells } from "./framework.ts";
 import { anatomyOf, formatRollup, functionAnatomy, readParts, readProfiles } from "./function-cells.ts";
 import { spawnSync } from "node:child_process";
 
+
 const profiles = runSync(readProfiles());
 const parts = runSync(readParts());
 

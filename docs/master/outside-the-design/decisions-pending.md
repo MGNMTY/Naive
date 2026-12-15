@@ -5,7 +5,7 @@ Not part of the master design. Word for word from the old sections.
 <!-- from section 1: 2. Two shapes considered (pstack architect) (MASTER_DESIGN_1_THE_BOX_2026-12-14.md) -->
 ## 2. Two shapes considered (pstack architect)
 
-Systems this touches: the element graph (`engine/element-graph.ts`), APQC's tree (`functions/pcf.json`), the workflow schema (`process`, step `activity`), `check-pcf-coverage.ts`, the graph machine and the one timeline (`platform/graph/`), the router, people and parties, signed identity, the hidden layout.
+Systems this touches: the element graph (`engine/element-graph.ts`), APQC's tree (`functions/pcf.json`), the workflow schema (`process`, step `activity`), the graph machine and the one timeline (`platform/graph/`), the router, people and parties, signed identity, the hidden layout.
 
 | | Shape A: everything through the root | Shape B: tunnel to the lowest common ancestor |
 |---|---|---|
@@ -149,3 +149,11 @@ Today the PCF is data (`packages/naive/src/functions/pcf.json`). There are 400 w
 1. Routes come from node kinds (one object page per kind), not hand-written pages (recommend yes).
 2. The person's key signs in the browser and never reaches the server; whether it is a passkey-backed signer is open (recommend passkey-backed, so no raw key sits in the browser). Decided 2026-12-15 13:45Z: passkey with ES256 WebAuthn assertions (EE-338, [D10](../D10-the-web-app/README.md)).
 3. Every act carries the seq it was built on, and the door refuses a stale one with the current state (recommend yes; this is what makes generated buttons safe).
+
+## B12: points for Torian
+
+1. Identity acts (adding a passkey, changing the recovery person, starting or cancelling a recovery) always need a fresh passkey assertion with user verification. Decided 2026-12-15 21:10Z (EE-342, [B12](../B12-authority-and-threat-model/README.md) section 8).
+
+## D13: points for Torian
+
+1. The compute vendor for the runners, which must keep long-running processes: Fly.io, Render or Railway. Box databases are Neon in every option ([D13](../D13-hosted-platform/README.md)). Decided 2026-12-15 21:37Z: Cloudflare, one Durable Object per box, with Fly.io plus Neon as the fallback (EE-344, superseding EE-343).

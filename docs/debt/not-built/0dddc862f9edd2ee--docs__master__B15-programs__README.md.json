@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/B15-programs/README.md",
+  "anchor": "0dddc862f9edd2ee",
+  "owner": "F-workflows",
+  "text": "- **Not built:** a program whose activities are still holes runs and ends waiting on \"the activity is written\". It still shows in due and still starts, but until each function's tasks are filled (row B6) a run does less than the old workflow's prose steps asked an agent to do."
+}

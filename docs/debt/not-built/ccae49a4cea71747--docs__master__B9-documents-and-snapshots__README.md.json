@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/B9-documents-and-snapshots/README.md",
+  "anchor": "ccae49a4cea71747",
+  "owner": "F-master",
+  "text": "| 1 | open | A working copy keeps its bound passages when the document's definition (outline, template) or a bound field's schema changes, and nothing says how it is rebound, or what a passage bound to a field that no longer exists shows. The fix is not built: it follows rule R5 of the gap triage of 2026-12-15 (everything versioned is pinned, and changes migrate), written by its own pull request. |"
+}
