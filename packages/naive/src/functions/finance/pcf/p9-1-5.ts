@@ -1,0 +1,132 @@
+// Written by scripts/generate-pcf-elements.ts from APQC's PCF 8.0 (EE-337). Once written this file is source: fill its holes by pull request.
+// APQC's name and definition stay verbatim. APQC's attribution: packages/naive/src/functions/pcf-definitions/README.md.
+import { hole, proposed, type Element } from "../../metamodel/element.ts";
+import { JEV_GENERIC_VERB, NAME_PARSE, VERB_CLASS, DEFINITION_CUE, PAIRWISE_ARROWS } from "../../metamodel/sources.ts";
+
+export const e9_1_5: Element = {
+  id: "9.1.5", level: 3, parent: "9.1",
+  apqc: { pcf_id: 10741, name: "Evaluate and manage financial performance", definition: "Checking and achieving predetermined financial targets and timelines. Assess and manage the profitability, feasibility, and consistency of a business or project. Study the revenues generated." },
+  verb: { generic: proposed("manage", JEV_GENERIC_VERB, 0.63), content: proposed("evaluate", NAME_PARSE, null, ["grounded"]) },
+  outputs: hole("not derived yet"),
+  output_types: proposed(["computed"], VERB_CLASS, null),
+  inputs: hole("not derived yet"),
+  controls: hole("not derived yet"),
+  mechanism: hole("not derived yet"),
+  trigger: hole("not derived yet"),
+  conditions: hole("not derived yet"),
+  purpose: hole("not derived yet"),
+  needs: hole("not derived yet"),
+  arrows: proposed([{"to":"12.1.3","kind":"input"},{"to":"12.3.1","kind":"input"},{"to":"13.8.10","kind":"input"},{"to":"13.8.11","kind":"input"},{"to":"1.3.7","kind":"input"}], PAIRWISE_ARROWS, 0.96),
+};
+
+export const e9_1_5_1: Element = {
+  id: "9.1.5.1", level: 4, parent: "9.1.5",
+  apqc: { pcf_id: 10782, name: "Assess customer and product profitability", definition: "Studying product demand and targeted customer preferences. Study customers' demands or preferences after deducting the cost of delivering the final product." },
+  verb: { generic: proposed("decide", JEV_GENERIC_VERB, 0.79, ["stable"]), content: proposed("assess", NAME_PARSE, null, ["grounded"]) },
+  outputs: hole("not derived yet"),
+  output_types: proposed(["computed"], VERB_CLASS, null),
+  inputs: hole("not derived yet"),
+  controls: hole("not derived yet"),
+  mechanism: hole("not derived yet"),
+  trigger: hole("not derived yet"),
+  conditions: hole("not derived yet"),
+  purpose: hole("not derived yet"),
+  needs: hole("not derived yet"),
+  arrows: hole("not derived yet"),
+};
+
+export const e9_1_5_2: Element = {
+  id: "9.1.5.2", level: 4, parent: "9.1.5",
+  apqc: { pcf_id: 10783, name: "Evaluate new products", definition: "Checking demand about a specific product by a customer segment. Conduct a detailed study--or research a customer behavior or preference for a product--in order to determine its production and profitability in a specific market." },
+  verb: { generic: proposed("decide", JEV_GENERIC_VERB, 0.94, ["stable"]), content: proposed("evaluate", NAME_PARSE, null, ["grounded"]) },
+  outputs: hole("not derived yet"),
+  output_types: proposed(["computed"], VERB_CLASS, null),
+  inputs: hole("not derived yet"),
+  controls: hole("not derived yet"),
+  mechanism: hole("not derived yet"),
+  trigger: hole("not derived yet"),
+  conditions: hole("not derived yet"),
+  purpose: proposed("determine its production", DEFINITION_CUE, 0.95, ["grounded"]),
+  needs: hole("not derived yet"),
+  arrows: hole("not derived yet"),
+};
+
+export const e9_1_5_3: Element = {
+  id: "9.1.5.3", level: 4, parent: "9.1.5",
+  apqc: { pcf_id: 10784, name: "Perform life cycle costing", definition: "Determining the cost of delivering an end product at different stages of production. Study the total life cycle of a product/process to determine how much revenue and production cost will be incurred at every stage in order to make strategic decisions." },
+  verb: { generic: proposed("decide", JEV_GENERIC_VERB, 0.66), content: proposed("perform", NAME_PARSE, null, ["grounded"]) },
+  outputs: hole("not derived yet"),
+  output_types: proposed(["stored"], VERB_CLASS, null),
+  inputs: hole("not derived yet"),
+  controls: hole("not derived yet"),
+  mechanism: hole("not derived yet"),
+  trigger: hole("not derived yet"),
+  conditions: hole("not derived yet"),
+  purpose: hole("not derived yet"),
+  needs: hole("not derived yet"),
+  arrows: hole("not derived yet"),
+};
+
+export const e9_1_5_4: Element = {
+  id: "9.1.5.4", level: 4, parent: "9.1.5",
+  apqc: { pcf_id: 10785, name: "Optimize customer and product mix", definition: "Creating the best fit between a product and the end user. Maximize the customer base by providing different products in the market." },
+  verb: { generic: proposed("combine", JEV_GENERIC_VERB, 0.64), content: proposed("optimize", NAME_PARSE, null, ["grounded"]) },
+  outputs: hole("not derived yet"),
+  output_types: proposed(["stored"], VERB_CLASS, null),
+  inputs: hole("not derived yet"),
+  controls: hole("not derived yet"),
+  mechanism: hole("not derived yet"),
+  trigger: hole("not derived yet"),
+  conditions: hole("not derived yet"),
+  purpose: hole("not derived yet"),
+  needs: hole("not derived yet"),
+  arrows: hole("not derived yet"),
+};
+
+export const e9_1_5_5: Element = {
+  id: "9.1.5.5", level: 4, parent: "9.1.5",
+  apqc: { pcf_id: 10786, name: "Track performance of new-customer and product strategies", definition: "Observing the behavior of a new set of customers for different products. Prepare strategies to improve sales and profits." },
+  verb: { generic: proposed("modify", JEV_GENERIC_VERB, 0.41), content: proposed("track", NAME_PARSE, null, ["grounded"]) },
+  outputs: hole("not derived yet"),
+  output_types: proposed(["computed"], VERB_CLASS, null),
+  inputs: hole("not derived yet"),
+  controls: hole("not derived yet"),
+  mechanism: hole("not derived yet"),
+  trigger: hole("not derived yet"),
+  conditions: hole("not derived yet"),
+  purpose: hole("not derived yet"),
+  needs: hole("not derived yet"),
+  arrows: hole("not derived yet"),
+};
+
+export const e9_1_5_6: Element = {
+  id: "9.1.5.6", level: 4, parent: "9.1.5",
+  apqc: { pcf_id: 10787, name: "Prepare activity-based performance measures", definition: "Evaluating performance based on different sets of activities created by management to measure performance." },
+  verb: { generic: proposed("create", JEV_GENERIC_VERB, 0.81, ["stable"]), content: proposed("prepare", NAME_PARSE, null, ["grounded"]) },
+  outputs: hole("not derived yet"),
+  output_types: proposed(["compiled"], VERB_CLASS, null),
+  inputs: hole("not derived yet"),
+  controls: hole("not derived yet"),
+  mechanism: hole("not derived yet"),
+  trigger: hole("not derived yet"),
+  conditions: hole("not derived yet"),
+  purpose: hole("not derived yet"),
+  needs: hole("not derived yet"),
+  arrows: hole("not derived yet"),
+};
+
+export const e9_1_5_7: Element = {
+  id: "9.1.5.7", level: 4, parent: "9.1.5",
+  apqc: { pcf_id: 10788, name: "Manage continuous cost improvement", definition: "Conducting activities to improve cost distribution regularly. Follow or adopt different ways of reducing costs." },
+  verb: { generic: proposed("modify", JEV_GENERIC_VERB, 0.89, ["stable"]), content: proposed("improve", NAME_PARSE, null, ["grounded"]) },
+  outputs: hole("not derived yet"),
+  output_types: proposed(["stored"], VERB_CLASS, null),
+  inputs: hole("not derived yet"),
+  controls: hole("not derived yet"),
+  mechanism: hole("not derived yet"),
+  trigger: hole("not derived yet"),
+  conditions: hole("not derived yet"),
+  purpose: proposed("to improve cost distribution regularly", DEFINITION_CUE, 0.94, ["grounded"]),
+  needs: hole("not derived yet"),
+  arrows: hole("not derived yet"),
+};

@@ -1,0 +1,26 @@
+{
+  "id": "EE-337",
+  "date": "2026-12-15",
+  "decision": "Every element of APQC's PCF 8.0 (2,017, levels 1 to 5) and the business (level 0) is an Element of the EE-336 metamodel in code: one module per process group and one per process with its activities and tasks, in each function folder's pcf/, written once by scripts/generate-pcf-elements.ts and then kept as source. A slot is absent (a hole), proposed (from the evidence, naming its source and the model's probability, with grades code works out: grounded when verbatim in APQC's words, stable when the model answers the same in both option orders), declared (written by pull request, a choice its author answers for) or verified (a declared value a structural proof holds: record type exists, every input has a producer, children cover the parent, part-of on outputs). A quote or a model's answer never verifies. APQC's definitions are kept verbatim in packages/naive/src/functions/pcf-definitions/definitions.json. check-pcf-elements holds one element per element of pcf.json, APQC's words verbatim, the output-type rules over declared and verified values, every grade rerun, and the holes and unverified slots per function to a baseline that only shrinks.",
+  "why": "Torian, 2026-12-15, on a decision card (\"Now: metamodel, then generate all\"), then in words: verification, not a person's confirmation (\"we should be able to verify\"), and after pushback that a quote proves APQC wrote a phrase, not that the element needs it (ISO/IEC/IEEE 15288 verification against validation): \"Sure. Let's do it.\" Holes in code make what is not derived yet a count a check enforces; one module per process keeps one file at the level that owns records.",
+  "status": "in-force",
+  "related": [
+    "EE-336",
+    "EE-335",
+    "EE-165"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "packages/naive/src/checks/check-pcf-elements.ts",
+      "root": "repo",
+      "expect": "exists"
+    },
+    {
+      "kind": "path",
+      "target": "packages/naive/src/functions/metamodel/pcf-elements.ts",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ]
+}
