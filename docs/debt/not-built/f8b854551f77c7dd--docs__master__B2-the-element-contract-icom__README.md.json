@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/B2-the-element-contract-icom/README.md",
+  "anchor": "f8b854551f77c7dd",
+  "owner": "F-master",
+  "text": "| 1 | open | B2 does not say how a change to an ICOM reaches what depends on it: whether it reruns the level 2 fit check and every child's refinement check, and what a live run that reads a removed arrow does. The fix is not built: it follows rule R5 of the gap triage of 2026-12-15 (everything versioned is pinned, and changes migrate), written by its own pull request. |"
+}

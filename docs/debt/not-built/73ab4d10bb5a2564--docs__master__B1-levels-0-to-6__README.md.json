@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/B1-levels-0-to-6/README.md",
+  "anchor": "73ab4d10bb5a2564",
+  "owner": "F-master",
+  "text": "| 1 | open | [B15](../B15-programs/README.md) 8.1 pins a run to its program version, but B1 does not say whether an amendment to the level 1 contract (or a recomputed level 2 contract) is part of that version, or what a live run does when the amended contract drops an arrow it imports. The fix is not built: it follows rule R5 of the gap triage of 2026-12-15 (everything versioned is pinned, and changes migrate), written by its own pull request. |"
+}

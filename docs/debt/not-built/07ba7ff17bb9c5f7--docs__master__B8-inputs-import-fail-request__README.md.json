@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/B8-inputs-import-fail-request/README.md",
+  "anchor": "07ba7ff17bb9c5f7",
+  "owner": "F-master",
+  "text": "| 1 | open | An open request is addressed to the owner the door resolved when it was raised; nothing says it is resolved again when T8 moves the owner, or closed when the importer's contract no longer declares the input. The fix is not built: it follows rule R4 of the gap triage of 2026-12-15 (owner change is a migration act), written by its own pull request. |"
+}

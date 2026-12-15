@@ -153,3 +153,7 @@ Today the PCF is data (`packages/naive/src/functions/pcf.json`). There are 400 w
 ## B12: points for Torian
 
 1. Identity acts (adding a passkey, changing the recovery person, starting or cancelling a recovery) always need a fresh passkey assertion with user verification. Decided 2026-12-15 21:10Z (EE-342, [B12](../B12-authority-and-threat-model/README.md) section 8).
+
+## D13: points for Torian
+
+1. The compute vendor for the runners, which must keep long-running processes: Fly.io, Render or Railway. Box databases are Neon in every option ([D13](../D13-hosted-platform/README.md)).
