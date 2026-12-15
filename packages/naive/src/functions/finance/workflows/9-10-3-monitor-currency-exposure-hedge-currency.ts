@@ -3,13 +3,13 @@
 //
 // scripts/workflow-module.ts wrote this module from that JSON. What has moved from prose into code since:
 // whether the business holds, bills or pays in more than one currency is a question its own records answer
-// (packages/naive/src/functions/finance/workflow-rules.ts), so that step to consider carries a test and no
+// (packages/naive/src/engine/element-code/finance.ts), so that step to consider carries a test and no
 // longer waits for an agent to read the sentence. Its code step carries no body: totalling the exposure needs the
 // invoices owed to the business, which no record type holds, and a money account's balance is in minor units while
 // the spend register is in major ones, so adding the two would be wrong. The agent still totals it.
 
 import { code, consider, generate, judge, person, workflow } from "../../../engine/workflow-module.ts";
-import { moreThanOneCurrency } from "../workflow-rules.ts";
+import { moreThanOneCurrency } from "../../../engine/element-code/finance.ts";
 
 export default workflow({
   id: "9-10-3-monitor-currency-exposure-hedge-currency",

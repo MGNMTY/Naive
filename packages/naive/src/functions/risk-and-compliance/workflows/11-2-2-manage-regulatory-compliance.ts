@@ -9,21 +9,8 @@
 // giving one to a step that writes would drop the write. The scorecard's three counts are arithmetic and wait on a
 // code step that can write through the router (not built). Testing a control means trying it, which is not a rule.
 
-import { Effect } from "effect";
-import { code, consider, generate, judge, person, workflow, type StepContext } from "../../../engine/workflow-module.ts";
-import { recordsUnder } from "../../../engine/workflow-facts.ts";
-import type { Obligation } from "../../../records/types/records.d.ts";
-
-/** A duty that is met by handing someone a report or a return. */
-const REPORTED = new Set(["report", "filing", "tax"]);
-
-/** A live obligation of the register requires a report or a return. */
-export const reportIsOwed = Effect.fn("reportIsOwed")(function* (ctx: StepContext) {
-  const all = (yield* recordsUnder<Obligation>(ctx.dir, "legal/obligations")).map((o) => o.record);
-  const owed = all.filter((o) => o.status === "upcoming" && REPORTED.has(o.kind));
-  if (!owed.length) return { holds: false, why: `none of the ${all.length} obligations in the register is an upcoming report, filing or return, so no rule obliges the business to report` };
-  return { holds: true, why: `${owed.length} upcoming obligation${owed.length === 1 ? "" : "s"} require a report or a return: ${owed.map((o) => `${o.id} (${o.kind}, due ${o.due_date})`).join(", ")}` };
-});
+import { code, consider, generate, judge, person, workflow } from "../../../engine/workflow-module.ts";
+import { reportIsOwed } from "../../../engine/element-code/risk-and-compliance.ts";
 
 export default workflow({
   id: "11-2-2-manage-regulatory-compliance",

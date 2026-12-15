@@ -25,8 +25,7 @@ of by reading the sentence: whether the business records more than one currency 
 lease registers hold (4), whether there is a board or anyone outside the venture to report to (2), and the phase
 and records the intake asks after (6). The remaining 116 keep their prose `when`, because it needs judgment or
 names something no record holds. The rules more than one workflow asks are in
-[`workflow-rules.ts`](./workflow-rules.ts), here rather than in `workflows/`, because every `.ts` file in `workflows/` must be a
-workflow module. [`workflows/finance-code-test.ts`](./workflows/finance-code-test.ts) runs every body and test on an
+[`engine/element-code/finance.ts`](../../engine/element-code/finance.ts), with every hand-written code step of the function, kept for the element programs. [`workflows/finance-code-test.ts`](./workflows/finance-code-test.ts) runs every body and test on an
 in-memory business and then on the coaching example venture.
 
 | Path | Holds |

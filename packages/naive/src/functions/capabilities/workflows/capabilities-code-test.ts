@@ -8,10 +8,11 @@
 import { Effect } from "effect";
 import { fileURLToPath } from "node:url";
 import { MemoryFs, NodeFs } from "../../../core/effect/fs.ts";
+import { moreThanOnePerson, processesWithChecks, staleProcess, threeOrMoreFunctions, threeOrMorePeople } from "../../../engine/element-code/capabilities.ts";
 import { ruledStep, type StepContext, type WorkflowModule } from "../../../engine/workflow-module.ts";
-import quality, { processesWithChecks } from "./13-3-4-implement-and-maintain-the-enterprise-quality.ts";
-import km, { threeOrMoreFunctions } from "./13-5-1-develop-km-strategy.ts";
-import change, { moreThanOnePerson, staleProcess, threeOrMorePeople } from "./13-4-1-plan-for-change.ts";
+import quality from "./13-3-4-implement-and-maintain-the-enterprise-quality.ts";
+import km from "./13-5-1-develop-km-strategy.ts";
+import change from "./13-4-1-plan-for-change.ts";
 
 let failed = 0;
 const expect = (name: string, ok: boolean, detail: unknown = ""): void => { console.log(`${ok ? "pass" : "FAIL"}  ${name}${ok ? "" : `  ${JSON.stringify(detail).slice(0, 900)}`}`); if (!ok) failed++; };

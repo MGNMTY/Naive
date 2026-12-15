@@ -8,55 +8,8 @@
 // no history of the stages it moved through, so "the dates it moved" is a gap in every business, not in this one.
 // Every other step reads the list and judges it, so each one keeps its engine.
 
-import { Effect } from "effect";
-import { closed, opportunities } from "../workflow-records.ts";
-import { code, generate, judge, workflow, type StepContext } from "../../../engine/workflow-module.ts";
-import type { Opportunity } from "../../../records/types/records.d.ts";
-
-/** The month an opportunity belongs to, by the day it was created. */
-const month = (o: Opportunity): string => o.created.slice(0, 7);
-
-/** One opportunity on one line: its stage, value, source and the dates the records actually hold. */
-const line = (o: Opportunity): string => {
-  const at = [`created ${o.created.slice(0, 10)}`];
-  if (o.first_response) at.push(`first answered ${o.first_response.slice(0, 10)}`);
-  if (o.expected_close) at.push(`expected to close ${o.expected_close}`);
-  const value = o.value ? `${o.value.amount} ${o.value.currency} ${o.value.cadence}` : "no value recorded";
-  return `${o.id} ${o.pipeline_stage}, ${value}, ${o.source ?? "no source"}${o.channel ? ` through ${o.channel}` : ""}, ${at.join(", ")}`;
-};
-
-/** Every month from `first` to `last` inclusive, as `YYYY-MM`. Pure. */
-const monthsFrom = (first: string, last: string): string[] => {
-  const out: string[] = [];
-  let [year, m] = first.split("-").map(Number);
-  for (let key = first; key <= last; key = `${year}-${String(m).padStart(2, "0")}`) {
-    out.push(key);
-    if (m === 12) [year, m] = [year + 1, 1];
-    else m += 1;
-  }
-  return out;
-};
-
-/** Every closed and open opportunity, the months the records cover, and the gaps in them. */
-export const orderInformation = Effect.fn("orderInformation")(function* (ctx: StepContext) {
-  const all = yield* opportunities(ctx.dir);
-  if (!all.length) return { ok: false, why: "the business holds no opportunity, so there is no order history to forecast from" };
-  const done = all.filter(closed);
-  const months = [...new Set(all.map(month))].toSorted();
-  const first = months[0] ?? "";
-  const last = months.at(-1) ?? "";
-  const empty = monthsFrom(first, last).filter((key) => !months.includes(key));
-  const valueless = all.filter((o) => !o.value);
-  const gaps = [
-    "an opportunity keeps no history of the stages it moved through, so the only dates are created, first answered and expected to close",
-    ...(empty.length ? [`${empty.length} month${empty.length === 1 ? "" : "s"} between ${first} and ${last} produced no opportunity: ${empty.join(", ")}`] : []),
-    ...(valueless.length ? [`${valueless.length} opportunit${valueless.length === 1 ? "y records" : "ies record"} no value`] : []),
-  ];
-  return {
-    ok: true,
-    why: `${all.length} opportunities, ${done.length} closed and ${all.length - done.length} open, over ${months.length} month${months.length === 1 ? "" : "s"} from ${first} to ${last}: ${all.map(line).join("; ")}. Gaps: ${gaps.join("; ")}`,
-  };
-});
+import { code, generate, judge, workflow } from "../../../engine/workflow-module.ts";
+import { orderInformation } from "../../../engine/element-code/marketing-and-sales.ts";
 
 export default workflow({
   id: "3-4-1-develop-sales-forecast",

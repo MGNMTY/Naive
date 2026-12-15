@@ -3,29 +3,11 @@
 //
 // scripts/workflow-module.ts wrote this module from that JSON. What has moved from prose into code since: how many
 // lines the venture runs, and whether it has an idea graph at all, are rules over its records.
+//
+// Its code steps live in packages/naive/src/engine/element-code/strategy.ts.
 
-import { Effect } from "effect";
-import { consider, generate, judge, person, workflow, type StepContext } from "../../../engine/workflow-module.ts";
-import { ideaGraphOf, linesOf } from "../facts.ts";
-
-/** The venture runs more than one product or nested venture, so shared services have something to share. */
-export const runsSeveralLines = Effect.fn("runsSeveralLines")(function* (ctx: StepContext) {
-  const lines = yield* linesOf(ctx.dir);
-  if (lines.length > 1) return { holds: true, why: `the venture runs ${lines.length} lines: ${lines.join(", ")}` };
-  return { holds: false, why: `the venture runs ${lines.length} line${lines.length === 1 ? "" : "s"}, so nothing is shared between lines yet` };
-});
-
-/**
- * The venture has an idea graph with ideas in it. Whether an idea has been routed is worked out by
- * `purpose/ideas/routes` and is held in no record, so the test only settles the step for a venture whose graph is
- * missing or empty; a venture with ideas is left to the agent, which reads the routes.
- */
-export const hasIdeas = Effect.fn("hasIdeas")(function* (ctx: StepContext) {
-  const graph = yield* ideaGraphOf(ctx.dir);
-  const nodes = graph?.nodes ?? [];
-  if (nodes.length) return { holds: true, why: `the idea graph holds ${nodes.length} ideas, and which of them are routed is read with naive purpose/ideas/routes` };
-  return { holds: false, why: graph ? "the idea graph holds no ideas" : "the venture has no idea graph" };
-});
+import { consider, generate, judge, person, workflow } from "../../../engine/workflow-module.ts";
+import { hasIdeas, runsSeveralLines } from "../../../engine/element-code/strategy.ts";
 
 export default workflow({
   id: "1-2-3-set-develop-long-term-enterprise-strategy",

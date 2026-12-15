@@ -9,7 +9,7 @@
 // record type holds (stock on hand, in transit, freight, duty and storage), so the rule would have nothing to read.
 
 import { code, consider, generate, judge, person, workflow } from "../../../engine/workflow-module.ts";
-import { usesThirdPartyLogistics } from "../workflow-rules.ts";
+import { usesThirdPartyLogistics } from "../../../engine/element-code/supply-chain.ts";
 
 export default workflow({
   id: "4-1-5-plan-distribution-requirements",

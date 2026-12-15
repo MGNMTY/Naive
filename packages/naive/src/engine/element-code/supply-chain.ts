@@ -1,16 +1,21 @@
-// The rules the supply-chain function's workflow modules share (packages/naive/src/engine/workflow-module.ts).
-// A workflow module imports from here so one reading of a record type is written once: a `when` that two workflows
-// state in the same words is one rule, not two. Each exported `holds` rule is a `Test` the `consider` builder takes.
-// Nothing here writes: a rule reads the business and answers.
-//
-// It sits beside the workflows rather than in them, because scripts/workflow-json.ts takes every .ts file under
-// workflows/ for a workflow module and asks it for a definition.
+// The hand-written code steps of the supply-chain function's old workflows, kept for the element programs (plan row
+// B4). Each was a body or a test of a step in a workflow module under
+// packages/naive/src/functions/supply-chain/workflows/, and those modules import it from here, so their behaviour is
+// unchanged. No element calls these yet. CODE_STEPS at the end names the element and the old step each one served.
 
 import { Effect } from "effect";
 import { readJson, VentureFs } from "../../core/effect/fs.ts";
 import { ventureFile } from "../../core/venture-paths.ts";
-import type { StepContext } from "../../engine/workflow-module.ts";
 import type { FixedAsset, Supplier } from "../../records/types/records.d.ts";
+import type { StepContext } from "../workflow-module.ts";
+import type { CodeStep } from "./types.ts";
+
+// From functions/supply-chain/workflow-rules.ts, which the workflow modules shared.
+//
+// The rules the supply-chain function's workflow modules share (packages/naive/src/engine/workflow-module.ts). A
+// workflow module imports from here so one reading of a record type is written once: a `when` that two workflows
+// state in the same words is one rule, not two. Each exported `holds` rule is a `Test` the `consider` builder takes.
+// Nothing here writes: a rule reads the business and answers.
 
 /** Every JSON record in one logical folder of the business, each with its file name. Unreadable files are left out. */
 export const recordsIn = Effect.fnUntraced(function* <T>(dir: string, folder: string) {
@@ -69,3 +74,13 @@ export const buildEquipmentFailed = Effect.fn("buildEquipmentFailed")(function* 
   if (!found.length) return { holds: false, why: "no production or lab asset in the register is in repair, so no equipment or tooling a build depends on has failed on record" };
   return { holds: true, why: `the asset register marks ${found.length} item${found.length === 1 ? "" : "s"} in repair: ${found.map((a) => a.id).join(", ")}` };
 });
+
+/** Each place an old workflow step used a body or a test above: the element it serves, and the step it came from. */
+export const CODE_STEPS: readonly CodeStep[] = [
+  { element: "4.1.5.6", from: "supply-chain/4-1-5-plan-distribution-requirements", step: "manage-collaborative-replenishment-planning", kind: "test", run: usesThirdPartyLogistics },
+  { element: "4.3.1.5", from: "supply-chain/4-3-1-schedule-production", step: "plan-for-preventive-maintenance", kind: "test", run: holdsBuildEquipment },
+  { element: "4.3.1.6", from: "supply-chain/4-3-1-schedule-production", step: "request-unplanned-maintenance", kind: "test", run: buildEquipmentFailed },
+  { element: "4.3.1", from: "supply-chain/4-3-1-schedule-production", step: "request-unplanned-maintenance-check-citations", kind: "test", run: buildEquipmentFailed },
+  { element: "4.3.2.3", from: "supply-chain/4-3-2-produce-assemble-product", step: "report-maintenance-issues", kind: "test", run: holdsBuildEquipment },
+  { element: "4.4.3.6", from: "supply-chain/4-4-3-operate-warehousing", step: "track-third-party-logistics-storage-and-shipping-performance", kind: "test", run: usesThirdPartyLogistics },
+];

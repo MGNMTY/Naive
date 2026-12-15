@@ -5,16 +5,8 @@
 // the venture is a rule, read from the cap table and the investor records, so `check-holders` is a body that stops
 // the run when nobody but the founders holds. The steps after it write records, so they keep their engine.
 
-import { Effect } from "effect";
-import { code, generate, person, workflow, type StepContext } from "../../../engine/workflow-module.ts";
-import { holdersBesidesFounders } from "../holders.ts";
-
-/** Somebody outside the founders holds the venture, so there is an investor to write the month's update to. */
-export const checkHolders = Effect.fn("checkHolders")(function* (ctx: StepContext) {
-  const held = yield* holdersBesidesFounders(ctx.dir);
-  if (held.length) return { ok: true, why: `${held.length} hold${held.length === 1 ? "s" : ""} the venture besides its founders: ${held.join("; ")}` };
-  return { ok: false, why: "nobody holds equity, a SAFE or a note in the venture besides its founders, by the ownership record or the investor records, so there is no investor update to draft" };
-});
+import { code, generate, person, workflow } from "../../../engine/workflow-module.ts";
+import { checkHolders } from "../../../engine/element-code/external-relationships.ts";
 
 export default workflow({
   id: "monthly-investor-update",

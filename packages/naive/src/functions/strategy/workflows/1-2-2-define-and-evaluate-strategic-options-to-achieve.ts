@@ -3,21 +3,11 @@
 //
 // scripts/workflow-module.ts wrote this module from that JSON. What has moved from prose into code since: whether
 // the venture has an idea graph with ideas in it is a rule over that record.
+//
+// Its code steps live in packages/naive/src/engine/element-code/strategy.ts.
 
-import { Effect } from "effect";
-import { consider, generate, judge, workflow, type StepContext } from "../../../engine/workflow-module.ts";
-import { ideaGraphOf } from "../facts.ts";
-
-/**
- * The venture has an idea graph with ideas in it. Which ideas are routed is worked out by `purpose/ideas/routes`
- * and is held in no record, so the test only settles the step for a venture whose graph is missing or empty.
- */
-export const hasIdeas = Effect.fn("hasIdeas")(function* (ctx: StepContext) {
-  const graph = yield* ideaGraphOf(ctx.dir);
-  const nodes = graph?.nodes ?? [];
-  if (nodes.length) return { holds: true, why: `the idea graph holds ${nodes.length} ideas, and which of them are routed is read with naive purpose/ideas/routes` };
-  return { holds: false, why: graph ? "the idea graph holds no ideas" : "the venture has no idea graph" };
-});
+import { consider, generate, judge, workflow } from "../../../engine/workflow-module.ts";
+import { hasIdeas } from "../../../engine/element-code/strategy.ts";
 
 export default workflow({
   id: "1-2-2-define-and-evaluate-strategic-options-to-achieve",

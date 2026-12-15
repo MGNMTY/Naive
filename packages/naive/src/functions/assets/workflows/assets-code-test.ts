@@ -1,4 +1,4 @@
-// Tests the rule the assets workflow modules carry (../workflow-rules.ts): on the coaching example venture, which is
+// Tests the rule the assets workflow modules carry (engine/element-code/assets.ts): on the coaching example venture, which is
 // a real business folder, and on an in-memory business (MemoryFs) for the case the example does not hold. It also
 // holds the touched workflow's shipped JSON to its module, and asks `ruledStep` what the runner would do.
 //
@@ -9,9 +9,9 @@ import { fileURLToPath } from "node:url";
 import { Effect } from "effect";
 import { MemoryFs, NodeFs } from "../../../core/effect/fs.ts";
 import { definitionText, ruledStep, type StepContext } from "../../../engine/workflow-module.ts";
-import { needsServicing } from "../workflow-rules.ts";
 import maintenance from "./10-3-1-plan-asset-maintenance.ts";
 import monthly from "./monthly-asset-review.ts";
+import { needsServicing } from "../../../engine/element-code/assets.ts";
 
 let failed = 0;
 const expect = (name: string, ok: boolean, detail: unknown = ""): void => { console.log(`${ok ? "pass" : "FAIL"}  ${name}${ok ? "" : `  ${JSON.stringify(detail).slice(0, 900)}`}`); if (!ok) failed++; };

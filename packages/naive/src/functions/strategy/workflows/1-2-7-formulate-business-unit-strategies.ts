@@ -3,17 +3,11 @@
 //
 // scripts/workflow-module.ts wrote this module from that JSON. What has moved from prose into code since: how many
 // lines the venture runs is a rule over the product cards and the ventures nested under it.
+//
+// Its code steps live in packages/naive/src/engine/element-code/strategy.ts.
 
-import { Effect } from "effect";
-import { consider, generate, judge, person, workflow, type StepContext } from "../../../engine/workflow-module.ts";
-import { linesOf } from "../facts.ts";
-
-/** The venture runs more than one line: more than one product card, or a product and a nested venture. */
-export const moreThanOneLine = Effect.fn("moreThanOneLine")(function* (ctx: StepContext) {
-  const lines = yield* linesOf(ctx.dir);
-  if (lines.length > 1) return { holds: true, why: `the venture runs ${lines.length} lines: ${lines.join(", ")}` };
-  return { holds: false, why: lines.length ? `the venture runs one line, ${lines[0]}, so there is nothing to compare it with` : "the venture runs no product and holds no nested venture" };
-});
+import { consider, generate, judge, person, workflow } from "../../../engine/workflow-module.ts";
+import { moreThanOneLine } from "../../../engine/element-code/strategy.ts";
 
 export default workflow({
   id: "1-2-7-formulate-business-unit-strategies",

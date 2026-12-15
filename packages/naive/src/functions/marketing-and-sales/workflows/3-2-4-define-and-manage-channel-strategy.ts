@@ -7,17 +7,8 @@
 // runs through another company, and whether the venture sells through an outlet, a marketplace or an app store.
 // No step here is code.
 
-import { Effect } from "effect";
-import { opportunities } from "../workflow-records.ts";
-import { consider, generate, judge, person, workflow, type StepContext } from "../../../engine/workflow-module.ts";
-
-/** The venture reaches buyers through more than one channel, counted from the opportunities. */
-export const moreThanOneChannel = Effect.fn("moreThanOneChannel")(function* (ctx: StepContext) {
-  const named = (yield* opportunities(ctx.dir)).map((o) => (o.channel ?? "").trim()).filter((c) => c.length > 0);
-  const channels = [...new Set(named)].toSorted();
-  if (channels.length < 2) return { holds: false, why: channels.length ? `every opportunity that names a channel names the same one, ${channels[0]}` : "no opportunity names the channel it came through" };
-  return { holds: true, why: `buyers arrive through ${channels.length} channels: ${channels.join(", ")}` };
-});
+import { consider, generate, judge, person, workflow } from "../../../engine/workflow-module.ts";
+import { moreThanOneChannel } from "../../../engine/element-code/marketing-and-sales.ts";
 
 export default workflow({
   id: "3-2-4-define-and-manage-channel-strategy",

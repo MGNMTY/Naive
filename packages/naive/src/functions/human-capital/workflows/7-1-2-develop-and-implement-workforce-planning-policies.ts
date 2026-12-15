@@ -7,35 +7,8 @@
 // how Naive names a lead role. The plan is read from either place the route serves it. The code step keeps its
 // engine: see the README.
 
-import { Effect } from "effect";
-import { code, consider, generate, judge, person, workflow, type StepContext } from "../../../engine/workflow-module.ts";
-import { nonFounders, peopleOf, readRecord } from "../../../engine/workflow-facts.ts";
-import type { TeamPlan } from "../../../records/types/records.d.ts";
-
-/** Somebody besides the founders works on the venture, so there is somebody to develop. */
-export const someoneBesidesTheFounders = Effect.fn("someoneBesidesTheFounders")(function* (ctx: StepContext) {
-  const others = yield* nonFounders(ctx.dir);
-  if (others.length) return { holds: true, why: `${others.length} person${others.length === 1 ? "" : "s"} besides the founders: ${others.map((p) => `${p.id} (${p.role})`).join(", ")}` };
-  const people = yield* peopleOf(ctx.dir);
-  return { holds: false, why: `the venture records ${people.length} ${people.length === 1 ? "person" : "people"} and every one of them is a founder` };
-});
-
-/** Two or more people besides the founders, or a lead role in the team plan, so there is somebody to lead. */
-export const someoneToLead = Effect.fn("someoneToLead")(function* (ctx: StepContext) {
-  const others = yield* nonFounders(ctx.dir);
-  if (others.length >= 2) return { holds: true, why: `${others.length} people besides the founders: ${others.map((p) => p.id).join(", ")}` };
-  const plan = (yield* readRecord<TeamPlan>(ctx.dir, "people/team-plan.json")) ?? (yield* readRecord<TeamPlan>(ctx.dir, "operations/team-plan.json"));
-  const leads = (plan?.roles ?? []).filter((r) => r.id.endsWith("-lead"));
-  if (leads.length) return { holds: true, why: `the team plan holds ${leads.length} lead role${leads.length === 1 ? "" : "s"}: ${leads.map((r) => `${r.id} (${r.status})`).join(", ")}` };
-  return { holds: false, why: `${others.length} person${others.length === 1 ? "" : "s"} besides the founders and no lead role in the team plan` };
-});
-
-/** More than two people, so some of them may be doing similar work. */
-export const moreThanTwoPeople = Effect.fn("moreThanTwoPeople")(function* (ctx: StepContext) {
-  const people = yield* peopleOf(ctx.dir);
-  if (people.length > 2) return { holds: true, why: `the venture records ${people.length} people: ${people.map((p) => p.id).join(", ")}` };
-  return { holds: false, why: `the venture records ${people.length} ${people.length === 1 ? "person" : "people"}, so no two of them are a job family` };
-});
+import { code, consider, generate, judge, person, workflow } from "../../../engine/workflow-module.ts";
+import { designTalentDevelopmentProgram, moreThanTwoPeople, someoneToLead } from "../../../engine/element-code/human-capital.ts";
 
 export default workflow({
   id: "7-1-2-develop-and-implement-workforce-planning-policies",
@@ -55,7 +28,7 @@ export default workflow({
     consider(generate("develop-dei-plan", { do: "Draft how the venture will widen where it looks for people and keep selection to evidence of the work, with the specific channels it would add, and hand it to the founder, whose statement it is.", skill: "develop-and-manage-human-resources-hr-planning", activity: "7.1.2.5", raises: ["public-commitment"] }), { why: "A plan for how the venture looks for people is worth writing when it starts looking.", when: "The founder has approved an open person role." }),
     consider(generate("implement-dei-plan", { do: "Apply the plan the founder adopted to each open search and record, in counts only, where the role was posted, how many applied from each channel and how many advanced at each step, with nothing inferred about any individual.", skill: "develop-and-manage-human-resources-hr-planning", activity: "7.1.2.6" }), { why: "Counts show whether widening the search actually widened it, and only a run search produces them.", when: "A search is open and the founder has adopted the plan." }),
     generate("design-talent-acquisition-program", { do: "Write the venture's way of filling a role once, the brief, where to look, how candidates are screened, who talks to them, what the work sample is and how long each step takes, so the next search reuses it instead of inventing it.", skill: "develop-and-manage-human-resources-hr-planning", activity: "7.1.2.7" }),
-    consider(generate("design-talent-development-program", { do: "Write how someone already here gains what the next piece of work needs: which competencies the plan will demand, how each is practised on real work, and what the venture will pay for.", skill: "develop-and-manage-human-resources-hr-planning", activity: "7.1.2.8" }), { why: "Development matters once the venture has someone to develop.", when: "Someone other than the founders works on the venture." }, someoneBesidesTheFounders),
+    consider(generate("design-talent-development-program", { do: "Write how someone already here gains what the next piece of work needs: which competencies the plan will demand, how each is practised on real work, and what the venture will pay for.", skill: "develop-and-manage-human-resources-hr-planning", activity: "7.1.2.8" }), { why: "Development matters once the venture has someone to develop.", when: "Someone other than the founders works on the venture." }, designTalentDevelopmentProgram),
     consider(generate("develop-other-hr-programs", { do: "Draft any further people programme the founder names that the other steps do not cover, with its purpose, its cost and the obligation it creates, and say if an existing programme already covers it.", skill: "develop-and-manage-human-resources-hr-planning", activity: "7.1.2.9" }), { why: "A programme nobody asked for is work the venture will not use.", when: "The founder names a people programme the other steps do not cover." }),
     person("develop-hr-policies", { do: "Draft the few policies the venture actually needs now, each in one page: hours and availability, expenses, confidentiality and assignment of what people make, and acceptable use of the venture's accounts and models, and hand them to the founder, because a policy binds the venture.", skill: "develop-and-manage-human-resources-hr-planning", activity: "7.1.2.10", raises: ["legal-or-terms"] }),
     code("administer-hr-policies", { do: "Keep the adopted policies in one place with the date each was adopted and who it applies to, and flag every policy the venture's actual practice no longer matches, quoting both.", skill: "develop-and-manage-human-resources-hr-planning", activity: "7.1.2.11" }),

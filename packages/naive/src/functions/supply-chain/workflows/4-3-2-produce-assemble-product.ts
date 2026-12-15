@@ -8,7 +8,7 @@
 // and no record type holds either, so the rule would have nothing to read.
 
 import { code, consider, generate, judge, workflow } from "../../../engine/workflow-module.ts";
-import { holdsBuildEquipment } from "../workflow-rules.ts";
+import { holdsBuildEquipment } from "../../../engine/element-code/supply-chain.ts";
 
 export default workflow({
   id: "4-3-2-produce-assemble-product",

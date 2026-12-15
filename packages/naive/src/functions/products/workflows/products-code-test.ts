@@ -9,10 +9,8 @@
 import { Effect } from "effect";
 import { MemoryFs, NodeFs } from "../../../core/effect/fs.ts";
 import { ruledStep, type StepContext } from "../../../engine/workflow-module.ts";
-import { aProductInUse } from "../workflow-rules.ts";
-import weeklyProductReview, { checkTouchpoints } from "./weekly-product-review.ts";
-import { moreThanOneOffering } from "./2-2-3-define-product-service-development-requirements.ts";
-import { validationOrAProductInUse } from "./intake.ts";
+import { aProductInUse, checkTouchpoints, moreThanOneOffering, validationOrAProductInUse } from "../../../engine/element-code/products.ts";
+import weeklyProductReview from "./weekly-product-review.ts";
 
 let failed = 0;
 const expect = (name: string, ok: boolean, detail: unknown = ""): void => { console.log(`${ok ? "pass" : "FAIL"}  ${name}${ok ? "" : `  ${JSON.stringify(detail).slice(0, 900)}`}`); if (!ok) failed++; };
