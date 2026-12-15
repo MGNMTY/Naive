@@ -15,7 +15,6 @@ export const e9_9_2: Element = {
   trigger: hole("not derived yet"),
   conditions: hole("not derived yet"),
   purpose: hole("not derived yet"),
-  needs: hole("not derived yet"),
   arrows: proposed([{"to":"9.3.4","kind":"input"},{"to":"10.4.9","kind":"input"},{"to":"9.3.2","kind":"input"},{"to":"13.8.6","kind":"input"},{"to":"13.7.3","kind":"input"},{"to":"13.8.10","kind":"input"}], PAIRWISE_ARROWS, 0.95),
 };
 
@@ -31,7 +30,6 @@ export const e9_9_2_1: Element = {
   trigger: hole("not derived yet"),
   conditions: hole("not derived yet"),
   purpose: hole("not derived yet"),
-  needs: hole("not derived yet"),
   arrows: hole("not derived yet"),
 };
 
@@ -47,7 +45,6 @@ export const e9_9_2_2: Element = {
   trigger: hole("not derived yet"),
   conditions: hole("not derived yet"),
   purpose: proposed("show the tax paid", DEFINITION_CUE, 0.97, ["grounded"]),
-  needs: hole("not derived yet"),
   arrows: hole("not derived yet"),
 };
 
@@ -63,7 +60,6 @@ export const e9_9_2_3: Element = {
   trigger: hole("not derived yet"),
   conditions: hole("not derived yet"),
   purpose: hole("not derived yet"),
-  needs: hole("not derived yet"),
   arrows: hole("not derived yet"),
 };
 
@@ -79,7 +75,6 @@ export const e9_9_2_4: Element = {
   trigger: hole("not derived yet"),
   conditions: hole("not derived yet"),
   purpose: hole("not derived yet"),
-  needs: hole("not derived yet"),
   arrows: hole("not derived yet"),
 };
 
@@ -95,7 +90,6 @@ export const e9_9_2_5: Element = {
   trigger: hole("not derived yet"),
   conditions: hole("not derived yet"),
   purpose: proposed("taxation", DEFINITION_CUE, 0.95, ["grounded"]),
-  needs: hole("not derived yet"),
   arrows: hole("not derived yet"),
 };
 
@@ -111,7 +105,6 @@ export const e9_9_2_6: Element = {
   trigger: hole("not derived yet"),
   conditions: hole("not derived yet"),
   purpose: hole("not derived yet"),
-  needs: hole("not derived yet"),
   arrows: hole("not derived yet"),
 };
 
@@ -127,6 +120,5 @@ export const e9_9_2_7: Element = {
   trigger: hole("not derived yet"),
   conditions: hole("not derived yet"),
   purpose: hole("not derived yet"),
-  needs: hole("not derived yet"),
   arrows: hole("not derived yet"),
 };

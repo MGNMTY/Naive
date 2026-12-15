@@ -15,6 +15,5 @@ export const e8_3: Element = {
   trigger: hole("not derived yet"),
   conditions: hole("not derived yet"),
   purpose: proposed("to rapidly adapt and respond to any internal or external opportunity , demand , disruption , or threat to IT and cybersecurity", DEFINITION_CUE, 0.97),
-  needs: hole("not derived yet"),
   arrows: hole("not derived yet"),
 };

@@ -15,7 +15,6 @@ export const e8_4_2: Element = {
   trigger: hole("not derived yet"),
   conditions: hole("not derived yet"),
   purpose: proposed("to manage the organization 's information and content", DEFINITION_CUE, 0.91),
-  needs: hole("not derived yet"),
   arrows: proposed([{"to":"13.8.4","kind":"control"}], PAIRWISE_ARROWS, 0.97),
 };
 
@@ -24,14 +23,13 @@ export const e8_4_2_1: Element = {
   apqc: { pcf_id: 20771, name: "Determine enterprise business information requirements", definition: "Determining strategies to manage the enterprise wide flow of business information and content. Outline the required architecture for information resources." },
   verb: { generic: proposed("create", JEV_GENERIC_VERB, 0.47), content: proposed("determine", NAME_PARSE, null, ["grounded"]) },
   outputs: hole("not derived yet"),
-  output_types: proposed(["decision"], VERB_CLASS, null),
+  output_types: proposed(["stored"], VERB_CLASS, null),
   inputs: hole("not derived yet"),
   controls: hole("not derived yet"),
   mechanism: hole("not derived yet"),
   trigger: hole("not derived yet"),
   conditions: hole("not derived yet"),
   purpose: proposed("to manage the enterprise wide flow of business information and content", DEFINITION_CUE, 0.96, ["grounded"]),
-  needs: hole("not derived yet"),
   arrows: hole("not derived yet"),
 };
 
@@ -47,7 +45,6 @@ export const e8_4_2_2: Element = {
   trigger: hole("not derived yet"),
   conditions: hole("not derived yet"),
   purpose: hole("not derived yet"),
-  needs: hole("not derived yet"),
   arrows: hole("not derived yet"),
 };
 
@@ -63,7 +60,6 @@ export const e8_4_2_3: Element = {
   trigger: hole("not derived yet"),
   conditions: hole("not derived yet"),
   purpose: hole("not derived yet"),
-  needs: hole("not derived yet"),
   arrows: hole("not derived yet"),
 };
 
@@ -79,7 +75,6 @@ export const e8_4_2_4: Element = {
   trigger: hole("not derived yet"),
   conditions: hole("not derived yet"),
   purpose: proposed("ensure fitness of data elements", DEFINITION_CUE, 0.97, ["grounded"]),
-  needs: hole("not derived yet"),
   arrows: hole("not derived yet"),
 };
 
@@ -95,6 +90,5 @@ export const e8_4_2_5: Element = {
   trigger: hole("not derived yet"),
   conditions: hole("not derived yet"),
   purpose: proposed("to maintain enterprise data and information architecture", DEFINITION_CUE, 0.88, ["grounded"]),
-  needs: hole("not derived yet"),
   arrows: hole("not derived yet"),
 };

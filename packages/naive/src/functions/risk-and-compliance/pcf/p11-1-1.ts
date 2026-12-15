@@ -15,7 +15,6 @@ export const e11_1_1: Element = {
   trigger: hole("not derived yet"),
   conditions: hole("not derived yet"),
   purpose: hole("not derived yet"),
-  needs: hole("not derived yet"),
   arrows: proposed([{"to":"2.1.2","kind":"control"},{"to":"5.4.2","kind":"control"},{"to":"8.6.1","kind":"control"},{"to":"8.7.6","kind":"control"},{"to":"9.2.1","kind":"control"},{"to":"9.7.4","kind":"control"},{"to":"9.7.5","kind":"control"},{"to":"9.7.6","kind":"control"},{"to":"10.4.8","kind":"control"},{"to":"10.4.11","kind":"control"},{"to":"1.3.2","kind":"control"},{"to":"1.3.5","kind":"control"},{"to":"2.1.1","kind":"control"},{"to":"2.1.4","kind":"control"},{"to":"2.3.1","kind":"control"}], PAIRWISE_ARROWS, 0.99),
 };
 
@@ -24,14 +23,13 @@ export const e11_1_1_1: Element = {
   apqc: { pcf_id: 16440, name: "Determine risk tolerance for organization", definition: "Recognizing the organization's tolerance for risk, given risk-return trade-offs for one or more anticipated and predictable consequences." },
   verb: { generic: proposed("decide", JEV_GENERIC_VERB, 0.97, ["stable"]), content: proposed("determine", NAME_PARSE, null, ["grounded"]) },
   outputs: hole("not derived yet"),
-  output_types: proposed(["decision"], VERB_CLASS, null),
+  output_types: proposed(["stored"], VERB_CLASS, null),
   inputs: hole("not derived yet"),
   controls: hole("not derived yet"),
   mechanism: hole("not derived yet"),
   trigger: hole("not derived yet"),
   conditions: hole("not derived yet"),
   purpose: hole("not derived yet"),
-  needs: hole("not derived yet"),
   arrows: hole("not derived yet"),
 };
 
@@ -47,7 +45,6 @@ export const e11_1_1_2: Element = {
   trigger: hole("not derived yet"),
   conditions: hole("not derived yet"),
   purpose: hole("not derived yet"),
-  needs: hole("not derived yet"),
   arrows: hole("not derived yet"),
 };
 
@@ -63,7 +60,6 @@ export const e11_1_1_3: Element = {
   trigger: hole("not derived yet"),
   conditions: hole("not derived yet"),
   purpose: hole("not derived yet"),
-  needs: hole("not derived yet"),
   arrows: hole("not derived yet"),
 };
 
@@ -79,7 +75,6 @@ export const e11_1_1_4: Element = {
   trigger: hole("not derived yet"),
   conditions: hole("not derived yet"),
   purpose: hole("not derived yet"),
-  needs: hole("not derived yet"),
   arrows: hole("not derived yet"),
 };
 
@@ -95,6 +90,5 @@ export const e11_1_1_5: Element = {
   trigger: hole("not derived yet"),
   conditions: hole("not derived yet"),
   purpose: hole("not derived yet"),
-  needs: hole("not derived yet"),
   arrows: hole("not derived yet"),
 };

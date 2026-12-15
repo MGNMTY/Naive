@@ -8,14 +8,13 @@ export const e1_3_3: Element = {
   apqc: { pcf_id: 10059, name: "Select strategic initiatives", definition: "Selecting relevant projects of strategic significance that create opportunities for the organization to realize its long-term objectives, on the basis of their suitability to the organization's constraints and reality. Select from the process Evaluate strategic initiatives [10058], based on their applicability and feasibility for the organization. Enlist senior management, especially strategy personnel." },
   verb: { generic: proposed("decide", JEV_GENERIC_VERB, 0.97, ["stable"]), content: proposed("select", NAME_PARSE, null, ["grounded"]) },
   outputs: hole("not derived yet"),
-  output_types: proposed(["decision"], VERB_CLASS, null),
+  output_types: proposed(["stored"], VERB_CLASS, null),
   inputs: hole("not derived yet"),
   controls: hole("not derived yet"),
   mechanism: hole("not derived yet"),
   trigger: hole("not derived yet"),
   conditions: hole("not derived yet"),
   purpose: proposed("for the organization to realize its long - term objectives", DEFINITION_CUE, 0.99),
-  needs: hole("not derived yet"),
   arrows: hole("not derived yet"),
 };
 
@@ -24,14 +23,13 @@ export const e1_3_3_1: Element = {
   apqc: { pcf_id: 19980, name: "Prioritize strategic initiatives", definition: "Listing the most effective procedures in the order of most important to the least. Create measures or filter for determining which of many \"strategic initiatives\" is most important to the least important." },
   verb: { generic: proposed("decide", JEV_GENERIC_VERB, 0.99, ["stable"]), content: proposed("prioritize", NAME_PARSE, null, ["grounded"]) },
   outputs: hole("not derived yet"),
-  output_types: proposed(["decision"], VERB_CLASS, null),
+  output_types: proposed(["stored"], VERB_CLASS, null),
   inputs: hole("not derived yet"),
   controls: hole("not derived yet"),
   mechanism: hole("not derived yet"),
   trigger: hole("not derived yet"),
   conditions: hole("not derived yet"),
   purpose: hole("not derived yet"),
-  needs: hole("not derived yet"),
   arrows: hole("not derived yet"),
 };
 
@@ -47,6 +45,5 @@ export const e1_3_3_2: Element = {
   trigger: hole("not derived yet"),
   conditions: hole("not derived yet"),
   purpose: hole("not derived yet"),
-  needs: hole("not derived yet"),
   arrows: hole("not derived yet"),
 };

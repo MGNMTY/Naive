@@ -15,7 +15,6 @@ export const e1_1_3: Element = {
   trigger: hole("not derived yet"),
   conditions: hole("not derived yet"),
   purpose: proposed("advance the advantageous", DEFINITION_CUE, 0.96, ["grounded"]),
-  needs: hole("not derived yet"),
   arrows: proposed([{"to":"1.1.5","kind":"input"},{"to":"1.2.2","kind":"input"},{"to":"1.2.3","kind":"input"},{"to":"1.2.5","kind":"input"},{"to":"1.2.6","kind":"input"},{"to":"1.2.7","kind":"input"},{"to":"1.3.3","kind":"input"},{"to":"7.1.1","kind":"input"},{"to":"1.3.1","kind":"input"},{"to":"3.3.8","kind":"input"},{"to":"5.2.2","kind":"input"},{"to":"8.2.4","kind":"input"},{"to":"11.4.1","kind":"input"},{"to":"13.4.1","kind":"input"},{"to":"13.5.1","kind":"input"}], PAIRWISE_ARROWS, 0.99),
 };
 
@@ -31,7 +30,6 @@ export const e1_1_3_1: Element = {
   trigger: hole("not derived yet"),
   conditions: hole("not derived yet"),
   purpose: hole("not derived yet"),
-  needs: hole("not derived yet"),
   arrows: hole("not derived yet"),
 };
 
@@ -47,7 +45,6 @@ export const e1_1_3_2: Element = {
   trigger: hole("not derived yet"),
   conditions: hole("not derived yet"),
   purpose: hole("not derived yet"),
-  needs: hole("not derived yet"),
   arrows: hole("not derived yet"),
 };
 
@@ -63,7 +60,6 @@ export const e1_1_3_3: Element = {
   trigger: hole("not derived yet"),
   conditions: hole("not derived yet"),
   purpose: hole("not derived yet"),
-  needs: hole("not derived yet"),
   arrows: hole("not derived yet"),
 };
 
@@ -79,7 +75,6 @@ export const e1_1_3_4: Element = {
   trigger: hole("not derived yet"),
   conditions: hole("not derived yet"),
   purpose: proposed("direct future associated processes", DEFINITION_CUE, 0.98, ["grounded"]),
-  needs: hole("not derived yet"),
   arrows: hole("not derived yet"),
 };
 
@@ -95,7 +90,6 @@ export const e1_1_3_5: Element = {
   trigger: hole("not derived yet"),
   conditions: hole("not derived yet"),
   purpose: hole("not derived yet"),
-  needs: hole("not derived yet"),
   arrows: hole("not derived yet"),
 };
 
@@ -111,6 +105,5 @@ export const e1_1_3_6: Element = {
   trigger: hole("not derived yet"),
   conditions: hole("not derived yet"),
   purpose: proposed("further develop these capabilities into distinct commercial value propositions", DEFINITION_CUE, 0.92, ["grounded"]),
-  needs: hole("not derived yet"),
   arrows: hole("not derived yet"),
 };

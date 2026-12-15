@@ -15,7 +15,6 @@ export const e13_6_1: Element = {
   trigger: hole("not derived yet"),
   conditions: hole("not derived yet"),
   purpose: hole("not derived yet"),
-  needs: hole("not derived yet"),
   arrows: proposed([{"to":"13.6.5","kind":"control"},{"to":"3.3.9","kind":"control"},{"to":"5.4.2","kind":"control"},{"to":"13.6.4","kind":"control"},{"to":"13.6.6","kind":"control"},{"to":"13.6.7","kind":"control"},{"to":"10.2.4","kind":"control"},{"to":"10.3.3","kind":"control"},{"to":"13.3.4","kind":"control"},{"to":"13.4.3","kind":"control"},{"to":"13.8.4","kind":"control"},{"to":"8.6.4","kind":"control"},{"to":"12.5.4","kind":"control"},{"to":"13.5.3","kind":"control"},{"to":"13.6.2","kind":"control"}], PAIRWISE_ARROWS, 0.97),
 };
 
@@ -31,7 +30,6 @@ export const e13_6_1_1: Element = {
   trigger: hole("not derived yet"),
   conditions: hole("not derived yet"),
   purpose: hole("not derived yet"),
-  needs: hole("not derived yet"),
   arrows: hole("not derived yet"),
 };
 
@@ -47,7 +45,6 @@ export const e13_6_1_2: Element = {
   trigger: hole("not derived yet"),
   conditions: hole("not derived yet"),
   purpose: proposed("ensure content is managed consistently", DEFINITION_CUE, 1, ["grounded"]),
-  needs: hole("not derived yet"),
   arrows: hole("not derived yet"),
 };
 
@@ -63,7 +60,6 @@ export const e13_6_1_3: Element = {
   trigger: hole("not derived yet"),
   conditions: hole("not derived yet"),
   purpose: proposed("support sustainable operations", DEFINITION_CUE, 1, ["grounded"]),
-  needs: hole("not derived yet"),
   arrows: hole("not derived yet"),
 };
 
@@ -79,7 +75,6 @@ export const e13_6_1_4: Element = {
   trigger: hole("not derived yet"),
   conditions: hole("not derived yet"),
   purpose: proposed("to effectively store , deliver , and facilitate access to enterprise content", DEFINITION_CUE, 1),
-  needs: hole("not derived yet"),
   arrows: hole("not derived yet"),
 };
 
@@ -95,7 +90,6 @@ export const e13_6_1_5: Element = {
   trigger: hole("not derived yet"),
   conditions: hole("not derived yet"),
   purpose: hole("not derived yet"),
-  needs: hole("not derived yet"),
   arrows: hole("not derived yet"),
 };
 
@@ -105,13 +99,12 @@ export const e13_6_1_6: Element = {
   verb: { generic: proposed("create", JEV_GENERIC_VERB, 0.99, ["stable"]), content: proposed("develop", NAME_PARSE, null, ["grounded"]) },
   outputs: hole("not derived yet"),
   output_types: proposed(["stored"], VERB_CLASS, null),
-  inputs: proposed(["feedback"], DEFINITION_CUE, 0.93, ["grounded"]),
+  inputs: proposed([{"record_type":"feedback","place":"inside"}], DEFINITION_CUE, 0.93, ["grounded"]),
   controls: hole("not derived yet"),
   mechanism: hole("not derived yet"),
   trigger: hole("not derived yet"),
   conditions: hole("not derived yet"),
   purpose: proposed("ensure consistent understanding", DEFINITION_CUE, 1, ["grounded"]),
-  needs: hole("not derived yet"),
   arrows: hole("not derived yet"),
 };
 
@@ -127,7 +120,6 @@ export const e13_6_1_7: Element = {
   trigger: hole("not derived yet"),
   conditions: hole("not derived yet"),
   purpose: proposed("to provide reliable insight into content quality , accessibility , utilization , and lifecycle compliance", DEFINITION_CUE, 0.99),
-  needs: hole("not derived yet"),
   arrows: hole("not derived yet"),
 };
 
@@ -143,6 +135,5 @@ export const e13_6_1_8: Element = {
   trigger: hole("not derived yet"),
   conditions: hole("not derived yet"),
   purpose: proposed("to understand search behavior", DEFINITION_CUE, 0.97, ["grounded"]),
-  needs: hole("not derived yet"),
   arrows: hole("not derived yet"),
 };

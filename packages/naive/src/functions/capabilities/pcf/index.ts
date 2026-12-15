@@ -1,7 +1,7 @@
 // Written by scripts/generate-pcf-elements.ts from APQC's PCF 8.0 (EE-337). Once written this file is source: fill its holes by pull request.
 // APQC's name and definition stay verbatim. APQC's attribution: packages/naive/src/functions/pcf-definitions/README.md.
-import { hole, proposed, type Element } from "../../metamodel/element.ts";
-import { JEV_GENERIC_VERB, NAME_PARSE, VERB_CLASS } from "../../metamodel/sources.ts";
+import type { Element } from "../../metamodel/element.ts";
+import { e13 } from "./p13-0.ts";
 import { e13_1 } from "./p13-1.ts";
 import { e13_1_1, e13_1_1_1, e13_1_1_2, e13_1_1_3, e13_1_1_4 } from "./p13-1-1.ts";
 import { e13_1_2, e13_1_2_1, e13_1_2_2 } from "./p13-1-2.ts";
@@ -58,22 +58,6 @@ import { e13_9_3, e13_9_3_1, e13_9_3_2, e13_9_3_3, e13_9_3_4, e13_9_3_5, e13_9_3
 import { e13_10 } from "./p13-10.ts";
 import { e13_10_1, e13_10_1_1, e13_10_1_1_1, e13_10_1_1_2, e13_10_1_1_3, e13_10_1_2, e13_10_1_3, e13_10_1_4, e13_10_1_5 } from "./p13-10-1.ts";
 import { e13_10_2, e13_10_2_1, e13_10_2_2, e13_10_2_3, e13_10_2_3_1, e13_10_2_3_2 } from "./p13-10-2.ts";
-
-export const e13: Element = {
-  id: "13.0", level: 1, parent: "0",
-  apqc: { pcf_id: 10013, name: "Develop and Manage Business Capabilities", definition: "Performing activities by an organization that are fundamental to the successful operation of the organization, even across functions in a business. Capabilities defined in the PCF include business process management; portfolio, program, and project management; quality management; change management; benchmarking; environmental health and safety management; and knowledge management." },
-  verb: { generic: proposed("manage", JEV_GENERIC_VERB, 0.78, ["stable"]), content: proposed("develop", NAME_PARSE, null, ["grounded"]) },
-  outputs: hole("not derived yet"),
-  output_types: proposed(["stored"], VERB_CLASS, null),
-  inputs: hole("not derived yet"),
-  controls: hole("not derived yet"),
-  mechanism: hole("not derived yet"),
-  trigger: hole("not derived yet"),
-  conditions: hole("not derived yet"),
-  purpose: hole("not derived yet"),
-  needs: hole("not derived yet"),
-  arrows: hole("not derived yet"),
-};
 
 /** Every element of this function, the function first, in hierarchy order. */
 export const elements: readonly Element[] = [

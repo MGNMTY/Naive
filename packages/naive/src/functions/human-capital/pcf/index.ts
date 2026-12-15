@@ -1,7 +1,7 @@
 // Written by scripts/generate-pcf-elements.ts from APQC's PCF 8.0 (EE-337). Once written this file is source: fill its holes by pull request.
 // APQC's name and definition stay verbatim. APQC's attribution: packages/naive/src/functions/pcf-definitions/README.md.
-import { hole, proposed, type Element } from "../../metamodel/element.ts";
-import { JEV_GENERIC_VERB, NAME_PARSE, VERB_CLASS } from "../../metamodel/sources.ts";
+import type { Element } from "../../metamodel/element.ts";
+import { e7 } from "./p7-0.ts";
 import { e7_1 } from "./p7-1.ts";
 import { e7_1_1, e7_1_1_1, e7_1_1_2, e7_1_1_3, e7_1_1_4, e7_1_1_5, e7_1_1_6, e7_1_1_7, e7_1_1_8, e7_1_1_9, e7_1_1_10 } from "./p7-1-1.ts";
 import { e7_1_2, e7_1_2_1, e7_1_2_1_1, e7_1_2_1_2, e7_1_2_1_3, e7_1_2_1_4, e7_1_2_1_5, e7_1_2_2, e7_1_2_2_1, e7_1_2_2_2, e7_1_2_2_3, e7_1_2_3, e7_1_2_4, e7_1_2_5, e7_1_2_6, e7_1_2_7, e7_1_2_8, e7_1_2_9, e7_1_2_10, e7_1_2_11, e7_1_2_12, e7_1_2_13, e7_1_2_14, e7_1_2_15, e7_1_2_16 } from "./p7-1-2.ts";
@@ -48,22 +48,6 @@ import { e7_8 } from "./p7-8.ts";
 import { e7_8_1 } from "./p7-8-1.ts";
 import { e7_8_2 } from "./p7-8-2.ts";
 import { e7_8_3 } from "./p7-8-3.ts";
-
-export const e7: Element = {
-  id: "7.0", level: 1, parent: "0",
-  apqc: { pcf_id: 10007, name: "Develop and Manage Human Resources", definition: "Delivering processes traditionally defined as \"human resources\". Process groups include those related to developing and maintaining workforce strategy, recruiting employees, developing and counseling employees, managing employee relations, rewarding and retaining employees, redeploying and retiring employees, managing employee information, and managing employee communications." },
-  verb: { generic: proposed("manage", JEV_GENERIC_VERB, 0.91, ["stable"]), content: proposed("develop", NAME_PARSE, null, ["grounded"]) },
-  outputs: hole("not derived yet"),
-  output_types: proposed(["stored"], VERB_CLASS, null),
-  inputs: hole("not derived yet"),
-  controls: hole("not derived yet"),
-  mechanism: hole("not derived yet"),
-  trigger: hole("not derived yet"),
-  conditions: hole("not derived yet"),
-  purpose: hole("not derived yet"),
-  needs: hole("not derived yet"),
-  arrows: hole("not derived yet"),
-};
 
 /** Every element of this function, the function first, in hierarchy order. */
 export const elements: readonly Element[] = [

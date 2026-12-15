@@ -15,6 +15,5 @@ export const e3_4_5: Element = {
   trigger: hole("not derived yet"),
   conditions: hole("not derived yet"),
   purpose: proposed("to identify metrics gauging aspects related to customer management", DEFINITION_CUE, 0.78, ["grounded"]),
-  needs: hole("not derived yet"),
   arrows: hole("not derived yet"),
 };

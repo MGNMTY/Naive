@@ -1,7 +1,7 @@
 // Written by scripts/generate-pcf-elements.ts from APQC's PCF 8.0 (EE-337). Once written this file is source: fill its holes by pull request.
 // APQC's name and definition stay verbatim. APQC's attribution: packages/naive/src/functions/pcf-definitions/README.md.
-import { hole, proposed, type Element } from "../../metamodel/element.ts";
-import { JEV_GENERIC_VERB, NAME_PARSE, VERB_CLASS } from "../../metamodel/sources.ts";
+import type { Element } from "../../metamodel/element.ts";
+import { e9 } from "./p9-0.ts";
 import { e9_1 } from "./p9-1.ts";
 import { e9_1_1 } from "./p9-1-1.ts";
 import { e9_1_2, e9_1_2_1, e9_1_2_2, e9_1_2_3, e9_1_2_4, e9_1_2_5 } from "./p9-1-2.ts";
@@ -60,22 +60,6 @@ import { e9_11_7 } from "./p9-11-7.ts";
 import { e9_11_8 } from "./p9-11-8.ts";
 import { e9_11_9 } from "./p9-11-9.ts";
 import { e9_11_10 } from "./p9-11-10.ts";
-
-export const e9: Element = {
-  id: "9.0", level: 1, parent: "0",
-  apqc: { pcf_id: 17058, name: "Manage Financial Resources", definition: "Overseeing key back-office processes for organizations. This category includes process groups related to planning and management accounting, revenue accounting, general accounting and reporting, fixed-asset project accounting, payroll, accounts payable and expense reimbursements, treasury operations, internal controls, tax management, international funds/consolidation, and global trade services. Suggested KPIs" },
-  verb: { generic: proposed("manage", JEV_GENERIC_VERB, 1, ["stable"]), content: proposed("manage", NAME_PARSE, null, ["grounded"]) },
-  outputs: hole("not derived yet"),
-  output_types: proposed(["stored"], VERB_CLASS, null),
-  inputs: hole("not derived yet"),
-  controls: hole("not derived yet"),
-  mechanism: hole("not derived yet"),
-  trigger: hole("not derived yet"),
-  conditions: hole("not derived yet"),
-  purpose: hole("not derived yet"),
-  needs: hole("not derived yet"),
-  arrows: hole("not derived yet"),
-};
 
 /** Every element of this function, the function first, in hierarchy order. */
 export const elements: readonly Element[] = [

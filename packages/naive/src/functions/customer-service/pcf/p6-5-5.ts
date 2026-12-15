@@ -15,6 +15,5 @@ export const e6_5_5: Element = {
   trigger: hole("not derived yet"),
   conditions: hole("not derived yet"),
   purpose: proposed("to identify areas in which improvements can be made", DEFINITION_CUE, 1, ["grounded"]),
-  needs: hole("not derived yet"),
   arrows: proposed([{"to":"11.3.1","kind":"input"},{"to":"13.1.5","kind":"input"},{"to":"1.2.8","kind":"input"},{"to":"5.1.2","kind":"input"},{"to":"13.4.1","kind":"input"},{"to":"13.8.11","kind":"input"},{"to":"13.4.2","kind":"input"},{"to":"4.1.8","kind":"input"},{"to":"7.3.4","kind":"input"},{"to":"8.7.5","kind":"input"},{"to":"11.3.6","kind":"input"},{"to":"13.8.10","kind":"input"},{"to":"8.7.2","kind":"input"},{"to":"13.4.4","kind":"input"}], PAIRWISE_ARROWS, 0.95),
 };

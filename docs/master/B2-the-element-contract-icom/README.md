@@ -10,8 +10,8 @@ Up: [the master design](../README.md)
 | Platform (MDA, relative) | Independent of the Effect platform |
 | Stage (ISO/IEC/IEEE 15288) | design definition |
 | Verification method | none |
-| Evidence | none yet |
-| Encoded as schema | no |
+| Evidence | `packages/naive/src/functions/metamodel/element-test.ts` |
+| Encoded as schema | partly: inputs, outputs, controls and mechanism with a place in `functions/metamodel/element.ts`; the parsed definition is not encoded |
 | Implemented | no |
 | Sources | 17 3. From an APQC definition to ICOM; 17 5. Example: Finance 9.2 (shape only); 16 4. Operating against management and support; 1 5. Types (sketch) (moved from B4) |
 | Fold pass | folded 2026-12-15, verified by Torian 04:18Z |

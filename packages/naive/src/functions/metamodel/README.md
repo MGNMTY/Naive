@@ -9,13 +9,13 @@ Level 0 is the business, levels 1 to 5 are APQC's function, process group, proce
 APQC's name and definition stay verbatim in `apqc` as notes and never decide anything.
 Each slot is in one of the element anatomy's cell states (EE-302): absent (a hole, `{ _tag: "Hole", reason }`), proposed (the evidence suggests a value), declared (a value written by pull request, a choice its author makes and answers for), or verified (a declared value a structural proof holds).
 A proposal names its source and the model's probability, and carries grades code works out: `grounded` when every phrase is verbatim in APQC's words (for a verb, when it is in APQC's name), `stable` when the model gave the same answer with its options in both orders at p 0.7 or more. A grade is never verification: it says the evidence holds, not that the element needs the value. The check reruns every grade.
-Only a structural proof verifies: an output's record type exists, every input has a producer, the children's outputs cover the parent's, the output is part of the parent's. None of these proofs is built (not built), so no slot is verified yet.
+Two things verify. A structural proof does for levels 2 to 6: an output's record type exists, every input has a producer, the children's outputs cover the parent's, the output is part of the parent's. None of these proofs is built (not built). A person does for level 1: the function's contract is authored, so its ICOM slots are verified only by the method `person`. No slot is verified yet.
 
 ## Where things are
 
 | Path | Holds |
 |---|---|
-| [`element.ts`](./element.ts) | The `Element` schema, its parts (`Output`, `Need`, `Control`, `Trigger`, `Arrow`), `holes`, and the output-type rules `stepRule`, `familyRule` and `treeProblems` |
+| [`element.ts`](./element.ts) | The `Element` schema, its parts (`Output`, `Input`, `Mechanism`, `Control`, `Trigger`, `Arrow`), `holes`, the output-type rules `stepRule` and `familyRule`, the level 1 contract rules `personRule` and `contractRule`, and `treeProblems`, which runs them all |
 | [`element-test.ts`](./element-test.ts) | A passing and a failing case for each rule |
 | [`pcf-elements.ts`](./pcf-elements.ts) | Every element of levels 0 to 5: the business (`0`), then each function's list from its `pcf/` folder (EE-337) |
 | [`holes.json`](./holes.json) | Holes, and slots not verified (holes plus proposals), per function: a baseline that only shrinks |
@@ -24,10 +24,12 @@ Only a structural proof verifies: an output's record type exists, every input ha
 
 ## The rules
 
-- An output has one record type, one output type (stored, computed, compiled or decision) and one place (inside the box or outside it).
+- An output has one record type, one output type (stored, computed or compiled) and one place (inside the box or outside it). A decision is not an output type: it is a stored record its deciding element writes.
 - A step declares exactly one output type, and each of its outputs carries it.
 - Every level above the step declares a set. A parent grants its children their types: a child using an ungranted type fails. The parent's set is the union of its children's: a type no child produces is a phantom, a child's type the parent does not list is undeclared.
-- An element declares needs (record type, operation, origin, freshness), never a connector.
+- An input is a record type with a place, and an outside input may say how its bytes reach the box (original, relayed or stated). A mechanism is a role with a place. What the box reaches outside itself is an input or a mechanism with place `outside`. An element never names a connector.
+- The level 1 contract is authored. A level 1 slot among inputs, outputs, controls and mechanism is verified only by a person (`contract-by-person`).
+- Level 2 is computed and checked against level 1. Once a function's inputs and outputs are both verified, each process group's inputs and outputs are computed from its processes' settled values. An input that no process of the function produces must be among level 1's inputs, and every process output must be among level 1's outputs; anything else is `outside-contract`. The rule compares inputs and outputs only.
 
 ```mermaid
 flowchart TD
@@ -40,9 +42,9 @@ flowchart TD
 
 ## Naive's version of APQC's framework
 
-Each function folder holds `pcf/`: one module per process group (`p1-1.ts`) and one per process with its activities and tasks (`p1-1-1.ts`), each element a named export (`e1_1_1`), and `index.ts` with the function element and the list of them all.
+Each function folder holds `pcf/`: one module for the function element, the level 1 contract (`p1-0.ts`), one per process group (`p1-1.ts`) and one per process with its activities and tasks (`p1-1-1.ts`), each element a named export (`e1_1_1`), and `index.ts` with the list of them all. The index is rewritten on every run; the element modules are source.
 `node scripts/generate-pcf-elements.ts` wrote them from `pcf.json`, [`pcf-definitions/definitions.json`](../pcf-definitions/definitions.json) and `proposals.json`, each slot verified when its method holds, else proposed, else a hole; it writes only a module that is missing, so a module once written is source, and a function pass fills its holes by pull request.
-`node packages/naive/src/checks/check-pcf-elements.ts` holds one element per element of `pcf.json` and the business, APQC's words verbatim, the output-type rules, and the holes and unverified slots per function to `holes.json`; `--fix` lowers the baseline after a pass and never raises it.
+`node packages/naive/src/checks/check-pcf-elements.ts` holds one element per element of `pcf.json` and the business, APQC's words verbatim, the output-type rules, the level 1 contract rules, and the holes and unverified slots per function to `holes.json`; `--fix` lowers the baseline after a pass and never raises it.
 
 ## Run and test
 

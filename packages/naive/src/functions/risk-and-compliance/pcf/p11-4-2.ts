@@ -15,6 +15,5 @@ export const e11_4_2: Element = {
   trigger: hole("not derived yet"),
   conditions: hole("not derived yet"),
   purpose: proposed("ensure continuous business operations", DEFINITION_CUE, 1, ["grounded"]),
-  needs: hole("not derived yet"),
   arrows: proposed([{"to":"5.3.3","kind":"control"},{"to":"10.1.4","kind":"control"}], PAIRWISE_ARROWS, 0.95),
 };

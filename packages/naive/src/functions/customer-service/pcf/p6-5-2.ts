@@ -15,7 +15,6 @@ export const e6_5_2: Element = {
   trigger: hole("not derived yet"),
   conditions: hole("not derived yet"),
   purpose: proposed("to estimate the customers level of fulfillment with the process reconciling their complaints and towards the objective of ensuring customer retention", DEFINITION_CUE, 0.98, ["grounded"]),
-  needs: hole("not derived yet"),
   arrows: proposed([{"to":"1.2.8","kind":"input"},{"to":"3.3.5","kind":"input"},{"to":"3.3.6","kind":"input"},{"to":"13.1.5","kind":"input"},{"to":"13.8.6","kind":"input"},{"to":"1.3.1","kind":"input"},{"to":"3.1.1","kind":"input"},{"to":"5.1.2","kind":"input"},{"to":"13.1.4","kind":"input"},{"to":"13.4.1","kind":"input"},{"to":"13.4.4","kind":"input"},{"to":"13.7.3","kind":"input"},{"to":"2.2.2","kind":"input"},{"to":"2.2.3","kind":"input"},{"to":"11.3.1","kind":"input"}], PAIRWISE_ARROWS, 0.98),
 };
 
@@ -31,7 +30,6 @@ export const e6_5_2_1: Element = {
   trigger: hole("not derived yet"),
   conditions: hole("not derived yet"),
   purpose: hole("not derived yet"),
-  needs: hole("not derived yet"),
   arrows: hole("not derived yet"),
 };
 
@@ -47,7 +45,6 @@ export const e6_5_2_2: Element = {
   trigger: hole("not derived yet"),
   conditions: hole("not derived yet"),
   purpose: proposed("diagnose areas needing enhancement", DEFINITION_CUE, 0.88, ["grounded"]),
-  needs: hole("not derived yet"),
   arrows: hole("not derived yet"),
 };
 
@@ -63,6 +60,5 @@ export const e6_5_2_3: Element = {
   trigger: hole("not derived yet"),
   conditions: hole("not derived yet"),
   purpose: proposed("identify common issues", DEFINITION_CUE, 0.89, ["grounded"]),
-  needs: hole("not derived yet"),
   arrows: hole("not derived yet"),
 };

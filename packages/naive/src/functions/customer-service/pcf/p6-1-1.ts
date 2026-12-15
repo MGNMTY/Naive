@@ -15,6 +15,5 @@ export const e6_1_1: Element = {
   trigger: hole("not derived yet"),
   conditions: hole("not derived yet"),
   purpose: proposed("to provide customer service effectively across the enterprise", DEFINITION_CUE, 0.95, ["grounded"]),
-  needs: hole("not derived yet"),
   arrows: proposed([{"to":"5.3.3","kind":"control"},{"to":"5.4.2","kind":"control"},{"to":"6.2.2","kind":"control"},{"to":"3.5.2","kind":"control"},{"to":"5.4.3","kind":"control"},{"to":"6.2.3","kind":"control"},{"to":"5.3.4","kind":"control"},{"to":"6.3.2","kind":"control"},{"to":"3.5.6","kind":"control"},{"to":"8.1.6","kind":"control"},{"to":"8.7.8","kind":"control"}], PAIRWISE_ARROWS, 0.95),
 };

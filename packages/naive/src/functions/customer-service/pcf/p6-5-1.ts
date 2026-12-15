@@ -9,13 +9,12 @@ export const e6_5_1: Element = {
   verb: { generic: proposed("decide", JEV_GENERIC_VERB, 0.66), content: proposed("measure", NAME_PARSE, null, ["grounded"]) },
   outputs: hole("not derived yet"),
   output_types: proposed(["computed"], VERB_CLASS, null),
-  inputs: proposed(["customer feedback"], DEFINITION_CUE, 0.93, ["grounded"]),
+  inputs: proposed([{"record_type":"customer feedback","place":"inside"}], DEFINITION_CUE, 0.93, ["grounded"]),
   controls: hole("not derived yet"),
   mechanism: hole("not derived yet"),
   trigger: hole("not derived yet"),
   conditions: hole("not derived yet"),
   purpose: proposed("to explore new ideas and opportunities for enhanced customer requests / inquiries handling and resolution process", DEFINITION_CUE, 1),
-  needs: hole("not derived yet"),
   arrows: proposed([{"to":"1.2.8","kind":"input"},{"to":"13.1.5","kind":"input"},{"to":"3.3.5","kind":"input"},{"to":"5.1.2","kind":"input"},{"to":"8.7.2","kind":"input"},{"to":"13.4.1","kind":"input"},{"to":"13.4.4","kind":"input"},{"to":"1.3.1","kind":"input"},{"to":"13.1.4","kind":"input"},{"to":"13.8.6","kind":"input"},{"to":"13.8.10","kind":"input"},{"to":"13.8.11","kind":"input"},{"to":"1.2.7","kind":"input"},{"to":"1.3.7","kind":"input"},{"to":"3.1.1","kind":"input"}], PAIRWISE_ARROWS, 0.97),
 };
 
@@ -31,7 +30,6 @@ export const e6_5_1_1: Element = {
   trigger: hole("not derived yet"),
   conditions: hole("not derived yet"),
   purpose: hole("not derived yet"),
-  needs: hole("not derived yet"),
   arrows: hole("not derived yet"),
 };
 
@@ -47,7 +45,6 @@ export const e6_5_1_2: Element = {
   trigger: hole("not derived yet"),
   conditions: hole("not derived yet"),
   purpose: proposed("to identify areas in which improvements can be made", DEFINITION_CUE, 0.96, ["grounded"]),
-  needs: hole("not derived yet"),
   arrows: hole("not derived yet"),
 };
 
@@ -63,6 +60,5 @@ export const e6_5_1_3: Element = {
   trigger: hole("not derived yet"),
   conditions: hole("not derived yet"),
   purpose: hole("not derived yet"),
-  needs: hole("not derived yet"),
   arrows: hole("not derived yet"),
 };
