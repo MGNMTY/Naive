@@ -4,12 +4,12 @@ source: hybrid
 created: 2026-10-26T21:57:48Z
 ai-model: claude-opus-5.5
 tags: [everything-ecosystem, knowledge, tooling, tool-selection]
-description: "What to ask when someone wants help choosing knowledge-layer tools: the dimensions, example questions, and how common tools answer them. Used by packages/naive/src/functions/it/skills/tool-selection."
+description: "What to ask when someone wants help choosing knowledge-layer tools: the dimensions, example questions, and how common tools answer them."
 ---
 
 # Knowledge layer: choosing tools
 
-Opt-in. Use this only when someone asks for help choosing (see `packages/naive/src/functions/it/skills/tool-selection/SKILL.md`). The questions below are examples of each kind, not a script.
+Opt-in. Use this only when someone asks for help choosing. The questions below are examples of each kind, not a script.
 
 ## Dimensions that matter
 

@@ -9,11 +9,6 @@
       "name": "Design and prototype workflow",
       "ref": "packages/naive/src/functions/products/workflows/2-3-1-design-and-prototype-products-and-services.json",
       "note": "Build only the small thing that answers an open risk, test it in house and with people, and record each quality problem found."
-    },
-    {
-      "name": "Four risks review",
-      "ref": "packages/naive/src/functions/products/skills/four-risks-review/SKILL.md",
-      "note": "The prototype is judged on which of the four risks it closes, each line citing the session or record behind it."
     }
   ],
   "service_offered": "A tested product with a working delivery path, a warranty and a recall plan that sales and support can promise from.",
@@ -22,12 +17,6 @@
       "framework": "onet",
       "code": "15-1252.00",
       "name": "Software Developers"
-    }
-  ],
-  "skills": [
-    {
-      "id": "develop-products-and-services",
-      "fact": "The SKILL.md names process_group 2.3, which is the membership. This record holds that the skill covers the whole group and not one process."
     }
   ],
   "controls": [

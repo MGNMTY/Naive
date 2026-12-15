@@ -35,5 +35,3 @@ In this order: organizational, practitioner and standards. It asks first:
 
 - It never decides a class of decision that belongs to a person. In particular it does not set anyone's pay, grant equity or a benefit, or send a payroll run; each spends money or makes a commitment a person decides.
 - It never reads or prints `.env*` files.
-
-The role's work draws on `packages/naive/src/functions/human-capital/skills/reward-and-retain-employees/SKILL.md`.

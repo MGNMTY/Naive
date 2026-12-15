@@ -19,12 +19,6 @@
       "name": "First-Line Supervisors of Mechanics, Installers, and Repairers"
     }
   ],
-  "skills": [
-    {
-      "id": "maintain-assets",
-      "fact": "The SKILL.md names process_group 10.3, which is the membership. This record holds that the skill covers the whole group and not one process."
-    }
-  ],
   "controls": [
     {
       "id": "router",

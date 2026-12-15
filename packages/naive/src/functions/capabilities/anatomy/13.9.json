@@ -24,12 +24,6 @@
       "name": "Occupational Health and Safety Specialists"
     }
   ],
-  "skills": [
-    {
-      "id": "manage-environmental-health-and-safety-ehs",
-      "fact": "The SKILL.md names process_group 13.9, which is the membership. This record holds that the skill covers the whole group and not one process."
-    }
-  ],
   "controls": [
     {
       "id": "router",

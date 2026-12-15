@@ -9,11 +9,6 @@
       "name": "Report financial results",
       "ref": "packages/naive/src/functions/external-relationships/workflows/12-3-1-report-financial-results.json",
       "note": "The results are drafted as a board update from the finance records, and the founder approves and sends it."
-    },
-    {
-      "name": "Stakeholder update",
-      "ref": "packages/naive/src/functions/external-relationships/skills/stakeholder-update/SKILL.md",
-      "note": "The board register of the stakeholder update skill sets the tone and the order of the pack."
     }
   ],
   "service_offered": "A board pack the founder can send, with figures the board can trace and quote back later.",
@@ -22,12 +17,6 @@
       "framework": "onet",
       "code": "43-6011.00",
       "name": "Executive Secretaries and Executive Administrative Assistants"
-    }
-  ],
-  "skills": [
-    {
-      "id": "manage-relations-with-board-of-directors",
-      "fact": "The SKILL.md names process_group 12.3, which is the membership. This record holds that the skill covers the whole group and not one process."
     }
   ],
   "controls": [

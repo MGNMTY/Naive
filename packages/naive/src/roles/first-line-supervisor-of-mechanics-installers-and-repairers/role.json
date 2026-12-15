@@ -9,7 +9,7 @@
   "default_tier": "workhorse",
   "lint_suites": [],
   "verified_by": "finance-lead",
-  "skill": "packages/naive/src/functions/assets/skills/maintain-assets/SKILL.md",
+  "skill": "packages/naive/src/roles/first-line-supervisor-of-mechanics-installers-and-repairers/SKILL.md",
   "pcf": [
     {
       "id": "10.3",

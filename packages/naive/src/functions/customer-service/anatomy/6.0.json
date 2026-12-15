@@ -6,11 +6,6 @@
   "outcome": "Every customer contact is a case with a kind and a reason, its reply is drafted inside the policy's first response target, and the top contact reason has a proposal.",
   "practices": [
     {
-      "name": "Support triage",
-      "ref": "packages/naive/src/functions/customer-service/skills/support-triage/SKILL.md",
-      "note": "Each contact becomes a case with a kind and a reason, what must reach a person goes at once, and replies are drafted from what the venture has published."
-    },
-    {
       "name": "Weekly contact review",
       "ref": "packages/naive/src/functions/customer-service/workflows/weekly-contact-review.json",
       "note": "Contact reasons, response times and repeat contacts are counted from the cases each week."
@@ -22,28 +17,6 @@
       "framework": "onet",
       "code": "43-1011.00",
       "name": "First-Line Supervisors of Office and Administrative Support Workers"
-    }
-  ],
-  "skills": [
-    {
-      "id": "develop-customer-service-strategy",
-      "fact": "Category 6.0 has no SKILL.md of its own. This skill is how process group 6.1 is done inside it, and no SKILL.md names the category."
-    },
-    {
-      "id": "plan-and-manage-customer-service-contacts",
-      "fact": "Category 6.0 has no SKILL.md of its own. This skill is how process group 6.2 is done inside it, and no SKILL.md names the category."
-    },
-    {
-      "id": "service-products-after-sales",
-      "fact": "Category 6.0 has no SKILL.md of its own. This skill is how process group 6.3 is done inside it, and no SKILL.md names the category."
-    },
-    {
-      "id": "manage-product-recalls-and-regulatory-audits",
-      "fact": "Category 6.0 has no SKILL.md of its own. This skill is how process group 6.4 is done inside it, and no SKILL.md names the category."
-    },
-    {
-      "id": "evaluate-customer-service-operations-and-customer",
-      "fact": "Category 6.0 has no SKILL.md of its own. This skill is how process group 6.5 is done inside it, and no SKILL.md names the category."
     }
   ],
   "controls": [

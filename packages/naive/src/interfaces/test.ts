@@ -54,7 +54,7 @@ expect("every route's template exists", table.every((r) => !r.template || exists
 expect("read returns the record", (await call({ venture: "tandem", route: "purpose/validation/problem", action: "read" })).result?.evidence?.length > 0);
 const missing = (await call({ venture: "woodworking", route: "purpose/telos", action: "read" }));
 expect("not-found: a missing record answers with its template, schema, skills and need-now", missing.result === null && missing.not_found.template === "packages/naive/src/functions/strategy/templates/telos-based-smart.md"
-  && missing.not_found.need_now?.status && missing.not_found.skills.includes("packages/naive/src/functions/strategy/skills/telos/SKILL.md"));
+  && missing.not_found.need_now?.status && Array.isArray(missing.not_found.skills));
 expect("an unknown venture is refused", !(await call({ venture: "nobody", route: "purpose/telos", action: "read" })).ok);
 expect("an action a route lacks is refused", /has no action/.test((await call({ venture: "tandem", route: "system/need-now", action: "write", input: {} })).error));
 const bad = (await call({ venture: "tandem", route: "governance/ownership", action: "write", input: { nope: true }, actor: "person" }));

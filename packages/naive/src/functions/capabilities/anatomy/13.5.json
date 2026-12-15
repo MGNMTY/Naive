@@ -9,11 +9,6 @@
       "name": "Assess KM capabilities",
       "ref": "packages/naive/src/functions/capabilities/workflows/13-5-2-assess-km-capabilities.json",
       "note": "An honest reading of what is current and findable comes before any new capture step."
-    },
-    {
-      "name": "Findability",
-      "ref": "packages/naive/src/functions/capabilities/skills/findability/SKILL.md",
-      "note": "The findability skill checks whether the venture's own documents and decisions can be found."
     }
   ],
   "service_offered": "Findable decisions and lessons, so no function re-decides what is already settled.",
@@ -22,12 +17,6 @@
       "framework": "onet",
       "code": "13-1111.00",
       "name": "Management Analysts"
-    }
-  ],
-  "skills": [
-    {
-      "id": "develop-and-manage-enterprise-wide-knowledge",
-      "fact": "The SKILL.md names process_group 13.5, which is the membership. This record holds that the skill covers the whole group and not one process."
     }
   ],
   "controls": [

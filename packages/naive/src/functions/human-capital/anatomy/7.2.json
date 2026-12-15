@@ -6,11 +6,6 @@
   "outcome": "Each role being filled has a requisition the founder approved, every candidate is scored against the same recorded criteria, and the founder has decided who is selected.",
   "practices": [
     {
-      "name": "Recruiting",
-      "ref": "packages/naive/src/functions/human-capital/skills/recruiting/SKILL.md",
-      "note": "A brief says what the role is for and why a person, an agent helps find and screen, and contact and the decision stay with a person."
-    },
-    {
       "name": "Recruiting brief",
       "ref": "packages/naive/src/functions/human-capital/templates/recruiting-brief.md",
       "note": "The template the brief is written in before any search starts."
@@ -27,12 +22,6 @@
       "framework": "onet",
       "code": "11-3121.00",
       "name": "Human Resources Managers"
-    }
-  ],
-  "skills": [
-    {
-      "id": "recruit-source-and-select-employees",
-      "fact": "The SKILL.md names process_group 7.2, which is the membership. This record holds that the skill covers the whole group and not one process."
     }
   ],
   "controls": [

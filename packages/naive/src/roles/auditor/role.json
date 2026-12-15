@@ -9,7 +9,7 @@
   "default_tier": "frontier",
   "lint_suites": [],
   "verified_by": "finance-lead",
-  "skill": "packages/naive/src/functions/finance/skills/manage-internal-controls/SKILL.md",
+  "skill": "packages/naive/src/roles/auditor/SKILL.md",
   "pcf": [
     {
       "id": "9.8",

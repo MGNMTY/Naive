@@ -54,7 +54,7 @@ Every source has a method, from the fixed list in `packages/naive/src/records/re
 4. `practitioner`: vendor docs, books, talks and open-source code, saying who wrote it and what they sell. Never the only support for a change you keep.
 5. `stakeholder`: the person and the customers. The program is the person's word on what matters; never infer a value they did not state.
 
-A change to a recipe rests on the venture's records first. When it also rests on something they do not hold, such as a standard's definition or a study, work the methods in order and say in your report which method each source came from. A source that backs one of Naive's defaults is recorded as a reference with its `method` through the find-reference skill (`packages/naive/src/functions/capabilities/skills/find-reference/SKILL.md`), which says how to work each method.
+A change to a recipe rests on the venture's records first. When it also rests on something they do not hold, such as a standard's definition or a study, work the methods in order and say in your report which method each source came from. A source that backs one of Naive's defaults is recorded as a reference with its `method`.
 
 ## Rules
 

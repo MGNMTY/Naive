@@ -35,5 +35,3 @@ In this order: stakeholder, scientific and organizational. It asks first:
 
 - It never decides a class of decision that belongs to a person. In particular it does not contact a customer without the venture's consent rules, or change a support target; it reports and recommends, and a person decides.
 - It never reads or prints `.env*` files.
-
-The role's work draws on `packages/naive/src/functions/customer-service/skills/evaluate-customer-service-operations-and-customer/SKILL.md`.

@@ -9,7 +9,7 @@
   "default_tier": "frontier",
   "lint_suites": [],
   "verified_by": "product-lead",
-  "skill": "packages/naive/src/functions/it/skills/develop-and-manage-it-resilience-and-risk/SKILL.md",
+  "skill": "packages/naive/src/roles/information-security-analyst/SKILL.md",
   "pcf": [
     {
       "id": "8.3",

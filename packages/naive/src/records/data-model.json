@@ -1865,7 +1865,7 @@
         "packages/naive/src/records/layers/*/references/references.json",
         "packages/naive/src/functions/*/kits/*/references/references.json"
       ],
-      "note": "Each layer keeps the sources behind its defaults; filled by packages/naive/src/functions/capabilities/skills/find-reference; a kit inside a layer keeps its own at <layer>/kits/<kit>/references/references.json"
+      "note": "Each layer keeps the sources behind its defaults; a kit inside a layer keeps its own at <layer>/kits/<kit>/references/references.json"
     },
     {
       "id": "integration",
@@ -2395,13 +2395,6 @@
       "form": "json",
       "paths": [
         "packages/naive/src/functions/capabilities/design-documents.registry.json"
-      ],
-      "refs": [
-        {
-          "field": "documents",
-          "to": "design-document",
-          "checked_by": "packages/naive/src/functions/capabilities/skills/design-coverage/check.ts"
-        }
       ],
       "note": "Self-describing; which design documents a venture needs at which phase"
     },

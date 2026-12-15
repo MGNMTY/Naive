@@ -1,5 +1,5 @@
 // Tests the element anatomy records (EE-302): strategy's category and process groups read built on all
-// seven parts, and each new edge of a cell breaks on a copy.
+// six parts, and each new edge of a cell breaks on a copy.
 //   node packages/naive/src/checks/check-element-anatomy-test.ts
 import { runSync } from "../core/effect/run.ts";
 import { cellsOf, loadAnatomy, missingRecords, recordErrors, type AnatomyRow, type CellWorld } from "../engine/element-anatomy.ts";
@@ -19,7 +19,7 @@ const copy = (id: string): ElementAnatomy => structuredClone(row(id).record);
 t("the check passes on the shipped records", runSync(checkElementAnatomy).length === 0);
 for (const id of strategy) {
   t(`${id} matches its schema`, schemaErrors(row(id).record).length === 0);
-  t(`${id} seven cells read built`, built(row(id).record) && cellsOf(row(id).record, loaded.world).length === 7);
+  t(`${id} six cells read built`, built(row(id).record) && cellsOf(row(id).record, loaded.world).length === 6);
 }
 
 const world = loaded.world;
@@ -45,10 +45,6 @@ t("an O*NET code the catalog lacks fails the check", has(errorsOf(rec), "does no
 
 rec = copy("1.3"); rec.external_links = [{ framework: "scor", code: "sP1", name: "Plan" }];
 t("a framework Naive does not ship reads absent", cellsOf(rec, world).find((c) => c.part === "external-links")?.state === "absent");
-
-rec = copy("1.1"); rec.skills = [{ id: "no-such-skill", fact: "This skill is not a file." }];
-t("a skill with no file reads absent", cellsOf(rec, world).find((c) => c.part === "skills")?.state === "absent");
-t("a skill with no file fails the check", has(errorsOf(rec), "has no SKILL.md"));
 
 rec = copy("1.0"); rec.controls = rec.controls.map((c) => ({ ...c, state: "not-built" }));
 t("no built control reads absent", cellsOf(rec, world).find((c) => c.part === "controls")?.state === "absent");

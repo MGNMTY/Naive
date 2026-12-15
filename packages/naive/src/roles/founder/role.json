@@ -9,7 +9,7 @@
   "default_tier": "person",
   "lint_suites": [],
   "verified_by": null,
-  "skill": "packages/naive/src/functions/human-capital/skills/executive-roles/SKILL.md",
+  "skill": "packages/naive/src/roles/founder/SKILL.md",
   "person_kind": "builder",
   "founder": true,
   "owns_when_solo": true

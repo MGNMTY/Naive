@@ -9,7 +9,7 @@
   "default_tier": "workhorse",
   "lint_suites": [],
   "verified_by": "growth-lead",
-  "skill": "packages/naive/src/functions/customer-service/skills/evaluate-customer-service-operations-and-customer/SKILL.md",
+  "skill": "packages/naive/src/roles/survey-researcher/SKILL.md",
   "pcf": [
     {
       "id": "6.5",

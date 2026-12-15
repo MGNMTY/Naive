@@ -1,5 +1,5 @@
 // Checks the 13 function modules (packages/naive/src/functions/<id>/): each one a folder with a manifest, an agent,
-// workflows, a decision matrix and skills, agreeing with the data Naive already has.
+// workflows and a decision matrix, agreeing with the data Naive already has.
 //
 //   node packages/naive/src/checks/check-functions.ts [--complete] [--json] [--root <repo copy>]
 //
@@ -22,8 +22,7 @@
 //   - a workflow that runs once per thing (`subject`) names a list this repository holds, inside the repository, whose
 //     items all carry an id, since a run names one of them with --for (packages/naive/src/engine/workflow-subject.ts),
 //     and its trigger is request, because naive due and naive loop start a workflow without naming a subject;
-//   - a step's skill is a skill of the module (skills/ at any depth, as the agent spec derives it); a step writes only
-//     routes in the function's write reach (writeReach below, the same list the router enforces) and only routes the
+//   - a step writes only routes in the function's write reach (writeReach below, the same list the router enforces) and only routes the
 //     router serves with a write action; a step raises only classes the module's decisions.json has a row for; a
 //     step's activity is a level 4 element of packages/naive/src/functions/pcf.json or an activity in
 //     packages/naive/src/functions/activities.json, under the function's APQC category (EE-168);
@@ -48,7 +47,7 @@
 //     type starts (startOf in packages/naive/src/engine/need-now.ts); a route to no record type need-now lists, such
 //     as decisions/*, is not checked.
 // With --complete, a module must also have every piece: function.json, decisions.json, at least two
-// workflows, at least one skill, and at least one venture-level record type in data-model.json whose function is its
+// workflows, and at least one venture-level record type in data-model.json whose function is its
 // id, and its function must sit in exactly one lead's portfolio. Until every module is filled, test.mjs runs it without.
 //
 // It reads files through VentureFs (EE-125). Findings exit 1; a shared file it needs (departments, decision rights,
@@ -231,16 +230,6 @@ export const checkFunctions = Effect.gen(function* () {
     const dir = join(FUNCTIONS, fn);
     const rel = (f: string) => `packages/naive/src/functions/${fn}/${f}`;
     if (!(yield* fs.exists(dir))) { fail(fn, rel(""), "the function has no module folder"); continue; }
-    // Every skills/ folder at any depth under the module, as functionAgent derives a spec's skills (skills/, kits/<kit>/skills/).
-    const skills: string[] = [];
-    for (const at = [dir]; at.length;) {
-      const here = at.pop() as string;
-      for (const e of yield* fs.list(here)) {
-        if (e.startsWith(".") || e === "node_modules" || !(yield* fs.isDirectory(join(here, e)))) continue;
-        if (e === "skills") { for (const s of yield* fs.list(join(here, e))) if (yield* fs.exists(join(here, e, s, "SKILL.md"))) skills.push(s); }
-        else at.push(join(here, e));
-      }
-    }
     const reach = writeReach(fn);
     const leadOf = leads.filter((l) => l.portfolio.includes(fn)).map((l) => l.id);
 
@@ -313,7 +302,6 @@ export const checkFunctions = Effect.gen(function* () {
       // check read a group through the one reader, so none of the three can read it differently.
       for (const p of groupProblems(steps as unknown as readonly GroupStep[])) fail(fn, file, p);
       for (const s of Array.isArray(w.steps) ? w.steps.filter(isObject) : []) {
-        if (s.skill && !skills.includes(String(s.skill))) fail(fn, file, `step ${String(s.id)} loads skill ${String(s.skill)}, which skills/ does not have`);
         for (const r of strings(s.reads)) if (!readable(r)) fail(fn, file, `step ${String(s.id)} reads ${r}, which no route serves`);
         for (const r of strings(s.writes)) if (!reaches(reach, r)) fail(fn, file, `step ${String(s.id)} writes ${r}, outside the function's write reach`);
         for (const r of strings(s.writes)) if (NO_WRITE.has(r)) fail(fn, file, `step ${String(s.id)} writes ${r}, which the router serves without a write action, so the write is refused`);
@@ -345,7 +333,6 @@ export const checkFunctions = Effect.gen(function* () {
 
 
     if (complete) {
-      if (!skills.length) fail(fn, rel("skills/"), "has no skill");
       if (!model.records.some((r) => r.function === fn && r.level === "venture")) fail(fn, "the data model", "the function owns no venture record type, so its agent could write nothing of its own");
       const in_ = leads.filter((l) => l.portfolio.includes(fn));
       if (in_.length !== 1) fail(fn, "packages/naive/src/roles/", `sits in ${in_.length} lead portfolios; it must sit in exactly one`);

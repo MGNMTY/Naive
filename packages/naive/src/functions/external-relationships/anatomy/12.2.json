@@ -24,12 +24,6 @@
       "name": "Public Relations Managers"
     }
   ],
-  "skills": [
-    {
-      "id": "manage-government-and-industry-relationships",
-      "fact": "The SKILL.md names process_group 12.2, which is the membership. This record holds that the skill covers the whole group and not one process."
-    }
-  ],
   "controls": [
     {
       "id": "router",

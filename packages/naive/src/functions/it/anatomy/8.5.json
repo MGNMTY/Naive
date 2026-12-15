@@ -19,12 +19,6 @@
       "name": "Computer Systems Engineers/Architects"
     }
   ],
-  "skills": [
-    {
-      "id": "develop-and-manage-services-solutions",
-      "fact": "The SKILL.md names process_group 8.5, which is the membership. This record holds that the skill covers the whole group and not one process."
-    }
-  ],
   "controls": [
     {
       "id": "router",

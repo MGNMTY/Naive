@@ -22,5 +22,3 @@ It makes opportunity, customer.
 ## What it never does
 
 It never decides a class of decision that belongs to a person: it proposes, and the person decides. It never verifies its own work; growth-lead does.
-
-The role's work draws on `packages/naive/src/functions/marketing-and-sales/skills/develop-and-manage-sales-plans/SKILL.md`.

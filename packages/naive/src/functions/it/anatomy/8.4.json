@@ -8,7 +8,7 @@
     {
       "name": "DAMA-DMBOK data management",
       "ref": "packages/naive/src/functions/it/workflows/8-4-2-define-and-maintain-business-information.json",
-      "note": "The skill follows DAMA-DMBOK's split of owner, steward and user, and refuses to leave two systems authoritative for one field."
+      "note": "The work follows DAMA-DMBOK's split of owner, steward and user, and refuses to leave two systems authoritative for one field."
     }
   ],
   "service_offered": "A map of where each fact lives and who may see it, which every function reads before it copies data into another system.",
@@ -17,12 +17,6 @@
       "framework": "onet",
       "code": "15-1243.00",
       "name": "Database Architects"
-    }
-  ],
-  "skills": [
-    {
-      "id": "manage-information",
-      "fact": "The SKILL.md names process_group 8.4, which is the membership. This record holds that the skill covers the whole group and not one process."
     }
   ],
   "controls": [

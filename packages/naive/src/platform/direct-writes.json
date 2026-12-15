@@ -169,18 +169,6 @@
       "writes": 10,
       "why": "Workspace-level files outside any venture: the meta logs, raw captures, inbox chunks, workspace.json, AGENTS.md and .gitkeep files; and one untriaged chunk dropped into a venture's raw/inbox/, which no record type claims"
     },
-    "packages/naive/src/functions/capabilities/skills/design-coverage/check.ts": {
-      "writes": 2,
-      "why": "The coverage report (JSON and Markdown) of a vault entity, written where the command says; no venture's record. Its model answers are kept by the judgment cache since EE-252"
-    },
-    "packages/naive/src/functions/capabilities/skills/design-coverage/scan.ts": {
-      "writes": 1,
-      "why": "The status page at a vault's root, a workspace-level file"
-    },
-    "packages/naive/src/functions/capabilities/skills/fidelity-ladder-audit/ladder-census.ts": {
-      "writes": 1,
-      "why": "A census report of a component tree, written to the path the command names; no venture's record"
-    },
     "packages/naive/src/functions/marketing-and-sales/marketing/publish-build.ts": {
       "writes": 1,
       "why": "The publish build's output in the release folder, a build file that publishing reads; no venture's record"

@@ -35,5 +35,3 @@ In this order: organizational, stakeholder and practitioner. It asks first:
 
 - It never decides a class of decision that belongs to a person. In particular it does not adopt the support policy, set the refund rule or limit, or promise a service level to a customer; those are a person's commitments.
 - It never reads or prints `.env*` files.
-
-The role's work draws on `packages/naive/src/functions/customer-service/skills/develop-customer-service-strategy/SKILL.md`.

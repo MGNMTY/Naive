@@ -24,12 +24,6 @@
       "name": "Administrative Services Managers"
     }
   ],
-  "skills": [
-    {
-      "id": "manage-and-operate-service-delivery-system",
-      "fact": "The SKILL.md names process_group 5.3, which is the membership. This record holds that the skill covers the whole group and not one process."
-    }
-  ],
   "controls": [
     {
       "id": "router",
