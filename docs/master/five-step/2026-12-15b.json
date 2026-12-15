@@ -119,6 +119,16 @@
       "why": "Each function's README names its folders; programs/ joins the table."
     },
     {
+      "paths": "packages/naive/src/checks/check-gap-table*.ts",
+      "verdict": "add",
+      "why": "EE-341 gap table check. Nothing on main reads the 12-row tables: a search of packages/naive/src/ and scripts/ for \"gap table\" found only comments in engine/workflow-wait.ts and workflow-child-test.ts (the 2026-12 workflow-run design's rows) and gap-state-test.ts (the gap engine's kind, EE-269), none of which parses a table. It sits beside check-graph-coverage.ts, whose shrink-only exceptions shape it copies, and reuses check-not-built.ts's anchor for the ledger entry of an open row."
+    },
+    {
+      "paths": "packages/naive/src/records/data-model.json",
+      "verdict": "keep",
+      "why": "Names every JSON file that is not a record; the gap table exceptions file joins it."
+    },
+    {
       "paths": "packages/naive/src/functions/metamodel/element-nodes*.ts",
       "verdict": "add",
       "why": "B3: every element declaration and each slot as nodes on the machine, each slot's state read back from its tag through the element-slot kind's table. Nothing on main maps an Element to graph nodes: a search of functions/metamodel/, engine/ and checks/ for element-slot and elementNodes found none. It sits in functions/metamodel because the kinds (layer engine) may not import the Element schema (layer functions)."
