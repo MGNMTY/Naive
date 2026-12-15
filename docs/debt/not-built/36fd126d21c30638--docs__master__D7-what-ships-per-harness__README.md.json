@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/D7-what-ships-per-harness/README.md",
+  "anchor": "36fd126d21c30638",
+  "owner": "F-master",
+  "text": "What starts a probe run: every Naive platform release runs all probes before it ships, and a nightly run probes each harness's latest version, so a harness update that breaks an entry is found before a person meets it. A pass at a version moves the entry to verified at that version; a failure moves it to broken. The probe runs and their schedule are not built."
+}
