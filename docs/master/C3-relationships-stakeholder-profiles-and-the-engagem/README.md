@@ -209,7 +209,7 @@ Bug paths, which are the failure scenarios below:
 
 ### 10.4 Runtime view: an investor says "come back with ten customers"
 
-Trigger: the founder opens a first meeting with an investor. Actors: founder (outside), investor (outside), the External Relationships function agent, the Sales function, the engagement program. Everything except the people runs on the Naive platform, hosted or on the founder's laptop, under the router.
+Trigger: the founder opens a first meeting with an investor. Actors: founder (outside), investor (outside), the External Relationships function agent, the Sales function, the engagement program. Everything except the people runs on the hosted Naive platform ([D13](../D13-hosted-platform/README.md)), under the router.
 
 1. The founder sets the round's goals on the agenda of meeting m1 (person). The engagement run starts (workflow-run: running).
 2. An agent drafts the rest of the agenda. Meeting m1: proposed.
