@@ -35,6 +35,7 @@ Platform rule: "platform" always names which one (the Naive platform, the Effect
 | B10 | [Wiring, hand-off and resource lifetime](B10-wiring-hand-off-and-resource-lifetime/README.md) | design definition | analysis | models/wiring, models/scope | no | no |
 | B11 | [Outcomes and cost metering](B11-outcomes-and-cost-metering/README.md) | design definition | analysis | ../models/metering/Metering.tla (journal.cfg, buffer.cfg) | no | no |
 | B12 | [Authority and threat model](B12-authority-and-threat-model/README.md) | design definition | analysis | ../models/authority/WorkerReach.tla (revoke.cfg, sync.cfg); `packages/naive/src/engine/agents/reach.ts`; `packages/naive/src/router/orchestration/keys.ts`; 12-07 Worker.tla finding (hosted-worker) | no | no |
+| B14 | [Operators](B14-operators/README.md) | design definition | analysis (Torian verified 14:49Z) | models/operators (Operators.tla, design.cfg passes, 5 bug configs fail) | no | partly |
 | B15 | [Programs: process, activity, task and step](B15-programs/README.md) | design definition | analysis (Torian verified 14:14Z; run lifecycle 14:38Z) | models/activity (Activity.tla, design.cfg passes, noguard.cfg and noreturn.cfg fail), models/run-lifecycle (3 models, design configs pass, 6 bug configs fail) | no | no |
 
 ## C. Model
@@ -97,7 +98,7 @@ Every view and every node kind answers the same 12 questions (Torian 2026-12-15 
 | 11 | It is ended, cancelled or retired part way | PART OF |
 | 12 | Who may act on it, and who decides | OTHER THAN |
 
-The first table written is the `workflow-run` kind's, in [B15 section 8.10](B15-programs/README.md#810-gap-table-for-the-workflow-run-kind). No other view has one yet. A check that fails when a view or a registered node kind lacks a row, or an open row has no owner, is not built; it starts with every view on an exceptions list that may only shrink.
+The first table written is the `workflow-run` kind's, in [B15 section 8.10](B15-programs/README.md#810-gap-table-for-the-workflow-run-kind). The second is B14 Operators, in [section 9](B14-operators/README.md#9-gap-table). A check that fails when a view or a registered node kind lacks a row, or an open row has no owner, is not built; it starts with every view on an exceptions list that may only shrink.
 
 ## Outside the design
 
