@@ -15,7 +15,6 @@ export const e8_3_6: Element = {
   trigger: hole("not derived yet"),
   conditions: hole("not derived yet"),
   purpose: hole("not derived yet"),
-  needs: hole("not derived yet"),
   arrows: proposed([{"to":"11.3.1","kind":"input"},{"to":"13.8.10","kind":"input"},{"to":"8.3.1","kind":"input"},{"to":"9.8.3","kind":"input"},{"to":"12.3.2","kind":"input"},{"to":"13.3.3","kind":"input"},{"to":"13.8.11","kind":"input"},{"to":"11.3.6","kind":"input"},{"to":"8.3.3","kind":"input"},{"to":"10.4.9","kind":"input"},{"to":"11.1.2","kind":"input"},{"to":"13.1.5","kind":"input"},{"to":"11.2.2","kind":"input"},{"to":"11.4.5","kind":"input"},{"to":"8.3.2","kind":"input"}], PAIRWISE_ARROWS, 0.95),
 };
 
@@ -31,7 +30,6 @@ export const e8_3_6_1: Element = {
   trigger: hole("not derived yet"),
   conditions: hole("not derived yet"),
   purpose: proposed("to enhance IT compliance and remediate risk", DEFINITION_CUE, 1, ["grounded"]),
-  needs: hole("not derived yet"),
   arrows: hole("not derived yet"),
 };
 
@@ -47,7 +45,6 @@ export const e8_3_6_2: Element = {
   trigger: hole("not derived yet"),
   conditions: hole("not derived yet"),
   purpose: hole("not derived yet"),
-  needs: hole("not derived yet"),
   arrows: hole("not derived yet"),
 };
 
@@ -63,7 +60,6 @@ export const e8_3_6_3: Element = {
   trigger: hole("not derived yet"),
   conditions: hole("not derived yet"),
   purpose: hole("not derived yet"),
-  needs: hole("not derived yet"),
   arrows: hole("not derived yet"),
 };
 
@@ -79,7 +75,6 @@ export const e8_3_6_4: Element = {
   trigger: hole("not derived yet"),
   conditions: hole("not derived yet"),
   purpose: proposed("ensure that corrective measures are taken", DEFINITION_CUE, 1, ["grounded"]),
-  needs: hole("not derived yet"),
   arrows: hole("not derived yet"),
 };
 
@@ -91,10 +86,9 @@ export const e8_3_6_5: Element = {
   output_types: proposed(["stored"], VERB_CLASS, null),
   inputs: hole("not derived yet"),
   controls: proposed([{"ref":"to follow all the regulations set forth by external auditors","source":"APQC definition"}], DEFINITION_CUE, 1, ["grounded"]),
-  mechanism: proposed({"role":"external resources"}, DEFINITION_CUE, 0.87, ["grounded"]),
+  mechanism: proposed({"role":"external resources","place":"inside"}, DEFINITION_CUE, 0.87, ["grounded"]),
   trigger: hole("not derived yet"),
   conditions: hole("not derived yet"),
   purpose: hole("not derived yet"),
-  needs: hole("not derived yet"),
   arrows: hole("not derived yet"),
 };

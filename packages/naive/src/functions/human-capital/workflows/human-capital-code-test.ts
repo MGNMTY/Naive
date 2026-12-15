@@ -9,8 +9,9 @@ import { Effect } from "effect";
 import { fileURLToPath } from "node:url";
 import { MemoryFs, NodeFs } from "../../../core/effect/fs.ts";
 import { ruledStep, type StepContext, type WorkflowModule } from "../../../engine/workflow-module.ts";
-import strategy, { someoneBesidesTheFounders } from "./7-1-1-develop-human-resources-strategy.ts";
-import workforce, { moreThanTwoPeople, someoneToLead } from "./7-1-2-develop-and-implement-workforce-planning-policies.ts";
+import { moreThanTwoPeople, someoneBesidesTheFounders, someoneToLead } from "../../../engine/element-code/human-capital.ts";
+import strategy from "./7-1-1-develop-human-resources-strategy.ts";
+import workforce from "./7-1-2-develop-and-implement-workforce-planning-policies.ts";
 
 let failed = 0;
 const expect = (name: string, ok: boolean, detail: unknown = ""): void => { console.log(`${ok ? "pass" : "FAIL"}  ${name}${ok ? "" : `  ${JSON.stringify(detail).slice(0, 900)}`}`); if (!ok) failed++; };

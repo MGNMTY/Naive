@@ -3,19 +3,11 @@
 //
 // scripts/workflow-module.ts wrote this module from that JSON. What has moved from prose into code since: whether
 // there is anything to score is a rule, because a bet carries its prior and its resolution as fields.
+//
+// Its code steps live in packages/naive/src/engine/element-code/strategy.ts.
 
-import { Effect } from "effect";
-import { consider, generate, judge, person, workflow, type StepContext } from "../../../engine/workflow-module.ts";
-import { recordsUnder } from "../../../engine/workflow-facts.ts";
-import type { Bet } from "../../../records/types/records.d.ts";
-
-/** A bet carries both a prior and a resolution, so a Brier score can be worked out. */
-export const scorableBets = Effect.fn("scorableBets")(function* (ctx: StepContext) {
-  const bets = (yield* recordsUnder<Bet>(ctx.dir, "foundation/bets")).map(({ record }) => record);
-  const scorable = bets.filter((b) => (b.confidence?.length ?? 0) > 0 && b.resolution);
-  if (scorable.length) return { holds: true, why: `${scorable.length} of ${bets.length} bets carry both a prior and a resolution: ${scorable.map((b) => `${b.id} (${b.resolution?.outcome})`).join(", ")}` };
-  return { holds: false, why: `none of the ${bets.length} bets carries both a prior and a resolution, so there is nothing to score` };
-});
+import { consider, generate, judge, person, workflow } from "../../../engine/workflow-module.ts";
+import { scorableBets } from "../../../engine/element-code/strategy.ts";
 
 export default workflow({
   id: "bet-review",

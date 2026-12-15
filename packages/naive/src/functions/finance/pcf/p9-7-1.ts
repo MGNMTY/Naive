@@ -15,7 +15,6 @@ export const e9_7_1: Element = {
   trigger: hole("not derived yet"),
   conditions: hole("not derived yet"),
   purpose: hole("not derived yet"),
-  needs: hole("not derived yet"),
   arrows: proposed([{"to":"9.7.2","kind":"control"},{"to":"9.7.4","kind":"control"},{"to":"9.7.5","kind":"control"},{"to":"9.10.2","kind":"control"},{"to":"9.10.3","kind":"control"},{"to":"10.4.3","kind":"control"},{"to":"9.11.4","kind":"control"},{"to":"10.2.2","kind":"control"},{"to":"13.2.1","kind":"control"},{"to":"12.4.9","kind":"control"},{"to":"1.3.5","kind":"control"}], PAIRWISE_ARROWS, 0.95),
 };
 
@@ -31,7 +30,6 @@ export const e9_7_1_1: Element = {
   trigger: hole("not derived yet"),
   conditions: hole("not derived yet"),
   purpose: hole("not derived yet"),
-  needs: hole("not derived yet"),
   arrows: hole("not derived yet"),
 };
 
@@ -47,7 +45,6 @@ export const e9_7_1_2: Element = {
   trigger: hole("not derived yet"),
   conditions: hole("not derived yet"),
   purpose: proposed("for investments to optimize liquidity in treasury operations", DEFINITION_CUE, 1, ["grounded"]),
-  needs: hole("not derived yet"),
   arrows: hole("not derived yet"),
 };
 
@@ -63,7 +60,6 @@ export const e9_7_1_3: Element = {
   trigger: hole("not derived yet"),
   conditions: hole("not derived yet"),
   purpose: proposed("optimize company 's liquidity", DEFINITION_CUE, 1),
-  needs: hole("not derived yet"),
   arrows: hole("not derived yet"),
 };
 
@@ -79,7 +75,6 @@ export const e9_7_1_4: Element = {
   trigger: hole("not derived yet"),
   conditions: hole("not derived yet"),
   purpose: proposed("optimize company 's liquidity", DEFINITION_CUE, 1),
-  needs: hole("not derived yet"),
   arrows: hole("not derived yet"),
 };
 
@@ -95,7 +90,6 @@ export const e9_7_1_5: Element = {
   trigger: hole("not derived yet"),
   conditions: hole("not derived yet"),
   purpose: hole("not derived yet"),
-  needs: hole("not derived yet"),
   arrows: hole("not derived yet"),
 };
 
@@ -111,7 +105,6 @@ export const e9_7_1_6: Element = {
   trigger: hole("not derived yet"),
   conditions: hole("not derived yet"),
   purpose: hole("not derived yet"),
-  needs: hole("not derived yet"),
   arrows: hole("not derived yet"),
 };
 
@@ -127,7 +120,6 @@ export const e9_7_1_7: Element = {
   trigger: hole("not derived yet"),
   conditions: hole("not derived yet"),
   purpose: proposed("to verify procedures", DEFINITION_CUE, 0.99, ["grounded"]),
-  needs: hole("not derived yet"),
   arrows: hole("not derived yet"),
 };
 
@@ -143,6 +135,5 @@ export const e9_7_1_8: Element = {
   trigger: hole("not derived yet"),
   conditions: hole("not derived yet"),
   purpose: hole("not derived yet"),
-  needs: hole("not derived yet"),
   arrows: hole("not derived yet"),
 };

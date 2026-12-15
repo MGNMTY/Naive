@@ -15,7 +15,6 @@ export const e8_2_1: Element = {
   trigger: hole("not derived yet"),
   conditions: hole("not derived yet"),
   purpose: proposed("ensure structural analysis", DEFINITION_CUE, 0.84, ["grounded"]),
-  needs: hole("not derived yet"),
   arrows: proposed([{"to":"8.2.5","kind":"control"},{"to":"5.4.2","kind":"control"},{"to":"8.3.8","kind":"control"},{"to":"5.3.2","kind":"control"},{"to":"8.3.5","kind":"control"},{"to":"8.7.6","kind":"control"},{"to":"8.7.7","kind":"control"}], PAIRWISE_ARROWS, 0.95),
 };
 
@@ -31,7 +30,6 @@ export const e8_2_1_1: Element = {
   trigger: hole("not derived yet"),
   conditions: hole("not derived yet"),
   purpose: hole("not derived yet"),
-  needs: hole("not derived yet"),
   arrows: hole("not derived yet"),
 };
 
@@ -47,7 +45,6 @@ export const e8_2_1_2: Element = {
   trigger: hole("not derived yet"),
   conditions: hole("not derived yet"),
   purpose: hole("not derived yet"),
-  needs: hole("not derived yet"),
   arrows: hole("not derived yet"),
 };
 
@@ -63,7 +60,6 @@ export const e8_2_1_3: Element = {
   trigger: hole("not derived yet"),
   conditions: hole("not derived yet"),
   purpose: hole("not derived yet"),
-  needs: hole("not derived yet"),
   arrows: hole("not derived yet"),
 };
 
@@ -79,7 +75,6 @@ export const e8_2_1_4: Element = {
   trigger: hole("not derived yet"),
   conditions: hole("not derived yet"),
   purpose: hole("not derived yet"),
-  needs: hole("not derived yet"),
   arrows: hole("not derived yet"),
 };
 
@@ -95,7 +90,6 @@ export const e8_2_1_5: Element = {
   trigger: hole("not derived yet"),
   conditions: hole("not derived yet"),
   purpose: hole("not derived yet"),
-  needs: hole("not derived yet"),
   arrows: hole("not derived yet"),
 };
 
@@ -111,6 +105,5 @@ export const e8_2_1_6: Element = {
   trigger: hole("not derived yet"),
   conditions: hole("not derived yet"),
   purpose: hole("not derived yet"),
-  needs: hole("not derived yet"),
   arrows: hole("not derived yet"),
 };

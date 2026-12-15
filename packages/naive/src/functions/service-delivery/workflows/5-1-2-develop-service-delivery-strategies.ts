@@ -7,18 +7,8 @@
 // Its other two steps to consider keep their prose `when`: whether the venture pays someone to deliver and what an
 // offer needs where it is delivered are not in any record, so a test would settle them on nothing.
 
-import { Effect } from "effect";
-import { consider, generate, judge, person, workflow, type StepContext } from "../../../engine/workflow-module.ts";
-import { engagements, lastFinished } from "../workflow-records.ts";
-
-/** Two or more engagements have closed since this workflow last finished, which is when the procedures were last reviewed. */
-export const twoEngagementsClosed = Effect.fn("twoEngagementsClosed")(function* (ctx: StepContext) {
-  const since = (yield* lastFinished(ctx))?.slice(0, 10) ?? null;
-  const closed = (yield* engagements(ctx.dir)).filter((e) => e.status === "closed" && (since === null || (e.end != null && e.end > since)));
-  const when = since ? `since this workflow last finished on ${since}` : "and this workflow has never finished, so every closed engagement counts";
-  if (closed.length < 2) return { holds: false, why: `${closed.length} engagement${closed.length === 1 ? " has" : "s have"} closed ${when}, and the procedures are replayed against two` };
-  return { holds: true, why: `${closed.length} engagements have closed ${when}: ${closed.map((e) => e.id).join(", ")}` };
-});
+import { consider, generate, judge, person, workflow } from "../../../engine/workflow-module.ts";
+import { twoEngagementsClosed } from "../../../engine/element-code/service-delivery.ts";
 
 export default workflow({
   id: "5-1-2-develop-service-delivery-strategies",

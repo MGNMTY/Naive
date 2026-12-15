@@ -15,7 +15,6 @@ export const e13_6_5: Element = {
   trigger: hole("not derived yet"),
   conditions: hole("not derived yet"),
   purpose: hole("not derived yet"),
-  needs: hole("not derived yet"),
   arrows: proposed([{"to":"7.8.3","kind":"input"},{"to":"13.6.6","kind":"input"},{"to":"13.5.3","kind":"input"},{"to":"3.3.4","kind":"input"},{"to":"13.6.7","kind":"input"},{"to":"4.3.1","kind":"input"},{"to":"13.5.4","kind":"input"},{"to":"3.2.6","kind":"input"},{"to":"13.6.2","kind":"input"},{"to":"2.1.3","kind":"input"}], PAIRWISE_ARROWS, 0.95),
 };
 
@@ -31,7 +30,6 @@ export const e13_6_5_1: Element = {
   trigger: hole("not derived yet"),
   conditions: hole("not derived yet"),
   purpose: proposed("support reuse", DEFINITION_CUE, 0.99, ["grounded"]),
-  needs: hole("not derived yet"),
   arrows: hole("not derived yet"),
 };
 
@@ -47,7 +45,6 @@ export const e13_6_5_2: Element = {
   trigger: hole("not derived yet"),
   conditions: hole("not derived yet"),
   purpose: hole("not derived yet"),
-  needs: hole("not derived yet"),
   arrows: hole("not derived yet"),
 };
 
@@ -63,7 +60,6 @@ export const e13_6_5_3: Element = {
   trigger: hole("not derived yet"),
   conditions: hole("not derived yet"),
   purpose: hole("not derived yet"),
-  needs: hole("not derived yet"),
   arrows: hole("not derived yet"),
 };
 
@@ -79,7 +75,6 @@ export const e13_6_5_4: Element = {
   trigger: hole("not derived yet"),
   conditions: hole("not derived yet"),
   purpose: hole("not derived yet"),
-  needs: hole("not derived yet"),
   arrows: hole("not derived yet"),
 };
 
@@ -95,7 +90,6 @@ export const e13_6_5_5: Element = {
   trigger: hole("not derived yet"),
   conditions: hole("not derived yet"),
   purpose: hole("not derived yet"),
-  needs: hole("not derived yet"),
   arrows: hole("not derived yet"),
 };
 
@@ -111,7 +105,6 @@ export const e13_6_5_6: Element = {
   trigger: hole("not derived yet"),
   conditions: hole("not derived yet"),
   purpose: proposed("support new", DEFINITION_CUE, 0.83, ["grounded"]),
-  needs: hole("not derived yet"),
   arrows: hole("not derived yet"),
 };
 
@@ -127,7 +120,6 @@ export const e13_6_5_7: Element = {
   trigger: hole("not derived yet"),
   conditions: hole("not derived yet"),
   purpose: proposed("ensure consistent identity", DEFINITION_CUE, 1, ["grounded"]),
-  needs: hole("not derived yet"),
   arrows: hole("not derived yet"),
 };
 
@@ -143,6 +135,5 @@ export const e13_6_5_8: Element = {
   trigger: hole("not derived yet"),
   conditions: hole("not derived yet"),
   purpose: proposed("ensure content meets formatting", DEFINITION_CUE, 0.8, ["grounded"]),
-  needs: hole("not derived yet"),
   arrows: hole("not derived yet"),
 };

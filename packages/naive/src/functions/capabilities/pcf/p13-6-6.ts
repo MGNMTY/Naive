@@ -11,11 +11,10 @@ export const e13_6_6: Element = {
   output_types: proposed(["stored"], VERB_CLASS, null),
   inputs: hole("not derived yet"),
   controls: hole("not derived yet"),
-  mechanism: proposed({"role":"appropriate channels"}, DEFINITION_CUE, 0.84, ["grounded"]),
+  mechanism: proposed({"role":"appropriate channels","place":"inside"}, DEFINITION_CUE, 0.84, ["grounded"]),
   trigger: hole("not derived yet"),
   conditions: hole("not derived yet"),
   purpose: hole("not derived yet"),
-  needs: hole("not derived yet"),
   arrows: proposed([{"to":"13.6.7","kind":"input"},{"to":"5.4.3","kind":"input"},{"to":"7.8.3","kind":"input"},{"to":"12.5.5","kind":"input"}], PAIRWISE_ARROWS, 0.95),
 };
 
@@ -31,7 +30,6 @@ export const e13_6_6_1: Element = {
   trigger: hole("not derived yet"),
   conditions: hole("not derived yet"),
   purpose: hole("not derived yet"),
-  needs: hole("not derived yet"),
   arrows: hole("not derived yet"),
 };
 
@@ -47,7 +45,6 @@ export const e13_6_6_2: Element = {
   trigger: hole("not derived yet"),
   conditions: hole("not derived yet"),
   purpose: proposed("to make it available to intended users", DEFINITION_CUE, 1, ["grounded"]),
-  needs: hole("not derived yet"),
   arrows: hole("not derived yet"),
 };
 
@@ -63,6 +60,5 @@ export const e13_6_6_3: Element = {
   trigger: hole("not derived yet"),
   conditions: hole("not derived yet"),
   purpose: proposed("support controlled access", DEFINITION_CUE, 1, ["grounded"]),
-  needs: hole("not derived yet"),
   arrows: hole("not derived yet"),
 };

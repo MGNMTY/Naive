@@ -6,7 +6,7 @@
 // the rest state a fact no record of this business holds.
 
 import { code, consider, generate, judge, workflow } from "../../../engine/workflow-module.ts";
-import { assetsRecorded } from "../workflow-rules.ts";
+import { assetsRecorded } from "../../../engine/element-code/finance.ts";
 
 export default workflow({
   id: "9-1-4-perform-cost-management",

@@ -15,6 +15,5 @@ export const e12_5_1: Element = {
   trigger: hole("not derived yet"),
   conditions: hole("not derived yet"),
   purpose: proposed("foster mutual understanding", DEFINITION_CUE, 0.98, ["grounded"]),
-  needs: hole("not derived yet"),
   arrows: hole("not derived yet"),
 };

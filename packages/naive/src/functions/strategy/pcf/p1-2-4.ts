@@ -15,6 +15,5 @@ export const e1_2_4: Element = {
   trigger: hole("not derived yet"),
   conditions: hole("not derived yet"),
   purpose: proposed("to guide the functions , divisions , and operations", DEFINITION_CUE, 0.75),
-  needs: hole("not derived yet"),
   arrows: proposed([{"to":"4.3.2","kind":"control"},{"to":"5.3.3","kind":"control"},{"to":"5.4.2","kind":"control"},{"to":"3.5.6","kind":"control"},{"to":"4.4.2","kind":"control"},{"to":"8.7.6","kind":"control"},{"to":"8.7.8","kind":"control"},{"to":"9.6.1","kind":"control"},{"to":"10.1.4","kind":"control"},{"to":"3.5.2","kind":"control"},{"to":"3.5.7","kind":"control"},{"to":"3.5.8","kind":"control"},{"to":"4.3.1","kind":"control"},{"to":"5.3.2","kind":"control"},{"to":"5.4.3","kind":"control"}], PAIRWISE_ARROWS, 0.97),
 };

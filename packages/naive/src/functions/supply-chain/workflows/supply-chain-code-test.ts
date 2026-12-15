@@ -1,4 +1,4 @@
-// Tests the rules the supply-chain workflow modules carry (../workflow-rules.ts): each one on the coaching example
+// Tests the rules the supply-chain workflow modules carry (engine/element-code/supply-chain.ts): each one on the coaching example
 // venture, which is a real business folder, and on an in-memory business (MemoryFs) for the case the example does
 // not hold. It also holds each touched workflow's shipped JSON to its module, and asks `ruledStep` what the runner
 // would do with the steps those rules settle.
@@ -10,11 +10,11 @@ import { fileURLToPath } from "node:url";
 import { Effect } from "effect";
 import { MemoryFs, NodeFs } from "../../../core/effect/fs.ts";
 import { definitionText, ruledStep, type StepContext, type WorkflowModule } from "../../../engine/workflow-module.ts";
-import { buildEquipmentFailed, holdsBuildEquipment, usesThirdPartyLogistics } from "../workflow-rules.ts";
 import distribution from "./4-1-5-plan-distribution-requirements.ts";
 import schedule from "./4-3-1-schedule-production.ts";
 import produce from "./4-3-2-produce-assemble-product.ts";
 import warehousing from "./4-4-3-operate-warehousing.ts";
+import { buildEquipmentFailed, holdsBuildEquipment, usesThirdPartyLogistics } from "../../../engine/element-code/supply-chain.ts";
 
 let failed = 0;
 const expect = (name: string, ok: boolean, detail: unknown = ""): void => { console.log(`${ok ? "pass" : "FAIL"}  ${name}${ok ? "" : `  ${JSON.stringify(detail).slice(0, 900)}`}`); if (!ok) failed++; };

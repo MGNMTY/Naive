@@ -4,24 +4,8 @@
 // All three steps to consider carry a test: each turns on how far the business stands and whether it holds a
 // connection, and both are records. Every other step goes to its engine as it did before.
 
-import { Effect } from "effect";
+import { validationOrAnyConnection } from "../../../engine/element-code/it.ts";
 import { consider, generate, person, workflow } from "../../../engine/workflow-module.ts";
-import type { StepContext } from "../../../engine/workflow-module.ts";
-import { atPhaseOrLater, connectionsOf } from "../workflow-rules.ts";
-
-/**
- * Whether the business is in Validation or later, or already uses an outside system that holds records or acts for
- * it, which is a connection record. A phase that cannot be read is unknown, so the step holds.
- */
-export const validationOrAnyConnection = Effect.fn("validationOrAnyConnection")(function* (ctx: StepContext) {
-  const validation = yield* atPhaseOrLater(ctx.dir, "validation");
-  if (validation === null) return { holds: true, why: "The business names no phase a module knows, so how far it stands is unknown." };
-  if (validation) return { holds: true, why: "The business is in Validation or later." };
-  const connections = yield* connectionsOf(ctx.dir);
-  return connections.length
-    ? { holds: true, why: `The business already records ${connections.length} connection${connections.length === 1 ? "" : "s"}: ${connections.map((c) => c.id).toSorted().join(", ")}.` }
-    : { holds: false, why: "The business is before Validation and records no connection, so it uses no outside system Naive knows of." };
-});
 
 export default workflow({
   id: "intake",

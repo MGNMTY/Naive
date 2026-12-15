@@ -14,7 +14,7 @@ Every workflow listed below has a TypeScript module beside its JSON, `workflows/
 generated from (`node scripts/workflow-json.ts`, [`../../engine/workflow-module.ts`](../../engine/workflow-module.ts)). `node scripts/workflow-module.ts` wrote the ones
 that were JSON alone, and a step with no code body and no test goes to its engine as before.
 
-The rules those modules run are in [`workflow-rules.ts`](./workflow-rules.ts) beside this file, and
+The rules those modules run are in [`engine/element-code/customer-service.ts`](../../engine/element-code/customer-service.ts), and
 [`workflows/customer-service-code-test.ts`](./workflows/customer-service-code-test.ts) runs each of them on an in-memory
 business for a case that holds and one that does not. Of this function's 16 code steps, 3 carry a body: `cost-each-channel`
 counts what each channel brought and how much of it was answered inside the support policy's own first response target,
@@ -97,3 +97,5 @@ Every step of these workflows names its `engine`, what decides its output: code,
 ## Its APQC elements as code
 
 [`pcf/`](./pcf/index.ts) holds this function's elements of levels 1 to 5 as Elements of the metamodel (EE-337): one module per process group and one per process with its activities and tasks, APQC's words verbatim, every slot not derived yet a hole. See [`../metamodel/README.md`](../metamodel/README.md).
+
+[`programs/`](./programs/index.ts) holds one program per level 3 process (B15, EE-340): its activities from the level 4 elements, each an entry guard and an exit check, and its tasks with the hand-written code steps of `engine/element-code/` attached. `node scripts/generate-programs.ts` wrote the modules, which are now source; their guards, checks and tasks are holes until a pull request writes them. See [`../../engine/program/README.md`](../../engine/program/README.md).

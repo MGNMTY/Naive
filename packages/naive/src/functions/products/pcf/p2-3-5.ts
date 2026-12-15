@@ -15,6 +15,5 @@ export const e2_3_5: Element = {
   trigger: hole("not derived yet"),
   conditions: hole("not derived yet"),
   purpose: proposed("to handle recalls of defective products", DEFINITION_CUE, 0.97, ["grounded"]),
-  needs: hole("not derived yet"),
   arrows: proposed([{"to":"6.4.1","kind":"control"},{"to":"6.4.3","kind":"control"},{"to":"6.2.4","kind":"control"},{"to":"6.4.6","kind":"control"}], PAIRWISE_ARROWS, 0.95),
 };

@@ -4,19 +4,8 @@
 // The one step to consider carries a test, because its `when` names the phase and the product cards. This workflow
 // has no code step: every step of it asks the founder or writes a record.
 
-import { Effect } from "effect";
-import { consider, generate, person, workflow, type StepContext } from "../../../engine/workflow-module.ts";
-import { atLeast, liveNamed, liveProducts, phaseOf } from "../workflow-rules.ts";
-
-/** The test of "the business is in Validation or later, or users already use a product". */
-export const validationOrAProductInUse = Effect.fn("validationOrAProductInUse")(function* (ctx: StepContext) {
-  const phase = yield* phaseOf(ctx.dir);
-  const standing = phase === null ? "the business records no phase" : `the business is in ${phase}`;
-  if (atLeast(phase, "validation")) return { holds: true, why: `${standing}, which is validation or later` };
-  const live = yield* liveProducts(ctx.dir);
-  if (live.products.length || live.capabilities.length) return { holds: true, why: `${standing}, and the business records ${liveNamed(live)}` };
-  return { holds: false, why: `${standing}, which is before validation, and no product card and no capability is live, so nobody hits a defect yet` };
-});
+import { consider, generate, person, workflow } from "../../../engine/workflow-module.ts";
+import { validationOrAProductInUse } from "../../../engine/element-code/products.ts";
 
 export default workflow({
   id: "intake",

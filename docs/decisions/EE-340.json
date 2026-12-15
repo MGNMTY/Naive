@@ -1,0 +1,19 @@
+{
+  "id": "EE-340",
+  "date": "2026-12-15",
+  "decision": "Only a level 3 process has a program, and the program is one TypeScript module per process whose body is an effect/workflow Workflow.make that a generator writes from the element tree (B15, shape B). Every process has activities, every activity tasks and every task steps; a hole is a temporary state a check counts down to zero. An activity performs nothing: it is a definition, an entry guard and an exit check in code. Each task has one performer chosen by rule (code, a worker, or a person). Steps follow a fixed grammar per task kind. Prompts live in the program module as data. The order of activities comes from data: an activity opens when its inputs exist. Tasks below APQC are numbered parent.N1, parent.N2. The old handoffs become requests through the door, and writes to decisions belong to the deciding element. Only a step touches the outside: a fetch step reads through the connection port, and a model never calls a connector.",
+  "why": "Torian, 2026-12-15 13:53Z to 14:14Z: work on how each element's program is written, every process has activities, every activity tasks, every task steps (14:00Z), an activity is a definition and a checker (14:03Z), connections are defined by an activity and executed by steps (14:11Z), yes to the three open points (14:11Z), verified (14:14Z). TLC on models/activity/Activity.tla: without the entry guard an activity opens before the one it reads from is met, and without the return from unmet a retriable failure can only be ended by a person.",
+  "status": "in-force",
+  "related": [
+    "EE-337",
+    "EE-339"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/master/B15-programs/README.md",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ]
+}

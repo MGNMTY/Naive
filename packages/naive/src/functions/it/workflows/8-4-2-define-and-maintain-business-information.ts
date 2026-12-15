@@ -5,25 +5,8 @@
 // or removed since, is read from the run log and the connections. Every other step goes to its engine as it did
 // before.
 
-import { Effect } from "effect";
+import { ranBeforeOrAnyConnection } from "../../../engine/element-code/it.ts";
 import { consider, generate, judge, person, workflow } from "../../../engine/workflow-module.ts";
-import type { StepContext } from "../../../engine/workflow-module.ts";
-import { connectionsOf, sinceLastRun } from "../workflow-rules.ts";
-
-/**
- * Whether this process has run before, or a connection was added or removed since the last run. A run that finished
- * settles the first half on its own. With no run before there is no last run to measure the second half against, so
- * it says no only when the business records no connection either, when neither half can be true.
- */
-export const ranBeforeOrAnyConnection = Effect.fn("ranBeforeOrAnyConnection")(function* (ctx: StepContext) {
-  const since = yield* sinceLastRun(ctx);
-  if (since) return { holds: true, why: `This process last finished a run on ${since.slice(0, 10)}, so it has run before.` };
-  const connections = yield* connectionsOf(ctx.dir);
-  return connections.length
-    ? { holds: true, why: `This process has not finished a run before, and the business records ${connections.length} connection${connections.length === 1 ? "" : "s"}, so what it holds is unknown.` }
-    : { holds: false, why: "This process has not finished a run before and the business records no connection, so there is no architecture to maintain." };
-});
-
 
 export default workflow({
   id: "8-4-2-define-and-maintain-business-information",

@@ -1,0 +1,9 @@
+// customer-service 6.4.1 "Initiate recall". Written by scripts/generate-programs.ts from the element tree (B15, EE-340).
+// Once written this file is source: fill its holes by pull request, as Strategy 1.1.1 does.
+
+import { e6_4_1 } from "../pcf/p6-4-1.ts";
+import { process } from "../../../engine/program/program.ts";
+
+export const program = process(e6_4_1, {
+  activities: {},
+});

@@ -6,7 +6,7 @@
 // writes a record, which a code body may not do, or it weighs what the evidence means.
 
 import { code, consider, generate, judge, workflow } from "../../../engine/workflow-module.ts";
-import { aProductInUse } from "../workflow-rules.ts";
+import { aProductInUse } from "../../../engine/element-code/products.ts";
 
 export default workflow({
   id: "2-2-2-generate-new-product-service-concepts",

@@ -4,9 +4,9 @@
 //   node scripts/generate-pcf-elements.ts --check   exit 1 when a module or index is missing or an index differs, writing nothing
 //
 // It reads packages/naive/src/functions/pcf.json (the hierarchy), pcf-definitions/definitions.json (each
-// definition verbatim) and metamodel/proposals.json (each slot's proposal from the evidence, with its source). Under packages/naive/src/functions/<function>/pcf/ it writes p<group>.ts for each process
-// group, p<process>.ts for each process with its activities and tasks, and index.ts with the function element and the
-// list of them all; packages/naive/src/functions/metamodel/pcf-elements.ts lists the business (level 0) and the 13.
+// definition verbatim) and metamodel/proposals.json (each slot's proposal from the evidence, with its source). Under packages/naive/src/functions/<function>/pcf/ it writes
+// p<n>-0.ts for the function element (the level 1 contract, authored and verified by a person), p<group>.ts for each process
+// group, p<process>.ts for each process with its activities and tasks, and index.ts with the list of them all; packages/naive/src/functions/metamodel/pcf-elements.ts lists the business (level 0) and the 13.
 // A module that exists is never overwritten: once written it is source, and a function pass fills its holes by
 // pull request. The indexes are rewritten on every run, and a rerun writes the same bytes.
 import { join } from "node:path";
@@ -26,7 +26,7 @@ type Defs = { definitions: Record<string, string> };
 type Dept = { departments: { id: string, apqc: { id: string } }[] };
 type Prop = { value: unknown, source: string, p: number | null };
 type Props = { proposals: Record<string, Record<string, Prop>> };
-const SLOT_ORDER = ["outputs", "output_types", "inputs", "controls", "mechanism", "trigger", "conditions", "purpose", "needs", "arrows"] as const;
+const SLOT_ORDER = ["outputs", "output_types", "inputs", "controls", "mechanism", "trigger", "conditions", "purpose", "arrows"] as const;
 
 /** The module name of a group or process: p plus its hierarchy id with dashes. */
 export const fileOf = (id: string): string => `p${id.replaceAll(".", "-")}.ts`;
@@ -82,6 +82,8 @@ export const plan = (pcf: Pcf, defs: Defs, depts: Dept, props: Props = { proposa
     if (!folder) continue;
     const dir = `${FN}/${folder}/pcf`;
     const mods: { file: string, names: string[] }[] = [];
+    files.push({ path: `${dir}/${fileOf(cat.id)}`, text: `${HEADER}${importsFor(code(cat), "../../metamodel")}\n${code(cat)}`, fixed: false });
+    mods.push({ file: fileOf(cat.id), names: [nameOf(cat.id)] });
     for (const g of pcf.elements.filter((e) => e.level === 2 && e.id.split(".")[0] === n)) {
       files.push({ path: `${dir}/${fileOf(g.id)}`, text: `${HEADER}${importsFor(code(g), "../../metamodel")}\n${code(g)}`, fixed: false });
       mods.push({ file: fileOf(g.id), names: [nameOf(g.id)] });
@@ -93,8 +95,8 @@ export const plan = (pcf: Pcf, defs: Defs, depts: Dept, props: Props = { proposa
       }
     }
     const imports = mods.map((m) => `import { ${m.names.join(", ")} } from "./${m.file}";`).join("\n");
-    const all = [nameOf(cat.id), ...mods.flatMap((m) => m.names)];
-    files.push({ path: `${dir}/index.ts`, fixed: true, text: `${HEADER}${importsFor(code(cat), "../../metamodel")}${imports}\n\n${code(cat)}\n/** Every element of this function, the function first, in hierarchy order. */\nexport const elements: readonly Element[] = [\n${all.map((x) => `  ${x},`).join("\n")}\n];\n` });
+    const all = mods.flatMap((m) => m.names);
+    files.push({ path: `${dir}/index.ts`, fixed: true, text: `${HEADER}${importsFor("", "../../metamodel")}${imports}\n\n/** Every element of this function, the function first, in hierarchy order. */\nexport const elements: readonly Element[] = [\n${all.map((x) => `  ${x},`).join("\n")}\n];\n` });
     top.push(folder);
   }
   files.push({ path: `${FN}/metamodel/pcf-elements.ts`, fixed: true, text: `${HEADER}import { open, type Element } from "./element.ts";\n${top.map((f) => `import { elements as ${f.replaceAll("-", "_")} } from "../${f}/pcf/index.ts";`).join("\n")}\n\n/** Level 0: the business itself, the root every function sits under. */\nexport const business: Element = open({ id: "0", level: 0, parent: null, apqc: null });\n\n/** Every element of levels 0 to 5, the business first, then the 13 functions in APQC's order. */\nexport const pcfElements: readonly Element[] = [\n  business,\n${top.map((f) => `  ...${f.replaceAll("-", "_")},`).join("\n")}\n];\n` });

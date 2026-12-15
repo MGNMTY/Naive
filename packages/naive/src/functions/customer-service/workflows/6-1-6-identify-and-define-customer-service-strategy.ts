@@ -8,20 +8,8 @@
 // The other steps keep their engines: naming what support owes each function and drafting the integration rules
 // are judgment, and the rules are written into the support policy, which a body never writes.
 
-import { Effect } from "effect";
-import { recordsIn } from "../workflow-rules.ts";
-import { consider, generate, judge, workflow, type StepContext } from "../../../engine/workflow-module.ts";
-import type { Connection } from "../../../records/types/records.d.ts";
-
-/** Whether any outside tool is connected, so one of them may be the helpdesk, inbox or chat that carries cases. */
-export const anyToolConnected = Effect.fn("anyToolConnected")(function* (ctx: StepContext) {
-  const all = (yield* recordsIn<Connection>(ctx.dir, "it/connections")).map((c) => c.record);
-  const connected = all.filter((c) => (c.status ?? "declared") === "connected");
-  if (!connected.length) {
-    return { holds: false, why: all.length ? `none of the ${all.length} connection records is connected, so no helpdesk, inbox or chat tool is` : "the business records no connection, so no helpdesk, inbox or chat tool is connected" };
-  }
-  return { holds: true, why: `${connected.length} connected tool${connected.length === 1 ? "" : "s"} (${connected.map((c) => c.id).toSorted().join(", ")}); the connection record does not say which is a helpdesk, an inbox or a chat, so read them` };
-});
+import { consider, generate, judge, workflow } from "../../../engine/workflow-module.ts";
+import { anyToolConnected } from "../../../engine/element-code/customer-service.ts";
 
 export default workflow({
   id: "6-1-6-identify-and-define-customer-service-strategy",

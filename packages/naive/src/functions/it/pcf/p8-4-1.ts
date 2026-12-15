@@ -15,7 +15,6 @@ export const e8_4_1: Element = {
   trigger: hole("not derived yet"),
   conditions: hole("not derived yet"),
   purpose: proposed("attain organizations objectives", DEFINITION_CUE, 1, ["grounded"]),
-  needs: hole("not derived yet"),
   arrows: proposed([{"to":"5.4.2","kind":"control"},{"to":"8.7.6","kind":"control"},{"to":"7.7.8","kind":"control"},{"to":"8.2.5","kind":"control"},{"to":"5.3.2","kind":"control"},{"to":"8.1.5","kind":"control"},{"to":"8.3.8","kind":"control"},{"to":"8.5.5","kind":"control"},{"to":"8.7.7","kind":"control"},{"to":"8.7.8","kind":"control"},{"to":"13.6.4","kind":"control"},{"to":"13.8.4","kind":"control"}], PAIRWISE_ARROWS, 0.95),
 };
 
@@ -31,7 +30,6 @@ export const e8_4_1_1: Element = {
   trigger: hole("not derived yet"),
   conditions: hole("not derived yet"),
   purpose: proposed("avoid misuse of information", DEFINITION_CUE, 1, ["grounded"]),
-  needs: hole("not derived yet"),
   arrows: hole("not derived yet"),
 };
 
@@ -47,7 +45,6 @@ export const e8_4_1_2: Element = {
   trigger: hole("not derived yet"),
   conditions: hole("not derived yet"),
   purpose: hole("not derived yet"),
-  needs: hole("not derived yet"),
   arrows: hole("not derived yet"),
 };
 
@@ -63,6 +60,5 @@ export const e8_4_1_3: Element = {
   trigger: hole("not derived yet"),
   conditions: hole("not derived yet"),
   purpose: hole("not derived yet"),
-  needs: hole("not derived yet"),
   arrows: hole("not derived yet"),
 };

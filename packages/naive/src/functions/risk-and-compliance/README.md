@@ -23,7 +23,8 @@ record before the step reaches its engine, so a body there would drop the write:
 code body can write through the router, which is not built. 8 of the 14 steps to consider carry a test in code, over
 the business's phase, its functions, its risk register, its obligations and whether anyone is owed a report; the other
 6 keep a sentence a person or the agent reads, because each asks something no record holds. The bodies and the tests
-are tested by `node packages/naive/src/functions/risk-and-compliance/workflows/risk-and-compliance-code-test.ts`.
+are tested by `node packages/naive/src/functions/risk-and-compliance/workflows/risk-and-compliance-code-test.ts`. The code itself is in
+[`engine/element-code/risk-and-compliance.ts`](../../engine/element-code/risk-and-compliance.ts), kept for the element programs.
 
 | Path | Holds |
 |---|---|
@@ -74,3 +75,5 @@ Since EE-263 `weekly-compliance-check` asks a judge step, `catch-new`, which dut
 ## Its APQC elements as code
 
 [`pcf/`](./pcf/index.ts) holds this function's elements of levels 1 to 5 as Elements of the metamodel (EE-337): one module per process group and one per process with its activities and tasks, APQC's words verbatim, every slot not derived yet a hole. See [`../metamodel/README.md`](../metamodel/README.md).
+
+[`programs/`](./programs/index.ts) holds one program per level 3 process (B15, EE-340): its activities from the level 4 elements, each an entry guard and an exit check, and its tasks with the hand-written code steps of `engine/element-code/` attached. `node scripts/generate-programs.ts` wrote the modules, which are now source; their guards, checks and tasks are holes until a pull request writes them. See [`../../engine/program/README.md`](../../engine/program/README.md).

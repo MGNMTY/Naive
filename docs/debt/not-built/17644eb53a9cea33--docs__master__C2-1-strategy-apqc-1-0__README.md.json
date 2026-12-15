@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/C2-1-strategy-apqc-1-0/README.md",
+  "anchor": "17644eb53a9cea33",
+  "owner": "F-master",
+  "text": "| N1 | customer-experience-strategy | 1.2.8 output; read by 1.3.1 and Customer Service (6.0) | 1.2 (writers 1.2.8.2 to 1.2.8.4) | new record type, a section of the business-strategy master record; the element 1.2.8 is APQC, so no membership test on an element | accepted 2026-12-15 08:40Z (Torian: \"add those new types and anything else missing\"); design only, code not built (drafted, person confirms) |"
+}

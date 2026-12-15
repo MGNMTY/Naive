@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/D5-other-effect-modules/README.md",
+  "anchor": "be5a16ad30e75290",
+  "owner": "F-master",
+  "text": "| Core: `Schema` | Every record type module, tool, decision and message | Canonical since the 12-14 flip; JSON Schema generated. `schema/Model` and `VariantSchema` for record variants (not built); `SchemaAOTCompiler` only if decoding is measured slow. |"
+}

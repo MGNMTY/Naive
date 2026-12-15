@@ -15,6 +15,5 @@ export const e11_3_4: Element = {
   trigger: hole("not derived yet"),
   conditions: hole("not derived yet"),
   purpose: proposed("examine legal accuracy about the rules", DEFINITION_CUE, 0.89, ["grounded"]),
-  needs: hole("not derived yet"),
   arrows: proposed([{"to":"13.8.10","kind":"input"},{"to":"12.4.8","kind":"input"},{"to":"11.2.1","kind":"input"},{"to":"10.4.7","kind":"control"},{"to":"10.4.8","kind":"control"},{"to":"11.3.6","kind":"input"}], PAIRWISE_ARROWS, 0.95),
 };

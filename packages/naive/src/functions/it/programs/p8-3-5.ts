@@ -1,0 +1,52 @@
+// it 8.3.5 "Develop and manage IT security, privacy, and data protection". Written by scripts/generate-programs.ts from the element tree (B15, EE-340).
+// Once written this file is source: fill its holes by pull request, as Strategy 1.1.1 does.
+
+import { e8_3_5 } from "../pcf/p8-3-5.ts";
+import { activity, process, task, unchecked, unwritten } from "../../../engine/program/program.ts";
+
+export const program = process(e8_3_5, {
+  activities: {
+    "8.3.5.1": activity({
+      title: "Assess IT regulatory and confidentiality requirements and policies",
+      entry: unwritten,
+      exit: unchecked,
+      tasks: {},
+    }),
+    "8.3.5.2": activity({
+      title: "Create IT security, privacy, and data protection risk governance",
+      entry: unwritten,
+      exit: unchecked,
+      tasks: {},
+    }),
+    "8.3.5.3": activity({
+      title: "Define IT data security and privacy policies, standards, and procedures",
+      entry: unwritten,
+      exit: unchecked,
+      tasks: {},
+    }),
+    "8.3.5.4": activity({
+      title: "Review and monitor physical and logical IT data security measures",
+      entry: unwritten,
+      exit: unchecked,
+      tasks: {},
+    }),
+    "8.3.5.5": activity({
+      title: "Review and monitor application security controls",
+      entry: unwritten,
+      exit: unchecked,
+      tasks: {},
+    }),
+    "8.3.5.6": activity({
+      title: "Review and monitor IT physical environment security controls",
+      entry: unwritten,
+      exit: unchecked,
+      tasks: {},
+    }),
+    "8.3.5.7": activity({
+      title: "Monitor/analyze network intrusion detection data and resolve threats",
+      entry: unwritten,
+      exit: unchecked,
+      tasks: {},
+    }),
+  },
+});

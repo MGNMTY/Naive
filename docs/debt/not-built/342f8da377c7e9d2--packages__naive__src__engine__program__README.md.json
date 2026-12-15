@@ -1,0 +1,6 @@
+{
+  "file": "packages/naive/src/engine/program/README.md",
+  "anchor": "342f8da377c7e9d2",
+  "owner": "F-workflows",
+  "text": "- The fetch and send steps reach no connection, because the connection port is not built (B15 section 7)."
+}

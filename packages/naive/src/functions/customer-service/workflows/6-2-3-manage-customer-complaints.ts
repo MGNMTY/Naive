@@ -9,27 +9,8 @@
 // The other steps keep their engines: writing a complaint, routing it, costing the redress and replying each end
 // in a record, and a body writes none.
 
-import { Effect } from "effect";
-import { casesOf, counted, hoursBetween, tally } from "../workflow-rules.ts";
-import { code, generate, judge, person, workflow, type StepContext } from "../../../engine/workflow-module.ts";
-
-/** The complaints by cause, the days each took to redress, and every cause behind more than one of them. */
-export const analyzeComplaints = Effect.fn("analyzeComplaints")(function* (ctx: StepContext) {
-  const complaints = (yield* casesOf(ctx.dir)).filter((c) => c.kind === "complaint");
-  if (!complaints.length) return { ok: true, why: "the business records no case of kind complaint, so there is nothing to count" };
-  const causes = tally(complaints, (c) => c.root_cause ?? "cause not recorded");
-  const days = complaints.map((c) => ({ id: c.id, days: hoursBetween(c.opened, c.resolved) })).filter((d): d is { id: string; days: number } => d.days !== null);
-  const unresolved = complaints.length - days.length;
-  const again = causes.filter(([cause, n]) => n > 1 && cause !== "cause not recorded").map(([cause, n]) => `${cause} (${n})`);
-  return {
-    ok: true,
-    why: `${complaints.length} complaints, by cause ${counted(causes)}; days from complaint to redress `
-      + (days.length ? days.map((d) => `${d.id} ${(d.days / 24).toFixed(1)}`).join(", ") : "none, no complaint is resolved yet")
-      + `${unresolved ? `, ${unresolved} not resolved yet` : ""}; `
-      + (again.length ? `causes behind more than one complaint: ${again.join(", ")}` : "no cause produced more than one complaint")
-      + "; how many customers accepted the redress has no source, because the support case records no acceptance",
-  };
-});
+import { code, generate, judge, person, workflow } from "../../../engine/workflow-module.ts";
+import { analyzeComplaints } from "../../../engine/element-code/customer-service.ts";
 
 export default workflow({
   id: "6-2-3-manage-customer-complaints",

@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/README.md",
+  "anchor": "8331de15416f3650",
+  "owner": "F-master",
+  "text": "pstack review: not done for any view. The views were restructured and folded on 2026-12-15 without pstack's skills (technical-writing, unslop, architect, statechart); a pstack pass over every view is planned (not built)."
+}

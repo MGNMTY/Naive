@@ -161,17 +161,7 @@ Agreed points:
   - Person-only acts stay the person's.
   - A generated plan cannot invent record types. A missing type becomes a need.
   - Plans that deliver verified outcomes cheaply become candidate templates, promoted through 13.1.2.
-- **Research suggestions (02:48Z to 02:51Z):**
-  - Every research task's contract requires suggestions: candidate record types, document types, computations and compilations that are missing.
-  - Each suggestion enters as a need (section 22, source 5) and is ranked in one store.
-  - **The three loops:** research produces candidates; accepted candidates improve the framework; research plans whose candidates are accepted get promoted.
-  - **Stopping:** theoretical saturation (several rounds in a row add nothing new after duplicates are removed) or the budget, whichever comes first.
-  - **Duplicates** are removed through the term engine.
-  - **Evidence** is graded: standards body, filings, practitioner, then the model's own idea. Independent confirmation raises rank.
-  - **Scope:** keyed by industry (NAICS). A candidate becomes cross-industry when confirmed in 3 or more.
-  - **Promotion is gated** by 13.1.2, with a person deciding.
-  - **Sharing:** only abstract suggestions leave the box (type shapes, formulas, citations to public sources), after a redaction check, and never a business's records. Each business is asked at its first research run whether to share, and the answer is kept (decided 02:51Z).
-  - **Confidential:** this is the research engine, so it stays out of public docs.
+- **Research suggestions:** each enters as a need (B5, source 5).
 
 ## Level 6: step
 

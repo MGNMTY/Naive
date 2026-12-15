@@ -15,7 +15,6 @@ export const e8_1_1: Element = {
   trigger: hole("not derived yet"),
   conditions: hole("not derived yet"),
   purpose: hole("not derived yet"),
-  needs: hole("not derived yet"),
   arrows: proposed([{"to":"1.2.8","kind":"input"},{"to":"2.3.1","kind":"input"},{"to":"5.1.2","kind":"input"},{"to":"5.3.1","kind":"input"},{"to":"6.1.5","kind":"input"},{"to":"8.1.5","kind":"input"},{"to":"8.2.4","kind":"input"},{"to":"8.5.1","kind":"input"},{"to":"8.5.3","kind":"input"},{"to":"8.6.1","kind":"input"},{"to":"8.6.2","kind":"input"},{"to":"8.7.1","kind":"input"},{"to":"8.7.2","kind":"input"},{"to":"8.7.5","kind":"input"},{"to":"1.2.2","kind":"input"}], PAIRWISE_ARROWS, 0.99),
 };
 
@@ -27,11 +26,10 @@ export const e8_1_1_1: Element = {
   output_types: proposed(["stored"], VERB_CLASS, null),
   inputs: hole("not derived yet"),
   controls: hole("not derived yet"),
-  mechanism: proposed({"role":"a collaborative community through involvement"}, DEFINITION_CUE, 0.95, ["grounded"]),
+  mechanism: proposed({"role":"a collaborative community through involvement","place":"inside"}, DEFINITION_CUE, 0.95, ["grounded"]),
   trigger: hole("not derived yet"),
   conditions: hole("not derived yet"),
   purpose: hole("not derived yet"),
-  needs: hole("not derived yet"),
   arrows: hole("not derived yet"),
 };
 
@@ -47,6 +45,5 @@ export const e8_1_1_2: Element = {
   trigger: hole("not derived yet"),
   conditions: hole("not derived yet"),
   purpose: hole("not derived yet"),
-  needs: hole("not derived yet"),
   arrows: hole("not derived yet"),
 };

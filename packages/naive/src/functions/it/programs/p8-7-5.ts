@@ -1,0 +1,74 @@
+// it 8.7.5 "Define service support planning". Written by scripts/generate-programs.ts from the element tree (B15, EE-340).
+// Once written this file is source: fill its holes by pull request, as Strategy 1.1.1 does.
+
+import { e8_7_5 } from "../pcf/p8-7-5.ts";
+import { CODE_STEPS } from "../../../engine/element-code/it.ts";
+import { codeStep } from "../../../engine/element-code/index.ts";
+import { activity, asWhen, process, task, unchecked, unwritten } from "../../../engine/program/program.ts";
+
+export const program = process(e8_7_5, {
+  activities: {
+    "8.7.5.1": activity({
+      title: "Understand IT support demand patterns",
+      entry: unwritten,
+      exit: unchecked,
+      tasks: {},
+    }),
+    "8.7.5.2": activity({
+      title: "Determine required support resource levels, responsibilities, and capabilities",
+      entry: unwritten,
+      exit: unchecked,
+      tasks: {},
+    }),
+    "8.7.5.3": activity({
+      title: "Maintain service support knowledge repository",
+      entry: unwritten,
+      exit: unchecked,
+      tasks: {},
+    }),
+    "8.7.5.4": activity({
+      title: "Maintain service support learning",
+      entry: unwritten,
+      exit: unchecked,
+      when: [asWhen(codeStep(CODE_STEPS, "it/8-7-5-define-service-support-planning", "support-learning", "test"))],
+      tasks: {},
+    }),
+    "8.7.5.5": activity({
+      title: "Communicate service support needs",
+      entry: unwritten,
+      exit: unchecked,
+      tasks: {},
+    }),
+    "8.7.5.6": activity({
+      title: "Define IT escalation mechanisms",
+      entry: unwritten,
+      exit: unchecked,
+      tasks: {},
+    }),
+    "8.7.5.7": activity({
+      title: "Manage IT service support resources",
+      entry: unwritten,
+      exit: unchecked,
+      tasks: {},
+    }),
+    "8.7.5.8": activity({
+      title: "Coordinate with external support providers",
+      entry: unwritten,
+      exit: unchecked,
+      when: [asWhen(codeStep(CODE_STEPS, "it/8-7-5-define-service-support-planning", "external-providers", "test"))],
+      tasks: {},
+    }),
+    "8.7.5.9": activity({
+      title: "Triage IT service delivery incidents",
+      entry: unwritten,
+      exit: unchecked,
+      tasks: {},
+    }),
+    "8.7.5.10": activity({
+      title: "Monitor IT service support performance",
+      entry: unwritten,
+      exit: unchecked,
+      tasks: {},
+    }),
+  },
+});

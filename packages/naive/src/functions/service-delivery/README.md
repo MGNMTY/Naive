@@ -27,9 +27,7 @@ nothing to record, and the router is out of a module's reach
 those four stays with its agent. The fifth, `check-margin-and-capacity` in
 [weekly-engagement-review](./workflows/weekly-engagement-review.json), ends in a recommendation to the founder and
 reads effort spent and founder time, which no record holds, and its 35 percent margin line is a number with no record
-and no venture prior behind it. The readers the tests share are in [workflow-records.ts](./workflow-records.ts), beside
-the workflows and not in them, because every `.ts` file in `workflows/` must be a workflow module
-(`node scripts/workflow-json.ts`).
+and no venture prior behind it. The readers the tests share are in [engine/element-code/service-delivery.ts](../../engine/element-code/service-delivery.ts), in the engine with every hand-written code step of the function, kept for the element programs.
 
 | Path | Holds |
 |---|---|
@@ -37,7 +35,7 @@ the workflows and not in them, because every `.ts` file in `workflows/` must be 
 | [record-types.json](./record-types.json) | The record types this function defines as data (F-record-types): `service-level` (`service-delivery/service-levels/[id]`). `node scripts/record-catalog.ts` generates each one's schema, transitions block, data-model entry, route and need-now priors; edit this file, never the generated ones. |
 | [agent.md](./agent.md) | The service delivery agent's instructions |
 | [decisions.json](./decisions.json) | The decision matrix |
-| [workflow-records.ts](./workflow-records.ts) | The readers the workflow modules share: the records in one logical folder, the business's phase, its engagements and offers, today in its own zone, and when this workflow last finished |
+| [engine/element-code/service-delivery.ts](../../engine/element-code/service-delivery.ts) | The readers the workflow modules share: the records in one logical folder, the business's phase, its engagements and offers, today in its own zone, and when this workflow last finished |
 | [workflows/service-delivery-code-test.ts](./workflows/service-delivery-code-test.ts) | Tests every test the modules carry, on a copy of the coaching example business held in memory, for a case that holds and a case that does not, and holds each shipped JSON to its module |
 | [workflows/intake.json](./workflows/intake.json) | Workflow: learn the venture's services and engagements. Its steps for records need-now suggests only after Discovery, or never, are steps to consider that name the phase they start in (check-functions.ts). Its summarize step writes decisions, so the decision it raises is the evidence the run proof reads. |
 | [workflows/weekly-engagement-review.json](./workflows/weekly-engagement-review.json) | Workflow: review every engagement each week |
@@ -77,3 +75,5 @@ Every step of these workflows names its `engine`, what decides its output: code,
 ## Its APQC elements as code
 
 [`pcf/`](./pcf/index.ts) holds this function's elements of levels 1 to 5 as Elements of the metamodel (EE-337): one module per process group and one per process with its activities and tasks, APQC's words verbatim, every slot not derived yet a hole. See [`../metamodel/README.md`](../metamodel/README.md).
+
+[`programs/`](./programs/index.ts) holds one program per level 3 process (B15, EE-340): its activities from the level 4 elements, each an entry guard and an exit check, and its tasks with the hand-written code steps of `engine/element-code/` attached. `node scripts/generate-programs.ts` wrote the modules, which are now source; their guards, checks and tasks are holes until a pull request writes them. See [`../../engine/program/README.md`](../../engine/program/README.md).

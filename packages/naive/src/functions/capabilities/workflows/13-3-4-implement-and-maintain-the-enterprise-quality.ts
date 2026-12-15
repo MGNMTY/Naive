@@ -5,19 +5,8 @@
 // active processes carry a check is a rule over the process catalog, because a step says whether it is a control
 // point.
 
-import { Effect } from "effect";
-import { consider, generate, judge, person, workflow, type StepContext } from "../../../engine/workflow-module.ts";
-import { recordsUnder } from "../../../engine/workflow-facts.ts";
-import type { Process } from "../../../records/types/records.d.ts";
-
-/** More than three active processes carry a step that checks or approves before work goes on. */
-export const processesWithChecks = Effect.fn("processesWithChecks")(function* (ctx: StepContext) {
-  const checked = (yield* recordsUnder<Process>(ctx.dir, "capabilities/processes"))
-    .map(({ record }) => record)
-    .filter((p) => p.status === "active" && (p.steps ?? []).some((s) => s.control_point));
-  if (checked.length > 3) return { holds: true, why: `${checked.length} active processes carry a check: ${checked.map((p) => p.id).join(", ")}` };
-  return { holds: false, why: `${checked.length} active process${checked.length === 1 ? "" : "es"} carry a check, which is not more than three` };
-});
+import { processesWithChecks } from "../../../engine/element-code/capabilities.ts";
+import { consider, generate, judge, person, workflow } from "../../../engine/workflow-module.ts";
 
 export default workflow({
   id: "13-3-4-implement-and-maintain-the-enterprise-quality",

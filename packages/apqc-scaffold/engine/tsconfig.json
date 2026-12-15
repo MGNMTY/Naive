@@ -1,8 +1,0 @@
-{
-  "compilerOptions": {
-    "target": "ES2023", "module": "esnext", "moduleResolution": "bundler", "strict": true, "noEmit": true,
-    "allowImportingTsExtensions": true, "skipLibCheck": true, "noUncheckedIndexedAccess": true,
-    "types": ["node"], "lib": ["ES2023"]
-  },
-  "include": ["effect/**/*.ts", "baselines/**/*.ts", "report-skills/**/*.ts", "model.ts", "conventions.ts", "external-writers.ts", "venture-records/**/*.ts", "scope-classification.ts", "functions/**/*.ts", "tools/*.ts"]
-}

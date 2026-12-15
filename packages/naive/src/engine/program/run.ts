@@ -1,0 +1,389 @@
+// Running a level 3 process's program (B15, EE-340). Each program is its own effect/workflow Workflow.make, named
+// `naive/program/<process>`, and its body is the same loop for every program: read the facts, work out each
+// activity's state (./program.ts, `activityState`), run the open activities' tasks step by step, check each activity's
+// exit, send an unmet activity back to its tasks with the reason while tries are left, and once they are used up ask a
+// person whether to try again or end the run (a DurableDeferred, so the run suspends until a person answers). The run
+// ends when every activity is met, when a person ends it, or when no activity can open, which names what is missing.
+//
+//   const layer = programLayer(program, dir, { model: ModelFake(...) })
+//   const trace = await runProgram(program, dir, { subject: "acme", layer })
+//
+// Every read of the record store, every model call and every write is one workflow activity (effect/workflow
+// Activity), so a run picked up again answers finished steps from its journal and asks no model twice. Every write goes
+// through the door (the router port, ../../core/effect/router-port.ts) under the session `run:<run>/<task>`, so the
+// gate and provenance see it, and carries the versions of the inputs it was worked out from (`derived_from`,
+// the run lifecycle's basedOn seam). A model never calls a connector and never writes: a worker step's answer is
+// validated by code and written by code.
+//
+// Not built: the fetch and send steps (the connection port, B15 section 7), the deadline on a person's step, the run
+// budget and the program version on the workflow-run node; the run records its version in the trace only.
+
+import { createHash } from "node:crypto";
+import { basename, dirname } from "node:path";
+import { Effect, Layer, Option, Schema } from "effect";
+import { Activity, DurableDeferred, Workflow } from "effect/workflow";
+import { layerMemory, type WorkflowEngine } from "effect/workflow/WorkflowEngine";
+import { CannotRun, type NaiveError } from "../../core/effect/errors.ts";
+import { VentureFs, readJson } from "../../core/effect/fs.ts";
+import { Model } from "../../core/effect/model.ts";
+import { NO_ROUTER, theRouter } from "../../core/effect/router-port.ts";
+import { VentureLayer, type VentureOverrides, type VentureServices } from "../../core/effect/runtime.ts";
+import { now } from "../../platform/clock.ts";
+import { resolve as resolveRoute } from "../../records/routes/routes.ts";
+import { validateValue } from "../../records/validate.ts";
+import {
+  DEFAULT_TRIES, activityState, mergeOwned, stepsOf, typesOf,
+  type Activity as ProgramActivity, type Facts, type GenerateTask, type JudgeTask, type Program, type Rec, type Step, type Task,
+} from "./program.ts";
+
+/** The 13 functions by their APQC category number, so a program knows whose worker it runs as. */
+const FUNCTIONS = ["strategy", "products", "marketing-and-sales", "supply-chain", "service-delivery", "customer-service", "human-capital", "it", "finance", "assets", "risk-and-compliance", "external-relationships", "capabilities"] as const;
+
+/** The function a process belongs to, from its id. Pure. */
+export const functionOf = (p: Program): string => FUNCTIONS[Number(p.id.split(".")[0]) - 1] ?? "strategy";
+
+/** One line of a run's trace: an activity's state, or one step of one task, with the node it touched. */
+export type TraceLine = {
+  readonly activity: string;
+  readonly state?: string;
+  readonly task?: string;
+  readonly step?: string;
+  readonly op?: string;
+  readonly by?: string;
+  readonly node?: string | null;
+  readonly before?: string | null;
+  readonly after?: string | null;
+  readonly note: string;
+};
+
+/** What a run ends with: how it ended, the program version it ran, and every line of its trace. */
+export type RunTrace = { readonly process: string; readonly version: string; readonly outcome: "done" | "ended" | "waiting"; readonly why: string; readonly lines: readonly TraceLine[] };
+
+/**
+ * The program's version: a hash of its element and of every prompt, question and title it holds (run lifecycle,
+ * seam 1). A run records the version it started on. Pure.
+ */
+export const versionOf = (p: Program): string => {
+  const words = Object.entries(p.activities).map(([id, a]) => [id, a.title, a.entry.says, a.exit.says, Object.entries(a.tasks).map(([t, x]) => [t, x.title, x.kind === "generate" ? x.prompt.text : x.kind === "judge" ? x.question.text : x.kind === "person" ? x.asks.text : ""])]);
+  return createHash("sha256").update(JSON.stringify([p.element, words])).digest("hex").slice(0, 16);
+};
+
+/** A record value's version, the hash of its JSON: what a write's derived_from names. Pure. */
+const versionOfValue = (v: unknown): string => createHash("sha256").update(JSON.stringify(v)).digest("hex").slice(0, 12);
+
+/** What a person answers when an activity used up its tries. */
+const Answer = Schema.Literals(["retry", "end"]);
+/** The wait point of one activity: the run suspends here until a person answers. */
+export const endOrRetry = (activity: string) => DurableDeferred.make(`end-or-retry/${activity}`, { success: Answer });
+
+const Facts$ = Schema.Unknown;
+
+/** The records of one type, read from the files its route names. */
+const readType = Effect.fnUntraced(function* (dir: string, type: string) {
+  const fs = yield* VentureFs;
+  const files = (() => { try { return resolveRoute(type).r?.files ?? []; } catch { return []; } })();
+  const out: Rec[] = [];
+  for (const pattern of files) {
+    const star = pattern.lastIndexOf("/*");
+    if (star < 0) {
+      const at = `${dir}/${pattern}`;
+      if (!(yield* fs.exists(at))) continue;
+      const v = yield* readJson(at).pipe(Effect.orElseSucceed((): unknown => null));
+      if (v !== null && typeof v === "object") out.push({ id: pattern.replace(/^.*\//, "").replace(/\.json$/, ""), value: v as Record<string, unknown> });
+      break;
+    }
+    const folder = `${dir}/${pattern.slice(0, star)}`;
+    if (!(yield* fs.exists(folder))) continue;
+    for (const name of (yield* fs.list(folder)).toSorted()) {
+      if (!name.endsWith(".json")) continue;
+      const v = yield* readJson(`${folder}/${name}`).pipe(Effect.orElseSucceed((): unknown => null));
+      if (v !== null && typeof v === "object") out.push({ id: name.replace(/\.json$/, ""), value: v as Record<string, unknown> });
+    }
+  }
+  return out;
+});
+
+/** The run's state the loop carries: activities met, tries, the last failure, judge verdicts and the trace. */
+type Carried = {
+  today: string;
+  met: Set<string>;
+  tries: Map<string, number>;
+  failed: Map<string, string>;
+  ended: Set<string>;
+  verdicts: Map<string, Map<string, string>>;
+  lines: TraceLine[];
+};
+
+/** The facts as guards and checks read them, from records just read and what the run carries. Pure. */
+const factsOf = (records: ReadonlyMap<string, readonly Rec[]>, c: Carried): Facts => ({ today: c.today, records, met: c.met, verdicts: c.verdicts });
+
+/** The step of a task that performs the given operation. */
+const stepAt = (t: Task, op: Step["op"]): Step | undefined => stepsOf(t).find((s) => s.op === op);
+
+const lineOf = (activity: string, task: string, s: Step | undefined, note: string): TraceLine =>
+  ({ activity, task, ...(s ? { step: s.id, op: s.op, by: s.by, node: s.node, before: s.before, after: s.after } : {}), note });
+
+/** The line of one write: the node, its state before (absent, or as it stood) and after, and what the door answered. */
+const writeLine = (activity: string, task: string, t: Task, before: readonly Rec[], id: string, w: { readonly ok: boolean; readonly error?: string | undefined }): TraceLine => {
+  const s = stepAt(t, "write");
+  const node = `${s?.node ?? "?"}/${id}`;
+  const was = before.some((r) => r.id === id) ? "written" : "absent";
+  return { activity, task, ...(s ? { step: s.id, op: s.op, by: s.by } : {}), node, before: was, after: w.ok ? s?.after ?? null : was, note: w.ok ? "through the door" : `refused by the door: ${w.error}` };
+};
+
+/** The text of a model's reply as JSON, or the reason it is not. Pure. */
+const parseReply = (text: string | null): { ok: true; value: unknown } | { ok: false; why: string } => {
+  if (!text) return { ok: false, why: "the model answered no text" };
+  const body = text.trim().replace(/^```(?:json)?\s*/, "").replace(/```\s*$/, "");
+  try { return { ok: true, value: JSON.parse(body) }; } catch (e) { return { ok: false, why: `the answer is not JSON: ${e instanceof Error ? e.message : String(e)}` }; }
+};
+
+/** How many times a worker's draft may fail validation before the task fails. An unvalidated prior. */
+const DRAFT_TRIES = 3;
+
+/**
+ * The workflow of one program. Its execution is keyed by the business, the process and the subject (run lifecycle,
+ * seam 8), so the same subject asked again is the same run.
+ */
+export const workflowOf = (p: Program) => Workflow.make(`naive/program/${p.id}`, {
+  payload: { dir: Schema.String, run: Schema.String, subject: Schema.String },
+  success: Schema.String,
+  idempotencyKey: (x) => `${x.dir}#${p.id}#${x.subject}`,
+});
+
+/**
+ * The lines of each run this process is driving, by execution key, so a run that suspends on a person still shows
+ * what it did. Process state only: the journal is what a run resumes from.
+ */
+const live = new Map<string, TraceLine[]>();
+
+/** The body of one program's workflow: the loop at the top of this file. Its result is the run's trace, as JSON. */
+const bodyOf = (p: Program) => Effect.fn(`program ${p.id}`)(function* (payload: { readonly dir: string; readonly run: string; readonly subject: string }) {
+  const { dir, run } = payload;
+  const version = versionOf(p);
+  const actor = `${functionOf(p)}-agent`;
+  const types = typesOf(p);
+  const max = p.maxTries ?? DEFAULT_TRIES;
+  const today = yield* Activity.make({ name: "today", success: Schema.String, execute: Effect.sync(() => now().toISOString().slice(0, 10)) });
+  const lines: TraceLine[] = [];
+  live.set(`${dir}#${p.id}#${payload.subject}`, lines);
+  const c: Carried = { today, met: new Set(), tries: new Map(), failed: new Map(), ended: new Set(), verdicts: new Map(), lines };
+  let reads = 0, asks = 0, writes = 0;
+
+  const readAll = Effect.fnUntraced(function* () {
+    const got = yield* Activity.make({
+      name: `read/${reads++}`, success: Facts$, error: Schema.String,
+      execute: Effect.forEach(types, (t) => Effect.map(readType(dir, t), (rs) => [t, rs] as const)).pipe(
+        Effect.mapError((e) => e.message)),
+    });
+    return new Map(got as readonly (readonly [string, readonly Rec[]])[]);
+  });
+
+  const ask = Effect.fnUntraced(function* (prompt: string) {
+    const said = yield* Activity.make({
+      name: `model/${asks++}`, success: Schema.NullOr(Schema.String), error: Schema.String,
+      execute: Effect.gen(function* () { return (yield* (yield* Model).ask({ dir, messages: [{ role: "user", content: prompt }] })).text; }).pipe(
+        Effect.mapError((e) => e.message)),
+    });
+    return said;
+  });
+
+  const write = Effect.fnUntraced(function* (task: string, type: string, rec: Rec, basedOn: readonly string[]) {
+    return yield* Activity.make({
+      name: `write/${writes++}`, success: Schema.Struct({ ok: Schema.Boolean, error: Schema.optional(Schema.String) }),
+      execute: Effect.gen(function* () {
+        const call = theRouter();
+        if (!call) return { ok: false, error: NO_ROUTER };
+        const a = yield* call({
+          venture: `./${basename(dir)}`, workspace: dirname(dir), route: `${type}/${rec.id}`, action: "write", input: rec.value, actor: "agent", actor_id: actor, via: "program",
+          provenance: { agent: { id: actor, session: `run:${run}/${task}` }, derived_from: [...basedOn] },
+        }).pipe(Effect.catch((e: NaiveError) => Effect.succeed({ ok: false, error: e.message })));
+        return a.ok ? { ok: true } : { ok: false, error: a.error ?? "the door refused the write" };
+      }),
+    });
+  });
+
+  /** The versions of every record a task read, as `type/id@version`: what its writes were worked out from. */
+  const basedOnOf = (records: ReadonlyMap<string, readonly Rec[]>, read: readonly string[]) =>
+    read.flatMap((t) => (records.get(t) ?? []).map((r) => `${t}/${r.id}@${versionOfValue(r.value)}`));
+
+  const generate = Effect.fnUntraced(function* (aid: string, tid: string, t: GenerateTask, records: ReadonlyMap<string, readonly Rec[]>, reason: string | null) {
+    c.lines.push(lineOf(aid, tid, stepAt(t, "read"), `read ${t.reads.map((r) => `${r} (${records.get(r)?.length ?? 0})`).join(", ")}`));
+    for (const s of stepsOf(t).filter((x) => x.op === "fetch")) c.lines.push(lineOf(aid, tid, s, "not built: the connection port, so nothing was fetched"));
+    const inputs = Object.fromEntries(t.reads.map((r) => [r, (records.get(r) ?? []).map((x) => x.value)]));
+    let error: string | null = null;
+    for (let i = 1; i <= DRAFT_TRIES; i++) {
+      const prompt = [
+        t.prompt.text,
+        `Answer with a JSON array of ${t.writes} records only, each valid against ${t.schema}.`,
+        `Inputs: ${JSON.stringify(inputs)}`,
+        ...(reason ? [`The last check failed: ${reason}`] : []),
+        ...(error ? [`Your last answer was refused: ${error}`] : []),
+      ].join("\n\n");
+      const text = yield* ask(prompt);
+      c.lines.push(lineOf(aid, tid, stepAt(t, "generate"), `asked the model with ${t.prompt.id}${i > 1 ? ` (draft ${i})` : ""}`));
+      const parsed = parseReply(text);
+      const given = parsed.ok ? (Array.isArray(parsed.value) ? parsed.value : [parsed.value]) : [];
+      const current = records.get(t.writes) ?? [];
+      // Code takes from each draft only the fields the task owns, into the record as it stands.
+      const drafts = given.map((d): Rec => {
+        const v = (d !== null && typeof d === "object" ? d : {}) as Record<string, unknown>;
+        const id = typeof v.id === "string" ? v.id : "";
+        const was = current.find((r) => r.id === id);
+        return { id, value: t.owns && was ? mergeOwned(was.value, v, t.owns) : v };
+      });
+      const bad = "why" in parsed ? parsed.why : drafts.flatMap((d, n) => {
+        if (!d.id) return [`draft ${n + 1}: no id`];
+        const r = validateValue(t.schema, d.value);
+        return r.status === 0 ? [] : [`draft ${n + 1}: ${(r.stdout || r.stderr).trim().split("\n")[0]}`];
+      }).join("; ");
+      if (bad) { error = bad; c.lines.push(lineOf(aid, tid, stepAt(t, "validate"), `refused: ${bad}`)); continue; }
+      c.lines.push(lineOf(aid, tid, stepAt(t, "validate"), `${drafts.length} draft${drafts.length === 1 ? "" : "s"} valid against ${t.schema}${t.owns ? `, taking only ${t.owns.join(", ")}` : ""}`));
+      const based = basedOnOf(records, t.reads);
+      for (const d of drafts) {
+        const w = yield* write(tid, t.writes, d, based);
+        c.lines.push(writeLine(aid, tid, t, current, d.id, w));
+      }
+      return;
+    }
+    c.lines.push(lineOf(aid, tid, stepAt(t, "validate"), `no valid draft after ${DRAFT_TRIES} tries`));
+  });
+
+  const judge = Effect.fnUntraced(function* (aid: string, tid: string, t: JudgeTask, records: ReadonlyMap<string, readonly Rec[]>) {
+    const rs = records.get(t.judges) ?? [];
+    c.lines.push(lineOf(aid, tid, stepAt(t, "read"), `read ${rs.length} ${t.judges} record${rs.length === 1 ? "" : "s"}`));
+    const v = new Map<string, string>();
+    for (const r of rs) {
+      const text = yield* ask(`${t.question.text}\n\nAnswer with exactly one word: ${t.answers.join(" or ")}.\n\nRecord: ${JSON.stringify(r.value)}`);
+      const said = (text ?? "").trim().toLowerCase().replace(/[^a-z-]/g, "");
+      const answer = t.answers.find((a) => a === said) ?? null;
+      v.set(r.id, answer ?? "unanswered");
+      c.lines.push(lineOf(aid, tid, stepAt(t, "judge"), answer ? `${r.id}: ${answer}` : `${r.id}: the answer ${JSON.stringify(text)} is not one of ${t.answers.join(", ")}`));
+    }
+    c.verdicts.set(tid, v);
+    c.lines.push(lineOf(aid, tid, stepAt(t, "write"), `${v.size} verdict${v.size === 1 ? "" : "s"} held in the run`));
+  });
+
+  /** Runs one activity's tasks once. Answers the reasons rule tasks gave for failing. */
+  const tasksOnce = Effect.fnUntraced(function* (aid: string, a: ProgramActivity, reason: string | null) {
+    const ruleFails: string[] = [];
+    for (const [tid, t] of Object.entries(a.tasks)) {
+      const records = yield* readAll();
+      switch (t.kind) {
+        case "generate": yield* generate(aid, tid, t, records, reason); break;
+        case "judge": yield* judge(aid, tid, t, records); break;
+        case "compute": {
+          c.lines.push(lineOf(aid, tid, stepAt(t, "read"), `read ${t.reads.join(", ")}`));
+          const out = t.compute(factsOf(records, c));
+          c.lines.push(lineOf(aid, tid, stepAt(t, "compute"), `worked out ${out.length} ${t.writes} record${out.length === 1 ? "" : "s"}`));
+          for (const r of out) {
+            const w = yield* write(tid, t.writes, r, basedOnOf(records, t.reads));
+            c.lines.push(writeLine(aid, tid, t, records.get(t.writes) ?? [], r.id, w));
+          }
+          break;
+        }
+        case "rule": {
+          const r = yield* Activity.make({
+            name: `rule/${tid}/${c.tries.get(aid) ?? 0}`, success: Schema.Struct({ ok: Schema.Boolean, why: Schema.String }), error: Schema.String,
+            execute: t.code.run({ dir, workflow: `program/${p.id}`, run, step: tid }).pipe(Effect.mapError((e) => e.message)),
+          });
+          c.lines.push(lineOf(aid, tid, stepAt(t, "compute"), `${t.code.from}#${t.code.step}: ${r.why}`));
+          if (!r.ok) ruleFails.push(`${tid}: ${r.why}`);
+          break;
+        }
+        case "hole": c.lines.push(lineOf(aid, tid, undefined, `not written yet: ${t.reason}`)); break;
+        case "person": case "send":
+          c.lines.push(lineOf(aid, tid, undefined, `not built: a ${t.kind} task in a program run`)); break;
+      }
+    }
+    return ruleFails;
+  });
+
+  /** Runs one open activity to met, or to ended. */
+  const runActivity = Effect.fnUntraced(function* (aid: string, a: ProgramActivity) {
+    for (const w of a.when ?? []) {
+      const r = yield* Activity.make({
+        name: `when/${aid}/${w.step}`, success: Schema.Struct({ holds: Schema.Boolean, why: Schema.String }), error: Schema.String,
+        execute: w.run({ dir, workflow: `program/${p.id}`, run, step: aid }).pipe(Effect.mapError((e) => e.message)),
+      });
+      if (!r.holds) {
+        c.met.add(aid);
+        c.lines.push({ activity: aid, state: "met", note: `not needed now (${w.from}#${w.step}): ${r.why}` });
+        return;
+      }
+    }
+    while (true) {
+      const tries = (c.tries.get(aid) ?? 0) + 1;
+      c.tries.set(aid, tries);
+      c.lines.push({ activity: aid, state: "open", note: tries === 1 ? `entry guard holds: ${a.entry.says}` : `back to its tasks, try ${tries}: ${c.failed.get(aid)}` });
+      const ruleFails = yield* tasksOnce(aid, a, c.failed.get(aid) ?? null);
+      const v = a.exit.check(factsOf(yield* readAll(), c));
+      const why = [...ruleFails, ...(v.ok ? [] : [v.why])].join("; ");
+      if (!why) { c.met.add(aid); c.failed.delete(aid); c.lines.push({ activity: aid, state: "met", note: `exit check passes: ${v.why}` }); return; }
+      c.failed.set(aid, why);
+      c.lines.push({ activity: aid, state: "unmet", note: `exit check fails: ${why}` });
+      if (tries < max) continue;
+      c.lines.push({ activity: aid, state: "unmet", note: `${max} tries used up: waiting on a person to try again or end the run` });
+      const answer = yield* DurableDeferred.await(endOrRetry(aid));
+      if (answer === "end") { c.ended.add(aid); c.lines.push({ activity: aid, state: "ended", note: "a person ended the run" }); return; }
+      c.tries.set(aid, 0);
+    }
+  });
+
+  const ids = Object.keys(p.activities);
+  while (true) {
+    const facts = factsOf(yield* readAll(), c);
+    const states = ids.map((id) => [id, activityState(p.activities[id]!, facts, id, { tries: c.tries.get(id) ?? 0, failed: false, ended: c.ended.has(id) })] as const);
+    if (c.ended.size) {
+      const t: RunTrace = { process: p.id, version, outcome: "ended", why: `a person ended it at ${[...c.ended].join(", ")}`, lines: c.lines };
+      return JSON.stringify(t);
+    }
+    if (states.every(([, s]) => s === "met")) {
+      const t: RunTrace = { process: p.id, version, outcome: "done", why: `every activity is met: ${ids.join(", ")}`, lines: c.lines };
+      return JSON.stringify(t);
+    }
+    const open = states.find(([, s]) => s === "open");
+    if (!open) {
+      const missing = states.filter(([, s]) => s === "waiting").map(([id]) => `${id} waits on ${p.activities[id]!.entry.says}`);
+      const t: RunTrace = { process: p.id, version, outcome: "waiting", why: missing.join("; ") || "no activity is written", lines: c.lines };
+      return JSON.stringify(t);
+    }
+    yield* runActivity(open[0], p.activities[open[0]]!);
+  }
+}, Effect.orDie);
+
+/** The services a program run needs: the workflow engine and the business's own services. */
+export type ProgramServices = WorkflowEngine | VentureServices;
+
+/**
+ * A layer that registers the program's workflow and provides the business's services and an in-memory workflow
+ * engine. A host that keeps runs across processes provides its own engine (../../core/effect/durable.ts).
+ */
+export const programLayer = (p: Program, dir: string, overrides: VentureOverrides = {}, engine: Layer.Layer<WorkflowEngine> = layerMemory) =>
+  workflowOf(p).toLayer(bodyOf(p)).pipe(Layer.provideMerge(engine), Layer.provideMerge(VentureLayer(dir, overrides)));
+
+/**
+ * Starts or continues one run and answers its trace, or `waiting-on-person` with the activity when the run is
+ * suspended on a person. `answer` completes that activity's wait point first, so a run picked up with a person's
+ * answer carries on.
+ */
+export const runProgram = Effect.fn("runProgram")(function* (p: Program, dir: string, opts: { readonly run: string; readonly subject?: string; readonly answer?: { readonly activity: string; readonly answer: "retry" | "end" } }) {
+  const flow = workflowOf(p);
+  const payload = { dir, run: opts.run, subject: opts.subject ?? "" };
+  if (opts.answer) {
+    const point = endOrRetry(opts.answer.activity);
+    yield* DurableDeferred.succeed(point, { token: yield* DurableDeferred.tokenFromPayload(point, { workflow: flow, payload }), value: opts.answer.answer });
+  }
+  const id = yield* flow.execute(payload, { discard: true });
+  while (true) {
+    const polled = yield* flow.poll(id);
+    if (Option.isNone(polled)) { yield* Effect.sleep(2); continue; }
+    if (polled.value._tag === "Complete") {
+      const text = yield* polled.value.exit.pipe(Effect.mapError((e) => new CannotRun({ message: String(e) })));
+      return JSON.parse(text) as RunTrace;
+    }
+    const lines = live.get(`${dir}#${p.id}#${payload.subject}`) ?? [];
+    const on = lines.findLast((l) => l.state === "unmet")?.activity ?? "an activity";
+    return { process: p.id, version: versionOf(p), outcome: "waiting", why: `waiting on a person at ${on}: answer retry or end`, lines } satisfies RunTrace;
+  }
+});

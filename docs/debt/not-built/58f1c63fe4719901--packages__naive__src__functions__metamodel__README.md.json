@@ -1,6 +1,0 @@
-{
-  "file": "packages/naive/src/functions/metamodel/README.md",
-  "anchor": "58f1c63fe4719901",
-  "owner": "F-anatomy",
-  "text": "Only a structural proof verifies: an output's record type exists, every input has a producer, the children's outputs cover the parent's, the output is part of the parent's. None of these proofs is built (not built), so no slot is verified yet."
-}

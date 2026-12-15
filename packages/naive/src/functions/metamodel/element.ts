@@ -31,13 +31,14 @@ export const isProposed = (u: unknown): u is { _tag: "Proposed", value: unknown,
   typeof u === "object" && u !== null && (u as { _tag?: unknown })._tag === "Proposed";
 
 /**
- * Structural proofs that verify a declared value. None is built yet (EE-337): each needs record types in the slots.
+ * What verifies a declared value. The four structural proofs are not built yet (EE-337): each needs record types in the slots.
  * - record-type: an output's record type exists in the data model;
  * - producer: every input has an element that writes it;
  * - covered: the children's outputs cover the parent's;
- * - part-of: the element's output is part of its parent's output.
+ * - part-of: the element's output is part of its parent's output;
+ * - person: a person confirmed it. The level 1 contract is authored, so a person is the only method that verifies its slots.
  */
-export const VerifyMethod = Schema.Literals(["record-type", "producer", "covered", "part-of"]);
+export const VerifyMethod = Schema.Literals(["record-type", "producer", "covered", "part-of", "person"]);
 export type VerifyMethod = typeof VerifyMethod.Type;
 export const Verified = <S extends Schema.Top>(schema: S) => Schema.TaggedStruct("Verified", { value: schema, method: VerifyMethod });
 export const isVerified = (u: unknown): u is { _tag: "Verified", value: unknown, method: VerifyMethod } =>
@@ -59,11 +60,11 @@ export const settled = <A>(slot: readonly A[] | Hole | { readonly _tag: "Propose
 export const GenericVerb = Schema.Literals(["create", "modify", "preserve", "destroy", "combine", "separate", "decide", "manage"]);
 export type GenericVerb = typeof GenericVerb.Type;
 
-/** How an output comes to be: kept as written, worked out by code, built from other records, or a person's decision. */
-export const OutputType = Schema.Literals(["stored", "computed", "compiled", "decision"]);
+/** How an output comes to be: kept as written, worked out by code, or built from other records. A decision is a stored record its deciding element writes (B4, B6). */
+export const OutputType = Schema.Literals(["stored", "computed", "compiled"]);
 export type OutputType = typeof OutputType.Type;
 
-/** Where an output is kept or worked out: in the box, or in an outside system the box reaches through a connection. */
+/** Where an output, an input or a mechanism is: in the box, or in an outside system the box reaches through a connection. */
 export const Place = Schema.Literals(["inside", "outside"]);
 export type Place = typeof Place.Type;
 
@@ -74,14 +75,20 @@ export type Output = typeof Output.Type;
 /** A control: a record type or rule that governs the work, and where it comes from. */
 export const Control = Schema.Struct({ ref: Schema.String, source: Schema.String });
 
-/** What the element needs from outside the box. It never names a connector; the resolver matches needs to connectors. */
-export const Need = Schema.Struct({
+/**
+ * One input: a record type the work reads, where it is, and for an outside input how its bytes reach the box
+ * (original: Naive fetched them; relayed: a harness carried them; stated: a person signed them). It never names a connector.
+ */
+export const Input = Schema.Struct({
   record_type: Schema.String,
-  operation: Schema.Literals(["read", "write", "compute"]),
+  place: Place,
   origin: Schema.optionalKey(Schema.Literals(["original", "relayed", "stated"])),
-  freshness: Schema.optionalKey(Schema.String),
 });
-export type Need = typeof Need.Type;
+export type Input = typeof Input.Type;
+
+/** Who or what performs the work, and where: a role in the box, or an outside system reached through a connection. */
+export const Mechanism = Schema.Struct({ role: Schema.String, place: Place });
+export type Mechanism = typeof Mechanism.Type;
 
 /** What starts the work. */
 export const Trigger = Schema.Struct({ kind: Schema.Literals(["event", "schedule", "request"]), ref: Schema.String });
@@ -104,19 +111,18 @@ export const Element = Schema.Struct({
   verb: Schema.Struct({ generic: Slot(GenericVerb), content: Slot(Schema.String) }),
   outputs: Slot(Schema.Array(Output)),
   output_types: Slot(Schema.Array(OutputType)),
-  inputs: Slot(Schema.Array(Schema.String)),
+  inputs: Slot(Schema.Array(Input)),
   controls: Slot(Schema.Array(Control)),
-  mechanism: Slot(Schema.Struct({ role: Schema.String })),
+  mechanism: Slot(Mechanism),
   trigger: Slot(Trigger),
   conditions: Slot(Schema.Array(Schema.String)),
   purpose: Slot(Schema.String),
-  needs: Slot(Schema.Array(Need)),
   arrows: Slot(Schema.Array(Arrow)),
 });
 export type Element = typeof Element.Type;
 
 /** The slots a hole or a proposal may stand in. */
-export const SLOTS = ["outputs", "output_types", "inputs", "controls", "mechanism", "trigger", "conditions", "purpose", "needs", "arrows"] as const;
+export const SLOTS = ["outputs", "output_types", "inputs", "controls", "mechanism", "trigger", "conditions", "purpose", "arrows"] as const;
 
 /** Every open slot of an element, verb parts included. */
 export const holes = (e: Element): string[] => [
@@ -133,7 +139,11 @@ export const proposals = (e: Element): string[] => [
 ];
 
 /** A problem one of the rules found. */
-export type Problem = { element: string, rule: "one-type-per-step" | "step-type-matches-output" | "granted" | "phantom" | "undeclared" | "level", detail: string };
+export type Problem = {
+  element: string,
+  rule: "one-type-per-step" | "step-type-matches-output" | "granted" | "phantom" | "undeclared" | "level" | "contract-by-person" | "outside-contract",
+  detail: string,
+};
 
 const declared = (e: Element): readonly OutputType[] | undefined => settled(e.output_types);
 
@@ -175,11 +185,56 @@ export const familyRule = (parent: Element, children: readonly Element[]): Probl
   return out;
 };
 
+/** The ICOM slots of the level 1 contract, the ones that cross the function boundary. */
+export const CONTRACT_SLOTS = ["inputs", "outputs", "controls", "mechanism"] as const;
+
+/** The level 1 contract is authored: a slot of it is verified only by a person, never by a structural proof. */
+export const personRule = (e: Element): Problem[] =>
+  e.level !== 1 ? [] : CONTRACT_SLOTS.flatMap((s) => {
+    const v = e[s];
+    return isVerified(v) && v.method !== "person" ? [{ element: e.id, rule: "contract-by-person" as const, detail: `${s} is verified by ${v.method}; a level 1 slot is verified only by a person` }] : [];
+  });
+
+/** A slot's value when a person or a proof verified it, else undefined. */
+const verified = <A>(slot: unknown): A | undefined => isVerified(slot) ? slot.value as A : undefined;
+
+/** A process group's ICOM, computed from its processes' settled inputs and outputs. A process with an open slot adds nothing to it. */
+export const computedIcom = (processes: readonly Element[]): { inputs: Input[], outputs: Output[] } => ({
+  inputs: processes.flatMap((p) => [...(settled(p.inputs) ?? [])]),
+  outputs: processes.flatMap((p) => [...(settled(p.outputs) ?? [])]),
+});
+
+/**
+ * Level 2 is computed and checked against level 1 (B1). Once the function's inputs and outputs are both verified, each
+ * process group's ICOM is computed from its level 3 processes. An input no process of the function produces crosses the
+ * boundary, so it must be among level 1's inputs; every process output must be among level 1's outputs. Anything else is
+ * outside the contract: fix it with a need and an amendment (B5), or change the process.
+ */
+export const contractRule = (fn: Element, groups: readonly Element[], processesOf: (_group: string) => readonly Element[]): Problem[] => {
+  if (fn.level !== 1) return [];
+  const ins = verified<readonly Input[]>(fn.inputs), outs = verified<readonly Output[]>(fn.outputs);
+  if (!ins || !outs) return [];
+  const declaredIn = new Set(ins.map((i) => i.record_type)), declaredOut = new Set(outs.map((o) => o.record_type));
+  const icoms = groups.map((g) => ({ group: g.id, ...computedIcom(processesOf(g.id)) }));
+  const produced = new Set(icoms.flatMap((c) => c.outputs.map((o) => o.record_type)));
+  const out: Problem[] = [];
+  for (const c of icoms) {
+    for (const i of new Set(c.inputs.map((x) => x.record_type))) {
+      if (!produced.has(i) && !declaredIn.has(i)) out.push({ element: c.group, rule: "outside-contract", detail: `reads ${i}, which no process of ${fn.id} produces and ${fn.id}'s inputs do not supply` });
+    }
+    for (const o of new Set(c.outputs.map((x) => x.record_type))) {
+      if (!declaredOut.has(o)) out.push({ element: c.group, rule: "outside-contract", detail: `writes ${o}, which ${fn.id}'s outputs do not declare` });
+    }
+  }
+  return out;
+};
+
 /** Every rule over a whole tree of elements, keyed by id. */
 export const treeProblems = (elements: readonly Element[]): Problem[] => {
   const kids = new Map<string, Element[]>();
   for (const e of elements) if (e.parent !== null) kids.set(e.parent, [...(kids.get(e.parent) ?? []), e]);
-  return elements.flatMap((e) => [...stepRule(e), ...familyRule(e, kids.get(e.id) ?? [])]);
+  const of = (id: string) => kids.get(id) ?? [];
+  return elements.flatMap((e) => [...stepRule(e), ...familyRule(e, of(e.id)), ...personRule(e), ...contractRule(e, of(e.id), of)]);
 };
 
 export const decodeElement = Schema.decodeUnknownSync(Element);
@@ -190,7 +245,7 @@ export const open = (head: Pick<Element, "id" | "level" | "parent" | "apqc">, re
   verb: { generic: hole(reason), content: hole(reason) },
   outputs: hole(reason), output_types: hole(reason), inputs: hole(reason), controls: hole(reason),
   mechanism: hole(reason), trigger: hole(reason), conditions: hole(reason), purpose: hole(reason),
-  needs: hole(reason), arrows: hole(reason),
+  arrows: hole(reason),
 });
 
 /** A proposal for a slot. */
@@ -215,7 +270,7 @@ export const gradesOf = (apqc: Element["apqc"], slot: string, value: unknown, p:
 
 const texts = (v: unknown): string[] =>
   typeof v === "string" ? [v] : Array.isArray(v) ? v.flatMap(texts) : typeof v === "object" && v !== null
-    ? Object.entries(v).filter(([k]) => k === "ref" || k === "role").flatMap(([, x]) => texts(x)) : [];
+    ? Object.entries(v).filter(([k]) => k === "ref" || k === "role" || k === "record_type").flatMap(([, x]) => texts(x)) : [];
 
 /** Every proposal of an element that claims a grade its evidence no longer earns. */
 export const wrongGrades = (e: Element): string[] =>

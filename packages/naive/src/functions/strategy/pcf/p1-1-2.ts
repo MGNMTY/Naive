@@ -15,7 +15,6 @@ export const e1_1_2: Element = {
   trigger: hole("not derived yet"),
   conditions: hole("not derived yet"),
   purpose: proposed("to identify customer required solutions", DEFINITION_CUE, 0.93, ["grounded"]),
-  needs: hole("not derived yet"),
   arrows: proposed([{"to":"1.2.7","kind":"input"},{"to":"1.2.8","kind":"input"},{"to":"2.1.1","kind":"input"},{"to":"2.2.2","kind":"input"},{"to":"2.2.3","kind":"input"},{"to":"2.3.1","kind":"input"},{"to":"3.1.2","kind":"input"},{"to":"3.2.1","kind":"input"},{"to":"3.2.3","kind":"input"},{"to":"3.3.8","kind":"input"},{"to":"5.1.2","kind":"input"},{"to":"5.3.1","kind":"input"},{"to":"8.5.1","kind":"input"},{"to":"8.7.1","kind":"input"},{"to":"1.2.3","kind":"input"}], PAIRWISE_ARROWS, 0.99),
 };
 
@@ -27,11 +26,10 @@ export const e1_1_2_1: Element = {
   output_types: proposed(["stored"], VERB_CLASS, null),
   inputs: hole("not derived yet"),
   controls: hole("not derived yet"),
-  mechanism: proposed({"role":"qualitative"}, DEFINITION_CUE, 0.85, ["grounded"]),
+  mechanism: proposed({"role":"qualitative","place":"inside"}, DEFINITION_CUE, 0.85, ["grounded"]),
   trigger: hole("not derived yet"),
   conditions: hole("not derived yet"),
   purpose: proposed("to capture relevant aspects", DEFINITION_CUE, 0.9, ["grounded"]),
-  needs: hole("not derived yet"),
   arrows: hole("not derived yet"),
 };
 
@@ -47,7 +45,6 @@ export const e1_1_2_2: Element = {
   trigger: hole("not derived yet"),
   conditions: hole("not derived yet"),
   purpose: hole("not derived yet"),
-  needs: hole("not derived yet"),
   arrows: hole("not derived yet"),
 };
 
@@ -63,6 +60,5 @@ export const e1_1_2_3: Element = {
   trigger: hole("not derived yet"),
   conditions: hole("not derived yet"),
   purpose: proposed("to get a picture of customers and their needs", DEFINITION_CUE, 0.95, ["grounded"]),
-  needs: hole("not derived yet"),
   arrows: hole("not derived yet"),
 };

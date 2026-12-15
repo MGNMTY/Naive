@@ -5,21 +5,8 @@
 // kits the venture record names. Every other step keeps the engine the JSON declared and carries no body, because
 // its sentence writes a record, which a code body may not do, or it states a fact no record of this business holds.
 
-import { Effect } from "effect";
-import { consider, generate, judge, person, workflow, type StepContext } from "../../../engine/workflow-module.ts";
-import { productCards, readRecord } from "../workflow-rules.ts";
-import type { Venture } from "../../../records/types/records.d.ts";
-
-/** The test of "the venture has more than one product or kit in the lineup". A retired product is still in the lineup. */
-export const moreThanOneOffering = Effect.fn("moreThanOneOffering")(function* (ctx: StepContext) {
-  const products = yield* productCards(ctx.dir);
-  const kits = (yield* readRecord<Venture>(ctx.dir, "venture.json"))?.kits ?? [];
-  const named = [...products.map((p) => `${p.id} (product)`), ...kits.map((k) => `${k} (kit)`)].join(", ");
-  const total = products.length + kits.length;
-  if (total > 1) return { holds: true, why: `the business records ${total} offerings: ${named}` };
-  if (total === 1) return { holds: false, why: `the business records one offering, ${named}, so there is nothing to bundle it with` };
-  return { holds: false, why: "the business records no product card and no kit, so there is no lineup to bundle" };
-});
+import { consider, generate, judge, person, workflow } from "../../../engine/workflow-module.ts";
+import { moreThanOneOffering } from "../../../engine/element-code/products.ts";
 
 export default workflow({
   id: "2-2-3-define-product-service-development-requirements",

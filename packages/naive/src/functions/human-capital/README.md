@@ -24,7 +24,8 @@ the 52 steps to consider carry a test in code, over the people the venture recor
 whether the team plan holds a lead role. The other 48 keep a sentence, most of them because the `when` turns on
 something a person did or asked for, such as a complaint raised, leave requested or a role the founder approved,
 which no record holds. The tests are tested by
-`node packages/naive/src/functions/human-capital/workflows/human-capital-code-test.ts`.
+`node packages/naive/src/functions/human-capital/workflows/human-capital-code-test.ts`. The code itself is in
+[`engine/element-code/human-capital.ts`](../../engine/element-code/human-capital.ts), kept for the element programs.
 
 | Path | Holds |
 |---|---|
@@ -102,3 +103,5 @@ Every step of these workflows names its `engine`, what decides its output: code,
 ## Its APQC elements as code
 
 [`pcf/`](./pcf/index.ts) holds this function's elements of levels 1 to 5 as Elements of the metamodel (EE-337): one module per process group and one per process with its activities and tasks, APQC's words verbatim, every slot not derived yet a hole. See [`../metamodel/README.md`](../metamodel/README.md).
+
+[`programs/`](./programs/index.ts) holds one program per level 3 process (B15, EE-340): its activities from the level 4 elements, each an entry guard and an exit check, and its tasks with the hand-written code steps of `engine/element-code/` attached. `node scripts/generate-programs.ts` wrote the modules, which are now source; their guards, checks and tasks are holes until a pull request writes them. See [`../../engine/program/README.md`](../../engine/program/README.md).

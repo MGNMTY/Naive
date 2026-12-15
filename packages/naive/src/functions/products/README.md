@@ -21,8 +21,7 @@ write goes through the router under the gate. Of the 21 steps to consider, 3 car
 them by rule instead of by reading the sentence: whether a product or capability is live (2 steps) and whether the
 lineup holds more than one product or kit (1). The remaining 18 keep their prose `when`, because it needs judgment
 or names something no record holds, such as whether the product is physical or who designs part of it. The rules
-more than one workflow asks are in [`workflow-rules.ts`](./workflow-rules.ts), here rather than in `workflows/`, because every
-`.ts` file in `workflows/` must be a workflow module.
+more than one workflow asks are in [`engine/element-code/products.ts`](../../engine/element-code/products.ts), with every hand-written code step of the function, kept for the element programs.
 [`workflows/products-code-test.ts`](./workflows/products-code-test.ts) runs every body and test on an in-memory
 business and then on the coaching example venture.
 
@@ -72,3 +71,5 @@ Since EE-263 `weekly-product-review` triages bugs with a judge step, `triage-bug
 ## Its APQC elements as code
 
 [`pcf/`](./pcf/index.ts) holds this function's elements of levels 1 to 5 as Elements of the metamodel (EE-337): one module per process group and one per process with its activities and tasks, APQC's words verbatim, every slot not derived yet a hole. See [`../metamodel/README.md`](../metamodel/README.md).
+
+[`programs/`](./programs/index.ts) holds one program per level 3 process (B15, EE-340): its activities from the level 4 elements, each an entry guard and an exit check, and its tasks with the hand-written code steps of `engine/element-code/` attached. `node scripts/generate-programs.ts` wrote the modules, which are now source; their guards, checks and tasks are holes until a pull request writes them. See [`../../engine/program/README.md`](../../engine/program/README.md).

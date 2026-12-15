@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/A0-architecture-drivers/README.md",
+  "anchor": "9d7d96f0d8d295e4",
+  "owner": "F-master",
+  "text": "| Maintainability: modularity, analysability, modifiability | Levels are sealed; every Effect module sits behind our port with the version pinned; a change to an unstable module lands in one place. Measure: layer, stack and dependency checks; B to D coverage check (not built). | H, M | 12-14 01:48Z, 02:02Z; 12-15 03:30Z |"
+}

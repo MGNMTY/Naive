@@ -1,0 +1,337 @@
+{
+  "id": "2026-12-15b",
+  "date": "2026-12-15",
+  "about": "Five-step pass of 2026-12-15 (part 2) over main after #582, for the rows of the delete-then-build plan. Lines are added here as each row's build is planned; a build cites this entry.",
+  "lines": [
+    {
+      "paths": "packages/naive/src/engine/kinds/**",
+      "verdict": "keep",
+      "why": "The node kinds folder matches D1 and A1 (one machine, one file per kind). B5 adds build.ts and its test beside the route, the other derived kind."
+    },
+    {
+      "paths": "scripts/preflight*.ts",
+      "verdict": "add",
+      "why": "D11's preflight, beside scripts/ci-paths.ts whose docs-only rule it reuses. Nothing on main derives build readiness: a search of packages/naive/src/checks/, scripts/ and .github/ for preflight, five-step and build record found none."
+    },
+    {
+      "paths": "packages/naive/src/checks/*.json",
+      "verdict": "keep",
+      "why": "Baselines the checks own (graph coverage, Effect foundation). A new kind or check moves a count in them."
+    },
+    {
+      "paths": "packages/naive/src/terms/bypass-guard-test.ts",
+      "verdict": "keep",
+      "why": "The EE-095 bypass guard registry lists every check; a new check joins it."
+    },
+    {
+      "paths": "packages/naive/src/interfaces/tests/naive-cli-test.ts",
+      "verdict": "keep",
+      "why": "naive check's not-a-venture list; a check of Naive's own repository joins it."
+    },
+    {
+      "paths": "packages/naive/lean/**",
+      "verdict": "keep",
+      "why": "Generated from the kinds list by scripts/graph-lean.ts; a new kind regenerates it."
+    },
+    {
+      "paths": "docs/reference/**",
+      "verdict": "keep",
+      "why": "Generated reference pages (RULE_MAP.md) that list checks and kinds."
+    },
+    {
+      "paths": "scripts/*.json",
+      "verdict": "keep",
+      "why": "The layer, stack and dependency registries list every source file; a new file joins them."
+    },
+    {
+      "paths": "test.ts",
+      "verdict": "keep",
+      "why": "The suite's step list; a new test joins it."
+    },
+    {
+      "paths": "doc-claims.lock.json",
+      "verdict": "keep",
+      "why": "Pinned doc claims move when a doc they pin changes."
+    },
+    {
+      "paths": ".github/workflows/preflight.yml",
+      "verdict": "add",
+      "why": "D11's job on pull_request and merge_group. Kept apart from test.yml so it is one required check with one name."
+    },
+    {
+      "paths": "packages/naive/src/engine/program/**",
+      "verdict": "add",
+      "why": "B15's program constructors, step grammar, activity state and runner (plan row B4). Nothing on main builds a program per process: the only Workflow.make over function work is the one generic naive/workflow-run in engine/workflow-run.ts, which interprets the old workflow JSON."
+    },
+    {
+      "paths": "packages/naive/src/functions/*/programs/**",
+      "verdict": "add",
+      "why": "One program module per level 3 process, written once by scripts/generate-programs.ts and then source (B15 section 4), beside the pcf/ element modules they are generated from."
+    },
+    {
+      "paths": "scripts/generate-programs.ts",
+      "verdict": "add",
+      "why": "The program generator (B4), the same pattern as scripts/generate-pcf-elements.ts: it writes a module only where none exists, so an authored program is never overwritten."
+    },
+    {
+      "paths": "packages/naive/src/checks/check-programs*.ts",
+      "verdict": "add",
+      "why": "The checks B15 names: one program per process, activities match the element tree, every code step attached once, holes per function only shrink."
+    },
+    {
+      "paths": "packages/naive/src/engine/element-code/**",
+      "verdict": "keep",
+      "why": "The 97 hand-written code steps (#597). The programs import them by their CODE_STEPS entry; the 29 entries with no element (intakes and reviews) wait on the intake and review mapping of card 3."
+    },
+    {
+      "paths": "packages/naive/src/engine/element-graph.ts",
+      "verdict": "merge",
+      "why": "They read functions/*/workflows/ today. B4 rewires them to read the programs, so the old workflow content can be deleted (row D2) without losing a reader."
+    },
+    {
+      "paths": "packages/naive/src/engine/element-anatomy.ts",
+      "verdict": "merge",
+      "why": "They read functions/*/workflows/ today. B4 rewires them to read the programs, so the old workflow content can be deleted (row D2) without losing a reader."
+    },
+    {
+      "paths": "packages/naive/src/engine/due.ts",
+      "verdict": "merge",
+      "why": "They read functions/*/workflows/ today. B4 rewires them to read the programs, so the old workflow content can be deleted (row D2) without losing a reader."
+    },
+    {
+      "paths": "packages/naive/src/engine/loop.ts",
+      "verdict": "merge",
+      "why": "They read functions/*/workflows/ today. B4 rewires them to read the programs, so the old workflow content can be deleted (row D2) without losing a reader."
+    },
+    {
+      "paths": "packages/naive/src/engine/anatomy/**",
+      "verdict": "merge",
+      "why": "The anatomy's exercised cells and the agent briefs read the old workflows; B4 rewires them to the programs with the readers above."
+    },
+    {
+      "paths": "packages/naive/src/engine/agents/**",
+      "verdict": "merge",
+      "why": "The anatomy's exercised cells and the agent briefs read the old workflows; B4 rewires them to the programs with the readers above."
+    },
+    {
+      "paths": "packages/naive/src/functions/*/README.md",
+      "verdict": "keep",
+      "why": "Each function's README names its folders; programs/ joins the table."
+    },
+    {
+      "paths": "packages/naive/src/checks/check-gap-table*.ts",
+      "verdict": "add",
+      "why": "EE-341 gap table check. Nothing on main reads the 12-row tables: a search of packages/naive/src/ and scripts/ for \"gap table\" found only comments in engine/workflow-wait.ts and workflow-child-test.ts (the 2026-12 workflow-run design's rows) and gap-state-test.ts (the gap engine's kind, EE-269), none of which parses a table. It sits beside check-graph-coverage.ts, whose shrink-only exceptions shape it copies, and reuses check-not-built.ts's anchor for the ledger entry of an open row."
+    },
+    {
+      "paths": "packages/naive/src/records/data-model.json",
+      "verdict": "keep",
+      "why": "Names every JSON file that is not a record; the gap table exceptions file joins it."
+    },
+    {
+      "paths": "packages/naive/src/functions/metamodel/element-nodes*.ts",
+      "verdict": "add",
+      "why": "B3: every element declaration and each slot as nodes on the machine, each slot's state read back from its tag through the element-slot kind's table. Nothing on main maps an Element to graph nodes: a search of functions/metamodel/, engine/ and checks/ for element-slot and elementNodes found none. It sits in functions/metamodel because the kinds (layer engine) may not import the Element schema (layer functions)."
+    },
+    {
+      "paths": "packages/naive/src/checks/check-pcf-elements.ts",
+      "verdict": "keep",
+      "why": "The element check B1 built; B3 adds one line printing the element and element-slot nodes per state."
+    },
+    {
+      "paths": "packages/naive/lean/**/*",
+      "verdict": "keep",
+      "why": "The same files as packages/naive/lean/**, which matches one folder deep only (globRegExp reads a trailing ** as one segment), so the generated Lean under lean/Naive/Generated/ was not covered."
+    },
+    {
+      "paths": ".github/workflows/test.yml",
+      "verdict": "keep",
+      "why": "One of the three required checks; it stays as it is and gains a merge_group trigger, so it reports on the merge queue's group commit (D11; Torian 2026-12-15 14:52Z: required preflight together with the merge queue)."
+    },
+    {
+      "paths": ".github/workflows/docs-required.yml",
+      "verdict": "keep",
+      "why": "One of the three required checks; it stays as it is and gains a merge_group trigger, so it reports on the merge queue's group commit (D11; Torian 2026-12-15 14:52Z: required preflight together with the merge queue)."
+    },
+    {
+      "paths": ".github/workflows/verifier.yml",
+      "verdict": "keep",
+      "why": "One of the three required checks; it stays as it is and gains a merge_group trigger, so it reports on the merge queue's group commit (D11; Torian 2026-12-15 14:52Z: required preflight together with the merge queue)."
+    },
+    {
+      "paths": "packages/naive/src/records/index.ts",
+      "verdict": "keep",
+      "why": "The record helpers, including globRegExp, which the preflight uses to match five-step lines. A trailing ** read as one folder deep (reported by the B3 thread 2026-12-15); the fix keeps the module and changes that one function."
+    },
+    {
+      "paths": "packages/naive/src/functions/*/skills/**/*",
+      "verdict": "delete",
+      "why": "D5. Function skills were process guidance for the old workflows. Under B15 a skill is only prompt text for one generate or judge step that an element program calls, and none is written yet. No view names a skills/ folder."
+    },
+    {
+      "paths": "packages/naive/src/functions/*/frameworks/**/*",
+      "verdict": "delete",
+      "why": "D6. No view names a per-function framework. The product-anatomy phases and playbooks the phase gate reads move to packages/naive/src/engine/ beside lifecycle.ts and target.ts."
+    },
+    {
+      "paths": "packages/naive/src/functions/*/templates/**/*",
+      "verdict": "delete",
+      "why": "D6. No view names a per-function template; documents are compiled from records (B9)."
+    },
+    {
+      "paths": "packages/naive/src/functions/*/kits/**/*",
+      "verdict": "delete",
+      "why": "D6. No view names a kit. The two references the ontology cites move to the purpose layer references."
+    },
+    {
+      "paths": "packages/naive/src/functions/*/features/**/*",
+      "verdict": "delete",
+      "why": "D6. Gherkin files for the old workflows; no view names them."
+    },
+    {
+      "paths": "packages/naive/src/functions/*/playbooks/**/*",
+      "verdict": "delete",
+      "why": "D6. No view names a per-function playbook."
+    },
+    {
+      "paths": "packages/naive/src/functions/*/checklists/**/*",
+      "verdict": "delete",
+      "why": "D6. No view names a per-function checklist."
+    },
+    {
+      "paths": "packages/naive/src/functions/*/sdlc/**/*",
+      "verdict": "delete",
+      "why": "D6. The SDLC catalog and its check; no view names it."
+    },
+    {
+      "paths": "packages/naive/src/functions/*/agent.md",
+      "verdict": "delete",
+      "why": "D6. The function agent reads its role SKILL.md (roles/<fn>-agent) instead; C1 names function.json, record-types.json and decisions.json as a module's files, not agent.md."
+    },
+    {
+      "paths": "packages/naive/src/functions/strategy/*.json",
+      "verdict": "merge",
+      "why": "D6. elements.json and problem-priority.json go (problem priority becomes a typed const in engine/problems.ts). venture-anatomy.json, lean-canvas.json, strategic-foundation.json and experiments.json stay because runtime reads them (gap kind, releases, pre-registration)."
+    },
+    {
+      "paths": "packages/naive/src/functions/*/anatomy/*.json",
+      "verdict": "keep",
+      "why": "engine/anatomy is runtime (D4 withdrawn 13:30Z). Records lose the skills part and links to deleted files."
+    },
+    {
+      "paths": "packages/naive/src/functions/*/workflows/**/*",
+      "verdict": "keep",
+      "why": "D2 deletes workflow content in its own PR. This pass only drops two Strategy reads of the deleted purpose/validation/score route."
+    },
+    {
+      "paths": "packages/naive/src/functions/*/marketing/**/*",
+      "verdict": "keep",
+      "why": "copy.ts and publish-build.ts are Effect code the site build and naive copy run."
+    },
+    {
+      "paths": "packages/naive/src/checks/**/*",
+      "verdict": "merge",
+      "why": "D3 deletes check-pcf-coverage (its rule is check-pcf-elements); check-elements and check-sdlc-catalog go with their data; check-functions drops the skill and agent.md rules."
+    },
+    {
+      "paths": "packages/naive/src/engine/**/*",
+      "verdict": "merge",
+      "why": "X3 deletes engine/calendar.ts (decided 12-14, C4). Loaders that only served the deleted folders go (skill suggestion, research-program starters, document elements, problem-priority generator). X5 renames stakeholder and engagement with a naive upgrade migration (C3, C6, C2.5)."
+    },
+    {
+      "paths": "packages/naive/src/records/**/*",
+      "verdict": "merge",
+      "why": "Schemas of deleted types (calendar, calendar-event, document-elements, problem-priority, playbook, profile-attributes, sdlc-catalog) go; renamed types move; data-model.json, layers and generated types follow."
+    },
+    {
+      "paths": "packages/naive/src/interfaces/**/*",
+      "verdict": "merge",
+      "why": "The naive calendar command, the idea-dump harness and run-playbook skill go; tests and the MCP brief follow."
+    },
+    {
+      "paths": "packages/naive/src/router/**/*",
+      "verdict": "keep",
+      "why": "Runtime. Only route tables and boundaries that named deleted files change."
+    },
+    {
+      "paths": "packages/naive/src/roles/**/*",
+      "verdict": "keep",
+      "why": "Roles point skill at their own SKILL.md instead of a deleted function skill."
+    },
+    {
+      "paths": "packages/naive/src/terms/**/*",
+      "verdict": "keep",
+      "why": "The bypass guard registry drops deleted checks; the Lean relation parity test moves to lean-agreement-test.ts."
+    },
+    {
+      "paths": "packages/naive/src/platform/**/*",
+      "verdict": "keep",
+      "why": "Runtime. direct-writes.json and comments only."
+    },
+    {
+      "paths": "packages/naive/library/**/*",
+      "verdict": "keep",
+      "why": "Package manifests drop deleted kit and skill paths."
+    },
+    {
+      "paths": "packages/naive/template/**/*",
+      "verdict": "merge",
+      "why": "Detectors for deleted skills and frameworks go."
+    },
+    {
+      "paths": "packages/create-venture/**/*",
+      "verdict": "keep",
+      "why": "No calendar folder at init."
+    },
+    {
+      "paths": "frameworks/**/*",
+      "verdict": "keep",
+      "why": "Root frameworks stay; they stop naming the deleted Strategy skills."
+    },
+    {
+      "paths": "site/**/*",
+      "verdict": "keep",
+      "why": "The template catalog drops deleted templates."
+    },
+    {
+      "paths": "shard-seconds.ts",
+      "verdict": "keep",
+      "why": "Step timings follow test.ts."
+    },
+    {
+      "paths": "scripts/*.ts",
+      "verdict": "keep",
+      "why": "A comment in build.ts and a test fixture change."
+    },
+    {
+      "paths": "packages/naive/src/core/effect/router-port.ts",
+      "verdict": "merge",
+      "why": "The router port's provenance gains derived_from, so a program's write names the input versions it was based on (B15 run lifecycle, staleness). The port stays; one field widens."
+    },
+    {
+      "paths": "packages/naive/src/functions/programs.ts",
+      "verdict": "add",
+      "why": "The generated list of every function's programs (B4), written by scripts/generate-programs.ts and read by check-programs."
+    },
+    {
+      "paths": "packages/naive/src/functions/*/programs/fixtures/*",
+      "verdict": "add",
+      "why": "Saved model answers a program's generate and judge steps replay in a run without a model (B15 run lifecycle, fixtures). 1.1.1 has the first."
+    },
+    {
+      "paths": "scripts/run-program.ts",
+      "verdict": "add",
+      "why": "The entry point that runs one process's program against a business through the router (B4), with saved answers or a person's end-or-retry answer."
+    },
+    {
+      "paths": "packages/naive/src/functions/*.json",
+      "verdict": "keep",
+      "why": "Function-level catalogs (anatomy-parts.json, tools.json) stay; they drop the skills anatomy part and the calendar-event type the Wave D deletes removed."
+    },
+    {
+      "paths": "packages/naive/src/functions/*/*.json",
+      "verdict": "keep",
+      "why": "Per-function data the views name (record-types.json, B7) or runtime reads (visibility-rubric.json); X5 renames the stakeholder and engagement types in them."
+    }
+  ]
+}

@@ -14,8 +14,7 @@ Every workflow listed below has a TypeScript module beside its JSON, `workflows/
 generated from (`node scripts/workflow-json.ts`, [`../../engine/workflow-module.ts`](../../engine/workflow-module.ts)).
 
 Six of the function's 36 steps to consider carry a test in code, so the runner settles them by rule instead of leaving the
-sentence to a person. The rules are in [`workflow-rules.ts`](workflow-rules.ts), which sits beside the workflows and not
-among them because `node scripts/workflow-json.ts` reads every `.ts` file under `workflows/` as a workflow module. There
+sentence to a person. The rules are in [`engine/element-code/supply-chain.ts`](../../engine/element-code/supply-chain.ts), with every hand-written code step of the function, kept for the element programs. There
 are three: whether a third party stores, ships or reorders the venture's goods, which is a supplier whose kind is
 warehouse or logistics, the two kinds [`../../records/supplier.schema.json`](../../records/supplier.schema.json) calls a
 third-party logistics provider; whether the venture holds equipment a build depends on, which is production or lab
@@ -90,3 +89,5 @@ Every step of these workflows names its `engine`, what decides its output: code,
 ## Its APQC elements as code
 
 [`pcf/`](./pcf/index.ts) holds this function's elements of levels 1 to 5 as Elements of the metamodel (EE-337): one module per process group and one per process with its activities and tasks, APQC's words verbatim, every slot not derived yet a hole. See [`../metamodel/README.md`](../metamodel/README.md).
+
+[`programs/`](./programs/index.ts) holds one program per level 3 process (B15, EE-340): its activities from the level 4 elements, each an entry guard and an exit check, and its tasks with the hand-written code steps of `engine/element-code/` attached. `node scripts/generate-programs.ts` wrote the modules, which are now source; their guards, checks and tasks are holes until a pull request writes them. See [`../../engine/program/README.md`](../../engine/program/README.md).

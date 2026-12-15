@@ -15,7 +15,6 @@ export const e7_7_7: Element = {
   trigger: hole("not derived yet"),
   conditions: hole("not derived yet"),
   purpose: hole("not derived yet"),
-  needs: hole("not derived yet"),
   arrows: proposed([{"to":"7.1.1","kind":"input"},{"to":"7.1.2","kind":"input"},{"to":"7.7.1","kind":"input"},{"to":"13.8.6","kind":"input"},{"to":"1.2.5","kind":"input"},{"to":"7.1.3","kind":"input"},{"to":"13.7.3","kind":"input"},{"to":"13.8.2","kind":"input"},{"to":"13.8.3","kind":"input"},{"to":"13.8.5","kind":"input"},{"to":"13.8.10","kind":"input"},{"to":"1.1.3","kind":"input"},{"to":"1.1.5","kind":"input"},{"to":"1.2.7","kind":"input"},{"to":"5.2.2","kind":"input"}], PAIRWISE_ARROWS, 0.98),
 };
 
@@ -24,14 +23,13 @@ export const e7_7_7_1: Element = {
   apqc: { pcf_id: 21442, name: "Determine stakeholder requirements", definition: "Collect and manage requirements from various enterprise stakeholders about workforce analytics." },
   verb: { generic: hole("not derived yet"), content: proposed("determine", NAME_PARSE, null, ["grounded"]) },
   outputs: hole("not derived yet"),
-  output_types: proposed(["decision"], VERB_CLASS, null),
-  inputs: proposed(["various enterprise stakeholders about workforce analytics"], DEFINITION_CUE, 0.8, ["grounded"]),
+  output_types: proposed(["stored"], VERB_CLASS, null),
+  inputs: proposed([{"record_type":"various enterprise stakeholders about workforce analytics","place":"inside"}], DEFINITION_CUE, 0.8, ["grounded"]),
   controls: hole("not derived yet"),
   mechanism: hole("not derived yet"),
   trigger: hole("not derived yet"),
   conditions: hole("not derived yet"),
   purpose: hole("not derived yet"),
-  needs: hole("not derived yet"),
   arrows: hole("not derived yet"),
 };
 
@@ -47,7 +45,6 @@ export const e7_7_7_2: Element = {
   trigger: hole("not derived yet"),
   conditions: hole("not derived yet"),
   purpose: hole("not derived yet"),
-  needs: hole("not derived yet"),
   arrows: hole("not derived yet"),
 };
 
@@ -56,14 +53,13 @@ export const e7_7_7_3: Element = {
   apqc: { pcf_id: 21444, name: "Select workforce analysis methodology", definition: "Consider stakeholder requirements, research questions, and organizations standards around research to select appropriate research methodology in support of workforce analytics." },
   verb: { generic: proposed("decide", JEV_GENERIC_VERB, 1, ["stable"]), content: proposed("select", NAME_PARSE, null, ["grounded"]) },
   outputs: hole("not derived yet"),
-  output_types: proposed(["decision"], VERB_CLASS, null),
+  output_types: proposed(["stored"], VERB_CLASS, null),
   inputs: hole("not derived yet"),
   controls: hole("not derived yet"),
   mechanism: hole("not derived yet"),
   trigger: hole("not derived yet"),
   conditions: hole("not derived yet"),
   purpose: proposed("to select appropriate research methodology in support of workforce analytics", DEFINITION_CUE, 0.86, ["grounded"]),
-  needs: hole("not derived yet"),
   arrows: hole("not derived yet"),
 };
 
@@ -79,7 +75,6 @@ export const e7_7_7_4: Element = {
   trigger: hole("not derived yet"),
   conditions: hole("not derived yet"),
   purpose: hole("not derived yet"),
-  needs: hole("not derived yet"),
   arrows: hole("not derived yet"),
 };
 
@@ -89,12 +84,11 @@ export const e7_7_7_5: Element = {
   verb: { generic: proposed("combine", JEV_GENERIC_VERB, 0.88, ["stable"]), content: proposed("gather", NAME_PARSE, null, ["grounded"]) },
   outputs: hole("not derived yet"),
   output_types: proposed(["stored"], VERB_CLASS, null),
-  inputs: proposed(["internal"], DEFINITION_CUE, 0.79, ["grounded"]),
+  inputs: proposed([{"record_type":"internal","place":"inside"}], DEFINITION_CUE, 0.79, ["grounded"]),
   controls: hole("not derived yet"),
   mechanism: hole("not derived yet"),
   trigger: hole("not derived yet"),
   conditions: hole("not derived yet"),
   purpose: hole("not derived yet"),
-  needs: hole("not derived yet"),
   arrows: hole("not derived yet"),
 };

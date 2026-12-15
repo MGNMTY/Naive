@@ -7,27 +7,8 @@
 // holds, and a test that read a sitemap as that intention would skip the step whenever it guessed wrong. No step
 // here is code.
 
-import { Effect } from "effect";
-import { customers, open, opportunities, PHASE_UNKNOWN, phaseOf, reached } from "../workflow-records.ts";
-import { consider, generate, judge, person, workflow, type StepContext } from "../../../engine/workflow-module.ts";
-
-/** A customer record exists with a name on it. */
-export const aCustomerExists = Effect.fn("aCustomerExists")(function* (ctx: StepContext) {
-  const all = yield* customers(ctx.dir);
-  const named = all.filter((c) => (c.name ?? "").trim().length > 0);
-  if (!named.length) return { holds: false, why: all.length ? `${all.length} customer record${all.length === 1 ? "" : "s"} exist and none carries a name` : "the business holds no customer record" };
-  return { holds: true, why: `${named.length} named customer${named.length === 1 ? "" : "s"}: ${named.map((c) => c.name).join(", ")}` };
-});
-
-/** The business is in Validation or later, or someone is already in the pipeline talking about buying. */
-export const sellingAlready = Effect.fn("sellingAlready")(function* (ctx: StepContext) {
-  const phase = yield* phaseOf(ctx.dir);
-  const at = phase ?? PHASE_UNKNOWN;
-  if (phase && reached(phase, "validation")) return { holds: true, why: `the business is in ${at}, Validation or later` };
-  const talking = (yield* opportunities(ctx.dir)).filter(open);
-  if (!talking.length) return { holds: false, why: `the business is in ${at} and no opportunity is open, so nobody is talking to it about buying` };
-  return { holds: true, why: `the business is in ${at} and ${talking.length} opportunit${talking.length === 1 ? "y is" : "ies are"} open: ${talking.map((o) => `${o.id} (${o.pipeline_stage})`).join(", ")}` };
-});
+import { consider, generate, judge, person, workflow } from "../../../engine/workflow-module.ts";
+import { aCustomerExists, sellingAlready } from "../../../engine/element-code/marketing-and-sales.ts";
 
 export default workflow({
   id: "intake",

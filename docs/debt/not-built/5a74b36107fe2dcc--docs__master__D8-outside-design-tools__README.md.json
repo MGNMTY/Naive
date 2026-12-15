@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/D8-outside-design-tools/README.md",
+  "anchor": "5a74b36107fe2dcc",
+  "owner": "F-master",
+  "text": "Built or not: the citation check, artifact lint, publish lint and audience checks are built; the connection kind exists; the Slides and PPTX adapters, id tagging and the return lint are not built."
+}

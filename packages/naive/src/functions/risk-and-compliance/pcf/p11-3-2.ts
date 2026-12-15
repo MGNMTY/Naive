@@ -15,6 +15,5 @@ export const e11_3_2: Element = {
   trigger: hole("not derived yet"),
   conditions: hole("not derived yet"),
   purpose: proposed("incorporate their suggestion ( regarding Create remediation plans [ 11201 ] )", DEFINITION_CUE, 0.83),
-  needs: hole("not derived yet"),
   arrows: proposed([{"to":"11.3.1","kind":"input"},{"to":"13.4.1","kind":"input"},{"to":"11.3.6","kind":"input"},{"to":"13.8.11","kind":"input"}], PAIRWISE_ARROWS, 0.95),
 };

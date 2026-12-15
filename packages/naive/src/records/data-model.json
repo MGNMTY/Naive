@@ -7864,6 +7864,22 @@
       "reason": "One decision of the schema's log. Readers compose the log from these files and from docs/decisions/log.json, so two pull requests that each add a decision write different files. An entry is not a record of its own"
     },
     {
+      "path": "docs/master/builds/*.json",
+      "reason": "A build record of this repository (EE-339, D11), one per pull request that changes code. scripts/preflight.ts decodes it with its Effect Schema; it is a file of Naive's own repository, not a venture's record"
+    },
+    {
+      "path": "docs/master/five-step/*.json",
+      "reason": "A five-step entry of this repository (EE-339, D11). scripts/preflight.ts decodes it with its Effect Schema; it is a file of Naive's own repository, not a venture's record"
+    },
+    {
+      "path": "docs/master/C1-the-venture-and-the-13-functions/*.json",
+      "reason": "The level 0 derivation table of master design view C1 (venture.json): design data of Naive's own repository that the view's README explains, not a venture's record"
+    },
+    {
+      "path": "docs/master/C2-1-strategy-apqc-1-0/*.json",
+      "reason": "The Strategy derivation table of master design view C2.1 (strategy.json) and its check result (check-result.json): design data of Naive's own repository, not a venture's record"
+    },
+    {
       "path": "docs/decisions/log.json",
       "reason": "The envelope of the schema's decision log (log, prefix). Readers compose it with the decision files. Not a record itself"
     },
@@ -7922,6 +7938,10 @@
     {
       "path": "docs/debt/not-built/*.json",
       "reason": "One line of a living doc that says a thing is not built, with its hash and the workstream that owns it. The directory is the ledger, read by packages/naive/src/checks/check-not-built.ts, and it may only shrink. One file per line, so two pull requests do not edit one file. Repository tooling, not a record"
+    },
+    {
+      "path": "packages/naive/src/checks/gap-table.json",
+      "reason": "The master design views and node kinds that have no gap table yet, a list that may only shrink, read by packages/naive/src/checks/check-gap-table.ts (EE-341); repository tooling, not a record"
     },
     {
       "path": "packages/naive/src/checks/graph-coverage.json",
@@ -8016,6 +8036,14 @@
       "reason": "EE-099: the record types still without a record generator, read by check-data-model.ts; a ratchet list, not a record"
     },
     {
+      "path": "packages/naive/src/checks/programs.json",
+      "reason": "EE-340: the program holes per function and the code steps still waiting on their element, read by check-programs.ts; a ratchet list, not a record"
+    },
+    {
+      "path": "packages/naive/src/functions/strategy/programs/fixtures/p1-1-1.json",
+      "reason": "EE-340: saved model answers for the 1.1.1 program, read by scripts/run-program.ts --fixtures; a fixture, not a record"
+    },
+    {
       "path": "packages/naive/src/engine/fixtures/sandbox-3.5.1.6.json",
       "reason": "EE-302: the harness settings naive sandbox --element 3.5.1.6 prints, read by packages/naive/src/engine/harness-sandbox-test.ts; a fixture, not a record"
     },
@@ -8058,10 +8086,6 @@
     {
       "path": "site/**/*.json",
       "reason": "The site's own configuration, lockfile, frozen facts and gate lists (site/AGENTS.md); the site is an app in this repository, not records"
-    },
-    {
-      "path": "packages/apqc-scaffold/**/*.json",
-      "reason": "The APQC 1.1.1 scaffold is a separate workspace package. Its catalog and package files are its own, not records of this data model"
     },
     {
       "path": "naive.data-model.json",

@@ -1,0 +1,6 @@
+{
+  "file": "packages/naive/src/engine/program/README.md",
+  "anchor": "fa45e4a63f00af9a",
+  "owner": "F-workflows",
+  "text": "- The activity as a node kind on the graph is not built; `activityState` is the rule it would derive."
+}

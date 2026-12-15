@@ -5,40 +5,8 @@
 // its second half, whether the venture already takes payment, is in no record this workflow reads, so a test could
 // never safely say the step is not needed.
 
-import { Effect } from "effect";
 import { consider, generate, judge, person, workflow } from "../../../engine/workflow-module.ts";
-import type { StepContext } from "../../../engine/workflow-module.ts";
-import { atPhaseOrLater, casesOf } from "../workflow-rules.ts";
-
-const OPEN = new Set(["new", "open", "waiting-on-customer"]);
-
-/**
- * Whether the business is in Beachhead or later, or a customer has asked for help. A phase that cannot be read is
- * unknown, so the step holds.
- */
-export const beachheadOrAnyCase = Effect.fn("beachheadOrAnyCase")(function* (ctx: StepContext) {
-  const beachhead = yield* atPhaseOrLater(ctx.dir, "beachhead");
-  if (beachhead === null) return { holds: true, why: "The business names no phase a module knows, so how far it stands is unknown." };
-  if (beachhead) return { holds: true, why: "The business is in Beachhead or later." };
-  const cases = yield* casesOf(ctx.dir);
-  return cases.length
-    ? { holds: true, why: `${cases.length} customer${cases.length === 1 ? " has" : "s have"} already asked for help.` }
-    : { holds: false, why: "The business is before Beachhead and no customer has asked for help." };
-});
-
-/**
- * Whether the business is in Beachhead or later, or a customer question, problem or complaint is open now. A case
- * is open while its status is new, open or waiting on the customer.
- */
-export const beachheadOrOpenCase = Effect.fn("beachheadOrOpenCase")(function* (ctx: StepContext) {
-  const beachhead = yield* atPhaseOrLater(ctx.dir, "beachhead");
-  if (beachhead === null) return { holds: true, why: "The business names no phase a module knows, so how far it stands is unknown." };
-  if (beachhead) return { holds: true, why: "The business is in Beachhead or later." };
-  const open = (yield* casesOf(ctx.dir)).filter((c) => OPEN.has(c.status ?? ""));
-  return open.length
-    ? { holds: true, why: `${open.length} case${open.length === 1 ? " is" : "s are"} open now.` }
-    : { holds: false, why: "The business is before Beachhead and no case is open." };
-});
+import { beachheadOrAnyCase, beachheadOrOpenCase } from "../../../engine/element-code/customer-service.ts";
 
 export default workflow({
   id: "intake",

@@ -14,7 +14,7 @@ Every workflow listed below has a TypeScript module beside its JSON, `workflows/
 generated from (`node scripts/workflow-json.ts`, [`../../engine/workflow-module.ts`](../../engine/workflow-module.ts)). `node scripts/workflow-module.ts` wrote the ones
 that were JSON alone, and a step with no code body and no test goes to its engine as before.
 
-The rules those modules run are in [`workflow-rules.ts`](./workflow-rules.ts) beside this file, and
+The rules those modules run are in [`engine/element-code/it.ts`](../../engine/element-code/it.ts), and
 [`workflows/it-code-test.ts`](./workflows/it-code-test.ts) runs each of them on an in-memory business for a case that holds
 and one that does not. None of this function's 15 code steps carries a body. Eleven record something on a connection or a
 handoff, and a code body writes no record: a write goes through the router like any other step's, and no router entry is
@@ -119,3 +119,5 @@ The quarterly access review's `match-spend` step is a judge step on spend matchi
 ## Its APQC elements as code
 
 [`pcf/`](./pcf/index.ts) holds this function's elements of levels 1 to 5 as Elements of the metamodel (EE-337): one module per process group and one per process with its activities and tasks, APQC's words verbatim, every slot not derived yet a hole. See [`../metamodel/README.md`](../metamodel/README.md).
+
+[`programs/`](./programs/index.ts) holds one program per level 3 process (B15, EE-340): its activities from the level 4 elements, each an entry guard and an exit check, and its tasks with the hand-written code steps of `engine/element-code/` attached. `node scripts/generate-programs.ts` wrote the modules, which are now source; their guards, checks and tasks are holes until a pull request writes them. See [`../../engine/program/README.md`](../../engine/program/README.md).

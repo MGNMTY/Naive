@@ -1,7 +1,7 @@
 // Written by scripts/generate-pcf-elements.ts from APQC's PCF 8.0 (EE-337). Once written this file is source: fill its holes by pull request.
 // APQC's name and definition stay verbatim. APQC's attribution: packages/naive/src/functions/pcf-definitions/README.md.
-import { hole, proposed, type Element } from "../../metamodel/element.ts";
-import { JEV_GENERIC_VERB, NAME_PARSE, VERB_CLASS } from "../../metamodel/sources.ts";
+import { type Element } from "../../metamodel/element.ts";
+import { e3 } from "./p3-0.ts";
 import { e3_1 } from "./p3-1.ts";
 import { e3_1_1, e3_1_1_1, e3_1_1_1_1, e3_1_1_1_2, e3_1_1_2, e3_1_1_2_1, e3_1_1_3, e3_1_1_4, e3_1_1_5, e3_1_1_6 } from "./p3-1-1.ts";
 import { e3_1_2, e3_1_2_1, e3_1_2_2, e3_1_2_2_1, e3_1_2_3, e3_1_2_4, e3_1_2_4_1, e3_1_2_4_2 } from "./p3-1-2.ts";
@@ -38,22 +38,6 @@ import { e3_5_5, e3_5_5_1, e3_5_5_1_1, e3_5_5_1_2, e3_5_5_1_3, e3_5_5_2, e3_5_5_
 import { e3_5_6 } from "./p3-5-6.ts";
 import { e3_5_7 } from "./p3-5-7.ts";
 import { e3_5_8 } from "./p3-5-8.ts";
-
-export const e3: Element = {
-  id: "3.0", level: 1, parent: "0",
-  apqc: { pcf_id: 10004, name: "Market and Sell Products and Services", definition: "Outlining process groups related to understanding markets, customers, and capabilities; developing marketing strategies; executing marketing plans; developing sales strategies; developing and managing marketing plans; and managing sales partners and alliances." },
-  verb: { generic: proposed("create", JEV_GENERIC_VERB, 0.51), content: proposed("market", NAME_PARSE, null, ["grounded"]) },
-  outputs: hole("not derived yet"),
-  output_types: proposed(["stored"], VERB_CLASS, null),
-  inputs: hole("not derived yet"),
-  controls: hole("not derived yet"),
-  mechanism: hole("not derived yet"),
-  trigger: hole("not derived yet"),
-  conditions: hole("not derived yet"),
-  purpose: hole("not derived yet"),
-  needs: hole("not derived yet"),
-  arrows: hole("not derived yet"),
-};
 
 /** Every element of this function, the function first, in hierarchy order. */
 export const elements: readonly Element[] = [

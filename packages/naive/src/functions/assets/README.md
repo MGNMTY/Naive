@@ -14,8 +14,7 @@ Every workflow listed below has a TypeScript module beside its JSON, `workflows/
 generated from (`node scripts/workflow-json.ts`, [`../../engine/workflow-module.ts`](../../engine/workflow-module.ts)).
 
 One of the function's 29 steps to consider carries a test in code, so the runner settles it by rule instead of leaving the
-sentence to a person. The rule is in [`workflow-rules.ts`](workflow-rules.ts), which sits beside the workflows and not
-among them because `node scripts/workflow-json.ts` reads every `.ts` file under `workflows/` as a workflow module. It asks
+sentence to a person. The rule is in [`engine/element-code/assets.ts`](../../engine/element-code/assets.ts), with every hand-written code step of the function, kept for the element programs. It asks
 whether anything on record needs servicing: an asset in the register beyond a computer or a phone, an asset still under
 warranty today, or a live lease that names the cover it requires. A step whose test does not hold is settled as not
 needed, by rule, with why. The other 28 state a `when` that nothing in the records answers, so they stay a sentence a
@@ -86,3 +85,5 @@ Every step of these workflows names its `engine`, what decides its output: code,
 ## Its APQC elements as code
 
 [`pcf/`](./pcf/index.ts) holds this function's elements of levels 1 to 5 as Elements of the metamodel (EE-337): one module per process group and one per process with its activities and tasks, APQC's words verbatim, every slot not derived yet a hole. See [`../metamodel/README.md`](../metamodel/README.md).
+
+[`programs/`](./programs/index.ts) holds one program per level 3 process (B15, EE-340): its activities from the level 4 elements, each an entry guard and an exit check, and its tasks with the hand-written code steps of `engine/element-code/` attached. `node scripts/generate-programs.ts` wrote the modules, which are now source; their guards, checks and tasks are holes until a pull request writes them. See [`../../engine/program/README.md`](../../engine/program/README.md).

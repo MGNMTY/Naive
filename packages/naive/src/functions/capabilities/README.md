@@ -24,7 +24,8 @@ reopen shares and the counts behind each figure, is the part that is ready to mo
 carry a test in code, over the process catalog's active processes with checks, its retired and unreviewed
 processes, the functions the venture runs and how many people it records. The other 31 keep a sentence, most of
 them because the `when` turns on what a change touches or what somebody outside the venture has asked. The tests
-are tested by `node packages/naive/src/functions/capabilities/workflows/capabilities-code-test.ts`.
+are tested by `node packages/naive/src/functions/capabilities/workflows/capabilities-code-test.ts`. The code itself is in
+[`engine/element-code/capabilities.ts`](../../engine/element-code/capabilities.ts), kept for the element programs.
 
 | Path | Holds |
 |---|---|
@@ -118,3 +119,5 @@ Code here reads business time from the one clock, `packages/naive/src/platform/c
 ## Its APQC elements as code
 
 [`pcf/`](./pcf/index.ts) holds this function's elements of levels 1 to 5 as Elements of the metamodel (EE-337): one module per process group and one per process with its activities and tasks, APQC's words verbatim, every slot not derived yet a hole. See [`../metamodel/README.md`](../metamodel/README.md).
+
+[`programs/`](./programs/index.ts) holds one program per level 3 process (B15, EE-340): its activities from the level 4 elements, each an entry guard and an exit check, and its tasks with the hand-written code steps of `engine/element-code/` attached. `node scripts/generate-programs.ts` wrote the modules, which are now source; their guards, checks and tasks are holes until a pull request writes them. See [`../../engine/program/README.md`](../../engine/program/README.md).

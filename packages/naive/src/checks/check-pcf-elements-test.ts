@@ -40,6 +40,23 @@ test("more holes than the baseline fails, fewer passes", () => {
   assert.equal(hole("x")._tag, "Hole");
 });
 
+test("a level 1 contract verified by a person that its processes fit passes; one they read or write past fails", () => {
+  const fn = pcfElements.find((e) => e.id === "1.0")!;
+  const contract = (inputs: string[], outputs: string[]) => ({
+    ...fn,
+    inputs: { _tag: "Verified" as const, value: inputs.map((record_type) => ({ record_type, place: "inside" as const })), method: "person" as const },
+    outputs: { _tag: "Verified" as const, value: outputs.map((record_type) => ({ record_type, type: "stored" as const, place: "inside" as const })), method: "person" as const },
+  });
+  const proc = (e: Element): Element => e.id === "1.1.1"
+    ? { ...e, inputs: [{ record_type: "market-data", place: "outside" }], outputs: [{ record_type: "environment-assessment", type: "computed", place: "inside" }] }
+    : e;
+  const els = (f: Element) => pcfElements.map((e) => e.id === "1.0" ? f : proc(e));
+  assert.deepEqual(elementProblems(els(contract(["market-data"], ["environment-assessment"])), pcf, defs, baseline), []);
+  fails(els(contract([], ["environment-assessment"])), /1\.1: outside-contract: reads market-data/);
+  fails(els(contract(["market-data"], [])), /1\.1: outside-contract: writes environment-assessment/);
+  fails(els({ ...contract(["market-data"], ["environment-assessment"]), controls: { _tag: "Verified", value: [], method: "covered" } }), /1\.0: contract-by-person/);
+});
+
 for (const [name, ok] of results) console.log(`${ok ? "pass" : "FAIL"}  ${name}`);
 if (results.some(([, ok]) => !ok)) process.exit(1);
 console.log("all passed");

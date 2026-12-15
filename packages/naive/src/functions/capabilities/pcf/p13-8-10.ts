@@ -15,6 +15,5 @@ export const e13_8_10: Element = {
   trigger: hole("not derived yet"),
   conditions: hole("not derived yet"),
   purpose: proposed("to make them more accessible to readers", DEFINITION_CUE, 1, ["grounded"]),
-  needs: hole("not derived yet"),
   arrows: proposed([{"to":"13.6.5","kind":"input"},{"to":"13.6.6","kind":"input"},{"to":"1.2.7","kind":"input"},{"to":"11.3.1","kind":"input"},{"to":"1.3.1","kind":"input"},{"to":"1.3.6","kind":"input"},{"to":"10.4.9","kind":"input"},{"to":"13.4.1","kind":"input"},{"to":"13.5.4","kind":"input"},{"to":"8.4.4","kind":"input"},{"to":"13.1.4","kind":"input"},{"to":"13.8.11","kind":"input"},{"to":"1.2.3","kind":"input"},{"to":"1.2.8","kind":"input"},{"to":"8.2.5","kind":"input"}], PAIRWISE_ARROWS, 0.95),
 };
