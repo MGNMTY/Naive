@@ -72,7 +72,6 @@ The units in `packages/naive/src/` import only the units before them: `core`, `r
 | Path | README |
 |---|---|
 | `packages/create-venture/` | [The generator](./packages/create-venture/README.md) |
-| `packages/apqc-scaffold/` | [The APQC 1.1.1 scaffold, the root's two npm workspaces](./packages/apqc-scaffold/README.md) |
 | `packages/naive/template/` | [The template a new business starts from](./packages/naive/template/README.md) |
 | `packages/naive/test/` | [Replayable verification fixtures](./packages/naive/test/README.md) |
 | `docs/decisions/` | The decision log, one `EE-<NNN>.json` per decision |
