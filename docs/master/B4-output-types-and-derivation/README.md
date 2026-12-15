@@ -35,7 +35,7 @@ In IDEF0, computing and compiling are neither mechanisms nor outputs. They are t
 Rules:
 1. **A mixed verb splits into steps.** 1.1.4.2 "Map ... and position the organization" becomes `compile("map")` (code, Compiled) followed by "decide our position" (person, Stored configuration).
 2. **A compilation that leaves the box is snapshotted.** The copy that was sent becomes Stored, as an entry in the disclosure log, so it can be reproduced later. The live view stays Compiled.
-3. **Custom compilations and computations are noted, not designed.** Businesses supply data, not code. A custom compilation is a saved view: a fixed kind plus filter, sort and grouping. A custom computation is a typed formula built from a fixed set of operators over typed fields. Both are stored as data and run by our code.
+3. **Custom compilations are saved views; there are no custom computations.** Businesses supply data, not code. A custom compilation is a saved view: a fixed kind plus filter, sort and grouping, stored as data and run by our code. A formula stored as data would be a derivation written at run time, which the decision of 2026-12-14 06:32Z rules out, so a new computation is a pull request to Naive.
 
 Why the PCF wording isn't enough: it is prose, not typed. "Map" in APQC text becomes `compile` with kind `"map"` in our version, checked by the compiler. Each element's operation type is drafted by a model and confirmed by a person, never inferred from the name. "Determine", for one, is used both for computing and for choosing.
 
@@ -167,6 +167,7 @@ A crash between a source write and a read loses nothing: the write is on the tim
 - **A lasting derivation.** It is a pull request to Naive adding a module. The graph gains its import edges when it merges. No module is written at runtime.
 
 ## Folded out of this view
+- Torian's yes 2026-12-15 13:45Z (pstack review choice 5): custom computations stored as typed formulas are dropped; a new computation is a pull request to Naive.
 - pstack review 2026-12-15: a derived output is a cache and is never appended to the timeline; scenario 1 runs on the hosted Naive platform (07:33Z card: no local boxes); `judge` joins the operations; the TypeScript sketch was dropped (a B view names no TypeScript; D2 holds the binding); the count of "determine" uses moved out.
 - The three `declare const store / compute / compile` lines return Effect types; they move to [D2](../D2-element-and-record-type-modules-in-effect/README.md). The output types (Stored, Computed, Compiled) stay.
 - "its Effect Schema" and `Schema.toJsonSchemaDocument`, Ajv, `validate.ts` move to D2; this view says only that the module is canonical and JSON Schema is generated (the 07:18Z flip). The runtime view's "(Effect Schema)" label is dropped for the same reason.

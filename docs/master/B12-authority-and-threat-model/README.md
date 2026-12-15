@@ -42,7 +42,7 @@ Every write, in this order. Each check is code; none is a prompt.
 1. **Idempotence.** An act id already on the timeline is not appended again, and the caller gets the first answer. It runs first, so a replay of an act admitted before a suspension is recognized as a duplicate, not refused by the reach check (D4 model, decided 03:21Z).
 2. **Identity.** A person's act carries a signature from an active key of that person (keys: activate and revoke are a person's acts signed with an active key; built, `keys.ts`). A worker's write carries its worker id.
 3. **Origin grade.** Content is original (Naive fetched the bytes), relayed (a harness passed it on: a claim, never a fact) or stated (a person signed it). Only original or stated content can become a fact (C5, decided).
-4. **Reach.** The actor's role, and for a worker its status (active) and expiry, cover the route. A worker whose reach is gone has every write refused (built, `reach.ts`).
+4. **Reach.** The actor's role, and for a worker its status (active) and expiry, cover the route. A worker whose reach is gone has every write refused (built, `reach.ts`). The door reads reach from the box's own records (the person's pointer, their role holdings, the worker's status), inside its serialized inbox. Suspending or ending a person's role holding or a worker reaches the door as an act and takes effect when the door admits it. The Naive platform's live account status is only a cache for buttons, like the permission cache, and the door never reads it. Reading it would let an act checked before a suspension be appended after it (the `split` bug path of the roles door model, 3 steps).
 5. **Decision rights.** Person-only acts (decide, commit, value, relationship, anything under the business's name) are held for a person when an agent proposes them, never admitted (B1 step table; B6).
 6. **The gate.** A draft is held until a person or a rule accepts it (built).
 7. **The statechart.** The move must exist in the node kind's table; a move the table lacks is refused for a person too.
@@ -138,6 +138,7 @@ sequenceDiagram
 Its binding gaps are listed in [D1](../D1-the-levels-in-effect/README.md).
 
 ## Folded out of this view
+- Torian's yes 2026-12-15 13:45Z (pstack review choice 3): suspending and ending reach the door as acts, and the reach check reads the box's own records inside the serialized inbox.
 - pstack review 2026-12-15: idempotence is now the first door check; "Points for Torian" (confirmed 05:49Z) and "Binding needed" (now in D1's gap table) were dropped; a harness disclosure row was added as a gap.
 
 New view; nothing folded. Gathered, not changed: signing rule (A3), origin grades and pointer-then-fetch (C5), token vault and connections (C5), contact details (C5), harness never signs (D7), relayed approval (D3), no workspace sandbox (12-05), suspend does not revoke tokens (12-07 Worker.tla finding).

@@ -18,11 +18,11 @@ Up: [the master design](../README.md)
 
 ## Inputs: import a record, fail, request (decided 13:11Z to 13:16Z)
 
-- Only level 1 declares what crosses the function boundary ([B1](../B1-levels-0-to-6/README.md)). A process imports only a record type its function declared as an input or that its own function owns, and a child imports only what its parent hands it.
+- Only level 1 declares what crosses the function boundary, and that contract is authored, not computed ([B1](../B1-levels-0-to-6/README.md)). A process imports only a record type its function's level 1 contract declares as an input or that its own function owns, and a child imports only what its parent hands it. An import outside the contract is a static error, refused before anything runs, not a `RecordMissing` at run time.
 - An element declares only the record type it imports. The producer is not declared, because the write edges and T8 already name the owner and the place the record is stored. Declaring it twice would let the two drift apart.
 - An import of a missing record fails with a tagged error, `RecordMissing`, carrying the record type, its owner (the owning element and its role), whether the owner's requirements are met, and what blocks it. (Its Effect form, `importRecord` and the `Schema.TaggedError` class, is in [D2](../D2-element-and-record-type-modules-in-effect/README.md).)
-- The failure does not call an agent directly. It raises one request node addressed to the owner. A second import of the same missing record joins that request and raises no new one.
-- When no element owns or produces the record type, the request escalates into a need, its own node kind ([B5](../B5-needs-amendments-and-the-membership-test/README.md), decided 01:21Z).
+- The failure does not call an agent directly. It raises one request node that names only the record type. The door resolves the owner from T5 and T8, so no element names another function and the sandbox holds. The request does not climb parent by parent. A second import of the same missing record joins that request and raises no new one.
+- When the record type has no owner and no writer, the request escalates into a need, its own node kind ([B5](../B5-needs-amendments-and-the-membership-test/README.md), decided 01:21Z).
 - The owner's workflow starts only when the prerequisites lock (EE-217) says its requirements are met. Until then the request waits, and it raises requests for each missing requirement. That chain of blockers is the explanation: why the import failed, and what it would take to succeed.
 - A person-only record (values, a commitment, a decision) is requested from that person as a decision card. An agent never produces it.
 - A cycle (A waits on B and B waits on A) never resolves, so a static check refuses a requirement cycle before anything runs (the function checker already refuses workflow cycles; it extends to record requirements).
@@ -92,6 +92,7 @@ Failure path (from `NoLock.cfg`): if the owner started before the limit was deci
 Built or not: the router, the prerequisites lock, decision cards and the run event stream are built. `element()`, `importRef`, `importRecord`, `RecordMissing`, the request node kind and the requirement cycle check are not built.
 
 ## Folded out of this view
+- Torian's yes 2026-12-15 13:45Z (pstack review choices 1 and 2): an import outside the level 1 contract is a static error; a request names only the record type and the door resolves the owner, which replaces the climb parent by parent.
 - pstack review 2026-12-15: code names (`mentura_run_events`, `check-functions.ts`, the Effect program) were replaced by plain names.
 - The `importRecord` code and the `RecordMissing` `Schema.TaggedError` class move to [D2](../D2-element-and-record-type-modules-in-effect/README.md); this view keeps the rule and the error's fields, so it stays independent of the Effect platform.
 - Added the escalation to a need when no element owns or produces the record type (section 22, 01:21Z card: need = own node kind, raised by a request).

@@ -1,16 +1,24 @@
 {
   "id": "EE-338",
   "date": "2026-12-15",
-  "decision": "Every pull request that changes code in this repository passes a required check, preflight, before it merges to main. The check derives the state of the pull request's build (the build node kind, D11) from records on every run and never stores it: unplanned until every view it realizes is on main and verified, designed until a five-step line on main covers every code path it changes, passed until every decision it cites is in force, then ready. It runs on pull_request and in a GitHub merge queue (merge_group), which is the run that counts. Docs-only and dependency-pin pull requests are exempt. A business's own software builds (APQC 8.x) do not get this kind now.",
-  "why": "Torian, 2026-12-15 13:03Z: design on main, then the five steps, then decisions, then build, after a thread built ahead of its design. 13:14Z he verified D11 with its three recommendations (required check, the two exemptions, business builds later). TLC on models/build/Build.tla found that a readiness stored when last computed lets a pull request merge after it touched a new path, so readiness is derived at the commit being merged. 13:32Z: run it in a merge queue, and write D11 as a gate table (review of group D, finding 7), because without a queue a green check stays green after main moves.",
+  "decision": "Five choices for the Effect binding (master design group D). (1) Inside one process run, siblings hand off through an in-run Deferred filled from a recorded Activity result or a pure step; DurableDeferred is only for waits that cross the run (a person's signed act, another run, an outside event, a deadline race). (2) An element's declared inputs slot is the one owner of which records it reads; importRecord is typed by it, and a check fails a declared input the program never reads. (3) Every wait on a digital worker's DurableQueue item races a DurableClock deadline with DurableDeferred.raceAll: the first outcome wins, a timeout raises a request, a late result is recorded and ignored. (4) The MCP tool set is stable, one tool per event kind, changing only with the Naive platform version; the allowed events come back in every reply. (5) The web app signs a person's act with a passkey: the act's SHA-256 digest is the WebAuthn challenge, and the door verifies ES256 assertions against the person's registered keys.",
+  "why": "Torian, 2026-12-15 13:45Z, on the review of group D: \"Let's go with your recommendations\" (all six; the merge-queue preflight was decided separately at 13:32Z). Evidence: completing a DurableDeferred the run waits on interrupts and replays the run (workflow/DurableDeferred.ts, into; a prototype on effect 4.2.1 ran the body twice and cut the producer short, against once with a plain Deferred). A dead-lettered DurableQueue item never resolves its deferred (workflow/DurableQueue.ts); docs/master/models/deadletter shows the run deadlocks without a deadline and holds OneOutcome with one. A string-keyed importRecord never put a record in R, so D1's type-inference climb did not hold. Tool lists that change per state break prompt caching and rely on harnesses honoring list_changed. Passkeys sign WebAuthn assertions, mostly with ES256, not raw Ed25519 over the act.",
   "status": "in-force",
   "related": [
-    "EE-337"
+    "EE-337",
+    "EE-336",
+    "EE-125"
   ],
   "affects": [
     {
       "kind": "path",
-      "target": "docs/master/D11-build-readiness/README.md",
+      "target": "docs/master/models/deadletter/DeadLetter.tla",
+      "root": "repo",
+      "expect": "exists"
+    },
+    {
+      "kind": "path",
+      "target": "docs/master/D1-the-levels-in-effect/README.md",
       "root": "repo",
       "expect": "exists"
     }

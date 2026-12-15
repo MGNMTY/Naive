@@ -44,6 +44,7 @@ Let W(t) be the elements that **write** record type t. A write is a step's decla
   - **Split.** A field of the record (the discriminator) sends each instance to writers of one function. Then t is several record types, one per value, and each is owned inside one function. One lifecycle (node kind) may still serve them all; ownership is per record type.
   - **Shared.** No such field exists, because one instance is written by more than one function. The venture owns t. A handoff is the example (decided 05:39Z).
 - If nothing writes t, it has no owner. A type with no producer cannot be placed, which is the coverage gap of sections 7 to 11 seen from the other side.
+- **Derived types.** Only the Naive platform's projector writes a derived record type, so W(t) says nothing about where it belongs. A derived type is owned by the lowest common ancestor of the owners of its sources, raised to level 2 the same way. This is a definition, not part of `Placement.lean`. Example: the constraint register reads constraints owned by Finance, Risk and Compliance and others, so the venture owns it ([B6](../B6-decisions/README.md)).
 
 A person never picks an owner. A person confirms membership facts (this activity produces this record), the model drafts them and code computes the owner (01:20Z rule: the model drafts, the person confirms, code decides).
 
@@ -64,6 +65,7 @@ A person never picks an owner. A person confirms membership facts (this activity
 Placement is a pure function with no state and no loop, so it has no TLC model. The state questions belong to deriving instead of reading ([B4](../B4-output-types-and-derivation/README.md)).
 
 ## Folded out of this view
+- Torian's yes 2026-12-15 13:45Z (pstack review choice 7): a derived record type is owned by the lowest common ancestor of its sources' owners.
 - pstack review 2026-12-15: T5 says at most one owner (no writer, no owner); T8 states the raise to level 2 as a definition, since `Placement.lean` proves only the lowest common ancestor (all 7 theorems rerun clean on Lean 4.34.1); T6 is an admission rule, not a structural theorem.
 - T5's amendment history ("Was: each record type is the output of exactly one step"; 13:28Z amendment) and section 12 section 6 are folded into one T5 statement.
 - T8 appears once, in order, instead of twice (section 1 and section 12).

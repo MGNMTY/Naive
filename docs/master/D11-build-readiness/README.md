@@ -12,7 +12,7 @@ Up: [the master design](../README.md)
 | Evidence | [`models/build/`](../models/build/Build.tla) |
 | Encoded as schema | no |
 | Implemented | no |
-| Sources | Torian 2026-12-15 13:03Z (design on main, then five steps, then decisions, then build), 13:08Z (preflight, encode lessons in structure), 13:11Z (shape B), 13:32Z (merge queue, gate table); EE-338; skills master-design and master-build |
+| Sources | Torian 2026-12-15 13:03Z (design on main, then five steps, then decisions, then build), 13:08Z (preflight, encode lessons in structure), 13:11Z (shape B), 13:32Z (merge queue, gate table); EE-339; skills master-design and master-build |
 | Fold pass | new 2026-12-15, verified by Torian 13:14Z with all three recommendations; rewritten as a gate table per his 13:32Z decision |
 | Placement | This view describes how the Naive platform's own repository is built, which is the IT function's work (APQC 8.0, software engineering). It stays in D until C2.8 is re-derived, then moves there. |
 
@@ -75,7 +75,7 @@ Failure path: the author pushes a commit that touches `packages/naive/src/engine
 1. A new file under `packages/naive/src/checks/` makes `scripts/quick-check.ts` run every test that lists check files (bypass guard, `naive check`'s list), so a local run catches what CI caught on 2026-12-15.
 2. The `passed` gate is the lesson "look at what exists before writing": a path no five-step line covers is a path nobody looked at.
 
-## Decided (Torian 2026-12-15, EE-338)
+## Decided (Torian 2026-12-15, EE-339)
 
 1. `preflight` becomes a required check on main (13:14Z).
 2. Only docs-only and dependency-pin pull requests are exempt (13:14Z).

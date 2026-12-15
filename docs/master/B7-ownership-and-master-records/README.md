@@ -29,7 +29,7 @@ One owner per record type; any step of the owner may write it (T5, decided 12-14
   - master (a lasting fact, one current version, edited): a section of the master record.
   - reference (a list or setting others are read against): a section too.
   - transactional (one event or piece of work, accumulates: invoices, journal entries, payments, meetings, disclosures): one file per instance, in a folder named after the record type, under the process group's name.
-  - derived (computed, never a source of truth): not stored at all; a module computes it on read ([B4](../B4-output-types-and-derivation/README.md)).
+  - derived (computed, never a source of truth): not stored at all; a module computes it on read ([B4](../B4-output-types-and-derivation/README.md)). Its owner is the lowest common ancestor of its sources' owners ([B3](../B3-theorems-t1-to-t8/README.md)).
 - A record owned by a function (written across its process groups, T8) goes in the function's own master record. One owned by the venture goes in the venture's master record.
 
 Strategy:
@@ -101,6 +101,7 @@ Failure paths are the two bug traces: a record-wide lock refuses the mission edi
 Built or not: the router, the gate, held drafts and decision cards are built, all per file. Section addressing, the per-section gate and lock, the per-section base check, master record files and the migration are not built.
 
 ## Folded out of this view
+- Torian's yes 2026-12-15 13:45Z (pstack review choice 7): the derived bullet names its owner rule.
 - Sections 3 and 4 no longer have a laptop copy or a sync: the box lives only on the hosted Naive platform (07:33Z card). The model was rewritten for one hosted copy; `fileLWW.cfg` is replaced by `noBase.cfg`.
 - Section 16 part 5's file layout ("each process group owns a folder ... every record is still its own file"; "one file per process group was considered and refused") is superseded by section 20 (decided 15:15Z to 15:23Z, amending 16.5): one master record per process group, transactional records one file per instance. Only its ownership rule is kept, in part 1.
 - T5 (one owner per record type, any step of the owner may write; 12-14 05:12Z card) is stated in part 1. Confirmed by Torian 04:18Z: that card said the owner is "function or venture"; the later level contract (13:28Z) places the owner at the lowest common ancestor, never below level 2, so a process group can own. Part 1 follows the later decision.
