@@ -11,11 +11,10 @@ export const e4_2_5: Element = {
   output_types: proposed(["stored"], VERB_CLASS, null),
   inputs: hole("not derived yet"),
   controls: hole("not derived yet"),
-  mechanism: proposed({"role":"a supplier information management system"}, DEFINITION_CUE, 1, ["grounded"]),
+  mechanism: proposed({"role":"a supplier information management system","place":"inside"}, DEFINITION_CUE, 1, ["grounded"]),
   trigger: hole("not derived yet"),
   conditions: hole("not derived yet"),
   purpose: proposed("track", DEFINITION_CUE, 0.88, ["grounded"]),
-  needs: hole("not derived yet"),
   arrows: proposed([{"to":"4.2.3","kind":"input"},{"to":"13.8.10","kind":"input"},{"to":"4.2.1","kind":"input"},{"to":"4.2.2","kind":"input"},{"to":"4.1.1","kind":"input"},{"to":"13.7.3","kind":"input"},{"to":"13.8.5","kind":"input"},{"to":"13.8.6","kind":"input"},{"to":"11.1.2","kind":"input"},{"to":"11.4.5","kind":"input"},{"to":"12.4.4","kind":"input"}], PAIRWISE_ARROWS, 0.95),
 };
 
@@ -25,13 +24,12 @@ export const e4_2_5_1: Element = {
   verb: { generic: proposed("manage", JEV_GENERIC_VERB, 0.74, ["stable"]), content: proposed("informate", NAME_PARSE, null, ["grounded"]) },
   outputs: hole("not derived yet"),
   output_types: proposed(["stored"], VERB_CLASS, null),
-  inputs: proposed(["different vendors"], DEFINITION_CUE, 0.72, ["grounded"]),
+  inputs: proposed([{"record_type":"different vendors","place":"inside"}], DEFINITION_CUE, 0.72, ["grounded"]),
   controls: hole("not derived yet"),
   mechanism: hole("not derived yet"),
   trigger: hole("not derived yet"),
   conditions: hole("not derived yet"),
   purpose: hole("not derived yet"),
-  needs: hole("not derived yet"),
   arrows: hole("not derived yet"),
 };
 
@@ -47,7 +45,6 @@ export const e4_2_5_2: Element = {
   trigger: hole("not derived yet"),
   conditions: hole("not derived yet"),
   purpose: proposed("to enhance or improve the production process", DEFINITION_CUE, 1, ["grounded"]),
-  needs: hole("not derived yet"),
   arrows: hole("not derived yet"),
 };
 
@@ -63,7 +60,6 @@ export const e4_2_5_3: Element = {
   trigger: hole("not derived yet"),
   conditions: hole("not derived yet"),
   purpose: hole("not derived yet"),
-  needs: hole("not derived yet"),
   arrows: hole("not derived yet"),
 };
 
@@ -79,6 +75,5 @@ export const e4_2_5_4: Element = {
   trigger: hole("not derived yet"),
   conditions: hole("not derived yet"),
   purpose: hole("not derived yet"),
-  needs: hole("not derived yet"),
   arrows: hole("not derived yet"),
 };

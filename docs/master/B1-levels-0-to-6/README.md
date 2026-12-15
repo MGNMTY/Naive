@@ -10,9 +10,9 @@ Up: [the master design](../README.md)
 | Platform (MDA, relative) | Independent of the Effect platform |
 | Stage (ISO/IEC/IEEE 15288) | design definition |
 | Verification method | inspection (Torian verified 02:48Z) |
-| Evidence | - |
-| Encoded as schema | no |
-| Implemented | no |
+| Evidence | `packages/naive/src/functions/metamodel/element-test.ts`, `packages/naive/src/checks/check-pcf-elements-test.ts` |
+| Encoded as schema | partly: `functions/metamodel/element.ts` (levels, slots, the level 1 contract rules) |
+| Implemented | partly: `check-pcf-elements` runs the level 1 contract check; no level 1 contract is verified yet |
 | Sources | 24 Level 0: venture; 24 Level 1: function; 24 Level 2: process group; 24 Level 3: process; 24 Level 4: activity; 24 Level 5: task; 24 Level 6: step; 17 1. The rule; 17 2. The levels; 1 4. Levels |
 | Fold pass | folded 2026-12-15, verified by Torian 04:18Z |
 

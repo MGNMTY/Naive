@@ -15,7 +15,6 @@ export const e3_2_7: Element = {
   trigger: hole("not derived yet"),
   conditions: hole("not derived yet"),
   purpose: hole("not derived yet"),
-  needs: hole("not derived yet"),
   arrows: proposed([{"to":"13.7.3","kind":"input"}], PAIRWISE_ARROWS, 0.96),
 };
 
@@ -31,7 +30,6 @@ export const e3_2_7_1: Element = {
   trigger: hole("not derived yet"),
   conditions: hole("not derived yet"),
   purpose: hole("not derived yet"),
-  needs: hole("not derived yet"),
   arrows: hole("not derived yet"),
 };
 
@@ -47,7 +45,6 @@ export const e3_2_7_2: Element = {
   trigger: hole("not derived yet"),
   conditions: hole("not derived yet"),
   purpose: hole("not derived yet"),
-  needs: hole("not derived yet"),
   arrows: hole("not derived yet"),
 };
 
@@ -63,7 +60,6 @@ export const e3_2_7_3: Element = {
   trigger: hole("not derived yet"),
   conditions: hole("not derived yet"),
   purpose: proposed("promote customer loyalty", DEFINITION_CUE, 1, ["grounded"]),
-  needs: hole("not derived yet"),
   arrows: hole("not derived yet"),
 };
 
@@ -79,7 +75,6 @@ export const e3_2_7_4: Element = {
   trigger: hole("not derived yet"),
   conditions: hole("not derived yet"),
   purpose: proposed("to keep up with market trends", DEFINITION_CUE, 1, ["grounded"]),
-  needs: hole("not derived yet"),
   arrows: hole("not derived yet"),
 };
 
@@ -95,6 +90,5 @@ export const e3_2_7_5: Element = {
   trigger: hole("not derived yet"),
   conditions: hole("not derived yet"),
   purpose: proposed("it will yield maximum value both for the company", DEFINITION_CUE, 0.93, ["grounded"]),
-  needs: hole("not derived yet"),
   arrows: hole("not derived yet"),
 };

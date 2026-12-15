@@ -15,7 +15,6 @@ export const e13_4_1: Element = {
   trigger: hole("not derived yet"),
   conditions: hole("not derived yet"),
   purpose: proposed("to engage and enable the stakeholders and all impacted by the change", DEFINITION_CUE, 0.81, ["grounded"]),
-  needs: hole("not derived yet"),
   arrows: proposed([{"to":"5.4.2","kind":"control"}], PAIRWISE_ARROWS, 0.96),
 };
 
@@ -24,14 +23,13 @@ export const e13_4_1_1: Element = {
   apqc: { pcf_id: 11140, name: "Determine stakeholders", definition: "Identifying and communicating with shareholders affected by the change. Consider internal and external stakeholders that will be affected by the change. Determine the amount of influence the change will have on them. Ensure the involvement of these stakeholders in the change process by effectively communicating with them." },
   verb: { generic: proposed("separate", JEV_GENERIC_VERB, 0.53), content: proposed("determine", NAME_PARSE, null, ["grounded"]) },
   outputs: hole("not derived yet"),
-  output_types: proposed(["decision"], VERB_CLASS, null),
+  output_types: proposed(["stored"], VERB_CLASS, null),
   inputs: hole("not derived yet"),
   controls: hole("not derived yet"),
   mechanism: hole("not derived yet"),
   trigger: hole("not derived yet"),
   conditions: hole("not derived yet"),
   purpose: hole("not derived yet"),
-  needs: hole("not derived yet"),
   arrows: hole("not derived yet"),
 };
 
@@ -47,7 +45,6 @@ export const e13_4_1_2: Element = {
   trigger: hole("not derived yet"),
   conditions: hole("not derived yet"),
   purpose: hole("not derived yet"),
-  needs: hole("not derived yet"),
   arrows: hole("not derived yet"),
 };
 
@@ -63,7 +60,6 @@ export const e13_4_1_3: Element = {
   trigger: hole("not derived yet"),
   conditions: hole("not derived yet"),
   purpose: hole("not derived yet"),
-  needs: hole("not derived yet"),
   arrows: hole("not derived yet"),
 };
 
@@ -79,7 +75,6 @@ export const e13_4_1_4: Element = {
   trigger: hole("not derived yet"),
   conditions: hole("not derived yet"),
   purpose: hole("not derived yet"),
-  needs: hole("not derived yet"),
   arrows: hole("not derived yet"),
 };
 
@@ -95,7 +90,6 @@ export const e13_4_1_5: Element = {
   trigger: hole("not derived yet"),
   conditions: hole("not derived yet"),
   purpose: proposed("achieve the required outcomes of the change process", DEFINITION_CUE, 0.98, ["grounded"]),
-  needs: hole("not derived yet"),
   arrows: hole("not derived yet"),
 };
 
@@ -107,11 +101,10 @@ export const e13_4_1_6: Element = {
   output_types: proposed(["stored"], VERB_CLASS, null),
   inputs: hole("not derived yet"),
   controls: hole("not derived yet"),
-  mechanism: proposed({"role":"graphical"}, DEFINITION_CUE, 0.76, ["grounded"]),
+  mechanism: proposed({"role":"graphical","place":"inside"}, DEFINITION_CUE, 0.76, ["grounded"]),
   trigger: hole("not derived yet"),
   conditions: hole("not derived yet"),
   purpose: hole("not derived yet"),
-  needs: hole("not derived yet"),
   arrows: hole("not derived yet"),
 };
 
@@ -127,7 +120,6 @@ export const e13_4_1_7: Element = {
   trigger: hole("not derived yet"),
   conditions: hole("not derived yet"),
   purpose: hole("not derived yet"),
-  needs: hole("not derived yet"),
   arrows: hole("not derived yet"),
 };
 
@@ -143,7 +135,6 @@ export const e13_4_1_8: Element = {
   trigger: hole("not derived yet"),
   conditions: hole("not derived yet"),
   purpose: hole("not derived yet"),
-  needs: hole("not derived yet"),
   arrows: hole("not derived yet"),
 };
 
@@ -159,7 +150,6 @@ export const e13_4_1_9: Element = {
   trigger: hole("not derived yet"),
   conditions: hole("not derived yet"),
   purpose: hole("not derived yet"),
-  needs: hole("not derived yet"),
   arrows: hole("not derived yet"),
 };
 
@@ -175,7 +165,6 @@ export const e13_4_1_10: Element = {
   trigger: hole("not derived yet"),
   conditions: hole("not derived yet"),
   purpose: hole("not derived yet"),
-  needs: hole("not derived yet"),
   arrows: hole("not derived yet"),
 };
 
@@ -184,14 +173,13 @@ export const e13_4_1_11: Element = {
   apqc: { pcf_id: 20144, name: "Determine degree/extent of impact", definition: "Evaluating the impact of threats to critical assets. Determine what assets will be impacted by the change." },
   verb: { generic: proposed("decide", JEV_GENERIC_VERB, 0.91, ["stable"]), content: proposed("determine", NAME_PARSE, null, ["grounded"]) },
   outputs: hole("not derived yet"),
-  output_types: proposed(["decision"], VERB_CLASS, null),
+  output_types: proposed(["stored"], VERB_CLASS, null),
   inputs: hole("not derived yet"),
   controls: hole("not derived yet"),
   mechanism: hole("not derived yet"),
   trigger: hole("not derived yet"),
   conditions: hole("not derived yet"),
   purpose: hole("not derived yet"),
-  needs: hole("not derived yet"),
   arrows: hole("not derived yet"),
 };
 
@@ -207,7 +195,6 @@ export const e13_4_1_12: Element = {
   trigger: hole("not derived yet"),
   conditions: hole("not derived yet"),
   purpose: hole("not derived yet"),
-  needs: hole("not derived yet"),
   arrows: hole("not derived yet"),
 };
 
@@ -223,7 +210,6 @@ export const e13_4_1_13: Element = {
   trigger: hole("not derived yet"),
   conditions: hole("not derived yet"),
   purpose: hole("not derived yet"),
-  needs: hole("not derived yet"),
   arrows: hole("not derived yet"),
 };
 
@@ -232,14 +218,13 @@ export const e13_4_1_14: Element = {
   apqc: { pcf_id: 11150, name: "Determine change enablers", definition: "Identifying the person(s) or thing(s)responsible for making the change possible. Consider factors such as interdependence of efforts, reward to the integrators, sharing of power and responsibility, and employee understanding of why change is essential." },
   verb: { generic: proposed("separate", JEV_GENERIC_VERB, 0.52), content: proposed("determine", NAME_PARSE, null, ["grounded"]) },
   outputs: hole("not derived yet"),
-  output_types: proposed(["decision"], VERB_CLASS, null),
+  output_types: proposed(["stored"], VERB_CLASS, null),
   inputs: hole("not derived yet"),
   controls: hole("not derived yet"),
   mechanism: hole("not derived yet"),
   trigger: hole("not derived yet"),
   conditions: hole("not derived yet"),
   purpose: hole("not derived yet"),
-  needs: hole("not derived yet"),
   arrows: hole("not derived yet"),
 };
 
@@ -255,6 +240,5 @@ export const e13_4_1_15: Element = {
   trigger: hole("not derived yet"),
   conditions: hole("not derived yet"),
   purpose: hole("not derived yet"),
-  needs: hole("not derived yet"),
   arrows: hole("not derived yet"),
 };

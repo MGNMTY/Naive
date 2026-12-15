@@ -9,12 +9,11 @@ export const e10_4_6: Element = {
   verb: { generic: proposed("manage", JEV_GENERIC_VERB, 0.54), content: proposed("track", NAME_PARSE, null, ["grounded"]) },
   outputs: hole("not derived yet"),
   output_types: proposed(["computed"], VERB_CLASS, null),
-  inputs: proposed(["end - of - life assets"], DEFINITION_CUE, 0.8),
+  inputs: proposed([{"record_type":"end - of - life assets","place":"inside"}], DEFINITION_CUE, 0.8),
   controls: hole("not derived yet"),
   mechanism: hole("not derived yet"),
   trigger: hole("not derived yet"),
   conditions: hole("not derived yet"),
   purpose: hole("not derived yet"),
-  needs: hole("not derived yet"),
   arrows: proposed([{"to":"13.8.6","kind":"input"},{"to":"11.2.2","kind":"input"},{"to":"13.7.3","kind":"input"},{"to":"12.4.4","kind":"input"},{"to":"13.8.5","kind":"input"},{"to":"13.10.2","kind":"input"},{"to":"12.3.2","kind":"input"},{"to":"13.8.10","kind":"input"},{"to":"10.4.11","kind":"input"}], PAIRWISE_ARROWS, 0.95),
 };

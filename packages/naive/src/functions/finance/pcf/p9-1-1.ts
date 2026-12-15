@@ -15,6 +15,5 @@ export const e9_1_1: Element = {
   trigger: hole("not derived yet"),
   conditions: hole("not derived yet"),
   purpose: hole("not derived yet"),
-  needs: hole("not derived yet"),
   arrows: proposed([{"to":"9.7.2","kind":"control"},{"to":"9.7.1","kind":"control"},{"to":"9.7.3","kind":"control"},{"to":"9.3.1","kind":"control"},{"to":"9.7.4","kind":"control"}], PAIRWISE_ARROWS, 0.95),
 };

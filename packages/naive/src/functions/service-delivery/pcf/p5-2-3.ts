@@ -15,7 +15,6 @@ export const e5_2_3: Element = {
   trigger: hole("not derived yet"),
   conditions: hole("not derived yet"),
   purpose: proposed("enable resources to provide service delivery to the customer", DEFINITION_CUE, 0.99, ["grounded"]),
-  needs: hole("not derived yet"),
   arrows: proposed([{"to":"5.3.3","kind":"mechanism"},{"to":"6.2.2","kind":"mechanism"},{"to":"5.4.2","kind":"mechanism"},{"to":"5.4.3","kind":"mechanism"},{"to":"8.5.5","kind":"mechanism"},{"to":"6.3.2","kind":"mechanism"},{"to":"8.1.5","kind":"mechanism"},{"to":"8.7.6","kind":"mechanism"},{"to":"8.7.8","kind":"mechanism"},{"to":"1.3.5","kind":"mechanism"},{"to":"4.4.5","kind":"mechanism"},{"to":"6.2.1","kind":"mechanism"},{"to":"5.3.4","kind":"mechanism"},{"to":"5.4.1","kind":"mechanism"},{"to":"8.1.6","kind":"mechanism"}], PAIRWISE_ARROWS, 0.95),
 };
 
@@ -31,7 +30,6 @@ export const e5_2_3_1: Element = {
   trigger: hole("not derived yet"),
   conditions: hole("not derived yet"),
   purpose: hole("not derived yet"),
-  needs: hole("not derived yet"),
   arrows: hole("not derived yet"),
 };
 
@@ -47,7 +45,6 @@ export const e5_2_3_2: Element = {
   trigger: hole("not derived yet"),
   conditions: hole("not derived yet"),
   purpose: proposed("to provide comprehensive training for the skills or behavior needed to deliver services", DEFINITION_CUE, 1, ["grounded"]),
-  needs: hole("not derived yet"),
   arrows: hole("not derived yet"),
 };
 
@@ -63,7 +60,6 @@ export const e5_2_3_3: Element = {
   trigger: hole("not derived yet"),
   conditions: hole("not derived yet"),
   purpose: proposed("meet the needs of both the individual", DEFINITION_CUE, 0.98, ["grounded"]),
-  needs: hole("not derived yet"),
   arrows: hole("not derived yet"),
 };
 
@@ -79,7 +75,6 @@ export const e5_2_3_4: Element = {
   trigger: hole("not derived yet"),
   conditions: hole("not derived yet"),
   purpose: hole("not derived yet"),
-  needs: hole("not derived yet"),
   arrows: hole("not derived yet"),
 };
 
@@ -95,7 +90,6 @@ export const e5_2_3_5: Element = {
   trigger: hole("not derived yet"),
   conditions: hole("not derived yet"),
   purpose: hole("not derived yet"),
-  needs: hole("not derived yet"),
   arrows: hole("not derived yet"),
 };
 
@@ -107,11 +101,10 @@ export const e5_2_3_6: Element = {
   output_types: proposed(["stored"], VERB_CLASS, null),
   inputs: hole("not derived yet"),
   controls: hole("not derived yet"),
-  mechanism: proposed({"role":"the administration testing"}, DEFINITION_CUE, 0.86, ["grounded"]),
+  mechanism: proposed({"role":"the administration testing","place":"inside"}, DEFINITION_CUE, 0.86, ["grounded"]),
   trigger: hole("not derived yet"),
   conditions: hole("not derived yet"),
   purpose: hole("not derived yet"),
-  needs: hole("not derived yet"),
   arrows: hole("not derived yet"),
 };
 
@@ -123,10 +116,9 @@ export const e5_2_3_7: Element = {
   output_types: proposed(["computed"], VERB_CLASS, null),
   inputs: hole("not derived yet"),
   controls: hole("not derived yet"),
-  mechanism: proposed({"role":"testing"}, DEFINITION_CUE, 0.98, ["grounded"]),
+  mechanism: proposed({"role":"testing","place":"inside"}, DEFINITION_CUE, 0.98, ["grounded"]),
   trigger: hole("not derived yet"),
   conditions: hole("not derived yet"),
   purpose: proposed("to evaluate training effectiveness", DEFINITION_CUE, 0.97, ["grounded"]),
-  needs: hole("not derived yet"),
   arrows: hole("not derived yet"),
 };

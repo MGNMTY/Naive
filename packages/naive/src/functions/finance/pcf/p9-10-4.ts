@@ -15,6 +15,5 @@ export const e9_10_4: Element = {
   trigger: hole("not derived yet"),
   conditions: hole("not derived yet"),
   purpose: proposed("to formally report financial gains or losses experienced as a result of foreign exchange activity", DEFINITION_CUE, 0.98, ["grounded"]),
-  needs: hole("not derived yet"),
   arrows: proposed([{"to":"9.1.5","kind":"input"},{"to":"9.3.4","kind":"input"},{"to":"13.6.6","kind":"input"},{"to":"13.7.3","kind":"input"},{"to":"9.1.1","kind":"input"},{"to":"12.3.1","kind":"input"},{"to":"11.2.2","kind":"input"},{"to":"12.4.4","kind":"input"}], PAIRWISE_ARROWS, 0.95),
 };

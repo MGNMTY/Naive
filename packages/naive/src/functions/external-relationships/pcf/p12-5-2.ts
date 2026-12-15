@@ -15,6 +15,5 @@ export const e12_5_2: Element = {
   trigger: hole("not derived yet"),
   conditions: hole("not derived yet"),
   purpose: proposed("to solicit critical , third - party endorsements for a product , issue , service , or organization", DEFINITION_CUE, 0.95),
-  needs: hole("not derived yet"),
   arrows: hole("not derived yet"),
 };

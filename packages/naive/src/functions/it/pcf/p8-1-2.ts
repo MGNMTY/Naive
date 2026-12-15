@@ -15,7 +15,6 @@ export const e8_1_2: Element = {
   trigger: hole("not derived yet"),
   conditions: hole("not derived yet"),
   purpose: proposed("continuous improvement to deliver results according to organizational goals", DEFINITION_CUE, 0.83, ["grounded"]),
-  needs: hole("not derived yet"),
   arrows: proposed([{"to":"5.1.2","kind":"input"},{"to":"5.3.1","kind":"input"},{"to":"8.1.3","kind":"input"},{"to":"8.2.2","kind":"input"},{"to":"8.2.7","kind":"input"},{"to":"8.5.1","kind":"input"},{"to":"8.6.2","kind":"input"},{"to":"8.7.1","kind":"input"},{"to":"13.4.1","kind":"input"},{"to":"13.4.2","kind":"input"},{"to":"1.3.1","kind":"input"},{"to":"1.3.3","kind":"input"},{"to":"2.1.1","kind":"input"},{"to":"2.3.1","kind":"input"},{"to":"3.2.1","kind":"input"}], PAIRWISE_ARROWS, 0.99),
 };
 
@@ -31,7 +30,6 @@ export const e8_1_2_1: Element = {
   trigger: hole("not derived yet"),
   conditions: hole("not derived yet"),
   purpose: hole("not derived yet"),
-  needs: hole("not derived yet"),
   arrows: hole("not derived yet"),
 };
 
@@ -47,7 +45,6 @@ export const e8_1_2_2: Element = {
   trigger: hole("not derived yet"),
   conditions: hole("not derived yet"),
   purpose: hole("not derived yet"),
-  needs: hole("not derived yet"),
   arrows: hole("not derived yet"),
 };
 
@@ -63,7 +60,6 @@ export const e8_1_2_3: Element = {
   trigger: hole("not derived yet"),
   conditions: hole("not derived yet"),
   purpose: proposed("to define IT vision", DEFINITION_CUE, 0.9, ["grounded"]),
-  needs: hole("not derived yet"),
   arrows: hole("not derived yet"),
 };
 
@@ -79,6 +75,5 @@ export const e8_1_2_4: Element = {
   trigger: hole("not derived yet"),
   conditions: hole("not derived yet"),
   purpose: proposed("meet organizational expectations from information technology services while considering how it will affect the business", DEFINITION_CUE, 0.86, ["grounded"]),
-  needs: hole("not derived yet"),
   arrows: hole("not derived yet"),
 };

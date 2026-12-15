@@ -15,6 +15,5 @@ export const e5_3_3: Element = {
   trigger: hole("not derived yet"),
   conditions: hole("not derived yet"),
   purpose: proposed("meet service commitments", DEFINITION_CUE, 0.88, ["grounded"]),
-  needs: hole("not derived yet"),
   arrows: proposed([{"to":"13.7.3","kind":"input"},{"to":"3.3.5","kind":"input"},{"to":"13.3.2","kind":"input"},{"to":"8.1.7","kind":"input"},{"to":"8.2.5","kind":"input"},{"to":"13.1.4","kind":"input"},{"to":"13.1.5","kind":"input"},{"to":"13.8.6","kind":"input"}], PAIRWISE_ARROWS, 0.95),
 };

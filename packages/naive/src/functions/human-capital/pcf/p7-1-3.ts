@@ -15,7 +15,6 @@ export const e7_1_3: Element = {
   trigger: hole("not derived yet"),
   conditions: hole("not derived yet"),
   purpose: hole("not derived yet"),
-  needs: hole("not derived yet"),
   arrows: proposed([{"to":"7.6.1","kind":"control"},{"to":"7.2.3","kind":"control"},{"to":"7.2.4","kind":"control"},{"to":"7.3.2","kind":"control"},{"to":"7.4.4","kind":"control"},{"to":"7.5.2","kind":"control"},{"to":"7.6.2","kind":"control"},{"to":"7.7.2","kind":"control"},{"to":"9.5.2","kind":"control"},{"to":"7.2.1","kind":"control"},{"to":"7.2.2","kind":"control"},{"to":"7.3.1","kind":"control"},{"to":"7.3.3","kind":"control"},{"to":"7.4.1","kind":"control"},{"to":"7.5.3","kind":"control"}], PAIRWISE_ARROWS, 0.96),
 };
 
@@ -31,7 +30,6 @@ export const e7_1_3_1: Element = {
   trigger: hole("not derived yet"),
   conditions: hole("not derived yet"),
   purpose: hole("not derived yet"),
-  needs: hole("not derived yet"),
   arrows: hole("not derived yet"),
 };
 
@@ -47,7 +45,6 @@ export const e7_1_3_2: Element = {
   trigger: hole("not derived yet"),
   conditions: hole("not derived yet"),
   purpose: hole("not derived yet"),
-  needs: hole("not derived yet"),
   arrows: hole("not derived yet"),
 };
 
@@ -63,7 +60,6 @@ export const e7_1_3_3: Element = {
   trigger: hole("not derived yet"),
   conditions: hole("not derived yet"),
   purpose: proposed("ensure effective communication", DEFINITION_CUE, 0.99, ["grounded"]),
-  needs: hole("not derived yet"),
   arrows: hole("not derived yet"),
 };
 
@@ -79,6 +75,5 @@ export const e7_1_3_4: Element = {
   trigger: hole("not derived yet"),
   conditions: hole("not derived yet"),
   purpose: hole("not derived yet"),
-  needs: hole("not derived yet"),
   arrows: hole("not derived yet"),
 };

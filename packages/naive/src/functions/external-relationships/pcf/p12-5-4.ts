@@ -15,6 +15,5 @@ export const e12_5_4: Element = {
   trigger: hole("not derived yet"),
   conditions: hole("not derived yet"),
   purpose: proposed("to communicate developments and generate interest in the organization", DEFINITION_CUE, 1, ["grounded"]),
-  needs: hole("not derived yet"),
   arrows: proposed([{"to":"12.5.5","kind":"input"},{"to":"13.6.6","kind":"input"},{"to":"12.5.2","kind":"input"},{"to":"13.6.7","kind":"input"},{"to":"13.6.5","kind":"input"}], PAIRWISE_ARROWS, 0.95),
 };

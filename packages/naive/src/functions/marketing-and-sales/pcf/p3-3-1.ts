@@ -15,6 +15,5 @@ export const e3_3_1: Element = {
   trigger: hole("not derived yet"),
   conditions: hole("not derived yet"),
   purpose: proposed("to track performance ( for individual Market segments", DEFINITION_CUE, 0.91),
-  needs: hole("not derived yet"),
   arrows: hole("not derived yet"),
 };

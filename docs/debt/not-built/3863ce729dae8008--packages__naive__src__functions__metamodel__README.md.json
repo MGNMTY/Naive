@@ -1,0 +1,6 @@
+{
+  "file": "packages/naive/src/functions/metamodel/README.md",
+  "anchor": "3863ce729dae8008",
+  "owner": "F-anatomy",
+  "text": "Two things verify. A structural proof does for levels 2 to 6: an output's record type exists, every input has a producer, the children's outputs cover the parent's, the output is part of the parent's. None of these proofs is built (not built). A person does for level 1: the function's contract is authored, so its ICOM slots are verified only by the method `person`. No slot is verified yet."
+}
