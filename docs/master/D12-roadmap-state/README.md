@@ -17,7 +17,7 @@ Up: [the master design](../README.md)
 
 ## What it is
 
-The roadmap is the plan from today to the end state, in phases 0 to 6. Each phase holds items such as "B4 program generator" or "Strategy re-derived and built". Nobody records where an item stands by hand. It will be a derived kind, `roadmap-item`, on the one machine (not built), and its state is worked out from records on main on every read. `naive roadmap` will print the result.
+The roadmap is the plan from today to the end state, in phases 0 to 6. Each phase holds items such as "B4 program generator" or "Strategy re-derived and built". Nobody records where an item stands by hand. It will be a derived kind, `roadmap-item`, on the one machine (not built), and its state is worked out from records on main on every read. `node scripts/roadmap-state.ts` will print the result. It is a script of this repository, like the preflight, and not a `naive` command: `naive roadmap` already names a business's decision roadmaps (`packages/naive/src/engine/roadmaps.ts`), and the Naive platform's own plan is not a business's.
 
 This follows the same rule as the `build` kind in D11: never store a readiness that you can derive. Here the stored version breaks in two steps (What TLC checked).
 
@@ -46,8 +46,8 @@ A phase is a derived node over its items. It is done when all its items are done
 
 ## Command and doc
 
-- `naive roadmap` (not built) prints each phase, its items and their states. For an item that is not done, it shows the failing gate and what fails it: the view, the ledger lines, the open builds. `--json` gives the same output for tools.
-- The Claude Doc roadmap stays the prose plan. A note at its top points to `naive roadmap` as the live state. A doc does not hold state.
+- `node scripts/roadmap-state.ts` (not built) prints each phase, its items and their states. For an item that is not done, it shows the failing gate and what fails it: the view, the ledger lines, the open builds. `--json` gives the same output for tools.
+- The Claude Doc roadmap stays the prose plan. A note at its top points to `node scripts/roadmap-state.ts` as the live state. A doc does not hold state.
 
 ## What TLC checked
 
@@ -60,7 +60,7 @@ Bug path ([`stored.cfg`](../models/roadmap/stored.cfg), each item's state stored
 ```mermaid
 sequenceDiagram
   box A checkout of the repository (CI or a clone)
-  participant C as naive roadmap
+  participant C as scripts/roadmap-state.ts
   participant M as machine (roadmap-item kind)
   end
   box Repository main
@@ -76,7 +76,7 @@ sequenceDiagram
   end
 ```
 
-End state: every read shows the true state, and no one edits status by hand. Not built: `roadmap.json`, the `roadmap-item` kind, the phase rollup and `naive roadmap`.
+End state: every read shows the true state, and no one edits status by hand. Not built: `roadmap.json`, the `roadmap-item` kind, the phase rollup and `scripts/roadmap-state.ts`.
 
 ## Gap table
 
