@@ -59,7 +59,7 @@ const cases: [string, (dir: string) => void, RegExp][] = [
   // Subphases and their checkpoints.
   ["a subphase id used twice fails", (dir) => edit(dir, VAL, (j) => { j.subphases[1].id = j.subphases[0].id; }), /subphase v1-offer is already a subphase of validation/],
   ["a checkpoint requiring a route the router does not serve fails", (dir) => edit(dir, VAL, (j) => { j.subphases[0].exit!.requires.records!.push("nowhere/at-all"); }), /subphase v1-offer's exit checkpoint requires record nowhere\/at-all, which the router serves no record route for/],
-  ["a checkpoint requiring a meeting of no function workflow fails", (dir) => edit(dir, VAL, (j) => { j.subphases[0].exit!.requires.meetings!.push("finance/no-such-review"); }), /subphase v1-offer's exit checkpoint requires meeting finance\/no-such-review, which is no function workflow/],
+  ["a checkpoint requiring a meeting of no program fails", (dir) => edit(dir, VAL, (j) => { j.subphases[0].exit!.requires.meetings!.push("finance/no-such-review"); }), /subphase v1-offer's exit checkpoint requires meeting finance\/no-such-review, which is no program/],
   ["a checkpoint requiring a decision fails", (dir) => edit(dir, VAL, (j) => { j.subphases[0].exit!.requires.decisions = ["pricing-1"]; }), /subphase v1-offer's exit checkpoint requires decision pricing-1: a venture's decision ids are its own/],
   ["a checkpoint requiring the brand fails", (dir) => edit(dir, VAL, (j) => { j.subphases[0].exit!.requires.records!.push("marketing/brand"); }), /requires marketing\/brand, the brand: a brand is never required by a checkpoint/],
   ["a parallel group with no subphase after it fails", (dir) => edit(dir, DISC, (j) => { j.subphases.pop(); }), /parallel group d4-experiments has no subphase after it/],

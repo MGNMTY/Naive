@@ -2,22 +2,25 @@
 // Skipped work is never lost (EE-213).
 // Work gets passed over all the time and the record of it
 // lived nowhere, so this is the ledger of what was left behind, walked in the order APQC's framework gives:
-// the function's category, then its process groups, then the activity, then the workflow and the step's place in it.
+// the function's category, then its process groups, then the activity, then the program and the activity's place in it.
 //
-// Two kinds of item, both read from the run log (<venture>/.naive/workflow-runs.jsonl) and the shipped workflows:
+// Two kinds of item, both read from the run log (<venture>/.naive/workflow-runs.jsonl) and the programs
+// (packages/naive/src/functions/programs-facts.json, B15 section 9):
 //
-//   workflow  a person skipped a whole occurrence (a run with outcome skipped), with how many times and when last.
-//   step      the latest finished run that reported its steps left the step out: a run with a package of step
-//             results (EE-227, run-proof.ts) leaves out every step its proof does not accept, so a step claimed done
-//             and not borne out by the provenance log is listed; a run that names step ids (naive due record --steps)
-//             leaves out the ones it does not name. It is
-//             required when the step has no `consider`, and otherwise carries the consider block, because nothing
-//             judges a step's `when`: it is a sentence (EE-181), and a person or the function's agent judges it.
+//   program   a person skipped a whole occurrence (a run with outcome skipped), with how many times and when last.
+//   activity  the latest finished run of the program that reported its activities left the activity out: a run
+//             recorded with --steps names the activities it met, and one with a package of results counts every
+//             result that is not skipped. Every activity is required: an activity holds no `consider`, and its
+//             `when` tests are code the run itself reads.
 //
-// A run that reports no steps says nothing about its steps, never that every step was done, so it puts nothing here.
+// A run that reports nothing says nothing about its activities, never that every activity was met, so it puts nothing
+// here. A run recorded under an old workflow key before the programs is read under its program for its skipped
+// occurrences, but the steps it reported are the old workflow's, not the program's activities, so they put nothing
+// here either. A package is not checked against the provenance log again here: run proof checks a workflow's steps,
+// and a program has none (checking an activity's results is not built).
 //
 // Each item says what it blocks downstream when the element graph can tell (downstream in element-graph.ts): the
-// elements its activity feeds and the record types each feed runs on. An activity no workflow reaches has no feeds.
+// elements its activity feeds and the record types each feed runs on. An activity no program reaches has no feeds.
 //
 //   node packages/naive/src/engine/skipped.ts <venture dir> [--function <id>] [--at <iso>] [--json]
 //   node packages/naive/src/engine/skipped.ts <venture dir> handback <item> [--to <role>]
@@ -38,44 +41,40 @@ import { functionAgent } from "./agents/function-spec.ts";
 import { readCatalog } from "./activity-proposals.ts";
 import { decisionFile, propose } from "./decisions.ts";
 import type { DoorResult } from "./decisions.ts";
-import { readRuns, workflowsOf } from "./due.ts";
-import { verifyRuns } from "./run-proof.ts";
-import type { DueWorkflow, WorkflowRun } from "./due.ts";
+import { programsOf, readRuns } from "./due.ts";
+import type { WorkflowRun } from "./due.ts";
 import { buildGraph, downstream, shippedInput } from "./element-graph.ts";
 import type { ElementGraph } from "./element-graph.ts";
-import type { FunctionWorkflow } from "../records/types/records.d.ts";
+import { programFacts } from "./agents/function-spec.ts";
+import type { ProgramFact } from "./program/facts.ts";
 import { nowIso } from "../platform/clock.ts";
 
-/** The part of a function workflow the ledger reads. */
-export type SkippedWorkflow = Pick<DueWorkflow, "id" | "function" | "title" | "steps" | "subject">;
-/** One step of a workflow, as the schema has it. */
-export type WorkflowStep = FunctionWorkflow["steps"][number];
+/** The part of a program the ledger reads. */
+export type SkippedProgram = Pick<ProgramFact, "key" | "function" | "title" | "activities">;
 /** What an item blocks: one element its activity feeds, and the record types the feed runs on. */
 export interface Blocked { readonly element: string, readonly name: string, readonly records: readonly string[] }
-/** A step to consider, as the ledger carries it: nothing judges `when`, so the item names it and who judges it. */
-export interface Consider { readonly why: string, readonly when: string | null }
 
 export interface SkippedItem {
   /**
-   * `<function>/<workflow>` for an occurrence, `<function>/<workflow>#<step>` for a step, with `@<subject>` after the
-   * workflow for a workflow that runs once per thing, so one experiment's work left behind is not another's.
+   * `<function>/<process>` for an occurrence, `<function>/<process>#<activity>` for an activity, with `@<subject>`
+   * after the program when its runs name what they were about, so one experiment's work left behind is not another's.
    */
   readonly id: string,
-  readonly kind: "workflow" | "step",
+  readonly kind: "program" | "activity",
   readonly function: string,
-  /** `<function>/<workflow>`. */
+  /** The program's key, `<function>/<process>`. */
   readonly workflow: string,
-  /** What the runs behind this item were about, for a workflow that runs once per thing (the run line's `for`). */
+  /** What the runs behind this item were about (the run line's `for`), or null. */
   readonly subject: string | null,
+  /** The activity's id, for an activity. */
   readonly step: string | null,
-  /** The workflow's title, or the step's `do`. */
+  /** The program's title, or the activity's. */
   readonly title: string,
-  /** A step without `consider` is required; an occurrence a person skipped is not. */
+  /** An activity is required; an occurrence a person skipped is not. */
   readonly required: boolean,
   /** One sentence a person can read. */
   readonly why: string,
-  readonly consider: Consider | null,
-  /** The step's activity, when it names one. */
+  /** The activity, for an activity item. */
   readonly activity: string | null,
   /** The activity's APQC process group, or null when the item sits at its function. */
   readonly process_group: string | null,
@@ -112,70 +111,62 @@ const byElement = (a: string, b: string): number => {
 /** null first, then by element id: an item with no activity sits at its function, before its process groups. */
 const byNullable = (a: string | null, b: string | null): number => (a === b ? 0 : a === null ? -1 : b === null ? 1 : byElement(a, b));
 
-/** Whether a run reports its steps: the step ids it finished, or a package of step results (EE-227). */
+/** Whether a run reports its activities: the ids it met (--steps), or a package of results (EE-227). */
 const reports = (r: WorkflowRun): boolean => r.outcome === "done" && (r.steps !== undefined || r.results !== undefined);
-/** The latest run at or before `now` that finished and reported its steps, or null. */
+/** The latest run at or before `now` that finished and reported its activities, or null. */
 const reporting = (mine: readonly WorkflowRun[]): WorkflowRun | null =>
   mine.filter(reports).reduce<WorkflowRun | null>((m, r) => (m === null || r.at > m.at ? r : m), null);
 
-/**
- * The steps a run counts as finished. A run with a package counts only the steps its proof accepts (`settled`, from
- * run-proof.ts: proven, considered or reasoned), so a step claimed done but unproven stays on the ledger; without the
- * proof at hand, every result that is not skipped. A run that names only step ids counts what it names, as before.
- */
-export const finishedSteps = (r: WorkflowRun, settled?: ReadonlyMap<string, ReadonlySet<string>>): ReadonlySet<string> => {
-  if (!r.results) return new Set(r.steps ?? []);
-  const known = r.run ? settled?.get(r.run) : undefined;
-  return known ?? new Set(r.results.filter((x) => x.status !== "skipped").map((x) => x.step));
-};
+/** The activities a run counts as met: the ids it names, or every result that is not skipped. Pure. */
+export const metActivities = (r: WorkflowRun): ReadonlySet<string> =>
+  new Set(r.results ? r.results.filter((x) => x.status !== "skipped").map((x) => x.step) : r.steps ?? []);
 
 /**
- * Every piece of work left behind at `now`, in hierarchical order. Pure: the same runs and workflows in any order
- * give the same list.
+ * Every piece of work left behind at `now`, in hierarchical order. A run line may name an old workflow key: it counts
+ * for the program it became (`renamed`) as a skipped occurrence, and never for activities. Pure: the same runs and
+ * programs in any order give the same list.
  */
-export function skipped(workflows: readonly SkippedWorkflow[], runs: readonly WorkflowRun[], now: string, h: Hierarchy, settled?: ReadonlyMap<string, ReadonlySet<string>>): SkippedItem[] {
+export function skipped(programs: readonly SkippedProgram[], runs: readonly WorkflowRun[], now: string, h: Hierarchy, renamed: Readonly<Record<string, string>> = {}): SkippedItem[] {
   const out: SkippedItem[] = [];
   const order = new Map<string, number>();
-  for (const w of workflows) {
-    const key = `${w.function}/${w.id}`;
-    const category = h.category[w.function] ?? "";
-    const all = runs.filter((r) => r.workflow === key && r.at <= now);
-    // A workflow that runs once per thing (`subject`) is read per subject: one experiment's run neither hides what
-    // another left behind nor stands for it. A run of such a workflow with no subject on it groups on its own.
-    const subjects: (string | null)[] = w.subject ? [...new Set(all.map((r) => r.for ?? null))] : [null];
-    for (const subject of subjects) {
-      const mine = w.subject ? all.filter((r) => (r.for ?? null) === subject) : all;
+  for (const p of programs) {
+    const key = p.key;
+    const category = h.category[p.function] ?? "";
+    const all = runs.filter((r) => (renamed[r.workflow] ?? r.workflow) === key && r.at <= now);
+    // Runs that say what they were about (`for`) are read per subject: one experiment's run neither hides what
+    // another left behind nor stands for it. A run with no subject groups on its own.
+    for (const subject of [...new Set(all.map((r) => r.for ?? null))]) {
+      const mine = all.filter((r) => (r.for ?? null) === subject);
       const of = subject ? ` for ${subject}` : "";
       const at = subject ? `${key}@${subject}` : key;
-      const common = { function: w.function, workflow: key, subject, blocks: [] as readonly Blocked[] };
+      const common = { function: p.function, workflow: key, subject, blocks: [] as readonly Blocked[] };
 
       const skips = mine.filter((r) => r.outcome === "skipped");
       if (skips.length) {
         const last = skips.reduce((m, r) => (r.at > m ? r.at : m), skips[0].at);
         const since = mine.some((r) => r.outcome === "done" && r.at > last);
         out.push({
-          ...common, id: at, kind: "workflow", step: null, title: w.title, required: false, consider: null,
+          ...common, id: at, kind: "program", step: null, title: p.title, required: false,
           why: `A person skipped this occurrence${of} on ${day(last)}${skips.length > 1 ? `, and ${skips.length} occurrences in all` : ""}. ${since ? "It has run since." : "Nothing has run it since."}`,
           activity: null, process_group: null, element: category, count: skips.length, last,
         });
         order.set(at, out.length);
       }
 
-      const run = reporting(mine);
+      // Only a line under the program's own key reports its activities; an old workflow's steps are not them.
+      const own = mine.filter((r) => r.workflow === key);
+      const run = reporting(own);
       if (!run) continue;
-      const finished = finishedSteps(run, settled);
-      const steps: readonly WorkflowStep[] = w.steps ?? [];
-      for (const [i, s] of steps.entries()) {
-        if (finished.has(s.id)) continue;
-        const id = `${at}#${s.id}`;
-        const activity = s.activity ?? null;
-        const required = s.consider === undefined;
-        const count = mine.filter((r) => reports(r) && !finishedSteps(r, settled).has(s.id)).length;
-        const consider: Consider | null = s.consider ? { why: s.consider.why, when: s.consider.when ?? null } : null;
-        const why = required
-          ? `The run${of} that finished on ${day(run.at)} did not ${run.results ? "finish or prove" : "finish"} this required step.`
-          : `The run${of} that finished on ${day(run.at)} did not run this step, which is one to consider: ${consider?.why ?? ""} ${consider?.when ? `It runs unasked when this holds: ${consider.when} A person or ${w.function}-agent judges whether it does now.` : "Only a person's ask runs it."}`;
-        out.push({ ...common, id, kind: "step", step: s.id, title: s.do, required, consider, why, activity, process_group: groupOf(activity, h), element: activity ?? category, count, last: run.at });
+      const met = metActivities(run);
+      for (const [i, a] of p.activities.entries()) {
+        if (met.has(a.id)) continue;
+        const id = `${at}#${a.id}`;
+        const count = own.filter((r) => reports(r) && !metActivities(r).has(a.id)).length;
+        out.push({
+          ...common, id, kind: "activity", step: a.id, title: a.title, required: true,
+          why: `The run${of} that finished on ${day(run.at)} did not meet this activity.`,
+          activity: a.id, process_group: groupOf(a.id, h), element: a.id, count, last: run.at,
+        });
         order.set(id, i + 1);
       }
     }
@@ -204,20 +195,14 @@ export const hierarchyOf = Effect.fnUntraced(function* (functions: readonly stri
 
 /** Everything left behind in a venture at `now`, with what each item blocks. */
 export const skippedFor = Effect.fn("skippedFor")(function* (dir: string, now: string, only?: string): Effect.fn.Return<SkippedItem[], NaiveError, "naive/VentureFs"> {
-  const workflows = yield* workflowsOf(dir, only);
-  const runs = yield* readRuns(dir);
-  // Each packaged run's settled steps, from its proof (EE-227): a claim the log does not bear out is left behind.
-  const settled = new Map<string, ReadonlySet<string>>();
-  if (runs.some((r) => r.results)) {
-    for (const c of yield* verifyRuns(dir)) settled.set(c.run, new Set(c.steps.filter((x) => x.verdict === "proven" || x.verdict === "considered" || x.verdict === "reasoned").map((x) => x.step)));
-  }
-  const items = skipped(workflows, runs, now, yield* hierarchyOf([...new Set(workflows.map((w) => w.function))]), settled);
+  const programs = yield* programsOf(dir, only);
+  const items = skipped(programs, yield* readRuns(dir), now, yield* hierarchyOf([...new Set(programs.map((p) => p.function))]), programFacts().renamed);
   return items.length ? withBlocks(items, buildGraph(yield* shippedInput())) : items;
 });
 
 export const HANDBACK_AGENT = "skipped-ledger";
 /** The decision id that asks what to do with one item. */
-export const handbackId = (item: Pick<SkippedItem, "id">): string => `skipped-${item.id.replace(/[/#@]/g, "-")}`;
+export const handbackId = (item: Pick<SkippedItem, "id">): string => `skipped-${item.id.replace(/[/#@.]/g, "-")}`;
 
 /**
  * Hands one item to a role for its recommendation, as one open decision. Refused for a role no agent brief exists
@@ -232,7 +217,7 @@ export function handback(dir: string, item: SkippedItem, to?: string): DoorResul
   const blocks = item.blocks.length ? ` It blocks ${item.blocks.map((b) => `${b.element} ${b.name}`).join("; ")}.` : " The element graph knows of nothing downstream of it.";
   const r = propose(dir, {
     id,
-    question: `What should happen to the skipped ${item.kind === "step" ? `step ${item.step} of ${item.workflow}` : `occurrence of ${item.workflow}`}${item.subject ? ` for ${item.subject}` : ""}?`,
+    question: `What should happen to the skipped ${item.kind === "activity" ? `activity ${item.step} of ${item.workflow}` : `occurrence of ${item.workflow}`}${item.subject ? ` for ${item.subject}` : ""}?`,
     assigned_to: role,
     options: ["do-now", "defer", "drop"],
     note: `${item.title} ${item.why}${blocks} ${role} recommends one option and says why: do-now, defer with the date it will be done, or drop with the reason. A person decides.`,
@@ -263,9 +248,9 @@ if (import.meta.url === `file://${process.argv[1]}`) {
       return;
     }
     if (json) { console.log(JSON.stringify({ at: now, skipped: found }, null, 2)); return; }
-    if (!found.length) { console.log("Nothing has been skipped: no occurrence was skipped and no run reported a step it left out."); return; }
+    if (!found.length) { console.log("Nothing has been skipped: no occurrence was skipped and no run reported an activity it left out."); return; }
     for (const i of found) {
-      console.log(`${i.required ? "required" : "consider"}  ${i.element.padEnd(9)} ${i.id}`);
+      console.log(`${i.required ? "required" : "skipped "}  ${i.element.padEnd(9)} ${i.id}  ${i.title}`);
       console.log(`          ${i.why}`);
       // The ids only, because an element can feed a dozen others; --json carries each one's name and record types.
       if (i.blocks.length) console.log(`          blocks ${i.blocks.map((b) => b.element).join(", ")}`);

@@ -8,8 +8,11 @@
 //                                          the same list the router enforces)
 //   PACKAGE_FUNCTION (core/venture-paths)  the record packages the function owns, which the researcher reads
 //   PLANS (engine/access)                  the team-plan files, so no derived reach ever includes the team plan
-//   functions/<fn>/                        the function's module: function.json (purpose and intake), workflows/*.json,
-//                                          decisions.json, and every skills/ folder under it
+//   functions/<fn>/                        the function's module: function.json (purpose), decisions.json, and every
+//                                          skills/ folder under it
+//   functions/programs-facts.json          the function's programs, one per level 3 process, by key and title (B15
+//                                          section 9), read by path through programFacts(), which due, the loop,
+//                                          prerequisites, skipped and phase proof read too
 //   roles/<fn>-agent/role.json             the role itself (EE-229): a function agent
 //                                          is a role of the library, so the element graph's role node covers it. The
 //                                          spec takes the role's id and its skill (the role's SKILL.md, the agent's
@@ -47,6 +50,7 @@ import { PLANS, routeGlob } from "../../platform/access.ts";
 import { routes } from "../../records/routes/routes.ts";
 import { LIBRARY, loadRoles, type Role } from "../../roles/roles.ts";
 import { functionWrites } from "./reach.ts";
+import type { ProgramFacts } from "../program/facts.ts";
 // Paths inside this copy of Naive, as everything-ecosystem's naivePath gave them for the installed package.
 const naiveRoot = new URL("../../../../../", import.meta.url).pathname;
 export const naivePath = (rel: string): string => join(naiveRoot, rel);
@@ -84,11 +88,13 @@ export interface FunctionAgentSpec {
   /** The function's module folder in the installed Naive, mounted read-only at /function/ in the agent's files. */
   readonly module: string,
   readonly skills: readonly Skill[],
-  /** The agent's instructions, the role's SKILL.md (role.json skill), and the module's own files, read by any harness: function.json's purpose and intake, workflow ids. */
+  /** The agent's instructions, the role's SKILL.md (role.json skill), and the module's own files, read by any harness: function.json's purpose, and the function's programs. */
   readonly instructions: string | null,
   readonly purpose: string | null,
+  /** The program that starts once, before any other of the function's (the old intake), by key, or null. */
   readonly intake: string | null,
-  readonly workflows: readonly string[],
+  /** The function's programs, one per level 3 process, by key (`<function>/<process>`) and the element's title. */
+  readonly programs: readonly { readonly key: string, readonly title: string }[],
   readonly decisions: string | null,
   /**
    * The write globs the agent's team-plan role should get: decisions/* (to raise a question) plus every concrete
@@ -116,6 +122,16 @@ interface Department { id: string, label: string, apqc: { id: string, name: stri
 interface Route { route: string, record?: string, actions?: string[], files?: string[] }
 
 const MODULES = "packages/naive/src/functions";
+
+let facts: ProgramFacts | undefined;
+/**
+ * Every program as the engine reads it, from functions/programs-facts.json (scripts/generate-programs.ts writes it).
+ * Read by path once per process, so the engine never imports the functions unit (B15 section 9).
+ */
+export function programFacts(): ProgramFacts {
+  facts ??= JSON.parse(readFileSync(naivePath(`${MODULES}/programs-facts.json`), "utf8")) as ProgramFacts;
+  return facts;
+}
 /** Every function in departments.json, in order, with its label and its governance and operations sides. */
 export const departments = (): Department[] =>
   (JSON.parse(readFileSync(naivePath(`${MODULES}/departments.json`), "utf8")) as { departments: Department[] }).departments;
@@ -165,15 +181,16 @@ export function functionAgent(id: string): FunctionAgentSpec {
   const skills = skillsUnder(module);
   const writes = functionWrites(id);
   const file = (rel: string): string | null => (existsSync(join(module, rel)) ? join(module, rel) : null);
-  const manifest = file("function.json") ? JSON.parse(readFileSync(join(module, "function.json"), "utf8")) as { purpose?: string, intake?: string } : {};
-  const wdir = join(module, "workflows");
-  const workflows = existsSync(wdir) ? readdirSync(wdir).filter((f) => f.endsWith(".json")).map((f) => f.slice(0, -5)).sort() : [];
+  const manifest = file("function.json") ? JSON.parse(readFileSync(join(module, "function.json"), "utf8")) as { purpose?: string } : {};
+  const mine = programFacts().programs.filter((p) => p.function === id);
+  const programs = mine.map((p) => ({ key: p.key, title: p.title }));
+  const intake = mine.find((p) => p.triggers.some((t) => t.kind === "schedule" && t.every === "once"))?.key ?? null;
   if (reachesTeamPlan(writes)) throw new Error(`${id}'s derived write routes reach the team plan: ${writes.join(", ")}`);
   const fields: Omit<FunctionAgentSpec, typeof derived> = {
     function: id as FunctionId, label: dept.label, role: role.id,
     charter: { apqc: `${dept.apqc.id} ${dept.apqc.name}`, governance: dept.governance, operations: dept.operations },
     packages, module, skills, writes,
-    instructions: role.skill ? naivePath(role.skill) : null, purpose: manifest.purpose ?? null, intake: manifest.intake ?? null, workflows, decisions: file("decisions.json"),
+    instructions: role.skill ? naivePath(role.skill) : null, purpose: manifest.purpose ?? null, intake, programs, decisions: file("decisions.json"),
   };
   const spec = fields as FunctionAgentSpec;
   cache.set(id, spec);

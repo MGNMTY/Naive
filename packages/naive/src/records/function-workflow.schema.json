@@ -38,8 +38,8 @@
         "meetings": {
           "type": "array",
           "minItems": 1,
-          "items": { "type": "string", "pattern": "^[a-z][a-z-]*/[a-z0-9-]+$" },
-          "description": "Function workflows, `<function>/<workflow>`, that a meeting must have walked and closed with its goal reached (meeting.schema.json, EE-200). This is how a person's meeting, and the records drafted in it, come before the work."
+          "items": { "type": "string", "pattern": "^[a-z][a-z-]*/[a-z0-9.-]+$" },
+          "description": "Programs, `<function>/<process>` (B15 section 9), or in a workflow file the function workflows, `<function>/<workflow>`, that a meeting must have walked and closed with its goal reached (meeting.schema.json, EE-200). This is how a person's meeting, and the records drafted in it, come before the work. A phase module's checkpoint uses this shape too."
         },
         "decisions": {
           "type": "array",

@@ -303,10 +303,11 @@ export type ProgramDef = {
 export type ProgramTrigger =
   | { readonly kind: "request" }
   | { readonly kind: "schedule"; readonly every: Every; readonly during?: "campaign" | "sprint" }
-  | { readonly kind: "record-state"; readonly type: string; readonly state: string };
+  | { readonly kind: "record-state"; readonly type: string; readonly state: string; readonly during?: "campaign" | "sprint" };
 /**
  * A schedule's slot. `once` is due until one run finishes (what the old intake workflows were); the others are a
- * cadence from the last finished run. `during` holds a schedule to an open campaign or sprint that covers the program.
+ * cadence from the last finished run. `during`, on a schedule or a record state, holds the trigger to an open campaign
+ * or sprint that covers the program, and a record state then counts only from the time box's start.
  */
 export type Every = "once" | "daily" | "weekly" | "monthly" | "quarterly";
 /** The program's prerequisites (EE-217): program keys a meeting walked, and record refs that are live. */

@@ -132,7 +132,7 @@ export const graphSource = (programs: readonly Program[]): string =>
  * and every key it maps to must be a program. Pure.
  */
 export const factsSource = (programs: readonly Program[], renamed: Readonly<Record<string, string>>): string | { readonly error: string } => {
-  const facts = programs.map(factOf);
+  const facts = programs.map((p) => factOf(p, folderOf(p.id)));
   const keys = new Set(facts.map((f) => f.key));
   const lost = Object.entries(renamed).filter(([, to]) => !keys.has(to));
   if (lost.length) return { error: `programs-facts.json renames ${lost.map(([from, to]) => `${from} to ${to}`).slice(0, 5).join(", ")}, which ${lost.length === 1 ? "is" : "are"} no program` };

@@ -20,7 +20,7 @@
             "product/capabilities"
           ],
           "meetings": [
-            "external-relationships/intake"
+            "external-relationships/12.1.1"
           ]
         },
         "note": "The connections others build through and the capabilities they reach, with the partners named in the external relationships intake."
@@ -78,22 +78,22 @@
     ]
   },
   "workflows": [
-    "strategy/intake",
-    "strategy/strategy-review",
-    "products/intake",
-    "products/weekly-product-review",
-    "external-relationships/intake",
-    "external-relationships/monthly-investor-update",
-    "it/intake",
-    "it/quarterly-access-review",
-    "risk-and-compliance/intake",
-    "risk-and-compliance/quarterly-risk-review",
-    "assets/intake",
-    "assets/monthly-asset-review",
-    "finance/intake",
-    "finance/monthly-spend-review",
-    "capabilities/intake",
-    "capabilities/weekly-process-review"
+    "strategy/1.1.1",
+    "strategy/1.3.6",
+    "products/2.1.1",
+    "products/2.1.2",
+    "external-relationships/12.1.1",
+    "external-relationships/12.1.3",
+    "it/8.1.1",
+    "it/8.3.8",
+    "risk-and-compliance/11.1.1",
+    "risk-and-compliance/11.1.2",
+    "assets/10.1.1",
+    "assets/10.1.4",
+    "finance/9.1.1",
+    "finance/9.1.4",
+    "capabilities/13.1.1",
+    "capabilities/13.1.4"
   ],
   "weights": {
     "version": "0.1.0",

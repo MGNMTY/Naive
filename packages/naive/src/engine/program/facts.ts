@@ -2,9 +2,9 @@
 // prerequisites, activities and the record routes it writes, and the map from each old workflow key to the program
 // it became. scripts/generate-programs.ts writes them to packages/naive/src/functions/programs-facts.json through
 // `factOf`; due, the loop, prerequisites, skipped, phase proof and the function agents' briefs read that file by path
-// (`programFacts` in ../agents/function-spec.ts), so the engine never imports the functions unit. Pure.
+// (`programFacts` in ../agents/function-spec.ts), so the engine never imports the functions unit. Pure, and it imports
+// only types, so a reader that loads it loads nothing more.
 
-import { functionOf } from "./run.ts";
 import type { Program, ProgramRequires, ProgramTrigger } from "./program.ts";
 
 /** One activity of a program, as the readers name it: its id, its title and its tasks' ids. */
@@ -33,10 +33,13 @@ const writesOf = (p: Program): string[] => [...new Set([
   ...(p.writes ?? []),
 ])].toSorted();
 
-/** One program's facts. A program that names no trigger starts on request. Pure. */
-export const factOf = (p: Program): ProgramFact => ({
-  key: `${functionOf(p)}/${p.id}`,
-  function: functionOf(p),
+/**
+ * One program's facts, given the function it belongs to (the caller knows it, so nothing here imports the runner). A
+ * program that names no trigger starts on request. Pure.
+ */
+export const factOf = (p: Program, fn: string): ProgramFact => ({
+  key: `${fn}/${p.id}`,
+  function: fn,
   process: p.id,
   title: p.element.apqc?.name ?? p.id,
   triggers: p.triggers?.length ? p.triggers : [{ kind: "request" }],

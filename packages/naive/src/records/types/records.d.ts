@@ -4703,7 +4703,7 @@ export type FunctionWorkflowQuestion = {
 export type FunctionWorkflowRequires = {
   /** Record routes whose record must be live in the venture, such as foundation/problem. A draft the gate holds is not live until a person accepts it. */
   records?: string[];
-  /** Function workflows, `<function>/<workflow>`, that a meeting must have walked and closed with its goal reached (meeting.schema.json, EE-200). This is how a person's meeting, and the records drafted in it, come before the work. */
+  /** Programs, `<function>/<process>` (B15 section 9), or in a workflow file the function workflows, `<function>/<workflow>`, that a meeting must have walked and closed with its goal reached (meeting.schema.json, EE-200). This is how a person's meeting, and the records drafted in it, come before the work. A phase module's checkpoint uses this shape too. */
   meetings?: string[];
   /** Decisions a person must have decided. A shipped workflow names none, because a venture's decision ids are its own; only its naive.config.json does. */
   decisions?: string[];
@@ -7516,7 +7516,7 @@ export type Meeting = {
   goal: string;
   /** What exists when the meeting has done its job: records written, decisions raised, an answer. Read at close to say whether the goal was reached */
   outcome_expected: string[];
-  /** The function workflow this meeting walks, `<function>/<workflow>`. Its steps become agenda items, in order */
+  /** The program this meeting walks, `<function>/<process>` (B15 section 9), such as strategy/1.1.1. A meeting written before the programs names the function workflow it walked, `<function>/<workflow>`, which is read as the program it became. A workflow's steps become agenda items, in order */
   workflow?: string;
   /** Who called it: a person's id or a team-plan role id */
   called_by: string;
@@ -7711,7 +7711,7 @@ export type NaiveConfig = {
         off?: string[];
         /** Record routes this venture adds. */
         records?: string[];
-        /** Workflows a meeting must have walked and closed, that this venture adds. */
+        /** Programs (`<function>/<process>`, B15 section 9) a meeting must have walked and closed, that this venture adds. An old workflow key is read as the program it became. */
         meetings?: string[];
         /** Decisions a person must have decided, that this venture adds. */
         decisions?: string[];
@@ -9364,7 +9364,7 @@ export type PhaseModule = {
       source: string;
     }[];
   };
-  /** The function workflows active in the phase, as <function>/<workflow> (packages/naive/src/functions/<function>/workflows/<workflow>.json). */
+  /** The programs active in the phase, as <function>/<process> (B15 section 9), the keys in packages/naive/src/functions/programs-facts.json, such as strategy/1.1.1. */
   workflows: string[];
   /** How much each function's open decisions count when decisions are ranked across functions in this phase. One entry per departments.json id, summing to 1. */
   weights: {
@@ -13123,7 +13123,7 @@ export type TimeBox = {
   status: "active" | "closed" | "cancelled";
   /** The functions whose workflows it covers, ids in packages/naive/src/functions/departments.json */
   functions?: ("strategy" | "products" | "marketing-and-sales" | "supply-chain" | "service-delivery" | "customer-service" | "human-capital" | "it" | "finance" | "assets" | "risk-and-compliance" | "external-relationships" | "capabilities")[];
-  /** Workflows it covers by name, `<function>/<workflow>`, as a phase module names them */
+  /** Programs it covers by key, `<function>/<process>`, as a phase module names them (B15 section 9). A time box written before the programs names a workflow, `<function>/<workflow>`, which is read as the program it became */
   workflows?: string[];
   /** The loop mode for the workflows it covers while it is open. A mode set in naive.config.json for a workflow by name still wins */
   loop_mode?: "manual" | "ask" | "auto";
@@ -13175,7 +13175,7 @@ export type TimeBox = {
   /** The functions whose workflows it covers, ids in packages/naive/src/functions/departments.json */
   functions: ("strategy" | "products" | "marketing-and-sales" | "supply-chain" | "service-delivery" | "customer-service" | "human-capital" | "it" | "finance" | "assets" | "risk-and-compliance" | "external-relationships" | "capabilities")[];
 } | {
-  /** Workflows it covers by name, `<function>/<workflow>`, as a phase module names them */
+  /** Programs it covers by key, `<function>/<process>`, as a phase module names them (B15 section 9). A time box written before the programs names a workflow, `<function>/<workflow>`, which is read as the program it became */
   workflows: string[];
 });
 

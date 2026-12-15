@@ -30,8 +30,8 @@
       "type": "array",
       "minItems": 1,
       "uniqueItems": true,
-      "items": { "type": "string", "pattern": "^[a-z][a-z-]*/[a-z0-9-]+$" },
-      "description": "Workflows it covers by name, `<function>/<workflow>`, as a phase module names them"
+      "items": { "type": "string", "pattern": "^[a-z][a-z-]*/[a-z0-9.-]+$" },
+      "description": "Programs it covers by key, `<function>/<process>`, as a phase module names them (B15 section 9). A time box written before the programs names a workflow, `<function>/<workflow>`, which is read as the program it became"
     },
     "loop_mode": { "enum": ["manual", "ask", "auto"], "description": "The loop mode for the workflows it covers while it is open. A mode set in naive.config.json for a workflow by name still wins" },
     "set_by": {
