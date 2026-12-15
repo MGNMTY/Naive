@@ -1,0 +1,52 @@
+// Written by scripts/generate-pcf-elements.ts from APQC's PCF 8.0 (EE-337). Once written this file is source: fill its holes by pull request.
+// APQC's name and definition stay verbatim. APQC's attribution: packages/naive/src/functions/pcf-definitions/README.md.
+import { hole, proposed, type Element } from "../../metamodel/element.ts";
+import { JEV_GENERIC_VERB, NAME_PARSE, VERB_CLASS, DEFINITION_CUE } from "../../metamodel/sources.ts";
+
+export const e1_3_3: Element = {
+  id: "1.3.3", level: 3, parent: "1.3",
+  apqc: { pcf_id: 10059, name: "Select strategic initiatives", definition: "Selecting relevant projects of strategic significance that create opportunities for the organization to realize its long-term objectives, on the basis of their suitability to the organization's constraints and reality. Select from the process Evaluate strategic initiatives [10058], based on their applicability and feasibility for the organization. Enlist senior management, especially strategy personnel." },
+  verb: { generic: proposed("decide", JEV_GENERIC_VERB, 0.97, ["stable"]), content: proposed("select", NAME_PARSE, null, ["grounded"]) },
+  outputs: hole("not derived yet"),
+  output_types: proposed(["decision"], VERB_CLASS, null),
+  inputs: hole("not derived yet"),
+  controls: hole("not derived yet"),
+  mechanism: hole("not derived yet"),
+  trigger: hole("not derived yet"),
+  conditions: hole("not derived yet"),
+  purpose: proposed("for the organization to realize its long - term objectives", DEFINITION_CUE, 0.99),
+  needs: hole("not derived yet"),
+  arrows: hole("not derived yet"),
+};
+
+export const e1_3_3_1: Element = {
+  id: "1.3.3.1", level: 4, parent: "1.3.3",
+  apqc: { pcf_id: 19980, name: "Prioritize strategic initiatives", definition: "Listing the most effective procedures in the order of most important to the least. Create measures or filter for determining which of many \"strategic initiatives\" is most important to the least important." },
+  verb: { generic: proposed("decide", JEV_GENERIC_VERB, 0.99, ["stable"]), content: proposed("prioritize", NAME_PARSE, null, ["grounded"]) },
+  outputs: hole("not derived yet"),
+  output_types: proposed(["decision"], VERB_CLASS, null),
+  inputs: hole("not derived yet"),
+  controls: hole("not derived yet"),
+  mechanism: hole("not derived yet"),
+  trigger: hole("not derived yet"),
+  conditions: hole("not derived yet"),
+  purpose: hole("not derived yet"),
+  needs: hole("not derived yet"),
+  arrows: hole("not derived yet"),
+};
+
+export const e1_3_3_2: Element = {
+  id: "1.3.3.2", level: 4, parent: "1.3.3",
+  apqc: { pcf_id: 19981, name: "Communicate strategic initiatives to business units and stakeholders", definition: "Establishing procedures for communications within the organization which creates the road map for successful understanding of strategic initiatives for both business units and stakeholders (internal and external)." },
+  verb: { generic: proposed("create", JEV_GENERIC_VERB, 0.96, ["stable"]), content: proposed("communicate", NAME_PARSE, null, ["grounded"]) },
+  outputs: hole("not derived yet"),
+  output_types: proposed(["compiled"], VERB_CLASS, null),
+  inputs: hole("not derived yet"),
+  controls: hole("not derived yet"),
+  mechanism: hole("not derived yet"),
+  trigger: hole("not derived yet"),
+  conditions: hole("not derived yet"),
+  purpose: hole("not derived yet"),
+  needs: hole("not derived yet"),
+  arrows: hole("not derived yet"),
+};

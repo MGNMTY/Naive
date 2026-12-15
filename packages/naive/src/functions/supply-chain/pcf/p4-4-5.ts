@@ -1,0 +1,276 @@
+// Written by scripts/generate-pcf-elements.ts from APQC's PCF 8.0 (EE-337). Once written this file is source: fill its holes by pull request.
+// APQC's name and definition stay verbatim. APQC's attribution: packages/naive/src/functions/pcf-definitions/README.md.
+import { hole, proposed, type Element } from "../../metamodel/element.ts";
+import { JEV_GENERIC_VERB, NAME_PARSE, VERB_CLASS, DEFINITION_CUE, PAIRWISE_ARROWS } from "../../metamodel/sources.ts";
+
+export const e4_4_5: Element = {
+  id: "4.4.5", level: 3, parent: "4.4",
+  apqc: { pcf_id: 21617, name: "Deliver last mile delivery services", definition: "Validating specific service requirements for individual customers. Determine and schedule resource to fulfill these requirements. Provide service to specific individual customers. Ensure the quality of service delivery." },
+  verb: { generic: proposed("manage", JEV_GENERIC_VERB, 0.93, ["stable"]), content: proposed("deliver", NAME_PARSE, null, ["grounded"]) },
+  outputs: hole("not derived yet"),
+  output_types: proposed(["stored"], VERB_CLASS, null),
+  inputs: hole("not derived yet"),
+  controls: hole("not derived yet"),
+  mechanism: hole("not derived yet"),
+  trigger: hole("not derived yet"),
+  conditions: hole("not derived yet"),
+  purpose: proposed("to fulfill these requirements", DEFINITION_CUE, 0.9, ["grounded"]),
+  needs: hole("not derived yet"),
+  arrows: proposed([{"to":"13.7.3","kind":"input"},{"to":"5.2.1","kind":"input"},{"to":"7.7.7","kind":"input"},{"to":"13.3.2","kind":"input"},{"to":"13.1.4","kind":"input"}], PAIRWISE_ARROWS, 0.95),
+};
+
+export const e4_4_5_1: Element = {
+  id: "4.4.5.1", level: 4, parent: "4.4.5",
+  apqc: { pcf_id: 21618, name: "Confirm specific last mile delivery service requirements for individual customer", definition: "Acquiring or soliciting information about specific service requirements for individual customers through the customer service function. Obtain information about customer specific requests, process these requests, and create customer profiles to generate a service order." },
+  verb: { generic: proposed("create", JEV_GENERIC_VERB, 0.91, ["stable"]), content: proposed("confirm", NAME_PARSE, null, ["grounded"]) },
+  outputs: hole("not derived yet"),
+  output_types: proposed(["stored"], VERB_CLASS, null),
+  inputs: hole("not derived yet"),
+  controls: hole("not derived yet"),
+  mechanism: proposed({"role":"the customer service function"}, DEFINITION_CUE, 0.99, ["grounded"]),
+  trigger: hole("not derived yet"),
+  conditions: hole("not derived yet"),
+  purpose: hole("not derived yet"),
+  needs: hole("not derived yet"),
+  arrows: hole("not derived yet"),
+};
+
+export const e4_4_5_1_1: Element = {
+  id: "4.4.5.1.1", level: 5, parent: "4.4.5.1",
+  apqc: { pcf_id: 21619, name: "Process customer request", definition: "Soliciting or acquiring information using various sources such as databases, customer interactions, and customer request forms. Hand them further up the hierarchy to deal with them. Categorize the user's request, determining if the request is supportable and prioritizing the request." },
+  verb: { generic: proposed("separate", JEV_GENERIC_VERB, 0.42), content: proposed("process", NAME_PARSE, null, ["grounded"]) },
+  outputs: hole("not derived yet"),
+  output_types: proposed(["stored"], VERB_CLASS, null),
+  inputs: hole("not derived yet"),
+  controls: hole("not derived yet"),
+  mechanism: proposed({"role":"various sources such as databases"}, DEFINITION_CUE, 0.76, ["grounded"]),
+  trigger: hole("not derived yet"),
+  conditions: hole("not derived yet"),
+  purpose: hole("not derived yet"),
+  needs: hole("not derived yet"),
+  arrows: hole("not derived yet"),
+};
+
+export const e4_4_5_1_2: Element = {
+  id: "4.4.5.1.2", level: 5, parent: "4.4.5.1",
+  apqc: { pcf_id: 21620, name: "Create customer profile", definition: "Documenting the individual customer service requirements solicited, along with personal information of the customers, in order to generate customized profiles that hasten the delivery process." },
+  verb: { generic: proposed("create", JEV_GENERIC_VERB, 0.96, ["stable"]), content: proposed("create", NAME_PARSE, null, ["grounded"]) },
+  outputs: hole("not derived yet"),
+  output_types: proposed(["stored"], VERB_CLASS, null),
+  inputs: hole("not derived yet"),
+  controls: hole("not derived yet"),
+  mechanism: hole("not derived yet"),
+  trigger: hole("not derived yet"),
+  conditions: hole("not derived yet"),
+  purpose: proposed("generate customized profiles that hasten the delivery process", DEFINITION_CUE, 0.96, ["grounded"]),
+  needs: hole("not derived yet"),
+  arrows: hole("not derived yet"),
+};
+
+export const e4_4_5_1_3: Element = {
+  id: "4.4.5.1.3", level: 5, parent: "4.4.5.1",
+  apqc: { pcf_id: 21621, name: "Generate last mile delivery order", definition: "Designing a short-term agreement between the service provider and customer. One-time services are ordered by the service recipient and resource-related billing is performed upon completion. Use the service order to document service and customer service work." },
+  verb: { generic: proposed("create", JEV_GENERIC_VERB, 0.99, ["stable"]), content: proposed("generate", NAME_PARSE, null, ["grounded"]) },
+  outputs: hole("not derived yet"),
+  output_types: proposed(["stored"], VERB_CLASS, null),
+  inputs: hole("not derived yet"),
+  controls: hole("not derived yet"),
+  mechanism: hole("not derived yet"),
+  trigger: hole("not derived yet"),
+  conditions: hole("not derived yet"),
+  purpose: proposed("to document service and customer service work", DEFINITION_CUE, 0.92, ["grounded"]),
+  needs: hole("not derived yet"),
+  arrows: hole("not derived yet"),
+};
+
+export const e4_4_5_2: Element = {
+  id: "4.4.5.2", level: 4, parent: "4.4.5",
+  apqc: { pcf_id: 21622, name: "Identify and schedule resources to meet last mile delivery requirements", definition: "Determining and scheduling the resources required to fulfill customer service requirements. Create a detailed schedule about the service orders and development of these service orders." },
+  verb: { generic: proposed("manage", JEV_GENERIC_VERB, 0.98, ["stable"]), content: proposed("identify", NAME_PARSE, null, ["grounded"]) },
+  outputs: hole("not derived yet"),
+  output_types: proposed(["stored"], VERB_CLASS, null),
+  inputs: hole("not derived yet"),
+  controls: hole("not derived yet"),
+  mechanism: hole("not derived yet"),
+  trigger: hole("not derived yet"),
+  conditions: hole("not derived yet"),
+  purpose: proposed("to fulfill customer service requirements", DEFINITION_CUE, 0.96, ["grounded"]),
+  needs: hole("not derived yet"),
+  arrows: hole("not derived yet"),
+};
+
+export const e4_4_5_2_1: Element = {
+  id: "4.4.5.2.1", level: 5, parent: "4.4.5.2",
+  apqc: { pcf_id: 21623, name: "Create resourcing plan and schedule", definition: "Developing a plan for sourcing and deploying the resources required to fulfill customer service needs. Document a detailed summary of all types of resources (equipment, finance, personnel, time, etc.) required to complete customer service requests and procure these resources. Identify and assess various sources in order to effectively create a resourcing plan." },
+  verb: { generic: proposed("create", JEV_GENERIC_VERB, 0.88, ["stable"]), content: proposed("create", NAME_PARSE, null, ["grounded"]) },
+  outputs: hole("not derived yet"),
+  output_types: proposed(["stored"], VERB_CLASS, null),
+  inputs: hole("not derived yet"),
+  controls: hole("not derived yet"),
+  mechanism: hole("not derived yet"),
+  trigger: hole("not derived yet"),
+  conditions: hole("not derived yet"),
+  purpose: proposed("to fulfill customer service needs", DEFINITION_CUE, 1, ["grounded"]),
+  needs: hole("not derived yet"),
+  arrows: hole("not derived yet"),
+};
+
+export const e4_4_5_2_2: Element = {
+  id: "4.4.5.2.2", level: 5, parent: "4.4.5.2",
+  apqc: { pcf_id: 21624, name: "Create last mile delivery service order fulfillment schedule", definition: "Designing a detailed summary of customer service order requirements, along with information concerning the timing and duration for these services. Categorize the customer needs. Monitor the services delivered." },
+  verb: { generic: proposed("manage", JEV_GENERIC_VERB, 0.73, ["stable"]), content: proposed("create", NAME_PARSE, null, ["grounded"]) },
+  outputs: hole("not derived yet"),
+  output_types: proposed(["stored"], VERB_CLASS, null),
+  inputs: hole("not derived yet"),
+  controls: hole("not derived yet"),
+  mechanism: hole("not derived yet"),
+  trigger: hole("not derived yet"),
+  conditions: hole("not derived yet"),
+  purpose: hole("not derived yet"),
+  needs: hole("not derived yet"),
+  arrows: hole("not derived yet"),
+};
+
+export const e4_4_5_3: Element = {
+  id: "4.4.5.3", level: 4, parent: "4.4.5",
+  apqc: { pcf_id: 21625, name: "Provide last mile delivery service to specific customers", definition: "Dispatching resources for managing and fulfilling daily service requirements. Manage the progress of order fulfillment. Complete order blocks." },
+  verb: { generic: proposed("manage", JEV_GENERIC_VERB, 0.99, ["stable"]), content: proposed("provide", NAME_PARSE, null, ["grounded"]) },
+  outputs: hole("not derived yet"),
+  output_types: proposed(["stored"], VERB_CLASS, null),
+  inputs: hole("not derived yet"),
+  controls: hole("not derived yet"),
+  mechanism: hole("not derived yet"),
+  trigger: hole("not derived yet"),
+  conditions: hole("not derived yet"),
+  purpose: hole("not derived yet"),
+  needs: hole("not derived yet"),
+  arrows: hole("not derived yet"),
+};
+
+export const e4_4_5_3_1: Element = {
+  id: "4.4.5.3.1", level: 5, parent: "4.4.5.3",
+  apqc: { pcf_id: 21626, name: "Organize daily last mile delivery order fulfillment schedule", definition: "Laying out a daily plan of specific service orders that need to be fulfilled. Document and systematically order these activities to ensure high effectiveness and efficiency." },
+  verb: { generic: proposed("manage", JEV_GENERIC_VERB, 0.97, ["stable"]), content: proposed("organize", NAME_PARSE, null, ["grounded"]) },
+  outputs: hole("not derived yet"),
+  output_types: proposed(["stored"], VERB_CLASS, null),
+  inputs: hole("not derived yet"),
+  controls: hole("not derived yet"),
+  mechanism: hole("not derived yet"),
+  trigger: hole("not derived yet"),
+  conditions: hole("not derived yet"),
+  purpose: hole("not derived yet"),
+  needs: hole("not derived yet"),
+  arrows: hole("not derived yet"),
+};
+
+export const e4_4_5_3_2: Element = {
+  id: "4.4.5.3.2", level: 5, parent: "4.4.5.3",
+  apqc: { pcf_id: 21627, name: "Execute product delivery", definition: "Dispatching and delivering the resources needed for the specific service requirements from the source/warehouse. Manage the dispatch, transportation, and delivery of the services." },
+  verb: { generic: proposed("manage", JEV_GENERIC_VERB, 0.98, ["stable"]), content: proposed("deliver", NAME_PARSE, null, ["grounded"]) },
+  outputs: hole("not derived yet"),
+  output_types: proposed(["stored"], VERB_CLASS, null),
+  inputs: hole("not derived yet"),
+  controls: hole("not derived yet"),
+  mechanism: hole("not derived yet"),
+  trigger: hole("not derived yet"),
+  conditions: hole("not derived yet"),
+  purpose: hole("not derived yet"),
+  needs: hole("not derived yet"),
+  arrows: hole("not derived yet"),
+};
+
+export const e4_4_5_3_3: Element = {
+  id: "4.4.5.3.3", level: 5, parent: "4.4.5.3",
+  apqc: { pcf_id: 21628, name: "Manage last mile delivery order fulfillment", definition: "Handling and managing orders fulfilled, along with the orders are not or partially fulfilled to track the order fulfillment progress. Use electronic devices such as trackers and GPS in order track and ensure delivery of the orders." },
+  verb: { generic: proposed("manage", JEV_GENERIC_VERB, 1, ["stable"]), content: proposed("fulfill", NAME_PARSE, null, ["grounded"]) },
+  outputs: hole("not derived yet"),
+  output_types: proposed(["stored"], VERB_CLASS, null),
+  inputs: hole("not derived yet"),
+  controls: hole("not derived yet"),
+  mechanism: hole("not derived yet"),
+  trigger: hole("not derived yet"),
+  conditions: hole("not derived yet"),
+  purpose: proposed("to track the order fulfillment progress", DEFINITION_CUE, 0.98, ["grounded"]),
+  needs: hole("not derived yet"),
+  arrows: hole("not derived yet"),
+};
+
+export const e4_4_5_4: Element = {
+  id: "4.4.5.4", level: 4, parent: "4.4.5",
+  apqc: { pcf_id: 21629, name: "Ensure quality of last mile delivery", definition: "Guaranteeing the quality of service provided to customers. Identify the successful and unsuccessful orders along with the service failures. Collect customer feedback. Process the feedback to ensure the quality of service in the future." },
+  verb: { generic: proposed("modify", JEV_GENERIC_VERB, 0.58), content: proposed("ensure", NAME_PARSE, null, ["grounded"]) },
+  outputs: hole("not derived yet"),
+  output_types: proposed(["stored"], VERB_CLASS, null),
+  inputs: hole("not derived yet"),
+  controls: hole("not derived yet"),
+  mechanism: hole("not derived yet"),
+  trigger: hole("not derived yet"),
+  conditions: hole("not derived yet"),
+  purpose: proposed("ensure the quality of service in the future", DEFINITION_CUE, 0.98, ["grounded"]),
+  needs: hole("not derived yet"),
+  arrows: hole("not derived yet"),
+};
+
+export const e4_4_5_4_1: Element = {
+  id: "4.4.5.4.1", level: 5, parent: "4.4.5.4",
+  apqc: { pcf_id: 21630, name: "Identify completed last mile delivery orders for feedback", definition: "Determining the service orders that have been successfully delivered. Identify the service orders completed and delivered to the customer. Leverage communication systems to ensure coordination with the customers in order to avoid mishaps." },
+  verb: { generic: proposed("separate", JEV_GENERIC_VERB, 0.92, ["stable"]), content: proposed("identify", NAME_PARSE, null, ["grounded"]) },
+  outputs: hole("not derived yet"),
+  output_types: proposed(["stored"], VERB_CLASS, null),
+  inputs: hole("not derived yet"),
+  controls: hole("not derived yet"),
+  mechanism: hole("not derived yet"),
+  trigger: hole("not derived yet"),
+  conditions: hole("not derived yet"),
+  purpose: hole("not derived yet"),
+  needs: hole("not derived yet"),
+  arrows: hole("not derived yet"),
+};
+
+export const e4_4_5_4_2: Element = {
+  id: "4.4.5.4.2", level: 5, parent: "4.4.5.4",
+  apqc: { pcf_id: 21631, name: "Identify incomplete last mile delivery orders and last mile delivery service failures", definition: "Determining orders which have not been completed or delivered. Identify the service orders that are partially or entirely incomplete, as well as the orders that have not been delivered to the customer. Use techniques such as project trackers to recognize the progress of the service orders." },
+  verb: { generic: proposed("separate", JEV_GENERIC_VERB, 0.96, ["stable"]), content: proposed("identify", NAME_PARSE, null, ["grounded"]) },
+  outputs: hole("not derived yet"),
+  output_types: proposed(["stored"], VERB_CLASS, null),
+  inputs: hole("not derived yet"),
+  controls: hole("not derived yet"),
+  mechanism: hole("not derived yet"),
+  trigger: hole("not derived yet"),
+  conditions: hole("not derived yet"),
+  purpose: hole("not derived yet"),
+  needs: hole("not derived yet"),
+  arrows: hole("not derived yet"),
+};
+
+export const e4_4_5_4_3: Element = {
+  id: "4.4.5.4.3", level: 5, parent: "4.4.5.4",
+  apqc: { pcf_id: 21632, name: "Solicit customer feedback on last mile services delivered", definition: "Obtaining and procuring customer reviews or feedback on the services delivered. Design a customer feedback form, or communicate with the customer through the phone or online." },
+  verb: { generic: proposed("create", JEV_GENERIC_VERB, 0.92, ["stable"]), content: proposed("deliver", NAME_PARSE, null, ["grounded"]) },
+  outputs: hole("not derived yet"),
+  output_types: proposed(["stored"], VERB_CLASS, null),
+  inputs: hole("not derived yet"),
+  controls: hole("not derived yet"),
+  mechanism: proposed({"role":"the phone"}, DEFINITION_CUE, 0.99, ["grounded"]),
+  trigger: hole("not derived yet"),
+  conditions: hole("not derived yet"),
+  purpose: hole("not derived yet"),
+  needs: hole("not derived yet"),
+  arrows: hole("not derived yet"),
+};
+
+export const e4_4_5_4_4: Element = {
+  id: "4.4.5.4.4", level: 5, parent: "4.4.5.4",
+  apqc: { pcf_id: 21633, name: "Process customer feedback on last mile services delivered", definition: "Assessing and incorporating customer reviews/feedback into the service plan to ensure high quality of service." },
+  verb: { generic: proposed("modify", JEV_GENERIC_VERB, 0.94, ["stable"]), content: proposed("deliver", NAME_PARSE, null, ["grounded"]) },
+  outputs: hole("not derived yet"),
+  output_types: proposed(["stored"], VERB_CLASS, null),
+  inputs: hole("not derived yet"),
+  controls: hole("not derived yet"),
+  mechanism: hole("not derived yet"),
+  trigger: hole("not derived yet"),
+  conditions: hole("not derived yet"),
+  purpose: hole("not derived yet"),
+  needs: hole("not derived yet"),
+  arrows: hole("not derived yet"),
+};

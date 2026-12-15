@@ -1,0 +1,104 @@
+// Checks Naive's version of APQC's framework as code (EE-337): every element of packages/naive/src/functions/pcf.json
+// has exactly one Element module export, its APQC name, element id and definition are verbatim, it decodes against
+// the metamodel, the output-type rules hold over the tree, and per function neither the holes nor the slots not yet
+// verified (holes plus proposals) grow past packages/naive/src/functions/metamodel/holes.json, a baseline that only shrinks.
+//
+//   node packages/naive/src/checks/check-pcf-elements.ts         check
+//   node packages/naive/src/checks/check-pcf-elements.ts --fix   lower the baseline to today's counts, never raise it
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { Effect, Schema } from "effect";
+import { CannotRun } from "../core/effect/errors.ts";
+import { VentureFs } from "../core/effect/fs.ts";
+import { out } from "../core/effect/print.ts";
+import { runMain } from "../core/effect/run.ts";
+import { Element, holes, proposals, treeProblems, verifiedSlots, wrongGrades } from "../functions/metamodel/element.ts";
+
+const ROOT = fileURLToPath(new URL("../../../..", import.meta.url));
+export const BASELINE = "packages/naive/src/functions/metamodel/holes.json";
+
+type PcfEl = { id: string, name: string, pcf: number, level: number };
+export type Baseline = { says: string, holes: Record<string, number>, unverified: Record<string, number> };
+
+/** The function an element counts under: its category number, or "0" for the business. */
+export const functionOf = (id: string): string => id === "0" ? "0" : id.split(".")[0] ?? "0";
+
+const countBy = (elements: readonly Element[], n: (_e: Element) => number): Record<string, number> => {
+  const c: Record<string, number> = {};
+  for (const e of elements) c[functionOf(e.id)] = (c[functionOf(e.id)] ?? 0) + n(e);
+  return c;
+};
+/** Open slots per function. */
+export const holeCounts = (elements: readonly Element[]): Record<string, number> => countBy(elements, (e) => holes(e).length);
+/** Slots not verified per function: holes and proposals together. A hole that gets a proposal keeps it; a verification lowers it. */
+export const unverifiedCounts = (elements: readonly Element[]): Record<string, number> =>
+  countBy(elements, (e) => holes(e).length + proposals(e).length);
+
+/** Every rule, pure, so a test can break each one on a copy. */
+export const elementProblems = (elements: readonly unknown[], pcf: readonly PcfEl[], defs: Record<string, string>, baseline: Baseline): string[] => {
+  const problems: string[] = [];
+  const decoded: Element[] = [];
+  for (const raw of elements) {
+    const r = Schema.decodeUnknownExit(Element)(raw);
+    if (r._tag === "Failure") { problems.push(`${(raw as { id?: string }).id ?? "?"}: does not decode as an Element`); continue; }
+    decoded.push(r.value);
+  }
+  const byId = new Map<string, Element>();
+  for (const e of decoded) {
+    if (byId.has(e.id)) problems.push(`${e.id}: exported twice`);
+    byId.set(e.id, e);
+  }
+  if (!byId.has("0")) problems.push("0: the business (level 0) is missing");
+  const known = new Set(["0", ...pcf.map((p) => p.id)]);
+  for (const p of pcf) {
+    const e = byId.get(p.id);
+    if (!e) { problems.push(`${p.id}: no element module exports it`); continue; }
+    if (e.level !== p.level) problems.push(`${p.id}: level ${e.level}, pcf.json says ${p.level}`);
+    if (!e.apqc || e.apqc.name !== p.name || e.apqc.pcf_id !== p.pcf) problems.push(`${p.id}: APQC name or element id is not verbatim`);
+    else if (e.apqc.definition !== (defs[p.id] ?? "")) problems.push(`${p.id}: APQC definition is not verbatim`);
+  }
+  for (const e of decoded) if (!known.has(e.id)) problems.push(`${e.id}: not an element of pcf.json (ours are numbered parent plus N, not built)`);
+  for (const e of decoded) for (const slot of wrongGrades(e)) problems.push(`${e.id}: ${slot} claims a grade its evidence no longer earns`);
+  for (const p of treeProblems(decoded)) problems.push(`${p.element}: ${p.rule}: ${p.detail}`);
+  for (const [what, now, caps] of [["holes", holeCounts(decoded), baseline.holes], ["unverified slots", unverifiedCounts(decoded), baseline.unverified]] as const) {
+    for (const [f, n] of Object.entries(now)) {
+      const cap = caps[f];
+      if (cap === undefined || n > cap) problems.push(`function ${f}: ${n} ${what}, more than the baseline ${cap ?? 0} in ${BASELINE}`);
+    }
+  }
+  return problems;
+};
+
+const check = Effect.fnUntraced(function* (fix: boolean): Effect.fn.Return<void, CannotRun, "naive/VentureFs"> {
+  const fs = yield* VentureFs;
+  const read = <T>(p: string) => fs.readText(join(ROOT, p)).pipe(
+    Effect.flatMap((t) => Effect.try({ try: () => JSON.parse(t) as T, catch: () => new CannotRun({ message: `${p}: not JSON` }) })),
+    Effect.mapError((e) => e instanceof CannotRun ? e : new CannotRun({ message: `${p}: ${String(e)}` })),
+  );
+  const { pcfElements } = yield* Effect.tryPromise({
+    try: () => import("../functions/metamodel/pcf-elements.ts"),
+    catch: (e) => new CannotRun({ message: `pcf-elements.ts: ${String(e)}` }),
+  });
+  const pcf = (yield* read<{ elements: PcfEl[] }>("packages/naive/src/functions/pcf.json")).elements;
+  const defs = (yield* read<{ definitions: Record<string, string> }>("packages/naive/src/functions/pcf-definitions/definitions.json")).definitions;
+  const baseline = yield* read<Baseline>(BASELINE);
+  if (fix) {
+    const lower = (caps: Record<string, number>, now: Record<string, number>) =>
+      Object.fromEntries(Object.entries(caps).map(([f, cap]) => [f, Math.min(cap, now[f] ?? 0)]));
+    const next = { ...baseline, holes: lower(baseline.holes, holeCounts(pcfElements)), unverified: lower(baseline.unverified, unverifiedCounts(pcfElements)) };
+    yield* fs.writeText(join(ROOT, BASELINE), `${JSON.stringify(next, null, 2)}\n`).pipe(Effect.mapError((e) => new CannotRun({ message: String(e) })));
+  }
+  const problems = elementProblems(pcfElements, pcf, defs, fix ? (yield* read<Baseline>(BASELINE)) : baseline);
+  if (problems.length > 0) {
+    for (const p of problems.slice(0, 50)) yield* out(`FAIL  ${p}`);
+    return yield* new CannotRun({ message: `${problems.length} element problems` });
+  }
+  const sum = (c: Record<string, number>) => Object.values(c).reduce((a, b) => a + b, 0);
+  const h = sum(holeCounts(pcfElements)), u = sum(unverifiedCounts(pcfElements));
+  const v = pcfElements.reduce((n, e) => n + verifiedSlots(e).length, 0);
+  yield* out(`pass  ${pcfElements.length} elements: one per element of pcf.json and the business, APQC's words verbatim, the output-type rules hold over declared and verified values, every proposal's grades rerun and hold; ${v} verified, ${u - h} proposed, ${h} holes, none past the baseline`);
+});
+
+if (import.meta.url === `file://${process.argv[1]}`) {
+  await runMain(check(process.argv.includes("--fix")));
+}

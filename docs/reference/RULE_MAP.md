@@ -17,7 +17,7 @@ Every rule Naive enforces about itself that the code names, marked by how far it
 | Lean theorems on other models | 244 | 244 | 0 | 0 | 0 | 0 | 0 |
 | TLA+ models | 107 | 0 | 107 | 0 | 0 | 0 | 0 |
 | Refusal rules in code | 128 | 0 | 0 | 75 | 53 | 0 | 0 |
-| Checkers | 85 | 0 | 0 | 85 | 0 | 0 | 0 |
+| Checkers | 86 | 0 | 0 | 86 | 0 | 0 | 0 |
 | Stateful, not on the machine yet | 54 | 0 | 0 | 0 | 0 | 0 | 54 |
 
 ## Node kinds on the machine
@@ -1076,6 +1076,7 @@ Every rule Naive enforces about itself that the code names, marked by how far it
 | check-owners | Checks that every element of APQC's framework a venture runs has one accountable owner (EE-187). | tested | packages/naive/src/checks/check-owners.ts | checked at rest; tested by packages/naive/src/checks/check-owners-test.ts |
 | check-patterns | Checks the pattern library (EE-268): every catalog in packages/naive/library/patterns/. | tested | packages/naive/src/checks/check-patterns.ts | checked at rest; tested by packages/naive/src/checks/check-patterns-test.ts |
 | check-pcf-coverage | Reports which elements of APQC's Process Classification Framework (packages/naive/src/functions/pcf.json) the 13 | tested | packages/naive/src/checks/check-pcf-coverage.ts | checked at rest; tested by packages/naive/src/checks/check-pcf-coverage-test.ts |
+| check-pcf-elements | Checks Naive's version of APQC's framework as code (EE-337): every element of packages/naive/src/functions/pcf.json | tested | packages/naive/src/checks/check-pcf-elements.ts | checked at rest; tested by packages/naive/src/checks/check-pcf-elements-test.ts |
 | check-pcf | Checks APQC's Process Classification Framework as Naive carries it, packages/naive/src/functions/pcf.json (EE-165). | tested | packages/naive/src/checks/check-pcf.ts | checked at rest; tested by packages/naive/src/checks/check-pcf-test.ts |
 | check-people | Checks venture types and people (EE-082) in a workspace: a venture's type is in packages/naive/src/engine/venture-types.json; | tested | packages/naive/src/checks/check-people.ts | checked at rest; tested by packages/naive/src/engine/observed-org-test.ts |
 | check-phases | Checks the five phase modules (packages/naive/src/phases/<id>/phase.json, EE-126): each one present, valid and | tested | packages/naive/src/checks/check-phases.ts | checked at rest; tested by packages/naive/src/checks/check-phases-test.ts |

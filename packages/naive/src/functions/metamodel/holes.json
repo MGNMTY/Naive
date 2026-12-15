@@ -1,0 +1,35 @@
+{
+  "says": "Per function of the elements in packages/naive/src/functions/*/pcf/, keyed by APQC category number (0 for the business): the open slots (holes) and the slots not yet verified (holes plus proposals). Read by packages/naive/src/checks/check-pcf-elements.ts. Both may only shrink: a function pass fills and verifies slots and runs the check with --fix, which lowers a count and never raises it (EE-337).",
+  "holes": {
+    "0": 12,
+    "1": 1090,
+    "2": 919,
+    "3": 1840,
+    "4": 1440,
+    "5": 605,
+    "6": 829,
+    "7": 1424,
+    "8": 2810,
+    "9": 2316,
+    "10": 787,
+    "11": 475,
+    "12": 466,
+    "13": 2325
+  },
+  "unverified": {
+    "0": 12,
+    "1": 1560,
+    "2": 1284,
+    "3": 2556,
+    "4": 2016,
+    "5": 864,
+    "6": 1176,
+    "7": 1992,
+    "8": 3900,
+    "9": 3204,
+    "10": 1092,
+    "11": 672,
+    "12": 648,
+    "13": 3240
+  }
+}

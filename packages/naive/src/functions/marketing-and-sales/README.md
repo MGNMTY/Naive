@@ -231,3 +231,7 @@ What the model does not cover, and what the code does not do yet:
 - The builders read the business while it may change, and the second gate run checks only the copy, not the facts a builder read (not built).
 - A one-shot build where every element is live records `copy.approved: true`, because the record says whether the words were approved, not which path was chosen; `copy.mode` still says one-shot.
 - Held drafts (an agent's write the gate held), the document ladder of `naive render`, and publishing itself are outside the model. Publishing reads the build record and needs the publication policy and a person's `public-commitment` approval.
+
+## Its APQC elements as code
+
+[`pcf/`](./pcf/index.ts) holds this function's elements of levels 1 to 5 as Elements of the metamodel (EE-337): one module per process group and one per process with its activities and tasks, APQC's words verbatim, every slot not derived yet a hole. See [`../metamodel/README.md`](../metamodel/README.md).

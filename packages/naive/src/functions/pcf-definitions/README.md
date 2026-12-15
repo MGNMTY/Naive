@@ -5,6 +5,7 @@ Each element from level 1 to level 5 has its definition here, under its hierarch
 
 They are the reference for what each element does and what it needs before it can start.
 [`pcf.json`](../pcf.json) holds the hierarchy ids, names and element ids taken from them.
+[`definitions.json`](./definitions.json) holds each element's definition verbatim under its hierarchy id, taken from these PDFs with pdftotext and cut at each element's heading (EE-337); the element modules in each function's `pcf/` folder carry it as APQC's note.
 Naive's own element contracts are written in IDEF0 ICOM from these definitions and do not copy them.
 
 APQC's Process Classification Framework® (PCF) is an open standard developed by APQC, a nonprofit that promotes benchmarking and best practices worldwide. The PCF is intended to facilitate organizational improvement through process management and benchmarking, regardless of industry, size, or geography. To download the full PCF or industry-specific versions of the PCF, as well as associated measures and benchmarking, please visit www.apqc.org/pcf.
