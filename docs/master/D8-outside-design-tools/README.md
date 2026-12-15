@@ -5,7 +5,7 @@ Up: [the master design](../README.md)
 
 | Field | Value |
 |---|---|
-| Viewpoint (ISO/IEC/IEEE 42010) | Binding to the Effect platform |
+| Viewpoint (ISO/IEC/IEEE 42010) | Binding |
 | Layer (MOF) | Binding (realizes M2 and M1 on a platform) |
 | Platform (MDA, relative) | Specific to each outside design tool's platform (Google Slides, PPTX, Canva, Gamma, Figma) |
 | Stage (ISO/IEC/IEEE 15288) | design definition |

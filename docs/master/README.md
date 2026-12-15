@@ -59,7 +59,9 @@ Platform rule: "platform" always names which one (the Naive platform, the Effect
 | C5 | [Channels, activities, conversations, identity and connections](C5-channels-activities-conversations-identity-and-con/README.md) | design definition | analysis | - | no | no |
 | C6 | [The stakeholder list](C6-the-stakeholder-list/README.md) | design definition | none | - | no | no |
 
-## D. Binding to the Effect platform
+## D. Binding
+
+Each D view names its platform in its header: the Effect platform (D1 to D6, D9), harness platforms (D7), outside design tools (D8), the web platform (D10), and the Naive platform's own repository and GitHub Actions (D11).
 
 | View | Title | Stage (15288) | Verification | Evidence | Encoded | Implemented |
 |---|---|---|---|---|---|---|

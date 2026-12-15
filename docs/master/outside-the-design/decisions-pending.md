@@ -142,3 +142,10 @@ Today the PCF is data (`packages/naive/src/functions/pcf.json`). There are 400 w
 03:21Z:
 1. One Entity per business for the door: yes.
 2. Conformance line per harness x model pair: Torian sets it, as a bet line.
+
+<!-- from D10, moved by the 2026-12-15 review of group D. Point 1 confirmed 05:49Z; points 2 and 3 open. -->
+## D10: points for Torian
+
+1. Routes come from node kinds (one object page per kind), not hand-written pages (recommend yes).
+2. The person's key signs in the browser and never reaches the server; whether it is a passkey-backed signer is open (recommend passkey-backed, so no raw key sits in the browser).
+3. Every act carries the seq it was built on, and the door refuses a stale one with the current state (recommend yes; this is what makes generated buttons safe).

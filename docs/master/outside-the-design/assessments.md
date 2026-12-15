@@ -396,3 +396,29 @@ Two rows are shared by two functions and are split by role, not by owner: the re
 | No token or cost record per turn | not built |
 | No harness eval sets | not built |
 | `AGENT_STACK_2026-12-01.md` section 4 still says never a competing harness | `docs/design/AGENT_STACK_2026-12-01.md` |
+
+<!-- from D2 part 6, moved by the 2026-12-15 review of group D -->
+## D2: what the record-type binding changes in the code (counts measured at naive main c45ceaf)
+
+1. A record type module per schema, 303 in all. Each generates its `*.schema.json`, and `--check` fails when one is stale, so outside readers keep their files. Descriptions move into the modules.
+2. `record-types.ts` (types from JSON Schema) is replaced by types from the modules.
+3. The `record:` import resolver, the derive cache keyed as in [B4](../B4-output-types-and-derivation/README.md), and the derived node kind.
+4. `Ref<T>` for the 533 reference fields, with the door refusing a dangling one.
+5. Workflow `reads` become derived from the imports where a derivation exists.
+
+<!-- from D5, moved by the 2026-12-15 review of group D -->
+## D5: raw environment reads (measured 2026-12-14 at naive main c45ceaf)
+
+203 raw environment reads, to be replaced by `Config`.
+
+<!-- from D6 part 3, moved by the 2026-12-15 review of group D -->
+## D6: our harness, built since 12-07 (measured 2026-12-14)
+
+| Part (12-07 table) | Then | Now |
+|---|---|---|
+| Reasoning loop | not built | built: `engine/agents/loop.ts`, node kind `reasoning-loop` (asking, calling, feeding, done, out-of-budget, stopped), TLC model `Reason.tla` |
+| Model port | `NAIVE_AGENT_CMD` only | built, hand-written: `core/effect/model.ts`, one OpenAI-compatible adapter (covers Ollama) |
+| Tools | no registry | every router route the step reads or writes is a tool; calls go through the router as the step's role (`core/effect/router-port.ts`) |
+| Streaming | spans only | run events as Server-Sent Events and the MCP tool `mentura_run_events` |
+| Approvals inside a run | not built | person steps wait on `DurableDeferred` (`engine/workflow-wait.ts`) |
+| Session, context assembly, compaction, steering, cancel, sub-agents, cost, evals | not built | still not built |

@@ -11,8 +11,8 @@ Up: [the master design](../README.md)
 | Stage (ISO/IEC/IEEE 15288) | design definition |
 | Verification method | demonstration (spike) |
 | Evidence | spike-record-modules/RESULTS.md |
-| Encoded as schema | no |
-| Implemented | no |
+| Encoded as schema | yes: `Element` ([`element.ts`](../../../packages/naive/src/functions/metamodel/element.ts)) |
+| Implemented | partly: element declarations for levels 0 to 5 ([`functions/metamodel/`](../../../packages/naive/src/functions/metamodel/README.md), EE-336, EE-337); no process programs, record-type modules or `importRecord` |
 | Sources | 16 2. The element module; 16 3. Method, top down; 13 6. What changes in the code (for the build plan, not now); 19 5. Level 2 and level 3 in code |
 | Fold pass | folded 2026-12-15, verified by Torian 04:43Z |
 
@@ -20,66 +20,36 @@ Up: [the master design](../README.md)
 
 Rule (12-14 06:32Z): no runtime agent-written modules. Ad hoc questions are saved views; new derivations are pull requests to Naive.
 
-## 2. The element module
+## 1. The element declaration
 
-Every APQC element, from level 1 to level 5, becomes one TypeScript module. A level 6 step is a builder call inside its parent's Effect program. Shape only, not built:
+Every element of levels 0 to 5 is a value of the `Element` schema ([`functions/metamodel/element.ts`](../../../packages/naive/src/functions/metamodel/element.ts), EE-336). The declarations are data, not programs. Each function's `pcf/` folder holds one file per process group and one per process, and each process file holds the process with its activities and tasks ([`functions/strategy/pcf/p1-2-1.ts`](../../../packages/naive/src/functions/strategy/pcf/p1-2-1.ts)). `scripts/generate-pcf-elements.ts` wrote the files once from APQC's PCF (EE-337). From then on each file is source, and its holes are filled by pull request.
 
-```ts
-// functions/finance/9.2/9.2.1.ts
-export default element({
-  id: "9.2.1",
-  inputs:   [importRef("strategy/goal"), importRef("finance/budget")], // record types it reads or derives
-  controls: [importRef("governance/decision-rights")],                 // records that govern it
-  outputs:  ["finance/budget-line"],                                    // record types it writes; T8 places them
-  mechanism:{ role: "finance-agent", engine: "generate" },
-  children: [a1, a2, a3],
-})
-```
+- The tree has one owner of each edge: a child names its `parent`. No element lists its children.
+- APQC's name and definition stay verbatim in `apqc`, as notes that never decide anything.
+- Each slot (`outputs`, `output_types`, `inputs`, `controls`, `mechanism`, `trigger`, `conditions`, `purpose`, `needs`, `arrows`) is a hole, a proposal with its source, a declared value or a verified value (EE-302).
+- `check-pcf-elements` holds one element per PCF element, the words verbatim, the output-type rules, and the holes per function to a baseline that only shrinks.
+- A level 6 step is not a declaration. It is a builder call inside its process's Effect program (part 3).
 
-APQC names and ids stay verbatim. Our own activities and tasks are added only after the membership test passes ([B5](../B5-needs-amendments-and-the-membership-test/README.md)).
+Our own activities and tasks are added only after the membership test passes ([B5](../B5-needs-amendments-and-the-membership-test/README.md)).
 
-## 3. Method, top down
+## 2. Method, top down
 
 For each function, in this order:
 
-1. Level 1 module: the category, with its boundary ICOM (what crosses into and out of the function).
-2. Level 2 process groups.
-3. Level 3 processes, each with its target outputs table ([C2.1](../C2-1-strategy-apqc-1-0/README.md) is the first).
-4. Level 4 activities and level 5 tasks, as steps of the process's Effect program.
-5. Step prompts, only for generate and judge steps.
+1. Fill the level 1 element's boundary slots: what crosses into and out of the function.
+2. Fill the level 2 process groups.
+3. Fill the level 3 processes, each with its target outputs table ([C2.1](../C2-1-strategy-apqc-1-0/README.md) is the first).
+4. Write each process's Effect program, with its activities and tasks as steps.
+5. Write step prompts, only for generate and judge steps.
 
 A function is sealed when `tsc` and the checks for T1 to T8 pass. Strategy is the pilot. After it, the other 12 run in parallel, and the dependency order (strategy, then finance, then products) decides which reviews come first.
 
-## 6. What this binding changes in the code (not built; counts measured at naive main c45ceaf)
+## 3. Level 3 processes in code
 
-1. A record type module per schema, 303 in all. Each generates its `*.schema.json`, and `--check` fails when one is stale, so outside readers keep their files. Descriptions move into the modules.
-2. `record-types.ts` (types from JSON Schema) is replaced by types from the modules.
-3. The `record:` import resolver, the derive cache keyed as in [B4](../B4-output-types-and-derivation/README.md), and the derived node kind.
-4. `Ref<T>` for the 533 reference fields, with the door refusing a dangling one.
-5. Workflow `reads` become derived from the imports where a derivation exists.
-
-## 5. Level 2 and level 3 in code
-
-A process group wires its processes and owns its master record ([B7](../B7-ownership-and-master-records/README.md)). A process is one Effect program. It imports only what its parent hands it.
+A process group owns its master record ([B7](../B7-ownership-and-master-records/README.md)), and its children are wired by their `arrows` slots. A level 3 process gets one Effect program, in a module beside its declaration that names the declaration by id. The program imports only what its parent hands it. Shape only, not built:
 
 ```ts
-// functions/strategy/1.2.ts (shape only, not built)
-export default element({
-  id: "1.2",
-  inputs: [importRef("strategy/validation-problem"), importRef("products/product")], // handed by 1.0
-  outputs: ["strategy/mission", "strategy/values", "strategy/value-proposition", "strategy/goal",
-            "strategy/stakeholder-profile"],
-  owns: ["mission", "values", "value-proposition", "stakeholder-profile"],          // master record of 1.2 (B7)
-  children: [p1_2_1, p1_2_2, p1_2_3, p1_2_6, p1_2_8, /* boundary-only: */ p1_2_4, p1_2_5, p1_2_7, p1_2_9],
-  wiring: [
-    pass("1.2.8", "strategy/stakeholder-profile", { to: ["1.2.1", "1.2.2"] }),
-    pass("1.2.1", "strategy/mission", { to: ["1.2.2", "1.2.3"] }),
-  ],
-})
-```
-
-```ts
-// functions/strategy/1.2/1.2.1.ts (shape only, not built)
+// functions/strategy/programs/1.2.1.ts (shape only, not built; declaration e1_2_1 in pcf/p1-2-1.ts)
 export const program = Effect.fn("strategy/1.2.1")(function* () {
   const problem  = yield* importRecord("strategy/validation-problem")   // handed by 1.2
   const customer = yield* importRecord("strategy/stakeholder-profile")  // wired from 1.2.8
@@ -127,6 +97,8 @@ class RecordMissing extends Schema.TaggedError<RecordMissing>()("RecordMissing",
 When a harness's model meets this failure, it is returned as typed data on the tool result ([D3](../D3-models-and-ai/README.md)).
 
 ## Folded out of this view
+- 2026-12-15 review: part 2 "The element module" (one module per element, `element({... children })`, path `functions/finance/9.2/9.2.1.ts`) replaced by the element declaration as main has it (EE-336, EE-337): data, one file per process, `parent` edges, slots with holes and proposals. The 1.2 `element({...})` sketch with `children`, `owns` and `wiring` removed for the same reason.
+- 2026-12-15 review: part 6 "What this binding changes in the code" (counts measured at c45ceaf) moved to [assessments](../outside-the-design/assessments.md), because a view holds no measurements. Parts renumbered 1 to 3.
 - Added the "Binds" line and the 06:32Z rule (no runtime agent-written modules).
 - "owns its folder" and the comment "folder strategy/business-strategy/" replaced by the process group's master record (section 20, [B7](../B7-ownership-and-master-records/README.md)).
 - The stakeholder-profile writer in the pilot conflicts with C3's owner (confirmed 04:32Z); marked confirmed by Torian 04:43Z, settled in the C2.1 re-derivation.

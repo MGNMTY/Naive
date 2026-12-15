@@ -25,7 +25,7 @@ Rule (decided 03:30Z): every Effect module is used behind a Naive port, with the
 | Family | Naive use | Rule or note |
 |---|---|---|
 | Core: `Schema` | Every record type module, tool, decision and message | Canonical since the 12-14 flip; JSON Schema generated. `schema/Model` and `VariantSchema` for record variants (not built); `SchemaAOTCompiler` only if decoding is measured slow. |
-| Core: `Config`, `Redacted` | All settings and secrets | Replaces the 203 raw env reads; secrets never printed. |
+| Core: `Config`, `Redacted` | All settings and secrets | Replaces raw environment reads (count in [assessments](../outside-the-design/assessments.md)). Secrets are never printed. |
 | Core: `Clock`, `DateTime`, `Cron`, `Schedule` | Business time, due dates, engagement spacing | Business time only through `packages/naive/src/platform/clock.ts` (a code folder named platform; its rename is a separate decision); Schedule stored as config data. `testing/TestClock` in every time test. |
 | Core: `ExecutionPlan` | The Model port | Ordered fallback across providers with attempts and retry schedules (packages/ai/*). Decided 03:30Z. |
 | Core: `LayerMap`, `RcMap` | One set of services per business, keyed by business id | Built on first use, released when idle; the hosted multi-business runtime. Decided 03:30Z. |
@@ -36,9 +36,9 @@ Rule (decided 03:30Z): every Effect module is used behind a Naive port, with the
 | `rpc` | Internal protocols only (entities, workers); `OpenRpc` for their docs | Outside doors stay MCP and HTTP. |
 | `http-api` | The HTTP door; `OpenApi` generated | Decided 03:30Z: `HttpApi` is the HTTP contract (reverses the 12-14 audit, whose blocker, JSON Schema canonical, went with the 07:18Z flip). |
 | `http` | Outgoing calls (sync, connectors), `ProblemDetails` errors, `HttpTraceContext` | |
-| `sql` + `sqlite-node` / `pg` | Engine journal, cluster storage, indexes (library index) | Records stay versioned files (they may live on the user's disk); SQL holds runtime state and indexes. `Migrator` for its tables. |
-| `persistence` | `CircuitBreaker` + `RateLimiter` on providers and connectors; `PersistedCache` for judge answers; `UserDirectories` | A cached judge answer is keyed by input, prompt version and model. `PersistedQueue` not used: work queues are `DurableQueue` in workflows. |
-| `eventlog` | Not the timeline (single writer, hash chain, signed acts) | Candidate later for syncing a box between the user's machine and hosted (encrypted replication). |
+| `sql` + `sqlite-node` / `pg` | Engine journal, cluster storage, indexes (library index) | Records live in the hosted box on the Naive platform, never on the user's disk (decided 2026-12-15 07:33Z). SQL holds runtime state and indexes. `Migrator` for its tables. |
+| `persistence` | `CircuitBreaker` + `RateLimiter` on providers and connectors; `PersistedCache` for judge answers; `UserDirectories` | A cached judge answer is keyed by input, prompt version and model. `PersistedQueue` is not used directly. Work queues are `DurableQueue` in workflows, which runs on `PersistedQueue`, so one instance runs `PersistedQueue.layerCleanup`. |
+| `eventlog` | Not used | It is not the timeline (single writer, hash chain, signed acts). The sync use it was kept for is gone, because the box lives only on the Naive platform (2026-12-15 07:33Z). |
 | `crypto` | `Signature` (Ed25519) for signed acts, `Digest` SHA-256 for the hash chain, `SecureRandom` UUIDv7/ULID ids, `Aead` for blobs | Decided 03:30Z: signing and hashing move to `effect/crypto` (reverses the 12-14 "keep signing" verdict). |
 | `jose` | `Jwt` worker tokens and API gate tokens | |
 | `encoding` | `Yaml` (skills, frontmatter), `Csv` (bank imports), `Xml` (XBRL, filings), `Ndjson` (timeline export), `Zip`/`Tar` (data room export), `Sse` | |
@@ -52,6 +52,9 @@ Rule (decided 03:30Z): every Effect module is used behind a Naive port, with the
 | `ui` (Effect UI, Elm-style components) | Not used | DECIDED 03:30Z: keep Next.js + shadcn; Effect `reactivity` (Atom) for state underneath. |
 
 ## Folded out of this view
+- 2026-12-15 review: the `sql` row said records may live on the user's disk, and the `eventlog` row kept it for syncing a box between the user's machine and hosted. Both contradicted the 07:33Z rule (the box lives only on the Naive platform) and are corrected. `eventlog` is not used.
+- 2026-12-15 review: the `persistence` row said `PersistedQueue` is not used. `DurableQueue` runs on it (`workflow/DurableQueue.ts`), so the row says "not used directly".
+- 2026-12-15 review: the count of raw environment reads moved to the assessments.
 - The http-api and crypto rows' pushbacks are replaced by the 03:30Z decisions they led to; ExecutionPlan and LayerMap rows marked decided.
 - Added the 03:30Z rule: every module behind a Naive port, version pinned.
 - `platform/clock.ts` written as the code folder's full path, since "platform" there is a folder name, not the Naive platform.

@@ -12,7 +12,7 @@ Up: [the master design](../README.md)
 | Verification method | analysis (Session.tla) |
 | Evidence | Session.tla (headless-harness/model) |
 | Encoded as schema | no |
-| Implemented | see stage |
+| Implemented | partly: reasoning loop, model port, tools through the router, run events, person waits (measured 2026-12-14, [assessments](../outside-the-design/assessments.md)) |
 | Sources | 5 1. Goal; 5 2. Where the harness sits; 5 3. Built since 12-07; 5 4. Built from `effect/ai`, not by hand; 5 5. The session statechart (rechecked); 5 7. Runtime view: a founder in the web app asks for the quart |
 | Fold pass | folded 2026-12-15, verified by Torian 04:43Z |
 
@@ -53,17 +53,6 @@ flowchart LR
 
 What follows: one door for every harness, so the plugin and our harness are judged by the same gate, run proof and evals; and the box never depends on our harness existing.
 
-## 3. Built since 12-07
-
-| Part (12-07 table) | Then | Now |
-|---|---|---|
-| Reasoning loop | not built | built: `engine/agents/loop.ts`, node kind `reasoning-loop` (asking, calling, feeding, done, out-of-budget, stopped), TLC model `Reason.tla` |
-| Model port | `NAIVE_AGENT_CMD` only | built, hand-written: `core/effect/model.ts`, one OpenAI-compatible adapter (covers Ollama) |
-| Tools | no registry | every router route the step reads or writes is a tool; calls go through the router as the step's role (`core/effect/router-port.ts`) |
-| Streaming | spans only | run events as Server-Sent Events and the MCP tool `mentura_run_events` |
-| Approvals inside a run | not built | person steps wait on `DurableDeferred` (`engine/workflow-wait.ts`) |
-| Session, context assembly, compaction, steering, cancel, sub-agents, cost, evals | not built | still not built |
-
 ## 4. Built from `effect/ai`, not by hand
 
 Each hand-built part moves onto the vendored module; the Effect audit thread checks each case.
@@ -91,18 +80,9 @@ What stays ours: the session and reasoning-loop node kinds and their statecharts
 
 The 12-07 model `headless-harness/model/Session.tla` was rerun on 2026-12-14 with TLC 2.19: `Session.cfg` passes; `SessionLose.cfg` breaks `NoSteeringLost` (compaction folds an unread steering message); `SessionNoDrain.cfg` breaks `EveryToolOutcomeKnown` (a cancel ends while a write is at the router). Both fixes stand: compaction keeps unread steering pinned, and a cancel drains the router's answer before it ends. The runtime view in the 12-07 design (a hosted competitor review step) is unchanged.
 
-## 6. The web app is object-first, not a prompt box (Torian, 2026-12-14 04:35Z)
+## 6. The web app
 
-Stage 1's web app is a new app inside the Naive monorepo (decided 12-14 04:32Z), Next.js and shadcn on the router and AG-UI, with Effect's `Atom` for state underneath (decided 03:30Z, [D5](../D5-other-effect-modules/README.md)).
-
-A blank prompt box puts the burden on the person to know what to ask and hides what the system can do (Nielsen, aided prompt understanding; Nielsen Norman Group, prompt suggestions). The web app shows objects instead, which the graph machine already defines:
-
-- Each node (a relationship, a meeting, a goal, a document rung, a decision) is an object on screen with its state.
-- Its actions are the events of its kind's table, shown only when a row allows them from the current state, and only to whoever may fire them (a person's act is a button for a person, never for an agent). So the buttons are generated from the statecharts and cannot promise what the machine refuses.
-- AI is attached to the object it works on ("draft the agenda" on a meeting, "find prospects" on a stakeholder profile), not in a separate chat. A prompt remains for open-ended work, with suggestions drawn from what is due (`naive need-now`) and the object in view.
-- Refinement is direct: a person edits the object (a field, a section, a slot), which is a write through the router, instead of re-prompting.
-
-The premise is a proposed bet: `bets/object-oriented-ux.json`. When each stage releases is in the plans (outside the design).
+The web app is [D10](../D10-the-web-app/README.md). It is one of our harness's clients and reaches the box through the same door.
 
 ## 7. Runtime view: a founder in the web app asks for the quarterly investor pack (stage 1)
 
@@ -151,6 +131,8 @@ sequenceDiagram
 ```
 
 ## Folded out of this view
+- 2026-12-15 review: part 3 "Built since 12-07" moved to the [assessments](../outside-the-design/assessments.md), because it is a dated measurement, not design.
+- 2026-12-15 review: part 6 (the object-first web app) moved to [D10](../D10-the-web-app/README.md) part 1 word for word, because D10 is the web app's view and the two copies would drift.
 - The diagrams split the router and graph machine (the Naive platform) from the venture's records and timeline (B1, confirmed 04:18Z).
 - 6.1 (the object-first web app) is a design decision, so it comes back from the plans file word for word, with the 12-14 04:32Z (new app in the monorepo) and 03:30Z (Next.js and shadcn, Atom underneath) decisions. The release stages stay in the plans.
 - "Built since 12-07" kept as implementation evidence (measured 12-14).
