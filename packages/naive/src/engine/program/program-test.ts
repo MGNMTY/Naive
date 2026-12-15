@@ -2,12 +2,14 @@
 // holes a program has, and the owned-field merge, each broken on a copy where it is a rule.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { e1_1_1 } from "../../functions/strategy/pcf/p1-1-1.ts";
-import { e1_1 } from "../../functions/strategy/pcf/p1-1.ts";
 import {
   activity, activityState, allOf, both, every, has, holesOf, judged, mergeOwned, met, performerOf, process, stepsOf, task, taskId, typesOf,
   unchecked, unwritten, type Facts, type Rec,
 } from "./program.ts";
+
+// The elements as the engine reads them (the engine imports nothing from the functions unit).
+const e1_1_1 = { id: "1.1.1", level: 3, apqc: { name: "Assess the external environment" } };
+const e1_1 = { id: "1.1", level: 2, apqc: { name: "Define the business concept and long-term vision" } };
 
 const facts = (records: Record<string, Rec[]>, metIds: string[] = [], verdicts: Record<string, Record<string, string>> = {}): Facts => ({
   today: "2026-12-15",

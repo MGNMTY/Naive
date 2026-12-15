@@ -29,7 +29,6 @@
 // section 7), so the runner fails them with the reason; the judge's verdict is kept in the run's journal and not
 // written as a record, because no verdict record type exists.
 
-import type { Element } from "../../functions/metamodel/element.ts";
 import type { CodeBody, Test } from "../workflow-module.ts";
 import type { CodeStep } from "../element-code/types.ts";
 import { Refused } from "../../core/effect/errors.ts";
@@ -293,10 +292,15 @@ export type ProgramTrigger =
   | { readonly kind: "record-state"; readonly type: string; readonly state: string };
 /** One input of a process: a missing required input keeps its activities shut, a missing optional one lowers the grade. */
 export type ProgramInput = { readonly type: string; readonly required: boolean };
-export type Program = ProgramDef & { readonly element: Element; readonly id: string };
+/**
+ * The element a program performs, as the engine reads it. The metamodel's element (functions/metamodel/element.ts) has
+ * these fields and more; the engine names only these, so it imports nothing from the functions unit.
+ */
+export type ProgramElement = { readonly id: string; readonly level: number; readonly apqc: { readonly name: string } | null };
+export type Program = ProgramDef & { readonly element: ProgramElement; readonly id: string };
 
 /** A level 3 process's program. Only a level 3 element has one (B15 rule 1). */
-export const process = (element: Element, def: ProgramDef): Program => {
+export const process = (element: ProgramElement, def: ProgramDef): Program => {
   if (element.level !== 3) throw new Refused({ rule: "program-definition", message: `${element.id} is level ${element.level}; only a level 3 process has a program` });
   return { ...def, element, id: element.id };
 };

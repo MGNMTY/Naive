@@ -11,9 +11,11 @@ import { Effect, ManagedRuntime } from "effect";
 import { MemoryFs, VentureFs } from "../../core/effect/fs.ts";
 import { ModelFake } from "../../core/effect/model.ts";
 import { useRouter, type RouterArgs } from "../../core/effect/router-port.ts";
-import { e1_1_1 } from "../../functions/strategy/pcf/p1-1-1.ts";
 import { activity, every, has, judged, met, process, task } from "./program.ts";
 import { programLayer, runProgram, type RunTrace } from "./run.ts";
+
+// The elements as the engine reads them (the engine imports nothing from the functions unit).
+const e1_1_1 = { id: "1.1.1", level: 3, apqc: { name: "Assess the external environment" } };
 
 const DIR = `${tmpdir()}/naive-program-test`;
 const problem = JSON.stringify({ id: "problem", statement: "Parents stop training" });
