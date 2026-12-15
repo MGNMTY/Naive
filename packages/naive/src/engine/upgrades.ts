@@ -25,7 +25,6 @@ import { agentFromEnv, record } from "../core/provenance.ts";
 import { routes, glob, type RecordRoute } from "../records/routes/routes.ts";
 import { CONFIG, pins, readConfig, writeConfig } from "./naive-config.ts";
 import { packages as packageFit } from "./packages.ts";
-import { seedPrograms } from "./research-programs.ts";
 import { isVentureDir, logicalFiles, ventureFile } from "../core/venture-paths.ts";
 import { git as runGit, isHosted, refusedBy } from "../core/runtime.ts";
 import { schemaNameOf } from "../records/index.ts";
@@ -215,10 +214,6 @@ export async function upgrade(dir: string, { reg = registry(), dry = false, git 
       for (const [from, to] of ctx.moved) record(dir, ({ entity: to, activity: "move", agent, derived_from: [from], note: `moved from ${from} (${m.decision ?? m.id})` }) as Parameters<typeof record>[1]);
       for (const w of ctx.writes.filter((x) => x.log)) record(dir, ({ entity: w.path, activity: w.activity, agent, derived_from: w.derived_from, note: `${m.id}: ${w.note ?? "rewritten"}`, decision: m.decision ?? undefined }) as Parameters<typeof record>[1]);
     }
-    // Research programs (autoresearch design): each listed function's starter, copied only where programs/<function>.md
-    // is missing, so a founder's program is never touched (packages/naive/src/engine/research-programs.ts).
-    const programs = seedPrograms(dir, { dry });
-    if (!dry) for (const x of programs) record(dir, ({ entity: x.path, activity: "write", agent, derived_from: [x.template], note: `starter research program for ${x.function}, copied because it was missing; the venture's copy is the founder's from now on` }) as Parameters<typeof record>[1]);
     // One Effect, shared (EE-161): the venture's effect pin moves with the framework on every upgrade, not only the
     // one that crosses 0.4.0 (packages/naive/src/platform/effect-pin.ts).
     // alignPin writes package.json through the shared record writer, which logs it as this agent.
@@ -237,7 +232,7 @@ export async function upgrade(dir: string, { reg = registry(), dry = false, git 
     cfg.packages = Object.fromEntries(Object.entries(now_).sort(([a], [b]) => a.localeCompare(b)));
     if (JSON.stringify(cfg) !== before) configChanged = true;
     const built = { version: p.to, from: p.from, at, venture: p.venture, channel: cfg.naive.channel, migrations: ran,
-      packages: p.packages.filter((x) => !x.missing).map((x) => ({ name: x.name, from: x.from, to: x.to })), guides: p.steps.map((s) => s.guide).filter((g): g is string => Boolean(g)), escalated: [...ran.flatMap((r) => r.escalated), ...escalated], programs, ...(effect ? { effect } : {}) };
+      packages: p.packages.filter((x) => !x.missing).map((x) => ({ name: x.name, from: x.from, to: x.to })), guides: p.steps.map((s) => s.guide).filter((g): g is string => Boolean(g)), escalated: [...ran.flatMap((r) => r.escalated), ...escalated], ...(effect ? { effect } : {}) };
     const release: typeof built & { adapters?: unknown } = built;
     if (!dry && (p.pending || configChanged)) {
       if (configChanged) writeConfig(dir, cfg, { agent, note: `pinned Naive ${p.to} and ${Object.keys(cfg.packages).length} packages (U-1)` });
@@ -246,7 +241,7 @@ export async function upgrade(dir: string, { reg = registry(), dry = false, git 
       // Adapters installed in the venture (Z-4) are refreshed, so their copies of package skills follow the upgrade.
       release.adapters = await refreshAdapters(dir);
     }
-    return { ...p, dry, release, changed: !dry && (p.pending || configChanged || programs.length > 0 || !!effect) };
+    return { ...p, dry, release, changed: !dry && (p.pending || configChanged || !!effect) };
   } finally {
     if (held === undefined) delete process.env.NAIVE_TRIGGERS_ACTIVE; else process.env.NAIVE_TRIGGERS_ACTIVE = held;
   }

@@ -9,11 +9,6 @@
       "name": "Quarterly risk review",
       "ref": "packages/naive/src/functions/risk-and-compliance/workflows/quarterly-risk-review.json",
       "note": "The register is re-scored and ranked by expected loss each quarter, and the top risks get treatments proposed with their cost."
-    },
-    {
-      "name": "Risk register after ISO 31000",
-      "ref": "packages/naive/src/functions/risk-and-compliance/skills/risk-register/SKILL.md",
-      "note": "Likelihood and impact are written as 90% ranges, never as a heat map score."
     }
   ],
   "service_offered": "A ranked list of the risks above the founder's tolerance, which the finance lead uses to choose what to treat this quarter.",
@@ -22,12 +17,6 @@
       "framework": "onet",
       "code": "13-2054.00",
       "name": "Financial Risk Specialists"
-    }
-  ],
-  "skills": [
-    {
-      "id": "manage-enterprise-risk",
-      "fact": "The SKILL.md names process_group 11.1, which is the membership. This record holds that the skill covers the whole group and not one process, and that agent.md names it as the one skill for 11.1."
     }
   ],
   "controls": [

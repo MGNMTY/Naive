@@ -148,7 +148,6 @@
     "schema:ontology-catalog.schema.json##scope.status": "not-built: a record status any write may set to any value; it needs a transitions block and a generated kind (audit rank 11)",
     "schema:ontology-metamodel.schema.json##noun.status": "not-built: a record status any write may set to any value; it needs a transitions block and a generated kind (audit rank 11)",
     "schema:opportunity.schema.json#pipeline_stage": "not-built: an opportunity's place in the sales pipeline is a lifecycle the weekly pipeline review moves; it becomes an opportunity kind (open, qualified, proposal, won, lost) when the sales function's kinds are built.",
-    "schema:playbook.schema.json#phase": "reference: names a phase of the business, so it becomes an edge to the business node",
     "schema:postmortem.schema.json#actions[].status": "not-built: a record status any write may set to any value; it needs a transitions block and a generated kind (audit rank 11)",
     "schema:postmortem.schema.json#status": "not-built: a record status any write may set to any value; it needs a transitions block and a generated kind (audit rank 11)",
     "schema:pre-registration.schema.json#results[].verdict": "payload: what a person's act on another node carries, not a state of its own",

@@ -8,13 +8,13 @@
 //                                          the same list the router enforces)
 //   PACKAGE_FUNCTION (core/venture-paths)  the record packages the function owns, which the researcher reads
 //   PLANS (engine/access)                  the team-plan files, so no derived reach ever includes the team plan
-//   functions/<fn>/                        the function's module: agent.md (its instructions), function.json (purpose and
-//                                          intake), workflows/*.json, decisions.json, and every skills/ folder under it
+//   functions/<fn>/                        the function's module: function.json (purpose and intake), workflows/*.json,
+//                                          decisions.json, and every skills/ folder under it
 //   roles/<fn>-agent/role.json             the role itself (EE-229): a function agent
 //                                          is a role of the library, so the element graph's role node covers it. The
-//                                          spec takes the role's id from it and nothing else, so the brief is the same
-//                                          as it was before the role records existed; the role's verifier, tier,
-//                                          grantable classes, PCF links and artifacts are the library's to read
+//                                          spec takes the role's id and its skill (the role's SKILL.md, the agent's
+//                                          instructions) from it; the role's verifier, tier, grantable classes, PCF
+//                                          links and artifacts are the library's to read
 //
 // A function id with no role in the library is an error, not a derived agent: loadRoles() and departments.json must
 // agree about the 13, so neither can quietly grow a function agent the other denies.
@@ -32,8 +32,7 @@
 // Each function also has a researcher (the autoresearch records, see ../recipes/README.md), derived the same way:
 //
 //   data-model.json (writer projection)    the projected route patterns, so the recipes a researcher could improve
-//   functions/<fn>/templates/              the starter research program: the patterns its Patterns section lists
-//     research-program.md
+//   RESEARCHES below                       the patterns a function researches in a package that names no function
 //   interfaces/skills/research/            Naive's one generic research skill, mounted read-only for every researcher
 //
 //   const r = functionResearcher("strategy");    // throws on an id departments.json does not list
@@ -85,7 +84,7 @@ export interface FunctionAgentSpec {
   /** The function's module folder in the installed Naive, mounted read-only at /function/ in the agent's files. */
   readonly module: string,
   readonly skills: readonly Skill[],
-  /** The function module's own files, read by any harness: agent.md, function.json's purpose and intake, workflow ids. */
+  /** The agent's instructions, the role's SKILL.md (role.json skill), and the module's own files, read by any harness: function.json's purpose and intake, workflow ids. */
   readonly instructions: string | null,
   readonly purpose: string | null,
   readonly intake: string | null,
@@ -174,7 +173,7 @@ export function functionAgent(id: string): FunctionAgentSpec {
     function: id as FunctionId, label: dept.label, role: role.id,
     charter: { apqc: `${dept.apqc.id} ${dept.apqc.name}`, governance: dept.governance, operations: dept.operations },
     packages, module, skills, writes,
-    instructions: file("agent.md"), purpose: manifest.purpose ?? null, intake: manifest.intake ?? null, workflows, decisions: file("decisions.json"),
+    instructions: role.skill ? naivePath(role.skill) : null, purpose: manifest.purpose ?? null, intake: manifest.intake ?? null, workflows, decisions: file("decisions.json"),
   };
   const spec = fields as FunctionAgentSpec;
   cache.set(id, spec);
@@ -253,8 +252,8 @@ export interface FunctionResearcherSpec {
   readonly charter: Charter,
   /**
    * The projected route patterns the researcher may work: those whose record file sits in a package the function owns
-   * (PACKAGE_FUNCTION), and those the function's starter program lists under Patterns (competitors/[id]/signals for
-   * strategy: the competitors package names no function, and its starter program says strategy researches it).
+   * (PACKAGE_FUNCTION), and those RESEARCHES gives it (competitors/[id]/signals for strategy: the competitors package
+   * names no function, and market research is strategy's work).
    */
   readonly patterns: readonly string[],
   /** recipes/<pattern> for each pattern: the only route a researcher writes. */
@@ -270,7 +269,7 @@ const PATTERN = /^[a-z0-9][a-z0-9-]*(\/([a-z0-9][a-z0-9-]*|\[id\]))*$/;
 
 /**
  * The patterns a research program lists: each `### <pattern>` heading in its `## Patterns` section, in order. Pure.
- * Used on Naive's starter programs here and on a venture's own program when a run starts.
+ * Used on a venture's own program when a run starts.
  */
 export function programPatterns(text: string): string[] {
   const out: string[] = [];
@@ -315,11 +314,14 @@ export function projectedPatterns(): { pattern: string, package: string }[] {
   return [...out].map(([pattern, pkg]) => ({ pattern, package: pkg })).sort((a, b) => a.pattern.localeCompare(b.pattern));
 }
 
+/** The patterns a function researches in a package that names no function (PACKAGE_FUNCTION), by function id. */
+const RESEARCHES: Readonly<Record<string, readonly string[]>> = { strategy: ["competitors/[id]/signals"] };
+
 const researchers = new Map<string, FunctionResearcherSpec>();
 
 /**
  * The researcher for one function id. Throws an Error naming the valid ids when departments.json does not list id,
- * and an Error naming the pattern when a starter program lists one the data model does not project. Derived once
+ * and an Error naming the pattern when RESEARCHES lists one the data model does not project. Derived once
  * per process, like functionAgent.
  */
 export function functionResearcher(id: string): FunctionResearcherSpec {
@@ -328,9 +330,8 @@ export function functionResearcher(id: string): FunctionResearcherSpec {
   const agent = functionAgent(id);
   const projected = projectedPatterns();
   const owned = projected.filter((p) => agent.packages.includes(p.package)).map((p) => p.pattern);
-  const starter = naivePath(`${MODULES}/${id}/templates/research-program.md`);
-  const listed = existsSync(starter) ? programPatterns(readFileSync(starter, "utf8")) : [];
-  for (const p of listed) if (!projected.some((x) => x.pattern === p)) throw new Error(`${starter} lists ${p}, which no record type in the data model projects`);
+  const listed = RESEARCHES[id] ?? [];
+  for (const p of listed) if (!projected.some((x) => x.pattern === p)) throw new Error(`RESEARCHES gives ${id} ${p}, which no record type in the data model projects`);
   const patterns = [...new Set([...owned, ...listed])].sort();
   const writes = patterns.map((p) => `recipes/${p}`);
   if (reachesTeamPlan(writes)) throw new Error(`${id}'s researcher write routes reach the team plan: ${writes.join(", ")}`);

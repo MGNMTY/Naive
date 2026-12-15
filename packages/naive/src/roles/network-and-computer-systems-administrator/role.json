@@ -9,7 +9,7 @@
   "default_tier": "workhorse",
   "lint_suites": [],
   "verified_by": "product-lead",
-  "skill": "packages/naive/src/functions/it/skills/create-and-manage-support-services-solutions/SKILL.md",
+  "skill": "packages/naive/src/roles/network-and-computer-systems-administrator/SKILL.md",
   "pcf": [
     {
       "id": "8.7",

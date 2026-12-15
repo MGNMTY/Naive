@@ -6,11 +6,6 @@
   "outcome": "Each recurring piece of work has a process record with one owner and measures read from its handoffs, and each failure has a blameless postmortem with owned actions.",
   "practices": [
     {
-      "name": "Working procedure",
-      "ref": "packages/naive/src/functions/capabilities/skills/working-procedure/SKILL.md",
-      "note": "Work done three or more times becomes a process record with an owner, a SIPOC, control points and three health measures."
-    },
-    {
       "name": "Blameless postmortem",
       "ref": "packages/naive/src/functions/capabilities/workflows/postmortem.json",
       "note": "A failed handoff starts a postmortem that names no person as a cause and gives every action one owner and a due date."
@@ -22,48 +17,6 @@
       "framework": "onet",
       "code": "13-1111.00",
       "name": "Management Analysts"
-    }
-  ],
-  "skills": [
-    {
-      "id": "manage-business-processes",
-      "fact": "Category 13.0 has no SKILL.md of its own. This skill is how process group 13.1 is done inside it, and no SKILL.md names the category."
-    },
-    {
-      "id": "manage-portfolio-program-and-project",
-      "fact": "Category 13.0 has no SKILL.md of its own. This skill is how process group 13.2 is done inside it, and no SKILL.md names the category."
-    },
-    {
-      "id": "manage-enterprise-quality",
-      "fact": "Category 13.0 has no SKILL.md of its own. This skill is how process group 13.3 is done inside it, and no SKILL.md names the category."
-    },
-    {
-      "id": "manage-change",
-      "fact": "Category 13.0 has no SKILL.md of its own. This skill is how process group 13.4 is done inside it, and no SKILL.md names the category."
-    },
-    {
-      "id": "develop-and-manage-enterprise-wide-knowledge",
-      "fact": "Category 13.0 has no SKILL.md of its own. This skill is how process group 13.5 is done inside it, and no SKILL.md names the category."
-    },
-    {
-      "id": "manage-content",
-      "fact": "Category 13.0 has no SKILL.md of its own. This skill is how process group 13.6 is done inside it, and no SKILL.md names the category."
-    },
-    {
-      "id": "measure-and-benchmark",
-      "fact": "Category 13.0 has no SKILL.md of its own. This skill is how process group 13.7 is done inside it, and no SKILL.md names the category."
-    },
-    {
-      "id": "develop-manage-and-deliver-analytics",
-      "fact": "Category 13.0 has no SKILL.md of its own. This skill is how process group 13.8 is done inside it, and no SKILL.md names the category."
-    },
-    {
-      "id": "manage-environmental-health-and-safety-ehs",
-      "fact": "Category 13.0 has no SKILL.md of its own. This skill is how process group 13.9 is done inside it, and no SKILL.md names the category."
-    },
-    {
-      "id": "manage-sustainability",
-      "fact": "Category 13.0 has no SKILL.md of its own. This skill is how process group 13.10 is done inside it, and no SKILL.md names the category."
     }
   ],
   "controls": [

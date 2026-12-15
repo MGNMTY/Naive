@@ -42,7 +42,7 @@ expect("phase-module: a draft with no gate is refused", !draft({ id: "validation
 // The check, broken on copies.
 const copy = (): string => {
   const dir = mkdtempSync(join(tmpdir(), "check-phases-"));
-  for (const p of ["packages/naive/src/phases", "packages/naive/src/functions", "packages/naive/src/records", "packages/naive/src/engine/need-now.json"]) cpSync(join(repo, p), join(dir, p), { recursive: true });
+  for (const p of ["packages/naive/src/phases", "packages/naive/src/functions", "packages/naive/src/records", "packages/naive/src/engine/need-now.json", "packages/naive/src/engine/playbooks"]) cpSync(join(repo, p), join(dir, p), { recursive: true });
   return dir;
 };
 type Requires = { records?: string[], meetings?: string[], decisions?: string[] };
@@ -82,8 +82,7 @@ const cases: [string, (dir: string) => void, RegExp][] = [
   ["a gate evidence source that is not a record type fails", (dir) => edit(dir, VAL, (j) => { j.gate.evidence[0].source = "retention-chart"; }), /source retention-chart, which is not a record type/],
   ["a gate that asks nothing fails", (dir) => edit(dir, VAL, (j) => { j.gate.asks = []; }), /the gate asks no question/],
   ["a missing need-now prior fails", (dir) => edit(dir, "packages/naive/src/engine/need-now.json", (j) => { delete j.records.product.base.validation; }), /record product has no prior for validation/],
-  ["phases.json holding phases again fails", (dir) => edit(dir, "packages/naive/src/functions/products/frameworks/product-anatomy/phases.json", (j) => { j.phases = []; }), /holds phases; their names, questions and gates belong in the phase modules/],
-  ["a playbook repeating the gate name fails", (dir) => edit(dir, "packages/naive/src/functions/products/frameworks/product-anatomy/playbooks/product-first.json", (j) => { j.phases[2].gate = "Repeatability"; }), /repeats the phase module's gate name "Repeatability"/],
+  ["a playbook repeating the gate name fails", (dir) => edit(dir, "packages/naive/src/engine/playbooks/product-first.json", (j) => { j.phases[2].gate = "Repeatability"; }), /repeats the phase module's gate name "Repeatability"/],
 ];
 for (const [name, breakIt, want] of cases) {
   const dir = copy();

@@ -16,8 +16,8 @@
 //   - an active workflow <function>/<workflow> that is not a file in that function module's workflows/;
 //   - weights that do not cover exactly the 13 functions of departments.json, or do not sum to 1;
 //   - a need-now prior missing for the phase in need-now.json or departments.json (the priors are derived from them);
-//   - a gate defined twice: product-anatomy/phases.json holding phases or gates, or a lifecycle playbook repeating the
-//     phase module's gate name.
+//   - a gate defined twice: a lifecycle playbook (packages/naive/src/engine/playbooks/) repeating the phase module's gate
+//     name.
 // Exit 1 on a finding, 2 when a framework file it reads cannot be read.
 
 import { Effect } from "effect";
@@ -60,11 +60,10 @@ export const checkPhases = Effect.gen(function* () {
   const departments = depts.map((d) => String(d.id));
   const need = yield* framework(join(root, "packages/naive/src/engine/need-now.json"));
   const needRecords = isObject(need) && isObject(need.records) ? Object.entries(need.records) : [];
-  const ANATOMY = join(FUNCTIONS, "products/frameworks/product-anatomy");
-  const anatomy = yield* framework(join(ANATOMY, "phases.json"));
-  const playbookFiles = (yield* fs.list(join(ANATOMY, "playbooks"))).filter((f) => f.endsWith(".json"));
+  const PLAYBOOKS = join(root, "packages/naive/src/engine/playbooks");
+  const playbookFiles = (yield* fs.list(PLAYBOOKS)).filter((f) => f.endsWith(".json"));
   const playbooks: [string, unknown][] = [];
-  for (const f of playbookFiles) playbooks.push([f, yield* framework(join(ANATOMY, "playbooks", f))]);
+  for (const f of playbookFiles) playbooks.push([f, yield* framework(join(PLAYBOOKS, f))]);
 
   const gateNames = new Map<string, string>();
   // A subphase id is one place in the lifecycle, so it is unique across every phase module: which phase each id is in.
@@ -169,14 +168,9 @@ export const checkPhases = Effect.gen(function* () {
   }
 
   // One source of truth for the gates.
-  const anatomyFile = "packages/naive/src/functions/products/frameworks/product-anatomy/phases.json";
-  if (isObject(anatomy)) {
-    if ("phases" in anatomy) fail("all", anatomyFile, "holds phases; their names, questions and gates belong in the phase modules");
-    for (const k of Object.keys(isObject(anatomy.weights) ? anatomy.weights : {})) if (!phaseEnum.includes(k)) fail("all", anatomyFile, `weights for ${k}, which is not a phase`);
-  }
   for (const [f, pb] of playbooks) {
     for (const ph of list(isObject(pb) ? pb.phases : []).filter(isObject)) {
-      if (typeof ph.gate === "string" && ph.gate === gateNames.get(String(ph.phase))) fail(String(ph.phase), `packages/naive/src/functions/products/frameworks/product-anatomy/playbooks/${f}`, `repeats the phase module's gate name "${ph.gate}"; leave gate out unless the playbook renames it`);
+      if (typeof ph.gate === "string" && ph.gate === gateNames.get(String(ph.phase))) fail(String(ph.phase), `packages/naive/src/engine/playbooks/${f}`, `repeats the phase module's gate name "${ph.gate}"; leave gate out unless the playbook renames it`);
     }
   }
   return { phases: phaseEnum.length, findings };

@@ -24,12 +24,6 @@
       "name": "Statisticians"
     }
   ],
-  "skills": [
-    {
-      "id": "measure-and-benchmark",
-      "fact": "The SKILL.md names process_group 13.7, which is the membership. This record holds that the skill covers the whole group and not one process, and that agent.md names it as the one skill for 13.7."
-    }
-  ],
   "controls": [
     {
       "id": "router",

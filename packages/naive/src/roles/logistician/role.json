@@ -9,7 +9,7 @@
   "default_tier": "workhorse",
   "lint_suites": [],
   "verified_by": "product-lead",
-  "skill": "packages/naive/src/functions/supply-chain/skills/manage-logistics-and-warehousing/SKILL.md",
+  "skill": "packages/naive/src/roles/logistician/SKILL.md",
   "pcf": [
     {
       "id": "4.4",

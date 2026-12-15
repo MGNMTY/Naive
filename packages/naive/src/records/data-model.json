@@ -28,19 +28,6 @@
       ]
     },
     {
-      "id": "calendar",
-      "layer": "system",
-      "function": null,
-      "level": "workspace",
-      "data": "master",
-      "schema": "packages/naive/src/records/calendar.schema.json",
-      "paths": [
-        "instance/calendar/calendars/*.json",
-        "packages/naive/src/records/examples/workspace/calendar/calendars/*.json"
-      ],
-      "note": "A workspace calendar: owner, members, visibility. Created with the workspace (default.json, named Venture); packages/naive/src/engine/calendar.ts (Torian, 2026-10-30)"
-    },
-    {
       "id": "workspace-founder",
       "layer": "system",
       "function": null,
@@ -134,26 +121,6 @@
         "packages/naive/src/records/examples/workspace/founders/*/_private/**/*.json"
       ],
       "note": "The founder's real name, contact, puzzle and secrets, private: true, so they never reach a model or a release"
-    },
-    {
-      "id": "calendar-event",
-      "layer": "system",
-      "function": null,
-      "level": "workspace",
-      "data": "transactional",
-      "schema": "packages/naive/src/records/calendar-event.schema.json",
-      "paths": [
-        "instance/calendar/events/*.json",
-        "packages/naive/src/records/examples/workspace/calendar/events/*.json"
-      ],
-      "refs": [
-        {
-          "field": "calendar",
-          "to": "calendar",
-          "checked_by": "packages/naive/src/engine/workspace-init-test.ts"
-        }
-      ],
-      "note": "One JSCalendar-shaped event (RFC 8984) per file. Derived events (decisions with a due time, releases) are a view in packages/naive/src/engine/calendar.ts, never stored; naive calendar export writes .ics"
     },
     {
       "id": "venture",
@@ -872,7 +839,7 @@
         "instance/**/purpose/ideas/map.mdx",
         "packages/naive/src/records/examples/**/purpose/ideas/map.mdx"
       ],
-      "note": "The idea dump mapped onto Naive's conventions: one <Idea> per idea, its text unchanged, tagged with departments, records and whether it exists (packages/naive/src/functions/strategy/frameworks/idea-map); drawn as a mind map (EE-059)"
+      "note": "The idea dump mapped onto Naive's conventions: one <Idea> per idea, its text unchanged, tagged with departments, records and whether it exists (EE-059)"
     },
     {
       "id": "idea-graph",
@@ -1171,18 +1138,6 @@
       "note": "Validation sub-score: per MAD tier evidence; grades as the weakest tier (EE-026)"
     },
     {
-      "id": "validation-weights",
-      "layer": "purpose",
-      "function": "strategy",
-      "level": "method",
-      "schema": null,
-      "form": "json",
-      "paths": [
-        "packages/naive/src/functions/strategy/kits/validation/weights.json"
-      ],
-      "note": "Validation score weights and floors by go-to-market path and venture kind (EE-026), version 0.x"
-    },
-    {
       "id": "anatomy-framework",
       "layer": "purpose",
       "function": "products",
@@ -1190,43 +1145,9 @@
       "schema": null,
       "form": "json",
       "paths": [
-        "packages/naive/src/functions/products/frameworks/product-anatomy/phases.json"
+        "packages/naive/src/engine/product-anatomy.json"
       ],
-      "note": "Product Anatomy's Succession Matrix weights per phase; its questions are a question file (product-anatomy.questions.json, record type question-file, EE-253), and the phases and gates themselves are the phase modules. Self-describing, checked by its runner's tests"
-    },
-    {
-      "id": "playbook",
-      "layer": "purpose",
-      "function": "strategy",
-      "level": "method",
-      "schema": "packages/naive/src/records/playbook.schema.json",
-      "paths": [
-        "packages/naive/src/functions/strategy/playbooks/*.json"
-      ],
-      "note": "A step-by-step guide a venture function runs in conversation with the founder; run by packages/naive/src/interfaces/skills/run-playbook (a template is one record's empty shape; a playbook is the order of the work)"
-    },
-    {
-      "id": "profile-attributes",
-      "layer": "purpose",
-      "function": "strategy",
-      "level": "method",
-      "schema": "packages/naive/src/records/profile-attributes.schema.json",
-      "paths": [
-        "packages/naive/src/functions/strategy/frameworks/founder-profile/attributes.json"
-      ],
-      "note": "The library of founder-profile attributes (puzzles, passions, telos, ambitions, strengths, weaknesses ...) with their types, and the templates a profile starts from"
-    },
-    {
-      "id": "idea-map-conventions",
-      "layer": "purpose",
-      "function": "strategy",
-      "level": "method",
-      "schema": null,
-      "form": "json",
-      "paths": [
-        "packages/naive/src/functions/strategy/frameworks/idea-map/conventions.json"
-      ],
-      "note": "The tags an idea map may use: departments, records, pillars and the exists judgment, with the threshold (EE-059); checked by the idea-map runner"
+      "note": "Product Anatomy's Succession Matrix weights per phase, whose columns are a product target's slots (packages/naive/src/engine/target.ts); the phases and gates themselves are the phase modules"
     },
     {
       "id": "anatomy-answers",
@@ -1240,16 +1161,7 @@
         "instance/**/product/anatomy/answers*.json",
         "instance/**/product/anatomy.answers*.json",
         "instance/**/purpose/anatomy.answers*.json",
-        "packages/naive/src/records/examples/**/product/anatomy/answers*.json",
-        "packages/naive/src/functions/products/frameworks/product-anatomy/examples/*.json",
-        "packages/naive/src/functions/products/frameworks/product-anatomy/examples/*/*.json"
-      ],
-      "refs": [
-        {
-          "field": "(keys)",
-          "to": "product",
-          "checked_by": "packages/naive/src/functions/products/frameworks/product-anatomy/anatomy.ts"
-        }
+        "packages/naive/src/records/examples/**/product/anatomy/answers*.json"
       ],
       "note": "Scores per product per question; the matrix is rendered from them"
     },
@@ -1265,7 +1177,7 @@
         "instance/**/product/anatomy/*.json",
         "instance/**/purpose/anatomy/*.json"
       ],
-      "note": "Product Anatomy input for one product with parts (venture, core, products, flows), such as Naive or Mentura; read by packages/naive/src/functions/products/frameworks/product-anatomy/anatomy.ts"
+      "note": "Product Anatomy input for one product with parts (venture, core, products, flows), such as Naive or Mentura"
     },
     {
       "id": "decision",
@@ -1414,35 +1326,6 @@
         }
       ],
       "note": "Default freshness profiles by record type (Revalidating V-2): stale, revalidate and expire after Next.js cacheLife, plus per_phase and live; a venture overrides them under freshness in naive.config.json"
-    },
-    {
-      "id": "sdlc-catalog",
-      "layer": "knowledge",
-      "function": "products",
-      "level": "method",
-      "schema": "packages/naive/src/records/sdlc-catalog.schema.json",
-      "form": "json",
-      "paths": [
-        "packages/naive/src/functions/products/sdlc/catalog.json"
-      ],
-      "refs": [
-        {
-          "field": "groups[].processes[].activities[].tasks[].decision_classes",
-          "to": "decision-rights",
-          "checked_by": "packages/naive/src/checks/check-sdlc-catalog.ts"
-        },
-        {
-          "field": "groups[].processes[].owner_role",
-          "to": "role",
-          "checked_by": "packages/naive/src/checks/check-sdlc-catalog.ts"
-        },
-        {
-          "field": "groups[].processes[].function",
-          "to": "department-catalog",
-          "checked_by": "packages/naive/src/checks/check-sdlc-catalog.ts"
-        }
-      ],
-      "note": "What software work exists, after ISO/IEC/IEEE 12207 (R-26): processes, activities and tasks with the decisions each task needs, the phase it is first needed in, its owning role and the venture function it belongs to. No execution detail: MAD routes how, the agent router picks who. MAD's method-request names a task as <mad_module>/<activity>/<task>."
     },
     {
       "id": "freshness-log",
@@ -1678,35 +1561,6 @@
       "note": "The tools a business needs: each function's APQC level 2 process groups, and each tool's function, process groups and the record types it reads, writes or proposes. A tool with no function is universal. Consoles build their navigation from it (venture console spec, phase 3)"
     },
     {
-      "id": "document-elements",
-      "layer": "interface",
-      "function": null,
-      "level": "method",
-      "schema": "packages/naive/src/records/document-elements.schema.json",
-      "generator": "packages/naive/src/engine/generators/document-elements.ts",
-      "paths": [
-        "packages/naive/src/functions/*/elements.json"
-      ],
-      "refs": [
-        {
-          "field": "function",
-          "to": "department-catalog",
-          "checked_by": "packages/naive/src/checks/check-elements.ts"
-        },
-        {
-          "field": "elements[].home.record",
-          "to": "(record types)",
-          "checked_by": "packages/naive/src/checks/check-elements.ts"
-        },
-        {
-          "field": "documents[].kind",
-          "to": "document-catalog",
-          "checked_by": "packages/naive/src/checks/check-elements.ts"
-        }
-      ],
-      "note": "One function's essential documents and the elements they are made of, each element with exactly one home, a record type and its fields (EE-283). A document is built from its elements' homes; the strategy function's registry is the first"
-    },
-    {
       "id": "anatomy-parts",
       "layer": "interface",
       "function": null,
@@ -1924,10 +1778,9 @@
       "schema": "packages/naive/src/records/reference.schema.json",
       "generator": "packages/naive/src/engine/generators/reference.ts",
       "paths": [
-        "packages/naive/src/records/layers/*/references/references.json",
-        "packages/naive/src/functions/*/kits/*/references/references.json"
+        "packages/naive/src/records/layers/*/references/references.json"
       ],
-      "note": "Each layer keeps the sources behind its defaults; filled by packages/naive/src/functions/capabilities/skills/find-reference; a kit inside a layer keeps its own at <layer>/kits/<kit>/references/references.json"
+      "note": "Each layer keeps the sources behind its defaults"
     },
     {
       "id": "integration",
@@ -2457,13 +2310,6 @@
       "form": "json",
       "paths": [
         "packages/naive/src/functions/capabilities/design-documents.registry.json"
-      ],
-      "refs": [
-        {
-          "field": "documents",
-          "to": "design-document",
-          "checked_by": "packages/naive/src/functions/capabilities/skills/design-coverage/check.ts"
-        }
       ],
       "note": "Self-describing; which design documents a venture needs at which phase"
     },
@@ -3176,25 +3022,6 @@
         }
       ],
       "note": "The map of strategic foundation by the Five Ws and How plus whether (EE-051)"
-    },
-    {
-      "id": "problem-priority",
-      "layer": "purpose",
-      "function": "strategy",
-      "level": "method",
-      "schema": "packages/naive/src/records/problem-priority.schema.json",
-      "generator": "packages/naive/src/engine/generators/problem-priority.ts",
-      "paths": [
-        "packages/naive/src/functions/strategy/problem-priority.json"
-      ],
-      "refs": [
-        {
-          "field": "requires_target.records",
-          "to": "(record types)",
-          "checked_by": "packages/naive/src/checks/check-problems.ts"
-        }
-      ],
-      "note": "How a venture's customer problems are ranked and what holds its problem tree together (EE-219): the weight on each evidence count from the interviews, the statuses that are ranked, the labels primary, secondary and tertiary for the computed order, and the routes that wait for a core problem and a target. Every weight is an unvalidated prior a venture overrides under problems in naive.config.json"
     },
     {
       "id": "lean-canvas",
@@ -4458,7 +4285,7 @@
       "schema": "packages/naive/src/records/lifecycle-playbook.schema.json",
       "form": "json",
       "paths": [
-        "packages/naive/src/functions/products/frameworks/product-anatomy/playbooks/*.json"
+        "packages/naive/src/engine/playbooks/*.json"
       ],
       "refs": [],
       "note": "A lifecycle playbook: an ordering of the venture development lifecycle, with the gate and the evidence that clears each phase. A venture names one in venture.json lifecycle_playbook (default product-first); packages/naive/src/engine/lifecycle.ts reads its gate evidence"
@@ -4705,13 +4532,12 @@
       "level": "venture",
       "data": "master",
       "schema": null,
-      "generator": "packages/naive/src/engine/generators/research-program.ts",
       "form": "prose",
       "writer": "person",
       "paths": [
         "instance/**/programs/*.md"
       ],
-      "note": "A function's research program, programs/<function>.md: the person-edited instructions its researcher (the <function>-researcher role) reads, one section per pattern it works. Prose a person owns, written whole: only a person writes it (writer person), and the router refuses every agent, a researcher included. The starter is packages/naive/src/functions/<function>/templates/research-program.md, copied in once when the venture lists the function in venture.json departments and the file is missing (packages/naive/src/engine/research-programs.ts); the copy is then the founder's"
+      "note": "A function's research program, programs/<function>.md: the person-edited instructions its researcher (the <function>-researcher role) reads, one section per pattern it works. Prose a person owns, written whole: only a person writes it (writer person), and the router refuses every agent, a researcher included. A venture has a program only once a person writes one (packages/naive/src/engine/research-programs.ts)"
     },
     {
       "id": "recipe",
@@ -8106,29 +7932,125 @@
       "kind": "derived",
       "reason": "An artifact's rendered reading copy beside its record, built from the records the artifact names; packages/naive/src/checks/artifact-lint.ts reads it"
     },
-    {"path": "instance/**/operations/handoffs/*.md", "kind": "record", "reason": "A handoff's brief beside its handoff record, read by packages/naive/src/checks/check-execution.ts"},
-    {"path": "instance/**/governance/departments/**/charter.md", "kind": "record", "reason": "A department's charter in prose beside its department record"},
-    {"path": "instance/**/governance/founder-agreement.md", "kind": "record", "reason": "The founder agreement in prose beside governance/founder-agreement.json"},
-    {"path": "instance/**/governance/agreements/*.md", "kind": "record", "reason": "A signed agreement in prose"},
-    {"path": "instance/**/knowledge/research/*.md", "kind": "record", "reason": "A research note the venture's evidence cites"},
-    {"path": "instance/**/.naive/decision-index.json", "kind": "derived", "reason": "The live decision index's cache, rebuilt on each run (packages/naive/src/engine/decision-index.ts)"},
-    {"path": "instance/**/.naive/graph/checkpoints.json", "kind": "derived", "reason": "The venture graph's checkpoint cache (packages/naive/src/platform/graph/checkpoints.ts, EE-300): the fold of a prefix of each node's events, keyed by the prefix's chain head, the kind's table and the clock. Safe to delete: a read with no checkpoint replays from the first line"},
-    {"path": "instance/**/.naive/cache/**/*", "kind": "derived", "reason": "The venture's route cache (packages/naive/src/engine/caching.ts), which prune and clear may drop"},
-    {"path": "instance/**/.naive/types/**/*", "kind": "derived", "reason": "Types written by naive typegen from the route table and the MCP tools"},
-    {"path": "instance/**/.naive/upgrade/**/*", "kind": "derived", "reason": "A staged upgrade's copy of the venture (packages/naive/src/engine/upgrades.ts), discarded or landed"},
-    {"path": "instance/**/.naive/publish/**/*", "kind": "derived", "reason": "Published frameworks built from the venture's folder (packages/naive/src/engine/user-frameworks.ts)"},
-    {"path": "instance/**/.naive/sync.json", "kind": "derived", "reason": "One working copy's own sync state (packages/naive/src/engine/sync.ts): the host, the business, this copy's id, the sync point and the base version of each record. Local to this copy, never sent to a host, and rebuilt by a full pull if it is lost"},
-    {"path": "instance/**/.naive/decision-index-history.jsonl", "kind": "log", "reason": "Rank history of the decision index, one line per re-score"},
-    {"path": "instance/**/.naive/trigger-errors.jsonl", "kind": "log", "reason": "Failed trigger runs, one line each (packages/naive/src/router/orchestration/triggers.ts)"},
-    {"path": "instance/**/.naive/events.jsonl", "kind": "log", "reason": "Instrumentation events when instrumentation is on (packages/naive/src/core/instrumentation.ts)"},
-    {"path": "instance/**/.naive/blobs/**/*", "kind": "record", "reason": "The blob store: the bytes each provenance line names, under their SHA-256 (packages/naive/src/core/blobs.ts). Content-addressed and never changed, so it is committed like a record; an as-of read (packages/naive/src/store/as-of.ts) needs it and cannot rebuild it"},
-    {"path": "instance/**/_eval/**/*", "kind": "record", "reason": "A recipe's frozen eval set, <venture>/_eval/<sha>/eval-set.json, written by naive recipes plan (packages/naive/src/engine/recipes/eval-set.ts): the as-of points, the frozen signal index, each fact's versions and the settled outcomes. It cannot be rebuilt (a library that backfills later must not leak into it), so a host commits it whole; it never changes once frozen, so a base check can only pass. The router never serves it. Its files must not take a path a log record type names"},
-    {"path": "instance/**/.naive/triggers.json", "kind": "record", "reason": "The trigger cursor and every run's state; not rebuildable, so kept whole"},
-    {"path": "instance/**/.naive/beta.json", "kind": "record", "reason": "The plugin beta's unlock state per tester (packages/naive/src/interfaces/beta-gate.ts)"},
-    {"path": "instance/**/.naive/adapters.json", "kind": "record", "reason": "What the harness adapters wrote, so an upgrade never overwrites a file it did not write"},
-    {"path": "instance/**/.naive/stale.json", "kind": "record", "reason": "Summaries marked stale when a source changed (packages/naive/src/engine/stale.ts)"},
-    {"path": "instance/**/.naive/telemetry-sent.json", "kind": "record", "reason": "How far the telemetry log has been sent"},
-    {"path": "instance/**/.naive/telemetry-salt", "kind": "record", "reason": "The per-venture salt that hashes the venture id in telemetry; never sent"},
-    {"path": "instance/**/.naive/.gitignore", "kind": "record", "reason": "Keeps .naive/ out of git"}
+    {
+      "path": "instance/**/operations/handoffs/*.md",
+      "kind": "record",
+      "reason": "A handoff's brief beside its handoff record, read by packages/naive/src/checks/check-execution.ts"
+    },
+    {
+      "path": "instance/**/governance/departments/**/charter.md",
+      "kind": "record",
+      "reason": "A department's charter in prose beside its department record"
+    },
+    {
+      "path": "instance/**/governance/founder-agreement.md",
+      "kind": "record",
+      "reason": "The founder agreement in prose beside governance/founder-agreement.json"
+    },
+    {
+      "path": "instance/**/governance/agreements/*.md",
+      "kind": "record",
+      "reason": "A signed agreement in prose"
+    },
+    {
+      "path": "instance/**/knowledge/research/*.md",
+      "kind": "record",
+      "reason": "A research note the venture's evidence cites"
+    },
+    {
+      "path": "instance/**/.naive/decision-index.json",
+      "kind": "derived",
+      "reason": "The live decision index's cache, rebuilt on each run (packages/naive/src/engine/decision-index.ts)"
+    },
+    {
+      "path": "instance/**/.naive/graph/checkpoints.json",
+      "kind": "derived",
+      "reason": "The venture graph's checkpoint cache (packages/naive/src/platform/graph/checkpoints.ts, EE-300): the fold of a prefix of each node's events, keyed by the prefix's chain head, the kind's table and the clock. Safe to delete: a read with no checkpoint replays from the first line"
+    },
+    {
+      "path": "instance/**/.naive/cache/**/*",
+      "kind": "derived",
+      "reason": "The venture's route cache (packages/naive/src/engine/caching.ts), which prune and clear may drop"
+    },
+    {
+      "path": "instance/**/.naive/types/**/*",
+      "kind": "derived",
+      "reason": "Types written by naive typegen from the route table and the MCP tools"
+    },
+    {
+      "path": "instance/**/.naive/upgrade/**/*",
+      "kind": "derived",
+      "reason": "A staged upgrade's copy of the venture (packages/naive/src/engine/upgrades.ts), discarded or landed"
+    },
+    {
+      "path": "instance/**/.naive/publish/**/*",
+      "kind": "derived",
+      "reason": "Published frameworks built from the venture's folder (packages/naive/src/engine/user-frameworks.ts)"
+    },
+    {
+      "path": "instance/**/.naive/sync.json",
+      "kind": "derived",
+      "reason": "One working copy's own sync state (packages/naive/src/engine/sync.ts): the host, the business, this copy's id, the sync point and the base version of each record. Local to this copy, never sent to a host, and rebuilt by a full pull if it is lost"
+    },
+    {
+      "path": "instance/**/.naive/decision-index-history.jsonl",
+      "kind": "log",
+      "reason": "Rank history of the decision index, one line per re-score"
+    },
+    {
+      "path": "instance/**/.naive/trigger-errors.jsonl",
+      "kind": "log",
+      "reason": "Failed trigger runs, one line each (packages/naive/src/router/orchestration/triggers.ts)"
+    },
+    {
+      "path": "instance/**/.naive/events.jsonl",
+      "kind": "log",
+      "reason": "Instrumentation events when instrumentation is on (packages/naive/src/core/instrumentation.ts)"
+    },
+    {
+      "path": "instance/**/.naive/blobs/**/*",
+      "kind": "record",
+      "reason": "The blob store: the bytes each provenance line names, under their SHA-256 (packages/naive/src/core/blobs.ts). Content-addressed and never changed, so it is committed like a record; an as-of read (packages/naive/src/store/as-of.ts) needs it and cannot rebuild it"
+    },
+    {
+      "path": "instance/**/_eval/**/*",
+      "kind": "record",
+      "reason": "A recipe's frozen eval set, <venture>/_eval/<sha>/eval-set.json, written by naive recipes plan (packages/naive/src/engine/recipes/eval-set.ts): the as-of points, the frozen signal index, each fact's versions and the settled outcomes. It cannot be rebuilt (a library that backfills later must not leak into it), so a host commits it whole; it never changes once frozen, so a base check can only pass. The router never serves it. Its files must not take a path a log record type names"
+    },
+    {
+      "path": "instance/**/.naive/triggers.json",
+      "kind": "record",
+      "reason": "The trigger cursor and every run's state; not rebuildable, so kept whole"
+    },
+    {
+      "path": "instance/**/.naive/beta.json",
+      "kind": "record",
+      "reason": "The plugin beta's unlock state per tester (packages/naive/src/interfaces/beta-gate.ts)"
+    },
+    {
+      "path": "instance/**/.naive/adapters.json",
+      "kind": "record",
+      "reason": "What the harness adapters wrote, so an upgrade never overwrites a file it did not write"
+    },
+    {
+      "path": "instance/**/.naive/stale.json",
+      "kind": "record",
+      "reason": "Summaries marked stale when a source changed (packages/naive/src/engine/stale.ts)"
+    },
+    {
+      "path": "instance/**/.naive/telemetry-sent.json",
+      "kind": "record",
+      "reason": "How far the telemetry log has been sent"
+    },
+    {
+      "path": "instance/**/.naive/telemetry-salt",
+      "kind": "record",
+      "reason": "The per-venture salt that hashes the venture id in telemetry; never sent"
+    },
+    {
+      "path": "instance/**/.naive/.gitignore",
+      "kind": "record",
+      "reason": "Keeps .naive/ out of git"
+    }
   ]
 }

@@ -16,7 +16,7 @@ export default workflow({
   measures: ["learning", "impact"],
   trigger: { kind: "request" },
   requires: { records: ["foundation/pre-registration"], meetings: ["strategy/intake"] },
-  reads: ["foundation/goals", "foundation/problem", "foundation/icp", "purpose/money/summary", "purpose/validation/problems/rank", "purpose/validation/score", "validation/interviews", "validation/pricing", "validation/product-market-fit", "finance/budget", "decisions/*"],
+  reads: ["foundation/goals", "foundation/problem", "foundation/icp", "purpose/money/summary", "purpose/validation/problems/rank", "validation/interviews", "validation/pricing", "validation/product-market-fit", "finance/budget", "decisions/*"],
   steps: [
     generate("determine-business-value-for-each-priority", { do: "For each priority write what the venture gains if it is reached, in the measure's own unit and in money where the records allow it, name every assumption the figure rests on and what would show it wrong, and write it into the goal's value and why rather than keeping it in prose.", skill: "develop-and-measure-strategic-initiatives", activity: "1.3.2.1", writes: ["foundation/goals/[id]"] }),
     generate("determine-customer-value-for-each-priority", { do: "For each priority write what the customer gains, taken from the interview records and the ranked problem forms, quoting the words customers used, and mark as a guess any priority no customer has spoken about.", skill: "develop-and-measure-strategic-initiatives", activity: "1.3.2.2", writes: ["foundation/goals/[id]"] }),

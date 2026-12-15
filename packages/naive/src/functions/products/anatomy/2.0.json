@@ -6,14 +6,9 @@
   "outcome": "Every product the venture offers has a product card whose value, usability, feasibility and viability lines each cite a record or say no evidence, and every open bug names a capability.",
   "practices": [
     {
-      "name": "Product Anatomy Matrix",
-      "ref": "packages/naive/src/functions/products/frameworks/product-anatomy/README.md",
-      "note": "Fix the core product first and judge every other product against it. The framework writes the inputs and answers, and the products agent only reads them."
-    },
-    {
-      "name": "Four risks review",
-      "ref": "packages/naive/src/functions/products/skills/four-risks-review/SKILL.md",
-      "note": "Cagan's four product risks. A build with any risk at no evidence is a discovery task, not a build."
+      "name": "Product Anatomy phases",
+      "ref": "packages/naive/src/engine/product-anatomy.json",
+      "note": "Fix the core product first and judge every other product against it. The phase columns the product target reads (engine/target.ts)."
     }
   ],
   "service_offered": "Product cards, capabilities and version scopes that marketing, sales and supply chain read before they sell, price or source a product.",
@@ -27,20 +22,6 @@
       "framework": "onet",
       "code": "15-1299.08",
       "name": "Computer Systems Engineers/Architects"
-    }
-  ],
-  "skills": [
-    {
-      "id": "govern-and-manage-product-service-development",
-      "fact": "Category 2.0 has no SKILL.md of its own. This skill is how process group 2.1 is done inside it, and no SKILL.md names the category."
-    },
-    {
-      "id": "generate-and-define-new-product-service-ideas",
-      "fact": "Category 2.0 has no SKILL.md of its own. This skill is how process group 2.2 is done inside it, and no SKILL.md names the category."
-    },
-    {
-      "id": "develop-products-and-services",
-      "fact": "Category 2.0 has no SKILL.md of its own. This skill is how process group 2.3 is done inside it, and no SKILL.md names the category."
     }
   ],
   "controls": [

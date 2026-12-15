@@ -24,12 +24,6 @@
       "name": "Computer and Information Systems Managers"
     }
   ],
-  "skills": [
-    {
-      "id": "develop-and-manage-it-business-strategy",
-      "fact": "The SKILL.md names process_group 8.2, which is the membership. This record holds that the skill covers the whole group and not one process."
-    }
-  ],
   "controls": [
     {
       "id": "router",

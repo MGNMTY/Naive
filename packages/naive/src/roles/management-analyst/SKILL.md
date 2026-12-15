@@ -22,5 +22,3 @@ It makes goal, icp, the memo document.
 ## What it never does
 
 It never decides a class of decision that belongs to a person: it proposes, and the person decides. It never verifies its own work; strategy-lead does.
-
-The role's work draws on `packages/naive/src/functions/strategy/skills/develop-business-strategy/SKILL.md`.

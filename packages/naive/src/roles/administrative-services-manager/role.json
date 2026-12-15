@@ -9,7 +9,7 @@
   "default_tier": "workhorse",
   "lint_suites": [],
   "verified_by": "product-lead",
-  "skill": "packages/naive/src/functions/service-delivery/skills/manage-and-operate-service-delivery-system/SKILL.md",
+  "skill": "packages/naive/src/roles/administrative-services-manager/SKILL.md",
   "pcf": [
     {
       "id": "5.3",

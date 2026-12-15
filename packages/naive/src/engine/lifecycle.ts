@@ -20,7 +20,7 @@
 // advance and recycle are Effects; the CLI below runs them.
 //
 // The gate and the evidence that clears it come from the venture's lifecycle playbook (venture.json
-// lifecycle_playbook; packages/naive/src/functions/products/frameworks/product-anatomy/playbooks/). With none named, product-first is
+// lifecycle_playbook; packages/naive/src/engine/playbooks/). With none named, product-first is
 // read and its evidence is reported only, so a venture that never chose keeps today's behavior. A venture
 // that names a playbook cannot pass a gate until a met exit criterion supplies each piece of its evidence.
 //
@@ -86,7 +86,7 @@ const root = join(dirname(fileURLToPath(import.meta.url)), "../../../..");
 const load = (f: string) => JSON.parse(readFileSync(f, "utf8"));
 export const PHASES = runSync(loadPhases()).map(({ id, name, question, gate, binding_constraint }) => ({ id, name, question, gate: gate.name, binding_constraint }));
 export const DEFAULT_PLAYBOOK = "product-first";
-const playbookDir = join(root, "packages/naive/src/functions/products/frameworks/product-anatomy/playbooks");
+const playbookDir = join(root, "packages/naive/src/engine/playbooks");
 /** Every lifecycle playbook Naive ships, read through VentureFs. */
 export const playbooks = Effect.fnUntraced(function* (): Effect.fn.Return<LifecyclePlaybook[], IoError | NotFound | ParseError, "naive/VentureFs"> {
   const fs = yield* VentureFs;

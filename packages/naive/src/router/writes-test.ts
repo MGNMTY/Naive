@@ -296,7 +296,7 @@ expect("P-17: the overview has a @packages slot", Array.isArray(slot), ov.result
 const empty = slot?.find((p: Row) => p.package === "product");
 expect("P-17: a package with nothing in it shows its default: what to write first", empty?.default === true && /nothing written yet/.test(empty.shows) && empty.start === "mentura product/<id> write --venture acme --input <file>" , empty);
 const fresh = (await c<Overview>("system/overview", "run", { venture: "other" })).result.slots.find((s) => s.slot === "@packages")?.data.find((p) => p.package === "validation");
-expect("P-17: the default starts from the template when the route has one", fresh?.default && fresh.start === "mentura validation/solution template, then mentura validation/solution write --venture other --input <file>", fresh);
+expect("P-17: a route with no template starts from a write", fresh?.default && fresh.start === "mentura validation/solution write --venture other --input <file>", fresh);
 expect("P-17: a package with records shows its state instead", slot?.find((p: Row) => p.package === "foundation")?.default === undefined && slot?.find((p) => p.package === "foundation")?.state, slot);
 
 // P-3: venture.json declares packages, kits and function owners.
@@ -369,7 +369,7 @@ const fw = spawnSync("node", [join(copy, "packages/naive/src/interfaces/cli/ment
 expect("E-8: a broken data model answers with recovery steps, not a stack trace", fw.status === 1 && /the framework is broken: packages\/naive\/src\/records\/data-model\.json/.test(fw.stderr) && /Recovery:/.test(fw.stderr) && /check-data-model/.test(fw.stderr), fw.stderr.slice(0, 400));
 rmSync(copy, { recursive: true, force: true });
 const fix = await c<Written>("foundation/problem", "write", { input: { statement: 5 }, actor: "person" });
-expect("P-15: a write that fails answers with the package's skill and template", !fix.ok && fix.fix?.template && fix.fix.skills.length, fix.fix);
+expect("P-15: a write that fails answers with the package's skill and schema", !fix.ok && fix.fix?.schema && fix.fix.skills.length, fix.fix);
 
 rmSync(ws, { recursive: true, force: true });
 console.log(failed ? `\n${failed} failing` : "\nall passing");

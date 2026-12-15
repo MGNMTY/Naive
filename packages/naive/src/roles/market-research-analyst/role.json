@@ -9,7 +9,7 @@
   "default_tier": "workhorse",
   "lint_suites": [],
   "verified_by": "growth-lead",
-  "skill": "packages/naive/src/functions/marketing-and-sales/skills/understand-markets-customers-and-capabilities/SKILL.md",
+  "skill": "packages/naive/src/roles/market-research-analyst/SKILL.md",
   "pcf": [
     {
       "id": "3.1",
