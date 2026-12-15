@@ -1,6 +1,0 @@
-{
-  "file": "docs/master/D13-hosted-platform/README.md",
-  "anchor": "833c1065334c592a",
-  "owner": "F-master",
-  "text": "| 4 | open | A missing box key at the KMS (deleted by error) makes the box unreadable. Proposal: the KMS's own deletion window plus key-deletion alerts, not built. |"
-}

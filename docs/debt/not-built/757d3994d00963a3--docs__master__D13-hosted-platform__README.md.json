@@ -1,6 +1,0 @@
-{
-  "file": "docs/master/D13-hosted-platform/README.md",
-  "anchor": "757d3994d00963a3",
-  "owner": "F-master",
-  "text": "- The compute vendor: Torian chose Cloudflare (21:37Z, EE-344), superseding Fly.io (EE-343), which stays the fallback with Neon. Encore was weighed and not chosen. Sections 1, 3 and 5 still describe one Postgres per box; their rewrite for one Durable Object per box is not built in this view and waits on Torian's verification."
-}
