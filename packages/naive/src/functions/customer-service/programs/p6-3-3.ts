@@ -1,0 +1,22 @@
+// customer-service 6.3.3 "Manage supplier recovery". Written by scripts/generate-programs.ts from the element tree (B15, EE-340).
+// Once written this file is source: fill its holes by pull request, as Strategy 1.1.1 does.
+
+import { e6_3_3 } from "../pcf/p6-3-3.ts";
+import { activity, process, task, unchecked, unwritten } from "../../../engine/program/program.ts";
+
+export const program = process(e6_3_3, {
+  activities: {
+    "6.3.3.1": activity({
+      title: "Create supplier recovery claims",
+      entry: unwritten,
+      exit: unchecked,
+      tasks: {},
+    }),
+    "6.3.3.2": activity({
+      title: "Negotiate recoveries with suppliers",
+      entry: unwritten,
+      exit: unchecked,
+      tasks: {},
+    }),
+  },
+});

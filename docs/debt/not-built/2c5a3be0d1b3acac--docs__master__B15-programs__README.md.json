@@ -1,6 +1,0 @@
-{
-  "file": "docs/master/B15-programs/README.md",
-  "anchor": "2c5a3be0d1b3acac",
-  "owner": "F-master",
-  "text": "2. Every process has at least one activity, every activity at least one task, and every task at least one step. A hole is a temporary state that a check counts down to zero; none is left in the end state. A check that counts them per function is not built."
-}

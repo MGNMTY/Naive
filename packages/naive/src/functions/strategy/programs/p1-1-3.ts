@@ -1,0 +1,46 @@
+// strategy 1.1.3 "Assess the internal environment". Written by scripts/generate-programs.ts from the element tree (B15, EE-340).
+// Once written this file is source: fill its holes by pull request, as Strategy 1.1.1 does.
+
+import { e1_1_3 } from "../pcf/p1-1-3.ts";
+import { activity, process, task, unchecked, unwritten } from "../../../engine/program/program.ts";
+
+export const program = process(e1_1_3, {
+  activities: {
+    "1.1.3.1": activity({
+      title: "Analyze organizational characteristics",
+      entry: unwritten,
+      exit: unchecked,
+      tasks: {},
+    }),
+    "1.1.3.2": activity({
+      title: "Analyze internal operations",
+      entry: unwritten,
+      exit: unchecked,
+      tasks: {},
+    }),
+    "1.1.3.3": activity({
+      title: "Create baselines for current processes",
+      entry: unwritten,
+      exit: unchecked,
+      tasks: {},
+    }),
+    "1.1.3.4": activity({
+      title: "Analyze systems and technology",
+      entry: unwritten,
+      exit: unchecked,
+      tasks: {},
+    }),
+    "1.1.3.5": activity({
+      title: "Analyze financial health",
+      entry: unwritten,
+      exit: unchecked,
+      tasks: {},
+    }),
+    "1.1.3.6": activity({
+      title: "Identify core competencies",
+      entry: unwritten,
+      exit: unchecked,
+      tasks: {},
+    }),
+  },
+});

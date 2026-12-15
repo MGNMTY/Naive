@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/B15-programs/README.md",
+  "anchor": "32db7fa06161cb65",
+  "owner": "F-master",
+  "text": "Built (B4): the program constructors, the step grammar, the runner, the generator and the check of one program per process. Not built: the activity node kind, and of the checks in section 4 the pure exit check, the closed judge answers and the person-step placement, which hold today only by the constructors' types."
+}
