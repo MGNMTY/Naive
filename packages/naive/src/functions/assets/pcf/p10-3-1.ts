@@ -1,0 +1,132 @@
+// Written by scripts/generate-pcf-elements.ts from APQC's PCF 8.0 (EE-337). Once written this file is source: fill its holes by pull request.
+// APQC's name and definition stay verbatim. APQC's attribution: packages/naive/src/functions/pcf-definitions/README.md.
+import { hole, proposed, type Element } from "../../metamodel/element.ts";
+import { JEV_GENERIC_VERB, NAME_PARSE, VERB_CLASS, DEFINITION_CUE, PAIRWISE_ARROWS } from "../../metamodel/sources.ts";
+
+export const e10_3_1: Element = {
+  id: "10.3.1", level: 3, parent: "10.3",
+  apqc: { pcf_id: 19239, name: "Plan asset maintenance", definition: "Ensuring that necessary resources are available and tasks are prioritized accordingly through planning. Provide strategies and policies that identify tasks that need to be completed, and the resources necessary to fulfill those tasks." },
+  verb: { generic: proposed("manage", JEV_GENERIC_VERB, 0.84, ["stable"]), content: proposed("plan", NAME_PARSE, null, ["grounded"]) },
+  outputs: hole("not derived yet"),
+  output_types: proposed(["stored"], VERB_CLASS, null),
+  inputs: hole("not derived yet"),
+  controls: hole("not derived yet"),
+  mechanism: proposed({"role":"planning"}, DEFINITION_CUE, 0.73, ["grounded"]),
+  trigger: hole("not derived yet"),
+  conditions: hole("not derived yet"),
+  purpose: proposed("to fulfill those tasks", DEFINITION_CUE, 0.75, ["grounded"]),
+  needs: hole("not derived yet"),
+  arrows: proposed([{"to":"10.3.2","kind":"control"},{"to":"10.3.3","kind":"control"},{"to":"10.1.4","kind":"control"}], PAIRWISE_ARROWS, 0.96),
+};
+
+export const e10_3_1_1: Element = {
+  id: "10.3.1.1", level: 4, parent: "10.3.1",
+  apqc: { pcf_id: 19240, name: "Develop maintenance strategies", definition: "Creating goals and agendas to better realize the success of the maintenance policies that have been put into place." },
+  verb: { generic: proposed("create", JEV_GENERIC_VERB, 0.98, ["stable"]), content: proposed("develop", NAME_PARSE, null, ["grounded"]) },
+  outputs: hole("not derived yet"),
+  output_types: proposed(["stored"], VERB_CLASS, null),
+  inputs: hole("not derived yet"),
+  controls: hole("not derived yet"),
+  mechanism: hole("not derived yet"),
+  trigger: hole("not derived yet"),
+  conditions: hole("not derived yet"),
+  purpose: hole("not derived yet"),
+  needs: hole("not derived yet"),
+  arrows: hole("not derived yet"),
+};
+
+export const e10_3_1_2: Element = {
+  id: "10.3.1.2", level: 4, parent: "10.3.1",
+  apqc: { pcf_id: 10967, name: "Analyze assets and predict maintenance requirements", definition: "Evaluating assets in order to project future requirements for maintenance. Evaluate the present working condition of assets. Determine the future maintenance requirements of assets." },
+  verb: { generic: proposed("decide", JEV_GENERIC_VERB, 0.82, ["stable"]), content: proposed("analyze", NAME_PARSE, null, ["grounded"]) },
+  outputs: hole("not derived yet"),
+  output_types: proposed(["computed"], VERB_CLASS, null),
+  inputs: hole("not derived yet"),
+  controls: hole("not derived yet"),
+  mechanism: hole("not derived yet"),
+  trigger: hole("not derived yet"),
+  conditions: hole("not derived yet"),
+  purpose: hole("not derived yet"),
+  needs: hole("not derived yet"),
+  arrows: hole("not derived yet"),
+};
+
+export const e10_3_1_3: Element = {
+  id: "10.3.1.3", level: 4, parent: "10.3.1",
+  apqc: { pcf_id: 19241, name: "Specify maintenance policies", definition: "Communicating policies in regards to asset maintenance. Provide a clear set of procedures and policies that outline what will be involved in the maintenance process." },
+  verb: { generic: proposed("create", JEV_GENERIC_VERB, 0.97, ["stable"]), content: proposed("specify", NAME_PARSE, null, ["grounded"]) },
+  outputs: hole("not derived yet"),
+  output_types: proposed(["stored"], VERB_CLASS, null),
+  inputs: hole("not derived yet"),
+  controls: hole("not derived yet"),
+  mechanism: hole("not derived yet"),
+  trigger: hole("not derived yet"),
+  conditions: hole("not derived yet"),
+  purpose: hole("not derived yet"),
+  needs: hole("not derived yet"),
+  arrows: hole("not derived yet"),
+};
+
+export const e10_3_1_4: Element = {
+  id: "10.3.1.4", level: 4, parent: "10.3.1",
+  apqc: { pcf_id: 10968, name: "Integrate preventive maintenance into operations schedule", definition: "Devising a methodology and procedure for assimilating the works of planned maintenance into the schedule scheme for the processing of finished products that utilizes the same machinery." },
+  verb: { generic: proposed("combine", JEV_GENERIC_VERB, 0.69), content: proposed("integrate", NAME_PARSE, null, ["grounded"]) },
+  outputs: hole("not derived yet"),
+  output_types: proposed(["stored"], VERB_CLASS, null),
+  inputs: hole("not derived yet"),
+  controls: hole("not derived yet"),
+  mechanism: hole("not derived yet"),
+  trigger: hole("not derived yet"),
+  conditions: hole("not derived yet"),
+  purpose: hole("not derived yet"),
+  needs: hole("not derived yet"),
+  arrows: hole("not derived yet"),
+};
+
+export const e10_3_1_5: Element = {
+  id: "10.3.1.5", level: 4, parent: "10.3.1",
+  apqc: { pcf_id: 19242, name: "Identify work management tasks & priorities", definition: "Identifying the steps needed for asset maintenance. List out the those tasks that are involved in completing this process. Prioritize the tasks that are created." },
+  verb: { generic: proposed("decide", JEV_GENERIC_VERB, 0.75, ["stable"]), content: proposed("identify", NAME_PARSE, null, ["grounded"]) },
+  outputs: hole("not derived yet"),
+  output_types: proposed(["stored"], VERB_CLASS, null),
+  inputs: hole("not derived yet"),
+  controls: hole("not derived yet"),
+  mechanism: hole("not derived yet"),
+  trigger: hole("not derived yet"),
+  conditions: hole("not derived yet"),
+  purpose: hole("not derived yet"),
+  needs: hole("not derived yet"),
+  arrows: hole("not derived yet"),
+};
+
+export const e10_3_1_6: Element = {
+  id: "10.3.1.6", level: 4, parent: "10.3.1",
+  apqc: { pcf_id: 19243, name: "Conduct resource planning", definition: "Analyzing workload needs in relation to asset maintenance and plan resources around those needs." },
+  verb: { generic: proposed("manage", JEV_GENERIC_VERB, 0.95, ["stable"]), content: proposed("plan", NAME_PARSE, null, ["grounded"]) },
+  outputs: hole("not derived yet"),
+  output_types: proposed(["stored"], VERB_CLASS, null),
+  inputs: hole("not derived yet"),
+  controls: hole("not derived yet"),
+  mechanism: hole("not derived yet"),
+  trigger: hole("not derived yet"),
+  conditions: hole("not derived yet"),
+  purpose: hole("not derived yet"),
+  needs: hole("not derived yet"),
+  arrows: hole("not derived yet"),
+};
+
+export const e10_3_1_7: Element = {
+  id: "10.3.1.7", level: 4, parent: "10.3.1",
+  apqc: { pcf_id: 19244, name: "Create work plans", definition: "Creating procedures on how to maintain assets." },
+  verb: { generic: proposed("create", JEV_GENERIC_VERB, 0.95, ["stable"]), content: proposed("create", NAME_PARSE, null, ["grounded"]) },
+  outputs: hole("not derived yet"),
+  output_types: proposed(["stored"], VERB_CLASS, null),
+  inputs: hole("not derived yet"),
+  controls: hole("not derived yet"),
+  mechanism: hole("not derived yet"),
+  trigger: hole("not derived yet"),
+  conditions: hole("not derived yet"),
+  purpose: hole("not derived yet"),
+  needs: hole("not derived yet"),
+  arrows: hole("not derived yet"),
+};

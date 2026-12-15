@@ -16,8 +16,44 @@ export const hole = (reason: string): Hole => ({ _tag: "Hole", reason });
 export const isHole = (u: unknown): u is Hole =>
   typeof u === "object" && u !== null && (u as { _tag?: unknown })._tag === "Hole";
 
-/** A slot holds its value or a hole. */
-export const Slot = <S extends Schema.Top>(schema: S) => Schema.Union([schema, Hole]);
+/**
+ * How good a proposal's evidence is. A grade is never verification: it says the evidence holds, not that the element needs the value.
+ * - grounded: every phrase is verbatim in APQC's name or definition (for a verb: the verb is in APQC's name);
+ * - stable: the model gave the same answer with its options in both orders, at p 0.7 or more.
+ */
+export const Grade = Schema.Literals(["grounded", "stable"]);
+export type Grade = typeof Grade.Type;
+
+/** A value the evidence suggests and nothing has verified: where it came from, the model's probability when a model answered, and its grades. */
+export const Proposed = <S extends Schema.Top>(schema: S) =>
+  Schema.TaggedStruct("Proposed", { value: schema, source: Schema.String, p: Schema.NullOr(Schema.Number), grades: Schema.Array(Grade) });
+export const isProposed = (u: unknown): u is { _tag: "Proposed", value: unknown, source: string, p: number | null, grades: readonly Grade[] } =>
+  typeof u === "object" && u !== null && (u as { _tag?: unknown })._tag === "Proposed";
+
+/**
+ * Structural proofs that verify a declared value. None is built yet (EE-337): each needs record types in the slots.
+ * - record-type: an output's record type exists in the data model;
+ * - producer: every input has an element that writes it;
+ * - covered: the children's outputs cover the parent's;
+ * - part-of: the element's output is part of its parent's output.
+ */
+export const VerifyMethod = Schema.Literals(["record-type", "producer", "covered", "part-of"]);
+export type VerifyMethod = typeof VerifyMethod.Type;
+export const Verified = <S extends Schema.Top>(schema: S) => Schema.TaggedStruct("Verified", { value: schema, method: VerifyMethod });
+export const isVerified = (u: unknown): u is { _tag: "Verified", value: unknown, method: VerifyMethod } =>
+  typeof u === "object" && u !== null && (u as { _tag?: unknown })._tag === "Verified";
+
+/**
+ * A slot's states follow the element anatomy's cell states (EE-302): absent (a hole), proposed (the evidence suggests a
+ * value), declared (a value written by pull request: a choice its author makes and answers for), and verified (a declared
+ * value a structural proof holds). Only a structural proof verifies; a quote or a model's answer only grades a proposal.
+ * The rules below read declared and verified values only.
+ */
+export const Slot = <S extends Schema.Top>(schema: S) => Schema.Union([schema, Hole, Proposed(schema), Verified(schema)]);
+
+/** A list slot's value when it is declared or verified, else undefined: a hole or a proposal is not settled. */
+export const settled = <A>(slot: readonly A[] | Hole | { readonly _tag: "Proposed" } | { readonly _tag: "Verified", readonly value: readonly A[] }): readonly A[] | undefined =>
+  !("_tag" in slot) ? slot : slot._tag === "Verified" && "value" in slot ? slot.value : undefined;
 
 /** The MIT Process Handbook's generic verbs (Malone et al. 2003). */
 export const GenericVerb = Schema.Literals(["create", "modify", "preserve", "destroy", "combine", "separate", "decide", "manage"]);
@@ -54,7 +90,7 @@ export const Trigger = Schema.Struct({ kind: Schema.Literals(["event", "schedule
 export const Arrow = Schema.Struct({
   to: Schema.String,
   kind: Schema.Literals(["input", "control", "mechanism"]),
-  record_type: Schema.String,
+  record_type: Schema.optionalKey(Schema.String),
 });
 
 /** APQC's own words, kept verbatim and never parsed to decide anything. */
@@ -79,7 +115,7 @@ export const Element = Schema.Struct({
 });
 export type Element = typeof Element.Type;
 
-/** The slots a hole may stand in. */
+/** The slots a hole or a proposal may stand in. */
 export const SLOTS = ["outputs", "output_types", "inputs", "controls", "mechanism", "trigger", "conditions", "purpose", "needs", "arrows"] as const;
 
 /** Every open slot of an element, verb parts included. */
@@ -89,10 +125,17 @@ export const holes = (e: Element): string[] => [
   ...SLOTS.filter((s) => isHole(e[s])),
 ];
 
+/** Every slot of an element that holds a proposal no method has verified. */
+export const proposals = (e: Element): string[] => [
+  ...(isProposed(e.verb.generic) ? ["verb.generic"] : []),
+  ...(isProposed(e.verb.content) ? ["verb.content"] : []),
+  ...SLOTS.filter((s) => isProposed(e[s])),
+];
+
 /** A problem one of the rules found. */
 export type Problem = { element: string, rule: "one-type-per-step" | "step-type-matches-output" | "granted" | "phantom" | "undeclared" | "level", detail: string };
 
-const declared = (e: Element): readonly OutputType[] | undefined => isHole(e.output_types) ? undefined : e.output_types;
+const declared = (e: Element): readonly OutputType[] | undefined => settled(e.output_types);
 
 /** A step has exactly one output type, and its outputs all have that type. */
 export const stepRule = (e: Element): Problem[] => {
@@ -100,8 +143,9 @@ export const stepRule = (e: Element): Problem[] => {
   const types = declared(e);
   const out: Problem[] = [];
   if (types && types.length !== 1) out.push({ element: e.id, rule: "one-type-per-step", detail: `declares ${types.length} output types` });
-  if (types && types.length === 1 && !isHole(e.outputs)) {
-    for (const o of e.outputs) if (o.type !== types[0]) out.push({ element: e.id, rule: "step-type-matches-output", detail: `${o.record_type} is ${o.type}, the step is ${types[0]}` });
+  const outputs = settled(e.outputs);
+  if (types && types.length === 1 && outputs) {
+    for (const o of outputs) if (o.type !== types[0]) out.push({ element: e.id, rule: "step-type-matches-output", detail: `${o.record_type} is ${o.type}, the step is ${types[0]}` });
   }
   return out;
 };
@@ -139,3 +183,47 @@ export const treeProblems = (elements: readonly Element[]): Problem[] => {
 };
 
 export const decodeElement = Schema.decodeUnknownSync(Element);
+
+/** An element with every slot open: the starting point a generated element module fills in by pull request. */
+export const open = (head: Pick<Element, "id" | "level" | "parent" | "apqc">, reason = "not derived yet"): Element => ({
+  ...head,
+  verb: { generic: hole(reason), content: hole(reason) },
+  outputs: hole(reason), output_types: hole(reason), inputs: hole(reason), controls: hole(reason),
+  mechanism: hole(reason), trigger: hole(reason), conditions: hole(reason), purpose: hole(reason),
+  needs: hole(reason), arrows: hole(reason),
+});
+
+/** A proposal for a slot. */
+export const proposed = <A>(value: A, source: string, p: number | null = null, grades: readonly Grade[] = []): { _tag: "Proposed", value: A, source: string, p: number | null, grades: readonly Grade[] } =>
+  ({ _tag: "Proposed", value, source, p, grades });
+
+/** The grades a proposal's evidence earns, worked out by code from APQC's words, the slot and the model's probability. */
+export const gradesOf = (apqc: Element["apqc"], slot: string, value: unknown, p: number | null): Grade[] => {
+  const name = (apqc?.name ?? "").toLowerCase();
+  const words = `${name} ${(apqc?.definition ?? "").toLowerCase()}`;
+  const out: Grade[] = [];
+  if (slot === "verb.content") {
+    if (typeof value === "string" && value.length >= 3 && name.includes(value.slice(0, Math.max(3, value.length - 2)).toLowerCase())) out.push("grounded");
+  } else if (slot === "verb.generic") {
+    if ((p ?? 0) >= 0.7) out.push("stable");
+  } else {
+    const t = texts(value);
+    if (t.length > 0 && t.every((x) => words.includes(x.toLowerCase()))) out.push("grounded");
+  }
+  return out;
+};
+
+const texts = (v: unknown): string[] =>
+  typeof v === "string" ? [v] : Array.isArray(v) ? v.flatMap(texts) : typeof v === "object" && v !== null
+    ? Object.entries(v).filter(([k]) => k === "ref" || k === "role").flatMap(([, x]) => texts(x)) : [];
+
+/** Every proposal of an element that claims a grade its evidence no longer earns. */
+export const wrongGrades = (e: Element): string[] =>
+  ([["verb.generic", e.verb.generic], ["verb.content", e.verb.content], ...SLOTS.map((s) => [s, e[s]])] as [string, unknown][])
+    .filter(([s, v]) => isProposed(v) && v.grades.some((g) => !gradesOf(e.apqc, s, v.value, v.p).includes(g)))
+    .map(([s]) => s);
+
+/** Every slot an element holds verified. */
+export const verifiedSlots = (e: Element): string[] =>
+  ([["verb.generic", e.verb.generic], ["verb.content", e.verb.content], ...SLOTS.map((s) => [s, e[s]])] as [string, unknown][])
+    .filter(([, v]) => isVerified(v)).map(([s]) => s);

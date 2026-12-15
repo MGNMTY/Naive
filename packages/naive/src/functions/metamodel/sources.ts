@@ -1,0 +1,13 @@
+// Where the proposals in each function's pcf/ modules came from (EE-337). A proposal names one of these; none is confirmed.
+// The evidence itself is packages/naive/src/functions/metamodel/proposals.json, made on 2026-12-15 in the master design restructure.
+
+/** Jev (jev-1.14.0) chose the MIT Process Handbook generic verb from the name and definition, the same answer in both option orders. */
+export const JEV_GENERIC_VERB = "jev-1.14.0 MIT generic verb, same in both option orders";
+/** A dependency parse of the name (spaCy en_core_web_sm): its verb, or the verb a light verb's object names (conduct testing = test). */
+export const NAME_PARSE = "name parse, light verb resolved";
+/** The output type the content verb's class suggests (compile and report: compiled; calculate and measure: computed; approve and select: decision; the rest: stored). The element's main output only. */
+export const VERB_CLASS = "verb class of the content verb, main output only, unchecked";
+/** A phrase of APQC's definition found by a cue (in accordance with, using, to, upon, if), its role chosen by Jev. */
+export const DEFINITION_CUE = "APQC definition phrase by cue, role by jev-1.14.0";
+/** Jev answered, for every pair of level 3 processes, what this one sends the other; kept at p >= 0.95, the top 15. Candidates, not declared arrows. */
+export const PAIRWISE_ARROWS = "jev-1.14.0 pairwise process arrows, p >= 0.95, top 15";

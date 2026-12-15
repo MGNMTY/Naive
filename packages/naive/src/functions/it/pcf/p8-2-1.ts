@@ -1,0 +1,116 @@
+// Written by scripts/generate-pcf-elements.ts from APQC's PCF 8.0 (EE-337). Once written this file is source: fill its holes by pull request.
+// APQC's name and definition stay verbatim. APQC's attribution: packages/naive/src/functions/pcf-definitions/README.md.
+import { hole, proposed, type Element } from "../../metamodel/element.ts";
+import { JEV_GENERIC_VERB, NAME_PARSE, VERB_CLASS, DEFINITION_CUE, PAIRWISE_ARROWS } from "../../metamodel/sources.ts";
+
+export const e8_2_1: Element = {
+  id: "8.2.1", level: 3, parent: "8.2",
+  apqc: { pcf_id: 20653, name: "Define business technology and governance strategy", definition: "Defining the need of technology in business and systematic implementation of IT investments. This is inclusive of all forms of new and evolving technology such as artificial intelligence (AI). It comprises of assessing competitive technology components to ensure structural analysis, development, usage and security of technology for efficient business operations." },
+  verb: { generic: proposed("create", JEV_GENERIC_VERB, 0.88, ["stable"]), content: proposed("define", NAME_PARSE, null, ["grounded"]) },
+  outputs: hole("not derived yet"),
+  output_types: proposed(["stored"], VERB_CLASS, null),
+  inputs: hole("not derived yet"),
+  controls: hole("not derived yet"),
+  mechanism: hole("not derived yet"),
+  trigger: hole("not derived yet"),
+  conditions: hole("not derived yet"),
+  purpose: proposed("ensure structural analysis", DEFINITION_CUE, 0.84, ["grounded"]),
+  needs: hole("not derived yet"),
+  arrows: proposed([{"to":"8.2.5","kind":"control"},{"to":"5.4.2","kind":"control"},{"to":"8.3.8","kind":"control"},{"to":"5.3.2","kind":"control"},{"to":"8.3.5","kind":"control"},{"to":"8.7.6","kind":"control"},{"to":"8.7.7","kind":"control"}], PAIRWISE_ARROWS, 0.95),
+};
+
+export const e8_2_1_1: Element = {
+  id: "8.2.1.1", level: 4, parent: "8.2.1",
+  apqc: { pcf_id: 20654, name: "Build and maintain IT strategic intelligence", definition: "Building and maintaining intelligence towards changing organizational goals, supporting management, and operational or functional levels of the business. It is the ability to understand business trends that present threats or opportunities for IT in an organization." },
+  verb: { generic: proposed("create", JEV_GENERIC_VERB, 0.78, ["stable"]), content: proposed("build", NAME_PARSE, null, ["grounded"]) },
+  outputs: hole("not derived yet"),
+  output_types: proposed(["stored"], VERB_CLASS, null),
+  inputs: hole("not derived yet"),
+  controls: hole("not derived yet"),
+  mechanism: hole("not derived yet"),
+  trigger: hole("not derived yet"),
+  conditions: hole("not derived yet"),
+  purpose: hole("not derived yet"),
+  needs: hole("not derived yet"),
+  arrows: hole("not derived yet"),
+};
+
+export const e8_2_1_2: Element = {
+  id: "8.2.1.2", level: 4, parent: "8.2.1",
+  apqc: { pcf_id: 20655, name: "Monitor and map current and emerging technologies", definition: "Monitoring and evaluating existing and forthcoming technologies to meet the current and future growth plans for business operations." },
+  verb: { generic: proposed("decide", JEV_GENERIC_VERB, 0.55), content: proposed("monitor", NAME_PARSE, null, ["grounded"]) },
+  outputs: hole("not derived yet"),
+  output_types: proposed(["computed"], VERB_CLASS, null),
+  inputs: hole("not derived yet"),
+  controls: hole("not derived yet"),
+  mechanism: hole("not derived yet"),
+  trigger: hole("not derived yet"),
+  conditions: hole("not derived yet"),
+  purpose: hole("not derived yet"),
+  needs: hole("not derived yet"),
+  arrows: hole("not derived yet"),
+};
+
+export const e8_2_1_3: Element = {
+  id: "8.2.1.3", level: 4, parent: "8.2.1",
+  apqc: { pcf_id: 20656, name: "Define and communicate digital transformation strategy", definition: "Defining the integration of digital technology into business operations and service delivery, and convey the strategy to different segments of business. It is always backed by continuous improvement followed by periodic review and change per requirement of the business." },
+  verb: { generic: proposed("create", JEV_GENERIC_VERB, 0.86, ["stable"]), content: proposed("define", NAME_PARSE, null, ["grounded"]) },
+  outputs: hole("not derived yet"),
+  output_types: proposed(["stored"], VERB_CLASS, null),
+  inputs: hole("not derived yet"),
+  controls: hole("not derived yet"),
+  mechanism: hole("not derived yet"),
+  trigger: hole("not derived yet"),
+  conditions: hole("not derived yet"),
+  purpose: hole("not derived yet"),
+  needs: hole("not derived yet"),
+  arrows: hole("not derived yet"),
+};
+
+export const e8_2_1_4: Element = {
+  id: "8.2.1.4", level: 4, parent: "8.2.1",
+  apqc: { pcf_id: 20657, name: "Develop IT strategic alignment", definition: "Developing the process of aligning the organization's business divisions and staff members with the organization's planned objectives for IT." },
+  verb: { generic: proposed("create", JEV_GENERIC_VERB, 0.44), content: proposed("develop", NAME_PARSE, null, ["grounded"]) },
+  outputs: hole("not derived yet"),
+  output_types: proposed(["stored"], VERB_CLASS, null),
+  inputs: hole("not derived yet"),
+  controls: hole("not derived yet"),
+  mechanism: hole("not derived yet"),
+  trigger: hole("not derived yet"),
+  conditions: hole("not derived yet"),
+  purpose: hole("not derived yet"),
+  needs: hole("not derived yet"),
+  arrows: hole("not derived yet"),
+};
+
+export const e8_2_1_5: Element = {
+  id: "8.2.1.5", level: 4, parent: "8.2.1",
+  apqc: { pcf_id: 20658, name: "Articulate IT alignment principles", definition: "Systematic approach to clearly communicate and operate the usage of information technology as it relates to business objectives." },
+  verb: { generic: hole("not derived yet"), content: proposed("articulate", NAME_PARSE, null, ["grounded"]) },
+  outputs: hole("not derived yet"),
+  output_types: proposed(["stored"], VERB_CLASS, null),
+  inputs: hole("not derived yet"),
+  controls: hole("not derived yet"),
+  mechanism: hole("not derived yet"),
+  trigger: hole("not derived yet"),
+  conditions: hole("not derived yet"),
+  purpose: hole("not derived yet"),
+  needs: hole("not derived yet"),
+  arrows: hole("not derived yet"),
+};
+
+export const e8_2_1_6: Element = {
+  id: "8.2.1.6", level: 4, parent: "8.2.1",
+  apqc: { pcf_id: 20659, name: "Maintain IT strategic alignment", definition: "Maintaining alignment of the organization's business divisions and staff members with the organization's planned objectives for IT." },
+  verb: { generic: proposed("preserve", JEV_GENERIC_VERB, 0.67), content: proposed("maintain", NAME_PARSE, null, ["grounded"]) },
+  outputs: hole("not derived yet"),
+  output_types: proposed(["stored"], VERB_CLASS, null),
+  inputs: hole("not derived yet"),
+  controls: hole("not derived yet"),
+  mechanism: hole("not derived yet"),
+  trigger: hole("not derived yet"),
+  conditions: hole("not derived yet"),
+  purpose: hole("not derived yet"),
+  needs: hole("not derived yet"),
+  arrows: hole("not derived yet"),
+};
