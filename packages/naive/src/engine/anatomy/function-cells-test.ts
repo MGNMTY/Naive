@@ -8,6 +8,11 @@ import { ruleFor, type Level } from "./cells.ts";
 import { frameworkCells } from "./framework.ts";
 import { anatomyOf, formatRollup, functionAnatomy, readParts, readProfiles } from "./function-cells.ts";
 import { spawnSync } from "node:child_process";
+import { loadPrograms } from "../program/registry.ts";
+
+import { runPromise } from "../../core/effect/run.ts";
+// The graph reads every function's programs through a port (engine/program/registry.ts); load them once here.
+await runPromise(loadPrograms());
 
 const profiles = runSync(readProfiles());
 const parts = runSync(readParts());

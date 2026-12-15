@@ -106,10 +106,14 @@ export const allSource = (): string => [
   "// Every program of the 13 functions. Written by scripts/generate-programs.ts on every run; do not edit.",
   "",
   `import type { Program } from "../engine/program/program.ts";`,
+  `import { usePrograms } from "../engine/program/registry.ts";`,
   ...FUNCTIONS.map((fn) => `import { programs as ${fn.replaceAll("-", "_")} } from "./${fn}/programs/index.ts";`),
   "",
   "/** Every program, one per level 3 process, by function in APQC's order. */",
   `export const allPrograms: readonly Program[] = [${FUNCTIONS.map((fn) => `...${fn.replaceAll("-", "_")}`).join(", ")}];`,
+  "",
+  "// The engine reaches the programs through this port (engine/program/registry.ts).",
+  "usePrograms(allPrograms);",
   "",
 ].join("\n");
 

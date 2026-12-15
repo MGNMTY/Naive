@@ -1,6 +1,7 @@
 // Every program of the 13 functions. Written by scripts/generate-programs.ts on every run; do not edit.
 
 import type { Program } from "../engine/program/program.ts";
+import { usePrograms } from "../engine/program/registry.ts";
 import { programs as strategy } from "./strategy/programs/index.ts";
 import { programs as products } from "./products/programs/index.ts";
 import { programs as marketing_and_sales } from "./marketing-and-sales/programs/index.ts";
@@ -17,3 +18,6 @@ import { programs as capabilities } from "./capabilities/programs/index.ts";
 
 /** Every program, one per level 3 process, by function in APQC's order. */
 export const allPrograms: readonly Program[] = [...strategy, ...products, ...marketing_and_sales, ...supply_chain, ...service_delivery, ...customer_service, ...human_capital, ...it, ...finance, ...assets, ...risk_and_compliance, ...external_relationships, ...capabilities];
+
+// The engine reaches the programs through this port (engine/program/registry.ts).
+usePrograms(allPrograms);

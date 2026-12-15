@@ -12,6 +12,11 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { GraphInput, GraphRole, GraphWorkflow } from "./element-graph.ts";
 import { loadRoles } from "../roles/roles.ts";
+import { loadPrograms } from "./program/registry.ts";
+
+import { runPromise } from "../core/effect/run.ts";
+// The graph reads every function's programs through a port (engine/program/registry.ts); load them once here.
+await runPromise(loadPrograms());
 
 let failed = 0;
 const expect = (name: string, ok: boolean, detail: unknown = "") => { console.log(`${ok ? "pass" : "FAIL"}  ${name}${ok ? "" : `  ${JSON.stringify(detail).slice(0, 800)}`}`); if (!ok) failed++; };
@@ -112,14 +117,14 @@ const input = runSync(shippedInput());
 const shipped = buildGraph(input);
 expect("the shipped graph builds the same twice", JSON.stringify(toJson(buildGraph(input))) === JSON.stringify(toJson(shipped)) && JSON.stringify(toJson(buildGraph(runSync(shippedInput())))) === JSON.stringify(toJson(shipped)));
 expect("every one of the 13 functions is an element node", toJson(shipped).nodes.filter((n) => n.kind === "element" && n.level === 1).length === 13);
-const toPipeline = upstream(shipped, "3.5.1.6").find((n) => n.element.id === "1.1.1.1");
-expect("identifying competitors (1.1.1.1) feeds managing the pipeline (3.5.1.6) through the competitor record", toPipeline !== undefined && toPipeline.evidence.some((f) => f.writer === "strategy/competitor-review" && f.step === "identify-competitors" && f.reader === "marketing-and-sales/weekly-pipeline-review" && f.record === "competitor"), toPipeline);
+// The work is the programs (B4): one workflow node per level 3 process, named <function>/<process id>.
+const programNodes = toJson(shipped).nodes.filter((n) => n.kind === "workflow");
+expect("every program is a workflow node, one per level 3 process", programNodes.length === 363 && programNodes.some((n) => n.id === "strategy/1.1.1"), programNodes.length);
 const id111 = elementWork(shipped, "1.1.1.1");
-expect("an element's steps write, skills and raised classes are the graph's own facts (EE-302)", id111?.routes.join() === "purpose/competitor/[id]" && id111.skills.join() === "competitor-research,define-the-business-concept-and-long-term-vision" && id111.classes.length === 0, id111);
-const id136 = elementWork(shipped, "1.1.3.6");
-expect("a step's raised class is that element's, and an unknown id is none", id136?.routes.join() === "foundation/constraints" && id136.classes.join() === "strategy-or-constitution" && id136.skills.join() === "define-the-business-concept-and-long-term-vision" && elementWork(shipped, "99.9") === null, id136);
-expect("strategy feeds marketing and sales, and finance feeds it through spend", downstream(shipped, "strategy").some((n) => n.element.function === "marketing-and-sales") && upstream(shipped, "it").some((n) => n.element.function === "finance" && n.evidence.some((f) => f.record === "spend-register")));
-expect("venture.json is read by every intake and written by no workflow", unfed(shipped).find((r) => r.route === "venture")?.by.filter((w) => String(w).endsWith("/intake")).length === 13);
+expect("an element's steps write are the graph's own facts, and a program step names no skill (EE-302, B15)", id111?.routes.join() === "purpose/competitor/[id]" && id111.skills.length === 0 && id111.classes.length === 0, id111);
+const id112 = elementWork(shipped, "1.1.1.2");
+expect("a compute task's record type is its activity's route, and an unknown id is none", id112?.routes.includes("industries/[id]") === true && elementWork(shipped, "99.9") === null, id112);
+expect("an input no program writes is unfed, read by the program that needs it", unfed(shipped).find((r) => r.route === "foundation/problem")?.by.some((w) => String(w) === "strategy/1.1.1") === true, unfed(shipped).slice(0, 5));
 
 const library = [...loadRoles().keys()].sort();
 expect("every role in the library is a role node of the shipped graph", toJson(shipped).nodes.filter((n) => n.kind === "role").map((n) => n.id).join() === library.join() && library.length > 0);
@@ -136,9 +141,9 @@ expect("every document kind maps to the record types its sections read", input.d
 // The command.
 const naive = (...args: string[]) => spawnSync("node", ["packages/naive/src/interfaces/cli/naive.ts", "graph", ...args], { encoding: "utf8", maxBuffer: 256 * 1024 * 1024 });
 const out = naive("--element", "3.5.1.6", "--json");
-expect("naive graph --element --json gives the element with its upstream and downstream", out.status === 0 && JSON.parse(out.stdout).element.id === "3.5.1.6" && JSON.parse(out.stdout).upstream.length > 0, out.stderr);
-const fnOut = naive("--function", "it", "--json");
-expect("naive graph --function adds the function's unfed reads", fnOut.status === 0 && JSON.parse(fnOut.stdout).unfed.some((r: { route: string }) => r.route === "venture"), fnOut.stderr);
+expect("naive graph --element --json gives the element with its upstream and downstream", out.status === 0 && JSON.parse(out.stdout).element.id === "3.5.1.6" && Array.isArray(JSON.parse(out.stdout).upstream) && Array.isArray(JSON.parse(out.stdout).downstream), out.stderr);
+const fnOut = naive("--function", "strategy", "--json");
+expect("naive graph --function adds the function's unfed reads", fnOut.status === 0 && JSON.parse(fnOut.stdout).unfed.some((r: { route: string }) => r.route === "foundation/problem"), fnOut.stderr);
 expect("naive graph --mermaid prints the function feeds graph", naive("--mermaid").stdout.startsWith("flowchart LR"));
 expect("an unknown function or element cannot run", naive("--function", "nope").status === 2 && naive("--element", "99.9").status === 2 && naive("stray").status === 2);
 const roleOut = naive("--role", "product-lead", "--json");
@@ -147,7 +152,7 @@ expect("naive graph --role --json gives the role, its dependencies both ways, it
 expect("naive graph --role prints the role and --mermaid its depends-on graph", /^product-lead \(agent\) Product lead/.test(naive("--role", "product-lead").stdout) && naive("--role", "product-lead", "--mermaid").stdout.startsWith("flowchart LR"));
 const agentOut = naive("--role", "products-agent");
 expect("naive graph --role products-agent prints the workflows it runs, its records and its document kinds",
-  /^products-agent \(agent\) Products and services agent/.test(agentOut.stdout) && /\n {2}products\/weekly-product-review {2}Review discovery/.test(agentOut.stdout)
+  /^products-agent \(agent\) Products and services agent/.test(agentOut.stdout) && /\n {2}products\/2\.1\.1 {2}Manage product and service portfolio/.test(agentOut.stdout)
   && /\n {2}record type product-capability/.test(agentOut.stdout) && /\nReads \(1\): goal/.test(agentOut.stdout), agentOut.stdout.slice(0, 600));
 expect("an unknown role, a role with no id, or a role with a function cannot run", naive("--role", "nope").status === 2 && naive("--role").status === 2 && naive("--role", "builder", "--function", "it").status === 2);
 
@@ -209,7 +214,8 @@ expect("the shipped graph holds skills, measures, decision classes, tools, pract
 const want = JSON.parse(readFileSync(new URL("./fixtures/graph-3.5.1.6-neighbours.json", import.meta.url), "utf8")) as unknown;
 const got = JSON.parse(out.stdout).neighbours;
 expect("naive graph --element 3.5.1.6 --json neighbours match the committed fixture", out.status === 0 && JSON.stringify(got) === JSON.stringify(want), got);
-expect("managing the pipeline uses its step skills, is measured by revenue, raises domain-fact, and has no practice, control or worker", got.skills.some((s: { id: string }) => s.id === "pipeline-review") && got.skills.some((s: { id: string }) => s.id === "develop-and-manage-sales-plans") && got.measures.some((s: { id: string }) => s.id === "revenue") && got.decision_classes.some((s: { id: string }) => s.id === "domain-fact") && got.practices.length === 0 && got.controls.length === 0 && got.workers.length === 0, got);
+// 3.5.1's program is still holes (B4), so its activity has no skill, measure or decision class until its tasks are written.
+expect("managing the pipeline, a program of holes, has no skill, measure, decision class, practice, control or worker yet", got.skills.length === 0 && got.measures.length === 0 && got.decision_classes.length === 0 && got.practices.length === 0 && got.controls.length === 0 && got.workers.length === 0, got);
 
 const sales = business(["marketing-and-sales"]);
 mkdirSync(join(sales, "operations/workers"), { recursive: true });

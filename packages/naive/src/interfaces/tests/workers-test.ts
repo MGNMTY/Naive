@@ -22,6 +22,8 @@ import { approve, merge, propose } from "../../engine/decisions.ts";
 import { frameworkCells } from "../../engine/anatomy/framework.ts";
 import { buildGraph, toJson, type ElementGraph, type GraphInput } from "../../engine/element-graph.ts";
 import type { AnatomyParts, AnatomyProfiles, Worker } from "../../records/types/records.d.ts";
+// The graph reads every function's programs through a port; loading the list fills it.
+import "../../functions/programs.ts";
 
 const repo = new URL("../../../../../", import.meta.url).pathname;
 let failed = 0;
@@ -256,9 +258,9 @@ try {
   const elIn = await ask({ route: "purpose/competitor/acme-element", action: "write", input: { id: "acme-element", name: "Acme" }, actor: "agent", actor_id: elLive.id });
   expect("a write inside the intersection lands", elIn.ok === true && existsSync(join(dir, "competitors/acme-element.json")), elIn);
   const elBrief = agentBrief(elLive.id, dir);
-  expect("the brief loads the element's skills and the decision classes its steps raise", !(elBrief instanceof Error) && elBrief.element?.id === "1.1.1.1"
-    && elBrief.element.skills.includes("competitor-research") && elBrief.element.skills.includes("define-the-business-concept-and-long-term-vision")
-    && elBrief.element.classes.length === 0 && (elBrief.skills ?? []).some((s) => s.path.includes("competitor-research")) && /element 1\.1\.1\.1/.test(elBrief.how),
+  // A program step carries its prompt in the module, not a skill (B15), so the element's brief names no step skill.
+  expect("the brief loads the element, the skills and decision classes its program's steps name (none for a program)", !(elBrief instanceof Error) && elBrief.element?.id === "1.1.1.1"
+    && elBrief.element.skills.length === 0 && elBrief.element.classes.length === 0 && /element 1\.1\.1\.1/.test(elBrief.how),
   elBrief instanceof Error ? elBrief.message : elBrief.element);
   runSync(move(dir, plainLive.id, { event: "end", by: PERSON }));
   runSync(move(dir, elLive.id, { event: "end", by: PERSON }));
