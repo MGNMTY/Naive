@@ -92,6 +92,32 @@ flowchart LR
 
 Strategy's goal enters only at Finance level 1, which hands it to 9.2, which hands it to 9.2.1. 9.2.1's budget line goes to 9.2.3 because 9.2 wired it there; 9.2.1 never names 9.2.3.
 
+## Waits and endings
+
+Rules R1 and R3 of the gap triage of 2026-12-15, applied to this view with its local fixes.
+
+1. A parse waiting for a person's confirmation, and an arrow reported for a person to confirm against its default kind, are person waits ([B15 8.5](../B15-programs/README.md#85-every-wait-on-a-person-is-a-person-step), model [PersonWait](../models/person-wait/PersonWait.tla)). The element builds against its last confirmed version meanwhile.
+2. Two amendments to one contract at once: the first to land wins, and the second is rebased on it and checked again before it lands.
+
+## Gap table
+
+The 12 questions are in [the master design's gap table](../README.md#gap-table).
+
+| # | State | Answer |
+|---|---|---|
+| 1 | open | B2 does not say how a change to an ICOM reaches what depends on it: whether it reruns the level 2 fit check and every child's refinement check, and what a live run that reads a removed arrow does. The fix is not built: it follows rule R5 of the gap triage of 2026-12-15 (everything versioned is pinned, and changes migrate), written by its own pull request. |
+| 2 | open | The contract is drafted from the APQC text, the ontology and the verb list; a new APQC release is diffed against our amendments ([B5](../B5-needs-amendments-and-the-membership-test/README.md) "Versions"), but nothing says which arrows and parses are rechecked when an ontology edge, a verb part or a record type an arrow names changes (for example a T8 split). The fix is not built: it follows rule R5 of the gap triage of 2026-12-15 (everything versioned is pinned, and changes migrate), written by its own pull request. |
+| 3 | answered | B2 ["Where an element's ICOM comes from"](#where-an-elements-icom-comes-from) (authored at level 1 and level 3; a model drafts the parse, a person confirms); [B1](../B1-levels-0-to-6/README.md) "The rule" (the level 1 contract changes only through a need and an amendment, [B5](../B5-needs-amendments-and-the-membership-test/README.md)). A contract never changes itself. |
+| 4 | answered | B2 ["Where an element's ICOM comes from"](#where-an-elements-icom-comes-from), paragraph 2 (an input the level 1 contract does not supply is a static error raised as a need); [B8](../B8-inputs-import-fail-request/README.md) bullet 1. |
+| 5 | answered | [Waits and endings](#waits-and-endings) rule 1, [B15 8.5](../B15-programs/README.md#85-every-wait-on-a-person-is-a-person-step), model [PersonWait](../models/person-wait/PersonWait.tla) |
+| 6 | answered | [B5](../B5-needs-amendments-and-the-membership-test/README.md) part 2, last line (a new need is checked against open needs and merged), which is how a repeated static gap enters; [B8](../B8-inputs-import-fail-request/README.md) (a second import of the same missing record joins one request). |
+| 7 | answered | B2 paragraph 2 (a model drafts the parse, a person confirms it); ["Operating against management and support"](#operating-against-management-and-support) (an arrow against its default kind is reported); [B1](../B1-levels-0-to-6/README.md) "The rule" (level 2 computed and checked against level 1 statically); [B5](../B5-needs-amendments-and-the-membership-test/README.md) part 4 (membership test, calibrated on APQC). |
+| 8 | answered | The contract carries the budget as a control: [B11](../B11-outcomes-and-cost-metering/README.md) section 5 (a budget is an ICOM control checked by code before an attempt); [B1](../B1-levels-0-to-6/README.md) "Generated plans" (the contract covers budget). |
+| 9 | answered | B2 ["Types (sketch)"](#types-sketch) (an `outside` endpoint exists only at level 0); [B3](../B3-theorems-t1-to-t8/README.md) T7; leaving is a communicate step ([B1](../B1-levels-0-to-6/README.md) level 6) and a snapshot ([B4](../B4-output-types-and-derivation/README.md) rule 2). |
+| 10 | answered | [Waits and endings](#waits-and-endings) rule 2 (first wins, second rebases) |
+| 11 | answered | Removing an arrow that children still refine is a static error before anything runs ([B1](../B1-levels-0-to-6/README.md) "The rule"; B2 paragraph 2); live runs under the old contract are row 1's gap, and an amendment half applied cannot install. |
+| 12 | answered | B2 paragraph 1 and 2 (the level 1 contract and the parse are confirmed by a person); [B5](../B5-needs-amendments-and-the-membership-test/README.md) part 3 step 7 (a person decides the amendment); [B1](../B1-levels-0-to-6/README.md) level 1 ("One owner: one accountable role"); [B14](../B14-operators/README.md) resolves the role to its person holder. |
+
 ## Folded out of this view
 - Torian's yes 2026-12-15 13:45Z (pstack review choice 1): "levels 1 and 2 are computed" now reads level 1 authored, level 2 computed and checked; "a gap at the parent" is now a gap at the level 1 contract.
 - Section 17 section 3 said the ICOM is read off the parsed APQC definition. Under section 22 section 5 and Torian's 01:46Z ruling (definitions are authored, not inferred) the parse is a drafting aid that a person confirms; the ICOM is authored, first at level 3 (section 24). Wording kept, framing changed (confirmed by Torian 04:18Z).

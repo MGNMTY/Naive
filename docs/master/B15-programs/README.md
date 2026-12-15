@@ -8,11 +8,11 @@ Up: [the master design](../README.md)
 | Layer (MOF) | M2, metamodel |
 | Platform (MDA, relative) | Independent of the Effect platform, except the code shape in section 4, which binds to it ([D1](../D1-the-levels-in-effect/README.md)) |
 | Stage (ISO/IEC/IEEE 15288) | design definition |
-| Verification method | analysis: TLA+ models [`models/activity/Activity.tla`](../models/activity/Activity.tla) (design.cfg: no error, 131 distinct states; noguard.cfg and noreturn.cfg: bug paths in section 5) and [`models/run-lifecycle/`](../models/run-lifecycle/RunVersion.tla) (three models, each design config holds and each bug config breaks, section 8) |
-| Evidence | [`models/activity/`](../models/activity/Activity.tla), [`models/run-lifecycle/`](../models/run-lifecycle/RunVersion.tla) |
+| Verification method | analysis: TLA+ models [`models/activity/Activity.tla`](../models/activity/Activity.tla) (design.cfg: no error, 131 distinct states; noguard.cfg and noreturn.cfg: bug paths in section 5) and [`models/run-lifecycle/`](../models/run-lifecycle/RunVersion.tla) (three models, each design config holds and each bug config breaks, section 8), [`models/person-wait/`](../models/person-wait/PersonWait.tla) and [`models/retire/`](../models/retire/Retire.tla) (sections 8.5 and 8.7, same pattern) |
+| Evidence | [`models/activity/`](../models/activity/Activity.tla), [`models/run-lifecycle/`](../models/run-lifecycle/RunVersion.tla), [`models/person-wait/`](../models/person-wait/PersonWait.tla), [`models/retire/`](../models/retire/Retire.tla) |
 | Encoded as schema | no |
 | Implemented | partly: [`engine/program/`](../../../packages/naive/src/engine/program/README.md), the 363 modules in `functions/*/programs/` and `check-programs` (B4) |
-| Sources | Torian 2026-12-15 13:53Z (work on how each element's program is written), 14:00Z (every process has activities, every activity tasks, every task steps), 14:03Z (activity = definition and checker; recommendations taken), 14:11Z (connections: an activity defines, steps execute), 14:14Z (verified), 14:30Z (run lifecycle gaps, yes), 14:38Z (run lifecycle verified) |
+| Sources | Torian 2026-12-15 13:53Z (work on how each element's program is written), 14:00Z (every process has activities, every activity tasks, every task steps), 14:03Z (activity = definition and checker; recommendations taken), 14:11Z (connections: an activity defines, steps execute), 14:14Z (verified), 14:30Z (run lifecycle gaps, yes), 14:38Z (run lifecycle verified); gap triage rules R1 to R3 of 2026-12-15, applied as settled by 8.1, 8.4 and EE-338 |
 | Fold pass | new 2026-12-15, verified by Torian 14:14Z |
 
 ## What it is
@@ -254,12 +254,178 @@ Model [`TriggerCycle.tla`](../models/run-lifecycle/TriggerCycle.tla). Invariant:
 ### 8.4 The other rules
 
 4. **Required or optional inputs.** Each input slot says which. A missing required input keeps the activity's entry guard shut and raises a request. A missing optional input lets the run go on, and the output's grade drops one level with the missing input named.
-5. **A person who does not answer.** Every person step has a deadline, raced by a DurableClock ([D group, EE-338](../D1-the-levels-in-effect/README.md)). At the deadline the person gets a reminder on their channel; at a second deadline the step goes to the delegate for that role in the operator layer; with no person holder it climbs to level 0. A model never answers in a person's place.
+5. **A person who does not answer.** Every person step is a person wait ([8.5](#85-every-wait-on-a-person-is-a-person-step)): a deadline raced by a DurableClock ([D group, EE-338](../D1-the-levels-in-effect/README.md)), a reminder, the delegate for that role in the operator layer, then level 0. A model never answers in a person's place.
 6. **Model answers are tested like code.** Every generate and judge step keeps recorded fixtures (input, prompt version, answer), replayed in tests with no model call. Each prompt has an evaluation set; a prompt or model change runs it, and a lower score fails the check.
 7. **Every run has a budget** in tokens, money and wall time, set per process ([B11](../B11-outcomes-and-cost-metering/README.md)). A step that would pass it stops before calling, and the run waits for a person to raise the budget or end the run.
-8. **Ending a run part way.** A person may end a run (section 5). Drafted outputs are marked abandoned, confirmed outputs stay, sent messages cannot be unsent (so send holds for approval), and the run records why it ended.
+8. **Ending a run part way.** A person may end a run (section 5). The run and its drafted outputs are marked abandoned under the one retire act ([8.7](#87-one-retire-act-for-everything-that-ends)), confirmed outputs stay, sent messages cannot be unsent (so send holds for approval), and the run records why it ended.
 
 Smaller rules: the run's idempotency key is process plus subject (`Workflow.make` `idempotencyKey`), so a trigger arriving twice joins the existing run; a send step's hold is released only by a person's approval act.
+
+### 8.5 Every wait on a person is a person step
+
+Rule R1 of the gap triage of 2026-12-15, settled by 8.4 rule 5 and the operator layer ([B14](../B14-operators/README.md)). It answers row 5 of the gap table for every view whose subject waits on a person.
+
+Shape (pstack architect). A: each kind that waits (a card, a held draft, a proposal, a person step) carries its own reminder and escalation states. B: one person wait, with one statechart, that every waiting thing holds. B is chosen: the clock and the escalation have one owner, and a caller names only the role and the durations.
+
+1. A person wait is anything that cannot move until a person signs an act through the door: a person step in a run, a decision card ([B6](../B6-decisions/README.md)), a held draft ([B7](../B7-ownership-and-master-records/README.md)), a proposal to a record's owner ([B9](../B9-documents-and-snapshots/README.md)), a contract or parse waiting for confirmation ([B1](../B1-levels-0-to-6/README.md), [B2](../B2-the-element-contract-icom/README.md)), a need waiting for a decision ([B5](../B5-needs-amendments-and-the-membership-test/README.md)), a request for a person-only record ([B8](../B8-inputs-import-fail-request/README.md)) and a run stopped at its budget ([B11](../B11-outcomes-and-cost-metering/README.md)). Each one has the same states.
+2. Its states are waiting, reminded, delegated, at level 0 and answered. Three deadlines are each a `DurableClock` raced against the wait's `DurableDeferred` (EE-338). At the first, the role's holder gets a reminder on their channel. At the second, the wait goes to the delegate for that role in the operator layer, or straight to level 0 when the role has no delegate. At the third, it sits at level 0, whose holder is the founder. The thing that waits declares the durations, defaulted from its task.
+3. The holder keeps the role throughout. From delegation the delegate may also answer, and at level 0 the founder may too.
+4. The first signed answer closes the wait. A later answer is recorded and refused, never applied over the first.
+5. A model never answers a person's wait, at any deadline. A wait past its last deadline stays at level 0, in the decision queue, until a person signs.
+6. While a wait is open, the thing behind it keeps its last confirmed version: an element builds against its last confirmed contract, a held draft is not applied, and a proposal leaves the working copy edited, so nothing else is blocked.
+7. A founder who has lost their key is not a wait escalation. Recovery is its own act in [B12](../B12-authority-and-threat-model/README.md).
+
+Model [`PersonWait.tla`](../models/person-wait/PersonWait.tla). Invariants: only a person answers; one wait takes one answer; past the last deadline an open wait sits at level 0.
+
+| Config | Result |
+|---|---|
+| design | holds, 15 distinct states |
+| nodelegate (the role has no delegate) | holds, 13 distinct states: the second deadline goes straight to level 0 |
+| nodeadline | breaks NeverStuck in 3 steps: time passes three deadlines and the wait is still on the holder alone |
+| modelanswers (a model answers at the last deadline) | breaks OnlyPeopleAnswer in 5 steps: reminded, with the delegate, at level 0, time passes, a model answers |
+| nolatch (a second answer is applied) | breaks AnsweredOnce in 2 steps: the holder answers, and a second answer lands over it |
+
+```mermaid
+stateDiagram-v2
+  s0: Waiting on the holder
+  s1: Reminded
+  s2: Answered
+  s3: With the delegate
+  s4: At level 0
+  [*] --> s0
+  s0 --> s1: the deadline passes
+  s0 --> s2: the holder signs an answer
+  s1 --> s3: the deadline passes
+  s1 --> s2: the holder signs an answer
+  s3 --> s2: the delegate or the holder signs an answer
+  s3 --> s4: the deadline passes
+  s4 --> s2: the founder, the delegate or the holder signs an answer
+```
+
+### 8.6 Every outside call has a deadline
+
+Rule R2 of the gap triage, settled by EE-338 (every worker wait races a `DurableClock`). EE-338 bounds the durable waits; this rule bounds the calls inside one activity, which last seconds and are not durable.
+
+1. Every call that leaves the box and waits for an answer runs under `Effect.timeout`: a model call (a generate, judge or embed step), a call through the `http` port to a connector, and an MCP `elicit`.
+2. The duration comes from the step's time budget (8.4 rule 7) and is never longer than what is left of the run's budget.
+3. The step maps the `TimeoutError` to a tagged `DeadlineExceeded`. The provider's or connection's `CircuitBreaker` counts it as a failure ([D5](../D5-other-effect-modules/README.md)), and `ExecutionPlan` treats it like a provider error and moves to the next provider ([D3](../D3-models-and-ai/README.md)).
+4. An `elicit` never carries a decision. It races a short deadline, after which the reply becomes a person wait under 8.5.
+
+The durable side of a wait on an outside party is model [`DeadLetter.tla`](../models/deadletter/DeadLetter.tla); an in-process race needs no model of its own.
+
+### 8.7 One retire act for everything that ends
+
+Rule R3 of the gap triage, settled by 8.1 rule 3 (a version is not retired while a run is pinned to it) and 8.4 rule 8. It answers row 11 of the gap table for every view whose subject can end.
+
+Shape (pstack architect). A: each kind has its own delete or end. B: one retire act through the door, with one guard over the references. B is chosen: one rule for the guard, and nothing that others point at is ever deleted.
+
+1. Nothing another thing points at is deleted. It ends in a state, and its history stays on the timeline.
+2. There are three end states:
+
+| End state | Meaning | Examples |
+|---|---|---|
+| withdrawn | taken back by the one who raised it, before an answer | a proposal, a request whose waiting imports have all ended, a need whose readers are gone |
+| abandoned | stopped part way | a run ended by a person, the drafts of an ended run, a decision whose run ended or whose parent was decided another way, a discarded working copy |
+| retired | a definition or type taken out of use | an element or a switched-off function, a record type, a program version, a section or keyed entry of a master record |
+
+3. Retiring is a person's act through the door, in two steps. The ask moves the thing to retiring, and from then the door refuses new references to it. The person may take the ask back. The retire lands later, as its own step.
+4. A live reference is a live run pinned under the thing, an open request or held draft for it, or a `Ref<T>` in a live record. The retire lands only when none remains. Stored records of a retired type are not live references: they stay readable, frozen under their last owner.
+5. A live reference leaves by ending on its own or by a person's migration act that points it at a successor. A model never moves one.
+6. Withdrawn and abandoned are reached the same way without the guard, because nothing points at a proposal or a draft except its own wait, which closes with it. Each end records who ended it and why.
+
+Model [`Retire.tla`](../models/retire/Retire.tla). Invariant: nothing live points at a retired thing.
+
+| Config | Result |
+|---|---|
+| design | holds, 41 distinct states |
+| noguard (the retire lands with live references) | breaks NoDangling in 3 steps: a reference is made, a person asks to retire, the retire lands |
+| nofreeze (new references allowed while retiring) | breaks NoDangling in 3 steps: a person asks to retire, the retire lands, a new reference is made |
+
+```mermaid
+stateDiagram-v2
+  s0: In use, no live references
+  s1: In use, live references
+  s2: Retire asked, no live references
+  s3: Retired
+  s4: Retire asked, live references
+  [*] --> s0
+  s0 --> s1: a new reference is made
+  s1 --> s0: a reference ends
+  s0 --> s2: a person asks to retire
+  s1 --> s4: a person asks to retire
+  s4 --> s2: a reference ends, or a person migrates it
+  s2 --> s0: the person takes it back
+  s4 --> s1: the person takes it back
+  s2 --> s3: the retire lands
+```
+
+### 8.8 Runtime views: a wait nobody answers, and retiring a record type in use
+
+**A decision nobody answers.** Trigger: Strategy's 1.1.1 run reaches its decide task and raises a decision card for the strategy owner role, held by a solo founder who is away. The founder's role has no delegate. The failure scenario is TLC's modelanswers bug path.
+
+```mermaid
+sequenceDiagram
+  box Hosted
+  participant R as workflow-run 1.1.1
+  participant W as person-wait (decide task)
+  participant K as DurableClock
+  participant D as door
+  end
+  box Outside
+  participant F as founder
+  end
+  R->>W: open wait, role strategy owner (DurableDeferred)
+  Note over R: run: waiting
+  Note over W: person-wait: waiting
+  K->>W: first deadline
+  W->>F: reminder on the founder's channel
+  Note over W: person-wait: reminded
+  K->>W: second deadline, the role has no delegate
+  Note over W: person-wait: at level 0 (the founder), in the decision queue
+  K->>W: third deadline
+  alt a model answers in the founder's place (modelanswers)
+    W-->>W: no such step exists: a person wait takes only a signed act
+  end
+  F->>D: decides (signed act)
+  D->>W: answer
+  Note over W: person-wait: answered
+  W->>R: resume
+  Note over R: run: running, then done
+  F->>D: a second answer from another device
+  D-->>F: recorded and refused (nolatch)
+```
+
+End state: the decision carries the founder's signature, the run finishes, and nothing waited on a model. Reads and writes: the wait writes its state changes to the timeline; the decision record is written by the deciding element through the door.
+
+**Retiring a record type that is still in use.** Trigger: an amendment ([B5](../B5-needs-amendments-and-the-membership-test/README.md)) retires a record type while one run is pinned under its writer and one request for it is open. The failure scenario is TLC's noguard bug path.
+
+```mermaid
+sequenceDiagram
+  box Hosted
+  participant D as door
+  participant T as record type (node)
+  participant R as workflow-run (writer)
+  participant Q as request (B8)
+  end
+  box Outside
+  participant P as person
+  end
+  P->>D: ask to retire the type (signed act)
+  D->>T: retiring
+  Note over T: record type: retiring, new references refused
+  alt the retire lands now (noguard)
+    D-->>P: refused: 1 live run, 1 open request
+  end
+  R->>R: finishes its write
+  Note over R: run: done
+  P->>D: migrate the request to the successor type (signed act)
+  Note over Q: request: moved
+  P->>D: land the retire
+  D->>T: retired
+  Note over T: record type: retired, stored records frozen and readable
+```
+
+End state: the type is retired, its stored records read as before and refuse writes, and no run or request points at it.
 
 ### 8.9 Runtime view: a person is waiting when the program changes
 
@@ -298,16 +464,16 @@ End state: the founder's answer lands on the program it was asked under, new run
 | 2 | answered | [8.2](#82-an-output-records-the-input-versions-it-was-computed-from), model [Staleness](../models/run-lifecycle/Staleness.tla) |
 | 3 | answered | [8.3](#83-triggers-are-typed-and-a-static-check-refuses-trigger-cycles), model [TriggerCycle](../models/run-lifecycle/TriggerCycle.tla) |
 | 4 | answered | [8.4](#84-the-other-rules) rule 4, and the entry guard ([section 5](#5-the-activity-as-a-node-kind-derived-like-the-route), model [Activity](../models/activity/Activity.tla)) |
-| 5 | open | [8.4](#84-the-other-rules) rule 5 sets the reminder, the delegate and the climb to level 0; the escalation's statechart is not built |
+| 5 | answered | [8.5](#85-every-wait-on-a-person-is-a-person-step), model [PersonWait](../models/person-wait/PersonWait.tla) |
 | 6 | answered | [8.4](#84-the-other-rules), smaller rules (the idempotency key) |
 | 7 | answered | [8.4](#84-the-other-rules) rule 6 |
 | 8 | answered | [8.4](#84-the-other-rules) rule 7 |
 | 9 | answered | [8.4](#84-the-other-rules), smaller rules (a send holds until a person approves) |
 | 10 | answered | [8.4](#84-the-other-rules), smaller rules (one run per process and subject) |
-| 11 | open | [8.4](#84-the-other-rules) rule 8 says what an ending keeps; the ending's statechart is not built |
+| 11 | answered | [8.4](#84-the-other-rules) rule 8 and [8.7](#87-one-retire-act-for-everything-that-ends), model [Retire](../models/retire/Retire.tla) |
 | 12 | answered | [What it is](#what-it-is) rule 4 (one performer by rule), and the operator layer, a draft that is not on main yet |
 
-Not built: version pinning and the breaking-change check, `basedOn` and derived freshness, typed triggers and the trigger-cycle check, optional inputs, person-step escalation, model fixtures and evaluation sets, run budgets and run ending.
+Not built: version pinning and the breaking-change check, `basedOn` and derived freshness, typed triggers and the trigger-cycle check, optional inputs, the person wait, outside-call deadlines, the retire act, model fixtures and evaluation sets, run budgets and run ending.
 
 ## 9. The engine reads the programs as data (due, loop, prerequisites, skipped, phase proof, briefs)
 

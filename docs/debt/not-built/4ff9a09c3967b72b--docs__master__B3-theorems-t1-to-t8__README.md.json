@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/B3-theorems-t1-to-t8/README.md",
+  "anchor": "4ff9a09c3967b72b",
+  "owner": "F-master",
+  "text": "| 1 | open | When an amendment adds or moves a writer, T8 moves the owner (for example from a process group up to its function or the venture), and [B5](../B5-needs-amendments-and-the-membership-test/README.md) step 4 says \"ownership moves up\", but no view says what happens to the records already stored in the old owner's master record, its held drafts, or requests addressed to it. The fix is not built: it follows rule R4 of the gap triage of 2026-12-15 (owner change is a migration act), written by its own pull request. |"
+}
