@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/D8-outside-design-tools/README.md",
+  "anchor": "804e3bd87210cb8e",
+  "owner": "F-master",
+  "text": "| 9 | open | export already puts content in the tool, where it can be shared without a return; what may be exported to a tool's sharing scope is not built (owner F-master) |"
+}

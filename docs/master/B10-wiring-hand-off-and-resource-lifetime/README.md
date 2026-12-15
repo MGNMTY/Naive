@@ -49,7 +49,7 @@ A level's boundary (what it may read and write) is not the lifetime of the resou
 | 4 activity | none of its own; compensations register at the process |
 | 5 task, 6 step | one attempt |
 
-Rules: a child's lifetime ends before its parent's; a child only narrows what its parent grants; anything a task needs after a wait is held by the process run, never by the task's attempt. The Effect scopes that realize this are in [D1](../D1-the-levels-in-effect/README.md).
+Rules: a child's lifetime ends before its parent's; a child only narrows what its parent grants; anything a task needs after a wait is held by the process run, never by the task's attempt, and the run acquires it again after every wait rather than trusting a handle from before it. The Effect scopes that realize this are in [D1](../D1-the-levels-in-effect/README.md).
 
 ## Model check: the per-output hand-off
 
@@ -69,9 +69,10 @@ Rules: a child's lifetime ends before its parent's; a child only narrows what it
 
 ## Model check: resource lifetime
 
-`models/scope/Scope.tla`. A run acquires a resource, waits on a person, resumes and uses it.
-- Resource held for the whole process run: no error, 6 distinct states; released once, at completion.
-- Resource held for one task attempt: `UsedOpen` violated. Bug path: acquire, suspend (the attempt ends and the resource is released), resume, use a released resource.
+[`models/scope/Scope.tla`](../models/scope/Scope.tla). A run acquires a resource, waits on a person, resumes and uses it. While it waits, the engine may release what the run held in memory (on Effect, the run's activation ends: [D1](../D1-the-levels-in-effect/README.md)).
+- Held by the process run and acquired again by the run after the wait (`replay.cfg`): no error, 9 distinct states; nothing left open at the end, and release work runs once.
+- Acquired once and kept across the wait (`once.cfg`): `UsedOpen` violated. Bug path: acquire, suspend, the engine releases it, resume, use a released resource.
+- Resource held for one task attempt (`attempt.cfg`): `UsedOpen` violated. Bug path: acquire, suspend (the attempt ends and the resource is released), resume, use a released resource.
 
 ```mermaid
 sequenceDiagram

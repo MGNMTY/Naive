@@ -57,7 +57,7 @@ For the object in view, the server returns its kind, its state and the events th
 
 ## 4. How a person's act is signed and sent
 
-1. The person presses a button. The page builds the act: kind, node id, event, payload, and the timeline seq the page was showing for that node.
+1. The person presses a button. The page builds the act: an act id (a UUIDv7 made when the button is pressed), kind, node id, event, payload, and the timeline seq the page was showing for that node. The act id is inside what is signed, and the door uses it as the `Business` entity's `PrimaryKey` ([D4](../D4-durability-cluster-and-workers/README.md)), so a POST retried after a lost reply gets the original answer instead of a refusal as stale.
 2. The act is signed with the person's passkey: the page asks for a WebAuthn assertion whose challenge is the SHA-256 digest of the act. The private key stays in the person's authenticator, never in the page or on the server (confirmed by Torian 05:49Z). Passkeys sign with ES256, so the door verifies ES256 WebAuthn assertions for acts from the web app; the CLI key on a person's device ([D7](../D7-what-ships-per-harness/README.md)) is another registered key of the same person (Torian, 2026-12-15 13:45Z, EE-338).
 3. The act goes to the HTTP API, which hands it to the business's door (the Business entity, D4).
 4. The door verifies the signature against the person's registered keys (it checks the assertion's signature, that the challenge is the act's digest, and the origin), then the role, checks the event is allowed from the node's current state, and checks that nothing moved since the seq the act names. Then it appends to the timeline and answers with the new state and the next allowed events (D3's rule for every reply).
@@ -74,7 +74,9 @@ The page loads a snapshot of the objects in view at timeline seq s, then follows
 - `cursor.cfg` (resume from the last applied seq): no error, 60 distinct states.
 - `head.cfg` (resume from the server's head at reconnect): `NoGap` violated. Bug path: load (head 1, cursor 1), another actor writes seq 2, the connection drops, the page reconnects and resumes at the head (2) without applying 2, so it shows the object as it was before seq 2 while believing it is current.
 
-Rule: always resume from the last applied seq; if the server can no longer serve from there, it says so and the page reloads a snapshot. The seq on every act (part 4) is the second guard: even a stale page cannot get a stale act admitted.
+Rule: always resume from the last applied seq; if the server can no longer serve from there, it says so and the page reloads a snapshot.
+
+Bounds: one SSE stream per page, filtered to the objects in view, with a cap on streams per person; a page past the cap is told so and reloads by polling the snapshot. An AI action pressed on an object runs as a process run or a session under its budget ([D1](../D1-the-levels-in-effect/README.md) Bounds, [D6](../D6-our-harness/README.md) part 8). The seq on every act (part 4) is the second guard: even a stale page cannot get a stale act admitted.
 
 ## 6. Runtime view: a founder approves a held draft
 
@@ -117,7 +119,27 @@ End state: the values record is accepted on the timeline at seq 42, the decision
 
 The whole view: the app, routes, the button generator, signing in the browser, the SSE follow and resume, AG-UI wiring.
 
+## Gap table
+
+The 12 questions of the [gap table](../README.md#gap-table) for this view.
+
+| # | State | Answer |
+|---|---|---|
+| 1 | answered | buttons come from the kind table the door checks, per load ([part 3](#3-buttons-from-statecharts)); an event the new table no longer allows is refused with the current state ([part 4](#4-how-a-persons-act-is-signed-and-sent) step 5) |
+| 2 | answered | the page follows the timeline from its snapshot seq, and the door refuses a stale act ([part 5](#5-live-updates), [LiveView.tla](../models/webapp/LiveView.tla)) |
+| 3 | answered | only a person's button press builds an act; an agent's or code's event is never a button ([part 3](#3-buttons-from-statecharts), [part 4](#4-how-a-persons-act-is-signed-and-sent)) |
+| 4 | answered | if the server can no longer serve from the page's seq, the page reloads a snapshot ([part 5](#5-live-updates)) |
+| 5 | answered | what waits on a person is in `/decisions` ([part 2](#2-routes-per-object-kind-confirmed-by-torian-0549z)); a cancelled passkey prompt sends nothing ([part 4](#4-how-a-persons-act-is-signed-and-sent)) |
+| 6 | answered | the act id inside the signed act is the door's `PrimaryKey`, so a retried POST gets the original answer ([part 4](#4-how-a-persons-act-is-signed-and-sent) step 1) |
+| 7 | answered | a page that missed an event is caught by `NoGap` and the seq resume rule ([part 5](#5-live-updates)) |
+| 8 | answered | one SSE stream per page with a cap per person; an AI action runs under its run's or session's budget ([part 5](#5-live-updates)) |
+| 9 | open | buttons are filtered by role ([part 3](#3-buttons-from-statecharts)); filtering snapshot reads and the SSE stream by role and audience is not built (owner F-master) |
+| 10 | answered | the second of two acts on one node names an old seq and is refused ([part 4](#4-how-a-persons-act-is-signed-and-sent), [part 6](#6-runtime-view-a-founder-approves-a-held-draft)) |
+| 11 | answered | a dropped connection resumes from the last applied seq; a revoked key fails verification ([part 4](#4-how-a-persons-act-is-signed-and-sent), [part 5](#5-live-updates)) |
+| 12 | open | the door verifies the passkey assertion against the person's keys ([part 4](#4-how-a-persons-act-is-signed-and-sent)); the full WebAuthn checks and passkey enrolment are not built (owner F-master) |
+
 ## Folded out of this view
+- 2026-12-15 gap rule (R6) and local fix: an act id inside the signed act, used as the door's `PrimaryKey`; SSE bounds per page and per person.
 - 2026-12-15 review (EE-338): signing in the browser was raw Ed25519 with a passkey still open. A passkey signs a WebAuthn assertion, mostly with ES256, so the act's digest is the challenge and the door verifies ES256 assertions.
 - 2026-12-15 review: the "Points for Torian" list moved to [decisions pending](../outside-the-design/decisions-pending.md); point 2 (passkey) is open.
 - 2026-12-15 review: D6 part 6 (why object-first) moved here.
