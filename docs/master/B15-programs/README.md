@@ -8,11 +8,11 @@ Up: [the master design](../README.md)
 | Layer (MOF) | M2, metamodel |
 | Platform (MDA, relative) | Independent of the Effect platform, except the code shape in section 4, which binds to it ([D1](../D1-the-levels-in-effect/README.md)) |
 | Stage (ISO/IEC/IEEE 15288) | design definition |
-| Verification method | analysis: TLA+ model [`models/activity/Activity.tla`](../models/activity/Activity.tla), TLC (design.cfg: no error, 131 distinct states; noguard.cfg and noreturn.cfg: bug paths in section 5) |
-| Evidence | [`models/activity/`](../models/activity/Activity.tla) |
+| Verification method | analysis: TLA+ models [`models/activity/Activity.tla`](../models/activity/Activity.tla) (design.cfg: no error, 131 distinct states; noguard.cfg and noreturn.cfg: bug paths in section 5) and [`models/run-lifecycle/`](../models/run-lifecycle/RunVersion.tla) (three models, each design config holds and each bug config breaks, section 8) |
+| Evidence | [`models/activity/`](../models/activity/Activity.tla), [`models/run-lifecycle/`](../models/run-lifecycle/RunVersion.tla) |
 | Encoded as schema | no |
 | Implemented | no |
-| Sources | Torian 2026-12-15 13:53Z (work on how each element's program is written), 14:00Z (every process has activities, every activity tasks, every task steps), 14:03Z (activity = definition and checker; recommendations taken), 14:11Z (connections: an activity defines, steps execute), 14:14Z (verified) |
+| Sources | Torian 2026-12-15 13:53Z (work on how each element's program is written), 14:00Z (every process has activities, every activity tasks, every task steps), 14:03Z (activity = definition and checker; recommendations taken), 14:11Z (connections: an activity defines, steps execute), 14:14Z (verified), 14:30Z (run lifecycle gaps, yes), 14:38Z (run lifecycle verified) |
 | Fold pass | new 2026-12-15, verified by Torian 14:14Z |
 
 ## What it is
@@ -203,6 +203,111 @@ Rules:
 1. **A model never calls a connector.** A `fetch` step brings the bytes, and the worker step receives them as input. This keeps "code decides" and makes every fact's origin original.
 2. **The vendor is chosen by a person, at level 0.** A resolver in code matches a requirement to a connected connection at run time. With none, the entry guard fails as "connection missing", which raises a request to connect, shown to a person as a card. It never fails silently.
 3. **The credential never enters the box or the model.** The step gets a scoped handle from the port for one call.
+
+## 8. Run lifecycle
+
+Sections 1 to 7 cover one run of one program. This section covers runs over time: the program changes, inputs change, runs start other runs, a person does not answer, a model's answers drift, money runs out. It answers the [gap table](../README.md#gap-table) for the `workflow-run` kind (8.10).
+
+### 8.1 A run is pinned to the program version it started on
+
+1. Every generated program has a version: the hash of its element modules and prompts at build time. The `workflow-run` node records it when the run starts.
+2. A run that resumes (after a person step, a deadline or a restart) resumes under its pinned version, never the latest. The Effect workflow engine replays a run's journal, and replay under a different program is undefined.
+3. An old version stays loaded until no live run is pinned to it. Retiring a version is refused while one is.
+4. A build check compares the new program with the old one at each live run's position. A change that removes or reorders a step a run can wait at is breaking. It is allowed, and the waiting runs finish on the old version. Moving them is a person's migration act (end the old run, start a new one from its records), never a silent swap.
+
+Model [`RunVersion.tla`](../models/run-lifecycle/RunVersion.tla). Invariant: a live run's step exists in the version it runs, and that version is loaded.
+
+| Config | Result |
+|---|---|
+| rv-design | holds, 142 distinct states |
+| rv-nopin (resume under latest) | breaks in 4 steps: r1 starts on v1, waits at person step 2, v2 is published without step 2, r1 resumes under v2 where its step does not exist |
+| rv-noguard (retire while pinned) | breaks: v1 is unloaded while r1 still waits on it |
+
+### 8.2 An output records the input versions it was computed from
+
+1. Every written output carries `basedOn`: the version of each input record it read.
+2. Its freshness is derived on read, never stored: current when every `basedOn` equals the input's current version, stale otherwise.
+3. When an input is written, each output that read it raises one re-run request by type through the door ([B8](../B8-inputs-import-fail-request/README.md)). A request already open absorbs the next change.
+4. A person-confirmed output that goes stale is never rewritten by code. The re-run drafts a new version beside it, and the person confirms it or keeps the old one.
+
+Model [`Staleness.tla`](../models/run-lifecycle/Staleness.tla). Invariants: current means fresh; stale has an open request.
+
+| Config | Result |
+|---|---|
+| st-design | holds, 9 distinct states |
+| st-noversions (stored flag) | breaks in 3 steps: output written, input changes, output still shows current |
+| st-norequest | breaks in 3 steps: output is stale and nothing asks for a re-run |
+
+### 8.3 Triggers are typed, and a static check refuses trigger cycles
+
+1. A program starts only from one of three typed triggers declared in its level 3 module: a request (another element asks through the door), a schedule (a clock slot) or a record state (a record reaches a named state).
+2. Record-state triggers form a graph over processes. A build check computes it from the modules and fails on a cycle. A loop meant to repeat (a monthly review) passes through a schedule trigger or a person step, which the check counts as a break.
+
+Model [`TriggerCycle.tla`](../models/run-lifecycle/TriggerCycle.tla). Invariant: runs from one outside event stay under a bound.
+
+| Config | Result |
+|---|---|
+| tc-design (a to b to c to a, check on) | holds: the cyclic set is refused and nothing installs |
+| tc-acyclic (a to b to c) | holds, 10 distinct states |
+| tc-nocheck | breaks: a, b, c, a and so on past any bound |
+
+### 8.4 The other rules
+
+4. **Required or optional inputs.** Each input slot says which. A missing required input keeps the activity's entry guard shut and raises a request. A missing optional input lets the run go on, and the output's grade drops one level with the missing input named.
+5. **A person who does not answer.** Every person step has a deadline, raced by a DurableClock ([D group, EE-338](../D1-the-levels-in-effect/README.md)). At the deadline the person gets a reminder on their channel; at a second deadline the step goes to the delegate for that role in the operator layer; with no person holder it climbs to level 0. A model never answers in a person's place.
+6. **Model answers are tested like code.** Every generate and judge step keeps recorded fixtures (input, prompt version, answer), replayed in tests with no model call. Each prompt has an evaluation set; a prompt or model change runs it, and a lower score fails the check.
+7. **Every run has a budget** in tokens, money and wall time, set per process ([B11](../B11-outcomes-and-cost-metering/README.md)). A step that would pass it stops before calling, and the run waits for a person to raise the budget or end the run.
+8. **Ending a run part way.** A person may end a run (section 5). Drafted outputs are marked abandoned, confirmed outputs stay, sent messages cannot be unsent (so send holds for approval), and the run records why it ended.
+
+Smaller rules: the run's idempotency key is process plus subject (`Workflow.make` `idempotencyKey`), so a trigger arriving twice joins the existing run; a send step's hold is released only by a person's approval act.
+
+### 8.9 Runtime view: a person is waiting when the program changes
+
+Trigger: Strategy's 1.1.1 run waits for the founder to confirm a draft, and a Naive pull request changes 1.1.1's program and drops that step. The failure path is TLC's rv-noguard bug path.
+
+```mermaid
+sequenceDiagram
+  box Hosted
+  participant R as workflow-run 1.1.1 (pinned v1)
+  participant E as engine (v1 and v2 loaded)
+  participant C as build check
+  end
+  box Outside
+  participant P as founder
+  end
+  R->>P: draft ready, confirm (DurableDeferred)
+  Note over R: run: waiting
+  C->>E: publish v2 (drops the person step)
+  Note over C: breaking for 1 live run: allowed, run stays on v1
+  P->>R: confirms (signed act through the door)
+  R->>E: resume, replay journal under v1
+  Note over R: run: running, then done on v1
+  E->>E: retire v1 (no live run pinned)
+  alt retire v1 while R waits (rv-noguard)
+    E-->>E: refused by the retire guard
+  end
+```
+
+End state: the founder's answer lands on the program it was asked under, new runs use v2, and v1 unloads after its last pinned run ends.
+
+### 8.10 Gap table for the `workflow-run` kind
+
+| # | Answer |
+|---|---|
+| 1 | 8.1, model RunVersion |
+| 2 | 8.2, model Staleness |
+| 3 | 8.3, model TriggerCycle |
+| 4 | 8.4 rule 4, and the entry guard (section 5, model Activity) |
+| 5 | 8.4 rule 5; the escalation's statechart is open (owner F-master) |
+| 6 | 8.4 smaller rules (idempotency key) |
+| 7 | 8.4 rule 6 |
+| 8 | 8.4 rule 7 |
+| 9 | 8.4 smaller rules (send holds until a person approves) |
+| 10 | 8.4 smaller rules (one run per process and subject) |
+| 11 | 8.4 rule 8; its statechart is open (owner F-master) |
+| 12 | section 1 rule 4 (one performer by rule) and the operator layer (draft, not on main) |
+
+Not built: version pinning and the breaking-change check, `basedOn` and derived freshness, typed triggers and the trigger-cycle check, optional inputs, person-step escalation, model fixtures and evaluation sets, run budgets and run ending.
 
 ## Folded out of this view
 

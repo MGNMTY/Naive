@@ -59,6 +59,66 @@
       "why": "D11's job on pull_request and merge_group. Kept apart from test.yml so it is one required check with one name."
     },
     {
+      "paths": "packages/naive/src/engine/program/**",
+      "verdict": "add",
+      "why": "B15's program constructors, step grammar, activity state and runner (plan row B4). Nothing on main builds a program per process: the only Workflow.make over function work is the one generic naive/workflow-run in engine/workflow-run.ts, which interprets the old workflow JSON."
+    },
+    {
+      "paths": "packages/naive/src/functions/*/programs/**",
+      "verdict": "add",
+      "why": "One program module per level 3 process, written once by scripts/generate-programs.ts and then source (B15 section 4), beside the pcf/ element modules they are generated from."
+    },
+    {
+      "paths": "scripts/generate-programs.ts",
+      "verdict": "add",
+      "why": "The program generator (B4), the same pattern as scripts/generate-pcf-elements.ts: it writes a module only where none exists, so an authored program is never overwritten."
+    },
+    {
+      "paths": "packages/naive/src/checks/check-programs*.ts",
+      "verdict": "add",
+      "why": "The checks B15 names: one program per process, activities match the element tree, every code step attached once, holes per function only shrink."
+    },
+    {
+      "paths": "packages/naive/src/engine/element-code/**",
+      "verdict": "keep",
+      "why": "The 97 hand-written code steps (#597). The programs import them by their CODE_STEPS entry; the 29 entries with no element (intakes and reviews) wait on the intake and review mapping of card 3."
+    },
+    {
+      "paths": "packages/naive/src/engine/element-graph.ts",
+      "verdict": "merge",
+      "why": "They read functions/*/workflows/ today. B4 rewires them to read the programs, so the old workflow content can be deleted (row D2) without losing a reader."
+    },
+    {
+      "paths": "packages/naive/src/engine/element-anatomy.ts",
+      "verdict": "merge",
+      "why": "They read functions/*/workflows/ today. B4 rewires them to read the programs, so the old workflow content can be deleted (row D2) without losing a reader."
+    },
+    {
+      "paths": "packages/naive/src/engine/due.ts",
+      "verdict": "merge",
+      "why": "They read functions/*/workflows/ today. B4 rewires them to read the programs, so the old workflow content can be deleted (row D2) without losing a reader."
+    },
+    {
+      "paths": "packages/naive/src/engine/loop.ts",
+      "verdict": "merge",
+      "why": "They read functions/*/workflows/ today. B4 rewires them to read the programs, so the old workflow content can be deleted (row D2) without losing a reader."
+    },
+    {
+      "paths": "packages/naive/src/engine/anatomy/**",
+      "verdict": "merge",
+      "why": "The anatomy's exercised cells and the agent briefs read the old workflows; B4 rewires them to the programs with the readers above."
+    },
+    {
+      "paths": "packages/naive/src/engine/agents/**",
+      "verdict": "merge",
+      "why": "The anatomy's exercised cells and the agent briefs read the old workflows; B4 rewires them to the programs with the readers above."
+    },
+    {
+      "paths": "packages/naive/src/functions/*/README.md",
+      "verdict": "keep",
+      "why": "Each function's README names its folders; programs/ joins the table."
+    },
+    {
       "paths": "packages/naive/src/functions/metamodel/element-nodes*.ts",
       "verdict": "add",
       "why": "B3: every element declaration and each slot as nodes on the machine, each slot's state read back from its tag through the element-slot kind's table. Nothing on main maps an Element to graph nodes: a search of functions/metamodel/, engine/ and checks/ for element-slot and elementNodes found none. It sits in functions/metamodel because the kinds (layer engine) may not import the Element schema (layer functions)."

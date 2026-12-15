@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/README.md",
+  "anchor": "0d4ab6d1cf6d1e7e",
+  "owner": "F-master",
+  "text": "The first table written is the `workflow-run` kind's, in [B15 section 8.10](B15-programs/README.md#810-gap-table-for-the-workflow-run-kind). No other view has one yet. A check that fails when a view or a registered node kind lacks a row, or an open row has no owner, is not built; it starts with every view on an exceptions list that may only shrink."
+}
