@@ -1,0 +1,24 @@
+import { readFileSync, writeFileSync } from "node:fs";
+const D = "/mnt/project-files/naive-design/master-design/";
+const model = JSON.parse(readFileSync("/tmp/naive-main/packages/naive/src/records/data-model.json", "utf8"));
+const ids = new Set<string>(model.records.filter((r: any) => r.level === "venture").map((r: any) => r.id));
+for (const x of ["relationship", "service-engagement", "project-stakeholder-register", "purchase-requisition"]) ids.add(x);
+const files: [string, number][] = [["MASTER_DESIGN_7_STRATEGY_CONTRACTS_2026-12-14.md", 3], ["MASTER_DESIGN_8_FINANCE_AND_PRODUCTS_CONTRACTS_2026-12-14.md", 3], ["MASTER_DESIGN_9_MARKETING_AND_SALES_CONTRACTS_2026-12-14.md", 3], ["MASTER_DESIGN_11_REMAINING_FUNCTIONS_CONTRACTS_2026-12-14.md", 2]];
+const expand = (cell: string) => { const out = new Set<string>(); for (const m of cell.matchAll(/(\d+\.\d+\.\d+)(?: to (\d+\.\d+\.\d+))?/g)) { out.add(m[1]); if (m[2]) { const [a, b, c] = m[1].split(".").map(Number), e = Number(m[2].split(".")[2]); for (let i = c; i <= e; i++) out.add(`${a}.${b}.${i}`); } } return [...out]; };
+const W = new Map<string, Set<string>>();
+for (const [f, col] of files) for (const line of readFileSync(D + f, "utf8").split("\n")) {
+  if (!/^\| \d+\.\d+\.\d+/.test(line)) continue; const cells = line.split("|").map((c) => c.trim());
+  let cell = cells[col] ?? ""; cell = cell.replace(/\([^)]*\)/g, "").split(/boundary|see E|; the |unchanged|derived/)[0];
+  const ts = (cell.match(/[a-z][a-z-]+[a-z]/g) ?? []).filter((t) => ids.has(t));
+  for (const p of expand(cells[1])) for (const t of ts) (W.get(t) ?? W.set(t, new Set()).get(t)!).add(p);
+}
+const CAT: Record<string, string> = { "1": "strategy", "2": "products", "3": "marketing-and-sales", "4": "supply-chain", "5": "service-delivery", "6": "customer-service", "7": "human-capital", "8": "it", "9": "finance", "10": "assets", "11": "risk-and-compliance", "12": "external-relationships", "13": "capabilities" };
+const rows = [...W].map(([t, ps]) => { const fns = [...new Set([...ps].map((p) => CAT[p.split(".")[0]]))]; const decl = model.records.find((r: any) => r.id === t)?.function ?? "venture/new";
+  return { t, fns, procs: [...ps].sort(), owner: fns.length === 1 ? fns[0] : "venture", declared: decl }; });
+writeFileSync("/tmp/contracts/placement-target.json", JSON.stringify(rows, null, 1));
+const proved = rows.filter((r) => r.owner !== "venture" && r.owner === r.declared), mis = rows.filter((r) => r.owner !== "venture" && r.owner !== r.declared), ven = rows.filter((r) => r.owner === "venture");
+console.log("target types with a writer:", rows.length, "proved:", proved.length, "differs from declared:", mis.length, "venture (split or shared):", ven.length);
+for (const r of mis) console.log("DIFFERS", r.t, "declared", r.declared, "-> T8", r.owner, r.procs.join(" "));
+for (const r of ven) console.log("VENTURE", r.t, "declared", r.declared, r.fns.join(","), r.procs.join(" "));
+const unbound = [...ids].filter((t) => !W.has(t) && model.records.find((r: any) => r.id === t)?.function);
+console.log("owned types with no target writer:", unbound.length, unbound.join(" "));

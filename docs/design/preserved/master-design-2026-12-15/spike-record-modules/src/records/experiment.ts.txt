@@ -1,0 +1,45 @@
+// The experiment log line record type as a module (spike).
+import { Schema } from "effect"
+import { nonEmpty, nonNeg, pat, routePattern, sha, time, when } from "./lib.ts"
+
+const Agent = Schema.Struct({
+  kind: Schema.Literals(["person", "agent", "unverified"]),
+  id: Schema.optionalKey(Schema.String), account: Schema.optionalKey(Schema.String), model: Schema.optionalKey(Schema.String),
+  session: Schema.optionalKey(Schema.String), harness: Schema.optionalKey(Schema.String),
+  via: Schema.Literals(["cli", "mcp", "api", "router", "console"]),
+}).check(when({ has: ["account"] }, { eq: { kind: "person" } }, "an account is a person's"))
+const rows = Schema.Int.check(Schema.isGreaterThanOrEqualTo(1))
+
+// A holdout line is a person's: the actor rule reaches into a nested field, which `when` cannot say, so it is a filter of its own.
+const holdoutIsPersons = Schema.makeFilter((o: { kind: string; actor: { kind: string } }) =>
+  o.kind !== "holdout" || o.actor.kind === "person" ? true : { path: ["actor", "kind"], issue: "a holdout line is a person's" }, {
+  expected: "a holdout line is a person's",
+  toJsonSchema: () => ({ allOf: [{ if: { properties: { kind: { const: "holdout" } } }, then: { properties: { actor: { properties: { kind: { const: "person" } } } } } }] }),
+})
+
+export const Experiment = Schema.Struct({
+  kind: Schema.Literals(["experiment", "holdout"]),
+  id: nonEmpty, at: time, pattern: routePattern, plan: sha, candidate: sha,
+  base: Schema.optionalKey(Schema.NullOr(sha)),
+  verdict: Schema.optionalKey(Schema.Literals(["keep", "discard", "fail"])),
+  kept_as: Schema.optionalKey(Schema.Literals(["better", "smaller"])),
+  dev: Schema.optionalKey(Schema.Struct({ score: nonNeg, stderr: nonNeg, tip_score: Schema.NullOr(nonNeg), margin: nonNeg, rows })),
+  training: Schema.optionalKey(Schema.Struct({ score: nonNeg, rows })),
+  result: Schema.optionalKey(Schema.Literals(["pass", "fail"])),
+  over_holdout: Schema.optionalKey(Schema.Boolean),
+  reason: Schema.optionalKey(nonEmpty),
+  actor: Agent,
+  span: Schema.optionalKey(Schema.Struct({ trace_id: Schema.String, span_id: Schema.String, session: Schema.optionalKey(Schema.String) })),
+  provenance: Schema.optionalKey(sha),
+  seq: Schema.optionalKey(rows),
+  timeline_key: Schema.optionalKey(nonEmpty),
+  prev: pat("^([0-9a-f]{64}|genesis)$"),
+  hash: sha,
+}).check(
+  when({ eq: { kind: "experiment" } }, { require: ["base", "verdict"], forbid: ["result", "over_holdout"] }, "an experiment line has a base and a verdict"),
+  when({ eq: { kind: "holdout" } }, { require: ["result", "over_holdout"], forbid: ["verdict", "dev", "training"] }, "a holdout line has a result"),
+  holdoutIsPersons,
+  when({ has: ["verdict"], in: { verdict: ["keep", "discard"] } }, { require: ["dev"] }, "a scored verdict carries its dev score"),
+  when({ has: ["verdict"], eq: { verdict: "fail" } }, { require: ["reason"], forbid: ["dev"] }, "a fail says why"),
+).annotate({ title: "Experiment" })
+export type Experiment = typeof Experiment.Type

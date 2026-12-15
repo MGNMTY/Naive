@@ -98,9 +98,10 @@ const NODE_SCRIPT = /`node ((?:scripts|packages)\/[^`\s]+\.(?:ts|mjs))`/g;
 const COMMAND = /(?:^|[\s`(|;&])(?:naive|mentura) ([a-z][a-z-]*)/g;
 const EE = /\b(EE-\d+)\b/g;
 
-/** A design doc the docs job holds to the code. The index is checked elsewhere. */
+/** A design doc the docs job holds to the code. The index is checked elsewhere. A copy under a preserved folder
+ *  is kept as it was written, not reconciled with the code (the same rule as doc-inventory.ts), so it is not held. */
 export function isDesignDoc(path: string): boolean {
-  return path.startsWith("docs/design/") && path.endsWith(".md") && !path.endsWith("/README.md");
+  return path.startsWith("docs/design/") && path.endsWith(".md") && !path.endsWith("/README.md") && !path.split("/").includes("preserved");
 }
 
 /** Command names a CLI source admits, plus help and venture, which the docs checker already allows. */
