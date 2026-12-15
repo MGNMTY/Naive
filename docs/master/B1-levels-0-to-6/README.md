@@ -302,24 +302,31 @@ End state: the founder's confirmation lands on the program it was asked under, t
 
 Built or not: programs record a version (`versionOf` in [`run.ts`](../../../packages/naive/src/engine/program/run.ts)) but the run is not pinned to it, and schema versions, migrations, the door's write migration, the breaking-change check and the derived cache key are not built.
 
+## Waits and endings
+
+Rules R1 and R3 of the gap triage of 2026-12-15, applied to this view.
+
+1. A level 1 contract or the level 0 end waiting for a person's confirmation is a person wait ([B15 8.5](../B15-programs/README.md#85-every-wait-on-a-person-is-a-person-step), model [PersonWait](../models/person-wait/PersonWait.tla)). Until it is answered the contract is a held draft at the gate, and processes build against the last confirmed version only.
+2. Switching a function off, or an amendment that removes an element, is a retire ([B15 8.7](../B15-programs/README.md#87-one-retire-act-for-everything-that-ends), model [Retire](../models/retire/Retire.tla)). It is refused while a live run is pinned under the element or a request addressed to it is open. A person ends or migrates those first, and open requests go back to their asker as a need ([B5](../B5-needs-amendments-and-the-membership-test/README.md)). The element's stored records stay readable, frozen under their last owner. Ending one run part way is [B15 8.4](../B15-programs/README.md#84-the-other-rules) rule 8.
+
 ## Gap table
 
-The 12 questions of the [gap table](../README.md#gap-table) for an element at any level and the hierarchy that holds it; a run of a level 3 process is the live instance.
+The 12 questions are in [the master design's gap table](../README.md#gap-table).
 
 | # | State | Answer |
 |---|---|---|
 | 1 | answered | the program's version covers its ancestor contracts, and every versioned definition drains, migrates or is keyed ([Versions](#versions-everything-versioned-is-pinned-r5), model [VersionPin](../models/version-pin/VersionPin.tla)) |
-| 2 | answered | level 2 is recomputed from its processes and checked against level 1 before anything runs ([The rule](#the-rule)); run outputs follow [B15 8.2](../B15-programs/README.md#82-an-output-records-the-input-versions-it-was-computed-from) |
-| 3 | answered | a process is repeatable with a trigger and an end state ([Level 3](#level-3-process)), triggers are typed and cycles refused ([B15 8.3](../B15-programs/README.md#83-triggers-are-typed-and-a-static-check-refuses-trigger-cycles)) |
-| 4 | answered | an input the level 1 contract lacks is a static error ([The rule](#the-rule)); at run time `RecordMissing` raises one request ([B8](../B8-inputs-import-fail-request/README.md)) |
-| 5 | open | not built: a level 1 contract or level 0 end waiting for a person's confirmation has no waiting state or deadline |
-| 6 | answered | a step is idempotent on retry ([Level 6](#level-6-step)); one run per process and subject ([B15 8.4](../B15-programs/README.md#84-the-other-rules)) |
-| 7 | answered | a task has a done condition code can check, and code checks a model's plan against the parent's contract ([Level 5](#level-5-task), [Level 6](#level-6-step)) |
-| 8 | answered | a process is measured on quality, rate and cost ([Level 3](#level-3-process)), and each run has a budget ([B15 8.4](../B15-programs/README.md#84-the-other-rules) rule 7) |
-| 9 | answered | code sends only what a person approved or a standing approval covers ([Level 6](#level-6-step)), and a send holds until a person approves ([B15 8.4](../B15-programs/README.md#84-the-other-rules)) |
-| 10 | answered | one run per process and subject ([B15 8.4](../B15-programs/README.md#84-the-other-rules)), and per-section holds when two writers meet ([B7](../B7-ownership-and-master-records/README.md)) |
-| 11 | open | not built: switching off or retiring an element with live runs, owned record types or open requests under it |
-| 12 | answered | one accountable owner role at levels 1 and 2, one performer at level 5, and decide is person only ([Level 1](#level-1-function), [Level 5](#level-5-task), [Level 6](#level-6-step)) |
+| 2 | answered | B1 ["The rule"](#the-rule), paragraph 2 (level 2 is recomputed from its processes and checked against level 1 before anything runs); for run outputs, [B15](../B15-programs/README.md) 8.2 and model [Staleness](../models/run-lifecycle/Staleness.tla). |
+| 3 | answered | B1 level 3 tests ("Repeatable: a trigger and an end state"); [B15](../B15-programs/README.md) 8.3 (three typed triggers, the trigger-cycle check) and model [TriggerCycle](../models/run-lifecycle/TriggerCycle.tla); activities open by their entry guard ([B15](../B15-programs/README.md) section 5). |
+| 4 | answered | B1 ["The rule"](#the-rule) (an input the level 1 contract lacks is a static error); at run time [B8](../B8-inputs-import-fail-request/README.md) (`RecordMissing`, one request) and [B15](../B15-programs/README.md) 8.4 rule 4 (required or optional inputs). |
+| 5 | answered | [Waits and endings](#waits-and-endings) rule 1, [B15 8.5](../B15-programs/README.md#85-every-wait-on-a-person-is-a-person-step), model [PersonWait](../models/person-wait/PersonWait.tla) |
+| 6 | answered | B1 level 6 tests ("Idempotent on retry (evidence first)"); [B15](../B15-programs/README.md) 8.4 smaller rules (idempotency key is process plus subject). |
+| 7 | answered | B1 level 5 ("Checkable done: a done condition code can check"), level 6 allowed pairs, and "Generated plans" (code checks a model's plan against the parent's contract); [B15](../B15-programs/README.md) section 5 (exit check, unmet goes back) and 8.4 rule 6 (fixtures and evaluation sets). |
+| 8 | answered | B1 level 3 ("Measured: quality, rate and cost") and "Generated plans" (the contract covers budget); [B15](../B15-programs/README.md) 8.4 rule 7 and [B11](../B11-outcomes-and-cost-metering/README.md) section 5. |
+| 9 | answered | B1 level 6 table, row "communicate" (code sends only what a person approved or a standing approval covers); [B15](../B15-programs/README.md) 8.4 smaller rules (send holds until a person approves); [B4](../B4-output-types-and-derivation/README.md) rule 2 (what leaves is snapshotted). |
+| 10 | answered | [B15](../B15-programs/README.md) 8.4 smaller rules (one run per process and subject); [B10](../B10-wiring-hand-off-and-resource-lifetime/README.md) rule 1 (concurrent layers come from the wiring); [B7](../B7-ownership-and-master-records/README.md) section 3 (per-section base check when two writers meet). |
+| 11 | answered | [Waits and endings](#waits-and-endings) rule 2, [B15 8.7](../B15-programs/README.md#87-one-retire-act-for-everything-that-ends), model [Retire](../models/retire/Retire.tla) |
+| 12 | answered | B1 level 1 and level 2 tests (one accountable owner role), level 5 (one performer role), level 6 (decide is person only); [B15](../B15-programs/README.md) section 1 rule 4 (performer by rule); the operator layer resolves the role to a person holder at decide time ([B14](../B14-operators/README.md)). |
 
 ## Folded out of this view
 - Torian's yes 2026-12-15 13:45Z (pstack review choice 1): the level 1 contract is authored and confirmed by a person; level 2 is computed and checked against it. "Computed from children" for level 1 is gone.

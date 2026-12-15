@@ -149,3 +149,7 @@ Today the PCF is data (`packages/naive/src/functions/pcf.json`). There are 400 w
 1. Routes come from node kinds (one object page per kind), not hand-written pages (recommend yes).
 2. The person's key signs in the browser and never reaches the server; whether it is a passkey-backed signer is open (recommend passkey-backed, so no raw key sits in the browser). Decided 2026-12-15 13:45Z: passkey with ES256 WebAuthn assertions (EE-338, [D10](../D10-the-web-app/README.md)).
 3. Every act carries the seq it was built on, and the door refuses a stale one with the current state (recommend yes; this is what makes generated buttons safe).
+
+## D13: points for Torian
+
+1. The compute vendor for the runners, which must keep long-running processes: Fly.io, Render or Railway. Box databases are Neon in every option ([D13](../D13-hosted-platform/README.md)).

@@ -73,24 +73,30 @@ T8 is a pure function of the writer set, so an amendment that adds or removes a 
 
 Built or not: the owner report and the refusal without a migration are not built.
 
+## Waits and endings
+
+Rules R1 and R3 of the gap triage of 2026-12-15, applied to this view.
+
+1. When the last writer of a record type is retired, T8 gives the type no new owner. The type keeps its last computed owner, read-only, until a person's amendment retires it ([B15 8.7](../B15-programs/README.md#87-one-retire-act-for-everything-that-ends), model [Retire](../models/retire/Retire.tla)) or a new writer appears, and the build reports each such type.
+
 ## Gap table
 
-The 12 questions of the [gap table](../README.md#gap-table) for the theorems and the build checks that enforce them, chiefly T8 placement.
+The 12 questions are in [the master design's gap table](../README.md#gap-table).
 
 | # | State | Answer |
 |---|---|---|
 | 1 | answered | an owner change is reported and ships a migration act ([Owner changes are reported and migrated](#owner-changes-are-reported-and-migrated-r4), model [OwnerMigration](../models/owner-migration/OwnerMigration.tla)) |
-| 2 | answered | the structural cases are regenerated from the tree on each build, and `data-model.json`'s `function` field becomes a cached result a check recomputes ([The theorems](#the-theorems)) |
-| 3 | answered | a generator writes the tree as Lean cases and `lake build` checks them; placement is a pure function with no loop ([T8 proof](#t8-proof)) |
-| 4 | answered | nothing writes t, so t has no owner (`no_writer_no_owner`), and the gap becomes a need ([T8 Placement, stated](#t8-placement-stated)) |
-| 5 | not applicable | the theorems are pure checks run at build; the one person call, T6's final admission, waits inside the need procedure (B5) |
-| 6 | answered | the owner depends only on the writer set (`owner_unique`, [T8 proof](#t8-proof)) |
+| 2 | answered | [T8 placement](#t8-placement-stated), its `Consequence (not built)` line: `data-model.json`'s `function` field is a cached result of T8 that a check recomputes; the structural cases are regenerated from the tree on each build (paragraph after the theorem list). |
+| 3 | answered | [the theorems](#the-theorems), paragraph after the list (a generator writes the tree as Lean cases and `lake build` checks them); placement is a pure function with no loop (T8 proof, last paragraph). |
+| 4 | answered | T8 bullet "If nothing writes t, it has no owner" and `no_writer_no_owner`; the gap becomes a need ([B5](../B5-needs-amendments-and-the-membership-test/README.md)). |
+| 5 | not applicable | The theorems are pure checks run at build; the one person call (T6's final admission) waits inside the need procedure, where [B5](../B5-needs-amendments-and-the-membership-test/README.md) row 5 records it. |
+| 6 | answered | `owner_unique` ([T8 proof](#t8-proof): the owner depends only on the writer set, not on order or how it is computed). |
 | 7 | answered | a placement change is reported with the membership fact that caused it, for a person to review ([Owner changes are reported and migrated](#owner-changes-are-reported-and-migrated-r4)); proofs for T1 to T7 are owed by the master build (header) |
-| 8 | not applicable | the checks run at build time with no model or person call, over a finite tree |
-| 9 | not applicable | the theorems constrain arrows and owners; nothing they compute leaves the box (T7 governs only what enters) |
-| 10 | answered | placement is a pure function of the merged tree, so two changes are placed again on the tree they make together ([T8 proof](#t8-proof)) |
-| 11 | open | not built: when the last writer of a record type is retired, who owns the records already stored, and whether the type retires with them |
-| 12 | answered | a person never picks an owner: the model drafts membership facts, a person confirms them, code computes the owner ([T8 Placement, stated](#t8-placement-stated)) |
+| 8 | not applicable | The checks run at build time with no model or person call; their cost is build time over a finite tree. |
+| 9 | not applicable | The theorems constrain arrows and owners; nothing they compute leaves the box (T7 governs only what enters). |
+| 10 | answered | Placement is a pure function of the merged tree (`owner_unique`), so two changes are placed again on the tree they produce together; [B5](../B5-needs-amendments-and-the-membership-test/README.md) part 5 (acceptance rechecks writers first, model [Need](../models/need/Need.tla)). |
+| 11 | answered | [Waits and endings](#waits-and-endings) rule 1, [B15 8.7](../B15-programs/README.md#87-one-retire-act-for-everything-that-ends), model [Retire](../models/retire/Retire.tla) |
+| 12 | answered | T8, last paragraph ("A person never picks an owner": the model drafts membership facts, the person confirms, code computes); T6 (the judge may only veto, a person makes the final call, [B5](../B5-needs-amendments-and-the-membership-test/README.md) part 4). |
 
 ## Folded out of this view
 - Torian's yes 2026-12-15 13:45Z (pstack review choice 7): a derived record type is owned by the lowest common ancestor of its sources' owners.

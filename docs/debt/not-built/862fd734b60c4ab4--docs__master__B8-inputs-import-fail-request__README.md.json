@@ -1,6 +1,0 @@
-{
-  "file": "docs/master/B8-inputs-import-fail-request/README.md",
-  "anchor": "862fd734b60c4ab4",
-  "owner": "F-master",
-  "text": "| 11 | open | not built: what happens to an open request when every run that imported it has ended, or when the owner's run ends part way |"
-}

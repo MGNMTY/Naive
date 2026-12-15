@@ -103,24 +103,31 @@ Every change to an ICOM is a new contract version, under the version rule in [B1
 
 Built or not: contract versions in the program hash and the recheck on a record-type change are not built.
 
+## Waits and endings
+
+Rules R1 and R3 of the gap triage of 2026-12-15, applied to this view with its local fixes.
+
+1. A parse waiting for a person's confirmation, and an arrow reported for a person to confirm against its default kind, are person waits ([B15 8.5](../B15-programs/README.md#85-every-wait-on-a-person-is-a-person-step), model [PersonWait](../models/person-wait/PersonWait.tla)). The element builds against its last confirmed version meanwhile.
+2. Two amendments to one contract at once: the first to land wins, and the second is rebased on it and checked again before it lands.
+
 ## Gap table
 
-The 12 questions of the [gap table](../README.md#gap-table) for an element's ICOM contract: its arrows and the parsed definition that drafts them.
+The 12 questions are in [the master design's gap table](../README.md#gap-table).
 
 | # | State | Answer |
 |---|---|---|
 | 1 | answered | every ICOM change is a new contract version inside the program's hash, rechecked before install, and live runs drain on the old one ([Contract versions](#contract-versions-r5), model [VersionPin](../models/version-pin/VersionPin.tla)) |
 | 2 | answered | a change to a record type an arrow names reruns every contract check that names it, and a confirmed parse is redrafted beside the old one ([Contract versions](#contract-versions-r5) rule 4) |
-| 3 | answered | authored at levels 1 and 3, a model drafts the parse and a person confirms; a contract never changes itself ([Where an element's ICOM comes from](#where-an-elements-icom-comes-from)) |
-| 4 | answered | an input the level 1 contract does not supply is a static error raised as a need ([Where an element's ICOM comes from](#where-an-elements-icom-comes-from)) |
-| 5 | open | not built: a parse or a contested arrow waiting for a person's confirmation has no waiting state or deadline |
-| 6 | answered | a repeated static gap enters as a need checked against open needs and merged ([B5](../B5-needs-amendments-and-the-membership-test/README.md)) |
-| 7 | answered | a person confirms the parse, and an arrow against its default kind is reported ([Operating against management and support](#operating-against-management-and-support)) |
-| 8 | answered | the budget is an ICOM control checked by code before an attempt ([B11](../B11-outcomes-and-cost-metering/README.md)) |
-| 9 | answered | an `outside` endpoint exists only at level 0 ([Types (sketch)](#types-sketch)), and leaving is a communicate step and a snapshot ([B1](../B1-levels-0-to-6/README.md)) |
-| 10 | open | not built: a merge rule for two amendments to one contract at once |
-| 11 | answered | removing an arrow that children still refine is a static error before anything runs ([Where an element's ICOM comes from](#where-an-elements-icom-comes-from)); live runs drain ([Contract versions](#contract-versions-r5) rule 3) |
-| 12 | answered | the level 1 contract and the parse are confirmed by a person, and a person decides an amendment ([Where an element's ICOM comes from](#where-an-elements-icom-comes-from), [B5](../B5-needs-amendments-and-the-membership-test/README.md)) |
+| 3 | answered | B2 ["Where an element's ICOM comes from"](#where-an-elements-icom-comes-from) (authored at level 1 and level 3; a model drafts the parse, a person confirms); [B1](../B1-levels-0-to-6/README.md) "The rule" (the level 1 contract changes only through a need and an amendment, [B5](../B5-needs-amendments-and-the-membership-test/README.md)). A contract never changes itself. |
+| 4 | answered | B2 ["Where an element's ICOM comes from"](#where-an-elements-icom-comes-from), paragraph 2 (an input the level 1 contract does not supply is a static error raised as a need); [B8](../B8-inputs-import-fail-request/README.md) bullet 1. |
+| 5 | answered | [Waits and endings](#waits-and-endings) rule 1, [B15 8.5](../B15-programs/README.md#85-every-wait-on-a-person-is-a-person-step), model [PersonWait](../models/person-wait/PersonWait.tla) |
+| 6 | answered | [B5](../B5-needs-amendments-and-the-membership-test/README.md) part 2, last line (a new need is checked against open needs and merged), which is how a repeated static gap enters; [B8](../B8-inputs-import-fail-request/README.md) (a second import of the same missing record joins one request). |
+| 7 | answered | B2 paragraph 2 (a model drafts the parse, a person confirms it); ["Operating against management and support"](#operating-against-management-and-support) (an arrow against its default kind is reported); [B1](../B1-levels-0-to-6/README.md) "The rule" (level 2 computed and checked against level 1 statically); [B5](../B5-needs-amendments-and-the-membership-test/README.md) part 4 (membership test, calibrated on APQC). |
+| 8 | answered | The contract carries the budget as a control: [B11](../B11-outcomes-and-cost-metering/README.md) section 5 (a budget is an ICOM control checked by code before an attempt); [B1](../B1-levels-0-to-6/README.md) "Generated plans" (the contract covers budget). |
+| 9 | answered | B2 ["Types (sketch)"](#types-sketch) (an `outside` endpoint exists only at level 0); [B3](../B3-theorems-t1-to-t8/README.md) T7; leaving is a communicate step ([B1](../B1-levels-0-to-6/README.md) level 6) and a snapshot ([B4](../B4-output-types-and-derivation/README.md) rule 2). |
+| 10 | answered | [Waits and endings](#waits-and-endings) rule 2 (first wins, second rebases) |
+| 11 | answered | Removing an arrow that children still refine is a static error before anything runs ([B1](../B1-levels-0-to-6/README.md) "The rule"; B2 paragraph 2); live runs under the old contract are row 1's gap, and an amendment half applied cannot install. |
+| 12 | answered | B2 paragraph 1 and 2 (the level 1 contract and the parse are confirmed by a person); [B5](../B5-needs-amendments-and-the-membership-test/README.md) part 3 step 7 (a person decides the amendment); [B1](../B1-levels-0-to-6/README.md) level 1 ("One owner: one accountable role"); [B14](../B14-operators/README.md) resolves the role to its person holder. |
 
 ## Folded out of this view
 - Torian's yes 2026-12-15 13:45Z (pstack review choice 1): "levels 1 and 2 are computed" now reads level 1 authored, level 2 computed and checked; "a gap at the parent" is now a gap at the level 1 contract.
