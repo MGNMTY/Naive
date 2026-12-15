@@ -59,20 +59,20 @@ R10 **One table set, checked together.** The 13 function tables and the venture 
 
 The 12 questions of the [gap table](../README.md#gap-table).
 
-| # | Answer |
-|---|---|
-| 1 | each process run is pinned to its program's version ([B15](../B15-programs/README.md) 8.1); a table change reaches runs only through that |
-| 2 | derived records are computed on read (R6); a stored record that a run read is handled by [B15](../B15-programs/README.md) 8.2 |
-| 3 | section 3: only person acts and the door write at level 0; level 0 never starts itself |
-| 4 | R4 and R10: a missing read raises a B8 request, and every read has a writer, a computing element, a request or a need |
-| 5 | open, not built (owner F-master): an intake the founder starts and never finishes |
-| 6 | open, not built (owner F-master): a second intake for the same business |
-| 7 | R10, checked together over all tables; a person confirms each drafted item |
-| 8 | not applicable at level 0: acts are person acts and door code; runs below are bounded by [B15](../B15-programs/README.md) 8.4 rule 7 |
-| 9 | not applicable at level 0: what leaves the box is a C5 delivery |
-| 10 | R1 and T8: one owner per record type, so two writers in two functions place the owner at level 0 |
-| 11 | open, not built (owner F-master): closing the business part way |
-| 12 | section 3: founders and board members by person acts, the door by code ([B12](../B12-authority-and-threat-model/README.md)) |
+| # | State | Answer |
+|---|---|---|
+| 1 | answered | each process run is pinned to its program's version ([B15](../B15-programs/README.md) 8.1); a table change reaches runs only through that |
+| 2 | answered | derived records are computed on read (R6); a stored record that a run read is handled by [B15](../B15-programs/README.md) 8.2 |
+| 3 | answered | [section 3](#3-level-0-the-venture): only person acts and the door write at level 0; level 0 never starts itself |
+| 4 | answered | [R4](#2-rules-for-every-functions-contract) and [R10](#3-level-0-the-venture): a missing read raises a B8 request, and every read has a writer, a computing element, a request or a need |
+| 5 | open | not built (owner F-master): an intake the founder starts and never finishes |
+| 6 | open | not built (owner F-master): a second intake for the same business |
+| 7 | answered | [R10](#3-level-0-the-venture), checked together over all tables; a person confirms each drafted item |
+| 8 | not applicable | at level 0: acts are person acts and door code; runs below are bounded by [B15](../B15-programs/README.md) 8.4 rule 7 |
+| 9 | not applicable | at level 0: what leaves the box is a C5 delivery |
+| 10 | answered | [R1](#2-rules-for-every-functions-contract) and [T8](../B3-theorems-t1-to-t8/README.md): one owner per record type, so two writers in two functions place the owner at level 0 |
+| 11 | open | not built (owner F-master): closing the business part way |
+| 12 | answered | section 3: founders and board members by person acts, the door by code ([B12](../B12-authority-and-threat-model/README.md)) |
 
 ## Folded out of this view
 - Section 10 part 1's table (counts per function at `c45ceaf`) moves to assessments: it measures code from before the metamodel.

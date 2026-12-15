@@ -907,20 +907,20 @@ caught | amendment without a membership-test status | ['R6 1.2.1.4: amendment wi
 
 The 12 questions of the [gap table](../README.md#gap-table).
 
-| # | Answer |
-|---|---|
-| 1 | each process run is pinned to its program's version ([B15](../B15-programs/README.md) 8.1) |
-| 2 | section 13 triggers (for example 1.1.3 reruns when Finance or IT changes a record it reads); [B15](../B15-programs/README.md) 8.2 |
-| 3 | section 13 trigger column; whether triggers form a cycle is the trigger-cycle check of [B15](../B15-programs/README.md) 8.3 |
-| 4 | section 6 (B8 requests) and section 7 (needs) |
-| 5 | open, not built (owner F-master): a founder who never settles the mission or vision; the escalation is [B15](../B15-programs/README.md) 8.4 rule 5 |
-| 6 | [B15](../B15-programs/README.md) 8.4 (one run per process and subject) |
-| 7 | section 12: checker and rule tests; a person confirms each drafted item |
-| 8 | [B15](../B15-programs/README.md) 8.4 rule 7 (run budget) |
-| 9 | not applicable inside Strategy: the strategy brief (1.2.9) leaves only through a request to the function that sends it |
-| 10 | section 4: T8 gives one owner per record type |
-| 11 | open, not built (owner F-master): an initiative stopped part way by 1.3.6; [B15](../B15-programs/README.md) 8.4 rule 8 |
-| 12 | section 11: person choices; only a person settles a drafted item |
+| # | State | Answer |
+|---|---|---|
+| 1 | answered | each process run is pinned to its program's version ([B15](../B15-programs/README.md) 8.1) |
+| 2 | answered | section 13 triggers (for example 1.1.3 reruns when Finance or IT changes a record it reads); [B15](../B15-programs/README.md) 8.2 |
+| 3 | answered | section 13 trigger column; whether triggers form a cycle is the trigger-cycle check of [B15](../B15-programs/README.md) 8.3 |
+| 4 | answered | [section 6](#6-requests-b8-replacing-every-handoff) (B8 requests) and section 7 (needs) |
+| 5 | open | not built (owner F-master): a founder who never settles the mission or vision; the escalation is [B15](../B15-programs/README.md) 8.4 rule 5 |
+| 6 | answered | [B15](../B15-programs/README.md) 8.4 (one run per process and subject) |
+| 7 | answered | [section 12](#12-checker-results): checker and rule tests; a person confirms each drafted item |
+| 8 | answered | [B15](../B15-programs/README.md) 8.4 rule 7 (run budget) |
+| 9 | not applicable | inside Strategy: the strategy brief (1.2.9) leaves only through a request to the function that sends it |
+| 10 | answered | [section 4](#4-owners-placed-by-t5-and-t8): T8 gives one owner per record type |
+| 11 | open | not built (owner F-master): an initiative stopped part way by 1.3.6; [B15](../B15-programs/README.md) 8.4 rule 8 |
+| 12 | answered | [section 11](#11-person-choices-cards-later): person choices; only a person settles a drafted item |
 
 ## Folded out of this view
 - The light fold's sections 4, 5, 8, 19.1 to 19.4, 19.6, 19.9 and 19.11 are replaced by sections 1 to 13 here. The level 1 TypeScript sketch goes to D2. The runtime views (mission, first open) and the prereq-lock constraint carry over unchanged except for the owner named (1.1) and the mission route (a section of business-strategy.json).
