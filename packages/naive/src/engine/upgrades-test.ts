@@ -17,6 +17,7 @@ import { cmp, registry, snapshot, updateFramework } from "./upgrades.ts";
 import type { upgrade } from "./upgrades.ts";
 import { rewriteRoute } from "./migrations/kit-to-package.ts";
 import { mapAudience } from "./migrations/stakeholder-audiences.ts";
+import { apply as renameRecordTypes, connection as renameInConnection, role as renameInRole, sources as renameInSources, team as renameInTeam, view as renameInView } from "./migrations/record-type-renames.ts";
 import { documentGaps } from "./adapters.ts";
 import type { Adapter } from "../records/types/records.d.ts";
 
@@ -65,7 +66,7 @@ expect("kit-to-package rewrites team-plan access to package routes", plan2.roles
 expect("a route glob that spans several packages is escalated, not rewritten", plan2.roles[0].routes.read[0] === "purpose/**" && /purpose\/\*\* spans routes/.test(up.stdout));
 expect("kit-to-package rewrites the where-used parent route", json(join(a, "knowledge/where-used.json")).facts[0].parent.route === "product/alpha-app");
 const rel: Awaited<ReturnType<typeof upgrade>>["release"] = json(join(a, `.release/upgrade-${reg.framework}.json`));
-expect("the release record lists each migration, the packages pinned and the guides", rel.from === "0.1.0" && rel.migrations.map((m) => m.id).join() === "package-layout,kit-to-package,effect-pin,code-over-docs,icp-profiles,telos-to-goals,strategy-elements,stakeholder-audiences,connection-states" && rel.guides.length === 4 && rel.packages.length > 5, rel.migrations.map((m) => m.id).join() + " guides " + rel.guides.length);
+expect("the release record lists each migration, the packages pinned and the guides", rel.from === "0.1.0" && rel.migrations.map((m) => m.id).join() === "package-layout,kit-to-package,effect-pin,code-over-docs,record-type-renames,icp-profiles,telos-to-goals,strategy-elements,stakeholder-audiences,connection-states" && rel.guides.length === 5 && rel.packages.length > 5, rel.migrations.map((m) => m.id).join() + " guides " + rel.guides.length);
 expect("code-over-docs adds the sentence to an AGENTS.md that lacked it", readFileSync(join(a, "AGENTS.md"), "utf8").includes(`- ${CODE_OVER_DOCS}`));
 const log = entries(a);
 expect("each move, rewrite and pin is a provenance line, and the chain holds", log.some((e) => e.activity === "move" && e.entity === "people/team-plan.json") && log.some((e) => e.activity === "write" && e.entity === "people/team-plan.json" && e.agent?.id === "naive-upgrade") && log.some((e) => e.entity === "naive.config.json") && run("packages/naive/src/platform/check-provenance.ts", [a]).status === 0);
@@ -90,6 +91,23 @@ const notes: string[] = [];
 const writes: string[] = [];
 addCodeOverDocs("unused", { read: () => null, write: (p) => writes.push(p), note: (m) => notes.push(m) });
 expect("code-over-docs leaves a venture with no AGENTS.md", writes.length === 0 && notes.join() === "no AGENTS.md; left as it is");
+expect("record-type-renames: a team's owned record types take the new ids", JSON.stringify(renameInTeam({ id: "t", owns: { functions: ["service-delivery"], record_types: ["engagement", "stakeholder", "service-offer"] } }).owns) === '{"functions":["service-delivery"],"record_types":["service-engagement","project-stakeholder-register","service-offer"]}');
+expect("record-type-renames: a saved view and a connection's authoritative records take the new ids", renameInView({ id: "v", record: "stakeholder" })["record"] === "project-stakeholder-register" && JSON.stringify(renameInConnection({ id: "c", authoritative_for: [{ record: "engagement", attribute: "*" }] })["authoritative_for"]) === '[{"record":"service-engagement","attribute":"*"}]');
+expect("record-type-renames: a role's reads and artifacts take the new ids, and its research methods keep stakeholder", JSON.stringify(renameInRole({ id: "r", reads: ["engagement", "customer"], artifacts: [{ record_type: "stakeholder", why: "x" }], research: { methods: ["stakeholder"] } })) === '{"id":"r","reads":["service-engagement","customer"],"artifacts":[{"record_type":"project-stakeholder-register","why":"x"}],"research":{"methods":["stakeholder"]}}');
+const renamedSources = renameInSources({ records: { engagement: "crm", party: "crm" }, rules: [{ record: "stakeholder", context: "*" }] });
+expect("record-type-renames: the source map's record keys and rules take the new ids", JSON.stringify(renamedSources) === '{"records":{"service-engagement":"crm","party":"crm"},"rules":[{"record":"project-stakeholder-register","context":"*"}]}', JSON.stringify(renamedSources));
+const renameWrites: string[] = [], renameEscalated: string[] = [];
+const renameFiles: Record<string, { path: string, value?: unknown, error?: string }[]> = {
+  "operations/teams": [{ path: "operations/teams/a.json", value: { id: "a", owns: { record_types: ["engagement"] } } }, { path: "operations/teams/b.json", value: { id: "b", owns: { record_types: ["service-offer"] } } }],
+  views: [{ path: "views/broken.json", error: "Unexpected token" }],
+};
+const renameCtx = { records: (f: string) => renameFiles[f] ?? [], recordsUnder: () => [], record: () => null, write: (p: string) => renameWrites.push(p), escalate: (m: string) => renameEscalated.push(m), note: () => undefined };
+renameRecordTypes("unused", renameCtx);
+const renameFirst = renameWrites.join();
+renameFiles["operations/teams"][0].value = { id: "a", owns: { record_types: ["service-engagement"] } };
+renameWrites.length = 0;
+renameRecordTypes("unused", renameCtx);
+expect("record-type-renames writes only a record that names an old id, escalates one that does not parse, and a rerun writes nothing", renameFirst === "operations/teams/a.json" && renameWrites.length === 0 && renameEscalated.length === 2 && /views\/broken\.json/.test(renameEscalated[0]), renameFirst + " " + renameEscalated.join(";"));
 
 // U-1 in git: files move with git mv, so history follows them.
 const g = make("gamma");
@@ -311,7 +329,7 @@ expect("Mentura is listed as the platform adapter beside the harness adapters", 
 const h = make("harnessed");
 naive(["upgrade", h]);
 const ad = mentura(["adapt", "claude-code", "--venture", "harnessed"]);
-expect("mentura adapt writes Claude Code's entry file and copies the open packages' skills", ad.status === 0 && readFileSync(join(h, "CLAUDE.md"), "utf8") === `${CODE_OVER_DOCS}\n\n@AGENTS.md\n` && existsSync(join(h, ".claude/skills/problem-validation/SKILL.md")), ad.stdout + ad.stderr);
+expect("mentura adapt writes Claude Code's entry file and copies the open packages' skills", ad.status === 0 && readFileSync(join(h, "CLAUDE.md"), "utf8") === `${CODE_OVER_DOCS}\n\n@AGENTS.md\n` && existsSync(join(h, ".claude/skills/validation-function/SKILL.md")), ad.stdout + ad.stderr);
 expect("adapting the platform adapter into a venture is refused", mentura(["adapt", "mentura", "--venture", "harnessed"], withPlatform).status === 1);
 expect("without NAIVE_PLATFORM_ADAPTER only the harness adapters are listed", JSON.parse(mentura(["adapters", "--json"]).stdout).every((l: { kind: string }) => l.kind === "harness"));
 for (const name of ["claude-code", "codex", "cursor"]) {

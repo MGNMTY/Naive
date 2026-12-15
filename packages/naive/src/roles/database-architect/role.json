@@ -9,7 +9,7 @@
   "default_tier": "frontier",
   "lint_suites": [],
   "verified_by": "product-lead",
-  "skill": "packages/naive/src/functions/it/skills/manage-information/SKILL.md",
+  "skill": "packages/naive/src/roles/database-architect/SKILL.md",
   "pcf": [
     {
       "id": "8.4",

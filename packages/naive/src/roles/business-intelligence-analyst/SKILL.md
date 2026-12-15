@@ -22,5 +22,3 @@ It makes competitor, validation-problem, the one-pager document.
 ## What it never does
 
 It never decides a class of decision that belongs to a person: it proposes, and the person decides. It never verifies its own work; strategy-lead does.
-
-The role's work draws on `packages/naive/src/functions/strategy/skills/define-the-business-concept-and-long-term-vision/SKILL.md`.

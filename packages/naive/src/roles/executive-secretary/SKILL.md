@@ -18,7 +18,6 @@ An agent holds this role. Act only within the decision classes delegation grants
 
 - You read `board`, `money-summary`, `meeting` and `risk`.
 - You make the board update document (`board-update`).
-- The work draws on `packages/naive/src/functions/external-relationships/skills/manage-relations-with-board-of-directors/SKILL.md`.
 
 ## Who verifies you
 

@@ -35,5 +35,3 @@ In this order: organizational and practitioner. It asks first:
 
 - It never decides a class of decision that belongs to a person. In particular it does not sell, trade or dispose of an asset, or agree a price; each is a commitment a person makes.
 - It never reads or prints `.env*` files.
-
-The role's work draws on `packages/naive/src/functions/assets/skills/manage-asset-end-of-life/SKILL.md`.

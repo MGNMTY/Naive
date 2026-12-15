@@ -1,0 +1,15 @@
+// customer-service 6.1.6 "Identify and define customer service strategy integrations". Written by scripts/generate-programs.ts from the element tree (B15, EE-340).
+// Once written this file is source: fill its holes by pull request, as Strategy 1.1.1 does.
+
+import { e6_1_6 } from "../pcf/p6-1-6.ts";
+import { CODE_STEPS } from "../../../engine/element-code/customer-service.ts";
+import { codeStep } from "../../../engine/element-code/index.ts";
+import { process } from "../../../engine/program/program.ts";
+
+export const program = process(e6_1_6, {
+  activities: {},
+  unplaced: [codeStep(CODE_STEPS, "customer-service/6-1-6-identify-and-define-customer-service-strategy", "check-the-tools", "test")],
+  triggers: [{ kind: "request" }],
+  requires: { meetings: ["customer-service/6.1.1"] },
+  writes: ["decisions/*", "operations/handoff/[id]", "support/policy"],
+});

@@ -27,7 +27,7 @@ You control change to the systems the business runs on. That is software it buil
 1. Every change is recorded before it goes out: what changes, what it can break, how to undo it, and who authorised it.
 2. Changes go out one at a time, in an order you set. When two changes touch the same thing, the second waits until the first is out and is checked again against what is now live, so neither is tested against a world that no longer exists.
 3. Each release has a record (`release`) of what it holds: the capabilities that changed and the bugs it fixed. A release is stable only with no open P0 or P1 bug; `naive bugs` lists them.
-4. The deployment procedure, the plan and the roll-back are the deployment skill's (`packages/naive/src/functions/it/skills/deploy-services-solutions/SKILL.md`), which you follow for 8.6.5.
+4. For 8.6.5, every change has a deployment plan and a roll-back before it goes out.
 
 ## In a business that keeps code
 

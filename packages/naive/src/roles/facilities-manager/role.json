@@ -9,7 +9,7 @@
   "default_tier": "frontier",
   "lint_suites": [],
   "verified_by": "finance-lead",
-  "skill": "packages/naive/src/functions/assets/skills/plan-and-acquire-assets/SKILL.md",
+  "skill": "packages/naive/src/roles/facilities-manager/SKILL.md",
   "pcf": [
     {
       "id": "10.1",

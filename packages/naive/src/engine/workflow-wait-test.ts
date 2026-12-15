@@ -19,7 +19,8 @@ import { claimFile, openRuns } from "../core/effect/durable.ts";
 import type { NaiveError } from "../core/effect/errors.ts";
 import { describe, runPromise, runSync } from "../core/effect/run.ts";
 import { approve, propose } from "./decisions.ts";
-import { workflowsOf, type DueWorkflow, type WorkflowRun } from "./due.ts";
+import type { WorkflowRun } from "./due.ts";
+import { workflowsOf, type DueWorkflow } from "./workflow-files.ts";
 import { inFlightChecks, sessionOf, type Step, type StepResult } from "./run-proof.ts";
 import { skippedFor } from "./skipped.ts";
 import type { Handoff } from "./step-judge.ts";
@@ -211,9 +212,11 @@ try {
   expect("a person's step they wrote records for under its session is proven, and one they only answered is not",
     byStep.get(FIRST)?.verdict === "proven" && byStep.get(PERSON[1])?.verdict === "unproven" && run.check?.verdict === "unverified", { first: byStep.get(FIRST), second: byStep.get(PERSON[1]) });
   expect("the step to consider they judged not needed is considered, against its own when", byStep.get("ask-limits")?.verdict === "considered", byStep.get("ask-limits"));
-  const ledger = runSync(skippedFor(dir, new Date().toISOString())).map((i) => i.id);
-  expect("a person's step they did and proved leaves the skipped ledger; one they answered with nothing written stays on it, unproven",
-    !ledger.includes(`strategy/intake#${FIRST}`) && ledger.includes(`strategy/intake#${PERSON[1]}`) && !ledger.includes("strategy/intake#ask-limits"), ledger);
+  // The skipped ledger reads programs (B15 section 9): this run is recorded under the old workflow key, whose steps name
+  // no activity of strategy/1.1.1, so it leaves nothing there; the steps' proof is run proof's, checked above.
+  const ledger = runSync(skippedFor(dir, new Date().toISOString()));
+  expect("an observed run under the old workflow key puts no step on the skipped ledger, which lists activities of programs",
+    !ledger.some((i) => i.kind === "activity" || i.id.includes("#")), ledger.map((i) => i.id));
   const closed = await runPromise(resumeWorkflow(dir, asked.run, { harness: cmd })).then(() => null, refusal);
   expect("a recorded run is not picked up again", /no open run/.test(closed ?? ""), closed);
   expect("one decision per person's step of that run, and no more", readdirSync(join(dir, "decisions")).filter((f) => f.startsWith("step-")).length === PERSON.length, readdirSync(join(dir, "decisions")));

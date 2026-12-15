@@ -6,7 +6,7 @@
 //
 //   naive agent [list] [--venture <dir>]                      every role, and with a venture whether it is staffed
 //   naive agent brief <role> [--venture <dir>] [--json]       how to act as the role
-//   naive agent run <role> "<task>" [--venture <dir>] [--workflow <function>/<workflow>] [--print] [--send]
+//   naive agent run <role> "<task>" [--venture <dir>] [--workflow <function>/<workflow>] [--print]
 //   naive agent spawn <function>-agent --task "<text>" [--skills a,b] [--ttl "2 hours"] [--writes a,b] [--sponsor <person>] [--print]
 //   naive agent route "<task>" [--venture <dir>] [--functions a,b] [--classes a,b] [--measure <id>] [--send] [--json]
 //
@@ -22,10 +22,6 @@
 // refuses its writes; a spawn the agent makes waits, proposed, until a person runs naive workers activate. A worker
 // never spawns another, and only the agent itself or a person may spawn one.
 //
-// run asks the judge which skills the task needs first (EE-263, packages/naive/src/engine/agents/skill-suggest.ts), so
-// the brief carries only those, when a person gave judge consent or passes --send; with no judge or no confident pick it
-// keeps every skill and says why.
-//
 // With --workflow, the run is refused when that workflow's prerequisites are not met (EE-217,
 // packages/naive/src/engine/prerequisites.ts). An agent never overrides a lock: only a person opens one.
 
@@ -40,7 +36,6 @@ import { envCommand } from "../../core/runtime.ts";
 import { prerequisitesOf } from "../prerequisites.ts";
 import type { AgentBrief } from "./brief.ts";
 import { agentBrief, agentRoles } from "./brief.ts";
-import { suggestSkills, withSuggestedSkills } from "./skill-suggest.ts";
 import { functionOfAgent } from "./reach.ts";
 import { defaultSponsor, deploy, move, readWorkers } from "./workers.ts";
 import { isVentureDir } from "../../core/venture-paths.ts";
@@ -70,6 +65,7 @@ export function agentPrompt(brief: AgentBrief, task: string, venture: string | n
     ...(brief.skills ?? []).map((s) => `## Skill (${s.path})\n\n${s.text.trim()}`),
     brief.assignments?.length ? `## Activity assignments\n\nFollow each rule. A person decided the ones marked assigned for this venture. The ones marked default follow from the activity's kind until the venture assigns them.\n\n${brief.assignments.map((a) => `- ${a.id} (${a.source}): ${a.statement} ${a.rule}`).join("\n")}` : "",
     brief.workflows?.length ? `## Workflows\n\n${brief.workflows.map((w) => fence(w.id, pretty(w.content))).join("\n\n")}` : "",
+    brief.programs?.length ? `## Programs\n\nOne per level 3 process, by key and title. \`node scripts/run-program.ts <business> <process>\` runs one.\n\n${brief.programs.map((p) => `- ${p.key}: ${p.title}`).join("\n")}` : "",
     brief.decisions ? `## Decision matrix\n\n${fence(brief.decisions.path, pretty(brief.decisions.content))}` : "",
   ].filter(Boolean).join("\n\n") + "\n";
 }
@@ -140,15 +136,13 @@ export function main(argv: string[]): number {
     if (!rest.includes("--print") && envCommand("NAIVE_AGENT_CMD")) runSync(move(dir, rec.id, { event: "end", by: rec.id, how: "finished" }));
     return code;
   }
-  console.error('usage: naive agent [list] | brief <role> [--json] | run <role> "<task>" [--workflow <function>/<workflow>] [--print] [--send] | spawn <function>-agent --task "<text>" [--skills a,b] [--ttl "2 hours"] [--writes a,b] | route "<task>" [--functions a,b] [--classes a,b] [--measure <id>] [--send] [--json]   (each takes --venture <dir>)');
+  console.error('usage: naive agent [list] | brief <role> [--json] | run <role> "<task>" [--workflow <function>/<workflow>] [--print] | spawn <function>-agent --task "<text>" [--skills a,b] [--ttl "2 hours"] [--writes a,b] | route "<task>" [--functions a,b] [--classes a,b] [--measure <id>] [--send] [--json]   (each takes --venture <dir>)');
   return 2;
 }
 
 /**
  * naive agent run: one role on one task. Prerequisites (EE-217) hold: a blocked workflow is not run, by the loop or by
- * hand, and only a person opens the lock. The judge suggests the skills the task needs first (EE-263,
- * packages/naive/src/engine/agents/skill-suggest.ts), so the brief carries only those; with no judge, no consent or no
- * confident pick it keeps every skill and says why on stderr. Returns the exit code.
+ * hand, and only a person opens the lock. Returns the exit code.
  */
 export async function runCli(rest: string[]): Promise<number> {
   const positional = rest.filter((a, i) => !a.startsWith("--") && !(i > 0 && VALUED.includes(rest[i - 1])));
@@ -161,10 +155,7 @@ export async function runCli(rest: string[]): Promise<number> {
     const p = prerequisitesOf(dir, workflow);
     if (!p.met) throw new Error(`${workflow} is blocked, so it was not run: ${p.missing.map((m) => m.why).join("; ")}. Run naive blocked to see what unblocks it first.`);
   }
-  const b = brief(role, dir);
-  const s = await suggestSkills(dir, role ?? null, task, rest.includes("--send") ? { send: true } : {});
-  console.error(s.kind === "suggested" ? `skills suggested by the judge: ${s.skills.join(", ")} (from ${s.group}, at ${s.p.toFixed(2)})` : `every skill kept: ${s.why}`);
-  return start(withSuggestedSkills(b, s), task, dir, rest);
+  return start(brief(role, dir), task, dir, rest);
 }
 
 /**

@@ -1,0 +1,52 @@
+// strategy 1.2.8 "Develop customer experience strategy". Written by scripts/generate-programs.ts from the element tree (B15, EE-340).
+// Once written this file is source: fill its holes by pull request, as Strategy 1.1.1 does.
+
+import { e1_2_8 } from "../pcf/p1-2-8.ts";
+import { activity, process, task, unchecked, unwritten } from "../../../engine/program/program.ts";
+
+export const program = process(e1_2_8, {
+  activities: {
+    "1.2.8.1": activity({
+      title: "Assess customer experience",
+      entry: unwritten,
+      exit: unchecked,
+      tasks: {
+        "1.2.8.1.1": task.hole("Identify and review customer touchpoints", "not written yet"),
+        "1.2.8.1.2": task.hole("Assess customer experience across touchpoints", "not written yet"),
+        "1.2.8.1.3": task.hole("Perform root cause analysis of problematic customer experiences", "not written yet"),
+      },
+    }),
+    "1.2.8.2": activity({
+      title: "Design customer experience",
+      entry: unwritten,
+      exit: unchecked,
+      tasks: {
+        "1.2.8.2.1": task.hole("Define and manage personas", "not written yet"),
+        "1.2.8.2.2": task.hole("Create customer journey maps", "not written yet"),
+        "1.2.8.2.3": task.hole("Define single view of the customer for the organization", "not written yet"),
+        "1.2.8.2.4": task.hole("Define a vision for the customer experience", "not written yet"),
+        "1.2.8.2.5": task.hole("Validate with customers", "not written yet"),
+        "1.2.8.2.6": task.hole("Align experience with brand values and business strategies", "not written yet"),
+        "1.2.8.2.7": task.hole("Develop content strategy", "not written yet"),
+      },
+    }),
+    "1.2.8.3": activity({
+      title: "Design customer experience support structure",
+      entry: unwritten,
+      exit: unchecked,
+      tasks: {
+        "1.2.8.3.1": task.hole("Identify required capabilities", "not written yet"),
+        "1.2.8.3.2": task.hole("Identify impact on functional processes", "not written yet"),
+      },
+    }),
+    "1.2.8.4": activity({
+      title: "Develop customer experience roadmap to develop and implement defined capabilities",
+      entry: unwritten,
+      exit: unchecked,
+      tasks: {},
+    }),
+  },
+  triggers: [{ kind: "request" }],
+  requires: { meetings: ["strategy/1.1.1"], records: ["foundation/pre-registration"] },
+  writes: ["decisions/*", "foundation/icp/[id]", "operations/handoff/[id]"],
+});

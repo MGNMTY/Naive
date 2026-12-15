@@ -1,0 +1,37 @@
+// marketing-and-sales 3.3.7 "Develop and manage packaging strategy". Written by scripts/generate-programs.ts from the element tree (B15, EE-340).
+// Once written this file is source: fill its holes by pull request, as Strategy 1.1.1 does.
+
+import { e3_3_7 } from "../pcf/p3-3-7.ts";
+import { activity, process, task, unchecked, unwritten } from "../../../engine/program/program.ts";
+
+export const program = process(e3_3_7, {
+  activities: {
+    "3.3.7.1": activity({
+      title: "Plan packaging strategy",
+      entry: unwritten,
+      exit: unchecked,
+      tasks: {},
+    }),
+    "3.3.7.2": activity({
+      title: "Test packaging options",
+      entry: unwritten,
+      exit: unchecked,
+      tasks: {},
+    }),
+    "3.3.7.3": activity({
+      title: "Execute packaging strategy",
+      entry: unwritten,
+      exit: unchecked,
+      tasks: {},
+    }),
+    "3.3.7.4": activity({
+      title: "Refine packaging",
+      entry: unwritten,
+      exit: unchecked,
+      tasks: {},
+    }),
+  },
+  triggers: [{ kind: "request" }],
+  requires: { meetings: ["marketing-and-sales/3.1.1"] },
+  writes: ["decisions/*", "marketing/message/[id]"],
+});

@@ -68,10 +68,10 @@ try {
   if (findWorkspace(root) === root && loadWorkspace(root).ws.ventures?.length) fail(`${root} is already a workspace (${WORKSPACE_FILE}); add a venture to it with create-venture, or rename it with naive workspace rename`);
 } catch (e) { fail((e as Error).message); }
 
-// 1. The workspace, its clock and its calendar.
+// 1. The workspace and its clock.
 let w;
-try { w = ensureWorkspace(root, { name: wsName, timeZone: opt("time-zone"), owner: slug(opt("founder") ?? "") || "founder" }); } catch (e) { fail((e as Error).message, 2); }
-console.log(`Created ${w.ws.name} at ${root}: clock in ${w.ws.timeZone}, calendar in calendar/ (calendars/default.json)`);
+try { w = ensureWorkspace(root, { name: wsName, timeZone: opt("time-zone") }); } catch (e) { fail((e as Error).message, 2); }
+console.log(`Created ${w.ws.name} at ${root}: clock in ${w.ws.timeZone}`);
 
 // 2. The venture, by create-venture, inside the workspace.
 const pass = [["type"], ["role"], ["layout"], ["founder", "name"]].flatMap(([k, as]) => { const v = opt(k); return v !== undefined ? [`--${as ?? k}`, v] : []; });

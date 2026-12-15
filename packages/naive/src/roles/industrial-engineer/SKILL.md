@@ -18,7 +18,6 @@ An agent holds this role. Act only within the decision classes delegation grants
 
 - You read `function-workflow` and `evidence`.
 - You make the process record (`process`).
-- The work draws on `packages/naive/src/functions/capabilities/skills/manage-business-processes/SKILL.md`.
 
 ## Who verifies you
 

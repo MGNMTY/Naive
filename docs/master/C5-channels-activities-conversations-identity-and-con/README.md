@@ -345,20 +345,20 @@ The bug configs are guards that were left out on purpose, so each rule is shown 
 
 The 12 questions of the [gap table](../README.md#gap-table).
 
-| # | Answer |
-|---|---|
-| 1 | open, not built (owner F-master): a channel policy that changes while a conversation is live |
-| 2 | section 1: a delivery whose inputs change goes stale |
-| 3 | 6.1: an inbound event at the door makes an ask node |
-| 4 | 6.1: Finance gets a B8 request for what the ask needs |
-| 5 | section 9: model Obligation (overdue is a cause, not a state) |
-| 6 | open, not built (owner F-master): the same inbound event delivered twice by a connection |
-| 7 | 6.2: a harness relay is graded relayed, never fact; 6.3: the TLC failure path |
-| 8 | open, not built (owner F-master): a bound on sends per channel and on connection cost |
-| 9 | section 1: a delivery is sent only after approval; section 9: model Consent |
-| 10 | 6.3: a person joins two conversations (the TLC failure scenario) |
-| 11 | section 1: the withdrawn state; section 9: consent withdrawn |
-| 12 | section 4: channel policy per function; section 3: a probabilistic handle link waits for a person, a deterministic one is verified by the channel or a code |
+| # | State | Answer |
+|---|---|---|
+| 1 | open | not built (owner F-master): a channel policy that changes while a conversation is live |
+| 2 | answered | [section 1](#1-the-activity): a delivery whose inputs change goes stale |
+| 3 | answered | [6.1](#61-an-investor-emails-an-ask-then-follows-up-on-slack): an inbound event at the door makes an ask node |
+| 4 | answered | [6.1](#61-an-investor-emails-an-ask-then-follows-up-on-slack): Finance gets a B8 request for what the ask needs |
+| 5 | answered | [section 9](#9-model-check-obligations-handle-links-and-consent): model Obligation (overdue is a cause, not a state) |
+| 6 | open | not built (owner F-master): the same inbound event delivered twice by a connection |
+| 7 | answered | [6.2](#62-a-harness-relays-an-email): a harness relay is graded relayed, never fact; 6.3: the TLC failure path |
+| 8 | open | not built (owner F-master): a bound on sends per channel and on connection cost |
+| 9 | answered | [section 1](#1-the-activity): a delivery is sent only after approval; section 9: model Consent |
+| 10 | answered | [6.3](#63-failure-scenario-from-tlc-a-person-joins-two-conversations): a person joins two conversations (the TLC failure scenario) |
+| 11 | answered | [section 1](#1-the-activity): the withdrawn state; section 9: consent withdrawn |
+| 12 | answered | [section 4](#4-channel-policy-per-function): channel policy per function; section 3: a probabilistic handle link waits for a person, a deterministic one is verified by the channel or a code |
 
 ## Folded out of this view
 - Headings renumbered 1 to 9 and the "Piece N" and "(decided)" labels dropped; every piece here was decided in section 14 (10:33Z to 12:20Z). Internal references follow the new numbers.

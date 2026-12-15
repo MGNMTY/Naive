@@ -1,6 +1,6 @@
 {
   "version": "0.1.0",
-  "note": "The rubric for judging how far a tool gives the system visibility of an activity, and how far the venture owns the record (EE-222). It scores visibility and ownership and nothing else: what a tool costs, what it costs to leave and whether anyone would rather work in it are the tool-selection skill's questions (packages/naive/src/functions/it/skills/tool-selection/SKILL.md, principles 3 and 6). Every weight is an unvalidated prior: nobody has measured that these weights pick better tools, and a venture sets its own under visibility in naive.config.json. A candidate scored 0 on activity-record leaves the activity unrecorded and is flagged as a blind spot; it is still ranked, because only a person rules a tool out. A tool kind is a kind of tool and never a vendor: Naive names no vendor in code, and a venture's connection record (it/connections/<id>.json) names its own system. Each tool kind's scores are a prior for the kind, not a measurement of any product, and a venture scores its own candidates. A score never decides: packages/naive/src/engine/visibility-rubric.ts ranks candidates and a person chooses. Checked by packages/naive/src/checks/check-visibility-rubric.ts.",
+  "note": "The rubric for judging how far a tool gives the system visibility of an activity, and how far the venture owns the record (EE-222). It scores visibility and ownership and nothing else: what a tool costs, what it costs to leave and whether anyone would rather work in it are a person's questions when choosing a tool. Every weight is an unvalidated prior: nobody has measured that these weights pick better tools, and a venture sets its own under visibility in naive.config.json. A candidate scored 0 on activity-record leaves the activity unrecorded and is flagged as a blind spot; it is still ranked, because only a person rules a tool out. A tool kind is a kind of tool and never a vendor: Naive names no vendor in code, and a venture's connection record (it/connections/<id>.json) names its own system. Each tool kind's scores are a prior for the kind, not a measurement of any product, and a venture scores its own candidates. A score never decides: packages/naive/src/engine/visibility-rubric.ts ranks candidates and a person chooses. Checked by packages/naive/src/checks/check-visibility-rubric.ts.",
   "tie_band": 0.05,
   "criteria": [
     {
@@ -316,7 +316,7 @@
         "events": "The venture emits the events, so an agent sees each reading as it lands.",
         "consent-and-retention": "The venture sets retention and can delete; whether it may collect a given reading about a person is still its own call."
       },
-      "rated": { "by": "agent", "on": "2026-11-26", "basis": "The kind. It scores highest on every criterion and still costs the most to build and keep, which this rubric does not score: that is the tool-selection skill's question. A person may change any score." }
+      "rated": { "by": "agent", "on": "2026-11-26", "basis": "The kind. It scores highest on every criterion and still costs the most to build and keep, which this rubric does not score: that is a person's question when choosing a tool. A person may change any score." }
     },
     {
       "id": "hosted-analytics",

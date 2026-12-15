@@ -9,7 +9,7 @@
   "default_tier": "workhorse",
   "lint_suites": [],
   "verified_by": "strategy-lead",
-  "skill": "packages/naive/src/functions/external-relationships/skills/manage-public-relations-program/SKILL.md",
+  "skill": "packages/naive/src/roles/public-relations-specialist/SKILL.md",
   "pcf": [
     {
       "id": "12.5",

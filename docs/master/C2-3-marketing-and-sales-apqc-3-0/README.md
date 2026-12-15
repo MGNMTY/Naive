@@ -47,7 +47,7 @@ Site copy and site documents become activities of 3.3.9 (product marketing mater
 <!-- from section 9: 3. Runtime view: a quote becomes an order (3.5.3 then 3.5.4) (MASTER_DESIGN_9_MARKETING_AND_SALES_CONTRACTS_2026-12-14.md) -->
 ## 3. Runtime view: a quote becomes an order (3.5.3 then 3.5.4)
 
-Trigger: a prospect asks for a price. Where: the hosted working copy or the founder's laptop; the prospect and the billing rail outside.
+Trigger: a prospect asks for a price. Where: the hosted working copy; the prospect and the billing rail outside.
 
 1. The relationship (role customer) is engaged ([C3](../C3-relationships-stakeholder-profiles-and-the-engagem/README.md); not built). The opportunity is open (built: opportunity is written today).
 2. 3.5.3: an agent drafts a quote from the price list (not built: price-list and quote are never produced); the quote is a public commitment, so the founder approves it (built: the public-commitment decision class).

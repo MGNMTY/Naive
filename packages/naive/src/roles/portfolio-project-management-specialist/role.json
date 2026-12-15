@@ -9,7 +9,7 @@
   "default_tier": "workhorse",
   "lint_suites": [],
   "verified_by": "strategy-lead",
-  "skill": "packages/naive/src/functions/capabilities/skills/manage-portfolio-program-and-project/SKILL.md",
+  "skill": "packages/naive/src/roles/portfolio-project-management-specialist/SKILL.md",
   "pcf": [
     {
       "id": "13.2",

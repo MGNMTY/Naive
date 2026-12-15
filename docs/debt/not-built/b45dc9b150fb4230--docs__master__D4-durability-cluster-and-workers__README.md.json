@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/D4-durability-cluster-and-workers/README.md",
+  "anchor": "b45dc9b150fb4230",
+  "owner": "F-master",
+  "text": "The version rule is in [B1](../B1-levels-0-to-6/README.md#versions-everything-versioned-is-pinned-r5). What it means for the cluster, sketch, not built:"
+}

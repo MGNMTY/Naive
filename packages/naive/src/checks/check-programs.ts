@@ -1,0 +1,115 @@
+// Checks the programs (B15, EE-340, plan row B4): every level 3 process has exactly one program and nothing else
+// does; a program's activities are its level 4 children or numbered <process>.N<k>, and its tasks their level 5
+// children or <activity>.N<k>; every hand-written code step (packages/naive/src/engine/element-code/) is attached to
+// exactly one program, unless packages/naive/src/checks/programs.json lists it as waiting; and per function the holes
+// of the programs do not grow past that file's baseline, which only shrinks. Where a process's inputs and outputs are
+// settled, the program's reads and writes must be among them (B2's structural proof, the half of it that compares).
+//
+//   node packages/naive/src/checks/check-programs.ts         check
+//   node packages/naive/src/checks/check-programs.ts --fix   lower the baseline to today's counts, never raise it
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { Effect } from "effect";
+import { CannotRun } from "../core/effect/errors.ts";
+import { VentureFs } from "../core/effect/fs.ts";
+import { out } from "../core/effect/print.ts";
+import { runMain } from "../core/effect/run.ts";
+import { settled, type Element } from "../functions/metamodel/element.ts";
+import type { CodeStep } from "../engine/element-code/types.ts";
+import { holesOf, typesOf, type Program } from "../engine/program/program.ts";
+
+const ROOT = fileURLToPath(new URL("../../../..", import.meta.url));
+export const BASELINE = "packages/naive/src/checks/programs.json";
+
+/** The baseline: holes per function by APQC category number, and the code steps that wait, with why. */
+export type Baseline = { readonly says: string; readonly holes: Readonly<Record<string, number>>; readonly waiting: readonly { readonly key: string; readonly why: string }[] };
+
+/** A code step's key: the workflow and the step it came from, and its kind. */
+const keyOf = (c: Pick<CodeStep, "from" | "step" | "kind">): string => `${c.from}#${c.step}#${c.kind}`;
+
+/** Every code step a program attaches: rule tasks, activity tests and the unplaced list. Pure. */
+export const attachedOf = (p: Program): readonly CodeStep[] => [
+  ...Object.values(p.activities).flatMap((a) => [...(a.when ?? []), ...Object.values(a.tasks).flatMap((t) => t.kind === "rule" ? [t.code] : [])]),
+  ...(p.unplaced ?? []),
+];
+
+/** Holes per function, keyed by APQC category number. Pure. */
+export const holeCounts = (programs: readonly Program[]): Record<string, number> => {
+  const c: Record<string, number> = {};
+  for (const p of programs) { const f = p.id.split(".")[0] ?? "0"; c[f] = (c[f] ?? 0) + holesOf(p).length; }
+  return c;
+};
+
+const numbered = (parent: string, id: string): boolean => new RegExp(`^${parent.replaceAll(".", "\\.")}\\.N[1-9][0-9]*$`).test(id);
+
+/** Every rule, pure, so a test can break each one on a copy. */
+export const programProblems = (programs: readonly Program[], elements: readonly Element[], steps: readonly CodeStep[], baseline: Baseline): string[] => {
+  const problems: string[] = [];
+  const byId = new Map(elements.map((e) => [e.id, e]));
+  const kids = (id: string) => elements.filter((e) => e.parent === id).map((e) => e.id);
+  const seen = new Set<string>();
+  for (const p of programs) {
+    if (seen.has(p.id)) problems.push(`${p.id}: two programs`);
+    seen.add(p.id);
+    if (byId.get(p.id)?.level !== 3) problems.push(`${p.id}: a program for an element that is not a level 3 process`);
+    const acts = Object.keys(p.activities);
+    for (const a of acts) if (!kids(p.id).includes(a) && !numbered(p.id, a)) problems.push(`${p.id}: activity ${a} is neither a level 4 child nor numbered ${p.id}.N<k>`);
+    for (const k of kids(p.id)) if (!acts.includes(k)) problems.push(`${p.id}: its level 4 child ${k} has no activity`);
+    for (const [a, act] of Object.entries(p.activities)) {
+      for (const t of Object.keys(act.tasks)) if (!kids(a).includes(t) && !numbered(a, t)) problems.push(`${a}: task ${t} is neither a level 5 child nor numbered ${a}.N<k>`);
+    }
+    const e = byId.get(p.id);
+    const outs = e ? settled(e.outputs) : undefined, ins = e ? settled(e.inputs) : undefined;
+    if (outs && ins) {
+      const allowed = new Set([...outs, ...ins].map((x) => x.record_type));
+      for (const t of typesOf(p)) if (!allowed.has(t)) problems.push(`${p.id}: reads or writes ${t}, which its element's inputs and outputs do not name (B2)`);
+    }
+  }
+  for (const e of elements) if (e.level === 3 && !seen.has(e.id)) problems.push(`${e.id}: a level 3 process with no program; run node scripts/generate-programs.ts`);
+  const uses = new Map<string, number>();
+  for (const p of programs) for (const c of attachedOf(p)) uses.set(keyOf(c), (uses.get(keyOf(c)) ?? 0) + 1);
+  const waiting = new Set(baseline.waiting.map((w) => w.key));
+  for (const c of steps) {
+    const k = keyOf(c), n = uses.get(k) ?? 0;
+    if (n > 1) problems.push(`${k}: attached ${n} times; a code step serves one program`);
+    if (n === 0 && !waiting.has(k)) problems.push(`${k}: attached to no program and not listed as waiting in ${BASELINE}`);
+    if (n > 0 && waiting.has(k)) problems.push(`${k}: attached now, so remove it from waiting in ${BASELINE}`);
+  }
+  for (const k of waiting) if (!steps.some((c) => keyOf(c) === k)) problems.push(`${k}: listed as waiting in ${BASELINE} but no such code step exists`);
+  for (const [f, n] of Object.entries(holeCounts(programs))) {
+    const cap = baseline.holes[f];
+    if (cap === undefined || n > cap) problems.push(`function ${f}: ${n} program holes, more than the baseline ${cap ?? 0} in ${BASELINE}`);
+  }
+  return problems;
+};
+
+const check = Effect.fnUntraced(function* (fix: boolean): Effect.fn.Return<void, CannotRun, "naive/VentureFs"> {
+  const fs = yield* VentureFs;
+  const load = <T>(what: string, f: () => Promise<T>) => Effect.tryPromise({ try: f, catch: (e) => new CannotRun({ message: `${what}: ${String(e)}` }) });
+  const { pcfElements } = yield* load("pcf-elements.ts", () => import("../functions/metamodel/pcf-elements.ts"));
+  const { ALL_CODE_STEPS } = yield* load("element-code", () => import("../engine/element-code/index.ts"));
+  const { allPrograms } = yield* load("programs", () => import("../functions/programs.ts"));
+  const path = join(ROOT, BASELINE);
+  const read = fs.readText(path).pipe(
+    Effect.flatMap((t) => Effect.try({ try: () => JSON.parse(t) as Baseline, catch: () => new CannotRun({ message: `${BASELINE}: not JSON` }) })),
+    Effect.mapError((e) => e instanceof CannotRun ? e : new CannotRun({ message: `${BASELINE}: ${String(e)}` })),
+  );
+  let baseline = yield* read;
+  if (fix) {
+    const now = holeCounts(allPrograms);
+    baseline = { ...baseline, holes: Object.fromEntries(Object.entries(baseline.holes).map(([f, cap]) => [f, Math.min(cap, now[f] ?? 0)])) };
+    yield* fs.writeText(path, `${JSON.stringify(baseline, null, 2)}\n`).pipe(Effect.mapError((e) => new CannotRun({ message: String(e) })));
+  }
+  const problems = programProblems(allPrograms, pcfElements, ALL_CODE_STEPS, baseline);
+  if (problems.length > 0) {
+    for (const p of problems.slice(0, 50)) yield* out(`FAIL  ${p}`);
+    return yield* new CannotRun({ message: `${problems.length} program problems` });
+  }
+  const holes = Object.values(holeCounts(allPrograms)).reduce((a, b) => a + b, 0);
+  const attached = ALL_CODE_STEPS.length - baseline.waiting.length;
+  yield* out(`pass  ${allPrograms.length} programs, one per level 3 process; ${attached} of ${ALL_CODE_STEPS.length} code steps attached once, ${baseline.waiting.length} waiting; ${holes} holes, none past the baseline`);
+});
+
+if (import.meta.url === `file://${process.argv[1]}`) {
+  await runMain(check(process.argv.includes("--fix")));
+}

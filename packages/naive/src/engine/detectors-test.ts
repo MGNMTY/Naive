@@ -5,7 +5,7 @@
 //   node packages/naive/src/engine/detectors-test.ts
 
 import { spawnSync } from "node:child_process";
-import { cpSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { TEMPLATE, criterionFor, detectorFor, line } from "./detectors.ts";
@@ -34,21 +34,17 @@ const own = (dir: string, id: string, yes: number): void => {
 
 // (b) Without a venture file, each shipped default equals today's constant.
 const rules = load(join(repo, "packages/naive/src/terms/operating-rules.json")) as { jev: { yes: number; no: number }; questions: { standing: { low: number; costly: number } } };
-const weights = load(join(repo, "packages/naive/src/functions/strategy/kits/validation/weights.json")) as { threshold: number };
-const conventions = load(join(repo, "packages/naive/src/functions/strategy/frameworks/idea-map/conventions.json")) as { threshold: number };
 /** Each detector a question file names, other than the ones listed above, with the file's line. */
 function judgeSites(): [string, number, number?][] {
   const files = (dir: string): string[] => readdirSync(dir, { withFileTypes: true }).flatMap((e) => e.isDirectory() ? (e.name === "node_modules" ? [] : files(join(dir, e.name))) : e.name.endsWith(SUFFIX) ? [join(dir, e.name)] : []);
   const out = new Map<string, [string, number, number?]>();
-  for (const f of files(join(repo, "packages/naive/src"))) { const q = loadQuestions(f); if (!["feedback-accept", "idea-map-tag", "triage-accept", "gate-confidence"].includes(q.detector)) out.set(q.detector, [q.detector, q.line.yes, q.line.no]); }
+  for (const f of files(join(repo, "packages/naive/src"))) { const q = loadQuestions(f); if (!["feedback-accept", "triage-accept", "gate-confidence"].includes(q.detector)) out.set(q.detector, [q.detector, q.line.yes, q.line.no]); }
   return [...out.values()];
 }
 const today: [string, number, number?][] = [
   ["gate-confidence", DEFAULTS.thresholds.confidence],
   ["feedback-accept", ACCEPT],
-  ["idea-map-tag", conventions.threshold],
   ["decision-index-note", INDEX_THRESHOLD],
-  ["validation-recommend", weights.threshold],
   ["noul-judgment", rules.jev.yes, rules.jev.no],
   ["standing-earn-low", rules.questions.standing.low],
   ["standing-earn-costly", rules.questions.standing.costly],
@@ -73,7 +69,7 @@ const validate = spawnSync(process.execPath, [join(repo, "packages/naive/src/rec
 expect("the shipped detectors pass the schema", validate.status === 0 && !/template\/governance\/detectors/.test(validate.stdout + validate.stderr), validate.stdout + validate.stderr);
 const bare = join(ws, "bare");
 mkdirSync(bare);
-expect("(b) a venture with no detector file resolves the gate and idea-map lines it resolved before", configFor(bare).thresholds.confidence === 0.7 && configFor(bare).thresholds["idea-map"] === conventions.threshold);
+expect("(b) a venture with no detector file resolves the gate line it resolved before", configFor(bare).thresholds.confidence === 0.7);
 expect("an unknown detector falls back to the caller's constant", line(bare, "no-such-detector", 0.42) === 0.42 && criterionFor(bare, "no-such-detector") === null);
 
 // (c) yes_when below matches the gate's strict comparison at exactly 0.7.
@@ -96,8 +92,6 @@ expect("(a) a venture gate-confidence at 0.5 passes a write at 0.6 that the defa
 put(join(v, "naive.config.json"), { thresholds: { confidence: 0.65 } });
 expect("naive.config.json thresholds.confidence still overrides the venture's detector", configFor(v).thresholds.confidence === 0.65 && held(v, 0.6));
 rmSync(join(v, "naive.config.json"));
-own(v, "idea-map-tag", 0.6);
-expect("(a) a venture idea-map-tag moves thresholds.idea-map", configFor(v).thresholds["idea-map"] === 0.6);
 own(v, "feedback-accept", 0.9);
 // A stand-in judge through the judge seam (EE-252): one Choice, decisions at 0.92.
 const fakeJudge = join(ws, "fake-judge.mjs");
@@ -111,13 +105,6 @@ own(v, "decision-index-note", 0.4);
 put(join(v, "venture.json"), { id: "moved", name: "Moved", phase: "discovery" });
 const idx = rebuild(v) as { threshold: number };
 expect("(a) a venture decision-index-note moves the index's threshold", idx.threshold === 0.4, JSON.stringify(idx.threshold));
-const tandem = join(ws, "ventures/tandem");
-cpSync(join(repo, "packages/naive/src/records/examples/workspace/ventures/tandem"), tandem, { recursive: true });
-const score = (): { threshold: number } => (JSON.parse(spawnSync(process.execPath, [join(repo, "packages/naive/src/checks/check-validation.ts"), tandem, "--score", "--json"], { encoding: "utf8" }).stdout) as { scores: { threshold: number }[] }).scores[0];
-expect("(b) check-validation scores against the shipped line", score().threshold === weights.threshold);
-own(tandem, "validation-recommend", 0.5);
-expect("(a) a venture validation-recommend moves check-validation's threshold", score().threshold === 0.5);
-
 rmSync(ws, { recursive: true, force: true });
 if (failed) { console.error(`${failed} failed`); process.exit(1); }
 console.log("thresholds as detectors: all passed");

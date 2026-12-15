@@ -1,13 +1,14 @@
-// Tests what is due (EE-182): each trigger kind against a run log and a provenance log, the cadence arithmetic, the
-// route match, and the command over one venture folder made here.
+// Tests what is due (EE-182): each trigger kind of a program (B15 section 8.3) against a run log and a provenance log,
+// a program with several triggers, the cadence arithmetic, the route match, old workflow keys read under their
+// program, and the command over one venture folder made here.
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { spawnSync } from "node:child_process";
 import { runSync } from "../core/effect/run.ts";
-import { after, covers, due, dueFor, isOpen, openBox, readRuns, recordRun, routeMatches, timeBoxSpan } from "./due.ts";
+import { after, covers, due, dueFor, isOpen, ofType, openBox, readRuns, recordRun, routeMatches, timeBoxSpan, underPrograms } from "./due.ts";
 import { plan } from "./loop.ts";
-import type { DueBox, DueWorkflow } from "./due.ts";
+import type { DueBox, DueProgram } from "./due.ts";
 
 let failed = 0;
 const expect = (name: string, ok: boolean, detail: unknown = "") => { console.log(`${ok ? "pass" : "FAIL"}  ${name}${ok ? "" : `  ${JSON.stringify(detail).slice(0, 600)}`}`); if (!ok) failed++; };
@@ -16,9 +17,10 @@ expect("a day and a week are 24 hours and 7 days", after("2026-01-31T10:00:00.00
 expect("a month is a calendar month, and a day past the month's end is its last day", after("2026-01-31T10:00:00.000Z", "monthly") === "2026-02-28T10:00:00.000Z" && after("2026-03-15T00:00:00.000Z", "monthly") === "2026-04-15T00:00:00.000Z");
 expect("a quarter is three calendar months, across a year's end", after("2026-11-30T08:00:00.000Z", "quarterly") === "2027-02-28T08:00:00.000Z");
 expect("[id] and * stand for one segment each", routeMatches("support/cases/[id]", "support/cases/c-1") && routeMatches("support/*/x", "support/y/x") && !routeMatches("support/cases/[id]", "support/cases") && !routeMatches("support/cases/[id]", "support/cases/c-1/notes") && !routeMatches("support/cases/[id]", "sales/cases/c-1"));
+expect("a record of a type is the type's route or one item under it", ofType("support/cases", "support/cases/c-1") && ofType("marketing/content", "marketing/content") && !ofType("support/cases", "support/cases/c-1/notes") && !ofType("support/cases", "support/casesx/c-1"));
 
-const w = (id: string, trigger: DueWorkflow["trigger"]): DueWorkflow => ({ id, function: "f", title: id, trigger });
-const flows = [w("intake", { kind: "intake" }), w("weekly", { kind: "schedule", cadence: "weekly" }), w("triage", { kind: "event", route: "support/cases/[id]" }), w("asked", { kind: "request" })];
+const w = (id: string, ...triggers: DueProgram["triggers"]): DueProgram => ({ key: `f/${id}`, function: "f", title: id, triggers });
+const flows = [w("intake", { kind: "schedule", every: "once" }), w("weekly", { kind: "schedule", every: "weekly" }), w("triage", { kind: "record-state", type: "support/cases", state: "created" }), w("asked", { kind: "request" })];
 const now = "2026-06-15T00:00:00.000Z";
 const by = (list: ReturnType<typeof due>) => Object.fromEntries(list.map((e) => [e.workflow, e]));
 
@@ -41,14 +43,31 @@ expect("a run recorded after now is not counted", by(due(flows, [{ workflow: "f/
 
 const writes = [{ route: "support/cases/c-1", at: "2026-06-02T00:00:00.000Z" }, { route: "support/cases/c-2", at: "2026-06-12T00:00:00.000Z" }, { route: "finance/spend/s-1", at: "2026-06-13T00:00:00.000Z" }];
 const ev = by(due(flows, [], writes, now));
-expect("an event workflow is due when its route was written, and says how often and where", ev["f/triage"].status === "due" && /^2 writes/.test(ev["f/triage"].why) && /support\/cases\/c-2\.$/.test(ev["f/triage"].why), ev["f/triage"]);
+expect("a record-state program is due when a record of its type was written, and says how often and where", ev["f/triage"].status === "due" && /^2 writes/.test(ev["f/triage"].why) && /the latest to support\/cases\/c-2; it starts when a record of it is created\.$/.test(ev["f/triage"].why), ev["f/triage"]);
 const handled = by(due(flows, [{ workflow: "f/triage", at: "2026-06-05T00:00:00.000Z", outcome: "done", by: "a" }], writes, now));
 expect("only writes after its last finished run count", handled["f/triage"].status === "due" && /^1 write /.test(handled["f/triage"].why), handled["f/triage"]);
 expect("and none after it means not due", by(due(flows, [{ workflow: "f/triage", at: "2026-06-12T12:00:00.000Z", outcome: "done", by: "a" }], writes, now))["f/triage"].status === "not-due");
-expect("an entry says whether the phase lists its workflow as active", by(due(flows, [], [], now, new Set(["f/intake"])))["f/intake"].in_phase && !fresh["f/intake"].in_phase);
+expect("an entry says whether the phase lists its program as active", by(due(flows, [], [], now, new Set(["f/intake"])))["f/intake"].in_phase && !fresh["f/intake"].in_phase);
+
+// Several triggers (B15 section 9): each is worked out on its own and the entry reports the most pressing one.
+const many = [w("setup", { kind: "schedule", every: "once" }, { kind: "schedule", every: "monthly" }, { kind: "request" }), w("cases", { kind: "record-state", type: "support/cases", state: "created" }, { kind: "request" })];
+const m0 = by(due(many, [], [], now));
+expect("a program that runs once and monthly is due by its once trigger before it has run", m0["f/setup"].status === "due" && m0["f/setup"].trigger.kind === "schedule" && /runs once and has not run/.test(m0["f/setup"].why), m0["f/setup"]);
+const m1 = by(due(many, [{ workflow: "f/setup", at: "2026-06-01T00:00:00.000Z", outcome: "done", by: "a" }], [], now));
+expect("once it ran, its monthly trigger says when it is next due", m1["f/setup"].status === "not-due" && m1["f/setup"].next_due === "2026-07-01T00:00:00.000Z" && m1["f/setup"].trigger.kind === "schedule", m1["f/setup"]);
+const m2 = by(due(many, [{ workflow: "f/setup", at: "2026-05-01T00:00:00.000Z", outcome: "done", by: "a" }], [], now));
+expect("and a month later its monthly trigger makes it due again", m2["f/setup"].status === "due" && /runs monthly/.test(m2["f/setup"].why), m2["f/setup"]);
+expect("a record state with no write is not due, ahead of its request trigger", m0["f/cases"].status === "not-due" && m0["f/cases"].trigger.kind === "record-state", m0["f/cases"]);
+expect("a program with no trigger is started on request", by(due([w("bare")], [], [], now))["f/bare"].status === "on-request");
+
+// The run log is never rewritten: a line under an old workflow key counts for the program it became.
+const facts = { programs: [], renamed: { "f/intake-old": "f/setup" } };
+const old = underPrograms([{ workflow: "f/intake-old", at: "2026-06-01T00:00:00.000Z", outcome: "done", by: "a" }, { workflow: "f/other", at: "2026-06-01T00:00:00.000Z", outcome: "done", by: "a" }], facts);
+expect("underPrograms reads an old key under its program and leaves any other key as it is", old[0].workflow === "f/setup" && old[1].workflow === "f/other", old);
+expect("so an old intake run settles the program's once trigger", by(due(many, old, [], now))["f/setup"].status === "not-due");
 
 // Time boxes (EE-186): a workflow `during` a sprint is due only while an open sprint covers it.
-const sprintFlows = [w("standup", { kind: "schedule", cadence: "daily", during: "sprint" }), w("launch", { kind: "event", route: "marketing/content", during: "campaign" }), w("intake", { kind: "intake" })];
+const sprintFlows = [w("standup", { kind: "schedule", every: "daily", during: "sprint" }), w("launch", { kind: "record-state", type: "marketing/content", state: "published", during: "campaign" }), w("intake", { kind: "schedule", every: "once" })];
 const box = (id: string, over: Partial<DueBox> = {}): DueBox => ({ id, kind: "sprint", starts: "2026-06-10T00:00:00.000Z", ends: "2026-06-24T00:00:00.000Z", status: "active", functions: ["f"], ...over });
 expect("a time box is open from its start until its end, while active", isOpen(box("s"), now) && !isOpen(box("s"), "2026-06-24T00:00:00.000Z") && !isOpen(box("s"), "2026-06-09T00:00:00.000Z") && !isOpen(box("s", { status: "closed" }), now) && !isOpen(box("s", { status: "cancelled" }), now));
 expect("a time box covers its functions' workflows and the workflows it names", covers(box("s"), "f/x") && !covers(box("s"), "g/x") && covers(box("s", { functions: undefined, workflows: ["g/x"] }), "g/x"));
@@ -90,39 +109,46 @@ try {
   writeFileSync(join(dir, "venture.json"), JSON.stringify({ id: "v", name: "V", phase: "discovery", departments: ["strategy", "customer-service"] }));
   const first = runSync(dueFor(dir, now));
   const m = by(first);
-  expect("a venture's workflows come from the functions it lists", first.length > 0 && first.every((e) => ["strategy", "customer-service"].includes(e.function)) && "strategy/intake" in m && "customer-service/case-triage" in m, first.map((e) => e.workflow));
-  expect("with no run log every intake and schedule is due", m["strategy/intake"].status === "due" && m["customer-service/weekly-contact-review"].status === "due" && m["customer-service/case-triage"].status === "not-due");
-  expect("Discovery lists strategy/intake as active and not customer-service/intake", m["strategy/intake"].in_phase && !m["customer-service/intake"].in_phase);
+  expect("a venture's programs come from the functions it lists", first.length === 50 && first.every((e) => ["strategy", "customer-service"].includes(e.function)) && "strategy/1.1.1" in m && "customer-service/6.2.2" in m, first.map((e) => e.workflow));
+  expect("with no run log every once and scheduled program is due, and one waiting on a record is not", m["strategy/1.1.1"].status === "due" && m["customer-service/6.1.1"].status === "due" && m["customer-service/6.2.2"].status === "not-due", [m["strategy/1.1.1"], m["customer-service/6.2.2"]]);
+  expect("a weekly program waiting on the customer-service intake meeting is due by its schedule and blocked until that meeting closes", m["customer-service/6.5.1"].status === "blocked" && /runs weekly and has never run/.test(m["customer-service/6.5.1"].why) && m["customer-service/6.5.1"].missing.some((x) => x.kind === "meeting" && x.ref === "customer-service/6.1.1"), m["customer-service/6.5.1"]);
+  expect("Discovery lists strategy/1.1.1 as active and not customer-service/6.1.1", m["strategy/1.1.1"].in_phase && !m["customer-service/6.1.1"].in_phase);
   expect("--function narrows to one function", runSync(dueFor(dir, now, "strategy")).every((e) => e.function === "strategy"));
 
-  runSync(recordRun(dir, { workflow: "strategy/intake", at: "2026-06-14T00:00:00.000Z", outcome: "done", by: "strategy-agent" }));
-  expect("a recorded run is in the log and intake is no longer due", runSync(readRuns(dir)).length === 1 && by(runSync(dueFor(dir, now)))["strategy/intake"].status === "not-due");
+  runSync(recordRun(dir, { workflow: "strategy/1.1.1", at: "2026-06-14T00:00:00.000Z", outcome: "done", by: "strategy-agent" }));
+  expect("a recorded run is in the log and the once program is no longer due, its monthly trigger next", runSync(readRuns(dir)).length === 1 && by(runSync(dueFor(dir, now)))["strategy/1.1.1"].status === "not-due" && by(runSync(dueFor(dir, now)))["strategy/1.1.1"].next_due === "2026-07-14T00:00:00.000Z");
+  runSync(recordRun(dir, { workflow: "customer-service/intake", at: "2026-06-14T00:00:00.000Z", outcome: "done", by: "customer-service-agent" }));
+  const raw = runSync(readRuns(dir));
+  expect("a run under an old workflow key is taken and kept as written, and counts for the program it became", raw.length === 2 && raw[1].workflow === "customer-service/intake" && by(runSync(dueFor(dir, now)))["customer-service/6.1.1"].status === "not-due", raw);
   let refused = "";
-  try { runSync(recordRun(dir, { workflow: "finance/intake", at: now, outcome: "done", by: "x" })); } catch (e) { refused = (e as Error).message; }
-  expect("a run of a workflow the venture does not have is refused", /finance\/intake is not a workflow/.test(refused) && runSync(readRuns(dir)).length === 1, refused);
+  try { runSync(recordRun(dir, { workflow: "finance/9.1.1", at: now, outcome: "done", by: "x" })); } catch (e) { refused = (e as Error).message; }
+  expect("a run of a program the venture does not have is refused", /finance\/9\.1\.1 is not a program of a function this venture lists/.test(refused) && runSync(readRuns(dir)).length === 2, refused);
 
   mkdirSync(join(dir, "support/cases"), { recursive: true });
   const line = (activity: string) => `${JSON.stringify({ at: "2026-06-14T12:00:00.000Z", entity: "support/cases/c-1.json", route: "support/cases/c-1", activity })}\n`;
+  const triage = () => by(runSync(dueFor(dir, now)))["customer-service/6.2.2"];
   writeFileSync(join(dir, "provenance.jsonl"), line("draft"));
-  expect("a draft held for a person does not make the event workflow due", by(runSync(dueFor(dir, now)))["customer-service/case-triage"].status === "not-due");
+  expect("a draft held for a person does not make the record-state program due", triage().status === "not-due");
   writeFileSync(join(dir, "provenance.jsonl"), line("draft") + line("accept"));
-  expect("the person's accept does", by(runSync(dueFor(dir, now)))["customer-service/case-triage"].status === "due");
+  expect("the person's accept does, and it is blocked until the customer-service intake meeting closes", triage().status === "blocked" && /^1 write to support\/cases/.test(triage().why), triage());
   writeFileSync(join(dir, "provenance.jsonl"), line("write"));
-  expect("a write in the provenance log makes the event workflow due", by(runSync(dueFor(dir, now)))["customer-service/case-triage"].status === "due");
+  expect("a write in the provenance log makes the record-state program due", triage().status === "blocked" && /^1 write to support\/cases/.test(triage().why));
 
   mkdirSync(join(dir, "operations/time-boxes"), { recursive: true });
   writeFileSync(join(dir, "operations/time-boxes/launch.json"), JSON.stringify({ id: "launch", kind: "sprint", title: "Launch", goal: "Ship it", starts: "2026-06-01T00:00:00.000Z", ends: "2026-06-30T00:00:00.000Z", status: "active", functions: ["strategy"] }));
   const boxed = by(runSync(dueFor(dir, now)));
-  expect("an open sprint in the venture's folder names the workflows it covers", boxed["strategy/intake"].time_box?.id === "launch" && boxed["customer-service/intake"].time_box === null, boxed["strategy/intake"]);
+  expect("an open sprint in the venture's folder names the programs it covers", boxed["strategy/1.1.1"].time_box?.id === "launch" && boxed["customer-service/6.1.1"].time_box === null, boxed["strategy/1.1.1"]);
+  writeFileSync(join(dir, "operations/time-boxes/cases.json"), JSON.stringify({ id: "cases", kind: "sprint", title: "Cases", goal: "Clear them", starts: "2026-06-02T00:00:00.000Z", ends: "2026-06-30T00:00:00.000Z", status: "active", workflows: ["customer-service/case-triage"] }));
+  expect("a time box that names an old workflow key covers the program it became", by(runSync(dueFor(dir, now)))["customer-service/6.2.2"].time_box?.id === "cases");
   const cli = (...a: string[]) => spawnSync(process.execPath, ["packages/naive/src/engine/due.ts", dir, ...a], { encoding: "utf8" });
   const listed = cli("--at", now, "--json");
   const parsed = JSON.parse(listed.stdout) as { at: string; due: { workflow: string; status: string }[] };
-  expect("the command prints the same list as JSON", listed.status === 0 && parsed.at === now && parsed.due[0].status === "due" && parsed.due.some((e) => e.workflow === "customer-service/case-triage" && e.status === "due"), listed.stderr);
-  const rec = cli("record", "customer-service/case-triage", "--at", now, "--by", "customer-service-agent");
-  expect("record appends a run, and the workflow is then not due", rec.status === 0 && /recorded customer-service\/case-triage done/.test(rec.stdout) && by(runSync(dueFor(dir, now)))["customer-service/case-triage"].status === "not-due", rec.stderr);
+  expect("the command prints the same list as JSON", listed.status === 0 && parsed.at === now && parsed.due.length === 50 && parsed.due.some((e) => e.workflow === "customer-service/6.2.2" && e.status === "blocked"), listed.stderr);
+  const rec = cli("record", "customer-service/6.2.2", "--at", now, "--by", "customer-service-agent");
+  expect("record appends a run, and the program is then not due", rec.status === 0 && /recorded customer-service\/6\.2\.2 done/.test(rec.stdout) && triage().status === "not-due", rec.stderr);
   const text = cli("--at", now);
-  expect("the plain listing gives one line per workflow with why", text.status === 0 && /due\s+customer-service\/weekly-contact-review\s+It runs weekly and has never run\./.test(text.stdout), text.stdout);
-  expect("a bad outcome and a missing target are usage errors", cli("record", "strategy/intake", "--outcome", "maybe").status === 2 && cli("record").status === 2);
+  expect("the plain listing gives one line per program with its title and why", text.status === 0 && /blocked\s+strategy\/1\.3\.6\s+Review execution of strategic initiatives\s+It runs monthly and has never run\. It is blocked: /.test(text.stdout), text.stdout);
+  expect("a bad outcome and a missing target are usage errors", cli("record", "strategy/1.1.1", "--outcome", "maybe").status === 2 && cli("record").status === 2);
 } finally { rmSync(dir, { recursive: true, force: true }); }
 
 if (failed) { console.error(`\n${failed} failed`); process.exit(1); }

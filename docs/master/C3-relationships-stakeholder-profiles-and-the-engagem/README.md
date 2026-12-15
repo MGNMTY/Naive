@@ -209,7 +209,7 @@ Bug paths, which are the failure scenarios below:
 
 ### 10.4 Runtime view: an investor says "come back with ten customers"
 
-Trigger: the founder opens a first meeting with an investor. Actors: founder (outside), investor (outside), the External Relationships function agent, the Sales function, the engagement program. Everything except the people runs on the Naive platform, hosted or on the founder's laptop, under the router.
+Trigger: the founder opens a first meeting with an investor. Actors: founder (outside), investor (outside), the External Relationships function agent, the Sales function, the engagement program. Everything except the people runs on the hosted Naive platform ([D13](../D13-hosted-platform/README.md)), under the router.
 
 1. The founder sets the round's goals on the agenda of meeting m1 (person). The engagement run starts (workflow-run: running).
 2. An agent drafts the rest of the agenda. Meeting m1: proposed.
@@ -258,20 +258,20 @@ Not built: the engagement program and its schedule config, round goals on the ag
 
 The 12 questions of the [gap table](../README.md#gap-table).
 
-| # | Answer |
-|---|---|
-| 1 | role coverage is derived (4.3), so it follows a changed profile; open, not built (owner F-master): a relationship engaged under an earlier profile |
-| 2 | 4.3 (derived) and 10.4 (factors are B8 requests) |
-| 3 | section 5: an agent proposes and a person accepts; 10.2: only a person opens a round (`OnlyPersonOpens`) |
-| 4 | 10.4: the missing factor is request r1 |
-| 5 | section 5: the follow-up timer (model Relationship) |
-| 6 | open, not built (owner F-master): the same introduction arriving twice |
-| 7 | section 5: `AlignmentHasEvidence`; section 6 bug paths |
-| 8 | 10.3: at most 3 rounds, spaced 2 apart |
-| 9 | section 5: only a person contacts or commits; what is sent is a [C5](../C5-channels-activities-conversations-identity-and-con/README.md) delivery |
-| 10 | 4.2: one relationship per party and role |
-| 11 | section 5: `EndedStays` |
-| 12 | section 5: only a person accepts, drops, contacts, re-engages, commits or ends |
+| # | State | Answer |
+|---|---|---|
+| 1 | open | role coverage is derived ([4.3](#43-role-coverage-derived)), so it follows a changed profile; not built (owner F-master): a relationship engaged under an earlier profile |
+| 2 | answered | [4.3](#43-role-coverage-derived) (derived) and 10.4 (factors are B8 requests) |
+| 3 | answered | [section 5](#5-the-relationship-statechart): an agent proposes and a person accepts; 10.2: only a person opens a round (`OnlyPersonOpens`) |
+| 4 | answered | [10.4](#104-runtime-view-an-investor-says-come-back-with-ten-customers): the missing factor is request r1 |
+| 5 | answered | [section 5](#5-the-relationship-statechart): the follow-up timer (model Relationship) |
+| 6 | open | not built (owner F-master): the same introduction arriving twice |
+| 7 | answered | [section 5](#5-the-relationship-statechart): `AlignmentHasEvidence`; section 6 bug paths |
+| 8 | answered | [10.3](#103-model-check-tlc-219): at most 3 rounds, spaced 2 apart |
+| 9 | answered | section 5: only a person contacts or commits; what is sent is a [C5](../C5-channels-activities-conversations-identity-and-con/README.md) delivery |
+| 10 | answered | [4.2](#42-relationship-port-functions-write-it): one relationship per party and role |
+| 11 | answered | [section 5](#5-the-relationship-statechart): `EndedStays` |
+| 12 | answered | [section 5](#5-the-relationship-statechart): only a person accepts, drops, contacts, re-engages, commits or ends |
 
 ## Folded out of this view
 - Alignment is computed, not stored: derived from evidence against the profile, compiled into the 1.1.4.2 map (confirmed by Torian 04:32Z).

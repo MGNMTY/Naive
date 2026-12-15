@@ -77,7 +77,7 @@ expect("D1's exit is the checkpoint in the way, and its records come first, in t
 expect("each ranked row says which checkpoint needs it, what would produce it and what meeting it unlocks",
   d1.rows[0].needed_by?.subphase === "d1-frame" && d1.rows[0].needed_by?.checkpoint === "exit"
   && d1.rows[0].needed_by?.unlocks.join() === "strategy-intake,interviews"
-  && (d1.rows.find((x) => x.type === "pre-registration")?.needed_by?.produced_by ?? []).includes("strategy/intake"), d1.rows[0].needed_by);
+  && (d1.rows.find((x) => x.type === "pre-registration")?.needed_by?.produced_by ?? []).includes("strategy/1.1.1"), d1.rows[0].needed_by);
 expect("every other row keeps the order the priors file gave it", priorsOrder(rest(d1)), rest(d1).slice(0, 8));
 expect("a record a checkpoint needs keeps the status and the probability its prior gives it, so the checkpoint ranks and the prior still speaks",
   d1.rows[0].status === "suggest now" && d1.rows[0].now >= 0.5 && d1.rows[0].why !== undefined, d1.rows[0]);

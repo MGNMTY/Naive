@@ -14,7 +14,6 @@
     { "id": "tier", "question": "Why does the venture exist, and how far through the phases does it mean to go?", "answers": "ambition" }
   ],
   "template": null,
-  "skill": "packages/naive/src/functions/strategy/skills/ambition-tier/SKILL.md",
   "adapter": "frameworks/ambition-tier/adapter.ts",
   "checks": [],
   "maps_to": [

@@ -303,12 +303,11 @@
     "packages/naive/src/engine/naive-config.ts",
     "packages/naive/src/records/naive-config.schema.json",
     "packages/naive/src/checks/check-config.ts",
-    "packages/naive/src/functions/strategy/frameworks/idea-map/ideamap.ts",
     "packages/naive/src/records/data-model.json",
     "packages/naive/src/interfaces/tests/gate-test.ts"
    ],
    "page": "get-started/the-gate",
-   "note": "naive.config.json is now a record type (naive-config, system layer, route system/naive-config, decision class security-loosening, so an agent's write becomes a draft). Defaults are merged with the venture's overrides: gate, owners, checks, thresholds, questions, packages and acting. Thresholds and System 1 questions take effect in the idea-map request and answers commands. A config file that is not valid JSON fails closed for agents."
+   "note": "naive.config.json is now a record type (naive-config, system layer, route system/naive-config, decision class security-loosening, so an agent's write becomes a draft). Defaults are merged with the venture's overrides: gate, owners, checks, thresholds, packages and acting. A config file that is not valid JSON fails closed for agents."
   },
   {
    "id": "P-3",

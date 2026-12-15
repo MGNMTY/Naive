@@ -8,7 +8,7 @@
   "default_tier": "workhorse",
   "lint_suites": [],
   "verified_by": "finance-lead",
-  "skill": "packages/naive/src/functions/risk-and-compliance/agent.md",
+  "skill": "packages/naive/src/roles/risk-and-compliance-agent/SKILL.md",
   "pcf": [
     {
       "id": "11.0",

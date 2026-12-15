@@ -1637,7 +1637,7 @@
       ],
       "why": "What the venture sells as a service, its scope and price, once it sells one (ITIL 4 service catalogue)"
     },
-    "engagement": {
+    "service-engagement": {
       "base": {
         "discovery": 0,
         "validation": 0.2,
@@ -1885,7 +1885,7 @@
       },
       "why": "Work with an end date and a budget needs its own record, or its cost and its milestones are only in somebody's head"
     },
-    "stakeholder": {
+    "project-stakeholder-register": {
       "base": {
         "discovery": 0,
         "validation": 0.1,

@@ -18,7 +18,6 @@ An agent holds this role. Act only within the decision classes delegation grants
 
 - You read `budget` and `money-summary`.
 - You make the memo document (`memo`).
-- The work draws on `packages/naive/src/functions/finance/skills/manage-fixed-asset-project-accounting/SKILL.md`.
 
 ## Who verifies you
 

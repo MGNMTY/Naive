@@ -1,4 +1,4 @@
-// Tests the loop (EE-183): the mode for a workflow, the plan for each mode, and ticks over one venture folder made
+// Tests the loop (EE-183): the mode for a program, the plan for each mode, and ticks over one venture folder made
 // here, with a stand-in starter in place of an agent harness.
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -20,7 +20,7 @@ for (const k of ["NAIVE_AGENT_CMD", "MENTURA_ACTOR", "MENTURA_ACTOR_ID", "MENTUR
 const cfg: LoopConfig = { mode: "ask", functions: { f: "auto" }, workflows: { "f/slow": "manual" } };
 expect("the workflow's mode wins, then the function's, then the venture's, then manual", modeFor(cfg, "f/slow").mode === "manual" && modeFor(cfg, "f/slow").from === "workflow" && modeFor(cfg, "f/fast").mode === "auto" && modeFor(cfg, "f/fast").from === "function" && modeFor(cfg, "g/any").mode === "ask" && modeFor(cfg, "g/any").from === "venture" && modeFor(undefined, "g/any").mode === "manual" && modeFor(undefined, "g/any").from === "default");
 
-const entry = (id: string, over: Partial<DueEntry> = {}): DueEntry => ({ workflow: `f/${id}`, function: "f", title: id, role: "f-agent", trigger: { kind: "schedule", cadence: "weekly" }, status: "due", why: "It runs weekly and has never run.", last_done: null, last_failed: null, next_due: null, in_phase: true, time_box: null, missing: [], ...over });
+const entry = (id: string, over: Partial<DueEntry> = {}): DueEntry => ({ workflow: `f/${id}`, function: "f", title: id, role: "f-agent", trigger: { kind: "schedule", every: "weekly" }, status: "due", why: "It runs weekly and has never run.", last_done: null, last_failed: null, next_due: null, in_phase: true, time_box: null, missing: [], ...over });
 expect("the question about an occurrence is named by the workflow and its last run", askId(entry("w")) === "run-f-w-first" && askId(entry("w", { last_done: "2026-06-08T09:30:00.000Z" })) === "run-f-w-20260608t093000000" && askId(entry("w", { last_done: "2026-06-08T09:30:00.000Z", last_failed: "2026-06-14T10:00:00.000Z" })) === "run-f-w-20260614t100000000");
 
 const none = new Map<string, Asked>();
@@ -56,9 +56,9 @@ expect("a sprint still asks before it restarts a failed workflow", one({ ...brok
 expect("a config check finds a mode outside the three, an unknown function or workflow, and a mode past manual with no person", loopProblems({ mode: "bypass" as "auto" }, [], []).length === 1 && loopProblems({ functions: { g: "manual" } }, ["f"], []).length === 1 && loopProblems({ workflows: { "f/x": "manual" } }, ["f"], ["f/w"]).length === 1 && loopProblems({ mode: "auto" }, [], []).length === 1 && loopProblems({ mode: "auto", set_by: { person: "Ada", at: "2026-06-01" } }, [], []).length === 0 && loopProblems({ mode: "manual" }, [], []).length === 0);
 
 // One venture folder: two functions in Discovery, read from the shipped function modules. Its pre-registration (EE-220), strategy foundation and
-// its founding strategy meeting are there, so no workflow is blocked on its prerequisites (EE-217) and the modes alone
+// its founding strategy and service meetings are there, so no workflow is blocked on its prerequisites (EE-217) and the modes alone
 // decide what starts; packages/naive/src/engine/prerequisites-test.ts tests the lock itself.
-/** A venture whose foundation records and founding meeting are there, so no workflow is blocked on its prerequisites. */
+/** A venture whose foundation records and founding meetings are there, so no workflow is blocked on its prerequisites. */
 const scaffold = (dir: string, departments: readonly string[]) => {
   writeFileSync(join(dir, "venture.json"), JSON.stringify({ id: "v", name: "V", phase: "discovery", departments }));
   const put = (rel: string, body: unknown) => { mkdirSync(join(dir, rel.split("/").slice(0, -1).join("/")), { recursive: true }); writeFileSync(join(dir, rel), JSON.stringify(body, null, 2) + "\n"); };
@@ -67,9 +67,13 @@ const scaffold = (dir: string, departments: readonly string[]) => {
   put("foundation/icp/primary.json", { venture: "v", id: "primary", name: "Solo founder" });
   put("foundation/goals/telos.json", { venture: "v", id: "telos", goal: "Know what is blocked." });
   put("operations/meetings/founding-strategy.json", { venture: "v", id: "founding-strategy", title: "Founding strategy", goal: "Settle what V is for.",
-    outcome_expected: ["a problem record"], workflow: "strategy/intake", called_by: "Ada", attendees: [{ id: "Ada", kind: "person" }], status: "closed",
+    outcome_expected: ["a problem record"], workflow: "strategy/1.1.1", called_by: "Ada", attendees: [{ id: "Ada", kind: "person" }], status: "closed",
     opened_at: "2026-06-01T09:00:00Z", closed_at: "2026-06-01T10:00:00Z", agenda: [{ id: "telos", title: "What is V for?", status: "done" }],
     outcome: { reached: "yes", summary: "Settled and drafted." } });
+  put("operations/meetings/founding-service.json", { venture: "v", id: "founding-service", title: "Founding service", goal: "Settle how V serves its customers.",
+    outcome_expected: ["a service requirement"], workflow: "customer-service/6.1.1", called_by: "Ada", attendees: [{ id: "Ada", kind: "person" }], status: "closed",
+    opened_at: "2026-06-01T11:00:00Z", closed_at: "2026-06-01T12:00:00Z", agenda: [{ id: "needs", title: "What do V's customers need?", status: "done" }],
+    outcome: { reached: "yes", summary: "Settled." } });
 };
 
 const dir = mkdtempSync(join(tmpdir(), "naive-loop-"));
@@ -90,48 +94,48 @@ try {
   process.env.MENTURA_ACTOR = "agent";
   expect("an acting agent may not set a mode", /is acting/.test(refuse(() => runSync(setMode(dir, "auto", { by: "Ada" })))) && !existsSync(join(dir, "naive.config.json")));
   Reflect.deleteProperty(process.env, "MENTURA_ACTOR");
-  expect("a mode outside the three, a function and a workflow the venture lacks are refused", /one of manual/.test(refuse(() => runSync(setMode(dir, "bypass", { by: "Ada" })))) && /finance is not a function/.test(refuse(() => runSync(setMode(dir, "ask", { by: "Ada", function: "finance" })))) && /strategy\/nope is not a workflow/.test(refuse(() => runSync(setMode(dir, "ask", { by: "Ada", workflow: "strategy/nope" })))));
+  expect("a mode outside the three, a function and a workflow the venture lacks are refused", /one of manual/.test(refuse(() => runSync(setMode(dir, "bypass", { by: "Ada" })))) && /finance is not a function/.test(refuse(() => runSync(setMode(dir, "ask", { by: "Ada", function: "finance" })))) && /strategy\/nope is not a program/.test(refuse(() => runSync(setMode(dir, "ask", { by: "Ada", workflow: "strategy/nope" })))));
   const set = runSync(setMode(dir, "ask", { by: "Ada", function: "strategy", at: t1 }));
   const written = JSON.parse(readFileSync(join(dir, "naive.config.json"), "utf8")) as { loops: LoopConfig };
   expect("a person's mode is written to naive.config.json with who set it, and logged", set.functions?.strategy === "ask" && written.loops.functions?.strategy === "ask" && written.loops.set_by?.person === "Ada" && /loop mode ask for strategy/.test(readFileSync(join(dir, "provenance.jsonl"), "utf8")), written);
 
   const asked = by(runSync(tick(dir, t1, { start: ok })));
-  const q = "run-strategy-intake-first";
+  const q = "run-strategy-1-1-1-first";
   const file = decisionFile(dir, q);
   const dec = file ? JSON.parse(readFileSync(join(dir, file), "utf8")) as { status: string; options: string[]; question: string } : null;
-  expect("ask mode files one open decision per due occurrence, with start and skip as options", asked["strategy/intake"].did === "asked" && dec?.status === "open" && dec.options.join() === "start,skip" && /strategy\/intake/.test(dec.question) && started.length === 0, { asked: asked["strategy/intake"], dec });
-  expect("the other function keeps its own mode", asked["customer-service/weekly-contact-review"].action === "leave");
+  expect("ask mode files one open decision per due occurrence, with start and skip as options", asked["strategy/1.1.1"].did === "asked" && dec?.status === "open" && dec.options.join() === "start,skip" && /strategy\/1\.1\.1/.test(dec.question) && started.length === 0, { asked: asked["strategy/1.1.1"], dec });
+  expect("the other function keeps its own mode", asked["customer-service/6.5.1"].action === "leave");
   const again = by(runSync(tick(dir, t1, { start: ok })));
-  expect("a second tick waits on the open decision and files nothing new", again["strategy/intake"].action === "wait" && again["strategy/intake"].did === "nothing" && started.length === 0);
+  expect("a second tick waits on the open decision and files nothing new", again["strategy/1.1.1"].action === "wait" && again["strategy/1.1.1"].did === "nothing" && started.length === 0);
 
   const yes = approve(dir, q, { by: "Ada", answer: "start" });
   const ran = by(runSync(tick(dir, t2, { start: ok, clock: () => t2 })));
   const runs = runSync(readRuns(dir));
-  expect("after a person answers start, the next tick starts it as its function agent and records the run", yes.ok && ran["strategy/intake"].did === "started-done" && started.join() === "strategy/intake" && runs.some((r) => r.workflow === "strategy/intake" && r.outcome === "done" && r.by === "strategy-agent" && r.at === t2), { yes, ran: ran["strategy/intake"], runs });
-  expect("and it is no longer due", !runSync(planFor(dir, t3, true)).some((s) => s.workflow === "strategy/intake"));
+  expect("after a person answers start, the next tick starts it as its function agent and records the run", yes.ok && ran["strategy/1.1.1"].did === "started-done" && started.join() === "strategy/1.1.1" && runs.some((r) => r.workflow === "strategy/1.1.1" && r.outcome === "done" && r.by === "strategy-agent" && r.at === t2), { yes, ran: ran["strategy/1.1.1"], runs });
+  expect("and it is no longer due", !runSync(planFor(dir, t3, true)).some((s) => s.workflow === "strategy/1.1.1"));
 
   // Auto for one workflow by name, which Discovery does not list as active. Its first run fails.
-  runSync(setMode(dir, "auto", { by: "Ada", workflow: "customer-service/intake", at: t2 }));
+  runSync(setMode(dir, "auto", { by: "Ada", workflow: "customer-service/6.1.1", at: t2 }));
   const fail = by(runSync(tick(dir, t2, { start: () => 1, clock: () => t2 })));
-  expect("auto starts a workflow named by its own mode, and a start that fails is recorded as failed", fail["customer-service/intake"].action === "start" && fail["customer-service/intake"].did === "started-failed" && runSync(readRuns(dir)).some((r) => r.workflow === "customer-service/intake" && r.outcome === "failed"));
+  expect("auto starts a workflow named by its own mode, and a start that fails is recorded as failed", fail["customer-service/6.1.1"].action === "start" && fail["customer-service/6.1.1"].did === "started-failed" && runSync(readRuns(dir)).some((r) => r.workflow === "customer-service/6.1.1" && r.outcome === "failed"));
   const retry = by(runSync(tick(dir, t3, { start: ok, clock: () => t3 })));
-  const rq = retry["customer-service/intake"].decision ?? "";
-  expect("the next tick does not start it again: it asks", retry["customer-service/intake"].did === "asked" && rq === "run-customer-service-intake-20260615t010000000" && !started.includes("customer-service/intake"), retry["customer-service/intake"]);
+  const rq = retry["customer-service/6.1.1"].decision ?? "";
+  expect("the next tick does not start it again: it asks", retry["customer-service/6.1.1"].did === "asked" && rq === "run-customer-service-6-1-1-20260615t010000000" && !started.includes("customer-service/6.1.1"), retry["customer-service/6.1.1"]);
   const no = approve(dir, rq, { by: "Ada", answer: "skip" });
-  const skips = () => runSync(readRuns(dir)).filter((r) => r.workflow === "customer-service/intake" && r.outcome === "skipped").length;
+  const skips = () => runSync(readRuns(dir)).filter((r) => r.workflow === "customer-service/6.1.1" && r.outcome === "skipped").length;
   // The model's TheLoopSkips: a tick at or before the last run (t2, its failure) records no skip, however often it runs.
   const early = by(runSync(tick(dir, t2, { start: ok, clock: () => t2 })));
   runSync(tick(dir, t2, { start: ok, clock: () => t2 }));
-  expect("a person's skip is not recorded by a tick at or before the last run, however many times it ticks", no.ok && early["customer-service/intake"].did === "nothing" && skips() === 0, early["customer-service/intake"]);
+  expect("a person's skip is not recorded by a tick at or before the last run, however many times it ticks", no.ok && early["customer-service/6.1.1"].did === "nothing" && skips() === 0, early["customer-service/6.1.1"]);
   const skipped = by(runSync(tick(dir, t4, { start: ok, clock: () => t4 })));
   runSync(tick(dir, t4, { start: ok, clock: () => t4 }));
   expect("after the last run a skip lands once: a second tick at the same time records no second skipped line", skips() === 1);
-  expect("a person's skip is recorded as skipped and settles the occurrence", no.ok && skipped["customer-service/intake"].did === "skipped" && runSync(readRuns(dir)).some((r) => r.workflow === "customer-service/intake" && r.outcome === "skipped" && r.by === `decision ${rq}`) && !runSync(planFor(dir, "2026-06-15T04:00:00.000Z", true)).some((s) => s.workflow === "customer-service/intake"), { no, s: skipped["customer-service/intake"] });
+  expect("a person's skip is recorded as skipped and settles the occurrence", no.ok && skipped["customer-service/6.1.1"].did === "skipped" && runSync(readRuns(dir)).some((r) => r.workflow === "customer-service/6.1.1" && r.outcome === "skipped" && r.by === `decision ${rq}`) && !runSync(planFor(dir, "2026-06-15T04:00:00.000Z", true)).some((s) => s.workflow === "customer-service/6.1.1"), { no, s: skipped["customer-service/6.1.1"] });
 
-  // Auto for the whole venture and for two workflows by name: each due one starts, at most max in one tick.
+  // Auto for the whole venture and for two programs by name: each due one starts, at most max in one tick.
   runSync(setMode(dir, "auto", { by: "Ada", at: t4 }));
   runSync(setMode(dir, "auto", { by: "Ada", function: "strategy", at: t4 }));
-  for (const w of ["strategy/competitor-review", "customer-service/weekly-contact-review"]) runSync(setMode(dir, "auto", { by: "Ada", workflow: w, at: t4 }));
+  for (const w of ["strategy/1.3.6", "customer-service/6.5.1"]) runSync(setMode(dir, "auto", { by: "Ada", workflow: w, at: t4 }));
   const want = runSync(planFor(dir, t4, true)).filter((s) => s.action === "start").length;
   const before = started.length;
   const capped = runSync(tick(dir, t4, { start: ok, max: 1, clock: () => t4 }));
@@ -153,17 +157,19 @@ try {
   expect("a start that did not run (exit 3) is asked again up to the bound, and is then recorded by the loop as failed", refused === 3 && runSync(readRuns(dir)).length === runsBefore + 1 && runSync(readRuns(dir)).at(-1)?.outcome === "failed", refused);
   // Another process already runs the workflow (a person's naive workflow run): the runner refuses the loop's start
   // with exit 5, so the loop records nothing and reports it apart from a failed start (WorkflowRun.tla, Claim).
+  // A month on, strategy/1.3.6 (done at t4) is due again, and the other program's last run failed, so it is asked about.
   const runsElsewhere = runSync(readRuns(dir)).length;
-  const elsewhere = runSync(tick(dir, t4, { start: Object.assign(() => ELSEWHERE, { records: true }), max: 1, clock: () => t4 }));
+  const t5 = "2026-08-01T00:00:00.000Z";
+  const elsewhere = runSync(tick(dir, t5, { start: Object.assign(() => ELSEWHERE, { records: true }), max: 1, clock: () => t5 }));
   expect("a start another process was already running (exit 5) is reported as started-elsewhere and records no run",
     ELSEWHERE === 5 && elsewhere.filter((s) => s.did === "started-elsewhere").length === 1 && !elsewhere.some((s) => s.did === "started-failed") && runSync(readRuns(dir)).length === runsElsewhere,
     elsewhere.map((s) => [s.workflow, s.did]));
 
   const cli = (...a: string[]) => spawnSync(process.execPath, ["packages/naive/src/engine/loop.ts", dir, ...a], { encoding: "utf8", env: { ...process.env } });
-  const planned = cli("plan", "--at", t4, "--json");
+  const planned = cli("plan", "--at", t5, "--json");
   expect("the command prints the plan as JSON and writes nothing", planned.status === 0 && (JSON.parse(planned.stdout) as { steps: LoopStep[] }).steps.some((s) => s.action === "blocked"), planned.stderr);
   const modes = cli("mode");
-  expect("mode with no argument lists each workflow's mode and where it comes from", modes.status === 0 && /auto\s+customer-service\/intake\s+set for the workflow/.test(modes.stdout) && /auto\s+strategy\/intake\s+set for the function/.test(modes.stdout), modes.stdout + modes.stderr);
+  expect("mode with no argument lists each workflow's mode and where it comes from", modes.status === 0 && /auto\s+customer-service\/6\.1\.1\s+set for the workflow/.test(modes.stdout) && /auto\s+strategy\/1\.1\.1\s+set for the function/.test(modes.stdout), modes.stdout + modes.stderr);
   const bad = cli("mode", "auto");
   expect("mode without --by is refused", bad.status === 1 && /person sets/.test(bad.stderr), bad.stderr);
   const check = () => spawnSync(process.execPath, ["packages/naive/src/checks/check-config.ts", dir, "--json"], { encoding: "utf8" });
@@ -185,7 +191,7 @@ try {
 const dir2 = mkdtempSync(join(tmpdir(), "naive-loop-restart-"));
 try {
   scaffold(dir2, ["strategy"]);
-  const W = "strategy/strategy-review", C = "strategy/competitor-review";
+  const W = "strategy/1.3.6", C = "strategy/1.1.1";
   const a1 = "2026-06-15T00:00:00.000Z", a2 = "2026-06-15T01:00:00.000Z", a3 = "2026-06-15T02:00:00.000Z";
   const a4 = "2026-07-20T00:00:00.000Z", a5 = "2026-08-20T00:00:00.000Z", a6 = "2026-09-20T00:00:00.000Z";
   const retry = (r: Partial<RetryConfig>) => {

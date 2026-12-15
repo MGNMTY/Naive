@@ -18,7 +18,6 @@ An agent holds this role. Act only within the decision classes delegation grants
 
 - You read `risk` and `process`.
 - You make no record type of your own yet. Your work lands as decisions and handoffs until Naive has a record type for it.
-- The work draws on `packages/naive/src/functions/risk-and-compliance/skills/manage-business-resiliency/SKILL.md`.
 
 ## Who verifies you
 

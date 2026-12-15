@@ -1,0 +1,136 @@
+{
+  "says": "Per function of the programs in packages/naive/src/functions/*/programs/, keyed by APQC category number: the holes (no activity, no task, a task not written, an unwritten guard or check, a code step not placed under an activity). Read by packages/naive/src/checks/check-programs.ts. The counts may only shrink: fill a program by pull request and run the check with --fix, which lowers a count and never raises it. `waiting` lists the hand-written code steps no program attaches yet, with why; it may only shrink too (B4, EE-340).",
+  "holes": {
+    "1": 248,
+    "2": 216,
+    "3": 473,
+    "4": 378,
+    "5": 165,
+    "6": 177,
+    "7": 332,
+    "8": 770,
+    "9": 603,
+    "10": 200,
+    "11": 114,
+    "12": 96,
+    "13": 551
+  },
+  "waiting": [
+    {
+      "key": "strategy/bet-review#score-the-odds#test",
+      "why": "names no element: an intake or review step, which waits on the intake and review mapping (card 3 of the five-step pass of 2026-12-15: intakes become opening tasks, reviews schedule triggers)"
+    },
+    {
+      "key": "strategy/competitor-review#name-the-decision#body",
+      "why": "names no element: an intake or review step, which waits on the intake and review mapping (card 3 of the five-step pass of 2026-12-15: intakes become opening tasks, reviews schedule triggers)"
+    },
+    {
+      "key": "strategy/competitor-review#check-sources#body",
+      "why": "names no element: an intake or review step, which waits on the intake and review mapping (card 3 of the five-step pass of 2026-12-15: intakes become opening tasks, reviews schedule triggers)"
+    },
+    {
+      "key": "strategy/competitor-review#win-loss#body",
+      "why": "names no element: an intake or review step, which waits on the intake and review mapping (card 3 of the five-step pass of 2026-12-15: intakes become opening tasks, reviews schedule triggers)"
+    },
+    {
+      "key": "strategy/competitor-review#win-loss#test",
+      "why": "names no element: an intake or review step, which waits on the intake and review mapping (card 3 of the five-step pass of 2026-12-15: intakes become opening tasks, reviews schedule triggers)"
+    },
+    {
+      "key": "products/intake#ask-bugs#test",
+      "why": "names no element: an intake or review step, which waits on the intake and review mapping (card 3 of the five-step pass of 2026-12-15: intakes become opening tasks, reviews schedule triggers)"
+    },
+    {
+      "key": "products/weekly-product-review#check-touchpoints#body",
+      "why": "names no element: an intake or review step, which waits on the intake and review mapping (card 3 of the five-step pass of 2026-12-15: intakes become opening tasks, reviews schedule triggers)"
+    },
+    {
+      "key": "marketing-and-sales/campaign-daily-review#count-responses#body",
+      "why": "names no element: an intake or review step, which waits on the intake and review mapping (card 3 of the five-step pass of 2026-12-15: intakes become opening tasks, reviews schedule triggers)"
+    },
+    {
+      "key": "marketing-and-sales/intake#ask-customers#test",
+      "why": "names no element: an intake or review step, which waits on the intake and review mapping (card 3 of the five-step pass of 2026-12-15: intakes become opening tasks, reviews schedule triggers)"
+    },
+    {
+      "key": "service-delivery/intake#ask-offers#test",
+      "why": "names no element: an intake or review step, which waits on the intake and review mapping (card 3 of the five-step pass of 2026-12-15: intakes become opening tasks, reviews schedule triggers)"
+    },
+    {
+      "key": "service-delivery/intake#ask-engagements#test",
+      "why": "names no element: an intake or review step, which waits on the intake and review mapping (card 3 of the five-step pass of 2026-12-15: intakes become opening tasks, reviews schedule triggers)"
+    },
+    {
+      "key": "service-delivery/intake#open-handoffs#test",
+      "why": "names no element: an intake or review step, which waits on the intake and review mapping (card 3 of the five-step pass of 2026-12-15: intakes become opening tasks, reviews schedule triggers)"
+    },
+    {
+      "key": "customer-service/intake#ask-channels#test",
+      "why": "names no element: an intake or review step, which waits on the intake and review mapping (card 3 of the five-step pass of 2026-12-15: intakes become opening tasks, reviews schedule triggers)"
+    },
+    {
+      "key": "customer-service/intake#ask-open-cases#test",
+      "why": "names no element: an intake or review step, which waits on the intake and review mapping (card 3 of the five-step pass of 2026-12-15: intakes become opening tasks, reviews schedule triggers)"
+    },
+    {
+      "key": "customer-service/weekly-contact-review#measure#body",
+      "why": "names no element: an intake or review step, which waits on the intake and review mapping (card 3 of the five-step pass of 2026-12-15: intakes become opening tasks, reviews schedule triggers)"
+    },
+    {
+      "key": "it/intake#ask-systems#test",
+      "why": "names no element: an intake or review step, which waits on the intake and review mapping (card 3 of the five-step pass of 2026-12-15: intakes become opening tasks, reviews schedule triggers)"
+    },
+    {
+      "key": "it/intake#ask-access#test",
+      "why": "names no element: an intake or review step, which waits on the intake and review mapping (card 3 of the five-step pass of 2026-12-15: intakes become opening tasks, reviews schedule triggers)"
+    },
+    {
+      "key": "it/intake#tighten#test",
+      "why": "names no element: an intake or review step, which waits on the intake and review mapping (card 3 of the five-step pass of 2026-12-15: intakes become opening tasks, reviews schedule triggers)"
+    },
+    {
+      "key": "finance/intake#ask-accounts#test",
+      "why": "names no element: an intake or review step, which waits on the intake and review mapping (card 3 of the five-step pass of 2026-12-15: intakes become opening tasks, reviews schedule triggers)"
+    },
+    {
+      "key": "finance/intake#ask-spend#test",
+      "why": "names no element: an intake or review step, which waits on the intake and review mapping (card 3 of the five-step pass of 2026-12-15: intakes become opening tasks, reviews schedule triggers)"
+    },
+    {
+      "key": "finance/intake#ask-ownership#test",
+      "why": "names no element: an intake or review step, which waits on the intake and review mapping (card 3 of the five-step pass of 2026-12-15: intakes become opening tasks, reviews schedule triggers)"
+    },
+    {
+      "key": "finance/intake#draft-budget#test",
+      "why": "names no element: an intake or review step, which waits on the intake and review mapping (card 3 of the five-step pass of 2026-12-15: intakes become opening tasks, reviews schedule triggers)"
+    },
+    {
+      "key": "finance/intake#summarize#test",
+      "why": "names no element: an intake or review step, which waits on the intake and review mapping (card 3 of the five-step pass of 2026-12-15: intakes become opening tasks, reviews schedule triggers)"
+    },
+    {
+      "key": "finance/intake#summarize-check-citations#test",
+      "why": "names no element: an intake or review step, which waits on the intake and review mapping (card 3 of the five-step pass of 2026-12-15: intakes become opening tasks, reviews schedule triggers)"
+    },
+    {
+      "key": "risk-and-compliance/intake#ask-entity#test",
+      "why": "names no element: an intake or review step, which waits on the intake and review mapping (card 3 of the five-step pass of 2026-12-15: intakes become opening tasks, reviews schedule triggers)"
+    },
+    {
+      "key": "risk-and-compliance/intake#draft-risks#test",
+      "why": "names no element: an intake or review step, which waits on the intake and review mapping (card 3 of the five-step pass of 2026-12-15: intakes become opening tasks, reviews schedule triggers)"
+    },
+    {
+      "key": "risk-and-compliance/weekly-compliance-check#find-due#body",
+      "why": "names no element: an intake or review step, which waits on the intake and review mapping (card 3 of the five-step pass of 2026-12-15: intakes become opening tasks, reviews schedule triggers)"
+    },
+    {
+      "key": "external-relationships/intake#draft-first-update#test",
+      "why": "names no element: an intake or review step, which waits on the intake and review mapping (card 3 of the five-step pass of 2026-12-15: intakes become opening tasks, reviews schedule triggers)"
+    },
+    {
+      "key": "external-relationships/monthly-investor-update#check-holders#body",
+      "why": "names no element: an intake or review step, which waits on the intake and review mapping (card 3 of the five-step pass of 2026-12-15: intakes become opening tasks, reviews schedule triggers)"
+    }
+  ]
+}

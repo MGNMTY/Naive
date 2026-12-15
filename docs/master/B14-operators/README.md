@@ -102,6 +102,7 @@ stateDiagram-v2
 9. **A holding is pinned to the template version it was appointed under.** A new template version on the Naive platform reaches a holding only when a person adopts it. A version stays loaded while any live holding is pinned to it, the same rule as program versions ([B15](../B15-programs/README.md) section 8.1; bug path 5).
 10. **A run's budget never exceeds its worker holding's budget.** The holding's budget is the ceiling; each run spends from what is left of it ([B11](../B11-outcomes-and-cost-metering/README.md) meters the spend).
 11. **The door reads only the box.** Account status on the Naive platform reaches the box only as an act, and the platform's permission cache is never read by the door ([B12](../B12-authority-and-threat-model/README.md) section 3).
+12. **A role's configuration or a holding's limits may require step-up** for a kind of decision or above an amount, including a decision made through a connector such as a payment: the door then admits that act only with a fresh passkey assertion with user verification, not the holder's session key alone. Off unless a person sets it (EE-342, [B12](../B12-authority-and-threat-model/README.md#8-keys-enrolment-verification-and-recovery) section 8). Ending or suspending a holding revokes the holder's session keys in the same act. Not built: step-up in role configuration and holding limits.
 
 ## 6. Adding operators, and the templates behind them
 
@@ -316,20 +317,20 @@ holding, person pointer, operator proposal (a decision of B6's kind, so it may n
 
 The 12 questions of the [gap table](../README.md#gap-table), for the holding kind and this view.
 
-| # | Question | Answer |
+| # | State | Answer |
 |---|---|---|
-| 1 | The definition changes while an instance is live | rule 9; model noPinGuard |
-| 2 | Something it read changes | rule 6 (role narrows, holdings narrow); model noNarrow |
-| 3 | What starts it, and can it start itself | section 6: a detector proposes, a person appoints; nothing appoints itself; model (Detect, ProposeP, AppointP) |
-| 4 | An input is missing | no person holder: the decision goes to the CEO (rule 5) |
-| 5 | A person or outside party answers late or never | rule 5 (climb on deadline); model (Climb). An unanswered proposal stays with the CEO and changes nothing |
-| 6 | The same event arrives twice | the door's idempotence check runs first ([B12](../B12-authority-and-threat-model/README.md) section 3) |
-| 7 | An answer is wrong, and how that is caught | a worker's write is checked by the door and its drafts held for a person; for a solo founder, the compensating controls of section 6 |
-| 8 | What bounds its cost and time | rule 10 (run budget within holding budget); the expiry timer |
-| 9 | What leaves the box and cannot be undone | only a person's act under the business's name ([B12](../B12-authority-and-threat-model/README.md) section 3, check 5); a worker's outside credential is revoked with its holding |
-| 10 | Two of it run at once on the same thing | two holders of one role: the door's serialized inbox admits the first decide act and refuses the second, because a decided decision has no decide move |
-| 11 | It is ended, cancelled or retired part way | rule 8 (carry to delegates); model noCascade; the worker's run parks |
-| 12 | Who may act on it, and who decides | rules 3, 4 and 11; models cachedRoute and roleOnly |
+| 1 | answered | [rules](#5-rules) 9; [model](#7-model-check) noPinGuard |
+| 2 | answered | [rules](#5-rules) 6 (role narrows, holdings narrow); [model](#7-model-check) noNarrow |
+| 3 | answered | [section 6](#6-adding-operators-and-the-templates-behind-them): a detector proposes, a person appoints; nothing appoints itself; [model](#7-model-check) (Detect, ProposeP, AppointP) |
+| 4 | answered | no person holder: the decision goes to the CEO ([rules](#5-rules) 5) |
+| 5 | answered | [rules](#5-rules) 5 (climb on deadline); [model](#7-model-check) (Climb). An unanswered proposal stays with the CEO and changes nothing |
+| 6 | answered | the door's idempotence check runs first ([B12](../B12-authority-and-threat-model/README.md) section 3) |
+| 7 | answered | a worker's write is checked by the door and its drafts held for a person; for a solo founder, the compensating controls of [section 6](#6-adding-operators-and-the-templates-behind-them) |
+| 8 | answered | [rules](#5-rules) 10 (run budget within holding budget); the expiry timer |
+| 9 | answered | only a person's act under the business's name ([B12](../B12-authority-and-threat-model/README.md) section 3, check 5); a worker's outside credential is revoked with its holding |
+| 10 | answered | two holders of one role: the door's serialized inbox admits the first decide act and refuses the second, because a decided decision has no decide move ([B12](../B12-authority-and-threat-model/README.md) section 3, check 4) |
+| 11 | answered | [rules](#5-rules) 8 (carry to delegates); [model](#7-model-check) noCascade; the worker's run parks |
+| 12 | answered | [rules](#5-rules) 3, 4 and 11; [model](#7-model-check) cachedRoute and roleOnly |
 
 ## 10. Binding and what is left
 

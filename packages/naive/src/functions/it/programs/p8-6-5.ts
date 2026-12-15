@@ -1,0 +1,55 @@
+// it 8.6.5 "Perform service and solution rollout". Written by scripts/generate-programs.ts from the element tree (B15, EE-340).
+// Once written this file is source: fill its holes by pull request, as Strategy 1.1.1 does.
+
+import { e8_6_5 } from "../pcf/p8-6-5.ts";
+import { activity, process, task, unchecked, unwritten } from "../../../engine/program/program.ts";
+
+export const program = process(e8_6_5, {
+  activities: {
+    "8.6.5.1": activity({
+      title: "Conduct IT training",
+      entry: unwritten,
+      exit: unchecked,
+      tasks: {},
+    }),
+    "8.6.5.2": activity({
+      title: "Prepare and distribute service/solution communications",
+      entry: unwritten,
+      exit: unchecked,
+      tasks: {},
+    }),
+    "8.6.5.3": activity({
+      title: "Support organizational changes",
+      entry: unwritten,
+      exit: unchecked,
+      tasks: {},
+    }),
+    "8.6.5.4": activity({
+      title: "Execute rollout plans",
+      entry: unwritten,
+      exit: unchecked,
+      tasks: {},
+    }),
+    "8.6.5.5": activity({
+      title: "Provide rollout support",
+      entry: unwritten,
+      exit: unchecked,
+      tasks: {},
+    }),
+    "8.6.5.6": activity({
+      title: "Manage rollout support capabilities",
+      entry: unwritten,
+      exit: unchecked,
+      tasks: {},
+    }),
+    "8.6.5.7": activity({
+      title: "Monitor and record rollout issues",
+      entry: unwritten,
+      exit: unchecked,
+      tasks: {},
+    }),
+  },
+  triggers: [{ kind: "request" }],
+  requires: { meetings: ["it/8.1.1"] },
+  writes: ["decisions/*", "operations/handoff/[id]"],
+});

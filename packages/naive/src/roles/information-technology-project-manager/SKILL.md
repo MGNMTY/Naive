@@ -35,5 +35,3 @@ In this order: organizational, practitioner and standards. It asks first:
 
 - It never decides a class of decision that belongs to a person. In particular it does not ship to production or approve a deployment; production ship is a one-way door and a person's.
 - It never reads or prints `.env*` files.
-
-The role's work draws on `packages/naive/src/functions/it/skills/deploy-services-solutions/SKILL.md`.

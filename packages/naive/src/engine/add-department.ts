@@ -1,7 +1,6 @@
 // Imports one department into a venture (EE-047, EE-048): lists it in venture.json `departments`
 // and creates its folders, the operations side always and the governance side when the venture's
-// governance layer is on, and the function's starter research program at programs/<function>.md when the venture
-// has none (packages/naive/src/engine/research-programs.ts). Nothing else is created, so a venture holds only what it uses.
+// governance layer is on. Nothing else is created, so a venture holds only what it uses.
 //
 //   node packages/naive/src/engine/add-department.ts <venture dir> <department id> [--group]
 //
@@ -12,7 +11,6 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { catalog, foldersOf } from "./departments.ts";
-import { seedPrograms } from "./research-programs.ts";
 import { isVentureDir, ventureFile } from "../core/venture-paths.ts";
 import { writeRecord, writerFromEnv } from "../store/record-write.ts";
 import type { Venture } from "../records/types/records.d.ts";
@@ -47,6 +45,4 @@ for (const layer of layersOn.filter((l) => !held.includes(l))) {
 }
 venture.departments = [...new Set([...(venture.departments ?? []), d.id])];
 writeRecord(dir, "venture.json", venture, { agent, note: `listed the ${d.id} department` });
-// The function's starter research program (autoresearch design), copied only when programs/<function>.md is missing.
-const programs = seedPrograms(dir, { only: [d.id] }).map((x) => x.path);
-console.log(made.length || programs.length ? `added ${d.label}: ${[...made, ...programs].join(", ")}` : `${d.label} is already in ${dir}`);
+console.log(made.length ? `added ${d.label}: ${made.join(", ")}` : `${d.label} is already in ${dir}`);

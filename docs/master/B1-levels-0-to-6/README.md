@@ -10,7 +10,7 @@ Up: [the master design](../README.md)
 | Platform (MDA, relative) | Independent of the Effect platform |
 | Stage (ISO/IEC/IEEE 15288) | design definition |
 | Verification method | inspection (Torian verified 02:48Z) |
-| Evidence | `packages/naive/src/functions/metamodel/element-test.ts`, `packages/naive/src/checks/check-pcf-elements-test.ts` |
+| Evidence | `packages/naive/src/functions/metamodel/element-test.ts`, `packages/naive/src/checks/check-pcf-elements-test.ts`, models/version-pin |
 | Encoded as schema | partly: `functions/metamodel/element.ts` (levels, slots, the level 1 contract rules) |
 | Implemented | partly: `check-pcf-elements` runs the level 1 contract check; no level 1 contract is verified yet |
 | Sources | 24 Level 0: venture; 24 Level 1: function; 24 Level 2: process group; 24 Level 3: process; 24 Level 4: activity; 24 Level 5: task; 24 Level 6: step; 17 1. The rule; 17 2. The levels; 1 4. Levels |
@@ -200,6 +200,133 @@ Holds:
 - prompt text, for judge and model steps (this is all a skill shrinks to).
 
 It has no members.
+
+## Versions: everything versioned is pinned (R5)
+
+[B15 8.1](../B15-programs/README.md#81-a-run-is-pinned-to-the-program-version-it-started-on) pins a run to the program version it started on. The same rule covers every definition that something live depends on.
+
+| Definition | Its version | What depends on it while live | A breaking change is carried by |
+|---|---|---|---|
+| A program (level 3 and below) | hash of its element modules and prompts (B15 8.1) | runs | drain: the old version stays loaded while a run is pinned to it |
+| The level 1 contract and every ICOM arrow ([B2](../B2-the-element-contract-icom/README.md)) | part of the program's hash: it covers the ancestor contracts the program was checked against | runs, open requests | drain for runs; a request whose input was removed closes ([B8](../B8-inputs-import-fail-request/README.md)) |
+| A record-type schema ([D2](../D2-element-and-record-type-modules-in-effect/README.md)) | the schema version in the record-type module | stored records, and runs pinned to an older program that write the type | migrate: one act over the stored records, and the door migrates each write from a pinned run before storing it |
+| Derived-module code ([B4](../B4-output-types-and-derivation/README.md)) | the module's code hash | cached derived values | key: the cache key holds the code hash, so a change recomputes |
+| Persisted Effect message schemas ([D4](../D4-durability-cluster-and-workers/README.md)) | the released schema | messages waiting in storage across a deploy | append only: new fields optional, none removed or retyped |
+| The Effect pin ([D5](../D5-other-effect-modules/README.md)) | the vendored `effect` version | journals, messages and queue items the old version wrote | replay: a pin bump passes a replay of live journals before rollout |
+| A session or an installed plugin | the Naive platform version it was opened against | the session or the installed copy | drain ([D6](../D6-our-harness/README.md), [D7](../D7-what-ships-per-harness/README.md) carry their own rows) |
+
+1. Every versioned definition records its version where its live dependents can name it.
+2. A build check classifies each change against the version on main as compatible or breaking, at the live dependents' positions (as B15 8.1 rule 4 does for programs).
+3. A breaking change is carried one of three ways, chosen by how long its dependents live. Dependents that end (runs, messages, sessions) drain on the old version. Dependents that live for ever (stored records) are migrated. Dependents that are caches are keyed by the version.
+4. A migration is a pure function shipped in the same pull request, and the build check refuses a breaking schema change without one. It runs in each business as one act through the door. The door also applies it to every write from a run pinned to an older version, before storing it.
+5. An old version is unloaded only when no live dependent names it (the retire guard of B15 8.1 rule 3).
+6. Moving a pinned run onto a new version stays a person's act (B15 8.1 rule 4).
+
+An owner change under T8 is the same kind of act ([B7 section 5](../B7-ownership-and-master-records/README.md#5-an-owner-change-is-a-migration-act-r4)).
+
+### Model check
+
+[`VersionPin.tla`](../models/version-pin/VersionPin.tla): one definition goes from v1 to v2, and v2 breaks v1. A run may be pinned to v1 and store the record, and a reader may read a cached derived value. Checked with pstack's statechart script on TLC 1.8.0. Rules: `RecordReadable` (every stored record decodes under the current definition), `RunVersionLoaded` and `DerivedFresh`.
+
+| Config | Result |
+|---|---|
+| [vp-design](../models/version-pin/vp-design.cfg) | holds, 58 distinct states |
+| [vp-nomigration](../models/version-pin/vp-nomigration.cfg) (no migration over stored records) | `RecordReadable` breaks in 3 steps: a run starts on v1, stores the record, v2 is published and the record is left in v1's shape |
+| [vp-noupcast](../models/version-pin/vp-noupcast.cfg) (the migration runs once at publish, and the door does not migrate later writes) | `RecordReadable` breaks in 3 steps: a run starts on v1, v2 is published with its migration, then the pinned run stores the record in v1's shape |
+| [vp-noguard](../models/version-pin/vp-noguard.cfg) (v1 unloaded while pinned) | `RunVersionLoaded` breaks in 3 steps: a run starts on v1, v2 is published, v1 is unloaded under the run |
+| [vp-nocachekey](../models/version-pin/vp-nocachekey.cfg) (the cache key has no code version) | `DerivedFresh` breaks in 3 steps: a derived value is computed under v1, v2 is published, a reader gets the v1 value |
+
+The vp-noupcast path is why rule 4 has two halves: a migration at publish alone misses the writes that pinned runs make afterwards.
+
+```mermaid
+stateDiagram-v2
+  s0: v1 live
+  s1: v2 live, v1 loaded
+  s2: v1 live, run on v1
+  s3: v2 live, v1 unloaded
+  s4: v2 live, v1 loaded, run on v1
+  s5: v2 live, v1 loaded, run on v2
+  s6: v2 live, v1 unloaded, run on v2
+  [*] --> s0
+  s0 --> s1: a pull request publishes v2
+  s0 --> s2: a run starts
+  s1 --> s3: v1 is unloaded
+  s1 --> s5: a run starts
+  s2 --> s0: the run ends
+  s2 --> s4: a pull request publishes v2
+  s3 --> s6: a run starts
+  s4 --> s1: the run ends
+  s5 --> s1: the run ends
+  s5 --> s6: v1 is unloaded
+  s6 --> s3: the run ends
+```
+
+### Runtime view: the budget's schema changes while a run waits on the founder
+
+Trigger: Finance's 9.2.1 run, pinned to program v1, waits for the founder to confirm a draft budget. A Naive pull request splits the budget's `limit` into `amount` and `currency` (record-type schema v2) and ships the migration. The failure path is TLC's vp-noupcast bug path.
+
+```mermaid
+sequenceDiagram
+  box Naive (pull request)
+    participant C as build check
+  end
+  box Hosted (Naive platform)
+    participant R as workflow-run 9.2.1 (pinned v1)
+    participant D as door (router and gate)
+    participant M as finance master record
+    participant T as timeline
+  end
+  box Outside
+    participant F as founder
+  end
+  Note over R: run: waiting on the founder (DurableDeferred)
+  C->>C: budget schema v1 to v2 is breaking; migration shipped, so allowed
+  C->>D: release installs: v2 loaded, v1 kept (a run is pinned)
+  D->>M: migration act: stored budget rewritten to v2's shape
+  D->>T: one entry: budget schema v1 to v2
+  F->>D: confirm the draft (signed act)
+  D->>R: resume, replay under v1
+  R->>D: store finance/budget in v1's shape
+  D->>D: migrate the write to v2, then gate
+  D->>M: write budget, v2 shape, basedOn kept
+  Note over M: section budget: current, v2
+  R-->>D: run done; no run pinned to v1
+  D->>D: unload v1 (retire guard passes)
+  alt the door stores the pinned run's write as is (vp-noupcast)
+    D->>M: budget written in v1's shape
+    Note over M: v2 readers fail to decode the budget
+  end
+```
+
+End state: the founder's confirmation lands on the program it was asked under, the stored budget is in v2's shape, and v1 unloads after its last pinned run.
+
+Built or not: programs record a version (`versionOf` in [`run.ts`](../../../packages/naive/src/engine/program/run.ts)) but the run is not pinned to it, and schema versions, migrations, the door's write migration, the breaking-change check and the derived cache key are not built.
+
+## Waits and endings
+
+Rules R1 and R3 of the gap triage of 2026-12-15, applied to this view.
+
+1. A level 1 contract or the level 0 end waiting for a person's confirmation is a person wait ([B15 8.5](../B15-programs/README.md#85-every-wait-on-a-person-is-a-person-step), model [PersonWait](../models/person-wait/PersonWait.tla)). Until it is answered the contract is a held draft at the gate, and processes build against the last confirmed version only.
+2. Switching a function off, or an amendment that removes an element, is a retire ([B15 8.7](../B15-programs/README.md#87-one-retire-act-for-everything-that-ends), model [Retire](../models/retire/Retire.tla)). It is refused while a live run is pinned under the element or a request addressed to it is open. A person ends or migrates those first, and open requests go back to their asker as a need ([B5](../B5-needs-amendments-and-the-membership-test/README.md)). The element's stored records stay readable, frozen under their last owner. Ending one run part way is [B15 8.4](../B15-programs/README.md#84-the-other-rules) rule 8.
+
+## Gap table
+
+The 12 questions are in [the master design's gap table](../README.md#gap-table).
+
+| # | State | Answer |
+|---|---|---|
+| 1 | answered | the program's version covers its ancestor contracts, and every versioned definition drains, migrates or is keyed ([Versions](#versions-everything-versioned-is-pinned-r5), model [VersionPin](../models/version-pin/VersionPin.tla)) |
+| 2 | answered | B1 ["The rule"](#the-rule), paragraph 2 (level 2 is recomputed from its processes and checked against level 1 before anything runs); for run outputs, [B15](../B15-programs/README.md) 8.2 and model [Staleness](../models/run-lifecycle/Staleness.tla). |
+| 3 | answered | B1 level 3 tests ("Repeatable: a trigger and an end state"); [B15](../B15-programs/README.md) 8.3 (three typed triggers, the trigger-cycle check) and model [TriggerCycle](../models/run-lifecycle/TriggerCycle.tla); activities open by their entry guard ([B15](../B15-programs/README.md) section 5). |
+| 4 | answered | B1 ["The rule"](#the-rule) (an input the level 1 contract lacks is a static error); at run time [B8](../B8-inputs-import-fail-request/README.md) (`RecordMissing`, one request) and [B15](../B15-programs/README.md) 8.4 rule 4 (required or optional inputs). |
+| 5 | answered | [Waits and endings](#waits-and-endings) rule 1, [B15 8.5](../B15-programs/README.md#85-every-wait-on-a-person-is-a-person-step), model [PersonWait](../models/person-wait/PersonWait.tla) |
+| 6 | answered | B1 level 6 tests ("Idempotent on retry (evidence first)"); [B15](../B15-programs/README.md) 8.4 smaller rules (idempotency key is process plus subject). |
+| 7 | answered | B1 level 5 ("Checkable done: a done condition code can check"), level 6 allowed pairs, and "Generated plans" (code checks a model's plan against the parent's contract); [B15](../B15-programs/README.md) section 5 (exit check, unmet goes back) and 8.4 rule 6 (fixtures and evaluation sets). |
+| 8 | answered | B1 level 3 ("Measured: quality, rate and cost") and "Generated plans" (the contract covers budget); [B15](../B15-programs/README.md) 8.4 rule 7 and [B11](../B11-outcomes-and-cost-metering/README.md) section 5. |
+| 9 | answered | B1 level 6 table, row "communicate" (code sends only what a person approved or a standing approval covers); [B15](../B15-programs/README.md) 8.4 smaller rules (send holds until a person approves); [B4](../B4-output-types-and-derivation/README.md) rule 2 (what leaves is snapshotted). |
+| 10 | answered | [B15](../B15-programs/README.md) 8.4 smaller rules (one run per process and subject); [B10](../B10-wiring-hand-off-and-resource-lifetime/README.md) rule 1 (concurrent layers come from the wiring); [B7](../B7-ownership-and-master-records/README.md) section 3 (per-section base check when two writers meet). |
+| 11 | answered | [Waits and endings](#waits-and-endings) rule 2, [B15 8.7](../B15-programs/README.md#87-one-retire-act-for-everything-that-ends), model [Retire](../models/retire/Retire.tla) |
+| 12 | answered | B1 level 1 and level 2 tests (one accountable owner role), level 5 (one performer role), level 6 (decide is person only); [B15](../B15-programs/README.md) section 1 rule 4 (performer by rule); the operator layer resolves the role to a person holder at decide time ([B14](../B14-operators/README.md)). |
 
 ## Folded out of this view
 - Torian's yes 2026-12-15 13:45Z (pstack review choice 1): the level 1 contract is authored and confirmed by a person; level 2 is computed and checked against it. "Computed from children" for level 1 is gone.

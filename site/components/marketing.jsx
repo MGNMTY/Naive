@@ -19,7 +19,7 @@ export function FactList({ name }) {
   );
 }
 
-// The five phases, read from the record (purpose/frameworks/product-anatomy/phases.json).
+// The five phases, read from Naive's phase modules (packages/naive/src/phases/<id>/phase.json).
 export function Lifecycle() {
   const phases = facts.phases?.value ?? [];
   return (

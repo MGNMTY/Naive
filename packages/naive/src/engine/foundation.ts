@@ -2,8 +2,7 @@
 // Reports a venture's strategic foundation (EE-051, EE-052): for each question of the Five Ws and How plus
 // whether (packages/naive/src/functions/strategy/strategic-foundation.json), the record attributes that answer it, and whether
 // each is confirmed, drafted by an agent, waiting as a draft, or missing. This is what a founder
-// keeps in front of them; a platform renders it always visible. Behaviors:
-// packages/naive/src/functions/strategy/kits/validation/features/strategic-foundation.feature.
+// keeps in front of them; a platform renders it always visible.
 //
 //   node packages/naive/src/engine/foundation.ts <venture dir> [--json]
 //

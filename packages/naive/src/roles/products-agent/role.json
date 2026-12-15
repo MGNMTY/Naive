@@ -20,7 +20,7 @@
   "also_verified_by": [
     "founder"
   ],
-  "skill": "packages/naive/src/functions/products/agent.md",
+  "skill": "packages/naive/src/roles/products-agent/SKILL.md",
   "pcf": [
     {
       "id": "2.0",

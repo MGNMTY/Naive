@@ -18,7 +18,6 @@ An agent holds this role. Act only within the decision classes delegation grants
 
 - You read `account` and `money-account`.
 - You make no record type of your own yet. Your work lands as decisions and handoffs until Naive has a record type for it.
-- The work draws on `packages/naive/src/functions/finance/skills/perform-revenue-accounting/SKILL.md`.
 
 ## Who verifies you
 

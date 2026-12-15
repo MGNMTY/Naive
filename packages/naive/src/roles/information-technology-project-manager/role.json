@@ -9,7 +9,7 @@
   "default_tier": "workhorse",
   "lint_suites": [],
   "verified_by": "product-lead",
-  "skill": "packages/naive/src/functions/it/skills/deploy-services-solutions/SKILL.md",
+  "skill": "packages/naive/src/roles/information-technology-project-manager/SKILL.md",
   "pcf": [
     {
       "id": "8.6",

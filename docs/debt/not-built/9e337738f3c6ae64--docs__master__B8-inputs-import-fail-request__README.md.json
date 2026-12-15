@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/B8-inputs-import-fail-request/README.md",
+  "anchor": "9e337738f3c6ae64",
+  "owner": "F-master",
+  "text": "Built or not: resolving a request's owner again and closing a request whose input was removed are not built."
+}

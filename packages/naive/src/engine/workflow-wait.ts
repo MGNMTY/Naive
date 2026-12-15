@@ -22,7 +22,7 @@ import { CannotRun, type NaiveError } from "../core/effect/errors.ts";
 import { readJson } from "../core/effect/fs.ts";
 import { ventureFile } from "../core/venture-paths.ts";
 import { decisionFile, propose } from "./decisions.ts";
-import { workflowsOf, type DueWorkflow } from "./due.ts";
+import { workflowsOf, type DueWorkflow } from "./workflow-files.ts";
 import type { Step, StepStatus } from "./run-proof.ts";
 
 /** A person's step the run waits on: the decision that asks it, and what it offers them. */

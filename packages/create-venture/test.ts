@@ -73,7 +73,7 @@ t("the first venture is My first venture, in a workspace named Naive workspace; 
   ok(existsSync(join(ws, "AGENTS.md")), "the workspace has its own AGENTS.md");
   ok(readFileSync(join(ws, "AGENTS.md"), "utf8").includes(CODE_OVER_DOCS), "so does the workspace's (EE-225)");
   ok(typeof w.timeZone === "string" && w.timeZone.length > 0, "the workspace starts with its clock's zone");
-  ok(load(join(ws, "calendar/calendars/default.json")).visibility === "workspace", "and its default calendar");
+  ok(!existsSync(join(ws, "calendar")), "and no calendar of its own: times go through a calendar connection");
   ok(create(["--yes", "--skip-install", "--no-git", "--venture-name", "Acme Labs"], ws).status === 0);
   ok(load(join(ws, "acme-labs/venture.json")).name === "Acme Labs");
   ok(load(join(ws, "naive-workspace.json")).ventures.join() === "my-first-venture,acme-labs", "a second venture joins the same workspace");
@@ -352,7 +352,7 @@ async function devTest() {
     const port = board[1];
     ok(existsSync(join(v, "AGENTS.md")) && /wrote AGENTS\.md/.test(out) && readFileSync(join(v, "AGENTS.md"), "utf8").includes(CODE_OVER_DOCS), "the root layout is written when missing, with the code-over-docs rule");
     ok((await fetch(`http://127.0.0.1:${port}/`)).status === 200, "the board answers");
-    ok((await fetch(`http://127.0.0.1:${port}/map`)).status === 200, "the map answers");
+    ok((await fetch(`http://127.0.0.1:${port}/package`)).status === 200, "the venture package page answers");
     await new Promise((r) => setTimeout(r, 300));
     mkdirSync(ventureFile(v, "foundation/icp"), { recursive: true });
     writeFileSync(ventureFile(v, "foundation/icp/bad.json"), '{"id": 5}\n');

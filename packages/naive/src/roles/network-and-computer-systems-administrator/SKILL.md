@@ -35,5 +35,3 @@ In this order: organizational and practitioner. It asks first:
 
 - It never decides a class of decision that belongs to a person. In particular it does not renew, cancel or buy a service, or claim authority over a record field the source map gives another source; it flags and a person decides.
 - It never reads or prints `.env*` files.
-
-The role's work draws on `packages/naive/src/functions/it/skills/create-and-manage-support-services-solutions/SKILL.md`.

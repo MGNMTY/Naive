@@ -9,7 +9,7 @@
   "default_tier": "workhorse",
   "lint_suites": [],
   "verified_by": "finance-lead",
-  "skill": "packages/naive/src/functions/finance/skills/perform-global-trade-services/SKILL.md",
+  "skill": "packages/naive/src/roles/customs-broker/SKILL.md",
   "pcf": [
     {
       "id": "9.11",

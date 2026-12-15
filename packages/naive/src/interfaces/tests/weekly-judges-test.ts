@@ -12,7 +12,7 @@ import { join } from "node:path";
 import { runPromise, runSync } from "../../core/effect/run.ts";
 import { register as registerPlan } from "../../router/orchestration/pre-registration.ts";
 import { call } from "../../router/router.ts";
-import { workflowsOf, type DueWorkflow } from "../../engine/due.ts";
+import { workflowsOf, type DueWorkflow } from "../../engine/workflow-files.ts";
 import { sessionOf, type Step } from "../../engine/run-proof.ts";
 import { judgeStepEffect, type JudgeStepOutcome } from "../../engine/step-judge.ts";
 import { failedTwice, walk } from "../../engine/weekly-judges.ts";
@@ -142,6 +142,13 @@ try {
   expect("the duty questions name the duty, and no question asks for a date", !!cq && Object.keys(cq.questions).length === 3 && !JSON.stringify(cq.questions).includes("2027"), cq?.questions);
 
   // ---- postmortem-trigger, end to end: a screen's none settles every later step.
+  // The postmortem is a trigger of capabilities 13.3.3 now (B15 section 9), which waits on a meeting that walked
+  // capabilities 13.1.1, the old capabilities intake. This test does not walk the prerequisites, so that meeting is
+  // held closed here (packages/naive/src/engine/prerequisites-test.ts tests the lock).
+  mkdirSync(join(dir, "operations/meetings"), { recursive: true });
+  // The bet review below is a trigger of strategy 1.3.2, which waits on a meeting that walked strategy 1.1.1 in the same way.
+  writeFileSync(join(dir, "operations/meetings/strategy-intake.json"), JSON.stringify({ id: "strategy-intake", title: "Strategy intake", goal: "Settle the strategy foundation.", outcome_expected: ["a record"], workflow: "strategy/1.1.1", called_by: "Ana", attendees: [{ id: "Ana", kind: "person" }], status: "closed", agenda: [{ id: "work", title: "Work", status: "done" }], outcome: { reached: "yes", summary: "Settled." } }));
+  writeFileSync(join(dir, "operations/meetings/capabilities-intake.json"), JSON.stringify({ id: "capabilities-intake", title: "Capabilities intake", goal: "Settle how the business improves.", outcome_expected: ["a record"], workflow: "capabilities/13.1.1", called_by: "Ana", attendees: [{ id: "Ana", kind: "person" }], status: "closed", agenda: [{ id: "work", title: "Work", status: "done" }], outcome: { reached: "yes", summary: "Settled." } }));
   await put("operations/handoff/fix-invoices", { id: "fix-invoices", title: "Fix invoice totals", venture: "v", role: "builder", brief: "fix-invoices.md", decision_classes: ["implementation-detail"], done_criteria: [{ id: "tests", kind: "conformance", check: "npm test" }], status: "done", attempts: 1, max_attempts: 3, run_cap: "2h" });
   say({ "customer-visible": nl(0.05), "data-loss": nl(0.02), "reversed-door": nl(0.01), requested: nl(0.03) });
   const run = async () => {

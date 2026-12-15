@@ -1,5 +1,6 @@
 // Tests prerequisites (EE-217): the pure verdict over facts, the override rule, the check the function modules are
-// held to, the shipped chain, and the lock end to end over venture folders made here, through `naive blocked`, what is
+// held to, the shipped chain of programs (B15 section 9, named `<function>/<process>`), and the lock end to end over
+// venture folders made here, through `naive blocked`, what is
 // due, the loop's plan, `naive agent run` and a write through the router, for an agent and for a person alike.
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -7,7 +8,7 @@ import { join } from "node:path";
 import { spawnSync } from "node:child_process";
 import { runSync } from "../core/effect/run.ts";
 import { due } from "./due.ts";
-import type { DueWorkflow } from "./due.ts";
+import type { DueProgram } from "./due.ts";
 import { plan } from "./loop.ts";
 import { resolve as resolveRoute } from "../records/routes/routes.ts";
 import {
@@ -24,7 +25,7 @@ const expect = (name: string, ok: boolean, detail: unknown = "") => { console.lo
 
 const facts = (over: Partial<Facts> = {}): Facts => ({
   live: new Set(["foundation/problem"]), known: new Set(["foundation/problem", "foundation/icp"]),
-  workflows: new Set(["strategy/intake", "products/intake"]), meetings: [], decisions: [], unresolved: new Map(), ...over,
+  workflows: new Set(["strategy/1.1.1", "products/2.1.1"]), meetings: [], decisions: [], unresolved: new Map(), ...over,
 });
 const req = (kind: Requirement["kind"], ref: string): Requirement => ({ kind, ref });
 
@@ -37,23 +38,23 @@ expect("a record that is not live blocks, and says to write it", !noIcp.met && n
 const unknownRoute = judge([req("record", "foundation/nowhere")], facts());
 expect("a record route this install does not serve is unresolved, so it fails closed", !unknownRoute.met && unknownRoute.missing[0].state === "unresolved", unknownRoute);
 
-const noMeeting = judge([req("meeting", "strategy/intake")], facts());
-expect("a meeting nobody held blocks, and says to hold it and close it", !noMeeting.met && /no meeting has walked strategy\/intake/.test(noMeeting.missing[0].why), noMeeting);
-expect("a meeting still open blocks", !judge([req("meeting", "strategy/intake")], facts({ meetings: [{ workflow: "strategy/intake", status: "open" }] })).met);
-expect("a meeting closed without its goal reached blocks", !judge([req("meeting", "strategy/intake")], facts({ meetings: [{ workflow: "strategy/intake", status: "closed", outcome: { reached: "partly" } }] })).met);
-expect("a meeting closed with its goal reached is met", judge([req("meeting", "strategy/intake")], facts({ meetings: [{ workflow: "strategy/intake", status: "closed", outcome: { reached: "yes" } }] })).met);
-expect("a meeting entry naming no workflow is unresolved", judge([req("meeting", "strategy/nothing")], facts()).missing[0].state === "unresolved");
-const unread = judge([req("meeting", "strategy/intake")], facts({ unresolved: new Map([["meeting", "a meeting file cannot be read"]]) }));
+const noMeeting = judge([req("meeting", "strategy/1.1.1")], facts());
+expect("a meeting nobody held blocks, and says to hold it and close it", !noMeeting.met && /no meeting has walked strategy\/1\.1\.1/.test(noMeeting.missing[0].why), noMeeting);
+expect("a meeting still open blocks", !judge([req("meeting", "strategy/1.1.1")], facts({ meetings: [{ workflow: "strategy/1.1.1", status: "open" }] })).met);
+expect("a meeting closed without its goal reached blocks", !judge([req("meeting", "strategy/1.1.1")], facts({ meetings: [{ workflow: "strategy/1.1.1", status: "closed", outcome: { reached: "partly" } }] })).met);
+expect("a meeting closed with its goal reached is met", judge([req("meeting", "strategy/1.1.1")], facts({ meetings: [{ workflow: "strategy/1.1.1", status: "closed", outcome: { reached: "yes" } }] })).met);
+expect("a meeting entry naming no program is unresolved", judge([req("meeting", "strategy/nothing")], facts()).missing[0].state === "unresolved");
+const unread = judge([req("meeting", "strategy/1.1.1")], facts({ unresolved: new Map([["meeting", "a meeting file cannot be read"]]) }));
 expect("a meeting this cannot resolve fails closed, whatever the meetings say", !unread.met && unread.missing[0].state === "unresolved", unread);
 
 expect("a decided decision is met", judge([req("decision", "d-1")], facts({ decisions: [{ id: "d-1", status: "decided" }] })).met);
 expect("an open decision blocks, and says only a person decides it", /only a person decides it/.test(judge([req("decision", "d-1")], facts({ decisions: [{ id: "d-1", status: "open" }] })).missing[0].why));
 expect("a decision the venture does not have blocks", !judge([req("decision", "d-1")], facts()).met);
 
-const off = judge([req("record", "foundation/icp"), req("meeting", "strategy/intake")], facts(), new Set(["foundation/icp", "meeting strategy/intake"]));
+const off = judge([req("record", "foundation/icp"), req("meeting", "strategy/1.1.1")], facts(), new Set(["foundation/icp", "meeting strategy/1.1.1"]));
 expect("an entry a person turned off does not block, by ref or by kind and ref", off.met, off);
 expect("the same entry named twice is one entry", judge([req("record", "foundation/icp"), req("record", "foundation/icp")], facts()).missing.length === 1);
-expect("every entry that blocks is reported, not just the first", judge([req("record", "foundation/icp"), req("meeting", "strategy/intake")], facts()).missing.length === 2);
+expect("every entry that blocks is reported, not just the first", judge([req("record", "foundation/icp"), req("meeting", "strategy/1.1.1")], facts()).missing.length === 2);
 
 // ---------------------------------------------------------------------------------------------------------------
 // Who may override.
@@ -108,15 +109,18 @@ const withRoute = { ...ok, recordRoute: (ref: string) => ref === PRE_REGISTRATIO
 expect("while the pre-registration route does not exist, nothing is asked of a workflow that writes a foundation record", requireProblems(writesFoundation, noRoute).length === 0);
 expect("once it exists, a workflow that writes a foundation record must require it", requireProblems(writesFoundation, withRoute).some((p) => /must require the record foundation\/pre-registration/.test(p.error)), requireProblems(writesFoundation, withRoute));
 expect("and one that requires it passes", requireProblems(new Map([flow("a/intake", { requires: { records: [PRE_REGISTRATION] }, steps: [{ id: "s", writes: ["foundation/goals/[id]"] }] })]), withRoute).length === 0);
+// A program has no steps (B15 section 9): one that writes the pre-registration itself registers inside its own run.
+expect("a program that writes the pre-registration and the foundation registers in its own run, so it need not require it", requireProblems(new Map([flow("a/1.1.1", { writes: [`${PRE_REGISTRATION}/[id]`, "foundation/goals/[id]"] })]), withRoute).length === 0);
+expect("but a program that writes the foundation and not the pre-registration must still require it", requireProblems(new Map([flow("a/1.1.2", { writes: ["foundation/goals/[id]"] })]), withRoute).some((p) => /must require the record foundation\/pre-registration/.test(p.error)));
 expect("the chain Naive ships is clean under the rule the modules are checked by today", requireProblems(allFlows(), { recordRoute: (ref) => resolveRoute(ref).r?.kind === "record", hasWorkflow: (id) => allFlows().has(id) }).length === 0);
 
 // ---------------------------------------------------------------------------------------------------------------
-// The chain Naive ships, read from the modules themselves.
+// The chain Naive ships, read from the programs (functions/programs-facts.json).
 
-expect("strategy intake is the root: it requires nothing", !allFlows().get("strategy/intake")?.requires);
-expect("products intake waits on the strategy foundation and the strategy meeting", JSON.stringify(allFlows().get("products/intake")?.requires) === JSON.stringify({ records: ["foundation/problem", "foundation/icp", "foundation/goals"], meetings: ["strategy/intake"] }));
-expect("the product card is written by the products intake and by products process workflows that wait on its meeting, so the chain really locks it", writersOf("product/kettle", "product/[id]").includes("products/intake") && writersOf("product/kettle", "product/[id]").every((id) => id === "products/intake" || (id.startsWith("products/") && (allFlows().get(id)?.requires?.meetings ?? []).includes("products/intake"))), writersOf("product/kettle", "product/[id]"));
-expect("the strategy foundation is written by the strategy intake, so the lock can always be opened", writersOf("foundation/problem").includes("strategy/intake"));
+expect("strategy 1.1.1, which carries the strategy intake, is the root: it requires nothing", Object.keys(allFlows().get("strategy/1.1.1")?.requires ?? { x: 1 }).length === 0);
+expect("products 2.1.1, which carries the products intake, waits on the strategy foundation and the meeting that walked strategy 1.1.1", JSON.stringify(allFlows().get("products/2.1.1")?.requires) === JSON.stringify({ meetings: ["strategy/1.1.1"], records: ["foundation/goals", "foundation/icp", "foundation/problem"] }), allFlows().get("products/2.1.1")?.requires);
+expect("the product card is written by products 2.1.1 and by products programs that wait on its meeting, so the chain really locks it", writersOf("product/kettle", "product/[id]").includes("products/2.1.1") && writersOf("product/kettle", "product/[id]").length > 1 && writersOf("product/kettle", "product/[id]").every((id) => id === "products/2.1.1" || (id.startsWith("products/") && (allFlows().get(id)?.requires?.meetings ?? []).includes("products/2.1.1"))), writersOf("product/kettle", "product/[id]"));
+expect("the strategy foundation is written by strategy 1.1.1, so the lock can always be opened", writersOf("foundation/problem").includes("strategy/1.1.1"), writersOf("foundation/problem"));
 
 // ---------------------------------------------------------------------------------------------------------------
 // A venture folder, end to end.
@@ -131,19 +135,21 @@ const write = (rel: string, body: unknown) => { mkdirSync(join(dir, rel.split("/
 write("venture.json", { id: "acme", name: "Acme", type: "software-startup", parent: null, owner: "self", status: "active", layers: {}, phase: "discovery", departments: ["strategy", "products"] });
 
 const blocked = () => runSync(blockedForEffect(dir));
-expect("with no foundation, every workflow that waits on one is blocked and the root is not", blocked().get("strategy/intake")?.met === true && blocked().get("products/intake")?.met === false && blocked().get("strategy/strategy-review")?.met === false, [...blocked()].map(([k, v]) => [k, v.met]));
-expect("prerequisitesOf answers the one shape every caller reads", (() => { const p = prerequisitesOf(dir, "products/intake"); return p.met === false && p.missing.every((m) => m.kind && m.ref && m.why && m.state); })(), prerequisitesOf(dir, "products/intake"));
-expect("a step inherits its workflow's entries", prerequisitesOf(dir, "products/intake", "ask-products").missing.length === prerequisitesOf(dir, "products/intake").missing.length);
-expect("a step the workflow does not have cannot be asked about", (() => { try { prerequisitesOf(dir, "products/intake", "nope"); return false; } catch { return true; } })());
+expect("with no foundation, every program that waits on one is blocked and the root is not", blocked().get("strategy/1.1.1")?.met === true && blocked().get("products/2.1.1")?.met === false && blocked().get("strategy/1.3.6")?.met === false, [...blocked()].map(([k, v]) => [k, v.met]));
+expect("prerequisitesOf answers the one shape every caller reads", (() => { const p = prerequisitesOf(dir, "products/2.1.1"); return p.met === false && p.missing.every((m) => m.kind && m.ref && m.why && m.state); })(), prerequisitesOf(dir, "products/2.1.1"));
+expect("an activity inherits its program's entries", prerequisitesOf(dir, "products/2.1.1", "2.1.1.1").missing.length === prerequisitesOf(dir, "products/2.1.1").missing.length);
+expect("an activity the program does not have cannot be asked about", (() => { try { prerequisitesOf(dir, "products/2.1.1", "nope"); return false; } catch (e) { return /products\/2\.1\.1 has no activity nope/.test(String(e)); } })());
+expect("an old workflow key is read as the program it became, its step on the program's ground", JSON.stringify(prerequisitesOf(dir, "products/intake", "ask-products")) === JSON.stringify(prerequisitesOf(dir, "products/2.1.1")));
 
 write("foundation/problem.json", { venture: "acme", problem: "Nobody can tell what is blocked." });
 write("foundation/icp/primary.json", { venture: "acme", id: "primary", name: "Solo founder" });
 write("foundation/goals/telos.json", { venture: "acme", id: "telos", goal: "Know what is blocked." });
 const withFoundation = blocked();
-expect("the records being live settles the record entries", withFoundation.get("products/intake")?.missing.every((m) => m.kind === "meeting") === true, withFoundation.get("products/intake"));
-expect("the meeting a person must hold still blocks, and says to hold it and close it", withFoundation.get("products/intake")?.met === false && /no meeting has walked strategy\/intake/.test(withFoundation.get("products/intake")?.missing[0].why ?? ""), withFoundation.get("products/intake"));
+expect("the records being live settles the record entries", withFoundation.get("products/2.1.1")?.missing.every((m) => m.kind === "meeting") === true, withFoundation.get("products/2.1.1"));
+expect("the meeting a person must hold still blocks, and says to hold it and close it", withFoundation.get("products/2.1.1")?.met === false && /no meeting has walked strategy\/1\.1\.1/.test(withFoundation.get("products/2.1.1")?.missing[0].why ?? ""), withFoundation.get("products/2.1.1"));
 
-// A meeting (EE-200) that walked the workflow but is not closed with its goal reached does not settle it.
+// A meeting (EE-200) that walked the program but is not closed with its goal reached does not settle it. This one was
+// written before the programs, so it names the old strategy intake, which is read as strategy/1.1.1.
 const meeting = (over: Record<string, unknown>) => write("operations/meetings/founding-strategy.json", {
   venture: "acme", id: "founding-strategy", title: "Founding strategy", goal: "Settle what Acme is for and for whom.",
   outcome_expected: ["a problem record", "a primary customer profile"], workflow: "strategy/intake", called_by: "Torian",
@@ -151,57 +157,62 @@ const meeting = (over: Record<string, unknown>) => write("operations/meetings/fo
   agenda: [{ id: "telos", title: "What is Acme for?", status: "done" }], ...over,
 });
 meeting({});
-expect("a meeting still open does not settle the entry", blocked().get("products/intake")?.met === false);
+expect("a meeting still open does not settle the entry", blocked().get("products/2.1.1")?.met === false);
 meeting({ status: "closed", closed_at: "2026-11-26T19:00:00Z", outcome: { reached: "partly", summary: "The customer is still open." } });
-expect("a meeting closed without its goal reached does not settle it either", blocked().get("products/intake")?.met === false);
+expect("a meeting closed without its goal reached does not settle it either", blocked().get("products/2.1.1")?.met === false);
 meeting({ status: "closed", closed_at: "2026-11-26T19:00:00Z", outcome: { reached: "yes", summary: "Problem and customer settled, and drafted." } });
-expect("the meeting closed with its goal reached unblocks the work that waited on it", blocked().get("products/intake")?.met === true, blocked().get("products/intake"));
-expect("a workflow that waits on a record still missing stays blocked", blocked().get("marketing-and-sales/intake") === undefined && blocked().get("products/weekly-product-review")?.met === false);
+expect("the meeting closed with its goal reached unblocks the work that waited on it", blocked().get("products/2.1.1")?.met === true, blocked().get("products/2.1.1"));
+expect("a program that waits on a record still missing stays blocked", blocked().get("marketing-and-sales/3.1.1") === undefined && blocked().get("products/2.1.2")?.met === false && blocked().get("products/2.1.2")?.missing.some((m) => m.ref === "product") === true, blocked().get("products/2.1.2"));
+meeting({ workflow: "strategy/1.1.1", status: "closed", closed_at: "2026-11-26T19:00:00Z", outcome: { reached: "yes", summary: "Settled." } });
+expect("a meeting that names the program by its key settles it the same way", blocked().get("products/2.1.1")?.met === true);
 rmSync(join(dir, "operations/meetings/founding-strategy.json"));
 
 // The meeting entry is the one a person opens. A venture turns it off under prerequisites, naming the person.
+write("naive.config.json", { prerequisites: { set_by: { person: "Torian", at: "2026-11-26T20:20:00Z" }, workflows: { "products/2.1.1": { off: ["meeting strategy/1.1.1"] } } } });
+expect("a person's naive.config.json entry opens that lock and nothing else", blocked().get("products/2.1.1")?.met === true && blocked().get("strategy/1.3.6")?.met === false, [...blocked()].map(([k, v]) => [k, v.met]));
+expect("check-config takes an off that names an entry the program has", node([join(repo, "packages/naive/src/checks/check-config.ts"), dir]).status === 0);
+// A config written before the programs names the old keys: each is read under the program it became.
 write("naive.config.json", { prerequisites: { set_by: { person: "Torian", at: "2026-11-26T20:20:00Z" }, workflows: { "products/intake": { off: ["meeting strategy/intake"] } } } });
-expect("a person's naive.config.json entry opens that lock and nothing else", blocked().get("products/intake")?.met === true && blocked().get("strategy/strategy-review")?.met === false, [...blocked()].map(([k, v]) => [k, v.met]));
-expect("check-config takes an off that names an entry the workflow has", node([join(repo, "packages/naive/src/checks/check-config.ts"), dir]).status === 0);
-write("naive.config.json", { prerequisites: { set_by: { person: "Torian", at: "2026-11-26T20:20:00Z" }, workflows: { "products/intake": { off: ["foundation/nothing"] } } } });
+expect("an entry under the old workflow keys opens the same lock", blocked().get("products/2.1.1")?.met === true && blocked().get("strategy/1.3.6")?.met === false && node([join(repo, "packages/naive/src/checks/check-config.ts"), dir]).status === 0);
+write("naive.config.json", { prerequisites: { set_by: { person: "Torian", at: "2026-11-26T20:20:00Z" }, workflows: { "products/2.1.1": { off: ["foundation/nothing"] } } } });
 const badOff = node([join(repo, "packages/naive/src/checks/check-config.ts"), dir]);
-expect("check-config fails an off that names no entry of that workflow, which would open nothing", badOff.status === 1 && /turns off foundation\/nothing/.test(badOff.out), badOff.out);
-expect("prerequisiteProblems fails a workflow the venture does not have", prerequisiteProblems({ set_by: { person: "T", at: "x" }, workflows: { "finance/intake": {} } }, ["strategy/intake"]).some((p) => /not a workflow of a function this venture lists/.test(p)));
+expect("check-config fails an off that names no entry of that program, which would open nothing", badOff.status === 1 && /turns off foundation\/nothing/.test(badOff.out), badOff.out);
+expect("prerequisiteProblems fails a program the venture does not have", prerequisiteProblems({ set_by: { person: "T", at: "x" }, workflows: { "finance/9.1.1": {} } }, ["strategy/1.1.1"]).some((p) => /not a program of a function this venture lists/.test(p)));
 rmSync(join(dir, "naive.config.json"));
 
 // naive blocked: hierarchical order, and what unblocks each one first.
 const rows = runSync(blockedList(dir));
-expect("naive blocked lists every workflow of the venture's functions, in phase then function then workflow order", rows.length === blocked().size && rows.every((r) => ["strategy", "products"].includes(r.function)), rows.map((r) => `${r.phase} ${r.workflow}`));
+expect("naive blocked lists every program of the venture's functions, in phase then function then program order", rows.length === blocked().size && rows.every((r) => ["strategy", "products"].includes(r.function)), rows.map((r) => `${r.phase} ${r.workflow}`));
 expect("each row says what unblocks it first", rows.filter((r) => !r.met).every((r) => r.first !== null && r.first.why.length > 0));
 const cli = node([join(repo, "packages/naive/src/engine/prerequisites.ts"), dir, "--json"]);
 const cliRows = JSON.parse(cli.stdout) as { blocked: number; workflows: { workflow: string; met: boolean }[] };
 expect("the command answers the same, and counts what is blocked", cli.status === 0 && cliRows.blocked === rows.filter((r) => !r.met).length, cli.stderr);
 
 // What is due, and what the loop would do: blocked, never started.
-const flows: DueWorkflow[] = [{ id: "intake", function: "products", title: "Learn the venture's products", trigger: { kind: "intake" } }];
-const entries = due(flows, [], [], "2026-11-26T00:00:00.000Z", new Set(["products/intake"]), [], blocked());
-expect("a blocked workflow is blocked, not due, whatever its trigger says", entries[0].status === "blocked" && entries[0].missing.length > 0, entries[0]);
+const flows: DueProgram[] = [{ key: "products/2.1.1", function: "products", title: "Manage product and service portfolio", triggers: [{ kind: "schedule", every: "once" }] }];
+const entries = due(flows, [], [], "2026-11-26T00:00:00.000Z", new Set(["products/2.1.1"]), [], blocked());
+expect("a blocked program is blocked, not due, whatever its trigger says", entries[0].status === "blocked" && entries[0].missing.length > 0, entries[0]);
 const steps = plan(entries, { mode: "auto", set_by: { person: "Torian", at: "x" } }, new Map(), true);
-expect("the loop plans a blocked workflow as blocked and starts nothing, even in auto", steps.length === 1 && steps[0].action === "blocked" && /not met/.test(steps[0].why), steps);
+expect("the loop plans a blocked program as blocked and starts nothing, even in auto", steps.length === 1 && steps[0].action === "blocked" && /not met/.test(steps[0].why), steps);
 expect("what is due says nothing is startable while it is blocked", due(flows, [], [], "2026-11-26T00:00:00.000Z", new Set(), [], blocked()).every((e) => e.status !== "due"));
 
-// naive agent run refuses a blocked workflow by name.
-const agent = node([join(repo, "packages/naive/src/engine/agents/run.ts"), "run", "products-agent", "Run it", "--venture", dir, "--workflow", "products/intake", "--print"]);
-expect("naive agent run refuses a blocked workflow and says what is missing", agent.status === 1 && /is blocked, so it was not run/.test(agent.stderr), agent.stderr || agent.stdout.slice(0, 200));
-const open = node([join(repo, "packages/naive/src/engine/agents/run.ts"), "run", "strategy-agent", "Run it", "--venture", dir, "--workflow", "strategy/intake", "--print"]);
+// naive agent run refuses a blocked program by name.
+const agent = node([join(repo, "packages/naive/src/engine/agents/run.ts"), "run", "products-agent", "Run it", "--venture", dir, "--workflow", "products/2.1.1", "--print"]);
+expect("naive agent run refuses a blocked program and says what is missing", agent.status === 1 && /is blocked, so it was not run/.test(agent.stderr), agent.stderr || agent.stdout.slice(0, 200));
+const open = node([join(repo, "packages/naive/src/engine/agents/run.ts"), "run", "strategy-agent", "Run it", "--venture", dir, "--workflow", "strategy/1.1.1", "--print"]);
 expect("and runs one whose ground is there", open.status === 0, open.stderr);
 
-// The router: a write to a route only blocked workflows write is refused, for an agent and for a person alike.
+// The router: a write to a route only blocked programs write is refused, for an agent and for a person alike.
 const lock = blockedWrite(dir, { route: "product/kettle", table: "product/[id]" });
-expect("the lock on a write names the workflows that write the route and what they are missing", lock !== null && lock.workflows.includes("products/intake") && lock.missing.length > 0, lock);
+expect("the lock on a write names the programs that write the route and what they are missing", lock !== null && lock.workflows.includes("products/2.1.1") && lock.missing.length > 0, lock);
 expect("a decision is never locked, so the question that opens a lock always gets through", blockedWrite(dir, { route: "decisions/x", table: "decisions/[id]" }) === null && blockedWrite(dir, { route: "operations/handoff/h1", table: "operations/handoff/[id]" }) === null);
-expect("a route no workflow writes is not locked", blockedWrite(dir, { route: "foundation/alignment", table: "foundation/alignment" }) === null);
+expect("a route no program writes is not locked", blockedWrite(dir, { route: "foundation/alignment", table: "foundation/alignment" }) === null);
 
 const mentura = (args: string[]) => node([join(repo, "packages/naive/src/interfaces/cli/mentura.ts"), ...args], { MENTURA_WORKSPACE: ws });
 const card = join(ws, "card.json");
 writeFileSync(card, JSON.stringify({ id: "kettle", name: "Kettle", description: "A kettle that knows when the water is right.", status: "idea" }) + "\n");
 const asAgent = mentura(["product/kettle", "write", "--venture", "acme", "--input", card, "--json"]);
-expect("an agent's write to a locked route is refused, naming the workflow that writes it and what it waits on", asAgent.status === 1 && /written by [^\n]*products\/intake[^\n]* is blocked/.test(asAgent.out) && /no meeting has walked strategy\/intake/.test(asAgent.out), asAgent.out.slice(0, 400));
+expect("an agent's write to a locked route is refused, naming the program that writes it and what it waits on", asAgent.status === 1 && /written by [^\n]*products\/2\.1\.1[^\n]* is blocked/.test(asAgent.out) && /no meeting has walked strategy\/1\.1\.1/.test(asAgent.out), asAgent.out.slice(0, 400));
 const asPerson = mentura(["product/kettle", "write", "--venture", "acme", "--as", "person", "--input", card, "--json"]);
 expect("a person's write is refused too, and told how to pass or open the lock", asPerson.status === 1 && / is blocked/.test(asPerson.out) && /--override --by/.test(asPerson.out) && /naive blocked/.test(asPerson.out), asPerson.out.slice(0, 400));
 const agentOverride = mentura(["product/kettle", "write", "--venture", "acme", "--input", card, "--override", "--by", "products-agent", "--why", "it is fine", "--json"]);
@@ -215,23 +226,23 @@ expect("the provenance line keeps who overrode what and why", line?.override?.by
 const again = mentura(["product/kettle", "write", "--venture", "acme", "--as", "person", "--input", card, "--json"]);
 expect("the lock stays shut for the next write: an override is one write, not a setting", again.status === 1 && / is blocked/.test(again.out), again.out.slice(0, 300));
 
-// The maker start (EE-270, EE-274): a venture created with no type. Its product work does not wait on the strategy
-// intake, and every other entry, and every later function's chain, still fails closed.
+// The maker start (EE-270, EE-274): a venture created with no type. Its product work (products 2.1.1) does not wait on
+// the strategy intake, and every other entry, and every later function's chain, still fails closed.
 const makerDir = join(ws, "ventures", "maker");
 mkdirSync(makerDir, { recursive: true });
 writeFileSync(join(makerDir, "venture.json"), JSON.stringify({ id: "maker", name: "Maker", parent: null, owner: "self", status: "active", layers: {}, phase: "discovery", departments: ["strategy", "products", "marketing-and-sales"] }, null, 2) + "\n");
 const made = runSync(blockedForEffect(makerDir));
-expect("in the maker start the products intake waits on nothing of the strategy intake", made.get("products/intake")?.met === true, made.get("products/intake"));
-expect("and the competitor review waits on no strategy foundation", made.get("strategy/competitor-review")?.met === true, made.get("strategy/competitor-review"));
+expect("in the maker start products 2.1.1 waits on nothing of the strategy intake", made.get("products/2.1.1")?.met === true, made.get("products/2.1.1"));
+expect("and strategy 1.1.1, which carries the competitor review, waits on no strategy foundation", made.get("strategy/1.1.1")?.met === true, made.get("strategy/1.1.1"));
 expect("so a product card and a competitor record are not locked there", blockedWrite(makerDir, { route: "product/kettle", table: "product/[id]" }) === null && blockedWrite(makerDir, { route: "purpose/competitor/acme", table: "purpose/competitor/[id]" }) === null);
-expect("the rest of the strategy chain still waits on the strategy intake", made.get("strategy/strategy-review")?.met === false && made.get("strategy/1-1-1-assess-the-external-environment")?.met === false);
-expect("the products process workflows still wait on the products intake's own meeting", made.get("products/2-1-1-manage-product-and-service-portfolio")?.met === false && /products\/intake/.test(made.get("products/2-1-1-manage-product-and-service-portfolio")?.missing[0]?.ref ?? ""));
-expect("sales keeps its whole chain in the maker start", made.get("marketing-and-sales/intake")?.met === false, made.get("marketing-and-sales/intake"));
-expect("a typed venture reads none of it: the products intake still waits there", prerequisitesOf(dir, "products/intake").met === false);
+expect("the rest of the strategy chain still waits on the strategy intake", made.get("strategy/1.3.6")?.met === false && made.get("strategy/1.1.2")?.met === false);
+expect("the other products programs still wait on the meeting that walked products 2.1.1", made.get("products/2.1.2")?.met === false && made.get("products/2.1.2")?.missing.some((m) => m.kind === "meeting" && m.ref === "products/2.1.1") === true, made.get("products/2.1.2"));
+expect("sales keeps its whole chain in the maker start", made.get("marketing-and-sales/3.1.1")?.met === false, made.get("marketing-and-sales/3.1.1"));
+expect("a typed venture reads none of it: products 2.1.1 still waits there", prerequisitesOf(dir, "products/2.1.1").met === false);
 expect("the maker start's loosening is clean against the modules", startOffProblems(makerStart(), allFlows()).length === 0, startOffProblems(makerStart(), allFlows()));
-expect("it may not loosen a function the maker start does not list, such as sales", startOffProblems({ departments: ["strategy", "products"], off: { "marketing-and-sales/intake": ["meeting products/intake"] } }, allFlows()).some((p) => /does not list/.test(p.error)));
-expect("it may not name an entry the workflow does not ship, which would open nothing", startOffProblems({ departments: ["products"], off: { "products/intake": ["record foundation/nowhere"] } }, allFlows()).some((p) => /not one of products\/intake's requires/.test(p.error)));
-expect("it may not name a workflow no module has", startOffProblems({ departments: ["products"], off: { "products/nowhere": ["meeting strategy/intake"] } }, allFlows()).some((p) => /no function module has/.test(p.error)));
+expect("it may not loosen a function the maker start does not list, such as sales", startOffProblems({ departments: ["strategy", "products"], off: { "marketing-and-sales/3.1.1": ["record product"] } }, allFlows()).some((p) => /does not list/.test(p.error)));
+expect("it may not name an entry the program does not ship, which would open nothing", startOffProblems({ departments: ["products"], off: { "products/2.1.1": ["record foundation/nowhere"] } }, allFlows()).some((p) => /not one of products\/2\.1\.1's requires/.test(p.error)));
+expect("it may not name a program no module has", startOffProblems({ departments: ["products"], off: { "products/nowhere": ["meeting strategy/1.1.1"] } }, allFlows()).some((p) => /no function module has/.test(p.error)));
 
 rmSync(ws, { recursive: true, force: true });
 

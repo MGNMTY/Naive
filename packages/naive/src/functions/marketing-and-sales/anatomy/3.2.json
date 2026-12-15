@@ -19,12 +19,6 @@
       "name": "Marketing Managers"
     }
   ],
-  "skills": [
-    {
-      "id": "develop-marketing-strategy",
-      "fact": "The SKILL.md names process_group 3.2, which is the membership. This record holds that the skill covers the whole group and not one process."
-    }
-  ],
   "controls": [
     {
       "id": "router",

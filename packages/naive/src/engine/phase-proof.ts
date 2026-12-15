@@ -11,10 +11,19 @@
 //            person's line counts only when the signature it carries verifies, and otherwise the file is unsigned.
 //            A file with no line was written outside the router, and a file whose bytes differ was changed after its
 //            last recorded write: neither counts.
-//   runs     the latest finished run of each workflow the phase lists must verify (run-proof.ts), so a run whose
-//            claims do not check out holds the phase until it is run again or a person overrides.
-//   intake   each intake workflow the phase lists, of a function the venture lists, must have a verified run or a
-//            meeting closed with its goal reached (EE-200, the same test EE-217's prerequisites apply).
+//   runs     the latest finished run of each program the phase lists (a key `<function>/<process>`, B15 section 9)
+//            must check out, so a run whose claims do not holds the phase until it is run again or a person overrides.
+//            A run scripts/run-program.ts recorded (it carries `program`) finished on the durable engine with every
+//            activity's exit check passed, so it verifies. A run a person recorded by hand under the program's key is
+//            checked by run-proof.ts against the program's activities, each allowed the program's writes.
+//   once     each program the phase lists that runs once (the old intakes), of a function the venture lists, must
+//            have a run that checks out or a meeting closed with its goal reached (EE-200, the same test EE-217's
+//            prerequisites apply).
+//
+// A phase module, a run log line or a meeting written before the programs names an old workflow key; each is read
+// under the program it became (programs-facts.json `renamed`). An old run line cannot be checked any more, because
+// the workflow whose steps it claims is not read here (row D2 deletes it): it neither proves nor blocks, so a program
+// that runs once and has only such a run needs its meeting or a new run.
 //
 // lifecycle.ts adds every failing item to the gate's blocking list, so `naive phase <next>` refuses until it is
 // proven or a person passes --override with a reason, which the phase change keeps.
@@ -34,14 +43,17 @@ import { ventureFile } from "../core/venture-paths.ts";
 import { loadPhase } from "../phases/phases.ts";
 import { readDataModel, venturePaths } from "../records/index.ts";
 import { exitCriteria } from "./canonical.ts";
-import { readRuns, workflowsOf } from "./due.ts";
+import { programKey, programsOf, readRuns, underPrograms } from "./due.ts";
+import { isOnce, type ProgramFact } from "./program/facts.ts";
+import type { DueWorkflow } from "./workflow-files.ts";
 import { filesFor } from "./phase-gate.ts";
 import { gatherFacts, judge } from "./prerequisites.ts";
-import { proofFacts, verifyRun, type RunCheck } from "./run-proof.ts";
+import { proofFacts, verifyRun, type ProofFacts, type RunCheck } from "./run-proof.ts";
+import type { WorkflowRun } from "./due.ts";
 
 export type RecordState = "proven" | "adopted" | "unrecorded" | "changed" | "missing" | "unsigned";
 export type RecordProof = { type: string; file: string | null; state: RecordState; line: string | null; why: string };
-export type WorkProof = { workflow: string; subject?: string; intake: boolean; run: string | null; verdict: RunCheck["verdict"] | "none"; meeting: boolean; ok: boolean; why: string };
+export type WorkProof = { workflow: string; subject?: string; /** Whether the program runs once (the old intake). */ intake: boolean; run: string | null; verdict: RunCheck["verdict"] | "none"; meeting: boolean; ok: boolean; why: string };
 export type PhaseProof = { phase: string; records: RecordProof[]; work: WorkProof[]; proven: boolean; blocking: string[] };
 
 /** The provenance activities that put a record's current bytes down. A held draft does not: it waits for a person. */
@@ -71,6 +83,22 @@ export function judgePhase(phase: string, records: readonly RecordProof[][], wor
   return { phase, records: best, work: [...work], proven: blocking.length === 0, blocking };
 }
 
+/**
+ * The program as run-proof.ts checks a run of it: each activity a step, allowed the program's writes. Row B6 writes
+ * each activity's own writes; until then an activity may write what any task of its program writes. Pure.
+ */
+export const asWorkflow = (p: ProgramFact): DueWorkflow => ({ id: p.process, function: p.function, title: p.title, trigger: { kind: "request" },
+  steps: p.activities.map((a) => ({ id: a.id, do: a.title, engine: "generate" as const, writes: [...p.writes] })) });
+
+/**
+ * One finished run of a program, checked. A run scripts/run-program.ts recorded finished on the durable engine with
+ * every activity met, each exit check passed, so it verifies; any other is checked by run-proof.ts. Pure.
+ */
+export function programCheck(run: WorkflowRun, p: ProgramFact, facts: ProofFacts): RunCheck {
+  const check = verifyRun(run, asWorkflow(p), facts);
+  return run.program ? { ...check, verdict: "verified", problems: [], steps: [] } : check;
+}
+
 /** Gathers and judges the proof of a venture's phase (its current phase unless named). */
 export const phaseProof = Effect.fn("phaseProof")(function* (dir: string, phaseId?: string): Effect.fn.Return<PhaseProof, NaiveError, "naive/VentureFs"> {
   const fs = yield* VentureFs;
@@ -95,30 +123,35 @@ export const phaseProof = Effect.fn("phaseProof")(function* (dir: string, phaseI
     }
     records.push(out.length ? out : [{ type, file: null, state: "missing", line: null, why: type === "exit-criteria" ? `the venture states no exit criteria for ${phase} (foundation/exit-criteria/${phase}.json)` : `no ${type} record exists, and the ${def.gate.name} gate needs one` }]);
   }
-  const flows = new Map((yield* workflowsOf(dir)).map((w) => [`${w.function}/${w.id}`, w]));
-  const runs = yield* readRuns(dir);
+  const programs = new Map((yield* programsOf(dir)).map((p) => [p.key, p]));
+  const raw = yield* readRuns(dir);
+  const runs = underPrograms(raw);
   const facts = yield* proofFacts(dir);
   const work: WorkProof[] = [];
-  for (const key of def.workflows) {
-    const flow = flows.get(key);
-    if (!flow) continue; // a workflow of a function the venture does not list
-    const intake = flow.trigger.kind === "intake";
-    const done = runs.filter((r) => r.workflow === key && r.outcome === "done");
-    // A workflow that runs once per thing (`subject`) is proven per subject, as check-runs counts it: one
+  for (const key of [...new Set(def.workflows.map(programKey))]) {
+    const program = programs.get(key);
+    if (!program) continue; // a program of a function the venture does not list
+    const intake = isOnce(program);
+    // An old run line is read under its program but cannot be checked against the workflow it claims steps of.
+    const mine = runs.flatMap((r, i) => (r.workflow === key && r.outcome === "done" ? [{ r, was: raw[i].workflow }] : []));
+    const done = mine.filter((x) => x.was === key).map((x) => x.r);
+    const oldKey = mine.filter((x) => x.was !== key).at(-1)?.was;
+    // A program run for one thing (`--subject`, the line's `for`) is proven per subject, as check-runs counts it: one
     // experiment's run neither stands for another's nor blocks the phase in its place.
-    const subjects: (string | undefined)[] = flow.subject ? [...new Set(done.map((r) => r.for ?? undefined))] : [undefined];
+    const subjects = [...new Set(done.map((r) => r.for ?? undefined))];
     for (const subject of (subjects.length ? subjects : [undefined])) {
-      const latest = (flow.subject ? done.filter((r) => (r.for ?? undefined) === subject) : done).at(-1);
-      const check = latest ? verifyRun(latest, flow, facts) : null;
+      const latest = done.filter((r) => (r.for ?? undefined) === subject).at(-1);
+      const check = latest ? programCheck(latest, program, facts) : null;
       const met = intake ? judge([{ kind: "meeting", ref: key }], yield* gatherFacts(dir, [{ kind: "meeting", ref: key }])).met : false;
       const verified = check?.verdict === "verified";
       // A run whose claims do not check out blocks whatever else holds: it is a false record of work until rerun.
       const ok = check ? verified : !intake || met;
-      const again = `naive workflow run ${key}${subject ? ` --for ${subject}` : ""}`;
+      const again = `node scripts/run-program.ts <business> ${program.process}${subject ? ` --subject ${subject}` : ""}`;
+      const before = oldKey && !check ? ` Its run under ${oldKey} was recorded before the programs and cannot be checked.` : "";
       const why = check && !verified
         ? `its latest run (${check.run}) does not verify: ${check.problems.slice(0, 3).join("; ")}${check.problems.length > 3 ? "; and more" : ""}. Run it again with ${again}`
-        : !check && intake && !met ? `the intake has no verified run and no meeting closed with its goal reached: hold the meeting or run ${again}`
-        : check ? `its latest run (${check.run}) verifies` : intake ? "its meeting closed with its goal reached" : "it has not run in this phase, and nothing claims it did";
+        : !check && intake && !met ? `it runs once and has no run that checks out and no meeting closed with its goal reached: hold the meeting or run ${again}.${before}`
+        : check ? `its latest run (${check.run}) verifies` : intake ? `its meeting closed with its goal reached.${before}` : `it has not run in this phase, and nothing claims it did.${before}`;
       work.push({ workflow: key, ...(subject ? { subject } : {}), intake, run: check?.run ?? null, verdict: check?.verdict ?? "none", meeting: met, ok, why });
     }
   }

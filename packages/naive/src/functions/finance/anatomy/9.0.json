@@ -24,52 +24,6 @@
       "name": "Financial Managers"
     }
   ],
-  "skills": [
-    {
-      "id": "perform-planning-and-management-accounting",
-      "fact": "Category 9.0 has no SKILL.md of its own. This skill is how process group 9.1 is done inside it, and no SKILL.md names the category."
-    },
-    {
-      "id": "perform-revenue-accounting",
-      "fact": "Category 9.0 has no SKILL.md of its own. This skill is how process group 9.2 is done inside it, and no SKILL.md names the category."
-    },
-    {
-      "id": "perform-general-accounting-and-reporting",
-      "fact": "Category 9.0 has no SKILL.md of its own. This skill is how process group 9.3 is done inside it, and no SKILL.md names the category."
-    },
-    {
-      "id": "manage-fixed-asset-project-accounting",
-      "fact": "Category 9.0 has no SKILL.md of its own. This skill is how process group 9.4 is done inside it, and no SKILL.md names the category."
-    },
-    {
-      "id": "process-payroll",
-      "fact": "Category 9.0 has no SKILL.md of its own. This skill is how process group 9.5 is done inside it, and no SKILL.md names the category."
-    },
-    {
-      "id": "process-accounts-payable-and-expense",
-      "fact": "Category 9.0 has no SKILL.md of its own. This skill is how process group 9.6 is done inside it, and no SKILL.md names the category."
-    },
-    {
-      "id": "manage-treasury-operations",
-      "fact": "Category 9.0 has no SKILL.md of its own. This skill is how process group 9.7 is done inside it, and no SKILL.md names the category."
-    },
-    {
-      "id": "manage-internal-controls",
-      "fact": "Category 9.0 has no SKILL.md of its own. This skill is how process group 9.8 is done inside it, and no SKILL.md names the category."
-    },
-    {
-      "id": "manage-taxes",
-      "fact": "Category 9.0 has no SKILL.md of its own. This skill is how process group 9.9 is done inside it, and no SKILL.md names the category."
-    },
-    {
-      "id": "manage-international-funds-consolidation",
-      "fact": "Category 9.0 has no SKILL.md of its own. This skill is how process group 9.10 is done inside it, and no SKILL.md names the category."
-    },
-    {
-      "id": "perform-global-trade-services",
-      "fact": "Category 9.0 has no SKILL.md of its own. This skill is how process group 9.11 is done inside it, and no SKILL.md names the category."
-    }
-  ],
   "controls": [
     {
       "id": "router",

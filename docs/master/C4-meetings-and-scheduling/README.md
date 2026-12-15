@@ -121,7 +121,7 @@ The first bug path above is a design bug the earlier models could not see, becau
 
 ## 7. Runtime view: the quarterly investor meeting
 
-Trigger: the clock passes the end of Q4; the obligation `investor-acme-quarterly` (4 per year, within 15 days after quarter end, cited from the side letter) generates its occurrence. Actors: founder and investor (outside), Finance function agent, the scheduling solver, the send program. Runs on the Naive platform, on the founder's laptop through the harness or hosted; calendar and mail are outside, through connections.
+Trigger: the clock passes the end of Q4; the obligation `investor-acme-quarterly` (4 per year, within 15 days after quarter end, cited from the side letter) generates its occurrence. Actors: founder and investor (outside), Finance function agent, the scheduling solver, the send program. Runs on the hosted Naive platform, reached through the founder's harness; calendar and mail are outside, through connections.
 
 1. The clock enters the window: occurrence acme-2027-q1 is due (derived). The relationship acme (investor) is engaged.
 2. The solver reads the founder's free/busy (calendar connection, free/busy only) and ranks slots in the window. Nothing is sent.
@@ -181,20 +181,20 @@ sequenceDiagram
 
 The 12 questions of the [gap table](../README.md#gap-table).
 
-| # | Answer |
-|---|---|
-| 1 | open, not built (owner F-master): a cadence that changes while meetings for it are booked |
-| 2 | 6.2: a delivery whose inputs change goes stale and needs a new approval |
-| 3 | 6.1: a cadence makes occurrences due; only a person proposes a meeting (`OnlyPersonProposes`) |
-| 4 | 6.2: documents come from their owners through B8 requests |
-| 5 | 6.1: a missed occurrence raises (`NoSilentMiss`) |
-| 6 | 6.1: at most one held meeting counts (`CountsOnce`) |
-| 7 | 6.3: model Meeting and its three bug paths |
-| 8 | section 5: the solver is code and calls no model |
-| 9 | 6.2: the send is held until a person approves, and is bound to its meeting (`SentToTheMeetingApproved`) |
-| 10 | 6.3: two meetings for one occurrence, and only one counts |
-| 11 | 6.1: the cancelled state; 6.2: a send for a cancelled meeting is withdrawn |
-| 12 | 6.1 and section 7: only a person proposes, books or approves |
+| # | State | Answer |
+|---|---|---|
+| 1 | open | not built (owner F-master): a cadence that changes while meetings for it are booked |
+| 2 | answered | [6.2](#62-the-pre-meeting-send-a-delivery): a delivery whose inputs change goes stale and needs a new approval |
+| 3 | answered | [6.1](#61-the-meeting-and-the-occurrence-derived-from-it): a cadence makes occurrences due; only a person proposes a meeting (`OnlyPersonProposes`) |
+| 4 | answered | [6.2](#62-the-pre-meeting-send-a-delivery): documents come from their owners through B8 requests |
+| 5 | answered | [6.1](#61-the-meeting-and-the-occurrence-derived-from-it): a missed occurrence raises (`NoSilentMiss`) |
+| 6 | answered | [6.1](#61-the-meeting-and-the-occurrence-derived-from-it): at most one held meeting counts (`CountsOnce`) |
+| 7 | answered | [6.3](#63-model-check-tlc-pstack-statechart): model Meeting and its three bug paths |
+| 8 | answered | [section 5](#5-the-solver-code): the solver is code and calls no model |
+| 9 | answered | [6.2](#62-the-pre-meeting-send-a-delivery): the send is held until a person approves, and is bound to its meeting (`SentToTheMeetingApproved`) |
+| 10 | answered | [6.3](#63-model-check-tlc-pstack-statechart): two meetings for one occurrence, and only one counts |
+| 11 | answered | [6.1](#61-the-meeting-and-the-occurrence-derived-from-it): the cancelled state; 6.2: a send for a cancelled meeting is withdrawn |
+| 12 | answered | [6.1](#61-the-meeting-and-the-occurrence-derived-from-it) and section 7: only a person proposes, books or approves |
 
 ## Folded out of this view
 - Obligation owner: "Finance for investors, Governance for the board" is replaced by the decided rule, owner = the relationship's function citing the agreement (04:30Z); examples: investor to External relationships, board to the venture, one-on-ones to Human capital (confirmed by Torian 04:32Z). "Governance" is not one of the 13 functions.
