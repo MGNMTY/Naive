@@ -16,8 +16,8 @@
   "excluded": {
     "repos": "vendored source, read-only reference that no code imports",
     "docs/design/models": "TLA+ models and their statechart views, read by pstack's statechart command and imported by no code",
+    "docs/master/models": "TLA+ models of the master design and their statechart views, read by pstack's statechart command and imported by no code",
     "scripts": "repository tooling, run on this repository only",
-    "packages/apqc-scaffold": "the APQC 1.1.1 scaffold, its own workspace packages, checked by its own checker rather than these layer rules",
     "packages/naive/test": "replayable verification fixtures",
     "eslint.config.mjs": "repository tooling",
     "shard-seconds.ts": "repository tooling, the measured seconds the test runner packs shards with",

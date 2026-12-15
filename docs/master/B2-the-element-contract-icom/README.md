@@ -18,9 +18,9 @@ Up: [the master design](../README.md)
 
 ## Where an element's ICOM comes from
 
-The ICOM is our definition of an element and its only authored form. It is first authored at level 3; levels 1 and 2 are computed from their children; levels 4 to 6 refine their parent's ICOM and never add to it ([B1](../B1-levels-0-to-6/README.md)). The APQC text stays verbatim beside it as a note, and a one-sentence definition in our conventions is generated from the ICOM ([B4](../B4-output-types-and-derivation/README.md), definitions inside the modules).
+The ICOM is our definition of an element and its only authored form. It is authored at level 1 (what crosses the function boundary, confirmed by a person) and at level 3. Level 2 is computed from its processes and checked against level 1. Levels 4 to 6 refine their parent's ICOM and never add to it ([B1](../B1-levels-0-to-6/README.md)). The APQC text stays verbatim beside it as a note, and a one-sentence definition in our conventions is generated from the ICOM ([B4](../B4-output-types-and-derivation/README.md), definitions inside the modules).
 
-The APQC definition is parsed to help draft it: the verb is the transformation (the box), the head noun is the output, the modifiers are controls. A model drafts the parse and a person confirms it. Inputs are what that output needs, and each one must be supplied by the parent. A definition that needs an input the parent does not supply is a gap at the parent, raised there, not patched below.
+The APQC definition is parsed to help draft it: the verb is the transformation (the box), the head noun is the output, the modifiers are controls. A model drafts the parse and a person confirms it. Inputs are what that output needs, and each one must be supplied by the parent. A definition that needs an input the level 1 contract does not supply is a gap at the level 1 contract. It is a static error, raised as a need ([B5](../B5-needs-amendments-and-the-membership-test/README.md)), not patched below.
 
 The ICOM roles (box, mechanism, control, output) and the output types are in [B4](../B4-output-types-and-derivation/README.md).
 
@@ -93,6 +93,7 @@ flowchart LR
 Strategy's goal enters only at Finance level 1, which hands it to 9.2, which hands it to 9.2.1. 9.2.1's budget line goes to 9.2.3 because 9.2 wired it there; 9.2.1 never names 9.2.3.
 
 ## Folded out of this view
+- Torian's yes 2026-12-15 13:45Z (pstack review choice 1): "levels 1 and 2 are computed" now reads level 1 authored, level 2 computed and checked; "a gap at the parent" is now a gap at the level 1 contract.
 - Section 17 section 3 said the ICOM is read off the parsed APQC definition. Under section 22 section 5 and Torian's 01:46Z ruling (definitions are authored, not inferred) the parse is a drafting aid that a person confirms; the ICOM is authored, first at level 3 (section 24). Wording kept, framing changed (confirmed by Torian 04:18Z).
 - Section 1's types sketch (Box, Arrow, ParsedDefinition) moves here from B4: it defines the contract, not the output types.
 - "on Effect's `Graph`" is dropped from the edge line so this view stays independent of the Effect platform; the Graph binding lives in [D1](../D1-the-levels-in-effect/README.md).

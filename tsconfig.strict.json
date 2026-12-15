@@ -7,5 +7,5 @@
   "include": [
     "**/*.ts"
   ],
-  "exclude": ["node_modules", ".naive", "**/fixtures/**", "repos", "site", "dist", ".dist-*", "packages/apqc-scaffold"]
+  "exclude": ["node_modules", ".naive", "**/fixtures/**", "repos", "site", "dist", ".dist-*"]
 }

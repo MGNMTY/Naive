@@ -31,8 +31,7 @@ type Read = IoError | NotFound | ParseError;
 /** Folders of the apps that depend on Naive; none of them is in this repository. */
 export const APP_FOLDERS = ["platform", "console"];
 // repos/ is vendored reference source (AGENTS.md, Vendored repositories), never imported by Naive; dist/ is the compiled copy (EE-159).
-// packages/apqc-scaffold is a separate workspace package. Its record routes use the prefix platform/, which is a route, not Mentura's platform module.
-const SKIP = /^(\.git|node_modules|\.next|_pagefind|out|generated|preserved|repos|dist|apqc-scaffold)$/;
+const SKIP = /^(\.git|node_modules|\.next|_pagefind|out|generated|preserved|repos|dist)$/;
 const CODE = /\.(mjs|cjs|js|jsx|ts|tsx|mts|cts)$/;
 
 // Comments dropped, line by line: a line that starts a comment (//, /* or a block comment's *), and a

@@ -160,7 +160,6 @@ Moving the hand-written model port and MCP server onto Effect's `effect/ai` modu
 |---|---|
 | [`packages/naive/`](./packages/naive/README.md) | The framework: [`src/`](./packages/naive/src/README.md) (the code in units), [`lean/`](./packages/naive/lean/README.md), [`library/`](./packages/naive/library/README.md), [`template/`](./packages/naive/template/README.md) and [`test/`](./packages/naive/test/README.md) |
 | [`packages/create-venture/`](./packages/create-venture/README.md) | The generator, `npx create-venture` |
-| [`packages/apqc-scaffold/`](./packages/apqc-scaffold/README.md) | The APQC 1.1.1 scaffold: `@naive/engine` and the example business `@ventures/acme`, the two npm workspaces |
 | [`agents/`](./agents/README.md) | Naive's own roles, which work on this repository (EE-238) |
 | [`frameworks/`](./frameworks/README.md) | The built-in frameworks for thinking |
 | `docs/` | `decisions/` (the `EE-NNN` log), [`design/`](./docs/design/README.md), [`master/`](./docs/master/MASTER_ARCHITECTURE.md), `reference/` and [`debt/`](./docs/debt/README.md) |

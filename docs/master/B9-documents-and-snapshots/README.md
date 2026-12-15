@@ -34,16 +34,16 @@ A section whose record is missing renders its RecordMissing chain ([B8](../B8-in
 
 The 57 document kinds in today's catalog each map to a master document or a key document (not done).
 
-## Snapshots
+## Working copies
 
-A snapshot is a frozen copy of a rendered document that a person keeps working on, mainly to design it: apply a template, rearrange the layout, restyle it, reorder or drop sections. Every bound passage in it keeps its source: record, field, and the hash of the words it was copied from (its base).
+A working copy is a copy of a rendered document that a person keeps working on, kept inside the box (it is not a snapshot: a snapshot is a frozen copy that leaves the box), mainly to design it: apply a template, rearrange the layout, restyle it, reorder or drop sections. Every bound passage in it keeps its source: record, field, and the hash of the words it was copied from (its base).
 
 ### Three permissions per bound passage
 
 | Permission | Covers | Default |
 |---|---|---|
-| Design | template, layout, styling, reordering, removing a passage | open to anyone who may open the snapshot |
-| Wording | changing the passage's words in this snapshot only | per field; can be locked (the vision to the founder, even in a presentation) |
+| Design | template, layout, styling, reordering, removing a passage | open to anyone who may open the working copy |
+| Wording | changing the passage's words in this working copy only | per field; can be locked (the vision to the founder, even in a presentation) |
 | Record | changing the record itself | today's decision rights and person-only writes |
 
 A lock covers wording, never presence: a person with design permission may drop the vision slide, not reword it. Applying a template touches design only, so it can never change a word or a fact.
@@ -52,11 +52,11 @@ These live in the permission configuration (one per role, EE-308) beside its wri
 
 ### Edit, ask, update
 
-When someone rewords a bound passage, the snapshot marks it "edited from the record" and asks: "Update the record to match?"
+When someone rewords a bound passage, the working copy marks it "edited from the record" and asks: "Update the record to match?"
 
 - Yes, from someone with authority over the record, and the record has not moved since the base: the record is written in their name, through the router, with provenance.
 - Yes, from someone without that authority, or when the record moved since the base: a proposal is filed to the owner, who decides (a person's decision). Nothing is overwritten.
-- No: the new words stay in this snapshot only, marked as edited, so no one mistakes them for the official wording.
+- No: the new words stay in this working copy only, marked as edited, so no one mistakes them for the official wording.
 
 ### Model check
 
@@ -78,7 +78,7 @@ stateDiagram-v2
   edited --> asking: "update the record?"
   asking --> bound: yes, has authority, record unmoved (record written)
   asking --> proposed: yes, no authority or record moved
-  asking --> edited: no (snapshot only)
+  asking --> edited: no (working copy only)
   proposed --> bound: owner accepts, record unmoved (record written)
   proposed --> edited: owner declines
   proposed --> proposed: record moved since the base (refiled showing both versions)
@@ -86,12 +86,12 @@ stateDiagram-v2
 
 ## Runtime view: a team member restyles the pitch deck
 
-Trigger: a team member opens the pitch deck key document, takes a snapshot and applies a new template; they then change the vision wording, which is locked to the founder, and the mission wording, which they are granted.
+Trigger: a team member opens the pitch deck key document, takes a working copy and applies a new template; they then change the vision wording, which is locked to the founder, and the mission wording, which they are granted.
 
 ```mermaid
 sequenceDiagram
   box Hosted (Naive platform)
-    participant W as web app (snapshot)
+    participant W as web app (working copy)
     participant R as router and gate
     participant D as decision queue
   end
@@ -99,7 +99,7 @@ sequenceDiagram
     participant T as team member
     participant F as founder
   end
-  T->>W: snapshot pitch deck, apply template
+  T->>W: working copy pitch deck, apply template
   Note over W: design layer only; every bound passage keeps base
   T->>W: reword vision
   W-->>T: refused (wording locked to founder)
@@ -115,19 +115,20 @@ sequenceDiagram
     D->>R: write strategy/business-strategy#mission (founder's name, provenance)
     Note over W: passage: edited to bound
   else founder declines
-    Note over W: passage stays edited in this snapshot only
+    Note over W: passage stays edited in this working copy only
   end
 ```
 
 Failure path (from `NoBase.cfg`): the founder edits the mission record directly while the proposal is open; accepting the stale proposal would overwrite it, so the write compares with the base and the decision is refiled showing both versions.
 
-Built or not: the router, gate, decisions, delegation, permission configuration and read-back of edits are built. Master and key document views, snapshots, per-passage permissions and drift detection are not built.
+Built or not: the router, gate, decisions, delegation, permission configuration and read-back of edits are built. Master and key document views, working copies, per-passage permissions and drift detection are not built.
 
 ## Design tools
 
 The outside design tools a document can be exported to or edited in are in [D8](../D8-outside-design-tools/README.md).
 
 ## Folded out of this view
+- Torian's yes 2026-12-15 13:45Z (pstack review renames): the editable design copy is a "working copy". "Snapshot" now means only the frozen copy that leaves the box ([B4](../B4-output-types-and-derivation/README.md) rule 2). The model file keeps its name.
 - pstack review 2026-12-15: the runtime view writes the mission at strategy/business-strategy#mission ("foundation" was retired); the chart gains accept, decline and refile; the open questions were dropped.
 - "React view in the web app (Next.js and shadcn)" now reads "rendered view", with the React and Next.js realization noted as binding, so the metamodel names no web platform.
 - Master document reads now name the process group's master record (section 20, decided 15:15Z to 15:23Z, after section 18). (confirmed by Torian 04:18Z) that a master document is the rendering of its process group's master record.

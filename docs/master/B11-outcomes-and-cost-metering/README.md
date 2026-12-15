@@ -37,6 +37,7 @@ Activity-based costing (Kaplan and Cooper): cost is traced to the activities tha
 - **Stored, not estimated.** A cost entry is a Stored record ([B4](../B4-output-types-and-derivation/README.md)) taken from the engine's own report (the provider's usage report for a model call), never a model's estimate. Prices are records with a valid-from date. (confirmed by Torian 05:49Z)
 - **Retries count.** A retry really spent money, so it is a separate entry. A replay of the same attempt after a crash is not new spend and must not add an entry (part 6).
 - **Shared cost.** Cost that no single run caused (idle hosting, a sync poll) is allocated by a rule the business sees, or reported apart; it is never hidden in one run. (confirmed by Torian 05:49Z)
+- **Subscription model access.** Model access billed by subscription (a lab partner sign-in, one of the three model adapters) has no per-token price, so a run that uses it would otherwise cost zero and the bet would look cheaper than it is. The subscription fee for each period is a shared cost, allocated to runs by their token usage through that adapter, at the provider's per-token list price as the weight. Each such cost entry still records its tokens.
 
 ## 4. Cost per verified outcome
 
@@ -111,4 +112,5 @@ End state: every attempt's cost is on the timeline once; the outcome is verified
 Its binding gaps are listed in [D1](../D1-the-levels-in-effect/README.md).
 
 ## Folded out of this view
+- Torian's yes 2026-12-15 13:45Z (pstack review choice 8): model access billed by subscription is a shared cost, allocated by usage.
 - pstack review 2026-12-15: the open questions were dropped (all confirmed 05:49Z); "Binding needed" moved to D1's gap table; a typo in the driver line was fixed.

@@ -10,7 +10,7 @@ Up: [the master design](../README.md)
 | Platform (MDA, relative) | Specific to the Effect platform (effect@4.2.1, vendored and pinned; every module used behind a Naive port) |
 | Stage (ISO/IEC/IEEE 15288) | design definition |
 | Verification method | analysis |
-| Evidence | models/wiring, models/scope |
+| Evidence | models/wiring, models/scope, models/deadletter |
 | Encoded as schema | no |
 | Implemented | no |
 | Sources | 24 How each level runs in Effect (agreed 03:00Z); 24 Scope: where resources live (agreed 03:10Z); B10 Siblings (Effect side, moved 04:18Z) |
@@ -27,11 +27,11 @@ Reference: the vendored Effect 4.2.1 (`repos/effect/packages/effect/src/workflow
 | Level | Effect form | Notes |
 |---|---|---|
 | 0 venture | the runtime, which is the Naive platform's: `WorkflowEngine` (the cluster workflow engine, [D4](../D4-durability-cluster-and-workers/README.md)), the router (one door: the `Business` entity, one per business, [D4](../D4-durability-cluster-and-workers/README.md)), the timeline, and one Layer per business from `LayerMap` ([D5](../D5-other-effect-modules/README.md)) | Effects run only at entry points (CLI, MCP, HTTP API). From outside: a signed person act completes a `DurableDeferred` token, after the `Business` entity appended it to the timeline ([D4](../D4-durability-cluster-and-workers/README.md)); source data arrives through connection services; outbound messages leave as a `Send` message on the `Business` entity, delivered at its `DeliverAt` time when timed (confirmed by Torian 04:43Z) |
-| 1 function | a module and a `Layer` (grouping, not a running program) | **The climb is type inference.** Unmet needs bubble up through the `R` type parameter. What the function cannot provide stays in its `R`, and the venture must provide it or the program does not compile. At run time the same gap is a `RecordMissing` request ([D2](../D2-element-and-record-type-modules-in-effect/README.md), [B8](../B8-inputs-import-fail-request/README.md)) |
+| 1 function | a module and a `Layer` (grouping, not a running program) | **The climb is computed from the declarations.** An element's `inputs` slot is the one place that says which records it reads, and a program reads a record only through `importRecord`, whose key is typed by that slot, so a read the declaration does not list does not compile (Torian, 2026-12-15 13:45Z, EE-338). Which element must provide each unmet input is a walk up the declared tree. At run time a missing record is a `RecordMissing` request ([D2](../D2-element-and-record-type-modules-in-effect/README.md), [B8](../B8-inputs-import-fail-request/README.md)) |
 | 2 process group | a module and a `Layer` | provides the only write handle to its master record as a service |
 | 3 process | `Workflow.make`, durable | payload = trigger; success = intended result; errors tagged; the body only wires the children |
 | 4 activity | a region of the workflow body | entering and finishing it are timeline events that move the run's state |
-| 5 task | `Effect.fn` with one performer | person = `DurableDeferred` waiting for a signed act; worker = `DurableQueue` item (at least once, so idempotent); a generated plan is data run by a fixed interpreter |
+| 5 task | `Effect.fn` with one performer | person = `DurableDeferred` waiting for a signed act; worker = `DurableQueue` item (at least once, so idempotent), raced against a `DurableClock` deadline with `DurableDeferred.raceAll`, because a dead-lettered item never resolves its deferred; the first outcome wins, a timeout raises a request, and a late result is recorded and ignored (Torian, 2026-12-15 13:45Z, EE-338); a generated plan is data run by a fixed interpreter |
 | 6 step | side effects (store, model, judge, send) = Effect `Activity`, memoized by run and step (evidence first); compute and compile = pure, recomputed on replay | one constructor per allowed pair of operation and engine, so a disallowed pair does not type-check |
 
 ## Scope: where resources live (agreed 03:10Z)
@@ -58,6 +58,44 @@ Rules: a child scope closes before its parent's; a child only narrows what its p
 Runtime view of the failure: a founder approves a draft two days after the task began; the task's file handle or model session was closed when the run suspended; the resumed step fails. Refused by the rule above: the check that builds a process body fails any resource acquired below level 3 that is read after a wait (not built).
 
 
+### Model check: a worker task and a dead letter
+
+[`models/deadletter/DeadLetter.tla`](../models/deadletter/DeadLetter.tla). A run hands a task to a digital worker through a `DurableQueue` and waits. The queue retries the item up to its attempts; then the item is dead-lettered and its deferred never resolves (`workflow/DurableQueue.ts`).
+
+- `nodeadline.cfg` (the run waits on the deferred alone): `NoDeadlock` breaks. Bug path: a worker takes the item, the attempt fails, a worker takes it again, the attempt fails, the item is dead-lettered, and the run waits with no step left.
+- `deadline.cfg` (the deferred raced against a `DurableClock` deadline): no error, 18 states. `OneOutcome` holds: a late result after the deadline is recorded and ignored, never a second outcome.
+
+Runtime view of the failure: a worker drafting a competitor profile fails on every attempt because the source site is down. Without the deadline, the process run stays parked and nothing on any screen says so. With it, the run times out at the deadline, raises a request to the task's owner, and the dead letter is kept for a person to requeue. Rule: every wait on a worker races a deadline (EE-338).
+
+```mermaid
+stateDiagram-v2
+  s0: Run waiting, item queued
+  s1: Run timed out, request raised, item queued
+  s2: Run waiting, worker on it
+  s3: Run timed out, request raised, worker on it
+  s4: Run waiting, result recorded
+  s5: Run resumed with the result, result recorded
+  s6: Run timed out, request raised, result recorded
+  s7: Run timed out, request raised, late result ignored
+  s8: Run waiting, item dead-lettered
+  s9: Run timed out, request raised, item dead-lettered
+  [*] --> s0
+  s0 --> s1: the deadline passes
+  s0 --> s2: a worker takes the item
+  s1 --> s3: a worker takes the item
+  s2 --> s3: the deadline passes
+  s2 --> s4: the worker finishes
+  s2 --> s0: the attempt fails
+  s3 --> s6: the worker finishes
+  s3 --> s1: the attempt fails
+  s4 --> s5: the result resumes the run
+  s4 --> s6: the deadline passes
+  s6 --> s7: the late result is recorded and ignored
+  s2 --> s8: the attempt fails
+  s3 --> s9: the attempt fails
+  s8 --> s9: the deadline passes
+```
+
 <!-- moved from B10 (fold, 04:18Z): the Effect side of the wiring rules; fold pass for D1 still pending -->
 ## Siblings in Effect: order from wiring, hand-off per output (agreed 03:00Z)
 
@@ -69,9 +107,10 @@ The rules are in [B10](../B10-wiring-hand-off-and-resource-lifetime/README.md); 
    - `isAcyclic` refuses accidental cycles. A real loop must use a loop pattern with an exit condition.
    - An ordering with no data behind it (approve before send) must be a typed control arrow carrying its reason.
 2. **Hand-off is per output, not per child.**
-   - The parent creates one durable deferred per wired output.
-   - The producing task completes that deferred the moment its output exists (`DurableDeferred.into`), even while the rest of its activity runs on.
+   - The parent creates one in-run `Deferred` per wired output.
+   - The producing task fills it from an `Activity` result, which the engine records before returning it, or from a pure step. The rest of its activity runs on.
    - The waiting sibling starts then.
+   - `DurableDeferred` is only for waits that cross the run: a person's signed act, another run, an outside event, a deadline race. Completing a `DurableDeferred` the run itself waits on interrupts and replays the run (`workflow/DurableDeferred.ts`, `into`), which a prototype on 4.2.1 measured: two body runs and an interrupted producer, against one run with a plain `Deferred` (Torian, 2026-12-15 13:45Z, EE-338).
    - Siblings never reference each other, only the parent's handles. That is "send it up to the parent the moment it's done".
 3. **The allowed vocabulary is the Workflow Patterns catalog** (van der Aalst et al.). A parent may wire only these shapes:
 
@@ -94,12 +133,12 @@ Enumeration is code. For any process, the graph yields its chains (sequential), 
 // a process body (shape, not built): the parent wires, children never see each other
 export const reviewCompetitors = Workflow.make({ name: "1.1.1.3", payload: Trigger, success: Review, error: StepFailed })
 const body = Effect.fn("1.1.1.3")(function* (trigger) {
-  const sources = yield* outputSlot(Sources)        // one durable deferred per wired output
-  const profiles = yield* outputSlot(Profiles)
+  const sources = yield* Deferred.make<Sources>()     // one in-run handle per wired output
+  const profiles = yield* Deferred.make<Profiles>()
   yield* Effect.all([
-    gatherSources(trigger).pipe(fills(sources)),           // completes `sources` the moment it exists
-    profileCompetitors(awaiting(sources)).pipe(fills(profiles)),
-    summarize(awaiting(profiles)),                         // starts as soon as profiles exist
+    gatherSources(trigger).pipe(Effect.tap((s) => Deferred.succeed(sources, s))),   // an Activity: recorded, then handed on
+    Deferred.await(sources).pipe(Effect.flatMap(profileCompetitors), Effect.tap((p) => Deferred.succeed(profiles, p))),
+    Deferred.await(profiles).pipe(Effect.flatMap(summarize)),                       // starts as soon as profiles exist
   ], { concurrency: "unbounded" })                         // order emerges from the awaits
 })
 ```
@@ -129,6 +168,9 @@ A coverage check from B to D is planned (not built). Today these B concepts have
 | C3 | the engagement program (retry while not declined, wait on spacing and factor goals) | partial: `Schedule` as config data ([D5](../D5-other-effect-modules/README.md)); the program itself is not bound |
 
 ## Folded out of this view
+- 2026-12-15 review (EE-338): hand-off is an in-run `Deferred` filled from a recorded `Activity` result; `DurableDeferred` only for waits across the run. The sketch drops `outputSlot`, `fills` and `awaiting`.
+- 2026-12-15 review (EE-338): level 1's climb is computed from the declared `inputs`, with `importRecord` typed by them, instead of type inference through `R` (a string-keyed `importRecord` never put a record in `R`).
+- 2026-12-15 review (EE-338): a worker task races its `DurableQueue` result against a deadline (`models/deadletter`).
 - 2026-12-15 review: the structured loop row said `Activity.retry`, which retries a failed step and is not a loop. The milestone row names no Effect form and is added to the gap list.
 - Level 0 row: the engine is the cluster workflow engine and the router is the `Business` entity per business ([D4](../D4-durability-cluster-and-workers/README.md), 03:21Z); one Layer per business from `LayerMap` ([D5](../D5-other-effect-modules/README.md), 03:30Z); runtime labelled the Naive platform's (B1, confirmed 04:18Z).
 - "Outbound messages leave through a `DurableQueue` to the sender" replaced by a `Send` message on the `Business` entity (D4); marked confirmed by Torian 04:43Z.
