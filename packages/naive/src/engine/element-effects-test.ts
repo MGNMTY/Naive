@@ -22,10 +22,14 @@ const expect = (name: string, ok: boolean, detail: unknown = "") => { console.lo
 // each rule under upstream causes; naive effects still reads the whole shipped graph, checked at the end.
 const full = runSync(shippedInput());
 // The rules are tested on a fixed scenario: the hand-written workflows as the graph read them before the programs (B4).
-const scenario = (JSON.parse(readFileSync(new URL("./fixtures/effects-workflows.json", import.meta.url), "utf8")) as { workflows: GraphWorkflow[] }).workflows;
+// Two of them are timed by naive due, which now reads the programs, so they carry the key of the program they became
+// (B15 section 9): the marketing intake is 3.1.1 and the weekly pipeline review is 3.5.1.
+const AS_PROGRAM: Readonly<Record<string, string>> = { "marketing-and-sales/intake": "3.1.1", "marketing-and-sales/weekly-pipeline-review": "3.5.1" };
+const scenario = (JSON.parse(readFileSync(new URL("./fixtures/effects-workflows.json", import.meta.url), "utf8")) as { workflows: GraphWorkflow[] }).workflows
+  .map((w) => { const to = AS_PROGRAM[`${w.function}/${w.id}`]; return to ? { ...w, id: to } : w; });
 const g = effectsGraph({ ...full, workflows: scenario, records: resolveRecords(scenario) });
 const att = attachments(g);
-expect("an activity's workflows and record types are those of the steps that perform it", JSON.stringify(att.get("1.1.1.1")) === JSON.stringify({ workflows: ["strategy/competitor-review"], records: ["competitor"] }) && JSON.stringify(att.get("3.5.1.6")) === JSON.stringify({ workflows: ["marketing-and-sales/weekly-pipeline-review"], records: ["opportunity"] }), [att.get("1.1.1.1"), att.get("3.5.1.6")]);
+expect("an activity's workflows and record types are those of the steps that perform it", JSON.stringify(att.get("1.1.1.1")) === JSON.stringify({ workflows: ["strategy/competitor-review"], records: ["competitor"] }) && JSON.stringify(att.get("3.5.1.6")) === JSON.stringify({ workflows: ["marketing-and-sales/3.5.1"], records: ["opportunity"] }), [att.get("1.1.1.1"), att.get("3.5.1.6")]);
 expect("a function holds all its workflows and every record type they write", att.get("3.0")!.workflows.length === 5 && att.get("3.0")!.workflows.includes("marketing-and-sales/campaign-daily-review") && att.get("1.0")!.records.includes("competitor") && att.get("1.0")!.records.includes("goal") && !att.get("1.0")!.records.includes("telos"), att.get("1.0"));
 
 const keys = (s: ElementState): string[] => (s.tag === "degraded" ? s.causes.map(causeKey) : []);
@@ -37,6 +41,9 @@ const ran = (workflow: string, day: number, outcome = "done") => appendFileSync(
 try {
   writeFileSync(join(dir, "venture.json"), JSON.stringify({ id: "v", name: "V", phase: "discovery", departments: ["strategy", "marketing-and-sales"] }));
   mkdirSync(join(dir, ".naive"));
+  // The weekly pipeline review (3.5.1) also waits on a meeting that walked the marketing intake. These cases are about
+  // the effect rules, so a person opens that one lock, as naive.config.json lets them.
+  writeFileSync(join(dir, "naive.config.json"), JSON.stringify({ prerequisites: { set_by: { person: "Torian", at: "2026-06-01T00:00:00Z" }, workflows: { "marketing-and-sales/3.5.1": { off: ["meeting marketing-and-sales/3.1.1"] } } } }));
   // The marketing and sales workflows wait on a live ICP (EE-217), and a workflow blocked on its prerequisites is
   // never due, so it could never be overdue either. The record goes in with no provenance line, because this file
   // derives every element's state from the log and an extra write would be extra evidence.
@@ -47,12 +54,12 @@ try {
 
   write("sales/opportunities/o-1.json", "sales/opportunities/o-1", 1);
   appendFileSync(join(dir, "provenance.jsonl"), `${JSON.stringify({ at: at(1), entity: "competitors/draft.json", route: "purpose/competitor/draft", activity: "draft" })}\n`);
-  ran("marketing-and-sales/weekly-pipeline-review", 2);
+  ran("marketing-and-sales/3.5.1", 2);
   const one = await by(at(3));
   // Intake waits on a live ICP and a live product (EE-217). With no product it is blocked, and a workflow blocked on
   // its prerequisites degrades the element it works for: the work cannot start.
   expect("a transactional record makes the element that writes it operating, and its blocked intake degrades it", one["3.5.1.2"].effective.own.tag === "degraded" && one["3.5.1.2"].effective.own.was === "operating"
-    && keys(one["3.5.1.2"].effective.own).join() === "workflow-blocked:marketing-and-sales/intake" && one["3.5.1.2"].quality.level === 1, one["3.5.1.2"].effective);
+    && keys(one["3.5.1.2"].effective.own).join() === "workflow-blocked:marketing-and-sales/3.1.1" && one["3.5.1.2"].quality.level === 1, one["3.5.1.2"].effective);
   expect("a draft held for a person is not a record written", one["1.1.1.1"].effective.state.tag === "absent");
   expect("the pipeline operates on its own evidence, and is degraded because the competitor elements that feed it are absent", one["3.5.1.6"].effective.own.tag === "operating"
     && ["upstream:1.1.1.1", "upstream:1.1.1.2", "upstream:1.1.1.3"].every((k) => keys(one["3.5.1.6"].effective.state).includes(k)) && one["3.5.1.6"].effective.roots.includes("1.1.1.1"), one["3.5.1.6"].effective);
@@ -68,7 +75,7 @@ try {
   expect("strategy is degraded by the functions the venture does not list, which feed it and are absent", keys(two["1.0"].effective.state).includes("upstream:2.0") && two["1.0"].why.length >= 2);
 
   const late = await by(at(10));
-  expect("a weekly workflow past its cadence degrades its elements as overdue", keys(late["3.5.1.6"].effective.state).includes("run-overdue:marketing-and-sales/weekly-pipeline-review") && late["3.5.1.6"].effective.own.tag === "degraded");
+  expect("a weekly workflow past its cadence degrades its elements as overdue", keys(late["3.5.1.6"].effective.state).includes("run-overdue:marketing-and-sales/3.5.1") && late["3.5.1.6"].effective.own.tag === "degraded");
 
   ran("strategy/competitor-review", 7, "failed");
   const broke = await by(at(8));
