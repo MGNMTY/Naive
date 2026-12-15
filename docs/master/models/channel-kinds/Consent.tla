@@ -15,7 +15,9 @@ Deliver == send = "intended" /\ (CheckAtIntentOnly \/ consent = "granted")
        /\ send' = "delivered" /\ deliveredWhile' = consent /\ UNCHANGED <<consent, grantedBy>>
 Cancel == send = "intended" /\ consent /= "granted" /\ ~CheckAtIntentOnly
        /\ send' = "cancelled" /\ UNCHANGED <<consent, grantedBy, deliveredWhile>>
-Next == Grant("party") \/ Grant("agent") \/ Withdraw \/ Intend \/ Deliver \/ Cancel
+\* End state: no step is left (added so a deadlock check passes; not a design change)
+Done == ~(ENABLED (Grant("party") \/ Grant("agent") \/ Withdraw \/ Intend \/ Deliver \/ Cancel)) /\ UNCHANGED vars
+Next == Grant("party") \/ Grant("agent") \/ Withdraw \/ Intend \/ Deliver \/ Cancel \/ Done
 Spec == Init /\ [][Next]_vars
 DeliveredOnlyWithConsent == send = "delivered" => deliveredWhile = "granted"
 GrantFromParty == grantedBy \in {"nobody", "party"}

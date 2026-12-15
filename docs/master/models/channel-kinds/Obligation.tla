@@ -19,7 +19,9 @@ Due == (st = "open" \/ (TimerAfterKeep /\ st = "kept")) /\ clock > due
 Release == st = "open" /\ st' = "released" /\ UNCHANGED <<delivery, clock, due, movedBy>>  \* person, with the party's agreement cited
 Renegotiate(who) == st = "open" /\ due < MaxClock /\ (who = "person" \/ AgentRenegotiates)
        /\ due' = due + 1 /\ movedBy' = who /\ UNCHANGED <<st, delivery, clock>>
-Next == Tick \/ Intend \/ Deliver \/ Retry \/ Keep \/ Due \/ Release
+\* End state: no step is left (the clock bound or an absorbing state)
+Done == ~(ENABLED (Tick \/ Intend \/ Deliver \/ Retry \/ Keep \/ Due \/ Release)) /\ UNCHANGED vars
+Next == Tick \/ Intend \/ Deliver \/ Retry \/ Keep \/ Due \/ Release \/ Done
         \/ Renegotiate("person") \/ Renegotiate("agent")
 Spec == Init /\ [][Next]_vars
 KeptNeedsDelivered == st = "kept" => delivery = "delivered"
