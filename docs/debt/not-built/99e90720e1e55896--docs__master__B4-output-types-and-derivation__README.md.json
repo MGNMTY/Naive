@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/B4-output-types-and-derivation/README.md",
+  "anchor": "99e90720e1e55896",
+  "owner": "F-master",
+  "text": "The derived record is a **derived node kind** on the graph machine (unbuilt, fresh, stale), read on every call from `built_from` against the timeline heads and stored nowhere. This is the same rule the document rung already uses. Not built: the kind, the `record:` import resolver, and the cache."
+}

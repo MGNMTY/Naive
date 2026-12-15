@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/A3-the-outside-boundary-roles-system-of-record-capabi/README.md",
+  "anchor": "1cfce55803c37668",
+  "owner": "F-master",
+  "text": "3. The founder decides \"move\". `naive sor link party --by <person>` (not built): external to synced. An agent's attempt is refused (`OnlyPersonMoves`)."
+}

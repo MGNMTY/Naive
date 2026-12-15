@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/C5-channels-activities-conversations-identity-and-con/README.md",
+  "anchor": "9ac9917105476e88",
+  "owner": "F-master",
+  "text": "- The Naive platform probes each connection on a schedule, so a quiet failure (for example, a disabled API key) becomes `fail` before a real call meets it. The kind has no timer today: not built."
+}

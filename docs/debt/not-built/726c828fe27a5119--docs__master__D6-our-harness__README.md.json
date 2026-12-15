@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/D6-our-harness/README.md",
+  "anchor": "726c828fe27a5119",
+  "owner": "F-master",
+  "text": "| Approvals inside a run | not built | person steps wait on `DurableDeferred` (`engine/workflow-wait.ts`) |"
+}

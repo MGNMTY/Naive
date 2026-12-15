@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/D2-element-and-record-type-modules-in-effect/README.md",
+  "anchor": "49f9225b1a4371d8",
+  "owner": "F-master",
+  "text": "A derived record module imports its sources with `import x from \"record:<route>\"`. The graph reads the edge statically from the module. Not built: the `record:` import resolver."
+}

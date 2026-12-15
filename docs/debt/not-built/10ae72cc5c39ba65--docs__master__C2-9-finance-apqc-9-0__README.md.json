@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/C2-9-finance-apqc-9-0/README.md",
+  "anchor": "10ae72cc5c39ba65",
+  "owner": "F-master",
+  "text": "2. The person step writes `finance/instruments/<id>` as the person (not built: the step declares no write, and no route writes `financial-instrument`). Node financial-instrument: none to recorded (not built: no lifecycle)."
+}

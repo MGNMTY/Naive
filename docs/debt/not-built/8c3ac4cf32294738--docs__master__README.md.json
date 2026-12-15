@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/README.md",
+  "anchor": "8c3ac4cf32294738",
+  "owner": "F-master",
+  "text": "Restructured 2026-12-15 (approved by Torian 04:10Z) as an architecture description under ISO/IEC/IEEE 42010. Each view opens with a header: viewpoint, MOF layer, MDA platform (relative: always says which platform), ISO/IEC/IEEE 15288 stage, verification method and evidence. Status is written by hand today; a check that computes it is planned (not built)."
+}
