@@ -30,4 +30,6 @@ DoneIgnored   == run = "resumed" /\ UNCHANGED vars
 Next == WorkerTakes \/ WorkerFails \/ WorkerSucceeds \/ ResultArrives \/ DeadlineFires \/ LateResult \/ Done \/ DoneIgnored
 
 OneOutcome == outcomes <= 1
+\* the run always has a next step: a parked run with nothing left to do breaks it
+NoDeadlock == ENABLED Next
 =============================================================================
