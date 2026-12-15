@@ -2198,13 +2198,13 @@
       "note": "One service catalogue entry (ITIL 4 service catalogue management; APQC PCF 5.1.2): outcome, inclusions and exclusions, price model and price, duration and prerequisites. Owned by the service-delivery function; only the service-delivery agent (service-delivery-agent) or a person writes it (writer function)"
     },
     {
-      "id": "service-engagement",
+      "id": "engagement",
       "layer": "operations",
       "function": "service-delivery",
       "level": "venture",
       "data": "transactional",
-      "schema": "packages/naive/src/records/service-engagement.schema.json",
-      "generator": "packages/naive/src/engine/generators/service-engagement.ts",
+      "schema": "packages/naive/src/records/engagement.schema.json",
+      "generator": "packages/naive/src/engine/generators/engagement.ts",
       "writer": "function",
       "paths": [
         "instance/**/service-delivery/engagements/*.json",
@@ -5123,13 +5123,13 @@
       "decision_class": "spend-money"
     },
     {
-      "id": "project-stakeholder-register",
+      "id": "stakeholder",
       "layer": "operations",
       "function": "capabilities",
       "level": "venture",
       "data": "master",
-      "schema": "packages/naive/src/records/project-stakeholder-register.schema.json",
-      "generator": "packages/naive/src/engine/generators/project-stakeholder-register.ts",
+      "schema": "packages/naive/src/records/stakeholder.schema.json",
+      "generator": "packages/naive/src/engine/generators/stakeholder.ts",
       "route": "capabilities/stakeholders",
       "catalog": "packages/naive/src/functions/capabilities/record-types.json",
       "paths": [
@@ -6713,7 +6713,7 @@
         },
         {
           "field": "engagement",
-          "to": "service-engagement",
+          "to": "engagement",
           "checked_by": null
         }
       ],

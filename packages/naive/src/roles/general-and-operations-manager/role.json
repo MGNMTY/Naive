@@ -34,7 +34,7 @@
   ],
   "reads": [
     "service-offer",
-    "service-engagement",
+    "engagement",
     "customer",
     "goal",
     "telos",

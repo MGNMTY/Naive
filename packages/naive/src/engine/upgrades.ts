@@ -139,19 +139,14 @@ export function context(dir: string, { dry, git, cfg, at, onConfig }: { dry: boo
     for (const e of readdirSync(p, { withFileTypes: true })) if (e.isDirectory()) removeEmpty(join(p, e.name));
     if (readdirSync(p).length === 0) rmSync(p, { recursive: true });
   };
-  const parsed = (path: string): { path: string, value?: unknown, error?: string } => {
-    try { return { path, value: load(ventureFile(dir, path)) as unknown }; } catch (e) { return { path, error: (e as Error).message }; }
-  };
   /** The JSON records directly in one logical folder ("" is the top of the venture), sorted by name, each parsed or
    *  with why it does not parse. A migration reads through here, as it writes through write(), so the migration
    *  itself holds no file I/O. */
   const records = (folder: string): { path: string, value?: unknown, error?: string }[] => {
     const prefix = folder ? `${folder}/` : "";
-    return logicalFiles(dir).filter((f) => f.startsWith(prefix) && !f.slice(prefix.length).includes("/") && f.endsWith(".json")).sort().map(parsed);
+    return logicalFiles(dir).filter((f) => f.startsWith(prefix) && !f.slice(prefix.length).includes("/") && f.endsWith(".json")).sort()
+      .map((path) => { try { return { path, value: load(ventureFile(dir, path)) as unknown }; } catch (e) { return { path, error: (e as Error).message }; } });
   };
-  /** The JSON records anywhere under one logical folder, at any depth, sorted by path, each parsed as records() does. */
-  const recordsUnder = (folder: string): { path: string, value?: unknown, error?: string }[] =>
-    logicalFiles(dir).filter((f) => f.startsWith(`${folder}/`) && f.endsWith(".json")).sort().map(parsed);
   return {
     at, config: cfg, moved, writes, escalated, notes, kept,
     mv(a: string, b: string) {
@@ -173,7 +168,6 @@ export function context(dir: string, { dry, git, cfg, at, onConfig }: { dry: boo
       writes.push({ path: rel, activity, note, derived_from, log });
     },
     records,
-    recordsUnder,
     /** One JSON record at a logical path (venture.json included), parsed or with why it does not parse, or null when the
      *  venture does not hold it. */
     record(rel: string): { path: string, value?: unknown, error?: string } | null {

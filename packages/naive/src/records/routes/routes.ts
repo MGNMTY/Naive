@@ -416,7 +416,7 @@ const PACKAGE_ROUTE: Readonly<Record<string, string>> = {
   connection: "it/connections", permission: "it/permissions", "signing-key": "governance/keys",
   "market-anatomy": "markets", "industry-anatomy": "industries",
   supplier: "supply-chain/suppliers", "purchase-order": "supply-chain/purchase-orders",
-  "service-offer": "service-delivery/offers", "service-engagement": "service-delivery/engagements",
+  "service-offer": "service-delivery/offers", engagement: "service-delivery/engagements",
   opportunity: "sales/opportunities", "support-policy": "support/policy", "support-case": "support/cases",
   raise: "investor-relations/raises", "stakeholder-update": "investor-relations/updates",
   process: "capabilities/processes", postmortem: "capabilities/postmortems",

@@ -43,7 +43,7 @@
   "reads": [
     "connection",
     "service-offer",
-    "service-engagement",
+    "engagement",
     "fixed-asset",
     "supplier"
   ],

@@ -37,7 +37,7 @@
     }
   ],
   "reads": [
-    "service-engagement",
+    "engagement",
     "service-offer",
     "customer",
     "obligation",
@@ -46,7 +46,7 @@
   ],
   "artifacts": [
     {
-      "record_type": "service-engagement"
+      "record_type": "engagement"
     }
   ],
   "standards": [

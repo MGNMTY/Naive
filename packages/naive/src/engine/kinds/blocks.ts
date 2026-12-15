@@ -6058,77 +6058,6 @@ export const BLOCKS: readonly ResolvedBlock[] = [
     ]
   },
   {
-    "kind": "project-stakeholder-register",
-    "record": "project-stakeholder-register",
-    "schema": "project-stakeholder-register.schema.json",
-    "field": "status",
-    "list": null,
-    "at": "status",
-    "part_id": null,
-    "says": "Project stakeholder register follows the register lifecycle",
-    "fallback": "proposed",
-    "states": {
-      "proposed": {
-        "stage": "proposed"
-      },
-      "active": {
-        "stage": "done"
-      },
-      "retired": {
-        "stage": "gone",
-        "absorbing": true
-      }
-    },
-    "events": {
-      "create": {
-        "class": "act",
-        "by": "anyone",
-        "agent": "hold",
-        "why": "anyone writes {id} first as proposed"
-      },
-      "activate": {
-        "class": "act",
-        "by": "person",
-        "agent": "hold",
-        "why": "Only a person puts {id} in force."
-      },
-      "retire": {
-        "class": "act",
-        "by": "person",
-        "agent": "hold",
-        "why": "Only a person retires {id}, because retiring takes it out of force."
-      },
-      "retire-proposed": {
-        "class": "act",
-        "by": "anyone",
-        "agent": "hold",
-        "why": "Only a person retires {id}, because retiring takes it out of force."
-      }
-    },
-    "moves": [
-      {
-        "from": "absent",
-        "on": "create",
-        "to": "proposed"
-      },
-      {
-        "from": "proposed",
-        "on": "activate",
-        "to": "active"
-      },
-      {
-        "from": "active",
-        "on": "retire",
-        "to": "retired"
-      },
-      {
-        "from": "proposed",
-        "on": "retire-proposed",
-        "to": "retired"
-      }
-    ]
-  },
-  {
     "kind": "property-option",
     "record": "property-option",
     "schema": "property-option.schema.json",
@@ -7706,6 +7635,77 @@ export const BLOCKS: readonly ResolvedBlock[] = [
         "from": "approved",
         "on": "cancel",
         "to": "cancelled"
+      }
+    ]
+  },
+  {
+    "kind": "stakeholder",
+    "record": "stakeholder",
+    "schema": "stakeholder.schema.json",
+    "field": "status",
+    "list": null,
+    "at": "status",
+    "part_id": null,
+    "says": "Stakeholder follows the register lifecycle",
+    "fallback": "proposed",
+    "states": {
+      "proposed": {
+        "stage": "proposed"
+      },
+      "active": {
+        "stage": "done"
+      },
+      "retired": {
+        "stage": "gone",
+        "absorbing": true
+      }
+    },
+    "events": {
+      "create": {
+        "class": "act",
+        "by": "anyone",
+        "agent": "hold",
+        "why": "anyone writes {id} first as proposed"
+      },
+      "activate": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "Only a person puts {id} in force."
+      },
+      "retire": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "Only a person retires {id}, because retiring takes it out of force."
+      },
+      "retire-proposed": {
+        "class": "act",
+        "by": "anyone",
+        "agent": "hold",
+        "why": "Only a person retires {id}, because retiring takes it out of force."
+      }
+    },
+    "moves": [
+      {
+        "from": "absent",
+        "on": "create",
+        "to": "proposed"
+      },
+      {
+        "from": "proposed",
+        "on": "activate",
+        "to": "active"
+      },
+      {
+        "from": "active",
+        "on": "retire",
+        "to": "retired"
+      },
+      {
+        "from": "proposed",
+        "on": "retire-proposed",
+        "to": "retired"
       }
     ]
   },

@@ -3312,6 +3312,65 @@ export type ElementRetirement = {
   updated?: string;
 };
 
+/** One client engagement, at service-delivery/engagements/<id>.json (route service-delivery/engagements/[id]): the client, the offer it delivers, each deliverable with its acceptance criteria and due date, approved and pending change requests, the budget and the status. It follows APQC PCF 5.3 (deliver service to customer: initiate, execute and complete service delivery). The work itself runs as handoffs, which the engagement lists by id. The service-delivery function owns it, and only the service-delivery agent (role service-delivery-agent) or a person writes it. Signing the statement of work is a legal-or-terms decision, and the engagement only records that it was signed. */
+export type Engagement = {
+  /** The engagement's id, the file name without .json */
+  id: string;
+  /** The client by reference: the id of a customer record (customers/<id>.json) */
+  client: string;
+  /** The service offer it delivers, by id, or absent for custom work */
+  offer?: string;
+  title: string;
+  /**
+   * The date both sides signed the statement of work, or null before then
+   * @format date
+   */
+  sow_signed?: string | null;
+  /**
+   * @format date
+   */
+  start?: string | null;
+  /**
+   * The planned end, or the actual end once closed
+   * @format date
+   */
+  end?: string | null;
+  deliverables: {
+    id: string;
+    description: string;
+    /** The test the client applies to accept it. No deliverable starts without one */
+    acceptance: string;
+    /**
+     * @format date
+     */
+    due?: string | null;
+    status: "planned" | "in-progress" | "delivered" | "accepted" | "rejected";
+    /** The evidence record that shows the client accepted it */
+    evidence?: string;
+  }[];
+  /** Change requests (APQC 5.3.2.4 to 5.3.2.5): every scope change, with its effect on price and date, approved before the work */
+  changes?: {
+    id: string;
+    change: string;
+    /** Added (or, negative, removed) price in the engagement's currency */
+    price_impact?: number;
+    /** Days added to (or, negative, removed from) the end date */
+    days_impact?: number;
+    status: "requested" | "approved" | "rejected";
+  }[];
+  price_model?: "fixed" | "value" | "time-and-materials" | "retainer" | "subscription";
+  /** The agreed price, or the cap for time and materials */
+  budget?: number;
+  /** ISO 4217 code, such as USD */
+  currency?: string;
+  /** The ids of the handoffs that carry the work (operations/handoffs/<id>.json) */
+  handoffs?: string[];
+  status: "proposed" | "active" | "paused" | "closed" | "cancelled";
+  /** The close review (APQC 5.3.3): what went well, why anything overran, what can be reused, the client's feedback */
+  review?: string;
+  note?: string;
+};
+
 /** One frozen version of how a recipe is scored, at <pattern>.plan.json beside the recipe: the as-of points of each window, the horizon and the gap between windows, the read cut, the row weights, the margin a keep needs and the budgets. A person makes it with naive recipes plan (packages/naive/src/engine/recipes/eval-set.ts); its sha is on every experiment line, and its eval set is frozen at <venture>/_eval/<sha>/, a folder no agent reads through the router. The windows run training, a gap, dev, a gap, holdout, and the researcher sees the venture only as of read_cut. That the windows are ordered and purged is checked by the plan command, not by this schema. */
 export type EvalPlan = {
   $schema?: string;
@@ -9992,44 +10051,6 @@ export type ProductionOrder = {
   updated?: string;
 };
 
-/** One person or organisation a project or a change affects or depends on: what they stand to gain or lose, how much they can influence it, where they stand today, and who in the business holds the relationship. It carries no contact details; those sit on the party or people record it points at. At <business>/capabilities/stakeholders/<id>.json (ISO 21502:2020 4.4 stakeholder engagement; IAP2 levels of engagement). */
-export type ProjectStakeholderRegister = {
-  /** The business this record belongs to */
-  venture?: string;
-  id: string;
-  /** Where it stands in the register lifecycle; it starts proposed and moves only along that lifecycle's rows */
-  status?: "proposed" | "active" | "retired";
-  /** What to call them in the register */
-  name: string;
-  /** The party id, when the stakeholder is an organisation the business already knows */
-  party?: string;
-  /** The id in people/people.json, when the stakeholder works for the business */
-  person?: string;
-  /** What they are to the work: the one who signs it off, the one who has to use it, the one who pays */
-  role?: string;
-  /** The project or change this entry is for */
-  project?: string;
-  /** What they stand to gain or lose, in their terms and not the business's */
-  interest: string;
-  /** How much they can help or stop it */
-  influence?: "low" | "medium" | "high";
-  /** Where they stand today, which is read from what they have done and not from hope */
-  attitude?: "champion" | "supporter" | "neutral" | "sceptic" | "blocker";
-  /** What the business owes them: to tell them, to ask them, to work with them */
-  engagement?: "inform" | "consult" | "involve" | "collaborate";
-  /** What they must know and be able to do before the change lands */
-  needs?: string;
-  /** How often they hear from the business, such as weekly or at each milestone */
-  frequency?: string;
-  /** The person or role who holds the relationship */
-  owner?: string;
-  /**
-   * When it last changed
-   * @format date
-   */
-  updated?: string;
-};
-
 /** One piece of work with a start, an end and a budget that is not part of the running of the business: a build, a fit-out, a system change, a move or a process change. Its portfolio field says which portfolio or program it sits in, its milestones say where it stands, and its benefits name the measures it is meant to move. Activating one is a person's decision, because it commits money and people. At <business>/capabilities/projects/<id>.json (ISO 21502:2020 project management guidance (sponsor, scope, schedule, cost and benefits); ISO 21504:2022 for the portfolio field). */
 export type Project = {
   /** The business this record belongs to */
@@ -11481,65 +11502,6 @@ export type Segment = {
   updated?: string;
 };
 
-/** One client engagement, at service-delivery/engagements/<id>.json (route service-delivery/engagements/[id]): the client, the offer it delivers, each deliverable with its acceptance criteria and due date, approved and pending change requests, the budget and the status. It follows APQC PCF 5.3 (deliver service to customer: initiate, execute and complete service delivery). The work itself runs as handoffs, which the engagement lists by id. The service-delivery function owns it, and only the service-delivery agent (role service-delivery-agent) or a person writes it. Signing the statement of work is a legal-or-terms decision, and the engagement only records that it was signed. */
-export type ServiceEngagement = {
-  /** The engagement's id, the file name without .json */
-  id: string;
-  /** The client by reference: the id of a customer record (customers/<id>.json) */
-  client: string;
-  /** The service offer it delivers, by id, or absent for custom work */
-  offer?: string;
-  title: string;
-  /**
-   * The date both sides signed the statement of work, or null before then
-   * @format date
-   */
-  sow_signed?: string | null;
-  /**
-   * @format date
-   */
-  start?: string | null;
-  /**
-   * The planned end, or the actual end once closed
-   * @format date
-   */
-  end?: string | null;
-  deliverables: {
-    id: string;
-    description: string;
-    /** The test the client applies to accept it. No deliverable starts without one */
-    acceptance: string;
-    /**
-     * @format date
-     */
-    due?: string | null;
-    status: "planned" | "in-progress" | "delivered" | "accepted" | "rejected";
-    /** The evidence record that shows the client accepted it */
-    evidence?: string;
-  }[];
-  /** Change requests (APQC 5.3.2.4 to 5.3.2.5): every scope change, with its effect on price and date, approved before the work */
-  changes?: {
-    id: string;
-    change: string;
-    /** Added (or, negative, removed) price in the engagement's currency */
-    price_impact?: number;
-    /** Days added to (or, negative, removed from) the end date */
-    days_impact?: number;
-    status: "requested" | "approved" | "rejected";
-  }[];
-  price_model?: "fixed" | "value" | "time-and-materials" | "retainer" | "subscription";
-  /** The agreed price, or the cap for time and materials */
-  budget?: number;
-  /** ISO 4217 code, such as USD */
-  currency?: string;
-  /** The ids of the handoffs that carry the work (operations/handoffs/<id>.json) */
-  handoffs?: string[];
-  status: "proposed" | "active" | "paused" | "closed" | "cancelled";
-  /** The close review (APQC 5.3.3): what went well, why anything overran, what can be reused, the client's feedback */
-  review?: string;
-  note?: string;
-};
-
 /** One promise about how well a service is delivered: the targets it is measured against, the hours they hold in, what is left out and what the customer gets when a target is missed. One record is the standard promise for an offer, or the promise made to one customer. At <business>/service-delivery/service-levels/<id>.json (ISO/IEC 20000-1:2018 8.3.3 service level management). */
 export type ServiceLevel = {
   /** The business this record belongs to */
@@ -12424,6 +12386,44 @@ export type StakeholderUpdate = {
    */
   sent_on?: string | null;
   note?: string;
+};
+
+/** One person or organisation a project or a change affects or depends on: what they stand to gain or lose, how much they can influence it, where they stand today, and who in the business holds the relationship. It carries no contact details; those sit on the party or people record it points at. At <business>/capabilities/stakeholders/<id>.json (ISO 21502:2020 4.4 stakeholder engagement; IAP2 levels of engagement). */
+export type Stakeholder = {
+  /** The business this record belongs to */
+  venture?: string;
+  id: string;
+  /** Where it stands in the register lifecycle; it starts proposed and moves only along that lifecycle's rows */
+  status?: "proposed" | "active" | "retired";
+  /** What to call them in the register */
+  name: string;
+  /** The party id, when the stakeholder is an organisation the business already knows */
+  party?: string;
+  /** The id in people/people.json, when the stakeholder works for the business */
+  person?: string;
+  /** What they are to the work: the one who signs it off, the one who has to use it, the one who pays */
+  role?: string;
+  /** The project or change this entry is for */
+  project?: string;
+  /** What they stand to gain or lose, in their terms and not the business's */
+  interest: string;
+  /** How much they can help or stop it */
+  influence?: "low" | "medium" | "high";
+  /** Where they stand today, which is read from what they have done and not from hope */
+  attitude?: "champion" | "supporter" | "neutral" | "sceptic" | "blocker";
+  /** What the business owes them: to tell them, to ask them, to work with them */
+  engagement?: "inform" | "consult" | "involve" | "collaborate";
+  /** What they must know and be able to do before the change lands */
+  needs?: string;
+  /** How often they hear from the business, such as weekly or at each milestone */
+  frequency?: string;
+  /** The person or role who holds the relationship */
+  owner?: string;
+  /**
+   * When it last changed
+   * @format date
+   */
+  updated?: string;
 };
 
 /** One outside standard the Everything Ecosystem uses, maps to, has considered or has rejected, one file per standard at packages/naive/src/terms/standards/<id>.json (EE-150). It says what we take from the standard, which of our nouns and record types use it, and the gaps we found in it. That the id matches the file name, that every noun and record type it names exists, and that an adopted or mapped standard names at least one user are checked by node packages/naive/src/terms/standards-test.ts, not here. A citation of a specific source (a book, paper or page) stays a reference record (reference.schema.json); a standard is the thing many references and nouns rest on. */

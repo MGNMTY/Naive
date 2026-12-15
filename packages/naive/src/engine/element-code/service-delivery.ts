@@ -10,7 +10,7 @@ import { Effect } from "effect";
 import { readJson, VentureFs } from "../../core/effect/fs.ts";
 import { ventureFile } from "../../core/venture-paths.ts";
 import { addDays, localDate, now, zoneOf } from "../../platform/clock.ts";
-import type { ServiceEngagement, ServiceOffer, Venture } from "../../records/types/records.d.ts";
+import type { Engagement, ServiceOffer, Venture } from "../../records/types/records.d.ts";
 import { readRuns } from "../due.ts";
 import type { StepContext } from "../workflow-module.ts";
 import type { CodeStep } from "./types.ts";
@@ -52,7 +52,7 @@ export const today = (dir: string): string => localDate(now(), zoneOf(dir));
 
 /** The business's engagements. */
 export const engagements = Effect.fnUntraced(function* (dir: string) {
-  return (yield* recordsIn<ServiceEngagement>(dir, "service-delivery/engagements")).map((e) => e.record);
+  return (yield* recordsIn<Engagement>(dir, "service-delivery/engagements")).map((e) => e.record);
 });
 
 /** The business's service offers. */
@@ -61,10 +61,10 @@ export const offers = Effect.fnUntraced(function* (dir: string) {
 });
 
 /** A deliverable the client has not taken yet: one that is neither delivered nor accepted, and was not rejected. */
-export const open = (d: ServiceEngagement["deliverables"][number]): boolean => d.status === "planned" || d.status === "in-progress";
+export const open = (d: Engagement["deliverables"][number]): boolean => d.status === "planned" || d.status === "in-progress";
 
 /** An engagement the venture is still working: neither closed nor cancelled. */
-export const running = (e: ServiceEngagement): boolean => e.status === "proposed" || e.status === "active" || e.status === "paused";
+export const running = (e: Engagement): boolean => e.status === "proposed" || e.status === "active" || e.status === "paused";
 
 /** When this workflow last finished a run, or null. The run being verified is left out, as it has not finished. */
 export const lastFinished = Effect.fnUntraced(function* (ctx: StepContext) {

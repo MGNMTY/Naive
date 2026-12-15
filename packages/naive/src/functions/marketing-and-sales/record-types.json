@@ -408,7 +408,7 @@
         { "field": "opportunity", "to": "opportunity" },
         { "field": "quote", "to": "quote" },
         { "field": "lines[].product", "to": "product" },
-        { "field": "engagement", "to": "service-engagement" }
+        { "field": "engagement", "to": "engagement" }
       ],
       "decision_class": "legal-or-terms",
       "need_now": { "discovery": 0.0, "validation": 0.1, "beachhead": 0.6, "scale": 0.8, "platform": 0.8 },
