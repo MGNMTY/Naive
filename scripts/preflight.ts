@@ -3,10 +3,10 @@
 // a change cannot make itself ready by adding its own view, five-step line or decision. The state is the first unmet
 // gate of the build kind (engine/kinds/build.ts), and only `ready` passes.
 //
-//   node packages/naive/src/scripts/preflight.ts --base <ref> [--head <ref>] [--json]
+//   node scripts/preflight.ts --base <ref> [--head <ref>] [--json]
 //
-// CI runs it on pull_request (base = the pull request's base, head = its head) and on merge_group (base and head of
-// the group). The changed paths are `git diff base...head`. Two kinds of change are not builds and pass at once:
+// A workflow job is to run it on pull_request and merge_group with the event's base and head (D11 lists it as not
+// built). The changed paths are `git diff base...head`. Two kinds of change are not builds and pass at once:
 // docs-only (scripts/ci-paths.ts's isDocsPath for every file) and dependency pins (every file a package.json,
 // package-lock.json or under repos/).
 //
