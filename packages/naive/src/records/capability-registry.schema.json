@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "capability-registry.schema.json",
   "title": "Capability registry",
-  "description": "What each capability a subphase's exit unlocks covers, at packages/naive/src/engine/capabilities.json: the routes and the function workflows it covers, and anything it requires beyond its checkpoint. Which checkpoint unlocks a capability is not here: that is each subphase's `unlocks` in packages/naive/src/phases/<id>/phase.json, the one source, and packages/naive/src/checks/check-capabilities.ts holds the two lists to each other, both ways. packages/naive/src/engine/capabilities.ts refuses a write, an append, a claim or a run on a covered route while the capability is locked, through the router's route lock (lockRoutes), beside the plugin beta's gate.",
+  "description": "What each capability a subphase's exit unlocks covers, at packages/naive/src/engine/capabilities.json: the routes and the programs it covers, and anything it requires beyond its checkpoint. Which checkpoint unlocks a capability is not here: that is each subphase's `unlocks` in packages/naive/src/phases/<id>/phase.json, the one source, and packages/naive/src/checks/check-capabilities.ts holds the two lists to each other, both ways. packages/naive/src/engine/capabilities.ts refuses a write, an append, a claim or a run on a covered route while the capability is locked, through the router's route lock (lockRoutes), beside the plugin beta's gate.",
   "type": "object",
   "required": ["version", "capabilities"],
   "additionalProperties": false,
@@ -40,8 +40,8 @@
           "workflows": {
             "type": "array",
             "uniqueItems": true,
-            "items": { "type": "string", "pattern": "^[a-z][a-z-]*/[a-z0-9-]+$" },
-            "description": "The function workflows it covers, `<function>/<workflow>`, so a reader sees which work the checkpoint opens. Each must be a workflow a function module ships, and no two capabilities may claim one. A workflow's steps are held by the routes they write, not by this list.",
+            "items": { "type": "string", "pattern": "^[a-z][a-z-]*/[a-z0-9.-]+$" },
+            "description": "The programs it covers, by program key `<function>/<process>` (B15 section 9), so a reader sees which work the checkpoint opens. Each must be a program in packages/naive/src/functions/programs-facts.json, and no two capabilities may claim one. A program's writes are held by the routes they reach, not by this list.",
             "default": []
           },
           "requires": {

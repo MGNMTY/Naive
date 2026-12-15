@@ -1,8 +1,10 @@
-// The old workflow files, packages/naive/src/functions/<function>/workflows/<id>.json, for the readers that have not
-// moved onto the programs: the observed runner (workflow-run.ts), run proof, run events, the waits, the step judge,
-// tool recommendations and the activity briefing. Due, the loop, prerequisites, skipped, phase proof and the function
-// agents' briefs read the programs instead (B15 section 9, functions/programs-facts.json). Row D2 deletes the files,
-// and this module with them.
+// The old workflow files, <root>/<function>/workflows/<id>.json, for the readers that have not moved onto the
+// programs: the observed runner (workflow-run.ts), run proof, run events, the waits, the step judge, tool
+// recommendations and the activity briefing. Due, the loop, prerequisites, skipped, phase proof and the function
+// agents' briefs read the programs instead (B15 section 9, functions/programs-facts.json). Row D2 deleted the shipped
+// workflow files, so with the default root (packages/naive/src/functions/) these readers find no workflows. The root is
+// NAIVE_WORKFLOWS_DIR when it is set, which is how the runner's tests read the frozen copies in
+// packages/naive/test/fixtures/workflows/. A workflow's module (workflow-module.ts) is found under the same root.
 //
 // Everything here is an Effect over VentureFs (EE-125).
 
@@ -15,7 +17,9 @@ import type { FunctionWorkflow } from "../records/types/records.d.ts";
 
 // The function modules of this copy of Naive, found by path so this layer B file imports nothing of the agents.
 const FUNCTIONS = new URL("../../../../packages/naive/src/functions/", import.meta.url).pathname;
-const moduleOf = (fn: string): string => join(FUNCTIONS, fn);
+/** The folder the workflow files are read from: NAIVE_WORKFLOWS_DIR, else this copy's function modules. */
+export const workflowsRoot = (): string => process.env.NAIVE_WORKFLOWS_DIR ?? FUNCTIONS;
+const moduleOf = (fn: string): string => join(workflowsRoot(), fn);
 
 export type Cadence = "daily" | "weekly" | "monthly" | "quarterly";
 export type WorkflowTrigger = { kind: "intake" | "schedule" | "event" | "request"; cadence?: Cadence; route?: string; during?: "campaign" | "sprint" };

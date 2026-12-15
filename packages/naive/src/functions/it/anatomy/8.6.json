@@ -7,7 +7,7 @@
   "practices": [
     {
       "name": "ITIL 4 change enablement and release",
-      "ref": "packages/naive/src/functions/it/workflows/8-6-3-manage-change-deployment-control.json",
+      "ref": "packages/naive/src/functions/it/programs/p8-6-3.ts",
       "note": "Change, release and deployment are kept apart as ITIL 4 separates them, and nothing reaches a customer without the founder's approval."
     }
   ],

@@ -1,6 +1,6 @@
 // The hand-written code steps of strategy's old workflows, kept for the element programs (plan row B4). No element
-// calls them yet: the old workflow modules still import them from here, so the runner settles the same steps as
-// before.
+// calls them yet. Each was a body or a test of a step in a workflow module that plan row D2 deleted, and
+// CODE_STEPS at the end names the element and the old step each one served (strategy-test.ts tests them).
 //
 // Everything here is an Effect over VentureFs and writes nothing (EE-125).
 

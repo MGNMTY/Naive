@@ -1268,7 +1268,7 @@ export type CapabilityCluster = {
   }[];
 };
 
-/** What each capability a subphase's exit unlocks covers, at packages/naive/src/engine/capabilities.json: the routes and the function workflows it covers, and anything it requires beyond its checkpoint. Which checkpoint unlocks a capability is not here: that is each subphase's `unlocks` in packages/naive/src/phases/<id>/phase.json, the one source, and packages/naive/src/checks/check-capabilities.ts holds the two lists to each other, both ways. packages/naive/src/engine/capabilities.ts refuses a write, an append, a claim or a run on a covered route while the capability is locked, through the router's route lock (lockRoutes), beside the plugin beta's gate. */
+/** What each capability a subphase's exit unlocks covers, at packages/naive/src/engine/capabilities.json: the routes and the programs it covers, and anything it requires beyond its checkpoint. Which checkpoint unlocks a capability is not here: that is each subphase's `unlocks` in packages/naive/src/phases/<id>/phase.json, the one source, and packages/naive/src/checks/check-capabilities.ts holds the two lists to each other, both ways. packages/naive/src/engine/capabilities.ts refuses a write, an append, a claim or a run on a covered route while the capability is locked, through the router's route lock (lockRoutes), beside the plugin beta's gate. */
 export type CapabilityRegistry = {
   $schema?: string;
   version: string;
@@ -1282,7 +1282,7 @@ export type CapabilityRegistry = {
     what: string;
     /** The routes it covers, as route patterns the router's gate patterns use (`marketing/message/**` covers the collection and its items). Each must match a route the router serves, and no two capabilities may claim one route. Empty means the capability locks nothing yet, and its note says what it waits for. */
     routes: string[];
-    /** The function workflows it covers, `<function>/<workflow>`, so a reader sees which work the checkpoint opens. Each must be a workflow a function module ships, and no two capabilities may claim one. A workflow's steps are held by the routes they write, not by this list. */
+    /** The programs it covers, by program key `<function>/<process>` (B15 section 9), so a reader sees which work the checkpoint opens. Each must be a program in packages/naive/src/functions/programs-facts.json, and no two capabilities may claim one. A program's writes are held by the routes they reach, not by this list. */
     workflows: string[];
     /** What it needs beyond its checkpoint, in the shape the EE-217 prerequisites lock reads, so one piece of code judges it. The offer statement (`marketing/message`) is required this way by the capabilities that show the venture's words to people outside, and not by the subphase, so a founder running only private experiments is not held by public words. */
     requires?: FunctionWorkflowRequires;
@@ -4533,14 +4533,12 @@ export type FunctionDecisions = {
   }[];
 };
 
-/** The manifest of one function module, at packages/naive/src/functions/<id>/function.json. A function module is one of the 13 functions in packages/naive/src/functions/departments.json, as a folder: this manifest, its workflows (workflows/<id>.json), its decision matrix (decisions.json), its skills and templates. What the manifest does not hold is derived, never typed twice: the record types the function owns come from the function field in data-model.json, its lead from the portfolios of the lead role templates, and its agent's write reach from the routes of the packages it owns. packages/naive/src/checks/check-functions.ts checks a module against all of it. */
+/** The manifest of one function module, at packages/naive/src/functions/<id>/function.json. A function module is one of the 13 functions in packages/naive/src/functions/departments.json, as a folder: this manifest, its programs (programs/p<process>.ts, such as p9-1-1.ts, one per level 3 process), its decision matrix (decisions.json), its skills and templates. What the manifest does not hold is derived, never typed twice: the record types the function owns come from the function field in data-model.json, its lead from the portfolios of the lead role templates, its agent's write reach from the routes of the packages it owns, and the program it runs first (the old intake) from the program that runs once (programs-facts.json). packages/naive/src/checks/check-functions.ts checks a module against all of it. */
 export type FunctionModule = {
   /** A departments.json id, the same as the folder's name. */
   id: string;
   /** What the function is for, in one plain sentence a founder reads. */
   purpose: string;
-  /** The id of the workflow the function's agent runs first in a venture: it asks the person only what the function's records are missing, most needed first. */
-  intake: string;
   /** The telos measure kinds the function's work moves (foundation/telos measures[].kind), so a lead can weigh it. */
   measures: string[];
   /** The capability clusters (packages/naive/src/functions/it/capability-clusters.json ids) whose outside systems the function relies on. Empty when GitHub plus Naive is enough. */
@@ -9259,7 +9257,7 @@ export type PhaseGatePoliciesLevel = "very low" | "low" | "moderate" | "high";
 
 export type PhaseGatePoliciesId = string;
 
-/** The manifest of one lifecycle phase as a module (EE-126), at packages/naive/src/phases/<id>/phase.json: the phase's question, its subphases with their entry and exit checkpoints, its stage gate (what the gate asks, after Cooper's stage-gate) and the exit evidence the gate requires, the function workflows active in the phase and the weights that rank decisions across the 13 functions. A phase module has no agent and owns no records. It is the one place a phase's name, question, subphases and gate are defined: packages/naive/src/engine/lifecycle.ts, the route table and Product Anatomy read them from here. Its need-now priors are not held here: packages/naive/src/phases/phases.ts derives them from packages/naive/src/engine/need-now.json and packages/naive/src/functions/departments.json. packages/naive/src/checks/check-phases.ts checks every module. */
+/** The manifest of one lifecycle phase as a module (EE-126), at packages/naive/src/phases/<id>/phase.json: the phase's question, its subphases with their entry and exit checkpoints, its stage gate (what the gate asks, after Cooper's stage-gate) and the exit evidence the gate requires, the programs active in the phase and the weights that rank decisions across the 13 functions. A phase module has no agent and owns no records. It is the one place a phase's name, question, subphases and gate are defined: packages/naive/src/engine/lifecycle.ts, the route table and Product Anatomy read them from here. Its need-now priors are not held here: packages/naive/src/phases/phases.ts derives them from packages/naive/src/engine/need-now.json and packages/naive/src/functions/departments.json. packages/naive/src/checks/check-phases.ts checks every module. */
 export type PhaseModule = {
   /** The phase (EE-012), the same as the folder's name. */
   id: "discovery" | "validation" | "beachhead" | "scale" | "platform";

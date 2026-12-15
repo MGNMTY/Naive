@@ -9,11 +9,13 @@
 //   - a capability no subphase unlocks, so nothing could ever open it;
 //   - a capability some subphase unlocks that the registry does not have, so the router would not know what it covers;
 //   - a route pattern that matches no route the router serves;
-//   - a route or a workflow claimed by two capabilities, which would leave it open to whichever is open;
-//   - a workflow that is no function workflow;
-//   - a `requires` naming a record that is no record route, a meeting that is no function workflow, a decision (a
-//     venture's decision ids are its own) or the brand, which no capability ever requires;
-//   - a capability that covers no route and no workflow and does not say so in a note.
+//   - a route or a program claimed by two capabilities, which would leave it open to whichever is open;
+//   - a program key that packages/naive/src/functions/programs-facts.json does not have, naming the program an old
+//     workflow key became when `renamed` has it;
+//   - a `requires` naming a record that is no record route, a meeting that is no program, a decision (a venture's
+//     decision ids are its own) or the brand, which no capability ever requires;
+//   - a capability that covers no route and no program and does not say so in a note.
+// The registry's `workflows` and `requires.meetings` hold program keys (`<function>/<process>`, B15 section 9).
 // Exit 1 on a finding, 2 when a framework file it reads cannot be read.
 
 import { Effect } from "effect";
@@ -34,6 +36,8 @@ const asJson = args.includes("--json");
 type Finding = { capability: string, error: string };
 const isObject = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
 const list = (v: unknown): unknown[] => (Array.isArray(v) ? v : []);
+/** The program facts, from the repository root, so a check on a copy reads the copy's own. */
+const PROGRAMS = "packages/naive/src/functions/programs-facts.json";
 const rel = (p: string) => p.slice(root.replace(/\/$/, "").length + 1);
 
 // A framework file the check needs; one it cannot read means the check cannot run (exit 2).
@@ -60,9 +64,17 @@ export const checkCapabilities = Effect.gen(function* () {
     }
   }
 
+  // The programs this copy ships, and each old workflow key under the program it became.
+  const facts = yield* framework(join(root, PROGRAMS));
+  const programs = new Set(list(isObject(facts) ? facts.programs : []).filter(isObject).map((p) => String(p.key)));
+  const renamed = isObject(facts) && isObject(facts.renamed) ? facts.renamed : {};
+  /** Why a key is no program, or null when it is one. */
+  const noProgram = (key: string): string | null => programs.has(key) ? null
+    : typeof renamed[key] === "string" ? `which is an old workflow key: name the program it became, ${renamed[key]}` : "which is no program";
+
   const seen = new Set<string>();
-  // A route and a workflow belong to one capability, so a covered action has one verdict and not a race between two.
-  const routeOwner = new Map<string, string>(), workflowOwner = new Map<string, string>();
+  // A route and a program belong to one capability, so a covered action has one verdict and not a race between two.
+  const routeOwner = new Map<string, string>(), programOwner = new Map<string, string>();
   for (const c of caps) {
     const id = String(c.id);
     if (seen.has(id)) fail(id, "is listed twice");
@@ -77,13 +89,13 @@ export const checkCapabilities = Effect.gen(function* () {
       if (!patternRoutes(pattern).length) fail(id, `claims route ${pattern}, which matches no route the router serves`);
     }
     for (const w of list(c.workflows).map(String)) {
-      const owner = workflowOwner.get(w);
-      if (owner) fail(id, `claims workflow ${w}, which ${owner} already claims: one workflow belongs to one capability`);
-      else workflowOwner.set(w, id);
-      const [fn, wf] = w.split("/");
-      if (!fn || !wf || !(yield* fs.exists(join(root, "packages/naive/src/functions", fn, "workflows", `${wf}.json`)))) fail(id, `claims workflow ${w}, which no function module has`);
+      const owner = programOwner.get(w);
+      if (owner) fail(id, `claims program ${w}, which ${owner} already claims: one program belongs to one capability`);
+      else programOwner.set(w, id);
+      const why = noProgram(w);
+      if (why) fail(id, `claims program ${w}, ${why}`);
     }
-    if (!list(c.routes).length && !list(c.workflows).length && typeof c.note !== "string") fail(id, "covers no route and no workflow, and says nothing: a capability that locks nothing yet says in its note what it waits for");
+    if (!list(c.routes).length && !list(c.workflows).length && typeof c.note !== "string") fail(id, "covers no route and no program, and says nothing: a capability that locks nothing yet says in its note what it waits for");
 
     const requires = isObject(c.requires) ? c.requires : undefined;
     for (const ref of list(requires?.records).map(String)) {
@@ -92,8 +104,8 @@ export const checkCapabilities = Effect.gen(function* () {
       else if (route.record === "marketing-brand") fail(id, `requires ${ref}, the brand: a brand is never required, because the website opens on the default theme`);
     }
     for (const ref of list(requires?.meetings).map(String)) {
-      const [fn, wf] = ref.split("/");
-      if (!fn || !wf || !(yield* fs.exists(join(root, "packages/naive/src/functions", fn, "workflows", `${wf}.json`)))) fail(id, `requires meeting ${ref}, which is no function workflow, so no meeting can walk it`);
+      const why = noProgram(ref);
+      if (why) fail(id, `requires meeting ${ref}, ${why}, so no meeting can walk it`);
     }
     for (const ref of list(requires?.decisions).map(String)) fail(id, `requires decision ${ref}: a venture's decision ids are its own, so the framework names none and only a venture's naive.config.json does`);
   }

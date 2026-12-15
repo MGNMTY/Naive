@@ -1,8 +1,8 @@
 #!/usr/bin/env node
-// strategy/run-experiment, the one workflow that runs any experiment of the catalog
-// (packages/naive/src/functions/strategy/workflows/run-experiment.json):
-// the subject rules, the workflow as check-functions holds
-// it, and one non-public experiment run end to end on a copy of the software example venture with a stand-in agent.
+// The observed runner on a workflow with a subject, strategy/run-experiment, the old workflow that ran any experiment of
+// the catalog, now a frozen copy (packages/naive/test/fixtures/workflows/strategy/workflows/run-experiment.json): the
+// subject rules, and one non-public experiment run end to end on a copy of the software example venture with a
+// stand-in agent.
 //
 //   node packages/naive/src/interfaces/tests/run-experiment-test.ts
 //
@@ -14,7 +14,7 @@
 // work done and marked held.
 
 import { spawnSync } from "node:child_process";
-import { cpSync, existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { latestRuns } from "../../checks/check-runs.ts";
@@ -30,11 +30,13 @@ import { call } from "../../router/router.ts";
 import type { FunctionWorkflow, PreRegistration } from "../../records/types/records.d.ts";
 
 const repo = new URL("../../../../..", import.meta.url).pathname;
-const FILE = "packages/naive/src/functions/strategy/workflows/run-experiment.json";
+const FILE = "packages/naive/test/fixtures/workflows/strategy/workflows/run-experiment.json";
 const EXPERIMENT = "customer-interview";
 const PLAN = "interest-in-triage";
 let failed = 0;
 const expect = (name: string, ok: unknown, detail: unknown = ""): void => { console.log(`${ok ? "pass" : "FAIL"}  ${name}${ok ? "" : `  ${JSON.stringify(detail).slice(0, 700)}`}`); if (!ok) failed++; };
+// The shipped workflows are gone (row D2), so the runner reads frozen copies (packages/naive/test/fixtures/workflows).
+process.env.NAIVE_WORKFLOWS_DIR = new URL("../../../test/fixtures/workflows/", import.meta.url).pathname;
 
 // ---- The subject rules, pure (packages/naive/src/engine/workflow-subject.ts).
 
@@ -42,8 +44,6 @@ const flow = JSON.parse(readFileSync(join(repo, FILE), "utf8")) as FunctionWorkf
 const subject = flow.subject as Subject;
 const catalog = runSync(readCatalog(repo));
 const items = subjectItems(catalog, subject.list);
-expect("the workflow takes one experiment of the catalog as its subject",
-  subject.kind === "experiment" && subject.from === "packages/naive/src/functions/strategy/experiments.json" && subject.list === "experiments", subject);
 expect("its list resolves to every experiment the catalog holds, with their titles", items.length === catalog.experiments.length && items.every((i) => i.id && i.title), items.length);
 expect("the list the workflow names has no problem", listProblem(subject, catalog) === null, listProblem(subject, catalog));
 expect("a run with no experiment named is refused, and says which to name",
@@ -61,49 +61,6 @@ expect("every step's task names the experiment, its title and the file that defi
 expect("a list the file does not hold is a problem", /has no such array/.test(listProblem({ ...subject, list: "trials" }, catalog) ?? ""));
 expect("a list outside this repository is a problem", /not a path inside this repository/.test(listProblem({ ...subject, from: "../elsewhere.json" }, catalog) ?? ""));
 expect("a file this repository does not have is a problem", /which this repository does not have/.test(listProblem(subject, null) ?? ""));
-
-// ---- The workflow as check-functions holds it, and on a copy whose verdict is an agent's.
-
-type Finding = { fn: string; file: string; error: string };
-const checkFunctions = (root: string): { status: number | null; findings: Finding[] } => {
-  const r = spawnSync(process.execPath, [join(repo, "packages/naive/src/checks/check-functions.ts"), "--root", root, "--json"], { encoding: "utf8" });
-  try { return { status: r.status, findings: (JSON.parse(r.stdout) as { findings: Finding[] }).findings }; } catch { return { status: r.status, findings: [{ fn: "", file: "", error: r.stdout + r.stderr }] }; }
-};
-const real = checkFunctions(repo);
-expect("check-functions passes with strategy/run-experiment in the strategy module", real.status === 0 && !real.findings.some((f) => f.file === FILE), real.findings);
-const step = (id: string) => flow.steps.find((s) => s.id === id);
-const order = flow.steps.map((s) => s.id);
-expect("it is strategy's, runs on request, and moves a measure strategy lists",
-  flow.function === "strategy" && flow.trigger.kind === "request" && flow.measures.includes("learning"), { fn: flow.function, trigger: flow.trigger, measures: flow.measures });
-expect("the order is read, draft, the founder's lines, the page, run, record, hand off, results, verdict",
-  order.indexOf("draft-the-plan") < order.indexOf("ask-the-lines") && order.indexOf("ask-the-lines") < order.indexOf("build-the-page")
-  && order.indexOf("build-the-page") < order.indexOf("run-the-method") && order.indexOf("run-the-method") < order.indexOf("record-the-results")
-  && order.indexOf("record-the-results") < order.indexOf("bring-the-verdict") && order.at(-1) === "bring-the-verdict", order);
-expect("the lines and the dates are a person's step, asked of them, through the pre-registration skill",
-  step("ask-the-lines")?.engine === "person" && step("ask-the-lines")?.ask === true && step("ask-the-lines")?.skill === "pre-registration", step("ask-the-lines"));
-expect("the page is a step to consider, for a public experiment, and it writes only a handoff",
-  !!step("build-the-page")?.consider && /public/.test(step("build-the-page")?.consider?.when ?? "") && JSON.stringify(step("build-the-page")?.writes) === JSON.stringify(["operations/handoff/[id]"]), step("build-the-page"));
-expect("the page step hands the page to the site workflow and names the capabilities by id, building and publishing nothing",
-  /site-build/.test(step("build-the-page")?.do ?? "") && /site-publish/.test(step("build-the-page")?.do ?? "") && /marketing-and-sales\/site-copy/.test(step("build-the-page")?.do ?? ""), step("build-the-page")?.do);
-expect("the verdict is a person's step and raises continue-or-stop, the class a verdict is",
-  step("bring-the-verdict")?.engine === "person" && (step("bring-the-verdict")?.raises ?? []).includes("continue-or-stop"), step("bring-the-verdict"));
-expect("every step names its engine and every step but two is required",
-  flow.steps.every((s) => ["code", "judge", "generate", "person"].includes(s.engine)) && flow.steps.filter((s) => s.consider).length === 2, flow.steps.map((s) => [s.id, s.engine]));
-
-{
-  const d = mkdtempSync(join(tmpdir(), "run-experiment-check-"));
-  try {
-    for (const p of ["packages/naive/src/functions", "packages/naive/src/records", "packages/naive/src/roles", "packages/naive/template/governance", "packages/naive/src/engine/need-now.json"]) cpSync(join(repo, p), join(d, p), { recursive: true });
-    // The question files a judge step names, so the copy carries no finding of its own.
-    for (const f of readdirSync(join(repo, "packages/naive/src/engine")).filter((x) => x.endsWith(".questions.json"))) cpSync(join(repo, "packages/naive/src/engine", f), join(d, "packages/naive/src/engine", f));
-    const copy = JSON.parse(readFileSync(join(d, FILE), "utf8")) as FunctionWorkflow;
-    copy.steps[copy.steps.length - 1].engine = "generate";
-    writeFileSync(join(d, FILE), JSON.stringify(copy, null, 2) + "\n");
-    const broken = checkFunctions(d);
-    expect("a verdict step handed to an agent would fail: continue-or-stop is a one-way door, and nothing else on the copy fails",
-      broken.status === 1 && broken.findings.length === 1 && /raises continue-or-stop, a one-way door/.test(broken.findings[0].error) && broken.findings[0].file === FILE, broken.findings);
-  } finally { rmSync(d, { recursive: true, force: true }); }
-}
 
 // ---- End to end on a copy of the software example venture, with a stand-in agent.
 

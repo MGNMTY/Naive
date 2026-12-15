@@ -477,7 +477,7 @@ Not built: version pinning and the breaking-change check, `basedOn` and derived 
 
 ## 9. The engine reads the programs as data (due, loop, prerequisites, skipped, phase proof, briefs)
 
-Status: design definition, 2026-12-15. Not built. It replaces the last readers of `functions/*/workflows/`, so the 814 old files can be deleted (row D2) and nothing goes empty in the meantime (Torian's choice on the delete order).
+Status: built, 2026-12-15 (#615, #618, #623, then row D2 deleted the 814 old workflow files). These readers read the programs, so nothing went empty when the files went (Torian's choice on the delete order). The old observed runner keeps its tests on frozen copies in `packages/naive/test/fixtures/workflows/`.
 
 ### 9.1 Shape (pstack architect)
 

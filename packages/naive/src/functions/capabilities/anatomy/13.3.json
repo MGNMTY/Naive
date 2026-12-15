@@ -7,12 +7,12 @@
   "practices": [
     {
       "name": "Establish quality requirements",
-      "ref": "packages/naive/src/functions/capabilities/workflows/13-3-1-establish-quality-requirements.json",
+      "ref": "packages/naive/src/functions/capabilities/programs/p13-3-1.ts",
       "note": "What the customer counts as good becomes characteristics with a line each, which the founder approves."
     },
     {
       "name": "Blameless postmortem",
-      "ref": "packages/naive/src/functions/capabilities/workflows/postmortem.json",
+      "ref": "packages/naive/src/functions/capabilities/programs/p13-3-3.ts",
       "note": "Non-conformance is reviewed without blame, and the lesson is written into the process record it touches."
     }
   ],

@@ -1,8 +1,6 @@
-// The hand-written code steps of the risk-and-compliance function's old workflows, kept for the element programs
-// (plan row B4). Each was a body or a test of a step in a workflow module under
-// packages/naive/src/functions/risk-and-compliance/workflows/, and those modules import it from here, so their
-// behaviour is unchanged. No element calls these yet. CODE_STEPS at the end names the element and the old step each
-// one served.
+// The hand-written code steps of the risk-and-compliance function's old workflows, kept for the element programs (plan row B4). No element
+// calls them yet. Each was a body or a test of a step in a workflow module that plan row D2 deleted, and
+// CODE_STEPS at the end names the element and the old step each one served (risk-and-compliance-test.ts tests them).
 
 import { Effect } from "effect";
 import { now } from "../../platform/clock.ts";

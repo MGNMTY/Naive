@@ -20,11 +20,13 @@ import { skippedFor } from "./skipped.ts";
 import { finished, runWorkflow } from "./workflow-run.ts";
 
 const repo = new URL("../../../../", import.meta.url).pathname;
-/** How many steps the shipped strategy intake has, so a run records one result per step. */
-const INTAKE_STEPS = (JSON.parse(readFileSync(join(repo, "packages/naive/src/functions/strategy/workflows/intake.json"), "utf8")) as { steps: unknown[] }).steps.length;
+/** How many steps the frozen strategy intake has, so a run records one result per step. */
+const INTAKE_STEPS = (JSON.parse(readFileSync(join(repo, "packages/naive/test/fixtures/workflows/strategy/workflows/intake.json"), "utf8")) as { steps: unknown[] }).steps.length;
 let failed = 0;
 const expect = (name: string, ok: boolean, detail: unknown = ""): void => { console.log(`${ok ? "pass" : "FAIL"}  ${name}${ok ? "" : `  ${JSON.stringify(detail).slice(0, 900)}`}`); if (!ok) failed++; };
 for (const k of ["MENTURA_ACTOR_ID", "MENTURA_ACTOR", "MENTURA_SESSION", "MENTURA_MODEL", "NAIVE_AGENT_CMD", "NAIVE_DURABLE_KILL"]) Reflect.deleteProperty(process.env, k);
+// The shipped workflows are gone (row D2), so the runner reads frozen copies (packages/naive/test/fixtures/workflows).
+process.env.NAIVE_WORKFLOWS_DIR = new URL("../../test/fixtures/workflows/", import.meta.url).pathname;
 
 // ---- The pure verdicts, on a stand-in log.
 const line = (over: Partial<Entry>): Entry => ({ at: "2026-11-27T10:00:30.000Z", entity: "foundation/problem.json", route: "foundation/problem", activity: "write", agent: { kind: "agent", via: "cli", id: "strategy-agent", session: "run:r1/s" }, sha256: "aa", prev: "", hash: "h1", ...over } as Entry);

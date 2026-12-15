@@ -6,7 +6,8 @@
 //
 // An agent's work is visible by construction: every write goes through the router and appends to provenance.jsonl
 // (EE-031). A person's work is visible only as far as a tool captures it. So the activities that need a tool are the
-// ones a person performs or approves, and the ones no workflow step writes a record for. Each one gets a gap:
+// ones a person performs or approves, and the ones no program task writes a record for. A program's tasks are read as
+// steps from packages/naive/src/functions/programs-graph.json. Each activity gets a gap:
 //
 //   no-record     no step performs it, or every step that does writes nothing: the blind spot.
 //   outcome-only  a step writes a record and a person performs it, so the result lands and the doing does not.
@@ -36,10 +37,10 @@ import { ventureFile } from "../core/venture-paths.ts";
 import { goals, requirements } from "./canonical.ts";
 import { decisionFile, propose } from "./decisions.ts";
 import { CONFIG, rawConfig } from "./naive-config.ts";
-import { workflowFilesOf } from "./workflow-files.ts";
 import { ownerInputs, resolveOwners, type ElementOwner, type RoleInfo } from "./element-owners.ts";
 import { functionsOf } from "./research-programs.ts";
 import { candidatesFor, channelOf, scoreTools, type Options, type Ranking } from "./visibility-rubric.ts";
+import type { GraphWorkflow } from "./element-graph.ts";
 import type { FunctionWorkflow, Goal, Requirement, VisibilityRubric } from "../records/types/records.d.ts";
 
 const repo = new URL("../../../..", import.meta.url).pathname;
@@ -51,8 +52,8 @@ export const NOTE = "An agent never decides which tool the venture uses. These a
 export type Source = "flag" | "requirement" | "owner" | "venture";
 export type FunctionInScope = { readonly id: string; readonly from: Source; readonly why: string };
 export type Gap = "no-record" | "outcome-only" | "visible";
-/** A workflow step that performs the activity, and the routes it writes. */
-export type Step = { readonly workflow: string; readonly step: string; readonly writes: readonly string[] };
+/** A program's task that performs the activity, as a step of the program graph, and the routes it writes. */
+export type Step = { readonly program: string; readonly step: string; readonly writes: readonly string[] };
 export type Need = {
   readonly activity: string;
   readonly name: string;
@@ -127,15 +128,15 @@ export function functionsInScope(
 export const gapOf = (performer: "person" | "agent", approval: "person" | "none" | undefined, steps: readonly Step[]): Gap =>
   !steps.some((s) => s.writes.length) ? "no-record" : performer === "person" || approval === "person" ? "outcome-only" : "visible";
 
-/** The part of a workflow this reads. */
+/** The part of a program graph entry this reads. */
 export type RecStep = Pick<FunctionWorkflow, "id" | "function" | "steps">;
 
-/** The steps that perform each activity, by activity id, in the workflows' order. Pure. */
-export function stepsByActivity(workflows: readonly RecStep[]): Map<string, Step[]> {
+/** The steps that perform each activity, by activity id, in the programs' order. Pure. */
+export function stepsByActivity(programs: readonly RecStep[]): Map<string, Step[]> {
   const out = new Map<string, Step[]>();
-  for (const w of workflows) for (const s of w.steps) {
+  for (const w of programs) for (const s of w.steps) {
     if (!s.activity) continue;
-    const step: Step = { workflow: `${w.function}/${w.id}`, step: s.id, writes: s.writes ?? [] };
+    const step: Step = { program: `${w.function}/${w.id}`, step: s.id, writes: s.writes ?? [] };
     const found = out.get(s.activity);
     if (found) found.push(step); else out.set(s.activity, [step]);
   }
@@ -145,7 +146,7 @@ export function stepsByActivity(workflows: readonly RecStep[]): Map<string, Step
 /**
  * The activities in scope that need a tool to be seen. An activity is one of them when the venture performs it today
  * and nothing records it: a person performs or approves it, by the venture's assignment or by the activity's kind
- * (EE-179), or a workflow step performs it and writes no route. An activity an agent performs that a step writes a
+ * (EE-179), or a program's step performs it and writes no route. An activity an agent performs that a step writes a
  * record for is already visible, and one that neither a person nor any step performs is not performed at all, so
  * neither is a blind spot. `only` is an activity a person named, which is in scope whether or not it is performed.
  * An activity whose words reach no channel, not even the default, is left out. Pure.
@@ -195,13 +196,11 @@ export function ventureOptionProblems(rubric: VisibilityRubric, opts: Options = 
     Object.keys(opts[field] ?? {}).filter((id) => !known.has(id)).map((id) => `visibility.${field}.${id}: ${RUBRIC} has no criterion ${id} (one of ${[...known].join(", ")})`));
 }
 
-/** The steps of the workflows of the functions the venture lists. */
+/** The programs of the functions the venture lists, with their steps as the program graph `node scripts/generate-programs.ts` writes them. */
 export const stepsOf = Effect.fn("stepsOf")(function* (dir: string, only?: string) {
-  const out: RecStep[] = [];
-  for (const f of functionsOf(dir).filter((x) => only === undefined || x === only)) {
-    for (const w of yield* workflowFilesOf(f)) out.push(w as RecStep);
-  }
-  return out;
+  const listed = new Set(functionsOf(dir).filter((x) => only === undefined || x === only));
+  const graph = (yield* read("packages/naive/src/functions/programs-graph.json")) as { workflows: readonly GraphWorkflow[] };
+  return graph.workflows.filter((w) => listed.has(w.function));
 });
 
 /** Reads the venture and the rubric and builds the recommendation. Fails on a goal or a function the venture lacks, or lines the rubric cannot hold. */

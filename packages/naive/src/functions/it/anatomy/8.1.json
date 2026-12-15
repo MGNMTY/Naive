@@ -7,7 +7,7 @@
   "practices": [
     {
       "name": "ITIL 4 service level management",
-      "ref": "packages/naive/src/functions/it/workflows/8-1-5-develop-and-manage-it-service-levels.json",
+      "ref": "packages/naive/src/functions/it/programs/p8-1-5.ts",
       "note": "The work takes ITIL 4's shape for a level: agree what is measured, then measure what happened, and bring any promise to the founder."
     }
   ],

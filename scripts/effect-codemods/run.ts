@@ -40,7 +40,6 @@ export const OWNED_ELSEWHERE: readonly string[] = [
   "packages/naive/src/engine/workflow-run.ts",
   "packages/naive/src/engine/workflow-module.ts",
   "packages/naive/src/engine/kinds/workflow-run.ts",
-  "packages/naive/src/functions/*/workflows/*",
 ];
 
 const owned = (file: string): boolean => OWNED_ELSEWHERE.some((p) => (p.includes("*")

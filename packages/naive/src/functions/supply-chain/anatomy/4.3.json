@@ -6,8 +6,8 @@
   "outcome": "Every lot has a recorded test result against the written standard, every failure has a cause and a fix, and the trend across lots is visible before the next order.",
   "practices": [
     {
-      "name": "Quality testing workflow",
-      "ref": "packages/naive/src/functions/supply-chain/workflows/4-3-3-perform-quality-testing.json",
+      "name": "Quality testing program",
+      "ref": "packages/naive/src/functions/supply-chain/programs/p4-3-3.ts",
       "note": "Test each lot against the written standard, record the result, and run a root cause analysis on each failure."
     }
   ],
