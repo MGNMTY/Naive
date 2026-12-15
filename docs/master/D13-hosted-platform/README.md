@@ -12,7 +12,7 @@ Up: [the master design](../README.md)
 | Encoded as schema | no |
 | Implemented | no. Today a program run uses `SingleRunner` over SQLite, and `durable.engine: postgres` exists in config (D4) |
 | Fold pass | new 2026-12-15, verified by Torian 21:16Z (message cmsg_01TRojivaFzywKqAKrsycdv867XMwM6h3gi3NZGiWSpELT) |
-| Sources | Torian 2026-12-15 07:33Z (the box lives only on the Naive platform), 21:03Z (vendors for the commodity edges only: Better Auth now, WorkOS SSO later, Nango for connector tokens), 21:16Z (verified; delete the laptop deployment from A1); D4; B12; A1 |
+| Sources | Torian 2026-12-15 07:33Z (the box lives only on the Naive platform), 21:03Z (vendors for the commodity edges only: Better Auth now, WorkOS SSO later, Nango for connector tokens), 21:16Z (verified; delete the laptop deployment from A1), 21:22Z (runners on Fly.io, EE-343); D4; B12; A1 |
 
 ## What it is
 
@@ -40,7 +40,7 @@ The hosted runtime is one deployment of the Naive platform that holds many busin
 
 | Part | What runs | Rent or build |
 |---|---|---|
-| Runners | Naive platform processes: door, engine, workflow runners, MCP and HTTP doors. Long-running, many at once (`HttpRunner`, D4) | Rent compute that keeps long-running processes: Fly.io, Render or Railway. Not serverless functions, because runners hold shard leases |
+| Runners | Naive platform processes: door, engine, workflow runners, MCP and HTTP doors. Long-running, many at once (`HttpRunner`, D4) | Rent: Fly.io machines, one private address per runner, Effect cluster's ping health check (EE-343). Not serverless functions, because runners hold shard leases. Move to Kubernetes in our own cloud (GKE Autopilot or EKS, directly or through Northflank) when a customer needs its own cloud or region, or worker sandboxes need a pod per entity |
 | Box databases | one Postgres per box (section 1) | Rent: Neon |
 | Cluster database | the execution journal, shared | Rent: one Postgres (Neon or the compute host's) |
 | Blobs | documents and attachments, per box prefix | Rent: S3-compatible object storage (R2 or S3) |
@@ -130,4 +130,4 @@ sequenceDiagram
 ## Folded out of this view
 
 - A1 said a laptop was another deployment of the Naive platform, which contradicted the 07:33Z rule that boxes live only on the hosted platform. Torian chose to delete it (21:16Z). A1, A3, C2.3, C2.9, C3 and C4 no longer name a laptop deployment. A laptop runs clients (the CLI, a harness with the plugin).
-- The compute vendor for the runners is an open decision for Torian (Fly.io, Render or Railway), listed in [decisions pending](../outside-the-design/decisions-pending.md).
+- The compute vendor for the runners: Torian chose Fly.io to start, with a written trigger to move to Kubernetes in our own cloud (21:22Z, EE-343). Encore was weighed and not chosen.
