@@ -58,9 +58,9 @@ For the object in view, the server returns its kind, its state and the events th
 ## 4. How a person's act is signed and sent
 
 1. The person presses a button. The page builds the act: kind, node id, event, payload, and the timeline seq the page was showing for that node.
-2. The act is signed with the person's key (`effect/crypto` `Signature`, Ed25519, 03:30Z) held by the browser session, never by the server (confirmed by Torian 05:49Z).
+2. The act is signed with the person's passkey: the page asks for a WebAuthn assertion whose challenge is the SHA-256 digest of the act. The private key stays in the person's authenticator, never in the page or on the server (confirmed by Torian 05:49Z). Passkeys sign with ES256, so the door verifies ES256 WebAuthn assertions for acts from the web app; the CLI key on a person's device ([D7](../D7-what-ships-per-harness/README.md)) is another registered key of the same person (Torian, 2026-12-15 13:45Z, EE-338).
 3. The act goes to the HTTP API, which hands it to the business's door (the Business entity, D4).
-4. The door verifies the signature and the role, checks the event is allowed from the node's current state, and checks that nothing moved since the seq the act names. Then it appends to the timeline and answers with the new state and the next allowed events (D3's rule for every reply).
+4. The door verifies the signature against the person's registered keys (it checks the assertion's signature, that the challenge is the act's digest, and the origin), then the role, checks the event is allowed from the node's current state, and checks that nothing moved since the seq the act names. Then it appends to the timeline and answers with the new state and the next allowed events (D3's rule for every reply).
 5. If the state moved, the door refuses with the current state and allowed events; the page shows the new state and asks the person to look again. Nothing is retried on the person's behalf.
 
 ## 5. Live updates
@@ -118,5 +118,6 @@ End state: the values record is accepted on the timeline at seq 42, the decision
 The whole view: the app, routes, the button generator, signing in the browser, the SSE follow and resume, AG-UI wiring.
 
 ## Folded out of this view
+- 2026-12-15 review (EE-338): signing in the browser was raw Ed25519 with a passkey still open. A passkey signs a WebAuthn assertion, mostly with ES256, so the act's digest is the challenge and the door verifies ES256 assertions.
 - 2026-12-15 review: the "Points for Torian" list moved to [decisions pending](../outside-the-design/decisions-pending.md); point 2 (passkey) is open.
 - 2026-12-15 review: D6 part 6 (why object-first) moved here.

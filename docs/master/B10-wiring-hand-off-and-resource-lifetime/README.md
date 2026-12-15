@@ -28,9 +28,10 @@ Declared arrows run only between a parent and its child or between siblings. A c
    - A cycle check refuses accidental cycles. A real loop must use a loop pattern with an exit condition.
    - An ordering with no data behind it (approve before send) must be a typed control arrow carrying its reason.
 2. **Hand-off is per output, not per child.**
-   - The parent creates one durable deferred per wired output.
-   - The producing task completes that deferred the moment its output exists, even while the rest of its activity runs on.
-   - The waiting sibling starts then.
+   - The parent holds one handle per wired output.
+   - The producing task fills that handle the moment its output exists, and the rest of its activity runs on.
+   - The waiting sibling starts then. It only ever sees a value the run keeps: one already recorded in the run's journal, or one a pure step computes again to the same value on replay.
+   - A wait that crosses the run (a person's act, another run, an outside event, a deadline) is a durable wait. A hand-off inside one run is not, because completing a durable wait the run itself is waiting on restarts the run. (Torian, 2026-12-15 13:45Z, EE-338)
    - Siblings never reference each other, only the parent's handles. That is "send it up to the parent the moment it's done".
 3. **The allowed vocabulary is the Workflow Patterns catalog** (van der Aalst et al.). A parent may wire only these shapes: sequence; parallel split and synchronization; exclusive choice and simple merge; multi-choice; first of n (discriminator); deferred choice (person or timeout); milestone; cancellation (with compensation); multiple instances; structured loop. How each is written in Effect is in [D1](../D1-the-levels-in-effect/README.md).
 
@@ -54,8 +55,8 @@ Rules: a child's lifetime ends before its parent's; a child only narrows what it
 
 `models/wiring/Wiring.tla`. A producer's output comes from a model step, so a rerun may produce a different value. A sibling waits on it, and the run may crash once.
 - Invariant `SawWhatWasKept`: the sibling acted on exactly the value the run keeps.
-- `durable.cfg` (record, then wake): no error, 14 distinct states.
-- `memory.cfg` (an in-memory deferred wakes first and records later): violated.
+- `durable.cfg` (the value is recorded, then the sibling wakes): no error, 14 distinct states.
+- `memory.cfg` (the sibling wakes on a value that is not recorded yet): violated.
 
 **Bug path:**
 1. The producer makes v2.
@@ -64,7 +65,7 @@ Rules: a child's lifetime ends before its parent's; a child only narrows what it
 4. On replay the producer makes v1, and v1 is recorded.
 5. The sibling has acted on a value the run no longer has.
 
-**Rule:** a hand-off between siblings is always a durable deferred, recorded before the waiter wakes. A plain in-memory deferred never crosses between siblings inside a durable run.
+**Rule:** a sibling wakes only on a value the run keeps: recorded before the wake, or recomputed to the same value by a pure step. Inside one run the handle itself need not be durable. (Torian, 2026-12-15 13:45Z, EE-338)
 
 ## Model check: resource lifetime
 
@@ -77,7 +78,7 @@ sequenceDiagram
   participant P as Process run (level 3, parent)
   participant A as Task in activity A (producer)
   participant B as Activity B (waiting sibling)
-  P->>P: create durable deferred for output o (wiring)
+  P->>P: create a handle for output o (wiring)
   P->>A: start
   P->>B: start; B awaits o
   A->>P: complete o: value recorded on the timeline
@@ -90,6 +91,7 @@ sequenceDiagram
 ```
 
 ## Folded out of this view
+- 2026-12-15 review (EE-338): the hand-off rule said "always a durable deferred", and the parent made one durable deferred per output. Measured on Effect 4.2.1, completing a durable wait the run is waiting on interrupts and replays the run. The rule now says what the model checks: the sibling sees only a recorded or recomputable value. Durable waits are for waits that cross the run.
 - The Effect column of the Workflow Patterns table (`Effect.all`, `raceAll`, `DurableDeferred.raceAll`, `DurableClock.sleep`, `Workflow.withCompensation`, `Activity.retry`, `Effect.forEach`), the process body code sketch, and the names Effect `Graph`, `topo`, `isAcyclic` and `DurableDeferred.into` move to [D1](../D1-the-levels-in-effect/README.md). This view keeps the patterns and rules only, independent of the Effect platform. (confirmed by Torian 04:18Z) D1 does not yet hold the patterns table or the code sketch; they must be added there in D1's fold.
 - Added "Where a crossing goes" (lowest common ancestor tunneling, decided 12-14 02:02Z), which [B1](../B1-levels-0-to-6/README.md) links to here.
 - Added "Resource lifetime": the scope rules of section 24 (agreed 03:10Z), stated without Effect's `Scope` and `Workflow.scope`, which stay in [D1](../D1-the-levels-in-effect/README.md); the scope model check summary is repeated here as this view's evidence.

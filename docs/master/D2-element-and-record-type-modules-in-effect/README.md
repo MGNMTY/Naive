@@ -82,21 +82,21 @@ Re-derivation on write is `effect/reactivity` within one process, and a timeline
 
 ## Importing a record (moved from B8, 04:18Z)
 
-The import is an Effect. When the record is missing it fails with a tagged error:
+The import is an Effect, and its key is typed by the element's declared `inputs`: a program can import only a record its declaration lists, and a check fails a declared input the program never reads (Torian, 2026-12-15 13:45Z, EE-338). When the record is missing it fails with a tagged error:
 
 ```ts
 const budget = yield* importRecord("finance/budget")
 class RecordMissing extends Schema.TaggedError<RecordMissing>()("RecordMissing", {
   type: Schema.String,        // finance/budget
   owner: Schema.String,       // the owning element and its role
-  ready: Schema.Boolean,      // owner's requirements met?
-  missing: Schema.Array(Ref), // what blocks it
+  missing: Schema.Array(Ref), // what blocks the owner; empty means the owner is ready
 }) {}
 ```
 
 When a harness's model meets this failure, it is returned as typed data on the tool result ([D3](../D3-models-and-ai/README.md)).
 
 ## Folded out of this view
+- 2026-12-15 review (EE-338): `importRecord` is typed by the declared `inputs`, so the declaration is the one owner of what an element reads. `RecordMissing.ready` is removed: it repeated `missing` being empty.
 - 2026-12-15 review: part 2 "The element module" (one module per element, `element({... children })`, path `functions/finance/9.2/9.2.1.ts`) replaced by the element declaration as main has it (EE-336, EE-337): data, one file per process, `parent` edges, slots with holes and proposals. The 1.2 `element({...})` sketch with `children`, `owns` and `wiring` removed for the same reason.
 - 2026-12-15 review: part 6 "What this binding changes in the code" (counts measured at c45ceaf) moved to [assessments](../outside-the-design/assessments.md), because a view holds no measurements. Parts renumbered 1 to 3.
 - Added the "Binds" line and the 06:32Z rule (no runtime agent-written modules).
