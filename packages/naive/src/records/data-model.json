@@ -7840,6 +7840,14 @@
       "reason": "One decision of the schema's log. Readers compose the log from these files and from docs/decisions/log.json, so two pull requests that each add a decision write different files. An entry is not a record of its own"
     },
     {
+      "path": "docs/master/builds/*.json",
+      "reason": "A build record of this repository (EE-339, D11), one per pull request that changes code. scripts/preflight.ts decodes it with its Effect Schema; it is a file of Naive's own repository, not a venture's record"
+    },
+    {
+      "path": "docs/master/five-step/*.json",
+      "reason": "A five-step entry of this repository (EE-339, D11). scripts/preflight.ts decodes it with its Effect Schema; it is a file of Naive's own repository, not a venture's record"
+    },
+    {
       "path": "docs/decisions/log.json",
       "reason": "The envelope of the schema's decision log (log, prefix). Readers compose it with the decision files. Not a record itself"
     },
