@@ -391,7 +391,7 @@
     {
       "paths": "package.json",
       "verdict": "keep",
-      "why": "The package's files list ships scripts/run-program.ts, because the loop starts a due program through it in its own process (B15 section 9). Without it an installed package has no dist/scripts/run-program.mjs and naive loop in auto mode cannot start a program."
+      "why": "Kept, with one line to add in the build for B15 section 9: that build makes the loop start a due program through scripts/run-program.ts in its own process, so it adds that script to the package's files list. Today the list does not name it and nothing on main needs it."
     }
   ]
 }
