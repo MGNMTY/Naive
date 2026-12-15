@@ -15,6 +15,5 @@ export const e9_10_3: Element = {
   trigger: hole("not derived yet"),
   conditions: hole("not derived yet"),
   purpose: proposed("to offset or limit potential exposure to loss", DEFINITION_CUE, 1, ["grounded"]),
-  needs: hole("not derived yet"),
   arrows: proposed([{"to":"13.8.10","kind":"input"},{"to":"11.1.2","kind":"input"},{"to":"11.4.5","kind":"input"},{"to":"9.3.4","kind":"input"}], PAIRWISE_ARROWS, 0.95),
 };

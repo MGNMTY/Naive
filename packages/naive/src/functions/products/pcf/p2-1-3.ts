@@ -15,7 +15,6 @@ export const e2_1_3: Element = {
   trigger: hole("not derived yet"),
   conditions: hole("not derived yet"),
   purpose: proposed("to protect and safeguard intellectual assets", DEFINITION_CUE, 1, ["grounded"]),
-  needs: hole("not derived yet"),
   arrows: hole("not derived yet"),
 };
 
@@ -31,7 +30,6 @@ export const e2_1_3_1: Element = {
   trigger: hole("not derived yet"),
   conditions: hole("not derived yet"),
   purpose: hole("not derived yet"),
-  needs: hole("not derived yet"),
   arrows: hole("not derived yet"),
 };
 
@@ -47,7 +45,6 @@ export const e2_1_3_2: Element = {
   trigger: hole("not derived yet"),
   conditions: hole("not derived yet"),
   purpose: hole("not derived yet"),
-  needs: hole("not derived yet"),
   arrows: hole("not derived yet"),
 };
 
@@ -56,14 +53,13 @@ export const e2_1_3_3: Element = {
   apqc: { pcf_id: 16827, name: "Determine patent and copyright needs", definition: "Determining the business need for patents and copyrights. The patents and copyrights are managed by Manage copyrights and patents [11062]." },
   verb: { generic: proposed("decide", JEV_GENERIC_VERB, 0.99, ["stable"]), content: proposed("determine", NAME_PARSE, null, ["grounded"]) },
   outputs: hole("not derived yet"),
-  output_types: proposed(["decision"], VERB_CLASS, null),
+  output_types: proposed(["stored"], VERB_CLASS, null),
   inputs: hole("not derived yet"),
   controls: hole("not derived yet"),
   mechanism: hole("not derived yet"),
   trigger: hole("not derived yet"),
   conditions: hole("not derived yet"),
   purpose: hole("not derived yet"),
-  needs: hole("not derived yet"),
   arrows: hole("not derived yet"),
 };
 
@@ -79,7 +75,6 @@ export const e2_1_3_4: Element = {
   trigger: hole("not derived yet"),
   conditions: hole("not derived yet"),
   purpose: hole("not derived yet"),
-  needs: hole("not derived yet"),
   arrows: hole("not derived yet"),
 };
 
@@ -95,7 +90,6 @@ export const e2_1_3_5: Element = {
   trigger: hole("not derived yet"),
   conditions: hole("not derived yet"),
   purpose: hole("not derived yet"),
-  needs: hole("not derived yet"),
   arrows: hole("not derived yet"),
 };
 
@@ -111,7 +105,6 @@ export const e2_1_3_5_1: Element = {
   trigger: hole("not derived yet"),
   conditions: hole("not derived yet"),
   purpose: hole("not derived yet"),
-  needs: hole("not derived yet"),
   arrows: hole("not derived yet"),
 };
 
@@ -127,7 +120,6 @@ export const e2_1_3_5_2: Element = {
   trigger: hole("not derived yet"),
   conditions: hole("not derived yet"),
   purpose: hole("not derived yet"),
-  needs: hole("not derived yet"),
   arrows: hole("not derived yet"),
 };
 
@@ -143,6 +135,5 @@ export const e2_1_3_5_3: Element = {
   trigger: hole("not derived yet"),
   conditions: hole("not derived yet"),
   purpose: hole("not derived yet"),
-  needs: hole("not derived yet"),
   arrows: hole("not derived yet"),
 };

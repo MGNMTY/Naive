@@ -9,11 +9,23 @@
 import { Effect } from "effect";
 import { MemoryFs, NodeFs } from "../../../core/effect/fs.ts";
 import { ruledStep, type StepContext } from "../../../engine/workflow-module.ts";
-import { atLeast, currencies, moreThanOneCurrency, assetsRecorded } from "../workflow-rules.ts";
-import processTaxes, { monitorTaxCompliance } from "./9-9-2-process-taxes.ts";
-import { assetHeldByAnother, assetInUseWithUsefulLife } from "./9-3-3-perform-fixed-asset-accounting.ts";
-import { hasABoard, outsideHoldersOrAFiling } from "./9-3-4-perform-financial-reporting.ts";
-import { beachheadOrRecurringSpend, beachheadOrSomethingToPlan, beachheadOrSomethingToSummarize, hasAnAccount, ownershipIsShared } from "./intake.ts";
+import {
+  assetHeldByAnother,
+  assetInUseWithUsefulLife,
+  assetsRecorded,
+  atLeast,
+  beachheadOrRecurringSpend,
+  beachheadOrSomethingToPlan,
+  beachheadOrSomethingToSummarize,
+  currencies,
+  hasABoard,
+  hasAnAccount,
+  monitorTaxCompliance,
+  moreThanOneCurrency,
+  outsideHoldersOrAFiling,
+  ownershipIsShared,
+} from "../../../engine/element-code/finance.ts";
+import processTaxes from "./9-9-2-process-taxes.ts";
 
 let failed = 0;
 const expect = (name: string, ok: boolean, detail: unknown = ""): void => { console.log(`${ok ? "pass" : "FAIL"}  ${name}${ok ? "" : `  ${JSON.stringify(detail).slice(0, 900)}`}`); if (!ok) failed++; };

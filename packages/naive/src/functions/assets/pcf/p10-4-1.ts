@@ -15,7 +15,6 @@ export const e10_4_1: Element = {
   trigger: hole("not derived yet"),
   conditions: hole("not derived yet"),
   purpose: hole("not derived yet"),
-  needs: hole("not derived yet"),
   arrows: proposed([{"to":"10.4.3","kind":"control"},{"to":"10.4.2","kind":"control"},{"to":"10.4.4","kind":"control"},{"to":"10.4.5","kind":"control"},{"to":"10.4.6","kind":"control"}], PAIRWISE_ARROWS, 0.96),
 };
 
@@ -31,7 +30,6 @@ export const e10_4_1_1: Element = {
   trigger: hole("not derived yet"),
   conditions: hole("not derived yet"),
   purpose: hole("not derived yet"),
-  needs: hole("not derived yet"),
   arrows: hole("not derived yet"),
 };
 
@@ -47,6 +45,5 @@ export const e10_4_1_2: Element = {
   trigger: hole("not derived yet"),
   conditions: hole("not derived yet"),
   purpose: hole("not derived yet"),
-  needs: hole("not derived yet"),
   arrows: hole("not derived yet"),
 };

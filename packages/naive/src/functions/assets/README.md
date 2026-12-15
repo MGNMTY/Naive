@@ -14,8 +14,7 @@ Every workflow listed below has a TypeScript module beside its JSON, `workflows/
 generated from (`node scripts/workflow-json.ts`, [`../../engine/workflow-module.ts`](../../engine/workflow-module.ts)).
 
 One of the function's 29 steps to consider carries a test in code, so the runner settles it by rule instead of leaving the
-sentence to a person. The rule is in [`workflow-rules.ts`](workflow-rules.ts), which sits beside the workflows and not
-among them because `node scripts/workflow-json.ts` reads every `.ts` file under `workflows/` as a workflow module. It asks
+sentence to a person. The rule is in [`engine/element-code/assets.ts`](../../engine/element-code/assets.ts), with every hand-written code step of the function, kept for the element programs. It asks
 whether anything on record needs servicing: an asset in the register beyond a computer or a phone, an asset still under
 warranty today, or a live lease that names the cover it requires. A step whose test does not hold is settled as not
 needed, by rule, with why. The other 28 state a `when` that nothing in the records answers, so they stay a sentence a

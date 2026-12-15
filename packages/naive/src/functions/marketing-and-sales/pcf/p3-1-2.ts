@@ -15,7 +15,6 @@ export const e3_1_2: Element = {
   trigger: hole("not derived yet"),
   conditions: hole("not derived yet"),
   purpose: proposed("to capitalize by finding a fit between identified opportunities and the composite of organizational capabilities and business strategy", DEFINITION_CUE, 0.97, ["grounded"]),
-  needs: hole("not derived yet"),
   arrows: proposed([{"to":"1.3.3","kind":"input"},{"to":"1.2.7","kind":"input"},{"to":"1.2.2","kind":"input"},{"to":"13.8.10","kind":"input"},{"to":"1.3.1","kind":"input"},{"to":"1.2.3","kind":"input"}], PAIRWISE_ARROWS, 0.95),
 };
 
@@ -31,7 +30,6 @@ export const e3_1_2_1: Element = {
   trigger: hole("not derived yet"),
   conditions: hole("not derived yet"),
   purpose: hole("not derived yet"),
-  needs: hole("not derived yet"),
   arrows: hole("not derived yet"),
 };
 
@@ -40,14 +38,13 @@ export const e3_1_2_2: Element = {
   apqc: { pcf_id: 10117, name: "Determine target segments", definition: "Identifying the targeted segment of customers. Deduce those particular customer segments that are to be targeted from among the market segments." },
   verb: { generic: hole("not derived yet"), content: proposed("determine", NAME_PARSE, null, ["grounded"]) },
   outputs: hole("not derived yet"),
-  output_types: proposed(["decision"], VERB_CLASS, null),
-  inputs: proposed(["among the market segments"], DEFINITION_CUE, 0.73, ["grounded"]),
+  output_types: proposed(["stored"], VERB_CLASS, null),
+  inputs: proposed([{"record_type":"among the market segments","place":"inside"}], DEFINITION_CUE, 0.73, ["grounded"]),
   controls: hole("not derived yet"),
   mechanism: hole("not derived yet"),
   trigger: hole("not derived yet"),
   conditions: hole("not derived yet"),
   purpose: hole("not derived yet"),
-  needs: hole("not derived yet"),
   arrows: hole("not derived yet"),
 };
 
@@ -63,7 +60,6 @@ export const e3_1_2_2_1: Element = {
   trigger: hole("not derived yet"),
   conditions: hole("not derived yet"),
   purpose: hole("not derived yet"),
-  needs: hole("not derived yet"),
   arrows: hole("not derived yet"),
 };
 
@@ -72,14 +68,13 @@ export const e3_1_2_3: Element = {
   apqc: { pcf_id: 10118, name: "Prioritize opportunities consistent with capabilities and overall business strategy", definition: "Creating an index of market opportunities and arranging them in order of preference. Prioritize based on the opportunities' adherence to the overall business strategy. Correlate with the competencies and capacities that the organization, as a whole, processes." },
   verb: { generic: proposed("decide", JEV_GENERIC_VERB, 0.99, ["stable"]), content: proposed("prioritize", NAME_PARSE, null, ["grounded"]) },
   outputs: hole("not derived yet"),
-  output_types: proposed(["decision"], VERB_CLASS, null),
+  output_types: proposed(["stored"], VERB_CLASS, null),
   inputs: hole("not derived yet"),
   controls: proposed([{"ref":"capabilities","source":"APQC definition"},{"ref":"the opportunities ' adherence to the overall business strategy","source":"APQC definition"}], DEFINITION_CUE, 0.73),
   mechanism: hole("not derived yet"),
   trigger: hole("not derived yet"),
   conditions: hole("not derived yet"),
   purpose: hole("not derived yet"),
-  needs: hole("not derived yet"),
   arrows: hole("not derived yet"),
 };
 
@@ -95,7 +90,6 @@ export const e3_1_2_4: Element = {
   trigger: hole("not derived yet"),
   conditions: hole("not derived yet"),
   purpose: hole("not derived yet"),
-  needs: hole("not derived yet"),
   arrows: hole("not derived yet"),
 };
 
@@ -111,7 +105,6 @@ export const e3_1_2_4_1: Element = {
   trigger: hole("not derived yet"),
   conditions: hole("not derived yet"),
   purpose: proposed("consumer testing can be used to modify", DEFINITION_CUE, 0.82, ["grounded"]),
-  needs: hole("not derived yet"),
   arrows: hole("not derived yet"),
 };
 
@@ -127,6 +120,5 @@ export const e3_1_2_4_2: Element = {
   trigger: hole("not derived yet"),
   conditions: hole("not derived yet"),
   purpose: hole("not derived yet"),
-  needs: hole("not derived yet"),
   arrows: hole("not derived yet"),
 };

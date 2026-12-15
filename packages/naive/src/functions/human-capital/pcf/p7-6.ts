@@ -15,6 +15,5 @@ export const e7_6: Element = {
   trigger: hole("not derived yet"),
   conditions: hole("not derived yet"),
   purpose: proposed("manage assignments", DEFINITION_CUE, 0.7, ["grounded"]),
-  needs: hole("not derived yet"),
   arrows: hole("not derived yet"),
 };

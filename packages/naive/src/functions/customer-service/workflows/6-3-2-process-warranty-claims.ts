@@ -8,17 +8,8 @@
 // body writes no record: a write goes through the router like any other step's, and no router entry is open to a
 // body.
 
-import { Effect } from "effect";
-import { spendOf } from "../workflow-rules.ts";
-import { code, consider, generate, judge, person, workflow, type StepContext } from "../../../engine/workflow-module.ts";
-
-/** Whether the business records its spending, which is whether the spend register holds a line. */
-export const recordsItsSpending = Effect.fn("recordsItsSpending")(function* (ctx: StepContext) {
-  const spend = yield* spendOf(ctx.dir);
-  return spend.length
-    ? { holds: true, why: `the spend register holds ${spend.length} line${spend.length === 1 ? "" : "s"}, so the venture records its spending` }
-    : { holds: false, why: "the spend register holds no line, so the venture does not record its spending and there is nothing to reconcile against" };
-});
+import { code, consider, generate, judge, person, workflow } from "../../../engine/workflow-module.ts";
+import { recordsItsSpending } from "../../../engine/element-code/customer-service.ts";
 
 export default workflow({
   id: "6-3-2-process-warranty-claims",

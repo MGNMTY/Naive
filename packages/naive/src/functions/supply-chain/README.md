@@ -14,8 +14,7 @@ Every workflow listed below has a TypeScript module beside its JSON, `workflows/
 generated from (`node scripts/workflow-json.ts`, [`../../engine/workflow-module.ts`](../../engine/workflow-module.ts)).
 
 Six of the function's 36 steps to consider carry a test in code, so the runner settles them by rule instead of leaving the
-sentence to a person. The rules are in [`workflow-rules.ts`](workflow-rules.ts), which sits beside the workflows and not
-among them because `node scripts/workflow-json.ts` reads every `.ts` file under `workflows/` as a workflow module. There
+sentence to a person. The rules are in [`engine/element-code/supply-chain.ts`](../../engine/element-code/supply-chain.ts), with every hand-written code step of the function, kept for the element programs. There
 are three: whether a third party stores, ships or reorders the venture's goods, which is a supplier whose kind is
 warehouse or logistics, the two kinds [`../../records/supplier.schema.json`](../../records/supplier.schema.json) calls a
 third-party logistics provider; whether the venture holds equipment a build depends on, which is production or lab

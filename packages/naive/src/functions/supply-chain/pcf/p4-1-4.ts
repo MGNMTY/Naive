@@ -15,7 +15,6 @@ export const e4_1_4: Element = {
   trigger: hole("not derived yet"),
   conditions: hole("not derived yet"),
   purpose: hole("not derived yet"),
-  needs: hole("not derived yet"),
   arrows: hole("not derived yet"),
 };
 
@@ -25,13 +24,12 @@ export const e4_1_4_1: Element = {
   verb: { generic: proposed("create", JEV_GENERIC_VERB, 0.99, ["stable"]), content: proposed("model", NAME_PARSE, null, ["grounded"]) },
   outputs: hole("not derived yet"),
   output_types: proposed(["computed"], VERB_CLASS, null),
-  inputs: proposed(["resources"], DEFINITION_CUE, 0.73, ["grounded"]),
+  inputs: proposed([{"record_type":"resources","place":"inside"}], DEFINITION_CUE, 0.73, ["grounded"]),
   controls: hole("not derived yet"),
   mechanism: hole("not derived yet"),
   trigger: hole("not derived yet"),
   conditions: hole("not derived yet"),
   purpose: proposed("enable simulation", DEFINITION_CUE, 0.99, ["grounded"]),
-  needs: hole("not derived yet"),
   arrows: hole("not derived yet"),
 };
 
@@ -41,13 +39,12 @@ export const e4_1_4_2: Element = {
   verb: { generic: proposed("create", JEV_GENERIC_VERB, 0.78, ["stable"]), content: proposed("create", NAME_PARSE, null, ["grounded"]) },
   outputs: hole("not derived yet"),
   output_types: proposed(["stored"], VERB_CLASS, null),
-  inputs: proposed(["inputs from sales planning"], DEFINITION_CUE, 1, ["grounded"]),
+  inputs: proposed([{"record_type":"inputs from sales planning","place":"inside"}], DEFINITION_CUE, 1, ["grounded"]),
   controls: hole("not derived yet"),
   mechanism: hole("not derived yet"),
   trigger: hole("not derived yet"),
   conditions: hole("not derived yet"),
   purpose: hole("not derived yet"),
-  needs: hole("not derived yet"),
   arrows: hole("not derived yet"),
 };
 
@@ -63,6 +60,5 @@ export const e4_1_4_3: Element = {
   trigger: hole("not derived yet"),
   conditions: hole("not derived yet"),
   purpose: hole("not derived yet"),
-  needs: hole("not derived yet"),
   arrows: hole("not derived yet"),
 };

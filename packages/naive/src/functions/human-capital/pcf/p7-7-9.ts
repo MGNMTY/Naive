@@ -9,12 +9,11 @@ export const e7_7_9: Element = {
   verb: { generic: proposed("manage", JEV_GENERIC_VERB, 0.83, ["stable"]), content: proposed("manage", NAME_PARSE, null, ["grounded"]) },
   outputs: hole("not derived yet"),
   output_types: proposed(["stored"], VERB_CLASS, null),
-  inputs: proposed(["employees"], DEFINITION_CUE, 0.77, ["grounded"]),
+  inputs: proposed([{"record_type":"employees","place":"inside"}], DEFINITION_CUE, 0.77, ["grounded"]),
   controls: hole("not derived yet"),
   mechanism: hole("not derived yet"),
   trigger: hole("not derived yet"),
   conditions: hole("not derived yet"),
   purpose: hole("not derived yet"),
-  needs: hole("not derived yet"),
   arrows: proposed([{"to":"13.8.6","kind":"input"},{"to":"7.7.8","kind":"input"},{"to":"13.1.5","kind":"input"},{"to":"13.8.5","kind":"input"},{"to":"13.8.10","kind":"input"},{"to":"2.2.2","kind":"input"},{"to":"2.2.3","kind":"input"},{"to":"7.7.7","kind":"input"},{"to":"13.4.1","kind":"input"},{"to":"1.3.1","kind":"input"},{"to":"7.1.1","kind":"input"},{"to":"7.1.2","kind":"input"},{"to":"7.1.3","kind":"input"},{"to":"7.7.1","kind":"input"},{"to":"13.4.2","kind":"input"}], PAIRWISE_ARROWS, 0.97),
 };

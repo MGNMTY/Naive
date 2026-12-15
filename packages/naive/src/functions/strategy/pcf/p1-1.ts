@@ -15,6 +15,5 @@ export const e1_1: Element = {
   trigger: hole("not derived yet"),
   conditions: hole("not derived yet"),
   purpose: proposed("to identify a fit that can be used to advance a conceptual structure of the organization 's business activity", DEFINITION_CUE, 0.92),
-  needs: hole("not derived yet"),
   arrows: hole("not derived yet"),
 };

@@ -15,7 +15,6 @@ export const e4_2_4: Element = {
   trigger: hole("not derived yet"),
   conditions: hole("not derived yet"),
   purpose: hole("not derived yet"),
-  needs: hole("not derived yet"),
   arrows: proposed([{"to":"4.4.2","kind":"input"},{"to":"9.6.1","kind":"input"},{"to":"9.3.2","kind":"input"},{"to":"13.7.3","kind":"input"},{"to":"9.1.3","kind":"input"},{"to":"9.1.4","kind":"input"},{"to":"9.1.5","kind":"input"},{"to":"9.11.7","kind":"input"},{"to":"9.3.4","kind":"input"},{"to":"9.7.2","kind":"input"},{"to":"4.4.3","kind":"input"}], PAIRWISE_ARROWS, 0.95),
 };
 
@@ -31,7 +30,6 @@ export const e4_2_4_1: Element = {
   trigger: hole("not derived yet"),
   conditions: hole("not derived yet"),
   purpose: hole("not derived yet"),
-  needs: hole("not derived yet"),
   arrows: hole("not derived yet"),
 };
 
@@ -40,14 +38,13 @@ export const e4_2_4_2: Element = {
   apqc: { pcf_id: 10293, name: "Approve requisitions", definition: "Approving requisitions for materials and services. Examine distributor-specific requests, and validate them individually." },
   verb: { generic: proposed("decide", JEV_GENERIC_VERB, 0.99, ["stable"]), content: proposed("approve", NAME_PARSE, null, ["grounded"]) },
   outputs: hole("not derived yet"),
-  output_types: proposed(["decision"], VERB_CLASS, null),
+  output_types: proposed(["stored"], VERB_CLASS, null),
   inputs: hole("not derived yet"),
   controls: hole("not derived yet"),
   mechanism: hole("not derived yet"),
   trigger: hole("not derived yet"),
   conditions: hole("not derived yet"),
   purpose: hole("not derived yet"),
-  needs: hole("not derived yet"),
   arrows: hole("not derived yet"),
 };
 
@@ -63,7 +60,6 @@ export const e4_2_4_3: Element = {
   trigger: hole("not derived yet"),
   conditions: hole("not derived yet"),
   purpose: hole("not derived yet"),
-  needs: hole("not derived yet"),
   arrows: hole("not derived yet"),
 };
 
@@ -79,7 +75,6 @@ export const e4_2_4_4: Element = {
   trigger: hole("not derived yet"),
   conditions: hole("not derived yet"),
   purpose: proposed("initiate the purchasing process", DEFINITION_CUE, 0.91, ["grounded"]),
-  needs: hole("not derived yet"),
   arrows: hole("not derived yet"),
 };
 
@@ -89,13 +84,12 @@ export const e4_2_4_5: Element = {
   verb: { generic: proposed("manage", JEV_GENERIC_VERB, 0.67), content: proposed("expedite", NAME_PARSE, null, ["grounded"]) },
   outputs: hole("not derived yet"),
   output_types: proposed(["stored"], VERB_CLASS, null),
-  inputs: proposed(["inquiries"], DEFINITION_CUE, 0.73, ["grounded"]),
+  inputs: proposed([{"record_type":"inquiries","place":"inside"}], DEFINITION_CUE, 0.73, ["grounded"]),
   controls: hole("not derived yet"),
   mechanism: hole("not derived yet"),
   trigger: hole("not derived yet"),
   conditions: hole("not derived yet"),
   purpose: proposed("fulfill the internal needs ( for raw materials ) depicted through inquiries", DEFINITION_CUE, 0.97),
-  needs: hole("not derived yet"),
   arrows: hole("not derived yet"),
 };
 
@@ -105,13 +99,12 @@ export const e4_2_4_6: Element = {
   verb: { generic: proposed("combine", JEV_GENERIC_VERB, 0.78, ["stable"]), content: proposed("reconcile", NAME_PARSE, null, ["grounded"]) },
   outputs: hole("not derived yet"),
   output_types: proposed(["computed"], VERB_CLASS, null),
-  inputs: proposed(["purchase order details"], DEFINITION_CUE, 0.89, ["grounded"]),
+  inputs: proposed([{"record_type":"purchase order details","place":"inside"}], DEFINITION_CUE, 0.89, ["grounded"]),
   controls: hole("not derived yet"),
   mechanism: hole("not derived yet"),
   trigger: hole("not derived yet"),
   conditions: hole("not derived yet"),
   purpose: hole("not derived yet"),
-  needs: hole("not derived yet"),
   arrows: hole("not derived yet"),
 };
 
@@ -127,6 +120,5 @@ export const e4_2_4_7: Element = {
   trigger: hole("not derived yet"),
   conditions: hole("not derived yet"),
   purpose: hole("not derived yet"),
-  needs: hole("not derived yet"),
   arrows: hole("not derived yet"),
 };

@@ -15,7 +15,6 @@ export const e2_3_2: Element = {
   trigger: hole("not derived yet"),
   conditions: hole("not derived yet"),
   purpose: proposed("this in- depth analysis will help the organization finalize product / service characteristics", DEFINITION_CUE, 0.93),
-  needs: hole("not derived yet"),
   arrows: proposed([{"to":"2.2.3","kind":"input"},{"to":"2.3.1","kind":"input"},{"to":"3.3.8","kind":"input"},{"to":"3.2.3","kind":"input"},{"to":"3.3.6","kind":"input"},{"to":"4.1.1","kind":"input"},{"to":"5.1.2","kind":"input"},{"to":"5.3.1","kind":"input"},{"to":"13.8.6","kind":"input"},{"to":"13.8.10","kind":"input"},{"to":"1.3.7","kind":"input"},{"to":"2.1.1","kind":"input"},{"to":"3.2.6","kind":"input"},{"to":"8.5.1","kind":"input"},{"to":"13.4.1","kind":"input"}], PAIRWISE_ARROWS, 0.97),
 };
 
@@ -31,7 +30,6 @@ export const e2_3_2_1: Element = {
   trigger: hole("not derived yet"),
   conditions: hole("not derived yet"),
   purpose: hole("not derived yet"),
-  needs: hole("not derived yet"),
   arrows: hole("not derived yet"),
 };
 
@@ -47,7 +45,6 @@ export const e2_3_2_2: Element = {
   trigger: hole("not derived yet"),
   conditions: hole("not derived yet"),
   purpose: proposed("to determine the fit between the newly developed products / services and the customers", DEFINITION_CUE, 1),
-  needs: hole("not derived yet"),
   arrows: hole("not derived yet"),
 };
 
@@ -63,7 +60,6 @@ export const e2_3_2_3: Element = {
   trigger: hole("not derived yet"),
   conditions: hole("not derived yet"),
   purpose: proposed("to justify the resources assigned to the product / service project against the anticipated benefits", DEFINITION_CUE, 0.99),
-  needs: hole("not derived yet"),
   arrows: hole("not derived yet"),
 };
 
@@ -79,6 +75,5 @@ export const e2_3_2_4: Element = {
   trigger: hole("not derived yet"),
   conditions: hole("not derived yet"),
   purpose: proposed("to revalidate the organization 's capacity for progressing with new product / service projects", DEFINITION_CUE, 1),
-  needs: hole("not derived yet"),
   arrows: hole("not derived yet"),
 };

@@ -6,19 +6,8 @@
 // update is a step to consider with a test. The other two `when`s each turn on what the founder means to do, which
 // no record holds, so they stay sentences.
 
-import { Effect } from "effect";
-import { consider, generate, person, workflow, type StepContext } from "../../../engine/workflow-module.ts";
-import { atOrAfter, phaseOf } from "../../../engine/workflow-facts.ts";
-import { holdersBesidesFounders } from "../holders.ts";
-
-/** The venture owes somebody an update: it is at Scale or later, or somebody besides its founders holds it. */
-export const owesAnUpdate = Effect.fn("owesAnUpdate")(function* (ctx: StepContext) {
-  const phase = yield* phaseOf(ctx.dir);
-  if (atOrAfter(phase, "scale")) return { holds: true, why: `the business is in ${phase}, which is Scale or later` };
-  const held = yield* holdersBesidesFounders(ctx.dir);
-  if (held.length) return { holds: true, why: `${held.length} hold${held.length === 1 ? "s" : ""} the venture besides its founders: ${held.join("; ")}` };
-  return { holds: false, why: `the business is in ${phase ?? "no phase"}, before Scale, and nobody holds equity, a SAFE or a note besides its founders` };
-});
+import { consider, generate, person, workflow } from "../../../engine/workflow-module.ts";
+import { owesAnUpdate } from "../../../engine/element-code/external-relationships.ts";
 
 export default workflow({
   id: "intake",

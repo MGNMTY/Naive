@@ -15,7 +15,6 @@ export const e8_2_3: Element = {
   trigger: hole("not derived yet"),
   conditions: hole("not derived yet"),
   purpose: proposed("to guide IT architecture", DEFINITION_CUE, 0.92, ["grounded"]),
-  needs: hole("not derived yet"),
   arrows: proposed([{"to":"8.5.5","kind":"control"},{"to":"8.2.5","kind":"control"},{"to":"8.6.5","kind":"control"},{"to":"8.7.7","kind":"control"},{"to":"10.2.4","kind":"control"},{"to":"10.3.3","kind":"control"},{"to":"8.3.8","kind":"control"},{"to":"5.4.2","kind":"control"},{"to":"8.6.2","kind":"control"},{"to":"10.3.2","kind":"control"},{"to":"12.4.4","kind":"control"},{"to":"13.6.4","kind":"control"}], PAIRWISE_ARROWS, 0.95),
 };
 
@@ -31,7 +30,6 @@ export const e8_2_3_1: Element = {
   trigger: hole("not derived yet"),
   conditions: hole("not derived yet"),
   purpose: hole("not derived yet"),
-  needs: hole("not derived yet"),
   arrows: hole("not derived yet"),
 };
 
@@ -47,7 +45,6 @@ export const e8_2_3_2: Element = {
   trigger: hole("not derived yet"),
   conditions: hole("not derived yet"),
   purpose: hole("not derived yet"),
-  needs: hole("not derived yet"),
   arrows: hole("not derived yet"),
 };
 
@@ -63,7 +60,6 @@ export const e8_2_3_3: Element = {
   trigger: hole("not derived yet"),
   conditions: hole("not derived yet"),
   purpose: hole("not derived yet"),
-  needs: hole("not derived yet"),
   arrows: hole("not derived yet"),
 };
 
@@ -73,12 +69,11 @@ export const e8_2_3_4: Element = {
   verb: { generic: proposed("decide", JEV_GENERIC_VERB, 0.88, ["stable"]), content: proposed("provide", NAME_PARSE, null, ["grounded"]) },
   outputs: hole("not derived yet"),
   output_types: proposed(["stored"], VERB_CLASS, null),
-  inputs: proposed(["IT projects","research outcomes"], DEFINITION_CUE, 0.86, ["grounded"]),
+  inputs: proposed([{"record_type":"IT projects","place":"inside"},{"record_type":"research outcomes","place":"inside"}], DEFINITION_CUE, 0.86, ["grounded"]),
   controls: hole("not derived yet"),
   mechanism: hole("not derived yet"),
   trigger: hole("not derived yet"),
   conditions: hole("not derived yet"),
   purpose: hole("not derived yet"),
-  needs: hole("not derived yet"),
   arrows: hole("not derived yet"),
 };

@@ -23,7 +23,8 @@ record before the step reaches its engine, so a body there would drop the write:
 code body can write through the router, which is not built. 8 of the 14 steps to consider carry a test in code, over
 the business's phase, its functions, its risk register, its obligations and whether anyone is owed a report; the other
 6 keep a sentence a person or the agent reads, because each asks something no record holds. The bodies and the tests
-are tested by `node packages/naive/src/functions/risk-and-compliance/workflows/risk-and-compliance-code-test.ts`.
+are tested by `node packages/naive/src/functions/risk-and-compliance/workflows/risk-and-compliance-code-test.ts`. The code itself is in
+[`engine/element-code/risk-and-compliance.ts`](../../engine/element-code/risk-and-compliance.ts), kept for the element programs.
 
 | Path | Holds |
 |---|---|

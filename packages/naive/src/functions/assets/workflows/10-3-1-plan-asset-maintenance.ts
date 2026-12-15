@@ -7,7 +7,7 @@
 // venture must hold. Every other step keeps the engine the JSON declared and goes to it as before.
 
 import { consider, generate, judge, workflow } from "../../../engine/workflow-module.ts";
-import { needsServicing } from "../workflow-rules.ts";
+import { needsServicing } from "../../../engine/element-code/assets.ts";
 
 export default workflow({
   id: "10-3-1-plan-asset-maintenance",

@@ -9,12 +9,11 @@ export const e13_8_2: Element = {
   verb: { generic: proposed("decide", JEV_GENERIC_VERB, 0.79, ["stable"]), content: proposed("scope", NAME_PARSE, null, ["grounded"]) },
   outputs: hole("not derived yet"),
   output_types: proposed(["stored"], VERB_CLASS, null),
-  inputs: proposed(["the collected information"], DEFINITION_CUE, 0.99, ["grounded"]),
+  inputs: proposed([{"record_type":"the collected information","place":"inside"}], DEFINITION_CUE, 0.99, ["grounded"]),
   controls: hole("not derived yet"),
   mechanism: hole("not derived yet"),
   trigger: hole("not derived yet"),
   conditions: hole("not derived yet"),
   purpose: hole("not derived yet"),
-  needs: hole("not derived yet"),
   arrows: proposed([{"to":"9.4.1","kind":"input"},{"to":"5.2.2","kind":"input"},{"to":"9.1.2","kind":"input"},{"to":"13.4.1","kind":"input"},{"to":"5.1.2","kind":"input"},{"to":"5.3.1","kind":"input"},{"to":"8.2.2","kind":"input"},{"to":"1.2.2","kind":"input"},{"to":"1.3.1","kind":"input"},{"to":"1.3.4","kind":"input"}], PAIRWISE_ARROWS, 0.95),
 };

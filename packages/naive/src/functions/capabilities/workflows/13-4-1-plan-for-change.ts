@@ -6,36 +6,8 @@
 // people the change touches is not a rule, so the people tests settle their step only when the venture records too
 // few people for the `when` to hold whoever the change touches.
 
-import { Effect } from "effect";
-import { consider, generate, judge, person, workflow, type StepContext } from "../../../engine/workflow-module.ts";
-import { readRecord, recordsUnder } from "../../../engine/workflow-facts.ts";
-import { now } from "../../../platform/clock.ts";
-import type { People, Process } from "../../../records/types/records.d.ts";
-
-/** Half a year, the two quarters a process may go unreviewed before the catalog has gone stale. */
-const TWO_QUARTERS_MS = 183 * 86400000;
-
-/** At least `least` people work in the venture, counted from the people record. */
-const atLeastPeople = (least: number) => Effect.fnUntraced(function* (ctx: StepContext) {
-  const people = (yield* readRecord<People>(ctx.dir, "people/people.json"))?.people ?? [];
-  if (people.length >= least) return { holds: true, why: `the venture records ${people.length} people: ${people.map((p) => p.id).join(", ")}` };
-  return { holds: false, why: `the venture records ${people.length} ${people.length === 1 ? "person" : "people"}, so no change touches the work of ${least}` };
-});
-
-/** More than one person does the work, so somebody can champion the change. */
-export const moreThanOnePerson = Effect.fn("moreThanOnePerson")(atLeastPeople(2));
-
-/** Three or more people work in the venture, so a design team has members. */
-export const threeOrMorePeople = Effect.fn("threeOrMorePeople")(atLeastPeople(3));
-
-/** A process in the catalog is retired, or has gone more than two quarters without a review. */
-export const staleProcess = Effect.fn("staleProcess")(function* (ctx: StepContext) {
-  const stale = (yield* recordsUnder<Process>(ctx.dir, "capabilities/processes"))
-    .map(({ record }) => record)
-    .filter((p) => p.status === "retired" || !p.last_reviewed || Date.parse(`${p.last_reviewed}T00:00:00Z`) < now().getTime() - TWO_QUARTERS_MS);
-  if (stale.length) return { holds: true, why: `${stale.length} process${stale.length === 1 ? " is" : "es are"} retired or unreviewed for more than two quarters: ${stale.map((p) => `${p.id} (${p.status}, reviewed ${p.last_reviewed ?? "never"})`).join(", ")}` };
-  return { holds: false, why: "every process in the catalog is live and was reviewed inside two quarters" };
-});
+import { moreThanOnePerson, staleProcess, threeOrMorePeople } from "../../../engine/element-code/capabilities.ts";
+import { consider, generate, judge, person, workflow } from "../../../engine/workflow-module.ts";
 
 export default workflow({
   id: "13-4-1-plan-for-change",

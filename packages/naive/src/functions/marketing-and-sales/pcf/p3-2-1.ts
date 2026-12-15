@@ -11,11 +11,10 @@ export const e3_2_1: Element = {
   output_types: proposed(["stored"], VERB_CLASS, null),
   inputs: hole("not derived yet"),
   controls: hole("not derived yet"),
-  mechanism: proposed({"role":"techniques such as minimum viable product"}, DEFINITION_CUE, 0.96, ["grounded"]),
+  mechanism: proposed({"role":"techniques such as minimum viable product","place":"inside"}, DEFINITION_CUE, 0.96, ["grounded"]),
   trigger: hole("not derived yet"),
   conditions: hole("not derived yet"),
   purpose: proposed("to define their value proposition for the customer", DEFINITION_CUE, 0.91, ["grounded"]),
-  needs: hole("not derived yet"),
   arrows: proposed([{"to":"1.4.1","kind":"input"},{"to":"3.2.2","kind":"input"},{"to":"3.3.8","kind":"input"},{"to":"1.2.7","kind":"input"},{"to":"3.2.3","kind":"input"},{"to":"1.2.3","kind":"input"},{"to":"3.1.2","kind":"input"}], PAIRWISE_ARROWS, 0.95),
 };
 
@@ -31,7 +30,6 @@ export const e3_2_1_1: Element = {
   trigger: hole("not derived yet"),
   conditions: hole("not derived yet"),
   purpose: hole("not derived yet"),
-  needs: hole("not derived yet"),
   arrows: hole("not derived yet"),
 };
 
@@ -47,7 +45,6 @@ export const e3_2_1_2: Element = {
   trigger: hole("not derived yet"),
   conditions: hole("not derived yet"),
   purpose: hole("not derived yet"),
-  needs: hole("not derived yet"),
   arrows: hole("not derived yet"),
 };
 
@@ -57,12 +54,11 @@ export const e3_2_1_3: Element = {
   verb: { generic: proposed("decide", JEV_GENERIC_VERB, 0.83, ["stable"]), content: proposed("validate", NAME_PARSE, null, ["grounded"]) },
   outputs: hole("not derived yet"),
   output_types: proposed(["stored"], VERB_CLASS, null),
-  inputs: proposed(["the organization 's offerings"], DEFINITION_CUE, 0.89),
+  inputs: proposed([{"record_type":"the organization 's offerings","place":"inside"}], DEFINITION_CUE, 0.89),
   controls: hole("not derived yet"),
   mechanism: hole("not derived yet"),
   trigger: hole("not derived yet"),
   conditions: hole("not derived yet"),
   purpose: hole("not derived yet"),
-  needs: hole("not derived yet"),
   arrows: hole("not derived yet"),
 };

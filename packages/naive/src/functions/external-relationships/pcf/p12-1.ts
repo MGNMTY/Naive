@@ -15,6 +15,5 @@ export const e12_1: Element = {
   trigger: hole("not derived yet"),
   conditions: hole("not derived yet"),
   purpose: proposed("to provide market intelligence to corporate management", DEFINITION_CUE, 0.86, ["grounded"]),
-  needs: hole("not derived yet"),
   arrows: hole("not derived yet"),
 };

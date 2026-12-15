@@ -9,9 +9,9 @@ Up: [the master design](../README.md)
 | Platform (MDA, relative) | specific to the Naive platform's own repository and GitHub Actions |
 | Stage (ISO/IEC/IEEE 15288) | design definition |
 | Verification method | analysis: TLA+ model [`models/build/Build.tla`](../models/build/Build.tla), TLC (derived.cfg: no error, 156 states; cached.cfg: bug path below) |
-| Evidence | [`models/build/`](../models/build/Build.tla) |
-| Encoded as schema | no |
-| Implemented | no |
+| Evidence | [`models/build/`](../models/build/Build.tla); tests `packages/naive/src/engine/kinds/build-test.ts`, `scripts/preflight-test.ts` |
+| Encoded as schema | yes: the build record and the five-step entry as Effect Schema in `scripts/preflight.ts` |
+| Implemented | partly: the `build` kind (`packages/naive/src/engine/kinds/build.ts`) and the preflight (`scripts/preflight.ts`) |
 | Sources | Torian 2026-12-15 13:03Z (design on main, then five steps, then decisions, then build), 13:08Z (preflight, encode lessons in structure), 13:11Z (shape B), 13:32Z (merge queue, gate table); EE-339; skills master-design and master-build |
 | Fold pass | new 2026-12-15, verified by Torian 13:14Z with all three recommendations; rewritten as a gate table per his 13:32Z decision |
 | Placement | This view describes how the Naive platform's own repository is built, which is the IT function's work (APQC 8.0, software engineering). It stays in D until C2.8 is re-derived, then moves there. |
@@ -82,4 +82,4 @@ Failure path: the author pushes a commit that touches `packages/naive/src/engine
 3. A business's own software builds (APQC 8.x) do not get this kind now; the IT function's re-derivation takes it up (13:14Z).
 4. The preflight runs in a GitHub merge queue (`merge_group`), and this view is a gate table (13:32Z).
 
-Not built: the `build` kind, the build record type, the five-step entry type and the preflight job.
+Not built: the preflight job, the merge queue, and `preflight` as a required check.

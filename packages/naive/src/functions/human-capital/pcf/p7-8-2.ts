@@ -15,6 +15,5 @@ export const e7_8_2: Element = {
   trigger: hole("not derived yet"),
   conditions: hole("not derived yet"),
   purpose: hole("not derived yet"),
-  needs: hole("not derived yet"),
   arrows: proposed([{"to":"7.1.1","kind":"input"},{"to":"7.1.3","kind":"input"},{"to":"7.7.7","kind":"input"},{"to":"7.7.8","kind":"input"},{"to":"13.8.6","kind":"input"},{"to":"1.3.1","kind":"input"},{"to":"7.1.2","kind":"input"},{"to":"7.7.1","kind":"input"},{"to":"13.1.5","kind":"input"},{"to":"13.4.1","kind":"input"},{"to":"13.8.3","kind":"input"},{"to":"13.8.5","kind":"input"},{"to":"13.8.10","kind":"input"},{"to":"13.8.11","kind":"input"},{"to":"7.5.3","kind":"input"}], PAIRWISE_ARROWS, 0.98),
 };

@@ -4,17 +4,8 @@
 // scripts/workflow-module.ts wrote this module from that JSON. What has moved from prose into code since: whether
 // anybody besides the founders works on the venture is a rule over the people record and the founder records.
 
-import { Effect } from "effect";
-import { consider, generate, judge, person, workflow, type StepContext } from "../../../engine/workflow-module.ts";
-import { nonFounders, peopleOf } from "../../../engine/workflow-facts.ts";
-
-/** Somebody besides the founders works on the venture, so there is somebody to tell. */
-export const someoneBesidesTheFounders = Effect.fn("someoneBesidesTheFounders")(function* (ctx: StepContext) {
-  const others = yield* nonFounders(ctx.dir);
-  if (others.length) return { holds: true, why: `${others.length} person${others.length === 1 ? "" : "s"} besides the founders: ${others.map((p) => `${p.id} (${p.role})`).join(", ")}` };
-  const people = yield* peopleOf(ctx.dir);
-  return { holds: false, why: `the venture records ${people.length} ${people.length === 1 ? "person" : "people"} and every one of them is a founder` };
-});
+import { consider, generate, judge, person, workflow } from "../../../engine/workflow-module.ts";
+import { someoneBesidesTheFounders } from "../../../engine/element-code/human-capital.ts";
 
 export default workflow({
   id: "7-1-1-develop-human-resources-strategy",

@@ -1,6 +1,7 @@
 // Checks Naive's version of APQC's framework as code (EE-337): every element of packages/naive/src/functions/pcf.json
 // has exactly one Element module export, its APQC name, element id and definition are verbatim, it decodes against
-// the metamodel, the output-type rules hold over the tree, and per function neither the holes nor the slots not yet
+// the metamodel, the output-type rules and the level 1 contract rules (a person verifies level 1; each process group's ICOM,
+// computed from its processes, fits inside it) hold over the tree, and per function neither the holes nor the slots not yet
 // verified (holes plus proposals) grow past packages/naive/src/functions/metamodel/holes.json, a baseline that only shrinks.
 //
 //   node packages/naive/src/checks/check-pcf-elements.ts         check
@@ -96,7 +97,7 @@ const check = Effect.fnUntraced(function* (fix: boolean): Effect.fn.Return<void,
   const sum = (c: Record<string, number>) => Object.values(c).reduce((a, b) => a + b, 0);
   const h = sum(holeCounts(pcfElements)), u = sum(unverifiedCounts(pcfElements));
   const v = pcfElements.reduce((n, e) => n + verifiedSlots(e).length, 0);
-  yield* out(`pass  ${pcfElements.length} elements: one per element of pcf.json and the business, APQC's words verbatim, the output-type rules hold over declared and verified values, every proposal's grades rerun and hold; ${v} verified, ${u - h} proposed, ${h} holes, none past the baseline`);
+  yield* out(`pass  ${pcfElements.length} elements: one per element of pcf.json and the business, APQC's words verbatim, the output-type and level 1 contract rules hold over declared and verified values, every proposal's grades rerun and hold; ${v} verified, ${u - h} proposed, ${h} holes, none past the baseline`);
 });
 
 if (import.meta.url === `file://${process.argv[1]}`) {

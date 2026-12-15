@@ -15,7 +15,6 @@ export const e9_3_1: Element = {
   trigger: hole("not derived yet"),
   conditions: hole("not derived yet"),
   purpose: hole("not derived yet"),
-  needs: hole("not derived yet"),
   arrows: proposed([{"to":"9.3.3","kind":"control"},{"to":"9.4.2","kind":"control"},{"to":"9.6.1","kind":"control"},{"to":"9.6.2","kind":"control"},{"to":"9.7.2","kind":"control"},{"to":"9.10.2","kind":"control"},{"to":"7.5.4","kind":"control"},{"to":"9.2.3","kind":"control"},{"to":"9.2.4","kind":"control"},{"to":"9.3.2","kind":"control"},{"to":"9.3.4","kind":"control"},{"to":"10.2.1","kind":"control"},{"to":"10.4.3","kind":"control"},{"to":"3.5.6","kind":"control"},{"to":"4.2.4","kind":"control"}], PAIRWISE_ARROWS, 0.98),
 };
 
@@ -31,7 +30,6 @@ export const e9_3_1_1: Element = {
   trigger: hole("not derived yet"),
   conditions: hole("not derived yet"),
   purpose: hole("not derived yet"),
-  needs: hole("not derived yet"),
   arrows: hole("not derived yet"),
 };
 
@@ -47,7 +45,6 @@ export const e9_3_1_2: Element = {
   trigger: hole("not derived yet"),
   conditions: hole("not derived yet"),
   purpose: hole("not derived yet"),
-  needs: hole("not derived yet"),
   arrows: hole("not derived yet"),
 };
 
@@ -63,7 +60,6 @@ export const e9_3_1_3: Element = {
   trigger: hole("not derived yet"),
   conditions: hole("not derived yet"),
   purpose: hole("not derived yet"),
-  needs: hole("not derived yet"),
   arrows: hole("not derived yet"),
 };
 
@@ -72,14 +68,13 @@ export const e9_3_1_4: Element = {
   apqc: { pcf_id: 10817, name: "Set and enforce approval limits", definition: "Implementing parameters for accounting. Apply set conditions for any approval process." },
   verb: { generic: proposed("create", JEV_GENERIC_VERB, 0.51), content: proposed("set", NAME_PARSE, null, ["grounded"]) },
   outputs: hole("not derived yet"),
-  output_types: proposed(["decision"], VERB_CLASS, null),
+  output_types: proposed(["stored"], VERB_CLASS, null),
   inputs: hole("not derived yet"),
   controls: hole("not derived yet"),
   mechanism: hole("not derived yet"),
   trigger: hole("not derived yet"),
   conditions: hole("not derived yet"),
   purpose: hole("not derived yet"),
-  needs: hole("not derived yet"),
   arrows: hole("not derived yet"),
 };
 
@@ -95,6 +90,5 @@ export const e9_3_1_5: Element = {
   trigger: hole("not derived yet"),
   conditions: hole("not derived yet"),
   purpose: hole("not derived yet"),
-  needs: hole("not derived yet"),
   arrows: hole("not derived yet"),
 };

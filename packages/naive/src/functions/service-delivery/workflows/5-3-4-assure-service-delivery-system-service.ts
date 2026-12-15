@@ -10,18 +10,8 @@
 // would never be written. A code body cannot write a record, because the router is out of a module's reach
 // (packages/naive/src/engine/workflow-module.ts, scripts/dependency-rules.json), so the step stays with its agent.
 
-import { Effect } from "effect";
-import { code, consider, generate, judge, person, workflow, type StepContext } from "../../../engine/workflow-module.ts";
-import { engagements, open, running, today } from "../workflow-records.ts";
-
-/** The venture is behind on a written promise: a deliverable of an engagement it is still working is past its due date. */
-export const behindOnAPromise = Effect.fn("behindOnAPromise")(function* (ctx: StepContext) {
-  const day = today(ctx.dir);
-  const late = (yield* engagements(ctx.dir)).filter(running)
-    .flatMap((e) => e.deliverables.filter((d) => open(d) && d.due != null && d.due < day).map((d) => `${e.id}/${d.id} was due ${d.due} and is ${d.status}`));
-  if (!late.length) return { holds: false, why: `no deliverable of an engagement the venture is still working is past its due date on ${day}, so nothing promised in writing is behind` };
-  return { holds: true, why: `${late.length} deliverable${late.length === 1 ? " is" : "s are"} past the date the engagement record promised: ${late.join("; ")}` };
-});
+import { code, consider, generate, judge, person, workflow } from "../../../engine/workflow-module.ts";
+import { behindOnAPromise } from "../../../engine/element-code/service-delivery.ts";
 
 export default workflow({
   id: "5-3-4-assure-service-delivery-system-service",

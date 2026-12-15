@@ -9,7 +9,8 @@ import { readFileSync } from "node:fs";
 import { Effect } from "effect";
 import { MemoryFs } from "../../../core/effect/fs.ts";
 import { definitionText, ruledStep, type StepContext } from "../../../engine/workflow-module.ts";
-import competitorReview, { checkSources, nameTheDecision, newSignals, winLoss, anyClosedWithReason } from "./competitor-review.ts";
+import { anyClosedWithReason, checkSources, nameTheDecision, newSignals, winLoss } from "../../../engine/element-code/strategy.ts";
+import competitorReview from "./competitor-review.ts";
 
 let failed = 0;
 const expect = (name: string, ok: boolean, detail: unknown = ""): void => { console.log(`${ok ? "pass" : "FAIL"}  ${name}${ok ? "" : `  ${JSON.stringify(detail).slice(0, 900)}`}`); if (!ok) failed++; };

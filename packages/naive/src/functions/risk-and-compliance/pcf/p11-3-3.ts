@@ -15,6 +15,5 @@ export const e11_3_3: Element = {
   trigger: hole("not derived yet"),
   conditions: hole("not derived yet"),
   purpose: hole("not derived yet"),
-  needs: hole("not derived yet"),
   arrows: proposed([{"to":"8.5.5","kind":"mechanism"},{"to":"6.4.1","kind":"mechanism"},{"to":"9.7.6","kind":"mechanism"},{"to":"13.3.3","kind":"mechanism"},{"to":"13.4.3","kind":"mechanism"},{"to":"9.11.9","kind":"mechanism"},{"to":"8.3.3","kind":"mechanism"},{"to":"10.4.11","kind":"mechanism"},{"to":"13.8.4","kind":"mechanism"},{"to":"13.8.11","kind":"mechanism"},{"to":"13.9.3","kind":"mechanism"},{"to":"1.3.5","kind":"mechanism"},{"to":"5.4.2","kind":"mechanism"},{"to":"8.3.4","kind":"mechanism"},{"to":"8.3.7","kind":"mechanism"}], PAIRWISE_ARROWS, 0.96),
 };

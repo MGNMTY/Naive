@@ -15,6 +15,5 @@ export const e3_4_4: Element = {
   trigger: hole("not derived yet"),
   conditions: hole("not derived yet"),
   purpose: proposed("to quantify these goals", DEFINITION_CUE, 0.79, ["grounded"]),
-  needs: hole("not derived yet"),
   arrows: proposed([{"to":"3.5.6","kind":"control"},{"to":"3.5.7","kind":"control"},{"to":"3.5.8","kind":"control"}], PAIRWISE_ARROWS, 0.98),
 };

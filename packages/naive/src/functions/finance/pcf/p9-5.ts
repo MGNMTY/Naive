@@ -9,12 +9,11 @@ export const e9_5: Element = {
   verb: { generic: proposed("manage", JEV_GENERIC_VERB, 0.47), content: proposed("process", NAME_PARSE, null, ["grounded"]) },
   outputs: hole("not derived yet"),
   output_types: proposed(["stored"], VERB_CLASS, null),
-  inputs: proposed(["salaries"], DEFINITION_CUE, 0.83, ["grounded"]),
+  inputs: proposed([{"record_type":"salaries","place":"inside"}], DEFINITION_CUE, 0.83, ["grounded"]),
   controls: hole("not derived yet"),
   mechanism: hole("not derived yet"),
   trigger: hole("not derived yet"),
   conditions: hole("not derived yet"),
   purpose: hole("not derived yet"),
-  needs: hole("not derived yet"),
   arrows: hole("not derived yet"),
 };

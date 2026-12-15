@@ -15,7 +15,6 @@ export const e8_1_7: Element = {
   trigger: hole("not derived yet"),
   conditions: hole("not derived yet"),
   purpose: hole("not derived yet"),
-  needs: hole("not derived yet"),
   arrows: proposed([{"to":"13.8.10","kind":"input"},{"to":"11.3.1","kind":"input"},{"to":"13.1.5","kind":"input"},{"to":"13.8.11","kind":"input"},{"to":"5.1.2","kind":"input"},{"to":"1.3.7","kind":"input"},{"to":"5.3.1","kind":"input"}], PAIRWISE_ARROWS, 0.95),
 };
 
@@ -25,13 +24,12 @@ export const e8_1_7_1: Element = {
   verb: { generic: proposed("decide", JEV_GENERIC_VERB, 0.49), content: proposed("assess", NAME_PARSE, null, ["grounded"]) },
   outputs: hole("not derived yet"),
   output_types: proposed(["computed"], VERB_CLASS, null),
-  inputs: proposed(["each service target defined in an SLA for a time segment"], DEFINITION_CUE, 0.88, ["grounded"]),
+  inputs: proposed([{"record_type":"each service target defined in an SLA for a time segment","place":"inside"}], DEFINITION_CUE, 0.88, ["grounded"]),
   controls: hole("not derived yet"),
   mechanism: hole("not derived yet"),
   trigger: hole("not derived yet"),
   conditions: hole("not derived yet"),
   purpose: proposed("to evaluate an overall performance percentage", DEFINITION_CUE, 0.97, ["grounded"]),
-  needs: hole("not derived yet"),
   arrows: hole("not derived yet"),
 };
 
@@ -47,7 +45,6 @@ export const e8_1_7_2: Element = {
   trigger: hole("not derived yet"),
   conditions: hole("not derived yet"),
   purpose: hole("not derived yet"),
-  needs: hole("not derived yet"),
   arrows: hole("not derived yet"),
 };
 
@@ -59,11 +56,10 @@ export const e8_1_7_3: Element = {
   output_types: proposed(["stored"], VERB_CLASS, null),
   inputs: hole("not derived yet"),
   controls: hole("not derived yet"),
-  mechanism: proposed({"role":"surveys"}, DEFINITION_CUE, 0.97, ["grounded"]),
+  mechanism: proposed({"role":"surveys","place":"inside"}, DEFINITION_CUE, 0.97, ["grounded"]),
   trigger: hole("not derived yet"),
   conditions: hole("not derived yet"),
   purpose: hole("not derived yet"),
-  needs: hole("not derived yet"),
   arrows: hole("not derived yet"),
 };
 
@@ -79,6 +75,5 @@ export const e8_1_7_4: Element = {
   trigger: hole("not derived yet"),
   conditions: hole("not derived yet"),
   purpose: hole("not derived yet"),
-  needs: hole("not derived yet"),
   arrows: hole("not derived yet"),
 };

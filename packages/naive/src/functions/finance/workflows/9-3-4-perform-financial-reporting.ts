@@ -6,37 +6,8 @@
 // keeps the engine the JSON declared and carries no body, because its sentence either writes a record, which a
 // code body may not do, or states a fact no record of this business holds.
 
-import { Effect } from "effect";
-import { consider, generate, judge, workflow, type StepContext } from "../../../engine/workflow-module.ts";
-import { readRecord, recordsIn } from "../workflow-rules.ts";
-import type { Board, Obligation, Ownership } from "../../../records/types/records.d.ts";
-
-/** A holder of equity who is not of the venture: an investor, an advisor, or anyone else it does not employ. */
-const OUTSIDE = new Set(["investor", "advisor", "other"]);
-
-/** The test of "the venture has a board recorded in its board record". */
-export const hasABoard = Effect.fn("hasABoard")(function* (ctx: StepContext) {
-  const record = yield* readRecord<Board>(ctx.dir, "governance/board.json");
-  const boards = Array.isArray(record?.boards) ? record.boards : [];
-  if (!boards.length) return { holds: false, why: "the board record holds no board, so no board reads these statements" };
-  const named = boards.map((b) => `${b.id} (${b.kind}, ${b.seats.length} seat${b.seats.length === 1 ? "" : "s"})`).join(", ");
-  return { holds: true, why: `the board record holds ${boards.length} board${boards.length === 1 ? "" : "s"}: ${named}` };
-});
-
-/** The test of "the venture has outside shareholders or a filing obligation recorded in its legal obligations". */
-export const outsideHoldersOrAFiling = Effect.fn("outsideHoldersOrAFiling")(function* (ctx: StepContext) {
-  const ownership = yield* readRecord<Ownership>(ctx.dir, "governance/ownership.json");
-  const outside = (Array.isArray(ownership?.holders) ? ownership.holders : []).filter((h) => OUTSIDE.has(h.kind));
-  const filings = (yield* recordsIn<Obligation>(ctx.dir, "legal/obligations"))
-    .map((o) => o.record)
-    .filter((o) => o.kind === "filing" && o.status !== "not-applicable");
-  const found = [
-    outside.length ? `${outside.length} holder${outside.length === 1 ? "" : "s"} who are not of the venture (${outside.map((h) => `${h.id}, ${h.kind}`).join("; ")})` : "",
-    filings.length ? `${filings.length} filing obligation${filings.length === 1 ? "" : "s"} (${filings.map((o) => o.id).join(", ")})` : "",
-  ].filter(Boolean);
-  if (found.length) return { holds: true, why: `the business records ${found.join(" and ")}` };
-  return { holds: false, why: "every holder in the ownership record is of the venture and no obligation is a filing, so nothing is owed to anyone outside it" };
-});
+import { consider, generate, judge, workflow } from "../../../engine/workflow-module.ts";
+import { hasABoard, outsideHoldersOrAFiling } from "../../../engine/element-code/finance.ts";
 
 export default workflow({
   id: "9-3-4-perform-financial-reporting",

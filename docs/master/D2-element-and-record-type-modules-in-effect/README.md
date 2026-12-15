@@ -26,8 +26,10 @@ Every element of levels 0 to 5 is a value of the `Element` schema ([`functions/m
 
 - The tree has one owner of each edge: a child names its `parent`. No element lists its children.
 - APQC's name and definition stay verbatim in `apqc`, as notes that never decide anything.
-- Each slot (`outputs`, `output_types`, `inputs`, `controls`, `mechanism`, `trigger`, `conditions`, `purpose`, `needs`, `arrows`) is a hole, a proposal with its source, a declared value or a verified value (EE-302).
-- `check-pcf-elements` holds one element per PCF element, the words verbatim, the output-type rules, and the holes per function to a baseline that only shrinks.
+- Each slot (`outputs`, `output_types`, `inputs`, `controls`, `mechanism`, `trigger`, `conditions`, `purpose`, `arrows`) is a hole, a proposal with its source, a declared value or a verified value (EE-302).
+- An input is `{ record_type, place, origin? }` and a mechanism is `{ role, place }`. What the box reaches outside itself is an input or a mechanism with place `outside`; there is no `needs` slot.
+- The function element, the level 1 contract, has its own file (`p1-0.ts`) so the generator never rewrites it. Its ICOM slots are verified only by a person.
+- `check-pcf-elements` holds one element per PCF element, the words verbatim, the output-type rules, the level 1 contract rules (each process group's inputs and outputs, computed from its processes, fit inside level 1), and the holes per function to a baseline that only shrinks.
 - A level 6 step is not a declaration. It is a builder call inside its process's Effect program (part 3).
 
 Our own activities and tasks are added only after the membership test passes ([B5](../B5-needs-amendments-and-the-membership-test/README.md)).

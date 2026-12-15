@@ -15,6 +15,5 @@ export const e5_3_2: Element = {
   trigger: hole("not derived yet"),
   conditions: hole("not derived yet"),
   purpose: proposed("to begin delivering services", DEFINITION_CUE, 0.98, ["grounded"]),
-  needs: hole("not derived yet"),
   arrows: proposed([{"to":"5.3.3","kind":"mechanism"},{"to":"5.4.2","kind":"mechanism"},{"to":"8.7.6","kind":"mechanism"},{"to":"8.7.8","kind":"mechanism"},{"to":"6.2.2","kind":"mechanism"},{"to":"4.4.5","kind":"mechanism"},{"to":"5.4.3","kind":"mechanism"},{"to":"13.6.6","kind":"mechanism"},{"to":"3.5.7","kind":"mechanism"},{"to":"6.2.1","kind":"mechanism"},{"to":"7.5.2","kind":"mechanism"}], PAIRWISE_ARROWS, 0.95),
 };

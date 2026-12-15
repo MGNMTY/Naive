@@ -15,7 +15,6 @@ export const e6_5_3: Element = {
   trigger: hole("not derived yet"),
   conditions: hole("not derived yet"),
   purpose: proposed("to reach meaningful conclusions , which could then be used to enhance the customer service operations", DEFINITION_CUE, 0.98),
-  needs: hole("not derived yet"),
   arrows: proposed([{"to":"1.2.8","kind":"input"},{"to":"5.1.2","kind":"input"},{"to":"13.1.5","kind":"input"},{"to":"1.2.7","kind":"input"},{"to":"1.3.1","kind":"input"},{"to":"2.1.1","kind":"input"},{"to":"2.2.3","kind":"input"},{"to":"3.2.6","kind":"input"},{"to":"3.3.5","kind":"input"},{"to":"3.3.6","kind":"input"},{"to":"4.1.2","kind":"input"},{"to":"4.1.8","kind":"input"},{"to":"13.4.1","kind":"input"},{"to":"13.7.3","kind":"input"},{"to":"13.8.6","kind":"input"}], PAIRWISE_ARROWS, 0.99),
 };
 
@@ -31,7 +30,6 @@ export const e6_5_3_1: Element = {
   trigger: proposed({"kind":"event","ref":"the products / services after the sale is complete"}, DEFINITION_CUE, 0.72),
   conditions: hole("not derived yet"),
   purpose: hole("not derived yet"),
-  needs: hole("not derived yet"),
   arrows: hole("not derived yet"),
 };
 
@@ -47,7 +45,6 @@ export const e6_5_3_2: Element = {
   trigger: hole("not derived yet"),
   conditions: hole("not derived yet"),
   purpose: proposed("encourage customer interaction after the sale", DEFINITION_CUE, 0.95, ["grounded"]),
-  needs: hole("not derived yet"),
   arrows: hole("not derived yet"),
 };
 
@@ -63,7 +60,6 @@ export const e6_5_3_3: Element = {
   trigger: hole("not derived yet"),
   conditions: hole("not derived yet"),
   purpose: proposed("to understand their cross - channel experience", DEFINITION_CUE, 0.99),
-  needs: hole("not derived yet"),
   arrows: hole("not derived yet"),
 };
 
@@ -73,13 +69,12 @@ export const e6_5_3_4: Element = {
   verb: { generic: proposed("decide", JEV_GENERIC_VERB, 0.68), content: proposed("analyze", NAME_PARSE, null, ["grounded"]) },
   outputs: hole("not derived yet"),
   output_types: proposed(["computed"], VERB_CLASS, null),
-  inputs: proposed(["the customer feedback"], DEFINITION_CUE, 1, ["grounded"]),
+  inputs: proposed([{"record_type":"the customer feedback","place":"inside"}], DEFINITION_CUE, 1, ["grounded"]),
   controls: hole("not derived yet"),
   mechanism: hole("not derived yet"),
   trigger: hole("not derived yet"),
   conditions: hole("not derived yet"),
   purpose: proposed("to measure the satisfaction levels of the customers", DEFINITION_CUE, 0.9, ["grounded"]),
-  needs: hole("not derived yet"),
   arrows: hole("not derived yet"),
 };
 
@@ -95,6 +90,5 @@ export const e6_5_3_5: Element = {
   trigger: hole("not derived yet"),
   conditions: hole("not derived yet"),
   purpose: hole("not derived yet"),
-  needs: hole("not derived yet"),
   arrows: hole("not derived yet"),
 };

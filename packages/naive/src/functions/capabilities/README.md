@@ -24,7 +24,8 @@ reopen shares and the counts behind each figure, is the part that is ready to mo
 carry a test in code, over the process catalog's active processes with checks, its retired and unreviewed
 processes, the functions the venture runs and how many people it records. The other 31 keep a sentence, most of
 them because the `when` turns on what a change touches or what somebody outside the venture has asked. The tests
-are tested by `node packages/naive/src/functions/capabilities/workflows/capabilities-code-test.ts`.
+are tested by `node packages/naive/src/functions/capabilities/workflows/capabilities-code-test.ts`. The code itself is in
+[`engine/element-code/capabilities.ts`](../../engine/element-code/capabilities.ts), kept for the element programs.
 
 | Path | Holds |
 |---|---|

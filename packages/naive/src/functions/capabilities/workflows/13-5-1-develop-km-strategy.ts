@@ -4,16 +4,8 @@
 // scripts/workflow-module.ts wrote this module from that JSON. What has moved from prose into code since: how many
 // functions the venture runs is a rule over venture.json departments.
 
-import { Effect } from "effect";
-import { consider, generate, judge, person, workflow, type StepContext } from "../../../engine/workflow-module.ts";
-import { departmentsOf } from "../../../engine/workflow-facts.ts";
-
-/** The venture runs three or more functions, each of which keeps records of its own. */
-export const threeOrMoreFunctions = Effect.fn("threeOrMoreFunctions")(function* (ctx: StepContext) {
-  const departments = yield* departmentsOf(ctx.dir);
-  if (departments.length >= 3) return { holds: true, why: `the venture runs ${departments.length} functions: ${departments.join(", ")}` };
-  return { holds: false, why: `the venture runs ${departments.length} function${departments.length === 1 ? "" : "s"}, fewer than three` };
-});
+import { threeOrMoreFunctions } from "../../../engine/element-code/capabilities.ts";
+import { consider, generate, judge, person, workflow } from "../../../engine/workflow-module.ts";
 
 export default workflow({
   id: "13-5-1-develop-km-strategy",

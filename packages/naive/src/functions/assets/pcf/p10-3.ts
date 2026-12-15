@@ -11,10 +11,9 @@ export const e10_3: Element = {
   output_types: proposed(["stored"], VERB_CLASS, null),
   inputs: hole("not derived yet"),
   controls: hole("not derived yet"),
-  mechanism: proposed({"role":"the planning"}, DEFINITION_CUE, 0.73, ["grounded"]),
+  mechanism: proposed({"role":"the planning","place":"inside"}, DEFINITION_CUE, 0.73, ["grounded"]),
   trigger: hole("not derived yet"),
   conditions: hole("not derived yet"),
   purpose: hole("not derived yet"),
-  needs: hole("not derived yet"),
   arrows: hole("not derived yet"),
 };

@@ -9,13 +9,13 @@ import { Effect } from "effect";
 import { fileURLToPath } from "node:url";
 import { MemoryFs, NodeFs } from "../../../core/effect/fs.ts";
 import { ruledStep, type StepContext, type WorkflowModule } from "../../../engine/workflow-module.ts";
-import { linesOf, nestedVentures } from "../facts.ts";
-import betReview, { scorableBets } from "./bet-review.ts";
-import units, { moreThanOneLine } from "./1-2-7-formulate-business-unit-strategies.ts";
-import longTerm, { hasIdeas, runsSeveralLines } from "./1-2-3-set-develop-long-term-enterprise-strategy.ts";
-import options, { hasIdeas as optionIdeas } from "./1-2-2-define-and-evaluate-strategic-options-to-achieve.ts";
-import design, { handoffsOpen, moreThanTwoFunctions, someoneBesidesTheFounders } from "./1-2-5-create-organizational-design.ts";
-import external, { heardSinceLastRun } from "./1-1-1-assess-the-external-environment.ts";
+import { handoffsOpen, hasIdeas, heardSinceLastRun, linesOf, moreThanOneLine, moreThanTwoFunctions, nestedVentures, runsSeveralLines, scorableBets, someoneBesidesTheFounders } from "../../../engine/element-code/strategy.ts";
+import betReview from "./bet-review.ts";
+import units from "./1-2-7-formulate-business-unit-strategies.ts";
+import longTerm from "./1-2-3-set-develop-long-term-enterprise-strategy.ts";
+import options from "./1-2-2-define-and-evaluate-strategic-options-to-achieve.ts";
+import design from "./1-2-5-create-organizational-design.ts";
+import external from "./1-1-1-assess-the-external-environment.ts";
 
 let failed = 0;
 const expect = (name: string, ok: boolean, detail: unknown = ""): void => { console.log(`${ok ? "pass" : "FAIL"}  ${name}${ok ? "" : `  ${JSON.stringify(detail).slice(0, 900)}`}`); if (!ok) failed++; };
@@ -56,7 +56,7 @@ const noGraph = on(venture(), hasIdeas(ctx("develop-innovation-strategy")));
 expect("the innovation strategy is not needed with no idea graph", noGraph.holds === false && /no idea graph/.test(noGraph.why), noGraph);
 const emptyGraph = on({ ...venture(), "/v/ideas/graph.json": { version: 1, venture: "v", nodes: [], edges: [] } }, hasIdeas(ctx("develop-innovation-strategy")));
 expect("an idea graph with no idea in it settles the step too", emptyGraph.holds === false && /holds no ideas/.test(emptyGraph.why), emptyGraph);
-const withIdeas = on({ ...venture(), "/v/purpose/ideas/graph.json": { version: 1, venture: "v", nodes: [{ id: "i-1", hash: "h", text: "t", depth: 0, builds_on: [], signal: 1, lane: "own" }], edges: [] } }, optionIdeas(ctx("evaluate-innovation-options")));
+const withIdeas = on({ ...venture(), "/v/purpose/ideas/graph.json": { version: 1, venture: "v", nodes: [{ id: "i-1", hash: "h", text: "t", depth: 0, builds_on: [], signal: 1, lane: "own" }], edges: [] } }, hasIdeas(ctx("evaluate-innovation-options")));
 expect("the step is left to the agent once the graph holds an idea, which reads the routes", withIdeas.holds && /holds 1 ideas/.test(withIdeas.why), withIdeas);
 
 // ---- 1-2-5: organizational design.

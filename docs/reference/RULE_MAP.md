@@ -16,7 +16,7 @@ Every rule Naive enforces about itself that the code names, marked by how far it
 | Node kinds on the machine | 506 | 493 | 0 | 3 | 10 | 0 | 0 |
 | Lean theorems on other models | 244 | 244 | 0 | 0 | 0 | 0 | 0 |
 | TLA+ models | 107 | 0 | 107 | 0 | 0 | 0 | 0 |
-| Refusal rules in code | 128 | 0 | 0 | 75 | 53 | 0 | 0 |
+| Refusal rules in code | 130 | 0 | 0 | 77 | 53 | 0 | 0 |
 | Checkers | 86 | 0 | 0 | 86 | 0 | 0 | 0 |
 | Stateful, not on the machine yet | 54 | 0 | 0 | 0 | 0 | 0 | 54 |
 
@@ -908,6 +908,7 @@ Every rule Naive enforces about itself that the code names, marked by how far it
 | capability-goal-exists | ... names no goal it serves (goals) | tested | packages/naive/src/roles/products-agent/role.ts | 1 test file(s), e.g. packages/naive/src/checks/role-program-test.ts |
 | capability-names-goal | ... names no goal it serves (goals) | tested | packages/naive/src/roles/products-agent/role.ts | 1 test file(s), e.g. packages/naive/src/checks/role-program-test.ts |
 | connection-lifecycle | Refused with rule connection-lifecycle (no sentence beside it in the code). | tested | packages/naive/src/router/router.ts | 1 test file(s), e.g. packages/naive/src/interfaces/tests/connection-door-test.ts |
+| contract-by-person | Refused with rule contract-by-person (no sentence beside it in the code). | tested | packages/naive/src/functions/metamodel/element.ts | 1 test file(s), e.g. packages/naive/src/functions/metamodel/element-test.ts |
 | controls-cell | An element a person performs, or a controls cell that is built or verified, can be activated. | enforced | packages/naive/src/engine/agents/workers.ts | no test names the rule id |
 | copy-distance | Refused with rule copy-distance (no sentence beside it in the code). | tested | packages/naive/src/engine/publish-lint.ts | 2 test file(s), e.g. packages/naive/src/engine/publish-lint-judge-test.ts |
 | decision-lifecycle | Refused with rule decision-lifecycle (no sentence beside it in the code). | enforced | packages/naive/src/router/router.ts | no test names the rule id |
@@ -954,7 +955,7 @@ Every rule Naive enforces about itself that the code names, marked by how far it
 | missing-path | no such file or folder, so nothing was checked | tested | packages/naive/src/engine/publish-lint.ts | 1 test file(s), e.g. packages/naive/src/engine/publish-lint-test.ts |
 | name-the-run | ... is not a workflow of a function this venture lists | enforced | packages/naive/src/engine/workflow-run.ts | no test names the rule id |
 | name-the-step | a person runs naive workflow rerun <run> --from <step> --by <person> | tested | packages/naive/src/engine/workflow-run.ts | 1 test file(s), e.g. packages/naive/src/engine/workflow-rerun-test.ts |
-| no-event | ... cannot read what the record claims | tested | packages/naive/src/platform/graph/machine.ts | 4 test file(s), e.g. packages/naive/src/engine/kinds/phase-test.ts |
+| no-event | ... cannot read what the record claims | tested | packages/naive/src/platform/graph/machine.ts | 5 test file(s), e.g. packages/naive/src/engine/kinds/build-test.ts |
 | no-mirror | ... holds no mirror of this business | enforced | packages/naive/src/interfaces/harness/obsidian-read.ts | no test names the rule id |
 | no-row | a withdrawn decision stays withdrawn: ask the question again as a new decision | tested | packages/naive/src/engine/kinds/decision.ts, packages/naive/src/platform/graph/machine.ts | 9 test file(s), e.g. packages/naive/src/engine/gap-state-test.ts |
 | no-source | connect: no source to connect | enforced | packages/naive/src/store/connectors/index.ts | no test names the rule id |
@@ -966,6 +967,7 @@ Every rule Naive enforces about itself that the code names, marked by how far it
 | one-run | another process is running ... in ... | tested | packages/naive/src/core/effect/durable.ts | 2 test file(s), e.g. packages/naive/src/interfaces/tests/durable-signals-test.ts |
 | one-type-per-step | Refused with rule one-type-per-step (no sentence beside it in the code). | tested | packages/naive/src/functions/metamodel/element.ts | 1 test file(s), e.g. packages/naive/src/functions/metamodel/element-test.ts |
 | outcome-range | an agent (...) is acting: only a person records what they made of a signal | tested | packages/naive/src/engine/recipes/probe-outcomes.ts | 1 test file(s), e.g. packages/naive/src/engine/recipes/probe-outcomes-test.ts |
+| outside-contract | Refused with rule outside-contract (no sentence beside it in the code). | tested | packages/naive/src/functions/metamodel/element.ts | 1 test file(s), e.g. packages/naive/src/functions/metamodel/element-test.ts |
 | overlap-decision | Refused with rule overlap-decision (no sentence beside it in the code). | enforced | packages/naive/src/engine/anatomy/overlap.ts | no test names the rule id |
 | overlap-id | ... is not a decision id | enforced | packages/naive/src/engine/anatomy/overlap.ts | no test names the rule id |
 | path-inside-source | Refused with rule path-inside-source (no sentence beside it in the code). | enforced | packages/naive/src/store/connectors/contract.ts | no test names the rule id |

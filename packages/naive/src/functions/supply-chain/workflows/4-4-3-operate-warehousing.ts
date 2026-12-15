@@ -8,7 +8,7 @@
 // a count with a stock record, and no record type holds stock, so the rule would have nothing to read.
 
 import { code, consider, generate, judge, workflow } from "../../../engine/workflow-module.ts";
-import { usesThirdPartyLogistics } from "../workflow-rules.ts";
+import { usesThirdPartyLogistics } from "../../../engine/element-code/supply-chain.ts";
 
 export default workflow({
   id: "4-4-3-operate-warehousing",

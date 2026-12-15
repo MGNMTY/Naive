@@ -15,6 +15,5 @@ export const e13_8_3: Element = {
   trigger: hole("not derived yet"),
   conditions: hole("not derived yet"),
   purpose: proposed("to guide feature selection in the process of data collection", DEFINITION_CUE, 0.95, ["grounded"]),
-  needs: hole("not derived yet"),
   arrows: proposed([{"to":"13.8.8","kind":"input"}], PAIRWISE_ARROWS, 0.97),
 };

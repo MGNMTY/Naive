@@ -24,7 +24,8 @@ the 52 steps to consider carry a test in code, over the people the venture recor
 whether the team plan holds a lead role. The other 48 keep a sentence, most of them because the `when` turns on
 something a person did or asked for, such as a complaint raised, leave requested or a role the founder approved,
 which no record holds. The tests are tested by
-`node packages/naive/src/functions/human-capital/workflows/human-capital-code-test.ts`.
+`node packages/naive/src/functions/human-capital/workflows/human-capital-code-test.ts`. The code itself is in
+[`engine/element-code/human-capital.ts`](../../engine/element-code/human-capital.ts), kept for the element programs.
 
 | Path | Holds |
 |---|---|
