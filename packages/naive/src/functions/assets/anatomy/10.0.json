@@ -9,11 +9,6 @@
       "name": "Monthly asset review",
       "ref": "packages/naive/src/functions/assets/workflows/monthly-asset-review.json",
       "note": "Each month custodians are checked, lease notice dates inside 90 days are raised as decisions, and items past warranty or useful life get a proposal."
-    },
-    {
-      "name": "Asset register",
-      "ref": "packages/naive/src/functions/assets/skills/asset-register/SKILL.md",
-      "note": "The register follows ISO 55000's whole-life view: what an item cost, who holds it and how it leaves."
     }
   ],
   "service_offered": "A true asset register and lease calendar, which finance reads for spend and runway and the founder reads before a purchase or a renewal.",
@@ -27,24 +22,6 @@
       "framework": "onet",
       "code": "11-3013.00",
       "name": "Facilities Managers"
-    }
-  ],
-  "skills": [
-    {
-      "id": "plan-and-acquire-assets",
-      "fact": "Category 10.0 has no SKILL.md of its own. This skill is how process group 10.1 is done inside it, and no SKILL.md names the category."
-    },
-    {
-      "id": "design-and-construct-assets",
-      "fact": "Category 10.0 has no SKILL.md of its own. This skill is how process group 10.2 is done inside it, and no SKILL.md names the category."
-    },
-    {
-      "id": "maintain-assets",
-      "fact": "Category 10.0 has no SKILL.md of its own. This skill is how process group 10.3 is done inside it, and no SKILL.md names the category."
-    },
-    {
-      "id": "manage-asset-end-of-life",
-      "fact": "Category 10.0 has no SKILL.md of its own. This skill is how process group 10.4 is done inside it, and no SKILL.md names the category."
     }
   ],
   "controls": [

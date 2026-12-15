@@ -18,7 +18,6 @@ An agent holds this role. Act only within the decision classes delegation grants
 
 - You read `requirement`, `evidence` and `postmortem`.
 - You make no record type of your own yet. Your work lands as decisions and handoffs until Naive has a record type for it.
-- The work draws on `packages/naive/src/functions/capabilities/skills/manage-enterprise-quality/SKILL.md`.
 
 ## Who verifies you
 

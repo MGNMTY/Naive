@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "element-anatomy.schema.json",
   "title": "Element anatomy",
-  "description": "One APQC element's home for the seven anatomy parts no other record holds (EE-302): purpose, outcome, practices, service offered, external links, and the skill and control facts that no SKILL.md or control record holds. One record per element, keyed by hierarchy id, under the function that owns the element, at packages/naive/src/functions/<function>/anatomy/<element>.json. An agent drafts it and the provenance says so; a person has not approved the wording. This is not anatomy-cell.schema.json, which is one cell of the Venture Anatomy Matrix (EE-157). packages/naive/src/checks/check-element-anatomy.ts holds each record to the PCF, the function, the skill files, the O*NET catalog and the control catalog.",
+  "description": "One APQC element's home for the six anatomy parts no other record holds (EE-302): purpose, outcome, practices, service offered, external links, and the control facts that no control record holds. One record per element, keyed by hierarchy id, under the function that owns the element, at packages/naive/src/functions/<function>/anatomy/<element>.json. An agent drafts it and the provenance says so; a person has not approved the wording. This is not anatomy-cell.schema.json, which is one cell of the Venture Anatomy Matrix (EE-157). packages/naive/src/checks/check-element-anatomy.ts holds each record to the PCF, the function, the practice files, the O*NET catalog and the control catalog.",
   "type": "object",
   "required": [
     "element",
@@ -13,7 +13,6 @@
     "practices",
     "service_offered",
     "external_links",
-    "skills",
     "controls",
     "provenance"
   ],
@@ -87,20 +86,6 @@
             "minLength": 1,
             "description": "Naive's name for the link"
           }
-        }
-      }
-    },
-    "skills": {
-      "type": "array",
-      "minItems": 1,
-      "description": "Skill facts no SKILL.md holds. The id is a skill folder under the function. Membership by process_group stays on the SKILL.md",
-      "items": {
-        "type": "object",
-        "required": ["id", "fact"],
-        "additionalProperties": false,
-        "properties": {
-          "id": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$" },
-          "fact": { "type": "string", "minLength": 1 }
         }
       }
     },

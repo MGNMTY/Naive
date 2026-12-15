@@ -1,6 +1,5 @@
-// The element anatomy record (EE-302): one record per APQC element for the seven parts no other record holds.
-// Purpose, outcome, practices, service offered and external links live here. Skills stay on each SKILL.md
-// (process_group is the membership); this record holds the skill facts that file does not. Controls that
+// The element anatomy record (EE-302): one record per APQC element for the six parts no other record holds.
+// Purpose, outcome, practices, service offered and external links live here. Controls that
 // the router, the harness and the operating system sandbox enforce are named here, and the catalog below
 // says which of them are built. A cell is a grade of one part: built when what the record names exists,
 // absent otherwise. The grade is pure. The files are read through VentureFs.
@@ -17,7 +16,7 @@ import { readJson, VentureFs } from "../core/effect/fs.ts";
 import { describe, runMain } from "../core/effect/run.ts";
 import type { ElementAnatomy } from "../records/types/records.d.ts";
 
-export const PART_IDS = ["purpose", "outcome", "practices", "service-offered", "external-links", "skills", "controls"] as const;
+export const PART_IDS = ["purpose", "outcome", "practices", "service-offered", "external-links", "controls"] as const;
 export type PartId = (typeof PART_IDS)[number];
 export type CellState = "built" | "absent";
 export type Cell = { part: PartId; state: CellState };
@@ -32,7 +31,6 @@ export type ControlId = keyof typeof CONTROL_STATE;
 
 /** What a cell's grade is allowed to ask. Each answer is a fact some other file owns; this module does not read workflows, roles or record types. */
 export type CellWorld = {
-  skillExists: (functionId: string, skillId: string) => boolean;
   linkResolves: (framework: ElementAnatomy["external_links"][number]["framework"], code: string) => boolean;
   practiceResolves: (ref: string) => boolean;
   controlBuilt: (id: ControlId) => boolean;
@@ -41,7 +39,7 @@ export type CellWorld = {
 const filled = (s: string) => s.trim().length > 0;
 const grade = (ok: boolean): CellState => (ok ? "built" : "absent");
 
-/** The seven cells of one element. Pure. */
+/** The six cells of one element. Pure. */
 export function cellsOf(record: ElementAnatomy, world: CellWorld): Cell[] {
   return [
     { part: "purpose", state: grade(filled(record.purpose)) },
@@ -49,7 +47,6 @@ export function cellsOf(record: ElementAnatomy, world: CellWorld): Cell[] {
     { part: "practices", state: grade(record.practices.length > 0 && record.practices.every((p) => filled(p.name) && world.practiceResolves(p.ref))) },
     { part: "service-offered", state: grade(filled(record.service_offered)) },
     { part: "external-links", state: grade(record.external_links.length > 0 && record.external_links.every((l) => world.linkResolves(l.framework, l.code))) },
-    { part: "skills", state: grade(record.skills.length > 0 && record.skills.every((s) => filled(s.fact) && world.skillExists(record.function, s.id))) },
     { part: "controls", state: grade(record.controls.some((c) => c.state === "built" && world.controlBuilt(c.id))) },
   ];
 }
@@ -65,7 +62,7 @@ export type AnatomyRow = { path: string; record: ElementAnatomy };
 const fileElement = (path: string) => path.split("/").pop()?.replace(/\.json$/, "") ?? "";
 const fileFunction = (path: string) => path.match(/functions\/([^/]+)\/anatomy\//)?.[1] ?? "";
 
-/** Findings for records that already match the schema. A shipped record's seven cells must read built. */
+/** Findings for records that already match the schema. A shipped record's six cells must read built. */
 export function recordErrors(
   rows: readonly AnatomyRow[],
   pcf: ReadonlyMap<string, string>,
@@ -89,7 +86,6 @@ export function recordErrors(
     seen.set(record.element, path);
     if (record.provenance.drafted_by.kind !== "agent") out.push(`${path}: provenance is not an agent draft`);
     if (record.provenance.decision !== "EE-302") out.push(`${path}: provenance cites ${record.provenance.decision}, not EE-302`);
-    for (const s of record.skills) if (!world.skillExists(record.function, s.id)) out.push(`${path}: skill ${s.id} has no SKILL.md under ${record.function}`);
     for (const p of record.practices) if (!world.practiceResolves(p.ref)) out.push(`${path}: practice ${p.name} names ${p.ref}, which is not a file`);
     for (const l of record.external_links) if (!world.linkResolves(l.framework, l.code)) out.push(`${path}: external link ${l.framework} ${l.code} does not resolve`);
     const listed = new Set<ControlId>();
@@ -128,9 +124,8 @@ type PcfFile = { elements: { id: string; name: string }[] };
 type DepartmentFile = { departments: { id: string; apqc: { id: string } }[] };
 type OnetFile = { occupations: { code: string }[] };
 
-/** The world a set of present files grades against. A skill or a practice resolves when its path is in the set. Only O*NET codes resolve, because that is the catalog Naive ships. */
+/** The world a set of present files grades against. A practice resolves when its path is in the set. Only O*NET codes resolve, because that is the catalog Naive ships. */
 export const worldFrom = (repo: string, onetCodes: ReadonlySet<string>, present: ReadonlySet<string>): CellWorld => ({
-  skillExists: (functionId, skillId) => present.has(join(repo, "packages/naive/src/functions", functionId, "skills", skillId, "SKILL.md")),
   linkResolves: (framework, code) => framework === "onet" && onetCodes.has(code),
   practiceResolves: (ref) => present.has(join(repo, ref)),
   controlBuilt: (id) => CONTROL_STATE[id] === "built",
@@ -174,7 +169,6 @@ export const loadAnatomy = Effect.gen(function* () {
   const rows = yield* loadRows.pipe(Effect.mapError((e) => new CannotRun({ message: describe(e), cause: e })));
   const wanted = new Set<string>();
   for (const { record } of rows) {
-    for (const s of record.skills ?? []) wanted.add(join(repo, "packages/naive/src/functions", record.function, "skills", s.id, "SKILL.md"));
     for (const p of record.practices ?? []) wanted.add(join(repo, p.ref));
   }
   const present = new Set<string>();

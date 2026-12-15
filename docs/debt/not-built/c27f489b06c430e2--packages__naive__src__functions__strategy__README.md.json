@@ -1,6 +1,0 @@
-{
-  "file": "packages/naive/src/functions/strategy/README.md",
-  "anchor": "c27f489b06c430e2",
-  "owner": "F-strategy-remap",
-  "text": "| [elements.json](./elements.json) | The strategy function's essential documents and the elements they are made of (EE-283): eight documents (business plan, executive summary, business model canvas, strategic plan, annual plan and OKRs, SWOT, competitive analysis, market analysis) and 29 elements, each with exactly one home, a record type and its fields: `venture.json`, the customer profiles, the problem and the competitors, and the strategy records `mission`, `vision`, `values`, `value-proposition`, `market-analysis`, `business-model`, `swot`, `strategic-initiative` and the goals. `packages/naive/src/checks/check-elements.ts` holds it to the data model and to the catalog: every section of a document's kind that reads one of these record types names a field an element homes, and every element of a document is read by a section of its kind. Each document names its catalog kind: `business-plan`, `one-pager`, `business-model-canvas`, `strategic-plan`, `annual-plan`, `swot`, `competitive-analysis` and `market-analysis`. Moving and archiving the telos, the exit criteria and the constraints, as EE-283 names, is not built, because the phase gate, the telos check and `check-derivation.ts` still read them. |"
-}

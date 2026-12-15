@@ -591,8 +591,7 @@ const isObject = (v: unknown): v is Record<string, unknown> => typeof v === "obj
 const FUNCTIONS = "packages/naive/src/functions";
 const strings = (v: unknown): string[] => (Array.isArray(v) ? v.filter((x): x is string => typeof x === "string") : []);
 
-/** The `process_group` a SKILL.md's frontmatter names, or null. The same read as `processGroupOf` in
- *  check-pcf-coverage.ts. The engine does not import checks, so the frontmatter read lives here too. */
+/** The `process_group` a SKILL.md's frontmatter names, or null. */
 export const skillProcessGroup = (text: string): string | null => {
   const front = /^---\n([\s\S]*?)\n---/.exec(text)?.[1] ?? "";
   const found = /^process_group:\s*["']?([0-9.]+)["']?\s*$/m.exec(front);

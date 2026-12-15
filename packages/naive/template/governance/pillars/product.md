@@ -235,7 +235,6 @@ How Product participates in overlap zones with Brand and Business:
 
 ## Methodology mechanisms that touch Product
 
-- **Skills:** `product-pillar` (auto-loads on Product work), `software-product` / `content-product` / `service-product` / `hardware-product` (per-type guidance), `articulation-closure` (the Product-pillar deliverable matrix's gating), `build-roadmap`, `version-identity`.
 - **Hooks:** `pre-deploy` (gates on articulation-closure verification), `post-tool-use` (timestamp on compiled-artifact edits), `session-start` (read SESSION_LOG before any code work).
 - **Selective slash commands:** `/articulation-close` (runs the closure gate), `/discover-deliverables` (gap discovery for Tier 3 candidates), `/spec` (begins spec stack authoring).
 

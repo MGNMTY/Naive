@@ -9,7 +9,7 @@
   "default_tier": "frontier",
   "lint_suites": [],
   "verified_by": "finance-lead",
-  "skill": "packages/naive/src/functions/risk-and-compliance/skills/manage-remediation-efforts/SKILL.md",
+  "skill": "packages/naive/src/roles/compliance-officer/SKILL.md",
   "pcf": [
     {
       "id": "11.3",

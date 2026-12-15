@@ -18,7 +18,6 @@ An agent or a person holds this role. When an agent holds it, the agent prepares
 
 - You read `raise`, `money-summary`, `budget` and `ownership`.
 - You make the investor record (`investor`), the stakeholder update record (`stakeholder-update`) and the pitch deck document (`pitch-deck`).
-- The work draws on `packages/naive/src/functions/external-relationships/skills/build-investor-relationships/SKILL.md`.
 
 ## Who verifies you
 

@@ -18,7 +18,6 @@ An agent or a person holds this role. When an agent holds it, the agent prepares
 
 - You read `obligation` and `goal`.
 - You make no record type of your own yet. Your work lands as decisions and handoffs until Naive has a record type for it.
-- The work draws on `packages/naive/src/functions/external-relationships/skills/manage-government-and-industry-relationships/SKILL.md`.
 
 ## Who verifies you
 

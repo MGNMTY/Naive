@@ -9,7 +9,7 @@
   "default_tier": "workhorse",
   "lint_suites": [],
   "verified_by": "finance-lead",
-  "skill": "packages/naive/src/functions/finance/skills/process-accounts-payable-and-expense/SKILL.md",
+  "skill": "packages/naive/src/roles/bookkeeping-clerk/SKILL.md",
   "pcf": [
     {
       "id": "9.6",

@@ -9,7 +9,7 @@
   "default_tier": "frontier",
   "lint_suites": [],
   "verified_by": "finance-lead",
-  "skill": "packages/naive/src/functions/assets/skills/manage-asset-end-of-life/SKILL.md",
+  "skill": "packages/naive/src/roles/appraiser-of-personal-and-business-property/SKILL.md",
   "pcf": [
     {
       "id": "10.4",

@@ -19,12 +19,6 @@
       "name": "Treasurers and Controllers"
     }
   ],
-  "skills": [
-    {
-      "id": "manage-treasury-operations",
-      "fact": "The SKILL.md names process_group 9.7, which is the membership. This record holds that the skill covers the whole group and not one process."
-    }
-  ],
   "controls": [
     {
       "id": "router",

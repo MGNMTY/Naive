@@ -18,7 +18,6 @@ An agent holds this role. Act only within the decision classes delegation grants
 
 - You read `risk` and `ownership`.
 - You make the obligation record (`obligation`).
-- The work draws on `packages/naive/src/functions/risk-and-compliance/skills/manage-compliance/SKILL.md`.
 
 ## Who verifies you
 

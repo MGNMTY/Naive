@@ -45,8 +45,6 @@ import { isVentureDir, ventureFile } from "../core/venture-paths.ts";
 import { validateFile } from "../records/validate.ts";
 import type { NaiveConfig } from "../records/types/records.d.ts";
 
-const FRAMEWORKS = ["idea-map"];
-
 /** Problems with a venture's naive.config.json: { errors, warnings }. */
 export function check(dir: string): { errors: string[], warnings: string[], note?: string } {
   const errors: string[] = [], warnings: string[] = [];
@@ -92,7 +90,6 @@ export function check(dir: string): { errors: string[], warnings: string[], note
   if (raw && typeof raw === "object" && "phase_gates" in raw) errors.push(...ambiguityLineProblems((raw as NaiveConfig).phase_gates?.ambiguity));
   // Named even when the schema already refused it, so the message says which rules exist and that a protocol rule is fixed.
   if (raw && typeof raw === "object" && "artifact_lint" in raw) errors.push(...artifactLintProblems((raw as NaiveConfig).artifact_lint?.rules));
-  for (const fw of Object.keys(config.questions ?? {})) if (!FRAMEWORKS.includes(fw)) errors.push(`questions: ${fw} asks no System 1 questions (one of ${FRAMEWORKS.join(", ")})`);
   // Workspace decisions flow down (packages/naive/src/engine/workspace-rules.ts): a loosened rule fails, an unordered difference warns.
   if (raw && typeof raw === "object") {
     const ws = withWorkspace(dir, raw as NaiveConfig);

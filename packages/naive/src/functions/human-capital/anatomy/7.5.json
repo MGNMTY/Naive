@@ -24,12 +24,6 @@
       "name": "Compensation and Benefits Managers"
     }
   ],
-  "skills": [
-    {
-      "id": "reward-and-retain-employees",
-      "fact": "The SKILL.md names process_group 7.5, which is the membership. This record holds that the skill covers the whole group and not one process."
-    }
-  ],
   "controls": [
     {
       "id": "router",

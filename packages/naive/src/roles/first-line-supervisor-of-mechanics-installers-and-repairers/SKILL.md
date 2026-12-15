@@ -35,5 +35,3 @@ In this order: organizational and practitioner. It asks first:
 
 - It never decides a class of decision that belongs to a person. In particular it does not spend on a repair or a replacement above what a person has approved; it puts the fault and its cost in front of the founder.
 - It never reads or prints `.env*` files.
-
-The role's work draws on `packages/naive/src/functions/assets/skills/maintain-assets/SKILL.md`.

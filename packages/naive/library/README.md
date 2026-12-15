@@ -39,4 +39,4 @@ The operations package lists the record store's `packages/naive/src/platform/che
 
 The foundation package lists `packages/naive/src/records/validate.ts` among its checks: records are validated in JavaScript, with no Python. It also lists `packages/naive/src/checks/check-goals.ts` (EE-210), which checks the goal ledger it owns: the parents, successors, results and the requirements that derive from each goal.
 
-The validation package also owns the validation plan (`validation-plan`, `validation/plan.json`, EE-156): the assumptions not yet demonstrated, each with the gate item it bears on, its test, the result that counts as passing and a date. The discovery gate's validation-plan item reads it. Its route is `validation/plan`.
+The validation package's skill is its own `validation/skill/SKILL.md`. It also owns the validation plan (`validation-plan`, `validation/plan.json`, EE-156): the assumptions not yet demonstrated, each with the gate item it bears on, its test, the result that counts as passing and a date. The discovery gate's validation-plan item reads it. Its route is `validation/plan`.

@@ -19,12 +19,6 @@
       "name": "Construction Managers"
     }
   ],
-  "skills": [
-    {
-      "id": "design-and-construct-assets",
-      "fact": "The SKILL.md names process_group 10.2, which is the membership. This record holds that the skill covers the whole group and not one process."
-    }
-  ],
   "controls": [
     {
       "id": "router",

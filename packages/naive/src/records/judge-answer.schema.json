@@ -8,7 +8,7 @@
   "additionalProperties": false,
   "properties": {
     "at": { "type": "string", "format": "date-time", "description": "When the request was answered" },
-    "site": { "type": "string", "pattern": "^[a-z][a-z0-9/-]*$", "description": "The judge site that asked, such as model-steps, venture-type, product-anatomy, design-coverage, feedback-route, frames or system/judge" },
+    "site": { "type": "string", "pattern": "^[a-z][a-z0-9/-]*$", "description": "The judge site that asked, such as model-steps, venture-type, product-anatomy, feedback-route, frames or system/judge" },
     "model": { "type": ["string", "null"], "description": "The versioned model that answered, as the judge reported it; null when every answer came from the cache or the judge did not say" },
     "input_tokens": { "type": "integer", "minimum": 0, "description": "The input tokens the judge reported for the questions it was asked; absent when it reported none" },
     "questions": { "type": "array", "items": { "type": "string" }, "description": "Every question id in the request" },

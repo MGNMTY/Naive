@@ -9,7 +9,7 @@
   "default_tier": "workhorse",
   "lint_suites": [],
   "verified_by": "finance-lead",
-  "skill": "packages/naive/src/functions/risk-and-compliance/skills/manage-business-resiliency/SKILL.md",
+  "skill": "packages/naive/src/roles/business-continuity-planner/SKILL.md",
   "pcf": [
     {
       "id": "11.4",

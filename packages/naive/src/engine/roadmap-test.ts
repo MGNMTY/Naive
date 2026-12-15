@@ -64,7 +64,7 @@ expect("an unknown roadmap is refused", !(await install(dir, "nope")).ok);
 
 // ---- playbooks ----
 expect("product-first and revenue-first exist", ["product-first", "revenue-first"].every((id) => playbookOf(id)));
-for (const p of playbooks()) { const f = join(repo, "packages/naive/src/functions/products/frameworks/product-anatomy/playbooks", `${p.id}.json`); const v = valid("lifecycle-playbook.schema.json", f); expect(`${p.id} matches its schema`, v.status === 0, v.stdout + v.stderr); }
+for (const p of playbooks()) { const f = join(repo, "packages/naive/src/engine/playbooks", `${p.id}.json`); const v = valid("lifecycle-playbook.schema.json", f); expect(`${p.id} matches its schema`, v.status === 0, v.stdout + v.stderr); }
 // Proof of work (EE-227): each intake the phase lists, of a function Tandem lists (finance, marketing and sales), was
 // walked in a meeting a person closed.
 const closeIntake = (d: string): void => {

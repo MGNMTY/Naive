@@ -49,7 +49,7 @@ import { now as clockNow } from "../platform/clock.ts";
 // EE_ROOT points the module at another copy of the repository (used by the checks' tests).
 const root = (): string => process.env.EE_ROOT?.replace(/\/?$/, "/") ?? new URL("../../../..", import.meta.url).pathname;
 const ANATOMY = "packages/naive/src/functions/strategy/venture-anatomy.json";
-const PRODUCT_ANATOMY = "packages/naive/src/functions/products/frameworks/product-anatomy/phases.json";
+const PRODUCT_ANATOMY = "packages/naive/src/engine/product-anatomy.json";
 const LIBRARY = "packages/naive/library/patterns";
 /** The decision class a target's decisions carry: the target says what the venture is for. */
 const CLASS = "strategy-or-constitution";

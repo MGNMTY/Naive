@@ -9,7 +9,7 @@
   "default_tier": "frontier",
   "lint_suites": [],
   "verified_by": "product-lead",
-  "skill": "packages/naive/src/functions/it/skills/develop-and-manage-it-business-strategy/SKILL.md",
+  "skill": "packages/naive/src/roles/computer-and-information-systems-manager/SKILL.md",
   "pcf": [
     {
       "id": "8.2",

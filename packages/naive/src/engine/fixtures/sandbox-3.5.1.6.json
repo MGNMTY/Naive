@@ -18,7 +18,6 @@
     "pillars/",
     "products/",
     "profile.md",
-    "programs/",
     "provenance.jsonl",
     "sales/opportunities/",
     "venture.json"
@@ -42,7 +41,6 @@
           "Edit(/pillars/**)",
           "Edit(/products/**)",
           "Edit(/profile.md)",
-          "Edit(/programs/**)",
           "Edit(/provenance.jsonl)",
           "Edit(/sales/opportunities/**)",
           "Edit(/venture.json)"
@@ -64,7 +62,6 @@
             "<abs>/pillars/",
             "<abs>/products/",
             "<abs>/profile.md",
-            "<abs>/programs/",
             "<abs>/provenance.jsonl",
             "<abs>/sales/opportunities/",
             "<abs>/venture.json"

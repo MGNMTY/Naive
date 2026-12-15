@@ -9,11 +9,6 @@
       "name": "Startup dry run",
       "ref": "packages/naive/src/functions/service-delivery/workflows/5-3-2-perform-service-delivery-system-startup.json",
       "note": "Before the first deliverable every prerequisite is checked and the procedure is run once on something that is not the client's work."
-    },
-    {
-      "name": "Offer runbook checklist",
-      "ref": "packages/naive/src/functions/service-delivery/checklists/vault-and-tooling-consultancy-setup.md",
-      "note": "One offer's setup written as a checklist, the form a runbook takes once a step has failed."
     }
   ],
   "service_offered": "A delivery system that lets an offer be delivered twice the same way.",
@@ -22,12 +17,6 @@
       "framework": "onet",
       "code": "11-3012.00",
       "name": "Administrative Services Managers"
-    }
-  ],
-  "skills": [
-    {
-      "id": "manage-and-operate-service-delivery-system",
-      "fact": "The SKILL.md names process_group 5.3, which is the membership. This record holds that the skill covers the whole group and not one process."
     }
   ],
   "controls": [

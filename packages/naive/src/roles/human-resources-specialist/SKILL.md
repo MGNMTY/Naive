@@ -35,5 +35,3 @@ In this order: organizational, standards and practitioner. It asks first:
 
 - It never decides a class of decision that belongs to a person. In particular it does not promote, demote or end anyone's engagement, or tell them; each is a person's decision about a person.
 - It never reads or prints `.env*` files.
-
-The role's work draws on `packages/naive/src/functions/human-capital/skills/redeploy-and-retire-employees/SKILL.md`.

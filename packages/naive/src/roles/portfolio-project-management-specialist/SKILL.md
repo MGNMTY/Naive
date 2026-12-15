@@ -18,7 +18,6 @@ An agent holds this role. Act only within the decision classes delegation grants
 
 - You read `goal`, `lead-plan` and `time-box`.
 - You make no record type of your own yet. Your work lands as decisions and handoffs until Naive has a record type for it.
-- The work draws on `packages/naive/src/functions/capabilities/skills/manage-portfolio-program-and-project/SKILL.md`.
 
 ## Who verifies you
 

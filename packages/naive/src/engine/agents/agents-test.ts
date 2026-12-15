@@ -15,7 +15,7 @@ const ids = functionIds();
 expect("one function agent per departments.json id, 13 in all", ids.length === 13, ids);
 for (const id of ids) {
   const s = functionAgent(id);
-  expect(`${id}: role ${id}-agent with its module's agent.md, intake and decision matrix`, s.role === `${id}-agent` && !!s.instructions && !!s.intake && s.workflows.includes(s.intake ?? "") && !!s.decisions, s);
+  expect(`${id}: role ${id}-agent with its role's SKILL.md, intake and decision matrix`, s.role === `${id}-agent` && !!s.instructions && !!s.intake && s.workflows.includes(s.intake ?? "") && !!s.decisions, s);
   expect(`${id}: writes decisions, handoffs and at least one record route of its own, never the team plan`, s.writes[0] === "decisions/*" && s.writes[1] === "operations/handoff/*" && s.writes.length > 2 && !reachesTeamPlan(s.writes), s.writes);
   const outside: string[] = [];
   for (const w of s.workflows) {

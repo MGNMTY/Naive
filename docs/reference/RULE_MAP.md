@@ -17,7 +17,7 @@ Every rule Naive enforces about itself that the code names, marked by how far it
 | Lean theorems on other models | 244 | 244 | 0 | 0 | 0 | 0 | 0 |
 | TLA+ models | 107 | 0 | 107 | 0 | 0 | 0 | 0 |
 | Refusal rules in code | 131 | 0 | 0 | 77 | 54 | 0 | 0 |
-| Checkers | 88 | 0 | 0 | 88 | 0 | 0 | 0 |
+| Checkers | 85 | 0 | 0 | 85 | 0 | 0 | 0 |
 | Stateful, not on the machine yet | 54 | 0 | 0 | 0 | 0 | 0 | 54 |
 
 ## Node kinds on the machine
@@ -1063,7 +1063,6 @@ Every rule Naive enforces about itself that the code names, marked by how far it
 | check-documents | Checks the document catalog, packages/naive/src/functions/documents.json (EE-218), and a venture's own rendered | tested | packages/naive/src/checks/check-documents.ts | checked at rest; tested by packages/naive/src/checks/check-documents-test.ts |
 | check-effect-foundation | Effect is the foundation (EE-125): code that reads or writes files, can fail, runs work at once, calls a process or | tested | packages/naive/src/checks/check-effect-foundation.ts | checked at rest; tested by packages/naive/src/checks/check-effect-foundation-test.ts |
 | check-element-anatomy | Checks the element anatomy records (EE-302): one file per element at | tested | packages/naive/src/checks/check-element-anatomy.ts | checked at rest; tested by packages/naive/src/checks/check-element-anatomy-test.ts |
-| check-elements | Checks each function's document elements, packages/naive/src/functions/<function>/elements.json (EE-283): the | tested | packages/naive/src/checks/check-elements.ts | checked at rest; tested by packages/naive/src/checks/check-elements-test.ts |
 | check-evals | Templates, synthetic exemplars and eval files (EE-198). | tested | packages/naive/src/checks/check-evals.ts | checked at rest; tested by packages/naive/src/checks/check-evals-test.ts |
 | check-execution | Checks a venture's handoffs (operations, EE-038) and evidence records against its decision rights (EE-017). | tested | packages/naive/src/checks/check-execution.ts | checked at rest; tested by packages/naive/src/checks/test.ts |
 | check-experiments | Checks the experiment catalog, packages/naive/src/functions/strategy/experiments.json. | tested | packages/naive/src/checks/check-experiments.ts | checked at rest; tested by packages/naive/src/checks/check-experiments-test.ts |
@@ -1084,7 +1083,6 @@ Every rule Naive enforces about itself that the code names, marked by how far it
 | check-observed | Org and decision-maker check (EE-193). Walks a venture, or every venture under a folder, and | tested | packages/naive/src/checks/check-observed.ts | checked at rest; tested by packages/naive/src/engine/observed-org-test.ts |
 | check-owners | Checks that every element of APQC's framework a venture runs has one accountable owner (EE-187). | tested | packages/naive/src/checks/check-owners.ts | checked at rest; tested by packages/naive/src/checks/check-owners-test.ts |
 | check-patterns | Checks the pattern library (EE-268): every catalog in packages/naive/library/patterns/. | tested | packages/naive/src/checks/check-patterns.ts | checked at rest; tested by packages/naive/src/checks/check-patterns-test.ts |
-| check-pcf-coverage | Reports which elements of APQC's Process Classification Framework (packages/naive/src/functions/pcf.json) the 13 | tested | packages/naive/src/checks/check-pcf-coverage.ts | checked at rest; tested by packages/naive/src/checks/check-pcf-coverage-test.ts |
 | check-pcf-elements | Checks Naive's version of APQC's framework as code (EE-337): every element of packages/naive/src/functions/pcf.json | tested | packages/naive/src/checks/check-pcf-elements.ts | checked at rest; tested by packages/naive/src/checks/check-pcf-elements-test.ts |
 | check-pcf | Checks APQC's Process Classification Framework as Naive carries it, packages/naive/src/functions/pcf.json (EE-165). | tested | packages/naive/src/checks/check-pcf.ts | checked at rest; tested by packages/naive/src/checks/check-pcf-test.ts |
 | check-people | Checks venture types and people (EE-082) in a workspace: a venture's type is in packages/naive/src/engine/venture-types.json; | tested | packages/naive/src/checks/check-people.ts | checked at rest; tested by packages/naive/src/engine/observed-org-test.ts |
@@ -1100,7 +1098,6 @@ Every rule Naive enforces about itself that the code names, marked by how far it
 | check-roles | Checks the role library (EE-229): packages/naive/src/roles/<id>/role.json, and a venture's own roles at | tested | packages/naive/src/checks/check-roles.ts | checked at rest; tested by packages/naive/src/checks/check-roles-test.ts |
 | check-route-not-path | Route, not path: an agent writes a record through the | tested | packages/naive/src/checks/check-route-not-path.ts | checked at rest; tested by packages/naive/src/checks/check-route-not-path-test.ts |
 | check-runs | Checks that a venture's workflow runs prove what they claim (EE-227, packages/naive/src/engine/run-proof.ts). For | tested | packages/naive/src/checks/check-runs.ts | checked at rest; tested by packages/naive/src/engine/phase-proof-test.ts |
-| check-sdlc-catalog | Checks the SDLC catalog (packages/naive/src/functions/products/sdlc/catalog.json, R-26) for what its schema cannot state: | tested | packages/naive/src/checks/check-sdlc-catalog.ts | checked at rest; tested by packages/naive/src/checks/check-sdlc-catalog-test.ts |
 | check-seams | The seam sensors (packages/naive/src/router/orchestration/seams.ts runs them). A seam is where two | tested | packages/naive/src/checks/check-seams.ts | checked at rest; tested by packages/naive/src/interfaces/tests/naive-cli-test.ts |
 | check-signals | Checks signal libraries, signal types and listeners. It runs the render only through the signal engine's front door | tested | packages/naive/src/checks/check-signals.ts | checked at rest; tested by packages/naive/src/checks/check-signals-test.ts |
 | check-target | Checks a venture's target architecture (EE-266): | tested | packages/naive/src/checks/check-target.ts | checked at rest; tested by packages/naive/src/checks/check-target-test.ts |

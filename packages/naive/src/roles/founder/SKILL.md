@@ -11,8 +11,6 @@ A person holds this role. Naive never deploys it as an agent. An agent working f
 
 Function: all. Default tier: person. Verified by: nobody, as the chief delegator.
 
-The role's work draws on `packages/naive/src/functions/human-capital/skills/executive-roles/SKILL.md`.
-
 ## What it decides
 
 - strategy

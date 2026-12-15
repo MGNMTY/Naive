@@ -24,36 +24,6 @@
       "name": "Computer and Information Systems Managers"
     }
   ],
-  "skills": [
-    {
-      "id": "develop-and-manage-it-customer-relationships",
-      "fact": "Category 8.0 has no SKILL.md of its own. This skill is how process group 8.1 is done inside it, and no SKILL.md names the category."
-    },
-    {
-      "id": "develop-and-manage-it-business-strategy",
-      "fact": "Category 8.0 has no SKILL.md of its own. This skill is how process group 8.2 is done inside it, and no SKILL.md names the category."
-    },
-    {
-      "id": "develop-and-manage-it-resilience-and-risk",
-      "fact": "Category 8.0 has no SKILL.md of its own. This skill is how process group 8.3 is done inside it, and no SKILL.md names the category."
-    },
-    {
-      "id": "manage-information",
-      "fact": "Category 8.0 has no SKILL.md of its own. This skill is how process group 8.4 is done inside it, and no SKILL.md names the category."
-    },
-    {
-      "id": "develop-and-manage-services-solutions",
-      "fact": "Category 8.0 has no SKILL.md of its own. This skill is how process group 8.5 is done inside it, and no SKILL.md names the category."
-    },
-    {
-      "id": "deploy-services-solutions",
-      "fact": "Category 8.0 has no SKILL.md of its own. This skill is how process group 8.6 is done inside it, and no SKILL.md names the category."
-    },
-    {
-      "id": "create-and-manage-support-services-solutions",
-      "fact": "Category 8.0 has no SKILL.md of its own. This skill is how process group 8.7 is done inside it, and no SKILL.md names the category."
-    }
-  ],
   "controls": [
     {
       "id": "router",

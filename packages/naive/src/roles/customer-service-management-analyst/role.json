@@ -9,7 +9,7 @@
   "default_tier": "frontier",
   "lint_suites": [],
   "verified_by": "growth-lead",
-  "skill": "packages/naive/src/functions/customer-service/skills/develop-customer-service-strategy/SKILL.md",
+  "skill": "packages/naive/src/roles/customer-service-management-analyst/SKILL.md",
   "pcf": [
     {
       "id": "6.1",
