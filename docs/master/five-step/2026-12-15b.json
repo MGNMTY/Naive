@@ -162,6 +162,146 @@
       "paths": "packages/naive/src/records/index.ts",
       "verdict": "keep",
       "why": "The record helpers, including globRegExp, which the preflight uses to match five-step lines. A trailing ** read as one folder deep (reported by the B3 thread 2026-12-15); the fix keeps the module and changes that one function."
+    },
+    {
+      "paths": "packages/naive/src/functions/*/skills/**/*",
+      "verdict": "delete",
+      "why": "D5. Function skills were process guidance for the old workflows. Under B15 a skill is only prompt text for one generate or judge step that an element program calls, and none is written yet. No view names a skills/ folder."
+    },
+    {
+      "paths": "packages/naive/src/functions/*/frameworks/**/*",
+      "verdict": "delete",
+      "why": "D6. No view names a per-function framework. The product-anatomy phases and playbooks the phase gate reads move to packages/naive/src/engine/ beside lifecycle.ts and target.ts."
+    },
+    {
+      "paths": "packages/naive/src/functions/*/templates/**/*",
+      "verdict": "delete",
+      "why": "D6. No view names a per-function template; documents are compiled from records (B9)."
+    },
+    {
+      "paths": "packages/naive/src/functions/*/kits/**/*",
+      "verdict": "delete",
+      "why": "D6. No view names a kit. The two references the ontology cites move to the purpose layer references."
+    },
+    {
+      "paths": "packages/naive/src/functions/*/features/**/*",
+      "verdict": "delete",
+      "why": "D6. Gherkin files for the old workflows; no view names them."
+    },
+    {
+      "paths": "packages/naive/src/functions/*/playbooks/**/*",
+      "verdict": "delete",
+      "why": "D6. No view names a per-function playbook."
+    },
+    {
+      "paths": "packages/naive/src/functions/*/checklists/**/*",
+      "verdict": "delete",
+      "why": "D6. No view names a per-function checklist."
+    },
+    {
+      "paths": "packages/naive/src/functions/*/sdlc/**/*",
+      "verdict": "delete",
+      "why": "D6. The SDLC catalog and its check; no view names it."
+    },
+    {
+      "paths": "packages/naive/src/functions/*/agent.md",
+      "verdict": "delete",
+      "why": "D6. The function agent reads its role SKILL.md (roles/<fn>-agent) instead; C1 names function.json, record-types.json and decisions.json as a module's files, not agent.md."
+    },
+    {
+      "paths": "packages/naive/src/functions/strategy/*.json",
+      "verdict": "merge",
+      "why": "D6. elements.json and problem-priority.json go (problem priority becomes a typed const in engine/problems.ts). venture-anatomy.json, lean-canvas.json, strategic-foundation.json and experiments.json stay because runtime reads them (gap kind, releases, pre-registration)."
+    },
+    {
+      "paths": "packages/naive/src/functions/*/anatomy/*.json",
+      "verdict": "keep",
+      "why": "engine/anatomy is runtime (D4 withdrawn 13:30Z). Records lose the skills part and links to deleted files."
+    },
+    {
+      "paths": "packages/naive/src/functions/*/workflows/**/*",
+      "verdict": "keep",
+      "why": "D2 deletes workflow content in its own PR. This pass only drops two Strategy reads of the deleted purpose/validation/score route."
+    },
+    {
+      "paths": "packages/naive/src/functions/*/marketing/**/*",
+      "verdict": "keep",
+      "why": "copy.ts and publish-build.ts are Effect code the site build and naive copy run."
+    },
+    {
+      "paths": "packages/naive/src/checks/**/*",
+      "verdict": "merge",
+      "why": "D3 deletes check-pcf-coverage (its rule is check-pcf-elements); check-elements and check-sdlc-catalog go with their data; check-functions drops the skill and agent.md rules."
+    },
+    {
+      "paths": "packages/naive/src/engine/**/*",
+      "verdict": "merge",
+      "why": "X3 deletes engine/calendar.ts (decided 12-14, C4). Loaders that only served the deleted folders go (skill suggestion, research-program starters, document elements, problem-priority generator). X5 renames stakeholder and engagement with a naive upgrade migration (C3, C6, C2.5)."
+    },
+    {
+      "paths": "packages/naive/src/records/**/*",
+      "verdict": "merge",
+      "why": "Schemas of deleted types (calendar, calendar-event, document-elements, problem-priority, playbook, profile-attributes, sdlc-catalog) go; renamed types move; data-model.json, layers and generated types follow."
+    },
+    {
+      "paths": "packages/naive/src/interfaces/**/*",
+      "verdict": "merge",
+      "why": "The naive calendar command, the idea-dump harness and run-playbook skill go; tests and the MCP brief follow."
+    },
+    {
+      "paths": "packages/naive/src/router/**/*",
+      "verdict": "keep",
+      "why": "Runtime. Only route tables and boundaries that named deleted files change."
+    },
+    {
+      "paths": "packages/naive/src/roles/**/*",
+      "verdict": "keep",
+      "why": "Roles point skill at their own SKILL.md instead of a deleted function skill."
+    },
+    {
+      "paths": "packages/naive/src/terms/**/*",
+      "verdict": "keep",
+      "why": "The bypass guard registry drops deleted checks; the Lean relation parity test moves to lean-agreement-test.ts."
+    },
+    {
+      "paths": "packages/naive/src/platform/**/*",
+      "verdict": "keep",
+      "why": "Runtime. direct-writes.json and comments only."
+    },
+    {
+      "paths": "packages/naive/library/**/*",
+      "verdict": "keep",
+      "why": "Package manifests drop deleted kit and skill paths."
+    },
+    {
+      "paths": "packages/naive/template/**/*",
+      "verdict": "merge",
+      "why": "Detectors for deleted skills and frameworks go."
+    },
+    {
+      "paths": "packages/create-venture/**/*",
+      "verdict": "keep",
+      "why": "No calendar folder at init."
+    },
+    {
+      "paths": "frameworks/**/*",
+      "verdict": "keep",
+      "why": "Root frameworks stay; they stop naming the deleted Strategy skills."
+    },
+    {
+      "paths": "site/**/*",
+      "verdict": "keep",
+      "why": "The template catalog drops deleted templates."
+    },
+    {
+      "paths": "shard-seconds.ts",
+      "verdict": "keep",
+      "why": "Step timings follow test.ts."
+    },
+    {
+      "paths": "scripts/*.ts",
+      "verdict": "keep",
+      "why": "A comment in build.ts and a test fixture change."
     }
   ]
 }
