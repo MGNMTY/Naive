@@ -332,6 +332,61 @@
       "paths": "packages/naive/src/functions/*/*.json",
       "verdict": "keep",
       "why": "Per-function data the views name (record-types.json, B7) or runtime reads (visibility-rubric.json); X5 renames the stakeholder and engagement types in them."
+    },
+    {
+      "paths": "packages/naive/src/engine/due*.ts",
+      "verdict": "merge",
+      "why": "The last readers of functions/*/workflows/ (B15 section 9): they move onto functions/programs-facts.json, keyed <function>/<process>, so row D2 can delete the workflow files with nothing going empty."
+    },
+    {
+      "paths": "packages/naive/src/engine/loop*.ts",
+      "verdict": "merge",
+      "why": "The last readers of functions/*/workflows/ (B15 section 9): they move onto functions/programs-facts.json, keyed <function>/<process>, so row D2 can delete the workflow files with nothing going empty."
+    },
+    {
+      "paths": "packages/naive/src/engine/prerequisites*.ts",
+      "verdict": "merge",
+      "why": "The last readers of functions/*/workflows/ (B15 section 9): they move onto functions/programs-facts.json, keyed <function>/<process>, so row D2 can delete the workflow files with nothing going empty."
+    },
+    {
+      "paths": "packages/naive/src/engine/skipped*.ts",
+      "verdict": "merge",
+      "why": "The last readers of functions/*/workflows/ (B15 section 9): they move onto functions/programs-facts.json, keyed <function>/<process>, so row D2 can delete the workflow files with nothing going empty."
+    },
+    {
+      "paths": "packages/naive/src/engine/phase-proof*.ts",
+      "verdict": "merge",
+      "why": "The last readers of functions/*/workflows/ (B15 section 9): they move onto functions/programs-facts.json, keyed <function>/<process>, so row D2 can delete the workflow files with nothing going empty."
+    },
+    {
+      "paths": "packages/naive/src/engine/phase-gate*.ts",
+      "verdict": "keep",
+      "why": "Reads phase lists, which now name program keys (B15 section 9); its tests move with the keys."
+    },
+    {
+      "paths": "packages/naive/src/phases/**/*",
+      "verdict": "merge",
+      "why": "Each phase's workflows list names program keys instead of workflow files (B15 section 9)."
+    },
+    {
+      "paths": "packages/naive/src/functions/programs-facts.json",
+      "verdict": "add",
+      "why": "The programs' facts as data for the engine (B15 section 9): triggers, requires, activities and the renamed table for old run log keys. Written by scripts/generate-programs.ts, read by path, so the engine imports nothing from functions/ at runtime."
+    },
+    {
+      "paths": "packages/naive/src/records/examples/coaching/**/*",
+      "verdict": "merge",
+      "why": "The coaching example's meetings, time boxes and loop settings name program keys (B15 section 9). Its run log is hash-chained and is not rewritten; old lines are read under their new key."
+    },
+    {
+      "paths": "packages/naive/src/engine/program/**/*",
+      "verdict": "keep",
+      "why": "The program metamodel gains requires and two schedule fields, and the runner records a finished run in the run log (B15 section 9). The earlier line packages/naive/src/engine/program/** reads one folder deep only."
+    },
+    {
+      "paths": "packages/naive/src/functions/*/programs/**/*",
+      "verdict": "keep",
+      "why": "Program modules gain triggers and requires carried from their workflow files, and the intake tasks the case-by-case list puts on each function's first process (B15 section 9)."
     }
   ]
 }
