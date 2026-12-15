@@ -100,6 +100,32 @@ Failure paths are the two bug traces: a record-wide lock refuses the mission edi
 
 Built or not: the router, the gate, held drafts and decision cards are built, all per file. Section addressing, the per-section gate and lock, the per-section base check, master record files and the migration are not built.
 
+## Waits and endings
+
+Rules R1 and R3 of the gap triage of 2026-12-15, applied to this view.
+
+1. A section held for a person's acceptance is a person wait ([B15 8.5](../B15-programs/README.md#85-every-wait-on-a-person-is-a-person-step), model [PersonWait](../models/person-wait/PersonWait.tla)). The person may save that same section while the agent's draft is held: the save supersedes the held draft, which is rejected with the reason and shown to the agent.
+2. Removing a section or a keyed entry (a competitor dropped, an objective retired) is a retire ([B15 8.7](../B15-programs/README.md#87-one-retire-act-for-everything-that-ends), model [Retire](../models/retire/Retire.tla)), never a delete. Its history stays on the timeline, a `Ref<T>` to it resolves to the retired entry with a mark, and the door refuses new references to it.
+
+## Gap table
+
+The 12 questions are in [the master design's gap table](../README.md#gap-table).
+
+| # | State | Answer |
+|---|---|---|
+| 1 | open | No rule says how stored sections are carried across a change to their record type's schema, or across a change of owner under T8 that moves a section into another master record (the "migration" B7 lists as not built is the one from per-file records, not this). The fix is not built: it follows rule R4 of the gap triage of 2026-12-15 (owner change is a migration act), written by its own pull request; schema changes follow R5. |
+| 2 | answered | [Section 3](#3-why-sections-carry-the-state) and its chart ("a save based on an older version is refused and both versions are shown"); model [MasterRecord](../models/master-record/MasterRecord.tla) (`noBase.cfg`, `NoLostUpdate`). |
+| 3 | answered | [Section 3](#3-why-sections-carry-the-state) chart (a section moves only on an agent's draft, a person's save, or a person's accept or reject, all through the door); nothing moves a section by itself. |
+| 4 | answered | A section that is not written yet is a missing record: the import fails with `RecordMissing` and raises one request ([B8](../B8-inputs-import-fail-request/README.md)); a document renders the chain ([B9](../B9-documents-and-snapshots/README.md)). |
+| 5 | answered | [Waits and endings](#waits-and-endings) rule 1, [B15 8.5](../B15-programs/README.md#85-every-wait-on-a-person-is-a-person-step), model [PersonWait](../models/person-wait/PersonWait.tla) |
+| 6 | answered | The door admits an act id once ([B12](../B12-authority-and-threat-model/README.md) [section 3](#3-why-sections-carry-the-state) check 1; [D4](../D4-durability-cluster-and-workers/README.md) DoorEntity, `OnceOnTimeline`). |
+| 7 | answered | [Section 3](#3-why-sections-carry-the-state) (an agent's draft is held until a person accepts or rejects it); the owner is computed by T8, never chosen ([section 1](#1-who-owns-a-record); [B3](../B3-theorems-t1-to-t8/README.md)). |
+| 8 | not applicable | A section write is one bounded write through the door; run cost and time are bounded in [B11](../B11-outcomes-and-cost-metering/README.md) and [B15](../B15-programs/README.md) 8.4 rule 7. |
+| 9 | not applicable | Master records stay inside the box; what leaves is a snapshot of a rendered view ([B4](../B4-output-types-and-derivation/README.md) rule 2, [B9](../B9-documents-and-snapshots/README.md)). |
+| 10 | answered | [Section 3.1](#31-model-check) (per-section hold and base check; `NoCrossBlock`, `NoLostUpdate`); [section 2](#2-where-a-record-lives-one-master-record-per-process-group) (repeating entries are keyed maps, never arrays, so two writers do not collide). |
+| 11 | answered | [Waits and endings](#waits-and-endings) rule 2, [B15 8.7](../B15-programs/README.md#87-one-retire-act-for-everything-that-ends), model [Retire](../models/retire/Retire.tla) |
+| 12 | answered | [Section 1](#1-who-owns-a-record) (one owner by T8, any step of the owner may write); [section 3](#3-why-sections-carry-the-state) (an agent drafts, a person accepts); [B12](../B12-authority-and-threat-model/README.md) [section 3](#3-why-sections-carry-the-state) checks 4 to 6 (reach, decision rights, the gate). |
+
 ## Folded out of this view
 - Torian's yes 2026-12-15 13:45Z (pstack review choice 7): the derived bullet names its owner rule.
 - Sections 3 and 4 no longer have a laptop copy or a sync: the box lives only on the hosted Naive platform (07:33Z card). The model was rewritten for one hosted copy; `fileLWW.cfg` is replaced by `noBase.cfg`.
