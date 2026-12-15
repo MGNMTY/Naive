@@ -1,5 +1,5 @@
-// Checks that every master design view and every registered node kind answers the 12 gap questions (EE-341,
-// docs/master/README.md "Gap table"), or is listed as not having its table yet.
+// Checks that every master design view and every registered node kind has a gap table, or is listed without one.
+// The table answers the 12 gap questions of EE-341 (docs/master/README.md, "Gap table").
 //
 //   node packages/naive/src/checks/check-gap-table.ts [--json] [--fix]
 //
