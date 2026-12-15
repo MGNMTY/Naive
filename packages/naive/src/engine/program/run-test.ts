@@ -1,0 +1,107 @@
+// The program runner (B15, EE-340) on an in-memory business with a stand-in model and a stand-in door. It checks the
+// two TLC properties of docs/master/models/activity/Activity.tla on the real runner: an activity never opens before
+// the records it reads exist (NeverOpenWithoutInputs), and an unmet activity goes back to its tasks with the reason
+// while tries are left (UnmetCanRetry); and the bug path's end: once tries are used up the run waits on a person,
+// whose "end" ends it. It also checks that every write goes through the door with what it was worked out from, and
+// that a draft that fails its schema is refused and asked for again.
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { tmpdir } from "node:os";
+import { Effect, ManagedRuntime } from "effect";
+import { MemoryFs, VentureFs } from "../../core/effect/fs.ts";
+import { ModelFake } from "../../core/effect/model.ts";
+import { useRouter, type RouterArgs } from "../../core/effect/router-port.ts";
+import { e1_1_1 } from "../../functions/strategy/pcf/p1-1-1.ts";
+import { activity, every, has, judged, met, process, task } from "./program.ts";
+import { programLayer, runProgram, type RunTrace } from "./run.ts";
+
+const DIR = `${tmpdir()}/naive-program-test`;
+const problem = JSON.stringify({ id: "problem", statement: "Parents stop training" });
+
+/** Two activities: A2 reads what A1 writes, as in the TLC model. */
+const program = process(e1_1_1, {
+  maxTries: 2,
+  activities: {
+    "1.1.1.1": activity({
+      title: "Identify competitors",
+      entry: has("foundation/problem"),
+      exit: judged("1.1.1.1.N2", "cited"),
+      tasks: {
+        "1.1.1.1.N1": task.worker.generate({ title: "draft", reads: ["foundation/problem"], writes: "purpose/competitor", schema: "competitor.schema.json", prompt: { id: "draft", text: "DRAFT competitors." } }),
+        "1.1.1.1.N2": task.worker.judge({ title: "judge", judges: "purpose/competitor", question: { id: "cited", text: "CITED?" }, answers: ["cited", "uncited"] }),
+      },
+    }),
+    "1.1.1.2": activity({
+      title: "Analyze competition",
+      entry: met("1.1.1.1"),
+      exit: every("purpose/competitor", "has an offering", (r) => r.value.offering ? null : "no offering"),
+      tasks: {},
+    }),
+  },
+});
+
+/** A door that writes each record to its route's folder in the in-memory store, and remembers every call. */
+const door = (calls: RouterArgs[]) => (args: RouterArgs) => Effect.gen(function* () {
+  calls.push(args);
+  const id = args.route.split("/").at(-1);
+  yield* (yield* VentureFs).writeText(`${DIR}/competitors/${id}.json`, JSON.stringify(args.input));
+  return { ok: true };
+});
+
+/** A model that answers draft and judge prompts from two lists, repeating the last. */
+const model = (drafts: string[], verdicts: string[]) => {
+  let d = 0, v = 0;
+  return ModelFake((ask) => {
+    const said = ask.messages[0]?.content ?? "";
+    if (said.startsWith("DRAFT")) return { text: drafts[Math.min(d++, drafts.length - 1)] ?? "[]", calls: [], usage: null, model: "fake" };
+    if (said.startsWith("CITED")) return { text: verdicts[Math.min(v++, verdicts.length - 1)] ?? "cited", calls: [], usage: null, model: "fake" };
+    return "unexpected prompt";
+  });
+};
+
+const good = JSON.stringify([{ id: "acme", name: "Acme", offering: "An app" }]);
+
+const run = async (files: Record<string, string>, drafts: string[], verdicts: string[], answer?: "end" | "retry") => {
+  const calls: RouterArgs[] = [];
+  useRouter(door(calls));
+  const rt = ManagedRuntime.make(programLayer(program, DIR, { fs: MemoryFs(files), model: model(drafts, verdicts) }));
+  try {
+    const first: RunTrace = await rt.runPromise(runProgram(program, DIR, { run: "r1" }));
+    const second = answer ? await rt.runPromise(runProgram(program, DIR, { run: "r1", answer: { activity: "1.1.1.1", answer } })) : null;
+    return { first, second, calls };
+  } finally { await rt.dispose(); }
+};
+
+test("no activity opens before the records it reads exist (NeverOpenWithoutInputs)", async () => {
+  const { first, calls } = await run({}, [good], ["cited"]);
+  assert.equal(first.outcome, "waiting");
+  assert.match(first.why, /1\.1\.1\.1 waits on foundation\/problem exists/);
+  assert.equal(calls.length, 0);
+});
+
+test("an unmet activity goes back to its tasks with the reason, then meets, and the next one opens (UnmetCanRetry)", async () => {
+  const { first, calls } = await run({ [`${DIR}/foundation/problem.json`]: problem }, [good], ["uncited", "cited"]);
+  assert.equal(first.outcome, "done");
+  const states = first.lines.filter((l) => l.state).map((l) => `${l.activity} ${l.state}`);
+  assert.deepEqual(states, ["1.1.1.1 open", "1.1.1.1 unmet", "1.1.1.1 open", "1.1.1.1 met", "1.1.1.2 open", "1.1.1.2 met"]);
+  assert.match(first.lines.find((l) => l.state === "open" && l.note.startsWith("back"))?.note ?? "", /1\.1\.1\.1\.N2: acme is uncited/);
+  assert.equal(calls.length, 2);
+  assert.equal(calls[0]?.route, "purpose/competitor/acme");
+  assert.equal(calls[0]?.provenance?.agent?.session, "run:r1/1.1.1.1.N1");
+  assert.match(calls[0]?.provenance?.derived_from?.[0] ?? "", /^foundation\/problem\/problem@[0-9a-f]{12}$/);
+});
+
+test("a draft that fails its schema is refused and asked for again, and only the valid one is written", async () => {
+  const { first, calls } = await run({ [`${DIR}/foundation/problem.json`]: problem }, [JSON.stringify([{ id: "acme" }]), good], ["cited"]);
+  assert.equal(first.outcome, "done");
+  assert.ok(first.lines.some((l) => l.op === "validate" && l.note.startsWith("refused: draft 1")));
+  assert.equal(calls.length, 1);
+});
+
+test("once tries are used up the run waits on a person, and a person's end ends it", async () => {
+  const { first, second, calls } = await run({ [`${DIR}/foundation/problem.json`]: problem }, [good], ["uncited"], "end");
+  assert.equal(first.outcome, "waiting");
+  assert.match(first.why, /waiting on a person at 1\.1\.1\.1/);
+  assert.equal(second?.outcome, "ended");
+  assert.equal(calls.length, 2, "the replay answers the finished writes from the journal and writes nothing twice");
+});

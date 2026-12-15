@@ -1,0 +1,61 @@
+// finance 9.7.4 "Manage debt and investment". Written by scripts/generate-programs.ts from the element tree (B15, EE-340).
+// Once written this file is source: fill its holes by pull request, as Strategy 1.1.1 does.
+
+import { e9_7_4 } from "../pcf/p9-7-4.ts";
+import { CODE_STEPS } from "../../../engine/element-code/finance.ts";
+import { codeStep } from "../../../engine/element-code/index.ts";
+import { activity, asWhen, process, task, unchecked, unwritten } from "../../../engine/program/program.ts";
+
+export const program = process(e9_7_4, {
+  activities: {
+    "9.7.4.1": activity({
+      title: "Establish investment policy",
+      entry: unwritten,
+      exit: unchecked,
+      tasks: {},
+    }),
+    "9.7.4.2": activity({
+      title: "Manage financial intermediary relationships",
+      entry: unwritten,
+      exit: unchecked,
+      tasks: {},
+    }),
+    "9.7.4.3": activity({
+      title: "Manage liquidity",
+      entry: unwritten,
+      exit: unchecked,
+      tasks: {},
+    }),
+    "9.7.4.4": activity({
+      title: "Manage issuer exposure",
+      entry: unwritten,
+      exit: unchecked,
+      tasks: {},
+    }),
+    "9.7.4.5": activity({
+      title: "Process and oversee debt and investment transactions",
+      entry: unwritten,
+      exit: unchecked,
+      tasks: {},
+    }),
+    "9.7.4.6": activity({
+      title: "Process and oversee foreign currency transactions",
+      entry: unwritten,
+      exit: unchecked,
+      when: [asWhen(codeStep(CODE_STEPS, "finance/9-7-4-manage-debt-and-investment", "foreign-currency", "test"))],
+      tasks: {},
+    }),
+    "9.7.4.7": activity({
+      title: "Produce debt and investment accounting transaction reports",
+      entry: unwritten,
+      exit: unchecked,
+      tasks: {},
+    }),
+    "9.7.4.8": activity({
+      title: "Process and oversee interest rate transactions",
+      entry: unwritten,
+      exit: unchecked,
+      tasks: {},
+    }),
+  },
+});
