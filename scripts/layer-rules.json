@@ -42,7 +42,6 @@
     "packages/naive/src/engine/upgrade-venture.ts -> packages/naive/src/engine/kits.ts",
     "packages/naive/src/engine/upgrades.ts -> packages/naive/src/engine/adapters.ts",
     "packages/naive/src/engine/upgrades.ts -> packages/naive/src/engine/packages.ts",
-    "packages/naive/src/engine/upgrades.ts -> packages/naive/src/engine/research-programs.ts",
     "packages/naive/src/engine/workflow-run.ts -> packages/naive/src/engine/agents/brief.ts",
     "packages/naive/src/engine/workflow-run.ts -> packages/naive/src/engine/agents/run.ts",
     "packages/naive/src/engine/workspace.ts -> packages/naive/src/engine/canonical.ts",
