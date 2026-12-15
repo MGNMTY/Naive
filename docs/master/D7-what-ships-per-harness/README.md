@@ -51,10 +51,13 @@ Each harness gets one docs page in Ollama's shape:
 2. **What works:** read records, write through the router, run workflows, decide (signed), with a ✓ or "not here" for each.
 3. **What we install:** the config path, the MCP server entry, skills, subagents, rules file and hook.
 4. **Signing:** how a person's act is signed there. Our CLI key store on the person's device signs. A harness never signs (12:12Z decision). Where no local key exists (hosted chat apps), the act is drafted and confirmed in our surface.
-5. **Permissions:** the deny rules we write (as `naive sandbox` does today for Claude Code), and where the harness has no deny (Grok Build allowlists, OpenCode with no sandbox) we say so plainly.
-6. **Headless:** the flags our hosted runtime uses.
-7. **Limits and troubleshooting.**
-8. **Probe:** the test that verifies the entry on a pinned harness version.
+5. **What its model may see:** the harness's model provider is an audience on the visibility ladder with a clearance a person sets; every MCP reply is filtered at the door by the lower of the person's clearance and the harness's, and C4 never reaches a harness (EE-342, [B12 section 9](../B12-authority-and-threat-model/README.md#9-what-may-leave-the-box-outside-services-are-audiences)).
+6. **Permissions:** the deny rules we write (as `naive sandbox` does today for Claude Code), and where the harness has no deny (Grok Build allowlists, OpenCode with no sandbox) we say so plainly.
+7. **Headless:** the flags our hosted runtime uses.
+8. **Limits and troubleshooting.**
+9. **Probe:** the test that verifies the entry on a pinned harness version.
+
+Not built: a clearance per harness and the filtering of MCP replies by it.
 
 Today's seed: `packages/naive/src/interfaces/adapters/claude-code.json`, `mentura adapters verify`, the rules install (`.claude/`, `.cursor/rules/`, `.mcp.json`, AGENTS.md) and `naive sandbox`.
 

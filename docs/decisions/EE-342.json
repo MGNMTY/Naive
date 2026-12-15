@@ -1,0 +1,45 @@
+{
+  "id": "EE-342",
+  "date": "2026-12-15",
+  "decision": "Four security choices for the door and what may leave the box. (1) Key recovery: setup enrols a second passkey and names one recovery person. Recovery is that person's signed act, then a 7-day wait during which the founder can cancel from any key they still hold; only then is the new key enrolled. Naive staff can never recover a box. (2) Outside services (model providers, the model behind a harness, outside MCP tools, outside design tools, public pull requests to Naive) are audiences on the existing visibility ladder (packages/naive/src/engine/visibility.ts), not a new set of classes: a service receives fields up to internal and C1 only through a role cleared for them, C2 and C3 only when the service is on that record's access list, and C4 never. Every read path (snapshots, SSE streams, tool replies, traces, exports) is filtered at the door by the reader's clearance, not only in the interface. (3) A view's \"verified by\" must cite a message id or an EE id that a check resolves, and a docs pull request that changes a view's status lines is no longer exempt from the preflight. (4) Passkeys: the door runs the full WebAuthn level 3 assertion check (client data type, challenge equal to the act's digest, origin, rpId hash, user present and user verified flags, DER signature to raw r and s, signature over authenticator data and the client data hash); user verification is required for decide acts; a new passkey is enrolled only by an act signed with an existing passkey, the first one at setup.",
+  "why": "Torian, 2026-12-15, on four decision cards between 20:52Z and 20:57Z, each taking the recommendation of GAP_TRIAGE.md (the 12-question gap run over B1 to B12 and D1 to D11). Q1 closed the worst open row of the hundred (B12 row 5: a solo founder who loses their key leaves every person-only act waiting on one signer). Q2 reused the ladder he remembered at 20:53Z instead of inventing sensitivity classes. Evidence: docs/master/models/keys/KeyRecovery.tla, where Design.cfg holds NoLockout, NoTakeoverBehindFounder and EveryKeySigned over 852 states, OneKey.cfg breaks NoLockout in one step (the founder loses the only key), NoWait.cfg breaks NoTakeoverBehindFounder (a hostile recovery completes before the founder can cancel) and OpenEnrol.cfg breaks EveryKeySigned (a key enrolled on a relayed claim).",
+  "status": "in-force",
+  "related": [
+    "EE-338",
+    "EE-339",
+    "EE-341",
+    "EE-303"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/master/models/keys/KeyRecovery.tla",
+      "root": "repo",
+      "expect": "exists"
+    },
+    {
+      "kind": "path",
+      "target": "docs/master/B12-authority-and-threat-model/README.md",
+      "root": "repo",
+      "expect": "exists"
+    },
+    {
+      "kind": "path",
+      "target": "docs/master/D10-the-web-app/README.md",
+      "root": "repo",
+      "expect": "exists"
+    },
+    {
+      "kind": "path",
+      "target": "docs/master/D11-build-readiness/README.md",
+      "root": "repo",
+      "expect": "exists"
+    },
+    {
+      "kind": "path",
+      "target": "packages/naive/src/engine/visibility.ts",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ]
+}

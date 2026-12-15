@@ -76,6 +76,10 @@ Each hand-built part moves onto the vendored module; the Effect audit thread che
 
 What stays ours: the session and reasoning-loop node kinds and their statecharts, context assembly from the graph (brief, step, records, memory), the gate, reach, run proof, and evals. These are the parts that know the venture, and they are why our harness can be better at business work than a general one.
 
+### What leaves through our harness
+
+Our harness's model provider and every outside MCP server it reaches with `McpClient` are audiences on the visibility ladder (EE-342, [B12 section 9](../B12-authority-and-threat-model/README.md#9-what-may-leave-the-box-outside-services-are-audiences)). What the router hands the harness is already filtered at the door by the lower of the person's clearance and the harness's (R9), so context assembly cannot put into a prompt a field the provider may not see. A call to an outside MCP tool that acts goes through the door like a send step, and its arguments carry only fields up to that tool's clearance. Not built: the harness and its outside tools as audiences, and the filtering of the reads it assembles context from.
+
 ## 5. The session statechart (rechecked)
 
 The 12-07 model `headless-harness/model/Session.tla` was rerun on 2026-12-14 with TLC 2.19: `Session.cfg` passes; `SessionLose.cfg` breaks `NoSteeringLost` (compaction folds an unread steering message); `SessionNoDrain.cfg` breaks `EveryToolOutcomeKnown` (a cancel ends while a write is at the router). Both fixes stand: compaction keeps unread steering pinned, and a cancel drains the router's answer before it ends. The runtime view in the 12-07 design (a hosted competitor review step) is unchanged.

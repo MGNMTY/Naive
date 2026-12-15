@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/D11-build-readiness/README.md",
+  "anchor": "fc5c16c07eedc33e",
+  "owner": "F-master",
+  "text": "| 5 | open | a build waiting on a decision stays `passed` with no deadline or reminder that brings the decision to the person; the shared person-wait rule (R1) is not built |"
+}

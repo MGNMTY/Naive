@@ -8,14 +8,14 @@ Up: [the master design](../README.md)
 | Viewpoint (ISO/IEC/IEEE 42010) | Metamodel |
 | Layer (MOF) | M2, metamodel |
 | Platform (MDA, relative) | Independent of the Effect platform |
-| Stage (ISO/IEC/IEEE 15288) | design definition; parts implemented (signed identity and keys, worker reach and expiry, the gate) |
-| Verification method | analysis (models/authority); inspection of existing code at naive main 752ca46 for the built parts |
-| Evidence | ../models/authority/WorkerReach.tla (revoke.cfg, sync.cfg); `packages/naive/src/engine/agents/reach.ts`; `packages/naive/src/router/orchestration/keys.ts`; 12-07 Worker.tla finding (hosted-worker) |
+| Stage (ISO/IEC/IEEE 15288) | design definition; parts implemented (signed identity and keys, worker reach and expiry, the gate, field visibility and confidentiality) |
+| Verification method | analysis (models/authority, models/keys); inspection of existing code at naive main 752ca46 for the built parts |
+| Evidence | ../models/authority/WorkerReach.tla (revoke.cfg, sync.cfg); ../models/keys/KeyRecovery.tla (Design.cfg, OneKey.cfg, NoWait.cfg, OpenEnrol.cfg); `packages/naive/src/engine/visibility.ts`; `packages/naive/src/engine/agents/reach.ts`; `packages/naive/src/router/orchestration/keys.ts`; 12-07 Worker.tla finding (hosted-worker) |
 | Encoded as schema | no |
 | Implemented | partly |
 | Sources | new view (A0 driver gap: security beyond integrity), approved 05:05Z; gathers A1, A3, A4, C5, D3, D4, D6, D7 and decisions of 12-05, 12-07, 12-14 |
 | Driver served | A0: integrity and accountability; confidentiality (security, ISO/IEC 25010) |
-| Fold pass | new 2026-12-15, verified by Torian 05:49Z |
+| Fold pass | new 2026-12-15, verified by Torian 05:49Z; sections 8 and 9 added from EE-342 (Torian's decision cards, 20:52Z to 20:57Z) |
 
 ## 1. The point
 
@@ -40,7 +40,7 @@ Rule (decided, A1 and A3): a person's act counts only when signed with the perso
 Every write, in this order. Each check is code; none is a prompt.
 
 1. **Idempotence.** An act id already on the timeline is not appended again, and the caller gets the first answer. It runs first, so a replay of an act admitted before a suspension is recognized as a duplicate, not refused by the reach check (D4 model, decided 03:21Z).
-2. **Identity.** A person's act carries a signature from an active key of that person (keys: activate and revoke are a person's acts signed with an active key; built, `keys.ts`). A worker's write carries its worker id.
+2. **Identity.** A person's act carries a signature from an active key of that person (keys: activate and revoke are a person's acts signed with an active key; built, `keys.ts`). A passkey's signature is checked as a full WebAuthn assertion, and a decide act needs user verification ([section 8](#8-keys-enrolment-verification-and-recovery), EE-342). A worker's write carries its worker id.
 3. **Origin grade.** Content is original (Naive fetched the bytes), relayed (a harness passed it on: a claim, never a fact) or stated (a person signed it). Only original or stated content can become a fact (C5, decided).
 4. **Reach.** The actor's role, and for a worker its status (active) and expiry, cover the route. A worker whose reach is gone has every write refused (built, `reach.ts`). The door reads reach from the box's own records (the person's pointer, their role holdings, the worker's status), inside its serialized inbox. Suspending or ending a person's role holding or a worker reaches the door as an act and takes effect when the door admits it. The Naive platform's live account status is only a cache for buttons, like the permission cache, and the door never reads it. Reading it would let an act checked before a suspension be appended after it (the `split` bug path of the roles door model, 3 steps).
 5. **Decision rights.** Person-only acts (decide, commit, value, relationship, anything under the business's name) are held for a person when an agent proposes them, never admitted (B1 step table; B6).
@@ -75,8 +75,11 @@ Status: designed (in a verified view), built (code exists), gap (neither).
 | Harness adapter | Spoofing or tampering: relayed content poses as the original | pointer, then fetch: the harness passes an id, Naive fetches the bytes; unfetched stays relayed and never becomes a fact | designed (C5 model) |
 | Harness adapter | Elevation: harness tools wider than the person's role | tools generated from the statechart and the caller's role; the door re-checks every call, so a stale tool is refused (D3) | designed |
 | Model call | Tampering via prompt injection: text in a fetched email, page or record tells the model to act | the model only answers or drafts inside one step; its output is schema-checked; it never picks the next step or writes outside the program; a draft that would act is held for a person | designed (D3); gap: no step marks which inputs are untrusted text or tests injection cases (confirmed by Torian 05:49Z) |
-| Model call | Information disclosure: a prompt carries data the model provider should not see | gap: no rule yet on what record classes may go to which provider (confirmed by Torian 05:49Z) |  gap |
-| Harness adapter | Information disclosure: box data a person reads through a harness reaches that harness's model provider | gap: the provider data rule covers the model port only, not harness relays | gap |
+| Model call | Information disclosure: a prompt carries data the model provider should not see | the provider is an audience on the visibility ladder; the model port sends only what its clearance and the record's access list allow ([section 9](#9-what-may-leave-the-box-outside-services-are-audiences), EE-342) | designed; ladder built |
+| Harness adapter | Information disclosure: box data a person reads through a harness reaches that harness's model provider | the harness's model is an audience too; a read through a harness is filtered by the lower of the person's and the harness's clearance, at the door ([section 9](#9-what-may-leave-the-box-outside-services-are-audiences)) | designed |
+| Door | Denial of service: the only signer loses their key, and every person-only act waits for ever | a second passkey and a named recovery person at setup; recovery after a 7-day wait the founder can cancel ([section 8](#8-keys-enrolment-verification-and-recovery)) | designed (models/keys) |
+| Door | Spoofing: a key is enrolled on a relayed claim, or a hostile recovery takes the box | a key is enrolled only by an act signed with an existing passkey; recovery waits 7 days and the founder can cancel from any key they hold; Naive staff never recover | designed (models/keys) |
+| Door | Information disclosure: a read path (snapshot, stream, tool reply, trace, export) returns a field the reader may not see | every read is filtered at the door by the reader's clearance, as the buttons are ([section 9](#9-what-may-leave-the-box-outside-services-are-audiences)) | designed; `mayKnow` built for files |
 | Connector | Spoofing: a webhook or sync claims to be the provider | gap: no stated rule for verifying webhook signatures at the connection port (confirmed by Torian 05:49Z) | gap |
 | Digital worker outside | Elevation: a suspended, ended or expired worker keeps calling models and approved hosts with its sandbox credential | revoke the outside credential in the same act as suspend or end, and give it the worker's expiry (model below) | gap: today suspend does not revoke tokens and sandbox sync is manual (12-07 finding) |
 
@@ -137,8 +140,119 @@ sequenceDiagram
 
 Its binding gaps are listed in [D1](../D1-the-levels-in-effect/README.md).
 
+## 8. Keys: enrolment, verification and recovery
+
+Decided by Torian, 2026-12-15 20:52Z (recovery) and 20:57Z (passkeys), EE-342. These are rules of the door, so they belong to the Naive platform; a person's passkeys and their recovery person are records in the box.
+
+Rules:
+
+1. **Setup enrols two passkeys and names one recovery person.** The recovery person is a person outside the box with their own key (a co-founder, an adviser, a lawyer); inside, a pointer and a role, like every person (A1). Naive staff are never a recovery person and can never recover a box.
+2. **A new key is enrolled only by an act signed with an existing passkey** the person still holds. The first passkey is enrolled at setup. A harness, a model or a relayed claim never enrols a key (OpenEnrol bug path below).
+3. **The door checks a passkey's signature as a full WebAuthn level 3 assertion:** the client data's type is `webauthn.get`, its challenge equals the SHA-256 digest of the act, and its origin is ours; the authenticator data's rpId hash is ours and its user present flag is set; the signature, DER encoded, is turned into raw r and s and verified with ES256 over the authenticator data and the SHA-256 of the client data. The binding is in [D5](../D5-other-effect-modules/README.md) and [D10](../D10-the-web-app/README.md).
+4. **A decide act needs user verification** (the UV flag: a PIN or biometric on the authenticator). Other acts need user presence.
+5. **Recovery.** When the founder has lost their keys, the recovery person signs a recovery act. The door starts a 7-day wait and tells the founder on every channel and key they have. During the wait the founder can cancel from any key they still hold. When the wait ends uncancelled, the door enrols the new key the recovery act names, and the lost keys are revoked in the same act.
+6. A recovery person can start a recovery but never acts for the founder: they gain no role, read nothing they could not read before, and the new key is the founder's.
+
+Not built: the second passkey and recovery person at setup, the recovery act and its 7-day wait and cancel, the WebAuthn assertion check, and the user verification rule for decide acts.
+
+### Model check: `../models/keys/KeyRecovery.tla`
+
+A founder holds keys, may lose them, and may enrol more; a recovery person may start a recovery (honest or hostile); the founder may cancel while they hold a key. Rules: `NoLockout` (losing every key never leaves the box with no one able to act), `NoTakeoverBehindFounder` (a hostile recovery always leaves the founder the full wait to cancel), `EveryKeySigned` (every key came from a signed act or a completed recovery).
+
+| Config | What it allows | Result |
+|---|---|---|
+| `Design.cfg` | two passkeys, a recovery person, wait 2 ticks, signed enrolment | no error, 852 distinct states |
+| `OneKey.cfg` | one passkey, no recovery person (today) | `NoLockout` violated in one step: the founder loses the only key |
+| `NoWait.cfg` | recovery completes at once | `NoTakeoverBehindFounder` violated: a hostile recovery is started and completes while the founder still holds both keys |
+| `OpenEnrol.cfg` | a key enrolled without a signed act | `EveryKeySigned` violated in one step |
+
+```mermaid
+stateDiagram-v2
+  [*] --> none
+  none --> waiting: recovery person signs a recovery act
+  waiting --> cancelled: founder cancels (any key still held)
+  cancelled --> waiting: recovery person signs again
+  waiting --> done: 7 days pass uncancelled; new key enrolled, lost keys revoked
+  done --> [*]
+```
+
+### Runtime view: a founder loses their phone (and the NoWait bug path)
+
+Trigger: Maya Chen's phone, which held one of her two passkeys, is stolen; then her laptop dies. Actors: Maya (person, outside), Sam Ortiz, her named recovery person (person, outside), the door (Naive platform), the box's timeline.
+
+| # | Who, where | Reads | Writes | Node and state |
+|---|---|---|---|---|
+| 1 | Maya, laptop | her keys | signed act: revoke the phone's key (signed with the laptop key) | `key/phone`: active to revoked |
+| 2 | Laptop dies; Maya holds no key | nothing | nothing | person-only acts wait (B15 8.4 rule 5 deadlines run) |
+| 3 | Sam, his device | the recovery request Maya sends him out of band | signed recovery act naming Maya's new passkey | `recovery/maya`: none to waiting; door tells Maya on every channel |
+| 4 | Door, after 7 days | the recovery node, no cancel on the timeline | enrol the new key, revoke the old ones, same act | `recovery/maya`: waiting to done; `key/new`: active |
+| 5 | Maya, new phone | her new key | signed acts again; held drafts resume | person steps answered |
+
+Failure path (TLC `NoWait.cfg`, 2 steps): Sam's key is taken, a hostile recovery is signed and completes at once, while Maya still holds both keys. The design refuses it with the wait: at step 3 Maya, still holding a key, gets the notice and cancels (`recovery/maya`: waiting to cancelled), and nothing is enrolled. End state: either the founder holds a working key again, or a hostile recovery was cancelled and the founder's keys are unchanged.
+
+```mermaid
+sequenceDiagram
+  box Outside
+    participant M as Maya (founder)
+    participant S as Sam (recovery person)
+  end
+  box Naive platform
+    participant D as Door
+  end
+  S->>D: signed act: recover Maya, new key K
+  Note over D: recovery/maya: none to waiting (7 days)
+  D-->>M: notice on every channel and key
+  alt Maya still holds a key (hostile recovery)
+    M->>D: signed act: cancel
+    Note over D: recovery/maya: waiting to cancelled; nothing enrolled
+  else 7 days pass uncancelled
+    D->>D: enrol K, revoke lost keys (one act)
+    Note over D: recovery/maya: done; key K active
+  end
+  Note over M,D: not built: recovery act, wait and cancel
+```
+
+## 9. What may leave the box: outside services are audiences
+
+Decided by Torian, 2026-12-15 20:57Z, EE-342. No new sensitivity classes: the ladder already built in `packages/naive/src/engine/visibility.ts` is used. A field is public, variant, partner, internal or confidential; a confidential record carries a level C1 to C4 and an access list; an audience has a clearance (public, partner or internal) in `packages/naive/src/functions/audiences.json`.
+
+An outside service is any party outside the box that receives box data: a model provider behind the model port ([D3](../D3-models-and-ai/README.md)), the model behind a harness a person reads through ([D6](../D6-our-harness/README.md), [D7](../D7-what-ships-per-harness/README.md)), an outside MCP tool reached with `McpClient` ([D6](../D6-our-harness/README.md)), an outside design tool ([D8](../D8-outside-design-tools/README.md)), and a public pull request to Naive that carries a business's evidence. Each is an audience with a clearance that a person sets at level 0, and data sent to it cannot be recalled.
+
+| What the field or record is | It reaches an outside service when |
+|---|---|
+| public, variant, partner, internal | the service's clearance covers it (`visibleTo`) and the role whose step or session sends it is cleared for it |
+| C1 restricted | as internal, through a role cleared for the record (C1 is by role) |
+| C2 confidential, C3 secret | the service's id is on the record's access list; otherwise it is answered as "no such record" (`mayKnow`) |
+| C4 founder-only | never: C4 is never an agent, and a service is never a person |
+
+A public pull request is the public audience: evidence in it is cut to public fields by code before it leaves.
+
+**Every read path is filtered like the buttons (R9).** The door filters every read by the reader's clearance: a snapshot, an SSE stream, an MCP tool reply, a trace, an export. A reader is the person and every service the read passes through, so a read through a harness is filtered by the lower of the person's clearance and the harness's. The interface hiding a field is never the protection.
+
+Built: `visibleTo`, `mayKnow` and `confidentialityOf` in `visibility.ts`, and `check-audience.ts`. Not built: outside services as audiences with a clearance set by a person, the model port and `McpClient` refusing what a service is not cleared for, and read-path filtering at the door for snapshots, streams, tool replies and traces.
+
+## 10. Gap table
+
+The 12 questions of the [gap table](../README.md#gap-table), for this view: the door's admission of acts, the actors who may act, and the threats to both.
+
+| # | State | Answer |
+|---|---|---|
+| 1 | answered | [section 3](#3-what-the-door-checks) check 4: the door reads reach from the box's own records inside its serialized inbox, so a changed role, holding, worker or key takes effect at the act that admits it; a stale tool is refused ([section 5](#5-threat-model-stride-per-element-of-the-a-0-boundary)) |
+| 2 | answered | [section 3](#3-what-the-door-checks) check 4: the live account status is only a cache the door never reads (the `split` bug path) |
+| 3 | answered | [section 2](#2-who-may-act): a worker is activated by a person and never activates itself; a recovery starts only by the recovery person's signed act ([section 8](#8-keys-enrolment-verification-and-recovery)) |
+| 4 | answered | [section 2](#2-who-may-act) rule: an act without the person's own signature is only a draft; [section 3](#3-what-the-door-checks) checks 2 and 3 |
+| 5 | answered | the only signer losing their key or going silent: [section 8](#8-keys-enrolment-verification-and-recovery) (second passkey, recovery person, 7-day cancellable wait; model `KeyRecovery.tla`); person steps carry deadlines ([B15](../B15-programs/README.md) 8.4 rule 5) |
+| 6 | answered | [section 3](#3-what-the-door-checks) check 1: idempotence by act id runs first |
+| 7 | open | not built: no step marks which of its inputs are untrusted text, there are no prompt injection test cases, and no rule verifies webhook signatures at the connection port ([section 5](#5-threat-model-stride-per-element-of-the-a-0-boundary), model call and connector rows) |
+| 8 | answered | [section 5](#5-threat-model-stride-per-element-of-the-a-0-boundary), door denial of service row: one serialized inbox per business with a mailbox limit, rate limits on calls out |
+| 9 | answered | [section 9](#9-what-may-leave-the-box-outside-services-are-audiences): outside services are audiences on the visibility ladder, C4 never leaves, and every read path is filtered at the door; [section 4](#4-what-never-enters-the-box) |
+| 10 | answered | [section 3](#3-what-the-door-checks) check 4: one serialized inbox per business; two recovery acts meet one recovery node, and a done recovery has no start move ([section 8](#8-keys-enrolment-verification-and-recovery)) |
+| 11 | answered | [section 6](#6-model-check-a-workers-reach-inside-and-outside): suspend and end revoke the worker's outside credential in the same act (`revoke.cfg`); a cancelled recovery enrols nothing ([section 8](#8-keys-enrolment-verification-and-recovery)) |
+| 12 | answered | [section 2](#2-who-may-act) and [section 3](#3-what-the-door-checks) checks 5 and 6; a decide act needs user verification, and Naive staff can never recover a box ([section 8](#8-keys-enrolment-verification-and-recovery)) |
+
 ## Folded out of this view
 - Torian's yes 2026-12-15 13:45Z (pstack review choice 3): suspending and ending reach the door as acts, and the reach check reads the box's own records inside the serialized inbox.
+- EE-342 (2026-12-15): the two information disclosure gap rows (model call, harness adapter) are designed by section 9; key loss and enrolment rows added with section 8.
 - pstack review 2026-12-15: idempotence is now the first door check; "Points for Torian" (confirmed 05:49Z) and "Binding needed" (now in D1's gap table) were dropped; a harness disclosure row was added as a gap.
 
 New view; nothing folded. Gathered, not changed: signing rule (A3), origin grades and pointer-then-fetch (C5), token vault and connections (C5), contact details (C5), harness never signs (D7), relayed approval (D3), no workspace sandbox (12-05), suspend does not revoke tokens (12-07 Worker.tla finding).

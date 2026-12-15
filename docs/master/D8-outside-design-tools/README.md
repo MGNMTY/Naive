@@ -34,6 +34,10 @@ What each tool allows (checked 2026-12-14): Google Slides reads and writes every
 
 Each connection's capability manifest (A3, a Naive platform record; declared, verified or broken) names its tier.
 
+### What may go out
+
+Each design tool is an audience on the visibility ladder with a clearance a person sets (EE-342, [B12 section 9](../B12-authority-and-threat-model/README.md#9-what-may-leave-the-box-outside-services-are-audiences)). An export carries only the passages whose fields the tool's clearance covers, C2 and C3 records only when the tool is on the record's access list, and C4 never; a passage it may not carry is left out of the export and marked so in the snapshot. What goes out cannot be recalled, so the filter runs before the export, at the door, not only in the lint on the way back. Not built: design tools as audiences and the export filter.
+
 ### The lint at the door
 
 Every return is a new snapshot version, linted before anything else:
