@@ -9994,6 +9994,77 @@ example : step project "absent" "no-such-event" { principal := .agent, system :=
 example : step project "absent" "no-such-event" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noEvent } := by decide
 example : step project "absent" "no-such-event" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noEvent } := by decide
 
+/-! ## project-stakeholder-register: 68 cases over 4 states and 4 events -/
+
+example : step project_stakeholder_register "absent" "create" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "proposed", verdict := .moved } := by decide
+example : step project_stakeholder_register "absent" "create" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "proposed", verdict := .moved } := by decide
+example : step project_stakeholder_register "absent" "create" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "proposed", verdict := .moved } := by decide
+example : step project_stakeholder_register "absent" "create" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "proposed", verdict := .moved } := by decide
+example : step project_stakeholder_register "absent" "activate" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noRow } := by decide
+example : step project_stakeholder_register "absent" "activate" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noRow } := by decide
+example : step project_stakeholder_register "absent" "activate" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noRow } := by decide
+example : step project_stakeholder_register "absent" "activate" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noRow } := by decide
+example : step project_stakeholder_register "absent" "retire" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noRow } := by decide
+example : step project_stakeholder_register "absent" "retire" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noRow } := by decide
+example : step project_stakeholder_register "absent" "retire" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noRow } := by decide
+example : step project_stakeholder_register "absent" "retire" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noRow } := by decide
+example : step project_stakeholder_register "absent" "retire-proposed" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noRow } := by decide
+example : step project_stakeholder_register "absent" "retire-proposed" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noRow } := by decide
+example : step project_stakeholder_register "absent" "retire-proposed" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noRow } := by decide
+example : step project_stakeholder_register "absent" "retire-proposed" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noRow } := by decide
+example : step project_stakeholder_register "proposed" "create" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "proposed", verdict := .refused .noRow } := by decide
+example : step project_stakeholder_register "proposed" "create" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "proposed", verdict := .refused .noRow } := by decide
+example : step project_stakeholder_register "proposed" "create" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "proposed", verdict := .refused .noRow } := by decide
+example : step project_stakeholder_register "proposed" "create" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "proposed", verdict := .refused .noRow } := by decide
+example : step project_stakeholder_register "proposed" "activate" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "active", verdict := .moved } := by decide
+example : step project_stakeholder_register "proposed" "activate" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "proposed", verdict := .held } := by decide
+example : step project_stakeholder_register "proposed" "activate" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "proposed", verdict := .held } := by decide
+example : step project_stakeholder_register "proposed" "activate" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "proposed", verdict := .held } := by decide
+example : step project_stakeholder_register "proposed" "retire" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "proposed", verdict := .refused .noRow } := by decide
+example : step project_stakeholder_register "proposed" "retire" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "proposed", verdict := .refused .noRow } := by decide
+example : step project_stakeholder_register "proposed" "retire" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "proposed", verdict := .refused .noRow } := by decide
+example : step project_stakeholder_register "proposed" "retire" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "proposed", verdict := .refused .noRow } := by decide
+example : step project_stakeholder_register "proposed" "retire-proposed" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "retired", verdict := .moved } := by decide
+example : step project_stakeholder_register "proposed" "retire-proposed" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "retired", verdict := .moved } := by decide
+example : step project_stakeholder_register "proposed" "retire-proposed" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "retired", verdict := .moved } := by decide
+example : step project_stakeholder_register "proposed" "retire-proposed" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "retired", verdict := .moved } := by decide
+example : step project_stakeholder_register "active" "create" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "active", verdict := .refused .noRow } := by decide
+example : step project_stakeholder_register "active" "create" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "active", verdict := .refused .noRow } := by decide
+example : step project_stakeholder_register "active" "create" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "active", verdict := .refused .noRow } := by decide
+example : step project_stakeholder_register "active" "create" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "active", verdict := .refused .noRow } := by decide
+example : step project_stakeholder_register "active" "activate" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "active", verdict := .refused .noRow } := by decide
+example : step project_stakeholder_register "active" "activate" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "active", verdict := .refused .noRow } := by decide
+example : step project_stakeholder_register "active" "activate" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "active", verdict := .refused .noRow } := by decide
+example : step project_stakeholder_register "active" "activate" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "active", verdict := .refused .noRow } := by decide
+example : step project_stakeholder_register "active" "retire" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "retired", verdict := .moved } := by decide
+example : step project_stakeholder_register "active" "retire" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "active", verdict := .held } := by decide
+example : step project_stakeholder_register "active" "retire" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "active", verdict := .held } := by decide
+example : step project_stakeholder_register "active" "retire" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "active", verdict := .held } := by decide
+example : step project_stakeholder_register "active" "retire-proposed" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "active", verdict := .refused .noRow } := by decide
+example : step project_stakeholder_register "active" "retire-proposed" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "active", verdict := .refused .noRow } := by decide
+example : step project_stakeholder_register "active" "retire-proposed" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "active", verdict := .refused .noRow } := by decide
+example : step project_stakeholder_register "active" "retire-proposed" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "active", verdict := .refused .noRow } := by decide
+example : step project_stakeholder_register "retired" "create" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "retired", verdict := .refused .noRow } := by decide
+example : step project_stakeholder_register "retired" "create" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "retired", verdict := .refused .noRow } := by decide
+example : step project_stakeholder_register "retired" "create" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "retired", verdict := .refused .noRow } := by decide
+example : step project_stakeholder_register "retired" "create" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "retired", verdict := .refused .noRow } := by decide
+example : step project_stakeholder_register "retired" "activate" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "retired", verdict := .refused .noRow } := by decide
+example : step project_stakeholder_register "retired" "activate" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "retired", verdict := .refused .noRow } := by decide
+example : step project_stakeholder_register "retired" "activate" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "retired", verdict := .refused .noRow } := by decide
+example : step project_stakeholder_register "retired" "activate" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "retired", verdict := .refused .noRow } := by decide
+example : step project_stakeholder_register "retired" "retire" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "retired", verdict := .refused .noRow } := by decide
+example : step project_stakeholder_register "retired" "retire" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "retired", verdict := .refused .noRow } := by decide
+example : step project_stakeholder_register "retired" "retire" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "retired", verdict := .refused .noRow } := by decide
+example : step project_stakeholder_register "retired" "retire" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "retired", verdict := .refused .noRow } := by decide
+example : step project_stakeholder_register "retired" "retire-proposed" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "retired", verdict := .refused .noRow } := by decide
+example : step project_stakeholder_register "retired" "retire-proposed" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "retired", verdict := .refused .noRow } := by decide
+example : step project_stakeholder_register "retired" "retire-proposed" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "retired", verdict := .refused .noRow } := by decide
+example : step project_stakeholder_register "retired" "retire-proposed" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "retired", verdict := .refused .noRow } := by decide
+example : step project_stakeholder_register "absent" "no-such-event" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noEvent } := by decide
+example : step project_stakeholder_register "absent" "no-such-event" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noEvent } := by decide
+example : step project_stakeholder_register "absent" "no-such-event" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noEvent } := by decide
+example : step project_stakeholder_register "absent" "no-such-event" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noEvent } := by decide
+
 /-! ## property-option: 68 cases over 4 states and 4 events -/
 
 example : step property_option "absent" "create" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "proposed", verdict := .moved } := by decide
@@ -13161,77 +13232,6 @@ example : step software_release "absent" "no-such-event" { principal := .person,
 example : step software_release "absent" "no-such-event" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noEvent } := by decide
 example : step software_release "absent" "no-such-event" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noEvent } := by decide
 example : step software_release "absent" "no-such-event" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noEvent } := by decide
-
-/-! ## stakeholder: 68 cases over 4 states and 4 events -/
-
-example : step stakeholder "absent" "create" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "proposed", verdict := .moved } := by decide
-example : step stakeholder "absent" "create" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "proposed", verdict := .moved } := by decide
-example : step stakeholder "absent" "create" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "proposed", verdict := .moved } := by decide
-example : step stakeholder "absent" "create" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "proposed", verdict := .moved } := by decide
-example : step stakeholder "absent" "activate" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noRow } := by decide
-example : step stakeholder "absent" "activate" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noRow } := by decide
-example : step stakeholder "absent" "activate" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noRow } := by decide
-example : step stakeholder "absent" "activate" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noRow } := by decide
-example : step stakeholder "absent" "retire" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noRow } := by decide
-example : step stakeholder "absent" "retire" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noRow } := by decide
-example : step stakeholder "absent" "retire" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noRow } := by decide
-example : step stakeholder "absent" "retire" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noRow } := by decide
-example : step stakeholder "absent" "retire-proposed" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noRow } := by decide
-example : step stakeholder "absent" "retire-proposed" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noRow } := by decide
-example : step stakeholder "absent" "retire-proposed" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noRow } := by decide
-example : step stakeholder "absent" "retire-proposed" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noRow } := by decide
-example : step stakeholder "proposed" "create" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "proposed", verdict := .refused .noRow } := by decide
-example : step stakeholder "proposed" "create" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "proposed", verdict := .refused .noRow } := by decide
-example : step stakeholder "proposed" "create" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "proposed", verdict := .refused .noRow } := by decide
-example : step stakeholder "proposed" "create" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "proposed", verdict := .refused .noRow } := by decide
-example : step stakeholder "proposed" "activate" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "active", verdict := .moved } := by decide
-example : step stakeholder "proposed" "activate" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "proposed", verdict := .held } := by decide
-example : step stakeholder "proposed" "activate" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "proposed", verdict := .held } := by decide
-example : step stakeholder "proposed" "activate" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "proposed", verdict := .held } := by decide
-example : step stakeholder "proposed" "retire" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "proposed", verdict := .refused .noRow } := by decide
-example : step stakeholder "proposed" "retire" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "proposed", verdict := .refused .noRow } := by decide
-example : step stakeholder "proposed" "retire" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "proposed", verdict := .refused .noRow } := by decide
-example : step stakeholder "proposed" "retire" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "proposed", verdict := .refused .noRow } := by decide
-example : step stakeholder "proposed" "retire-proposed" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "retired", verdict := .moved } := by decide
-example : step stakeholder "proposed" "retire-proposed" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "retired", verdict := .moved } := by decide
-example : step stakeholder "proposed" "retire-proposed" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "retired", verdict := .moved } := by decide
-example : step stakeholder "proposed" "retire-proposed" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "retired", verdict := .moved } := by decide
-example : step stakeholder "active" "create" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "active", verdict := .refused .noRow } := by decide
-example : step stakeholder "active" "create" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "active", verdict := .refused .noRow } := by decide
-example : step stakeholder "active" "create" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "active", verdict := .refused .noRow } := by decide
-example : step stakeholder "active" "create" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "active", verdict := .refused .noRow } := by decide
-example : step stakeholder "active" "activate" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "active", verdict := .refused .noRow } := by decide
-example : step stakeholder "active" "activate" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "active", verdict := .refused .noRow } := by decide
-example : step stakeholder "active" "activate" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "active", verdict := .refused .noRow } := by decide
-example : step stakeholder "active" "activate" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "active", verdict := .refused .noRow } := by decide
-example : step stakeholder "active" "retire" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "retired", verdict := .moved } := by decide
-example : step stakeholder "active" "retire" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "active", verdict := .held } := by decide
-example : step stakeholder "active" "retire" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "active", verdict := .held } := by decide
-example : step stakeholder "active" "retire" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "active", verdict := .held } := by decide
-example : step stakeholder "active" "retire-proposed" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "active", verdict := .refused .noRow } := by decide
-example : step stakeholder "active" "retire-proposed" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "active", verdict := .refused .noRow } := by decide
-example : step stakeholder "active" "retire-proposed" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "active", verdict := .refused .noRow } := by decide
-example : step stakeholder "active" "retire-proposed" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "active", verdict := .refused .noRow } := by decide
-example : step stakeholder "retired" "create" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "retired", verdict := .refused .noRow } := by decide
-example : step stakeholder "retired" "create" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "retired", verdict := .refused .noRow } := by decide
-example : step stakeholder "retired" "create" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "retired", verdict := .refused .noRow } := by decide
-example : step stakeholder "retired" "create" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "retired", verdict := .refused .noRow } := by decide
-example : step stakeholder "retired" "activate" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "retired", verdict := .refused .noRow } := by decide
-example : step stakeholder "retired" "activate" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "retired", verdict := .refused .noRow } := by decide
-example : step stakeholder "retired" "activate" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "retired", verdict := .refused .noRow } := by decide
-example : step stakeholder "retired" "activate" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "retired", verdict := .refused .noRow } := by decide
-example : step stakeholder "retired" "retire" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "retired", verdict := .refused .noRow } := by decide
-example : step stakeholder "retired" "retire" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "retired", verdict := .refused .noRow } := by decide
-example : step stakeholder "retired" "retire" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "retired", verdict := .refused .noRow } := by decide
-example : step stakeholder "retired" "retire" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "retired", verdict := .refused .noRow } := by decide
-example : step stakeholder "retired" "retire-proposed" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "retired", verdict := .refused .noRow } := by decide
-example : step stakeholder "retired" "retire-proposed" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "retired", verdict := .refused .noRow } := by decide
-example : step stakeholder "retired" "retire-proposed" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "retired", verdict := .refused .noRow } := by decide
-example : step stakeholder "retired" "retire-proposed" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "retired", verdict := .refused .noRow } := by decide
-example : step stakeholder "absent" "no-such-event" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noEvent } := by decide
-example : step stakeholder "absent" "no-such-event" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noEvent } := by decide
-example : step stakeholder "absent" "no-such-event" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noEvent } := by decide
-example : step stakeholder "absent" "no-such-event" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noEvent } := by decide
 
 /-! ## start: 118 cases over 6 states and 4 events -/
 

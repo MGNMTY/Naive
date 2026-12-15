@@ -1979,6 +1979,27 @@ def project : Table := {
     { src := "on-hold", event := "cancel", to := some "cancelled", guards := [] }
   ]
 }
+/-- The project-stakeholder-register kind's table, as describe in machine.ts gives it. -/
+def project_stakeholder_register : Table := {
+  states := [
+    { name := "absent", stage := .absent, absorbing := false },
+    { name := "proposed", stage := .proposed, absorbing := false },
+    { name := "active", stage := .done, absorbing := false },
+    { name := "retired", stage := .gone, absorbing := true }
+  ],
+  events := [
+    { kind := "create", cls := .act, fire := .anyone, agent := .hold, overridable := false },
+    { kind := "activate", cls := .act, fire := .person, agent := .hold, overridable := false },
+    { kind := "retire", cls := .act, fire := .person, agent := .hold, overridable := false },
+    { kind := "retire-proposed", cls := .act, fire := .anyone, agent := .hold, overridable := false }
+  ],
+  moves := [
+    { src := "absent", event := "create", to := some "proposed", guards := [] },
+    { src := "proposed", event := "activate", to := some "active", guards := [] },
+    { src := "active", event := "retire", to := some "retired", guards := [] },
+    { src := "proposed", event := "retire-proposed", to := some "retired", guards := [] }
+  ]
+}
 /-- The property-option kind's table, as describe in machine.ts gives it. -/
 def property_option : Table := {
   states := [
@@ -2552,27 +2573,6 @@ def software_release : Table := {
     { src := "running", event := "fail", to := some "failed", guards := [] },
     { src := "planned", event := "cancel", to := some "cancelled", guards := [] },
     { src := "approved", event := "cancel", to := some "cancelled", guards := [] }
-  ]
-}
-/-- The stakeholder kind's table, as describe in machine.ts gives it. -/
-def stakeholder : Table := {
-  states := [
-    { name := "absent", stage := .absent, absorbing := false },
-    { name := "proposed", stage := .proposed, absorbing := false },
-    { name := "active", stage := .done, absorbing := false },
-    { name := "retired", stage := .gone, absorbing := true }
-  ],
-  events := [
-    { kind := "create", cls := .act, fire := .anyone, agent := .hold, overridable := false },
-    { kind := "activate", cls := .act, fire := .person, agent := .hold, overridable := false },
-    { kind := "retire", cls := .act, fire := .person, agent := .hold, overridable := false },
-    { kind := "retire-proposed", cls := .act, fire := .anyone, agent := .hold, overridable := false }
-  ],
-  moves := [
-    { src := "absent", event := "create", to := some "proposed", guards := [] },
-    { src := "proposed", event := "activate", to := some "active", guards := [] },
-    { src := "active", event := "retire", to := some "retired", guards := [] },
-    { src := "proposed", event := "retire-proposed", to := some "retired", guards := [] }
   ]
 }
 /-- The start kind's table, as describe in machine.ts gives it. -/
