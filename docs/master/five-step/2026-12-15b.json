@@ -162,6 +162,26 @@
       "paths": "packages/naive/src/records/index.ts",
       "verdict": "keep",
       "why": "The record helpers, including globRegExp, which the preflight uses to match five-step lines. A trailing ** read as one folder deep (reported by the B3 thread 2026-12-15); the fix keeps the module and changes that one function."
+    },
+    {
+      "paths": "packages/naive/src/core/effect/router-port.ts",
+      "verdict": "merge",
+      "why": "The router port's provenance gains derived_from, so a program's write names the input versions it was based on (B15 run lifecycle, staleness). The port stays; one field widens."
+    },
+    {
+      "paths": "packages/naive/src/functions/programs.ts",
+      "verdict": "add",
+      "why": "The generated list of every function's programs (B4), written by scripts/generate-programs.ts and read by check-programs."
+    },
+    {
+      "paths": "packages/naive/src/functions/*/programs/fixtures/*",
+      "verdict": "add",
+      "why": "Saved model answers a program's generate and judge steps replay in a run without a model (B15 run lifecycle, fixtures). 1.1.1 has the first."
+    },
+    {
+      "paths": "scripts/run-program.ts",
+      "verdict": "add",
+      "why": "The entry point that runs one process's program against a business through the router (B4), with saved answers or a person's end-or-retry answer."
     }
   ]
 }
