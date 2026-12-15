@@ -12,10 +12,7 @@ import { buildGraph, resolveRecords, shippedInput, toJson } from "./element-grap
 import type { GraphWorkflow } from "./element-graph.ts";
 import { causeKey } from "./element-state.ts";
 import type { ElementState } from "./element-state.ts";
-import { loadPrograms } from "./program/registry.ts";
 
-// The graph reads every function's programs through a port (engine/program/registry.ts); load them once here.
-await runPromise(loadPrograms());
 
 let failed = 0;
 const expect = (name: string, ok: boolean, detail: unknown = "") => { console.log(`${ok ? "pass" : "FAIL"}  ${name}${ok ? "" : `  ${JSON.stringify(detail).slice(0, 800)}`}`); if (!ok) failed++; };

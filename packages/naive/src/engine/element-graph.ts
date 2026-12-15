@@ -85,8 +85,6 @@ import { kindRecordTypes, recordPaths } from "./document-sources.ts";
 import { routeMatches } from "./due.ts";
 import { functionsOf } from "./research-programs.ts";
 import { CONTROL_STATE, loadAnatomy } from "./element-anatomy.ts";
-import { graphWorkflowOf } from "./program/graph.ts";
-import { loadPrograms } from "./program/registry.ts";
 import type { ControlId } from "./element-anatomy.ts";
 
 /** The part of a function workflow the graph reads. `measures` is optional so a fixture that names none still builds. */
@@ -703,8 +701,9 @@ export const shippedInput = Effect.fn("shippedInput")(function* (): Effect.fn.Re
       skillFacts.push({ id: skill.name, function: f, processGroup: skillProcessGroup(yield* fs.readText(join(spec.module, rel, "SKILL.md"))) });
     }
   }
-  // The work comes from the programs (B4), one per level 3 process, through the port an entry point fills.
-  for (const p of yield* loadPrograms()) workflows.push(graphWorkflowOf(p));
+  // The work comes from the programs (B4), one per level 3 process, as scripts/generate-programs.ts writes them for the graph.
+  const programsJson = yield* readJson(naivePath(`${FUNCTIONS}/programs-graph.json`));
+  if (isObject(programsJson) && Array.isArray(programsJson.workflows)) for (const w of programsJson.workflows) workflows.push(w as GraphWorkflow);
   const toolsJson = yield* readJson(naivePath(`${FUNCTIONS}/tools.json`));
   const toolFacts: GraphLink[] = isObject(toolsJson) && Array.isArray(toolsJson.tools)
     ? toolsJson.tools.flatMap((t) => (isObject(t) && typeof t.id === "string" ? [{ id: t.id, elements: strings(t.process_groups) }] : []))
@@ -884,6 +883,5 @@ if (import.meta.url === `file://${process.argv[1]}`) {
       for (const r of list) console.log(`  ${r.route}  ${r.by.join(", ")}`);
     }
   });
-  // Not awaited: the programs this loads import modules that import this one, and an awaited top level would wait on itself.
-  void runMain(program);
+  await runMain(program);
 }

@@ -16,10 +16,7 @@ import { complete } from "./cells.ts";
 import { count, enumerate } from "./count.ts";
 import { businessCells, countReport, gapCells, readFacts, type BusinessFacts } from "./business.ts";
 import { resolve } from "../../records/routes/routes.ts";
-import { loadPrograms } from "../program/registry.ts";
 
-// The graph reads every function's programs through a port (engine/program/registry.ts); load them once here.
-await runPromise(loadPrograms());
 
 const repo = new URL("../../../../../", import.meta.url).pathname;
 const parts = JSON.parse(readFileSync(join(repo, "packages/naive/src/functions/anatomy-parts.json"), "utf8")) as AnatomyParts;

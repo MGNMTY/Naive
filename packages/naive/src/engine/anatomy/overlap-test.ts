@@ -2,7 +2,7 @@
 // model's function or the source map names, and every other one is filed once as overlap-<record type>.
 //   node packages/naive/src/engine/anatomy/overlap-test.ts
 import { spawnSync } from "node:child_process";
-import { cpSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { cpSync, existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { resolve, type SourceMap, type SourceRule } from "../../store/connectors/resolve.ts";
@@ -84,23 +84,18 @@ const copy = mkdtempSync(join(tmpdir(), "overlap-"));
 const dir = join(copy, "steadfast");
 cpSync(coaching, dir, { recursive: true });
 try {
+  // The shipped graph's work is the programs (B4), and their tasks are still holes that write no record type, so the
+  // coaching example claims nothing yet: no overlap opens and --propose files nothing. The tie and the filing are tested
+  // above on the pure helpers; this part checks the command end to end.
   const dry = run(dir, "--json");
-  const dryBody = dry.status === 0 ? JSON.parse(dry.stdout) as { open: { record: string; decision: string; already: boolean }[]; filed: string[]; kept: { record: string; element: string; by: string }[] } : null;
-  t("the coaching example has one open overlap and files nothing without --propose", dry.status === 0 && dryBody?.open.map((o) => o.record).join() === "decision-record" && dryBody.open[0].already === false && dryBody.filed.length === 0 && dryBody.kept.some((k) => k.record === "handoff" && k.element === "5.0" && k.by === "data-model"));
+  const dryBody = dry.status === 0 ? JSON.parse(dry.stdout) as { open: unknown[]; filed: string[] } : null;
+  t("the coaching example has no open overlap while the programs are holes, and files nothing without --propose", dry.status === 0 && dryBody?.open.length === 0 && dryBody.filed.length === 0);
   if (dry.status !== 0) console.log(dry.stderr || dry.stdout);
 
   const first = run(dir, "--propose", "--json");
   const firstBody = first.status === 0 ? JSON.parse(first.stdout) as { filed: string[] } : null;
-  const file = join(dir, "decisions/overlap-decision-record.decision.json");
-  const body = first.status === 0 ? JSON.parse(readFileSync(file, "utf8")) as { id: string; status: string; question: string; boundary: string; decides: { record: string } } : null;
-  t("proposing files overlap-decision-record once", first.status === 0 && firstBody?.filed.join() === "overlap-decision-record" && body?.id === "overlap-decision-record" && body.status === "open" && body.boundary === "fail-open" && body.decides.record === "decision-record" && body.question.startsWith("Which element is accountable for decision-record"));
+  t("proposing with no open overlap files nothing", first.status === 0 && firstBody?.filed.length === 0 && !existsSync(join(dir, "decisions/overlap-decision-record.decision.json")));
   if (first.status !== 0) console.log(first.stderr || first.stdout);
-  const bytes = first.status === 0 ? readFileSync(file) : Buffer.alloc(0);
-
-  const again = run(dir, "--propose", "--json");
-  const againBody = again.status === 0 ? JSON.parse(again.stdout) as { filed: string[]; open: { already: boolean }[] } : null;
-  t("a rerun files nothing", again.status === 0 && againBody?.filed.length === 0 && againBody.open[0].already === true && readFileSync(file).equals(bytes));
-  if (again.status !== 0) console.log(again.stderr || again.stdout);
 } finally {
   rmSync(copy, { recursive: true, force: true });
 }

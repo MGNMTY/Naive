@@ -22,8 +22,6 @@ import { approve, merge, propose } from "../../engine/decisions.ts";
 import { frameworkCells } from "../../engine/anatomy/framework.ts";
 import { buildGraph, toJson, type ElementGraph, type GraphInput } from "../../engine/element-graph.ts";
 import type { AnatomyParts, AnatomyProfiles, Worker } from "../../records/types/records.d.ts";
-// The graph reads every function's programs through a port; loading the list fills it.
-import "../../functions/programs.ts";
 
 const repo = new URL("../../../../../", import.meta.url).pathname;
 let failed = 0;

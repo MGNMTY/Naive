@@ -12,11 +12,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { GraphInput, GraphRole, GraphWorkflow } from "./element-graph.ts";
 import { loadRoles } from "../roles/roles.ts";
-import { loadPrograms } from "./program/registry.ts";
 
-import { runPromise } from "../core/effect/run.ts";
-// The graph reads every function's programs through a port (engine/program/registry.ts); load them once here.
-await runPromise(loadPrograms());
 
 let failed = 0;
 const expect = (name: string, ok: boolean, detail: unknown = "") => { console.log(`${ok ? "pass" : "FAIL"}  ${name}${ok ? "" : `  ${JSON.stringify(detail).slice(0, 800)}`}`); if (!ok) failed++; };
