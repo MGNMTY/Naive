@@ -8,13 +8,13 @@
 //                                          the same list the router enforces)
 //   PACKAGE_FUNCTION (core/venture-paths)  the record packages the function owns, which the researcher reads
 //   PLANS (engine/access)                  the team-plan files, so no derived reach ever includes the team plan
-//   functions/<fn>/                        the function's module: agent.md (its instructions), function.json (purpose and
-//                                          intake), workflows/*.json, decisions.json, and every skills/ folder under it
+//   functions/<fn>/                        the function's module: function.json (purpose and intake), workflows/*.json,
+//                                          decisions.json, and every skills/ folder under it
 //   roles/<fn>-agent/role.json             the role itself (EE-229): a function agent
 //                                          is a role of the library, so the element graph's role node covers it. The
-//                                          spec takes the role's id from it and nothing else, so the brief is the same
-//                                          as it was before the role records existed; the role's verifier, tier,
-//                                          grantable classes, PCF links and artifacts are the library's to read
+//                                          spec takes the role's id and its skill (the role's SKILL.md, the agent's
+//                                          instructions) from it; the role's verifier, tier, grantable classes, PCF
+//                                          links and artifacts are the library's to read
 //
 // A function id with no role in the library is an error, not a derived agent: loadRoles() and departments.json must
 // agree about the 13, so neither can quietly grow a function agent the other denies.
@@ -85,7 +85,7 @@ export interface FunctionAgentSpec {
   /** The function's module folder in the installed Naive, mounted read-only at /function/ in the agent's files. */
   readonly module: string,
   readonly skills: readonly Skill[],
-  /** The function module's own files, read by any harness: agent.md, function.json's purpose and intake, workflow ids. */
+  /** The agent's instructions, the role's SKILL.md (role.json skill), and the module's own files, read by any harness: function.json's purpose and intake, workflow ids. */
   readonly instructions: string | null,
   readonly purpose: string | null,
   readonly intake: string | null,
@@ -174,7 +174,7 @@ export function functionAgent(id: string): FunctionAgentSpec {
     function: id as FunctionId, label: dept.label, role: role.id,
     charter: { apqc: `${dept.apqc.id} ${dept.apqc.name}`, governance: dept.governance, operations: dept.operations },
     packages, module, skills, writes,
-    instructions: file("agent.md"), purpose: manifest.purpose ?? null, intake: manifest.intake ?? null, workflows, decisions: file("decisions.json"),
+    instructions: role.skill ? naivePath(role.skill) : null, purpose: manifest.purpose ?? null, intake: manifest.intake ?? null, workflows, decisions: file("decisions.json"),
   };
   const spec = fields as FunctionAgentSpec;
   cache.set(id, spec);

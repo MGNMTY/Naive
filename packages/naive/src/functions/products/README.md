@@ -28,7 +28,6 @@ business and then on the coaching example venture.
 | Path | Holds |
 |---|---|
 | [function.json](./function.json) | The manifest: purpose, intake, measures, capability clusters |
-| [agent.md](./agent.md) | The products agent's instructions |
 | [decisions.json](./decisions.json) | The decision matrix |
 | [workflows/intake.json](./workflows/intake.json) | Workflow: learn the venture's products. It waits on the strategy foundation (problem, ICP, goals) and on a meeting that walked `strategy/intake` and closed with its goal reached (EE-217), so a product card cannot be written before the venture knows who it is for. Its steps for records need-now suggests only after Discovery, or never, are steps to consider that name the phase they start in (check-functions.ts). Its summarize step writes decisions, so the decision it raises is the evidence the run proof reads. |
 | [workflows/weekly-product-review.json](./workflows/weekly-product-review.json) | Workflow: review discovery, bugs and the next build each week, reading each feature from its report (`naive features`, EE-228). It waits on a live product card (EE-217) |
@@ -58,7 +57,7 @@ Every level 3 process of APQC category 2.0 (Develop and Manage Products and Serv
 | 2.3.4 | Define warranty claims | [workflows/2-3-4-define-warranty-claims.json](./workflows/2-3-4-define-warranty-claims.json) | [skills/develop-products-and-services](./skills/develop-products-and-services) |
 | 2.3.5 | Develop recall strategy | [workflows/2-3-5-develop-recall-strategy.json](./workflows/2-3-5-develop-recall-strategy.json) | [skills/develop-products-and-services](./skills/develop-products-and-services) |
 
-Each workflow names its `goal`, what one run must make true, and the telos measure kinds it moves, which are a subset of this function's in `function.json`; `agent.md` names what the agent works toward, the routes it writes, what to do when it does not know, and when to load each skill in this module (EE-215). `node packages/naive/src/checks/check-functions.ts` fails on any drift between the three.
+Each workflow names its `goal`, what one run must make true, and the telos measure kinds it moves, which are a subset of this function's in `function.json` (EE-215). `node packages/naive/src/checks/check-functions.ts` fails on any drift between them.
 
 Each workflow's done criterion `records-valid` runs `node packages/naive/src/platform/check-records.ts "$NAIVE_VENTURE"`: it validates the business's records, the folder the handoff runner names in `NAIVE_VENTURE`, not Naive's own.
 

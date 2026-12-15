@@ -818,7 +818,7 @@
         "weights",
         "set_by"
       ],
-      "description": "The venture's own weights for ranking its customer problems (EE-219), in place of the unvalidated priors in packages/naive/src/functions/strategy/problem-priority.json. A weight left out keeps the prior, and a person sets them (set_by), because what counts as evidence of a problem is a judgment.",
+      "description": "The venture's own weights for ranking its customer problems (EE-219), in place of the unvalidated priors in packages/naive/src/engine/problems.ts (DEFINITION). A weight left out keeps the prior, and a person sets them (set_by), because what counts as evidence of a problem is a judgment.",
       "properties": {
         "weights": {
           "type": "object",

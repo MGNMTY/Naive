@@ -21,8 +21,7 @@
 // The ranking is computed, never stored. Each problem's evidence comes from the validation interviews
 // (validation/interviews/*.json problems), coded to the tree the way qualitative research codes to a codebook:
 // raised unprompted, ranked first, pays for a workaround. The score is the weighted sum of those counts, with the
-// weights from packages/naive/src/functions/strategy/problem-priority.json, which a venture replaces under problems
-// in naive.config.json. Before any interview codes a problem, the basis is hypothesis: the founder's own order, the
+// weights in DEFINITION below, which a venture replaces under problems in naive.config.json. Before any interview codes a problem, the basis is hypothesis: the founder's own order, the
 // order the forms are listed in, and the output says so. Primary, secondary and tertiary are labels on that order
 // and are never fields of a record.
 //
@@ -40,11 +39,40 @@ import { isVentureDir, ventureFile } from "../core/venture-paths.ts";
 import { globRegExp, readDataModel, venturePaths } from "../records/index.ts";
 import { files as ventureFiles } from "../records/routes/routes.ts";
 import { configFor } from "./naive-config.ts";
-import type { IcpProfile, ProblemPriority, ValidationInterview, ValidationProblem, ValidationSolution } from "../records/types/records.d.ts";
+import type { IcpProfile, ValidationInterview, ValidationProblem, ValidationSolution } from "../records/types/records.d.ts";
 
-const repo = new URL("../../../..", import.meta.url).pathname;
-/** The definition: the weights, the statuses ranked, the labels and the records that wait for a target. */
-export const DEFINITION = "packages/naive/src/functions/strategy/problem-priority.json";
+/** How the problems are ranked and what holds the tree together: the weights, the statuses ranked, the labels and the records that wait for a target. */
+export interface Definition {
+  readonly standards?: readonly { readonly name: string; readonly source: string; readonly used_for: string }[];
+  /** The weight on each evidence count from the validation interviews. Unvalidated priors. */
+  readonly weights: { readonly raised_unprompted: number; readonly ranked_first: number; readonly pays_for_workaround: number };
+  /** The statuses a problem must have to be in the ranking; one with any other status is listed with no rank. */
+  readonly ranked_statuses: readonly Status[];
+  /** The label for each rank, from that rank onward. */
+  readonly labels: readonly { readonly from: number; readonly label: string }[];
+  /** The record types written only once the primary profile's core problem and the venture's target problem exist. */
+  readonly requires_target?: { readonly records: readonly string[]; readonly why: string };
+}
+
+/**
+ * The definition. The weights are unvalidated priors a venture replaces under problems in naive.config.json: a count
+ * of behaviour outranks a count of words, as the evidence grades do (EE-026), so paying for a workaround weighs most,
+ * putting the problem first next, and naming it unprompted least.
+ */
+export const DEFINITION: Definition = {
+  standards: [
+    { name: "Opportunity solution tree", source: "Teresa Torres, Continuous Discovery Habits, Product Talk LLC, 2021", used_for: "parent: a child problem is a narrower case of its parent, and the tree is worked one branch at a time" },
+    { name: "Problem tree analysis (Logical Framework Approach)", source: "Norwegian Agency for Development Cooperation, The Logical Framework Approach, 4th edition, 1999", used_for: "cause_of and the core problem: one core problem per profile, with the problems that cause it below it" },
+    { name: "Jobs to be done", source: "Anthony Ulwick, Jobs to be Done: Theory to Practice, Idea Bite Press, 2016", used_for: "a profile's jobs stay on icp-profile.schema.json jobs; a problem here is a job that is going badly" },
+  ],
+  weights: { raised_unprompted: 1, ranked_first: 2, pays_for_workaround: 3 },
+  ranked_statuses: ["open", "target"],
+  labels: [{ from: 1, label: "primary" }, { from: 2, label: "secondary" }, { from: 3, label: "tertiary" }],
+  requires_target: {
+    records: ["validation-solution", "service-offer", "marketing-content"],
+    why: "A solution, a priced offer and public words about either all claim a problem is worth solving, so the venture names the problem first: the primary profile's core problem, and the one problem it is working on now.",
+  },
+};
 /** Where the problem record lives, old layout last. */
 export const PROBLEM_FILES = ["foundation/problem.json", "purpose/validation/problem.json"] as const;
 /** The id no form may take: it names the record's own statement, the root of the tree. */
@@ -72,7 +100,7 @@ export interface Counts {
   readonly ranked_first: number;
   readonly pays_for_workaround: number;
 }
-export type Weights = ProblemPriority["weights"];
+export type Weights = Definition["weights"];
 /** One problem in the ranking. rank and label are null for a problem whose status is not ranked. */
 export interface Ranked extends Node {
   readonly score: number;
@@ -106,7 +134,7 @@ export interface Inputs {
   readonly nodes: readonly Node[];
   readonly profiles: readonly Profile[];
   readonly codings: readonly Coding[];
-  readonly definition: ProblemPriority;
+  readonly definition: Definition;
   readonly weights: Weights;
   readonly weights_from: "framework" | "venture";
   /** The record types that wait for a target, each with the files of that type the venture already has. */
@@ -148,7 +176,7 @@ export function scoreOf(c: Counts, w: Weights): number {
 }
 
 /** The label for a rank: the last label whose `from` the rank has reached. Pure. */
-export function labelOf(rank: number, labels: ProblemPriority["labels"]): string | null {
+export function labelOf(rank: number, labels: Definition["labels"]): string | null {
   const hit = [...labels].sort((a, b) => a.from - b.from).filter((l) => rank >= l.from).at(-1);
   return hit?.label ?? null;
 }
@@ -158,7 +186,7 @@ export function labelOf(rank: number, labels: ProblemPriority["labels"]): string
  * with its rank, its label and the counts behind it. A problem with any other status keeps its place in the list with
  * no rank. basis is evidence when the interviews moved any score, else hypothesis, the founder's order. Pure.
  */
-export function ranking(nodes: readonly Node[], counts: ReadonlyMap<string, Counts>, def: ProblemPriority, weights: Weights, profiles: readonly Profile[] = []):
+export function ranking(nodes: readonly Node[], counts: ReadonlyMap<string, Counts>, def: Definition, weights: Weights, profiles: readonly Profile[] = []):
   { basis: "evidence" | "hypothesis"; problems: Ranked[] } {
   const ranked = new Set<string>(def.ranked_statuses);
   const of = (n: Node): Ranked => {
@@ -313,7 +341,7 @@ export function filesOfType(dir: string, type: string): string[] {
 /** Everything the tree is read from, for one venture. */
 export const problemInputs = Effect.fn("problemInputs")(function* (dir: string) {
   const fs = yield* VentureFs;
-  const definition = (yield* readJson(join(repo, DEFINITION)).pipe(Effect.mapError(cannot(DEFINITION)))) as ProblemPriority;
+  const definition = DEFINITION;
   const venture = yield* readJson(ventureFile(dir, "venture.json")).pipe(Effect.map((v) => (isObject(v) && typeof v.id === "string" ? v.id : null)), Effect.orElseSucceed(() => null));
   const file = PROBLEM_FILES.find((f) => existsSync(ventureFile(dir, f))) ?? null;
   const record = file ? (yield* readJson(ventureFile(dir, file)).pipe(Effect.mapError(cannot(file)))) as ValidationProblem : null;

@@ -33,7 +33,6 @@ and no venture prior behind it. The readers the tests share are in [engine/eleme
 |---|---|
 | [function.json](./function.json) | The manifest: purpose, intake, measures, capability clusters |
 | [record-types.json](./record-types.json) | The record types this function defines as data (F-record-types): `service-level` (`service-delivery/service-levels/[id]`). `node scripts/record-catalog.ts` generates each one's schema, transitions block, data-model entry, route and need-now priors; edit this file, never the generated ones. |
-| [agent.md](./agent.md) | The service delivery agent's instructions |
 | [decisions.json](./decisions.json) | The decision matrix |
 | [engine/element-code/service-delivery.ts](../../engine/element-code/service-delivery.ts) | The readers the workflow modules share: the records in one logical folder, the business's phase, its engagements and offers, today in its own zone, and when this workflow last finished |
 | [workflows/service-delivery-code-test.ts](./workflows/service-delivery-code-test.ts) | Tests every test the modules carry, on a copy of the coaching example business held in memory, for a case that holds and a case that does not, and holds each shipped JSON to its module |
@@ -64,7 +63,7 @@ Every level 3 process of APQC category 5.0 (Deliver Services) has one workflow, 
 
 A step of one of these workflows names the APQC level 4 activity it performs in its `activity` field. A step a venture in Discovery or Validation would not do carries a `consider` block with why and when, so it is optional; 5.2.3 is mostly such steps while the founder delivers alone.
 
-Each workflow names its `goal`, what one run must make true, and the telos measure kinds it moves, which are a subset of this function's in `function.json`; `agent.md` names what the agent works toward, the routes it writes, what to do when it does not know, and when to load each skill in this module (EE-215). `node packages/naive/src/checks/check-functions.ts` fails on any drift between the three.
+Each workflow names its `goal`, what one run must make true, and the telos measure kinds it moves, which are a subset of this function's in `function.json` (EE-215). `node packages/naive/src/checks/check-functions.ts` fails on any drift between them.
 
 Each workflow's done criterion `records-valid` runs `node packages/naive/src/platform/check-records.ts "$NAIVE_VENTURE"`: it validates the business's records, the folder the handoff runner names in `NAIVE_VENTURE`, not Naive's own.
 

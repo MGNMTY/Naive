@@ -31,7 +31,6 @@ which no record holds. The tests are tested by
 |---|---|
 | [function.json](./function.json) | The manifest: purpose, intake, measures, capability clusters |
 | [record-types.json](./record-types.json) | The record types this function defines as data (F-record-types): `org-unit` (`people/org-units/[id]`), `skill` (`people/skills/[id]`), `training-plan` (`people/training-plans/[id]`), `training-record` (`people/training-records/[id]`), `shift-schedule` (`people/schedules/[id]`), `timesheet` (`people/timesheets/[id]`). `node scripts/record-catalog.ts` generates each one's schema, transitions block, data-model entry, route and need-now priors; edit this file, never the generated ones. |
-| [agent.md](./agent.md) | The human capital agent's instructions |
 | [decisions.json](./decisions.json) | The decision matrix |
 | [workflows/intake.json](./workflows/intake.json) | Workflow: learn who works on the venture, and propose the team plan to the founder as a decision (only a person writes the plan) |
 | [workflows/quarterly-team-review.json](./workflows/quarterly-team-review.json) | Workflow: review the team plan each quarter, and propose any change to the founder as a decision |
@@ -92,7 +91,7 @@ Each level 3 process of APQC category 7.0, Develop and Manage Human Resources, h
 | 7.8.2 | Conduct employee engagement surveys | [7-8-2-conduct-employee-engagement-surveys.json](./workflows/7-8-2-conduct-employee-engagement-surveys.json) | [manage-employee-communication](./skills/manage-employee-communication/SKILL.md) |
 | 7.8.3 | Deliver employee communications | [7-8-3-deliver-employee-communications.json](./workflows/7-8-3-deliver-employee-communications.json) | [manage-employee-communication](./skills/manage-employee-communication/SKILL.md) |
 
-Each workflow names its `goal`, what one run must make true, and the telos measure kinds it moves, which are a subset of this function's in `function.json`; `agent.md` names what the agent works toward, the routes it writes, what to do when it does not know, and when to load each skill in this module (EE-215). `node packages/naive/src/checks/check-functions.ts` fails on any drift between the three.
+Each workflow names its `goal`, what one run must make true, and the telos measure kinds it moves, which are a subset of this function's in `function.json` (EE-215). `node packages/naive/src/checks/check-functions.ts` fails on any drift between them.
 
 Each workflow's done criterion `records-valid` runs `node packages/naive/src/platform/check-records.ts "$NAIVE_VENTURE"`: it validates the business's records, the folder the handoff runner names in `NAIVE_VENTURE`, not Naive's own.
 

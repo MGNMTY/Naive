@@ -285,7 +285,7 @@
       "group": "information",
       "name": "Document kinds",
       "definition": "The document kinds built from the element's records.",
-      "framework": "packages/naive/src/functions/documents.json and each function's elements.json",
+      "framework": "packages/naive/src/functions/documents.json",
       "business": "approved artifacts of those kinds",
       "nodes": [
         "document"

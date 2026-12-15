@@ -1645,35 +1645,6 @@
       "note": "The tools a business needs: each function's APQC level 2 process groups, and each tool's function, process groups and the record types it reads, writes or proposes. A tool with no function is universal. Consoles build their navigation from it (venture console spec, phase 3)"
     },
     {
-      "id": "document-elements",
-      "layer": "interface",
-      "function": null,
-      "level": "method",
-      "schema": "packages/naive/src/records/document-elements.schema.json",
-      "generator": "packages/naive/src/engine/generators/document-elements.ts",
-      "paths": [
-        "packages/naive/src/functions/*/elements.json"
-      ],
-      "refs": [
-        {
-          "field": "function",
-          "to": "department-catalog",
-          "checked_by": "packages/naive/src/checks/check-elements.ts"
-        },
-        {
-          "field": "elements[].home.record",
-          "to": "(record types)",
-          "checked_by": "packages/naive/src/checks/check-elements.ts"
-        },
-        {
-          "field": "documents[].kind",
-          "to": "document-catalog",
-          "checked_by": "packages/naive/src/checks/check-elements.ts"
-        }
-      ],
-      "note": "One function's essential documents and the elements they are made of, each element with exactly one home, a record type and its fields (EE-283). A document is built from its elements' homes; the strategy function's registry is the first"
-    },
-    {
       "id": "anatomy-parts",
       "layer": "interface",
       "function": null,
@@ -3143,25 +3114,6 @@
         }
       ],
       "note": "The map of strategic foundation by the Five Ws and How plus whether (EE-051)"
-    },
-    {
-      "id": "problem-priority",
-      "layer": "purpose",
-      "function": "strategy",
-      "level": "method",
-      "schema": "packages/naive/src/records/problem-priority.schema.json",
-      "generator": "packages/naive/src/engine/generators/problem-priority.ts",
-      "paths": [
-        "packages/naive/src/functions/strategy/problem-priority.json"
-      ],
-      "refs": [
-        {
-          "field": "requires_target.records",
-          "to": "(record types)",
-          "checked_by": "packages/naive/src/checks/check-problems.ts"
-        }
-      ],
-      "note": "How a venture's customer problems are ranked and what holds its problem tree together (EE-219): the weight on each evidence count from the interviews, the statuses that are ranked, the labels primary, secondary and tertiary for the computed order, and the routes that wait for a core problem and a target. Every weight is an unvalidated prior a venture overrides under problems in naive.config.json"
     },
     {
       "id": "lean-canvas",

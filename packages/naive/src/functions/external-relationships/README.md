@@ -29,7 +29,6 @@ has asked or what the founder means to do, which no record holds. The bodies and
 | [function.json](./function.json) | The manifest: purpose, intake, measures, capability clusters |
 | [record-types.json](./record-types.json) | The record types this function defines as data (F-record-types): `partner` (`relationships/partners/[id]`), `advocacy-position` (`relationships/advocacy/[id]`), `press-release` (`relationships/press-releases/[id]`), `board-meeting` (`relationships/board-meetings/[id]`), `contract` (`relationships/contracts/[id]`), `legal-matter` (`relationships/matters/[id]`), `ip-asset` (`relationships/ip/[id]`). `node scripts/record-catalog.ts` generates each one's schema, transitions block, data-model entry, route and need-now priors; edit this file, never the generated ones. |
 | [engine/element-code/external-relationships.ts](../../engine/element-code/external-relationships.ts) | Who holds the venture besides its founders, read from the cap table and the investor records. The monthly investor update's `check-holders` body and the intake's first-update test both turn on it, so it is read in one place |
-| [agent.md](./agent.md) | The external relationships agent's instructions |
 | [decisions.json](./decisions.json) | The decision matrix |
 | [workflows/intake.json](./workflows/intake.json) | Workflow: learn the venture's investors and raise. It waits on a live problem record, live goals and a meeting that walked `strategy/intake` and closed with its goal reached (EE-217), so nobody is asked for money before the venture can say what it is for. Its steps for records need-now suggests only after Discovery, or never, are steps to consider that name the phase they start in (check-functions.ts). |
 | [workflows/monthly-investor-update.json](./workflows/monthly-investor-update.json) | Workflow: draft the monthly investor update; its first step, `check-holders`, stops the run unless someone besides the founders holds equity or a SAFE |
@@ -68,7 +67,7 @@ Every level 3 process of APQC category 12.0 (Manage External Relationships) has 
 | 12.5.4 | Create press releases | [12-5-4-create-press-releases.json](./workflows/12-5-4-create-press-releases.json) | [manage-public-relations-program](./skills/manage-public-relations-program) |
 | 12.5.5 | Issue press releases | [12-5-5-issue-press-releases.json](./workflows/12-5-5-issue-press-releases.json) | [manage-public-relations-program](./skills/manage-public-relations-program) |
 
-Each workflow names its `goal`, what one run must make true, and the telos measure kinds it moves, which are a subset of this function's in `function.json`; `agent.md` names what the agent works toward, the routes it writes, what to do when it does not know, and when to load each skill in this module (EE-215). `node packages/naive/src/checks/check-functions.ts` fails on any drift between the three.
+Each workflow names its `goal`, what one run must make true, and the telos measure kinds it moves, which are a subset of this function's in `function.json` (EE-215). `node packages/naive/src/checks/check-functions.ts` fails on any drift between them.
 
 Each workflow's done criterion `records-valid` runs `node packages/naive/src/platform/check-records.ts "$NAIVE_VENTURE"`: it validates the business's records, the folder the handoff runner names in `NAIVE_VENTURE`, not Naive's own.
 

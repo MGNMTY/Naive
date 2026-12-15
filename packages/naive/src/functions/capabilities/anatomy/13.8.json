@@ -27,7 +27,7 @@
   "skills": [
     {
       "id": "develop-manage-and-deliver-analytics",
-      "fact": "The SKILL.md names process_group 13.8, which is the membership. This record holds that the skill covers the whole group and not one process, and that agent.md names it as the one skill for 13.8."
+      "fact": "The SKILL.md names process_group 13.8, which is the membership. This record holds that the skill covers the whole group and not one process."
     }
   ],
   "controls": [

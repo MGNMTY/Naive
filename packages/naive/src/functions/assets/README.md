@@ -37,7 +37,6 @@ against records written for the test, and checks that the shipped JSON is still 
 |---|---|
 | [function.json](./function.json) | The function's manifest: purpose, intake workflow, measures and capability clusters |
 | [record-types.json](./record-types.json) | The record types this function defines as data (F-record-types): `work-order` (`assets/work-orders/[id]`), `maintenance-plan` (`assets/plans/[id]`), `permit` (`assets/permits/[id]`), `hazardous-substance` (`assets/hazardous-substances/[id]`), `waste-manifest` (`assets/waste-manifests/[id]`), `access-grant` (`assets/access/[id]`), `property-option` (`assets/property-options/[id]`). `node scripts/record-catalog.ts` generates each one's schema, transitions block, data-model entry, route and need-now priors; edit this file, never the generated ones. |
-| [agent.md](./agent.md) | The assets agent's instructions |
 | [decisions.json](./decisions.json) | The decision matrix |
 | [workflows/intake.json](./workflows/intake.json) | Workflow: learn the venture's equipment and space. Its steps for records need-now suggests only after Discovery, or never, are steps to consider that name the phase they start in (check-functions.ts). |
 | [workflows/monthly-asset-review.json](./workflows/monthly-asset-review.json) | Workflow: review equipment custody and lease dates each month |
@@ -45,7 +44,7 @@ against records written for the test, and checks that the shipped JSON is still 
 | [skills/lease-review](./skills/lease-review) | Skill: abstract a lease into `assets/leases/[id]`, flag hard-to-exit terms and raise notice dates in time |
 | [templates/research-program.md](./templates/research-program.md) | Template: the function's starter research program (autoresearch). Init and `naive upgrade` copy it to a venture's `programs/assets.md` once, when the venture lists this function in venture.json departments and has no program; the copy is then the founder's, and only a person writes it |
 
-Each workflow names its `goal`, what one run must make true, and the telos measure kinds it moves, which are a subset of this function's in `function.json`; `agent.md` names what the agent works toward, the routes it writes, what to do when it does not know, and when to load each skill in this module (EE-215). `node packages/naive/src/checks/check-functions.ts` fails on any drift between the three.
+Each workflow names its `goal`, what one run must make true, and the telos measure kinds it moves, which are a subset of this function's in `function.json` (EE-215). `node packages/naive/src/checks/check-functions.ts` fails on any drift between them.
 
 Each workflow's done criterion `records-valid` runs `node packages/naive/src/platform/check-records.ts "$NAIVE_VENTURE"`: it validates the business's records, the folder the handoff runner names in `NAIVE_VENTURE`, not Naive's own.
 

@@ -3213,40 +3213,6 @@ export type DocumentCatalog = {
   }[];
 };
 
-/** One function's essential documents and the elements they are made of, each element with exactly one home: one record type and the fields of it that hold the element (EE-283). The registry sits in the function module at packages/naive/src/functions/<function>/elements.json. packages/naive/src/checks/check-elements.ts holds it to the data model: every home is a record type with those fields, no field is the home of two elements, every element a document names exists, and every element is used by a document. Building a document from records starts here: a section reads an element's home and nothing else. */
-export type DocumentElements = {
-  /** The function id (packages/naive/src/functions/departments.json) */
-  function: string;
-  /** The function's APQC PCF level 1 category */
-  apqc?: string;
-  /** Where the analysis behind the registry is written down */
-  spec?: string;
-  /** The decision that adopted it (EE-NNN) */
-  decided?: string;
-  documents: {
-    id: string;
-    name: string;
-    /** The document kind in packages/naive/src/functions/documents.json that renders it, or null when the catalog has none yet */
-    kind?: string | null;
-    /** Who needs it and when */
-    why?: string;
-    elements: string[];
-  }[];
-  elements: {
-    id: string;
-    name: string;
-    /** What the element is, in a sentence */
-    says?: string;
-    home: {
-      /** The record type that holds it */
-      record: string;
-      /** The fields of that record type that hold it, each a field path (EE-300): a top-level field, a.b into one, a[].b for every item of a list, a[key].b for one */
-      fields: string[];
-    };
-    note?: string;
-  }[];
-};
-
 /** One APQC element's home for the seven anatomy parts no other record holds (EE-302): purpose, outcome, practices, service offered, external links, and the skill and control facts that no SKILL.md or control record holds. One record per element, keyed by hierarchy id, under the function that owns the element, at packages/naive/src/functions/<function>/anatomy/<element>.json. An agent drafts it and the provenance says so; a person has not approved the wording. This is not anatomy-cell.schema.json, which is one cell of the Venture Anatomy Matrix (EE-157). packages/naive/src/checks/check-element-anatomy.ts holds each record to the PCF, the function, the skill files, the O*NET catalog and the control catalog. */
 export type ElementAnatomy = {
   /** The APQC hierarchy id, which is also the file name */
@@ -4631,7 +4597,7 @@ export type FunctionDecisions = {
   }[];
 };
 
-/** The manifest of one function module, at packages/naive/src/functions/<id>/function.json. A function module is one of the 13 functions in packages/naive/src/functions/departments.json, as a folder: this manifest, the agent's instructions (agent.md), its workflows (workflows/<id>.json), its decision matrix (decisions.json), its skills and templates. What the manifest does not hold is derived, never typed twice: the record types the function owns come from the function field in data-model.json, its lead from the portfolios of the lead role templates, and its agent's write reach from the routes of the packages it owns. packages/naive/src/checks/check-functions.ts checks a module against all of it. */
+/** The manifest of one function module, at packages/naive/src/functions/<id>/function.json. A function module is one of the 13 functions in packages/naive/src/functions/departments.json, as a folder: this manifest, its workflows (workflows/<id>.json), its decision matrix (decisions.json), its skills and templates. What the manifest does not hold is derived, never typed twice: the record types the function owns come from the function field in data-model.json, its lead from the portfolios of the lead role templates, and its agent's write reach from the routes of the packages it owns. packages/naive/src/checks/check-functions.ts checks a module against all of it. */
 export type FunctionModule = {
   /** A departments.json id, the same as the folder's name. */
   id: string;
@@ -8029,7 +7995,7 @@ export type NaiveConfig = {
     threshold?: number;
     stale_hours?: number;
   };
-  /** The venture's own weights for ranking its customer problems (EE-219), in place of the unvalidated priors in packages/naive/src/functions/strategy/problem-priority.json. A weight left out keeps the prior, and a person sets them (set_by), because what counts as evidence of a problem is a judgment. */
+  /** The venture's own weights for ranking its customer problems (EE-219), in place of the unvalidated priors in packages/naive/src/engine/problems.ts (DEFINITION). A weight left out keeps the prior, and a person sets them (set_by), because what counts as evidence of a problem is a judgment. */
   problems?: {
     weights: {
       raised_unprompted?: number;
@@ -9855,38 +9821,6 @@ export type PriceList = {
    * @format date
    */
   updated?: string;
-};
-
-/** How the framework ranks a venture's customer problems and what holds its problem tree together (EE-219), at packages/naive/src/functions/strategy/problem-priority.json. The weights are unvalidated priors a venture replaces under problems in naive.config.json; the labels are a view of the computed order and are never stored on a problem. */
-export type ProblemPriority = {
-  version: string;
-  note?: string;
-  standards?: {
-    name: string;
-    source: string;
-    /** What in Naive this standard governs, so a reader can tell the parts apart */
-    used_for: string;
-  }[];
-  /** The weight on each evidence count from the validation interviews (validation-interview.schema.json problems). Unvalidated priors. */
-  weights: {
-    raised_unprompted: number;
-    ranked_first: number;
-    pays_for_workaround: number;
-  };
-  weights_why?: string;
-  /** The statuses a problem must have to be in the ranking; one with any other status is listed with its status and no rank */
-  ranked_statuses: ("open" | "target" | "parked" | "dropped")[];
-  /** The label for each rank, from that rank onward: primary at 1, secondary at 2, tertiary at 3 and below */
-  labels: {
-    from: number;
-    label: string;
-  }[];
-  /** The record types that are written only once the primary profile's core problem and the venture's target problem exist. The fail-closed rule of packages/naive/src/checks/check-problems.ts */
-  requires_target?: {
-    /** Record types in data-model.json, whose venture paths say which files wait */
-    records: string[];
-    why: string;
-  };
 };
 
 /** One recurring business process in the venture's process catalog, at capabilities/processes/<id>.json (route capabilities/processes/[id]): its purpose and one owner, what starts it, its suppliers, inputs, outputs and customers (SIPOC), its working procedure as steps with the control points marked, and three health measures (cycle time, rework rate, first-pass yield). It follows APQC PCF 13.1 (manage business processes: assign process ownership 13.1.1, define processes and control points 13.1.3, measure process performance 13.1.4). The capabilities function owns it, and only its agent (capabilities-agent) or a person writes it (writer function). A process that crosses functions names each one. */

@@ -40,11 +40,6 @@
 //   - a step that calls another workflow (`calls`) names one that exists and takes no subject, never itself and
 //     never one that calls back round to it, and is a code step that writes nothing of its own
 //     (packages/naive/src/engine/workflow-calls.ts);
-//   - every skill of the module is named by a step or by agent.md, so the agent is never handed a skill with no cue
-//     for when to load it (EE-215);
-//   - agent.md has frontmatter naming role <id>-agent, its function and the lead whose portfolio holds it; the six
-//     sections AGENT_SECTIONS in that order; and a Writes: line whose routes are exactly the function's write reach,
-//     so the prose an agent reads cannot drift from what the router allows (EE-215);
 //   - an intake workflow asks only for what Discovery allows. Intake runs when a function is added, and a business can
 //     add any function in Discovery, so a required step (one without `consider`) of a workflow whose trigger is intake
 //     writes only record types that need-now suggests to every venture in Discovery. A record type need-now suggests
@@ -52,7 +47,7 @@
 //     record type starts in (the route table's first phase group). Need-now's priors are the one source of when a record
 //     type starts (startOf in packages/naive/src/engine/need-now.ts); a route to no record type need-now lists, such
 //     as decisions/*, is not checked.
-// With --complete, a module must also have every piece: function.json, agent.md, decisions.json, at least two
+// With --complete, a module must also have every piece: function.json, decisions.json, at least two
 // workflows, at least one skill, and at least one venture-level record type in data-model.json whose function is its
 // id, and its function must sit in exactly one lead's portfolio. Until every module is filled, test.mjs runs it without.
 //
@@ -141,10 +136,6 @@ export const writeReach = (fn: string): string[] => [...new Set([...SHARED,
 const star = (route: string) => route.replace(/\[id\]/g, "*");
 const reaches = (reach: readonly string[], route: string) => reach.some((r) => r === star(route)
   || (r.endsWith("/*") && star(route).startsWith(r.slice(0, -1))));
-
-/** The sections every agent.md carries, in this order (EE-215). Extra sections are allowed between them. */
-export const AGENT_SECTIONS = ["What you work toward", "What you own", "How you work", "When you do not know",
-  "What you decide, and what you bring up", "Skills"];
 
 /** Record routes the router serves without a write action, so a step that writes one is refused at run time. */
 const NO_WRITE = new Set((routes() as { kind: string, route: string, actions?: string[] }[])
@@ -283,7 +274,6 @@ export const checkFunctions = Effect.gen(function* () {
     const manifest = (yield* fs.exists(join(dir, "function.json"))) ? yield* readJson(join(dir, "function.json")) : null;
     const measures = new Set(isObject(manifest) ? strings(manifest.measures) : []);
     const workflows = new Map<string, Record<string, unknown>>();
-    const named = new Set<string>();
     const wdir = join(dir, "workflows");
     for (const f of (yield* fs.list(wdir)).filter((x) => x.endsWith(".json"))) {
       const w = yield* readJson(join(wdir, f));
@@ -324,7 +314,6 @@ export const checkFunctions = Effect.gen(function* () {
       for (const p of groupProblems(steps as unknown as readonly GroupStep[])) fail(fn, file, p);
       for (const s of Array.isArray(w.steps) ? w.steps.filter(isObject) : []) {
         if (s.skill && !skills.includes(String(s.skill))) fail(fn, file, `step ${String(s.id)} loads skill ${String(s.skill)}, which skills/ does not have`);
-        if (typeof s.skill === "string") named.add(s.skill);
         for (const r of strings(s.reads)) if (!readable(r)) fail(fn, file, `step ${String(s.id)} reads ${r}, which no route serves`);
         for (const r of strings(s.writes)) if (!reaches(reach, r)) fail(fn, file, `step ${String(s.id)} writes ${r}, outside the function's write reach`);
         for (const r of strings(s.writes)) if (NO_WRITE.has(r)) fail(fn, file, `step ${String(s.id)} writes ${r}, which the router serves without a write action, so the write is refused`);
@@ -354,40 +343,6 @@ export const checkFunctions = Effect.gen(function* () {
       }
     } else if (complete) fail(fn, rel("function.json"), "missing");
 
-    // The agent.
-    if (yield* fs.exists(join(dir, "agent.md"))) {
-      const text = yield* fs.readText(join(dir, "agent.md"));
-      const front = /^---\n([\s\S]*?)\n---\n/.exec(text)?.[1] ?? "";
-      if (!new RegExp(`^role: ${fn}-agent$`, "m").test(front)) fail(fn, rel("agent.md"), `frontmatter does not name role: ${fn}-agent`);
-      if (!new RegExp(`^function: ${fn}$`, "m").test(front)) fail(fn, rel("agent.md"), `frontmatter does not name function: ${fn}`);
-      const lead = /^lead: (.+)$/m.exec(front)?.[1]?.trim();
-      if (leadOf.length === 1 && lead !== leadOf[0]) fail(fn, rel("agent.md"), `frontmatter names lead ${lead ?? "none"}, but ${leadOf[0]} is the lead whose portfolio holds ${fn}`);
-
-      // The sections an agent reads, in order: what it works toward, what it owns, how it works, what to do when it
-      // does not know, what it decides, and its skills (EE-215).
-      const headings = [...text.matchAll(/^## (.+)$/gm)].map((m) => m[1].trim());
-      const missing = AGENT_SECTIONS.filter((s) => !headings.includes(s));
-      if (missing.length) fail(fn, rel("agent.md"), `has no "## ${missing.join('" and no "## ')}" section`);
-      else {
-        const order = AGENT_SECTIONS.map((s) => headings.indexOf(s));
-        if (order.some((at, i) => i > 0 && at < order[i - 1])) fail(fn, rel("agent.md"), `its sections are out of order: they read ${headings.filter((h) => AGENT_SECTIONS.includes(h)).join(", ")}, and the order is ${AGENT_SECTIONS.join(", ")}`);
-      }
-
-      // The Writes line is the write reach in prose, so it must say exactly what the router allows.
-      const writesLine = text.split("\n").find((l) => l.startsWith("Writes: "));
-      if (!writesLine) fail(fn, rel("agent.md"), 'has no "Writes: " line under "## What you own", so the agent is not told what it may write');
-      else {
-        const claimed = new Set([...writesLine.matchAll(/`([^`]+)`/g)].map((m) => star(m[1])).filter((t) => !t.includes(".")));
-        const extra = [...claimed].filter((t) => !reach.includes(t));
-        const absent = reach.filter((t) => !claimed.has(t));
-        if (extra.length) fail(fn, rel("agent.md"), `its Writes line claims ${extra.join(", ")}, which is outside the function's write reach, so the router refuses it`);
-        if (absent.length) fail(fn, rel("agent.md"), `its Writes line leaves out ${absent.join(", ")}, which the function may write`);
-      }
-
-      // A skill the agent is never told to load is a skill it will not use.
-      const unnamed = skills.filter((s) => !named.has(s) && !text.includes(`\`${s}\``));
-      if (unnamed.length) fail(fn, rel("agent.md"), `never names skill${unnamed.length === 1 ? "" : "s"} ${unnamed.join(", ")}, which the module ships, so the agent has no cue for when to load ${unnamed.length === 1 ? "it" : "them"}`);
-    } else if (complete) fail(fn, rel("agent.md"), "missing");
 
     if (complete) {
       if (!skills.length) fail(fn, rel("skills/"), "has no skill");

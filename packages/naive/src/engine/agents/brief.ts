@@ -84,7 +84,7 @@ export interface AgentBrief {
   readonly scope: BriefScope,
   /** The spec with every machine path made relative to the Naive root. */
   readonly spec: Record<string, unknown>,
-  /** function agent: the module's agent.md. */
+  /** function agent: its role's SKILL.md (role.json skill). */
   readonly instructions?: BriefFile | null,
   /** function agent: each workflows/<id>.json. With a venture, a step whose activity it has assigned, or whose kind gives a default, carries `assignment`. */
   readonly workflows?: readonly BriefJson[],
