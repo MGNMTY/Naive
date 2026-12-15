@@ -194,6 +194,33 @@ Failure scenario, from the TLC bug path:
 
 The design refuses this: accepting rechecks the writers first. If a writer now exists, the need resolves instead.
 
+## Waits and endings
+
+Rules R1 and R3 of the gap triage of 2026-12-15, applied to this view with its local fixes.
+
+1. A proposed need waiting for a decision is a person wait ([B15 8.5](../B15-programs/README.md#85-every-wait-on-a-person-is-a-person-step), model [PersonWait](../models/person-wait/PersonWait.tla)). The readers blocked on it show the wait in the run event stream, and the research queue is reviewed on a schedule trigger ([B15 8.3](../B15-programs/README.md#83-triggers-are-typed-and-a-static-check-refuses-trigger-cycles)).
+2. A need whose readers are all gone is withdrawn with the reason ([B15 8.7](../B15-programs/README.md#87-one-retire-act-for-everything-that-ends), model [Retire](../models/retire/Retire.tla)). An accepted amendment whose pull request has not landed stays accepted and not landed, linked to the pull request, and the writer recheck repeats when it lands.
+3. A need the procedure cannot classify goes to a person as a question, which is itself a person wait.
+
+## Gap table
+
+The 12 questions are in [the master design's gap table](../README.md#gap-table).
+
+| # | State | Answer |
+|---|---|---|
+| 1 | open | A need in search or proposed keeps the results of a search run against an earlier tree, ontology and verb list; only acceptance rechecks writers (part 5), so a change to the ontology or tree can make the owner guess, the candidate ranking or the membership test result stale. The fix is not built: it follows rule R5 of the gap triage of 2026-12-15 (everything versioned is pinned, and changes migrate), written by its own pull request. |
+| 2 | answered | Part 5 failure scenario and the chart's "proposed to resolved: writer appeared meanwhile (recheck)"; model [Need](../models/need/Need.tla) (`NoDuplicateElement`, `stale.cfg`). |
+| 3 | answered | Part 2 (five sources, each named; a need is raised by a request that finds no owner and no writer, [B8](../B8-inputs-import-fail-request/README.md)); part 3 step 0 (duplicate check). |
+| 4 | answered | [Waits and endings](#waits-and-endings) rule 3 |
+| 5 | answered | [Waits and endings](#waits-and-endings) rule 1, [B15 8.5](../B15-programs/README.md#85-every-wait-on-a-person-is-a-person-step), model [PersonWait](../models/person-wait/PersonWait.tla) |
+| 6 | answered | Part 2, last line (a new need is merged with a duplicate); model [Need](../models/need/Need.tla) (`NoDuplicateElement`); [B8](../B8-inputs-import-fail-request/README.md) (an import joins one request). |
+| 7 | answered | [Section 4](#4-the-membership-test-the-last-gate), "Fixes to the membership test" (every ontology edge and verb part cites a source and is confirmed by a person; calibration on APQC's 2,017 elements; the judge may only veto). |
+| 8 | open | Nothing bounds the search work and judge calls one need may spend in steps 5 to 7, or the size of the research queue. The fix is not built: it follows rule R7 of the gap triage of 2026-12-15 (every loop and chain is bounded). |
+| 9 | open | A derivation gap is "fixed by a pull request to Naive" (step 2), but no rule says what of a business's need and evidence may leave its box in that request, and a public pull request cannot be taken back. The fix is not built: it follows the decision of 2026-12-15 on what may leave the box (outside services are audiences on the visibility ladder), written into [B12](../B12-authority-and-threat-model/README.md) by its own pull request. |
+| 10 | answered | Part 6 failure scenario (two needs for one record) and model [Need](../models/need/Need.tla) (`NoDuplicateElement`; acceptance rechecks writers). |
+| 11 | answered | [Waits and endings](#waits-and-endings) rule 2, [B15 8.7](../B15-programs/README.md#87-one-retire-act-for-everything-that-ends), model [Retire](../models/retire/Retire.tla) |
+| 12 | answered | Part 3 step 5 (a tie goes to a person) and step 7 (a person decides the amendment); part 4 (code runs criteria 1, 2, 3 and 5; the judge only vetoes on 4); "Who runs it" (13.1.2 and 13.1.5); [B14](../B14-operators/README.md) names the person holder. |
+
 ## Folded out of this view
 - Torian's yes 2026-12-15 13:45Z (pstack review choices 2 and 6): source 1 is a request whose record type has no owner and no writer, since the door resolves owners and the climb is gone; research candidates join a ranked queue instead of being dropped. `Need.tla` gained the queue and `dropResearch.cfg`; the chart now drops from step 3 only for sources 1 to 4.
 - pstack review 2026-12-15: "Naive on Naive" now reads "our own business".

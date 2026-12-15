@@ -127,6 +127,33 @@ Built or not: the router, gate, decisions, delegation, permission configuration 
 
 The outside design tools a document can be exported to or edited in are in [D8](../D8-outside-design-tools/README.md).
 
+## Waits and endings
+
+Rules R1 and R3 of the gap triage of 2026-12-15, applied to this view with its local fixes.
+
+1. A proposal filed to a record's owner is a person wait ([B15 8.5](../B15-programs/README.md#85-every-wait-on-a-person-is-a-person-step), model [PersonWait](../models/person-wait/PersonWait.tla)). Meanwhile the passage stays edited in the working copy, so nothing is blocked.
+2. A proposal outlives its working copy as its own decision until the owner answers or the proposer withdraws it ([B15 8.7](../B15-programs/README.md#87-one-retire-act-for-everything-that-ends), model [Retire](../models/retire/Retire.tla)). A discarded working copy is abandoned. A revoked wording permission keeps existing edits marked and refuses new ones.
+3. When a bound record changes under a passage the person edited, the working copy shows the drift and offers an update. It never rewrites an edited passage on its own.
+
+## Gap table
+
+The 12 questions are in [the master design's gap table](../README.md#gap-table).
+
+| # | State | Answer |
+|---|---|---|
+| 1 | open | A working copy keeps its bound passages when the document's definition (outline, template) or a bound field's schema changes, and nothing says how it is rebound, or what a passage bound to a field that no longer exists shows. The fix is not built: it follows rule R5 of the gap triage of 2026-12-15 (everything versioned is pinned, and changes migrate), written by its own pull request. |
+| 2 | answered | [Waits and endings](#waits-and-endings) rule 3 |
+| 3 | answered | ["Working copies"](#working-copies) (a person takes a copy); ["Edit, ask, update"](#edit-ask-update) (a reword asks "Update the record to match?"); runtime view trigger. Nothing starts itself. |
+| 4 | answered | ["Two kinds of document"](#two-kinds-of-document-one-kind-of-view), paragraph 3 (a section whose record is missing renders its `RecordMissing` chain, [B8](../B8-inputs-import-fail-request/README.md)). |
+| 5 | answered | [Waits and endings](#waits-and-endings) rule 1, [B15 8.5](../B15-programs/README.md#85-every-wait-on-a-person-is-a-person-step), model [PersonWait](../models/person-wait/PersonWait.tla) |
+| 6 | answered | Every write and proposal is an act through the door, admitted once by act id ([B12](../B12-authority-and-threat-model/README.md) section 3 check 1). |
+| 7 | answered | ["Edit, ask, update"](#edit-ask-update) and model [Snapshot](../models/snapshot/Snapshot.tla) (`EditedIsMarked`: reworded words never pass as the record's; `NoUnauthorizedWrite`; `NoLockedReword`). |
+| 8 | not applicable | A document is a compiled view run by code with no model call ([B4](../B4-output-types-and-derivation/README.md) output types); its cost is rendering. |
+| 9 | answered | ["Two kinds of document"](#two-kinds-of-document-one-kind-of-view), paragraph 1 (an export is a snapshot); [B4](../B4-output-types-and-derivation/README.md) rule 2 (the copy sent is Stored in the disclosure log); [D8](../D8-outside-design-tools/README.md) for outside design tools; sending is a communicate step a person approves ([B1](../B1-levels-0-to-6/README.md) level 6). |
+| 10 | answered | Chart "proposed to proposed: record moved since the base (refiled showing both versions)"; model [Snapshot](../models/snapshot/Snapshot.tla) (`NoBase.cfg`, `NoLostUpdate`); runtime view failure path. |
+| 11 | answered | [Waits and endings](#waits-and-endings) rule 2, [B15 8.7](../B15-programs/README.md#87-one-retire-act-for-everything-that-ends), model [Retire](../models/retire/Retire.tla) |
+| 12 | answered | ["Three permissions per bound passage"](#three-permissions-per-bound-passage) (design, wording, record; a lock covers wording, never presence); grants never exceed the grantor's and every chain reaches the founder (EE-308); the owner decides a proposal. |
+
 ## Folded out of this view
 - Torian's yes 2026-12-15 13:45Z (pstack review renames): the editable design copy is a "working copy". "Snapshot" now means only the frozen copy that leaves the box ([B4](../B4-output-types-and-derivation/README.md) rule 2). The model file keeps its name.
 - pstack review 2026-12-15: the runtime view writes the mission at strategy/business-strategy#mission ("foundation" was retired); the chart gains accept, decline and refile; the open questions were dropped.
