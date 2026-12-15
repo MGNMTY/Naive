@@ -22,7 +22,7 @@
     "benchmark-comparison",
     "knowledge-article",
     "project",
-    "stakeholder",
+    "project-stakeholder-register",
     "element-retirement"
   ],
   "schemas": [
@@ -33,7 +33,7 @@
     "packages/naive/src/records/benchmark-comparison.schema.json",
     "packages/naive/src/records/knowledge-article.schema.json",
     "packages/naive/src/records/project.schema.json",
-    "packages/naive/src/records/stakeholder.schema.json",
+    "packages/naive/src/records/project-stakeholder-register.schema.json",
     "packages/naive/src/records/element-retirement.schema.json"
   ],
   "templates": [],
