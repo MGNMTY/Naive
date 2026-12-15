@@ -157,6 +157,11 @@
       "paths": ".github/workflows/verifier.yml",
       "verdict": "keep",
       "why": "One of the three required checks; it stays as it is and gains a merge_group trigger, so it reports on the merge queue's group commit (D11; Torian 2026-12-15 14:52Z: required preflight together with the merge queue)."
+    },
+    {
+      "paths": "packages/naive/src/records/index.ts",
+      "verdict": "keep",
+      "why": "The record helpers, including globRegExp, which the preflight uses to match five-step lines. A trailing ** read as one folder deep (reported by the B3 thread 2026-12-15); the fix keeps the module and changes that one function."
     }
   ]
 }
