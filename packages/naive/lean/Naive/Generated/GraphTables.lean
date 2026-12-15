@@ -762,6 +762,40 @@ def element_retirement : Table := {
     { src := "draft", event := "cancel-draft", to := some "cancelled", guards := [] }
   ]
 }
+/-- The element-slot kind's table, as describe in machine.ts gives it. -/
+def element_slot : Table := {
+  states := [
+    { name := "absent", stage := .absent, absorbing := false },
+    { name := "proposed", stage := .proposed, absorbing := false },
+    { name := "declared", stage := .«open», absorbing := false },
+    { name := "verified", stage := .done, absorbing := false }
+  ],
+  events := [
+    { kind := "propose", cls := .act, fire := .anyone, agent := .hold, overridable := false },
+    { kind := "declare", cls := .act, fire := .person, agent := .hold, overridable := false },
+    { kind := "prove", cls := .observation, fire := .system "evidence", agent := .refuse, overridable := false },
+    { kind := "confirm", cls := .act, fire := .person, agent := .refuse, overridable := false },
+    { kind := "proof-fails", cls := .observation, fire := .system "evidence", agent := .refuse, overridable := false },
+    { kind := "clear", cls := .act, fire := .person, agent := .hold, overridable := false }
+  ],
+  moves := [
+    { src := "absent", event := "propose", to := some "proposed", guards := ["sourced"] },
+    { src := "proposed", event := "propose", to := some "proposed", guards := ["sourced"] },
+    { src := "absent", event := "declare", to := some "declared", guards := [] },
+    { src := "proposed", event := "declare", to := some "declared", guards := [] },
+    { src := "declared", event := "declare", to := some "declared", guards := [] },
+    { src := "verified", event := "declare", to := some "declared", guards := [] },
+    { src := "declared", event := "prove", to := some "verified", guards := ["structural", "below-contract"] },
+    { src := "verified", event := "prove", to := some "verified", guards := ["structural", "below-contract"] },
+    { src := "declared", event := "confirm", to := some "verified", guards := [] },
+    { src := "verified", event := "confirm", to := some "verified", guards := [] },
+    { src := "verified", event := "proof-fails", to := some "declared", guards := ["proved"] },
+    { src := "proposed", event := "clear", to := some "absent", guards := [] },
+    { src := "declared", event := "clear", to := some "absent", guards := [] },
+    { src := "verified", event := "clear", to := some "absent", guards := [] },
+    { src := "absent", event := "clear", to := none, guards := [] }
+  ]
+}
 /-- The exercise kind's table, as describe in machine.ts gives it. -/
 def exercise : Table := {
   states := [

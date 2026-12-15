@@ -13,7 +13,7 @@ Every rule Naive enforces about itself that the code names, marked by how far it
 
 | Source | Rules | proved | model-checked | tested | enforced | checked | not-on-machine |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Node kinds on the machine | 506 | 493 | 0 | 3 | 10 | 0 | 0 |
+| Node kinds on the machine | 511 | 498 | 0 | 3 | 10 | 0 | 0 |
 | Lean theorems on other models | 244 | 244 | 0 | 0 | 0 | 0 | 0 |
 | TLA+ models | 107 | 0 | 107 | 0 | 0 | 0 | 0 |
 | Refusal rules in code | 130 | 0 | 0 | 77 | 53 | 0 | 0 |
@@ -143,6 +143,11 @@ Every rule Naive enforces about itself that the code names, marked by how far it
 | element-retirement.rejected | A element-retirement that is rejected never leaves it. | proved | packages/naive/src/engine/kinds/element-retirement.ts | Naive/Graph/Machine.lean for every table; Generated/GraphCases.lean checks the code against it |
 | element-retirement.fulfilled | A element-retirement that is fulfilled never leaves it. | proved | packages/naive/src/engine/kinds/element-retirement.ts | Naive/Graph/Machine.lean for every table; Generated/GraphCases.lean checks the code against it |
 | element-retirement.cancelled | A element-retirement that is cancelled never leaves it. | proved | packages/naive/src/engine/kinds/element-retirement.ts | Naive/Graph/Machine.lean for every table; Generated/GraphCases.lean checks the code against it |
+| element-slot.declare | Only a person fires declare on a element-slot: only a person declares a slot's value: the pull request's author makes the choice and answers for it, so an agent's is held for a person (EE-302) | proved | packages/naive/src/engine/kinds/element-slot.ts | Naive/Graph/Machine.lean for every table; Generated/GraphCases.lean checks the code against it |
+| element-slot.prove | Only the system (evidence) fires prove on a element-slot: only the evidence reader observes that a structural proof holds over a declared value | proved | packages/naive/src/engine/kinds/element-slot.ts | Naive/Graph/Machine.lean for every table; Generated/GraphCases.lean checks the code against it |
+| element-slot.confirm | Only a person fires confirm on a element-slot: only a person confirms a declared value: the level 1 contract is verified only this way (B1) | proved | packages/naive/src/engine/kinds/element-slot.ts | Naive/Graph/Machine.lean for every table; Generated/GraphCases.lean checks the code against it |
+| element-slot.proof-fails | Only the system (evidence) fires proof-fails on a element-slot: only the evidence reader observes that a structural proof stopped holding | proved | packages/naive/src/engine/kinds/element-slot.ts | Naive/Graph/Machine.lean for every table; Generated/GraphCases.lean checks the code against it |
+| element-slot.clear | Only a person fires clear on a element-slot: only a person opens a slot again, so an agent's is held for a person | proved | packages/naive/src/engine/kinds/element-slot.ts | Naive/Graph/Machine.lean for every table; Generated/GraphCases.lean checks the code against it |
 | exercise.approve | Only a person fires approve on a exercise: Only a person approves {id}, because approving is the business standing behind it. | proved | packages/naive/src/engine/kinds/exercise.ts | Naive/Graph/Machine.lean for every table; Generated/GraphCases.lean checks the code against it |
 | exercise.finish | Only the system (runner) fires finish on a exercise: The runner reports that {id} finished. | proved | packages/naive/src/engine/kinds/exercise.ts | Naive/Graph/Machine.lean for every table; Generated/GraphCases.lean checks the code against it |
 | exercise.fail | Only the system (runner) fires fail on a exercise: The runner reports that {id} failed. | proved | packages/naive/src/engine/kinds/exercise.ts | Naive/Graph/Machine.lean for every table; Generated/GraphCases.lean checks the code against it |
@@ -902,7 +907,7 @@ Every rule Naive enforces about itself that the code names, marked by how far it
 | answer-first | Refused with rule answer-first (no sentence beside it in the code). | enforced | packages/naive/src/engine/workflow-run.ts | no test names the rule id |
 | audience-not-for-kind | no audience .... | tested | packages/naive/src/engine/render-document.ts | 1 test file(s), e.g. packages/naive/src/engine/render-document-test.ts |
 | author-from-process | faithful author refused this line: ... | enforced | packages/naive/src/terms/authorship.ts | no test names the rule id |
-| authority | Refused with rule authority (no sentence beside it in the code). | tested | packages/naive/src/engine/kinds/idea-slot.ts, packages/naive/src/platform/graph/machine.ts | 6 test file(s), e.g. packages/naive/src/engine/kinds/loop-occurrence-test.ts |
+| authority | Refused with rule authority (no sentence beside it in the code). | tested | packages/naive/src/engine/kinds/element-slot.ts, packages/naive/src/engine/kinds/idea-slot.ts, packages/naive/src/platform/graph/machine.ts | 7 test file(s), e.g. packages/naive/src/engine/kinds/element-slot-test.ts |
 | borrow-decision | Refused with rule borrow-decision (no sentence beside it in the code). | enforced | packages/naive/src/engine/borrowed-parts.ts | no test names the rule id |
 | brand | Refused with rule brand (no sentence beside it in the code). | tested | packages/naive/src/engine/publish-lint.ts | 6 test file(s), e.g. packages/naive/src/checks/test.ts |
 | capability-goal-exists | ... names no goal it serves (goals) | tested | packages/naive/src/roles/products-agent/role.ts | 1 test file(s), e.g. packages/naive/src/checks/role-program-test.ts |
@@ -929,7 +934,7 @@ Every rule Naive enforces about itself that the code names, marked by how far it
 | goal-successor | superseding ... names the goal that replaces it | enforced | packages/naive/src/engine/goals.ts | no test names the rule id |
 | granted | Refused with rule granted (no sentence beside it in the code). | tested | packages/naive/src/functions/metamodel/element.ts | 1 test file(s), e.g. packages/naive/src/functions/metamodel/element-test.ts |
 | grants-reach | only a person changes when ... ... | tested | packages/naive/src/engine/agents/workers.ts, packages/naive/src/engine/kinds/permission.ts, packages/naive/src/engine/kinds/signing-key.ts, packages/naive/src/engine/kinds/worker.ts, packages/naive/src/platform/graph/conformance.ts | 3 test file(s), e.g. packages/naive/src/engine/kinds/permission-test.ts |
-| guard | Refused with rule guard (no sentence beside it in the code). | tested | packages/naive/src/platform/graph/machine.ts | 11 test file(s), e.g. packages/naive/src/engine/kinds/decision-test.ts |
+| guard | Refused with rule guard (no sentence beside it in the code). | tested | packages/naive/src/platform/graph/machine.ts | 12 test file(s), e.g. packages/naive/src/engine/kinds/decision-test.ts |
 | hold | Refused with rule hold (no sentence beside it in the code). | tested | packages/naive/src/platform/graph/admit.ts | 5 test file(s), e.g. packages/naive/src/engine/kinds/decision-test.ts |
 | hosted | ... is refused in hosted mode (NAIVE_RUNTIME=hosted): it would start a process outside the tenant | tested | packages/naive/src/core/effect/process.ts | 9 test file(s), e.g. packages/naive/src/checks/check-clock-test.ts |
 | idea-listen | listen reads the person's own words: give them (--words) | enforced | packages/naive/src/engine/idea.ts | no test names the rule id |
@@ -957,7 +962,7 @@ Every rule Naive enforces about itself that the code names, marked by how far it
 | name-the-step | a person runs naive workflow rerun <run> --from <step> --by <person> | tested | packages/naive/src/engine/workflow-run.ts | 1 test file(s), e.g. packages/naive/src/engine/workflow-rerun-test.ts |
 | no-event | ... cannot read what the record claims | tested | packages/naive/src/platform/graph/machine.ts | 5 test file(s), e.g. packages/naive/src/engine/kinds/build-test.ts |
 | no-mirror | ... holds no mirror of this business | enforced | packages/naive/src/interfaces/harness/obsidian-read.ts | no test names the rule id |
-| no-row | a withdrawn decision stays withdrawn: ask the question again as a new decision | tested | packages/naive/src/engine/kinds/decision.ts, packages/naive/src/platform/graph/machine.ts | 9 test file(s), e.g. packages/naive/src/engine/gap-state-test.ts |
+| no-row | a withdrawn decision stays withdrawn: ask the question again as a new decision | tested | packages/naive/src/engine/kinds/decision.ts, packages/naive/src/platform/graph/machine.ts | 10 test file(s), e.g. packages/naive/src/engine/gap-state-test.ts |
 | no-source | connect: no source to connect | enforced | packages/naive/src/store/connectors/index.ts | no test names the rule id |
 | no-venture | ... is no business folder: it holds no venture record | tested | packages/naive/src/interfaces/folders.ts, packages/naive/src/interfaces/rules.ts | 1 test file(s), e.g. packages/naive/src/terms/authorship-test.ts |
 | not-a-workflow | ... is not a workflow of a function this venture lists | enforced | packages/naive/src/engine/workflow-run.ts | no test names the rule id |
@@ -1124,7 +1129,7 @@ Every rule Naive enforces about itself that the code names, marked by how far it
 | --- | --- | --- | --- | --- |
 | graph:control | a definition Naive ships; the definition kind and its ledger are not built (audit rank 12) | not-on-machine | packages/naive/src/checks/graph-coverage.json | its lifecycle is not a node kind on the machine, so no Lean proof covers it |
 | graph:decision-class | a definition Naive ships; the definition kind and its ledger are not built (audit rank 12) | not-on-machine | packages/naive/src/checks/graph-coverage.json | its lifecycle is not a node kind on the machine, so no Lean proof covers it |
-| graph:element | its statechart is engine/element-state.ts, an interpreter of its own beside the machine (audit rank 3) | not-on-machine | packages/naive/src/checks/graph-coverage.json | its lifecycle is not a node kind on the machine, so no Lean proof covers it |
+| graph:element | its running state (absent, started, operating, degraded, retired) is engine/element-state.ts, an interpreter of its own beside the machine; the element kind (engine/kinds/element.ts) holds only its declaration's state (audit rank 3) | not-on-machine | packages/naive/src/checks/graph-coverage.json | its lifecycle is not a node kind on the machine, so no Lean proof covers it |
 | graph:measure | a definition Naive ships; the definition kind and its ledger are not built (audit rank 12) | not-on-machine | packages/naive/src/checks/graph-coverage.json | its lifecycle is not a node kind on the machine, so no Lean proof covers it |
 | graph:practice | a definition Naive ships; the definition kind and its ledger are not built (audit rank 12) | not-on-machine | packages/naive/src/checks/graph-coverage.json | its lifecycle is not a node kind on the machine, so no Lean proof covers it |
 | graph:record | live and held live in the gate (engine/gate.ts); a record with no status of its own needs the generic record kind (audit rank 11) | not-on-machine | packages/naive/src/checks/graph-coverage.json | its lifecycle is not a node kind on the machine, so no Lean proof covers it |

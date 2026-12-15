@@ -103,7 +103,7 @@
   "exceptions": {
     "graph:control": "not-built: a definition Naive ships; the definition kind and its ledger are not built (audit rank 12)",
     "graph:decision-class": "not-built: a definition Naive ships; the definition kind and its ledger are not built (audit rank 12)",
-    "graph:element": "not-built: its statechart is engine/element-state.ts, an interpreter of its own beside the machine (audit rank 3)",
+    "graph:element": "not-built: its running state (absent, started, operating, degraded, retired) is engine/element-state.ts, an interpreter of its own beside the machine; the element kind (engine/kinds/element.ts) holds only its declaration's state (audit rank 3)",
     "graph:measure": "not-built: a definition Naive ships; the definition kind and its ledger are not built (audit rank 12)",
     "graph:practice": "not-built: a definition Naive ships; the definition kind and its ledger are not built (audit rank 12)",
     "graph:record": "not-built: live and held live in the gate (engine/gate.ts); a record with no status of its own needs the generic record kind (audit rank 11)",
