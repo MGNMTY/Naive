@@ -5,7 +5,7 @@ Not part of the master design. Word for word from the old sections.
 <!-- from section 1: 2. Two shapes considered (pstack architect) (MASTER_DESIGN_1_THE_BOX_2026-12-14.md) -->
 ## 2. Two shapes considered (pstack architect)
 
-Systems this touches: the element graph (`engine/element-graph.ts`), APQC's tree (`functions/pcf.json`), the workflow schema (`process`, step `activity`), `check-pcf-coverage.ts`, the graph machine and the one timeline (`platform/graph/`), the router, people and parties, signed identity, the hidden layout.
+Systems this touches: the element graph (`engine/element-graph.ts`), APQC's tree (`functions/pcf.json`), the workflow schema (`process`, step `activity`), the graph machine and the one timeline (`platform/graph/`), the router, people and parties, signed identity, the hidden layout.
 
 | | Shape A: everything through the root | Shape B: tunnel to the lowest common ancestor |
 |---|---|---|

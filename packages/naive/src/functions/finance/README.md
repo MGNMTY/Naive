@@ -48,7 +48,7 @@ Each workflow's done criterion `records-valid` runs `node packages/naive/src/pla
 
 ## APQC processes
 
-Every level 3 process of APQC category 9.0, Manage Financial Resources, has one workflow named by its hierarchy id, which the workflow carries in its `process` field, and every level 2 process group has one skill that the group's workflows name in their steps (`node packages/naive/src/checks/check-pcf-coverage.ts --function finance`). Each of these workflows is triggered on request and requires the finance intake to have been walked in a meeting first.
+Every level 3 process of APQC category 9.0, Manage Financial Resources, has one workflow named by its hierarchy id, which the workflow carries in its `process` field, and every level 2 process group has one skill that the group's workflows name in their steps. Each of these workflows is triggered on request and requires the finance intake to have been walked in a meeting first.
 
 | Process | APQC name | Workflow | Skill |
 |---|---|---|---|

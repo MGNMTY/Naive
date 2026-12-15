@@ -41,7 +41,7 @@ business and then on the coaching example venture.
 
 ## APQC processes
 
-Every level 3 process of APQC category 2.0 (Develop and Manage Products and Services) has a workflow named by its hierarchy id, which names the process in its `process` field; every level 4 activity under it is a step. These run on request, after a meeting has walked `products/intake` and closed with its goal reached (EE-217). Each process group has one skill, which every step of its workflows names. Coverage is reported by `node packages/naive/src/checks/check-pcf-coverage.ts --function products`.
+Every level 3 process of APQC category 2.0 (Develop and Manage Products and Services) has a workflow named by its hierarchy id, which names the process in its `process` field; every level 4 activity under it is a step. These run on request, after a meeting has walked `products/intake` and closed with its goal reached (EE-217). Each process group has one skill, which every step of its workflows names.
 
 | Process | APQC name | Workflow | Skill |
 |---|---|---|---|

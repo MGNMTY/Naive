@@ -78,7 +78,7 @@ Each workflow's done criterion `records-valid` runs `node packages/naive/src/pla
 
 ## APQC processes
 
-Every level 3 process of APQC category 3.0, Market and Sell Products and Services, has a workflow of its own named by its hierarchy id, which the file carries in its `process` field (EE-226). Each runs on request, after the founder has walked [workflows/intake.json](./workflows/intake.json) in a meeting, and each step names the skill of its process group. `node packages/naive/src/checks/check-pcf-coverage.ts --function marketing-and-sales --gaps` reports the coverage.
+Every level 3 process of APQC category 3.0, Market and Sell Products and Services, has a workflow of its own named by its hierarchy id, which the file carries in its `process` field (EE-226). Each runs on request, after the founder has walked [workflows/intake.json](./workflows/intake.json) in a meeting, and each step names the skill of its process group.
 
 | Process | APQC name | Workflow | Skill |
 |---|---|---|---|
