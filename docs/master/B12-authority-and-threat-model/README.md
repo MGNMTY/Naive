@@ -15,7 +15,7 @@ Up: [the master design](../README.md)
 | Implemented | partly |
 | Sources | new view (A0 driver gap: security beyond integrity), approved 05:05Z; gathers A1, A3, A4, C5, D3, D4, D6, D7 and decisions of 12-05, 12-07, 12-14 |
 | Driver served | A0: integrity and accountability; confidentiality (security, ISO/IEC 25010) |
-| Fold pass | new 2026-12-15, verified by Torian 05:49Z; sections 8 and 9 added from EE-342 (Torian's decision cards, 20:52Z to 20:57Z; session keys and step-up from his messages at 21:03Z and 21:07Z) |
+| Fold pass | new 2026-12-15, verified by Torian 05:49Z; sections 8 and 9 added from EE-342 (Torian's decision cards, 20:52Z to 20:57Z; session keys and step-up from his messages at 21:03Z, 21:07Z and 21:10Z) |
 
 ## 1. The point
 
@@ -142,22 +142,22 @@ Its binding gaps are listed in [D1](../D1-the-levels-in-effect/README.md).
 
 ## 8. Keys: enrolment, verification and recovery
 
-Decided by Torian, 2026-12-15 20:52Z (recovery), 20:57Z (passkeys), and 21:03Z and 21:07Z (session keys; step-up only where a person sets it), EE-342. These are rules of the door, so they belong to the Naive platform; a person's passkeys and their recovery person are records in the box.
+Decided by Torian, 2026-12-15 20:52Z (recovery), 20:57Z (passkeys), and 21:03Z, 21:07Z and 21:10Z (session keys; step-up only where a person sets it, and always for identity acts), EE-342. These are rules of the door, so they belong to the Naive platform; a person's passkeys and their recovery person are records in the box.
 
 Rules:
 
 1. **Setup enrols two passkeys and names one recovery person.** The recovery person is a person outside the box with their own key (a co-founder, an adviser, a lawyer); inside, a pointer and a role, like every person (A1). Naive staff are never a recovery person and can never recover a box.
 2. **A new key is enrolled only by an act signed with an existing passkey** the person still holds. The first passkey is enrolled at setup. A harness, a model or a relayed claim never enrols a key (OpenEnrol bug path below).
 3. **The door checks a passkey's signature as a full WebAuthn level 3 assertion:** the client data's type is `webauthn.get`, its challenge equals the SHA-256 digest of what it signs (a session key at sign-in, or an act at step-up), and its origin is ours; the authenticator data's rpId hash is ours and its user present flag is set; the signature, DER encoded, is turned into raw r and s and verified with ES256 over the authenticator data and the SHA-256 of the client data. The binding is in [D5](../D5-other-effect-modules/README.md) and [D10](../D10-the-web-app/README.md).
-4. **Acts are signed with a session key by default.** At sign-in the person's passkey approves a session key: generated on the device, non-extractable, bound to that device (as DPoP binds a token to a key), expiring after about 12 hours. The person's acts in that session, decisions included, are signed with it, so a decision needs no fresh Face ID or PIN (Torian, 21:07Z: "overkill"). A session key belongs to a person; a worker never holds one, and its writes carry its worker id (section 3 check 2).
-5. **Step-up is a safeguard a person sets.** A fresh passkey assertion with user verification (the UV flag: a biometric or PIN) is asked only where a person with the authority turned it on, in a role's configuration or a holding's limits ([B14](../B14-operators/README.md) rule 12), for a kind of decision or above an amount, including a decision made through a connector, such as a payment. The door then refuses that act signed by a session key alone.
+4. **Acts are signed with a session key by default.** At sign-in the person's passkey approves a session key: generated on the device, non-extractable, bound to that device (as DPoP binds a token to a key), expiring after about 12 hours. The person's acts in that session, decisions included, are signed with it, so a decision needs no fresh passkey check (Torian, 21:07Z: "overkill"). A session key belongs to a person; a worker never holds one, and its writes carry its worker id (section 3 check 2).
+5. **Step-up is a safeguard a person sets.** A fresh passkey assertion with user verification (the UV flag, by whatever the device provides: fingerprint, face or PIN; the design never names one) is asked only where a person with the authority turned it on, in a role's configuration or a holding's limits ([B14](../B14-operators/README.md) rule 12), for a kind of decision or above an amount, including a decision made through a connector, such as a payment. The door then refuses that act signed by a session key alone.
 6. **Revoking a session key.** Completing a recovery, ending or suspending a holding, and signing out revoke the person's session keys in the same act (model `SessionKey.tla` below).
 7. **Recovery.** When the founder has lost their keys, the recovery person signs a recovery act. The door starts a 7-day wait and tells the founder on every channel and key they have. During the wait the founder can cancel from any key they still hold. When the wait ends uncancelled, the door enrols the new key the recovery act names, and the lost keys are revoked in the same act.
 8. A recovery person can start a recovery but never acts for the founder: they gain no role, read nothing they could not read before, and the new key is the founder's.
 
-Not built: the second passkey and recovery person at setup, the recovery act and its 7-day wait and cancel, the WebAuthn assertion check, session keys and their revocation, and the step-up setting and its check.
+Not built: the second passkey and recovery person at setup, the recovery act and its 7-day wait and cancel, the WebAuthn assertion check, session keys and their revocation, the step-up setting and its check, and step-up for identity acts.
 
-Open, proposed and not decided: identity acts (adding a passkey, changing the recovery person, starting or cancelling a recovery) always need a fresh passkey assertion, whatever the step-up settings say.
+Identity acts always need step-up (Torian, 21:10Z): adding a passkey, changing the recovery person, and starting or cancelling a recovery are admitted only with a fresh passkey assertion with user verification, whatever the step-up settings say.
 
 ### Model check: `../models/keys/KeyRecovery.tla`
 
