@@ -1,0 +1,19 @@
+{
+  "id": "EE-339",
+  "date": "2026-12-15",
+  "decision": "Every pull request that changes code in this repository passes a required check, preflight, before it merges to main. The check derives the state of the pull request's build (the build node kind, D11) from records on every run and never stores it: unplanned until every view it realizes is on main and verified, designed until a five-step line on main covers every code path it changes, passed until every decision it cites is in force, then ready. It runs on pull_request and in a GitHub merge queue (merge_group), which is the run that counts. Docs-only and dependency-pin pull requests are exempt. A business's own software builds (APQC 8.x) do not get this kind now.",
+  "why": "Torian, 2026-12-15 13:03Z: design on main, then the five steps, then decisions, then build, after a thread built ahead of its design. 13:14Z he verified D11 with its three recommendations (required check, the two exemptions, business builds later). TLC on models/build/Build.tla found that a readiness stored when last computed lets a pull request merge after it touched a new path, so readiness is derived at the commit being merged. 13:32Z: run it in a merge queue, and write D11 as a gate table (review of group D, finding 7), because without a queue a green check stays green after main moves.",
+  "status": "in-force",
+  "related": [
+    "EE-338",
+    "EE-337"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/master/D11-build-readiness/README.md",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ]
+}
