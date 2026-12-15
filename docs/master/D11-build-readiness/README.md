@@ -49,6 +49,8 @@ A pull request that changes code and carries no build record is `unplanned`. It 
 
 The preflight runs on `pull_request`, so the author sees the state early, and on `merge_group`, which is the run that counts. In a merge queue GitHub builds a temporary commit of main plus the queued pull requests and runs the required checks on it, so the check sees the changed paths and main exactly as they will merge. A group can hold several pull requests: the check reads every build record the group adds or changes, and a code path needs a line in the five-step entry of one of them.
 
+The queue waits on every required check, so the other three report on the group commit too. `test` runs on the files the group changes against main. `docs-required` passes because each queued pull request passed it on its head. `verifier` copies the verdict on the queued pull request's head (`.github/workflows/verifier.yml`, job `group`). The queue itself and `preflight` as a required check are ruleset settings Torian turns on (Torian 2026-12-15 14:52Z: both together).
+
 Without a queue, a required check passes on a head built against an older main and keeps its green after main moves, which is the bug below.
 
 ## The rule TLC checked
