@@ -10714,7 +10714,6 @@
       ],
       "writes": [
         "decisions/*",
-        "investor-relations/raises/[id]",
         "money/[id]",
         "purpose/money/summary"
       ]
