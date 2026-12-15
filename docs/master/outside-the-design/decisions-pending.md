@@ -156,4 +156,4 @@ Today the PCF is data (`packages/naive/src/functions/pcf.json`). There are 400 w
 
 ## D13: points for Torian
 
-1. The compute vendor for the runners, which must keep long-running processes: Fly.io, Render or Railway. Box databases are Neon in every option ([D13](../D13-hosted-platform/README.md)).
+1. The compute vendor for the runners, which must keep long-running processes: Fly.io, Render or Railway. Box databases are Neon in every option ([D13](../D13-hosted-platform/README.md)). Decided 2026-12-15 21:22Z: Fly.io to start, Kubernetes in our own cloud when a customer needs its own cloud or region (EE-343).

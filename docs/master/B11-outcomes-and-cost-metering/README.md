@@ -54,6 +54,8 @@ cost per verified outcome = (sum of cost entries of every run that ended in the 
 
 The meter writes one entry per attempt as part of the run, on the timeline, never as a log beside it. A budget, when set, is a control on the process (ICOM control, [B2](../B2-the-element-contract-icom/README.md)): before an attempt, code compares the run's metered cost with the budget and refuses or asks the person, never a model. (confirmed by Torian 05:49Z)
 
+One budget service makes that comparison for every step that spends (model, judge, worker and outside-call steps), so no step builder can skip it ([D1](../D1-the-levels-in-effect/README.md), Bounds). A session a person opens takes the budget of the role the person holds in it. When a provider returns no usage report, the entry is written from the engine's own token count, marked `estimate`, and replaced when reconciliation by request id gets the report; a model's own estimate is still never used.
+
 ## 6. Model check
 
 `../models/metering/Metering.tla`: one run, attempts a1 and a2, a crash possible once. Rules: once the run has ended, every cost incurred is on the meter exactly once (MeterComplete), and the meter holds no cost that was not incurred (MeterTrue).

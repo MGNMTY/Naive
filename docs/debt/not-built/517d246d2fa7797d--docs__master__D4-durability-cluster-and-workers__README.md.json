@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/D4-durability-cluster-and-workers/README.md",
+  "anchor": "517d246d2fa7797d",
+  "owner": "F-master",
+  "text": "| 1 | open | how the persisted message schemas in `MessageStorage` may change across deploys, and how two pinned program versions register side by side, is not built (owner F-master) |"
+}
