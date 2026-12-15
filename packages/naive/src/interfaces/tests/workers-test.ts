@@ -116,7 +116,7 @@ try {
   expect("an agent-performed element whose controls cell is absent is refused, and the message names the cell", !!absentCell && /controls cell is absent/.test(controlsActivation({ id: "strategy-worker-x", element: "1.1.1.1" }, "agent", absentCell) ?? ""));
   expect("no element is allowed, and an element a person performs is allowed", !!absentCell && controlsActivation({ id: "strategy-worker-x" }, "agent", absentCell) === null && controlsActivation({ id: "strategy-worker-x", element: "1.1.1.1" }, "person", absentCell) === null);
 
-  const planned = deployPlan({ ...input, skills: ["competitor-research"], ttl: "2 hours", writes: ["purpose/competitor/*"] }, ctx);
+  const planned = deployPlan({ ...input, ttl: "2 hours", writes: ["purpose/competitor/*"] }, ctx);
   const rec = planned.record as Worker;
   expect("a deployment is proposed, with the role, its level, the reach asked for and an expiry one ttl on",
     planned.ok && rec.id === "strategy-worker-read-competitor-pricing-pages" && rec.role === "strategy-agent" && rec.status === "proposed" && rec.mode === "temporary"
@@ -179,7 +179,7 @@ try {
   const legacy = await ask({ route: "purpose/competitor/acme", action: "write", input: { id: "acme" }, actor: "agent", actor_id: "strategy-specialist-ghost" });
   expect("an old specialist id with no record is refused too, so a leftover role fails closed", !legacy.ok && legacy.gate_rule === "worker-reach", legacy);
 
-  const proposed = runSync(deploy(dir, { role: "strategy-agent", by: "strategy-agent", sponsor: PERSON, task: "Record what each competitor charges.", skills: ["competitor-research"], writes: ["purpose/competitor/*"] }));
+  const proposed = runSync(deploy(dir, { role: "strategy-agent", by: "strategy-agent", sponsor: PERSON, task: "Record what each competitor charges.", writes: ["purpose/competitor/*"] }));
   expect("an agent's deployment is a record in the venture, proposed", proposed.status === "proposed" && existsSync(join(dir, `operations/workers/${proposed.id}.json`)), proposed);
   const early = await ask({ route: "purpose/competitor/acme", action: "write", input: { id: "acme", name: "Acme", sources: [] }, actor: "agent", actor_id: proposed.id });
   expect("a proposed worker's writes are refused until a person activates it", !early.ok && early.gate_rule === "worker-reach" && /waits for a person to activate it/.test(early.error ?? ""), early);
@@ -204,9 +204,9 @@ try {
   const brief = agentBrief(live.id, dir);
   expect("the brief names its role, deployer, sponsor and task, and the reach it has", !(brief instanceof Error) && brief.kind === "worker"
     && /deployed as strategy-agent by strategy-agent, sponsored by Ana, for one task: Record what each competitor charges\./.test(brief.how)
-    && JSON.stringify(brief.spec.writes) === JSON.stringify(["purpose/competitor/*"]) && brief.skills?.length === 1, brief instanceof Error ? brief.message : brief.how);
+    && JSON.stringify(brief.spec.writes) === JSON.stringify(["purpose/competitor/*"]), brief instanceof Error ? brief.message : brief.how);
   expect("a worker's brief declares the scope level it acts at, the venture it was deployed in (EE-264)", !(brief instanceof Error) && brief.scope.level === "project" && brief.scope.name === "venture", brief instanceof Error ? brief.message : brief.scope);
-  expect("the brief carries its role's instructions", !(brief instanceof Error) && /role: strategy-agent/.test(brief.instructions?.text ?? ""));
+  expect("the brief carries its role's instructions", !(brief instanceof Error) && /name: strategy-agent/.test(brief.instructions?.text ?? ""));
 
   const ended = runSync(move(dir, live.id, { event: "end", by: live.id, how: "finished" }));
   expect("ending it writes ended with when, by whom and how", ended.status === "ended" && ended.ended_how === "finished" && typeof ended.ended_at === "string");
@@ -267,7 +267,7 @@ try {
 
   // naive agent spawn: a person's spawn is active and runs; an agent's waits for a person.
   const agent = (args: string[], extra: NodeJS.ProcessEnv = {}) => spawnSync(process.execPath, [join(repo, "packages/naive/src/engine/agents/run.ts"), ...args, "--venture", dir], { encoding: "utf8", env: { ...env, ...extra } });
-  const spawned = agent(["spawn", "strategy-agent", "--task", "Check the pricing page of each competitor", "--skills", "competitor-research", "--ttl", "2 hours", "--writes", "purpose/competitor/*", "--by", PERSON, "--print"]);
+  const spawned = agent(["spawn", "strategy-agent", "--task", "Check the pricing page of each competitor", "--ttl", "2 hours", "--writes", "purpose/competitor/*", "--by", PERSON, "--print"]);
   expect("a person's naive agent spawn deploys an active temporary worker and prints its prompt", spawned.status === 0
     && /spawned strategy-worker-check-pricing-page-competitor/.test(spawned.stderr) && /one of Naive's digital workers/.test(spawned.stdout)
     && /## What you may write\n\n- purpose\/competitor\/\*/.test(spawned.stdout), spawned.stderr.slice(0, 400));
