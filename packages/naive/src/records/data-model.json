@@ -7848,6 +7848,14 @@
       "reason": "A five-step entry of this repository (EE-339, D11). scripts/preflight.ts decodes it with its Effect Schema; it is a file of Naive's own repository, not a venture's record"
     },
     {
+      "path": "docs/master/C1-the-venture-and-the-13-functions/*.json",
+      "reason": "The level 0 derivation table of master design view C1 (venture.json): design data of Naive's own repository that the view's README explains, not a venture's record"
+    },
+    {
+      "path": "docs/master/C2-1-strategy-apqc-1-0/*.json",
+      "reason": "The Strategy derivation table of master design view C2.1 (strategy.json) and its check result (check-result.json): design data of Naive's own repository, not a venture's record"
+    },
+    {
       "path": "docs/decisions/log.json",
       "reason": "The envelope of the schema's decision log (log, prefix). Readers compose it with the decision files. Not a record itself"
     },
