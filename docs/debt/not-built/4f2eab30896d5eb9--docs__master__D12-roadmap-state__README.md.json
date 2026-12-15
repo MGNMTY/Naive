@@ -1,6 +1,0 @@
-{
-  "file": "docs/master/D12-roadmap-state/README.md",
-  "anchor": "4f2eab30896d5eb9",
-  "owner": "F-master",
-  "text": "The roadmap is the plan from today to the end state, in phases 0 to 6. Each phase holds items such as \"B4 program generator\" or \"Strategy re-derived and built\". Nobody records where an item stands by hand. It will be a derived kind, `roadmap-item`, on the one machine (not built), and its state is worked out from records on main on every read. `node scripts/roadmap-state.ts` will print the result. It is a script of this repository, like the preflight, and not a `naive` command: `naive roadmap` already names a business's decision roadmaps (`packages/naive/src/engine/roadmaps.ts`), and the Naive platform's own plan is not a business's."
-}

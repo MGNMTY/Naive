@@ -1,6 +1,0 @@
-{
-  "file": "docs/master/D12-roadmap-state/README.md",
-  "anchor": "ad554a6adc59b05c",
-  "owner": "F-master",
-  "text": "- `node scripts/roadmap-state.ts` (not built) prints each phase, its items and their states. For an item that is not done, it shows the failing gate and what fails it: the view, the ledger lines, the open builds. `--json` gives the same output for tools."
-}

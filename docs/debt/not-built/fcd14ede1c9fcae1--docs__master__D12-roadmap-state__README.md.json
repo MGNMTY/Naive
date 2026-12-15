@@ -1,6 +1,0 @@
-{
-  "file": "docs/master/D12-roadmap-state/README.md",
-  "anchor": "fcd14ede1c9fcae1",
-  "owner": "F-master",
-  "text": "End state: every read shows the true state, and no one edits status by hand. Not built: `roadmap.json`, the `roadmap-item` kind, the phase rollup and `scripts/roadmap-state.ts`."
-}
