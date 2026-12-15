@@ -46,7 +46,6 @@ How Naive uses it:
 | Storage | `MessageStorage` / `SqlMessageStorage`, `effect/sql` (@effect/sql-sqlite-node): an execution journal, never facts. Facts enter only the timeline through the router. |
 | Remote calls | `effect/rpc` (entity protocols are Rpc): internal only; outside doors stay MCP and HTTP. |
 | Caches | `effect/persistence`: never a record. |
-| eventlog | `effect/unstable/eventlog`: never the timeline (hash chain, signed acts, one writer); a candidate later for syncing a box between the user's machine and hosted (decided 03:30Z, [D5](../D5-other-effect-modules/README.md)). |
 
 Two stores, one truth. Cluster storage keeps messages and replies so delivery survives crashes. It is not facts. An act is a fact only when it is on the timeline. Model check `models/door-entity/DoorEntity.tla`: a crash after the timeline append but before the message is marked processed redelivers it. With the append checking the act id on the timeline first: no error, 45 distinct states. Without that check: `OnceOnTimeline` violated (bug path: pick a1, append, crash, redeliver, append a1 again). Rule: the timeline append is idempotent by act id, in the same SQL transaction as marking processed where the store allows (`ClusterSchema.WithTransaction`), and the check is kept even then.
 
@@ -63,6 +62,6 @@ Not durable: a crashed worker loses its in-flight work. So only pure, idempotent
 Adoption: behind a compute port, only when a measured step is slow; not up front.
 
 ## Folded out of this view
+- 2026-12-15 review: the eventlog row is deleted here. It repeated D5, and its sync use contradicted the 07:33Z rule that the box lives only on the Naive platform. [D5](../D5-other-effect-modules/README.md) holds the row.
 - Section 25's first table ("Cluster and durability") is merged into the "How Naive uses it" table, which refined it at 03:21Z. Its "Schedules: ClusterCron, obligation cadence" row was superseded: ClusterCron is for schedules across the Naive platform, and a relationship's cadence is DeliverAt messages. Its "Platform-wide jobs: Singleton" row is kept as "jobs across all businesses".
-- eventlog row: added the 03:30Z decision (later only, for syncing between the user's machine and hosted).
 - "Platform" qualified throughout; section numbers replaced by view links; sections renumbered 1 and 2.

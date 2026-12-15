@@ -62,7 +62,5 @@ Spans come from `Effect.fn("name")` and `Effect.withSpan`, which Naive code alre
 
 Everything in this view: the span naming per level, the seq and run attributes, the metrics list, the redaction rules and the OTLP layer.
 
-## Points for Torian
-
-1. Telemetry is never a fact; anything that matters is computed from the timeline or recorded at the step (recommend yes).
-2. Prompt and completion text is off by default, on only per business in development (recommend yes).
+## Folded out of this view
+- 2026-12-15 review: the "Points for Torian" list is deleted. Torian confirmed both points at 05:49Z, and the text above records them.

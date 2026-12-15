@@ -25,6 +25,19 @@ Up: [the master design](../README.md)
 - It talks to the box only through the same door as every harness: the HTTP API (its contract is `HttpApi`, 03:30Z) and AG-UI runs served by `AgUiServer` (D3, D6).
 - When stage 1 releases is Torian's judgment (12-14 04:35Z); release stages are in the plans.
 
+### Why object-first (moved from D6 part 6, 2026-12-15)
+
+Stage 1's web app is a new app inside the Naive monorepo (decided 12-14 04:32Z), Next.js and shadcn on the router and AG-UI, with Effect's `Atom` for state underneath (decided 03:30Z, [D5](../D5-other-effect-modules/README.md)).
+
+A blank prompt box puts the burden on the person to know what to ask and hides what the system can do (Nielsen, aided prompt understanding; Nielsen Norman Group, prompt suggestions). The web app shows objects instead, which the graph machine already defines:
+
+- Each node (a relationship, a meeting, a goal, a document rung, a decision) is an object on screen with its state.
+- Its actions are the events of its kind's table, shown only when a row allows them from the current state, and only to whoever may fire them (a person's act is a button for a person, never for an agent). So the buttons are generated from the statecharts and cannot promise what the machine refuses.
+- AI is attached to the object it works on ("draft the agenda" on a meeting, "find prospects" on a stakeholder profile), not in a separate chat. A prompt remains for open-ended work, with suggestions drawn from what is due (`naive need-now`) and the object in view.
+- Refinement is direct: a person edits the object (a field, a section, a slot), which is a write through the router, instead of re-prompting.
+
+The premise is a proposed bet: `bets/object-oriented-ux.json`. When each stage releases is in the plans (outside the design).
+
 ## 2. Routes per object kind (confirmed by Torian 05:49Z)
 
 | Route | Shows |
@@ -104,8 +117,6 @@ End state: the values record is accepted on the timeline at seq 42, the decision
 
 The whole view: the app, routes, the button generator, signing in the browser, the SSE follow and resume, AG-UI wiring.
 
-## Points for Torian
-
-1. Routes come from node kinds (one object page per kind), not hand-written pages (recommend yes).
-2. The person's key signs in the browser and never reaches the server; whether it is a passkey-backed signer is open (recommend passkey-backed, so no raw key sits in the browser).
-3. Every act carries the seq it was built on, and the door refuses a stale one with the current state (recommend yes; this is what makes generated buttons safe).
+## Folded out of this view
+- 2026-12-15 review: the "Points for Torian" list moved to [decisions pending](../outside-the-design/decisions-pending.md); point 2 (passkey) is open.
+- 2026-12-15 review: D6 part 6 (why object-first) moved here.

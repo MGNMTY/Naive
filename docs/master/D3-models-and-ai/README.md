@@ -30,7 +30,7 @@ We control neither the harness (Claude Code, Codex, Cursor) nor the model. So no
 | What does this mean? | `Skill` (Agent Skills as data) + `McpServer.skill`, resources, prompts | 13 function entry skills plus process guidance served on demand; generated from element modules and the capability manifest (A3, a Naive platform record), versioned with the Naive platform. |
 | What happened? | `Tool` success schema; `failureMode: "return"` | Every reply carries the node's new state and the next allowed events. Failures come back as typed data the model must read: RecordMissing{owner, request}, Refused{reason, allowed}, Held{draft}, NeedsPerson{card}. |
 | Stale tool list | `notifications/tools/list_changed` | Harnesses may ignore it, so the router re-checks every call; a stale call is Refused with the current allowed events. |
-| Person must decide | `Tool.needsApproval`, `McpServer.elicit` | Harness approval or elicitation is relayed, never a signed act. A person's decision lands only as a signed act through the router (DurableDeferred completes from that act). |
+| Person must decide | the `needsApproval` option of `Tool.make`, and `McpServer.elicit` | Harness approval or elicitation is relayed, never a signed act. A person's decision lands only as a signed act through the router (DurableDeferred completes from that act). |
 
 ### 2b. Naive calls a model inside a step (generate or judge)
 | Need | Effect module | Rule |
@@ -45,6 +45,7 @@ We control neither the harness (Claude Code, Codex, Cursor) nor the model. So no
 Measured, not assumed: a conformance suite per harness x model pair (`McpTest` plus recorded runs): calls only allowed tools, handles each tagged failure, never claims a person's act. Results stored with the Naive platform version; a pair below the line is not supported. The line is Torian's, set like a bet line (decided 03:21Z). The probes in [D7](../D7-what-ships-per-harness/README.md) check an installation; this suite checks the model's behaviour.
 
 ## Folded out of this view
+- 2026-12-15 review: `Tool.needsApproval` is an option of `Tool.make`, not a function, and is named as one.
 - "Versioned with the platform" qualified as the Naive platform; skills also generated from the capability manifest (A3, confirmed 04:32Z as a Naive platform record).
 - Model port: `ExecutionPlan` fallback across providers (decided 03:30Z).
 - Conformance line: Torian sets it, as a bet line (decided 03:21Z); link to D7's probes.

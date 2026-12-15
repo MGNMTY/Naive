@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/D2-element-and-record-type-modules-in-effect/README.md",
+  "anchor": "cac50a78836ece02",
+  "owner": "F-master",
+  "text": "A process group owns its master record ([B7](../B7-ownership-and-master-records/README.md)), and its children are wired by their `arrows` slots. A level 3 process gets one Effect program, in a module beside its declaration that names the declaration by id. The program imports only what its parent hands it. Shape only, not built:"
+}
