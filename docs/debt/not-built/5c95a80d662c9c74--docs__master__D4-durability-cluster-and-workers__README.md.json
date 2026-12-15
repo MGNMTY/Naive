@@ -1,6 +1,0 @@
-{
-  "file": "docs/master/D4-durability-cluster-and-workers/README.md",
-  "anchor": "5c95a80d662c9c74",
-  "owner": "F-master",
-  "text": "| 5 | open | not built: a dead letter has no requeue in the vendored `PersistedQueue`, and the person's follow-up act is not stated |"
-}

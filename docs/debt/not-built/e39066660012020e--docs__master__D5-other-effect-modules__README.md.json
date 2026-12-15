@@ -1,6 +1,0 @@
-{
-  "file": "docs/master/D5-other-effect-modules/README.md",
-  "anchor": "e39066660012020e",
-  "owner": "F-master",
-  "text": "| 3 | open | not built: nothing refuses a cycle among derived records that re-derive through `reactivity` |"
-}

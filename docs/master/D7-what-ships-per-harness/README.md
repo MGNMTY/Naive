@@ -49,7 +49,7 @@ flowchart LR
 Each harness gets one docs page in Ollama's shape:
 1. **Get started:** `naive agent setup --harness <id>` (not built).
 2. **What works:** read records, write through the router, run workflows, decide (signed), with a ✓ or "not here" for each.
-3. **What we install:** the config path, the MCP server entry, skills, subagents, rules file and hook.
+3. **What we install:** the config path, the MCP server entry, skills, subagents, rules file and hook. Setup writes each entry under one fixed Naive key and replaces it, so running `naive agent setup` twice leaves one of each; the probe after setup checks that exactly one Naive MCP entry exists.
 4. **Signing:** how a person's act is signed there. Our CLI key store on the person's device signs. A harness never signs (12:12Z decision). Where no local key exists (hosted chat apps), the act is drafted and confirmed in our surface.
 5. **Permissions:** the deny rules we write (as `naive sandbox` does today for Claude Code), and where the harness has no deny (Grok Build allowlists, OpenCode with no sandbox) we say so plainly.
 6. **Headless:** the flags our hosted runtime uses.
@@ -61,6 +61,8 @@ Today's seed: `packages/naive/src/interfaces/adapters/claude-code.json`, `mentur
 ## 3. Verification
 
 Each entry is declared until its probe passes on a pinned harness version, then verified, and broken when a probe or a real session fails. A probe is a headless run (`claude -p --bare`, `codex exec`, `grok -p`, `devin -p`, `copilot -p`, `opencode run`) that lists our MCP tools, loads one skill, makes one read and one held write, and checks that a direct file edit is denied. Assistants with no headless mode are checked by hand and marked so. A probe checks an installation; the conformance suite in [D3](../D3-models-and-ai/README.md) checks how a model behaves through it.
+
+What starts a probe run: every Naive platform release runs all probes before it ships, and a nightly run probes each harness's latest version, so a harness update that breaks an entry is found before a person meets it. A pass at a version moves the entry to verified at that version; a failure moves it to broken. The probe runs and their schedule are not built.
 
 ## 4. Skill level (decided 12:45Z: function level)
 
@@ -81,7 +83,27 @@ Assistants: support.claude.com custom connectors; claude.com/docs connectors and
 Patterns: docs.ollama.com/integrations; docs.stripe.com/building-with-llms, agents/plugin, mcp, skills, .well-known/skills/index.json; supabase.com/docs mcp; vercel.com/docs/mcp; linear.app/docs/mcp; mcp.sentry.dev; context7.com/docs; developers.cloudflare.com agents MCP; developers.notion.com MCP; llmstxt.org; agentskills.io; specification.website agent-skills discovery; registry.modelcontextprotocol.io; code.claude.com plugin-marketplaces.
 Items marked unconfirmed were not found in official docs.
 
+## Gap table
+
+The 12 questions of the [gap table](../README.md#gap-table) for this view.
+
+| # | State | Answer |
+|---|---|---|
+| 1 | open | an installed plugin older than the hosted Naive platform version, and a harness updated past its probed version, are not built (owner F-master) |
+| 2 | answered | an entry is declared until its probe passes, verified after, and broken when a probe or a real session fails ([part 3](#3-verification)) |
+| 3 | answered | a probe runs on every Naive platform release and nightly against each harness's latest version ([part 3](#3-verification)) |
+| 4 | answered | a missing capability shows as "not here", and a harness with no deny rules is named ([part 2](#2-what-naive-ships-per-harness-one-entry-template)) |
+| 5 | answered | with no local key the act is drafted and confirmed in our surface, where it waits like any person step ([part 2](#2-what-naive-ships-per-harness-one-entry-template) item 4) |
+| 6 | answered | setup writes each entry under one fixed key and replaces it ([part 2](#2-what-naive-ships-per-harness-one-entry-template) item 3) |
+| 7 | answered | the probe lists tools, loads a skill, makes a read and a held write, and checks a direct edit is denied ([part 3](#3-verification)); [D3](../D3-models-and-ai/README.md) 2c checks the model |
+| 8 | answered | only the 13 function skills are installed; process guidance is served on demand ([part 4](#4-skill-level-decided-1245z-function-level)) |
+| 9 | open | which record contents a tool reply may carry into a harness's own model is not built (owner F-master) |
+| 10 | answered | two harnesses of one person meet the same router and door ([D3](../D3-models-and-ai/README.md) 2a, [D4](../D4-durability-cluster-and-workers/README.md)) |
+| 11 | answered | a broken entry or a dropped harness ends through the one retire act ([B15 8.7](../B15-programs/README.md#87-one-retire-act-for-everything-that-ends), [Retire.tla](../models/retire/Retire.tla)) |
+| 12 | answered | our CLI key store signs and a harness never signs; the deny rules we write ([part 2](#2-what-naive-ships-per-harness-one-entry-template) items 4 and 5) |
+
 ## Folded out of this view
+- 2026-12-15 gap rules (R6) and local fix: what starts a probe run (release and nightly), and setup that replaces its own entries.
 - 2026-12-15 review: parts renumbered 1 to 5 (they were 1, 5, 6, 7, 9). Part 4 said "Proposal" though the level was decided at 12:45Z. The two renames are marked "to verify", because the sources say unconfirmed items are marked and none was.
 - Added the "Binds" line and the go-to-market decision (plugin now, 12-14 04:10Z).
 - Probes linked to D3's conformance suite; the renames found (section 15 s8) are in the assessments.

@@ -1,6 +1,0 @@
-{
-  "file": "docs/master/D1-the-levels-in-effect/README.md",
-  "anchor": "0f71a942b3143136",
-  "owner": "F-master",
-  "text": "| 5 | open | not built: a resource used after a long person wait is not kept by `Workflow.scope` on the cluster engine, and the rule here and `Scope.tla` must be restated |"
-}

@@ -1,6 +1,0 @@
-{
-  "file": "docs/master/D4-durability-cluster-and-workers/README.md",
-  "anchor": "f02eb7c8ff22ccbe",
-  "owner": "F-master",
-  "text": "| 11 | open | not built: what happens to a business's pending `Tick` and `Send` messages, runs and worker items when it is suspended or ended |"
-}

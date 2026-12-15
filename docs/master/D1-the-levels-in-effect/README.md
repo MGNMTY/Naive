@@ -32,7 +32,7 @@ Reference: the vendored Effect 4.2.1 (`repos/effect/packages/effect/src/workflow
 | 3 process | `Workflow.make`, durable | payload = trigger; success = intended result; errors tagged; the body only wires the children |
 | 4 activity | a region of the workflow body | entering and finishing it are timeline events that move the run's state |
 | 5 task | `Effect.fn` with one performer | person = `DurableDeferred` waiting for a signed act; worker = `DurableQueue` item (at least once, so idempotent), raced against a `DurableClock` deadline with `DurableDeferred.raceAll`, because a dead-lettered item never resolves its deferred; the first outcome wins, a timeout raises a request, and a late result is recorded and ignored (Torian, 2026-12-15 13:45Z, EE-338); a generated plan is data run by a fixed interpreter |
-| 6 step | side effects (store, model, judge, send) = Effect `Activity`, memoized by run and step (evidence first); compute and compile = pure, recomputed on replay | one constructor per allowed pair of operation and engine, so a disallowed pair does not type-check |
+| 6 step | side effects (store, model, judge, send) = Effect `Activity`, memoized by run and step (evidence first); compute and compile = pure, recomputed on replay. A read of a record (`importRecord`) is an `Activity` too, and returns the value with its record version, so a replay days later reads the version the run first read, and `store` writes `basedOn` from the recorded versions ([B15](../B15-programs/README.md) 8.2, [D2](../D2-element-and-record-type-modules-in-effect/README.md)) | one constructor per allowed pair of operation and engine, so a disallowed pair does not type-check; the constructors of model, judge and worker steps check the budget first ([Bounds](#bounds-budget-before-spend-and-bounded-loops)) |
 
 ## Scope: where resources live (agreed 03:10Z)
 
@@ -42,20 +42,25 @@ A level's boundary (what it may read and write) is not Effect's `Scope` (when a 
 |---|---|---|
 | 0 venture | the runtime's scope (the Naive platform's) | the engine, router, timeline, store connections |
 | 1 function, 2 process group | the Layer's scope | the services the function or group provides |
-| 3 process | `Workflow.scope` (durable, closes only when the run completes; `Workflow.addFinalizer`) | anything that must outlive a wait on a person or a clock |
+| 3 process | `Workflow.scope`, acquired in the process body outside any `Activity`, so every replay acquires it again; `Workflow.addFinalizer` for release work that must run once, at completion | anything used on both sides of a wait on a person or a clock |
 | 4 activity | none of its own | compensations register at the process body, because `Workflow.withCompensation` works only on top-level effects |
 | 5 task, 6 step | one scope per attempt | anything used within one attempt |
 
-Rules: a child scope closes before its parent's; a child only narrows what its parent grants; anything a task needs after a suspension (a `DurableDeferred` wait or a `DurableClock.sleep`) is acquired in `Workflow.scope`, never in the task's scope.
+**`Workflow.scope` does not last the whole run on the cluster engine.** Its doc comment says it "is only closed when the workflow execution fully completes", but in the vendored `cluster/ClusterWorkflowEngine.ts` a suspended run's scope is kept only by the run's in-memory activation. When the activation ends (the entity is idle for `entityMaxIdleTime`, 1 minute by default in `ShardingConfig.ts`, or its shard moves), `closeRuns(pending, true)` closes it, marks it abandoned, and skips the `addFinalizer` finalizers; the wake then replays the body from the journal. A two-day wait on a person always loses what the scope held.
+
+Rules: a child scope closes before its parent's; a child only narrows what its parent grants; anything a task needs after a suspension (a `DurableDeferred` wait or a `DurableClock.sleep`) is acquired in the process body, outside any `Activity`, so the replay after the wake acquires it again, and no code depends on it being the same handle as before the wait. A handle that must truly persist across waits is an `EntityResource` on an entity ([D4](../D4-durability-cluster-and-workers/README.md)). Release work that must happen once (mark a draft abandoned, close an outside session) is a `Workflow.addFinalizer`, which runs at completion and not when an activation is abandoned.
 
 ### Model check: suspension
 
-`models/scope/Scope.tla`. A run acquires a resource, waits on a person, resumes and uses it.
+[`models/scope/Scope.tla`](../models/scope/Scope.tla). A run acquires a resource, waits on a person, resumes and uses it. While it waits, the activation may end and close every retained scope. Rules: `UsedOpen` (a use after the wait finds the resource open), `NoLeak` (nothing open when the run ends), `FinalizedOnce` (the release work runs once, at the end).
 
-- `workflow.cfg` (resource in `Workflow.scope`): no error, 6 distinct states; released once, at completion.
-- `task.cfg` (resource in the task's per-attempt scope): `UsedOpen` violated. Bug path: acquire, suspend (the attempt ends, its scope closes, the resource is released), resume, use a released resource.
+| Config | Result |
+|---|---|
+| [replay](../models/scope/replay.cfg) (acquired in the body outside any `Activity`) | no error, 9 distinct states |
+| [once](../models/scope/once.cfg) (acquired once and kept across the wait: in a memoized `Activity`, or in `Workflow.scope` on the belief that it lasts the run) | `UsedOpen` breaks: acquire, suspend, the activation ends and releases it, resume, use a released resource |
+| [attempt](../models/scope/attempt.cfg) (in the task's per-attempt scope) | `UsedOpen` breaks: acquire, suspend (the attempt's scope closes), resume, use a released resource |
 
-Runtime view of the failure: a founder approves a draft two days after the task began; the task's file handle or model session was closed when the run suspended; the resumed step fails. Refused by the rule above: the check that builds a process body fails any resource acquired below level 3 that is read after a wait (not built).
+Runtime view of the failure: a founder approves a draft two days after the task began; the run's model session was opened before the wait and kept in `Workflow.scope`; the activation ended a minute into the wait and closed it; the resumed step uses a closed session and fails. Refused by the rule above: the check that builds a process body fails any resource acquired inside an `Activity` or below level 3 that is read after a wait (not built).
 
 
 ### Model check: a worker task and a dead letter
@@ -65,7 +70,7 @@ Runtime view of the failure: a founder approves a draft two days after the task 
 - `nodeadline.cfg` (the run waits on the deferred alone): `NoDeadlock` breaks. Bug path: a worker takes the item, the attempt fails, a worker takes it again, the attempt fails, the item is dead-lettered, and the run waits with no step left.
 - `deadline.cfg` (the deferred raced against a `DurableClock` deadline): no error, 18 states. `OneOutcome` holds: a late result after the deadline is recorded and ignored, never a second outcome.
 
-Runtime view of the failure: a worker drafting a competitor profile fails on every attempt because the source site is down. Without the deadline, the process run stays parked and nothing on any screen says so. With it, the run times out at the deadline, raises a request to the task's owner, and the dead letter is kept for a person to requeue. Rule: every wait on a worker races a deadline (EE-338).
+Runtime view of the failure: a worker drafting a competitor profile fails on every attempt because the source site is down. Without the deadline, the process run stays parked and nothing on any screen says so. With it, the run times out at the deadline and raises a request to the task's owner. The vendored `PersistedQueue` has no requeue: its service offers only `offer`, `take` and `cleanup`, and `DurableQueue.ts` leaves a dead item to be "requeued out of band", with id-based dedupe that keeps a replay from bringing it back. So a dead letter is never revived. It stays as evidence (`layerCleanup` keeps failed items unless `failedTimeToLive` is set), and trying again is a person's act on the request, which offers a new item under a new step key in a new attempt of the task. Rule: every wait on a worker races a deadline (EE-338).
 
 ```mermaid
 stateDiagram-v2
@@ -104,7 +109,7 @@ The rules are in [B10](../B10-wiring-hand-off-and-resource-lifetime/README.md); 
 1. **Order is computed from the wiring, never declared.**
    - The parent's wiring of child outputs to child inputs is an Effect `Graph`.
    - `topo` gives the order, and each layer of it can run at once.
-   - `isAcyclic` refuses accidental cycles. A real loop must use a loop pattern with an exit condition.
+   - `isAcyclic` refuses accidental cycles. A real loop must use a loop pattern with an exit condition and a maximum count ([Bounds](#bounds-budget-before-spend-and-bounded-loops)).
    - An ordering with no data behind it (approve before send) must be a typed control arrow carrying its reason.
 2. **Hand-off is per output, not per child.**
    - The parent creates one in-run `Deferred` per wired output.
@@ -125,7 +130,7 @@ The rules are in [B10](../B10-wiring-hand-off-and-resource-lifetime/README.md); 
 | milestone | await a run-state event (not bound yet, listed in the gaps below) |
 | cancellation | interrupt with compensation (`Workflow.withCompensation`) |
 | multiple instances | `Effect.forEach` with concurrency |
-| structured loop | `Effect.repeat`, or a recursive step with a typed exit. `Activity.retry` only retries a failed step and is not a loop |
+| structured loop | `Effect.repeat` with a schedule that has a maximum count, or a recursive step with a typed exit and a maximum depth. `Activity.retry` only retries a failed step and is not a loop; it always takes `times` or a schedule bounded by `Schedule.recurs` |
 
 Enumeration is code. For any process, the graph yields its chains (sequential), its layers (concurrent), and its joins and races.
 
@@ -143,6 +148,25 @@ const body = Effect.fn("1.1.1.3")(function* (trigger) {
 })
 ```
 
+## Starting a process on a record state
+
+A record-state trigger ([B15](../B15-programs/README.md) 8.3) is bound at the door. After the `Business` entity appends an act to the timeline ([D4](../D4-durability-cluster-and-workers/README.md)), its handler starts each process whose declared trigger names the record type and the state the act reached, with `execute(payload, { discard: true })` and the idempotency key process plus subject, so a redelivered act joins the run it already started. Long work never runs in the handler; it only starts the run.
+
+## Bounds: budget before spend and bounded loops
+
+**Every spend checks the budget before it happens** ([B11](../B11-outcomes-and-cost-metering/README.md) section 5, [B15](../B15-programs/README.md) 8.4 rule 7).
+- One budget service, behind a Naive port, is called by every step constructor that spends: model, judge, worker and outside-call steps. Before the call, it reads the run's metered cost from its cost entries on the timeline and the process's budget control (an ICOM control, [B2](../B2-the-element-contract-icom/README.md)), compares them in code, and fails with a tagged `BudgetExceeded` instead of calling.
+- The run then waits on a person's act to raise the budget or end the run, a person step like any other.
+- A session a person opens in our harness takes the budget of the role the person holds in it ([D6](../D6-our-harness/README.md)), within that holding's budget, the same ceiling [B14](../B14-operators/README.md) rule 10 sets for a worker's run.
+- When a provider returns no usage report, the cost entry is written from the `Tokenizer` count and marked `estimate`, and the reconciliation by request id replaces it when the report arrives ([B11](../B11-outcomes-and-cost-metering/README.md)).
+
+**Every loop and chain is bounded and acyclic.**
+- One check builds an Effect `Graph` over each kind of edge that can start work: declared record-state triggers between processes ([B15](../B15-programs/README.md) 8.3), derived-record `record:` imports and the `reactivity` keys they drive ([D2](../D2-element-and-record-type-modules-in-effect/README.md), [D5](../D5-other-effect-modules/README.md)), and sibling wiring (above). It fails when `Graph.isAcyclic` is false. A loop meant to repeat passes through a schedule trigger or a person step, which the check counts as a break.
+- `Activity.retry` always takes `times` or a schedule bounded by `Schedule.recurs`; a structured loop has a maximum count.
+- A generate step's tool loop has a cap on turns and tokens ([D3](../D3-models-and-ai/README.md)).
+- A queue a step offers to has a maximum depth, checked by code before `offer`, because `PersistedQueue` has none.
+- A session never opens another session; work for a second agent is another task, wired by the program ([D6](../D6-our-harness/README.md)).
+
 ## Naming traps
 - Effect's `Activity` is our level 6 step, not our level 4 activity (above).
 - Effect's `Worker` is a thread or child process, not our digital worker ([D4](../D4-durability-cluster-and-workers/README.md)).
@@ -154,16 +178,16 @@ A coverage check from B to D is planned (not built). Today these B concepts have
 
 | B view | Concept | Binding today |
 |---|---|---|
-| [B3](../B3-theorems-t1-to-t8/README.md) | which check enforces each of T1 to T7 | none ([D2](../D2-element-and-record-type-modules-in-effect/README.md) says only "tsc and the checks for T1 to T8"); T8 is proved in Lean |
+| [B3](../B3-theorems-t1-to-t8/README.md) | which check enforces each of T1 to T7 | partial: [D2](../D2-element-and-record-type-modules-in-effect/README.md) part 2 names the check for each; T8 is proved in Lean |
 | [B5](../B5-needs-amendments-and-the-membership-test/README.md) | the need node kind and the need procedure (notice to decision) as a program | none; only the judge's part via `DecisionModel` ([D3](../D3-models-and-ai/README.md)) |
 | [B5](../B5-needs-amendments-and-the-membership-test/README.md) | the membership test as code steps and a judge step | partial: judge via `DecisionModel` ([D3](../D3-models-and-ai/README.md)) |
 | [B6](../B6-decisions/README.md) | frame, score, rank, flip and value-of-information analysis, the Bayesian prior, the calibration ledger, the constraint register | none; only the judge via `DecisionModel` ([D3](../D3-models-and-ai/README.md)) |
 | [B7](../B7-ownership-and-master-records/README.md) | computing the owner by T8 (lowest common ancestor) | none (a check, not built) |
-| [B8](../B8-inputs-import-fail-request/README.md) | the request node: one per missing record (dedupe), the prerequisite lock, the static cycle refusal | partial: the error is bound ([D2](../D2-element-and-record-type-modules-in-effect/README.md)); dedupe and the lock are not |
+| [B8](../B8-inputs-import-fail-request/README.md) | the request node: one per missing record (dedupe), the prerequisite lock, the static cycle refusal | partial: the error and the dedupe key are bound ([D2](../D2-element-and-record-type-modules-in-effect/README.md)); the lock is not |
 | [B9](../B9-documents-and-snapshots/README.md) | per-passage permissions and the return lint | partial: diffs via `JsonPatch`/`TextDiff` ([D5](../D5-other-effect-modules/README.md)), tools ([D8](../D8-outside-design-tools/README.md)); the lint is not bound |
 | [B1](../B1-levels-0-to-6/README.md) | the decision queue (the Naive platform's) | none |
 | [B10](../B10-wiring-hand-off-and-resource-lifetime/README.md) | the milestone pattern (await a run-state event) | none |
-| [B11](../B11-outcomes-and-cost-metering/README.md) | the per-attempt cost entry against an `Activity` result and its replay ([D4](../D4-durability-cluster-and-workers/README.md)); token usage from `Response` usage parts, `Tokenizer` and `Telemetry` gen_ai spans, reconciled by request id ([D3](../D3-models-and-ai/README.md)); the budget check before an attempt; person time from signed acts | none |
+| [B11](../B11-outcomes-and-cost-metering/README.md) | the per-attempt cost entry against an `Activity` result and its replay ([D4](../D4-durability-cluster-and-workers/README.md)); token usage from the provider's report in `Response` usage parts, reconciled by request id, with a `Tokenizer` count marked `estimate` when the report is missing ([D3](../D3-models-and-ai/README.md)); person time from signed acts. Telemetry is never a source ([D9](../D9-observability/README.md) section 1) | partial: the budget check before an attempt is bound ([Bounds](#bounds-budget-before-spend-and-bounded-loops)); the rest is not |
 | [B12](../B12-authority-and-threat-model/README.md) | suspend and end as one act that revokes the outside credential ([D4](../D4-durability-cluster-and-workers/README.md)); untrusted-input marking and injection cases ([D3](../D3-models-and-ai/README.md)); provider data rules, webhook signature checks and `Redacted` secrets ([D5](../D5-other-effect-modules/README.md)); deny rules per harness ([D7](../D7-what-ships-per-harness/README.md)) | none |
 | C3 | the engagement program (retry while not declined, wait on spacing and factor goals) | partial: `Schedule` as config data ([D5](../D5-other-effect-modules/README.md)); the program itself is not bound |
 
@@ -184,24 +208,26 @@ Built or not: versioned workflow names, the cross-version join, versioned import
 
 ## Gap table
 
-The 12 questions of the [gap table](../README.md#gap-table) for the levels as Effect forms.
+The 12 questions of the [gap table](../README.md#gap-table) for this view. Effect facts checked against the vendored effect@4.2.1.
 
 | # | State | Answer |
 |---|---|---|
 | 1 | answered | each program version is its own workflow, kept registered while pinned, and the door keeps one run per process and subject across versions ([Versions and owner changes in Effect](#versions-and-owner-changes-in-effect-r4-r5)) |
-| 2 | answered | `importRecord` is a memoized `Activity` that returns the version it read, and `store` writes `basedOn` ([Versions and owner changes in Effect](#versions-and-owner-changes-in-effect-r4-r5)) |
-| 3 | open | not built: the record-state trigger has no Effect binding, and the trigger-cycle check is not tied to `Graph.isAcyclic` |
-| 4 | answered | `importRecord` is typed by the declared inputs, and a missing record is a `RecordMissing` request ([How each level runs in Effect](#how-each-level-runs-in-effect-agreed-0300z)) |
-| 5 | open | not built: a resource used after a long person wait is not kept by `Workflow.scope` on the cluster engine, and the rule here and `Scope.tla` must be restated |
-| 6 | answered | a `DurableQueue` item is at least once so the task is idempotent, and an `Activity` is memoized by run and step ([How each level runs in Effect](#how-each-level-runs-in-effect-agreed-0300z)) |
-| 7 | answered | one step constructor per allowed operation and engine pair, so a disallowed pair does not type-check ([How each level runs in Effect](#how-each-level-runs-in-effect-agreed-0300z)) |
-| 8 | open | not built: the budget check before an attempt has no binding, and `Activity.retry` has no bounded schedule |
-| 9 | answered | outbound messages leave only as a `Send` on the `Business` entity ([How each level runs in Effect](#how-each-level-runs-in-effect-agreed-0300z)), and a send holds until a person approves ([B15 8.4](../B15-programs/README.md#84-the-other-rules)) |
-| 10 | answered | one write handle to the master record, one run per process and subject, and siblings hand off by in-run `Deferred` ([How each level runs in Effect](#how-each-level-runs-in-effect-agreed-0300z), [Siblings in Effect](#siblings-in-effect-order-from-wiring-hand-off-per-output-agreed-0300z)) |
-| 11 | open | not built: what an interrupt does to a run's queued worker items, live timers and child runs |
-| 12 | answered | a person task is a `DurableDeferred` completed only by a signed act, after the `Business` entity appended it ([How each level runs in Effect](#how-each-level-runs-in-effect-agreed-0300z)) |
+| 2 | answered | `importRecord` is a memoized `Activity` that returns the record version, and `store` writes `basedOn` from it ([level 6 row](#how-each-level-runs-in-effect-agreed-0300z)); a later change raises the re-run request of [B15](../B15-programs/README.md) 8.2 |
+| 3 | answered | [Starting a process on a record state](#starting-a-process-on-a-record-state) (the door starts it, keyed by process and subject); cycles are refused by `Graph.isAcyclic` ([Bounds](#bounds-budget-before-spend-and-bounded-loops); [TriggerCycle.tla](../models/run-lifecycle/TriggerCycle.tla)) |
+| 4 | answered | the [level 1 row](#how-each-level-runs-in-effect-agreed-0300z): `importRecord` is typed by the declared inputs, and a missing record is `RecordMissing` ([D2](../D2-element-and-record-type-modules-in-effect/README.md)) |
+| 5 | answered | resources across a long wait: [Scope](#scope-where-resources-live-agreed-0310z) and [Scope.tla](../models/scope/Scope.tla); a worker's silence: the deadline race ([DeadLetter.tla](../models/deadletter/DeadLetter.tla)); a person's silence: a deadline, a reminder, the delegate, then level 0 ([B15 8.5](../B15-programs/README.md#85-every-wait-on-a-person-is-a-person-step), [PersonWait.tla](../models/person-wait/PersonWait.tla)) |
+| 6 | answered | an `Activity` is memoized by run and step, and a `DurableQueue` item is at least once with an idempotent task ([levels](#how-each-level-runs-in-effect-agreed-0300z)); one run per process and subject ([B15](../B15-programs/README.md) 8.4); act ids at the door ([D4](../D4-durability-cluster-and-workers/README.md) section 1) |
+| 7 | answered | one step constructor per allowed operation and engine pair ([level 6 row](#how-each-level-runs-in-effect-agreed-0300z)); model answers are schema-checked and replayed from fixtures ([B15](../B15-programs/README.md) 8.4 rule 6) |
+| 8 | answered | [Bounds](#bounds-budget-before-spend-and-bounded-loops): the budget service before every spend, bounded retries and loops, tool-loop caps, queue depth |
+| 9 | answered | outbound messages leave only as a `Send` on the `Business` entity ([level 0 row](#how-each-level-runs-in-effect-agreed-0300z)), sent at most once ([D4](../D4-durability-cluster-and-workers/README.md) section 1, [Send.tla](../models/door-entity/Send.tla)) |
+| 10 | answered | one write handle per master record ([level 2 row](#how-each-level-runs-in-effect-agreed-0300z)); in-run `Deferred` hand-off ([Siblings](#siblings-in-effect-order-from-wiring-hand-off-per-output-agreed-0300z)); one `Business` entity per business ([D4](../D4-durability-cluster-and-workers/README.md)) |
+| 11 | answered | ending a run is the one retire act, refused while live references remain ([B15 8.7](../B15-programs/README.md#87-one-retire-act-for-everything-that-ends), [Retire.tla](../models/retire/Retire.tla)); the cancellation pattern is interrupt with compensation ([Siblings](#siblings-in-effect-order-from-wiring-hand-off-per-output-agreed-0300z)) |
+| 12 | answered | a person task completes only from a signed act appended by the `Business` entity ([levels](#how-each-level-runs-in-effect-agreed-0300z)); [B12](../B12-authority-and-threat-model/README.md) for identity and reach |
 
 ## Folded out of this view
+- 2026-12-15 gap rules (R7, R8, R10): the Scope section said `Workflow.scope` closes only when the run completes. On the vendored cluster engine it closes when the run's activation ends, so a resource used after a wait is acquired in the body and acquired again by every replay; `Scope.tla` is rewritten with the activation step (configs `replay`, `once`, `attempt`, replacing `workflow` and `task`). The dead letter is no longer "kept for a person to requeue", because `PersistedQueue` has no requeue. The B11 coverage row no longer names `Telemetry` as a usage source ([D9](../D9-observability/README.md) section 1). Added the record-state start and the Bounds section.
+- 2026-12-15 local fix: `importRecord` is a memoized `Activity` returning the record version (level 6 row).
 - 2026-12-15 review (EE-338): hand-off is an in-run `Deferred` filled from a recorded `Activity` result; `DurableDeferred` only for waits across the run. The sketch drops `outputSlot`, `fills` and `awaiting`.
 - 2026-12-15 review (EE-338): level 1's climb is computed from the declared `inputs`, with `importRecord` typed by them, instead of type inference through `R` (a string-keyed `importRecord` never put a record in `R`).
 - 2026-12-15 review (EE-338): a worker task races its `DurableQueue` result against a deadline (`models/deadletter`).

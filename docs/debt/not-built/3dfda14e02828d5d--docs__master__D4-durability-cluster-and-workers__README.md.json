@@ -1,6 +1,0 @@
-{
-  "file": "docs/master/D4-durability-cluster-and-workers/README.md",
-  "anchor": "3dfda14e02828d5d",
-  "owner": "F-master",
-  "text": "| 9 | open | not built: a `Send` delivered outside and redelivered after a crash before it is marked processed sends twice |"
-}

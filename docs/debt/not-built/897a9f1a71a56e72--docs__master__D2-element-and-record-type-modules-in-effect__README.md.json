@@ -1,6 +1,0 @@
-{
-  "file": "docs/master/D2-element-and-record-type-modules-in-effect/README.md",
-  "anchor": "897a9f1a71a56e72",
-  "owner": "F-master",
-  "text": "| 11 | open | not built: retiring an element declaration or a record-type module while records, requests or runs reference it |"
-}

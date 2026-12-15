@@ -67,7 +67,7 @@ Each hand-built part moves onto the vendored module; the Effect audit thread che
 | Context budget, truncation | `Tokenizer` |
 | Skills given to the loop | `Skill` (generated from the capability manifest, A3) |
 | Serving the box to any harness | `McpServer` with the Agent Skills extension |
-| Reaching outside MCP servers (hosted only) | `McpClient` |
+| Reaching outside MCP servers (hosted only) | `McpClient`, for read tools only ([part 8](#8-session-rules-start-budget-duplicates-and-outside-tools)) |
 | Streaming a run to the web app | `AgUi`, `AgUiServer` (AG-UI protocol) |
 | Recordings | `TranscriptionModel` |
 | Matching, memory search | `EmbeddingModel` |
@@ -130,7 +130,77 @@ sequenceDiagram
   Note over W,H: not built: session kind, web app agent, AG-UI
 ```
 
+## 8. Session rules: start, budget, duplicates and outside tools
+
+1. **What starts a session.** A person's act (a button or the prompt in the web app, part 7), or a task whose performer is a digital worker: the task's `DurableQueue` item is taken by the worker, which opens the session inside that attempt ([D1](../D1-the-levels-in-effect/README.md) level 5, part 9 below). A session never opens another session; work for a second agent is another task, wired by the program, so every chain of sessions is one deep ([D1](../D1-the-levels-in-effect/README.md), Bounds).
+2. **Budget.** A session opened by a worker spends from its run's budget. A session a person opens takes the budget, in tokens, money and wall time, of the role the person holds in it. Before every model call the loop calls the budget service; at the limit it stops before the call and asks the person to raise the budget or end the session. Every call is metered ([B11](../B11-outcomes-and-cost-metering/README.md)).
+3. **Duplicates.** Each AG-UI input from the web app carries a client message id, and the session drops a repeat (a steering message sent again after a reconnect). Each write tool call carries a request id that the router uses as the act id ([D3](../D3-models-and-ai/README.md), a call sent twice), so a call retried after a lost router reply gets the stored reply.
+4. **Outside MCP tools.** `McpClient` calls an outside MCP server directly, so its calls never pass the router, the gate or the send hold. So the loop is offered outside tools as read tools only. A tool that acts outside (send an email, post a message) is called only by a send step through the door's hold, released by a person's approval act, like any send ([B15](../B15-programs/README.md) 8.4, smaller rules).
+
+## 9. Runtime view: a workflow step starts a hosted session
+
+Moved from the 12-07 harness design, which this view replaced. Trigger: the loop starts Strategy 1.1.1's "identify competitors" task, whose performer is the strategy worker. Where: the business's run and the session on the Naive platform, the model outside, the founder in the web app.
+
+```mermaid
+sequenceDiagram
+  box Hosted (the Naive platform)
+    participant P as Run 1.1.1 (workflow)
+    participant Q as Worker queue (DurableQueue)
+    participant S as Session run:<run>/identify-competitors
+    participant R as Router (door)
+  end
+  box Outside
+    participant M as Model
+    participant F as Founder
+  end
+  P->>Q: offer the task, race a deadline (DurableClock)
+  Q->>S: the strategy worker takes it and opens a session (brief, step prompt, reads as of the run, budget)
+  S->>S: budget check before the call
+  S->>M: ask
+  M-->>S: write purpose/competitor/acme
+  S->>R: write as the strategy worker (request id = act id)
+  R-->>S: held as a draft
+  F->>S: steer "focus on companies selling to clinics"
+  S->>S: compact, steering kept pinned
+  S->>M: ask with the steering message
+  M-->>S: final output
+  S->>S: output schema passes
+  S-->>Q: result recorded
+  Q-->>P: the deferred completes, the run goes on
+```
+
+| Step | Node and state | Route and its state | Authority |
+|---|---|---|---|
+| offer | workflow-run: running; task: waiting on a worker | none | the program |
+| start | session: open to working | none | the worker, under its holding |
+| write | session: working | `purpose/competitor/[id]`: open | strategy worker under the gate; held as a draft |
+| steer | session: working | none | the founder |
+| end | session: working to ended | none | the program, guarded by the output schema |
+
+- **Failure paths:** the provider is down (the step's retries, then the task fails and the run raises a request); a write is refused (fed back to the model); the founder cancels during a write (drains, then ends, `SessionNoDrain`); the budget runs out (the loop stops before the call and asks); the worker never answers (the deadline wins, [DeadLetter.tla](../models/deadletter/DeadLetter.tla)).
+- **End state:** the competitor drafts are held for the founder, the session ended with every tool outcome known, and the run goes on with the result.
+
+## Gap table
+
+The 12 questions of the [gap table](../README.md#gap-table) for this view.
+
+| # | State | Answer |
+|---|---|---|
+| 1 | open | a live session's pin to the Naive platform version it opened under (session kind, tools, skills) is not built (owner F-master) |
+| 2 | answered | context is assembled from the graph ([part 4](#4-built-from-effectai-not-by-hand)); a stale call is `Refused` ([D3](../D3-models-and-ai/README.md) 2a) |
+| 3 | answered | a person's act or a worker's task starts a session, and a session never opens another ([part 8](#8-session-rules-start-budget-duplicates-and-outside-tools), [part 9](#9-runtime-view-a-workflow-step-starts-a-hosted-session)) |
+| 4 | answered | a missing record comes back to the loop as `RecordMissing` ([D3](../D3-models-and-ai/README.md) 2a) |
+| 5 | answered | a worker's silence is bounded by its deadline ([part 9](#9-runtime-view-a-workflow-step-starts-a-hosted-session)); a person who stops answering is a person step with a deadline, a reminder and a delegate ([B15 8.5](../B15-programs/README.md#85-every-wait-on-a-person-is-a-person-step), [PersonWait.tla](../models/person-wait/PersonWait.tla)) |
+| 6 | answered | AG-UI inputs carry a client message id, and write tool calls a request id used as the act id ([part 8](#8-session-rules-start-budget-duplicates-and-outside-tools)) |
+| 7 | answered | the gate, reach, run proof and evals stay ours ([part 4](#4-built-from-effectai-not-by-hand)); agent writes are held drafts ([part 7](#7-runtime-view-a-founder-in-the-web-app-asks-for-the-quarterly-investor-pack-stage-1)) |
+| 8 | answered | a session's budget comes from its run or from the role its person holds, checked before every model call ([part 8](#8-session-rules-start-budget-duplicates-and-outside-tools)) |
+| 9 | open | an outside tool that acts goes through the door's hold ([part 8](#8-session-rules-start-budget-duplicates-and-outside-tools)); which record contents may reach an outside server or model is not built (owner F-master) |
+| 10 | answered | every harness, ours included, reaches the box through the one router ([part 2](#2-where-the-harness-sits)), and the door serializes per business ([D4](../D4-durability-cluster-and-workers/README.md)) |
+| 11 | answered | a cancel waits for the router's answer, then ends; compaction keeps unread steering pinned ([part 5](#5-the-session-statechart-rechecked)) |
+| 12 | answered | our harness gets no authority the gate would not give Claude Code ([part 2](#2-where-the-harness-sits)); agent writes are held and a person approves ([part 7](#7-runtime-view-a-founder-in-the-web-app-asks-for-the-quarterly-investor-pack-stage-1)) |
+
 ## Folded out of this view
+- 2026-12-15 gap rules (R6, R8, R10) and local fix: `McpClient` calls bypass the door, so outside tools are read-only and an acting tool goes through the send hold (part 8). Added the session's start, budget and duplicate rules (part 8), and the hosted-session runtime view, moved from the 12-07 harness design with the sandbox and sub-agent sessions left out (part 9).
 - 2026-12-15 review: part 3 "Built since 12-07" moved to the [assessments](../outside-the-design/assessments.md), because it is a dated measurement, not design.
 - 2026-12-15 review: part 6 (the object-first web app) moved to [D10](../D10-the-web-app/README.md) part 1 word for word, because D10 is the web app's view and the two copies would drift.
 - The diagrams split the router and graph machine (the Naive platform) from the venture's records and timeline (B1, confirmed 04:18Z).
