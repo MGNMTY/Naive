@@ -51,7 +51,7 @@ const UUID = "[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-
 /**
  * The real paths behind one path from npm's listing. npm 11 redacts anything shaped like a UUID as `***`, because a
  * legacy npm token is one, and it does so in `--json` output too, so a record named by its id
- * (calendar/events/<uuid>.json) comes back as `***.json`. A listed path that exists is itself; one that holds `***`
+ * (money/<uuid>.json) comes back as `***.json`. A listed path that exists is itself; one that holds `***`
  * is matched against its folder with a UUID in each `***`. Anything else is returned as listed, and reading it fails.
  */
 export function unredact(root: string, path: string): string[] {

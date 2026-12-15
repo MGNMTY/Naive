@@ -45,10 +45,6 @@
       "writes": 2,
       "why": "A cache entry under .naive/cache, written to a temporary name and renamed"
     },
-    "packages/naive/src/engine/calendar.ts": {
-      "writes": 3,
-      "why": "The workspace's calendar files and an ICS export to a path the person names, outside any venture"
-    },
     "packages/naive/src/engine/decision-index.ts": {
       "writes": 2,
       "why": "The decision index cache and its history log under .naive/"

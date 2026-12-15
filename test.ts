@@ -78,7 +78,7 @@ export const steps: Step[] = [
   ["naive agent: list, brief and run an agent from the terminal", "node", ["packages/naive/src/interfaces/tests/naive-agent-test.ts"]],
   ["skill suggestion for an agent's brief: a Choice over skill groups, then over the group's skills, the brief narrowed to them, and the full list kept with why when there is no judge, no consent or no confident pick (EE-263)", "node", ["packages/naive/src/engine/agents/skill-suggest-test.ts"]],
   ["the setup page (people, sources of truth, the docket, a discovery goal)", "node", ["packages/naive/src/interfaces/dev/test.ts"]],
-  ["naive workspace init and rename, the clock and the calendar (derived events, .ics)", "node", ["packages/naive/src/engine/workspace-init-test.ts"]],
+  ["naive workspace init and rename, and the clock", "node", ["packages/naive/src/engine/workspace-init-test.ts"]],
   ["the Claude Code plugin (manifest, skills, MCP server outside a venture, marketplaces)", "node", ["packages/naive/src/interfaces/plugin-test.ts"]],
   ["the compiled package's build: what is compiled, .ts paths renamed to .js, a relative import that names no file refused (EE-159)", "node", ["scripts/build-test.ts"]],
   ["create-venture and the naive commands (Chapter 1: generator, dev, check, info, upgrade)", "node", ["packages/create-venture/test.ts"]],

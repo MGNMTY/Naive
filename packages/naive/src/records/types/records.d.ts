@@ -1184,59 +1184,6 @@ export type BusinessModel = {
   updated?: string;
 };
 
-/** One event, one file (calendar/events/<uid>.json), in the shape of a JSCalendar Event (RFC 8984): a start in local time with its IANA time zone and a duration. Events derived from dated records (open decisions with a due time, releases) are never stored; packages/naive/src/engine/calendar.ts computes them each time the calendar is read. */
-export type CalendarEvent = {
-  "@type": "Event";
-  /** Globally unique; the file's name without .json */
-  uid: string;
-  title: string;
-  description?: string;
-  /** A JSCalendar LocalDateTime: the wall-clock time in timeZone, with no offset */
-  start: string;
-  /** An IANA time zone, for example America/New_York */
-  timeZone: string;
-  /** An RFC 8984 Duration, for example PT1H */
-  duration?: string;
-  /** Optional RFC 8984 recurrence rules; stored, not yet expanded by the list view */
-  recurrenceRules?: {
-    "@type"?: "RecurrenceRule";
-    frequency: "yearly" | "monthly" | "weekly" | "daily" | "hourly" | "minutely" | "secondly";
-    interval?: number;
-    count?: number;
-    until?: string;
-    byDay?: unknown[];
-    [key: string]: unknown;
-  }[];
-  /** The calendar it belongs to, by id (calendar/calendars/<id>.json) */
-  calendar: string;
-  /**
-   * @format date-time
-   */
-  created?: string;
-  /**
-   * @format date-time
-   */
-  updated?: string;
-};
-
-/** One calendar in a workspace (calendar/calendars/<id>.json): who owns it, who is on it, and who may see it. Events name it by id. A workspace is initiated with the default calendar, default, named Venture (Torian, 2026-10-30; packages/naive/src/engine/calendar.ts). */
-export type Calendar = {
-  /** The calendar's id, the file's name without .json */
-  id: string;
-  name: string;
-  /** The person who owns it, by id, or null when the owner is not known. An observed venture does not put the named subject here. */
-  owner: string | null;
-  /** People on the calendar, by id */
-  members: string[];
-  /** private: the owner only; members: those listed; workspace: everyone in the workspace */
-  visibility: "private" | "members" | "workspace";
-  description?: string;
-  /**
-   * @format date-time
-   */
-  created?: string;
-};
-
 /** One promotion, launch, trade program or run of outreach: what it offers, who it goes to, which channels carry it, when it runs and what came back. A person activates it, because a campaign speaks in public and usually spends money. At <business>/marketing/campaigns/<id>.json (Schema.org Event (name, startDate, endDate, audience, offers); UTM parameters for attribution). */
 export type Campaign = {
   /** The business this record belongs to */
@@ -14451,7 +14398,7 @@ export type Venture = {
   parent: string | null;
   /** How far the venture has come (EE-012). discovery: does a real problem exist, and who has it. validation: will people adopt this solution and keep using it. beachhead: can it win one segment repeatably at a profitable cost. scale: how fast can it take the mass market. platform: what will others build on. Gates and references: the phase modules, packages/naive/src/phases/<phase>/phase.json. */
   phase: "discovery" | "validation" | "beachhead" | "scale" | "platform";
-  /** The venture's IANA time zone, when it differs from its workspace's (packages/naive/src/platform/clock.ts); its dates, activity days and derived calendar events are read in it. Unset: the workspace's, else the system's */
+  /** The venture's IANA time zone, when it differs from its workspace's (packages/naive/src/platform/clock.ts); its dates and activity days are read in it. Unset: the workspace's, else the system's */
   timeZone?: string;
   /** The lifecycle playbook the venture follows (packages/naive/src/functions/products/frameworks/product-anatomy/playbooks/<id>.json): the order of its decisions and the evidence that clears each phase gate. Absent means product-first, Naive's default. */
   lifecycle_playbook?: string;
@@ -15111,6 +15058,4 @@ export type Workspace = {
   founder?: string;
   /** The workspace's IANA time zone (for example America/New_York): the clock's zone (packages/naive/src/platform/clock.ts). Set when the workspace is initiated, from the system's zone unless given; a venture.json timeZone overrides it for that venture */
   timeZone?: string;
-  /** The calendar folder, relative to the workspace (calendar/): calendars/<id>.json and events/<uid>.json (packages/naive/src/engine/calendar.ts). Created with the workspace */
-  calendar?: string;
 };

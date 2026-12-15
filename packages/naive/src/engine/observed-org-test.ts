@@ -67,8 +67,6 @@ t("an observed venture leaves owners and the decision-maker null and records the
   ok(departmentIds.length === 13 && departmentIds.every((id) => functions[id]?.owner === null) && Object.keys(functions).length === 13, JSON.stringify(Object.keys(functions)));
   ok(!existsSync(ventureFile(dir, "people/people.json")), "an observed venture wrote a roster");
   ok(!existsSync(ventureFile(dir, "people/founders/ada-lovelace.json")) && !existsSync(ventureFile(dir, "people/founders/founder.json")), "an observed venture wrote a person");
-  const calendar = load(join(base, "calendar/calendars/default.json"));
-  ok(calendar.owner === null, JSON.stringify(calendar.owner));
   const initLine = readFileSync(join(base, "meta/provenance.jsonl"), "utf8").trim().split("\n").map((l) => JSON.parse(l) as { action?: string; agent?: { kind?: string; id?: string; model?: string; session?: string; harness?: string } }).find((l) => l.action === "workspace-init");
   ok(initLine?.agent?.kind === "agent" && initLine.agent.id === "research-agent" && initLine.agent.model === "test-model" && initLine.agent.session === "sess-1" && initLine.agent.harness === "test-harness", JSON.stringify(initLine));
   const found = decisions(dir).map((p) => load(p));

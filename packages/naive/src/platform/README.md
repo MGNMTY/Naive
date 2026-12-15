@@ -64,7 +64,7 @@ flowchart BT
 
 ## How it connects
 
-- Called by: the engine (sync, decisions, the gate, the calendar, upgrades), the router (`acting.ts`, `write-check.ts`, `recipes.ts`), the checks (`check-config.ts`, `check-functions.ts`, `check-runs.ts`) and the CLI (`naive check`, `naive sync`).
+- Called by: the engine (sync, decisions, the gate, upgrades), the router (`acting.ts`, `write-check.ts`, `recipes.ts`), the checks (`check-config.ts`, `check-functions.ts`, `check-runs.ts`) and the CLI (`naive check`, `naive sync`).
 - Calls: [`core`](../core/README.md), [`records`](../records/README.md) and [`store`](../store/README.md) only.
 - `naiveScript` in [`../core/scripts.ts`](../core/scripts.ts) finds a script here by name, so `naiveScript("check-records.ts")` works from any unit.
 - `check-sources.ts` reads `packages/naive/src/engine/systems-catalog.json` by path, which is a file, not an import.

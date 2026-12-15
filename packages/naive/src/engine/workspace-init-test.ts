@@ -1,5 +1,5 @@
-// naive workspace init, rename, the clock and the calendar (Torian, 2026-10-30): a workspace starts with
-// its clock and calendar and always holds a venture, created, ported or migrated in.
+// naive workspace init, rename and the clock (Torian, 2026-10-30): a workspace starts with its clock and
+// always holds a venture, created, ported or migrated in. It keeps no calendar of its own (deleted 2026-12-14).
 //
 //   node packages/naive/src/engine/workspace-init-test.ts
 
@@ -8,7 +8,6 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, 
 import { tmpdir } from "node:os";
 import { createRequire } from "node:module";
 import { join } from "node:path";
-import { addEvent, events, fromICS, toICS } from "./calendar.ts";
 import { due, inDays, localDate, overdue, toInstant, zoneOf } from "../platform/clock.ts";
 import { ventureFile } from "../core/venture-paths.ts";
 
@@ -47,17 +46,17 @@ await t("init refuses without a venture to create, port or migrate", () => {
   ok(sh(["workspace", "init", "two", "--venture", "A", "--port", base]).status === 2, "two ways in at once are refused");
 });
 
-await t("init --venture: Naive workspace by default, with its clock, calendar and venture", () => {
+await t("init --venture: Naive workspace by default, with its clock and venture", () => {
   const r = sh(["workspace", "init", "ws", "--venture", "Kettle", "--time-zone", "America/Chicago", ...FLAGS]);
   ok(r.status === 0, r.stderr + r.stdout);
   const ws = join(base, "ws");
   const w = load(join(ws, "naive-workspace.json"));
   ok(w.name === "Naive workspace" && w.timeZone === "America/Chicago" && w.ventures.join() === "kettle", JSON.stringify(w));
   ok(load(join(ws, "kettle/venture.json")).name === "Kettle");
-  const cal = join(ws, "calendar/calendars/default.json");
-  ok(existsSync(cal) && existsSync(join(ws, "calendar/events")), "the default calendar exists");
+  ok(!existsSync(join(ws, "calendar")), "no calendar folder: times go through a calendar connection");
   ok(zoneOf(join(ws, "kettle")) === "America/Chicago", "a venture reads its workspace's zone");
-  for (const [s, f] of [["workspace.schema.json", join(ws, "naive-workspace.json")], ["calendar.schema.json", cal]]) { const v = validate(s, f); ok(v.status === 0, v.stdout + v.stderr); }
+  const v = validate("workspace.schema.json", join(ws, "naive-workspace.json"));
+  ok(v.status === 0, v.stdout + v.stderr);
   ok(sh(["workspace", "init", "ws", "--venture", "Again", ...FLAGS]).status !== 0, "an existing workspace is not initiated twice");
 });
 
@@ -122,48 +121,13 @@ await t("the clock: local dates in the zone, inDays, due and overdue", () => {
   ok(!due("2026-10-31", "America/Chicago", at));
 });
 
-await t("the calendar: stored events, and an open decision's due time derived, not copied", async () => {
-  const ws = join(base, "ws");
-  const e = addEvent(ws, { title: "Investor call", start: "2026-11-03T09:00", duration: "PT30M" });
-  ok(validate("calendar-event.schema.json", join(ws, "calendar/events", `${e.uid}.json`)).status === 0, "the stored event matches its schema");
-  const v = join(ws, "kettle");
-  const dd = ventureFile(v, "decisions");
-  mkdirSync(dd, { recursive: true });
-  writeFileSync(join(dd, "launch-date.decision.json"), JSON.stringify({ id: "launch-date", question: "When do we launch?", layer: "purpose", status: "open", due: "2026-11-05T17:00:00Z" }, null, 2));
-  const before = readdirSync(join(ws, "calendar/events")).length;
-  const list = await events(ws, { from: "2026-11-01", to: "2026-11-30" });
-  ok(list.some((x) => x.uid === e.uid), "the stored event is listed");
-  const d = list.find((x) => x.derived?.from === "decision" && x.derived.id === "launch-date");
-  ok(d && d.start === "2026-11-05T11:00:00" && d.timeZone === "America/Chicago", JSON.stringify(list));
-  ok(readdirSync(join(ws, "calendar/events")).length === before, "derived events are not written");
-  ok(!(await events(ws, { from: "2026-12-01", to: "2026-12-31" })).length, "the range filters");
-  const cli = sh(["calendar", "list", "--from", "2026-11-01", "--to", "2026-11-30"], { cwd: ws });
-  ok(cli.status === 0 && /Investor call/.test(cli.stdout) && /When do we launch/.test(cli.stdout), cli.stderr + cli.stdout);
-});
-
-await t("ics export round trip", async () => {
-  const ws = join(base, "ws");
-  const out = join(base, "ws.ics");
-  const r = sh(["calendar", "export", "--ics", out, "--from", "2026-11-01", "--to", "2026-11-30"], { cwd: ws });
-  ok(r.status === 0, r.stderr + r.stdout);
-  const text = readFileSync(out, "utf8");
-  ok(text.startsWith("BEGIN:VCALENDAR") && text.includes("TZID=America/Chicago"), text);
-  const back = fromICS(text);
-  const list = await events(ws, { from: "2026-11-01", to: "2026-11-30" });
-  ok(back.length === list.length, `${back.length} vs ${list.length}`);
-  for (const e of list) { const b = back.find((x) => x?.uid === e.uid); ok(b && b.title === e.title && b.start === e.start && b.timeZone === e.timeZone && b.calendar === e.calendar, JSON.stringify([e, b])); }
-  const tricky = [{ uid: "x", title: "Comma, semicolon; backslash \\ and a long title ".repeat(3), start: "2026-11-02T08:00:00", timeZone: "Europe/London", duration: "PT1H", calendar: "default" }];
-  const rt = fromICS(toICS(tricky))[0];
-  ok(rt?.title === tricky[0].title && rt?.duration === "PT1H", JSON.stringify(rt));
-});
-
-await t("create-venture's own workspace gets the same clock and calendar", () => {
+await t("create-venture's own workspace gets the same clock", () => {
   const dir = join(base, "cv");
   mkdirSync(dir);
   const r = spawnSync("node", [join(repo, "packages/create-venture/index.mjs"), "--yes", ...FLAGS], { cwd: dir, env, encoding: "utf8" });
   ok(r.status === 0, r.stderr + r.stdout);
   const w = load(join(dir, "naive-workspace.json"));
-  ok(w.name === "Naive workspace" && w.timeZone && existsSync(join(dir, "calendar/calendars/default.json")), JSON.stringify(w));
+  ok(w.name === "Naive workspace" && w.timeZone && !existsSync(join(dir, "calendar")), JSON.stringify(w));
 });
 
 const bad = '{"name":"Mine","ventures":["one","two"],';
@@ -221,29 +185,18 @@ await t("a folder left by a stopped run is named, and kept", () => {
   ok(existsSync(join(dir, "half.txt")), "it may be the founder's folder");
 });
 
-await t("a workspace from before the calendar gets one when it asks", () => {
+await t("a workspace from before the calendar was deleted drops the field and keeps its files", () => {
   const dir = join(base, "old");
-  mkdirSync(dir);
-  writeFileSync(join(dir, "naive-workspace.json"), JSON.stringify({ schema: "everything-ecosystem", schema_version: "0.5.0", ventures: [] }));
-  const r = sh(["calendar", "list"], { cwd: dir });
+  mkdirSync(join(dir, "calendar/events"), { recursive: true });
+  writeFileSync(join(dir, "calendar/events/kept.json"), "{}");
+  writeFileSync(join(dir, "naive-workspace.json"), JSON.stringify({ schema: "everything-ecosystem", schema_version: "0.5.0", ventures: [], calendar: "calendar/" }));
+  const r = spawnSync("node", [join(repo, "packages/create-venture/index.mjs"), "app", "--yes", ...FLAGS], { cwd: dir, env, encoding: "utf8" });
   ok(r.status === 0, r.stderr + r.stdout);
-  ok(existsSync(join(dir, "calendar/calendars/default.json")) && load(join(dir, "naive-workspace.json")).timeZone, "the calendar and clock are filled in");
-});
-
-await t("one bad date is skipped and named, and the rest of the calendar still shows", () => {
-  const ws = join(base, "dates");
-  ok(sh(["workspace", "init", ws, "--venture", "Kettle", "--time-zone", "America/Chicago", ...FLAGS]).status === 0);
-  addEvent(ws, { title: "Good one", start: "2026-11-03T09:00", uid: "good" });
-  const ev = (uid: string, o: Record<string, unknown>) => writeFileSync(join(ws, "calendar/events", `${uid}.json`), JSON.stringify({ "@type": "Event", uid, title: uid, duration: "PT1H", calendar: "default", ...o }));
-  ev("soon", { start: "soon", timeZone: "America/Chicago" });
-  ev("mars", { start: "2026-11-03T09:00:00", timeZone: "Mars/Olympus" });
-  const dd = ventureFile(join(ws, "kettle"), "decisions");
-  mkdirSync(dd, { recursive: true });
-  writeFileSync(join(dd, "vague.decision.json"), JSON.stringify({ id: "vague", question: "Vague?", layer: "purpose", status: "open", due: "end of Q3" }));
-  const r = sh(["calendar", "list", "--from", "2026-11-01", "--to", "2026-11-30"], { cwd: ws });
-  ok(r.status === 0 && /Good one/.test(r.stdout), r.stderr + r.stdout);
-  for (const name of ["soon.json", "mars.json", "vague"]) ok(r.stderr.includes(name), `${name} is named: ${r.stderr}`);
-  ok(sh(["calendar", "export", "--ics", join(base, "d.ics"), "--from", "2026-11-01", "--to", "2026-11-30"], { cwd: ws }).status === 0, "export survives it too");
+  const w = load(join(dir, "naive-workspace.json"));
+  ok(!("calendar" in w) && w.timeZone, JSON.stringify(w));
+  const v = validate("workspace.schema.json", join(dir, "naive-workspace.json"));
+  ok(v.status === 0, v.stdout + v.stderr);
+  ok(existsSync(join(dir, "calendar/events/kept.json")), "the person's calendar files are left where they were");
 });
 
 await t("from a packed npm install: naive workspace init makes the workspace and its venture", () => {

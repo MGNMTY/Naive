@@ -28,19 +28,6 @@
       ]
     },
     {
-      "id": "calendar",
-      "layer": "system",
-      "function": null,
-      "level": "workspace",
-      "data": "master",
-      "schema": "packages/naive/src/records/calendar.schema.json",
-      "paths": [
-        "instance/calendar/calendars/*.json",
-        "packages/naive/src/records/examples/workspace/calendar/calendars/*.json"
-      ],
-      "note": "A workspace calendar: owner, members, visibility. Created with the workspace (default.json, named Venture); packages/naive/src/engine/calendar.ts (Torian, 2026-10-30)"
-    },
-    {
       "id": "workspace-founder",
       "layer": "system",
       "function": null,
@@ -134,26 +121,6 @@
         "packages/naive/src/records/examples/workspace/founders/*/_private/**/*.json"
       ],
       "note": "The founder's real name, contact, puzzle and secrets, private: true, so they never reach a model or a release"
-    },
-    {
-      "id": "calendar-event",
-      "layer": "system",
-      "function": null,
-      "level": "workspace",
-      "data": "transactional",
-      "schema": "packages/naive/src/records/calendar-event.schema.json",
-      "paths": [
-        "instance/calendar/events/*.json",
-        "packages/naive/src/records/examples/workspace/calendar/events/*.json"
-      ],
-      "refs": [
-        {
-          "field": "calendar",
-          "to": "calendar",
-          "checked_by": "packages/naive/src/engine/workspace-init-test.ts"
-        }
-      ],
-      "note": "One JSCalendar-shaped event (RFC 8984) per file. Derived events (decisions with a due time, releases) are a view in packages/naive/src/engine/calendar.ts, never stored; naive calendar export writes .ics"
     },
     {
       "id": "venture",

@@ -253,10 +253,8 @@
 //                                                   unmet or unresolved (EE-264). One whose criteria are all met
 //                                                   covers no workflow, and a person closes the record
 //   naive workspace init [<dir>] [--name <name>] (--venture <name> | --port <folder> | --migrate <project>)
-//                                                   a workspace with its clock, its calendar and its first venture
+//                                                   a workspace with its clock and its first venture
 //   naive workspace rename <name>                   rename the workspace this runs in (logged in its meta/provenance.jsonl)
-//   naive calendar [list [--from <date>] [--to <date>] | add --title <t> --start <local time> | export --ics <file>]
-//                                                   the workspace calendar: stored events and those derived from dated records
 //   naive beta status|feedback <capability>|unlock  the plugin beta: which capabilities are open, the checkpoint feedback
 //                                                   that unlocks the next, and unlocking it (beta.enabled in naive.config.json)
 //   naive bugs [--all]                              open P0 and P1 bugs; stable means none
@@ -355,7 +353,7 @@ import { CODE_OVER_DOCS } from "../../core/code-over-docs.ts";
 import { asRouted, findVenture } from "./find-venture.ts";
 import { isVentureDir, layoutOf, logical, ventureFile } from "../../core/venture-paths.ts";
 import { MARKER } from "../folders.ts";
-import { checkWorkspace, ensureWorkspace, findWorkspace } from "../../engine/workspace.ts";
+import { checkWorkspace, findWorkspace } from "../../engine/workspace.ts";
 import { checkCopies } from "../../platform/effect-pin.ts";
 import { checksFor, configFor } from "../../engine/naive-config.ts";
 import { schemaNameOf } from "../../records/index.ts";
@@ -676,7 +674,7 @@ else if (cmd === "build" || cmd === "start") {
 } else if (cmd === "activity") {
   process.exit(run("packages/naive/src/engine/activity.ts", rest));
 } else if (cmd === "workspace") {
-  // A workspace (packages/naive/src/engine/workspace-init.ts): made with its clock, calendar and first venture; renamed in place.
+  // A workspace (packages/naive/src/engine/workspace-init.ts): made with its clock and first venture; renamed in place.
   const [sub, ...args] = rest;
   if (sub === "init") process.exit(run("packages/naive/src/engine/workspace-init.ts", args));
   if (sub === "rename") {
@@ -686,13 +684,6 @@ else if (cmd === "build" || cmd === "start") {
   }
   console.error("naive workspace init [<dir>] [--name <name>] (--venture <name> | --port <folder> | --migrate <project>)\nnaive workspace rename <name>");
   process.exit(2);
-} else if (cmd === "calendar") {
-  const ws = findWorkspace(opt("workspace") ?? process.cwd());
-  if (!ws) { console.error("no naive-workspace.json here or above"); process.exit(1); }
-  // A workspace from before the calendar gets its clock and calendar the first time it asks for them.
-  try { if (!existsSync(join(ws, "calendar/calendars"))) ensureWorkspace(ws); } catch (e) { console.error((e as Error).message); process.exit(1); }
-  const [sub = "list", ...args] = rest[0] && !rest[0].startsWith("--") ? rest : ["list", ...rest];
-  process.exit(run("packages/naive/src/engine/calendar.ts", [sub, ws, ...args.filter((a, i) => a !== "--workspace" && args[i - 1] !== "--workspace")]));
 } else if (cmd === "beta" || cmd === "bugs") {
   // The plugin beta's gate (packages/naive/src/interfaces/beta-gate.ts) and the bug summary (packages/naive/src/engine/bugs.ts).
   const args = rest.filter((a, i) => a !== "--venture" && rest[i - 1] !== "--venture");

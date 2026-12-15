@@ -63,7 +63,7 @@ export const SHARD_SECONDS = {
     "naive agent: list, brief and run an agent from the terminal": 55.3,
     "skill suggestion for an agent's brief: a Choice over skill groups, then over the group's skills, the brief narrowed to them, and the full list kept with why when there is no judge, no consent or no confident pick (EE-263)": 7.5,
     "the setup page (people, sources of truth, the docket, a discovery goal)": 18,
-    "naive workspace init and rename, the clock and the calendar (derived events, .ics)": 250.4,
+    "naive workspace init and rename, and the clock": 250.4,
     "the Claude Code plugin (manifest, skills, MCP server outside a venture, marketplaces)": 3.6,
     "the compiled package's build: what is compiled, .ts paths renamed to .js, a relative import that names no file refused (EE-159)": 1.1,
     "create-venture and the naive commands (Chapter 1: generator, dev, check, info, upgrade)": 305.6,
