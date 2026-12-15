@@ -22,12 +22,12 @@ Up: [the master design](../README.md)
 - **T2 Tunnel.** A connection from box a to box b in different parents is a chain: up from a through each boundary to the lowest common ancestor, then down to b, with a matching boundary arrow at every level crossed.
 - **T3 Coverage, by structural induction.** A box's outputs are the child outputs that cross its boundary. Every child input comes from a sibling's output, from the parent's boundary, or, at level 0 only, from outside. Proved for leaves, it holds for the tree.
 - **T4 Controls inherit.** A child carries every control of its parent; it may add or tighten, never drop or loosen.
-- **T5 One owner.** Each record type has exactly one owner, the element T8 places it in (the venture, a function or a process group, never below level 2); any step under the owner may write it, and no other element may. T5 is a corollary of T8: the owner is computed, never declared.
+- **T5 One owner.** Each record type has at most one owner, and exactly one once something writes it: the element T8 places it in (the venture, a function or a process group, never below level 2); any step under the owner may write it, and no other element may. T5 is a corollary of T8: the owner is computed, never declared.
 - **T6 Membership.** A child is admitted only when `belongs(child, parent)` holds ([B5](../B5-needs-amendments-and-the-membership-test/README.md)).
 - **T7 Outside.** Every arrow from outside enters at the level 0 boundary; an arrow from a person is a signed act through the router. Signing is a mechanism outside the box, and the signed document lives inside it.
 - **T8 Placement.** The owner of a record type is the lowest common ancestor of the elements that write it (reads never count), never below level 2. Stated and proved below.
 
-T1 to T6 are structural: a generator writes the tree as Lean cases and `lake build` checks them, the way `Subphases.lean` and `ElementCases.lean` work today. T8 is proved in Lean (below). No theorem here adds a lifecycle, so none needs a TLA+ model.
+T1 to T5 are structural: a generator writes the tree as Lean cases and `lake build` checks them, the way `Subphases.lean` and `ElementCases.lean` work today. T6 is an admission rule, not a structural theorem: its fourth criterion is a judge's answer and a person makes the final call ([B5](../B5-needs-amendments-and-the-membership-test/README.md)). T8 is proved in Lean (below). No theorem here adds a lifecycle, so none needs a TLA+ model.
 
 Consequence (not built): `data-model.json`'s `function` field becomes a cached result of T8 that a check recomputes.
 
@@ -37,7 +37,7 @@ Every element has a path from the root: venture, function, process group, proces
 
 Let W(t) be the elements that **write** record type t. A write is a step's declared write, grounded in membership: the APQC activity whose definition produces t, with the record type plus writes edge as the key (decided 01:20Z). A read never counts.
 
-**T8 Placement.** The owner of t is the lowest common ancestor of W(t).
+**T8 Placement.** The owner of t is the lowest common ancestor of W(t), raised to its level 2 ancestor when it lies below level 2. `Placement.lean` proves the lowest common ancestor part. The raise is a definition, so it needs no proof.
 
 - If the owner lies inside one function, t belongs to that function. Every writer is inside the owner's subtree (the sandbox holds), and no lower element contains them all.
 - If two writers sit under different functions, the owner is the venture. Then one of two things is true:
@@ -64,6 +64,7 @@ A person never picks an owner. A person confirms membership facts (this activity
 Placement is a pure function with no state and no loop, so it has no TLC model. The state questions belong to deriving instead of reading ([B4](../B4-output-types-and-derivation/README.md)).
 
 ## Folded out of this view
+- pstack review 2026-12-15: T5 says at most one owner (no writer, no owner); T8 states the raise to level 2 as a definition, since `Placement.lean` proves only the lowest common ancestor (all 7 theorems rerun clean on Lean 4.34.1); T6 is an admission rule, not a structural theorem.
 - T5's amendment history ("Was: each record type is the output of exactly one step"; 13:28Z amendment) and section 12 section 6 are folded into one T5 statement.
 - T8 appears once, in order, instead of twice (section 1 and section 12).
 - The 05:49Z correction on signing is folded into T7.

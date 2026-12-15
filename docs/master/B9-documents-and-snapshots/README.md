@@ -79,7 +79,9 @@ stateDiagram-v2
   asking --> bound: yes, has authority, record unmoved (record written)
   asking --> proposed: yes, no authority or record moved
   asking --> edited: no (snapshot only)
-  proposed --> edited: owner decides (record may change)
+  proposed --> bound: owner accepts, record unmoved (record written)
+  proposed --> edited: owner declines
+  proposed --> proposed: record moved since the base (refiled showing both versions)
 ```
 
 ## Runtime view: a team member restyles the pitch deck
@@ -105,12 +107,12 @@ sequenceDiagram
   Note over W: mission passage: bound to edited
   W->>T: update the mission record to match?
   T->>W: yes
-  W->>R: propose write foundation/mission (team member has no record authority)
+  W->>R: propose write strategy/business-strategy#mission (team member has no record authority)
   R->>D: proposal filed to founder
   Note over D: decision: open
   F->>D: decide
   alt founder accepts and record unmoved
-    D->>R: write foundation/mission (founder's name, provenance)
+    D->>R: write strategy/business-strategy#mission (founder's name, provenance)
     Note over W: passage: edited to bound
   else founder declines
     Note over W: passage stays edited in this snapshot only
@@ -125,12 +127,8 @@ Built or not: the router, gate, decisions, delegation, permission configuration 
 
 The outside design tools a document can be exported to or edited in are in [D8](../D8-outside-design-tools/README.md).
 
-## Open questions
-
-- Canva, Gamma and Figma adapters after Slides and PPTX.
-- Mapping the 57 catalog kinds to master and key documents.
-
 ## Folded out of this view
+- pstack review 2026-12-15: the runtime view writes the mission at strategy/business-strategy#mission ("foundation" was retired); the chart gains accept, decline and refile; the open questions were dropped.
 - "React view in the web app (Next.js and shadcn)" now reads "rendered view", with the React and Next.js realization noted as binding, so the metamodel names no web platform.
 - Master document reads now name the process group's master record (section 20, decided 15:15Z to 15:23Z, after section 18). (confirmed by Torian 04:18Z) that a master document is the rendering of its process group's master record.
 - Key documents are marked as compiled outputs (section 22's output types, Compiled), linking [B4](../B4-output-types-and-derivation/README.md).

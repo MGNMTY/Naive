@@ -25,9 +25,9 @@ Up: [the master design](../README.md)
 - When no element owns or produces the record type, the request escalates into a need, its own node kind ([B5](../B5-needs-amendments-and-the-membership-test/README.md), decided 01:21Z).
 - The owner's workflow starts only when the prerequisites lock (EE-217) says its requirements are met. Until then the request waits, and it raises requests for each missing requirement. That chain of blockers is the explanation: why the import failed, and what it would take to succeed.
 - A person-only record (values, a commitment, a decision) is requested from that person as a decision card. An agent never produces it.
-- A cycle (A waits on B and B waits on A) never resolves, so a static check refuses a requirement cycle before anything runs (`check-functions.ts` already refuses workflow cycles; it extends to record requirements).
-- The request node, the tagged error and every message about it go into the run event stream (SSE and `mentura_run_events`), so a person can watch the reasoning as it happens.
-- The handling is code: the Effect program and the kind tables decide what a failure is, who is asked, when work may start, and when a person is needed. Skills stay the words for one step (decided 12:45Z: harness skills at the function level, process guidance served on demand).
+- A cycle (A waits on B and B waits on A) never resolves, so a static check refuses a requirement cycle before anything runs (the function checker already refuses workflow cycles; it extends to record requirements).
+- The request node, the tagged error and every message about it go into the run event stream, so a person can watch the reasoning as it happens.
+- The handling is code: the process program and the kind tables decide what a failure is, who is asked, when work may start, and when a person is needed. Skills stay the words for one step (decided 12:45Z: harness skills at the function level, process guidance served on demand).
 
 The many ways this is communicated, and its edge cases, get a section of their own (not written).
 
@@ -92,6 +92,7 @@ Failure path (from `NoLock.cfg`): if the owner started before the limit was deci
 Built or not: the router, the prerequisites lock, decision cards and the run event stream are built. `element()`, `importRef`, `importRecord`, `RecordMissing`, the request node kind and the requirement cycle check are not built.
 
 ## Folded out of this view
+- pstack review 2026-12-15: code names (`mentura_run_events`, `check-functions.ts`, the Effect program) were replaced by plain names.
 - The `importRecord` code and the `RecordMissing` `Schema.TaggedError` class move to [D2](../D2-element-and-record-type-modules-in-effect/README.md); this view keeps the rule and the error's fields, so it stays independent of the Effect platform.
 - Added the escalation to a need when no element owns or produces the record type (section 22, 01:21Z card: need = own node kind, raised by a request).
 - "section 17" now links [B1](../B1-levels-0-to-6/README.md); "Hosted (platform)" now reads "Hosted (Naive platform)"; section numbers 6, 6.1 and 7 dropped from headings.

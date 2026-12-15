@@ -22,20 +22,10 @@ In IDEF0, computing and compiling are neither mechanisms nor outputs. They are t
 
 | ICOM | What it is here |
 |---|---|
-| Box (transformation) | a typed function: `store`, `compute`, `compile`, `decide`, `communicate` |
+| Box (transformation) | a typed function: `store`, `compute`, `compile`, `judge`, `decide`, `communicate` (the step operations of [B1](../B1-levels-0-to-6/README.md)) |
 | Mechanism | what runs it: code, the judge, a model, a person |
 | Control | the rule it follows: formula, compilation kind, route, constraint, decision rights |
 | Output | the result, typed by how it was made |
-
-Sketch, not built:
-
-```ts
-type Stored<T>   = { kind: "stored";   route: Route; owner: ElementId; value: T }
-type Computed<T> = { kind: "computed"; fn: ComputeId; inputs: readonly Ref[]; value: T }
-type CompileKind = "list" | "ranking" | "timeline" | "tree" | "matrix" | "map"
-type Compiled<K extends CompileKind, T> = { kind: "compiled"; rule: K; items: readonly Ref[]; view: T }
-
-```
 
 - **Stored.** An authored or captured fact. It has one home, one owner and a lifecycle, and is written only through the router.
 - **Computed.** A pure function over its inputs. It is never stored as truth, because it can always be recomputed, and its mechanism is always code.
@@ -47,7 +37,7 @@ Rules:
 2. **A compilation that leaves the box is snapshotted.** The copy that was sent becomes Stored, as an entry in the disclosure log, so it can be reproduced later. The live view stays Compiled.
 3. **Custom compilations and computations are noted, not designed.** Businesses supply data, not code. A custom compilation is a saved view: a fixed kind plus filter, sort and grouping. A custom computation is a typed formula built from a fixed set of operators over typed fields. Both are stored as data and run by our code.
 
-Why the PCF wording isn't enough: it is prose, not typed. "Map" in APQC text becomes `compile` with kind `"map"` in our version, checked by the compiler. Each element's operation type is drafted by a model and confirmed by a person, never inferred from the name. "Determine" alone has 65 uses, split between computing and choosing.
+Why the PCF wording isn't enough: it is prose, not typed. "Map" in APQC text becomes `compile` with kind `"map"` in our version, checked by the compiler. Each element's operation type is drafted by a model and confirmed by a person, never inferred from the name. "Determine", for one, is used both for computing and for choosing.
 
 ## Definitions inside the modules
 
@@ -91,7 +81,7 @@ There are three kinds of thing:
 
 1. A **record type module** is the one place a type is defined: its schema, its lifecycle block (generated node kind), its owner by T8, and, for a derived type, its derivation. The JSON Schema that outside readers use is generated from it (how, on the Effect platform: [D2](../D2-element-and-record-type-modules-in-effect/README.md)).
 2. An **authored record** is JSON a person or an agent writes through the router. It names other records only by typed reference, `Ref<"customer">`, exported as `{"$ref": "ref.schema.json", "x-record": "customer"}`. The door refuses a reference to a record that does not exist.
-3. A **derived record** is the output of a module that imports its sources (how the import is written is in [D2](../D2-element-and-record-type-modules-in-effect/README.md)). The import is the edge: the graph reads it statically from the module, so the edges cannot drift from the code. The computation is pure. Its stored output carries `built_from` (the blob hash of every source it read) and `seq` (the timeline position it was read as of).
+3. A **derived record** is the output of a module that imports its sources (how the import is written is in [D2](../D2-element-and-record-type-modules-in-effect/README.md)). The import is the edge: the graph reads it statically from the module, so the edges cannot drift from the code. The computation is pure. Its cached output carries `built_from` (the blob hash of every source it read) and `seq` (the timeline position it was read as of).
 
 Code reading another function's record directly is the exception. Code that does it is listed in a shrink-only list, as with direct writes.
 
@@ -122,13 +112,15 @@ The derived record is a **derived node kind** on the graph machine (unbuilt, fre
 
 ### Scenario 1: a founder adds a spend line, then opens the monthly spend
 
-Trigger: the person runs a write through the CLI on their machine.
+Trigger: the person runs a write through the CLI, a client of the hosted door.
 
 ```mermaid
 sequenceDiagram
-  box Local
+  box Outside
     actor P as Founder
     participant CLI as naive CLI
+  end
+  box Hosted (Naive platform)
     participant RT as router
     participant TL as timeline
     participant DV as derive (monthly-spend module)
@@ -143,8 +135,7 @@ sequenceDiagram
   RT->>DV: key = blob hashes of every spend record at seq n
   alt key differs from stored built_from
     DV->>DV: compute (pure) from the imported records
-    DV->>RT: output + built_from + seq n
-    RT->>TL: append as the projector
+    DV->>DV: cache output + built_from + seq n (a cache, not a timeline line)
     Note over DV: monthly-spend: stale to fresh
   else key matches
     DV-->>RT: cached output
@@ -153,8 +144,8 @@ sequenceDiagram
   Note over DV: not built: record: import resolver, derive cache, derived kind
 ```
 
-- **Authority.** Only the projector writes a derived record (the `writer: "projection"` rule that exists today). A person or an agent who wants a different number writes the source, never the output.
-- **Credentials and money.** None: everything runs locally and calls no model.
+- **Authority.** Only the projector computes a derived record (the `writer: "projection"` rule that exists today). A person or an agent who wants a different number writes the source, never the output.
+- **Credentials and money.** None: the write and the read call no model.
 - **End state.** The founder sees totals built from the line they just wrote.
 
 ### Scenario 2: the failure path (the TLC bug path)
@@ -176,6 +167,7 @@ A crash between a source write and a read loses nothing: the write is on the tim
 - **A lasting derivation.** It is a pull request to Naive adding a module. The graph gains its import edges when it merges. No module is written at runtime.
 
 ## Folded out of this view
+- pstack review 2026-12-15: a derived output is a cache and is never appended to the timeline; scenario 1 runs on the hosted Naive platform (07:33Z card: no local boxes); `judge` joins the operations; the TypeScript sketch was dropped (a B view names no TypeScript; D2 holds the binding); the count of "determine" uses moved out.
 - The three `declare const store / compute / compile` lines return Effect types; they move to [D2](../D2-element-and-record-type-modules-in-effect/README.md). The output types (Stored, Computed, Compiled) stay.
 - "its Effect Schema" and `Schema.toJsonSchemaDocument`, Ajv, `validate.ts` move to D2; this view says only that the module is canonical and JSON Schema is generated (the 07:18Z flip). The runtime view's "(Effect Schema)" label is dropped for the same reason.
 - The `import x from "record:<route>"` mechanism moves to D2 (confirmed by Torian 04:18Z); this view keeps "the import is the edge".

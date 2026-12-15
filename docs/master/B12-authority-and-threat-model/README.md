@@ -39,13 +39,13 @@ Rule (decided, A1 and A3): a person's act counts only when signed with the perso
 
 Every write, in this order. Each check is code; none is a prompt.
 
-1. **Identity.** A person's act carries a signature from an active key of that person (keys: activate and revoke are a person's acts signed with an active key; built, `keys.ts`). A worker's write carries its worker id.
-2. **Origin grade.** Content is original (Naive fetched the bytes), relayed (a harness passed it on: a claim, never a fact) or stated (a person signed it). Only original or stated content can become a fact (C5, decided).
-3. **Reach.** The actor's role, and for a worker its status (active) and expiry, cover the route. A worker whose reach is gone has every write refused (built, `reach.ts`).
-4. **Decision rights.** Person-only acts (decide, commit, value, relationship, anything under the business's name) are held for a person when an agent proposes them, never admitted (B1 step table; B6).
-5. **The gate.** A draft is held until a person or a rule accepts it (built).
-6. **The statechart.** The move must exist in the node kind's table; a move the table lacks is refused for a person too.
-7. **Idempotence.** An act id already on the timeline is not appended again (D4 model, decided 03:21Z).
+1. **Idempotence.** An act id already on the timeline is not appended again, and the caller gets the first answer. It runs first, so a replay of an act admitted before a suspension is recognized as a duplicate, not refused by the reach check (D4 model, decided 03:21Z).
+2. **Identity.** A person's act carries a signature from an active key of that person (keys: activate and revoke are a person's acts signed with an active key; built, `keys.ts`). A worker's write carries its worker id.
+3. **Origin grade.** Content is original (Naive fetched the bytes), relayed (a harness passed it on: a claim, never a fact) or stated (a person signed it). Only original or stated content can become a fact (C5, decided).
+4. **Reach.** The actor's role, and for a worker its status (active) and expiry, cover the route. A worker whose reach is gone has every write refused (built, `reach.ts`).
+5. **Decision rights.** Person-only acts (decide, commit, value, relationship, anything under the business's name) are held for a person when an agent proposes them, never admitted (B1 step table; B6).
+6. **The gate.** A draft is held until a person or a rule accepts it (built).
+7. **The statechart.** The move must exist in the node kind's table; a move the table lacks is refused for a person too.
 
 The API gate and worker tokens are the universal protection; a sandbox is optional per-worker hardening, never required (decided 12-05: no workspace-wide sandbox).
 
@@ -76,6 +76,7 @@ Status: designed (in a verified view), built (code exists), gap (neither).
 | Harness adapter | Elevation: harness tools wider than the person's role | tools generated from the statechart and the caller's role; the door re-checks every call, so a stale tool is refused (D3) | designed |
 | Model call | Tampering via prompt injection: text in a fetched email, page or record tells the model to act | the model only answers or drafts inside one step; its output is schema-checked; it never picks the next step or writes outside the program; a draft that would act is held for a person | designed (D3); gap: no step marks which inputs are untrusted text or tests injection cases (confirmed by Torian 05:49Z) |
 | Model call | Information disclosure: a prompt carries data the model provider should not see | gap: no rule yet on what record classes may go to which provider (confirmed by Torian 05:49Z) |  gap |
+| Harness adapter | Information disclosure: box data a person reads through a harness reaches that harness's model provider | gap: the provider data rule covers the model port only, not harness relays | gap |
 | Connector | Spoofing: a webhook or sync claims to be the provider | gap: no stated rule for verifying webhook signatures at the connection port (confirmed by Torian 05:49Z) | gap |
 | Digital worker outside | Elevation: a suspended, ended or expired worker keeps calling models and approved hosts with its sandbox credential | revoke the outside credential in the same act as suspend or end, and give it the worker's expiry (model below) | gap: today suspend does not revoke tokens and sandbox sync is manual (12-07 finding) |
 
@@ -134,20 +135,9 @@ sequenceDiagram
   end
 ```
 
-## 8. Points for Torian (each proposed, confirmed by Torian 05:49Z)
-
-1. Suspend and end revoke a worker's outside credential in the same act; the credential carries the worker's expiry. Recommend yes (the model shows today's gap).
-2. Every step input from outside (fetched email, page, relayed text) is marked untrusted; injection cases join the conformance suite (D3). Recommend yes.
-3. A rule for which record classes may go to which model provider. Recommend yes, as data per business with a Naive platform default.
-4. Webhooks are verified by provider signature at the connection port before anything enters the door. Recommend yes.
-
-## 9. Binding needed
-
-- D1 or D4: suspend and end as one act that also revokes the outside credential (with the vault and the sandbox service).
-- D3: untrusted-input marking on step inputs; injection cases in the conformance suite.
-- D5: provider data rules as config data; webhook signature verification in the connection port; `Redacted` for every secret.
-- D7: per harness, where deny rules exist and where they do not (already listed there).
+Its binding gaps are listed in [D1](../D1-the-levels-in-effect/README.md).
 
 ## Folded out of this view
+- pstack review 2026-12-15: idempotence is now the first door check; "Points for Torian" (confirmed 05:49Z) and "Binding needed" (now in D1's gap table) were dropped; a harness disclosure row was added as a gap.
 
 New view; nothing folded. Gathered, not changed: signing rule (A3), origin grades and pointer-then-fetch (C5), token vault and connections (C5), contact details (C5), harness never signs (D7), relayed approval (D3), no workspace sandbox (12-05), suspend does not revoke tokens (12-07 Worker.tla finding).
