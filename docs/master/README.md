@@ -75,7 +75,7 @@ Each D view names its platform in its header: the Effect platform (D1 to D6, D9)
 | D8 | [Outside design tools](D8-outside-design-tools/README.md) | design definition | none | - | no | no |
 | D9 | [Observability](D9-observability/README.md) | design definition | analysis | none yet | no | no |
 | D10 | [The web app](D10-the-web-app/README.md) | design definition | analysis | models/webapp (LiveView.tla, cursor.cfg passes, head.cfg fails) | no | no |
-| D11 | [Build readiness (the preflight)](D11-build-readiness/README.md) | design definition | analysis (Torian verified 13:14Z) | models/build (Build.tla, derived.cfg passes, cached.cfg fails) | no | no |
+| D11 | [Build readiness (the preflight)](D11-build-readiness/README.md) | design definition | analysis (Torian verified 13:14Z; gate table and merge queue decided 13:32Z, EE-338) | models/build (Build.tla, derived.cfg passes, cached.cfg fails) | no | no |
 
 ## Outside the design
 
