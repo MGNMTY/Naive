@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/D6-our-harness/README.md",
+  "anchor": "76f4c11b0891c5dc",
+  "owner": "F-master",
+  "text": "| Reasoning loop | not built | built: `engine/agents/loop.ts`, node kind `reasoning-loop` (asking, calling, feeding, done, out-of-budget, stopped), TLC model `Reason.tla` |"
+}

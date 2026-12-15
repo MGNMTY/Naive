@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/D1-the-levels-in-effect/README.md",
+  "anchor": "d538210e15b23181",
+  "owner": "F-master",
+  "text": "Runtime view of the failure: a founder approves a draft two days after the task began; the task's file handle or model session was closed when the run suspended; the resumed step fails. Refused by the rule above: the check that builds a process body fails any resource acquired below level 3 that is read after a wait (not built)."
+}

@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/D2-element-and-record-type-modules-in-effect/README.md",
+  "anchor": "6b12e868dd363c61",
+  "owner": "F-master",
+  "text": "Every APQC element, from level 1 to level 5, becomes one TypeScript module. A level 6 step is a builder call inside its parent's Effect program. Shape only, not built:"
+}

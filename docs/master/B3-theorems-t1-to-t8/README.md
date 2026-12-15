@@ -1,0 +1,73 @@
+# B3 Theorems T1 to T8
+
+Up: [the master design](../README.md)
+
+
+| Field | Value |
+|---|---|
+| Viewpoint (ISO/IEC/IEEE 42010) | Metamodel |
+| Layer (MOF) | M2, metamodel |
+| Platform (MDA, relative) | Independent of the Effect platform |
+| Stage (ISO/IEC/IEEE 15288) | design definition |
+| Verification method | proof (Lean) for T8; T1 to T7 proof plan, not written |
+| Evidence | models/placement/Placement.lean |
+| Encoded as schema | no |
+| Implemented | no |
+| Sources | 1 6. Rules, stated as theorems to prove; 12 1. The theorem; 12 2. Proof; 12 6. Section 1 amendment; 12 5. What T8 changes in earlier decisions; 12 8. Open questions |
+| Fold pass | folded 2026-12-15, verified by Torian 04:18Z |
+
+## The theorems
+
+- **T1 Sandbox.** Every arrow joins two boxes of one diagram, or a box and its parent's boundary. No edge joins boxes that are not siblings.
+- **T2 Tunnel.** A connection from box a to box b in different parents is a chain: up from a through each boundary to the lowest common ancestor, then down to b, with a matching boundary arrow at every level crossed.
+- **T3 Coverage, by structural induction.** A box's outputs are the child outputs that cross its boundary. Every child input comes from a sibling's output, from the parent's boundary, or, at level 0 only, from outside. Proved for leaves, it holds for the tree.
+- **T4 Controls inherit.** A child carries every control of its parent; it may add or tighten, never drop or loosen.
+- **T5 One owner.** Each record type has exactly one owner, the element T8 places it in (the venture, a function or a process group, never below level 2); any step under the owner may write it, and no other element may. T5 is a corollary of T8: the owner is computed, never declared.
+- **T6 Membership.** A child is admitted only when `belongs(child, parent)` holds ([B5](../B5-needs-amendments-and-the-membership-test/README.md)).
+- **T7 Outside.** Every arrow from outside enters at the level 0 boundary; an arrow from a person is a signed act through the router. Signing is a mechanism outside the box, and the signed document lives inside it.
+- **T8 Placement.** The owner of a record type is the lowest common ancestor of the elements that write it (reads never count), never below level 2. Stated and proved below.
+
+T1 to T6 are structural: a generator writes the tree as Lean cases and `lake build` checks them, the way `Subphases.lean` and `ElementCases.lean` work today. T8 is proved in Lean (below). No theorem here adds a lifecycle, so none needs a TLA+ model.
+
+Consequence (not built): `data-model.json`'s `function` field becomes a cached result of T8 that a check recomputes.
+
+### T8 Placement, stated
+
+Every element has a path from the root: venture, function, process group, process, activity, task, step. An element is an ancestor of another when its path is a prefix of the other's.
+
+Let W(t) be the elements that **write** record type t. A write is a step's declared write, grounded in membership: the APQC activity whose definition produces t, with the record type plus writes edge as the key (decided 01:20Z). A read never counts.
+
+**T8 Placement.** The owner of t is the lowest common ancestor of W(t).
+
+- If the owner lies inside one function, t belongs to that function. Every writer is inside the owner's subtree (the sandbox holds), and no lower element contains them all.
+- If two writers sit under different functions, the owner is the venture. Then one of two things is true:
+  - **Split.** A field of the record (the discriminator) sends each instance to writers of one function. Then t is several record types, one per value, and each is owned inside one function. One lifecycle (node kind) may still serve them all; ownership is per record type.
+  - **Shared.** No such field exists, because one instance is written by more than one function. The venture owns t. A handoff is the example (decided 05:39Z).
+- If nothing writes t, it has no owner. A type with no producer cannot be placed, which is the coverage gap of sections 7 to 11 seen from the other side.
+
+A person never picks an owner. A person confirms membership facts (this activity produces this record), the model drafts them and code computes the owner (01:20Z rule: the model drafts, the person confirms, code decides).
+
+### T8 proof
+
+[models/placement/Placement.lean](../models/placement/Placement.lean), core Lean 4.36, no Mathlib, checks with no errors. It proves:
+
+| Theorem | Says |
+|---|---|
+| `owner_contains` | every writer lies inside the owner's subtree |
+| `owner_lowest` | any element that contains every writer contains the owner |
+| `owner_unique` | the owner depends only on the writer set, not on order or on how it is computed |
+| `no_writer_no_owner` | nothing writes t, so t has no owner |
+| `owned_by_function` | all writers under function f, so the owner is inside f |
+| `venture_when_two_functions` | writers under two functions, so the owner is inside no function |
+| `split` | a discriminator that sends each value to one function makes each subtype owned inside that function |
+
+Placement is a pure function with no state and no loop, so it has no TLC model. The state questions belong to deriving instead of reading ([B4](../B4-output-types-and-derivation/README.md)).
+
+## Folded out of this view
+- T5's amendment history ("Was: each record type is the output of exactly one step"; 13:28Z amendment) and section 12 section 6 are folded into one T5 statement.
+- T8 appears once, in order, instead of twice (section 1 and section 12).
+- The 05:49Z correction on signing is folded into T7.
+- The element path in T8 gains "task" (level 5), per section 24 (confirmed by Torian 04:18Z: section 12 predates task as its own level).
+- Section 12 section 5 (T8 applied to contract, survey and service-level; Legal under function 12) is an application to the model, not metamodel: it moves to [C1](../C1-the-venture-and-the-13-functions/README.md) and C2.12 in their fold. E2 and E3 were settled as splits (section 13, reopened, no objection), so the table's "earlier decision" column is history.
+- Section 12 section 8 open questions are closed: Q1 by the E2 and E3 splits, Q2 by section 13 ([B4](../B4-output-types-and-derivation/README.md)).
+- The header's verification method was "proof sketch; no Lean"; Placement.lean exists, so it now says T8 is proved in Lean and T1 to T7 are not.

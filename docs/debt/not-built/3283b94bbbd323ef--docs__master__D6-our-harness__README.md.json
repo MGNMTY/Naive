@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/D6-our-harness/README.md",
+  "anchor": "3283b94bbbd323ef",
+  "owner": "F-master",
+  "text": "2. The loop asks the model; the model calls tools, each a router route (`documents/[id]` render, and a runway route, which is not built). Route states: open. Agent writes land as held drafts."
+}

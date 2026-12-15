@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/C2-9-finance-apqc-9-0/README.md",
+  "anchor": "bd8971767425725a",
+  "owner": "F-master",
+  "text": "6. Failure: the founder records the SAFE but never accepts the cap table draft. The cap table stays on the old version; the 33 workflows that read it read the old one, and the held draft is listed as a held draft for a person (the command that lists held drafts is not built). Nothing propagates until a person accepts."
+}
