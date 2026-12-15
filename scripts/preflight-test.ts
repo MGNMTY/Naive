@@ -44,6 +44,8 @@ test("a trailing ** in a five-step line covers files at any depth below it", () 
   assert.ok(!lean.test("packages/naive/leaner/x.lean"));
   assert.ok(globRegExp("a/**/b.json").test("a/b.json") && globRegExp("a/**/b.json").test("a/x/y/b.json"));
   assert.ok(!globRegExp("a/*.json").test("a/x/b.json"));
+  // A caller may put its own control character in the pattern (engine/signals.ts marks a capture with \u0001).
+  assert.ok(globRegExp("a/\u0001.json").test("a/\u0001.json") && !globRegExp("a/\u0001.json").test("a/xyz.json"));
   const nested = { ...main, fiveStep: new Map([["e1", { ...entry, lines: [{ paths: "packages/naive/src/engine/**", verdict: "keep" as const, why: "engine" }] }]]) };
   assert.equal(readiness(["packages/naive/src/engine/kinds/deep/build.ts"], [b5], nested).state, "ready");
 });

@@ -74,7 +74,8 @@ export function venturePaths(record: { paths?: string[] } | null | undefined): s
 // A data-model glob as a RegExp over a whole path: `*` matches within one folder, `**/` matches any folders, and a
 // `**` not followed by `/` (as in `lean/**`) matches the rest of the path at any depth.
 export function globRegExp(pattern: string): RegExp {
-  return new RegExp("^" + pattern.replace(/[.+^${}()|[\]\\]/g, "\\$&").replace(/\*\*\//g, "\0").replace(/\*\*/g, "\x01").replace(/\*/g, "[^/]*").replace(/\0/g, "(?:[^/]+/)*").replace(/\x01/g, ".*") + "$");
+  const wild = (m: string): string => (m === "**/" ? "(?:[^/]+/)*" : m === "**" ? ".*" : "[^/]*");
+  return new RegExp("^" + pattern.replace(/[.+^${}()|[\]\\]/g, "\\$&").replace(/\*\*\/|\*\*|\*/g, wild) + "$");
 }
 
 /** What a host does with a file when it commits a venture's working copy (hosted working copy design, section 2).
