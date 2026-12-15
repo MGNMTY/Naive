@@ -1,0 +1,35 @@
+# A2 Terms
+
+| Field | Value |
+|---|---|
+| Viewpoint (ISO/IEC/IEEE 42010) | Context |
+| Layer (MOF) | M1, context (the business and its surroundings) |
+| Platform (MDA, relative) | Independent of the Naive platform and the Effect platform |
+| Stage (ISO/IEC/IEEE 15288) | architecture definition |
+| Verification method | inspection (Torian, 02:06Z card) |
+| Evidence | none yet |
+| Encoded as schema | no |
+| Implemented | no |
+| Sources | 24 Terms (decided 02:06Z) |
+| Fold pass | folded 2026-12-15, awaiting Torian's verification |
+
+## Terms
+
+| Term | Meaning | Source |
+|---|---|---|
+| organization | the people and their roles; outside the box, inside only as roles and pointers | ISO 9000:2015 3.2.1 |
+| enterprise | the whole undertaking being modelled, possibly several legal entities | ISO 15704 |
+| company | a legal entity; outside, pointed to | law |
+| firm | not used as a name; cited for why functions exist | Coase 1937 |
+| business | the word users see | decided earlier |
+| venture | level 0, the versioned model of one enterprise | decided 02:06Z |
+| element | any of levels 1 to 6 ([B1](B1-levels-0-to-6.md)) | decided 2026-12-14 |
+| box | a box on an IDEF0 diagram; the A-0 box is the venture, so "the box" is one business's venture ([A1](A1-the-box-and-its-zones.md)) | decided 2026-12-14; the one named exception is the descriptor "a venture in a box" (05:12Z card) |
+| platform | what something is realized on, always named: the Naive platform (interprets every business's box), the Effect platform (Effect, Node, SQL), a harness platform. Never bare | OMG MDA Guide rev 2.0; decided 03:46Z (option B) |
+| harness | an adapter at the box's boundary that carries a person's signed acts in and runs agent work; outside the box and the Naive platform | decided 2026-12-14 10:21Z |
+| mechanism | whatever performs the work (IDEF0); outside the box | IEEE 1320.1; decided 2026-12-14 |
+
+## Folded out of this view
+- Added the terms decided before 02:06Z that the master design uses everywhere: element, box (with its one exception), harness, mechanism.
+- Added "platform" with the relative definition (option B, 03:46Z).
+- (to verify) "the box" is read as the IDEF0 A-0 box, so A1's use of "the box" for one business's data stays within the "box only on IDEF0 diagrams" rule. Without that reading, A1 would break the rule.

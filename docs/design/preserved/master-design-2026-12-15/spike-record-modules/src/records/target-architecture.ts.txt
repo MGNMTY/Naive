@@ -1,0 +1,29 @@
+// The target architecture record type as a module (spike).
+import { Schema } from "effect"
+import { dateTime, dependentRequired, nonEmpty, pat, slug, when } from "./lib.ts"
+
+const Slot = Schema.Union([
+  Schema.Struct({ anatomy: slug, cell: Schema.optionalKey(nonEmpty) }),
+  Schema.Struct({ product_anatomy: pat("^[a-z0-9][a-z0-9_]*$") }),
+  Schema.Struct({ record: pat("^foundation/(telos|goals/[a-z0-9][a-z0-9-]*|requirements/[a-z0-9][a-z0-9-]*|bets/[a-z0-9][a-z0-9-]*)$") }),
+])
+const Origin = Schema.Union([
+  Schema.Struct({ kind: Schema.Literal("original") }),
+  Schema.Struct({ kind: Schema.Literal("adopted"), block: pat("^[a-z0-9][a-z0-9-]*/[a-z0-9][a-z0-9-]*$") }),
+])
+const Part = Schema.Struct({
+  id: slug, slot: Slot, value: Schema.optionalKey(nonEmpty), origin: Origin,
+  accepted_by: Schema.optionalKey(nonEmpty), accepted_at: Schema.optionalKey(dateTime), why: Schema.optionalKey(nonEmpty),
+}).check(dependentRequired({ accepted_by: ["accepted_at"], accepted_at: ["accepted_by"] }))
+
+export const TargetArchitecture = Schema.Struct({
+  level: Schema.Literals(["business", "product"]),
+  product: Schema.optionalKey(slug),
+  parent: Schema.optionalKey(Schema.Literal("foundation/target")),
+  parts: Schema.Array(Part),
+  concept_of_operations: Schema.optionalKey(Part),
+}).check(
+  when({ has: ["level"], eq: { level: "product" } }, { require: ["product", "parent"] }, "a product target names its product and parent"),
+  when({ has: ["level"], eq: { level: "business" } }, { forbid: ["product", "parent"] }, "the business target names no product"),
+).annotate({ title: "Target architecture" })
+export type TargetArchitecture = typeof TargetArchitecture.Type

@@ -1,0 +1,13 @@
+import { readFileSync, readdirSync, existsSync } from "node:fs";
+import { join } from "node:path";
+import { routes } from "/tmp/naive-main/packages/naive/src/records/routes/routes.ts";
+const F="/tmp/naive-main/packages/naive/src/functions"; const load=(p:string)=>JSON.parse(readFileSync(p,"utf8"));
+const rm=(p:string,r:string)=>{const a=p.split("/"),b=r.split("/");return a.length===b.length&&a.every((s,i)=>s==="*"||/^\[[^\]]+\]$/.test(s)||s===b[i]);};
+const table=routes().flatMap((r:any)=>(r.kind==="record"&&r.record?[{route:r.route,record:r.record}]:[]));
+const types=(p:string)=>{const ex=table.filter(r=>r.route===p);const h=ex.length?ex:table.filter(r=>rm(p,r.route)||rm(r.route,p));return [...new Set(h.map(r=>r.record))];};
+const homes=["venture","mission","vision","values","icp","validation-problem","value-proposition","market-analysis","competitor","business-model","swot","goal","strategic-initiative","telos"];
+const w=new Map<string,string[]>();
+for(const fn of load(join(F,"departments.json")).departments.map((d:any)=>d.id)){const d=join(F,fn,"workflows");if(!existsSync(d))continue;
+ for(const x of readdirSync(d).filter(x=>x.endsWith(".json"))){const wf=load(join(d,x));for(const s of wf.steps??[])for(const r of s.writes??[])for(const t of types(r))if(homes.includes(t))(w.get(t)??w.set(t,[]).get(t)!).push(`${fn}/${wf.id}#${s.id}`);}}
+for(const h of homes)console.log(h.padEnd(22),(w.get(h)??[]).length, (w.get(h)??[]).slice(0,3).join(" "));
+console.log("routes for mission/vision:",table.filter(r=>["mission","vision","telos","swot","business-model","strategic-initiative"].includes(r.record)).map(r=>r.route+"="+r.record).join(" "));

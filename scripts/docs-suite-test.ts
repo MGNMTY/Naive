@@ -94,6 +94,11 @@ t("an EE id outside the plan must exist", claims.includes("EE-404"));
 t("a command outside the plan must exist", claims.includes("gone"));
 t("a real path is not an error", !claims.includes("packages/naive/src/engine/loop.ts"));
 
+const kept = designReport([{ file: "docs/design/preserved/SNAPSHOT/OLD.md", text: "Missing `packages/naive/src/engine/gone.ts`.\n" }], exists, decisions, commands);
+t("a preserved copy is not held to the code", kept.errors.length === 0 && kept.warnings.length === 0);
+const near = designReport([{ file: "docs/design/preserved-not/OLD.md", text: "Missing `packages/naive/src/engine/gone.ts`.\n" }], exists, decisions, commands);
+t("only a folder named preserved is skipped", near.errors.length === 1);
+
 const bare = designReport([{ file: "docs/design/BARE.md", text: "# Note\n\nNo files.\n" }], exists, decisions, commands);
 t("a design with no files and no plan warns", bare.warnings.length === 1 && bare.errors.length === 0);
 

@@ -1,0 +1,31 @@
+// Spike: values generated from each module (Effect's own Arbitrary). Every value the module accepts must pass today's
+// schema too; then each value's top-level keys are dropped and swapped to reach the conditional rules.
+import { Effect, Schema } from "effect"
+import * as Arbitrary from "effect/Arbitrary"
+import { Validator, registryOf } from "/tmp/naive-main/packages/naive/src/records/validate.ts"
+import { exportOptions } from "./records/lib.ts"
+import { Bet } from "./records/bet.ts"
+import { IdeaProfile } from "./records/idea-profile.ts"
+import { ReceptionFile } from "./records/reception.ts"
+import { Experiment } from "./records/experiment.ts"
+import { TargetArchitecture } from "./records/target-architecture.ts"
+const reg = registryOf("/tmp/naive-main/packages/naive/src/records"); const v = new Validator(reg)
+const mods: Record<string, Schema.Top> = { "bet.schema.json": Bet, "idea-profile.schema.json": IdeaProfile, "reception.schema.json": ReceptionFile, "experiment.schema.json": Experiment, "target-architecture.schema.json": TargetArchitecture }
+for (const [name, mod] of Object.entries(mods)) {
+  const decode = Schema.decodeUnknownResult(mod as never, exportOptions as never) as (x: unknown) => { _tag: string }
+  const today = (x: unknown) => v.validate(JSON.parse(JSON.stringify(x)), reg.get(name)!, name).length === 0
+  const got = await Effect.runPromise(Effect.result(Arbitrary.sampleEffect(Arbitrary.schema(mod), { count: 400, seed: 7, size: 4 })))
+  if (got._tag === "Failure") { console.log(name, "generation failed:", JSON.stringify(got.failure).slice(0, 300)); continue }
+  const vals = got.success.map((x) => JSON.parse(JSON.stringify(x)))
+  let sound = 0, cases = 0, agree = 0; const bad: unknown[] = []
+  const keys = [...new Set(vals.flatMap((x) => Object.keys(x)))]
+  for (const x of vals) {
+    if (today(x)) sound++; else if (bad.length < 3) bad.push(x)
+    // drop each key; graft each key from another generated value
+    const variants = [...Object.keys(x).map((k) => { const y = { ...x }; delete y[k]; return y }),
+      ...keys.map((k) => { const donor = vals.find((d) => k in d); return { ...x, [k]: donor[k] } })]
+    for (const y of variants) { cases++; if (today(y) === (decode(y)._tag === "Success")) agree++; else if (bad.length < 6) bad.push({ variant: y }) }
+  }
+  console.log(`${name}: ${vals.length} generated, today accepts ${sound}; ${cases} variants, verdicts agree ${agree}`)
+  if (bad.length) console.log(JSON.stringify(bad).slice(0, 1500))
+}

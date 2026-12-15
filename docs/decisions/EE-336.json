@@ -1,0 +1,11 @@
+{
+  "id": "EE-336",
+  "date": "2026-12-15",
+  "decision": "Naive's version of APQC's framework is TypeScript: every element of levels 0 to 6 is an Element in Effect Schema (packages/naive/src/functions/metamodel/element.ts). APQC's name and definition stay verbatim as notes; every slot the text does not prove is a typed hole with a reason. Each output has one record type, one output type (stored, computed, compiled or decision) and one place (inside or outside the box); a step declares one output type, every level above it declares a set that its parent grants and that equals the union of its children's. An element declares needs, never a connector. The metamodel lands first; the 2,017 element modules are generated next, and each function pass then fills holes by pull request.",
+  "why": "Torian, 2026-12-15, on a decision card (\"Now: metamodel, then generate all\"), after step 0 part 5 found that APQC's text clearly states a control for 49 of 2,017 elements, a mechanism for 53 and a trigger for 9: the definitions must be made explicit, and drafts in prose drift and hide what is built, while holes in code are a count a check enforces. Output type sets and place: Torian 2026-12-15 in words.",
+  "status": "in-force",
+  "related": ["EE-335"],
+  "affects": [
+    { "kind": "path", "target": "packages/naive/src/functions/metamodel/element.ts", "root": "repo", "expect": "exists" }
+  ]
+}

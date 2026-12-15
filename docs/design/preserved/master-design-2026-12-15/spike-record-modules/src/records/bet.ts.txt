@@ -1,0 +1,72 @@
+// The bet record type as a module (spike of the module-canonical flip). Descriptions omitted in the spike.
+import { Schema } from "effect"
+import { ConversationRef, date, dateTime, nonEmpty, slugId, unit, when } from "./lib.ts"
+
+const Claim = Schema.Struct({
+  population: Schema.optionalKey(nonEmpty),
+  measure: Schema.optionalKey(nonEmpty),
+  comparator: Schema.optionalKey(Schema.Literals([">=", ">", "<=", "<", "==", "!="])),
+  threshold: Schema.optionalKey(Schema.Struct({
+    value: Schema.Union([Schema.Finite, Schema.String]),
+    unit: Schema.optionalKey(Schema.String),
+    set_by: Schema.optionalKey(nonEmpty),
+  })),
+  compared_with: Schema.optionalKey(Schema.String),
+  resolves_by: Schema.optionalKey(date),
+  source: Schema.optionalKey(nonEmpty),
+  denominator: Schema.optionalKey(Schema.String),
+})
+
+const Rule = Schema.Struct({ back: nonEmpty, do_not_back: nonEmpty, observable_test: nonEmpty })
+
+const common = {
+  id: slugId,
+  venture: Schema.optionalKey(Schema.String),
+  statement: nonEmpty,
+  status: Schema.optionalKey(Schema.Literals(["proposed", "registered", "supported", "weakened", "refuted", "superseded", "withdrawn"])),
+  status_by: Schema.optionalKey(Schema.String),
+  status_at: Schema.optionalKey(dateTime),
+  falsified_by: Schema.optionalKey(nonEmpty),
+  premises: Schema.optionalKey(Schema.Array(slugId)),
+  rivals: Schema.optionalKey(Schema.Array(Schema.Struct({ statement: nonEmpty, bet: Schema.optionalKey(slugId), separates: Schema.optionalKey(Schema.String) }))),
+  evidence: Schema.optionalKey(Schema.Array(Schema.Struct({ ref: nonEmpty, supports: Schema.Boolean, note: Schema.optionalKey(Schema.String), found: Schema.optionalKey(date) }))),
+  confidence: Schema.optionalKey(Schema.Array(Schema.Struct({
+    p: unit, set_by: nonEmpty, at: dateTime,
+    data_seen: Schema.Literals(["before-data-exists", "before-any-observation", "before-access", "before-analysis", "after-analysis"]),
+    why: Schema.optionalKey(Schema.String),
+  }))),
+  resolution: Schema.optionalKey(Schema.Struct({
+    outcome: Schema.Literals(["happened", "did-not-happen", "mixed", "unresolvable"]),
+    observed: Schema.optionalKey(Schema.Union([Schema.Finite, Schema.String])),
+    evidence: Schema.optionalKey(Schema.Array(Schema.String)),
+    at: dateTime, by: nonEmpty, why: Schema.optionalKey(Schema.String),
+  })),
+  intends_to_cause: Schema.optionalKey(Schema.Boolean),
+  used_by: Schema.optionalKey(Schema.Array(nonEmpty)),
+  owner: Schema.optionalKey(Schema.String),
+  registered_at: Schema.optionalKey(dateTime),
+  registered_by: Schema.optionalKey(nonEmpty),
+  supersedes: Schema.optionalKey(slugId),
+  supersede_reason: Schema.optionalKey(nonEmpty),
+  superseded_by: Schema.optionalKey(slugId),
+  framework: Schema.optionalKey(Schema.String),
+  decision: Schema.optionalKey(Schema.String),
+  updated: Schema.optionalKey(Schema.String),
+  note: Schema.optionalKey(Schema.String),
+  conversation: Schema.optionalKey(Schema.Array(ConversationRef)),
+}
+
+// The kind rule is a type: a selection rule carries `rule` and never `claim`; every other kind the reverse.
+const SelectionRule = Schema.Struct({ ...common, kind: Schema.Literal("selection-rule"), rule: Rule })
+const ClaimBet = Schema.Struct({ ...common, kind: Schema.Literals(["empirical", "forecast", "causal", "premise"]), claim: Schema.optionalKey(Claim) })
+
+const lifecycle = [
+  when({ has: ["status"], in: { status: ["registered", "supported", "weakened", "refuted", "superseded"] } }, { require: ["registered_at", "registered_by"] }, "a registered bet names who registered it and when"),
+  when({ has: ["status"], in: { status: ["supported", "weakened", "refuted"] } }, { require: ["resolution"] }, "a verdict says what was observed"),
+  when({ has: ["status"], eq: { status: "superseded" } }, { require: ["superseded_by"] }, "a superseded bet names its successor"),
+  when({ has: ["superseded_by"] }, { require: ["status"], eq: { status: "superseded" } }, "a successor means superseded"),
+  when({ has: ["supersedes"] }, { require: ["supersede_reason"] }, "a replacement says why"),
+] as const
+
+export const Bet = Schema.Union([SelectionRule, ClaimBet]).check(...lifecycle).annotate({ title: "Bet" })
+export type Bet = typeof Bet.Type
