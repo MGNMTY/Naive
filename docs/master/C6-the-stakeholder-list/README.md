@@ -69,20 +69,20 @@ End state: the map is approved and places acme as an investor prospect. Failure 
 
 The 12 questions of the [gap table](../README.md#gap-table).
 
-| # | Answer |
-|---|---|
-| 1 | the list is derived on read (section 1), so it follows a changed definition |
-| 2 | section 1: derived on read |
-| 3 | not applicable: the list is derived and never started |
-| 4 | section 2: the gaps the climb found |
-| 5 | not applicable: no person step; each relationship has its own timer ([C3](../C3-relationships-stakeholder-profiles-and-the-engagem/README.md) section 5) |
-| 6 | not applicable: derived, so a repeat gives the same list |
-| 7 | section 1: the `RelationshipStaleCoverage` failure path |
-| 8 | open, not built (owner F-master): the cost of computing the list on each read |
-| 9 | not applicable: the list does not leave the box; the configuration map is approved by a person |
-| 10 | not applicable: derived |
-| 11 | not applicable: derived |
-| 12 | section 1: writers in functions 3, 7 and 12; a person approves the configuration map |
+| # | State | Answer |
+|---|---|---|
+| 1 | answered | the list is derived on read ([section 1](#1-how-each-function-contributes-and-where-the-list-lives)), so it follows a changed definition |
+| 2 | answered | [section 1](#1-how-each-function-contributes-and-where-the-list-lives): derived on read |
+| 3 | not applicable | the list is derived and never started |
+| 4 | answered | [section 2](#2-gaps-the-climb-found): the gaps the climb found |
+| 5 | not applicable | no person step; each relationship has its own timer ([C3](../C3-relationships-stakeholder-profiles-and-the-engagem/README.md) section 5) |
+| 6 | not applicable | derived, so a repeat gives the same list |
+| 7 | answered | [section 1](#1-how-each-function-contributes-and-where-the-list-lives): the `RelationshipStaleCoverage` failure path |
+| 8 | open | not built (owner F-master): the cost of computing the list on each read |
+| 9 | not applicable | the list does not leave the box; the configuration map is approved by a person |
+| 10 | not applicable | derived |
+| 11 | not applicable | derived |
+| 12 | answered | [section 1](#1-how-each-function-contributes-and-where-the-list-lives): writers in functions 3, 7 and 12; a person approves the configuration map |
 
 ## Folded out of this view
 - Headings renumbered 1 and 2. The elimination the diagram refers to (section 21, 3) is an assessment, now in outside-the-design/assessments.md; the diagram keeps the step without the old section number.
