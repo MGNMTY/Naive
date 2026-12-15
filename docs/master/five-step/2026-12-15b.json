@@ -57,6 +57,21 @@
       "paths": ".github/workflows/preflight.yml",
       "verdict": "add",
       "why": "D11's job on pull_request and merge_group. Kept apart from test.yml so it is one required check with one name."
+    },
+    {
+      "paths": "packages/naive/src/functions/metamodel/element-nodes*.ts",
+      "verdict": "add",
+      "why": "B3: every element declaration and each slot as nodes on the machine, each slot's state read back from its tag through the element-slot kind's table. Nothing on main maps an Element to graph nodes: a search of functions/metamodel/, engine/ and checks/ for element-slot and elementNodes found none. It sits in functions/metamodel because the kinds (layer engine) may not import the Element schema (layer functions)."
+    },
+    {
+      "paths": "packages/naive/src/checks/check-pcf-elements.ts",
+      "verdict": "keep",
+      "why": "The element check B1 built; B3 adds one line printing the element and element-slot nodes per state."
+    },
+    {
+      "paths": "packages/naive/lean/**/*",
+      "verdict": "keep",
+      "why": "The same files as packages/naive/lean/**, which matches one folder deep only (globRegExp reads a trailing ** as one segment), so the generated Lean under lean/Naive/Generated/ was not covered."
     }
   ]
 }
