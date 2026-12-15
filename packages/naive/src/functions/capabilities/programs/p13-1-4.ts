@@ -27,4 +27,7 @@ export const program = process(e13_1_4, {
       },
     }),
   },
+  triggers: [{ kind: "schedule", every: "weekly" }, { kind: "request" }],
+  requires: { meetings: ["capabilities/13.1.1"] },
+  writes: ["capabilities/processes/[id]", "decisions/*", "operations/handoff/[id]"],
 });

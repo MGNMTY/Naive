@@ -79,9 +79,10 @@ try {
   writeFileSync(join(dir, "operations", "activity-assignments.json"), JSON.stringify(apqcRecord));
   const m = agentBrief("marketing-and-sales-agent", dir);
   if (m instanceof Error) throw m;
-  const review = m.workflows?.find((w) => w.id === "weekly-pipeline-review")?.content as { steps: { id: string, activity?: string, assignment?: { approval?: string, rule: string } }[] } | undefined;
-  const step = review?.steps.find((s) => s.activity === "3.5.1.6");
-  expect("a shipped workflow step that names an assigned APQC activity carries the assignment", step?.assignment?.approval === "person" && step.assignment.rule === ruleFor({ approval: "person" }) && review?.steps.filter((s) => s.assignment).length === 1, review?.steps);
+  // The brief names programs by key and title (B15 section 9), so an assigned APQC activity is named once, in
+  // assignments, beside the program of its process.
+  const assigned = m.assignments?.find((a) => a.id === "3.5.1.6");
+  expect("an assigned APQC activity carries its rule, and the brief lists the program of its process", assigned?.rule === ruleFor({ approval: "person" }) && m.programs?.some((p) => p.key === "marketing-and-sales/3.5.1") === true, { assigned, programs: m.programs?.map((p) => p.key) });
   expect("the brief lists the assigned APQC activities", m.assignments?.some((a) => a.id === "3.5.1.6" && a.from === "pcf") === true, m.assignments?.map((a) => a.id));
   const prompt = agentPrompt(b, "do the work", dir);
   expect("the prompt lists each assigned activity with its rule", prompt.includes("## Activity assignments") && prompt.includes(`- ${first.id} (assigned): ${first.statement} ${ruleFor({ performer: "person" })}`) && (!b.assignments?.some((a) => a.source === "default") || prompt.includes("(default): ")), prompt.slice(0, 400));

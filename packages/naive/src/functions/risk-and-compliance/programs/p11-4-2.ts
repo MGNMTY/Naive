@@ -9,4 +9,7 @@ import { process } from "../../../engine/program/program.ts";
 export const program = process(e11_4_2, {
   activities: {},
   unplaced: [codeStep(CODE_STEPS, "risk-and-compliance/11-4-2-perform-continuous-business-operations-planning", "plan-the-notices", "test")],
+  triggers: [{ kind: "request" }],
+  requires: { meetings: ["risk-and-compliance/11.1.1"] },
+  writes: ["decisions/*", "legal/obligations/[id]", "operations/handoff/[id]"],
 });

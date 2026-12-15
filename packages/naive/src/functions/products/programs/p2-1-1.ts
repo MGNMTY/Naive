@@ -10,7 +10,9 @@ export const program = process(e2_1_1, {
       title: "Evaluate performance of existing products/services against market opportunities",
       entry: unwritten,
       exit: unchecked,
-      tasks: {},
+      tasks: {
+        "2.1.1.1.N1": task.hole("Learn the venture's products", "intake carried from products/intake; tasks not written yet"),
+      },
     }),
     "2.1.1.2": activity({
       title: "Confirm alignment of product/service concepts with business strategy",
@@ -43,4 +45,7 @@ export const program = process(e2_1_1, {
       tasks: {},
     }),
   },
+  triggers: [{ kind: "schedule", every: "once" }, { kind: "request" }],
+  requires: { meetings: ["strategy/1.1.1"], records: ["foundation/goals", "foundation/icp", "foundation/problem"] },
+  writes: ["decisions/*", "operations/handoff/[id]", "product/[id]", "product/bugs/[id]"],
 });

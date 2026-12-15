@@ -7850,6 +7850,10 @@
       "reason": "EE-340: every program as the element graph reads it, written by scripts/generate-programs.ts and read by packages/naive/src/engine/element-graph.ts; generated data, not a record"
     },
     {
+      "path": "packages/naive/src/functions/programs-facts.json",
+      "reason": "EE-340: every program's key, triggers, prerequisites, activities and writes, and the old workflow keys under the program each became, written by scripts/generate-programs.ts and read by due, the loop, prerequisites, skipped, phase proof and the function agents' briefs (B15 section 9); generated data, not a record"
+    },
+    {
       "path": "packages/naive/src/engine/fixtures/effects-workflows.json",
       "reason": "EE-340: the hand-written workflows as the element graph read them before the programs, read by packages/naive/src/engine/element-effects-test.ts; a fixture, not a record"
     },

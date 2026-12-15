@@ -31,4 +31,7 @@ export const program = process(e7_1_3, {
       tasks: {},
     }),
   },
+  triggers: [{ kind: "schedule", every: "quarterly" }, { kind: "request" }],
+  requires: { meetings: ["human-capital/7.1.1"] },
+  writes: ["decisions/*", "people"],
 });

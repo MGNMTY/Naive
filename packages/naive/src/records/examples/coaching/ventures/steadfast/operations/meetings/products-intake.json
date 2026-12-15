@@ -6,7 +6,7 @@
     "A product card for coaching",
     "The evidence or the gap for each of the four risks"
   ],
-  "workflow": "products/intake",
+  "workflow": "products/2.1.1",
   "called_by": "p-maya",
   "facilitator": "products-agent",
   "attendees": [

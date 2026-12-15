@@ -38,10 +38,10 @@ try {
   expect("tools/list has mentura_agent_brief and mentura_route_task", tools.includes("mentura_agent_brief") && tools.includes("mentura_route_task"), tools);
 
   const fa = await tool("mentura_agent_brief", { role: "finance-agent" });
-  const b = JSON.parse(fa.text) as { kind: string, env: Record<string, string>, instructions: { path: string, text: string }, workflows: { id: string, path: string, content: { steps?: unknown[] } }[], decisions: { path: string, content: unknown }, rights: { source: string, from: string, rights: { class: string, level: string, approver: string | null }[] }, how: string, spec: { module: string, writes: string[] } };
+  const b = JSON.parse(fa.text) as { kind: string, env: Record<string, string>, instructions: { path: string, text: string }, programs: { key: string, title: string }[], decisions: { path: string, content: unknown }, rights: { source: string, from: string, rights: { class: string, level: string, approver: string | null }[] }, how: string, spec: { module: string, writes: string[], intake: string | null } };
   expect("finance-agent: a function agent brief", !fa.isError && b.kind === "function-agent", fa.text.slice(0, 300));
   expect("finance-agent: the full text of its role's SKILL.md", b.instructions?.path === "packages/naive/src/roles/finance-agent/SKILL.md" && b.instructions.text.length > 100, b.instructions?.path);
-  expect("finance-agent: its workflows with their steps, intake among them", b.workflows.some((w) => w.id === "intake" && Array.isArray(w.content.steps)), b.workflows.map((w) => w.id));
+  expect("finance-agent: its programs by key and title, the one that runs once (the old intake) among them", b.spec.intake === "finance/9.1.1" && b.programs.some((p) => p.key === "finance/9.1.1" && p.title.length > 0) && b.programs.every((p) => p.key.startsWith("finance/")), b.programs);
   expect("finance-agent: its decision matrix contents", b.decisions?.path === "packages/naive/src/functions/finance/decisions.json" && !!b.decisions.content, b.decisions?.path);
   // The decision rights in force (EE-309): with no business, the framework's default from its matrix.
   expect("finance-agent: the decision rights in force, and where they come from",

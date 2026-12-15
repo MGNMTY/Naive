@@ -10,7 +10,9 @@ export const program = process(e10_1_1, {
       title: "Confirm alignment of property requirements with business strategy",
       entry: unwritten,
       exit: unchecked,
-      tasks: {},
+      tasks: {
+        "10.1.1.1.N1": task.hole("Learn the venture's equipment and space", "intake carried from assets/intake; tasks not written yet"),
+      },
     }),
     "10.1.1.2": activity({
       title: "Appraise the external environment",
@@ -25,4 +27,6 @@ export const program = process(e10_1_1, {
       tasks: {},
     }),
   },
+  triggers: [{ kind: "schedule", every: "once" }, { kind: "request" }],
+  writes: ["assets/leases/[id]", "assets/register/[id]", "decisions/*"],
 });

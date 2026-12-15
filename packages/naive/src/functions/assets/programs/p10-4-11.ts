@@ -55,4 +55,7 @@ export const program = process(e10_4_11, {
       tasks: {},
     }),
   },
+  triggers: [{ kind: "request" }],
+  requires: { meetings: ["assets/10.1.1"] },
+  writes: ["decisions/*"],
 });

@@ -36,6 +36,7 @@ export const steps: Step[] = [
   ["programs are generated: every level 3 process has its module, and the 13 indexes and functions/programs.ts are as the generator writes them", "node", ["scripts/generate-programs.ts", "--check"]],
   ["program metamodel: the step grammar per task kind, guards and exit checks, the activity's derived state, holes and owned-field merges", "node", ["packages/naive/src/engine/program/program-test.ts"]],
   ["program runner: no activity opens before its inputs, an unmet activity goes back with the reason, a refused draft is asked for again, used-up tries wait on a person who ends the run, every write through the door", "node", ["packages/naive/src/engine/program/run-test.ts"]],
+  ["run-program records a finished run under its program key: done with the activities met, failed when ended, waiting on records or with no activity written, nothing while a person is waited on; two real runs on a copy of the coaching example read back by due (B15 section 9)", "node", ["scripts/run-program-test.ts"]],
   ["element modules: every group and process module exists and the indexes match the generator (scripts/generate-pcf-elements.ts --check)", "node", ["scripts/generate-pcf-elements.ts", "--check"]],
   ["RecordValidator and record views: every example record decodes, a broken one fails with the validator lines, an unknown schema cannot run, another registry", "node", ["packages/naive/src/records/record-validator-test.ts"]],
   ["checker tests (with cases that must fail)", "node", ["packages/naive/src/checks/test.ts"]],

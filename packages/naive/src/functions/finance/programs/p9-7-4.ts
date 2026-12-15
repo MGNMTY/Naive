@@ -58,4 +58,9 @@ export const program = process(e9_7_4, {
       tasks: {},
     }),
   },
+  triggers: [{ kind: "schedule", every: "weekly" }, { kind: "request" }],
+  requires: { meetings: ["finance/9.1.1"] },
+  // external-relationships/weekly-raise-review moved here (MAPPING_37), but its raises are external-relationships'
+  // records, outside finance's write reach, so they stay with that function's programs and are not carried.
+  writes: ["decisions/*", "money/[id]", "purpose/money/summary"],
 });

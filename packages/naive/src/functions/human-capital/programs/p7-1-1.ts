@@ -12,7 +12,9 @@ export const program = process(e7_1_1, {
       title: "Identify strategic HR needs",
       entry: unwritten,
       exit: unchecked,
-      tasks: {},
+      tasks: {
+        "7.1.1.1.N1": task.hole("Learn who works on the venture", "intake carried from human-capital/intake; tasks not written yet"),
+      },
     }),
     "7.1.1.2": activity({
       title: "Define HR and business function roles and accountability",
@@ -70,4 +72,6 @@ export const program = process(e7_1_1, {
       tasks: {},
     }),
   },
+  triggers: [{ kind: "schedule", every: "once" }, { kind: "request" }],
+  writes: ["decisions/*", "people", "people/founders/[id]"],
 });

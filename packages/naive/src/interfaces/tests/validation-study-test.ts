@@ -47,6 +47,25 @@ const init = cli("init", join(ws, "ventures/vs"), "--id", "vs", "--layers", "pur
 expect("a venture to test in", init.status === 0, init.stderr);
 const dir = join(ws, "ventures/vs");
 const cfg = (c: unknown) => writeFileSync(join(dir, "naive.config.json"), json(c));
+// The validation routes are written by strategy 1.1.2, the program the old run-experiment became (B15 section 9). It
+// waits on a meeting that walked strategy 1.1.1 and on a live pre-registration (EE-217, EE-220). Those locks are tested
+// in prerequisites-test.ts, so a person settles both in each venture here first.
+const settleStrategyLocks = async (venture: string, at: string): Promise<void> => {
+  mkdirSync(join(at, "operations/meetings"), { recursive: true });
+  writeFileSync(join(at, "operations/meetings/strategy-intake.json"), json({ id: "strategy-intake", title: "Strategy intake", goal: "Settle the strategy foundation.", outcome_expected: ["a record"], workflow: "strategy/1.1.1", called_by: "founder", attendees: [{ id: "founder", kind: "person" }], status: "closed", agenda: [{ id: "work", title: "Work", status: "done" }], outcome: { reached: "yes", summary: "Settled." } }));
+  const planned = await call({ venture, route: "foundation/pre-registration/ask-founders", action: "write", actor: "person", workspace: ws, input: {
+    id: "ask-founders", status: "draft",
+    thesis: { statement: "Founders lose a week deciding what to build", falsified_if: "Fewer than half of the founders asked say so" },
+    assumptions: [{ id: "founders-answer", statement: "A founder answers the question", criticality: "high", uncertainty: "high" }],
+    method: { who: "solo founders", how_many: 10, recruitment: "every founder in the sample frame, no selection", asked_or_observed: "how long deciding what to build takes" },
+    measures: [{ id: "share", statement: "the share that say it takes a week", threshold: { operator: ">=", value: 50, unit: "%", set_by: "founder" }, judged_by: "2027-06-30" }],
+    exclusions: [{ statement: "a founder who is a tester already", why: "they have used it" }],
+    on_pass: { action: "persevere", what: "build the ranking" },
+    on_fail: { action: "pivot", what: "ask a different founder" },
+  } });
+  if (!planned.ok) throw new Error(JSON.stringify(planned));
+};
+await settleStrategyLocks("vs", dir);
 
 // Records.
 {
@@ -241,6 +260,7 @@ const cfg = (c: unknown) => writeFileSync(join(dir, "naive.config.json"), json(c
     const rd = join(ws, "ventures", name);
     const r = (...a: string[]) => cli(...a);
     expect("release venture created", r("init", rd, "--id", name, "--layers", "purpose").status === 0);
+    await settleStrategyLocks(name, rd);
     const fb = { id: "f-9", at, tester: "t1", capability: "venture", checkpoint: "venture-created", answers: { ease: 4, confusing: "SECRET-FEEDBACK" } };
     const iv = { id: "i-01", person: "p-01", icp: "solo-founder", consent: { given: true, at, method: "verbal-recorded" }, transcript: { source: "raw/sources/i-01" }, bottlenecks: ["SECRET-INTERVIEW"], current_solutions: [{ for: "x", what_it_does: "a", what_it_doesnt: "b" }], chosen_problem: "x", prediction: { with_naive: "a", status_quo: "b" }, follow_up: { date: "2026-11-13", outcome_vs_prediction: "matched", evidence: ["e-1"] } };
     expect("a person writes feedback", (await call({ venture: name, route: "validation/feedback/f-9", action: "write", input: fb, actor: "person", workspace: ws })).ok);

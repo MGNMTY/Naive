@@ -6,4 +6,7 @@ import { process } from "../../../engine/program/program.ts";
 
 export const program = process(e12_5_2, {
   activities: {},
+  triggers: [{ kind: "request" }],
+  requires: { meetings: ["external-relationships/12.1.1"] },
+  writes: ["decisions/*", "operations/handoff/[id]"],
 });

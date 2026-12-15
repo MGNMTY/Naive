@@ -37,4 +37,7 @@ export const program = process(e6_5_4, {
       tasks: {},
     }),
   },
+  triggers: [{ kind: "request" }],
+  requires: { meetings: ["customer-service/6.1.1"] },
+  writes: ["decisions/*", "support/cases/[id]"],
 });

@@ -2,7 +2,7 @@
 // with the text of the files it points at, so a harness with no plugin can staff the agent. Naive's MCP server answers
 // mentura_agent_brief with it. Every path in a brief is relative to the Naive root, never a machine path.
 //
-//   agentBrief("finance-agent", null)   // { kind: "function-agent", role, spec, instructions: { path, text }, workflows, decisions, rights, tools, env }
+//   agentBrief("finance-agent", null)   // { kind: "function-agent", role, spec, instructions: { path, text }, programs, decisions, rights, tools, env }
 //   agentBrief("finance-agent", dir)    // the same, with the venture's activity assignments for finance (EE-173)
 //   agentBrief("finance-lead", dir)     // { kind: "lead", role, spec, skill: { path, text }, env, staffed, fix? }
 //   agentBrief("finance-worker-dunning", dir)  // { kind: "worker", role, spec (its deployment record and the reach it
@@ -21,7 +21,7 @@ import { SCOPE_NAME, scopeOf } from "../../core/scope.ts";
 import { ventureFile } from "../../core/venture-paths.ts";
 import { roleOf } from "../../platform/access.ts";
 import type { AssignedActivity } from "./assignments.ts";
-import { assignedSteps, assignmentsFor } from "./assignments.ts";
+import { assignmentsFor } from "./assignments.ts";
 import type { Phase, TeamPlanRole } from "./function-spec.ts";
 import { functionAgent, functionIds, naivePath, teamPlanEntry } from "./function-spec.ts";
 import { leadAgent, leadIds, leadTeamPlanEntry } from "./lead-spec.ts";
@@ -86,7 +86,9 @@ export interface AgentBrief {
   readonly spec: Record<string, unknown>,
   /** function agent: its role's SKILL.md (role.json skill). */
   readonly instructions?: BriefFile | null,
-  /** function agent: each workflows/<id>.json. With a venture, a step whose activity it has assigned, or whose kind gives a default, carries `assignment`. */
+  /** function agent: the function's programs, one per level 3 process, by key (`<function>/<process>`) and title (B15 section 9). */
+  readonly programs?: readonly { readonly key: string, readonly title: string }[],
+  /** Set only by the observed runner (workflow-run.ts) for the one old workflow file it runs, until row D2 deletes them. A brief never carries it. */
   readonly workflows?: readonly BriefJson[],
   /** function agent, with a venture: the function's activities the venture has assigned and the ones a person performs by default for their kind (EE-179), each with the rule to follow. */
   readonly assignments?: readonly AssignedActivity[],
@@ -217,15 +219,13 @@ export function agentBrief(role: string, dir: string | null): AgentBrief | Error
     const s = functionAgent(fn);
     const assigned = dir ? assignmentsFor(dir, fn) : null;
     const tools = briefTools(s.role, dir, toolRead);
-    const workflows = s.workflows.map((w) => json(join(s.module, "workflows", `${w}.json`), w)).filter((w): w is BriefJson => !!w)
-      .map((w) => (assigned ? { ...w, content: assignedSteps(w.content, assigned.record, assigned.activities) } : w));
     return {
       kind: "function-agent", role: s.role, scope,
       spec: { ...s, module: rel(s.module), instructions: s.instructions ? rel(s.instructions) : null, decisions: s.decisions ? rel(s.decisions) : null },
-      instructions: text(s.instructions), workflows, decisions: json(s.decisions, "decisions"), rights: read.rights, tools,
+      instructions: text(s.instructions), programs: s.programs, decisions: json(s.decisions, "decisions"), rights: read.rights, tools,
       ...(assigned ? { assignments: assigned.activities } : {}),
       env: { MENTURA_ACTOR_ID: s.role }, team_plan_entry: teamPlanEntry(s, phase), ...staffing(s.role),
-      how: `Act as ${s.role}: follow instructions, read foundation/telos and foundation/goals first and name which goal the run serves, run a workflow's steps in order (a step with consider is optional: run it only when its when condition holds or a person asks, and otherwise say you considered it and why you did not run it), reach the workflow's goal and stop only when its done_criteria pass, raise a question in decisions/* when your decision rights say escalate and bring a recommendation to the approver when they say recommend-approve (rights, which are this business's permission configuration for you when it keeps one and the framework's default otherwise), and write only the routes in spec.writes. Ask the person what only they can know; when no one answers, record the gap as an assumption on the record and never write a guess as a fact. Cite the record behind every claim. Skill paths under /function/ are relative to spec.module.${assigned?.activities.length ? " Some of your activities have a rule, from the venture's own assignments or by default from the activity's kind: follow the rule of each entry in assignments, and of a step's assignment." : ""}${toolText(s.role, tools)}`,
+      how: `Act as ${s.role}: follow instructions, read foundation/telos and foundation/goals first and name which goal the run serves, run the program you are handed (programs, by key and title; node scripts/run-program.ts <business> <process> runs one, activity by activity, and records it), and stop only when each activity's exit check passes, raise a question in decisions/* when your decision rights say escalate and bring a recommendation to the approver when they say recommend-approve (rights, which are this business's permission configuration for you when it keeps one and the framework's default otherwise), and write only the routes in spec.writes. Ask the person what only they can know; when no one answers, record the gap as an assumption on the record and never write a guess as a fact. Cite the record behind every claim. Skill paths under /function/ are relative to spec.module.${assigned?.activities.length ? " Some of your activities have a rule, from the venture's own assignments or by default from the activity's kind: follow the rule of each entry in assignments." : ""}${toolText(s.role, tools)}`,
     };
   }
   // A digital worker (EE-235): its spec is its deployment record, its instructions its role's, and its reach what the

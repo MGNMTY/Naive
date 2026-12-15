@@ -66,7 +66,7 @@ import type { Delegation } from "../records/types/records.d.ts";
 import { recordsIn, venturePaths } from "../records/index.ts";
 import { PHASES, resolve, routes } from "../records/routes/routes.ts";
 import { startOf, type Prior } from "../engine/need-now.ts";
-import { makerStart, requireProblems, startOffProblems } from "../engine/prerequisites.ts";
+import { allFlows, makerStart, requireProblems, startOffProblems } from "../engine/prerequisites.ts";
 import type { Flow } from "../engine/prerequisites.ts";
 import { validateValue } from "../records/validate.ts";
 import { kindOf, type Kind } from "../engine/activity-kinds.ts";
@@ -350,8 +350,8 @@ export const checkFunctions = Effect.gen(function* () {
   // never one that calls back round to it, and the calling step is a code step that writes nothing of its own
   // (packages/naive/src/engine/workflow-calls.ts, read by the runner's callChild).
   for (const p of callProblems(everyFlow)) fail(p.workflow.split("/")[0], `packages/naive/src/functions/${p.workflow.split("/")[0]}/workflows/${p.workflow.split("/")[1]}.json`, p.error);
-  // The maker start's loosening (EE-274) names only entries its own functions' workflows ship.
-  for (const p of startOffProblems(makerStart(), everyFlow)) fail(p.workflow.split("/")[0], "packages/naive/src/engine/scaffold/defaults.json", p.error);
+  // The maker start's loosening (EE-274) names only entries its own functions' programs ship (B15 section 9).
+  for (const p of startOffProblems(makerStart(), allFlows())) fail(p.workflow.split("/")[0], "packages/naive/src/engine/scaffold/defaults.json", p.error);
 
   return { departments, findings };
 });

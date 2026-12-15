@@ -47,6 +47,22 @@ const dir = join(ws, "ventures/gt");
 // lock itself is tested in product-lock-test.ts).
 const exists = approve(dir, "product-exists", { by: "Founder", answer: "Yes: one or more products exist" });
 expect("a person decides product-exists before the gate tests", exists.ok, exists);
+// validation/solution, the route most of these tests write, is written by strategy 1.1.2 (B15 section 9), which waits
+// on a meeting that walked strategy 1.1.1 and on a live pre-registration (EE-217, EE-220). Those locks are tested in
+// prerequisites-test.ts, so a person settles both here first.
+mkdirSync(join(dir, "operations/meetings"), { recursive: true });
+writeFileSync(join(dir, "operations/meetings/strategy-intake.json"), JSON.stringify({ id: "strategy-intake", title: "Strategy intake", goal: "Settle the strategy foundation.", outcome_expected: ["a record"], workflow: "strategy/1.1.1", called_by: "Founder", attendees: [{ id: "Founder", kind: "person" }], status: "closed", agenda: [{ id: "work", title: "Work", status: "done" }], outcome: { reached: "yes", summary: "Settled." } }));
+const planned = await call({ venture: "gt", route: "foundation/pre-registration/ask-the-desk", action: "write", actor: "person", workspace: ws, input: {
+  id: "ask-the-desk", status: "draft",
+  thesis: { statement: "Front desks want the calls answered", falsified_if: "Fewer than half of the desks asked say so" },
+  assumptions: [{ id: "desks-answer", statement: "A desk answers the question", criticality: "high", uncertainty: "high" }],
+  method: { who: "front desks of small clinics", how_many: 20, recruitment: "every clinic in the sample frame, no selection", asked_or_observed: "whether they would pay to have the calls answered" },
+  measures: [{ id: "share", statement: "the share that say they would pay", threshold: { operator: ">=", value: 50, unit: "%", set_by: "Founder" }, judged_by: "2027-06-30" }],
+  exclusions: [{ statement: "a clinic that is a customer already", why: "it has answered already" }],
+  on_pass: { action: "persevere", what: "build the answering service" },
+  on_fail: { action: "pivot", what: "ask a different desk" },
+} });
+expect("a person writes a pre-registration before the gate tests", planned.ok, planned);
 const cfgFile = join(dir, "naive.config.json");
 const setConfig = (c: unknown): void => writeFileSync(cfgFile, json(c));
 const write = (route: string, input: unknown, extra: Record<string, unknown> = {}) => call({ venture: "gt", route, action: "write", input, workspace: ws, ...extra });

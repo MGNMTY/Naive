@@ -37,7 +37,7 @@
                 "description": "Entries that do not block this workflow here: the ref as the workflow names it, or `<kind> <ref>` to name one kind of it."
               },
               "records": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 }, "description": "Record routes this venture adds." },
-              "meetings": { "type": "array", "minItems": 1, "items": { "type": "string", "pattern": "^[a-z][a-z-]*/[a-z0-9-]+$" }, "description": "Workflows a meeting must have walked and closed, that this venture adds." },
+              "meetings": { "type": "array", "minItems": 1, "items": { "type": "string", "pattern": "^[a-z][a-z-]*/[a-z0-9.-]+$" }, "description": "Programs (`<function>/<process>`, B15 section 9) a meeting must have walked and closed, that this venture adds. An old workflow key is read as the program it became." },
               "decisions": { "type": "array", "minItems": 1, "items": { "type": "string", "pattern": "^[a-z0-9][a-z0-9.-]*$" }, "description": "Decisions a person must have decided, that this venture adds." }
             }
           }

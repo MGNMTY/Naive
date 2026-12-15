@@ -92,8 +92,8 @@
     "workflows": {
       "type": "array",
       "minItems": 1,
-      "description": "The function workflows active in the phase, as <function>/<workflow> (packages/naive/src/functions/<function>/workflows/<workflow>.json).",
-      "items": { "type": "string", "pattern": "^[a-z][a-z-]*/[a-z0-9-]+$" },
+      "description": "The programs active in the phase, as <function>/<process> (B15 section 9), the keys in packages/naive/src/functions/programs-facts.json, such as strategy/1.1.1.",
+      "items": { "type": "string", "pattern": "^[a-z][a-z-]*/[a-z0-9.-]+$" },
       "uniqueItems": true
     },
     "weights": {

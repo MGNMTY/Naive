@@ -32,7 +32,8 @@
 import { Effect, Option, Stream } from "effect";
 import type { NaiveError } from "../core/effect/errors.ts";
 import { entriesEffect, type Entry } from "../core/provenance.ts";
-import { readRuns, workflowsOf, type WorkflowRun } from "./due.ts";
+import { readRuns, type WorkflowRun } from "./due.ts";
+import { workflowsOf } from "./workflow-files.ts";
 import { runEnded, runTrace, type RunState } from "./kinds/workflow-run.ts";
 import { proofFacts, runSeen, verifyRun, type RunCheck } from "./run-proof.ts";
 

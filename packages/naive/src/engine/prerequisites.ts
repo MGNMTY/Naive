@@ -1,30 +1,32 @@
 #!/usr/bin/env node
-// Prerequisites (EE-217): what must exist before a function workflow may run, and the lock that holds when it does
-// not. A workflow says what it needs in `requires` (function-workflow.schema.json), and a step may say more of its
-// own. Three kinds, and nothing else:
+// Prerequisites (EE-217): what must exist before a program may run, and the lock that holds when it does not. A
+// program says what it needs in `requires` (engine/program/program.ts, B15 section 9), read from
+// packages/naive/src/functions/programs-facts.json by its key, `<function>/<process>`. Three kinds, and nothing else:
 //
 //   records    a route whose record is live in the venture. A draft the gate holds is not live: a person accepts it.
-//   meetings   a function workflow a meeting walked, closed with its goal reached. The meeting record is EE-200.
+//   meetings   a program a meeting walked, closed with its goal reached. The meeting record is EE-200. A meeting
+//              written before the programs names an old workflow key, and is read under the program it became.
 //   decisions  a decision a person has decided.
 //
-// It fails closed. An entry this cannot resolve, for any reason, counts as missing, so a workflow whose ground is
-// unknown does not run. The chain Naive ships is data, in the workflow files: the strategy foundation before products,
-// products before what is sold, and so on down. A venture loosens or tightens an entry under `prerequisites` in
+// It fails closed. An entry this cannot resolve, for any reason, counts as missing, so a program whose ground is
+// unknown does not run. The chain Naive ships is data, in the program modules: the strategy foundation before
+// products, products before what is sold, and so on down, each function's programs waiting on a meeting that walked
+// its first process, which carries the old intake. A venture loosens or tightens an entry under `prerequisites` in
 // naive.config.json, which the schema holds to `set_by` a person, so only a person ever opens a lock.
 //
 // One framework default loosens the chain, and only for the maker start (EE-270, EE-274): a venture created with no
-// type, which lists strategy and products. There its product work, the products intake and the competitor review,
+// type, which lists strategy and products. There its product work, products 2.1.1 (which carries the products intake),
 // does not wait on the strategy intake. The entries it turns off are data in scaffold/defaults.json
-// (`prerequisites_off`), named as a venture's `off` names them; check-functions.ts holds each to an entry the workflow
-// ships and to a workflow of a maker-start function, so sales and every later function keep the whole chain, and a
-// typed venture reads none of it.
+// (`prerequisites_off`), named as a venture's `off` names them, by program key, and check-functions.ts holds them to
+// the programs' own entries; sales and every later function keep the whole chain, and a typed venture reads none of it.
 //
-// Who the lock holds: `naive due` and `naive loop` mark a blocked workflow blocked and never start it, `naive agent
-// run --workflow` refuses it, and the router refuses a write to a route only blocked workflows write, for an agent
-// and for a person alike (packages/naive/src/router/gate-hooks.ts). A person may pass an explicit override, which the
-// provenance line keeps; an agent never may.
+// Who the lock holds: `naive due` and `naive loop` mark a blocked program blocked and never start it, `naive agent
+// run --workflow` refuses it, and the router refuses a write to a route only blocked programs write, for an agent and
+// for a person alike (packages/naive/src/router/gate-hooks.ts). The routes a program writes are its tasks' and those it
+// carries from the workflow it replaced (`writes`). A person may pass an explicit override, which the provenance line
+// keeps; an agent never may. A program has no step-level ground: an activity a caller names stands on its program's.
 //
-//   node packages/naive/src/engine/prerequisites.ts <venture dir> [--json]     every workflow, in hierarchical order
+//   node packages/naive/src/engine/prerequisites.ts <venture dir> [--json]     every program, in hierarchical order
 //   naive blocked [--json]
 //
 // judge, overrideProblem and requireProblems are pure. Reading the venture is an Effect through VentureFs (EE-125).
@@ -40,9 +42,9 @@ import { runMain, runSync } from "../core/effect/run.ts";
 import { ventureFile } from "../core/venture-paths.ts";
 import { PHASES, resolve } from "../records/routes/routes.ts";
 import { loadPhase } from "../phases/phases.ts";
-import { catalog } from "./departments.ts";
 import { decisionFile } from "./decisions.ts";
-import { functionAgent } from "./agents/function-spec.ts";
+import { programFacts } from "./agents/function-spec.ts";
+import { programKeyOf } from "./program/facts.ts";
 import { readConfig } from "./naive-config.ts";
 import { functionsOf } from "./research-programs.ts";
 
@@ -117,7 +119,7 @@ export function judge(reqs: readonly Requirement[], facts: Facts, off: ReadonlyS
     }
     if (kind === "meeting") {
       if (unresolved) block(unresolved, "unresolved");
-      else if (!facts.workflows.has(ref)) block(`${ref} is no function workflow, so no meeting can walk it`, "unresolved");
+      else if (!facts.workflows.has(ref)) block(`${ref} is no program, so no meeting can walk it`, "unresolved");
       else {
         const held = facts.meetings.filter((m) => m.workflow === ref);
         const closed = held.filter((m) => m.status === "closed");
@@ -146,37 +148,43 @@ export function overrideProblem({ actor, acting = false, override }: { actor: st
 }
 
 // ---------------------------------------------------------------------------------------------------------------
-// The shipped chain, read from the function modules. The repository is the same for every venture, so it is memoized.
+// The shipped chain, read from the programs. The repository is the same for every venture, so it is memoized.
 
-/** One workflow of a function module, of what this reads. */
-export type Flow = { id: string; function: string; title?: string; requires?: RequireList; steps?: readonly { id?: string; requires?: RequireList; writes?: readonly string[] }[] };
+/**
+ * One program, or one workflow file as check-functions.ts reads it, of what this reads: its ground, the routes it
+ * writes (`writes`, a program's), and a workflow file's steps with their own ground and writes.
+ */
+export type Flow = { id: string; function: string; title?: string; requires?: RequireList; writes?: readonly string[]; activities?: readonly string[]; steps?: readonly { id?: string; requires?: RequireList; writes?: readonly string[] }[] };
 let flows: Map<string, Flow> | undefined;
 
-/** Every workflow of every function module, by `<function>/<workflow>`. The modules are the repository's, read once per process. */
+/** Every program, by `<function>/<process>`, from programs-facts.json. Read once per process. */
 export function allFlows(): Map<string, Flow> {
-  if (flows) return flows;
-  flows = new Map();
-  for (const d of catalog()) {
-    let spec;
-    try { spec = functionAgent(d.id); } catch { continue; }
-    for (const w of spec.workflows) {
-      try { flows.set(`${d.id}/${w}`, JSON.parse(readFileSync(join(spec.module, "workflows", `${w}.json`), "utf8")) as Flow); } catch { /* check-functions reports a workflow that cannot be read */ }
-    }
-  }
+  flows ??= new Map(programFacts().programs.map((p) => [p.key, { id: p.process, function: p.function, title: p.title, requires: p.requires, writes: p.writes, activities: p.activities.map((a) => a.id) }]));
   return flows;
 }
+
+/** Every route a program or a workflow file writes. Pure. */
+const flowWrites = (w: Flow): readonly string[] => [...(w.writes ?? []), ...(w.steps ?? []).flatMap((s) => s.writes ?? [])];
+
+/** A `<kind> <ref>` or a bare ref, with an old workflow key read as the program it became. Pure. */
+const asProgram = (entry: string): string => {
+  const at = entry.indexOf(" ");
+  return at < 0 ? programKeyOf(programFacts(), entry) : `${entry.slice(0, at)} ${programKeyOf(programFacts(), entry.slice(at + 1))}`;
+};
+/** A `requires` with each meeting read as the program it became. Pure. */
+const meetingsAsPrograms = <R extends RequireList>(r: R | undefined): R | undefined => r?.meetings ? { ...r, meetings: r.meetings.map(asProgram) } : r;
 
 /** A collection route and its item route are one place: `foundation/goals/[id]` is a write to `foundation/goals`. */
 export const routeKey = (route: string): string => route.replace(/\/(\[[^\]]+\]|\*)$/, "");
 
 /**
- * The workflows whose steps write a route, by `<function>/<workflow>`. The route may be concrete (product/kettle) or
- * a table route (product/[id]); both are matched at the collection, so one place has one set of writers. Pure.
+ * The programs that write a route, by `<function>/<process>`. The route may be concrete (product/kettle) or a table
+ * route (product/[id]); both are matched at the collection, so one place has one set of writers. Pure.
  */
 export function writersOf(route: string, table?: string): string[] {
   const keys = new Set([routeKey(route), ...(table ? [routeKey(table)] : [])]);
   const out: string[] = [];
-  for (const [id, w] of allFlows()) if ((w.steps ?? []).some((s) => (s.writes ?? []).some((x) => keys.has(routeKey(x))))) out.push(id);
+  for (const [id, w] of allFlows()) if (flowWrites(w).some((x) => keys.has(routeKey(x)))) out.push(id);
   return out;
 }
 
@@ -227,9 +235,9 @@ export const isMakerStart = (dir: string): Effect.Effect<boolean> => Effect.orEl
 }), () => false);
 
 /**
- * What is wrong with the maker start's `prerequisites_off`. Pure, over the modules: a workflow that is not one of a
- * function the maker start lists (so no later function is ever loosened), a workflow no module has, and an entry that
- * is not one of the workflow's own shipped entries, which would look like it opened a lock and open nothing.
+ * What is wrong with the maker start's `prerequisites_off`. Pure, over the programs: a program that is not one of a
+ * function the maker start lists (so no later function is ever loosened), a program no module has, and an entry that
+ * is not one of the program's own shipped entries, which would look like it opened a lock and open nothing.
  */
 export function startOffProblems(start: MakerStart, workflows: ReadonlyMap<string, Flow>): { workflow: string; error: string }[] {
   const out: { workflow: string; error: string }[] = [];
@@ -244,19 +252,23 @@ export function startOffProblems(start: MakerStart, workflows: ReadonlyMap<strin
 }
 
 /**
- * What one workflow, or one of its steps, requires: the shipped chain plus what the venture added. A step inherits the
- * workflow's. `off` holds what the venture's person turned off and, in the maker start, what the framework turns off.
+ * What one program requires: the shipped chain plus what the venture added. `workflow` may be an old workflow key,
+ * read as the program it became. A step a caller names stands on its program's ground: under a program key it must be
+ * one of the program's activities, and under an old key it is a step of the old workflow, which the programs do not
+ * name, so it is taken as it is. `off` holds what the
+ * venture's person turned off and, in the maker start, what the framework turns off, each read under program keys.
  */
 export const requirementsOf = Effect.fn("requirementsOf")(function* (dir: string, workflow: string, step?: string): Effect.fn.Return<{ reqs: Requirement[]; off: Set<string> }, NaiveError> {
-  const w = allFlows().get(workflow);
+  const key = asProgram(workflow);
+  const w = allFlows().get(key);
+  if (step !== undefined && key === workflow && !(w?.activities ?? []).includes(step)) return yield* new CannotRun({ message: `${workflow} has no activity ${step}` });
   const cfg = yield* prerequisiteConfig(dir);
-  const own = cfg?.workflows?.[workflow];
-  const s = step === undefined ? undefined : (w?.steps ?? []).find((x) => x.id === step);
-  if (step !== undefined && !s) return yield* new CannotRun({ message: `${workflow} has no step ${step}` });
-  const start = (yield* isMakerStart(dir)) ? makerStart().off[workflow] ?? [] : [];
+  // The venture's own entries, under the program key or an old workflow key that became it.
+  const own = Object.entries(cfg?.workflows ?? {}).filter(([id]) => asProgram(id) === key).map(([, e]) => e);
+  const start = (yield* isMakerStart(dir)) ? Object.entries(makerStart().off).filter(([id]) => asProgram(id) === key).flatMap(([, e]) => e) : [];
   return {
-    reqs: dedupe([...requirementsIn(w?.requires), ...requirementsIn(s?.requires), ...requirementsIn(own)]),
-    off: new Set([...(own?.off ?? []), ...start]),
+    reqs: dedupe([...requirementsIn(w?.requires), ...own.flatMap((e) => requirementsIn(meetingsAsPrograms(e)))]),
+    off: new Set([...own.flatMap((e) => e.off ?? []), ...start].map(asProgram)),
   };
 });
 
@@ -311,7 +323,9 @@ export const gatherFacts = Effect.fn("gatherFacts")(function* (dir: string, reqs
       for (const f of (yield* Effect.orElseSucceed(fs.list(at), () => [])).filter((x) => x.endsWith(".json"))) {
         const m = yield* Effect.orElseSucceed(readJson(join(at, f)), () => UNREADABLE);
         if (m === UNREADABLE) { unresolved.set("meeting", `${folder}/${f} cannot be read, so what has been met cannot be told`); break; }
-        meetings.push(m as MeetingFact);
+        // A meeting written before the programs names an old workflow key: it walked the program it became.
+        const fact = m as MeetingFact;
+        meetings.push(typeof fact.workflow === "string" ? { ...fact, workflow: asProgram(fact.workflow) } : fact);
       }
     }
   }
@@ -329,7 +343,7 @@ export const gatherFacts = Effect.fn("gatherFacts")(function* (dir: string, reqs
   return { live, known, workflows: new Set(allFlows().keys()), meetings, decisions, unresolved };
 });
 
-/** Whether a workflow, or one of its steps, may run in this venture. Fails closed on anything it cannot resolve. */
+/** Whether a program may run in this venture. Fails closed on anything it cannot resolve. */
 export const prerequisitesOfEffect = Effect.fnUntraced(function* (dir: string, workflow: string, step?: string): Effect.fn.Return<Prerequisites, NaiveError, "naive/VentureFs"> {
   const { reqs, off } = yield* requirementsOf(dir, workflow, step);
   if (!reqs.length) return MET;
@@ -342,7 +356,7 @@ export const prerequisitesOfEffect = Effect.fnUntraced(function* (dir: string, w
  */
 export const prerequisitesOf = (dir: string, workflow: string, step?: string): Prerequisites => runSync(prerequisitesOfEffect(dir, workflow, step));
 
-/** Every workflow of the functions the venture lists, with its verdict. The facts are gathered once for all of them. */
+/** Every program of the functions the venture lists, with its verdict. The facts are gathered once for all of them. */
 export const blockedForEffect = Effect.fn("blockedForEffect")(function* (dir: string): Effect.fn.Return<Map<string, Prerequisites>, NaiveError, "naive/VentureFs"> {
   const mine = [...allFlows().keys()].filter((id) => functionsOf(dir).includes(id.split("/")[0]));
   const each = new Map<string, { reqs: Requirement[]; off: Set<string> }>();
@@ -354,7 +368,7 @@ export const blockedForEffect = Effect.fn("blockedForEffect")(function* (dir: st
   }));
 });
 
-/** Every workflow of the functions the venture lists, with its verdict. */
+/** Every program of the functions the venture lists, with its verdict. */
 export const blockedFor = (dir: string): Map<string, Prerequisites> => runSync(blockedForEffect(dir));
 
 /** The lock on one write: the blocked workflows that are the only writers of this route, and what they are missing. */
@@ -405,7 +419,7 @@ export type BlockedRow = {
 export const blockedList = Effect.fn("blockedList")(function* (dir: string): Effect.fn.Return<BlockedRow[], NaiveError, "naive/VentureFs"> {
   const verdicts = yield* blockedForEffect(dir);
   const phase = new Map<string, string>();
-  for (const p of PHASES) for (const w of (yield* loadPhase(p.id)).workflows) if (!phase.has(w)) phase.set(w, p.id);
+  for (const p of PHASES) for (const w of (yield* loadPhase(p.id)).workflows) if (!phase.has(asProgram(w))) phase.set(asProgram(w), p.id);
   const order: string[] = PHASES.map((p) => p.id);
   const fns = functionsOf(dir);
   const rows = [...verdicts].map(([workflow, v]): BlockedRow => ({
@@ -423,11 +437,12 @@ export const blockedList = Effect.fn("blockedList")(function* (dir: string): Eff
  * The tier above the strategy foundation (EE-220): a pre-registration comes before the mission, the vision and the
  * rest of the strategy documents. The rule below is on whenever the route exists: check-functions fails any workflow
  * that writes a foundation record without requiring a pre-registration, on the workflow or on the writing step, so
- * the entry cannot be forgotten when a new workflow is added.
+ * the entry cannot be forgotten when a new workflow is added. A program has no steps, so one that writes the
+ * pre-registration itself is taken to register inside its own run, before its foundation records.
  */
 export const PRE_REGISTRATION = "foundation/pre-registration";
 /** Whether a workflow writes a foundation record, which is what must come after a pre-registration. */
-const writesFoundation = (w: Flow): boolean => (w.steps ?? []).some((s) => (s.writes ?? []).some((x) => x === "foundation" || x.startsWith("foundation/")));
+const writesFoundation = (w: Flow): boolean => flowWrites(w).some((x) => x === "foundation" || x.startsWith("foundation/"));
 
 /**
  * What is wrong with the `requires` of a set of workflows. Pure, over the modules alone: every record entry is a
@@ -441,7 +456,7 @@ const writesFoundation = (w: Flow): boolean => (w.steps ?? []).some((s) => (s.wr
 export function requireProblems(workflows: ReadonlyMap<string, Flow>, { recordRoute, hasWorkflow }: { recordRoute: (ref: string) => boolean; hasWorkflow: (id: string) => boolean }): { workflow: string; error: string }[] {
   const out: { workflow: string; error: string }[] = [];
   const edges = new Map<string, Set<string>>();
-  const writers = (ref: string): string[] => [...workflows].filter(([, w]) => (w.steps ?? []).some((s) => (s.writes ?? []).some((x) => routeKey(x) === routeKey(ref)))).map(([id]) => id);
+  const writers = (ref: string): string[] => [...workflows].filter(([, w]) => flowWrites(w).some((x) => routeKey(x) === routeKey(ref))).map(([id]) => id);
   for (const [id, w] of workflows) {
     const where: [string, RequireList | undefined][] = [["requires", w.requires], ...(w.steps ?? []).map((s): [string, RequireList | undefined] => [`step ${s.id}`, s.requires])];
     const to = new Set<string>();
@@ -460,8 +475,11 @@ export function requireProblems(workflows: ReadonlyMap<string, Flow>, { recordRo
       }
       for (const ref of list(req?.decisions)) out.push({ workflow: id, error: `${at} names decision ${ref}; a shipped workflow cannot know a venture's decision ids, so only naive.config.json prerequisites names one` });
     }
-    // The pre-registration tier, once its route exists (EE-220).
-    if (recordRoute(PRE_REGISTRATION) && writesFoundation(w) && !where.some(([, req]) => list(req?.records).includes(PRE_REGISTRATION)))
+    // The pre-registration tier, once its route exists (EE-220). A program has no step-level ground (B15 section 9),
+    // so one that writes the pre-registration itself registers inside its own run, before its foundation records, as
+    // the strategy intake did step by step; requiring it of the whole run would lock the root for good.
+    const registers = flowWrites(w).some((x) => routeKey(x) === PRE_REGISTRATION) && !(w.steps ?? []).length;
+    if (recordRoute(PRE_REGISTRATION) && writesFoundation(w) && !registers && !where.some(([, req]) => list(req?.records).includes(PRE_REGISTRATION)))
       out.push({ workflow: id, error: `it writes a foundation record, so it must require the record ${PRE_REGISTRATION}: a pre-registration comes before the mission, the vision and the rest of the strategy documents (EE-220)` });
     edges.set(id, to);
   }
@@ -487,11 +505,11 @@ export function prerequisiteProblems(cfg: PrerequisiteConfig | undefined, mine: 
   if (!cfg) return [];
   const out: string[] = [];
   for (const [id, own] of Object.entries(cfg.workflows ?? {})) {
-    if (!mine.includes(id)) { out.push(`prerequisites: workflows names ${id}, which is not a workflow of a function this venture lists`); continue; }
+    if (!mine.includes(id)) { out.push(`prerequisites: workflows names ${id}, which is not a program of a function this venture lists`); continue; }
     for (const ref of list(own.records)) if (resolve(ref).r?.kind !== "record") out.push(`prerequisites: ${id} records ${ref}, which is no record route`);
-    for (const ref of list(own.meetings)) if (!allFlows().has(ref)) out.push(`prerequisites: ${id} meetings ${ref}, which is no function workflow`);
-    const has = new Set(requirementsIn(allFlows().get(id)?.requires).concat(requirementsIn(own)).flatMap((r) => [r.ref, `${r.kind} ${r.ref}`]));
-    for (const ref of list(own.off)) if (!has.has(ref)) out.push(`prerequisites: ${id} turns off ${ref}, which is not one of its entries (${[...has].filter((x) => !x.includes(" ")).join(", ") || "it has none"})`);
+    for (const ref of list(own.meetings)) if (!allFlows().has(asProgram(ref))) out.push(`prerequisites: ${id} meetings ${ref}, which is no program`);
+    const has = new Set(requirementsIn(allFlows().get(asProgram(id))?.requires).concat(requirementsIn(meetingsAsPrograms(own))).flatMap((r) => [r.ref, `${r.kind} ${r.ref}`]));
+    for (const ref of list(own.off)) if (!has.has(asProgram(ref))) out.push(`prerequisites: ${id} turns off ${ref}, which is not one of its entries (${[...has].filter((x) => !x.includes(" ")).join(", ") || "it has none"})`);
   }
   return out;
 }

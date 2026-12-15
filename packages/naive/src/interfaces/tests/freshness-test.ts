@@ -5,7 +5,7 @@
 // stale, and tags preferred over paths. Never writes into the repository.
 
 import { spawnSync } from "node:child_process";
-import { existsSync, mkdtempSync, readFileSync, utimesSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, utimesSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { readDataModel } from "../../records/index.ts";
@@ -35,6 +35,22 @@ const item = (f: Fresh, path: string) => must(find(f, path));
 const write = (venture: string, route: string, input: unknown, provenance: Record<string, unknown> = {}) => call({ venture, route, action: "write", input, actor: "person", via: "cli", provenance });
 const days = (n: number) => new Date(Date.now() + n * 86400e3).toISOString();
 
+// validation/solution is written by strategy 1.1.2, the program the old run-experiment became (B15 section 9). It waits
+// on a meeting that walked strategy 1.1.1 and on a live pre-registration (EE-217, EE-220). prerequisites-test.ts tests
+// that lock, so a person's meeting and plan settle it here first.
+const settleStrategyLocks = (d: string): void => {
+  mkdirSync(join(d, "operations/meetings"), { recursive: true });
+  writeFileSync(join(d, "operations/meetings/strategy-intake.json"), JSON.stringify({ id: "strategy-intake", title: "Strategy intake", goal: "Settle the strategy foundation.", outcome_expected: ["a record"], workflow: "strategy/1.1.1", called_by: "founder", attendees: [{ id: "founder", kind: "person" }], status: "closed", agenda: [{ id: "work", title: "Work", status: "done" }], outcome: { reached: "yes", summary: "Settled." } }, null, 2) + "\n");
+  mkdirSync(join(d, "foundation/pre-registration"), { recursive: true });
+  writeFileSync(join(d, "foundation/pre-registration/first-plan.json"), JSON.stringify({ id: "first-plan", status: "draft",
+    thesis: { statement: "Clinics lose bookings to missed calls", falsified_if: "Fewer than half of the clinics asked say so" },
+    assumptions: [{ id: "clinics-answer", statement: "A clinic answers the question", criticality: "high", uncertainty: "high" }],
+    method: { who: "small clinics", how_many: 10, recruitment: "every clinic in the sample frame, no selection", asked_or_observed: "how many bookings a missed call loses" },
+    measures: [{ id: "share", statement: "the share that say they lose bookings", threshold: { operator: ">=", value: 50, unit: "%", set_by: "founder" }, judged_by: "2027-06-30" }],
+    exclusions: [{ statement: "a clinic that is a customer already", why: "it has answered already" }],
+    on_pass: { action: "persevere", what: "build the booking line" }, on_fail: { action: "pivot", what: "ask a different clinic" } }, null, 2) + "\n");
+};
+
 const solution = { venture: "v", statement: "Online booking that fills the calendar while the physio treats", alternatives: ["a receptionist"], evidence: [] };
 const card = { id: "booking", name: "Clinic booking", description: "Online booking for solo physiotherapy clinics" };
 
@@ -51,6 +67,7 @@ expect("packages/naive/src/engine/freshness.json matches its schema", schemaChec
 
 // A venture with a solution, a product card derived from it, and a customer.
 const dir = init("clinic");
+settleStrategyLocks(dir);
 expect("write: the solution", (await write("clinic", "validation/solution", { ...solution, venture: "clinic" })).ok);
 expect("write: a product card derived from the solution", (await write("clinic", "product/booking", card, { derived_from: ["validation/solution"] })).ok);
 const cust = await write("clinic", "customers/ana", { id: "ana", name: "Ana's clinic" });

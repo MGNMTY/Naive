@@ -102,7 +102,6 @@ export const program = process(e1_1_1, {
   // A test from the competitor review: whether new competitor signals arrived. It guards predicting a competitor's next
   // move, which is a task 1.1.1.2 does not hold yet, so it stays with the process until that task is written.
   unplaced: [codeStep(CODE_STEPS, "strategy/competitor-review", "predict-next-move", "test")],
-  triggers: [{ kind: "request" }],
   inputs: [
     { type: "foundation/problem", required: true },
     { type: "foundation/icp", required: true },
@@ -120,6 +119,7 @@ export const program = process(e1_1_1, {
       tasks: {
         "1.1.1.1.N1": task.worker.generate({ title: "Draft competitor records", reads: ["foundation/problem", "foundation/icp"], writes: "purpose/competitor", schema: "competitor.schema.json", prompt: prompts.identifyCompetitors }),
         "1.1.1.1.N2": task.worker.judge({ title: "Check every claim cites a source", judges: "purpose/competitor", question: prompts.claimsCited, answers: ["cited", "uncited"] }),
+        "1.1.1.1.N3": task.hole("Learn the venture's strategy", "intake carried from strategy/intake; tasks not written yet"),
       },
     }),
     "1.1.1.2": activity({
@@ -203,4 +203,6 @@ export const program = process(e1_1_1, {
       },
     }),
   },
+  triggers: [{ kind: "schedule", every: "once" }, { kind: "schedule", every: "monthly" }, { kind: "request" }],
+  writes: ["decisions/*", "foundation/constraints", "foundation/exit-criteria/[id]", "foundation/goals/[id]", "foundation/icp/[id]", "foundation/pre-registration/[id]", "foundation/problem", "industries/[id]", "operations/handoff/[id]", "purpose/competitor/[id]"],
 });

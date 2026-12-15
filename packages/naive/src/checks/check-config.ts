@@ -34,7 +34,7 @@ import { ambiguityLineProblems } from "../engine/phase-gate.ts";
 import { prerequisiteProblems } from "../engine/prerequisites.ts";
 import { configProblems as artifactLintProblems } from "./artifact-lint.ts";
 import { looseningMessage, withWorkspace } from "../engine/workspace-rules.ts";
-import { workflowsOf } from "../engine/due.ts";
+import { knownKeys } from "../engine/due.ts";
 import { functionsOf } from "../engine/research-programs.ts";
 import { runSync } from "../core/effect/run.ts";
 import { teamPlan } from "../platform/access.ts";
@@ -81,10 +81,10 @@ export function check(dir: string): { errors: string[], warnings: string[], note
     try { errors.push(...ventureOptionProblems(runSync(readRubric()), config.visibility)); } catch (e) { errors.push(e instanceof Error ? e.message : String(e)); }
   }
   if (v.status === 0 && config.prerequisites) {
-    try { errors.push(...prerequisiteProblems(config.prerequisites, runSync(workflowsOf(dir)).map((w) => `${w.function}/${w.id}`))); } catch (e) { errors.push(e instanceof Error ? e.message : String(e)); }
+    try { errors.push(...prerequisiteProblems(config.prerequisites, runSync(knownKeys(dir)))); } catch (e) { errors.push(e instanceof Error ? e.message : String(e)); }
   }
   if (v.status === 0 && config.loops) {
-    try { errors.push(...loopProblems(config.loops, functionsOf(dir), runSync(workflowsOf(dir)).map((w) => `${w.function}/${w.id}`))); } catch (e) { errors.push(e instanceof Error ? e.message : String(e)); }
+    try { errors.push(...loopProblems(config.loops, functionsOf(dir), runSync(knownKeys(dir)))); } catch (e) { errors.push(e instanceof Error ? e.message : String(e)); }
   }
   // Named even when the schema already refused it, so the message says which record types the premise lint rates (EE-264).
   if (raw && typeof raw === "object" && "phase_gates" in raw) errors.push(...ambiguityLineProblems((raw as NaiveConfig).phase_gates?.ambiguity));
