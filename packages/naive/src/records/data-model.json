@@ -7832,10 +7832,6 @@
   ],
   "ignore": [
     {
-      "path": "docs/master/five-step/**/*.json",
-      "reason": "A five-step pass of the master design (D11): data of a design document, read by no venture code and not a business's record. It becomes a record type when the preflight's five-step entry type is built"
-    },
-    {
       "path": "docs/archive/**/*.json",
       "reason": "Archived records kept for their history: EE-229 archived the agent and venture role registers when the role library replaced them. Read by no code, not live records"
     },
