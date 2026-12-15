@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/D2-element-and-record-type-modules-in-effect/README.md",
+  "anchor": "99f352417c4877b6",
+  "owner": "F-master",
+  "text": "| 6 | open | not built: a second `RecordMissing` for the same record is not bound to one request by act id |"
+}

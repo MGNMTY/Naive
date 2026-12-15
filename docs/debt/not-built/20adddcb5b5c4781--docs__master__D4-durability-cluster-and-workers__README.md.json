@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/D4-durability-cluster-and-workers/README.md",
+  "anchor": "20adddcb5b5c4781",
+  "owner": "F-master",
+  "text": "| 3 | open | not built: a `Tick` has no `PrimaryKey`, so a redelivered `Tick` can start a second chain of ticks |"
+}

@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/D1-the-levels-in-effect/README.md",
+  "anchor": "8e706a94685d1867",
+  "owner": "F-master",
+  "text": "| 8 | open | not built: the budget check before an attempt has no binding, and `Activity.retry` has no bounded schedule |"
+}

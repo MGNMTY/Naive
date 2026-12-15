@@ -91,6 +91,32 @@ Failure path (from `NoLock.cfg`): if the owner started before the limit was deci
 
 Built or not: the router, the prerequisites lock, decision cards and the run event stream are built. `element()`, `importRef`, `importRecord`, `RecordMissing`, the request node kind and the requirement cycle check are not built.
 
+## When the owner or the contract changes under an open request
+
+- A request names only the record type, and the door resolves its owner each time the request moves, never once at raise time. When T8 moves the owner, the migration act ([B7 section 5](../B7-ownership-and-master-records/README.md#5-an-owner-change-is-a-migration-act-r4)) resolves every open request for that type again, so a request never waits on an element that may no longer write the record (model [OwnerMigration](../models/owner-migration/OwnerMigration.tla), `RequestToOwner`).
+- A request whose importers no longer declare the input, because a contract change removed it, closes with that reason. A contract change is versioned like every other definition ([B1](../B1-levels-0-to-6/README.md#versions-everything-versioned-is-pinned-r5)), and a run pinned to the old contract keeps its import until it ends.
+
+Built or not: resolving a request's owner again and closing a request whose input was removed are not built.
+
+## Gap table
+
+The 12 questions of the [gap table](../README.md#gap-table) for the request node raised when an import fails, and the prerequisites lock that gates its owner.
+
+| # | State | Answer |
+|---|---|---|
+| 1 | answered | the door resolves the owner again when the owner moves, and a request whose input was removed closes ([When the owner or the contract changes](#when-the-owner-or-the-contract-changes-under-an-open-request), model [OwnerMigration](../models/owner-migration/OwnerMigration.tla)) |
+| 2 | answered | the prerequisites lock checks requirements when the owner starts ([Model check](#model-check), `NoLock.cfg`); the record's later changes reach its readers through `basedOn` ([B15 8.2](../B15-programs/README.md#82-an-output-records-the-input-versions-it-was-computed-from)) |
+| 3 | answered | a failed import raises one request naming the record type, and the static requirement-cycle check stops a chain feeding itself ([Inputs](#inputs-import-a-record-fail-request-decided-1311z-to-1316z), `Cycle.cfg`) |
+| 4 | answered | the whole view: `RecordMissing`, one request, a request for each missing requirement, a need when nothing owns the type ([Inputs](#inputs-import-a-record-fail-request-decided-1311z-to-1316z)) |
+| 5 | open | not built: a request for a person-only record becomes a decision card with no deadline, reminder or escalation |
+| 6 | answered | a second import of the same missing record joins the request ([Model check](#model-check), `OneRequest`, `NoDedupe.cfg`) |
+| 7 | answered | a person-only record comes only from that person, and the owner's write passes the door and gate ([Inputs](#inputs-import-a-record-fail-request-decided-1311z-to-1316z), `PersonOnlyPerson`) |
+| 8 | answered | the static cycle check makes every blocker chain finite, and the owner's run carries a budget ([Inputs](#inputs-import-a-record-fail-request-decided-1311z-to-1316z), [B15 8.4](../B15-programs/README.md#84-the-other-rules) rule 7) |
+| 9 | open | not built: how a request reaches a person or an outside party, and what of it leaves the box |
+| 10 | answered | one request per missing record and one owner per record type, so two owners never race to produce it ([Model check](#model-check), `OneRequest`) |
+| 11 | open | not built: what happens to an open request when every run that imported it has ended, or when the owner's run ends part way |
+| 12 | answered | the door resolves the owner from T5 and T8, a person-only record is the person's, and the handling is code ([Inputs](#inputs-import-a-record-fail-request-decided-1311z-to-1316z)) |
+
 ## Folded out of this view
 - Torian's yes 2026-12-15 13:45Z (pstack review choices 1 and 2): an import outside the level 1 contract is a static error; a request names only the record type and the door resolves the owner, which replaces the climb parent by parent.
 - pstack review 2026-12-15: code names (`mentura_run_events`, `check-functions.ts`, the Effect program) were replaced by plain names.

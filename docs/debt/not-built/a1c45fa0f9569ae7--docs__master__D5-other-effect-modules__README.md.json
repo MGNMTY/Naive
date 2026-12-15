@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/D5-other-effect-modules/README.md",
+  "anchor": "a1c45fa0f9569ae7",
+  "owner": "F-master",
+  "text": "The version rule is in [B1](../B1-levels-0-to-6/README.md#versions-everything-versioned-is-pinned-r5). The Effect pin is a version too: workflow journals, cluster `MessageStorage` rows and `PersistedQueue` items written by one Effect version are replayed and decoded by the next, and every module here is `@stability unstable`. Sketch, not built:"
+}

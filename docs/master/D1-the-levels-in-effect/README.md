@@ -167,6 +167,40 @@ A coverage check from B to D is planned (not built). Today these B concepts have
 | [B12](../B12-authority-and-threat-model/README.md) | suspend and end as one act that revokes the outside credential ([D4](../D4-durability-cluster-and-workers/README.md)); untrusted-input marking and injection cases ([D3](../D3-models-and-ai/README.md)); provider data rules, webhook signature checks and `Redacted` secrets ([D5](../D5-other-effect-modules/README.md)); deny rules per harness ([D7](../D7-what-ships-per-harness/README.md)) | none |
 | C3 | the engagement program (retry while not declined, wait on spacing and factor goals) | partial: `Schedule` as config data ([D5](../D5-other-effect-modules/README.md)); the program itself is not bound |
 
+## Versions and owner changes in Effect (R4, R5)
+
+The rules are in [B1](../B1-levels-0-to-6/README.md#versions-everything-versioned-is-pinned-r5) (versions) and [B7 section 5](../B7-ownership-and-master-records/README.md#5-an-owner-change-is-a-migration-act-r4) (owner changes). Their Effect binding, checked against the vendored effect 4.2.1:
+
+| Concern | Effect form | Why |
+|---|---|---|
+| a run pinned to its program version | each version is its own `Workflow.make`, named `naive/program/<id>@<version>`, and the engine keeps a version registered while any run is pinned to it | today [`run.ts`](../../../packages/naive/src/engine/program/run.ts) names the workflow `naive/program/<id>` and records `versionOf` only in the trace, so a resumed run replays under the latest program |
+| one run per process and subject, across versions | the door looks up the open run for the process and subject on any version (the open-run file of [`durable.ts`](../../../packages/naive/src/core/effect/durable.ts)) and joins it before `execute` | the vendored engine derives the execution id from the workflow's tag and its idempotency key (`Workflow.ts`, `makeHashDigest`), so a version in the tag would split the one-run rule across versions |
+| the input versions a run read | `importRecord` is an `Activity` keyed by run, step and record type that returns the value with its version, and `store` writes `basedOn` from those versions | an `Activity` is memoized, so a replay days later returns the version first read, and the run's outputs agree with its journal |
+| a write from a run pinned to an older schema | the door decodes the write with the run's schema version, applies the record type's migration, and encodes it with the current schema before the gate | B1 rule 4; the model's vp-noupcast path |
+| an owner change or a schema migration in one business | a `SubmitAct` on the `Business` entity ([D4](../D4-durability-cluster-and-workers/README.md)), one timeline entry, deduped by its act id | the door is the one writer, with concurrency 1, so no write lands between the move and its entry |
+| where a write goes | the placement is a service the door reads at write time, never a value captured by a run | B7 section 5 rule 5 |
+
+Built or not: versioned workflow names, the cross-version join, versioned imports, the door's write migration and the migration act are not built.
+
+## Gap table
+
+The 12 questions of the [gap table](../README.md#gap-table) for the levels as Effect forms.
+
+| # | State | Answer |
+|---|---|---|
+| 1 | answered | each program version is its own workflow, kept registered while pinned, and the door keeps one run per process and subject across versions ([Versions and owner changes in Effect](#versions-and-owner-changes-in-effect-r4-r5)) |
+| 2 | answered | `importRecord` is a memoized `Activity` that returns the version it read, and `store` writes `basedOn` ([Versions and owner changes in Effect](#versions-and-owner-changes-in-effect-r4-r5)) |
+| 3 | open | not built: the record-state trigger has no Effect binding, and the trigger-cycle check is not tied to `Graph.isAcyclic` |
+| 4 | answered | `importRecord` is typed by the declared inputs, and a missing record is a `RecordMissing` request ([How each level runs in Effect](#how-each-level-runs-in-effect-agreed-0300z)) |
+| 5 | open | not built: a resource used after a long person wait is not kept by `Workflow.scope` on the cluster engine, and the rule here and `Scope.tla` must be restated |
+| 6 | answered | a `DurableQueue` item is at least once so the task is idempotent, and an `Activity` is memoized by run and step ([How each level runs in Effect](#how-each-level-runs-in-effect-agreed-0300z)) |
+| 7 | answered | one step constructor per allowed operation and engine pair, so a disallowed pair does not type-check ([How each level runs in Effect](#how-each-level-runs-in-effect-agreed-0300z)) |
+| 8 | open | not built: the budget check before an attempt has no binding, and `Activity.retry` has no bounded schedule |
+| 9 | answered | outbound messages leave only as a `Send` on the `Business` entity ([How each level runs in Effect](#how-each-level-runs-in-effect-agreed-0300z)), and a send holds until a person approves ([B15 8.4](../B15-programs/README.md#84-the-other-rules)) |
+| 10 | answered | one write handle to the master record, one run per process and subject, and siblings hand off by in-run `Deferred` ([How each level runs in Effect](#how-each-level-runs-in-effect-agreed-0300z), [Siblings in Effect](#siblings-in-effect-order-from-wiring-hand-off-per-output-agreed-0300z)) |
+| 11 | open | not built: what an interrupt does to a run's queued worker items, live timers and child runs |
+| 12 | answered | a person task is a `DurableDeferred` completed only by a signed act, after the `Business` entity appended it ([How each level runs in Effect](#how-each-level-runs-in-effect-agreed-0300z)) |
+
 ## Folded out of this view
 - 2026-12-15 review (EE-338): hand-off is an in-run `Deferred` filled from a recorded `Activity` result; `DurableDeferred` only for waits across the run. The sketch drops `outputSlot`, `fills` and `awaiting`.
 - 2026-12-15 review (EE-338): level 1's climb is computed from the declared `inputs`, with `importRecord` typed by them, instead of type inference through `R` (a string-keyed `importRecord` never put a record in `R`).

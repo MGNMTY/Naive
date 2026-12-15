@@ -51,6 +51,34 @@ Rule (decided 03:30Z): every Effect module is used behind a Naive port, with the
 | `devtools`, `socket`, `net` | Dev and transport plumbing | |
 | `ui` (Effect UI, Elm-style components) | Not used | DECIDED 03:30Z: keep Next.js + shadcn; Effect `reactivity` (Atom) for state underneath. |
 
+## Moving the Effect pin (R5)
+
+The version rule is in [B1](../B1-levels-0-to-6/README.md#versions-everything-versioned-is-pinned-r5). The Effect pin is a version too: workflow journals, cluster `MessageStorage` rows and `PersistedQueue` items written by one Effect version are replayed and decoded by the next, and every module here is `@stability unstable`. Sketch, not built:
+
+1. A pin bump is its own pull request (repository rule), and the vendored source moves with it (`scripts/vendored.ts`).
+2. It passes a replay test: the recorded journals and model fixtures of runs ([B15 8.4](../B15-programs/README.md#84-the-other-rules) rule 6) replay under the new version with the same results. A replay that differs blocks the bump.
+3. The `sql` `Migrator` runs the cluster and queue table migrations of the new version before any runner on it takes a shard.
+4. Caches built by Effect code (`PersistedCache`, and the derived cache of [B4](../B4-output-types-and-derivation/README.md)) hold the Effect version in their key, so a bump recomputes rather than reads an entry the old version wrote.
+
+## Gap table
+
+The 12 questions of the [gap table](../README.md#gap-table) for the Effect modules Naive uses behind its ports.
+
+| # | State | Answer |
+|---|---|---|
+| 1 | answered | a pin bump passes a replay of recorded journals, runs the `Migrator` first and keys caches by the Effect version ([Moving the Effect pin](#moving-the-effect-pin-r5), model [VersionPin](../models/version-pin/VersionPin.tla)) |
+| 2 | open | not built: the core `Cache` and a business's `LayerMap` entry have no invalidation rule when the record or setting they were built from changes |
+| 3 | open | not built: nothing refuses a cycle among derived records that re-derive through `reactivity` |
+| 4 | open | not built: a missing setting or secret for one business has no stated failure for that business alone |
+| 5 | open | not built: outgoing `http` calls carry no timeout, so a hung connector never counts as a failure for the `CircuitBreaker` |
+| 6 | open | not built: redelivered chat interactions and webhooks are not deduped by the platform's event id |
+| 7 | answered | `Schema` decodes every record, tool, decision and message, and `crypto` catches a forged act or a broken hash chain ([The module families](#the-module-families-0327z-decided-0330z)) |
+| 8 | answered | `RateLimiter` and `CircuitBreaker` on providers and connectors, `Semaphore` for local limits, and per-business services released when idle ([The module families](#the-module-families-0327z-decided-0330z)) |
+| 9 | answered | sends go through the founder's connection, and secrets are `Redacted` and never printed ([The module families](#the-module-families-0327z-decided-0330z)) |
+| 10 | answered | one set of services per business from `LayerMap`, and one instance runs `PersistedQueue.layerCleanup` ([The module families](#the-module-families-0327z-decided-0330z)) |
+| 11 | answered | a business's services are released only when idle, and `RcMap` keeps an entry while a scope holds it ([The module families](#the-module-families-0327z-decided-0330z)) |
+| 12 | open | not built: the `crypto` row names Ed25519 only, and a WebAuthn verifier for ES256 passkey assertions is not named |
+
 ## Folded out of this view
 - 2026-12-15 review: the `sql` row said records may live on the user's disk, and the `eventlog` row kept it for syncing a box between the user's machine and hosted. Both contradicted the 07:33Z rule (the box lives only on the Naive platform) and are corrected. `eventlog` is not used.
 - 2026-12-15 review: the `persistence` row said `PersistedQueue` is not used. `DurableQueue` runs on it (`workflow/DurableQueue.ts`), so the row says "not used directly".

@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/D4-durability-cluster-and-workers/README.md",
+  "anchor": "90cca7b5998bbb11",
+  "owner": "F-master",
+  "text": "| 8 | open | not built: what a caller gets on `MailboxFull`, and a time bound on the handler below the shard lock |"
+}

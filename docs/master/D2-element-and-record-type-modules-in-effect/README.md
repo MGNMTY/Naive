@@ -97,6 +97,43 @@ class RecordMissing extends Schema.TaggedError<RecordMissing>()("RecordMissing",
 
 When a harness's model meets this failure, it is returned as typed data on the tool result ([D3](../D3-models-and-ai/README.md)).
 
+## Record-type versions and migrations (R4, R5)
+
+The rules are in [B1](../B1-levels-0-to-6/README.md#versions-everything-versioned-is-pinned-r5) and [B7 section 5](../B7-ownership-and-master-records/README.md#5-an-owner-change-is-a-migration-act-r4). In the modules, sketch, not built:
+
+- A record-type module exports its schema version beside its schema. A breaking change raises the version and exports a migration from the previous version: a pure `Schema` transformation that decodes the old shape and encodes the new one.
+- The build check classifies each schema change against main. A breaking change without a migration fails. With one, the check decodes every recorded fixture of the old shape through the migration and the new schema, and fails on the first that does not decode.
+- `importRecord` returns the value with its record version, and `store` takes the versions the step read, so `basedOn` is written by code ([B15 8.2](../B15-programs/README.md#82-an-output-records-the-input-versions-it-was-computed-from)).
+- A run decodes with the schema of the program version it is pinned to. The door migrates its writes to the current version before the gate ([D1](../D1-the-levels-in-effect/README.md#versions-and-owner-changes-in-effect-r4-r5)).
+- A derived record's cache key holds the hash of its module's code as well as its sources' versions, so a code change recomputes it.
+- When T8 moves a record type's owner, the generator moves the type's line in the owner's master record module, and the same pull request carries the placement migration.
+
+```ts
+// sketch, not built
+declare const importRecord: <K extends DeclaredInput>(key: K) => Effect<Versioned<RecordOf<K>>, RecordMissing>
+declare const store: <T>(route: Route, read: readonly Version[]) => (value: T) => Effect<Stored<T>, GateRefused>
+type RecordTypeModule<T, Prev> = { schema: Schema<T>; version: number; migrate?: Schema<T, Prev> }
+```
+
+## Gap table
+
+The 12 questions of the [gap table](../README.md#gap-table) for element and record-type modules as code.
+
+| # | State | Answer |
+|---|---|---|
+| 1 | answered | a record-type module carries a version and a breaking change ships a checked migration; pinned runs decode with their own version ([Record-type versions and migrations](#record-type-versions-and-migrations-r4-r5), model [VersionPin](../models/version-pin/VersionPin.tla)) |
+| 2 | answered | `importRecord` returns the version and `store` writes `basedOn` from what the step read ([Record-type versions and migrations](#record-type-versions-and-migrations-r4-r5)) |
+| 3 | open | not built: the `trigger` slot is not typed as B15 8.3's three triggers, and `check-pcf-elements` does not run the trigger-cycle check |
+| 4 | open | not built: an input slot has no required or optional flag, so an optional input cannot lower the output's grade |
+| 5 | open | not built: `step.person` declares no reminder or escalation deadline |
+| 6 | open | not built: a second `RecordMissing` for the same record is not bound to one request by act id |
+| 7 | open | not built: the checks that enforce T1 to T7 are not named |
+| 8 | open | not built: the step builders carry no budget check before a model call |
+| 9 | answered | there is no send builder here; a send is a level 6 `Activity` that leaves only as a `Send` on the `Business` entity ([D1](../D1-the-levels-in-effect/README.md#how-each-level-runs-in-effect-agreed-0300z)) |
+| 10 | answered | a process group owns its master record and provides its only write handle ([3. Level 3 processes in code](#3-level-3-processes-in-code), [B7](../B7-ownership-and-master-records/README.md)) |
+| 11 | open | not built: retiring an element declaration or a record-type module while records, requests or runs reference it |
+| 12 | answered | level 1 slots are verified only by a person, and person-only records raise decision cards ([1. The element declaration](#1-the-element-declaration), [3. Level 3 processes in code](#3-level-3-processes-in-code)) |
+
 ## Gap table for the `element` kind
 
 The 12 questions of the [gap table](../README.md#gap-table) for `element/<id>`, the derived kind built by #606 (B3). Its state is the weakest of its slots, read on every read and stored nowhere.

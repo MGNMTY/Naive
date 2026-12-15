@@ -146,6 +146,33 @@ sequenceDiagram
 - **End state:** the run is closed, and the competitor record stays drafted.
 - **Not built:** Maya's answer completes the wait directly; it is not first appended to the timeline as a signed act by the Business entity (section 1), and the CLI, MCP and HTTP doors do not take an answer yet (`scripts/run-program.ts --answer` does).
 
+## 4. Versions across a deploy (R5)
+
+The version rule is in [B1](../B1-levels-0-to-6/README.md#versions-everything-versioned-is-pinned-r5). What it means for the cluster, sketch, not built:
+
+1. **Persisted message schemas are append only.** `SubmitAct`, `Tick` and `Send` wait in `MessageStorage` across a deploy and are decoded by the new code's Rpc schemas. A change may add a tag or an optional field, and may never remove or retype one. A build check compares each persisted schema with the one in the last release and fails on anything else. A change that needs more is a new message tag, and the old tag is kept until `MessageRetention` has removed its last message.
+2. **Program versions run side by side.** Each version is its own workflow name, registered while a run is pinned to it ([D1](../D1-the-levels-in-effect/README.md#versions-and-owner-changes-in-effect-r4-r5)), so a journal written under one version is never replayed under another.
+3. **Migrations are acts.** An owner change or a schema migration ([B7 section 5](../B7-ownership-and-master-records/README.md#5-an-owner-change-is-a-migration-act-r4)) reaches each business as a `SubmitAct` on its `Business` entity, with an act id made from the release and the migration, so a redelivery after a crash is recognised like any other act (`DoorEntity.tla`).
+
+## 5. Gap table
+
+The 12 questions of the [gap table](../README.md#gap-table) for the cluster door, runs and workers.
+
+| # | State | Answer |
+|---|---|---|
+| 1 | answered | persisted message schemas are append only and checked against the last release, and program versions run side by side ([4. Versions across a deploy](#4-versions-across-a-deploy-r5), model [VersionPin](../models/version-pin/VersionPin.tla)) |
+| 2 | answered | reads go to the store directly, and the handler gates against current state inside the serialized mailbox ([1. Effect cluster explained](#1-effect-cluster-explained-torian-asked-0321z)) |
+| 3 | open | not built: a `Tick` has no `PrimaryKey`, so a redelivered `Tick` can start a second chain of ticks |
+| 4 | answered | the handler verifies and gates every message, and a timed send rechecks its meeting ([1. Effect cluster explained](#1-effect-cluster-explained-torian-asked-0321z)) |
+| 5 | open | not built: a dead letter has no requeue in the vendored `PersistedQueue`, and the person's follow-up act is not stated |
+| 6 | answered | persisted messages are recognised by `PrimaryKey`, and the timeline append is idempotent by act id ([1. Effect cluster explained](#1-effect-cluster-explained-torian-asked-0321z), `DoorEntity.tla`) |
+| 7 | answered | workers are schema-checked both ways and run only pure, idempotent computation ([2. Effect workers](#2-effect-workers-agreed-0325z)) |
+| 8 | open | not built: what a caller gets on `MailboxFull`, and a time bound on the handler below the shard lock |
+| 9 | open | not built: a `Send` delivered outside and redelivered after a crash before it is marked processed sends twice |
+| 10 | answered | one `Business` entity per business with concurrency 1, each shard owned by one runner ([1. Effect cluster explained](#1-effect-cluster-explained-torian-asked-0321z)) |
+| 11 | open | not built: what happens to a business's pending `Tick` and `Send` messages, runs and worker items when it is suspended or ended |
+| 12 | answered | the handler verifies the signature and gates every act, and a worker acts only through the door ([1. Effect cluster explained](#1-effect-cluster-explained-torian-asked-0321z), [2. Effect workers](#2-effect-workers-agreed-0325z)) |
+
 ## Folded out of this view
 - 2026-12-15 review: the eventlog row is deleted here. It repeated D5, and its sync use contradicted the 07:33Z rule that the box lives only on the Naive platform. [D5](../D5-other-effect-modules/README.md) holds the row.
 - Section 25's first table ("Cluster and durability") is merged into the "How Naive uses it" table, which refined it at 03:21Z. Its "Schedules: ClusterCron, obligation cadence" row was superseded: ClusterCron is for schedules across the Naive platform, and a relationship's cadence is DeliverAt messages. Its "Platform-wide jobs: Singleton" row is kept as "jobs across all businesses".

@@ -10,7 +10,7 @@ Up: [the master design](../README.md)
 | Platform (MDA, relative) | Independent of the Effect platform |
 | Stage (ISO/IEC/IEEE 15288) | design definition |
 | Verification method | proof (Lean) for T8; T1 to T7 proof plan, not written |
-| Evidence | models/placement/Placement.lean |
+| Evidence | models/placement/Placement.lean, models/owner-migration |
 | Encoded as schema | no |
 | Implemented | no |
 | Sources | 1 6. Rules, stated as theorems to prove; 12 1. The theorem; 12 2. Proof; 12 6. Section 1 amendment; 12 5. What T8 changes in earlier decisions; 12 8. Open questions |
@@ -63,6 +63,34 @@ A person never picks an owner. A person confirms membership facts (this activity
 | `split` | a discriminator that sends each value to one function makes each subtype owned inside that function |
 
 Placement is a pure function with no state and no loop, so it has no TLC model. The state questions belong to deriving instead of reading ([B4](../B4-output-types-and-derivation/README.md)).
+
+### Owner changes are reported and migrated (R4)
+
+T8 is a pure function of the writer set, so an amendment that adds or removes a writer can move an owner. Placement is still computed, never chosen, but its inputs are membership facts a person confirmed, and a wrong confirmed fact would move an owner silently. Two build rules close that:
+
+1. **Reported.** A build that changes any record type's computed owner prints the old owner, the new owner and the membership fact that caused it, and the pull request lists it for review.
+2. **Migrated.** The same pull request ships a migration, and the build check refuses an owner change without one. The migration runs in each business as one act that moves the stored sections, held drafts and open requests ([B7 section 5](../B7-ownership-and-master-records/README.md#5-an-owner-change-is-a-migration-act-r4), model [OwnerMigration](../models/owner-migration/OwnerMigration.tla)).
+
+Built or not: the owner report and the refusal without a migration are not built.
+
+## Gap table
+
+The 12 questions of the [gap table](../README.md#gap-table) for the theorems and the build checks that enforce them, chiefly T8 placement.
+
+| # | State | Answer |
+|---|---|---|
+| 1 | answered | an owner change is reported and ships a migration act ([Owner changes are reported and migrated](#owner-changes-are-reported-and-migrated-r4), model [OwnerMigration](../models/owner-migration/OwnerMigration.tla)) |
+| 2 | answered | the structural cases are regenerated from the tree on each build, and `data-model.json`'s `function` field becomes a cached result a check recomputes ([The theorems](#the-theorems)) |
+| 3 | answered | a generator writes the tree as Lean cases and `lake build` checks them; placement is a pure function with no loop ([T8 proof](#t8-proof)) |
+| 4 | answered | nothing writes t, so t has no owner (`no_writer_no_owner`), and the gap becomes a need ([T8 Placement, stated](#t8-placement-stated)) |
+| 5 | not applicable | the theorems are pure checks run at build; the one person call, T6's final admission, waits inside the need procedure (B5) |
+| 6 | answered | the owner depends only on the writer set (`owner_unique`, [T8 proof](#t8-proof)) |
+| 7 | answered | a placement change is reported with the membership fact that caused it, for a person to review ([Owner changes are reported and migrated](#owner-changes-are-reported-and-migrated-r4)); proofs for T1 to T7 are owed by the master build (header) |
+| 8 | not applicable | the checks run at build time with no model or person call, over a finite tree |
+| 9 | not applicable | the theorems constrain arrows and owners; nothing they compute leaves the box (T7 governs only what enters) |
+| 10 | answered | placement is a pure function of the merged tree, so two changes are placed again on the tree they make together ([T8 proof](#t8-proof)) |
+| 11 | open | not built: when the last writer of a record type is retired, who owns the records already stored, and whether the type retires with them |
+| 12 | answered | a person never picks an owner: the model drafts membership facts, a person confirms them, code computes the owner ([T8 Placement, stated](#t8-placement-stated)) |
 
 ## Folded out of this view
 - Torian's yes 2026-12-15 13:45Z (pstack review choice 7): a derived record type is owned by the lowest common ancestor of its sources' owners.

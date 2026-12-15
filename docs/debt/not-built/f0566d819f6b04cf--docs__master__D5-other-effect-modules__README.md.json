@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/D5-other-effect-modules/README.md",
+  "anchor": "f0566d819f6b04cf",
+  "owner": "F-master",
+  "text": "| 2 | open | not built: the core `Cache` and a business's `LayerMap` entry have no invalidation rule when the record or setting they were built from changes |"
+}

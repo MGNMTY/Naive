@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/D2-element-and-record-type-modules-in-effect/README.md",
+  "anchor": "b49286d71b40a185",
+  "owner": "F-master",
+  "text": "| 3 | open | not built: the `trigger` slot is not typed as B15 8.3's three triggers, and `check-pcf-elements` does not run the trigger-cycle check |"
+}

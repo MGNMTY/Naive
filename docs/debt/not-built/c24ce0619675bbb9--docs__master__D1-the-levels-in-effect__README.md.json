@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/D1-the-levels-in-effect/README.md",
+  "anchor": "c24ce0619675bbb9",
+  "owner": "F-master",
+  "text": "| 3 | open | not built: the record-state trigger has no Effect binding, and the trigger-cycle check is not tied to `Graph.isAcyclic` |"
+}

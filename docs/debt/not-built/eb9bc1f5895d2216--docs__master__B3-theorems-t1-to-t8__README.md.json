@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/B3-theorems-t1-to-t8/README.md",
+  "anchor": "eb9bc1f5895d2216",
+  "owner": "F-master",
+  "text": "| 11 | open | not built: when the last writer of a record type is retired, who owns the records already stored, and whether the type retires with them |"
+}
