@@ -46,7 +46,7 @@ Each workflow names its `goal`, what one run must make true, and the telos measu
 
 ## APQC processes
 
-Every level 3 process of APQC category 4.0 (Manage Supply Chain for Physical Products) has one workflow here, named by its hierarchy id and carrying that id in its `process` field. `node packages/naive/src/checks/check-pcf-coverage.ts --function supply-chain --gaps` reports what is covered. Each one runs on request, after the founder has walked [workflows/intake.json](./workflows/intake.json) in a meeting.
+Every level 3 process of APQC category 4.0 (Manage Supply Chain for Physical Products) has one workflow here, named by its hierarchy id and carrying that id in its `process` field. Each one runs on request, after the founder has walked [workflows/intake.json](./workflows/intake.json) in a meeting.
 
 | Process | APQC name | Workflow |
 |---|---|---|

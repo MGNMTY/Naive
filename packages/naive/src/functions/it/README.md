@@ -53,7 +53,7 @@ Each workflow's done criterion `records-valid` runs `node packages/naive/src/pla
 
 ## APQC processes
 
-Every level 3 process of APQC category 8.0, Manage Information Technology (IT), has one workflow in `workflows/`, named by its hierarchy id and naming that id in its field `process`, and every level 4 activity under it is one step of that workflow (`node packages/naive/src/checks/check-pcf-coverage.ts --function it`). Each workflow runs on request, after the founder has walked [workflows/intake.json](./workflows/intake.json) in a meeting. The two hand-written workflows above, the intake and the quarterly access review, keep their own triggers and are not process workflows.
+Every level 3 process of APQC category 8.0, Manage Information Technology (IT), has one workflow in `workflows/`, named by its hierarchy id and naming that id in its field `process`, and every level 4 activity under it is one step of that workflow. Each workflow runs on request, after the founder has walked [workflows/intake.json](./workflows/intake.json) in a meeting. The two hand-written workflows above, the intake and the quarterly access review, keep their own triggers and are not process workflows.
 
 | Process | APQC name | Workflow |
 |---|---|---|

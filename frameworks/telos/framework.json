@@ -20,7 +20,6 @@
     { "id": "exit", "question": "For this phase, what must be true to leave it, and which measure does each serve?", "answers": "phases.exit_criteria" }
   ],
   "template": null,
-  "skill": "packages/naive/src/functions/strategy/skills/telos/SKILL.md",
   "adapter": "frameworks/telos/adapter.ts",
   "checks": ["packages/naive/src/checks/check-telos.ts"],
   "maps_to": [

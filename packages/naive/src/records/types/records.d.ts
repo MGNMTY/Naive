@@ -3213,40 +3213,6 @@ export type DocumentCatalog = {
   }[];
 };
 
-/** One function's essential documents and the elements they are made of, each element with exactly one home: one record type and the fields of it that hold the element (EE-283). The registry sits in the function module at packages/naive/src/functions/<function>/elements.json. packages/naive/src/checks/check-elements.ts holds it to the data model: every home is a record type with those fields, no field is the home of two elements, every element a document names exists, and every element is used by a document. Building a document from records starts here: a section reads an element's home and nothing else. */
-export type DocumentElements = {
-  /** The function id (packages/naive/src/functions/departments.json) */
-  function: string;
-  /** The function's APQC PCF level 1 category */
-  apqc?: string;
-  /** Where the analysis behind the registry is written down */
-  spec?: string;
-  /** The decision that adopted it (EE-NNN) */
-  decided?: string;
-  documents: {
-    id: string;
-    name: string;
-    /** The document kind in packages/naive/src/functions/documents.json that renders it, or null when the catalog has none yet */
-    kind?: string | null;
-    /** Who needs it and when */
-    why?: string;
-    elements: string[];
-  }[];
-  elements: {
-    id: string;
-    name: string;
-    /** What the element is, in a sentence */
-    says?: string;
-    home: {
-      /** The record type that holds it */
-      record: string;
-      /** The fields of that record type that hold it, each a field path (EE-300): a top-level field, a.b into one, a[].b for every item of a list, a[key].b for one */
-      fields: string[];
-    };
-    note?: string;
-  }[];
-};
-
 /** One APQC element's home for the six anatomy parts no other record holds (EE-302): purpose, outcome, practices, service offered, external links, and the control facts that no control record holds. One record per element, keyed by hierarchy id, under the function that owns the element, at packages/naive/src/functions/<function>/anatomy/<element>.json. An agent drafts it and the provenance says so; a person has not approved the wording. This is not anatomy-cell.schema.json, which is one cell of the Venture Anatomy Matrix (EE-157). packages/naive/src/checks/check-element-anatomy.ts holds each record to the PCF, the function, the practice files, the O*NET catalog and the control catalog. */
 export type ElementAnatomy = {
   /** The APQC hierarchy id, which is also the file name */
@@ -10024,24 +9990,6 @@ export type ProductionOrder = {
    * @format date
    */
   updated?: string;
-};
-
-/** The library of attributes a founder profile can add, each with the types its entries may take, and the templates that start a profile from a set of them. */
-export type ProfileAttributes = {
-  version: string;
-  note?: string;
-  attributes: {
-    id: string;
-    label: string;
-    /** How a mentor opens it */
-    question: string;
-    types?: string[];
-  }[];
-  templates: {
-    id: string;
-    label: string;
-    attributes: string[];
-  }[];
 };
 
 /** One person or organisation a project or a change affects or depends on: what they stand to gain or lose, how much they can influence it, where they stand today, and who in the business holds the relationship. It carries no contact details; those sit on the party or people record it points at. At <business>/capabilities/stakeholders/<id>.json (ISO 21502:2020 4.4 stakeholder engagement; IAP2 levels of engagement). */
