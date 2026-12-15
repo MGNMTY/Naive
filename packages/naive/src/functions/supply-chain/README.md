@@ -4,83 +4,26 @@ Up: [functions](../README.md)
 
 ## What this is
 
-In the box this module is one function node of the 13, the root of the APQC elements beneath it (process group, process and activity) and the home of the workflows that perform them and the records they write.
+In the box this module is one function node of the 13, the root of the APQC elements beneath it (process group, process and activity) and the home of the programs that perform them and the records they write.
 
 The supply chain function (APQC 4.0, Manage Supply Chain for Physical Products). Its governance side is supplier approval; its operations side is sourcing, production, inventory and shipping. This module holds the templates and frameworks Naive ships for it (EE-118 step 7). A function exists even when it ships nothing yet (EE-115), so the folder is here either way.
 
 ## Where things are
 
-Every workflow listed below has a TypeScript module beside its JSON, `workflows/<id>.ts`, which is the source the JSON is
-generated from (`node scripts/workflow-json.ts`, [`../../engine/workflow-module.ts`](../../engine/workflow-module.ts)).
+This function's work is its level 3 programs, one per APQC level 3 process of its category, in [`programs/`](./programs/) (B15, EE-340).
+Each program's activities come from the level 4 elements, each an entry guard and an exit check over the records, and its tasks name who performs them.
+`node scripts/generate-programs.ts` wrote the modules, which are now source; their guards, checks and tasks are holes until a pull request writes them.
+How a program is written, run and read is in [the program README](../../engine/program/README.md).
 
-Six of the function's 36 steps to consider carry a test in code, so the runner settles them by rule instead of leaving the
-sentence to a person. The rules are in [`engine/element-code/supply-chain.ts`](../../engine/element-code/supply-chain.ts), with every hand-written code step of the function, kept for the element programs. There
-are three: whether a third party stores, ships or reorders the venture's goods, which is a supplier whose kind is
-warehouse or logistics, the two kinds [`../../records/supplier.schema.json`](../../records/supplier.schema.json) calls a
-third-party logistics provider; whether the venture holds equipment a build depends on, which is production or lab
-equipment in the asset register that has not been disposed of; and whether such equipment has failed, which is the same
-narrowed to in repair. A step whose test does not hold is settled as not needed, by rule, with why. The other 30 state a
-`when` that nothing in the records answers, so they stay a sentence a person or the function's agent reads (EE-181).
-
-None of the function's 21 code steps carries a body yet, so each one still goes to its engine. Eight of them write a
-record or raise a decision class, and a code body answers rather than writes, so those stay with the agent and the
-router. Ten more ask for a demand forecast, stock on hand and in transit, a dispatch plan, a requisition, a goods receipt
-date, an inventory count, a non-conformance record or a lot test result, and this function owns only the supplier and the
-purchase order, so a rule would have nothing to read. One needs judgment rather than arithmetic, grouping free-text
-bought items into spend categories, and two are physical acts, calibrating a test rig and pulling a quality sample. Each
-one is a record type to add or an engine to change, not a body to write.
-
-[`workflows/supply-chain-code-test.ts`](workflows/supply-chain-code-test.ts) runs each rule against the coaching example
-venture and against records written for the test, and checks that the shipped JSON is still the module's definition.
+The function's hand-written code steps, each a body that settles a step by rule or a test that says whether a step is needed, are in [`engine/element-code/supply-chain.ts`](../../engine/element-code/supply-chain.ts), and [`engine/element-code/supply-chain-test.ts`](../../engine/element-code/supply-chain-test.ts) tests them.
+A program attaches each one to its element ([the element code README](../../engine/element-code/README.md)).
 
 | Path | Holds |
 |---|---|
 | [function.json](./function.json) | The manifest: purpose, intake, measures, capability clusters |
 | [record-types.json](./record-types.json) | The record types this function defines as data (F-record-types): `inventory-item` (`supply-chain/items/[id]`), `stock-count` (`supply-chain/stock-counts/[id]`), `shipment` (`supply-chain/shipments/[id]`), `bill-of-materials` (`supply-chain/bills-of-materials/[id]`), `requisition` (`supply-chain/requisitions/[id]`), `procurement-plan` (`supply-chain/procurement-plans/[id]`), `production-order` (`supply-chain/production-orders/[id]`), `lot` (`supply-chain/lots/[id]`), `inspection` (`supply-chain/inspections/[id]`). `node scripts/record-catalog.ts` generates each one's schema, transitions block, data-model entry, route and need-now priors; edit this file, never the generated ones. |
 | [decisions.json](./decisions.json) | The decision matrix |
-| [workflows/intake.json](./workflows/intake.json) | Workflow: learn the venture's suppliers and orders. Its steps for records need-now suggests only after Discovery, or never, are steps to consider that name the phase they start in (check-functions.ts). Its summarize step writes decisions, so the decision it raises is the evidence the run proof reads. |
-| [workflows/monthly-supply-review.json](./workflows/monthly-supply-review.json) | Workflow: review suppliers, orders and supply risk each month |
-| [workflows/](./workflows) | One workflow per APQC level 3 process of category 4.0, named by its hierarchy id. See the table below |
-
-Each workflow names its `goal`, what one run must make true, and the telos measure kinds it moves, which are a subset of this function's in `function.json` (EE-215). `node packages/naive/src/checks/check-functions.ts` fails on any drift between them.
-
-## APQC processes
-
-Every level 3 process of APQC category 4.0 (Manage Supply Chain for Physical Products) has one workflow here, named by its hierarchy id and carrying that id in its `process` field. Each one runs on request, after the founder has walked [workflows/intake.json](./workflows/intake.json) in a meeting.
-
-| Process | APQC name | Workflow |
-|---|---|---|
-| 4.1.1 | Develop production and materials strategies | [4-1-1-develop-production-and-materials-strategies.json](./workflows/4-1-1-develop-production-and-materials-strategies.json) |
-| 4.1.2 | Manage demand for products | [4-1-2-manage-demand-for-products.json](./workflows/4-1-2-manage-demand-for-products.json) |
-| 4.1.3 | Create materials plan | [4-1-3-create-materials-plan.json](./workflows/4-1-3-create-materials-plan.json) |
-| 4.1.4 | Create and manage master production schedule | [4-1-4-create-and-manage-master-production-schedule.json](./workflows/4-1-4-create-and-manage-master-production-schedule.json) |
-| 4.1.5 | Plan distribution requirements | [4-1-5-plan-distribution-requirements.json](./workflows/4-1-5-plan-distribution-requirements.json) |
-| 4.1.6 | Establish distribution planning constraints | [4-1-6-establish-distribution-planning-constraints.json](./workflows/4-1-6-establish-distribution-planning-constraints.json) |
-| 4.1.7 | Review distribution planning policies | [4-1-7-review-distribution-planning-policies.json](./workflows/4-1-7-review-distribution-planning-policies.json) |
-| 4.1.8 | Develop quality standards and procedures | [4-1-8-develop-quality-standards-and-procedures.json](./workflows/4-1-8-develop-quality-standards-and-procedures.json) |
-| 4.2.1 | Provide sourcing governance | [4-2-1-provide-sourcing-governance.json](./workflows/4-2-1-provide-sourcing-governance.json) |
-| 4.2.2 | Develop category plan | [4-2-2-develop-category-plan.json](./workflows/4-2-2-develop-category-plan.json) |
-| 4.2.3 | Select suppliers and develop/maintain contracts | [4-2-3-select-suppliers-and-develop-maintain-contracts.json](./workflows/4-2-3-select-suppliers-and-develop-maintain-contracts.json) |
-| 4.2.4 | Order materials and services | [4-2-4-order-materials-and-services.json](./workflows/4-2-4-order-materials-and-services.json) |
-| 4.2.5 | Manage suppliers | [4-2-5-manage-suppliers.json](./workflows/4-2-5-manage-suppliers.json) |
-| 4.3.1 | Schedule production | [4-3-1-schedule-production.json](./workflows/4-3-1-schedule-production.json) |
-| 4.3.2 | Produce/Assemble product | [4-3-2-produce-assemble-product.json](./workflows/4-3-2-produce-assemble-product.json) |
-| 4.3.3 | Perform quality testing | [4-3-3-perform-quality-testing.json](./workflows/4-3-3-perform-quality-testing.json) |
-| 4.3.4 | Maintain production records and manage lot traceability | [4-3-4-maintain-production-records-and-manage-lot.json](./workflows/4-3-4-maintain-production-records-and-manage-lot.json) |
-| 4.4.1 | Provide logistics governance | [4-4-1-provide-logistics-governance.json](./workflows/4-4-1-provide-logistics-governance.json) |
-| 4.4.2 | Plan and manage inbound material flow | [4-4-2-plan-and-manage-inbound-material-flow.json](./workflows/4-4-2-plan-and-manage-inbound-material-flow.json) |
-| 4.4.3 | Operate warehousing | [4-4-3-operate-warehousing.json](./workflows/4-4-3-operate-warehousing.json) |
-| 4.4.4 | Operate outbound transportation | [4-4-4-operate-outbound-transportation.json](./workflows/4-4-4-operate-outbound-transportation.json) |
-| 4.4.5 | Deliver last mile delivery services | [4-4-5-deliver-last-mile-delivery-services.json](./workflows/4-4-5-deliver-last-mile-delivery-services.json) |
-
-Each workflow's done criterion `records-valid` runs `node packages/naive/src/platform/check-records.ts "$NAIVE_VENTURE"`: it validates the business's records, the folder the handoff runner names in `NAIVE_VENTURE`, not Naive's own.
-
-## Engines (EE-254)
-
-Every step of these workflows names its `engine`, what decides its output: code, judge, generate or person. Each `feed-decisions` step is a judge match of findings to open decisions followed by `feed-decisions-write`, which writes them up; a step whose words cite records is followed by a judge step that checks the citations. The engines were filled by `node scripts/fill-engines.ts` as a first pass for a person to review; the rules, and what `node packages/naive/src/checks/check-functions.ts` refuses, are in [the functions README](../README.md). Since EE-253 a shared judge step names its questions by path: each `feed-decisions` step reads [`feed-decisions.questions.json`](../../engine/feed-decisions.questions.json) under the `feed-decisions` detector, and a citation check, where a workflow has one, reads [`citation-check.questions.json`](../../engine/citation-check.questions.json), so the questions live in one file and `node packages/naive/src/checks/check-judges.ts` checks them.
 
 ## Its APQC elements as code
 
 [`pcf/`](./pcf/index.ts) holds this function's elements of levels 1 to 5 as Elements of the metamodel (EE-337): one module per process group and one per process with its activities and tasks, APQC's words verbatim, every slot not derived yet a hole. See [`../metamodel/README.md`](../metamodel/README.md).
-
-[`programs/`](./programs/index.ts) holds one program per level 3 process (B15, EE-340): its activities from the level 4 elements, each an entry guard and an exit check, and its tasks with the hand-written code steps of `engine/element-code/` attached. `node scripts/generate-programs.ts` wrote the modules, which are now source; their guards, checks and tasks are holes until a pull request writes them. See [`../../engine/program/README.md`](../../engine/program/README.md).

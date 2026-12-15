@@ -1,8 +1,7 @@
 // Tests workflows written as TypeScript modules (packages/naive/src/engine/workflow-module.ts): the builders make the
 // definition the JSON is generated from, a module is found beside its JSON, and the rules the runner asks first
 // (`ruledStep`) settle a step by a code body or a test, on a module built here and run on an in-memory business
-// (MemoryFs). The shipped competitor review's own rules are tested beside it, in
-// packages/naive/src/functions/strategy/workflows/competitor-review-test.ts, since engine imports no function module.
+// (MemoryFs). The module found and loaded is the frozen competitor review in packages/naive/test/fixtures/workflows.
 //
 //   node packages/naive/src/engine/workflow-module-test.ts
 
@@ -12,6 +11,8 @@ import { code, consider, generate, modulePath, moduleOf, person, ruledStep, work
 
 let failed = 0;
 const expect = (name: string, ok: boolean, detail: unknown = ""): void => { console.log(`${ok ? "pass" : "FAIL"}  ${name}${ok ? "" : `  ${JSON.stringify(detail).slice(0, 900)}`}`); if (!ok) failed++; };
+// The shipped workflows are gone (row D2), so the runner reads frozen copies (packages/naive/test/fixtures/workflows).
+process.env.NAIVE_WORKFLOWS_DIR = new URL("../../test/fixtures/workflows/", import.meta.url).pathname;
 const on = <A>(e: Effect.Effect<A, unknown, "naive/VentureFs">): A => Effect.runSync(e.pipe(Effect.provide(MemoryFs({}))));
 const ctx = (step: string): StepContext => ({ dir: "/v", workflow: "strategy/w", run: "r1", step });
 

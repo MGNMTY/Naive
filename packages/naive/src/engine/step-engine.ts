@@ -1,5 +1,5 @@
 // The engine of a workflow step (EE-254): what decides the step's output. Pure rules that
-// packages/naive/src/checks/check-functions.ts enforces and scripts/fill-engines.ts fills by.
+// packages/naive/src/checks/check-functions.ts once enforced on shipped workflows; the observed runner still reads them.
 //
 //   code      a deterministic rule: counts, sums, dates, set differences, schema checks, the gate
 //   judge     a classifier within a line a detector calibrates: one of a known set, a yes or no, a level

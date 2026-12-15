@@ -1,6 +1,6 @@
-// The hand-written code steps of finance's old workflows, kept for the element programs (plan row B4). They are not
-// yet called by any element: the workflow modules under packages/naive/src/functions/finance/workflows/ import them
-// from here until those modules are deleted.
+// The hand-written code steps of finance's old workflows, kept for the element programs (plan row B4). No element
+// calls them yet. Each was a body or a test of a step in a workflow module that plan row D2 deleted, and
+// CODE_STEPS at the end names the element and the old step each one served (finance-test.ts tests them).
 //
 // Nothing here writes a record. A code body is a rule, and a rule reports what it read
 // (packages/naive/src/engine/workflow-module.ts), so a step that must write a record keeps its agent.

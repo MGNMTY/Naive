@@ -6,8 +6,8 @@
   "outcome": "Every lead and open opportunity is a record at the stage its evidence supports, with a source and a next step, and every closed deal carries the reason it was won or lost.",
   "practices": [
     {
-      "name": "Leads and opportunities workflow",
-      "ref": "packages/naive/src/functions/marketing-and-sales/workflows/3-5-1-manage-leads-opportunities.json",
+      "name": "Leads and opportunities program",
+      "ref": "packages/naive/src/functions/marketing-and-sales/programs/p3-5-1.ts",
       "note": "Collect each lead with its source, qualify it, and move it only where the qualification fields support the move."
     }
   ],

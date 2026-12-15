@@ -6,8 +6,8 @@
   "outcome": "The concept the founder chose has its requirements written as testable statements, each traced to the job, interview or rule behind it.",
   "practices": [
     {
-      "name": "Requirements workflow",
-      "ref": "packages/naive/src/functions/products/workflows/2-2-3-define-product-service-development-requirements.json",
+      "name": "Requirements program",
+      "ref": "packages/naive/src/functions/products/programs/p2-2-3.ts",
       "note": "Each requirement is a testable statement traced to its source, with the support model and any bundle named beside it."
     }
   ],

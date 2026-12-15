@@ -21,6 +21,8 @@ const repo = new URL("../../../../", import.meta.url).pathname;
 let failed = 0;
 const expect = (name: string, ok: boolean, detail: unknown = ""): void => { console.log(`${ok ? "pass" : "FAIL"}  ${name}${ok ? "" : `  ${JSON.stringify(detail).slice(0, 900)}`}`); if (!ok) failed++; };
 for (const k of ["MENTURA_ACTOR_ID", "MENTURA_ACTOR", "MENTURA_SESSION", "MENTURA_MODEL", "NAIVE_AGENT_CMD", "NAIVE_DURABLE_KILL"]) Reflect.deleteProperty(process.env, k);
+// The shipped workflows are gone (row D2), so the runner reads frozen copies (packages/naive/test/fixtures/workflows).
+process.env.NAIVE_WORKFLOWS_DIR = new URL("../../test/fixtures/workflows/", import.meta.url).pathname;
 
 // ---- The pure list, on a stand-in log.
 expect("a session names its step only when it is this run's",

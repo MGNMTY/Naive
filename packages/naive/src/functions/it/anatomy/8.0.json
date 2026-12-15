@@ -7,7 +7,7 @@
   "practices": [
     {
       "name": "Least-privilege access review",
-      "ref": "packages/naive/src/functions/it/workflows/quarterly-access-review.json",
+      "ref": "packages/naive/src/functions/it/programs/p8-3-8.ts",
       "note": "Each quarter the IT agent removes scopes no role used and opens every widening as a decision only a person answers."
     },
     {

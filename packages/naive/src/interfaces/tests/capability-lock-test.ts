@@ -57,8 +57,8 @@ expect("a route pattern covers the collection and its items, by the concrete rou
   && covering("marketing/content/home/what").map((c) => c.id).join() === "site-build", covering("marketing/message/offer"));
 expect("a route no capability covers is covered by nothing, the site's plan among them",
   covering("foundation/problem").length === 0 && covering("decisions/d-1", "decisions/[id]").length === 0 && covering("marketing/sitemap").length === 0);
-expect("a workflow names the capability that opens it", coveringWorkflow("marketing-and-sales/site-copy").map((c) => c.id).join() === "site-build"
-  && coveringWorkflow("marketing-and-sales/site-documents").map((c) => c.id).join() === "site-publish");
+expect("a program names the capability that opens it", coveringWorkflow("marketing-and-sales/3.3.9").map((c) => c.id).join() === "site-build"
+  && coveringWorkflow("customer-service/6.1.1").map((c) => c.id).join() === "customer-service-intake");
 expect("every claimed route pattern matches a route the router serves", registry().capabilities.flatMap((c) => c.routes).every((p) => patternRoutes(p).length > 0),
   registry().capabilities.flatMap((c) => c.routes).filter((p) => !patternRoutes(p).length));
 expect("site-publish and outreach name the offer statement as their own requirement, which no subphase asks for",
@@ -168,7 +168,7 @@ unlockRoutes();
 const text = capabilitiesText(dir, capabilityStates(dir));
 expect("the text says how many are open and names each capability with what it holds",
   /Capabilities in .*: \d+ of 14 open\./.test(text) && /open {4}site-build/.test(text) && /locked {2}payments/.test(text)
-  && /it holds workflow customer-service\/intake/.test(text), text.split("\n").slice(0, 8));
+  && /it holds workflow customer-service\/6\.1\.1/.test(text), text.split("\n").slice(0, 8));
 
 rmSync(ws, { recursive: true, force: true });
 console.log(failed ? `\n${failed} failing` : "\ncapability lock: all pass");

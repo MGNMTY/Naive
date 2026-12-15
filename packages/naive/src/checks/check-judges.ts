@@ -1,4 +1,4 @@
-// Checks the judge sites' question files and the workflow steps that name them (EE-253).
+// Checks the judge sites' question files (EE-253).
 //
 //   node packages/naive/src/checks/check-judges.ts [--root <repository copy>] [--json]
 //
@@ -20,10 +20,6 @@
 //     which code does and a judgment is weak at;
 //   - a question uses a placeholder its fills do not list, an open choice takes its options from a fill not listed, or
 //     a fill is listed that no question uses.
-// And for every judge step of a function workflow (packages/naive/src/functions/*/workflows/*.json):
-//   - questions given as a path name one of the question files above, and the step's detector is that file's;
-//   - its detector is one of Naive's default detectors;
-//   - an inline Choice has at most 255 options and no two that differ only in case or spacing.
 // Option order, a known weakness of the judge, is tested with reverseOptions and optionOrderStable in
 // packages/naive/src/core/judge-questions.ts against a stand-in judge (check-judges-test.ts); no judge is called here.
 //
@@ -35,7 +31,7 @@ import { CannotRun, type NaiveError } from "../core/effect/errors.ts";
 import { VentureFs } from "../core/effect/fs.ts";
 import { describe, runMain } from "../core/effect/run.ts";
 import { decisionErrors } from "../core/judge-decision.ts";
-import { CHOICE_OPTIONS, questionErrors } from "../core/judge-protocol.ts";
+import { questionErrors } from "../core/judge-protocol.ts";
 import { isDefaultLine, placeholders, SUFFIX } from "../core/judge-questions.ts";
 import { arithmeticIn } from "../engine/step-engine.ts";
 import { validateValue } from "../records/validate.ts";
@@ -46,7 +42,6 @@ const at = args.indexOf("--root");
 const root = at >= 0 ? args[at + 1] : new URL("../../../..", import.meta.url).pathname;
 export const SOURCES = "packages/naive/src";
 export const DETECTORS = "packages/naive/template/governance/detectors";
-export const FUNCTIONS = "packages/naive/src/functions";
 
 const isObject = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
 /** How two option labels compare when only case or spacing differs. */
@@ -131,30 +126,6 @@ export function fileErrors(path: string, text: string, ctx: { detectors: Shipped
   return out;
 }
 
-/** Every finding for the judge steps of one workflow, given the question files by path and the detectors. Pure. */
-export function stepErrors(path: string, workflow: unknown, ctx: { files: ReadonlyMap<string, QuestionFile | null>; detectors: Shipped }): string[] {
-  if (!isObject(workflow) || !Array.isArray(workflow.steps)) return [];
-  const out: string[] = [];
-  for (const s of workflow.steps.filter(isObject)) {
-    if (s.engine !== "judge" || !isObject(s.judge)) continue;
-    const at = `${path}: step ${String(s.id)}`;
-    const det = String(s.judge.detector);
-    if (!ctx.detectors.has(det)) out.push(`${at} names the detector ${det}, which is not one of Naive's default detectors in ${DETECTORS}`);
-    const q = s.judge.questions;
-    if (typeof q === "string") {
-      if (!ctx.files.has(q)) out.push(`${at} names its questions as ${q}, which is not a question file (<site>${SUFFIX}) under ${SOURCES}`);
-      else { const f = ctx.files.get(q); if (f && f.detector !== det) out.push(`${at} names the detector ${det}, but its question file ${q} names ${f.detector}`); }
-    } else if (Array.isArray(q)) {
-      for (const x of q.filter(isObject)) {
-        const options = Array.isArray(x.options) ? x.options.map(String) : [];
-        if (options.length > CHOICE_OPTIONS.max) out.push(`${at} asks question ${String(x.id)} with ${options.length} options; a Choice has at most ${CHOICE_OPTIONS.max}`);
-        for (const t of twins(options)) out.push(`${at} asks question ${String(x.id)} with the options ${t}, which differ only in case or spacing`);
-      }
-    }
-  }
-  return out;
-}
-
 const cannot = (file: string) => (e: NaiveError) => new CannotRun({ message: `${file}: ${describe(e)}`, cause: e });
 
 /** Every file under a folder whose name ends with a suffix, by repository path. */
@@ -170,7 +141,7 @@ const walk = Effect.fnUntraced(function* (dir: string, suffix: string): Effect.f
   return out;
 });
 
-/** Reads the question files, the default detectors and the workflows, and checks them. */
+/** Reads the question files and the default detectors, and checks them. */
 export const checkJudges = Effect.gen(function* () {
   const fs = yield* VentureFs;
   const text = (p: string) => fs.readText(join(root, p)).pipe(Effect.mapError(cannot(p)));
@@ -184,32 +155,16 @@ export const checkJudges = Effect.gen(function* () {
     try { const m = (JSON.parse(yield* text(p)) as { module?: unknown }).module; if (typeof m === "string" && !modules.has(m)) modules.set(m, (yield* fs.exists(join(root, m))) ? yield* text(m) : null); } catch { /* reported below */ }
   }
   const errors: string[] = [];
-  const files = new Map<string, QuestionFile | null>();
-  for (const p of paths) {
-    const t = yield* text(p);
-    const e = fileErrors(p, t, { detectors, moduleText: (m) => modules.get(m) ?? null });
-    errors.push(...e);
-    let parsed: QuestionFile | null = null;
-    try { parsed = JSON.parse(t) as QuestionFile; } catch { /* reported */ }
-    files.set(p, parsed);
-  }
-  const workflows = (yield* walk(FUNCTIONS, ".json")).filter((p) => p.split("/").at(-2) === "workflows");
-  let steps = 0;
-  for (const p of workflows) {
-    let w: unknown;
-    try { w = JSON.parse(yield* text(p)); } catch { continue; /* check-functions.ts reports it */ }
-    steps += isObject(w) && Array.isArray(w.steps) ? w.steps.filter((s) => isObject(s) && s.engine === "judge").length : 0;
-    errors.push(...stepErrors(p, w, { files, detectors }));
-  }
-  return { errors, files: [...files.keys()].map((p) => relative(".", p)), steps };
+  for (const p of paths) errors.push(...fileErrors(p, yield* text(p), { detectors, moduleText: (m) => modules.get(m) ?? null }));
+  return { errors, files: paths.map((p) => relative(".", p)) };
 });
 
 if (import.meta.url === `file://${process.argv[1]}`) {
   const json = args.includes("--json");
-  await runMain(Effect.map(checkJudges, ({ errors, files, steps }) => {
-    if (json) console.log(JSON.stringify({ ok: !errors.length, errors, files, judge_steps: steps }, null, 2));
+  await runMain(Effect.map(checkJudges, ({ errors, files }) => {
+    if (json) console.log(JSON.stringify({ ok: !errors.length, errors, files }, null, 2));
     else for (const e of errors) console.error(`FAIL  ${e}`);
     if (errors.length) { process.exitCode = 1; return; }
-    if (!json) console.log(`ok    ${files.length} question files and ${steps} judge steps: every file validates, every path and detector resolves, every line matches its detector`);
+    if (!json) console.log(`ok    ${files.length} question files: every file validates, every module and detector resolves, every line matches its detector`);
   }));
 }

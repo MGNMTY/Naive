@@ -1,6 +1,6 @@
-// The hand-written code steps of service-delivery's old workflows, kept for the element programs (plan row B4).
-// No element calls them yet. Until the old workflows go, their modules in
-// packages/naive/src/functions/service-delivery/workflows/ import them from here, so each step behaves as before.
+// The hand-written code steps of service-delivery's old workflows, kept for the element programs (plan row B4). No element
+// calls them yet. Each was a body or a test of a step in a workflow module that plan row D2 deleted, and
+// CODE_STEPS at the end names the element and the old step each one served (service-delivery-test.ts tests them).
 //
 // Each reader is an Effect over VentureFs, so a test runs on a copy of a business held in memory. A test is written
 // only when the whole of its `when` is decidable. A test that does not hold settles its step as not needed, so a
@@ -31,7 +31,7 @@ export const recordsIn = Effect.fnUntraced(function* <T>(dir: string, folder: st
   return out;
 });
 
-/** The lifecycle order of the `phase` enum in venture.schema.json. service-delivery-code-test.ts holds it to that schema. */
+/** The lifecycle order of the `phase` enum in venture.schema.json. service-delivery-test.ts holds it to that schema. */
 export const PHASES: readonly Venture["phase"][] = Object.freeze(["discovery", "validation", "beachhead", "scale", "platform"]);
 
 /** Whether `phase` is `at` or later. Pure. */

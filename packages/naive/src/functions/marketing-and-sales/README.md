@@ -4,113 +4,33 @@ Up: [functions](../README.md)
 
 ## What this is
 
-In the box this module is one function node of the 13, the root of the APQC elements beneath it (process group, process and activity) and the home of the workflows that perform them and the records they write.
+In the box this module is one function node of the 13, the root of the APQC elements beneath it (process group, process and activity) and the home of the programs that perform them and the records they write.
 
 The marketing and sales function (APQC 3.0, Market and Sell Products and Services). Its governance side is brand guidelines and the publication policy; its operations side is the marketing website (EE-044), campaigns, marketing assets, the sales pipeline. This module holds the templates and frameworks Naive ships for it (EE-118 step 7). A function exists even when it ships nothing yet (EE-115), so the folder is here either way.
 
 ## Where things are
 
-Every workflow listed below has a TypeScript module beside its JSON, `workflows/<id>.ts`, which is the source the JSON is
-generated from (`node scripts/workflow-json.ts`, [`../../engine/workflow-module.ts`](../../engine/workflow-module.ts)). A module holds a code step's body as
-an Effect program and a step to consider's `when` as an Effect test, so nothing judges either by reading prose.
+This function's work is its level 3 programs, one per APQC level 3 process of its category, in [`programs/`](./programs/) (B15, EE-340).
+Each program's activities come from the level 4 elements, each an entry guard and an exit check over the records, and its tasks name who performs them.
+`node scripts/generate-programs.ts` wrote the modules, which are now source; their guards, checks and tasks are holes until a pull request writes them.
+How a program is written, run and read is in [the program README](../../engine/program/README.md).
 
-This function has 23 code steps and 50 steps to consider. Three code steps carry a body: the order history in
-[3-4-1](./workflows/3-4-1-develop-sales-forecast.json), which lists every opportunity with its value, stage, source
-and dates, says which months the records cover and names the gaps; what the records can count about a customer in
-[3-4-5](./workflows/3-4-5-establish-customer-management-measures.json); and the leads and replies since an open
-campaign opened in [campaign-daily-review](./workflows/campaign-daily-review.json). Five steps to consider carry a
-test: five records to group, more than one channel, a named customer, a business already selling, and a
-serviceable market that is not unknown.
-
-The other 20 code steps carry no body, for three reasons. Seven write a record, which a code body cannot do,
-because it settles its step as nothing to record and the router is out of a module's reach
-([`../../engine/workflow-module.ts`](../../engine/workflow-module.ts), `scripts/dependency-rules.json`): the five
-whose JSON declares `writes`, and `identify-market-segments` and `determine-target-segments`, whose sentences say
-to write on the market record while their JSON declares no `writes`, which is a drift worth settling. Six end in a
-recommendation or a proposal to a person, so a body that settled them would skip the recommendation. Seven count
-something no record holds: an opportunity names no product or offer, so revenue per product and the charge against
-a list price cannot be counted; the money records are accounts rather than payments received, so there is no
-revenue by period; the customer master record holds id, name, summary and party, so there is no date a
-relationship began; and there is no partner, order, loyalty program or packaging record at all.
-
-The 45 steps to consider with a prose `when` turn on something no record holds, most often a partner (12 of them),
-an intention such as being about to publish, or a word with no line behind it such as enough or material: the
-partner ones are the nine of [3-4-2](./workflows/3-4-2-develop-sales-partner-alliance-relationships.json) and the
-three of [3-5-5](./workflows/3-5-5-manage-sales-partners-and-alliances.json), and Naive has no partner record at
-all. Two more are rules the workflow cannot read, because the record is outside its declared `reads`: `competitive-pricing` would
-need the venture's own price, which is on the service offers, and the publish step of `site-documents` would need
-the artifact a person approved. The readers the bodies and tests share are in
-[engine/element-code/marketing-and-sales.ts](../../engine/element-code/marketing-and-sales.ts), with every hand-written code step of the function, kept for the element programs; they are a copy of the service delivery
-readers.
+The function's hand-written code steps, each a body that settles a step by rule or a test that says whether a step is needed, are in [`engine/element-code/marketing-and-sales.ts`](../../engine/element-code/marketing-and-sales.ts), and [`engine/element-code/marketing-and-sales-test.ts`](../../engine/element-code/marketing-and-sales-test.ts) tests them.
+A program attaches each one to its element ([the element code README](../../engine/element-code/README.md)).
 
 | Path | Holds |
 |---|---|
 | [function.json](./function.json) | The manifest: purpose, intake, measures, capability clusters |
 | [record-types.json](./record-types.json) | The record types this function defines as data (F-record-types): `interaction` (`customers/interactions/[id]`), `campaign` (`marketing/campaigns/[id]`), `marketing-plan` (`marketing/plans/[id]`), `channel` (`marketing/channels/[id]`), `price-list` (`sales/price-lists/[id]`), `loyalty-program` (`customers/loyalty-programs/[id]`), `quote` (`sales/quotes/[id]`), `sales-order` (`sales/orders/[id]`), `segment` (`marketing/segments/[id]`), `market-study` (`marketing/market-studies/[id]`), `customer-journey` (`marketing/customer-journeys/[id]`). `node scripts/record-catalog.ts` generates each one's schema, transitions block, data-model entry, route and need-now priors; edit this file, never the generated ones. |
 | [decisions.json](./decisions.json) | The decision matrix |
-| [engine/element-code/marketing-and-sales.ts](../../engine/element-code/marketing-and-sales.ts) | The readers the workflow modules share: the records in one logical folder, the business's phase, its opportunities, customers, interviews and support cases, and today in its own zone |
-| [workflows/marketing-and-sales-code-test.ts](./workflows/marketing-and-sales-code-test.ts) | Tests every body and test the modules carry, on a copy of the coaching example business held in memory, for a case that holds and a case that does not, and holds each shipped JSON to its module |
-| [workflows/intake.json](./workflows/intake.json) | Workflow: learn who the venture sells to and where each sale stands. It waits on a live ICP and a live product card (EE-217), so nothing is sold before there is something to sell and someone to sell it to. Its pipeline step names APQC activity 3.5.1.2 Identify/receive leads/opportunities (EE-168). Its steps for records need-now suggests only after Discovery, or never, are steps to consider that name the phase they start in (check-functions.ts). Its summarize step writes decisions, so the decision it raises is the evidence the run proof reads. |
-| [workflows/campaign-daily-review.json](./workflows/campaign-daily-review.json) | Workflow: review an open campaign each day. Its trigger is daily `during` a campaign (EE-186), so it is due only while a campaign that covers it is open (`operations/time-box/[id]`): it counts responses against the campaign's goal, writes an opportunity and drafts a reply for each new lead, and proposes one change to the growth lead when responses fall short |
-| [workflows/weekly-pipeline-review.json](./workflows/weekly-pipeline-review.json) | Workflow: review the sales pipeline each week. It waits on a live ICP (EE-217). Its stage check names APQC activity 3.5.1.6 Manage opportunity pipeline (EE-168). Its `competitive-pricing` step is one to consider (EE-181): compare the price with each competitor's published price, APQC activity 3.3.3.11 Conduct competitive pricing review, when the venture has a price and a competitor publishes one |
-| [workflows/site-copy.json](./workflows/site-copy.json) | Workflow: write a page's words as records and have the founder approve them before anything is designed (EE-216). On request: the gap report, the two paths, one open decision per element with two or three options, the founder's choice, the handoff to the builder, then the publish check |
 | [marketing/copy.ts](./marketing/copy.ts) | A page's words as records (EE-216): the element catalogue from the sitemap and the matrix, each element's state and the state of every record it cites, `naive copy gaps`, `check`, `draft --propose` and `one-shot`, and the copy gate the publish build runs first. The element id rule it re-exports as `elementId` lives in `packages/naive/src/core/message-element.ts`, so the layout role reads the same ids. Before a decision is filed, `draft` checks each candidate's cites (EE-260, `packages/naive/src/engine/citations.ts`) and writes what it found into the candidate's why; the person still chooses. With the model cascade on (EE-263, `cascade.sites.copy-draft` in `naive.config.json`), the cheap command drafts first, the judge checks each candidate field by field, and only an element with a field that does not pass, a draft that fails its schema, or no judge, consent or answer is drafted again by the stronger command; each candidate's why names the model that drafted it |
 | [marketing/copy-test.ts](./marketing/copy-test.ts) | Its test: the gap report, the gate refusing a build, drafting through a stand-in harness, a person deciding and merging each element, and the one-shot path. Section 6 replays the failure paths of `docs/design/models/copy/Copy.tla`: a section planned or the one-shot choice taken back while a build runs refuses that build before its record, a decided element not yet merged is named with `mentura merge`, and a withdrawn element is asked again under `copy-<element>-2` only when `--element` names it |
-| [workflows/site-documents.json](./workflows/site-documents.json) | Workflow: read the settled site copy as one document before anyone builds a page (EE-218). Triggered by a request, and it runs after `site-copy`, whose copy records are what it reads. Its steps are the document ladder in order: render the `site-copy` document kind, the catalog's name for the site's words as one reading copy (`naive render site-copy`), fill every hole it shows by writing the record rather than the sentence, and hand the printed copy to a person. Building the interactive page and publishing the site are steps to consider, each held until a person approved the rung below, and publishing raises `public-commitment`, a one-way door the founder approves. Its done criteria run `node packages/naive/src/checks/check-documents.ts` over the venture A hole names a record outside this function's reach, so filling it is a handoff to the function that owns it or a decision. |
 | [marketing/canaries-test.ts](./marketing/canaries-test.ts) | Its test |
 | [marketing/fixtures](./marketing/fixtures) | A folder |
 | [marketing/leaks-test.ts](./marketing/leaks-test.ts) | The publishing gate test: field visibility, leak canaries and internal terms. Its public variant sits in `marketing/content/` and names its audience, an id from the audience catalog (EE-303), as `packages/naive/src/engine/check-public.ts` requires of every content file |
 | [marketing/publish-build-test.ts](./marketing/publish-build-test.ts) | Its test |
 | [marketing/publish-build.ts](./marketing/publish-build.ts) | The publish build: gate, compile, build, leak check and sha256 of each output |
 | [marketing/site](./marketing/site) | Site presence: read a venture's website, judge which pages say what with Jev, and score how present its public records are, weighed by who the site must speak to now and  |
-
-Each workflow names its `goal`, what one run must make true, and the telos measure kinds it moves, which are a subset of this function's in `function.json` (EE-215). `node packages/naive/src/checks/check-functions.ts` fails on any drift between them.
-
-Each workflow's done criterion `records-valid` runs `node packages/naive/src/platform/check-records.ts "$NAIVE_VENTURE"`: it validates the business's records, the folder the handoff runner names in `NAIVE_VENTURE`, not Naive's own.
-
-## APQC processes
-
-Every level 3 process of APQC category 3.0, Market and Sell Products and Services, has a workflow of its own named by its hierarchy id, which the file carries in its `process` field (EE-226). Each runs on request, after the founder has walked [workflows/intake.json](./workflows/intake.json) in a meeting.
-
-| Process | APQC name | Workflow |
-|---|---|---|
-| 3.1.1 | Perform customer and market intelligence analysis | [3-1-1-perform-customer-and-market-intelligence-analysis.json](./workflows/3-1-1-perform-customer-and-market-intelligence-analysis.json) |
-| 3.1.2 | Evaluate and prioritize market opportunities | [3-1-2-evaluate-and-prioritize-market-opportunities.json](./workflows/3-1-2-evaluate-and-prioritize-market-opportunities.json) |
-| 3.2.1 | Define offering and customer value proposition | [3-2-1-define-offering-and-customer-value-proposition.json](./workflows/3-2-1-define-offering-and-customer-value-proposition.json) |
-| 3.2.2 | Develop and manage brands | [3-2-2-develop-and-manage-brands.json](./workflows/3-2-2-develop-and-manage-brands.json) |
-| 3.2.3 | Define pricing strategy | [3-2-3-define-pricing-strategy.json](./workflows/3-2-3-define-pricing-strategy.json) |
-| 3.2.4 | Define and manage channel strategy | [3-2-4-define-and-manage-channel-strategy.json](./workflows/3-2-4-define-and-manage-channel-strategy.json) |
-| 3.2.5 | Analyze and manage channel performance | [3-2-5-analyze-and-manage-channel-performance.json](./workflows/3-2-5-analyze-and-manage-channel-performance.json) |
-| 3.2.6 | Develop marketing communication strategy | [3-2-6-develop-marketing-communication-strategy.json](./workflows/3-2-6-develop-marketing-communication-strategy.json) |
-| 3.2.7 | Design and manage customer loyalty program | [3-2-7-design-and-manage-customer-loyalty-program.json](./workflows/3-2-7-design-and-manage-customer-loyalty-program.json) |
-| 3.3.1 | Establish goals, objectives, and measures for products/services by channel/segment | [3-3-1-establish-goals-objectives-and-measures-for.json](./workflows/3-3-1-establish-goals-objectives-and-measures-for.json) |
-| 3.3.2 | Establish marketing budgets | [3-3-2-establish-marketing-budgets.json](./workflows/3-3-2-establish-marketing-budgets.json) |
-| 3.3.3 | Develop and manage pricing | [3-3-3-develop-and-manage-pricing.json](./workflows/3-3-3-develop-and-manage-pricing.json) |
-| 3.3.4 | Develop and manage promotional activities | [3-3-4-develop-and-manage-promotional-activities.json](./workflows/3-3-4-develop-and-manage-promotional-activities.json) |
-| 3.3.5 | Track customer management measures | [3-3-5-track-customer-management-measures.json](./workflows/3-3-5-track-customer-management-measures.json) |
-| 3.3.6 | Analyze and respond to customer insight | [3-3-6-analyze-and-respond-to-customer-insight.json](./workflows/3-3-6-analyze-and-respond-to-customer-insight.json) |
-| 3.3.7 | Develop and manage packaging strategy | [3-3-7-develop-and-manage-packaging-strategy.json](./workflows/3-3-7-develop-and-manage-packaging-strategy.json) |
-| 3.3.8 | Develop go-to-market strategy | [3-3-8-develop-go-to-market-strategy.json](./workflows/3-3-8-develop-go-to-market-strategy.json) |
-| 3.3.9 | Manage product marketing material | [3-3-9-manage-product-marketing-material.json](./workflows/3-3-9-manage-product-marketing-material.json) |
-| 3.4.1 | Develop sales forecast | [3-4-1-develop-sales-forecast.json](./workflows/3-4-1-develop-sales-forecast.json) |
-| 3.4.2 | Develop sales partner/alliance relationships | [3-4-2-develop-sales-partner-alliance-relationships.json](./workflows/3-4-2-develop-sales-partner-alliance-relationships.json) |
-| 3.4.3 | Establish overall sales budgets | [3-4-3-establish-overall-sales-budgets.json](./workflows/3-4-3-establish-overall-sales-budgets.json) |
-| 3.4.4 | Establish sales goals and measures | [3-4-4-establish-sales-goals-and-measures.json](./workflows/3-4-4-establish-sales-goals-and-measures.json) |
-| 3.4.5 | Establish customer management measures | [3-4-5-establish-customer-management-measures.json](./workflows/3-4-5-establish-customer-management-measures.json) |
-| 3.5.1 | Manage leads/opportunities | [3-5-1-manage-leads-opportunities.json](./workflows/3-5-1-manage-leads-opportunities.json) |
-| 3.5.2 | Manage customers and accounts | [3-5-2-manage-customers-and-accounts.json](./workflows/3-5-2-manage-customers-and-accounts.json) |
-| 3.5.3 | Develop and manage sales proposals, bids, and quotes | [3-5-3-develop-and-manage-sales-proposals-bids-and-quotes.json](./workflows/3-5-3-develop-and-manage-sales-proposals-bids-and-quotes.json) |
-| 3.5.4 | Manage sales orders | [3-5-4-manage-sales-orders.json](./workflows/3-5-4-manage-sales-orders.json) |
-| 3.5.5 | Manage sales partners and alliances | [3-5-5-manage-sales-partners-and-alliances.json](./workflows/3-5-5-manage-sales-partners-and-alliances.json) |
-| 3.5.6 | Perform sales at physical outlets | [3-5-6-perform-sales-at-physical-outlets.json](./workflows/3-5-6-perform-sales-at-physical-outlets.json) |
-| 3.5.7 | Perform field sales | [3-5-7-perform-field-sales.json](./workflows/3-5-7-perform-field-sales.json) |
-| 3.5.8 | Perform digital sales | [3-5-8-perform-digital-sales.json](./workflows/3-5-8-perform-digital-sales.json) |
-
-## Engines (EE-254)
-
-Every step of these workflows names its `engine`, what decides its output: code, judge, generate or person. Each `feed-decisions` step is a judge match of findings to open decisions followed by `feed-decisions-write`, which writes them up; a step whose words cite records is followed by a judge step that checks the citations. The engines were filled by `node scripts/fill-engines.ts` as a first pass for a person to review; the rules, and what `node packages/naive/src/checks/check-functions.ts` refuses, are in [the functions README](../README.md). Since EE-253 a shared judge step names its questions by path: each `feed-decisions` step reads [`feed-decisions.questions.json`](../../engine/feed-decisions.questions.json) under the `feed-decisions` detector, and a citation check, where a workflow has one, reads [`citation-check.questions.json`](../../engine/citation-check.questions.json), so the questions live in one file and `node packages/naive/src/checks/check-judges.ts` checks them.
-
-Since EE-263 `weekly-pipeline-review` checks each opportunity's stage criteria with a judge step, `check-stages`, followed by `check-stages-write`, with the stage age left to code, and `campaign-daily-review` screens new leads with `screen-leads` before `answer-leads`, so a lead screened out gets no drafted reply (`packages/naive/src/engine/weekly-judges.ts`).
 
 ## Time
 
@@ -158,7 +78,7 @@ Not built: nothing logs the element's events, so its state is read back from the
 
 ### 1. Draft, choose, merge
 
-- Trigger: a person or the `site-copy` workflow runs `naive copy draft --propose`.
+- Trigger: a person runs `naive copy draft --propose`.
 - Steps: the gap report reads the sitemap (`operations/marketing/sitemap.json`) and the matrix's chrome; each element missing or undecided gets one decision at `marketing/message/decisions/<element>.decision.json`, open, class `public-commitment`, with the harness's options added as candidates (each checked against `marketing-message.schema.json` and its cites checked first). A person runs `mentura decide copy-<element> --by <person> --answer <option>`, then `mentura merge copy-<element> --by <person>`, which writes `marketing/message/<element>.json` live.
 - Authority: the agent drafts options, never decides; only a person decides and merges.
 - Failure path: no harness files the decision with no options and prints the prompt; a candidate that fails the schema is not filed; a decided, unmerged decision is named with `mentura merge`.
@@ -226,5 +146,3 @@ What the model does not cover, and what the code does not do yet:
 ## Its APQC elements as code
 
 [`pcf/`](./pcf/index.ts) holds this function's elements of levels 1 to 5 as Elements of the metamodel (EE-337): one module per process group and one per process with its activities and tasks, APQC's words verbatim, every slot not derived yet a hole. See [`../metamodel/README.md`](../metamodel/README.md).
-
-[`programs/`](./programs/index.ts) holds one program per level 3 process (B15, EE-340): its activities from the level 4 elements, each an entry guard and an exit check, and its tasks with the hand-written code steps of `engine/element-code/` attached. `node scripts/generate-programs.ts` wrote the modules, which are now source; their guards, checks and tasks are holes until a pull request writes them. See [`../../engine/program/README.md`](../../engine/program/README.md).

@@ -7,12 +7,12 @@
   "practices": [
     {
       "name": "Create remediation plans",
-      "ref": "packages/naive/src/functions/risk-and-compliance/workflows/11-3-1-create-remediation-plans.json",
+      "ref": "packages/naive/src/functions/risk-and-compliance/programs/p11-3-1.ts",
       "note": "Stopping the harm is planned apart from putting it right, and the event is tied to the risk record it proves."
     },
     {
       "name": "Amend or create policy",
-      "ref": "packages/naive/src/functions/risk-and-compliance/workflows/11-3-6-amend-or-create-policy.json",
+      "ref": "packages/naive/src/functions/risk-and-compliance/programs/p11-3-6.ts",
       "note": "The rule that let the event happen is changed, and the founder decides the change."
     }
   ],

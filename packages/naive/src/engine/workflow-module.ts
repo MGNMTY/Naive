@@ -3,7 +3,8 @@
 // The module is the source of truth: `workflow` holds the definition every reader of the JSON reads (checks, the
 // element graph, the docs), and beside each step it may hold an Effect. A code step's body is a deterministic rule,
 // and a step to consider may carry a test in code that says whether its `when` holds, so nothing judges a `when` by
-// reading prose. The JSON beside the module is generated from it (scripts/workflow-json.ts, with a stale check).
+// reading prose. The JSON beside a module was generated from it until row D2 deleted the shipped workflows and their
+// generator; a module is now found only under the root workflow-files.ts reads (the runner's test fixtures).
 //
 // `group` puts two or more steps side by side: they carry one group id, the runner runs them at once, and the step
 // after them waits for every one of them (packages/naive/src/engine/workflow-group.ts).
@@ -13,11 +14,12 @@
 // rule, and a step with neither goes to its engine as before.
 
 import { Effect } from "effect";
-import { fileURLToPath } from "node:url";
+import { join } from "node:path";
 import { CannotRun, type NaiveError } from "../core/effect/errors.ts";
 import { VentureFs } from "../core/effect/fs.ts";
 import type { FunctionWorkflow } from "../records/types/records.d.ts";
 import type { StepResult } from "./run-proof.ts";
+import { workflowsRoot } from "./workflow-files.ts";
 
 export type StepDefinition = FunctionWorkflow["steps"][number];
 /** What a code body or a test is given: the business, the workflow and the run it belongs to, and the step. */
@@ -109,8 +111,8 @@ export const ruledStep = Effect.fn("ruledStep")(function* (m: WorkflowModule, ct
 /** This file's own extension, so a module is found as `.ts` in the repository and as `.mjs` in the compiled package. */
 const EXT = import.meta.url.slice(import.meta.url.lastIndexOf("."));
 
-/** Where a function workflow's module sits, beside its JSON: functions/<function>/workflows/<id>.ts. Pure. */
-export const modulePath = (fn: string, id: string): string => fileURLToPath(new URL(`../functions/${fn}/workflows/${id}${EXT}`, import.meta.url));
+/** Where a function workflow's module sits, beside its JSON: <root>/<function>/workflows/<id>.ts (workflow-files.ts). */
+export const modulePath = (fn: string, id: string): string => join(workflowsRoot(), fn, "workflows", `${id}${EXT}`);
 
 /**
  * The workflow module of one function workflow, or null when the workflow is JSON alone. A module that exists and
@@ -127,8 +129,7 @@ export const moduleOf = Effect.fn("moduleOf")(function* (fn: string, id: string)
 /**
  * The order the generated JSON keeps a workflow's own keys in, and a step's keys after `id`, `do` and `engine`.
  * One order for every workflow, so the JSON a module writes does not depend on how its literal was written. It is
- * the order the shipped files already held where they agreed: 398 of the 400 workflows and 2367 of the 2737 steps
- * kept their own key order when the modules were written (scripts/workflow-module.ts).
+ * the order the old shipped workflows held where they agreed (398 of 400), before plan row D2 deleted them.
  */
 export const WORKFLOW_FIELDS = ["id", "function", "process", "title", "goal", "measures", "subject", "trigger", "requires", "reads", "steps", "done_criteria"] as const;
 export const STEP_FIELDS = ["judge", "requires", "skill", "activity", "ask", "writes", "raises"] as const;

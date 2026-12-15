@@ -49,14 +49,14 @@ ok(derivesFrom(req("r", ["paying"], []), goal, [goal]) && derivesFrom(req("r", [
 ok(!derivesFrom(req("r", ["teams"], []), goal, [goal, other]), "a bare measure id two goals share derives from neither, so no function is claimed on a guess");
 
 // gapOf and stepsByActivity.
-const wrote: Step[] = [{ workflow: "finance/intake", step: "ask", writes: ["finance/spend"] }];
-const silent: Step[] = [{ workflow: "finance/intake", step: "ask", writes: [] }];
+const wrote: Step[] = [{ program: "finance/intake", step: "ask", writes: ["finance/spend"] }];
+const silent: Step[] = [{ program: "finance/intake", step: "ask", writes: [] }];
 ok(gapOf("agent", undefined, []) === "no-record" && gapOf("person", undefined, silent) === "no-record", "no step, and a step that writes nothing, is no-record");
 ok(gapOf("person", undefined, wrote) === "outcome-only" && gapOf("agent", "person", wrote) === "outcome-only", "a person performing or approving it, with a step that writes, is outcome-only");
 ok(gapOf("agent", "none", wrote) === "visible", "an agent performing it with a step that writes is visible");
 const workflows: RecStep[] = [{ id: "intake", function: "finance", steps: [{ id: "a", do: "x", engine: "generate", activity: "9.6.1.4", writes: ["finance/spend"] }, { id: "b", do: "y", engine: "generate" }, { id: "c", do: "z", engine: "generate", activity: "9.6.1.4" }] }];
 const byActivity = stepsByActivity(workflows);
-ok(byActivity.get("9.6.1.4")?.map((s) => `${s.workflow}#${s.step}`).join() === "finance/intake#a,finance/intake#c" && byActivity.size === 1, "the steps that perform each activity, in the workflows' order, and a step with no activity is skipped", byActivity);
+ok(byActivity.get("9.6.1.4")?.map((s) => `${s.program}#${s.step}`).join() === "finance/intake#a,finance/intake#c" && byActivity.size === 1, "the steps that perform each activity, in the programs' order, and a step with no activity is skipped", byActivity);
 
 // needsFor: a person's activity and a step that writes nothing, never an agent's activity nothing performs.
 const owner = (id: string, name: string, over: Partial<ElementOwner> = {}): ElementOwner =>

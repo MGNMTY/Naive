@@ -190,10 +190,12 @@ expect("a step's tools are the routes it writes and the routes its workflow read
   return made.length === 2 && made[0]?.actions.join(",") === "read,write" && made[1]?.actions.join(",") === "read";
 })(), toolsForStep({ reads: ["foundation/problem"] }, { writes: ["purpose/competitor/[id]"] }));
 
-// ---- The runner: with no harness and the `agent` hook registered as the loop, a generate step runs through it.
+// ---- The runner, on the frozen strategy intake: with no harness and the `agent` hook registered as the loop, a generate step runs through it.
 // The venture configures no model, so the loop refuses before it asks anything, which is what the step then says.
 {
   process.env.NAIVE_RUNTIME = "hosted";
+  // No function ships a workflow now (programs replace them), so the runner reads the frozen intake.
+  process.env.NAIVE_WORKFLOWS_DIR = join(import.meta.dirname, "../../../test/fixtures/workflows");
   for (const k of ["NAIVE_AGENT_CMD", "NAIVE_MODEL", "NAIVE_MODEL_BASE_URL"]) Reflect.deleteProperty(process.env, k);
   registerHook("agent", reasoningLoopHook(2));
   const venture = join(mkdtempSync(join(tmpdir(), "naive-loop-run-")), "v");
@@ -205,6 +207,7 @@ expect("a step's tools are the routes it writes and the routes its workflow read
   expect("the runner took the generate step to the loop and not to a harness", (first?.why ?? "").includes("the reasoning loop could not run"), first);
   expect("it says what to set, naming no key", (first?.why ?? "").includes("no model is configured") && !(first?.why ?? "").includes("NAIVE_MODEL_KEY="), first?.why);
   Reflect.deleteProperty(process.env, "NAIVE_RUNTIME");
+  Reflect.deleteProperty(process.env, "NAIVE_WORKFLOWS_DIR");
 }
 
 process.exit(failed ? 1 : 0);

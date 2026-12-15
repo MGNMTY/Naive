@@ -6,8 +6,8 @@
   "outcome": "What the venture promises on delivery, who carries the goods, what each order costs to deliver and what happens to a return are written down, and stock counts match the records.",
   "practices": [
     {
-      "name": "Logistics governance workflow",
-      "ref": "packages/naive/src/functions/supply-chain/workflows/4-4-1-provide-logistics-governance.json",
+      "name": "Logistics governance program",
+      "ref": "packages/naive/src/functions/supply-chain/programs/p4-4-1.ts",
       "note": "Start from the customer's service requirement, then design the network, the delivery policy, the measures and the return path."
     }
   ],

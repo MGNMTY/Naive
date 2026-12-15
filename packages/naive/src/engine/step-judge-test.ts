@@ -23,6 +23,8 @@ const expect = (name: string, ok: boolean, detail: unknown = ""): void => { cons
 // Each scenario asks about the same state, so the judgment cache is off: every scenario reaches the stand-in judge.
 process.env.NAIVE_CACHE = "off";
 for (const k of ["MENTURA_ACTOR_ID", "MENTURA_ACTOR", "MENTURA_SESSION", "NAIVE_AGENT_CMD", "NAIVE_JUDGE_CMD", "NAIVE_RUNTIME", "NAIVE_DURABLE_KILL"]) Reflect.deleteProperty(process.env, k);
+// The shipped workflows are gone (row D2), so the runner reads frozen copies (packages/naive/test/fixtures/workflows).
+process.env.NAIVE_WORKFLOWS_DIR = new URL("../../test/fixtures/workflows/", import.meta.url).pathname;
 
 // ---- The call, pure.
 const line = { yes: 0.7, no: 0.3 };

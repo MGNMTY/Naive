@@ -3923,16 +3923,9 @@
       "schema": "packages/naive/src/records/function-workflow.schema.json",
       "generator": "packages/naive/src/engine/generators/function-workflow.ts",
       "paths": [
-        "packages/naive/src/functions/*/workflows/*.json"
+        "packages/naive/test/fixtures/workflows/*/workflows/*.json"
       ],
-      "refs": [
-        {
-          "field": "steps[].raises",
-          "to": "function-decisions",
-          "checked_by": "packages/naive/src/checks/check-functions.ts"
-        }
-      ],
-      "note": "One recurring piece of a function's work: trigger, steps, the routes each writes, the decision classes it raises, and done criteria in the handoff's form"
+      "note": "Frozen copies kept only to test the observed runner (no function ships a workflow now; programs replace them). One recurring piece of a function's work: trigger, steps, the routes each writes, the decision classes it raises, and done criteria in the handoff's form"
     },
     {
       "id": "signing-key",

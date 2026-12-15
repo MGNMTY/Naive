@@ -7,12 +7,12 @@
   "practices": [
     {
       "name": "Case triage",
-      "ref": "packages/naive/src/functions/customer-service/workflows/case-triage.json",
+      "ref": "packages/naive/src/functions/customer-service/programs/p6-2-2.ts",
       "note": "One case at a time gets a kind and a reason, then a drafted reply or an escalation open as a decision."
     },
     {
       "name": "Complaint handling",
-      "ref": "packages/naive/src/functions/customer-service/workflows/6-2-3-manage-customer-complaints.json",
+      "ref": "packages/naive/src/functions/customer-service/programs/p6-2-3.ts",
       "note": "A complaint is acknowledged, routed to its cause's owner, costed as redress options for the founder, answered and counted."
     }
   ],

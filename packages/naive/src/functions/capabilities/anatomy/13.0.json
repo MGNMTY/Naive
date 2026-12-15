@@ -7,7 +7,7 @@
   "practices": [
     {
       "name": "Blameless postmortem",
-      "ref": "packages/naive/src/functions/capabilities/workflows/postmortem.json",
+      "ref": "packages/naive/src/functions/capabilities/programs/p13-3-3.ts",
       "note": "A failed handoff starts a postmortem that names no person as a cause and gives every action one owner and a due date."
     }
   ],
