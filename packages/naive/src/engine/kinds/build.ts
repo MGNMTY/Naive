@@ -1,0 +1,51 @@
+// A build as a node kind (EE-339, D11): one pull request to Naive's own repository that changes code. Like the route it
+// has no events and no person acts on it. Its state is the first gate it fails, read from what it depends on, and it
+// is derived on every read and never stored, which is the fix for the bug TLC found in docs/master/models/build/
+// (a readiness stored when last computed lets a pull request merge after it touched a new path).
+//
+// The gates, in order, each over one edge kind the machine already has:
+//   requires  its build record and every view it realizes, done when the view is on main and verified
+//   contains  every code path it changes, done when a five-step line on main covers the path
+//   cites     every decision it cites, done when the decision is in force
+// The preflight (scripts/preflight.ts) reads those records, makes one node per thing a gate reads, and
+// asks this rule for the state.
+
+import type { DerivedKind, EdgeKind, Effective, KindId, NodeId, RegisteredKind } from "../../platform/graph/machine.ts";
+import { describe } from "../../platform/graph/machine.ts";
+
+export const STATUSES = ["unplanned", "designed", "passed", "ready"] as const;
+export type BuildState = typeof STATUSES[number];
+
+/** The gate table: the order is the rule. A build is in the `fails` state of the first gate with a node not done. */
+export const GATES = [
+  { edge: "requires", fails: "unplanned", gate: "every realized view is on main and verified" },
+  { edge: "contains", fails: "designed", gate: "every changed code path is covered by a five-step line on main" },
+  { edge: "cites", fails: "passed", gate: "every cited decision is in force on main" },
+] as const satisfies readonly { readonly edge: EdgeKind; readonly fails: BuildState; readonly gate: string }[];
+
+/** Why a build is in its state: the gate it fails and the nodes that fail it. Both empty when it is ready. */
+export interface BuildData {
+  readonly gate: string | null;
+  readonly failing: readonly NodeId[];
+}
+
+/** The rule, pure: the first unmet gate, or ready. */
+export function buildState(depends: (edge: EdgeKind) => readonly Effective[]): { readonly s: BuildState; readonly data: BuildData } {
+  for (const g of GATES) {
+    const failing = depends(g.edge).filter((d) => d.stage !== "done").map((d) => d.id);
+    if (failing.length > 0) return { s: g.fails, data: { gate: g.gate, failing } };
+  }
+  return { s: "ready", data: { gate: null, failing: [] } };
+}
+
+export const build: DerivedKind<BuildState, BuildData> = {
+  id: "build" as KindId,
+  source: "edges",
+  states: { unplanned: { stage: "proposed" }, designed: { stage: "open" }, passed: { stage: "open" }, ready: { stage: "done" } },
+  reads: GATES.map((g) => g.edge),
+  after: [],
+  derive: (depends) => buildState(depends),
+};
+
+/** The kinds this module offers the registry, described. */
+export const REGISTERED: readonly RegisteredKind[] = [describe(build)];
