@@ -37,16 +37,13 @@ Roles are not in this folder. Every role, agent or person, is one module in the 
 |---|---|---|---|
 | `gate-confidence` | 0.7 | below (strict) | the gate's `confidence_below`, through `configFor` in `naive-config.ts`; `naive.config.json` `thresholds.confidence` and a number in the rule still win |
 | `feedback-accept` | 0.95 | at or above | `feedback-route.ts` `route`; an `accept` option still wins |
-| `idea-map-tag` | 0.8 | at or above | the idea map's tag threshold, through `configFor`; `naive.config.json` `thresholds.idea-map` still wins |
 | `decision-index-note` | 0.25 | at or above | the `threshold` the decision index records |
-| `validation-recommend` | 0.6 | at or above | `check-validation.ts --score` |
 | `noul-judgment` | yes 0.7, no 0.3 | at or above | not read yet (`operating-rules.json` `jev` is record-only) |
 | `standing-earn-low`, `standing-earn-costly` | 0.8, 0.9 | at or above | not read yet (`operating-rules.json` `questions.standing` is not enforced) |
 | `standing-loss` | log 19 | at or above | not read yet (`operating-rules.json` `questions.loss` is not enforced) |
 | `seam-tools-spend` | 1 | at or above | `packages/naive/src/router/orchestration/seams.ts`, once per connection or spend line; a new detector, not a threshold Naive had, tier costly, `assign_to: "finance-lead"` |
 | `triage-accept` | 0.95 | below (strict) | `triage.ts` `lineFor`, on Jev's certainty max(p, 1 - p) |
 | `venture-type` | 0.5 | at or above | `venture-type.ts` `classify`, through `venture-type.questions.json` |
-| `product-anatomy` | yes 0.7, no 0.3 | at or above | not read: Product Anatomy weighs the answers per phase |
 | `frames` | yes 0.7, no 0.3 | at or above | `frames.ts` `verdicts`, through `frames.questions.json` |
 | `docket-eval` | yes 0.7, no 0.3 | at or above | not read: the evaluation takes the surest pick |
 | `presence` | 0.6 | at or above | `presence.ts` `score`, through `presence.questions.json` |

@@ -243,13 +243,7 @@ function valBroken(name: string, change: Change, pattern: RegExp) {
 }
 const problemOf = (d: string) => join(d, "purpose/validation/problem.json");
 {
-  const { score, facts } = await import(join(root, "packages/naive/src/checks/check-validation.ts"));
-  const W = JSON.parse(readFileSync(join(root, "packages/naive/src/functions/strategy/kits/validation/weights.json"), "utf8"));
-  const all = (p: number, e = 1) => Object.fromEntries(["problem", "solution", "product-market-fit", "pricing", "go-to-market", "team", "operations-readiness"].map((k) => [k, { probability: p, weight: e }]));
-  expect("score: strong evidence on every sub-score recommends Validation", score(all(0.9), W).recommends_validated);
-  expect("score: a problem below its floor holds the venture back", (() => { const r = all(0.9); r.problem = { probability: 0.9, weight: 0.1 }; const s = score(r, W); return !s.recommends_validated && s.below_floor.includes("problem"); })());
-  expect("score: cofounder-first weighs team over product-market fit", (() => { const s = score(all(0.5), W, { path: "cofounder-first" }); const w = (id: string) => s.parts.find((x: { id: string }) => x.id === id).w; return w("team") > w("product-market-fit"); })());
-  expect("score: a missing sub-score counts zero and is listed", score({ problem: { probability: 1, weight: 1 } }, W).not_stated.length === 6);
+  const { facts } = await import(join(root, "packages/naive/src/checks/check-validation.ts"));
   expect("facts: Ellis share and flat retention are read from the data", (() => { const f = facts("product-market-fit", { ellis: { asked: 10, very_disappointed: 4 }, retention: { cohorts: [{ size: 10, active: [10, 8, 7, 7, 7] }] } }); return f.ellis_share === 0.4 && f.retention_levels_off === true; })());
   expect("facts: team gaps are skills needed with no holder", facts("team", { needed: [{ skill: "sales", by_phase: "validation" }], held: [] }).gaps.length === 1);
 }
@@ -461,7 +455,7 @@ for (const [name, change, pattern] of ([
   ["a record type with an unknown function id fails", (d) => edit(recordsIn(d).dataModelFile(), (m: DataModel) => { (must(m.records.find((r) => r.id === "goal")) as { function?: unknown }).function = "marketing"; }), /goal: function marketing is not an id in packages\/naive\/src\/functions\/departments.json/],
   ["a record type that names no function fails", (d) => edit(recordsIn(d).dataModelFile(), (m: DataModel) => { delete (must(m.records.find((r) => r.id === "goal")) as { function?: unknown }).function; }), /goal: names no function/],
   ["a record type in another function's package folder fails", (d) => edit(recordsIn(d).dataModelFile(), (m: DataModel) => { must(m.records.find((r) => r.id === "goal")).function = "finance"; }), /goal: function finance, but its records sit in foundation\/, which strategy owns/],
-  ["a method record type under another function's folder fails", (d) => edit(recordsIn(d).dataModelFile(), (m: DataModel) => { must(m.records.find((r) => r.id === "sdlc-catalog")).function = null; }), /sdlc-catalog: lives under packages\/naive\/src\/functions\/products\/, so its function is products/],
+  ["a method record type under another function's folder fails", (d) => edit(recordsIn(d).dataModelFile(), (m: DataModel) => { must(m.records.find((r) => r.id === "capability-cluster")).function = null; }), /capability-cluster: lives under packages\/naive\/src\/functions\/it\/, so its function is it/],
   ["a record type that disagrees with its owning package's function fails", (d) => edit(join(d, "packages/naive/library/packages/fund/package.json"), (p: PackageManifest) => { p.department = "strategy"; }), /fund-thesis: function finance, but package fund that owns it is strategy/],
   ["a venture record type that names no data category fails", (d) => edit(recordsIn(d).dataModelFile(), (m: DataModel) => { delete must(m.records.find((r) => r.id === "customer")).data; }), /customer: names no data category/],
   ["a log that is not transactional fails", (d) => edit(recordsIn(d).dataModelFile(), (m: DataModel) => { must(m.records.find((r) => r.id === "provenance")).data = "master"; }), /provenance: a log is transactional, not master/],

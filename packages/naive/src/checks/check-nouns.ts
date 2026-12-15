@@ -98,12 +98,11 @@ const checkedFiles = Effect.fnUntraced(function* (dir: string, check: readonly s
   return out;
 });
 
-/** Every reference the layers and the function kits hold, with the file it is in. */
+/** Every reference the layers hold, with the file it is in. */
 const knownReferences = Effect.fnUntraced(function* (dir: string): Effect.fn.Return<HeldReference[], CannotRun, "naive/VentureFs"> {
   const fs = yield* VentureFs;
   const sub = (d: string) => fs.list(join(dir, d)).pipe(Effect.orElseSucceed((): string[] => []));
-  const refFiles = [...(yield* sub(LAYERS)).map((l) => join(LAYERS, l, "references/references.json"))];
-  for (const f of yield* sub(FUNCTIONS)) for (const k of yield* sub(join(FUNCTIONS, f, "kits"))) refFiles.push(join(FUNCTIONS, f, "kits", k, "references/references.json"));
+  const refFiles = (yield* sub(LAYERS)).map((l) => join(LAYERS, l, "references/references.json"));
   const known: HeldReference[] = [];
   for (const f of refFiles) {
     if (!(yield* fs.exists(join(dir, f)))) continue;

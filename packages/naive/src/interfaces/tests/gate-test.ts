@@ -59,7 +59,7 @@ const validRecord = (file: string, schema: string) => spawnSync(process.execPath
   expect("P-2: without naive.config.json every default holds", JSON.stringify(configFor(dir)) === JSON.stringify(DEFAULTS));
   setConfig({ thresholds: { confidence: 0.4 }, gate: { fail_closed: ["validation"] } });
   const c = configFor(dir);
-  expect("P-2: an override replaces one default and keeps the rest", c.thresholds.confidence === 0.4 && c.thresholds["idea-map"] === DEFAULTS.thresholds["idea-map"] && c.gate.packages === true && c.acting.unknown_roles === "allow");
+  expect("P-2: an override replaces one default and keeps the rest", c.thresholds.confidence === 0.4 && c.gate.packages === true && c.acting.unknown_roles === "allow");
   expect("P-2: check-config passes a valid config", node("packages/naive/src/checks/check-config.ts", dir).status === 0);
   setConfig({ gate: { fail_closed: ["validaton"] }, colour: "blue" });
   const bad = node("packages/naive/src/checks/check-config.ts", dir);
@@ -68,22 +68,7 @@ const validRecord = (file: string, schema: string) => spawnSync(process.execPath
   const broken = await write("validation/solution", solution("broken config"));
   expect("P-2: a naive.config.json that is not JSON fails closed: an agent's write is held", broken.ok && broken.result.draft && /not valid JSON/.test(broken.result.note), JSON.stringify(broken));
   rmSync(join(dir, "_drafts"), { recursive: true, force: true }); mkdirSync(join(dir, "_drafts"));
-  // Which System 1 questions run, and the threshold an answer must reach.
   rmSync(cfgFile);
-  mkdirSync(join(dir, "purpose/ideas"), { recursive: true });
-  writeFileSync(join(dir, "purpose/ideas/dump.md"), "- Physios lose an hour a day to the phone\n- We could sell booking to gyms later\n");
-  const all = JSON.parse(node("packages/naive/src/functions/strategy/frameworks/idea-map/ideamap.ts", "request", dir).stdout);
-  setConfig({ questions: { "idea-map": { off: ["exists", "rec.*"] } }, thresholds: { "idea-map": 0.5 } });
-  const some = JSON.parse(node("packages/naive/src/functions/strategy/frameworks/idea-map/ideamap.ts", "request", dir).stdout);
-  const keys = Object.keys(some.questions);
-  expect("P-2: questions off leaves those System 1 questions out of the request", Object.keys(all.questions).some((k) => k.startsWith("exists:")) && keys.length && !keys.some((k) => k.startsWith("exists:") || k.startsWith("rec.")) && some.questions_off > 0);
-  const answers = join(ws, "answers.json");
-  writeFileSync(answers, json({ "dept.products:i-01": { noul: 0.6 }, "exists:i-01": { noul: 0.9 } }));
-  const tags = JSON.parse(node("packages/naive/src/functions/strategy/frameworks/idea-map/ideamap.ts", "answers", dir, answers).stdout);
-  expect("P-2: the idea-map threshold comes from naive.config.json, and answers to questions off are ignored", tags["i-01"].departments.includes("products") && !tags["i-01"].tentative && tags["i-01"].exists === false, JSON.stringify(tags));
-  rmSync(cfgFile);
-  const dflt = JSON.parse(node("packages/naive/src/functions/strategy/frameworks/idea-map/ideamap.ts", "answers", dir, answers).stdout);
-  expect("P-2: without the override the default threshold (0.8) holds", dflt["i-01"].tentative === true && dflt["i-01"].exists === true, JSON.stringify(dflt));
 }
 
 // P-7: check settings live in naive.config.json.

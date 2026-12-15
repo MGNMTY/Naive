@@ -37,8 +37,6 @@ which no record holds. The tests are tested by
 | [workflows/](./workflows) | One further workflow per APQC level 3 process of category 7.0, named by its hierarchy id: see APQC processes below |
 | [FOUNDER_OPERATING_MODEL_CAMPAIGN_2026-10-14.md](./FOUNDER_OPERATING_MODEL_CAMPAIGN_2026-10-14.md) | Operating model campaign (stub) |
 | [capabilities/agent-capabilities.json](./capabilities/agent-capabilities.json) | A record |
-| [templates/recruiting-brief.md](./templates/recruiting-brief.md) | Template: recruiting brief |
-| [templates/research-program.md](./templates/research-program.md) | Template: the function's starter research program (autoresearch). Init and `naive upgrade` copy it to a venture's `programs/human-capital.md` once, when the venture lists this function in venture.json departments and has no program; the copy is then the founder's, and only a person writes it |
 
 ## APQC processes
 

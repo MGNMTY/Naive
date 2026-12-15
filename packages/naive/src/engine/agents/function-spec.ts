@@ -32,8 +32,7 @@
 // Each function also has a researcher (the autoresearch records, see ../recipes/README.md), derived the same way:
 //
 //   data-model.json (writer projection)    the projected route patterns, so the recipes a researcher could improve
-//   functions/<fn>/templates/              the starter research program: the patterns its Patterns section lists
-//     research-program.md
+//   RESEARCHES below                       the patterns a function researches in a package that names no function
 //   interfaces/skills/research/            Naive's one generic research skill, mounted read-only for every researcher
 //
 //   const r = functionResearcher("strategy");    // throws on an id departments.json does not list
@@ -253,8 +252,8 @@ export interface FunctionResearcherSpec {
   readonly charter: Charter,
   /**
    * The projected route patterns the researcher may work: those whose record file sits in a package the function owns
-   * (PACKAGE_FUNCTION), and those the function's starter program lists under Patterns (competitors/[id]/signals for
-   * strategy: the competitors package names no function, and its starter program says strategy researches it).
+   * (PACKAGE_FUNCTION), and those RESEARCHES gives it (competitors/[id]/signals for strategy: the competitors package
+   * names no function, and market research is strategy's work).
    */
   readonly patterns: readonly string[],
   /** recipes/<pattern> for each pattern: the only route a researcher writes. */
@@ -270,7 +269,7 @@ const PATTERN = /^[a-z0-9][a-z0-9-]*(\/([a-z0-9][a-z0-9-]*|\[id\]))*$/;
 
 /**
  * The patterns a research program lists: each `### <pattern>` heading in its `## Patterns` section, in order. Pure.
- * Used on Naive's starter programs here and on a venture's own program when a run starts.
+ * Used on a venture's own program when a run starts.
  */
 export function programPatterns(text: string): string[] {
   const out: string[] = [];
@@ -315,11 +314,14 @@ export function projectedPatterns(): { pattern: string, package: string }[] {
   return [...out].map(([pattern, pkg]) => ({ pattern, package: pkg })).sort((a, b) => a.pattern.localeCompare(b.pattern));
 }
 
+/** The patterns a function researches in a package that names no function (PACKAGE_FUNCTION), by function id. */
+const RESEARCHES: Readonly<Record<string, readonly string[]>> = { strategy: ["competitors/[id]/signals"] };
+
 const researchers = new Map<string, FunctionResearcherSpec>();
 
 /**
  * The researcher for one function id. Throws an Error naming the valid ids when departments.json does not list id,
- * and an Error naming the pattern when a starter program lists one the data model does not project. Derived once
+ * and an Error naming the pattern when RESEARCHES lists one the data model does not project. Derived once
  * per process, like functionAgent.
  */
 export function functionResearcher(id: string): FunctionResearcherSpec {
@@ -328,9 +330,8 @@ export function functionResearcher(id: string): FunctionResearcherSpec {
   const agent = functionAgent(id);
   const projected = projectedPatterns();
   const owned = projected.filter((p) => agent.packages.includes(p.package)).map((p) => p.pattern);
-  const starter = naivePath(`${MODULES}/${id}/templates/research-program.md`);
-  const listed = existsSync(starter) ? programPatterns(readFileSync(starter, "utf8")) : [];
-  for (const p of listed) if (!projected.some((x) => x.pattern === p)) throw new Error(`${starter} lists ${p}, which no record type in the data model projects`);
+  const listed = RESEARCHES[id] ?? [];
+  for (const p of listed) if (!projected.some((x) => x.pattern === p)) throw new Error(`RESEARCHES gives ${id} ${p}, which no record type in the data model projects`);
   const patterns = [...new Set([...owned, ...listed])].sort();
   const writes = patterns.map((p) => `recipes/${p}`);
   if (reachesTeamPlan(writes)) throw new Error(`${id}'s researcher write routes reach the team plan: ${writes.join(", ")}`);

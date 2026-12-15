@@ -18,7 +18,7 @@ The route table and the pure helpers that read it. Every route a venture has is 
 | `ID_CHECKS` in [`routes.ts`](./routes.ts) | The checks that take one record's id after the venture folder (today only `packages/naive/src/checks/check-ready.ts`), so the `check` action of an item route names the item it is checking (EE-214). Every other check is given the venture folder alone. |
 | [`commands.ts`](./commands.ts) | The command routes the function modules add (brand, the lint suites, the cache), as data. Each function module re-exports its own list. |
 
-A record's template is `<record>.md`, or one whose name starts `<record>-`, in its package's template dir or beside its manifest. A layer manifest keeps no templates beside it since EE-118 step 7, so its templates are looked up in the function modules' `templates/` folders, in the order `packages/naive/src/functions/departments.json` lists the functions.
+A record's template is `<record>.md`, or one whose name starts `<record>-`, in its package's template dir or beside its manifest. A layer manifest keeps no templates beside it since EE-118 step 7, so a layer's record has no template.
 
 `defaultWorkspace()` is `MENTURA_WORKSPACE`, else the current directory. The framework never defaults to a folder of its own. A venture's decision rights start from the template's, `packages/naive/template/governance/decision-rights.json`, tightened by the venture's own file. A record type's venture-relative paths come from `venturePaths` in [`packages/naive/src/records`](../README.md).
 

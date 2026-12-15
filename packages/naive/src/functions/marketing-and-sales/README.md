@@ -63,9 +63,6 @@ readers.
 | [marketing/publish-build-test.ts](./marketing/publish-build-test.ts) | Its test |
 | [marketing/publish-build.ts](./marketing/publish-build.ts) | The publish build: gate, compile, build, leak check and sha256 of each output |
 | [marketing/site](./marketing/site) | Site presence: read a venture's website, judge which pages say what with Jev, and score how present its public records are, weighed by who the site must speak to now and  |
-| [templates/marketing-brand.md](./templates/marketing-brand.md) | Template: brand |
-| [templates/public-assets.md](./templates/public-assets.md) | Template: public assets |
-| [templates/research-program.md](./templates/research-program.md) | Template: the function's starter research program (autoresearch). Init and `naive upgrade` copy it to a venture's `programs/marketing-and-sales.md` once, when the venture lists this function in venture.json departments and has no program; the copy is then the founder's, and only a person writes it |
 
 Each workflow names its `goal`, what one run must make true, and the telos measure kinds it moves, which are a subset of this function's in `function.json` (EE-215). `node packages/naive/src/checks/check-functions.ts` fails on any drift between them.
 

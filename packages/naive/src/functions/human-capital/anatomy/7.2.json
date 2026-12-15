@@ -6,11 +6,6 @@
   "outcome": "Each role being filled has a requisition the founder approved, every candidate is scored against the same recorded criteria, and the founder has decided who is selected.",
   "practices": [
     {
-      "name": "Recruiting brief",
-      "ref": "packages/naive/src/functions/human-capital/templates/recruiting-brief.md",
-      "note": "The template the brief is written in before any search starts."
-    },
-    {
       "name": "Screen and select candidates",
       "ref": "packages/naive/src/functions/human-capital/workflows/7-2-3-screen-and-select-candidates.json",
       "note": "Candidates are scored on evidence of the work itself against criteria recorded first."

@@ -38,8 +38,6 @@ and no venture prior behind it. The readers the tests share are in [engine/eleme
 | [workflows/service-delivery-code-test.ts](./workflows/service-delivery-code-test.ts) | Tests every test the modules carry, on a copy of the coaching example business held in memory, for a case that holds and a case that does not, and holds each shipped JSON to its module |
 | [workflows/intake.json](./workflows/intake.json) | Workflow: learn the venture's services and engagements. Its steps for records need-now suggests only after Discovery, or never, are steps to consider that name the phase they start in (check-functions.ts). Its summarize step writes decisions, so the decision it raises is the evidence the run proof reads. |
 | [workflows/weekly-engagement-review.json](./workflows/weekly-engagement-review.json) | Workflow: review every engagement each week |
-| [checklists/vault-and-tooling-consultancy-setup.md](./checklists/vault-and-tooling-consultancy-setup.md) | Vault + Tooling Consultancy Setup Checklist |
-| [templates/research-program.md](./templates/research-program.md) | Template: the function's starter research program (autoresearch). Init and `naive upgrade` copy it to a venture's `programs/service-delivery.md` once, when the venture lists this function in venture.json departments and has no program; the copy is then the founder's, and only a person writes it |
 
 ## APQC processes
 

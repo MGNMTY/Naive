@@ -32,7 +32,7 @@ The ontology has seven top categories, each mapped to a BFO class: information a
 | [`labels.ts`](./labels.ts) | Judges one record's facts as sourced, estimated, synthetic or gold (EE-191). |
 | [`labels-test.ts`](./labels-test.ts) | A generated record under a venture passes no label, an accepted record from an observed venture is not gold, and a record with a source and a method is estimated. |
 | [`lean-agreement.ts`](./lean-agreement.ts) | Reads the Lean proofs and the admitted terms and lists where they disagree (`disagreements`, `readLean`). It ships in the package, so an app such as Mentura's reconcile runner imports it. |
-| [`lean-agreement-test.ts`](./lean-agreement-test.ts) | Runs `lean-agreement.ts` as a test: fails the suite when the term engine and the Lean proofs disagree about which terms and theorems exist. |
+| [`lean-agreement-test.ts`](./lean-agreement-test.ts) | Runs `lean-agreement.ts` as a test: fails the suite when the term engine and the Lean proofs disagree about which terms and theorems exist, or when the idea relations in `relations.ts`, the founder-idea and idea-graph schemas and `IdeaRelation` in `Terms.lean` name different relations, inverses or orders. |
 | [`levels.ts`](./levels.ts) | The levels terms are defined at, each with its facts and a seeded case generator. The detector and trial levels hold the signal detection terms. The reception level (one signal arriving at one listener) holds the signal library terms; its signals and listeners come from pools, so one signal reaches many listeners. The experiment, plan and settlement levels hold the autoresearch terms. The authorship level holds faithful author, and `authorshipCases` is its generator. The conduct level holds observed venture and run venture (EE-193). The maker and org levels hold open maker, named maker, org link, known join and workspace owner. The data level holds sourced, estimated, synthetic, gold, held-out-item and person-label. `dataCases` draws the six label flags and the eval flags on their own, so each property passes and fails. The source level holds allowed-source. `sourceCases` draws hostDenied and loggedOff on their own. |
 | [`makers.ts`](./makers.ts) | Open maker, named maker and org link (EE-193). `judgeMaker`, `judgeOrg`, `makerFacts`, `orgFacts` and `reportingCycle` read facts, not labels. The theorems are in [`../../lean/Naive/Org.lean`](../../lean/Naive/Org.lean). |
 | [`ontology-catalog.json`](./ontology-catalog.json) | The catalog of ontologies, one scope per function (N-050). |
@@ -86,7 +86,7 @@ flowchart TD
 - `node packages/naive/src/terms/labels-test.ts` tests the data labels.
 - `node packages/naive/src/terms/evals-test.ts` tests held-out-item and person-label.
 - `node packages/naive/src/terms/bypass-guard-test.ts` fails when a symbolic check does not reach the engine. See the bypass guard below.
-- `node packages/naive/src/terms/lean-agreement-test.ts` fails when a term cites a theorem no `.lean` file declares, or a Lean concept has no admitted term.
+- `node packages/naive/src/terms/lean-agreement-test.ts` fails when a term cites a theorem no `.lean` file declares, a Lean concept has no admitted term, or the idea relations differ between `relations.ts`, the schemas and `Terms.lean`.
 - `node packages/naive/src/terms/gen-concepts.ts --check` fails when the generated Lean concepts are stale.
 - `node test.ts` runs all of them.
 

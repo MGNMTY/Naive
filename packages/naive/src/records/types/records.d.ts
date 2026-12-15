@@ -4231,7 +4231,7 @@ export type FounderAgreement = {
   deadlock?: string;
 };
 
-/** One idea of a person's (people/<person-id>/ideas/<id>.json, EE-114), owned by the person, not a venture. It exists before any venture and outlives one; a venture cites the idea it grew from. The text is the person's, verbatim; an agent never rewrites it. Ideas under founders/<handle>/ideas/ still validate until the founders folder moves (not built yet). Its relations and scope are checked through the EE-095 term engine (term typed-link): node packages/naive/src/functions/strategy/frameworks/idea-map/graph.ts check <ideas folder>. */
+/** One idea of a person's (people/<person-id>/ideas/<id>.json, EE-114), owned by the person, not a venture. It exists before any venture and outlives one; a venture cites the idea it grew from. The text is the person's, verbatim; an agent never rewrites it. Ideas under founders/<handle>/ideas/ still validate until the founders folder moves (not built yet). Its relations and scope are the EE-095 term engine's (term typed-link). */
 export type FounderIdea = {
   id: string;
   /** The idea in its owner's own words */
@@ -4288,10 +4288,10 @@ export type FounderIdea = {
 /** The business the idea became: its folder, relative to the workspace */
 export type FounderIdeaBusiness = string;
 
-/** How this idea relates to the one it names: broader, narrower and related (SKOS), part-of and derived-from (preserved PR 157), builds-on (the idea graph), supports and contradicts (AIF, IBIS). The idea relations in packages/naive/src/terms/relations.ts, which packages/naive/src/functions/strategy/frameworks/idea-map/test.ts keeps equal to this list */
+/** How this idea relates to the one it names: broader, narrower and related (SKOS), part-of and derived-from (preserved PR 157), builds-on (the idea graph), supports and contradicts (AIF, IBIS). The idea relations in packages/naive/src/terms/relations.ts, which packages/naive/src/terms/lean-agreement-test.ts keeps equal to this list */
 export type FounderIdeaRelation = "broader" | "narrower" | "related" | "part-of" | "derived-from" | "builds-on" | "supports" | "contradicts";
 
-/** How the idea attaches to its scope. The scope attachments in packages/naive/src/terms/relations.ts, which packages/naive/src/functions/strategy/frameworks/idea-map/test.ts keeps equal to this list */
+/** How the idea attaches to its scope. The scope attachments in packages/naive/src/terms/relations.ts, which packages/naive/src/terms/lean-agreement-test.ts keeps equal to this list */
 export type FounderIdeaAttachment = "creates" | "amends" | "appends-to" | "derives-from";
 
 /** A person who inspires the founder, and what about them invokes the founder's zeal (founders/<handle>/inspirations/<id>.json). A public figure may be named; a private person is an opaque id whose name sits in founders/<handle>/_private/. */
@@ -4376,7 +4376,7 @@ export type Founder = {
   profile?: FounderProfile;
 };
 
-/** Who the founder is, as a mentor learns it (Torian's playbook). Built from a template of attributes in packages/naive/src/functions/strategy/frameworks/founder-profile/attributes.json; any attribute from that library can be added. Each attribute is a list of entries, prose in the founder's words with an optional type */
+/** Who the founder is, as a mentor learns it (Torian's playbook). Each attribute is a list of entries, prose in the founder's words with an optional type */
 export type FounderProfile = {
   /** The template it started from; default if absent */
   template?: string;
@@ -4386,7 +4386,7 @@ export type FounderProfile = {
     [key: string]: {
       /** In the founder's own words */
       text: string;
-      /** One of the attribute's types in packages/naive/src/functions/strategy/frameworks/founder-profile/attributes.json */
+      /** The entry's type, a word the founder or mentor chooses */
       type?: string;
       /** For a strength or weakness of type venture-function: the venture function it is about */
       function?: string;
@@ -5255,7 +5255,7 @@ export type IcpProfile = {
   conversation?: ConversationRef[];
 };
 
-/** The structured form of a founder's idea map (EE-060): a Merkle DAG. Each idea's hash covers its text and the hashes of the ideas it builds on, so a change upstream changes every hash downstream. Written by packages/naive/src/functions/strategy/frameworks/idea-map/graph.ts; it holds no decisions. */
+/** The structured form of a founder's idea map (EE-060): a Merkle DAG. Each idea's hash covers its text and the hashes of the ideas it builds on, so a change upstream changes every hash downstream. It holds no decisions. */
 export type IdeaGraph = {
   version: string;
   venture: string;
@@ -6688,7 +6688,7 @@ export type LifecycleCatalogBlock = {
   moves?: LifecycleCatalogMove[];
 };
 
-/** An ordering of the venture development lifecycle, at packages/naive/src/functions/products/frameworks/product-anatomy/playbooks/<id>.json. The five phases, their questions and their gates are fixed in the phase modules (packages/naive/src/phases/<id>/phase.json); a playbook varies the order of decisions, which decisions gate which phase, and the evidence that clears each gate. A venture names its playbook in venture.json lifecycle_playbook (default product-first); packages/naive/src/engine/lifecycle.ts reads the gate and its evidence from it. The founder chooses the playbook. */
+/** An ordering of the venture development lifecycle, at packages/naive/src/engine/playbooks/<id>.json. The five phases, their questions and their gates are fixed in the phase modules (packages/naive/src/phases/<id>/phase.json); a playbook varies the order of decisions, which decisions gate which phase, and the evidence that clears each gate. A venture names its playbook in venture.json lifecycle_playbook (default product-first); packages/naive/src/engine/lifecycle.ts reads the gate and its evidence from it. The founder chooses the playbook. */
 export type LifecyclePlaybook = {
   id: string;
   title: string;
@@ -7941,15 +7941,9 @@ export type NaiveConfig = {
       };
     };
   };
-  /** Thresholds by name: confidence (the gate's confidence routing), idea-map (when a System 1 answer becomes a tag) */
+  /** Thresholds by name: confidence (the gate's confidence routing) */
   thresholds?: {
     [key: string]: number;
-  };
-  /** Which System 1 questions run, by framework (idea-map): off lists question kinds, the part of a question key before the colon (exists, dept.legal, rec.*) */
-  questions?: {
-    [key: string]: {
-      off?: string[];
-    };
   };
   /** Pinned package versions (U-4): package name to the version the venture uses. A write to a pinned package whose installed version differs is refused until the pin or the install changes. A pin is a version string, or { version, early, channel } as naive upgrade writes it (U-5) */
   packages?: {
@@ -9428,37 +9422,6 @@ export type PhaseModuleCheckpoint = {
   note?: string;
 };
 
-/** A step-by-step guide a venture function runs, in conversation with the founder (a template is the empty shape of one record; a playbook is the order of the work). Each step says what the agent is trying to learn, how to hold the conversation, which records it writes and when the step is done. An agent proposes; the founder confirms what is written. */
-export type Playbook = {
-  id: string;
-  title: string;
-  /** What the founder has at the end */
-  purpose: string;
-  /** When an agent should offer this playbook */
-  when: string;
-  /** The venture function that owns it */
-  function?: string;
-  phase?: "discovery" | "validation" | "beachhead" | "scale" | "platform";
-  /** Ideas the playbook is built on */
-  sources?: string[];
-  steps: {
-    id: string;
-    title: string;
-    /** What the agent is trying to learn or settle */
-    goal: string;
-    /** How to hold the conversation: questions, moves, what to avoid */
-    conversation: string[];
-    writes?: {
-      route: string;
-      as?: "draft" | "proposal" | "evidence" | "decision";
-      note?: string;
-    }[];
-    done_when: string;
-    /** The view to build for the founder at this step, per the choosing-artifacts skill */
-    artifact?: string;
-  }[];
-};
-
 /** One request to depart from a rule a policy sets, with the reason, what holds the risk down meanwhile and the date it lapses. Approving one widens what the rules permit, so a person approves it and it always expires. At <business>/legal/policy-exceptions/<id>.json (ISO/IEC 27001:2022 Annex A 5.1 policies for information security; ISO 37301:2021 clause 8.1). */
 export type PolicyException = {
   /** The business this record belongs to */
@@ -10120,24 +10083,6 @@ export type ProductionOrder = {
    * @format date
    */
   updated?: string;
-};
-
-/** The library of attributes a founder profile can add, each with the types its entries may take, and the templates that start a profile from a set of them. */
-export type ProfileAttributes = {
-  version: string;
-  note?: string;
-  attributes: {
-    id: string;
-    label: string;
-    /** How a mentor opens it */
-    question: string;
-    types?: string[];
-  }[];
-  templates: {
-    id: string;
-    label: string;
-    attributes: string[];
-  }[];
 };
 
 /** One piece of work with a start, an end and a budget that is not part of the running of the business: a build, a fit-out, a system change, a move or a process change. Its portfolio field says which portfolio or program it sits in, its milestones say where it stands, and its benefits name the measures it is meant to move. Activating one is a person's decision, because it commits money and people. At <business>/capabilities/projects/<id>.json (ISO 21502:2020 project management guidance (sponsor, scope, schedule, cost and benefits); ISO 21504:2022 for the portfolio field). */
@@ -11547,45 +11492,6 @@ export type SavedView = {
   note?: string;
 };
 
-/** Naive's knowledge of the software development life cycle (R-26), after ISO/IEC/IEEE 12207: process groups, processes, activities and tasks, each task with the decision classes it needs, the phase it is first needed in and its owning role. It holds no execution detail: MAD owns how (R-27) and the agent router owns who does it (R-25). A task is referred to as <mad_module>/<activity>/<task>, the form MAD's method-request uses. Checked across files by packages/naive/src/checks/check-sdlc-catalog.ts. */
-export type SdlcCatalog = {
-  sdlc_catalog: "0.2.0";
-  version: string;
-  standard: string;
-  note?: string;
-  groups: {
-    id: "agreement" | "organizational-project-enabling" | "technical-management" | "technical";
-    name: string;
-    processes: {
-      id: string;
-      name: string;
-      clause: string;
-      /** The venture function (one of the 13 APQC categories in packages/naive/src/functions/departments.json) whose work this process is. The software processes are mostly the products function's; operating the software is IT's, and the organizational processes belong where APQC files them. The check makes sure it names a department. */
-      function: string;
-      /** Technical processes only: the MAD process module that routes its methods, or null when it is not MAD's (business or mission analysis is the product function's). */
-      mad_module?: "requirements" | "system-design" | "implementation" | "integration" | "verification" | "transition" | "validation" | "operation" | "maintenance" | null;
-      /** Other groups: the MAD layer whose questions cover how it is run. */
-      mad_layer?: "governance" | "delivery" | "software-engineering" | "automation";
-      owner_role: string;
-      note?: string;
-      activities?: {
-        id: "prepare" | "perform" | "manage-results";
-        name: string;
-        tasks: {
-          id: string;
-          name: string;
-          /** Decision classes the task needs, from the venture's decision rights. */
-          decision_classes: string[];
-          /** The earliest phase in which a venture building software needs this task. */
-          needed_from: "discovery" | "validation" | "beachhead" | "scale" | "platform";
-          /** The role that owns the task's decisions, a role template id. */
-          owner_role: string;
-        }[];
-      }[];
-    }[];
-  }[];
-};
-
 /** One group of buyers the business treats as one: how a buyer is placed in it, how many there are, what one is worth and whether it is being pursued. It narrows a customer profile and sits inside a market. At <business>/marketing/segments/<id>.json (ISO 20252:2019 market, opinion and social research (universe, sampling frame, population definition)). */
 export type Segment = {
   /** The business this record belongs to */
@@ -12981,7 +12887,7 @@ export type TargetArchitectureSlot = {
   /** The cell within the sub-matrix, when the part fills one cell rather than the whole sub-matrix */
   cell?: string;
 } | {
-  /** A column of the Product Anatomy Matrix: a question id of packages/naive/src/functions/products/frameworks/product-anatomy/product-anatomy.questions.json, or spillover. The row is the target's product */
+  /** A column of the Product Anatomy Matrix: a column of packages/naive/src/engine/product-anatomy.json, or spillover. The row is the target's product */
   product_anatomy: string;
 } | {
   /** The route of a linked telos, goal, requirement or bet. Its words stay in that record, which keeps its one writer */
@@ -14363,7 +14269,7 @@ export type Venture = {
   phase: "discovery" | "validation" | "beachhead" | "scale" | "platform";
   /** The venture's IANA time zone, when it differs from its workspace's (packages/naive/src/platform/clock.ts); its dates and activity days are read in it. Unset: the workspace's, else the system's */
   timeZone?: string;
-  /** The lifecycle playbook the venture follows (packages/naive/src/functions/products/frameworks/product-anatomy/playbooks/<id>.json): the order of its decisions and the evidence that clears each phase gate. Absent means product-first, Naive's default. */
+  /** The lifecycle playbook the venture follows (packages/naive/src/engine/playbooks/<id>.json): the order of its decisions and the evidence that clears each phase gate. Absent means product-first, Naive's default. */
   lifecycle_playbook?: string;
   /** Why the venture exists and how far through the phases it means to go. hobby follows the IRS sense: not engaged in for profit. */
   ambition?: "hobby" | "survival" | "lifestyle" | "managed-growth" | "aggressive-growth";
@@ -14978,7 +14884,7 @@ export type WorkspaceFounder = {
     /** The founder's idea (ideas/<id>.json) the venture grew from, if any */
     from_idea?: string;
   }[];
-  /** Who the founder is: attributes from packages/naive/src/functions/strategy/frameworks/founder-profile/attributes.json in the founder's own words. An agent may draft it; only the founder confirms it */
+  /** Who the founder is: attributes in the founder's own words. An agent may draft it; only the founder confirms it */
   profile?: FounderProfile;
   /** Who confirmed the profile reads true. Must be this founder (kind person, id = this id); an agent never confirms */
   confirmed_by?: {

@@ -4,13 +4,7 @@
   "name": "Develop and Manage Products and Services",
   "purpose": "Decide what the venture builds and for whom, check each product risk before anything is built, and keep the product cards and the bug list true.",
   "outcome": "Every product the venture offers has a product card whose value, usability, feasibility and viability lines each cite a record or say no evidence, and every open bug names a capability.",
-  "practices": [
-    {
-      "name": "Product Anatomy Matrix",
-      "ref": "packages/naive/src/functions/products/frameworks/product-anatomy/README.md",
-      "note": "Fix the core product first and judge every other product against it. The framework writes the inputs and answers, and the products agent only reads them."
-    }
-  ],
+  "practices": [],
   "service_offered": "Product cards, capabilities and version scopes that marketing, sales and supply chain read before they sell, price or source a product.",
   "external_links": [
     {

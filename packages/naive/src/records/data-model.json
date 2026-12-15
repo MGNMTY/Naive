@@ -839,7 +839,7 @@
         "instance/**/purpose/ideas/map.mdx",
         "packages/naive/src/records/examples/**/purpose/ideas/map.mdx"
       ],
-      "note": "The idea dump mapped onto Naive's conventions: one <Idea> per idea, its text unchanged, tagged with departments, records and whether it exists (packages/naive/src/functions/strategy/frameworks/idea-map); drawn as a mind map (EE-059)"
+      "note": "The idea dump mapped onto Naive's conventions: one <Idea> per idea, its text unchanged, tagged with departments, records and whether it exists (EE-059)"
     },
     {
       "id": "idea-graph",
@@ -1138,18 +1138,6 @@
       "note": "Validation sub-score: per MAD tier evidence; grades as the weakest tier (EE-026)"
     },
     {
-      "id": "validation-weights",
-      "layer": "purpose",
-      "function": "strategy",
-      "level": "method",
-      "schema": null,
-      "form": "json",
-      "paths": [
-        "packages/naive/src/functions/strategy/kits/validation/weights.json"
-      ],
-      "note": "Validation score weights and floors by go-to-market path and venture kind (EE-026), version 0.x"
-    },
-    {
       "id": "anatomy-framework",
       "layer": "purpose",
       "function": "products",
@@ -1157,43 +1145,9 @@
       "schema": null,
       "form": "json",
       "paths": [
-        "packages/naive/src/functions/products/frameworks/product-anatomy/phases.json"
+        "packages/naive/src/engine/product-anatomy.json"
       ],
-      "note": "Product Anatomy's Succession Matrix weights per phase; its questions are a question file (product-anatomy.questions.json, record type question-file, EE-253), and the phases and gates themselves are the phase modules. Self-describing, checked by its runner's tests"
-    },
-    {
-      "id": "playbook",
-      "layer": "purpose",
-      "function": "strategy",
-      "level": "method",
-      "schema": "packages/naive/src/records/playbook.schema.json",
-      "paths": [
-        "packages/naive/src/functions/strategy/playbooks/*.json"
-      ],
-      "note": "A step-by-step guide a venture function runs in conversation with the founder; run by packages/naive/src/interfaces/skills/run-playbook (a template is one record's empty shape; a playbook is the order of the work)"
-    },
-    {
-      "id": "profile-attributes",
-      "layer": "purpose",
-      "function": "strategy",
-      "level": "method",
-      "schema": "packages/naive/src/records/profile-attributes.schema.json",
-      "paths": [
-        "packages/naive/src/functions/strategy/frameworks/founder-profile/attributes.json"
-      ],
-      "note": "The library of founder-profile attributes (puzzles, passions, telos, ambitions, strengths, weaknesses ...) with their types, and the templates a profile starts from"
-    },
-    {
-      "id": "idea-map-conventions",
-      "layer": "purpose",
-      "function": "strategy",
-      "level": "method",
-      "schema": null,
-      "form": "json",
-      "paths": [
-        "packages/naive/src/functions/strategy/frameworks/idea-map/conventions.json"
-      ],
-      "note": "The tags an idea map may use: departments, records, pillars and the exists judgment, with the threshold (EE-059); checked by the idea-map runner"
+      "note": "Product Anatomy's Succession Matrix weights per phase, whose columns are a product target's slots (packages/naive/src/engine/target.ts); the phases and gates themselves are the phase modules"
     },
     {
       "id": "anatomy-answers",
@@ -1207,16 +1161,7 @@
         "instance/**/product/anatomy/answers*.json",
         "instance/**/product/anatomy.answers*.json",
         "instance/**/purpose/anatomy.answers*.json",
-        "packages/naive/src/records/examples/**/product/anatomy/answers*.json",
-        "packages/naive/src/functions/products/frameworks/product-anatomy/examples/*.json",
-        "packages/naive/src/functions/products/frameworks/product-anatomy/examples/*/*.json"
-      ],
-      "refs": [
-        {
-          "field": "(keys)",
-          "to": "product",
-          "checked_by": "packages/naive/src/functions/products/frameworks/product-anatomy/anatomy.ts"
-        }
+        "packages/naive/src/records/examples/**/product/anatomy/answers*.json"
       ],
       "note": "Scores per product per question; the matrix is rendered from them"
     },
@@ -1232,7 +1177,7 @@
         "instance/**/product/anatomy/*.json",
         "instance/**/purpose/anatomy/*.json"
       ],
-      "note": "Product Anatomy input for one product with parts (venture, core, products, flows), such as Naive or Mentura; read by packages/naive/src/functions/products/frameworks/product-anatomy/anatomy.ts"
+      "note": "Product Anatomy input for one product with parts (venture, core, products, flows), such as Naive or Mentura"
     },
     {
       "id": "decision",
@@ -1381,35 +1326,6 @@
         }
       ],
       "note": "Default freshness profiles by record type (Revalidating V-2): stale, revalidate and expire after Next.js cacheLife, plus per_phase and live; a venture overrides them under freshness in naive.config.json"
-    },
-    {
-      "id": "sdlc-catalog",
-      "layer": "knowledge",
-      "function": "products",
-      "level": "method",
-      "schema": "packages/naive/src/records/sdlc-catalog.schema.json",
-      "form": "json",
-      "paths": [
-        "packages/naive/src/functions/products/sdlc/catalog.json"
-      ],
-      "refs": [
-        {
-          "field": "groups[].processes[].activities[].tasks[].decision_classes",
-          "to": "decision-rights",
-          "checked_by": "packages/naive/src/checks/check-sdlc-catalog.ts"
-        },
-        {
-          "field": "groups[].processes[].owner_role",
-          "to": "role",
-          "checked_by": "packages/naive/src/checks/check-sdlc-catalog.ts"
-        },
-        {
-          "field": "groups[].processes[].function",
-          "to": "department-catalog",
-          "checked_by": "packages/naive/src/checks/check-sdlc-catalog.ts"
-        }
-      ],
-      "note": "What software work exists, after ISO/IEC/IEEE 12207 (R-26): processes, activities and tasks with the decisions each task needs, the phase it is first needed in, its owning role and the venture function it belongs to. No execution detail: MAD routes how, the agent router picks who. MAD's method-request names a task as <mad_module>/<activity>/<task>."
     },
     {
       "id": "freshness-log",
@@ -1862,10 +1778,9 @@
       "schema": "packages/naive/src/records/reference.schema.json",
       "generator": "packages/naive/src/engine/generators/reference.ts",
       "paths": [
-        "packages/naive/src/records/layers/*/references/references.json",
-        "packages/naive/src/functions/*/kits/*/references/references.json"
+        "packages/naive/src/records/layers/*/references/references.json"
       ],
-      "note": "Each layer keeps the sources behind its defaults; a kit inside a layer keeps its own at <layer>/kits/<kit>/references/references.json"
+      "note": "Each layer keeps the sources behind its defaults"
     },
     {
       "id": "integration",
@@ -4370,7 +4285,7 @@
       "schema": "packages/naive/src/records/lifecycle-playbook.schema.json",
       "form": "json",
       "paths": [
-        "packages/naive/src/functions/products/frameworks/product-anatomy/playbooks/*.json"
+        "packages/naive/src/engine/playbooks/*.json"
       ],
       "refs": [],
       "note": "A lifecycle playbook: an ordering of the venture development lifecycle, with the gate and the evidence that clears each phase. A venture names one in venture.json lifecycle_playbook (default product-first); packages/naive/src/engine/lifecycle.ts reads its gate evidence"
@@ -4617,13 +4532,12 @@
       "level": "venture",
       "data": "master",
       "schema": null,
-      "generator": "packages/naive/src/engine/generators/research-program.ts",
       "form": "prose",
       "writer": "person",
       "paths": [
         "instance/**/programs/*.md"
       ],
-      "note": "A function's research program, programs/<function>.md: the person-edited instructions its researcher (the <function>-researcher role) reads, one section per pattern it works. Prose a person owns, written whole: only a person writes it (writer person), and the router refuses every agent, a researcher included. The starter is packages/naive/src/functions/<function>/templates/research-program.md, copied in once when the venture lists the function in venture.json departments and the file is missing (packages/naive/src/engine/research-programs.ts); the copy is then the founder's"
+      "note": "A function's research program, programs/<function>.md: the person-edited instructions its researcher (the <function>-researcher role) reads, one section per pattern it works. Prose a person owns, written whole: only a person writes it (writer person), and the router refuses every agent, a researcher included. A venture has a program only once a person writes one (packages/naive/src/engine/research-programs.ts)"
     },
     {
       "id": "recipe",

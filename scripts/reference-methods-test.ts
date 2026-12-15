@@ -19,7 +19,7 @@ const tmp = mkdtempSync(join(tmpdir(), "reference-methods-test-"));
 
 const ref = (id: string, kind: string, extra: object = {}) => ({ id, title: id, authors: ["A"], year: 2020, kind, ...extra, summary: "s", informs: [], stance: { is: "adopted", why: "w" } });
 const LAYER = "packages/naive/src/records/layers/purpose/references/references.json";
-const KIT = "packages/naive/src/functions/strategy/kits/validation/references/references.json";
+const OTHER = "packages/naive/src/records/layers/governance/references/references.json";
 
 /** A copy of the repository holding only the data model and the given reference files. */
 const rootWith = (name: string, files: Record<string, object>) => {
@@ -40,9 +40,9 @@ const read = (root: string, f: string) => JSON.parse(readFileSync(join(root, f),
 
 const root = rootWith("fill", {
   [LAYER]: { layer: "purpose", references: [ref("a-book", "book"), ref("naics", "standard"), ref("onet-online", "dataset"), ref("kept", "book", { method: "stakeholder" })] },
-  [KIT]: { layer: "purpose", references: [ref("a-paper", "paper")] },
+  [OTHER]: { layer: "governance", references: [ref("a-paper", "paper")] },
 });
-t("finds the layer and kit files the data model names", referenceFiles(root).join() === [LAYER, KIT].join(), referenceFiles(root));
+t("finds the layer files the data model names", referenceFiles(root).join() === [OTHER, LAYER].join(), referenceFiles(root));
 const first = run(root);
 const layer = read(root, LAYER).references;
 t("fills each missing method from the kind or the id", first.status === 0 && layer.map((r) => r.method).join() === "practitioner,standards,standards,stakeholder", layer);

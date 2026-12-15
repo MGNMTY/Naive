@@ -1,11 +1,9 @@
 #!/usr/bin/env node
 // The decision board (EE-054, EE-058): a live page of one venture's decisions, by what renders now,
-// with provenance as it happens, at /map the founder's idea map on one canvas (EE-059), at /graph the
-// idea graph (EE-060), at /kanban the ideas routed into the framework and the docket as boards (EE-061), at /site
-// site presence and the sitemap planner (EE-062 to EE-064), and at /package the venture package (EE-067). Local
-// only: it binds to 127.0.0.1 and reads the workspace in
-// MENTURA_WORKSPACE (the default is the current directory). No dependencies: the map's React
-// Flow is fetched once from unpkg and cached in ~/.cache/naive-board.
+// with provenance as it happens, at /site site presence and the sitemap planner (EE-062 to EE-064), and at /package
+// the venture package (EE-067). Local only: it binds to 127.0.0.1 and reads the workspace in MENTURA_WORKSPACE (the
+// default is the current directory). No dependencies: the site canvas's React Flow is fetched once from unpkg and
+// cached in ~/.cache/naive-board.
 //
 //   node packages/naive/src/interfaces/demo/board.ts [--venture <id>] [--port 4331]
 
@@ -16,9 +14,6 @@ import { join } from "node:path";
 import { spawnSync } from "node:child_process";
 import { routes, ventureDir, ventures } from "../../router/router.ts";
 import { decisions } from "../../engine/decisions.ts";
-import { CONVENTIONS, MAP, parse, summary } from "../../functions/strategy/frameworks/idea-map/ideamap.ts";
-import { GRAPH } from "../../functions/strategy/frameworks/idea-map/graph.ts";
-import { route } from "../../functions/strategy/frameworks/idea-map/route.ts";
 import { scan } from "../harness/site.ts";
 import { MATRIX } from "../../functions/marketing-and-sales/marketing/site/presence.ts";
 import { plan } from "../../functions/marketing-and-sales/marketing/site/plan.ts";
@@ -46,144 +41,6 @@ function state(id: string | undefined) {
   return { ...decisions(dir), kit, money, log: log.map((e) => ({ at: e.at, activity: e.activity, entity: e.entity, who: `${e.agent?.kind ?? "?"}${e.agent?.id ? ` ${e.agent.id}` : ""}`, via: e.agent?.via })) };
 }
 
-// The idea map (EE-059): the founder's ideas on one canvas, by pillar and department.
-function ideas(id: string | undefined) {
-  const dir = ventureDir(id);
-  if (!dir) return { error: `no venture ${id}` };
-  if (!existsSync(ventureFile(dir, MAP))) return { venture: id, waiting: "no idea dump yet" };
-  const v = JSON.parse(readFileSync(ventureFile(dir, "venture.json"), "utf8"));
-  const map = parse(readFileSync(ventureFile(dir, MAP), "utf8"));
-  return { venture: id, name: v.name, phase: v.phase, meta: map.meta, ideas: map.ideas, summary: summary(map, v.phase), pillars: CONVENTIONS.pillars, departments: CONVENTIONS.departments };
-}
-
-const MAP_PAGE = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Idea map</title><link rel="stylesheet" href="/vendor/reactflow@11.11.4/dist/style.css">
-<style>
-:root{--bg:#fbfaf7;--fg:#1d1c1a;--muted:#6b675f;--line:#e4e0d8;--card:#fff;--product:#1f6feb;--brand:#bf3989;--business:#1a7f37;--gap:#9a6700}
-@media (prefers-color-scheme:dark){:root{--bg:#141413;--fg:#ecebe6;--muted:#a19d94;--line:#2e2d2a;--card:#1c1b19;--product:#58a6ff;--brand:#f778ba;--business:#56d364;--gap:#e3b341}}
-*{box-sizing:border-box}html,body,#app{height:100%;margin:0}body{background:var(--bg);color:var(--fg);font:14px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif}
-#app{display:grid;grid-template-columns:1fr 320px}@media (max-width:800px){#app{grid-template-columns:1fr;grid-template-rows:60vh auto}}
-aside{border-left:1px solid var(--line);padding:16px;overflow:auto}h1{font-size:18px;margin:0 0 4px}h2{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:16px 0 6px}
-.meta{color:var(--muted);font-size:12px}.bar{display:flex;height:10px;border-radius:5px;overflow:hidden;margin:6px 0}.bar span{display:block}
-ul{margin:0;padding-left:18px}li{margin:2px 0}.n{color:var(--muted);font-variant-numeric:tabular-nums}a{color:var(--product)}
-.node{background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:12px;max-width:230px}
-.node.venture{font-size:16px;font-weight:700;padding:12px 16px;border-width:2px}.node.pillar{font-weight:700;text-transform:capitalize;color:#fff;border:none}
-.node.dept{font-weight:600}.node.dept.empty{border-style:dashed;color:var(--muted);background:transparent}.node.idea .t{display:block}
-.chip{display:inline-block;font-size:10px;border:1px solid var(--line);border-radius:99px;padding:1px 6px;margin:4px 3px 0 0;color:var(--muted)}.chip.ex{border-color:var(--business);color:var(--business);font-weight:600}
-.react-flow__attribution{display:none}.react-flow__handle{opacity:0;pointer-events:none}
-</style></head><body><div id="app"><div id="flow"></div><aside id="side"><h1>Idea map</h1><div class="meta">Waiting for the idea dump...</div></aside></div>
-<script src="/vendor/react@18.3.1/umd/react.production.min.js"></script>
-<script src="/vendor/react-dom@18.3.1/umd/react-dom.production.min.js"></script>
-<script src="/vendor/reactflow@11.11.4/dist/umd/index.js"></script>
-<script>
-const h=React.createElement, RF=window.ReactFlow, Flow=RF.default||RF.ReactFlow;
-const css=(v)=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
-const esc=(s)=>String(s??"").replace(/[&<>"]/g,(c)=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-const ANG={product:-90,brand:30,business:150};
-function layout(s){
-  const nodes=[],edges=[],P=(a,r)=>({x:Math.cos(a*Math.PI/180)*r,y:Math.sin(a*Math.PI/180)*r});
-  nodes.push({id:"v",position:{x:-60,y:-20},data:{label:h("div",{className:"node venture"},s.name)},type:"default",style:{border:"none",background:"transparent",padding:0,width:"auto"}});
-  const byDept={};s.ideas.forEach((i)=>{const d=(i.departments||[])[0]||"unmapped";(byDept[d]=byDept[d]||[]).push(i);});
-  for(const [p,depts] of Object.entries(s.pillars)){
-    const a=ANG[p],col=css("--"+p),pp=P(a,170);
-    nodes.push({id:"p-"+p,position:{x:pp.x-50,y:pp.y-16},data:{label:h("div",{className:"node pillar",style:{background:col}},p+" · "+s.summary.by_pillar[p])},style:{border:"none",background:"transparent",padding:0,width:"auto"}});
-    edges.push({type:"straight",id:"e-v-"+p,source:"v",target:"p-"+p,style:{stroke:col,strokeWidth:3}});
-    const span=92,step=span/Math.max(1,depts.length-1);
-    depts.forEach((d,k)=>{
-      const da=a-span/2+k*step,dp=P(da,400),n=s.summary.by_department[d];
-      nodes.push({id:"d-"+d,position:{x:dp.x-70,y:dp.y-16},data:{label:h("div",{className:"node dept"+(n?"":" empty"),style:n?{borderColor:col,borderWidth:Math.min(6,1+n)}:{},title:s.departments[d]},d.replace(/-/g," ")+(n?" · "+n:""))},style:{border:"none",background:"transparent",padding:0,width:"auto"}});
-      edges.push({type:"straight",id:"e-"+p+"-"+d,source:"p-"+p,target:"d-"+d,style:{stroke:col,strokeOpacity:n?.8:.25,strokeDasharray:n?"":"4 4"}});
-    });
-    // Ideas spread evenly across the pillar's sector, in department order, on two alternating rings,
-    // so a crowded department never stacks its cards on a neighbour's.
-    const mine=depts.flatMap((d)=>(byDept[d]||[]).map((i)=>[d,i])),n=mine.length;
-    mine.forEach(([d,i],k)=>{
-      const ia=a-60+(k+.5)*120/Math.max(1,n),ip=P(ia,760+(k%2)*230);
-      nodes.push({id:i.id,position:{x:ip.x-110,y:ip.y-30},data:{label:h("div",{className:"node idea",style:{borderColor:col},title:i.text},
-        h("span",{className:"t"},i.text.length>110?i.text.slice(0,107)+"...":i.text),
-        i.exists?h("span",{className:"chip ex"},"exists"):null,...(i.records||[]).map((r)=>h("span",{className:"chip",key:r},r.replace(/^validation-/,""))))},style:{border:"none",background:"transparent",padding:0,width:"auto"}});
-      edges.push({type:"straight",id:"e-"+i.id,source:"d-"+d,target:i.id,style:{stroke:col,strokeOpacity:.5}});
-      (i.departments||[]).slice(1).forEach((d2)=>edges.push({type:"straight",id:"e-"+i.id+"-"+d2,source:i.id,target:"d-"+d2,style:{stroke:col,strokeOpacity:.25,strokeDasharray:"2 4"}}));
-    });
-  }
-  return {nodes,edges};
-}
-function side(s){
-  const tot=s.summary.ideas||1,sm=s.summary;
-  return '<h1>'+esc(s.name)+'</h1><div class="meta">'+esc(s.phase)+' phase · '+sm.ideas+' ideas · tagged by '+esc(s.meta.tagged_by)+' with Naive conventions</div>'+
-  '<div class="bar">'+Object.entries(sm.by_pillar).map(([p,n])=>'<span title="'+p+' '+n+'" style="width:'+(100*n/tot)+'%;background:var(--'+p+')"></span>').join("")+'</div>'+
-  '<div class="meta">'+Object.entries(sm.by_pillar).map(([p,n])=>'<b style="color:var(--'+p+')">'+p+'</b> '+n).join(" · ")+'</div>'+
-  '<h2>Where the ideas cluster</h2><ul>'+sm.strengths.map((x)=>'<li>'+esc(x.department.replace(/-/g," "))+' <span class="n">'+x.ideas+' ideas, '+Math.round(x.share*100)+'%</span></li>').join("")+'</ul>'+
-  '<h2>Never mentioned</h2><ul>'+(sm.unasked.length?sm.unasked.map((x)=>'<li>'+esc(x.record)+': '+esc(x.about)+'</li>').join(""):'<li>Every founder record has at least one idea</li>')+'</ul>'+
-  '<h2>Departments with no ideas</h2><div class="meta">'+Object.entries(sm.by_department).filter(([,n])=>!n).map(([d])=>esc(d.replace(/-/g," "))).join(", ")+'</div>'+
-  (sm.gaps.length?'<h2>Needed this phase, not in the dump</h2><ul>'+sm.gaps.map((g)=>'<li>'+esc(g.department)+'</li>').join("")+'</ul>':'')+
-  '<h2>Does a product exist?</h2><div>'+esc(sm.product.reading)+'</div><ul>'+sm.product.exists.map((x)=>'<li>'+esc(x.id)+': '+esc(x.text)+'</li>').join("")+'</ul>'+
-  '<h2>Next</h2><div><a href="/graph'+location.search+'">The idea graph</a> orders the ideas by what builds on what. <a href="/'+location.search+'">The decision board</a> ranks what the founder decides first.</div>';
-}
-let last="";
-function App(){
-  const [g,setG]=React.useState({nodes:[],edges:[]});
-  React.useEffect(()=>{const tick=async()=>{try{const s=await (await fetch("ideas.json"+location.search,{cache:"no-store"})).json();
-    if(s.waiting||s.error){document.querySelector("#side .meta").textContent=s.waiting||s.error;return;}
-    const key=JSON.stringify(s.ideas);if(key===last)return;last=key;document.getElementById("side").innerHTML=side(s);setG(layout(s));}catch(e){}};tick();const t=setInterval(tick,2000);return()=>clearInterval(t);},[]);
-  return h(Flow,{nodes:g.nodes,edges:g.edges,fitView:true,minZoom:.1,nodesDraggable:true,key:g.nodes.length},h(RF.Background,{gap:24,size:1}),h(RF.Controls,null));
-}
-ReactDOM.createRoot(document.getElementById("flow")).render(h(App));
-</script></body></html>`;
-
-// The idea graph (EE-060): the structured form of the map, left to right by dependency, lanes and
-// ideas top down by signal.
-function graph(id: string | undefined) {
-  const dir = ventureDir(id);
-  if (!dir) return { error: `no venture ${id}` };
-  if (!existsSync(ventureFile(dir, GRAPH))) return { venture: id, waiting: "no idea graph yet" };
-  return { venture: id, name: JSON.parse(readFileSync(ventureFile(dir, "venture.json"), "utf8")).name, ...JSON.parse(readFileSync(ventureFile(dir, GRAPH), "utf8")) };
-}
-
-const GRAPH_PAGE = MAP_PAGE.replace("<title>Idea map</title>", "<title>Idea graph</title>").replace(/<script>\nconst h=React[\s\S]*<\/script><\/body>/, `<script>
-const h=React.createElement, RF=window.ReactFlow, Flow=RF.default||RF.ReactFlow;
-const esc=(s)=>String(s??"").replace(/[&<>"]/g,(c)=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-const COLW=300,ROWH=118,GAP=46;
-function layout(g){
-  const nodes=[],edges=[],at={};let y=0;
-  const byId=Object.fromEntries(g.nodes.map((n)=>[n.id,n]));
-  g.lanes.forEach((l)=>{
-    const cols={};l.ideas.map((i)=>byId[i]).sort((a,b)=>b.signal-a.signal).forEach((n)=>{(cols[n.depth]=cols[n.depth]||[]).push(n);});
-    const rows=Math.max(...Object.values(cols).map((c)=>c.length));
-    nodes.push({id:l.id,position:{x:-250,y:y},data:{label:h("div",{className:"node lane "+l.mode},h("b",null,l.mode==="sync"?"In order":"On its own"),h("span",{className:"t"},(l.department||"").replace(/-/g," ")+" · signal "+l.signal))},style:{border:"none",background:"transparent",padding:0,width:"auto"},draggable:false,selectable:false});
-    Object.entries(cols).forEach(([d,ns])=>ns.forEach((n,k)=>{at[n.id]=1;
-      const col=getComputedStyle(document.documentElement).getPropertyValue("--"+(n.pillar||"business")).trim();
-      nodes.push({id:n.id,position:{x:d*COLW,y:y+k*ROWH},data:{label:h("div",{className:"node idea",style:{borderColor:col},title:n.text+"\\nhash "+n.hash},
-        h("span",{className:"sig",style:{width:Math.round(n.signal*100)+"%",background:col}}),
-        h("span",{className:"t"},n.text.length>100?n.text.slice(0,97)+"...":n.text),
-        h("span",{className:"chip"},n.id+" · "+n.signal),h("span",{className:"chip mono"},n.hash.slice(0,7)),n.exists?h("span",{className:"chip ex"},"exists"):null)},
-        sourcePosition:"right",targetPosition:"left",style:{border:"none",background:"transparent",padding:0,width:"auto"}});
-    }));
-    y+=rows*ROWH+GAP;
-  });
-  g.edges.forEach((e)=>edges.push({id:e.from+">"+e.to,source:e.from,target:e.to,type:"smoothstep",animated:false,markerEnd:{type:"arrowclosed"},style:{strokeWidth:1+2*e.p}}));
-  return {nodes,edges};
-}
-function side(g){
-  const top=g.nodes.slice(0,5);
-  return '<h1>'+esc(g.name)+': idea graph</h1><div class="meta">'+g.nodes.length+' ideas · '+g.edges.length+' dependencies judged by '+esc(g.judged_by)+' · Merkle root <code>'+esc(g.root)+'</code></div>'+
-  '<h2>Develop next (highest signal, nothing before it)</h2><ul>'+g.next.map((id)=>{const n=g.nodes.find((x)=>x.id===id);return '<li>'+esc(id)+' <span class="n">'+n.signal+'</span>: '+esc(n.text)+'</li>';}).join("")+'</ul>'+
-  '<h2>Lanes</h2><ul>'+g.lanes.map((l)=>'<li><b>'+(l.mode==="sync"?"In order":"On its own")+'</b> '+esc((l.department||"").replace(/-/g," "))+' <span class="n">'+l.ideas.length+' ideas, signal '+l.signal+'</span></li>').join("")+'</ul>'+
-  '<h2>Highest signal</h2><ul>'+top.map((n)=>'<li>'+esc(n.id)+' <span class="n">'+n.signal+' = need '+n.parts.need+', unblocks '+n.parts.unblocks+', concrete '+n.parts.concrete+', emphasis '+n.parts.emphasis+'</span></li>').join("")+'</ul>'+
-  '<h2>How to read it</h2><div class="meta">Left to right: an idea builds on the ideas to its left. Top down: higher signal first. A lane in order moves step by step; a lane on its own can move any time, beside the others. Each idea\\'s hash covers its text and everything it builds on.</div>'+
-  '<h2>Next</h2><div><a href="/map'+location.search+'">The idea map</a> · <a href="/kanban'+location.search+'">The idea routes</a> · <a href="/'+location.search+'">The decision board</a></div>';
-}
-let last="";
-function App(){
-  const [g,setG]=React.useState({nodes:[],edges:[]});
-  React.useEffect(()=>{const tick=async()=>{try{const s=await (await fetch("graph.json"+location.search,{cache:"no-store"})).json();
-    if(s.waiting||s.error){document.querySelector("#side .meta").textContent=s.waiting||s.error;return;}
-    if(s.root===last)return;last=s.root;document.getElementById("side").innerHTML=side(s);setG(layout(s));}catch(e){}};tick();const t=setInterval(tick,2000);return()=>clearInterval(t);},[]);
-  return h(Flow,{nodes:g.nodes,edges:g.edges,fitView:true,minZoom:.1,key:g.nodes.length},h(RF.Background,{gap:24,size:1}),h(RF.Controls,null));
-}
-ReactDOM.createRoot(document.getElementById("flow")).render(h(App));
-</script></body>`).replace(".react-flow__attribution{display:none}", ".react-flow__attribution{display:none}.node.idea{width:240px}.sig{display:block;height:3px;border-radius:2px;margin-bottom:6px}.chip.mono{font-family:ui-monospace,monospace}.node.lane{width:200px;border-style:dashed}.node.lane b{display:block}.node.lane.sync{border-color:var(--product)}.node.lane .t{color:var(--muted);font-size:11px}");
-
 const PAGE = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Decision board</title><style>
 :root{--bg:#fbfaf7;--fg:#1d1c1a;--muted:#6b675f;--line:#e4e0d8;--card:#fff;--now:#1f6feb;--over:#c4321f;--wait:#9a6700;--done:#1a7f37}
@@ -201,7 +58,7 @@ section h2{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:va
 .kit{padding:0 24px 8px}.kit ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}.kit li{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:13px;max-width:320px}
 .kit li b{display:block;margin-bottom:2px}.tag.start{border-color:var(--now);color:var(--now);font-weight:600}.tag.soon{opacity:.6}.tag.has{color:var(--done);border-color:var(--done)}
 .log{padding:0 24px 24px}.log table{width:100%;border-collapse:collapse;font-size:13px}.log td{padding:4px 8px;border-top:1px solid var(--line)}.log td:first-child{color:var(--muted);white-space:nowrap}
-</style></head><body><header><h1 id="title">Decision board</h1><span class="meta" id="meta"></span><a class="meta" href="/map">Idea map</a><a class="meta" href="/graph">Idea graph</a><a class="meta" href="/kanban">Idea routes</a><a class="meta" href="/site">Site presence</a></header><div class="kit"><section><h2>The kit for this phase (from need-now)</h2><ul id="kit"></ul></section><section id="money" hidden><h2 id="money-h">Money</h2><ul id="money-l"></ul></section></div><main id="cols"></main>
+</style></head><body><header><h1 id="title">Decision board</h1><span class="meta" id="meta"></span><a class="meta" href="/package">Venture package</a><a class="meta" href="/site">Site presence</a></header><div class="kit"><section><h2>The kit for this phase (from need-now)</h2><ul id="kit"></ul></section><section id="money" hidden><h2 id="money-h">Money</h2><ul id="money-l"></ul></section></div><main id="cols"></main>
 <div class="log"><section><h2>Provenance, latest first</h2><table id="log"></table></section></div>
 <script>
 const COLS=[["overdue","Overdue"],["now","Now"],["waiting","Waiting"],["stale","Stale"],["later","Later"],["deferred","Deferred"],["done","Done"]];
@@ -239,14 +96,6 @@ tick();setInterval(tick,1500);
 </script></body></html>`;
 
 
-// The routes (EE-061): where each idea went in the framework, and the decision docket, as two Kanban
-// boards. Plain columns, not React Flow: a board is a list per stage, and the canvas is for structure.
-function routesOf(id: string | undefined) {
-  const dir = ventureDir(id);
-  if (!dir) return { error: `no venture ${id}` };
-  return route(dir);
-}
-
 const PACKAGE_PAGE = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Venture package</title><style>
 :root{--bg:#fbfaf7;--fg:#1d1c1a;--muted:#6b675f;--line:#e4e0d8;--card:#fff;--col:#f2efe9;--accent:#1f6feb;--ok:#1a7f37;--low:#9a6700;--miss:#cf222e}
@@ -262,7 +111,7 @@ h2{font-size:15px;margin:16px 0 4px}.sub{color:var(--muted);font-size:13px;margi
 .opt{color:var(--muted)}.nx{font-size:11.5px;color:var(--muted);margin-left:14px}.tag{display:inline-block;font-size:11px;border:1px solid var(--line);border-radius:99px;padding:1px 7px;margin-left:6px;color:var(--muted)}.tag.now{border-color:var(--ok);color:var(--ok)}
 .un{font-size:12px;margin-top:8px;padding-top:6px;border-top:1px dashed var(--line);color:var(--muted)}
 aside{background:var(--col);border-radius:10px;padding:12px;align-self:start}.qq{font-size:12.5px;margin:0 0 8px}.qq b{font-weight:600}.big{font-size:34px;font-weight:700}button{font:inherit;padding:7px 12px;border-radius:8px;border:1px solid var(--accent);background:var(--accent);color:#fff;cursor:pointer}
-</style></head><body><header><h1 id="title">Venture package</h1><span class="meta" id="meta"></span><a class="meta" href="/map">Idea map</a><a class="meta" href="/kanban">Idea routes</a><a class="meta" href="/">Decision board</a><a class="meta" href="/site">Site presence</a></header>
+</style></head><body><header><h1 id="title">Venture package</h1><span class="meta" id="meta"></span><a class="meta" href="/">Decision board</a><a class="meta" href="/site">Site presence</a></header>
 <div class="pipe" id="pipe"></div>
 <div class="wrap"><main>
 <h2>Core packages open now</h2><p class="sub">Where the venture's records live. A package is complete when you have confirmed its records and everything it reads; then its automation may run.</p><div class="cols" id="now"></div>
@@ -276,7 +125,7 @@ let T={};
 const pct=(x)=>Math.round(x*100)+"%";
 function rec(r){
   const move=r.role==="reads"?'<span class="tag">read from '+esc(T[r.home]||r.home)+'</span>':r.moves==="now"?'<span class="tag now">moves now</span>':r.moves==="waits"?'<span class="tag">waits on '+esc((r.waits_on_titles||r.waits_on).join(", "))+'</span>':'';
-  return '<div class="rec"><span class="dot '+r.status+'"></span><span class="'+(r.role==="optional"||r.role==="reads"?'opt':'')+'">'+esc(r.title)+(r.role==="optional"?' (optional)':'')+' <span class="opt">· '+MK[r.status]+'</span>'+move+'</span></div>'+(r.role!=="reads"&&r.status!=="confirmed"&&r.moves==="now"&&r.route&&r.route.next?'<div class="nx">Next: '+esc(r.route.next.do)+'</div>':'');
+  return '<div class="rec"><span class="dot '+r.status+'"></span><span class="'+(r.role==="optional"||r.role==="reads"?'opt':'')+'">'+esc(r.title)+(r.role==="optional"?' (optional)':'')+' <span class="opt">· '+MK[r.status]+'</span>'+move+'</span></div>';
 }
 function core(p,written){
   if(p.in!=="now")return '<div class="pkg '+p.in+'"><div class="t">'+esc(p.title)+'<span class="tag">'+(p.in==="next"?'next phase':'held')+' · fit '+p.fit+'</span></div><div class="for">'+esc(p.why)+'</div></div>';
@@ -308,53 +157,6 @@ async function load(){
 load();
 </script></body></html>`;
 
-const KANBAN_PAGE = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Idea routes</title><style>
-:root{--bg:#fbfaf7;--fg:#1d1c1a;--muted:#6b675f;--line:#e4e0d8;--card:#fff;--col:#f2efe9;--routed:#6b675f;--drafted:#1f6feb;--yours:#bf3989;--waiting:#9a6700;--done:#1a7f37}
-@media (prefers-color-scheme:dark){:root{--bg:#141413;--fg:#ecebe6;--muted:#a19d94;--line:#2e2d2a;--card:#1c1b19;--col:#191917;--routed:#a19d94;--drafted:#58a6ff;--yours:#f778ba;--waiting:#e3b341;--done:#56d364}}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
-header{padding:18px 24px;border-bottom:1px solid var(--line);display:flex;gap:16px;align-items:baseline;flex-wrap:wrap}h1{font-size:20px;margin:0}.meta{color:var(--muted);font-size:13px}a{color:var(--drafted)}
-h2.board{font-size:15px;margin:20px 24px 4px}.sub{margin:0 24px 10px;color:var(--muted);font-size:13px;max-width:760px}
-.cols{display:grid;grid-template-columns:repeat(5,minmax(220px,1fr));gap:12px;padding:0 24px 8px;overflow-x:auto}
-.col{background:var(--col);border-radius:10px;padding:10px;min-height:120px}.col h3{font-size:11px;letter-spacing:.06em;text-transform:uppercase;margin:0 0 8px;display:flex;justify-content:space-between}
-.card{background:var(--card);border:1px solid var(--line);border-top:3px solid var(--line);border-radius:8px;padding:9px 10px;margin-bottom:8px}
-.card.routed{border-top-color:var(--routed)}.card.drafted{border-top-color:var(--drafted)}.card.yours{border-top-color:var(--yours)}.card.waiting{border-top-color:var(--waiting)}.card.done{border-top-color:var(--done)}
-.t{font-weight:600}.r{font:11px ui-monospace,monospace;color:var(--muted)}.q{font-size:13px}
-.chip{display:inline-block;font-size:11px;border:1px solid var(--line);border-radius:99px;padding:1px 6px;margin:4px 3px 0 0;color:var(--muted);font-family:ui-monospace,monospace}
-.tag{display:inline-block;font-size:11px;border-radius:99px;padding:1px 6px;margin:4px 3px 0 0;border:1px solid var(--line);color:var(--muted)}.tag.async{border-color:var(--done);color:var(--done)}
-.next{font-size:12px;margin-top:6px;padding-top:6px;border-top:1px dashed var(--line)}.next b{color:var(--muted);font-weight:600}code{font-size:11px;word-break:break-all}
-.foot{padding:4px 24px 28px;color:var(--muted);font-size:13px}
-.pk{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;padding:0 24px 6px}.pb{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 10px}.pb .bar{height:8px;background:var(--col);border-radius:4px;margin:6px 0 3px;overflow:hidden}.pb .bar span{display:block;height:100%;background:var(--done);border-radius:4px;transition:width .6s}.pb.next{opacity:.6}
-</style></head><body><header><h1 id="title">Idea routes</h1><span class="meta" id="meta"></span><a class="meta" href="/map">Idea map</a><a class="meta" href="/graph">Idea graph</a><a class="meta" href="/site">Site presence</a><a class="meta" href="/package">Venture package</a><a class="meta" href="/">Decision board</a></header>
-<h2 class="board">The packages taking shape</h2><p class="sub">Your ideas land in the venture's packages. Each bar climbs as records are written and you confirm them; at 100% the package is complete and its automation may run. <a href="/package">Open the venture package</a></p><div class="pk" id="pkgs"></div>
-<h2 class="board">From ideas to the framework</h2><p class="sub">Each card is a record the founder's ideas feed. It moves left to right as an agent drafts it and the founder settles it; the next step comes from the framework, not from a guess.</p><div class="cols" id="dest"></div>
-<div class="foot" id="loose"></div>
-<h2 class="board">The decision docket</h2><p class="sub">Every open decision, by what moves it next, traced to the ideas it comes from. Ranked ones show their place in line.</p><div class="cols" id="docket"></div>
-<script>
-const esc=(s)=>String(s??"").replace(/[&<>"]/g,(c)=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-let text={},PK={};const chip=(id)=>'<span class="chip" title="'+esc(text[id])+'">'+esc(id)+'</span>';
-const laneTag=(x)=>x.lane==="async"?'<span class="tag async">on its own</span>':'<span class="tag">in order'+(x.order?' #'+x.order:'')+'</span>';
-const board=(el,stages,items,card)=>{document.getElementById(el).innerHTML=stages.map(([k,l])=>{const xs=items.filter((x)=>x.stage===k);return '<div class="col"><h3><span>'+esc(l)+'</span><span>'+xs.length+'</span></h3>'+xs.map(card).join("")+'</div>';}).join("");};
-async function tick(){
-  try{
-    const s=await (await fetch("routes.json"+location.search,{cache:"no-store"})).json();
-    if(s.error||s.waiting){document.getElementById("meta").textContent=s.error||s.waiting;return;}
-    text={};s.destinations.forEach((d)=>d.ideas.forEach((i)=>text[i.id]=i.text));s.loose.forEach((i)=>text[i.id]=i.text);
-    document.getElementById("title").textContent="Idea routes: "+(s.name||s.venture);
-    document.getElementById("meta").textContent=s.phase+" phase · "+s.destinations.length+" destinations · updated "+new Date().toLocaleTimeString();
-    try{const k=await (await fetch("package.json"+location.search,{cache:"no-store"})).json();if(k.core){PK={};k.core.forEach((p)=>PK[p.id]=p.title);document.getElementById("pkgs").innerHTML=k.core.filter((p)=>p.in!=="held").map((p)=>'<div class="pb '+p.in+'"><div class="t">'+esc(p.title)+'</div><div class="bar"><span style="width:'+Math.round(p.progress*100)+'%"></span></div><div class="r">'+(p.in==="now"?Math.round(p.progress*100)+'% · '+(p.moving.length?p.moving.length+' moving now':'nothing can move yet'):'opens next phase')+'</div></div>').join("");}}catch(e){}
-    board("dest",s.stages,s.destinations,(x)=>'<div class="card '+x.stage+'"><div class="t">'+esc(x.title)+'</div><div class="r">'+(x.package?esc(PK[x.package]||x.package)+' package · ':'')+esc(x.route)+(x.signal!=null?' · signal '+x.signal:'')+'</div>'+laneTag(x)+'<div>'+x.ideas.map((i)=>chip(i.id)).join("")+'</div>'+
-      (x.next?'<div class="next"><b>Next, '+esc(x.next.by||"nobody yet")+':</b> '+esc(x.next.do)+(x.next.command?'<br><code>'+esc(x.next.command)+'</code>':'')+'</div>':'')+'</div>');
-    document.getElementById("loose").innerHTML=(s.loose.length?'Loose, on the map only: '+s.loose.map((i)=>chip(i.id)).join(""):'')+(s.gaps.length?' · Nothing in the dump feeds: '+esc(s.gaps.map((g)=>g.title).join(", ")):'');
-    const ranked=s.docket.filter((d)=>d.rank!=null).sort((a,b)=>b.rank-a.rank).map((d)=>d.id);
-    board("docket",s.stages,s.docket.slice().sort((a,b)=>(b.rank??-1)-(a.rank??-1)),(d)=>'<div class="card '+d.stage+'">'+(d.rank!=null?'<span class="r" style="float:right">#'+(ranked.indexOf(d.id)+1)+'</span>':'')+'<div class="q">'+esc(d.question)+'</div><div class="r">'+esc(d.id)+(d.destination?' · '+esc(d.destination):'')+'</div>'+
-      (d.lane==="async"&&d.stage!=="done"?'<span class="tag async">on its own</span>':'')+(d.held_by?'<span class="tag">held by '+esc(d.held_by)+'</span>':'')+(d.awaiting?'<span class="tag">agent wording</span>':'')+
-      (d.ideas.length?'<div>'+(d.cited?'':'<span class="tag">via its destination</span>')+d.ideas.map(chip).join("")+'</div>':'')+'</div>');
-  }catch(e){document.getElementById("meta").textContent="Lost the board's server.";}
-}
-tick();setInterval(tick,2000);
-</script></body></html>`;
-
 // Site presence (EE-062, EE-063): a founder pastes their website and sees its sitemap, each route
 // rated on what the audiences it must speak to need from it, with the reasons. Local, like the rest of the board.
 const SITE_PAGE = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -379,7 +181,7 @@ input[type=url],textarea{width:100%;font:inherit;padding:9px 12px;border:1px sol
 .icp{font-size:12px;background:var(--col);border-radius:8px;padding:8px 10px}.chip{display:inline-block;font-size:11px;border:1px solid var(--line);border-radius:99px;padding:1px 6px;margin:3px 3px 0 0}
 .node.planned{border-top-color:var(--accent)}
 .react-flow__attribution{display:none}.react-flow__handle{opacity:0;pointer-events:none}
-</style></head><body><header><h1>Site presence</h1><span class="meta">Your sitemap, each route rated on what your audiences need from it, with the reasons</span><a class="meta" href="/kanban">Idea routes</a><a class="meta" href="/">Decision board</a></header>
+</style></head><body><header><h1>Site presence</h1><span class="meta">Your sitemap, each route rated on what your audiences need from it, with the reasons</span><a class="meta" href="/package">Venture package</a><a class="meta" href="/">Decision board</a></header>
 <form id="f"><div><input type="url" id="url" placeholder="https://your-site.com" required><div class="flags" style="margin-top:8px"><label><input type="checkbox" id="raising"> raising</label><label><input type="checkbox" id="hiring"> hiring</label><label><input type="checkbox" id="contributors"> inviting contributors</label></div></div>
 <div style="display:flex;gap:8px;flex-wrap:wrap"><button id="go">Read my site</button><button type="button" id="plan" style="background:transparent;color:var(--accent);border:1px solid var(--accent)">Plan from my venture</button></div></form>
 <div id="main"><div id="flow"></div><aside id="side"><div class="meta">Paste a link to your marketing site or your product.</div></aside></div>
@@ -485,7 +287,7 @@ document.getElementById("f").onsubmit=async(e)=>{e.preventDefault();const b=docu
 fetch("site.json"+location.search).then((r)=>r.json()).then((r)=>{if(r&&r.site&&r.sitemap){document.getElementById("url").value=r.site;["raising","hiring","contributors"].forEach((k)=>{document.getElementById(k).checked=!!(r.facts||{})[k];});setTimeout(()=>show(r),50);}}).catch(()=>{});
 </script></body></html>`.replace("__LABELS__", JSON.stringify(Object.fromEntries(Object.entries(MATRIX.audiences as Record<string, { label: string }>).map(([k, v]) => [k, v.label]))));
 
-// The map's three libraries, pinned, fetched from unpkg once and kept on disk, so the canvas works
+// The site canvas's three libraries, pinned, fetched from unpkg once and kept on disk, so the canvas works
 // offline after its first load. Only these paths are served.
 const VENDOR = new Set(["react@18.3.1/umd/react.production.min.js", "react-dom@18.3.1/umd/react-dom.production.min.js", "reactflow@11.11.4/dist/umd/index.js", "reactflow@11.11.4/dist/style.css"]);
 const cache = join(homedir(), ".cache", "naive-board");
@@ -500,12 +302,11 @@ async function vendor(path: string): Promise<Buffer> {
   return body;
 }
 
-// The venture package (EE-067), with the pipeline that led to it: each step's state, from the dump on.
+// The venture package (EE-067), with the pipeline that led to it: each step's state, from the first decision on.
 function packageOf(dir: string, writeIt: boolean = false) {
   const r = venturePackage(dir);
   if (writeIt) writePackage(dir, r);
   const has = (f: string): boolean => existsSync(ventureFile(dir, f));
-  let rt = null; try { rt = route(dir); } catch {}
   const d: { status: string, rank?: number | null }[] = decisions(dir).decisions;
   const settled = d.filter((x) => ["decided", "accepted"].includes(x.status)).length;
   const open = r.core.filter((p) => p.in === "now");
@@ -515,12 +316,8 @@ function packageOf(dir: string, writeIt: boolean = false) {
   const written = has(join(PACKAGE, "venture-package.json")) ? open.filter((p) => has(join(PACKAGE, `${p.id}.md`))).map((p) => p.id) : null;
   const manifest = has(join(PACKAGE, "venture-package.json")) ? JSON.parse(readFileSync(join(dir, PACKAGE, "venture-package.json"), "utf8")) : null;
   const n = (f: (x: Rec) => boolean): number => recs.filter(f).length;
-  const routedTo = rt?.destinations ? new Set(rt.destinations.filter((x) => x.ideas.length && x.package).map((x) => x.package)) : new Set();
-  // The founder's pipeline (EE-069): seven stages by what the founder does, not by the files they produce.
+  // The founder's pipeline (EE-069): four stages by what the founder does, not by the files they produce.
   const pipeline = [
-    { label: "Capture", state: has("purpose/ideas/dump.md") ? "done" : "", detail: has("purpose/ideas/dump.md") ? "ideas kept verbatim" : "write the idea dump" },
-    { label: "Understand", href: "/map", state: rt?.understood ? "done" : has(MAP) ? "part" : "", detail: rt?.understood ? "you confirmed the reading" : has(MAP) ? "check and correct the map" : "not yet" },
-    { label: "Route", href: "/kanban", state: rt?.destinations ? "done" : "", detail: rt?.destinations ? `ideas reach ${routedTo.size} packages` : "after Understand" },
     { label: "Decide", href: "/", state: settled ? "part" : "", detail: `${settled} settled, ${d.filter((x) => x.rank != null).length} waiting for you` },
     { label: "Write", state: recs.length && !n((x) => x.status === "missing") ? "done" : n((x) => x.status !== "missing") ? "part" : "", detail: `${n((x) => x.status !== "missing")} of ${recs.length} records written` },
     { label: "Confirm", state: recs.length && n((x) => x.status === "confirmed") === recs.length ? "done" : n((x) => x.status === "confirmed") ? "part" : "", detail: `${n((x) => x.status === "confirmed")} of ${recs.length} confirmed` },
@@ -538,9 +335,6 @@ export function serve(p: number = port, id: string | undefined = venture): Serve
       return;
     }
     if (u.pathname === "/state.json") { res.writeHead(200, { "content-type": "application/json", "cache-control": "no-store" }); res.end(JSON.stringify(state(u.searchParams.get("venture") ?? id))); return; }
-    if (u.pathname === "/ideas.json") { res.writeHead(200, { "content-type": "application/json", "cache-control": "no-store" }); res.end(JSON.stringify(ideas(u.searchParams.get("venture") ?? id))); return; }
-    if (u.pathname === "/graph.json") { res.writeHead(200, { "content-type": "application/json", "cache-control": "no-store" }); res.end(JSON.stringify(graph(u.searchParams.get("venture") ?? id))); return; }
-    if (u.pathname === "/routes.json") { res.writeHead(200, { "content-type": "application/json", "cache-control": "no-store" }); res.end(JSON.stringify(routesOf(u.searchParams.get("venture") ?? id))); return; }
     if (u.pathname === "/site") { res.writeHead(200, { "content-type": "text/html; charset=utf-8" }); res.end(SITE_PAGE); return; }
     if (u.pathname === "/site.json") {
       const dir = ventureDir(u.searchParams.get("venture") ?? id), f = dir && join(ventureFile(dir, "operations/marketing/site-presence.json"));
@@ -571,9 +365,6 @@ export function serve(p: number = port, id: string | undefined = venture): Serve
       return;
     }
     if (u.pathname === "/package") { res.writeHead(200, { "content-type": "text/html; charset=utf-8" }); res.end(PACKAGE_PAGE); return; }
-    if (u.pathname === "/kanban") { res.writeHead(200, { "content-type": "text/html; charset=utf-8" }); res.end(KANBAN_PAGE); return; }
-    if (u.pathname === "/graph") { res.writeHead(200, { "content-type": "text/html; charset=utf-8" }); res.end(GRAPH_PAGE); return; }
-    if (u.pathname === "/map") { res.writeHead(200, { "content-type": "text/html; charset=utf-8" }); res.end(MAP_PAGE); return; }
     if (u.pathname === "/") { res.writeHead(200, { "content-type": "text/html; charset=utf-8" }); res.end(PAGE); return; }
     res.writeHead(404); res.end();
   });

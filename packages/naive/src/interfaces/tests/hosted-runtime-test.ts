@@ -113,9 +113,6 @@ ok("hosted: classifying a venture's type goes to the judge seam, which refuses w
 const agent = await refusal(() => runAgent("hello"));
 ok("hosted: the migration agent refuses", HOSTED.test(agent) && agent.startsWith("running the migration agent") && agent.includes("NAIVE_AGENT_CMD is ignored"), agent);
 
-const harness = spawnSync("node", [join(repo, "packages/naive/src/interfaces/harness/run.ts"), "discovery"], { encoding: "utf8", env: { ...process.env } });
-ok("hosted: the discovery harness exits 2 with the refusal", harness.status === 2 && harness.stderr.startsWith("the discovery harness is refused in hosted mode"), `${harness.status} ${harness.stderr}`);
-
 const store = connect({ root: dir, venture: true });
 const venture = await store.read("venture.json");
 ok("hosted: the filesystem connector still reads, without a commit", venture !== null && !("commit" in venture));

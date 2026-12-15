@@ -524,27 +524,11 @@
     },
     "thresholds": {
       "type": "object",
-      "description": "Thresholds by name: confidence (the gate's confidence routing), idea-map (when a System 1 answer becomes a tag)",
+      "description": "Thresholds by name: confidence (the gate's confidence routing)",
       "additionalProperties": {
         "type": "number",
         "minimum": 0,
         "maximum": 1
-      }
-    },
-    "questions": {
-      "type": "object",
-      "description": "Which System 1 questions run, by framework (idea-map): off lists question kinds, the part of a question key before the colon (exists, dept.legal, rec.*)",
-      "additionalProperties": {
-        "type": "object",
-        "additionalProperties": false,
-        "properties": {
-          "off": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          }
-        }
       }
     },
     "packages": {

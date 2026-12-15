@@ -35,8 +35,6 @@ are tested by `node packages/naive/src/functions/capabilities/workflows/capabili
 | [workflows/weekly-process-review.json](./workflows/weekly-process-review.json) | Workflow: review process health each week |
 | [design-documents.registry.json](./design-documents.registry.json) | A record |
 | [handoff-v2.md](./handoff-v2.md) | Handoff v2: the handoff format |
-| [templates/glossary.md](./templates/glossary.md) | Template: package glossary |
-| [templates/research-program.md](./templates/research-program.md) | Template: the function's starter research program (autoresearch). Init and `naive upgrade` copy it to a venture's `programs/capabilities.md` once, when the venture lists this function in venture.json departments and has no program; the copy is then the founder's, and only a person writes it |
 
 Each workflow names its `goal`, what one run must make true, and the telos measure kinds it moves, which are a subset of this function's in `function.json` (EE-215). `node packages/naive/src/checks/check-functions.ts` fails on any drift between them.
 

@@ -1,6 +1,6 @@
 // The default start (EE-270): a business created with
 // no type lists strategy and products only in venture.json departments, in the flat and the src layout, with each
-// department's folder and starter research program; need-now suggests the other functions later rather than listing
+// department's folder; need-now suggests the other functions later rather than listing
 // them; a typed start keeps its type's departments exactly; and the structured layout, whose org chart is venture.json
 // functions, lists no departments, as a typed structured start does not.
 //
@@ -39,7 +39,7 @@ try {
     const v = init(`plain-${layout}`, "--layout", layout);
     expect(`a ${layout} business with no type lists strategy and products only`, JSON.stringify(v.departments) === JSON.stringify(["strategy", "products"]), v.departments);
     const dir = join(tmp, `plain-${layout}`);
-    expect(`each of its departments has its folder and its starter research program (${layout})`, ["strategy", "products"].every((d) => existsSync(join(ventureFile(dir, "operations/departments"), d, "department.json")) && existsSync(join(dir, "programs", `${d}.md`))));
+    expect(`each of its departments has its folder (${layout})`, ["strategy", "products"].every((d) => existsSync(join(ventureFile(dir, "operations/departments"), d, "department.json"))));
   }
 
   // Need-now still suggests the other functions; they join when the maker adds them, not at the start.

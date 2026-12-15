@@ -57,9 +57,6 @@
     "packages/naive/src/records/shift-schedule.schema.json",
     "packages/naive/src/records/timesheet.schema.json"
   ],
-  "templates": [
-    "packages/naive/src/functions/human-capital/templates/recruiting-brief.md"
-  ],
   "checks": [
     "packages/naive/src/checks/check-validation.ts",
     "packages/naive/src/checks/check-governance.ts",

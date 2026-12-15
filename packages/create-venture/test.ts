@@ -352,7 +352,7 @@ async function devTest() {
     const port = board[1];
     ok(existsSync(join(v, "AGENTS.md")) && /wrote AGENTS\.md/.test(out) && readFileSync(join(v, "AGENTS.md"), "utf8").includes(CODE_OVER_DOCS), "the root layout is written when missing, with the code-over-docs rule");
     ok((await fetch(`http://127.0.0.1:${port}/`)).status === 200, "the board answers");
-    ok((await fetch(`http://127.0.0.1:${port}/map`)).status === 200, "the map answers");
+    ok((await fetch(`http://127.0.0.1:${port}/package`)).status === 200, "the venture package page answers");
     await new Promise((r) => setTimeout(r, 300));
     mkdirSync(ventureFile(v, "foundation/icp"), { recursive: true });
     writeFileSync(ventureFile(v, "foundation/icp/bad.json"), '{"id": 5}\n');

@@ -5,10 +5,12 @@
 //   node packages/naive/src/terms/lean-agreement-test.ts --root <dir>  one tree only, exit 1 on any disagreement
 
 import { spawnSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { ADMITTED, disagreements, GENERATED, LEAN_DIR, readAdmitted, readLean } from "./lean-agreement.ts";
+import { RELATIONS, namesBetween } from "./relations.ts";
+import { readSchema } from "../records/index.ts";
 import { runSync } from "../core/effect/run.ts";
 
 let failed = 0;
@@ -83,6 +85,24 @@ function fixtureCases(): void {
   }
 }
 
+// The idea relations are one table in three places: packages/naive/src/terms/relations.ts, the founder-idea and
+// idea-graph schemas, and IdeaRelation in packages/naive/lean/Naive/Terms.lean. They must name the same relations,
+// with the same inverses and orders.
+function relationCases(root: string): void {
+  const camel = (n: string) => n.replace(/[-_]([a-z])/g, (_, c: string) => c.toUpperCase());
+  const idea = readSchema("founder-idea") as { $defs: Record<"relation" | "attachment", { enum: string[] }> };
+  const graph = readSchema("idea-graph") as { properties: { edges: { items: { properties: { relation: { $ref: string } } } } } };
+  expect("the founder-idea relation enum is the term engine's idea relations", JSON.stringify(idea.$defs.relation.enum) === JSON.stringify(namesBetween("idea")), String(idea.$defs.relation.enum));
+  expect("the founder-idea attachment enum is the term engine's scope relations", JSON.stringify(idea.$defs.attachment.enum) === JSON.stringify(namesBetween("scope")), String(idea.$defs.attachment.enum));
+  expect("idea graph edges share the relation list", graph.properties.edges.items.properties.relation.$ref === "founder-idea.schema.json#/$defs/relation");
+  const lean = readFileSync(join(root, "packages/naive/lean/Naive/Terms.lean"), "utf8");
+  const ctors = /inductive IdeaRelation((?:\s*\|\s*\w+)+)/.exec(lean)?.[1].split("|").map((x) => x.trim()).filter(Boolean);
+  expect("Lean IdeaRelation names the term engine's idea relations", JSON.stringify(ctors) === JSON.stringify(namesBetween("idea").map(camel)), String(ctors));
+  const arms = (fn: string) => Object.fromEntries([...(new RegExp(`def IdeaRelation\\.${fn}[^]*?\\n\\n`).exec(lean)?.[0] ?? "").matchAll(/\| \.(\w+) => some \.(\w+)/g)].map((m) => [m[1], m[2]]));
+  const table = (field: "inverse" | "order") => Object.fromEntries(namesBetween("idea").filter((n) => RELATIONS[n][field]).map((n) => [camel(n), camel(String(RELATIONS[n][field]))]));
+  for (const field of ["inverse", "order"] as const) expect(`Lean IdeaRelation.${field} matches the term engine`, JSON.stringify(arms(field)) === JSON.stringify(table(field)), JSON.stringify(arms(field)));
+}
+
 function report(root: string): void {
   const found = runSync(disagreements(root));
   for (const d of found) console.log(`FAIL  ${d}`);
@@ -96,6 +116,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   if (at > 0) report(process.argv[at + 1]);
   else {
     fixtureCases();
+    relationCases(join(dirname(self), "../../../.."));
     report(join(dirname(self), "../../../.."));
   }
   console.log(failed ? `${failed} failed` : "Lean agreement: all pass");

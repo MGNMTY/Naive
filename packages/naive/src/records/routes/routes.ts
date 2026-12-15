@@ -7,7 +7,7 @@
 // add are data in ./commands.ts.
 
 import { existsSync, readdirSync, readFileSync } from "node:fs";
-import { basename, dirname, join, relative } from "node:path";
+import { basename, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import { memo } from "../../core/action-scope.ts";
 import { isVentureDir, ventureFile } from "../../core/venture-paths.ts";
@@ -110,8 +110,6 @@ export function kits(): KitManifest[] {
 }
 
 const needNowPriors = () => load<NeedNowPriors>(join(repo, "packages/naive/src/engine/need-now.json"));
-// The template folders of the function modules, in the order departments.json lists the functions.
-const FUNCTION_TEMPLATES_OF = () => load<DepartmentCatalog>(join(repo, "packages/naive/src/functions/departments.json")).departments.map((d) => `packages/naive/src/functions/${d.id}/templates`).filter((d) => existsSync(join(repo, d)));
 
 /** The first segment of a recipe route: recipes/<pattern>. */
 export const RECIPES = "recipes";
@@ -161,12 +159,8 @@ function buildRoutes(): Route[] {
     const short = sub && r.id.startsWith(`${sub}-`) ? r.id.slice(sub.length + 1) : r.id;
     const filesOf = venturePaths(r);
     if (filesOf.length && filesOf.every((f) => f.startsWith(".naive/"))) continue; // .naive/ is local and never routed.
-    // The template is the package's template dir, or <manifest folder>/templates/<record>.md, or one whose name starts <record>- (telos-based-smart.md).
-    // A layer manifest (packages/naive/src/records/layers/<layer>/layer.json) keeps no templates beside it since EE-118 step 7: its templates sit in
-    // the function modules, packages/naive/src/functions/<function>/templates/.
-    const layerManifest = k?.path?.startsWith("packages/naive/src/records/layers/");
-    const tdirs = k?.template_dir ? [k.template_dir] : !k || k.path.startsWith("packages/naive/library/packages/") ? []
-      : layerManifest ? FUNCTION_TEMPLATES_OF() : [join(dirname(k.path), "templates")];
+    // The template is <record>.md in the package's template dir, or one whose name starts <record>-.
+    const tdirs = k?.template_dir ? [k.template_dir] : [];
     const pick = (tdir: string) => existsSync(join(repo, tdir)) ? readdirSync(join(repo, tdir)).filter((f) => f === `${short}.md` || (f.startsWith(`${short}-`) && f.endsWith(".md"))).sort((a, b) => (a === `${short}.md` ? -1 : b === `${short}.md` ? 1 : a.localeCompare(b)))[0] : null;
     const found = tdirs.map((tdir): [string, string | null | undefined] => [tdir, pick(tdir)]).find(([, n]) => n);
     const template = found ? `${found[0]}/${found[1]}` : null;
@@ -232,9 +226,6 @@ function buildRoutes(): Route[] {
     cmd("operations/marketing/sitemap", "packages/naive/src/functions/marketing-and-sales/marketing/site/plan.ts", "Plan the public site from the venture's records: the product decides whom it is offered to, that decides the audiences, and each page gets its sections in order with the MDX component, need, audience, reason, condition, source record and the public variant to write (EE-064)"),
     cmd("operations/marketing/public", "packages/naive/src/engine/check-public.ts", "The public gate: every marketing content file is a variant of a named internal record, says its audience and whether it is published, has a person's approval when published, and copies no run of ten words from its internal record (EE-064)"),
     cmd("operations/marketing/site", "packages/naive/src/functions/marketing-and-sales/marketing/site/presence.ts", "How present the venture's public records are on its marketing site: a score weighed by who the site must speak to now (raising, hiring, contributors, ICPs), and each item missing, not prominent enough or present, with where it belongs (EE-062). Read the site first with packages/naive/src/interfaces/harness/site.ts"),
-    cmd("purpose/ideas/routes", "packages/naive/src/functions/strategy/frameworks/idea-map/route.ts", "Where each idea goes in the framework: the records it feeds, each destination's stage (routed, drafted, your decision, waiting, done), whether it moves in order or on its own, and the one step that moves it; plus the decision docket traced to the ideas (EE-061)"),
-    cmd("purpose/ideas/graph", "packages/naive/src/functions/strategy/frameworks/idea-map/graph.ts", "The idea graph: which ideas build on which, each idea's signal, the lanes that move in order and the ones that can move on their own, and the ideas to develop next (EE-060)"),
-    cmd("purpose/ideas", "packages/naive/src/functions/strategy/frameworks/idea-map/ideamap.ts", "The founder's idea dump mapped onto Naive's conventions: each idea verbatim with its departments, records and whether it exists, where the ideas cluster, what the dump never mentions, and what it says about whether a product exists (EE-059)"),
     // The Lean Canvas, the venture's shared kernel (EE-155): the whole canvas, and each box at its own route.
     cmd("identity/lean-canvas", "packages/naive/src/engine/lean-canvas.ts", "The Lean Canvas as the venture's shared kernel (EE-155): nine boxes, each a reference to a record its owning function writes, with status, what filling it unlocks and the roadmap (the current gate's evidence first); its view draws the canvas on one page", { view_args: ["--markdown"] }),
     ...load<LeanCanvas>(join(repo, "packages/naive/src/functions/strategy/lean-canvas.json")).boxes.map((b) =>
@@ -258,7 +249,6 @@ function buildRoutes(): Route[] {
     cmd("foundation/goal-tree", "packages/naive/src/engine/goals.ts", "The goal tree (EE-210): every goal under the goal it serves, with its status, owner, due date and measures, goals waiting as held drafts marked as drafts. Reads only; only a person moves a goal on", { args: ["list"], actions: ["read", "run", "view", "layout"] }),
     cmd("foundation/goal-history/[id]", "packages/naive/src/engine/goals.ts", "Every version of one goal, oldest first, from the provenance log and the blob store (EE-210): when, by whom, the activity and the status it had. Reads only", { args: ["history"], actions: ["read", "run", "view", "layout"] }),
     cmd("purpose/foundation", "packages/naive/src/engine/foundation.ts", "The venture's strategic foundation by the Five Ws and How plus whether, each confirmed, drafted by an agent, waiting as a draft, or missing (EE-051)"),
-    cmd("purpose/validation/score", "packages/naive/src/checks/check-validation.ts", "Held (EE-050): the single validation score from graded evidence (EE-026); purpose/validation/assess replaces it for the problem", { args: ["--score"] }),
     cmd("governance/payouts", "packages/naive/src/engine/payouts.ts", "Who gets what at a sale value, from the cap table (EE-022); input value, else the scenarios in exit.json", { needs: ["governance/ownership.json"], venture_arg: "id" }),
     cmd("system/overview", null, "The venture at a glance: telos, validation, need-now, time to ready, team and recent provenance, rendered as parallel slots", { internal: "overview" }),
     cmd("system/robots", null, "Which roles may read and write which routes, from the team plan", { internal: "robots" }),

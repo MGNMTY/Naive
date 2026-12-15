@@ -1,13 +1,7 @@
 {
   "layer": "purpose",
   "purpose": "Say why the venture exists and what it offers: core product, ambition, product cards, accounts, and each product's role by phase (Product Anatomy).",
-  "skills": [
-    {
-      "id": "validation-score",
-      "path": "packages/naive/src/functions/strategy/kits/validation/skills/validation-score/SKILL.md",
-      "why": "Held (EE-050). A package has at most one skill, so the score skill stays on the purpose layer. The problem-validation skill is the validation package's skill."
-    }
-  ],
+  "skills": [],
   "records": [
     "product",
     "product-capability",
@@ -29,10 +23,7 @@
     "strategic-foundation",
     "idea-dump",
     "idea-map",
-    "idea-map-conventions",
     "idea-graph",
-    "playbook",
-    "profile-attributes",
     "framework",
     "pre-registration",
     "bet",
@@ -58,16 +49,11 @@
   ],
   "writes": [],
   "checks": [
-    "packages/naive/src/functions/products/frameworks/product-anatomy/anatomy.ts",
-    "packages/naive/src/functions/products/frameworks/product-anatomy/test.ts",
     "packages/naive/src/checks/check-telos.ts",
     "packages/naive/src/checks/check-patterns.ts",
     "packages/naive/src/checks/check-target.ts",
     "packages/naive/src/engine/target.ts",
-    "packages/naive/src/engine/foundation.ts",
-    "packages/naive/src/functions/strategy/frameworks/idea-map/ideamap.ts",
-    "packages/naive/src/functions/strategy/frameworks/idea-map/graph.ts",
-    "packages/naive/src/functions/strategy/frameworks/idea-map/route.ts"
+    "packages/naive/src/engine/foundation.ts"
   ],
   "gaps": [
     "ambition-tier still uses the old tiers (hobby, side-project, open-source-tool, venture, enterprise); venture.json uses hobby, survival, lifestyle, managed-growth, aggressive-growth",

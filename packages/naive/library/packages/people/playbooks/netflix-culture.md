@@ -150,7 +150,7 @@ Do this only for an open person role whose `needed_by` is the current phase or e
 
 On the role, `why` is one sentence: what "strong" means for this role, including working with the people already here. Leave `authority` off unless step 4 allowed a class.
 
-Add a `recruiting` entry: `role`, `kind` (`cofounder`, `hire`, `contractor`, `advisor`, or `investor`), and `brief`. Write the brief in the shape of `packages/naive/src/functions/human-capital/templates/recruiting-brief.md`, then add this section. Must-have skills are gaps from `people/team`, not a list you make up.
+Add a `recruiting` entry: `role`, `kind` (`cofounder`, `hire`, `contractor`, `advisor`, or `investor`), and `brief`. Write the brief, then add this section. Must-have skills are gaps from `people/team`, not a list you make up.
 
 ```text
 ## Hiring bar

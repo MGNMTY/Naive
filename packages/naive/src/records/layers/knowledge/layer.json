@@ -11,7 +11,6 @@
     "where-used",
     "freshness-profiles",
     "data-room-catalog",
-    "sdlc-catalog",
     "freshness-log",
     "judgment",
     "systems-catalog",
@@ -35,8 +34,7 @@
   ],
   "checks": [
     "packages/naive/src/platform/check-sources.ts",
-    "packages/naive/src/platform/check-where-used.ts",
-    "packages/naive/src/checks/check-sdlc-catalog.ts"
+    "packages/naive/src/platform/check-where-used.ts"
   ],
   "gaps": [
     "No check on the venture profile or design documents",

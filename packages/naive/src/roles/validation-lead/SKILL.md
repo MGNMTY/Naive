@@ -11,4 +11,4 @@ An agent holds this role. Act only within the decision classes delegation grants
 
 Function: strategy. Default tier: frontier. Verified by: founder. Classes it may be granted: domain-fact.
 
-The role's work draws on `packages/naive/src/functions/strategy/kits/validation/skills/problem-validation/SKILL.md`.
+The role's work draws on `packages/naive/library/packages/validation/skill/SKILL.md`.
