@@ -35,7 +35,7 @@ The business owns its box and can export it whole. A box changes only by signed 
 2. **Engine.** The router door, the gate, the machine's `step`, the timeline writer, propagation and signature checks.
 3. **Services it binds to.** Storage, the clock, durable execution, the model port, key storage and sandboxes.
 
-The Naive platform changes only by pull requests to Naive, shipped as versions. A box moves to a new version only when a person moves its pin, through a migration. The hosted runtime is one deployment of the Naive platform holding many boxes, and a laptop is another deployment of the same Naive platform. In IDEF0 terms, the Naive platform is a mechanism arrow under the A-0 box, so it sits outside the box, as 3.1 places every mechanism.
+The Naive platform changes only by pull requests to Naive, shipped as versions. A box moves to a new version only when a person moves its pin, through a migration. The hosted runtime is the one deployment of the Naive platform, and it holds every box ([D13](../D13-hosted-platform/README.md)). In IDEF0 terms, the Naive platform is a mechanism arrow under the A-0 box, so it sits outside the box, as 3.1 places every mechanism.
 
 **Rule:** a fact about this business is in the box, and a rule for every business is in the Naive platform. A business's settings may tighten a Naive platform rule, never loosen it, and never add code.
 
@@ -63,7 +63,7 @@ flowchart TB
     H1[Claude Code, Codex, Cursor]
     H2[CLI, MCP, web app]
   end
-  subgraph PLAT[Naive platform: one deployment, hosted or laptop]
+  subgraph PLAT[Naive platform: the hosted deployment]
     D{Door: router, gate, step, signatures}
     LAW[Laws: record types, kinds, workflows]
     SVC[Services: storage, clock, durable runs, model port, keys]
@@ -122,7 +122,7 @@ Test: if swapping something for another vendor changes nothing inside except a c
 
 ## 3. Runtime view: an investor's question reaches Finance and the answer goes back out
 
-Trigger: the founder closes a first meeting with an investor. Actors: the founder and the investor (outside), the External relationships module, the door (Naive platform) and the venture's timeline, the Finance module, the judge. Everything runs where the Naive platform deployment holding the box runs (laptop or hosted).
+Trigger: the founder closes a first meeting with an investor. Actors: the founder and the investor (outside), the External relationships module, the door (Naive platform) and the venture's timeline, the Finance module, the judge. Everything runs on the hosted Naive platform, which holds the box.
 
 ```mermaid
 sequenceDiagram

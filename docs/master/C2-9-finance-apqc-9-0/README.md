@@ -44,7 +44,7 @@ With this table all 22 Finance record types have a declared producer, and the 14
 
 ## 4. Runtime view: a founder records a SAFE (9.7.4)
 
-Trigger: the founder signs a SAFE outside the box (the legal act is outside; [A1](../A1-the-box-and-its-zones/README.md), people and the legal company). Where: the founder's laptop or the hosted working copy; the signed document in the founder's own tools.
+Trigger: the founder signs a SAFE outside the box (the legal act is outside; [A1](../A1-the-box-and-its-zones/README.md), people and the legal company). Where: the hosted working copy; the signed document in the founder's own tools.
 
 1. The founder runs `naive workflow run finance/9-7-4-manage-debt-and-investment` (built). Node workflow-run: none to running.
 2. The person step writes `finance/instruments/<id>` as the person (not built: the step declares no write, and no route writes `financial-instrument`). Node financial-instrument: none to recorded (not built: no lifecycle).
