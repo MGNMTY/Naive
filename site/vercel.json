@@ -1,4 +1,5 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "installCommand": "cd .. && npm ci && cd site && npm ci"
+  "installCommand": "cd .. && npm ci && cd site && npm ci",
+  "ignoreCommand": "git diff --quiet HEAD^ HEAD -- ."
 }
