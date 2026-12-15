@@ -60,7 +60,7 @@ How each piece of this is modelled (activities, conversations, identity links, c
 
 ## 2. The channel
 
-A channel is a communication network with its own addressing scheme and delivery rules, run by an operator.
+A channel is a communication network with its own addressing scheme and delivery rules, run by a channel provider.
 
 Its defining properties are:
 - address scheme;
@@ -70,12 +70,12 @@ Its defining properties are:
 - identity strength;
 - content types;
 - retention and law (CAN-SPAM, TCPA, GDPR);
-- operator.
+- provider.
 
 Three things are not channels:
 - a **harness** runs agents and can be reached over channels;
 - a **client or device** is below the channel;
-- a **connection** is the box's pointer to a channel operator.
+- a **connection** is the box's pointer to a channel provider.
 
 **Rule (decided):** the channel of an act is the **last hop that delivered it to the door**. This separates channels Naive merely receives through (a harness over MCP) from channels Naive operates (its own email or Slack bridge). Only operated channels carry policy, consent and threading rules.
 
