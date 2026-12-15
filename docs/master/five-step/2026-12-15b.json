@@ -322,6 +322,16 @@
       "paths": "scripts/run-program.ts",
       "verdict": "add",
       "why": "The entry point that runs one process's program against a business through the router (B4), with saved answers or a person's end-or-retry answer."
+    },
+    {
+      "paths": "packages/naive/src/functions/*.json",
+      "verdict": "keep",
+      "why": "Function-level catalogs (anatomy-parts.json, tools.json) stay; they drop the skills anatomy part and the calendar-event type the Wave D deletes removed."
+    },
+    {
+      "paths": "packages/naive/src/functions/*/*.json",
+      "verdict": "keep",
+      "why": "Per-function data the views name (record-types.json, B7) or runtime reads (visibility-rubric.json); X5 renames the stakeholder and engagement types in them."
     }
   ]
 }
