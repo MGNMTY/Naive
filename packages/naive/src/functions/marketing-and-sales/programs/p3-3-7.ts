@@ -31,4 +31,7 @@ export const program = process(e3_3_7, {
       tasks: {},
     }),
   },
+  triggers: [{ kind: "request" }],
+  requires: { meetings: ["marketing-and-sales/3.1.1"] },
+  writes: ["decisions/*", "marketing/message/[id]"],
 });

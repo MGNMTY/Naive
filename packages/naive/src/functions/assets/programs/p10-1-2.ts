@@ -37,4 +37,7 @@ export const program = process(e10_1_2, {
       tasks: {},
     }),
   },
+  triggers: [{ kind: "request" }],
+  requires: { meetings: ["assets/10.1.1"] },
+  writes: ["assets/leases/[id]", "decisions/*"],
 });

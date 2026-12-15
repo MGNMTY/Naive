@@ -19,4 +19,7 @@ export const program = process(e8_5_5, {
       },
     }),
   },
+  triggers: [{ kind: "request" }],
+  requires: { meetings: ["it/8.1.1"] },
+  writes: ["decisions/*", "operations/handoff/[id]"],
 });

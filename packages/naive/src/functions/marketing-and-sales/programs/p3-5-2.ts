@@ -40,4 +40,7 @@ export const program = process(e3_5_2, {
       },
     }),
   },
+  triggers: [{ kind: "request" }],
+  requires: { meetings: ["marketing-and-sales/3.1.1"] },
+  writes: ["customers/[id]", "decisions/*", "operations/handoff/[id]", "sales/opportunities/[id]"],
 });

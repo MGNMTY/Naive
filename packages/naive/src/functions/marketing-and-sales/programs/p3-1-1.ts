@@ -15,6 +15,7 @@ export const program = process(e3_1_1, {
       tasks: {
         "3.1.1.1.1": task.hole("Understand consumer needs and historical behaviors", "not written yet"),
         "3.1.1.1.2": task.hole("Predict customer purchasing behavior", "not written yet"),
+        "3.1.1.1.N1": task.hole("Learn who the venture sells to and where each sale stands", "intake carried from marketing-and-sales/intake; tasks not written yet"),
       },
     }),
     "3.1.1.2": activity({
@@ -51,4 +52,7 @@ export const program = process(e3_1_1, {
       tasks: {},
     }),
   },
+  triggers: [{ kind: "schedule", every: "once" }, { kind: "request" }],
+  requires: { records: ["foundation/icp", "product"] },
+  writes: ["customers/[id]", "decisions/*", "marketing/brand", "operations/handoff/[id]", "sales/opportunities/[id]"],
 });

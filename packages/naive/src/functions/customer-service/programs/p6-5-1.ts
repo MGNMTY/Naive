@@ -25,4 +25,7 @@ export const program = process(e6_5_1, {
       tasks: {},
     }),
   },
+  triggers: [{ kind: "schedule", every: "weekly" }, { kind: "request" }],
+  requires: { meetings: ["customer-service/6.1.1"] },
+  writes: ["decisions/*", "operations/handoff/[id]", "support/cases/[id]"],
 });

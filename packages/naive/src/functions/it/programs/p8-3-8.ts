@@ -58,4 +58,7 @@ export const program = process(e8_3_8, {
       tasks: {},
     }),
   },
+  triggers: [{ kind: "schedule", every: "quarterly" }, { kind: "request" }],
+  requires: { meetings: ["it/8.1.1"] },
+  writes: ["decisions/*", "it/connections/[id]"],
 });

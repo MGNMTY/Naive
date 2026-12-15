@@ -25,4 +25,7 @@ export const program = process(e13_5_4, {
       tasks: {},
     }),
   },
+  triggers: [{ kind: "request" }],
+  requires: { meetings: ["capabilities/13.1.1"] },
+  writes: ["capabilities/processes/[id]", "decisions/*", "operations/handoff/[id]"],
 });

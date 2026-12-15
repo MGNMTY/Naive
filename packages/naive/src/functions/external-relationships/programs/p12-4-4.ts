@@ -19,4 +19,7 @@ export const program = process(e12_4_4, {
       tasks: {},
     }),
   },
+  triggers: [{ kind: "request" }],
+  requires: { meetings: ["external-relationships/12.1.1"] },
+  writes: ["decisions/*", "operations/handoff/[id]"],
 });

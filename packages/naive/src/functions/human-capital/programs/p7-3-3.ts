@@ -36,4 +36,7 @@ export const program = process(e7_3_3, {
       },
     }),
   },
+  triggers: [{ kind: "request" }],
+  requires: { meetings: ["human-capital/7.1.1"] },
+  writes: ["decisions/*"],
 });

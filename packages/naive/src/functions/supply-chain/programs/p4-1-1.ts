@@ -10,7 +10,9 @@ export const program = process(e4_1_1, {
       title: "Define manufacturing goals",
       entry: unwritten,
       exit: unchecked,
-      tasks: {},
+      tasks: {
+        "4.1.1.1.N1": task.hole("Learn the venture's suppliers and orders", "intake carried from supply-chain/intake; tasks not written yet"),
+      },
     }),
     "4.1.1.2": activity({
       title: "Define labor and materials policies",
@@ -61,4 +63,6 @@ export const program = process(e4_1_1, {
       tasks: {},
     }),
   },
+  triggers: [{ kind: "schedule", every: "once" }, { kind: "request" }],
+  writes: ["decisions/*", "supply-chain/purchase-orders/[id]", "supply-chain/suppliers/[id]"],
 });

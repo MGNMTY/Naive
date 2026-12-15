@@ -5,7 +5,7 @@
       "function": "strategy",
       "title": "Assess the external environment",
       "trigger": {
-        "kind": "request"
+        "kind": "schedule"
       },
       "reads": [
         "foundation/icp/[id]",
@@ -27,6 +27,12 @@
           "id": "1.1.1.1.N2",
           "do": "Check every claim cites a source",
           "engine": "judge",
+          "activity": "1.1.1.1"
+        },
+        {
+          "id": "1.1.1.1.N3",
+          "do": "not written: intake carried from strategy/intake; tasks not written yet",
+          "engine": "code",
           "activity": "1.1.1.1"
         },
         {
@@ -710,7 +716,8 @@
       "function": "strategy",
       "title": "Evaluate strategic initiatives",
       "trigger": {
-        "kind": "request"
+        "kind": "event",
+        "route": "foundation/bets"
       },
       "reads": [],
       "steps": [
@@ -795,7 +802,7 @@
       "function": "strategy",
       "title": "Review execution of strategic initiatives",
       "trigger": {
-        "kind": "request"
+        "kind": "schedule"
       },
       "reads": [],
       "steps": []
@@ -895,13 +902,13 @@
       "function": "products",
       "title": "Manage product and service portfolio",
       "trigger": {
-        "kind": "request"
+        "kind": "schedule"
       },
       "reads": [],
       "steps": [
         {
-          "id": "2.1.1.1.N0",
-          "do": "not written: the activity has no task yet",
+          "id": "2.1.1.1.N1",
+          "do": "not written: intake carried from products/intake; tasks not written yet",
           "engine": "code",
           "activity": "2.1.1.1"
         },
@@ -942,7 +949,7 @@
       "function": "products",
       "title": "Manage product and service life cycle",
       "trigger": {
-        "kind": "request"
+        "kind": "schedule"
       },
       "reads": [],
       "steps": [
@@ -1536,7 +1543,7 @@
       "function": "marketing-and-sales",
       "title": "Perform customer and market intelligence analysis",
       "trigger": {
-        "kind": "request"
+        "kind": "schedule"
       },
       "reads": [],
       "steps": [
@@ -1549,6 +1556,12 @@
         {
           "id": "3.1.1.1.2",
           "do": "not written: not written yet",
+          "engine": "code",
+          "activity": "3.1.1.1"
+        },
+        {
+          "id": "3.1.1.1.N1",
+          "do": "not written: intake carried from marketing-and-sales/intake; tasks not written yet",
           "engine": "code",
           "activity": "3.1.1.1"
         },
@@ -2075,7 +2088,7 @@
       "function": "marketing-and-sales",
       "title": "Develop and manage promotional activities",
       "trigger": {
-        "kind": "request"
+        "kind": "schedule"
       },
       "reads": [],
       "steps": [
@@ -2469,7 +2482,7 @@
       "function": "marketing-and-sales",
       "title": "Manage leads/opportunities",
       "trigger": {
-        "kind": "request"
+        "kind": "schedule"
       },
       "reads": [],
       "steps": [
@@ -2872,13 +2885,13 @@
       "function": "supply-chain",
       "title": "Develop production and materials strategies",
       "trigger": {
-        "kind": "request"
+        "kind": "schedule"
       },
       "reads": [],
       "steps": [
         {
-          "id": "4.1.1.1.N0",
-          "do": "not written: the activity has no task yet",
+          "id": "4.1.1.1.N1",
+          "do": "not written: intake carried from supply-chain/intake; tasks not written yet",
           "engine": "code",
           "activity": "4.1.1.1"
         },
@@ -3412,7 +3425,7 @@
       "function": "supply-chain",
       "title": "Manage suppliers",
       "trigger": {
-        "kind": "request"
+        "kind": "schedule"
       },
       "reads": [],
       "steps": [
@@ -3924,13 +3937,13 @@
       "function": "service-delivery",
       "title": "Establish service delivery governance",
       "trigger": {
-        "kind": "request"
+        "kind": "schedule"
       },
       "reads": [],
       "steps": [
         {
-          "id": "5.1.1.1.N0",
-          "do": "not written: the activity has no task yet",
+          "id": "5.1.1.1.N1",
+          "do": "not written: intake carried from service-delivery/intake; tasks not written yet",
           "engine": "code",
           "activity": "5.1.1.1"
         },
@@ -4270,7 +4283,7 @@
       "function": "service-delivery",
       "title": "Execute service delivery",
       "trigger": {
-        "kind": "request"
+        "kind": "schedule"
       },
       "reads": [],
       "steps": [
@@ -4376,10 +4389,17 @@
       "function": "customer-service",
       "title": "Define customer service requirements across the enterprise",
       "trigger": {
-        "kind": "request"
+        "kind": "schedule"
       },
       "reads": [],
-      "steps": []
+      "steps": [
+        {
+          "id": "6.1.1.N1.N1",
+          "do": "not written: intake carried from customer-service/intake; tasks not written yet",
+          "engine": "code",
+          "activity": "6.1.1.N1"
+        }
+      ]
     },
     {
       "id": "6.1.2",
@@ -4471,7 +4491,8 @@
       "function": "customer-service",
       "title": "Manage customer service problems, requests, and inquiries",
       "trigger": {
-        "kind": "request"
+        "kind": "event",
+        "route": "support/cases"
       },
       "reads": [],
       "steps": [
@@ -4863,7 +4884,7 @@
       "function": "customer-service",
       "title": "Measure customer satisfaction with customer problems, requests, and inquiries handling",
       "trigger": {
-        "kind": "request"
+        "kind": "schedule"
       },
       "reads": [],
       "steps": [
@@ -5013,13 +5034,13 @@
       "function": "human-capital",
       "title": "Develop human resources strategy",
       "trigger": {
-        "kind": "request"
+        "kind": "schedule"
       },
       "reads": [],
       "steps": [
         {
-          "id": "7.1.1.1.N0",
-          "do": "not written: the activity has no task yet",
+          "id": "7.1.1.1.N1",
+          "do": "not written: intake carried from human-capital/intake; tasks not written yet",
           "engine": "code",
           "activity": "7.1.1.1"
         },
@@ -5227,7 +5248,7 @@
       "function": "human-capital",
       "title": "Monitor and update HR strategies, plans, and policies",
       "trigger": {
-        "kind": "request"
+        "kind": "schedule"
       },
       "reads": [],
       "steps": [
@@ -6090,13 +6111,13 @@
       "function": "it",
       "title": "Understand IT customer needs",
       "trigger": {
-        "kind": "request"
+        "kind": "schedule"
       },
       "reads": [],
       "steps": [
         {
-          "id": "8.1.1.1.N0",
-          "do": "not written: the activity has no task yet",
+          "id": "8.1.1.1.N1",
+          "do": "not written: intake carried from it/intake; tasks not written yet",
           "engine": "code",
           "activity": "8.1.1.1"
         },
@@ -7071,7 +7092,7 @@
       "function": "it",
       "title": "Manage IT user identity and authorization",
       "trigger": {
-        "kind": "request"
+        "kind": "schedule"
       },
       "reads": [],
       "steps": [
@@ -8182,10 +8203,17 @@
       "function": "finance",
       "title": "Develop and manage financial resources strategy",
       "trigger": {
-        "kind": "request"
+        "kind": "schedule"
       },
       "reads": [],
-      "steps": []
+      "steps": [
+        {
+          "id": "9.1.1.N1.N1",
+          "do": "not written: intake carried from finance/intake; tasks not written yet",
+          "engine": "code",
+          "activity": "9.1.1.N1"
+        }
+      ]
     },
     {
       "id": "9.1.2",
@@ -8280,7 +8308,7 @@
       "function": "finance",
       "title": "Perform cost management",
       "trigger": {
-        "kind": "request"
+        "kind": "schedule"
       },
       "reads": [],
       "steps": [
@@ -9386,7 +9414,7 @@
       "function": "finance",
       "title": "Manage debt and investment",
       "trigger": {
-        "kind": "request"
+        "kind": "schedule"
       },
       "reads": [],
       "steps": [
@@ -9907,13 +9935,13 @@
       "function": "assets",
       "title": "Develop property strategy and long term vision",
       "trigger": {
-        "kind": "request"
+        "kind": "schedule"
       },
       "reads": [],
       "steps": [
         {
-          "id": "10.1.1.1.N0",
-          "do": "not written: the activity has no task yet",
+          "id": "10.1.1.1.N1",
+          "do": "not written: intake carried from assets/intake; tasks not written yet",
           "engine": "code",
           "activity": "10.1.1.1"
         },
@@ -10000,7 +10028,7 @@
       "function": "assets",
       "title": "Manage facilities operations",
       "trigger": {
-        "kind": "request"
+        "kind": "schedule"
       },
       "reads": [],
       "steps": [
@@ -10525,13 +10553,13 @@
       "function": "risk-and-compliance",
       "title": "Establish the enterprise risk framework and policies",
       "trigger": {
-        "kind": "request"
+        "kind": "schedule"
       },
       "reads": [],
       "steps": [
         {
-          "id": "11.1.1.1.N0",
-          "do": "not written: the activity has no task yet",
+          "id": "11.1.1.1.N1",
+          "do": "not written: intake carried from risk-and-compliance/intake; tasks not written yet",
           "engine": "code",
           "activity": "11.1.1.1"
         },
@@ -10566,7 +10594,7 @@
       "function": "risk-and-compliance",
       "title": "Oversee and coordinate enterprise risk management activities",
       "trigger": {
-        "kind": "request"
+        "kind": "schedule"
       },
       "reads": [],
       "steps": [
@@ -10719,7 +10747,7 @@
       "function": "risk-and-compliance",
       "title": "Manage regulatory compliance",
       "trigger": {
-        "kind": "request"
+        "kind": "schedule"
       },
       "reads": [],
       "steps": [
@@ -10894,10 +10922,17 @@
       "function": "external-relationships",
       "title": "Plan, build, and manage lender relations",
       "trigger": {
-        "kind": "request"
+        "kind": "schedule"
       },
       "reads": [],
-      "steps": []
+      "steps": [
+        {
+          "id": "12.1.1.N1.N1",
+          "do": "not written: intake carried from external-relationships/intake; tasks not written yet",
+          "engine": "code",
+          "activity": "12.1.1.N1"
+        }
+      ]
     },
     {
       "id": "12.1.2",
@@ -10914,7 +10949,7 @@
       "function": "external-relationships",
       "title": "Communicate with shareholders",
       "trigger": {
-        "kind": "request"
+        "kind": "schedule"
       },
       "reads": [],
       "steps": []
@@ -11280,13 +11315,13 @@
       "function": "capabilities",
       "title": "Establish and maintain process management governance",
       "trigger": {
-        "kind": "request"
+        "kind": "schedule"
       },
       "reads": [],
       "steps": [
         {
-          "id": "13.1.1.1.N0",
-          "do": "not written: the activity has no task yet",
+          "id": "13.1.1.1.N1",
+          "do": "not written: intake carried from capabilities/intake; tasks not written yet",
           "engine": "code",
           "activity": "13.1.1.1"
         },
@@ -11379,7 +11414,7 @@
       "function": "capabilities",
       "title": "Manage process performance",
       "trigger": {
-        "kind": "request"
+        "kind": "schedule"
       },
       "reads": [],
       "steps": [
@@ -11768,7 +11803,8 @@
       "function": "capabilities",
       "title": "Manage non-conformance",
       "trigger": {
-        "kind": "request"
+        "kind": "event",
+        "route": "operations/handoff"
       },
       "reads": [],
       "steps": [

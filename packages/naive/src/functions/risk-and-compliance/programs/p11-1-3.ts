@@ -51,4 +51,7 @@ export const program = process(e11_1_3, {
       tasks: {},
     }),
   },
+  triggers: [{ kind: "request" }],
+  requires: { meetings: ["risk-and-compliance/11.1.1"] },
+  writes: ["decisions/*", "legal/obligations/[id]", "legal/risks/[id]", "operations/handoff/[id]"],
 });
