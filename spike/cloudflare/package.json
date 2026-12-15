@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "dev": "wrangler dev",
-    "check": "node run-check.ts"
+    "build": "node build.ts", "drive": "node drive.ts"
   },
   "dependencies": {
     "@cloudflare/workers-types": "^5.20261214.1",
