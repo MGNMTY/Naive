@@ -17,7 +17,7 @@ Every rule Naive enforces about itself that the code names, marked by how far it
 | Lean theorems on other models | 244 | 244 | 0 | 0 | 0 | 0 | 0 |
 | TLA+ models | 107 | 0 | 107 | 0 | 0 | 0 | 0 |
 | Refusal rules in code | 130 | 0 | 0 | 77 | 53 | 0 | 0 |
-| Checkers | 86 | 0 | 0 | 86 | 0 | 0 | 0 |
+| Checkers | 87 | 0 | 0 | 87 | 0 | 0 | 0 |
 | Stateful, not on the machine yet | 54 | 0 | 0 | 0 | 0 | 0 | 54 |
 
 ## Node kinds on the machine
@@ -1068,6 +1068,7 @@ Every rule Naive enforces about itself that the code names, marked by how far it
 | check-experiments | Checks the experiment catalog, packages/naive/src/functions/strategy/experiments.json. | tested | packages/naive/src/checks/check-experiments.ts | checked at rest; tested by packages/naive/src/checks/check-experiments-test.ts |
 | check-faithful-author | Faithful author (EE-193). Judges one write: the process kind, the kind written on the provenance | tested | packages/naive/src/checks/check-faithful-author.ts | checked at rest; tested by packages/naive/src/interfaces/tests/naive-cli-test.ts |
 | check-functions | Checks the 13 function modules (packages/naive/src/functions/<id>/): each one a folder with a manifest, an agent, | tested | packages/naive/src/checks/check-functions.ts | checked at rest; tested by packages/naive/src/checks/check-functions-test.ts |
+| check-gap-table | Checks that every master design view and every registered node kind has a gap table, or is listed without one. | tested | packages/naive/src/checks/check-gap-table.ts | checked at rest; tested by packages/naive/src/checks/check-gap-table-test.ts |
 | check-goals | Checks each venture's goal ledger (EE-210): goals are durable records, so the links between them have to hold. | tested | packages/naive/src/checks/check-goals.ts | checked at rest; tested by packages/naive/src/checks/check-goals-test.ts |
 | check-governance | Checks each venture's ownership-and-control records (EE-022): governance/ownership.json, | tested | packages/naive/src/checks/check-governance.ts | checked at rest; tested by packages/naive/src/checks/test.ts |
 | check-graph-coverage | Checks that everything in Naive with a state is a node kind of the venture graph (EE-305, EE-300), or is listed | tested | packages/naive/src/checks/check-graph-coverage.ts | checked at rest; tested by packages/naive/src/checks/check-graph-coverage-test.ts |

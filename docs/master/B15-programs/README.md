@@ -292,20 +292,20 @@ End state: the founder's answer lands on the program it was asked under, new run
 
 ### 8.10 Gap table for the `workflow-run` kind
 
-| # | Answer |
-|---|---|
-| 1 | 8.1, model RunVersion |
-| 2 | 8.2, model Staleness |
-| 3 | 8.3, model TriggerCycle |
-| 4 | 8.4 rule 4, and the entry guard (section 5, model Activity) |
-| 5 | 8.4 rule 5; the escalation's statechart is open (owner F-master) |
-| 6 | 8.4 smaller rules (idempotency key) |
-| 7 | 8.4 rule 6 |
-| 8 | 8.4 rule 7 |
-| 9 | 8.4 smaller rules (send holds until a person approves) |
-| 10 | 8.4 smaller rules (one run per process and subject) |
-| 11 | 8.4 rule 8; its statechart is open (owner F-master) |
-| 12 | section 1 rule 4 (one performer by rule) and the operator layer (draft, not on main) |
+| # | State | Answer |
+|---|---|---|
+| 1 | answered | [8.1](#81-a-run-is-pinned-to-the-program-version-it-started-on), model [RunVersion](../models/run-lifecycle/RunVersion.tla) |
+| 2 | answered | [8.2](#82-an-output-records-the-input-versions-it-was-computed-from), model [Staleness](../models/run-lifecycle/Staleness.tla) |
+| 3 | answered | [8.3](#83-triggers-are-typed-and-a-static-check-refuses-trigger-cycles), model [TriggerCycle](../models/run-lifecycle/TriggerCycle.tla) |
+| 4 | answered | [8.4](#84-the-other-rules) rule 4, and the entry guard ([section 5](#5-the-activity-as-a-node-kind-derived-like-the-route), model [Activity](../models/activity/Activity.tla)) |
+| 5 | open | [8.4](#84-the-other-rules) rule 5 sets the reminder, the delegate and the climb to level 0; the escalation's statechart is not built |
+| 6 | answered | [8.4](#84-the-other-rules), smaller rules (the idempotency key) |
+| 7 | answered | [8.4](#84-the-other-rules) rule 6 |
+| 8 | answered | [8.4](#84-the-other-rules) rule 7 |
+| 9 | answered | [8.4](#84-the-other-rules), smaller rules (a send holds until a person approves) |
+| 10 | answered | [8.4](#84-the-other-rules), smaller rules (one run per process and subject) |
+| 11 | open | [8.4](#84-the-other-rules) rule 8 says what an ending keeps; the ending's statechart is not built |
+| 12 | answered | [What it is](#what-it-is) rule 4 (one performer by rule), and the operator layer, a draft that is not on main yet |
 
 Not built: version pinning and the breaking-change check, `basedOn` and derived freshness, typed triggers and the trigger-cycle check, optional inputs, person-step escalation, model fixtures and evaluation sets, run budgets and run ending.
 
