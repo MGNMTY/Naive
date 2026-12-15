@@ -27,8 +27,8 @@ Everything inside the box changes only by an act admitted at one door, and the d
 |---|---|---|---|
 | Person | outside the box; inside, a pointer, a channel and a role (A1) | decide, approve, commit, value, connect and revoke connections, activate and suspend workers, sign acts with their own key | act without a signature that the door checks |
 | Party | a person or organization in a relationship (C3) | be the subject of records; reach the box only through a channel, graded (C5) | sign a business's acts |
-| Role | a class: decision rights, reach (routes it may write), tools (B1, roles library) | bound reach for anyone holding it | widen its own reach |
-| Digital worker | an instance of a role, deployed by a person, with a sponsor, a status and an expiry (EE-235) | write only routes in its reach, never wider than its role's or its deployer's, while active and unexpired; draft for a person | decide, commit, activate itself, or write after its reach is gone |
+| Role | a class: decision rights, reach (routes it may write), tools; defined with holdings in [B14 Operators](../B14-operators/README.md) | bound reach for anyone holding it | widen its own reach |
+| Digital worker | a holding of a role by a worker, appointed by a person, with a sponsor and an expiry ([B14](../B14-operators/README.md)) | write only routes in its reach, never wider than its role's or its deployer's, while active and unexpired; draft for a person | decide, commit, activate itself, or write after its reach is gone |
 | Harness relay | a mechanism outside the box (D6, D7): Claude Code, Cursor, our own harness | carry a person's signed act in; carry an agent's draft in; carry relayed content (graded relayed) | sign; count as a person's approval (12:12Z decision; D3) |
 | Model | outside the box behind the model port (D3) | answer a judge question or draft text inside a step | decide what happens next; write anything except through the program |
 | Connector | a connection to an outside system through the Naive platform's connection port (C5) | fetch originals by pointer; sync | hold or show a credential in the box |

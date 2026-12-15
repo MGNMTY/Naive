@@ -25,7 +25,7 @@ Two streams leave a run, and they never mix:
 | | The timeline | Telemetry |
 |---|---|---|
 | What | facts: signed acts, writes, state moves | traces, metrics, logs about how the work ran |
-| Who may read it as truth | everyone; checks and proofs read only this | operators and dashboards only |
+| Who may read it as truth | everyone; checks and proofs read only this | the Naive platform's on-call staff and dashboards only |
 | Lost if the collector is down | never (written through the door first) | may be lost; nothing depends on it |
 | Lives | inside the box (zone 2) | outside the box, in a collector (zone 3) |
 
