@@ -1,0 +1,341 @@
+{
+  "type": "object",
+  "properties": {
+    "level": {
+      "type": "string",
+      "enum": [
+        "business",
+        "product"
+      ]
+    },
+    "product": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]*$"
+    },
+    "parent": {
+      "type": "string",
+      "enum": [
+        "foundation/target"
+      ]
+    },
+    "parts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]*$"
+          },
+          "slot": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "anatomy": {
+                    "type": "string",
+                    "pattern": "^[a-z0-9][a-z0-9-]*$"
+                  },
+                  "cell": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "anatomy"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "product_anatomy": {
+                    "type": "string",
+                    "pattern": "^[a-z0-9][a-z0-9_]*$"
+                  }
+                },
+                "required": [
+                  "product_anatomy"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "record": {
+                    "type": "string",
+                    "pattern": "^foundation\\/(telos|goals\\/[a-z0-9][a-z0-9-]*|requirements\\/[a-z0-9][a-z0-9-]*|bets\\/[a-z0-9][a-z0-9-]*)$"
+                  }
+                },
+                "required": [
+                  "record"
+                ],
+                "additionalProperties": false
+              }
+            ]
+          },
+          "value": {
+            "type": "string",
+            "minLength": 1
+          },
+          "origin": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "original"
+                    ]
+                  }
+                },
+                "required": [
+                  "kind"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "adopted"
+                    ]
+                  },
+                  "block": {
+                    "type": "string",
+                    "pattern": "^[a-z0-9][a-z0-9-]*\\/[a-z0-9][a-z0-9-]*$"
+                  }
+                },
+                "required": [
+                  "kind",
+                  "block"
+                ],
+                "additionalProperties": false
+              }
+            ]
+          },
+          "accepted_by": {
+            "type": "string",
+            "minLength": 1
+          },
+          "accepted_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "why": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "id",
+          "slot",
+          "origin"
+        ],
+        "additionalProperties": false,
+        "allOf": [
+          {
+            "dependentRequired": {
+              "accepted_by": [
+                "accepted_at"
+              ],
+              "accepted_at": [
+                "accepted_by"
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "concept_of_operations": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9-]*$"
+        },
+        "slot": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "anatomy": {
+                  "type": "string",
+                  "pattern": "^[a-z0-9][a-z0-9-]*$"
+                },
+                "cell": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "anatomy"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "product_anatomy": {
+                  "type": "string",
+                  "pattern": "^[a-z0-9][a-z0-9_]*$"
+                }
+              },
+              "required": [
+                "product_anatomy"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "record": {
+                  "type": "string",
+                  "pattern": "^foundation\\/(telos|goals\\/[a-z0-9][a-z0-9-]*|requirements\\/[a-z0-9][a-z0-9-]*|bets\\/[a-z0-9][a-z0-9-]*)$"
+                }
+              },
+              "required": [
+                "record"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        },
+        "value": {
+          "type": "string",
+          "minLength": 1
+        },
+        "origin": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "original"
+                  ]
+                }
+              },
+              "required": [
+                "kind"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "adopted"
+                  ]
+                },
+                "block": {
+                  "type": "string",
+                  "pattern": "^[a-z0-9][a-z0-9-]*\\/[a-z0-9][a-z0-9-]*$"
+                }
+              },
+              "required": [
+                "kind",
+                "block"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        },
+        "accepted_by": {
+          "type": "string",
+          "minLength": 1
+        },
+        "accepted_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "why": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "id",
+        "slot",
+        "origin"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "dependentRequired": {
+            "accepted_by": [
+              "accepted_at"
+            ],
+            "accepted_at": [
+              "accepted_by"
+            ]
+          }
+        }
+      ]
+    }
+  },
+  "required": [
+    "level",
+    "parts"
+  ],
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "if": {
+        "required": [
+          "level"
+        ],
+        "properties": {
+          "level": {
+            "const": "product"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "product",
+          "parent"
+        ]
+      }
+    },
+    {
+      "allOf": [
+        {
+          "if": {
+            "required": [
+              "level"
+            ],
+            "properties": {
+              "level": {
+                "const": "business"
+              }
+            }
+          },
+          "then": {
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "product"
+                  ]
+                },
+                {
+                  "required": [
+                    "parent"
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "title": "Target architecture"
+    }
+  ]
+}

@@ -1,0 +1,169 @@
+# A1 The box and its zones
+
+| Field | Value |
+|---|---|
+| Viewpoint (ISO/IEC/IEEE 42010) | Context |
+| Layer (MOF) | M1, context (the business and its surroundings) |
+| Platform (MDA, relative) | Independent of the Naive platform and the Effect platform |
+| Stage (ISO/IEC/IEEE 15288) | architecture definition |
+| Verification method | none |
+| Evidence | none yet |
+| Encoded as schema | no |
+| Implemented | no |
+| Sources | 1 1. Goal; 1 3. The box and the three zones; 1 8. Runtime view: an investor's question reaches Finance and ; 1 11. Open questions for Torian |
+| Fold pass | folded 2026-12-15, awaiting Torian's verification |
+
+## 1. Goal
+
+Say once, in a form code can check, what Naive is: one venture as a box, the Naive platform that interprets it, the harnesses at its boundary, and everything outside it. Every other view is written against this view.
+
+## 2. The box, the Naive platform, harnesses and the outside
+
+**The box** is one business, and all of it is data:
+- its records (knowledge);
+- its timeline of every act;
+- its institution as data: roles, delegation, decision rights, permission records, thresholds, keys and connections;
+- the Naive platform version it runs under, a pin.
+
+The business owns its box and can export it whole. A box changes only by signed acts through a door.
+
+**The Naive platform** is everything that holds for every business. It is the interpreter of boxes, in three parts:
+1. **Laws.** Record type modules, node kinds and their statecharts, workflows and solvers. This is all of Naive's code.
+2. **Engine.** The router door, the gate, the machine's `step`, the timeline writer, propagation and signature checks.
+3. **Services it binds to.** Storage, the clock, durable execution, the model port, key storage and sandboxes.
+
+The Naive platform changes only by pull requests to Naive, shipped as versions. A box moves to a new version only when a person moves its pin, through a migration. The hosted runtime is one deployment of the Naive platform holding many boxes, and a laptop is another deployment of the same Naive platform. In IDEF0 terms, the Naive platform is a mechanism arrow under the A-0 box, so it sits outside the box, as 3.1 places every mechanism.
+
+**Rule:** a fact about this business is in the box, and a rule for every business is in the Naive platform. A business's settings may tighten a Naive platform rule, never loosen it, and never add code.
+
+**The store** is split along the same line. Its content (records, blobs, the timeline) is the box. The storage service and the timeline writer are the Naive platform.
+
+**The door** belongs to the Naive platform, but what it lets through belongs to the box:
+- the mechanism (router, gate, `step`, signature checks) is Naive platform code and runs the same for every business;
+- the policy (who may act, roles, delegation, active keys, thresholds) is box data, read on every act.
+
+A box at rest has no door. That is why its timeline is hash-chained and its acts are signed: the proof travels with the box, so any Naive platform deployment that loads it can check that nothing entered without passing a door.
+
+**Harnesses** are neither person nor business. They are adapters at the boundary: Claude Code, Codex, Cursor, the CLI, the MCP server and the web app ([D6](D6-our-harness.md)). A harness does two jobs:
+- it carries a person's signed acts in;
+- it runs agent work, a model drafting as a role, whose output arrives as a proposed write.
+
+Either way, it enters only through the door. A harness is outside the box and outside the Naive platform. The Naive platform offers it the door through its ports (CLI, MCP, HTTP).
+
+```mermaid
+flowchart TB
+  subgraph OUT[Outside]
+    P[People, companies, rails]
+    MOD[Models]
+  end
+  subgraph HAR[Harnesses: adapters at the boundary]
+    H1[Claude Code, Codex, Cursor]
+    H2[CLI, MCP, web app]
+  end
+  subgraph PLAT[Naive platform: one deployment, hosted or laptop]
+    D{Door: router, gate, step, signatures}
+    LAW[Laws: record types, kinds, workflows]
+    SVC[Services: storage, clock, durable runs, model port, keys]
+    subgraph BOX[The box: one business, all data]
+      REC[(Records and blobs)]
+      TL[(Timeline)]
+      POL[Policy: roles, delegation, keys, thresholds, connections]
+      PIN[Naive platform version pin]
+    end
+  end
+  P --> H1 & H2
+  MOD --> H1
+  H1 & H2 -- signed acts, proposed writes --> D
+  D -- reads policy --> POL
+  D -- writes --> REC & TL
+  LAW -. interprets .-> BOX
+  SVC -. holds and runs .-> BOX
+  SVC -- model port --> MOD
+```
+
+### 2.1 The three zones, read through the box and the Naive platform
+
+1. **Modules.** Every element below the venture ([B1](B1-levels-0-to-6.md)): functions, process groups, processes, activities, tasks and steps. They are Naive platform code (laws); the box holds only the pin naming which version it runs under.
+2. **The store.** Its content (records, blobs, the timeline) is the box; the storage service and the timeline writer are the Naive platform. Who owns each record type is settled by T5 and T8 ([B3](B3-theorems-t1-to-t8.md), [B7](B7-ownership-and-master-records.md)).
+3. **Outside.** People, outside systems (models, banks, tools), the legal company and its signed contracts, harnesses, and the small published subset of the store.
+
+### 2.2 People are outside
+
+People are never inside the box. Inside, a person exists only as:
+- a pointer (`people/people.json`, the party record: names only, no contact details; built),
+- a channel to reach them (a connection; built),
+- a role they fill (a role is a class inside the box; a person or a digital worker is an instance; built).
+
+A person's input enters only as a signed act through the router and becomes an event, then a record (signed identity; built). People author controls from outside; the controls live inside as code. A control with no signed act behind it has no standing.
+
+A digital worker is split: its definition (role, record, keys, program) is inside; the model that runs it is outside, reached through the model port.
+
+### 2.3 What performs the work is outside (amendment 3.1, 2026-12-14)
+
+Whatever performs the work (an IDEF0 mechanism) is outside the box: people, models, calendars, email servers, banks, the machines code runs on. Everything versioned is inside, in four parts:
+
+1. Knowledge: the records, which say what is true.
+2. Institution: controls, decision rights, permissions, gates and obligations, which say what may and must happen (the institutional layer, above the knowledge layer).
+3. Procedure: workflows, node kinds and their statecharts, the router and solvers, which say what happens next. Under the box, Naive platform and harnesses below, procedure is Naive platform code; the box holds none.
+4. Mechanism contracts: roles, worker definitions and connections (a pointer to an outside system, never its contents), which say which outside thing may act, how, and within what limits.
+
+So the venture is knowledge plus institution, with procedure supplied by the Naive platform it pins. It is not only the knowledge layer.
+
+Test: if swapping something for another vendor changes nothing inside except a connection, it is a mechanism and lives outside. If changing it changes what the business is or does, it lives inside.
+
+### 2.4 Machine and graph state; Naive runs on Naive (amendment 3.3, 2026-12-14 12:18Z)
+
+- The graph has two parts. **The machine** is Naive platform code: `machine.ts`, every kind's table, `step`, `replay` and propagation. It holds no business's data. **The graph's state** (which nodes exist, their states and their edges) is never stored. It is worked out by replaying one box's timeline through the machine.
+- A business that leaves takes its graph as data: records, timeline and its Naive platform version pin. Any Naive platform deployment at that version replays the same nodes in the same states. A box with no Naive platform running it is a complete, signed history that nothing is running.
+- Facts that belong to no customer live in **Naive's own box**. Examples are harness and system capability manifests, provider actions and the platform versions that exist. They are moved by the same machine and kinds, and owned by Naive's IT function. Other businesses read them as Naive's published records. There is one machine and one kind of graph, and no second graph for the Naive platform. (to verify: Torian confirmed 04:32Z that capability manifests belong to the Naive platform, not to any one business's box; this view reads that as data in Naive's own box, published to every business, because the Naive platform holds no data.)
+
+## 3. Runtime view: an investor's question reaches Finance and the answer goes back out
+
+Trigger: the founder closes a first meeting with an investor. Actors: the founder and the investor (outside), the External relationships module, the door (Naive platform) and the venture's timeline, the Finance module, the judge. Everything runs where the Naive platform deployment holding the box runs (laptop or hosted).
+
+```mermaid
+sequenceDiagram
+  box Outside
+    participant Fo as Founder
+    participant In as Investor
+  end
+  box Venture
+    participant R as Door (Naive platform) and timeline (box)
+    participant X as 12 External relationships
+    participant Fi as 9 Finance
+    participant J as Judge
+  end
+  In->>Fo: "What is your monthly burn?"
+  Fo->>R: signed act: meeting minutes
+  Note over R: meeting: open to closed (built)
+  R->>X: takeaways proposed (naive memory propose, built)
+  Fo->>R: signed act: accept takeaway
+  X->>R: output at 12's boundary: inbound question
+  Note over X,R: boundary arrow (not built)
+  R->>Fi: request routed to the owner of the forecast record type (T5, T8)
+  Note over R,Fi: request: open, rises to the lowest common ancestor (B8; the code's handoff kind is built; routing by owner not built)
+  Fi->>Fi: code step computes burn from the ledger (not built)
+  Fi->>R: writes forecast; output crosses Finance's boundary
+  R->>X: input at 12's boundary: the forecast
+  X->>J: compiled follow-up cites the forecast
+  alt a claim cites no record
+    J-->>X: unsupported; filed as an open decision, nothing sent
+  else every claim supported
+    Fo->>R: signed act: public-commitment decision, send
+    Note over R: relationship: contacted to engaged (relationship kind not built)
+    R->>In: follow-up through a connection
+  end
+```
+
+Authority: only the founder accepts takeaways, decides to send and commits. Credentials: the outbound channel is the founder's connection; no key enters a record. Failure path: a follow-up that states a number no record holds is sent back as an open decision and nothing goes out (citation check, built). End state: the question has an answer owned by Finance, the follow-up cites it, and the relationship records the step.
+
+## Folded out of this view
+- The first diagram of section 1 part 3 (router and modules drawn inside the venture) is dropped: amendment 3.2 moved the router (door) and all code to the Naive platform; the 3.2 diagram is the current one.
+- Amendment 3.2's list "Changes this makes to the rest of this section" is applied here (zones in 2.1, door, no code in the box) and dropped.
+- "Each record type has exactly one writing module (the one-writer rule)" is replaced by T5 and T8 as confirmed (one owner per record type, the lowest common ancestor of its writers, never below level 2; any step of the owner may write).
+- The level list is replaced by a link to [B1](B1-levels-0-to-6.md).
+- Amendment 3.1 part 3 said procedure (Effect workflows) is inside the box; 3.2 superseded it. The wording now says procedure is Naive platform code; Effect names live in [D1](D1-the-levels-in-effect.md).
+- Every "platform" now names the Naive platform (option B, 03:46Z).
+- Runtime view: the router and timeline are split into the door (Naive platform) and the timeline (box); the "handoff" is the B8 request rising to the lowest common ancestor (R4, confirmed 04:32Z).
+- Section 1 part 11 (open questions) is dropped: all three were decided; the "element" and "box" terms move to [A2](A2-terms.md), the step as level 6 is in [B1](B1-levels-0-to-6.md), relationships are [C3](C3-relationships-stakeholder-profiles-and-the-engagem.md).
+- (to verify) Capability manifests: amendment 3.3 places them in Naive's own box; Torian confirmed at 04:32Z they belong to the Naive platform. Read here as data in Naive's own box, read by the Naive platform.

@@ -1,0 +1,375 @@
+{
+  "type": "object",
+  "properties": {
+    "kind": {
+      "type": "string",
+      "enum": [
+        "experiment",
+        "holdout"
+      ]
+    },
+    "id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "at": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]+)?Z$"
+    },
+    "pattern": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]*(\\/([a-z0-9][a-z0-9-]*|\\[id\\]))*$"
+    },
+    "plan": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "candidate": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "base": {
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "verdict": {
+      "type": "string",
+      "enum": [
+        "keep",
+        "discard",
+        "fail"
+      ]
+    },
+    "kept_as": {
+      "type": "string",
+      "enum": [
+        "better",
+        "smaller"
+      ]
+    },
+    "dev": {
+      "type": "object",
+      "properties": {
+        "score": {
+          "type": "number",
+          "minimum": 0
+        },
+        "stderr": {
+          "type": "number",
+          "minimum": 0
+        },
+        "tip_score": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "margin": {
+          "type": "number",
+          "minimum": 0
+        },
+        "rows": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        }
+      },
+      "required": [
+        "score",
+        "stderr",
+        "tip_score",
+        "margin",
+        "rows"
+      ],
+      "additionalProperties": false
+    },
+    "training": {
+      "type": "object",
+      "properties": {
+        "score": {
+          "type": "number",
+          "minimum": 0
+        },
+        "rows": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        }
+      },
+      "required": [
+        "score",
+        "rows"
+      ],
+      "additionalProperties": false
+    },
+    "result": {
+      "type": "string",
+      "enum": [
+        "pass",
+        "fail"
+      ]
+    },
+    "over_holdout": {
+      "type": "boolean"
+    },
+    "reason": {
+      "type": "string",
+      "minLength": 1
+    },
+    "actor": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "person",
+            "agent",
+            "unverified"
+          ]
+        },
+        "id": {
+          "type": "string"
+        },
+        "account": {
+          "type": "string"
+        },
+        "model": {
+          "type": "string"
+        },
+        "session": {
+          "type": "string"
+        },
+        "harness": {
+          "type": "string"
+        },
+        "via": {
+          "type": "string",
+          "enum": [
+            "cli",
+            "mcp",
+            "api",
+            "router",
+            "console"
+          ]
+        }
+      },
+      "required": [
+        "kind",
+        "via"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "required": [
+              "account"
+            ]
+          },
+          "then": {
+            "properties": {
+              "kind": {
+                "const": "person"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "span": {
+      "type": "object",
+      "properties": {
+        "trace_id": {
+          "type": "string"
+        },
+        "span_id": {
+          "type": "string"
+        },
+        "session": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "trace_id",
+        "span_id"
+      ],
+      "additionalProperties": false
+    },
+    "provenance": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "seq": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 9007199254740991
+    },
+    "timeline_key": {
+      "type": "string",
+      "minLength": 1
+    },
+    "prev": {
+      "type": "string",
+      "pattern": "^([0-9a-f]{64}|genesis)$"
+    },
+    "hash": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  },
+  "required": [
+    "kind",
+    "id",
+    "at",
+    "pattern",
+    "plan",
+    "candidate",
+    "actor",
+    "prev",
+    "hash"
+  ],
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "experiment"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "base",
+          "verdict"
+        ],
+        "not": {
+          "anyOf": [
+            {
+              "required": [
+                "result"
+              ]
+            },
+            {
+              "required": [
+                "over_holdout"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "holdout"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "result",
+          "over_holdout"
+        ],
+        "not": {
+          "anyOf": [
+            {
+              "required": [
+                "verdict"
+              ]
+            },
+            {
+              "required": [
+                "dev"
+              ]
+            },
+            {
+              "required": [
+                "training"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "holdout"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "actor": {
+            "properties": {
+              "kind": {
+                "const": "person"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "verdict"
+        ],
+        "properties": {
+          "verdict": {
+            "enum": [
+              "keep",
+              "discard"
+            ]
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "dev"
+        ]
+      }
+    },
+    {
+      "allOf": [
+        {
+          "if": {
+            "required": [
+              "verdict"
+            ],
+            "properties": {
+              "verdict": {
+                "const": "fail"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "reason"
+            ],
+            "not": {
+              "required": [
+                "dev"
+              ]
+            }
+          }
+        }
+      ],
+      "title": "Experiment"
+    }
+  ]
+}

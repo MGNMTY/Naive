@@ -1,0 +1,84 @@
+# D7 What ships per harness
+
+| Field | Value |
+|---|---|
+| Viewpoint (ISO/IEC/IEEE 42010) | Binding to the Effect platform |
+| Layer (MOF) | Binding (realizes M2 and M1 on a platform) |
+| Platform (MDA, relative) | Specific to each harness platform (Claude Code, Codex, Grok Build, Gemini CLI, OpenCode, Devin, Copilot, the assistants), each at a pinned version |
+| Stage (ISO/IEC/IEEE 15288) | design definition |
+| Verification method | none |
+| Evidence | none yet |
+| Encoded as schema | no |
+| Implemented | no |
+| Sources | 15 1. Goal; 15 5. What Naive ships per harness (one entry template); 15 6. Verification; 15 7. Skill level (decided 12:45Z: function level); 15 9. Sources |
+| Fold pass | folded 2026-12-15, awaiting Torian's verification |
+
+**Binds:** [D3](D3-models-and-ai.md) (tools generated from statecharts, typed failures, skills), [B1](B1-levels-0-to-6.md) (skills at function level, guidance per process). Go to market now is this plugin (12-14 04:10Z); our own harness is [D6](D6-our-harness.md).
+
+## 1. Goal
+
+When a user works in a harness, Naive should behave as well as the harness allows. This page lists what each harness supports and what Naive ships for it. It follows the model of Ollama's integrations page and Stripe's agents page.
+
+```mermaid
+flowchart LR
+  subgraph Naive["What Naive ships (once)"]
+    MCP["Remote MCP server<br/>Streamable HTTP + OAuth 2.1"]
+    SK["Skills (Agent Skills format)<br/>/.well-known/agent-skills/index.json"]
+    PL["One plugin per marketplace<br/>(MCP + skills + agents + hooks)"]
+    CLI["naive agent setup<br/>detects harnesses, installs"]
+    MD[".md copy of every docs page<br/>+ llms.txt"]
+  end
+  CLI --> PL
+  PL --> MCP
+  PL --> SK
+  subgraph H["Harnesses"]
+    CC[Claude Code] ; CX[Codex] ; GB["Grok Build (was Cursor)"] ; GM[Gemini / Antigravity CLI]
+    OC[OpenCode] ; DV["Devin (was Windsurf)"] ; VS[Copilot in VS Code]
+    CD["Claude apps + Duet"] ; CG[ChatGPT] ; GK[grok.com] ; PX[Perplexity] ; MS[Copilot Studio]
+    HE[Hermes Agent] ; OW[OpenClaw]
+  end
+  PL --> CC & CX & GB & OW & DV & VS & CD & CG
+  MCP --> GK & PX & MS & HE & GM & OC
+```
+
+## 5. What Naive ships per harness (one entry template)
+
+Each harness gets one docs page in Ollama's shape:
+1. **Get started:** `naive agent setup --harness <id>`.
+2. **What works:** read records, write through the router, run workflows, decide (signed), with a ✓ or "not here" for each.
+3. **What we install:** the config path, the MCP server entry, skills, subagents, rules file and hook.
+4. **Signing:** how a person's act is signed there. Our CLI key store on the person's device signs. A harness never signs (12:12Z decision). Where no local key exists (hosted chat apps), the act is drafted and confirmed in our surface.
+5. **Permissions:** the deny rules we write (as `naive sandbox` does today for Claude Code), and where the harness has no deny (Grok Build allowlists, OpenCode with no sandbox) we say so plainly.
+6. **Headless:** the flags our hosted runtime uses.
+7. **Limits and troubleshooting.**
+8. **Probe:** the test that verifies the entry on a pinned harness version.
+
+Today's seed: `packages/naive/src/interfaces/adapters/claude-code.json`, `mentura adapters verify`, the rules install (`.claude/`, `.cursor/rules/`, `.mcp.json`, AGENTS.md) and `naive sandbox`.
+
+## 6. Verification
+
+Each entry is declared until its probe passes on a pinned harness version, then verified, and broken when a probe or a real session fails. A probe is a headless run (`claude -p --bare`, `codex exec`, `grok -p`, `devin -p`, `copilot -p`, `opencode run`) that lists our MCP tools, loads one skill, makes one read and one held write, and checks that a direct file edit is denied. Assistants with no headless mode are checked by hand and marked so. A probe checks an installation; the conformance suite in [D3](D3-models-and-ai.md) checks how a model behaves through it.
+
+## 7. Skill level (decided 12:45Z: function level)
+
+Torian: skills may belong at the process level, at the function level, or at the activity, task or step level.
+
+Harnesses load every installed skill's name and description into context and pick by description. A few hundred process skills would crowd that list. Proposal, one level per job:
+- **Function (13): the skills a harness sees.** Each says when to reach for that function, and it fetches the rest from the MCP server (`mentura_agent_brief`, skill suggestion).
+- **Process: the unit of work.** Each process's workflow is an Effect program (decided 12-07, [D1](D1-the-levels-in-effect.md)), and its guidance is served on demand by the MCP server, not installed in the harness.
+- **Activity and task: no separate skills.** They are steps of the process program.
+- **Step: prompt text for one generate or judge step**, which the program calls and checks (standing rule).
+
+This matches the sandbox rule (each level is a boundary, arrows go only to the parent): a harness enters at the function and descends through the program.
+
+## 9. Sources
+
+Coding agents: code.claude.com/docs (mcp, plugins, headless, llm-gateway, hooks, sub-agents, sandboxing); learn.chatgpt.com/docs (extend/mcp, build-skills, hooks, config-advanced, subagents, plugins, non-interactive-mode, agents-md); docs.grok.com/build (mcp, hooks, skills, rules, subagents, plugins, permissions, sandbox, headless); geminicli.com/docs; opencode.ai/docs; docs.devin.ai; code.visualstudio.com/docs/agents; docs.github.com Copilot CLI.
+Assistants: support.claude.com custom connectors; claude.com/docs connectors and plugins; support.claude.com Claude Duet; developers.openai.com developer-mode and apps-sdk submission; learn.chatgpt.com plugins; docs.grok.com connectors; perplexity.ai help 13915507; learn.microsoft.com Copilot Studio MCP; hermesagent.com docs; docs.openclaw.ai.
+Patterns: docs.ollama.com/integrations; docs.stripe.com/building-with-llms, agents/plugin, mcp, skills, .well-known/skills/index.json; supabase.com/docs mcp; vercel.com/docs/mcp; linear.app/docs/mcp; mcp.sentry.dev; context7.com/docs; developers.cloudflare.com agents MCP; developers.notion.com MCP; llmstxt.org; agentskills.io; specification.website agent-skills discovery; registry.modelcontextprotocol.io; code.claude.com plugin-marketplaces.
+Items marked unconfirmed were not found in official docs.
+
+## Folded out of this view
+- Added the "Binds" line and the go-to-market decision (plugin now, 12-14 04:10Z).
+- Probes linked to D3's conformance suite; the renames found (section 15 s8) are in the assessments.
+- No superseded text found.

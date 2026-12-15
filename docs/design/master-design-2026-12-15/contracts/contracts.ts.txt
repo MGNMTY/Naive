@@ -1,0 +1,61 @@
+import { readFileSync, readdirSync, existsSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { routes } from "/tmp/naive-main/packages/naive/src/records/routes/routes.ts";
+const FN = process.argv[2] ?? "strategy";
+const F = "/tmp/naive-main/packages/naive/src/functions";
+const load = (p: string) => JSON.parse(readFileSync(p, "utf8"));
+const model = load("/tmp/naive-main/packages/naive/src/records/data-model.json");
+const ownerOf = new Map<string, string | null>(model.records.map((r: any) => [r.id, r.function ?? null]));
+const deps: string[] = load(join(F, "departments.json")).departments.map((d: any) => d.id);
+const dept = load(join(F, "departments.json")).departments.find((d: any) => d.id === FN);
+const rm = (p: string, r: string) => { const a = p.split("/"), b = r.split("/"); return a.length === b.length && a.every((s, i) => s === "*" || /^\[[^\]]+\]$/.test(s) || s === b[i]); };
+const table = routes().flatMap((r: any) => (r.kind === "record" && r.record ? [{ route: r.route, record: r.record }] : []));
+const types = (p: string): string[] => { const ex = table.filter((r) => r.route === p); const h = ex.length ? ex : table.filter((r) => rm(p, r.route) || rm(r.route, p)); return [...new Set(h.map((r) => r.record))]; };
+const META = new Set(["decision-record", "handoff"]);
+// every writer of every record type across all functions
+const writers = new Map<string, Set<string>>();
+const allWf: any[] = [];
+for (const fn of deps) { const d = join(F, fn, "workflows"); if (!existsSync(d)) continue;
+  for (const x of readdirSync(d).filter((x) => x.endsWith(".json"))) { const w = load(join(d, x)); allWf.push({ fn, w });
+    for (const s of w.steps ?? []) for (const r of s.writes ?? []) for (const t of types(r)) (writers.get(t) ?? writers.set(t, new Set()).get(t)!).add(`${fn}/${w.id}`); } }
+const pcf = load(join(F, "pcf.json")).elements as any[];
+const cat = String(dept.apqc?.id ?? "1.0").split(".")[0];
+const mine = pcf.filter((e) => e.id === cat || e.id.startsWith(cat + "."));
+const wfs = allWf.filter((x) => x.fn === FN).map((x) => x.w);
+const PROSE = /\b(write|writes|record|records|set|sets|save|saves)\b[^.]{0,60}\b(into|in|to) (the )?([a-z][a-z -]{2,40}?)( record| field|\b)/i;
+const out: any[] = [];
+for (const e of mine.filter((e) => e.level === 3)) {
+  const ws = wfs.filter((w) => w.process === e.id);
+  const reads = new Set<string>(), writes = new Set<string>(), meta = new Set<string>(), ctrl = new Set<string>(), mech = new Set<string>(), prose: string[] = [], acts = new Set<string>();
+  for (const w of ws) {
+    for (const r of w.reads ?? []) for (const t of types(r)) if (!META.has(t)) reads.add(t);
+    for (const r of w.requires?.records ?? []) ctrl.add(`requires record ${r}`);
+    for (const m of w.requires?.meetings ?? []) ctrl.add(`requires meeting ${m}`);
+    for (const s of w.steps ?? []) {
+      if (s.activity) acts.add(s.activity);
+      mech.add(`${s.engine ?? "?"}${s.skill ? ":" + s.skill : ""}`);
+      for (const c of s.raises ?? []) ctrl.add(`raises ${c}`);
+      for (const r of s.writes ?? []) for (const t of types(r)) (META.has(t) ? meta : writes).add(t);
+      const real = (s.writes ?? []).flatMap(types).filter((t: string) => !META.has(t));
+      if (!real.length && PROSE.test(s.do ?? "")) prose.push(`${s.id}: "${(s.do as string).match(PROSE)![0]}"`);
+    } }
+  const inputs = [...reads].map((t) => { const o = ownerOf.get(t); const ws = writers.get(t);
+    return { type: t, owner: o ?? "none", path: o === FN ? "sibling" : o ? "boundary (via venture)" : "unowned", produced_by: ws ? ws.size : 0 }; });
+  const children = mine.filter((c) => c.level === 4 && c.id.startsWith(e.id + "."));
+  out.push({ id: e.id, name: e.name, workflows: ws.map((w) => w.id), inputs, controls: [...ctrl], outputs: [...writes].map((t) => ({ type: t, owner: ownerOf.get(t) ?? "none" })), meta_outputs: [...meta], mechanisms: [...mech],
+    activities: children.map((c) => ({ id: c.id, name: c.name, covered: acts.has(c.id) })), prose_writes_undeclared: prose,
+    findings: [
+      ...(ws.length ? [] : ["no workflow performs it"]),
+      ...([...writes].length ? [] : ["produces no record of its own (only decisions/handoffs or nothing)"]),
+      ...inputs.filter((i) => i.produced_by === 0).map((i) => `input ${i.type} has no producer in any workflow`),
+      ...inputs.filter((i) => i.path === "unowned").map((i) => `input ${i.type} has no owner (T5)`),
+      ...children.filter((c) => !acts.has(c.id)).map((c) => `activity ${c.id} ${c.name} not performed by any step`),
+      ...prose.map((p) => `step says it writes but declares no write: ${p}`),
+    ] });
+}
+const extra = wfs.filter((w) => !w.process).map((w) => ({ id: w.id, reads: (w.reads ?? []).flatMap(types), writes: (w.steps ?? []).flatMap((s: any) => (s.writes ?? []).flatMap(types)) }));
+writeFileSync(`/tmp/contracts/${FN}.json`, JSON.stringify({ fn: FN, category: cat, processes: out, workflows_without_process: extra }, null, 1));
+const n = (f: (p: any) => number) => out.reduce((a, p) => a + f(p), 0);
+console.log({ processes: out.length, activities: n((p) => p.activities.length), activities_uncovered: n((p) => p.activities.filter((a: any) => !a.covered).length),
+  processes_no_own_output: out.filter((p) => !p.outputs.length).length, inputs_total: n((p) => p.inputs.length), inputs_boundary: n((p) => p.inputs.filter((i: any) => i.path.startsWith("boundary")).length),
+  inputs_unowned: n((p) => p.inputs.filter((i: any) => i.path === "unowned").length), inputs_no_producer: n((p) => p.inputs.filter((i: any) => !i.produced_by).length), prose_writes: n((p) => p.prose_writes_undeclared.length) });

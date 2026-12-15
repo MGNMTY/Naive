@@ -1,0 +1,1625 @@
+[
+ {
+  "t": "market-analysis",
+  "fns": [
+   "strategy"
+  ],
+  "procs": [
+   "1.1.1"
+  ],
+  "owner": "strategy",
+  "declared": "strategy"
+ },
+ {
+  "t": "swot",
+  "fns": [
+   "strategy"
+  ],
+  "procs": [
+   "1.1.3",
+   "1.2.2"
+  ],
+  "owner": "strategy",
+  "declared": "strategy"
+ },
+ {
+  "t": "vision",
+  "fns": [
+   "strategy"
+  ],
+  "procs": [
+   "1.1.4"
+  ],
+  "owner": "strategy",
+  "declared": "strategy"
+ },
+ {
+  "t": "goal",
+  "fns": [
+   "strategy"
+  ],
+  "procs": [
+   "1.1.4",
+   "1.3.4"
+  ],
+  "owner": "strategy",
+  "declared": "strategy"
+ },
+ {
+  "t": "venture",
+  "fns": [
+   "strategy"
+  ],
+  "procs": [
+   "1.1.4"
+  ],
+  "owner": "strategy",
+  "declared": "venture/new"
+ },
+ {
+  "t": "mission",
+  "fns": [
+   "strategy"
+  ],
+  "procs": [
+   "1.2.1"
+  ],
+  "owner": "strategy",
+  "declared": "strategy"
+ },
+ {
+  "t": "values",
+  "fns": [
+   "strategy"
+  ],
+  "procs": [
+   "1.2.1"
+  ],
+  "owner": "strategy",
+  "declared": "strategy"
+ },
+ {
+  "t": "value-proposition",
+  "fns": [
+   "strategy"
+  ],
+  "procs": [
+   "1.2.2"
+  ],
+  "owner": "strategy",
+  "declared": "strategy"
+ },
+ {
+  "t": "customer",
+  "fns": [
+   "strategy"
+  ],
+  "procs": [
+   "1.2.8"
+  ],
+  "owner": "strategy",
+  "declared": "marketing-and-sales"
+ },
+ {
+  "t": "stakeholder",
+  "fns": [
+   "strategy"
+  ],
+  "procs": [
+   "1.2.8"
+  ],
+  "owner": "strategy",
+  "declared": "capabilities"
+ },
+ {
+  "t": "strategic-initiative",
+  "fns": [
+   "strategy"
+  ],
+  "procs": [
+   "1.3.1",
+   "1.3.3"
+  ],
+  "owner": "strategy",
+  "declared": "strategy"
+ },
+ {
+  "t": "business-model",
+  "fns": [
+   "strategy"
+  ],
+  "procs": [
+   "1.4.1",
+   "1.4.2"
+  ],
+  "owner": "strategy",
+  "declared": "strategy"
+ },
+ {
+  "t": "control",
+  "fns": [
+   "strategy",
+   "risk-and-compliance"
+  ],
+  "procs": [
+   "1.4.3",
+   "11.2.1"
+  ],
+  "owner": "venture",
+  "declared": "risk-and-compliance"
+ },
+ {
+  "t": "handoff",
+  "fns": [
+   "strategy",
+   "products"
+  ],
+  "procs": [
+   "1.1.5",
+   "1.2.4",
+   "1.2.5",
+   "1.2.7",
+   "1.2.9",
+   "1.3.5",
+   "2.3.2"
+  ],
+  "owner": "venture",
+  "declared": "service-delivery"
+ },
+ {
+  "t": "budget",
+  "fns": [
+   "finance",
+   "marketing-and-sales"
+  ],
+  "procs": [
+   "3.4.3",
+   "3.4.4",
+   "3.4.5",
+   "9.1.2"
+  ],
+  "owner": "venture",
+  "declared": "finance"
+ },
+ {
+  "t": "forecast",
+  "fns": [
+   "finance",
+   "marketing-and-sales"
+  ],
+  "procs": [
+   "3.4.1",
+   "9.1.2"
+  ],
+  "owner": "venture",
+  "declared": "finance"
+ },
+ {
+  "t": "invoice",
+  "fns": [
+   "finance"
+  ],
+  "procs": [
+   "9.2.2",
+   "9.2.3"
+  ],
+  "owner": "finance",
+  "declared": "finance"
+ },
+ {
+  "t": "payment",
+  "fns": [
+   "finance"
+  ],
+  "procs": [
+   "9.2.3",
+   "9.6.1"
+  ],
+  "owner": "finance",
+  "declared": "finance"
+ },
+ {
+  "t": "journal-entry",
+  "fns": [
+   "finance"
+  ],
+  "procs": [
+   "9.3.2"
+  ],
+  "owner": "finance",
+  "declared": "finance"
+ },
+ {
+  "t": "ledger-account",
+  "fns": [
+   "finance"
+  ],
+  "procs": [
+   "9.3.2"
+  ],
+  "owner": "finance",
+  "declared": "finance"
+ },
+ {
+  "t": "financial-statement",
+  "fns": [
+   "finance"
+  ],
+  "procs": [
+   "9.3.4"
+  ],
+  "owner": "finance",
+  "declared": "finance"
+ },
+ {
+  "t": "pay-run",
+  "fns": [
+   "finance"
+  ],
+  "procs": [
+   "9.5.2"
+  ],
+  "owner": "finance",
+  "declared": "finance"
+ },
+ {
+  "t": "expense-claim",
+  "fns": [
+   "finance"
+  ],
+  "procs": [
+   "9.6.2"
+  ],
+  "owner": "finance",
+  "declared": "finance"
+ },
+ {
+  "t": "financial-instrument",
+  "fns": [
+   "finance"
+  ],
+  "procs": [
+   "9.7.4"
+  ],
+  "owner": "finance",
+  "declared": "finance"
+ },
+ {
+  "t": "ownership",
+  "fns": [
+   "finance"
+  ],
+  "procs": [
+   "9.7.4"
+  ],
+  "owner": "finance",
+  "declared": "finance"
+ },
+ {
+  "t": "fraud-case",
+  "fns": [
+   "finance"
+  ],
+  "procs": [
+   "9.7.6"
+  ],
+  "owner": "finance",
+  "declared": "finance"
+ },
+ {
+  "t": "tax-registration",
+  "fns": [
+   "finance"
+  ],
+  "procs": [
+   "9.9.1",
+   "9.9.2"
+  ],
+  "owner": "finance",
+  "declared": "finance"
+ },
+ {
+  "t": "exchange-rate",
+  "fns": [
+   "finance"
+  ],
+  "procs": [
+   "9.10.1"
+  ],
+  "owner": "finance",
+  "declared": "finance"
+ },
+ {
+  "t": "trade-screening",
+  "fns": [
+   "finance"
+  ],
+  "procs": [
+   "9.11.1"
+  ],
+  "owner": "finance",
+  "declared": "finance"
+ },
+ {
+  "t": "customs-declaration",
+  "fns": [
+   "finance"
+  ],
+  "procs": [
+   "9.11.6",
+   "9.11.7"
+  ],
+  "owner": "finance",
+  "declared": "finance"
+ },
+ {
+  "t": "permission",
+  "fns": [
+   "finance",
+   "it"
+  ],
+  "procs": [
+   "8.3.8",
+   "9.8.1",
+   "9.8.2",
+   "9.8.3"
+  ],
+  "owner": "venture",
+  "declared": "it"
+ },
+ {
+  "t": "product",
+  "fns": [
+   "products",
+   "marketing-and-sales"
+  ],
+  "procs": [
+   "2.1.1",
+   "2.1.2",
+   "2.1.4",
+   "2.3.4",
+   "3.3.7"
+  ],
+  "owner": "venture",
+  "declared": "products"
+ },
+ {
+  "t": "version-scope",
+  "fns": [
+   "products"
+  ],
+  "procs": [
+   "2.1.1",
+   "2.3.3"
+  ],
+  "owner": "products",
+  "declared": "products"
+ },
+ {
+  "t": "evidence",
+  "fns": [
+   "products"
+  ],
+  "procs": [
+   "2.2.1"
+  ],
+  "owner": "products",
+  "declared": "venture/new"
+ },
+ {
+  "t": "product-capability",
+  "fns": [
+   "products"
+  ],
+  "procs": [
+   "2.2.2",
+   "2.2.3",
+   "2.3.1"
+  ],
+  "owner": "products",
+  "declared": "products"
+ },
+ {
+  "t": "requirement",
+  "fns": [
+   "products"
+  ],
+  "procs": [
+   "2.2.3"
+  ],
+  "owner": "products",
+  "declared": "strategy"
+ },
+ {
+  "t": "anatomy-answers",
+  "fns": [
+   "products"
+  ],
+  "procs": [
+   "2.3.1"
+  ],
+  "owner": "products",
+  "declared": "products"
+ },
+ {
+  "t": "market-anatomy",
+  "fns": [
+   "marketing-and-sales"
+  ],
+  "procs": [
+   "3.1.1",
+   "3.1.2"
+  ],
+  "owner": "marketing-and-sales",
+  "declared": "marketing-and-sales"
+ },
+ {
+  "t": "market-study",
+  "fns": [
+   "marketing-and-sales"
+  ],
+  "procs": [
+   "3.1.1",
+   "3.1.2"
+  ],
+  "owner": "marketing-and-sales",
+  "declared": "marketing-and-sales"
+ },
+ {
+  "t": "segment",
+  "fns": [
+   "marketing-and-sales"
+  ],
+  "procs": [
+   "3.1.1",
+   "3.1.2"
+  ],
+  "owner": "marketing-and-sales",
+  "declared": "marketing-and-sales"
+ },
+ {
+  "t": "marketing-message",
+  "fns": [
+   "marketing-and-sales"
+  ],
+  "procs": [
+   "3.2.1"
+  ],
+  "owner": "marketing-and-sales",
+  "declared": "marketing-and-sales"
+ },
+ {
+  "t": "marketing-brand",
+  "fns": [
+   "marketing-and-sales"
+  ],
+  "procs": [
+   "3.2.2"
+  ],
+  "owner": "marketing-and-sales",
+  "declared": "marketing-and-sales"
+ },
+ {
+  "t": "marketing-design-system",
+  "fns": [
+   "marketing-and-sales"
+  ],
+  "procs": [
+   "3.2.2"
+  ],
+  "owner": "marketing-and-sales",
+  "declared": "marketing-and-sales"
+ },
+ {
+  "t": "price-list",
+  "fns": [
+   "marketing-and-sales"
+  ],
+  "procs": [
+   "3.2.3",
+   "3.3.3"
+  ],
+  "owner": "marketing-and-sales",
+  "declared": "marketing-and-sales"
+ },
+ {
+  "t": "channel",
+  "fns": [
+   "marketing-and-sales"
+  ],
+  "procs": [
+   "3.2.4",
+   "3.2.5"
+  ],
+  "owner": "marketing-and-sales",
+  "declared": "marketing-and-sales"
+ },
+ {
+  "t": "marketing-plan",
+  "fns": [
+   "marketing-and-sales"
+  ],
+  "procs": [
+   "3.2.6",
+   "3.3.1",
+   "3.3.2",
+   "3.3.8"
+  ],
+  "owner": "marketing-and-sales",
+  "declared": "marketing-and-sales"
+ },
+ {
+  "t": "loyalty-program",
+  "fns": [
+   "marketing-and-sales"
+  ],
+  "procs": [
+   "3.2.7"
+  ],
+  "owner": "marketing-and-sales",
+  "declared": "marketing-and-sales"
+ },
+ {
+  "t": "campaign",
+  "fns": [
+   "marketing-and-sales"
+  ],
+  "procs": [
+   "3.3.4"
+  ],
+  "owner": "marketing-and-sales",
+  "declared": "marketing-and-sales"
+ },
+ {
+  "t": "marketing-content",
+  "fns": [
+   "marketing-and-sales"
+  ],
+  "procs": [
+   "3.3.4",
+   "3.3.9"
+  ],
+  "owner": "marketing-and-sales",
+  "declared": "marketing-and-sales"
+ },
+ {
+  "t": "customer-journey",
+  "fns": [
+   "marketing-and-sales"
+  ],
+  "procs": [
+   "3.3.5",
+   "3.3.6"
+  ],
+  "owner": "marketing-and-sales",
+  "declared": "marketing-and-sales"
+ },
+ {
+  "t": "relationship",
+  "fns": [
+   "marketing-and-sales",
+   "external-relationships"
+  ],
+  "procs": [
+   "12.1.1",
+   "12.1.2",
+   "12.1.3",
+   "12.2.1",
+   "12.2.2",
+   "12.2.3",
+   "12.5.1",
+   "12.5.2",
+   "3.3.5",
+   "3.3.6",
+   "3.4.2",
+   "3.5.2",
+   "3.5.5"
+  ],
+  "owner": "venture",
+  "declared": "venture/new"
+ },
+ {
+  "t": "marketing-sitemap",
+  "fns": [
+   "marketing-and-sales"
+  ],
+  "procs": [
+   "3.3.9"
+  ],
+  "owner": "marketing-and-sales",
+  "declared": "marketing-and-sales"
+ },
+ {
+  "t": "publish-terms",
+  "fns": [
+   "marketing-and-sales"
+  ],
+  "procs": [
+   "3.3.9"
+  ],
+  "owner": "marketing-and-sales",
+  "declared": "marketing-and-sales"
+ },
+ {
+  "t": "opportunity",
+  "fns": [
+   "marketing-and-sales"
+  ],
+  "procs": [
+   "3.5.1"
+  ],
+  "owner": "marketing-and-sales",
+  "declared": "marketing-and-sales"
+ },
+ {
+  "t": "interaction",
+  "fns": [
+   "marketing-and-sales"
+  ],
+  "procs": [
+   "3.5.1",
+   "3.5.6",
+   "3.5.7",
+   "3.5.8"
+  ],
+  "owner": "marketing-and-sales",
+  "declared": "marketing-and-sales"
+ },
+ {
+  "t": "quote",
+  "fns": [
+   "marketing-and-sales"
+  ],
+  "procs": [
+   "3.5.3"
+  ],
+  "owner": "marketing-and-sales",
+  "declared": "marketing-and-sales"
+ },
+ {
+  "t": "sales-order",
+  "fns": [
+   "marketing-and-sales"
+  ],
+  "procs": [
+   "3.5.4",
+   "3.5.6",
+   "3.5.7",
+   "3.5.8"
+  ],
+  "owner": "marketing-and-sales",
+  "declared": "marketing-and-sales"
+ },
+ {
+  "t": "procurement-plan",
+  "fns": [
+   "supply-chain"
+  ],
+  "procs": [
+   "4.1.1",
+   "4.1.6",
+   "4.2.2"
+  ],
+  "owner": "supply-chain",
+  "declared": "supply-chain"
+ },
+ {
+  "t": "bill-of-materials",
+  "fns": [
+   "supply-chain"
+  ],
+  "procs": [
+   "4.1.3"
+  ],
+  "owner": "supply-chain",
+  "declared": "supply-chain"
+ },
+ {
+  "t": "requisition",
+  "fns": [
+   "supply-chain"
+  ],
+  "procs": [
+   "4.1.3",
+   "4.2.4"
+  ],
+  "owner": "supply-chain",
+  "declared": "supply-chain"
+ },
+ {
+  "t": "production-order",
+  "fns": [
+   "supply-chain"
+  ],
+  "procs": [
+   "4.1.4",
+   "4.3.1",
+   "4.3.2"
+  ],
+  "owner": "supply-chain",
+  "declared": "supply-chain"
+ },
+ {
+  "t": "shipment",
+  "fns": [
+   "supply-chain"
+  ],
+  "procs": [
+   "4.1.5",
+   "4.4.2",
+   "4.4.4",
+   "4.4.5"
+  ],
+  "owner": "supply-chain",
+  "declared": "supply-chain"
+ },
+ {
+  "t": "inspection",
+  "fns": [
+   "supply-chain"
+  ],
+  "procs": [
+   "4.1.8",
+   "4.3.3"
+  ],
+  "owner": "supply-chain",
+  "declared": "supply-chain"
+ },
+ {
+  "t": "supplier",
+  "fns": [
+   "supply-chain"
+  ],
+  "procs": [
+   "4.2.3",
+   "4.2.5"
+  ],
+  "owner": "supply-chain",
+  "declared": "supply-chain"
+ },
+ {
+  "t": "purchase-order",
+  "fns": [
+   "supply-chain"
+  ],
+  "procs": [
+   "4.2.4"
+  ],
+  "owner": "supply-chain",
+  "declared": "supply-chain"
+ },
+ {
+  "t": "lot",
+  "fns": [
+   "supply-chain"
+  ],
+  "procs": [
+   "4.3.2",
+   "4.3.4"
+  ],
+  "owner": "supply-chain",
+  "declared": "supply-chain"
+ },
+ {
+  "t": "inventory-item",
+  "fns": [
+   "supply-chain"
+  ],
+  "procs": [
+   "4.4.2",
+   "4.4.3"
+  ],
+  "owner": "supply-chain",
+  "declared": "supply-chain"
+ },
+ {
+  "t": "stock-count",
+  "fns": [
+   "supply-chain"
+  ],
+  "procs": [
+   "4.4.3"
+  ],
+  "owner": "supply-chain",
+  "declared": "supply-chain"
+ },
+ {
+  "t": "service-level",
+  "fns": [
+   "service-delivery"
+  ],
+  "procs": [
+   "5.1.1",
+   "5.3.1",
+   "5.3.4"
+  ],
+  "owner": "service-delivery",
+  "declared": "service-delivery"
+ },
+ {
+  "t": "service-offer",
+  "fns": [
+   "service-delivery"
+  ],
+  "procs": [
+   "5.1.2",
+   "5.2.3",
+   "5.3.2"
+  ],
+  "owner": "service-delivery",
+  "declared": "service-delivery"
+ },
+ {
+  "t": "service-engagement",
+  "fns": [
+   "service-delivery"
+  ],
+  "procs": [
+   "5.2.2",
+   "5.3.3",
+   "5.4.1",
+   "5.4.2",
+   "5.4.3"
+  ],
+  "owner": "service-delivery",
+  "declared": "venture/new"
+ },
+ {
+  "t": "support-policy",
+  "fns": [
+   "customer-service"
+  ],
+  "procs": [
+   "6.1.1",
+   "6.1.2",
+   "6.1.3",
+   "6.1.4"
+  ],
+  "owner": "customer-service",
+  "declared": "customer-service"
+ },
+ {
+  "t": "support-case",
+  "fns": [
+   "customer-service"
+  ],
+  "procs": [
+   "6.2.2",
+   "6.2.3",
+   "6.3.2",
+   "6.3.4"
+  ],
+  "owner": "customer-service",
+  "declared": "customer-service"
+ },
+ {
+  "t": "return-authorisation",
+  "fns": [
+   "customer-service"
+  ],
+  "procs": [
+   "6.2.4"
+  ],
+  "owner": "customer-service",
+  "declared": "customer-service"
+ },
+ {
+  "t": "recall",
+  "fns": [
+   "customer-service"
+  ],
+  "procs": [
+   "6.4.1",
+   "6.4.2",
+   "6.4.3",
+   "6.4.5",
+   "6.4.6"
+  ],
+  "owner": "customer-service",
+  "declared": "customer-service"
+ },
+ {
+  "t": "survey",
+  "fns": [
+   "customer-service"
+  ],
+  "procs": [
+   "6.5.1",
+   "6.5.2",
+   "6.5.3"
+  ],
+  "owner": "customer-service",
+  "declared": "customer-service"
+ },
+ {
+  "t": "survey-response",
+  "fns": [
+   "customer-service"
+  ],
+  "procs": [
+   "6.5.1",
+   "6.5.2",
+   "6.5.3"
+  ],
+  "owner": "customer-service",
+  "declared": "customer-service"
+ },
+ {
+  "t": "team-plan",
+  "fns": [
+   "human-capital"
+  ],
+  "procs": [
+   "7.1.1",
+   "7.1.2",
+   "7.1.3",
+   "7.2.1"
+  ],
+  "owner": "human-capital",
+  "declared": "human-capital"
+ },
+ {
+  "t": "org-unit",
+  "fns": [
+   "human-capital"
+  ],
+  "procs": [
+   "7.1.2"
+  ],
+  "owner": "human-capital",
+  "declared": "human-capital"
+ },
+ {
+  "t": "skill",
+  "fns": [
+   "human-capital"
+  ],
+  "procs": [
+   "7.1.4"
+  ],
+  "owner": "human-capital",
+  "declared": "human-capital"
+ },
+ {
+  "t": "people",
+  "fns": [
+   "human-capital"
+  ],
+  "procs": [
+   "7.2.4",
+   "7.3.1",
+   "7.3.2",
+   "7.5.1",
+   "7.5.2",
+   "7.5.3",
+   "7.6.1",
+   "7.6.2",
+   "7.6.3",
+   "7.7.3"
+  ],
+  "owner": "human-capital",
+  "declared": "human-capital"
+ },
+ {
+  "t": "training-record",
+  "fns": [
+   "human-capital"
+  ],
+  "procs": [
+   "7.3.1",
+   "7.3.4"
+  ],
+  "owner": "human-capital",
+  "declared": "human-capital"
+ },
+ {
+  "t": "training-plan",
+  "fns": [
+   "human-capital"
+  ],
+  "procs": [
+   "7.3.3",
+   "7.3.4"
+  ],
+  "owner": "human-capital",
+  "declared": "human-capital"
+ },
+ {
+  "t": "timesheet",
+  "fns": [
+   "human-capital"
+  ],
+  "procs": [
+   "7.7.6"
+  ],
+  "owner": "human-capital",
+  "declared": "human-capital"
+ },
+ {
+  "t": "shift-schedule",
+  "fns": [
+   "human-capital"
+  ],
+  "procs": [
+   "7.7.6"
+  ],
+  "owner": "human-capital",
+  "declared": "human-capital"
+ },
+ {
+  "t": "service",
+  "fns": [
+   "it"
+  ],
+  "procs": [
+   "8.1.1",
+   "8.1.2",
+   "8.1.3",
+   "8.1.6",
+   "8.2.4",
+   "8.7.1",
+   "8.7.2",
+   "8.7.3",
+   "8.7.4",
+   "8.7.5",
+   "8.7.6"
+  ],
+  "owner": "it",
+  "declared": "it"
+ },
+ {
+  "t": "architecture-principle",
+  "fns": [
+   "it"
+  ],
+  "procs": [
+   "8.2.1",
+   "8.2.3"
+  ],
+  "owner": "it",
+  "declared": "it"
+ },
+ {
+  "t": "venture-data-model",
+  "fns": [
+   "it"
+  ],
+  "procs": [
+   "8.2.3",
+   "8.4.1",
+   "8.4.2",
+   "8.4.3",
+   "8.4.4"
+  ],
+  "owner": "it",
+  "declared": "it"
+ },
+ {
+  "t": "configuration-item",
+  "fns": [
+   "it"
+  ],
+  "procs": [
+   "8.2.5",
+   "8.7.1",
+   "8.7.2",
+   "8.7.3",
+   "8.7.4",
+   "8.7.5",
+   "8.7.6",
+   "8.7.7"
+  ],
+  "owner": "it",
+  "declared": "it"
+ },
+ {
+  "t": "instruction-file",
+  "fns": [
+   "it"
+  ],
+  "procs": [
+   "8.2.5"
+  ],
+  "owner": "it",
+  "declared": "it"
+ },
+ {
+  "t": "connection",
+  "fns": [
+   "it"
+  ],
+  "procs": [
+   "8.5.1",
+   "8.6.4"
+  ],
+  "owner": "it",
+  "declared": "it"
+ },
+ {
+  "t": "software-release",
+  "fns": [
+   "it"
+  ],
+  "procs": [
+   "8.5.2",
+   "8.5.3",
+   "8.5.4",
+   "8.6.1",
+   "8.6.2",
+   "8.6.3",
+   "8.6.5"
+  ],
+  "owner": "it",
+  "declared": "it"
+ },
+ {
+  "t": "change-request",
+  "fns": [
+   "it"
+  ],
+  "procs": [
+   "8.5.5",
+   "8.6.1",
+   "8.6.2",
+   "8.6.3",
+   "8.6.5"
+  ],
+  "owner": "it",
+  "declared": "it"
+ },
+ {
+  "t": "incident",
+  "fns": [
+   "it"
+  ],
+  "procs": [
+   "8.7.8"
+  ],
+  "owner": "it",
+  "declared": "it"
+ },
+ {
+  "t": "service-request",
+  "fns": [
+   "it"
+  ],
+  "procs": [
+   "8.7.8"
+  ],
+  "owner": "it",
+  "declared": "it"
+ },
+ {
+  "t": "property-option",
+  "fns": [
+   "assets"
+  ],
+  "procs": [
+   "10.1.1",
+   "10.1.2"
+  ],
+  "owner": "assets",
+  "declared": "assets"
+ },
+ {
+  "t": "lease",
+  "fns": [
+   "assets"
+  ],
+  "procs": [
+   "10.1.2",
+   "10.1.3",
+   "10.4.10"
+  ],
+  "owner": "assets",
+  "declared": "assets"
+ },
+ {
+  "t": "access-grant",
+  "fns": [
+   "assets"
+  ],
+  "procs": [
+   "10.1.3"
+  ],
+  "owner": "assets",
+  "declared": "assets"
+ },
+ {
+  "t": "work-order",
+  "fns": [
+   "assets"
+  ],
+  "procs": [
+   "10.1.4",
+   "10.2.3",
+   "10.2.4",
+   "10.3.2",
+   "10.3.3"
+  ],
+  "owner": "assets",
+  "declared": "assets"
+ },
+ {
+  "t": "fixed-asset",
+  "fns": [
+   "assets"
+  ],
+  "procs": [
+   "10.2.1",
+   "10.2.3",
+   "10.2.4",
+   "10.4.10",
+   "10.4.2",
+   "10.4.3",
+   "10.4.4",
+   "10.4.5",
+   "10.4.7"
+  ],
+  "owner": "assets",
+  "declared": "assets"
+ },
+ {
+  "t": "permit",
+  "fns": [
+   "assets"
+  ],
+  "procs": [
+   "10.2.2"
+  ],
+  "owner": "assets",
+  "declared": "assets"
+ },
+ {
+  "t": "maintenance-plan",
+  "fns": [
+   "assets"
+  ],
+  "procs": [
+   "10.3.1"
+  ],
+  "owner": "assets",
+  "declared": "assets"
+ },
+ {
+  "t": "hazardous-substance",
+  "fns": [
+   "assets"
+  ],
+  "procs": [
+   "10.4.11",
+   "10.4.8"
+  ],
+  "owner": "assets",
+  "declared": "assets"
+ },
+ {
+  "t": "waste-manifest",
+  "fns": [
+   "assets"
+  ],
+  "procs": [
+   "10.4.11"
+  ],
+  "owner": "assets",
+  "declared": "assets"
+ },
+ {
+  "t": "policy",
+  "fns": [
+   "risk-and-compliance"
+  ],
+  "procs": [
+   "11.1.1",
+   "11.2.1",
+   "11.3.6"
+  ],
+  "owner": "risk-and-compliance",
+  "declared": "risk-and-compliance"
+ },
+ {
+  "t": "risk",
+  "fns": [
+   "risk-and-compliance"
+  ],
+  "procs": [
+   "11.1.2",
+   "11.1.3"
+  ],
+  "owner": "risk-and-compliance",
+  "declared": "risk-and-compliance"
+ },
+ {
+  "t": "obligation",
+  "fns": [
+   "risk-and-compliance"
+  ],
+  "procs": [
+   "11.2.2"
+  ],
+  "owner": "risk-and-compliance",
+  "declared": "risk-and-compliance"
+ },
+ {
+  "t": "filing",
+  "fns": [
+   "risk-and-compliance"
+  ],
+  "procs": [
+   "11.2.2"
+  ],
+  "owner": "risk-and-compliance",
+  "declared": "risk-and-compliance"
+ },
+ {
+  "t": "authority-notice",
+  "fns": [
+   "risk-and-compliance"
+  ],
+  "procs": [
+   "11.2.2"
+  ],
+  "owner": "risk-and-compliance",
+  "declared": "risk-and-compliance"
+ },
+ {
+  "t": "control-test",
+  "fns": [
+   "risk-and-compliance"
+  ],
+  "procs": [
+   "11.2.2"
+  ],
+  "owner": "risk-and-compliance",
+  "declared": "risk-and-compliance"
+ },
+ {
+  "t": "audit",
+  "fns": [
+   "risk-and-compliance"
+  ],
+  "procs": [
+   "11.2.2"
+  ],
+  "owner": "risk-and-compliance",
+  "declared": "risk-and-compliance"
+ },
+ {
+  "t": "audit-finding",
+  "fns": [
+   "risk-and-compliance"
+  ],
+  "procs": [
+   "11.2.2"
+  ],
+  "owner": "risk-and-compliance",
+  "declared": "risk-and-compliance"
+ },
+ {
+  "t": "corrective-action",
+  "fns": [
+   "risk-and-compliance"
+  ],
+  "procs": [
+   "11.3.1",
+   "11.3.5"
+  ],
+  "owner": "risk-and-compliance",
+  "declared": "risk-and-compliance"
+ },
+ {
+  "t": "legal-hold",
+  "fns": [
+   "risk-and-compliance"
+  ],
+  "procs": [
+   "11.3.4"
+  ],
+  "owner": "risk-and-compliance",
+  "declared": "risk-and-compliance"
+ },
+ {
+  "t": "policy-exception",
+  "fns": [
+   "risk-and-compliance"
+  ],
+  "procs": [
+   "11.3.6"
+  ],
+  "owner": "risk-and-compliance",
+  "declared": "risk-and-compliance"
+ },
+ {
+  "t": "continuity-plan",
+  "fns": [
+   "risk-and-compliance"
+  ],
+  "procs": [
+   "11.4.1",
+   "11.4.2",
+   "11.4.4"
+  ],
+  "owner": "risk-and-compliance",
+  "declared": "risk-and-compliance"
+ },
+ {
+  "t": "exercise",
+  "fns": [
+   "risk-and-compliance"
+  ],
+  "procs": [
+   "11.4.3"
+  ],
+  "owner": "risk-and-compliance",
+  "declared": "risk-and-compliance"
+ },
+ {
+  "t": "stakeholder-update",
+  "fns": [
+   "external-relationships"
+  ],
+  "procs": [
+   "12.1.3",
+   "12.3.1",
+   "12.3.2"
+  ],
+  "owner": "external-relationships",
+  "declared": "external-relationships"
+ },
+ {
+  "t": "advocacy-position",
+  "fns": [
+   "external-relationships"
+  ],
+  "procs": [
+   "12.2.4",
+   "12.5.3"
+  ],
+  "owner": "external-relationships",
+  "declared": "external-relationships"
+ },
+ {
+  "t": "press-release",
+  "fns": [
+   "external-relationships"
+  ],
+  "procs": [
+   "12.5.4",
+   "12.5.5"
+  ],
+  "owner": "external-relationships",
+  "declared": "external-relationships"
+ },
+ {
+  "t": "process",
+  "fns": [
+   "capabilities"
+  ],
+  "procs": [
+   "13.1.1",
+   "13.1.2",
+   "13.1.3",
+   "13.1.5",
+   "13.3.4"
+  ],
+  "owner": "capabilities",
+  "declared": "capabilities"
+ },
+ {
+  "t": "element-retirement",
+  "fns": [
+   "capabilities"
+  ],
+  "procs": [
+   "13.1.2"
+  ],
+  "owner": "capabilities",
+  "declared": "capabilities"
+ },
+ {
+  "t": "measure-reading",
+  "fns": [
+   "capabilities"
+  ],
+  "procs": [
+   "13.1.4",
+   "13.10.1",
+   "13.10.2",
+   "13.3.2",
+   "13.4.4",
+   "13.7.3"
+  ],
+  "owner": "capabilities",
+  "declared": "capabilities"
+ },
+ {
+  "t": "project",
+  "fns": [
+   "capabilities"
+  ],
+  "procs": [
+   "13.2.1",
+   "13.2.2",
+   "13.2.3",
+   "13.4.1",
+   "13.4.2",
+   "13.4.3",
+   "13.8.1",
+   "13.8.2"
+  ],
+  "owner": "capabilities",
+  "declared": "capabilities"
+ },
+ {
+  "t": "project-stakeholder-register",
+  "fns": [
+   "capabilities"
+  ],
+  "procs": [
+   "13.2.1",
+   "13.2.2",
+   "13.2.3"
+  ],
+  "owner": "capabilities",
+  "declared": "venture/new"
+ },
+ {
+  "t": "measure",
+  "fns": [
+   "capabilities"
+  ],
+  "procs": [
+   "13.10.1",
+   "13.10.2",
+   "13.3.1",
+   "13.7.1",
+   "13.9.1",
+   "13.9.2",
+   "13.9.3"
+  ],
+  "owner": "capabilities",
+  "declared": "capabilities"
+ },
+ {
+  "t": "postmortem",
+  "fns": [
+   "capabilities"
+  ],
+  "procs": [
+   "13.3.3",
+   "13.4.4"
+  ],
+  "owner": "capabilities",
+  "declared": "capabilities"
+ },
+ {
+  "t": "knowledge-article",
+  "fns": [
+   "capabilities"
+  ],
+  "procs": [
+   "13.5.1",
+   "13.5.3",
+   "13.5.4",
+   "13.6.1",
+   "13.6.2",
+   "13.6.4",
+   "13.6.5",
+   "13.6.6",
+   "13.6.7"
+  ],
+  "owner": "capabilities",
+  "declared": "capabilities"
+ },
+ {
+  "t": "benchmark-comparison",
+  "fns": [
+   "capabilities"
+  ],
+  "procs": [
+   "13.7.2"
+  ],
+  "owner": "capabilities",
+  "declared": "capabilities"
+ }
+]
