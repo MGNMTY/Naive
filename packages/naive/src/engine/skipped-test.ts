@@ -93,8 +93,10 @@ try {
     "strategy/competitor-review#identify-alternatives" in v && "strategy/competitor-review#predict-next-move" in v && "strategy/intake" in v, found.map((i) => i.id));
   expect("identify-alternatives is required and predict-next-move is one to consider",
     v["strategy/competitor-review#identify-alternatives"].required && !v["strategy/competitor-review#predict-next-move"].required);
-  expect("an item says what its element feeds downstream, from the element graph",
-    v["strategy/competitor-review#identify-alternatives"].blocks.some((b) => b.element === "3.5.1.6" && b.records.includes("competitor")), v["strategy/competitor-review#identify-alternatives"].blocks);
+  // The element graph's work is the programs (B4): no program reads competitor yet (3.5.1.6's tasks are holes), so the
+  // graph knows of nothing downstream of 1.1.1.3 until one does.
+  expect("an item says what its element feeds downstream, from the element graph, and nothing while no program reads its records",
+    v["strategy/competitor-review#identify-alternatives"].blocks.length === 0, v["strategy/competitor-review#identify-alternatives"].blocks);
   expect("--function narrows to one function", runSync(skippedFor(dir, now, "strategy")).every((i) => i.function === "strategy"));
 
   const listed = cli("--at", now, "--json");
@@ -109,7 +111,7 @@ try {
   const d = JSON.parse(readFileSync(file, "utf8")) as { status: string; assigned_to: string; options: string[]; note: string; answer?: string };
   expect("handback files one open decision for the owning function agent with the three recommendations",
     handed.status === 0 && d.status === "open" && d.assigned_to === "strategy-agent" && d.options.join() === "do-now,defer,drop" && /A person decides\.$/.test(d.note), d);
-  expect("the note carries why it is skipped and what it blocks", /did not finish this required step/.test(d.note) && /It blocks .*3\.5\.1\.6 Manage opportunity pipeline[;.]/.test(d.note), d.note);
+  expect("the note carries why it is skipped and what it blocks, nothing yet", /did not finish this required step/.test(d.note) && /The element graph knows of nothing downstream of it\./.test(d.note), d.note);
   expect("the decision has no answer: the agent recommends and a person decides", d.answer === undefined);
   const again = cli("handback", "strategy/competitor-review#identify-alternatives", "--at", now);
   expect("a rerun leaves the decision as it is", again.status === 0 && /already asks strategy-agent/.test(again.stdout), again.stdout + again.stderr);

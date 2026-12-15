@@ -17,6 +17,7 @@ import { count, enumerate } from "./count.ts";
 import { businessCells, countReport, gapCells, readFacts, type BusinessFacts } from "./business.ts";
 import { resolve } from "../../records/routes/routes.ts";
 
+
 const repo = new URL("../../../../../", import.meta.url).pathname;
 const parts = JSON.parse(readFileSync(join(repo, "packages/naive/src/functions/anatomy-parts.json"), "utf8")) as AnatomyParts;
 const profiles = JSON.parse(readFileSync(join(repo, "packages/naive/src/functions/anatomy-profiles.json"), "utf8")) as AnatomyProfiles;

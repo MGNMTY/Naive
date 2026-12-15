@@ -4,7 +4,7 @@
 // which Naive calls a function), a process group, a process, an activity or a task. A catalog activity
 // (packages/naive/src/functions/activities.json) is an element too, under its process or process group.
 //
-// The graph is built from the 13 function modules' workflows (packages/naive/src/functions/<id>/workflows/*.json).
+// The graph is built from the 13 functions' programs (packages/naive/src/functions/<id>/programs/, B4), one per level 3 process.
 // Its nodes are elements, workflows, the route patterns workflows name and the record types those routes resolve to
 // (packages/naive/src/records/routes/routes.ts). Its edges:
 //
@@ -700,8 +700,10 @@ export const shippedInput = Effect.fn("shippedInput")(function* (): Effect.fn.Re
       const rel = skill.path.replace(/^\/function\//, "").replace(/\/$/, "");
       skillFacts.push({ id: skill.name, function: f, processGroup: skillProcessGroup(yield* fs.readText(join(spec.module, rel, "SKILL.md"))) });
     }
-    for (const w of spec.workflows) workflows.push((yield* readJson(join(spec.module, "workflows", `${w}.json`))) as GraphWorkflow);
   }
+  // The work comes from the programs (B4), one per level 3 process, as scripts/generate-programs.ts writes them for the graph.
+  const programsJson = yield* readJson(naivePath(`${FUNCTIONS}/programs-graph.json`));
+  if (isObject(programsJson) && Array.isArray(programsJson.workflows)) for (const w of programsJson.workflows) workflows.push(w as GraphWorkflow);
   const toolsJson = yield* readJson(naivePath(`${FUNCTIONS}/tools.json`));
   const toolFacts: GraphLink[] = isObject(toolsJson) && Array.isArray(toolsJson.tools)
     ? toolsJson.tools.flatMap((t) => (isObject(t) && typeof t.id === "string" ? [{ id: t.id, elements: strings(t.process_groups) }] : []))

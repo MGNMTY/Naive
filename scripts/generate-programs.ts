@@ -23,6 +23,8 @@ import { out } from "../packages/naive/src/core/effect/print.ts";
 import { runMain } from "../packages/naive/src/core/effect/run.ts";
 import type { Element } from "../packages/naive/src/functions/metamodel/element.ts";
 import { pcfElements } from "../packages/naive/src/functions/metamodel/pcf-elements.ts";
+import type { Program } from "../packages/naive/src/engine/program/program.ts";
+import { graphWorkflowOf } from "../packages/naive/src/engine/program/graph.ts";
 import type { CodeStep } from "../packages/naive/src/engine/element-code/types.ts";
 import { ALL_CODE_STEPS } from "../packages/naive/src/engine/element-code/index.ts";
 
@@ -113,6 +115,10 @@ export const allSource = (): string => [
   "",
 ].join("\n");
 
+/** The text of functions/programs-graph.json: every program as the element graph reads it. Pure. */
+export const graphSource = (programs: readonly Program[]): string =>
+  `${JSON.stringify({ workflows: programs.map(graphWorkflowOf) }, null, 2)}\n`;
+
 const generate = Effect.fnUntraced(function* (check: boolean) {
   const fs = yield* VentureFs;
   const io = <A, E>(e: Effect.Effect<A, E>) => e.pipe(Effect.mapError((x) => new CannotRun({ message: String(x) })));
@@ -140,6 +146,16 @@ const generate = Effect.fnUntraced(function* (check: boolean) {
   if (allWas !== allSource()) {
     if (check) off.push(`programs.ts ${allWas === null ? "is missing" : "differs from the generator's"}`);
     else yield* io(fs.writeText(all, allSource()));
+  }
+  // The engine reads the programs as data, by path, the way it read workflow files, so the units keep their order.
+  const list = new URL(["..", "packages", "naive", "src", "functions", "programs.ts"].join("/"), import.meta.url).href;
+  const loaded = yield* Effect.tryPromise({ try: () => import(list), catch: (cause) => new CannotRun({ message: `cannot load functions/programs.ts: ${String(cause)}`, cause }) });
+  const graphPath = join(ROOT, FN, "programs-graph.json");
+  const graphText = graphSource((loaded as { allPrograms: readonly Program[] }).allPrograms);
+  const graphWas = (yield* io(fs.exists(graphPath))) ? yield* io(fs.readText(graphPath)) : null;
+  if (graphWas !== graphText) {
+    if (check) off.push(`programs-graph.json ${graphWas === null ? "is missing" : "differs from the generator's"}`);
+    else yield* io(fs.writeText(graphPath, graphText));
   }
   if (off.length) {
     for (const o of off.slice(0, 30)) yield* out(`FAIL  ${o}`);

@@ -7846,8 +7846,16 @@
       "reason": "EE-340: saved model answers for the 1.1.1 program, read by scripts/run-program.ts --fixtures; a fixture, not a record"
     },
     {
-      "path": "packages/naive/src/engine/fixtures/sandbox-3.5.1.6.json",
-      "reason": "EE-302: the harness settings naive sandbox --element 3.5.1.6 prints, read by packages/naive/src/engine/harness-sandbox-test.ts; a fixture, not a record"
+      "path": "packages/naive/src/functions/programs-graph.json",
+      "reason": "EE-340: every program as the element graph reads it, written by scripts/generate-programs.ts and read by packages/naive/src/engine/element-graph.ts; generated data, not a record"
+    },
+    {
+      "path": "packages/naive/src/engine/fixtures/effects-workflows.json",
+      "reason": "EE-340: the hand-written workflows as the element graph read them before the programs, read by packages/naive/src/engine/element-effects-test.ts; a fixture, not a record"
+    },
+    {
+      "path": "packages/naive/src/engine/fixtures/sandbox-1.1.1.2.json",
+      "reason": "EE-302: the harness settings naive sandbox --element 1.1.1.2 prints, read by packages/naive/src/engine/harness-sandbox-test.ts; a fixture, not a record"
     },
     {
       "path": "packages/naive/src/engine/fixtures/graph-3.5.1.6-neighbours.json",
