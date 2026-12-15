@@ -951,7 +951,7 @@ Every rule Naive enforces about itself that the code names, marked by how far it
 | known-function | name a function or a workflow, not both | enforced | packages/naive/src/engine/loop.ts | no test names the rule id |
 | known-item | ... is not on the skipped ledger | enforced | packages/naive/src/engine/skipped.ts | no test names the rule id |
 | known-run | the venture's run log has no run ... | tested | packages/naive/src/engine/run-proof.ts, packages/naive/src/engine/workflow-run.ts | 1 test file(s), e.g. packages/naive/src/engine/workflow-rerun-test.ts |
-| known-workflow | ... is not a workflow of a function this venture lists | enforced | packages/naive/src/engine/due.ts, packages/naive/src/engine/loop.ts | no test names the rule id |
+| known-workflow | ... is not a program of a function this venture lists | enforced | packages/naive/src/engine/due.ts, packages/naive/src/engine/loop.ts | no test names the rule id |
 | ladder-order | ... stops at ... | enforced | packages/naive/src/engine/render-document.ts | no test names the rule id |
 | layout-not-hidden | ... is on the ... layout, where the records are the folder a person opens, so it has no rendered page to read back | tested | packages/naive/src/interfaces/folders-read.ts, packages/naive/src/interfaces/folders.ts, packages/naive/src/interfaces/rules.ts | 3 test file(s), e.g. packages/naive/src/interfaces/folders-read-test.ts |
 | leaks | internal term ...: ... | tested | packages/naive/src/engine/publish-lint.ts | 2 test file(s), e.g. packages/naive/src/engine/lint-findings-test.ts |
