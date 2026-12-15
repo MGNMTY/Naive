@@ -1,0 +1,20 @@
+{
+  "id": "EE-341",
+  "date": "2026-12-15",
+  "decision": "Every master design view and every registered node kind answers the same 12 gap questions (HAZOP guide words applied to a design), in a gap table under a heading that says Gap table. Each of the 12 rows is in one of three states: answered, with a link to the section or model; not applicable, with one reason; or open, with a line that says the thing is not built and so has an owner in docs/debt/not-built/. A check fails when a view or a kind has no table, a row is missing or out of order, a row's state is not one of the three, or an open row has no ledger entry. On the first day every view and kind without a table is listed in an exceptions file that may only shrink. The questions are fixed: a new one is added for every view and kind at once.",
+  "why": "Torian, 2026-12-15 14:30Z: we need a way of consistently identifying gaps and things that are missing in this way. 14:38Z: continue how you recommend (the 12-question method, verified in docs/master/README.md by #600). The first table, B15 section 8.10 for the workflow-run kind, found two rows (5 and 11) whose statecharts are not modelled, which the run lifecycle review had not named.",
+  "status": "in-force",
+  "related": [
+    "EE-305",
+    "EE-339",
+    "EE-340"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/master/README.md",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ]
+}
