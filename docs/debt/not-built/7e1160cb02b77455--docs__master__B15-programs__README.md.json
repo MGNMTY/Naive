@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/B15-programs/README.md",
+  "anchor": "7e1160cb02b77455",
+  "owner": "F-master",
+  "text": "Not built: version pinning and the breaking-change check, `basedOn` and derived freshness, typed triggers and the trigger-cycle check, optional inputs, person-step escalation, model fixtures and evaluation sets, run budgets and run ending."
+}
