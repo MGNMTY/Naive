@@ -9,25 +9,26 @@ Up: [the master design](../README.md)
 | Platform (MDA, relative) | specific to the Naive platform's own repository |
 | Stage (ISO/IEC/IEEE 15288) | design definition |
 | Verification method | analysis: TLA+ model [`models/roadmap/Roadmap.tla`](../models/roadmap/Roadmap.tla). TLC on derived.cfg finds no error in 25 distinct states. stored.cfg breaks, and its bug path is in section 5 |
-| Encoded as schema | no |
-| Implemented | no |
+| Encoded as schema | yes: the roadmap file as Effect Schema in `scripts/roadmap-state.ts` |
+| Evidence | tests `packages/naive/src/engine/kinds/roadmap-item-test.ts`, `scripts/roadmap-state-test.ts` |
+| Implemented | partly: the `roadmap-item` kind, `docs/master/roadmap.json` and `scripts/roadmap-state.ts`; the builds read and the plan-change citation check are not built |
 | Fold pass | new 2026-12-15, verified by Torian 21:46Z (message cmsg_01TRojivaFzywKqAKrsycdv8GQLVqRkGsGzojpLU9cQjrm) |
 | Sources | Torian 2026-12-15 13:50Z ("make sure we're managing the state of all of this"); roadmap doc https://claude.ai/artifact/WtbBZAG6TiZ57V1HtGTv64, section "Keeping track of where the roadmap stands"; [D11](../D11-build-readiness/README.md) (EE-339) as the pattern |
 | Placement | Like D11, this view is about building Naive's own repository, which is the IT function's work (APQC 8.0). It moves to C2.8 when that function is re-derived. |
 
 ## What it is
 
-The roadmap is the plan from today to the end state, in phases 0 to 6. Each phase holds items such as "B4 program generator" or "Strategy re-derived and built". Nobody records where an item stands by hand. It will be a derived kind, `roadmap-item`, on the one machine (not built), and its state is worked out from records on main on every read. `node scripts/roadmap-state.ts` will print the result. It is a script of this repository, like the preflight, and not a `naive` command: `naive roadmap` already names a business's decision roadmaps (`packages/naive/src/engine/roadmaps.ts`), and the Naive platform's own plan is not a business's.
+The roadmap is the plan from today to the end state, in phases 0 to 6. Each phase holds items such as "B4 program generator" or "Strategy re-derived and built". Nobody records where an item stands by hand. It is a derived kind, `roadmap-item` ([`roadmap-item.ts`](../../../packages/naive/src/engine/kinds/roadmap-item.ts)), on the one machine, and its state is worked out from the records at one commit on every read. `node scripts/roadmap-state.ts` prints the result. It is a script of this repository, like the preflight, and not a `naive` command: `naive roadmap` already names a business's decision roadmaps (`packages/naive/src/engine/roadmaps.ts`), and the Naive platform's own plan is not a business's.
 
 This follows the same rule as the `build` kind in D11: never store a readiness that you can derive. Here the stored version breaks in two steps (What TLC checked).
 
 ## The records it reads
 
-1. **The roadmap file**, `docs/master/roadmap.json` (not built). It is the only record a person writes for the roadmap. Each item has an `id`, a `phase` (0 to 6), a `title`, `after` (the item ids it waits on) and `views` (the master design view ids it covers). Changing the plan is a pull request to this file.
+1. **The roadmap file**, [`docs/master/roadmap.json`](../roadmap.json). It is the only record a person writes for the roadmap. Each item has an `id`, a `phase` (0 to 6), a `title`, `after` (the item ids it waits on) and `views` (the master design view ids it covers). Changing the plan is a pull request to this file.
 2. **The views it covers**, from the header rows that already exist: Stage, Fold pass (verified by), and Implemented.
 3. **The not-built ledger**: open entries in `docs/debt/not-built/` whose file is one of the covered views.
-4. **The builds**: the `build` records (D11) that realize a covered view, and whether their pull requests are open or merged.
-5. **The gap tables**: open rows in the covered views (README "Gap table").
+4. **The builds**: the `build` records (D11) that realize a covered view, and whether their pull requests are open or merged. Reading them is not built: the script does not list builds in flight yet.
+5. **The gap tables**: a covered view listed in `packages/naive/src/checks/gap-table.json` has no gap table yet, so its 12 rows are open and unowned. Every open row in a written table has an owner, because check-gap-table refuses one without a ledger entry.
 
 ## States: the first unmet gate
 
@@ -35,18 +36,20 @@ Gates are read in order, and the item is in the state of the first gate that fai
 
 | Order | Gate | Edge it reads | Fails as |
 |---|---|---|---|
-| 1 | every item in `after` is done | `after` | waiting |
+| 1 | every item in `after` is done | `follows` | waiting |
 | 2 | every covered view is on main and verified | `requires` | undesigned |
-| 3 | no covered view has an open gap-table row without an owner | `requires` | gapped |
-| 4 | every covered view reads Implemented: yes | `requires` | building (named builds in flight are listed in the data) |
-| 5 | the covered views' not-built ledger entries are closed, and their stage reads "implemented and verified" | `owns` | built |
+| 3 | every covered view has its gap table | `requires` | gapped |
+| 4 | every covered view reads Implemented: yes | `requires` | building |
+| 5 | the covered views' not-built ledger entries are closed, and their stage reads "implemented and verified" | `requires` | built |
 | none fail | | | done |
 
-A phase is a derived node over its items. It is done when all its items are done, and otherwise it takes the earliest state among them. The roadmap's root is the phase-6 node.
+A covered view's own state is the level it has reached (undesigned, gapped, building, built, done), so gates 2 to 5 read the one `requires` edge and the item takes the lowest level among its views. An item that covers no view is a milestone: it is done when everything it comes after is done.
+
+A phase is done when all its items are done, and otherwise it takes the earliest state among them (`rollup`). Phases are computed by the script; a phase as a node on the machine is not built.
 
 ## Command and doc
 
-- `node scripts/roadmap-state.ts` (not built) prints each phase, its items and their states. For an item that is not done, it shows the failing gate and what fails it: the view, the ledger lines, the open builds. `--json` gives the same output for tools.
+- [`node scripts/roadmap-state.ts`](../../../scripts/roadmap-state.ts) prints each phase, its items and their states, at `HEAD` or `--ref <ref>`. For an item that is not done, it shows the failing gate and what fails it, and for a waiting item its own views' levels. `--json` gives the same output for tools. A roadmap with a duplicate item, an unknown item in `after` or a cycle is refused.
 - The Claude Doc roadmap stays the prose plan. A note at its top points to `node scripts/roadmap-state.ts` as the live state. A doc does not hold state.
 
 ## What TLC checked
@@ -76,7 +79,7 @@ sequenceDiagram
   end
 ```
 
-End state: every read shows the true state, and no one edits status by hand. Not built: `roadmap.json`, the `roadmap-item` kind, the phase rollup and `scripts/roadmap-state.ts`.
+End state: every read shows the true state, and no one edits status by hand.
 
 ## Gap table
 
@@ -94,3 +97,20 @@ End state: every read shows the true state, and no one edits status by hand. Not
 | 10 | not applicable | Reads only. |
 | 11 | answered | A dropped item is removed from roadmap.json in a pull request, and git keeps its history ([The records it reads](#the-records-it-reads)). |
 | 12 | open | Anyone may read it; only a merged pull request changes the plan. A pull request that adds, drops or reorders items must cite Torian's message or decision id, and the preflight check for that citation is not built. |
+
+## Gap table for `roadmap-item`
+
+| # | State | Answer |
+|---|---|---|
+| 1 | answered | The kind has no stored state, so a change to its gates needs no migration ([States](#states-the-first-unmet-gate)). |
+| 2 | answered | Derived on every read, never stored ([What TLC checked](#what-tlc-checked)). |
+| 3 | answered | It has no events; it is derived when the script reads it ([Command and doc](#command-and-doc)). |
+| 4 | answered | A view missing from main reads as undesigned, and an unknown level counts as undesigned ([States](#states-the-first-unmet-gate)). |
+| 5 | not applicable | No person step and no wait. |
+| 6 | not applicable | No events, so nothing can arrive twice. |
+| 7 | answered | Its inputs are header rows a check keeps honest ([D11](../D11-build-readiness/README.md) "verified by"). |
+| 8 | answered | One node per item and view, read locally ([Command and doc](#command-and-doc)). |
+| 9 | not applicable | Nothing leaves. |
+| 10 | not applicable | Reads only. |
+| 11 | answered | An item removed from roadmap.json stops being derived; git keeps its history ([The records it reads](#the-records-it-reads)). |
+| 12 | answered | Every event is refused (`no-event`); only a merged pull request to roadmap.json changes the plan ([Command and doc](#command-and-doc)). |

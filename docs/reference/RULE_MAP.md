@@ -960,7 +960,7 @@ Every rule Naive enforces about itself that the code names, marked by how far it
 | missing-path | no such file or folder, so nothing was checked | tested | packages/naive/src/engine/publish-lint.ts | 1 test file(s), e.g. packages/naive/src/engine/publish-lint-test.ts |
 | name-the-run | ... is not a workflow of a function this venture lists | enforced | packages/naive/src/engine/workflow-run.ts | no test names the rule id |
 | name-the-step | a person runs naive workflow rerun <run> --from <step> --by <person> | tested | packages/naive/src/engine/workflow-run.ts | 1 test file(s), e.g. packages/naive/src/engine/workflow-rerun-test.ts |
-| no-event | ... cannot read what the record claims | tested | packages/naive/src/platform/graph/machine.ts | 5 test file(s), e.g. packages/naive/src/engine/kinds/build-test.ts |
+| no-event | ... cannot read what the record claims | tested | packages/naive/src/platform/graph/machine.ts | 6 test file(s), e.g. packages/naive/src/engine/kinds/build-test.ts |
 | no-mirror | ... holds no mirror of this business | enforced | packages/naive/src/interfaces/harness/obsidian-read.ts | no test names the rule id |
 | no-row | a withdrawn decision stays withdrawn: ask the question again as a new decision | tested | packages/naive/src/engine/kinds/decision.ts, packages/naive/src/platform/graph/machine.ts | 10 test file(s), e.g. packages/naive/src/engine/gap-state-test.ts |
 | no-source | connect: no source to connect | enforced | packages/naive/src/store/connectors/index.ts | no test names the rule id |

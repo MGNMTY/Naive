@@ -19,6 +19,8 @@ The build is a derived kind too (EE-339, D11): one pull request to Naive's own r
 | 3 | every cited decision is in force on main | `cites` | passed |
 | none fail | | | ready |
 
+The roadmap item is a derived kind too (D12): one item of the plan in [`docs/master/roadmap.json`](../../../../../docs/master/roadmap.json). It has no events. Its state is waiting while an item it `follows` is not done, and otherwise the lowest level among the views it `requires` (undesigned, gapped, building, built, done), derived on every read and never stored, which is the fix for the bug TLC found in `docs/master/models/roadmap/`. [`scripts/roadmap-state.ts`](../../../../../scripts/roadmap-state.ts) reads each view's header, the gap table list and the not-built ledger at one commit, asks [`roadmap-item.ts`](./roadmap-item.ts) for each item, and rolls the items up by phase.
+
 The door does not admit a profile write (not built).
 
 ```mermaid
