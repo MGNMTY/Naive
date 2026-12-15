@@ -19,7 +19,7 @@
             "validation/go-to-market"
           ],
           "meetings": [
-            "marketing-and-sales/intake"
+            "marketing-and-sales/3.1.1"
           ]
         },
         "note": "A go-to-market record for the chosen segment, drafted in the marketing and sales intake."
@@ -110,22 +110,22 @@
     ]
   },
   "workflows": [
-    "marketing-and-sales/intake",
-    "marketing-and-sales/weekly-pipeline-review",
-    "marketing-and-sales/campaign-daily-review",
-    "products/intake",
-    "products/weekly-product-review",
-    "customer-service/intake",
-    "customer-service/case-triage",
-    "service-delivery/intake",
-    "service-delivery/weekly-engagement-review",
-    "finance/intake",
-    "finance/monthly-spend-review",
-    "human-capital/intake",
-    "risk-and-compliance/intake",
-    "risk-and-compliance/weekly-compliance-check",
-    "capabilities/intake",
-    "capabilities/weekly-process-review"
+    "marketing-and-sales/3.1.1",
+    "marketing-and-sales/3.5.1",
+    "marketing-and-sales/3.3.4",
+    "products/2.1.1",
+    "products/2.1.2",
+    "customer-service/6.1.1",
+    "customer-service/6.2.2",
+    "service-delivery/5.1.1",
+    "service-delivery/5.4.2",
+    "finance/9.1.1",
+    "finance/9.1.4",
+    "human-capital/7.1.1",
+    "risk-and-compliance/11.1.1",
+    "risk-and-compliance/11.2.2",
+    "capabilities/13.1.1",
+    "capabilities/13.1.4"
   ],
   "weights": {
     "version": "0.1.0",

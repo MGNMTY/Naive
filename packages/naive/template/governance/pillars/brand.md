@@ -192,9 +192,7 @@ How Brand participates in overlap zones with Product and Business:
 
 ## Methodology mechanisms that touch Brand
 
-- **Skills:** `brand-pillar` (auto-loads on Brand work), `version-identity` (the one-persona-per-version discipline), `foreshadowing-audit` (per-version brand-evolution check), `articulation-closure` (Brand-pillar deliverable matrix's gating), `deliverable-discovery` (catches Brand Tier 3 candidates).
 - **Hooks:** `pre-commit` (surfaces brand-load-bearing files for explicit confirmation), `pre-deploy` (checks brand assets are present in code per the v3.2 amendment about explicit font loading).
-- **Selective slash commands:** `/foreshadowing-audit` (runs the V[N] → V[N+1] check on demand).
 
 ---
 

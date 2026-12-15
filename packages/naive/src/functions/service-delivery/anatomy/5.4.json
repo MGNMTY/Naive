@@ -6,11 +6,6 @@
   "outcome": "The engagement is closed with every deliverable accepted on evidence, every change priced and approved before it was worked, and a close review on the record.",
   "practices": [
     {
-      "name": "Engagement delivery",
-      "ref": "packages/naive/src/functions/service-delivery/skills/engagement-delivery/SKILL.md",
-      "note": "Initiate with a test per deliverable, execute with change control, and close with a review and the reusable parts harvested."
-    },
-    {
       "name": "Initiate service delivery",
       "ref": "packages/naive/src/functions/service-delivery/workflows/5-4-1-initiate-service-delivery.json",
       "note": "The signed statement of work is read into the engagement record before any work starts."
@@ -22,12 +17,6 @@
       "framework": "onet",
       "code": "13-1199.00",
       "name": "Business Operations Specialists, All Other"
-    }
-  ],
-  "skills": [
-    {
-      "id": "deliver-service-to-customer",
-      "fact": "The SKILL.md names process_group 5.4, which is the membership. This record holds that the skill covers the whole group and not one process."
     }
   ],
   "controls": [

@@ -55,7 +55,7 @@ import { loadQuestions, question, type QuestionFile } from "../core/judge-questi
 import { judgeEffect, JudgeWithheld } from "./caching.ts";
 import { decisions } from "./decisions.ts";
 import { criterionFor } from "./detectors.ts";
-import type { DueWorkflow } from "./due.ts";
+import type { DueWorkflow } from "./workflow-files.ts";
 import type { Step, StepResult } from "./run-proof.ts";
 import { findingsEffect, inlineFile, STEP_SITES, trimmed } from "./judge-sites.ts";
 import { WEEKLY_SITES } from "./weekly-judges.ts";

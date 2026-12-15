@@ -505,12 +505,12 @@ if (!flag("no-git") && spawnSync("git", ["--version"]).status === 0 && spawnSync
 // naive-workspace.json above the venture lists it; with none, the venture's parent folder becomes the
 // workspace, named "Naive workspace" until the founder renames it, with an AGENTS.md for rules that hold
 // across every venture. --no-workspace leaves the parent folder as it is.
-// The workspace's file, AGENTS.md, folders, clock (its timeZone) and calendar come from packages/naive/src/engine/workspace.ts,
+// The workspace's file, AGENTS.md, folders and clock (its timeZone) come from packages/naive/src/engine/workspace.ts,
 // the same code naive workspace init runs, so both ways in make the same workspace.
 let workspace = null;
 if (!flag("no-workspace")) {
   const root = ownWorkspace ?? dirname(dir);
-  const { ws } = ensureWorkspace(root, { owner: observed ? null : people[0].id });
+  const { ws } = ensureWorkspace(root);
   addVenture(root, dir);
   workspace = { root, name: ws.name, timeZone: ws.timeZone };
 }
@@ -522,7 +522,7 @@ const cd = relative(process.cwd(), dir) || ".";
 const legal = functions.legal?.systems.length ? null : "Legal documents: none connected yet. Point Naive at them later with --source legal=google-drive:<folder> (or docusign, local-folder), and draft the founder agreement with the founding-agreement kit.";
 console.log(`
 ${bold("Success!")} Created ${basename(dir)} at ${dir}
-Workspace: ${workspace ? `${workspace.name} at ${workspace.root} (${WORKSPACE_FILE}), clock in ${workspace.timeZone}, calendar in calendar/` : "none (--no-workspace)"}
+Workspace: ${workspace ? `${workspace.name} at ${workspace.root} (${WORKSPACE_FILE}), clock in ${workspace.timeZone}` : "none (--no-workspace)"}
 Git: ${git}${syncNotes.length ? `\n${syncNotes.join("\n")}` : ""}${legal ? `\n${legal}` : ""}
 
 Inside that directory, you can run:

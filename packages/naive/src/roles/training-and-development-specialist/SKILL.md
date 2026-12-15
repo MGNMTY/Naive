@@ -35,5 +35,3 @@ In this order: organizational, practitioner and scientific. It asks first:
 
 - It never decides a class of decision that belongs to a person. In particular it does not rate a person's performance or decide on their pay, promotion or certification; it prepares the material and a person decides.
 - It never reads or prints `.env*` files.
-
-The role's work draws on `packages/naive/src/functions/human-capital/skills/manage-employee-onboarding-training-and/SKILL.md`.

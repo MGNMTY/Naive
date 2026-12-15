@@ -10,7 +10,9 @@ export const program = process(e8_1_1, {
       title: "Understand IT customer communities",
       entry: unwritten,
       exit: unchecked,
-      tasks: {},
+      tasks: {
+        "8.1.1.1.N1": task.hole("Learn the venture's systems and access", "intake carried from it/intake; tasks not written yet"),
+      },
     }),
     "8.1.1.2": activity({
       title: "Assess IT customer operational capabilities",
@@ -19,4 +21,6 @@ export const program = process(e8_1_1, {
       tasks: {},
     }),
   },
+  triggers: [{ kind: "schedule", every: "once" }, { kind: "request" }],
+  writes: ["decisions/*", "it/connections/[id]"],
 });

@@ -8,7 +8,7 @@
     {
       "name": "ITIL 4 service desk and incident management",
       "ref": "packages/naive/src/functions/it/workflows/8-7-8-operate-it-user-support.json",
-      "note": "The skill uses ITIL 4 for the service desk and incidents, with three ratings and a line between what an agent answers and what reaches a person."
+      "note": "The work uses ITIL 4 for the service desk and incidents, with three ratings and a line between what an agent answers and what reaches a person."
     }
   ],
   "service_offered": "Running systems and an answered support queue, which the founder relies on when serving customers.",
@@ -17,12 +17,6 @@
       "framework": "onet",
       "code": "15-1244.00",
       "name": "Network and Computer Systems Administrators"
-    }
-  ],
-  "skills": [
-    {
-      "id": "create-and-manage-support-services-solutions",
-      "fact": "The SKILL.md names process_group 8.7, which is the membership. This record holds that the skill covers the whole group and not one process."
     }
   ],
   "controls": [

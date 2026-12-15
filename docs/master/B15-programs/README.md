@@ -309,6 +309,54 @@ End state: the founder's answer lands on the program it was asked under, new run
 
 Not built: version pinning and the breaking-change check, `basedOn` and derived freshness, typed triggers and the trigger-cycle check, optional inputs, person-step escalation, model fixtures and evaluation sets, run budgets and run ending.
 
+## 9. The engine reads the programs as data (due, loop, prerequisites, skipped, phase proof, briefs)
+
+Status: design definition, 2026-12-15. Not built. It replaces the last readers of `functions/*/workflows/`, so the 814 old files can be deleted (row D2) and nothing goes empty in the meantime (Torian's choice on the delete order).
+
+### 9.1 Shape (pstack architect)
+
+Two shapes were weighed. In shape A, the generator writes the programs' facts as data, and each reader keeps its rules and reads the data. In shape B, each reader is re-derived as a state of the `workflow-run` kind. A is chosen. It is the smallest change, and B can follow it reader by reader.
+
+- `scripts/generate-programs.ts` writes `functions/programs-facts.json` beside `programs-graph.json`, kept in step by `--check`. The engine reads it synchronously by path and never imports `functions/` at runtime (the #618 lesson). Each program has one entry: `key` (`<function>/<process>`, such as `strategy/1.1.1`), `function`, `process`, `title` (the element's APQC name), `triggers`, `requires` and `activities` (id, title, task ids).
+- The work key moves from `<function>/<workflow file>` to `<function>/<process>`. Due, the loop, prerequisites, the run log, phase lists, time boxes and meetings all name a program by that key.
+- `ProgramDef` gains `requires` (`meetings`: program keys a meeting must have walked; `records`: record refs that must be live). These are the prerequisites of EE-217, moved from the workflow file into the program module. `ProgramTrigger`'s schedule gains `every: "once"` (the old intake, due until one run finishes) and `during` (`campaign` or `sprint`).
+- A program may have several triggers. Due works each one out and reports the most pressing: due, then not due, then on request.
+- The loop starts a due program by running `scripts/run-program.ts` in its own process, as it ran `workflow-run.ts` before. The run records itself in the run log when its workflow finishes: done when every activity is met, failed when it ended or waits on records. A run waiting on a person records nothing and stays open (D4 section 3).
+- Skipped work compares a program's activities with the activities a run met. Phase proof reads phase lists of program keys. A function agent's brief lists its programs by key and title.
+- The old run log lines name workflow keys and are hash-chained, so they are not rewritten. `programs-facts.json` holds `renamed`, which maps each old workflow key to its program key, and `readRuns` reads an old line under its new key. The 37 workflows that are not APQC processes go where the case-by-case list puts them (card 3): intakes become the first activity's tasks of the function's first process, reviews become schedule triggers, and events become record-state triggers.
+
+### 9.2 Runtime view: a loop tick starts a due program
+
+```mermaid
+sequenceDiagram
+  participant T as Loop tick
+  participant D as due.ts
+  participant F as programs-facts.json
+  participant Q as prerequisites.ts
+  participant C as run-program process
+  participant E as Durable engine
+  participant L as Run log
+  T->>D: what is due now
+  D->>F: triggers, requires, titles (read by path)
+  D->>L: last done and failed per strategy/1.1.1 (old lines read under their new key)
+  D->>Q: is strategy/1.1.1 blocked
+  Q-->>D: met (a meeting walked strategy/1.1.1, records live)
+  D-->>T: strategy/1.1.1 due (monthly), mode auto
+  T->>C: run strategy 1.1.1 as strategy-agent
+  C->>E: runProgram (the workflow-run node: running)
+  alt waits on a person
+    E-->>C: waiting, end-or-retry/1.1.1.1/1 (node: waiting on a person)
+    C-->>T: exit 5, nothing recorded, the run stays open
+  else finishes
+    E-->>C: done, ended, or waiting on records (node: done or ended)
+    C->>L: record strategy/1.1.1 done or failed, with the activities met
+  end
+```
+
+- **Failure path:** a run whose exit check keeps failing ends at a person's wait (the DurableRun onewait path, D4 section 3). A tick that finds the run open joins it. It never starts a second one, because the run is keyed by process and subject and a process holds its claim.
+- **End state:** due shows the program as done for its period, or as failed with why.
+- **Not built:** a program whose activities are still holes runs and ends waiting on "the activity is written". It still shows in due and still starts, but until each function's tasks are filled (row B6) a run does less than the old workflow's prose steps asked an agent to do.
+
 ## Folded out of this view
 
 - The draft's open points were answered by Torian at 14:11Z: tasks are numbered parent.N1; the old 1.1.1 handoffs become requests through the door ([B8](../B8-inputs-import-fail-request/README.md)); writes to `decisions/*` belong to the deciding element.

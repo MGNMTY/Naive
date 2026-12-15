@@ -97,6 +97,11 @@ expect("a route no capability covers is written as before", openRoute.ok, openRo
 // ---------------------------------------------------------------------------------------------------------------
 // Two locks compose, and the plugin beta's gate works beside this one.
 
+// These cases are about the capability lock, not the order of work: a person opens the prerequisites lock on the five
+// marketing programs that write the offer, which wait on the marketing intake (3.1.1).
+const OPEN = { prerequisites: { set_by: { person: "Torian", at: "2026-12-15T12:00:00Z" }, workflows: Object.fromEntries(["3.2.1", "3.3.3", "3.3.4", "3.3.7", "3.3.9"].map((p) => [`marketing-and-sales/${p}`, { off: ["meeting marketing-and-sales/3.1.1"] }])) } };
+const openConfig = (extra: Record<string, unknown> = {}) => writeFileSync(join(dir, "naive.config.json"), JSON.stringify({ ...OPEN, ...extra }, null, 2) + "\n");
+openConfig();
 unlockRoutes();
 const bare = await put("marketing/message/offer", message);
 expect("with no lock registered the router locks no route", bare.ok, bare);
@@ -111,14 +116,14 @@ expect("every lock is asked in order until one refuses, and that refusal is the 
   !composed.ok && composed.second === true && asked.join() === "first foundation/problem,second foundation/problem", { composed, asked });
 unlockRoutes();
 
-writeFileSync(join(dir, "naive.config.json"), JSON.stringify({ beta: { enabled: true } }, null, 2) + "\n");
+openConfig({ beta: { enabled: true } });
 process.env.NAIVE_BETA_TESTER = "t1";
 lockRoutes(betaRefusal, refusal);
 const betaLocked = await call({ venture: "acme", route: "ideas/map", action: "read", workspace: ws });
 expect("the beta gate still refuses its own locked route beside the capability lock", !betaLocked.ok && betaLocked.beta_locked === "ideas", betaLocked);
 const bothLocked = await put("marketing/message/offer", message);
 expect("a route both locks hold is refused by the first of them, the beta gate", !bothLocked.ok && bothLocked.beta_locked === "marketing" && bothLocked.capability_locked === undefined, bothLocked);
-rmSync(join(dir, "naive.config.json"));
+openConfig();
 const onlyCapability = await put("marketing/message/offer", message);
 expect("with the beta gate off, the capability lock is the one that answers", !onlyCapability.ok && onlyCapability.capability_locked === "site-build" && onlyCapability.beta_locked === undefined, onlyCapability);
 

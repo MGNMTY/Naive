@@ -9,4 +9,7 @@ import { process } from "../../../engine/program/program.ts";
 export const program = process(e9_10_1, {
   activities: {},
   unplaced: [codeStep(CODE_STEPS, "finance/9-10-1-monitor-international-rates", "record-the-rates", "test")],
+  triggers: [{ kind: "request" }],
+  requires: { meetings: ["finance/9.1.1"] },
+  writes: ["decisions/*"],
 });

@@ -1,5 +1,5 @@
 // Build-time catalog for /templates. Every card is read from a file: Naive's own files (packages, frames,
-// playbooks, skills, frameworks) from the installed naive-framework package, and Mentura's kits from this
+// playbooks, skills) from the installed naive-framework package, and Mentura's kits from this
 // repository. Nothing here is a hand-written template list.
 
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
@@ -504,9 +504,9 @@ function build() {
     }));
   }
 
-  // Skills sit in the function modules (EE-118 step 7): each function's skills/ and kits/, and the interfaces' own skills.
+  // Skills sit in the function modules (EE-118 step 7): each function's skills/, and the interfaces' own skills.
   const functionsDir = join(naive, "packages/naive/src/functions");
-  const skillRoots = [...readdirSync(functionsDir).flatMap((f) => ["skills", "kits"].map((k) => `packages/naive/src/functions/${f}/${k}`)), "packages/naive/src/interfaces/skills"];
+  const skillRoots = [...readdirSync(functionsDir).map((f) => `packages/naive/src/functions/${f}/skills`), "packages/naive/src/interfaces/skills"];
   for (const root of skillRoots) {
     for (const path of walk(join(naive, root), (file) => file.endsWith("/SKILL.md") || file.endsWith("SKILL.md"))) {
       const rel = relOf(path);
@@ -514,7 +514,6 @@ function build() {
       const { data, body } = parseFrontmatter(text);
       const name = data.name || rel.split("/").at(-2);
       const layer = rel.startsWith("packages/naive/src/functions/") ? rel.split("/")[4] : "interfaces";
-      const inKit = rel.includes("/kits/");
       const description = descriptionWithoutTriggers(data.description || firstParagraph(body) || name);
       const triggers = triggersOf(data.description || "");
       const fences = shellFences(body, 3);
@@ -540,7 +539,7 @@ function build() {
         category: "Skill",
         title: name,
         description: description || name,
-        framework: inKit || name === "install-mentura" ? "Mentura" : "Naive",
+        framework: name === "install-mentura" ? "Mentura" : "Naive",
         useCases: [{ id: `layer:${layer}`, label: layer, group: "Layer" }],
         source: rel,
         commands,
@@ -655,33 +654,6 @@ for (const name of readdirSync(join(naive, "packages/naive/library", "packages")
   }
 }
 
-for (const path of readdirSync(join(naive, "packages/naive/src/functions")).flatMap((f) => walk(join(naive, "packages/naive/src/functions", f, "frameworks"), (file) => file.endsWith(".md")))) {
-    const rel = relOf(path);
-    const { data, body } = parseFrontmatter(read(rel));
-    const tags = tagsOf(data.tags);
-    if (!tags.includes("playbook") && !tags.includes("handoff")) continue;
-    const category = tags.includes("playbook") ? "Playbook" : "Handoff";
-    const title = (body.match(/^#\s+(.+)$/m) || [])[1];
-    items.push(itemBase({
-      slug: `${category === "Playbook" ? "playbook" : "framework"}-${rel.split("/").at(-1).replace(/\.md$/, "")}`,
-      kind: "playbook",
-      category,
-      title: plain(title || rel),
-      description: firstParagraph(body) || plain(title),
-      framework: null,
-      useCases: tags.filter((tag) => !["playbook", "handoff", "methodology"].includes(tag)).slice(0, 4).map((tag) => ({ id: `tag:${tag}`, label: tag, group: "Tag" })),
-      source: rel,
-      commands: shellFences(body, 3).map((text) => ({ label: "Command recorded in the file", text, source: rel })),
-      badges: data.status ? [String(data.status)] : [],
-      facts: [
-        ...(data.status ? [{ label: "status", value: String(data.status) }] : []),
-        { label: "tags", value: tags.join(", ") },
-      ],
-      body,
-      diagram: headings(body).slice(0, 5).map((heading) => clip(heading, 40)),
-    }));
-  }
-
   const slugs = new Map();
   for (const entry of items) {
     if (!entry.title || !entry.description || !entry.source || !entry.slug) {
@@ -757,7 +729,6 @@ for (const path of readdirSync(join(naive, "packages/naive/src/functions")).flat
       "packages/naive/library/packages/*/playbooks/*",
       "**/SKILL.md",
       "packages/naive/src/functions/capabilities/handoff-v2.md",
-      "packages/naive/src/functions/*/frameworks/*.md",
     ],
   };
 }

@@ -32,6 +32,8 @@ const person = { kind: "person", via: "cli", id: "maya" };
 // Proof of work (EE-227): each intake the phase lists, of a function Tandem lists (finance, marketing and sales), was
 // walked in a meeting a person closed.
 const INTAKES = ["finance", "marketing-and-sales"];
+// Each intake is now the opening tasks of its function's first process, the program due once (B15 section 9).
+const FIRST: Record<string, string> = { finance: "9.1.1", "marketing-and-sales": "3.1.1" };
 const closeIntake = (d: string): void => {
   mkdirSync(join(d, "operations/meetings"), { recursive: true });
   for (const fn of INTAKES) writeFileSync(join(d, `operations/meetings/${fn}-intake.json`), JSON.stringify({ id: `${fn}-intake`, title: `${fn} intake`, goal: "Settle how the function works.", outcome_expected: ["a record"], workflow: `${fn}/intake`, called_by: "maya", attendees: [{ id: "maya", kind: "person" }], status: "closed", agenda: [{ id: "work", title: "Work", status: "done" }], outcome: { reached: "yes", summary: "Settled." } }));
@@ -48,7 +50,7 @@ expect("skipping a phase needs an override", /skips beachhead/.test(attempt(adva
 expect("an agent cannot mark a criterion met", !meet(dir, "retention", { by: { kind: "agent", via: "mcp" } }).ok);
 expect("a person marks a criterion met, with evidence", meet(dir, "retention", { evidence: "evidence/cohort-oct.json", by: person }).ok && lifecycle(dir).exit_criteria[0].met?.by === "maya");
 meet(dir, "time-saved", { by: person });
-expect("with every criterion met, the gate still waits on proof of the phase's work", !lifecycle(dir).ready && INTAKES.every((fn) => lifecycle(dir).blocking.includes(`proof: ${fn}/intake: the intake has no verified run and no meeting closed with its goal reached: hold the meeting or run naive workflow run ${fn}/intake`)) && lifecycle(dir).blocking.every((b) => b.startsWith("proof: ")), lifecycle(dir).blocking);
+expect("with every criterion met, the gate still waits on proof of the phase's work", !lifecycle(dir).ready && Object.entries(FIRST).every(([fn, process]) => lifecycle(dir).blocking.includes(`proof: ${fn}/${process}: it runs once and has no run that checks out and no meeting closed with its goal reached: hold the meeting or run node scripts/run-program.ts <business> ${process}.`)) && lifecycle(dir).blocking.every((b) => b.startsWith("proof: ")), lifecycle(dir).blocking);
 closeIntake(dir);
 expect("with every criterion met and the phase's work proven, the venture is ready", lifecycle(dir).ready, lifecycle(dir).blocking);
 r = attempt(advance(dir, "beachhead", { by: person }));

@@ -36,7 +36,7 @@ import { ventureFile } from "../core/venture-paths.ts";
 import { goals, requirements } from "./canonical.ts";
 import { decisionFile, propose } from "./decisions.ts";
 import { CONFIG, rawConfig } from "./naive-config.ts";
-import { functionAgent } from "./agents/function-spec.ts";
+import { workflowFilesOf } from "./workflow-files.ts";
 import { ownerInputs, resolveOwners, type ElementOwner, type RoleInfo } from "./element-owners.ts";
 import { functionsOf } from "./research-programs.ts";
 import { candidatesFor, channelOf, scoreTools, type Options, type Ranking } from "./visibility-rubric.ts";
@@ -199,8 +199,7 @@ export function ventureOptionProblems(rubric: VisibilityRubric, opts: Options = 
 export const stepsOf = Effect.fn("stepsOf")(function* (dir: string, only?: string) {
   const out: RecStep[] = [];
   for (const f of functionsOf(dir).filter((x) => only === undefined || x === only)) {
-    const spec = functionAgent(f);
-    for (const w of spec.workflows) out.push((yield* readJson(join(spec.module, "workflows", `${w}.json`))) as RecStep);
+    for (const w of yield* workflowFilesOf(f)) out.push(w as RecStep);
   }
   return out;
 });

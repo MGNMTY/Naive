@@ -9,7 +9,7 @@
   "default_tier": "frontier",
   "lint_suites": [],
   "verified_by": "strategy-lead",
-  "skill": "packages/naive/src/functions/strategy/skills/define-the-business-concept-and-long-term-vision/SKILL.md",
+  "skill": "packages/naive/src/roles/business-intelligence-analyst/SKILL.md",
   "pcf": [
     {
       "id": "1.1",

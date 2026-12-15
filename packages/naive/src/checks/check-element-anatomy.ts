@@ -4,8 +4,8 @@
 //   node packages/naive/src/checks/check-element-anatomy.ts [--json]
 //
 // It fails when a file does not match element-anatomy.schema.json, or when the record's element,
-// name, function, skills, practices, external links, controls or provenance disagree with the
-// catalogs, when one of its seven cells does not read built, or when a function's APQC category or
+// name, function, practices, external links, controls or provenance disagree with the
+// catalogs, when one of its six cells does not read built, or when a function's APQC category or
 // one of its process groups has no record. Findings exit 1; a file that cannot be read exits 2.
 
 import { Effect } from "effect";
@@ -20,7 +20,7 @@ export const schemaErrors = (value: unknown): string[] => {
   return v.status === 0 ? [] : (v.stdout + v.stderr).trim().split("\n").filter((l) => l && !/checked against/.test(l));
 };
 
-/** Reads the shipped records, checks each schema, then the catalogs and the seven cells. */
+/** Reads the shipped records, checks each schema, then the catalogs and the six cells. */
 export const checkElementAnatomy = Effect.gen(function* () {
   const loaded = yield* loadAnatomy;
   const errors: string[] = [];
@@ -40,6 +40,6 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   await runMain(Effect.map(checkElementAnatomy, (errors) => {
     if (json) console.log(JSON.stringify({ ok: !errors.length, errors }, null, 2));
     if (errors.length) { if (!json) for (const e of errors) console.error(`FAIL  ${e}`); process.exitCode = 1; return; }
-    if (!json) console.log("element anatomy records: every function's category and process groups have a record, and every record's seven cells read built.");
+    if (!json) console.log("element anatomy records: every function's category and process groups have a record, and every record's six cells read built.");
   }));
 }

@@ -68,4 +68,7 @@ export const program = process(e9_7_5, {
       tasks: {},
     }),
   },
+  triggers: [{ kind: "request" }],
+  requires: { meetings: ["finance/9.1.1"] },
+  writes: ["decisions/*"],
 });

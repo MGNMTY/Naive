@@ -277,8 +277,22 @@ export type ProgramDef = {
   readonly activities: Readonly<Record<string, Activity>>;
   readonly maxTries?: number;
   readonly unplaced?: readonly CodeStep[];
-  /** What starts the program (run lifecycle, seam 3). The acyclic check over record-state triggers is not built. */
+  /**
+   * What starts the program (run lifecycle, seam 3). A program may have several; due works out each one and reports
+   * the most pressing (B15 section 9). The acyclic check over record-state triggers is not built.
+   */
   readonly triggers?: readonly ProgramTrigger[];
+  /**
+   * What must exist before the program may run (EE-217's prerequisites, moved from the workflow file into the
+   * program, B15 section 9): `meetings`, program keys (`<function>/<process>`) a meeting must have walked with its
+   * goal reached, and `records`, record refs that must be live.
+   */
+  readonly requires?: ProgramRequires;
+  /**
+   * Record routes the process writes that no task of it writes yet, carried from the workflow it replaced until its
+   * tasks are written (row B6), so the prerequisites lock still knows who writes a route.
+   */
+  readonly writes?: readonly string[];
   /** The record types the process reads, each required or optional (run lifecycle, seam 4). */
   readonly inputs?: readonly ProgramInput[];
   /** The most model calls one run may make (run lifecycle, seam 7). Unset is no limit yet. */
@@ -288,8 +302,16 @@ export type ProgramDef = {
 /** A typed trigger (B15 section 8): a request through the door, a clock slot, or a record reaching a named state. */
 export type ProgramTrigger =
   | { readonly kind: "request" }
-  | { readonly kind: "schedule"; readonly every: string }
-  | { readonly kind: "record-state"; readonly type: string; readonly state: string };
+  | { readonly kind: "schedule"; readonly every: Every; readonly during?: "campaign" | "sprint" }
+  | { readonly kind: "record-state"; readonly type: string; readonly state: string; readonly during?: "campaign" | "sprint" };
+/**
+ * A schedule's slot. `once` is due until one run finishes (what the old intake workflows were); the others are a
+ * cadence from the last finished run. `during`, on a schedule or a record state, holds the trigger to an open campaign
+ * or sprint that covers the program, and a record state then counts only from the time box's start.
+ */
+export type Every = "once" | "daily" | "weekly" | "monthly" | "quarterly";
+/** The program's prerequisites (EE-217): program keys a meeting walked, and record refs that are live. */
+export type ProgramRequires = { readonly meetings?: readonly string[]; readonly records?: readonly string[] };
 /** One input of a process: a missing required input keeps its activities shut, a missing optional one lowers the grade. */
 export type ProgramInput = { readonly type: string; readonly required: boolean };
 /**

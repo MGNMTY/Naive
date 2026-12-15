@@ -1,6 +1,7 @@
 // Writes one program module per level 3 process from the element tree (B15, EE-340, plan row B4).
 //
-//   node scripts/generate-programs.ts           write the program modules that are missing, every index and functions/programs.ts
+//   node scripts/generate-programs.ts           write the program modules that are missing, every index, functions/programs.ts,
+//                                               programs-graph.json and programs-facts.json
 //   node scripts/generate-programs.ts --check   exit 1 when a module or index is missing or an index differs, writing nothing
 //
 // For each level 3 element of packages/naive/src/functions/<function>/pcf/ it writes
@@ -10,6 +11,10 @@
 // as a rule task numbered <activity>.N<k>, and one that names the process itself to the program's `unplaced` list.
 // A process with no level 4 child gets no activity, which the check counts as a hole. Code steps that name no element
 // (the intakes and reviews) wait on the intake and review mapping and are listed in packages/naive/src/checks/programs.json.
+//
+// programs-facts.json is the programs as due, the loop, prerequisites, skipped, phase proof and the function agents'
+// briefs read them (B15 section 9). Its `renamed` maps each old workflow key to the program it became; it is history,
+// carried from the file as it stands, and a key it maps to that is no program fails the run.
 //
 // A module that exists is never overwritten: once written it is source, and its holes are filled by pull request,
 // Strategy 1.1.1 first. The indexes are rewritten on every run, and a rerun writes the same bytes.
@@ -23,6 +28,9 @@ import { out } from "../packages/naive/src/core/effect/print.ts";
 import { runMain } from "../packages/naive/src/core/effect/run.ts";
 import type { Element } from "../packages/naive/src/functions/metamodel/element.ts";
 import { pcfElements } from "../packages/naive/src/functions/metamodel/pcf-elements.ts";
+import type { Program } from "../packages/naive/src/engine/program/program.ts";
+import { graphWorkflowOf } from "../packages/naive/src/engine/program/graph.ts";
+import { factOf, type ProgramFacts } from "../packages/naive/src/engine/program/facts.ts";
 import type { CodeStep } from "../packages/naive/src/engine/element-code/types.ts";
 import { ALL_CODE_STEPS } from "../packages/naive/src/engine/element-code/index.ts";
 
@@ -113,6 +121,25 @@ export const allSource = (): string => [
   "",
 ].join("\n");
 
+/** The text of functions/programs-graph.json: every program as the element graph reads it. Pure. */
+export const graphSource = (programs: readonly Program[]): string =>
+  `${JSON.stringify({ workflows: programs.map(graphWorkflowOf) }, null, 2)}\n`;
+
+/**
+ * The text of functions/programs-facts.json: every program as due, the loop, prerequisites, skipped, phase proof and
+ * the briefs read it, and the old workflow keys under the program each became. `renamed` is history: the run log,
+ * meetings and time boxes still name old keys, so it is carried from the file as it stands and never derived again,
+ * and every key it maps to must be a program. Pure.
+ */
+export const factsSource = (programs: readonly Program[], renamed: Readonly<Record<string, string>>): string | { readonly error: string } => {
+  const facts = programs.map((p) => factOf(p, folderOf(p.id)));
+  const keys = new Set(facts.map((f) => f.key));
+  const lost = Object.entries(renamed).filter(([, to]) => !keys.has(to));
+  if (lost.length) return { error: `programs-facts.json renames ${lost.map(([from, to]) => `${from} to ${to}`).slice(0, 5).join(", ")}, which ${lost.length === 1 ? "is" : "are"} no program` };
+  const sorted = Object.fromEntries(Object.entries(renamed).toSorted(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)));
+  return `${JSON.stringify({ programs: facts, renamed: sorted } satisfies ProgramFacts, null, 2)}\n`;
+};
+
 const generate = Effect.fnUntraced(function* (check: boolean) {
   const fs = yield* VentureFs;
   const io = <A, E>(e: Effect.Effect<A, E>) => e.pipe(Effect.mapError((x) => new CannotRun({ message: String(x) })));
@@ -140,6 +167,25 @@ const generate = Effect.fnUntraced(function* (check: boolean) {
   if (allWas !== allSource()) {
     if (check) off.push(`programs.ts ${allWas === null ? "is missing" : "differs from the generator's"}`);
     else yield* io(fs.writeText(all, allSource()));
+  }
+  // The engine reads the programs as data, by path, the way it read workflow files, so the units keep their order.
+  const list = new URL(["..", "packages", "naive", "src", "functions", "programs.ts"].join("/"), import.meta.url).href;
+  const loaded = yield* Effect.tryPromise({ try: () => import(list), catch: (cause) => new CannotRun({ message: `cannot load functions/programs.ts: ${String(cause)}`, cause }) });
+  const graphPath = join(ROOT, FN, "programs-graph.json");
+  const graphText = graphSource((loaded as { allPrograms: readonly Program[] }).allPrograms);
+  const graphWas = (yield* io(fs.exists(graphPath))) ? yield* io(fs.readText(graphPath)) : null;
+  if (graphWas !== graphText) {
+    if (check) off.push(`programs-graph.json ${graphWas === null ? "is missing" : "differs from the generator's"}`);
+    else yield* io(fs.writeText(graphPath, graphText));
+  }
+  const factsPath = join(ROOT, FN, "programs-facts.json");
+  const factsWas = (yield* io(fs.exists(factsPath))) ? yield* io(fs.readText(factsPath)) : null;
+  const renamed = factsWas === null ? {} : ((JSON.parse(factsWas) as Partial<ProgramFacts>).renamed ?? {});
+  const factsText = factsSource((loaded as { allPrograms: readonly Program[] }).allPrograms, renamed);
+  if (typeof factsText !== "string") return yield* new CannotRun({ message: factsText.error });
+  if (factsWas !== factsText) {
+    if (check) off.push(`programs-facts.json ${factsWas === null ? "is missing" : "differs from the generator's"}`);
+    else yield* io(fs.writeText(factsPath, factsText));
   }
   if (off.length) {
     for (const o of off.slice(0, 30)) yield* out(`FAIL  ${o}`);

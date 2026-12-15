@@ -45,4 +45,7 @@ export const program = process(e2_1_2, {
       },
     }),
   },
+  triggers: [{ kind: "schedule", every: "weekly" }, { kind: "request" }],
+  requires: { meetings: ["products/2.1.1"], records: ["product"] },
+  writes: ["decisions/*", "operations/handoff/[id]", "product/[id]", "product/bugs/[id]"],
 });

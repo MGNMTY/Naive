@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/D4-durability-cluster-and-workers/README.md",
+  "anchor": "f55bf4326b62fcb0",
+  "owner": "F-master",
+  "text": "| Implemented | partly: a level 3 program run lives on `SingleRunner` over SQLite ([`engine/program/run.ts`](../../../packages/naive/src/engine/program/run.ts), section 3); the Business entity, `DeliverAt`, `ClusterCron` and workers are not built |"
+}

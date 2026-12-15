@@ -11,8 +11,6 @@ An agent holds this role. Act only within the decision classes delegation grants
 
 Function: capabilities. Default tier: frontier. Verified by: founder. Classes it may be granted: defer-or-route, cross-entity, accept-verified-work, implementation-detail, schema-change-within-adr, security-tightening, new-structure, new-adr-within-strategy, new-dependency-free, domain-fact, spend-register-upkeep, set-priorities.
 
-The role's work draws on `packages/naive/src/functions/strategy/skills/chief-of-staff/SKILL.md`.
-
 ## What it decides
 
 - intake and first-principles restatement

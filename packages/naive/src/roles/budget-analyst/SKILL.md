@@ -18,7 +18,6 @@ An agent holds this role. Act only within the decision classes delegation grants
 
 - You read `goal`, `spend-register` and `money-summary`.
 - You make the budget record (`budget`).
-- The work draws on `packages/naive/src/functions/finance/skills/perform-planning-and-management-accounting/SKILL.md`.
 
 ## Who verifies you
 

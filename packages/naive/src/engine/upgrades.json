@@ -1,5 +1,5 @@
 {
-  "framework": "0.5.0",
+  "framework": "0.6.0",
   "note": "Naive's versions, the migrations that move a venture from one to the next, and each package's version and channel (EE-076, the Next.js translation's chapter 18). naive upgrade reads this file from the installed copy, so a venture always upgrades to the framework it runs on. A version's guide is bundled here, in docs/upgrades/, so agents read the guide for the version installed (I-29).",
   "channels": {
     "stable": "Packages Naive models and computes fit for. The default.",
@@ -48,6 +48,15 @@
       "migrations": [
         "code-over-docs"
       ]
+    },
+    {
+      "version": "0.6.0",
+      "date": "2026-12-15",
+      "summary": "Two record types take new names (decided 2026-12-14): stakeholder becomes project-stakeholder-register and engagement becomes service-engagement. Their folders and routes stay; every record that names a type by id is rewritten.",
+      "guide": "docs/upgrades/0.6.0.md",
+      "migrations": [
+        "record-type-renames"
+      ]
     }
   ],
   "migrations": [
@@ -76,6 +85,12 @@
       "module": "packages/naive/src/engine/migrations/code-over-docs.ts",
       "package": null,
       "decision": "EE-225"
+    },
+    {
+      "id": "record-type-renames",
+      "module": "packages/naive/src/engine/migrations/record-type-renames.ts",
+      "package": null,
+      "decision": "Torian, 2026-12-14: rename stakeholder to project-stakeholder-register and engagement to service-engagement"
     },
     {
       "id": "icp-profiles",

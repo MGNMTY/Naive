@@ -9,7 +9,7 @@
   "default_tier": "frontier",
   "lint_suites": [],
   "verified_by": "finance-lead",
-  "skill": "packages/naive/src/functions/finance/skills/manage-fixed-asset-project-accounting/SKILL.md",
+  "skill": "packages/naive/src/roles/financial-analyst/SKILL.md",
   "pcf": [
     {
       "id": "9.4",

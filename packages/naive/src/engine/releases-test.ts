@@ -7,6 +7,7 @@ import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, 
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { lineHash } from "../core/provenance.ts";
+import { readConfig, writeConfig } from "./naive-config.ts";
 
 const repo = new URL("../../../..", import.meta.url).pathname;
 let failed = 0;
@@ -33,6 +34,9 @@ const tree = (d: string, base = d): string[] => existsSync(d) ? readdirSync(d, {
 
 const dir = join(ventures, "kettle");
 expect("init a venture", mentura("init", dir, "--id", "kettle", "--layers", "purpose").status === 0);
+// The test is about releases, not the order of work: a person opens the lock on strategy 1.1.2, the one program that
+// writes the solution and the pricing, which waits on the strategy intake and the pre-registration.
+writeConfig(dir, { ...readConfig(dir), prerequisites: { set_by: { person: "Torian", at: "2026-10-29T00:00:00Z" }, workflows: { "strategy/1.1.2": { off: ["meeting strategy/1.1.1", "foundation/pre-registration"] } } } });
 
 // ---- I-17, C-10: a fresh venture builds; the same records give the same release, whatever "now" is ----
 let b = build(dir, "--now", "2026-10-29T00:00:00Z", "--port", "9");

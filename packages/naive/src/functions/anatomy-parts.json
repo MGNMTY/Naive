@@ -199,7 +199,7 @@
       "group": "work",
       "name": "Skills",
       "definition": "The skills an agent loads to do the element's work.",
-      "framework": "a SKILL.md whose frontmatter process_group names the element; skill facts no SKILL.md holds are on the element-anatomy record",
+      "framework": "the skill a step attached to the element names",
       "business": "the skills the element's worker loads",
       "nodes": [
         "skill"
@@ -285,7 +285,7 @@
       "group": "information",
       "name": "Document kinds",
       "definition": "The document kinds built from the element's records.",
-      "framework": "packages/naive/src/functions/documents.json and each function's elements.json",
+      "framework": "packages/naive/src/functions/documents.json",
       "business": "approved artifacts of those kinds",
       "nodes": [
         "document"

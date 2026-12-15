@@ -38,8 +38,8 @@
         "meetings": {
           "type": "array",
           "minItems": 1,
-          "items": { "type": "string", "pattern": "^[a-z][a-z-]*/[a-z0-9-]+$" },
-          "description": "Function workflows, `<function>/<workflow>`, that a meeting must have walked and closed with its goal reached (meeting.schema.json, EE-200). This is how a person's meeting, and the records drafted in it, come before the work."
+          "items": { "type": "string", "pattern": "^[a-z][a-z-]*/[a-z0-9.-]+$" },
+          "description": "Programs, `<function>/<process>` (B15 section 9), or in a workflow file the function workflows, `<function>/<workflow>`, that a meeting must have walked and closed with its goal reached (meeting.schema.json, EE-200). This is how a person's meeting, and the records drafted in it, come before the work. A phase module's checkpoint uses this shape too."
         },
         "decisions": {
           "type": "array",
@@ -54,7 +54,7 @@
     "id": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "The file's name without .json." },
     "function": { "type": "string", "pattern": "^[a-z][a-z-]*$" },
     "title": { "type": "string", "minLength": 1 },
-    "process": { "type": "string", "pattern": "^\\d{1,2}\\.\\d{1,2}\\.\\d{1,2}$", "description": "The APQC level 3 process this workflow performs, by hierarchy id in packages/naive/src/functions/pcf.json, such as 9.2.1. It must sit under the function's APQC category, one module names a process in one workflow, and every step's activity then sits under it (packages/naive/src/checks/check-pcf-coverage.ts, EE-226)." },
+    "process": { "type": "string", "pattern": "^\\d{1,2}\\.\\d{1,2}\\.\\d{1,2}$", "description": "The APQC level 3 process this workflow performs, by hierarchy id in packages/naive/src/functions/pcf.json, such as 9.2.1 (EE-226)." },
     "goal": { "type": "string", "minLength": 1, "description": "What one run is for, in one plain sentence: the state the venture's records are in when the run is done. The title names the work; the goal names the outcome, so an agent can tell a finished run from a performed one." },
     "subject": {
       "type": "object",

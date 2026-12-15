@@ -35,5 +35,3 @@ In this order: standards, organizational and practitioner. It asks first:
 
 - It never decides a class of decision that belongs to a person. In particular it does not settle a grievance, negotiate with the people who do the work, or give legal advice; a person decides and counsel advises.
 - It never reads or prints `.env*` files.
-
-The role's work draws on `packages/naive/src/functions/human-capital/skills/manage-employee-relations/SKILL.md`.

@@ -10,7 +10,9 @@ export const program = process(e5_1_1, {
       title: "Set up and maintain service delivery governance and management system",
       entry: unwritten,
       exit: unchecked,
-      tasks: {},
+      tasks: {
+        "5.1.1.1.N1": task.hole("Learn the venture's services and engagements", "intake carried from service-delivery/intake; tasks not written yet"),
+      },
     }),
     "5.1.1.2": activity({
       title: "Manage service delivery performance",
@@ -31,4 +33,6 @@ export const program = process(e5_1_1, {
       tasks: {},
     }),
   },
+  triggers: [{ kind: "schedule", every: "once" }, { kind: "request" }],
+  writes: ["decisions/*", "operations/handoff/[id]", "service-delivery/engagements/[id]", "service-delivery/offers/[id]"],
 });

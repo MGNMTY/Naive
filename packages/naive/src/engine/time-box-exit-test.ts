@@ -79,8 +79,8 @@ try {
   const got = runSync(exitFacts(dir, read()));
   expect("the facts hold the route it names and the venture's measure with its value", got.known.has("foundation/problem") && !got.live.has("foundation/problem") && got.measures.get("launch/signups") === 120, { known: [...got.known], live: [...got.live], measures: [...got.measures] });
 
-  // A campaign-daily-review runs only during a campaign, so an open campaign covering marketing-and-sales shows it.
-  const covered = () => runSync(dueFor(dir, now)).filter((e) => e.workflow === "marketing-and-sales/campaign-daily-review")[0];
+  // The campaign daily review, now the daily trigger of marketing-and-sales 3.3.4, runs only during a campaign, so an open campaign covering marketing-and-sales shows it.
+  const covered = () => runSync(dueFor(dir, now)).filter((e) => e.workflow === "marketing-and-sales/3.3.4")[0];
   expect("while the campaign is open it covers the workflow", covered().time_box?.id === "spring" && covered().status !== "not-due", covered());
 
   put("foundation/problem.json", { venture: "v", problem: "Nobody knows what we sell." });

@@ -84,7 +84,8 @@ import { theRouter, type RouterCall } from "../core/effect/router-port.ts";
 import { DEFAULT_BUDGET, loopRuns, reasoningLoop, toolsForStep } from "./agents/loop.ts";
 import { agentBrief } from "./agents/brief.ts";
 import { agentPrompt } from "./agents/run.ts";
-import { readRuns, recordRun, workflowsOf, type DueWorkflow, type WorkflowRun } from "./due.ts";
+import { readRuns, recordRun, type WorkflowRun } from "./due.ts";
+import { workflowsOf, type DueWorkflow } from "./workflow-files.ts";
 import { prerequisitesOf } from "./prerequisites.ts";
 import { judgeStepEffect, type Handoff } from "./step-judge.ts";
 import { subjectKey, subjectLine, subjectRefusal, subjectsOf } from "./workflow-subject.ts";
@@ -181,7 +182,7 @@ export const stepEffect = Effect.fn("stepEffect")(function* (dir: string, flow: 
   // wrote, so it carries on from there instead of writing the step a second time.
   const written = (yield* entriesEffect(dir)).filter((l) => l.agent?.session === session && l.hash);
   const resumeNote = written.length ? `This step was started before and stopped before it finished. Under this session you already wrote: ${written.map((l) => `${l.activity} ${l.route ?? l.entity ?? ""}`.trim()).join("; ")}. Carry on from there; do not write those records again unless they need to change.` : "";
-  const prompt = agentPrompt({ ...b, workflows: (b.workflows ?? []).filter((w) => w.id === flow.id) }, [stepTask(flow, step, session, judged, about), resumeNote].filter(Boolean).join("\n\n"), dir);
+  const prompt = agentPrompt({ ...b, workflows: [{ path: `packages/naive/src/functions/${flow.function}/workflows/${flow.id}.json`, id: flow.id, content: flow }] }, [stepTask(flow, step, session, judged, about), resumeNote].filter(Boolean).join("\n\n"), dir);
   // A step run again after a crash keeps the start it had (began, stored as its own activity), so the lines its first
   // attempt wrote under the same session stay inside its window.
   const started = began ?? now().toISOString();

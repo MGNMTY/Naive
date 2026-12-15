@@ -12,7 +12,9 @@ export const program = process(e11_1_1, {
       title: "Determine risk tolerance for organization",
       entry: unwritten,
       exit: unchecked,
-      tasks: {},
+      tasks: {
+        "11.1.1.1.N1": task.hole("Learn the venture's legal duties and risks", "intake carried from risk-and-compliance/intake; tasks not written yet"),
+      },
     }),
     "11.1.1.2": activity({
       title: "Develop and maintain enterprise risk policies and procedures",
@@ -41,4 +43,6 @@ export const program = process(e11_1_1, {
     }),
   },
   unplaced: [codeStep(CODE_STEPS, "risk-and-compliance/11-1-1-establish-the-enterprise-risk-framework-and", "report-enterprise-risk-check-citations", "test")],
+  triggers: [{ kind: "schedule", every: "once" }, { kind: "request" }],
+  writes: ["decisions/*", "legal/obligations/[id]", "legal/risks/[id]", "operations/handoff/[id]"],
 });

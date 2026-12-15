@@ -106,7 +106,7 @@ import { staleOf } from "../engine/stale.ts";
 import { frontmatter } from "../engine/check-public.ts";
 import { readVentureDelegation } from "../core/delegation.ts";
 import { ventureFile } from "../core/venture-paths.ts";
-import { isFunction, programMethods, templateOf } from "../engine/research-programs.ts";
+import { isFunction, programMethods } from "../engine/research-programs.ts";
 import { statementsIn, viewOf, withView } from "../engine/venture-views.ts";
 import { telosView } from "../../../../frameworks/telos/adapter.ts";
 import { migrated, scale } from "../engine/canonical.ts";
@@ -375,8 +375,6 @@ async function callInAction({ venture, route, action, input, actor = "agent", ac
   route = r.recipe ? `recipes/${params.pattern ?? ""}` : r.collection === "item" ? r.route.replace("[id]", String(params.id)) : r.route;
   if (r.kind === "record" && !r.recipe && r.record === "recipe" && (action === "write" || action === "append")) return { ...recipeRefusal(route, r.collection === "item" ? fileFor(r, params, null) : null), ...deprecated };
   if (!r.actions.includes(action)) return { ok: false, error: `${route} has no action ${action} (it has ${r.actions.join(", ")})` };
-  // A research program's template is its own function's starter (packages/naive/src/functions/<function>/templates/research-program.md).
-  if (action === "template" && r.record === "research-program" && r.collection === "item" && params.id !== undefined && isFunction(params.id)) return { ok: true, result: readFileSync(join(repo, templateOf(params.id)), "utf8"), ...deprecated };
   // A route offers template only when it has one (records/routes/routes.ts).
   if (action === "template" && r.template) return { ok: true, result: readFileSync(join(repo, r.template), "utf8"), ...deprecated };
   // Workspace scope hook (EE-264, packages/naive/src/engine/workspace-rules.ts): the workspace keeps its own decisions in

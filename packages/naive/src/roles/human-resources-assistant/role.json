@@ -9,7 +9,7 @@
   "default_tier": "workhorse",
   "lint_suites": [],
   "verified_by": "strategy-lead",
-  "skill": "packages/naive/src/functions/human-capital/skills/manage-employee-information-and-analytics/SKILL.md",
+  "skill": "packages/naive/src/roles/human-resources-assistant/SKILL.md",
   "pcf": [
     {
       "id": "7.7",

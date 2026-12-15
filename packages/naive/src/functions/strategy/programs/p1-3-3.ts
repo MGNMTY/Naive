@@ -19,4 +19,7 @@ export const program = process(e1_3_3, {
       tasks: {},
     }),
   },
+  triggers: [{ kind: "request" }],
+  requires: { meetings: ["strategy/1.1.1"], records: ["foundation/pre-registration"] },
+  writes: ["decisions/*", "foundation/goals/[id]", "operations/handoff/[id]"],
 });

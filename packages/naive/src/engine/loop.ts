@@ -1,6 +1,7 @@
 #!/usr/bin/env node
-// The loop (EE-183): starts the function workflows that are due (packages/naive/src/engine/due.ts), as far as the
-// venture's loop mode allows. A mode says how far the loop goes on its own:
+// The loop (EE-183): starts the programs that are due (packages/naive/src/engine/due.ts), one per level 3 process
+// and named `<function>/<process>` (B15 section 9), as far as the venture's loop mode allows. A mode says how far the
+// loop goes on its own:
 //
 //   manual  the loop starts nothing. A person starts a due workflow. This is the default.
 //   ask     the loop files one open decision per due occurrence, "start it now?", and starts it once a person
@@ -8,22 +9,24 @@
 //   auto    the loop starts it as its function agent.
 //
 // The mode is set in naive.config.json under `loops`: for the venture (`mode`), per function (`functions`) and per
-// workflow (`workflows`). An open campaign or sprint (operations/time-boxes/<id>.json, EE-186) that covers a workflow
+// program (`workflows`, by program key; a key written before the programs is read under the program it became). An open campaign or sprint (operations/time-boxes/<id>.json, EE-186) that covers a workflow
 // and names a `loop_mode`, with the person who set it, sets the mode while it is open. The most specific one wins:
 // workflow, then time box, then function, then venture, then manual. A workflow the venture's phase does not list as
 // active is left alone unless a mode is set for that workflow by name or by a time box that covers it.
 //
-// No mode goes past the gate. Starting a workflow runs it through the observed runner (naive workflow run,
-// packages/naive/src/engine/workflow-run.ts, EE-256) as its function agent: each step goes to its engine, a judge step
-// through the judge seam, a generate step through NAIVE_AGENT_CMD, a person's step left for a person, and the runner
-// records the run with its proof. Every write the agent makes still meets the gate as that role, a write the gate holds
-// still waits as a draft for a person, and a one-way door is still a person's. There is no mode that skips this.
+// No mode goes past the gate. Starting a program runs it in its own process through scripts/run-program.ts (B15
+// section 9.2), on the durable engine, as its function agent: every write goes through the door under the run's
+// session, and the run records itself in the run log when its workflow finishes, done when every activity is met and
+// failed when a person ended it or it waits on records. A run that waits on a person records nothing, stays open and
+// exits 5, which the loop reads as a run already under way. Every write the agent makes still meets the gate as that
+// role, a write the gate holds still waits as a draft for a person, and a one-way door is still a person's. There is
+// no mode that skips this.
 //
 // A workflow whose last run failed is not started again on the loop's own word, in any mode but manual: the loop
 // asks first. A workflow whose prerequisites are not met (EE-217) is blocked: no mode starts it, and only a person
-// opens the lock. A tick holds a lock file, so two loops do not start the same workflow, and the runner holds one claim
-// per workflow and subject, so a tick never starts a run a person is already running: that start exits 5 and records
-// nothing (started-elsewhere).
+// opens the lock. A tick holds a lock file, so two loops do not start the same program, and the runner holds one claim
+// per process and subject, so a tick never starts a second run of one a person is already running, or one that waits
+// on a person: that start exits 5 and records nothing (started-elsewhere).
 //
 // A start the harness refused (exit 3) ran nothing, so the tick asks again, on an exponential schedule from
 // `loops.retry` in naive.config.json over Naive's priors in packages/naive/src/engine/loop.json: `attempts` asks in
@@ -49,7 +52,7 @@
 // state read from its question and its run log lines, so it holds across ticks. The loop's own reads and writes (the
 // config, the run log, the decisions it reads, the lock) are Effects through VentureFs (EE-125). Three calls still are
 // not: filing a question goes through decisions.ts's sync `propose` and `decisionFile`, which write and read outside
-// VentureFs, and starting a workflow is `startAgent`'s spawnSync, which blocks the fiber while the run lasts.
+// VentureFs, and starting a program is `startAgent`'s spawnSync, which blocks the fiber while the run lasts.
 
 import { Duration, Effect, Option, Schedule } from "effect";
 import { spawnSync } from "node:child_process";
@@ -64,7 +67,7 @@ import { actingAgent, agentFromEnv, recordEffect, withLockFileEffect } from "../
 import { envCommand } from "../core/runtime.ts";
 import { ventureFile } from "../core/venture-paths.ts";
 import { decisionFile, propose } from "./decisions.ts";
-import { dueFor, readRuns, recordRun, workflowsOf } from "./due.ts";
+import { dueFor, programKey, programsOf, readRuns, recordRun, underPrograms } from "./due.ts";
 import type { CoveringBox, DueEntry } from "./due.ts";
 import { EMPTY, beginStart, dueIn, endStart, noteTick, readJournal, recoverStarts } from "./loop-journal.ts";
 import type { Recovered } from "./loop-journal.ts";
@@ -112,7 +115,10 @@ export interface LoopResult extends LoopStep { readonly did: "started-done" | "s
 export type Starter = ((dir: string, step: LoopStep) => number) & { records?: boolean };
 
 export const LOCK = ".naive/loop.lock";
-/** The runner's exit code when another process is running the workflow for that subject (workflow-run.ts). */
+/**
+ * The runner's exit code when the run is already under way: another process holds its claim, or it waits on a person
+ * (scripts/run-program.ts). Nothing is recorded for it.
+ */
 export const ELSEWHERE = 5;
 export const ASKER = "loop";
 /** Naive's priors for the loop: unvalidated, and overridden under `loops.retry` in naive.config.json. */
@@ -140,7 +146,7 @@ export function modeFor(cfg: LoopConfig | undefined, workflow: string, box: Cove
  */
 export function askId(e: Pick<DueEntry, "workflow" | "last_done" | "last_failed">): string {
   const at = e.last_failed ?? e.last_done;
-  return `run-${e.workflow.replace("/", "-")}-${at ? new Date(at).toISOString().replace(/[^0-9t]/gi, "").toLowerCase() : "first"}`;
+  return `run-${e.workflow.replace(/[/.]/g, "-")}-${at ? new Date(at).toISOString().replace(/[^0-9t]/gi, "").toLowerCase() : "first"}`;
 }
 
 /**
@@ -193,9 +199,11 @@ export function occurrenceRuns(runs: readonly LoopRun[], e: Pick<DueEntry, "work
   return runs.filter((r) => r.workflow === e.workflow && (r.by === `decision ${id}` || base === null || Date.parse(r.at) > Date.parse(base)));
 }
 
-/** `loops` from the venture's naive.config.json. */
+/** `loops` from the venture's naive.config.json, with a workflow key written before the programs read as its program. */
 export const loopConfig = Effect.fnUntraced(function* (dir: string): Effect.fn.Return<LoopConfig | undefined, IoError | ParseError, "naive/NaiveConfig"> {
-  return ((yield* configOf(dir)) as { loops?: LoopConfig }).loops;
+  const loops = ((yield* configOf(dir)) as { loops?: LoopConfig }).loops;
+  if (!loops?.workflows) return loops;
+  return { ...loops, workflows: Object.fromEntries(Object.entries(loops.workflows).map(([k, m]) => [programKey(k), m])) };
 });
 
 /** Naive's shipped priors for the loop, from `packages/naive/src/engine/loop.json`. */
@@ -260,23 +268,21 @@ const askedFor = Effect.fnUntraced(function* (dir: string, entries: readonly Due
 /** What a tick would do at `now`. Writes nothing. */
 export const planFor = Effect.fnUntraced(function* (dir: string, now: string, canStart: boolean = envCommand("NAIVE_AGENT_CMD") !== undefined): Effect.fn.Return<LoopStep[], NaiveError, "naive/VentureFs" | "naive/NaiveConfig"> {
   const entries = yield* dueFor(dir, now);
-  return plan(entries, yield* loopConfig(dir), yield* askedFor(dir, entries), canStart, yield* readRuns(dir), now);
+  return plan(entries, yield* loopConfig(dir), yield* askedFor(dir, entries), canStart, underPrograms(yield* readRuns(dir)), now);
 });
 
 /**
- * Starts the workflow as its function agent through the observed runner (EE-256), in its own process, which records the
- * run with its proof. Exit 0 when the run verifies, 1 when it failed or does not verify, 3 when it did not start, and
- * 5 when another process is already running this workflow (a person's naive workflow run, say): the runner holds one
- * claim per workflow and subject and refuses the second at once, so the loop records no run for it and reports it as
- * started-elsewhere, and the run that holds the claim records its own.
- * It passes no --wait, so a person's step is skipped for a person and this starter never reports a waiting run; a
- * starter of a caller's own that passes it is reported as started-waiting, and no run is recorded for it.
+ * Starts the program as its function agent through scripts/run-program.ts (B15 section 9.2), in its own process, which
+ * records the run itself when its workflow finishes. Exit 0 when the run is done, 1 when it ended or waits on records
+ * (recorded failed), 3 when it did not start, and 5 when it is already under way: it waits on a person, or another
+ * process holds its claim. Nothing is recorded for that one: the run stays open and records itself when it finishes.
  * Still sync: spawnSync blocks the fiber for as long as the run lasts. Naive has no Effect path for starting a
  * process, and the Starter type is a plain callable the tests hand in.
  */
 export const startAgent: Starter = Object.assign((dir: string, step: LoopStep) => {
-  const p = spawnSync(process.execPath, [fileURLToPath(new URL("./workflow-run.ts", import.meta.url)), dir, step.workflow, "--as", step.role], { stdio: ["ignore", "inherit", "inherit"] });
-  return p.error ? 3 : p.status ?? 3;
+  const process_ = step.workflow.split("/")[1] ?? "";
+  const p = spawnSync(process.execPath, [fileURLToPath(new URL("../../../../scripts/run-program.ts", import.meta.url)), dir, process_], { stdio: ["ignore", "inherit", "inherit"] });
+  return p.error ? DID_NOT_START : p.status ?? DID_NOT_START;
 }, { records: true });
 
 /**
@@ -306,7 +312,7 @@ export const tick = Effect.fnUntraced(function* (dir: string, now: string, opts:
     const schedule = retrySchedule(yield* retryFor(dir));
     const entries = yield* dueFor(dir, now);
     const asked = yield* askedFor(dir, entries);
-    const runs = yield* readRuns(dir);
+    const runs = underPrograms(yield* readRuns(dir));
     const steps = plan(entries, yield* loopConfig(dir), asked, opts.canStart ?? (opts.start !== undefined || envCommand("NAIVE_AGENT_CMD") !== undefined), runs, now);
     const byWorkflow = new Map(entries.map((e) => [e.workflow, e]));
     const out: LoopResult[] = [];
@@ -347,11 +353,11 @@ export const tick = Effect.fnUntraced(function* (dir: string, now: string, opts:
           );
         });
         const code = yield* attempt.pipe(Effect.retry(schedule), Effect.orElseSucceed(() => DID_NOT_START));
-        // The run is recorded when it ends, so the agent's own writes do not make its event workflow due again. The
-        // observed runner records its own run; a start that did not run is recorded here as failed. A run that waits
-        // on a person (exit 4) recorded nothing and is still open, so nothing is recorded for it and its occurrence
-        // stays started. A start another process was already running (exit 5) ran nothing here: the run that holds the
-        // workflow's claim records its own, so nothing is recorded for it either.
+        // The run is recorded when it ends, so the agent's own writes do not make a record-state trigger due again. The
+        // program runner records its own run; a start that did not run is recorded here as failed. A run already under
+        // way (exit 5: it waits on a person, or another process holds its claim) recorded nothing and is still open, so
+        // nothing is recorded for it and its occurrence stays started. A caller's own starter may answer 4 for a run
+        // that waits, which is read the same way.
         const elsewhere = code === ELSEWHERE;
         if ((!start.records && code !== 4 && !elsewhere) || code === DID_NOT_START) yield* recordRun(dir, { workflow: s.workflow, at: clock(), outcome: code === 0 ? "done" : "failed", by: s.role });
         yield* endStart(dir, occurrence);
@@ -406,8 +412,8 @@ export const setMode = Effect.fnUntraced(function* (dir: string, mode: string, o
     if (!functions.includes(o.function)) return yield* new Refused({ rule: "known-function", message: `${o.function} is not a function this venture lists`, hint: `one of: ${functions.join(", ") || "none"}` });
   }
   if (o.workflow) {
-    const known = (yield* workflowsOf(dir)).map((w) => `${w.function}/${w.id}`);
-    if (!known.includes(o.workflow)) return yield* new Refused({ rule: "known-workflow", message: `${o.workflow} is not a workflow of a function this venture lists`, hint: `one of: ${known.join(", ") || "none"}` });
+    const known = (yield* programsOf(dir)).map((p) => p.key);
+    if (!known.includes(o.workflow)) return yield* new Refused({ rule: "known-workflow", message: `${o.workflow} is not a program of a function this venture lists`, hint: `one of: ${known.join(", ") || "none"}` });
   }
   const cfg = (yield* configOf(dir)) as NaiveConfigRecord & { loops?: LoopConfig };
   const loops: LoopConfig = { ...(cfg.loops ?? {}) };
@@ -430,7 +436,7 @@ export function loopProblems(loops: LoopConfig | undefined, functions: readonly 
   const all: [string, unknown][] = [["mode", loops.mode], ...Object.entries(loops.functions ?? {}).map(([k, v]): [string, unknown] => [`functions.${k}`, v]), ...Object.entries(loops.workflows ?? {}).map(([k, v]): [string, unknown] => [`workflows.${k}`, v])];
   for (const [k, v] of all) if (v !== undefined && !isMode(v)) out.push(`loops: ${k} is ${JSON.stringify(v)}, not one of ${MODES.join(", ")}`);
   for (const f of Object.keys(loops.functions ?? {})) if (!functions.includes(f)) out.push(`loops: functions names ${f}, which is not a function this venture lists`);
-  for (const w of Object.keys(loops.workflows ?? {})) if (!workflows.includes(w)) out.push(`loops: workflows names ${w}, which is not a workflow of a function this venture lists`);
+  for (const w of Object.keys(loops.workflows ?? {})) if (!workflows.includes(w)) out.push(`loops: workflows names ${w}, which is not a program of a function this venture lists`);
   if (all.some(([, v]) => v === "ask" || v === "auto") && !loops.set_by?.person?.trim()) out.push("loops: a mode of ask or auto counts only with set_by naming the person who set it");
   out.push(...retryProblems(loops.retry));
   return out;
@@ -444,7 +450,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const json = args.includes("--json");
   const at = flag("--at") ?? clockNow().toISOString();
   const max = flag("--max") === undefined ? undefined : Number(flag("--max"));
-  const usage = "usage: node packages/naive/src/engine/loop.ts <venture dir> [plan] [--at <iso>] [--json]\n       node packages/naive/src/engine/loop.ts <venture dir> tick [--max <n>] [--at <iso>] [--json]\n       node packages/naive/src/engine/loop.ts <venture dir> watch [--every <duration>] [--max <n>]\n       node packages/naive/src/engine/loop.ts <venture dir> mode [<manual|ask|auto> [--function <id> | --workflow <function>/<workflow>] --by <person>]";
+  const usage = "usage: node packages/naive/src/engine/loop.ts <venture dir> [plan] [--at <iso>] [--json]\n       node packages/naive/src/engine/loop.ts <venture dir> tick [--max <n>] [--at <iso>] [--json]\n       node packages/naive/src/engine/loop.ts <venture dir> watch [--every <duration>] [--max <n>]\n       node packages/naive/src/engine/loop.ts <venture dir> mode [<manual|ask|auto> [--function <id> | --workflow <function>/<process>] --by <person>]";
   const line = (s: LoopStep, did?: string): string => `${(did && did !== "nothing" ? did : s.action).padEnd(15)} ${s.workflow.padEnd(44)} ${s.why}`;
   const program: Effect.Effect<void, NaiveError, "naive/VentureFs" | "naive/NaiveConfig"> = Effect.gen(function* () {
     if (!dir || Number.isNaN(Date.parse(at)) || (max !== undefined && !(Number.isInteger(max) && max >= 0))) return yield* new CannotRun({ message: usage });
@@ -471,7 +477,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
       if (arg === undefined) {
         const cfg = yield* loopConfig(dir);
         if (json) { console.log(JSON.stringify(cfg ?? {}, null, 2)); return; }
-        for (const w of yield* workflowsOf(dir)) { const m = modeFor(cfg, `${w.function}/${w.id}`); console.log(`${m.mode.padEnd(7)} ${`${w.function}/${w.id}`.padEnd(44)} ${m.from === "default" ? "no mode is set" : `set for the ${m.from}`}`); }
+        for (const p of yield* programsOf(dir)) { const m = modeFor(cfg, p.key); console.log(`${m.mode.padEnd(7)} ${p.key.padEnd(28)} ${m.from === "default" ? "no mode is set" : `set for the ${m.from}`}`); }
         return;
       }
       const loops = yield* setMode(dir, arg, { function: flag("--function"), workflow: flag("--workflow"), by: flag("--by") });

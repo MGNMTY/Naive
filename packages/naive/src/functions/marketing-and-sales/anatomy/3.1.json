@@ -19,12 +19,6 @@
       "name": "Market Research Analysts and Marketing Specialists"
     }
   ],
-  "skills": [
-    {
-      "id": "understand-markets-customers-and-capabilities",
-      "fact": "The SKILL.md names process_group 3.1, which is the membership. This record holds that the skill covers the whole group and not one process."
-    }
-  ],
   "controls": [
     {
       "id": "router",

@@ -2,8 +2,19 @@
 // Once written this file is source: fill its holes by pull request, as Strategy 1.1.1 does.
 
 import { e9_1_1 } from "../pcf/p9-1-1.ts";
-import { process } from "../../../engine/program/program.ts";
+import { activity, process, task, unchecked, unwritten } from "../../../engine/program/program.ts";
 
 export const program = process(e9_1_1, {
-  activities: {},
+  activities: {
+    "9.1.1.N1": activity({
+      title: "Learn the venture's money",
+      entry: unwritten,
+      exit: unchecked,
+      tasks: {
+        "9.1.1.N1.N1": task.hole("Learn the venture's money", "intake carried from finance/intake; tasks not written yet"),
+      },
+    }),
+  },
+  triggers: [{ kind: "schedule", every: "once" }, { kind: "request" }],
+  writes: ["decisions/*", "finance/budget/[id]", "finance/spend/[id]", "governance/ownership", "money/[id]", "purpose/money/summary"],
 });

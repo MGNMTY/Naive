@@ -39,4 +39,7 @@ export const program = process(e2_3_3, {
       tasks: {},
     }),
   },
+  triggers: [{ kind: "request" }],
+  requires: { meetings: ["products/2.1.1"] },
+  writes: ["decisions/*", "operations/handoff/[id]"],
 });

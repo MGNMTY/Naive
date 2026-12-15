@@ -9,7 +9,7 @@
   "default_tier": "workhorse",
   "lint_suites": [],
   "verified_by": "growth-lead",
-  "skill": "packages/naive/src/functions/customer-service/skills/plan-and-manage-customer-service-contacts/SKILL.md",
+  "skill": "packages/naive/src/roles/customer-service-representative/SKILL.md",
   "pcf": [
     {
       "id": "6.2",

@@ -49,4 +49,7 @@ export const program = process(e4_4_1, {
       tasks: {},
     }),
   },
+  triggers: [{ kind: "request" }],
+  requires: { meetings: ["supply-chain/4.1.1"] },
+  writes: ["decisions/*", "supply-chain/suppliers/[id]"],
 });

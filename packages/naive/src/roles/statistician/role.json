@@ -9,7 +9,7 @@
   "default_tier": "frontier",
   "lint_suites": [],
   "verified_by": "strategy-lead",
-  "skill": "packages/naive/src/functions/capabilities/skills/measure-and-benchmark/SKILL.md",
+  "skill": "packages/naive/src/roles/statistician/SKILL.md",
   "pcf": [
     {
       "id": "13.7",

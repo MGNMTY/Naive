@@ -6,11 +6,6 @@
   "outcome": "Every supplier is on the approved supplier list with a status a person set, every purchase order has a current status and date, and each product's unit cost is a landed cost with its unknown parts named.",
   "practices": [
     {
-      "name": "Supplier and purchasing",
-      "ref": "packages/naive/src/functions/supply-chain/skills/supplier-and-purchasing/SKILL.md",
-      "note": "ISO 9001:2015 clause 8.4 for suppliers, Kraljic classes for supply risk and Incoterms 2020 on every cross-border order."
-    },
-    {
       "name": "Monthly supply review",
       "ref": "packages/naive/src/functions/supply-chain/workflows/monthly-supply-review.json",
       "note": "Once a month the orders are brought up to date, suppliers due for re-evaluation get a prepared decision and single sources get a proposed response."
@@ -22,24 +17,6 @@
       "framework": "onet",
       "code": "11-3071.04",
       "name": "Supply Chain Managers"
-    }
-  ],
-  "skills": [
-    {
-      "id": "plan-for-and-align-supply-chain-resources",
-      "fact": "Category 4.0 has no SKILL.md of its own. This skill is how process group 4.1 is done inside it, and no SKILL.md names the category."
-    },
-    {
-      "id": "procure-materials-and-services",
-      "fact": "Category 4.0 has no SKILL.md of its own. This skill is how process group 4.2 is done inside it, and no SKILL.md names the category."
-    },
-    {
-      "id": "produce-assemble-test-product",
-      "fact": "Category 4.0 has no SKILL.md of its own. This skill is how process group 4.3 is done inside it, and no SKILL.md names the category."
-    },
-    {
-      "id": "manage-logistics-and-warehousing",
-      "fact": "Category 4.0 has no SKILL.md of its own. This skill is how process group 4.4 is done inside it, and no SKILL.md names the category."
     }
   ],
   "controls": [

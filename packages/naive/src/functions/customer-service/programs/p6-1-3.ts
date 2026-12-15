@@ -9,4 +9,7 @@ import { process } from "../../../engine/program/program.ts";
 export const program = process(e6_1_3, {
   activities: {},
   unplaced: [codeStep(CODE_STEPS, "customer-service/6-1-3-define-and-manage-customer-service-channel", "cost-each-channel", "body")],
+  triggers: [{ kind: "request" }],
+  requires: { meetings: ["customer-service/6.1.1"] },
+  writes: ["decisions/*", "support/policy"],
 });

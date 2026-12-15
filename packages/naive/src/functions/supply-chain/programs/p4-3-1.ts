@@ -54,4 +54,7 @@ export const program = process(e4_3_1, {
     }),
   },
   unplaced: [codeStep(CODE_STEPS, "supply-chain/4-3-1-schedule-production", "request-unplanned-maintenance-check-citations", "test")],
+  triggers: [{ kind: "request" }],
+  requires: { meetings: ["supply-chain/4.1.1"] },
+  writes: ["decisions/*"],
 });

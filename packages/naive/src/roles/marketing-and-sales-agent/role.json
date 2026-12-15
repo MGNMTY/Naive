@@ -8,7 +8,7 @@
   "default_tier": "workhorse",
   "lint_suites": [],
   "verified_by": "growth-lead",
-  "skill": "packages/naive/src/functions/marketing-and-sales/agent.md",
+  "skill": "packages/naive/src/roles/marketing-and-sales-agent/SKILL.md",
   "pcf": [
     {
       "id": "3.0",

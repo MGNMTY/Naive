@@ -43,11 +43,14 @@ try {
   const made = spawnSync(process.execPath, [join(repo, "packages/naive/src/engine/init-venture.ts"), join(ws, "ventures/lab"), "lab", "--type", "software-startup"], { encoding: "utf8", env });
   if (made.status !== 0) throw new Error(made.stderr || made.stdout);
   const dir = join(ws, "ventures/lab");
-  // The customer routes are written by workflows that wait on the strategy foundation (EE-217), so the venture gets
-  // its ICP and nothing here is blocked on its prerequisites; packages/naive/src/engine/prerequisites-test.ts tests
+  // The customer routes are written by programs that wait on the strategy foundation and on a meeting that walked
+  // marketing-and-sales 3.1.1, the old sales intake (EE-217, B15 section 9), so the venture gets its ICP and that
+  // meeting and nothing here is blocked on its prerequisites; packages/naive/src/engine/prerequisites-test.ts tests
   // that lock itself. Reach is what this file tests.
   mkdirSync(join(dir, "foundation/icp"), { recursive: true });
   writeFileSync(join(dir, "foundation/icp/primary.json"), JSON.stringify({ venture: "lab", id: "primary", name: "Solo founder" }, null, 2) + "\n");
+  mkdirSync(join(dir, "operations/meetings"), { recursive: true });
+  writeFileSync(join(dir, "operations/meetings/sales-intake.json"), JSON.stringify({ id: "sales-intake", title: "Sales intake", goal: "Settle how the function sells.", outcome_expected: ["a record"], workflow: "marketing-and-sales/3.1.1", called_by: "founder", attendees: [{ id: "founder", kind: "person" }], status: "closed", agenda: [{ id: "work", title: "Work", status: "done" }], outcome: { reached: "yes", summary: "Settled." } }, null, 2) + "\n");
   const customer = { id: "acme", name: "Acme" };
   const file = join(dir, "customers/acme.json");
 

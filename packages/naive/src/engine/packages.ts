@@ -11,9 +11,7 @@
 // on its own once everything it reads first is confirmed, and waits otherwise (records.after): that is
 // what Route shows. Agents never come in a package: an agent working a package is an enhancement.
 //
-// A record carries its route (where the founder's ideas for it stand and the one step that moves it,
-// purpose/ideas/routes, EE-061) when the idea map's routing is passed in. The command line, which
-// passes it, is packages/naive/src/router/orchestration/venture-package.ts (route system/package).
+// The command line is packages/naive/src/router/orchestration/venture-package.ts (route system/package).
 //
 // write() renders a readable view of the venture package into <venture>/package/: venture-package.json
 // (the manifest, with its versions), README.md (the index) and one Markdown document per open package.
@@ -42,17 +40,12 @@ type Status = "confirmed" | "agent" | "draft" | "missing";
 type Answered = Question & { value: unknown; by: "records" | "jev" | "open"; p?: number };
 /** Answers from Jev, by question key (q:<id>). */
 type Answers = Record<string, { noul?: number } | undefined>;
-/** The idea map's routing for a venture (packages/naive/src/functions/strategy/frameworks/idea-map/route.ts), the parts read here. */
-type Routing = {
-  destinations?: { id: string; title?: string; stage?: string; ideas: unknown[]; next?: { by?: string; do?: string; command?: string } | null }[];
-  loose?: unknown[];
-};
 /** How a package fits the venture now. */
 type Fit = { fit: number; next_phase: number | null; in: "now" | "next" | "held"; why: string; early?: boolean };
 /** One record in a package. */
 type Row = {
   record: string; title: string; role: "required" | "optional" | "reads"; home: string | undefined; status: Status; files: string[]; moves: "done" | "waits" | "now";
-  waits_on?: string[]; waits_on_titles?: string[]; route?: { stage?: string; ideas: number; next: { by?: string; do?: string; command?: string } | null };
+  waits_on?: string[]; waits_on_titles?: string[];
 };
 
 const repo = new URL("../../../..", import.meta.url).pathname;
@@ -129,22 +122,15 @@ const STATUS: Record<Status, number> = { confirmed: 1, agent: 0.5, draft: 0.5, m
 /** Which core package each record lives in. */
 export const HOME: Record<string, string | undefined> = Object.fromEntries(Object.entries(PACKAGES.core).flatMap(([id, p]) => [...p.required, ...p.optional].map((r) => [r, id])));
 
-/**
- * The venture package. `routes` is the idea map's routing for the venture (route() in
- * packages/naive/src/functions/strategy/frameworks/idea-map/route.ts), passed in by packages/naive/src/router/orchestration/venture-package.ts:
- * with it, each record gets the idea map's title and where the founder's ideas for it stand. This
- * module does not import the idea map, because the idea map reads schema/ itself (router inversion,
- * step 4c).
- */
-export function packages(dir: string, { flags = {}, answers = null, routes = null }: { flags?: Record<string, boolean>; answers?: Answers | null; routes?: Routing | null } = {}) {
+/** The venture package. */
+export function packages(dir: string, { flags = {}, answers = null }: { flags?: Record<string, boolean>; answers?: Answers | null } = {}) {
   const v = load(ventureFile(dir, "venture.json"));
   const { phase, facts, questions } = situation(dir, { flags, answers });
   const next = PHASES[PHASES.indexOf(phase) + 1];
   // Upgrades hook (U-5): a package adopted early opens now, even an experimental one Naive does not model.
   const early = adopted(dir);
   const adopt = (id: string, f: Fit): Fit => (early.has(id) && f.in !== "now" ? { ...f, in: "now", early: true, why: `${f.why}; adopted early in naive.config.json` } : f);
-  const dest = new Map((routes?.destinations ?? []).map((d) => [d.id, d]));
-  const titleOf = (type: string) => dest.get(type)?.title ?? TITLES[type] ?? type.replace(/-/g, " ").replace(/^./, (c) => c.toUpperCase());
+  const titleOf = (type: string) => TITLES[type] ?? type.replace(/-/g, " ").replace(/^./, (c) => c.toUpperCase());
   const states = new Map<string, ReturnType<typeof stateOf>>();
   const st = (type: string) => { const known = states.get(type); if (known) return known; const s = stateOf(dir, type); states.set(type, s); return s; };
   const fitOf = (p: Prior & { why: string; base: Record<string, number | undefined> }): Fit => {
@@ -154,11 +140,10 @@ export function packages(dir: string, { flags = {}, answers = null, routes = nul
   };
   // A record moves on its own once everything it reads first is confirmed; otherwise it waits on those.
   const row = (type: string, role: Row["role"]): Row => {
-    const s = st(type), d = dest.get(type);
+    const s = st(type);
     const waits = (PACKAGES.records[type]?.after ?? []).filter((a) => st(a).status !== "confirmed");
     return { record: type, title: titleOf(type), role, home: HOME[type], status: s.status, files: s.files,
-      moves: s.status === "confirmed" ? "done" : waits.length ? "waits" : "now", ...(waits.length && s.status !== "confirmed" ? { waits_on: waits, waits_on_titles: waits.map(titleOf) } : {}),
-      ...(d ? { route: { stage: d.stage, ideas: d.ideas.length, next: d.next ? { by: d.next.by, do: d.next.do, command: d.next.command } : null } } : {}) };
+      moves: s.status === "confirmed" ? "done" : waits.length ? "waits" : "now", ...(waits.length && s.status !== "confirmed" ? { waits_on: waits, waits_on_titles: waits.map(titleOf) } : {}) };
   };
   const core = Object.entries(PACKAGES.core).filter(([id, p]) => !p.not_modeled || early.has(id)).map(([id, p]) => {
     const records = [...p.required.map((t) => row(t, "required")), ...p.optional.map((t) => row(t, "optional")), ...p.refs.map((t) => row(t, "reads"))];
@@ -184,8 +169,7 @@ export function packages(dir: string, { flags = {}, answers = null, routes = nul
     progress: open.length ? r2(open.reduce((s, p) => s + p.progress, 0) / open.length) : 0,
     complete: [...core, ...handoff].filter((p) => p.in === "now" && p.state === "complete").map((p) => p.id),
     core, handoff, assumes: PACKAGES.assumes, not_modeled: [...Object.entries(PACKAGES.core), ...Object.entries(PACKAGES.handoff)].filter(([id, p]: [string, CorePackage | HandoffPackage]) => p.not_modeled && !early.has(id)).map(([id, p]: [string, CorePackage | HandoffPackage]) => ({ id, title: p.title, why: p.not_modeled })),
-    enhancements: PACKAGES.enhancements,
-    routing: routes ? { included: true, note: "Hackathon demo: each record shows where the founder's ideas for it stand and the one step that moves it (EE-061).", loose: routes.loose?.length ?? 0 } : { included: false } };
+    enhancements: PACKAGES.enhancements };
   // write() adds the versions to the same object, so the type says they may be there.
   const result: typeof built & { versions?: Version[] } = built;
   return result;
@@ -243,7 +227,7 @@ export function write(dir: string, r: VenturePackage) {
       `State: ${STATE[p.state]} (${Math.round(p.progress * 100)}%). Unlocks: ${p.unlocks.join(", ")}.`, ""];
     for (const x of p.records) {
       doc.push(`## ${x.title}${x.role === "optional" ? " (optional)" : x.role === "reads" ? ` (read from ${PACKAGES.core[String(x.home)]?.title ?? x.home})` : ""}`, "",
-        `*${MARK[x.status]}*${x.waits_on ? `. Waits on: ${x.waits_on.map(titleOf0).join(", ")}` : ""}${x.route?.next && x.status !== "confirmed" ? `. Next: ${x.route.next.do}` : ""}`, "");
+        `*${MARK[x.status]}*${x.waits_on ? `. Waits on: ${x.waits_on.map(titleOf0).join(", ")}` : ""}`, "");
       if (x.role === "reads") continue;
       for (const f of x.files) { if (x.files.length > 1) doc.push(`### ${f}`, ""); doc.push(body(dir, f) || "(empty)", ""); }
     }

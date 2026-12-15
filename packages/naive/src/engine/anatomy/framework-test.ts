@@ -11,6 +11,7 @@ import { grade, type Cell } from "./cells.ts";
 import { formatFramework, frameworkCells } from "./framework.ts";
 import type { AnatomyParts, AnatomyProfiles } from "../../records/types/records.d.ts";
 
+
 const repo = new URL("../../../../../", import.meta.url).pathname;
 const parts = JSON.parse(readFileSync(join(repo, "packages/naive/src/functions/anatomy-parts.json"), "utf8")) as AnatomyParts;
 const profiles = JSON.parse(readFileSync(join(repo, "packages/naive/src/functions/anatomy-profiles.json"), "utf8")) as AnatomyProfiles;

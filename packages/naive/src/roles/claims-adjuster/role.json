@@ -9,7 +9,7 @@
   "default_tier": "workhorse",
   "lint_suites": [],
   "verified_by": "growth-lead",
-  "skill": "packages/naive/src/functions/customer-service/skills/service-products-after-sales/SKILL.md",
+  "skill": "packages/naive/src/roles/claims-adjuster/SKILL.md",
   "pcf": [
     {
       "id": "6.3",

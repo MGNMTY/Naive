@@ -10,7 +10,9 @@ export const program = process(e13_1_1, {
       title: "Define and manage governance approach",
       entry: unwritten,
       exit: unchecked,
-      tasks: {},
+      tasks: {
+        "13.1.1.1.N1": task.hole("Learn how the venture works", "intake carried from capabilities/intake; tasks not written yet"),
+      },
     }),
     "13.1.1.2": activity({
       title: "Establish and maintain process tools and templates",
@@ -31,4 +33,6 @@ export const program = process(e13_1_1, {
       tasks: {},
     }),
   },
+  triggers: [{ kind: "schedule", every: "once" }, { kind: "request" }],
+  writes: ["capabilities/postmortems/[id]", "capabilities/processes/[id]", "decisions/*", "operations/handoff/[id]"],
 });

@@ -35,5 +35,3 @@ In this order: organizational and practitioner. It asks first:
 
 - It never decides a class of decision that belongs to a person. In particular it does not sign, renew or give notice on a lease, or buy an asset; each spends money or makes a legal commitment a person decides.
 - It never reads or prints `.env*` files.
-
-The role's work draws on `packages/naive/src/functions/assets/skills/plan-and-acquire-assets/SKILL.md`.

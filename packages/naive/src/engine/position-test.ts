@@ -173,7 +173,7 @@ expect("D1's exit is the checkpoint in the way, with every record it still needs
   d1.next.length === 1 && d1.next[0].subphase === "d1-frame" && d1.next[0].needs.map((n) => n.ref).join() === "ideas/graph,people/founders,foundation/goals,foundation/pre-registration", d1.next[0]);
 expect("each unmet record names the workflows that would produce it, and says so when none does",
   d1.next[0].needs.find((n) => n.ref === "ideas/graph")?.produced_by.length === 0
-  && (d1.next[0].needs.find((n) => n.ref === "foundation/pre-registration")?.produced_by ?? []).includes("strategy/intake"), d1.next[0].needs);
+  && (d1.next[0].needs.find((n) => n.ref === "foundation/pre-registration")?.produced_by ?? []).includes("strategy/1.1.1"), d1.next[0].needs);
 expect("nothing is unlocked and the venture is not at its gate", d1.unlocked.length === 0 && !d1.at_gate);
 expect("D2's regions have not started, and neither has the join or the gate",
   ["d2-customer", "d2-problem", "d2-alternatives", "d3-talk", "d4-test-interest", "d5-decide"].every((id) => stateOf(d1, id) === "not-started"), d1.subphases);

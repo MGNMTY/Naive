@@ -47,4 +47,7 @@ export const program = process(e4_4_5, {
       },
     }),
   },
+  triggers: [{ kind: "request" }],
+  requires: { meetings: ["supply-chain/4.1.1"] },
+  writes: ["decisions/*"],
 });

@@ -9,8 +9,8 @@
 //   node packages/naive/src/engine/workspace.ts rename <workspace> "<new name>"
 //
 // ensureWorkspace makes a workspace (Torian, 2026-10-30): naive-workspace.json named "Naive workspace"
-// until renamed, with its IANA timeZone (the clock, packages/naive/src/platform/clock.ts), the calendar with its default
-// "venture" calendar (packages/naive/src/engine/calendar.ts), AGENTS.md and raw/, inbox/, meta/, founder/. A workspace
+// until renamed, with its IANA timeZone (the clock, packages/naive/src/platform/clock.ts), AGENTS.md and raw/, inbox/,
+// meta/, founder/. Naive keeps no calendar: times are read and booked through the founder's calendar connection. A workspace
 // always holds a venture: naive workspace init creates, ports or migrates one in the same step.
 //
 // Cross-venture reads (canRead): on by default; only published artifacts cross, never records or _private/.
@@ -23,7 +23,6 @@ import { WORKSPACE_FILE } from "../core/scope.ts";
 import { agentFromEnv } from "../core/provenance.ts";
 import { isVentureDir, ventureFile } from "../core/venture-paths.ts";
 import { systemZone, validZone, now as clockNow } from "../platform/clock.ts";
-import { initCalendar } from "./calendar.ts";
 import { goals } from "./canonical.ts";
 import { validateFile } from "../records/validate.ts";
 import type { Workspace } from "../records/types/records.d.ts";
@@ -193,9 +192,9 @@ export function assign(workspace: LoadedWorkspace, chunkId: string, venture: str
 export const DEFAULT_NAME = "Naive workspace";
 
 /**
- *  Create the workspace at root, or fill in what an older one lacks (timeZone, the calendar). Returns { root, file, ws, created }.
+ *  Create the workspace at root, or fill in what an older one lacks (timeZone). Returns { root, file, ws, created }.
  */
-export function ensureWorkspace(root: string, { name, timeZone, owner }: { name?: string, timeZone?: string, owner?: string | null } = {}) {
+export function ensureWorkspace(root: string, { name, timeZone }: { name?: string, timeZone?: string } = {}) {
   root = resolve(root);
   mkdirSync(root, { recursive: true });
   const file = workspaceFile(root);
@@ -209,13 +208,14 @@ export function ensureWorkspace(root: string, { name, timeZone, owner }: { name?
   ws.scope ??= "global";
   // The clock starts with the workspace: its zone, the system's unless one is given.
   if (!ws.timeZone || (created && timeZone)) ws.timeZone = timeZone ?? systemZone();
-  ws.calendar ??= "calendar/";
+  // The workspace calendar was deleted (2026-12-14): an older file drops the field its schema no longer has.
+  // Its calendar/ folder is left where it is, as the person's own files.
+  delete (ws as Workspace & { calendar?: string }).calendar;
   ws.ventures ??= [];
   writeFileSync(file, JSON.stringify(ws, null, 2) + "\n");
   if (!existsSync(join(root, "AGENTS.md"))) writeFileSync(join(root, "AGENTS.md"), `# ${ws.name}\n\nRules for agents across every venture in this workspace: who you are, how you work, what is off limits. A venture's own AGENTS.md adds to these, and the nearer file wins when two say the same thing.\n\n- ${CODE_OVER_DOCS}\n`);
   // raw/ keeps what the founder captures, inbox/ holds what waits for them, meta/ the logs, founder/ the founder record once.
   for (const d of ["raw", "inbox", "meta", "founder"]) { mkdirSync(join(root, d), { recursive: true }); if (!readdirSync(join(root, d)).length) writeFileSync(join(root, d, ".gitkeep"), ""); }
-  initCalendar(root, { owner });
   if (created) log(root, "provenance.jsonl", { action: "workspace-init", name: ws.name, timeZone: ws.timeZone });
   return { root, file, ws, created };
 }
