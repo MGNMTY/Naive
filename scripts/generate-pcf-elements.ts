@@ -96,7 +96,7 @@ export const plan = (pcf: Pcf, defs: Defs, depts: Dept, props: Props = { proposa
     }
     const imports = mods.map((m) => `import { ${m.names.join(", ")} } from "./${m.file}";`).join("\n");
     const all = mods.flatMap((m) => m.names);
-    files.push({ path: `${dir}/index.ts`, fixed: true, text: `${HEADER}import type { Element } from "../../metamodel/element.ts";\n${imports}\n\n/** Every element of this function, the function first, in hierarchy order. */\nexport const elements: readonly Element[] = [\n${all.map((x) => `  ${x},`).join("\n")}\n];\n` });
+    files.push({ path: `${dir}/index.ts`, fixed: true, text: `${HEADER}${importsFor("", "../../metamodel")}${imports}\n\n/** Every element of this function, the function first, in hierarchy order. */\nexport const elements: readonly Element[] = [\n${all.map((x) => `  ${x},`).join("\n")}\n];\n` });
     top.push(folder);
   }
   files.push({ path: `${FN}/metamodel/pcf-elements.ts`, fixed: true, text: `${HEADER}import { open, type Element } from "./element.ts";\n${top.map((f) => `import { elements as ${f.replaceAll("-", "_")} } from "../${f}/pcf/index.ts";`).join("\n")}\n\n/** Level 0: the business itself, the root every function sits under. */\nexport const business: Element = open({ id: "0", level: 0, parent: null, apqc: null });\n\n/** Every element of levels 0 to 5, the business first, then the 13 functions in APQC's order. */\nexport const pcfElements: readonly Element[] = [\n  business,\n${top.map((f) => `  ...${f.replaceAll("-", "_")},`).join("\n")}\n];\n` });

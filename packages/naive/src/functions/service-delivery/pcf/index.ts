@@ -1,6 +1,6 @@
 // Written by scripts/generate-pcf-elements.ts from APQC's PCF 8.0 (EE-337). Once written this file is source: fill its holes by pull request.
 // APQC's name and definition stay verbatim. APQC's attribution: packages/naive/src/functions/pcf-definitions/README.md.
-import type { Element } from "../../metamodel/element.ts";
+import { type Element } from "../../metamodel/element.ts";
 import { e5 } from "./p5-0.ts";
 import { e5_1 } from "./p5-1.ts";
 import { e5_1_1, e5_1_1_1, e5_1_1_2, e5_1_1_3, e5_1_1_4 } from "./p5-1-1.ts";
