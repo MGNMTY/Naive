@@ -10,6 +10,15 @@ The worker is the first real kind. It replaced the hand-written statechart that 
 
 The reasoning loop is a kind too, after the TLC-checked `Reason.tla`: one run of Naive's own agent loop over one step, asking, calling, feeding and the absorbing done, out-of-budget and stopped. Every reply costs a call and the budget is a guard, every router answer must go back to the model before the loop asks again, a final output reaches done only once it passes the step's output schema, and only a person stops a loop. It is stored nowhere either: the program in [`../agents/loop.ts`](../agents/README.md) holds the state while it runs. `naive runs show` draws the kind's chart from this table ([`../run-show.ts`](../run-show.ts)), so a move added here shows there with no edit. 
 
+The build is a derived kind too (EE-339, D11): one pull request to Naive's own repository that changes code. It has no events, and its state is the first gate it fails, derived on every read and never stored, which is the fix for the bug TLC found in `docs/master/models/build/`. The preflight, [`scripts/preflight.ts`](../../../../../scripts/preflight.ts), reads the gates from main at the base commit, makes one node per thing a gate reads and asks `buildState` for the state; only `ready` passes.
+
+| Order | Gate | Edge | Fails as |
+|---|---|---|---|
+| 1 | its build record exists, and every view it realizes is on main and verified | `requires` | unplanned |
+| 2 | every changed code path is covered by a five-step line on main | `contains` | designed |
+| 3 | every cited decision is in force on main | `cites` | passed |
+| none fail | | | ready |
+
 The door does not admit a profile write (not built).
 
 ```mermaid
