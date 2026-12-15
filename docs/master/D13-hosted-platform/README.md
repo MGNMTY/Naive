@@ -129,5 +129,5 @@ sequenceDiagram
 
 ## Folded out of this view
 
-- A1 said a laptop was another deployment of the Naive platform, which contradicted the 07:33Z rule that boxes live only on the hosted platform. Torian chose to delete it (21:16Z). A1, C2.3, C2.9 and C4 no longer name a laptop deployment. A laptop runs clients (the CLI, a harness with the plugin).
+- A1 said a laptop was another deployment of the Naive platform, which contradicted the 07:33Z rule that boxes live only on the hosted platform. Torian chose to delete it (21:16Z). A1, A3, C2.3, C2.9, C3 and C4 no longer name a laptop deployment. A laptop runs clients (the CLI, a harness with the plugin).
 - The compute vendor for the runners is an open decision for Torian (Fly.io, Render or Railway), listed in [decisions pending](../outside-the-design/decisions-pending.md).
