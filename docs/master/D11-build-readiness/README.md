@@ -65,7 +65,7 @@ Failure path: the author pushes a commit that touches `packages/naive/src/engine
 
 ## Lessons encoded in the same build
 
-1. A new file under `packages/naive/src/checks/` makes `scripts/quick-check.ts` run every test that lists check files (bypass guard, `naive check`'s list), so a local run catches what CI caught on 2026-12-15.
+1. A checker, lint or gate under `packages/naive/src/` that is added, renamed or removed makes `scripts/quick-check.ts` run every step whose script lists the checkers (the EE-095 bypass guard, `naive check`'s list and the rule map), so a local run catches what CI caught on 2026-12-15. `scripts/quick-check-test.ts` holds the rule to that.
 2. The `passed` gate is the lesson "look at what exists before writing": a path no five-step line covers is a path nobody looked at.
 
 ## Decided (Torian 2026-12-15 13:14Z)
@@ -74,4 +74,4 @@ Failure path: the author pushes a commit that touches `packages/naive/src/engine
 2. Only docs-only and dependency-pin pull requests are exempt.
 3. A business's own software builds (APQC 8.x) do not get this kind now; the IT function's re-derivation takes it up.
 
-Not built: the `build` kind, the build record type, the five-step entry type, the preflight job and the quick-check rule.
+Not built: the `build` kind, the build record type, the five-step entry type and the preflight job.

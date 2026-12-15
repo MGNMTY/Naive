@@ -262,6 +262,7 @@ export const steps: Step[] = [
   ["stack rules break on copies that violate them", "node", ["scripts/stack-rules-test.ts"]],
   ["vendored repositories match their pins (repos/effect is the installed effect version)", "node", ["scripts/vendored.ts"]],
   ["vendored check breaks on copies", "node", ["scripts/vendored-test.ts"]],
+  ["quick-check: a new checker, lint or gate runs every test that lists the checkers, and a new helper beside them does not", "node", ["scripts/quick-check-test.ts"]],
   ["md-reflow: one sentence per line over bullets, tables, headings and code, the guarded splits left alone, joining the lines back gives the input bytes, and --check and --same refuse what they should", "node", ["scripts/md-reflow-test.ts"]],
   ["to-ts: references to a converted module are rewritten, others left", "node", ["scripts/to-ts-test.ts"]],
   ["effect-codemods: a node:fs call becomes a VentureFs call and its callers become Effects across files, a print becomes out or a log, a throw becomes a tagged error with the error set widened, an async function becomes an Effect.fn, a run away from an entry point is listed, a refusal holds back the files that call it, a test gains a runSync instead, and a second run changes nothing", "node", ["scripts/effect-codemods/codemods-test.ts"]],
