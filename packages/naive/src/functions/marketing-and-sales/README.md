@@ -40,9 +40,8 @@ three of [3-5-5](./workflows/3-5-5-manage-sales-partners-and-alliances.json), an
 all. Two more are rules the workflow cannot read, because the record is outside its declared `reads`: `competitive-pricing` would
 need the venture's own price, which is on the service offers, and the publish step of `site-documents` would need
 the artifact a person approved. The readers the bodies and tests share are in
-[workflow-records.ts](./workflow-records.ts), beside the workflows and not in them, because every `.ts` file in
-`workflows/` must be a workflow module (`node scripts/workflow-json.ts`); they are a copy of the service delivery
-readers, because a function module imports only `core` and `engine` and never another function.
+[engine/element-code/marketing-and-sales.ts](../../engine/element-code/marketing-and-sales.ts), with every hand-written code step of the function, kept for the element programs; they are a copy of the service delivery
+readers.
 
 | Path | Holds |
 |---|---|
@@ -50,7 +49,7 @@ readers, because a function module imports only `core` and `engine` and never an
 | [record-types.json](./record-types.json) | The record types this function defines as data (F-record-types): `interaction` (`customers/interactions/[id]`), `campaign` (`marketing/campaigns/[id]`), `marketing-plan` (`marketing/plans/[id]`), `channel` (`marketing/channels/[id]`), `price-list` (`sales/price-lists/[id]`), `loyalty-program` (`customers/loyalty-programs/[id]`), `quote` (`sales/quotes/[id]`), `sales-order` (`sales/orders/[id]`), `segment` (`marketing/segments/[id]`), `market-study` (`marketing/market-studies/[id]`), `customer-journey` (`marketing/customer-journeys/[id]`). `node scripts/record-catalog.ts` generates each one's schema, transitions block, data-model entry, route and need-now priors; edit this file, never the generated ones. |
 | [agent.md](./agent.md) | The marketing and sales agent's instructions |
 | [decisions.json](./decisions.json) | The decision matrix |
-| [workflow-records.ts](./workflow-records.ts) | The readers the workflow modules share: the records in one logical folder, the business's phase, its opportunities, customers, interviews and support cases, and today in its own zone |
+| [engine/element-code/marketing-and-sales.ts](../../engine/element-code/marketing-and-sales.ts) | The readers the workflow modules share: the records in one logical folder, the business's phase, its opportunities, customers, interviews and support cases, and today in its own zone |
 | [workflows/marketing-and-sales-code-test.ts](./workflows/marketing-and-sales-code-test.ts) | Tests every body and test the modules carry, on a copy of the coaching example business held in memory, for a case that holds and a case that does not, and holds each shipped JSON to its module |
 | [workflows/intake.json](./workflows/intake.json) | Workflow: learn who the venture sells to and where each sale stands. It waits on a live ICP and a live product card (EE-217), so nothing is sold before there is something to sell and someone to sell it to. Its pipeline step names APQC activity 3.5.1.2 Identify/receive leads/opportunities (EE-168). Its steps for records need-now suggests only after Discovery, or never, are steps to consider that name the phase they start in (check-functions.ts). Its summarize step writes decisions, so the decision it raises is the evidence the run proof reads. |
 | [workflows/campaign-daily-review.json](./workflows/campaign-daily-review.json) | Workflow: review an open campaign each day. Its trigger is daily `during` a campaign (EE-186), so it is due only while a campaign that covers it is open (`operations/time-box/[id]`): it counts responses against the campaign's goal, writes an opportunity and drafts a reply for each new lead, and proposes one change to the growth lead when responses fall short |

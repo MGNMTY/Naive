@@ -14,10 +14,10 @@ import { Effect } from "effect";
 import { MemoryFs } from "../../../core/effect/fs.ts";
 import { definitionText, ruledStep, type StepContext, type WorkflowModule } from "../../../engine/workflow-module.ts";
 import { readSchema } from "../../../records/index.ts";
-import { PHASES } from "../workflow-records.ts";
-import intake, { deliverableDueSoon, engagementRunningOrSigned, sellsAService } from "./intake.ts";
-import strategies, { twoEngagementsClosed } from "./5-1-2-develop-service-delivery-strategies.ts";
-import assure, { behindOnAPromise } from "./5-3-4-assure-service-delivery-system-service.ts";
+import { behindOnAPromise, deliverableDueSoon, engagementRunningOrSigned, PHASES, sellsAService, twoEngagementsClosed } from "../../../engine/element-code/service-delivery.ts";
+import intake from "./intake.ts";
+import strategies from "./5-1-2-develop-service-delivery-strategies.ts";
+import assure from "./5-3-4-assure-service-delivery-system-service.ts";
 
 process.env.TZ = "UTC";
 process.env.NAIVE_NOW = "2026-12-08T12:00:00Z";

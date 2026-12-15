@@ -20,6 +20,7 @@ What a venture's records mean and do: the lifecycle, need-now, decisions, freshn
 | Path | Holds |
 |---|---|
 | [`agents/`](./agents/README.md) | The function and lead agents derived from Naive's data, the role briefs, write reach and the digital workers (EE-124, EE-235). |
+| [`element-code/`](./element-code/README.md) | The hand-written code steps of the 13 functions, moved out of the old workflow modules and keyed by the element each serves, so the element programs can take them over. |
 | [`anatomy/`](./anatomy/README.md) | The overlap rule (EE-302): one accountable element per record type, and one open decision for each overlap the data model and the source map do not settle. |
 | [`element-anatomy.ts`](./element-anatomy.ts) | The seven cells of an element-anatomy record (EE-302): purpose, outcome, practices, service offered, external links, skills and controls, each built or absent. Pure `cellsOf`. The route is `system/element-anatomy`. `missingRecords` names each function's category or process group that has no record. Every function's category and process groups read built. |
 | `features/` | Feature flags for work behind a switch. |

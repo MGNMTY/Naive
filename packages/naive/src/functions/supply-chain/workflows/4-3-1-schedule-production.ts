@@ -7,7 +7,7 @@
 // keeps the engine the JSON declared and goes to it as before.
 
 import { consider, generate, judge, workflow } from "../../../engine/workflow-module.ts";
-import { buildEquipmentFailed, holdsBuildEquipment } from "../workflow-rules.ts";
+import { holdsBuildEquipment, buildEquipmentFailed } from "../../../engine/element-code/supply-chain.ts";
 
 export default workflow({
   id: "4-3-1-schedule-production",

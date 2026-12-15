@@ -7,28 +7,8 @@
 // `ask-entity` says false only for a business before Validation that records no legal form, and `draft-risks`
 // only for one before Beachhead with no risk written anywhere.
 
-import { Effect } from "effect";
-import { consider, generate, judge, person, workflow, type StepContext } from "../../../engine/workflow-module.ts";
-import { atOrAfter, phaseOf, readRecord, recordsUnder } from "../../../engine/workflow-facts.ts";
-import type { Risk, Venture } from "../../../records/types/records.d.ts";
-
-/** The business is at Validation or later, or it records a legal form of its own. */
-export const entityOrValidation = Effect.fn("entityOrValidation")(function* (ctx: StepContext) {
-  const phase = yield* phaseOf(ctx.dir);
-  if (atOrAfter(phase, "validation")) return { holds: true, why: `the business is in ${phase}, which is Validation or later` };
-  const form = (yield* readRecord<Venture>(ctx.dir, "venture.json"))?.form?.legal_form ?? null;
-  if (form && form !== "none") return { holds: true, why: `the business records its legal form as ${form}` };
-  return { holds: false, why: `the business is in ${phase ?? "no recorded phase"}, before Validation, and records no legal form, so no filing duty follows from an entity yet` };
-});
-
-/** The business is at Beachhead or later, or a risk has been written down at all. */
-export const risksWorthDrafting = Effect.fn("risksWorthDrafting")(function* (ctx: StepContext) {
-  const phase = yield* phaseOf(ctx.dir);
-  if (atOrAfter(phase, "beachhead")) return { holds: true, why: `the business is in ${phase}, which is Beachhead or later` };
-  const risks = yield* recordsUnder<Risk>(ctx.dir, "legal/risks");
-  if (risks.length) return { holds: true, why: `${risks.length} risk${risks.length === 1 ? " is" : "s are"} already written, so the register has something to draft from` };
-  return { holds: false, why: `the business is in ${phase ?? "no recorded phase"}, before Beachhead, and no risk is written down, so the founder has named none` };
-});
+import { consider, generate, judge, person, workflow } from "../../../engine/workflow-module.ts";
+import { entityOrValidation, risksWorthDrafting } from "../../../engine/element-code/risk-and-compliance.ts";
 
 export default workflow({
   id: "intake",

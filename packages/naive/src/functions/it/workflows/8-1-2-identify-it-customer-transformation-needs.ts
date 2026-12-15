@@ -5,26 +5,8 @@
 // outside systems, is read from venture.json and the spend register. Every other step goes to its engine as it did
 // before, because its sentence asks for judgment.
 
-import { Effect } from "effect";
+import { pastValidationOrFourPaidSystems } from "../../../engine/element-code/it.ts";
 import { consider, generate, judge, workflow } from "../../../engine/workflow-module.ts";
-import type { StepContext } from "../../../engine/workflow-module.ts";
-import { activeSpend, atPhaseOrLater } from "../workflow-rules.ts";
-
-/**
- * Whether the business is past Validation, or pays for more than three outside systems. It cannot pay for more
- * outside systems than it has vendors on the spend register, so three or fewer vendors is certainly three or fewer
- * systems. A phase that cannot be read is unknown, so the step holds.
- */
-export const pastValidationOrFourPaidSystems = Effect.fn("pastValidationOrFourPaidSystems")(function* (ctx: StepContext) {
-  const past = yield* atPhaseOrLater(ctx.dir, "beachhead");
-  if (past === null) return { holds: true, why: "The business names no phase a module knows, so how far it stands is unknown." };
-  if (past) return { holds: true, why: "The business is past Validation." };
-  const vendors = [...new Set((yield* activeSpend(ctx.dir)).map((s) => s.vendor))].toSorted();
-  return vendors.length > 3
-    ? { holds: true, why: `The business pays ${vendors.length} vendors: ${vendors.join(", ")}.` }
-    : { holds: false, why: `The business is in Validation or earlier and pays ${vendors.length} vendor${vendors.length === 1 ? "" : "s"}, so it pays for no more than three outside systems.` };
-});
-
 
 export default workflow({
   id: "8-1-2-identify-it-customer-transformation-needs",

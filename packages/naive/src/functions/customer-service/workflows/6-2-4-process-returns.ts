@@ -9,19 +9,8 @@
 // Whether a customer has asked for a return has no source: no case field records the asking, so
 // `authorize-return` keeps its person and carries no test.
 
-import { Effect } from "effect";
-import { casesOf, recordsIn } from "../workflow-rules.ts";
-import { consider, generate, judge, person, workflow, type StepContext } from "../../../engine/workflow-module.ts";
-import type { DecisionRecord } from "../../../records/types/records.d.ts";
-
-/** Whether a person has authorized a return or a refund: a case carries one, or a decision of the business is decided. */
-export const refundAuthorized = Effect.fn("refundAuthorized")(function* (ctx: StepContext) {
-  const refunded = (yield* casesOf(ctx.dir)).filter((c) => c.refund);
-  if (refunded.length) return { holds: true, why: `${refunded.length} case${refunded.length === 1 ? "" : "s"} already record a refund a person approved: ${refunded.map((c) => c.id).join(", ")}` };
-  const decided = (yield* recordsIn<DecisionRecord>(ctx.dir, "decisions", ".decision.json")).map((d) => d.record).filter((d) => d.status === "decided" && d.decided_by);
-  if (!decided.length) return { holds: false, why: "no case records a refund and the business has decided no decision, so nobody has authorized a return or a refund" };
-  return { holds: true, why: `no case records a refund yet, and the business holds ${decided.length} decided decision${decided.length === 1 ? "" : "s"} (${decided.map((d) => d.id).join(", ")}); read whether one of them authorizes a return` };
-});
+import { consider, generate, judge, person, workflow } from "../../../engine/workflow-module.ts";
+import { refundAuthorized } from "../../../engine/element-code/customer-service.ts";
 
 export default workflow({
   id: "6-2-4-process-returns",

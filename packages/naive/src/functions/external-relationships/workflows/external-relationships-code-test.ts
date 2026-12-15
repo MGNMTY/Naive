@@ -9,10 +9,11 @@ import { Effect } from "effect";
 import { fileURLToPath } from "node:url";
 import { MemoryFs, NodeFs } from "../../../core/effect/fs.ts";
 import { ruledStep, type StepContext, type WorkflowModule } from "../../../engine/workflow-module.ts";
-import monthly, { checkHolders } from "./monthly-investor-update.ts";
-import intake, { owesAnUpdate } from "./intake.ts";
-import audit, { readsTheFindings } from "./12-3-2-report-audit-findings.ts";
-import preventive, { hasPublicWords } from "./12-4-3-develop-and-perform-preventive-law-programs.ts";
+import monthly from "./monthly-investor-update.ts";
+import intake from "./intake.ts";
+import audit from "./12-3-2-report-audit-findings.ts";
+import preventive from "./12-4-3-develop-and-perform-preventive-law-programs.ts";
+import { checkHolders, owesAnUpdate, readsTheFindings, hasPublicWords } from "../../../engine/element-code/external-relationships.ts";
 
 let failed = 0;
 const expect = (name: string, ok: boolean, detail: unknown = ""): void => { console.log(`${ok ? "pass" : "FAIL"}  ${name}${ok ? "" : `  ${JSON.stringify(detail).slice(0, 900)}`}`); if (!ok) failed++; };

@@ -9,44 +9,8 @@
 // decidable, which is why these tests are written at all. A business with no venture record counts as not having
 // reached a phase, so the test falls back to the records and never passes on a phase it could not read.
 
-import { Effect } from "effect";
-import { consider, generate, person, workflow, type StepContext } from "../../../engine/workflow-module.ts";
-import { addDays } from "../../../platform/clock.ts";
-import { engagements, offers, open, PHASE_UNKNOWN, phaseOf, reached, running, today } from "../workflow-records.ts";
-
-/** The business is in Beachhead or later, or it already sells a service: an offer is offered, or an engagement runs. */
-export const sellsAService = Effect.fn("sellsAService")(function* (ctx: StepContext) {
-  const phase = yield* phaseOf(ctx.dir);
-  const at = phase ?? PHASE_UNKNOWN;
-  if (phase && reached(phase, "beachhead")) return { holds: true, why: `the business is in ${at}, Beachhead or later` };
-  const offered = (yield* offers(ctx.dir)).filter((o) => o.status === "offered");
-  const live = (yield* engagements(ctx.dir)).filter((e) => e.status === "active");
-  if (!offered.length && !live.length) return { holds: false, why: `the business is in ${at} and sells no service yet: no offer is offered and no engagement is active` };
-  return { holds: true, why: `the business is in ${at} and already sells a service: ${offered.length} offer${offered.length === 1 ? "" : "s"} offered and ${live.length} engagement${live.length === 1 ? "" : "s"} active` };
-});
-
-/** The business is in Beachhead or later, or a client engagement is running (active) or signed (it names the day it was signed). */
-export const engagementRunningOrSigned = Effect.fn("engagementRunningOrSigned")(function* (ctx: StepContext) {
-  const phase = yield* phaseOf(ctx.dir);
-  const at = phase ?? PHASE_UNKNOWN;
-  if (phase && reached(phase, "beachhead")) return { holds: true, why: `the business is in ${at}, Beachhead or later` };
-  const all = yield* engagements(ctx.dir);
-  const found = all.filter((e) => running(e) && (e.status === "active" || e.sow_signed != null));
-  if (!found.length) return { holds: false, why: `the business is in ${at} and holds no engagement that is running or signed, of ${all.length} in all` };
-  return { holds: true, why: `the business is in ${at} and ${found.length} engagement${found.length === 1 ? " is" : "s are"} running or signed: ${found.map((e) => e.id).join(", ")}` };
-});
-
-/** The business is in Beachhead or later, or an engagement it is still working has a deliverable due inside two weeks. */
-export const deliverableDueSoon = Effect.fn("deliverableDueSoon")(function* (ctx: StepContext) {
-  const phase = yield* phaseOf(ctx.dir);
-  const at = phase ?? PHASE_UNKNOWN;
-  if (phase && reached(phase, "beachhead")) return { holds: true, why: `the business is in ${at}, Beachhead or later` };
-  // Two weeks from today, and every date already past, which needs the handoff more than a date still ahead does.
-  const by = addDays(today(ctx.dir), 14);
-  const due = (yield* engagements(ctx.dir)).filter(running).flatMap((e) => e.deliverables.filter((d) => open(d) && d.due != null && d.due <= by).map((d) => `${e.id}/${d.id} due ${d.due}`));
-  if (!due.length) return { holds: false, why: `the business is in ${at} and no deliverable of an engagement it is still working is due on or before ${by}` };
-  return { holds: true, why: `the business is in ${at} and ${due.length} deliverable${due.length === 1 ? " is" : "s are"} due on or before ${by}: ${due.join(", ")}` };
-});
+import { consider, generate, person, workflow } from "../../../engine/workflow-module.ts";
+import { deliverableDueSoon, engagementRunningOrSigned, sellsAService } from "../../../engine/element-code/service-delivery.ts";
 
 export default workflow({
   id: "intake",

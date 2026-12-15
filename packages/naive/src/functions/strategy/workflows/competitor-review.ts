@@ -7,82 +7,11 @@
 // date comparison (a signal seen since the last finished review); counting won and lost sales is arithmetic.
 // Identifying competitors is web research, so it is generate, not code as the JSON once said. Trying the product
 // signs up under the business's real name, so it is a person's step.
+//
+// Its code steps live in packages/naive/src/engine/element-code/strategy.ts.
 
-import { Effect } from "effect";
-import { VentureFs } from "../../../core/effect/fs.ts";
-import { readJson } from "../../../core/effect/fs.ts";
-import { ventureFile } from "../../../core/venture-paths.ts";
-import { now } from "../../../platform/clock.ts";
-import { lastFinished, recordsUnder } from "../../../engine/workflow-facts.ts";
-import { code, consider, generate, group, judge, person, workflow, type StepContext } from "../../../engine/workflow-module.ts";
-import type { Competitor, DecisionRecord, Opportunity } from "../../../records/types/records.d.ts";
-
-/** The record types an open decision may settle for this review to serve it. */
-const BEARS_ON = new Set(["competitor", "competitor-signals", "product", "icp", "problem", "bet", "value-proposition"]);
-
-/** The open decisions the review serves: those whose record is one a competitor bears on. */
-export const nameTheDecision = Effect.fn("nameTheDecision")(function* (ctx: StepContext) {
-  const open = (yield* recordsUnder<DecisionRecord>(ctx.dir, "decisions", ".decision.json"))
-    .map((d) => d.record)
-    .filter((d) => d.status === "open" && BEARS_ON.has(d.decides?.record ?? ""));
-  if (!open.length) return { ok: true, why: "no open decision settles a competitor, product, customer profile, problem, bet or value proposition, so this review only brings the competitor records up to date" };
-  const named = open.map((d) => `${d.id}${d.due ? ` (due ${d.due.slice(0, 10)})` : ""}`).join(", ");
-  return { ok: true, why: `the review serves ${open.length} open decision${open.length === 1 ? "" : "s"}: ${named}` };
-});
-
-/** Every competitor on public sources cites at least one source, and no source was read after today. */
-export const checkSources = Effect.fn("checkSources")(function* (ctx: StepContext) {
-  const today = now().toISOString().slice(0, 10);
-  const all = yield* recordsUnder<Competitor>(ctx.dir, "competitors");
-  const bad: string[] = [];
-  for (const { record: c } of all) {
-    if ((c.kind ?? "competitor") === "competitor" && c.basis === "public-source" && !(c.sources ?? []).length) bad.push(`${c.id} rests on public sources and cites none`);
-    for (const s of c.sources ?? []) if (s.read > today) bad.push(`${c.id} cites ${s.url} as read on ${s.read}, after today`);
-  }
-  if (bad.length) return { ok: false, why: `competitor sources fail the rule: ${bad.join("; ")}` };
-  return { ok: true, why: `all ${all.length} competitor records hold the rule: a competitor on public sources cites a source, and no source is dated after today` };
-});
-
-/** A signal about a competitor was seen since the last finished review (or there is no finished review yet). */
-export const newSignals = Effect.fn("newSignals")(function* (ctx: StepContext) {
-  const since = (yield* lastFinished(ctx))?.slice(0, 10) ?? null;
-  const fs = yield* VentureFs;
-  const root = ventureFile(ctx.dir, "competitors");
-  const seen: string[] = [];
-  if (yield* fs.exists(root)) {
-    for (const name of (yield* fs.list(root)).toSorted()) {
-      const file = `${root}/${name}/signals.json`;
-      if (!(yield* fs.exists(file))) continue;
-      const s = yield* readJson(file).pipe(Effect.orElseSucceed((): unknown => null));
-      const last = s !== null && typeof s === "object" && "last_seen" in s && typeof s.last_seen === "string" ? s.last_seen : null;
-      if (last && (since === null || last > since)) seen.push(`${name} (last seen ${last})`);
-    }
-  }
-  if (!seen.length) return { holds: false, why: since ? `no competitor signal was seen since the last finished review on ${since}, so there is nothing new to predict from` : "no competitor has a signal, so there is nothing to predict from" };
-  return { holds: true, why: `signals seen ${since ? `since ${since}` : "with no finished review before"}: ${seen.join(", ")}` };
-});
-
-const closed = Effect.fnUntraced(function* (ctx: StepContext) {
-  return (yield* recordsUnder<Opportunity>(ctx.dir, "sales/opportunities")).map((o) => o.record).filter((o) => (o.pipeline_stage === "won" || o.pipeline_stage === "lost") && o.outcome);
-});
-
-/** At least one won or lost sale records its reason. */
-export const anyClosedWithReason = Effect.fn("anyClosedWithReason")(function* (ctx: StepContext) {
-  const n = (yield* closed(ctx)).length;
-  return n ? { holds: true, why: `${n} closed sale${n === 1 ? "" : "s"} record${n === 1 ? "s" : ""} a reason` } : { holds: false, why: "no won or lost sale records a reason, so there is nothing to count" };
-});
-
-/** Won and lost sales by competitor and by kind of reason. */
-export const winLoss = Effect.fn("winLoss")(function* (ctx: StepContext) {
-  const all = yield* closed(ctx);
-  const tally = (key: (o: Opportunity) => string) => {
-    const n = new Map<string, number>();
-    for (const o of all) n.set(key(o), (n.get(key(o)) ?? 0) + 1);
-    return [...n].map(([k, v]) => `${k} ${v}`).join(", ");
-  };
-  const won = all.filter((o) => o.pipeline_stage === "won").length;
-  return { ok: true, why: `${won} won and ${all.length - won} lost with a reason; by competitor: ${tally((o) => o.outcome?.competitor ?? "none named")}; by reason: ${tally((o) => o.outcome?.category ?? "uncategorized")}` };
-});
+import { code, consider, generate, group, judge, person, workflow } from "../../../engine/workflow-module.ts";
+import { anyClosedWithReason, checkSources, nameTheDecision, newSignals, winLoss } from "../../../engine/element-code/strategy.ts";
 
 export default workflow({
   id: "competitor-review",

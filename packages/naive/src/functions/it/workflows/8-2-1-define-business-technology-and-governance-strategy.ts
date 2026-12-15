@@ -6,26 +6,8 @@
 // licence and pricing notices from public sources is not arithmetic over records, so it should become a generate
 // step rather than carry a body.
 
-import { Effect } from "effect";
+import { pastValidationOrFourSystems } from "../../../engine/element-code/it.ts";
 import { code, consider, generate, judge, person, workflow } from "../../../engine/workflow-module.ts";
-import type { StepContext } from "../../../engine/workflow-module.ts";
-import { atPhaseOrLater, liveConnections } from "../workflow-rules.ts";
-
-/**
- * Whether the business is past Validation, or more than three outside systems hold its records. No more systems can
- * hold its records than it has connections a person has not revoked, so three or fewer of those is certainly three
- * or fewer systems. A phase that cannot be read is unknown, so the step holds.
- */
-export const pastValidationOrFourSystems = Effect.fn("pastValidationOrFourSystems")(function* (ctx: StepContext) {
-  const past = yield* atPhaseOrLater(ctx.dir, "beachhead");
-  if (past === null) return { holds: true, why: "The business names no phase a module knows, so how far it stands is unknown." };
-  if (past) return { holds: true, why: "The business is past Validation." };
-  const live = yield* liveConnections(ctx.dir);
-  return live.length > 3
-    ? { holds: true, why: `${live.length} connections are not revoked: ${live.map((c) => c.id).toSorted().join(", ")}.` }
-    : { holds: false, why: `The business is in Validation or earlier and holds ${live.length} connection${live.length === 1 ? "" : "s"} a person has not revoked, so no more than three outside systems hold its records.` };
-});
-
 
 export default workflow({
   id: "8-2-1-define-business-technology-and-governance-strategy",

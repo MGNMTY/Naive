@@ -8,32 +8,8 @@
 // somebody who is not a founder. No step carries a code body: depreciation needs the method the fixed-asset policy
 // sets, which is a person's step here and no record holds, so a rule cannot pick one.
 
-import { Effect } from "effect";
-import { code, consider, generate, judge, person, workflow, type StepContext } from "../../../engine/workflow-module.ts";
-import { assetsRecorded, readRecord, recordsIn } from "../workflow-rules.ts";
-import type { FixedAsset, People } from "../../../records/types/records.d.ts";
-
-/** The assets of the register that are in use, which is the state the register's own `status` names. */
-const inUse = Effect.fnUntraced(function* (dir: string) {
-  return (yield* recordsIn<FixedAsset>(dir, "assets/register")).map((a) => a.record).filter((a) => a.status === "in-use");
-});
-
-/** An asset in use has a useful life set, so there is something to depreciate. */
-export const assetInUseWithUsefulLife = Effect.fn("assetInUseWithUsefulLife")(function* (ctx: StepContext) {
-  const lived = (yield* inUse(ctx.dir)).filter((a) => typeof a.useful_life_months === "number" && a.useful_life_months > 0);
-  if (!lived.length) return { holds: false, why: "no asset in the register is in use with a useful life set, so there is nothing to depreciate" };
-  return { holds: true, why: `${lived.length} asset${lived.length === 1 ? " is" : "s are"} in use with a useful life set: ${lived.map((a) => `${a.id} (${a.useful_life_months} months)`).join(", ")}` };
-});
-
-/** An asset in use is held by somebody who is no founder of the business, by the people record. */
-export const assetHeldByAnother = Effect.fn("assetHeldByAnother")(function* (ctx: StepContext) {
-  const people = yield* readRecord<People>(ctx.dir, "people/people.json");
-  const founders = new Set((people?.people ?? []).filter((p) => p.founder_file).map((p) => p.id));
-  if (!founders.size) return { holds: false, why: "the people record names no founder, so nobody can be told apart from one and no asset is reported as held by another person" };
-  const held = (yield* inUse(ctx.dir)).filter((a) => a.custodian && !founders.has(a.custodian));
-  if (!held.length) return { holds: false, why: "every asset in use is held by a founder or by nobody, so none is held by another person" };
-  return { holds: true, why: `${held.length} asset${held.length === 1 ? " is" : "s are"} held by somebody who is no founder: ${held.map((a) => `${a.id} (${a.custodian})`).join(", ")}` };
-});
+import { code, consider, generate, judge, person, workflow } from "../../../engine/workflow-module.ts";
+import { assetHeldByAnother, assetInUseWithUsefulLife, assetsRecorded } from "../../../engine/element-code/finance.ts";
 
 export default workflow({
   id: "9-3-3-perform-fixed-asset-accounting",

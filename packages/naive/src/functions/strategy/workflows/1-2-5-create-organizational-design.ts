@@ -5,35 +5,11 @@
 // functions the venture runs, whether anybody but the founders works in it, and whether a handoff is still open are
 // rules over its records. A handoff carries no due date (handoff.schema.json), so the handoff test settles its step
 // only when no handoff is open at all.
+//
+// Its code steps live in packages/naive/src/engine/element-code/strategy.ts.
 
-import { Effect } from "effect";
-import { consider, generate, judge, person, workflow, type StepContext } from "../../../engine/workflow-module.ts";
-import { departmentsOf, nonFounders, peopleOf, recordsUnder } from "../../../engine/workflow-facts.ts";
-import type { Handoff } from "../../../records/types/records.d.ts";
-
-/** A handoff is still open: ready and unclaimed, or in progress. Whether it is late is in no record. */
-export const handoffsOpen = Effect.fn("handoffsOpen")(function* (ctx: StepContext) {
-  const open = (yield* recordsUnder<Handoff>(ctx.dir, "operations/handoffs"))
-    .map(({ record }) => record)
-    .filter((h) => h.status === "ready" || h.status === "in-progress");
-  if (open.length) return { holds: true, why: `${open.length} handoff${open.length === 1 ? " is" : "s are"} still open: ${open.map((h) => `${h.id} (${h.status})`).join(", ")}` };
-  return { holds: false, why: "no handoff is ready or in progress, so none has sat anywhere" };
-});
-
-/** The venture runs more than two functions, so there are relationships between units to design. */
-export const moreThanTwoFunctions = Effect.fn("moreThanTwoFunctions")(function* (ctx: StepContext) {
-  const departments = yield* departmentsOf(ctx.dir);
-  if (departments.length > 2) return { holds: true, why: `the venture runs ${departments.length} functions: ${departments.join(", ")}` };
-  return { holds: false, why: `the venture runs ${departments.length} function${departments.length === 1 ? "" : "s"}, so fewer than three have anyone working in them` };
-});
-
-/** Somebody besides the founders works in the venture, so a change of design would move their work. */
-export const someoneBesidesTheFounders = Effect.fn("someoneBesidesTheFounders")(function* (ctx: StepContext) {
-  const people = yield* peopleOf(ctx.dir);
-  const others = yield* nonFounders(ctx.dir);
-  if (others.length) return { holds: true, why: `${others.length} person${others.length === 1 ? "" : "s"} besides the founders: ${others.map((p) => `${p.id} (${p.role})`).join(", ")}` };
-  return { holds: false, why: `the venture records ${people.length} ${people.length === 1 ? "person" : "people"} and every one of them is a founder` };
-});
+import { consider, generate, judge, person, workflow } from "../../../engine/workflow-module.ts";
+import { handoffsOpen, moreThanTwoFunctions, someoneBesidesTheFounders } from "../../../engine/element-code/strategy.ts";
 
 export default workflow({
   id: "1-2-5-create-organizational-design",

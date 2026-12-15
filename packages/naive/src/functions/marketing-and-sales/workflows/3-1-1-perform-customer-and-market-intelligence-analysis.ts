@@ -7,20 +7,8 @@
 // body cannot do. analyze-market-and-industry-trends keeps its prose `when`, because whether an open decision
 // turns on where the market is going is a reading of that decision.
 
-import { Effect } from "effect";
-import { closed, customers, interviews, opportunities } from "../workflow-records.ts";
-import { code, consider, generate, judge, workflow, type StepContext } from "../../../engine/workflow-module.ts";
-
-/** The records a segment can be grouped from: interviews, customers and closed opportunities, five in all. */
-export const enoughToGroup = Effect.fn("enoughToGroup")(function* (ctx: StepContext) {
-  const said = (yield* interviews(ctx.dir)).length;
-  const paying = (yield* customers(ctx.dir)).length;
-  const sold = (yield* opportunities(ctx.dir)).filter(closed).length;
-  const all = said + paying + sold;
-  const counted = `${said} interview${said === 1 ? "" : "s"}, ${paying} customer${paying === 1 ? "" : "s"} and ${sold} closed opportunit${sold === 1 ? "y" : "ies"}`;
-  if (all < 5) return { holds: false, why: `${all} record${all === 1 ? "" : "s"} to group, fewer than the five this step asks for: ${counted}` };
-  return { holds: true, why: `${all} records to group, five or more: ${counted}` };
-});
+import { code, consider, generate, judge, workflow } from "../../../engine/workflow-module.ts";
+import { enoughToGroup } from "../../../engine/element-code/marketing-and-sales.ts";
 
 export default workflow({
   id: "3-1-1-perform-customer-and-market-intelligence-analysis",
