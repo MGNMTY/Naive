@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/D12-roadmap-state/README.md",
+  "anchor": "cb8f415192d15588",
+  "owner": "F-master",
+  "text": "The roadmap is the plan from today to the end state, in phases 0 to 6. Each phase holds items such as \"B4 program generator\" or \"Strategy re-derived and built\". Nobody records where an item stands by hand. It will be a derived kind, `roadmap-item`, on the one machine (not built), and its state is worked out from records on main on every read. `naive roadmap` will print the result."
+}
