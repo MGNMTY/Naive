@@ -3,16 +3,60 @@
   "date": "2026-12-15",
   "about": "Five-step pass of 2026-12-15 (part 2) over main after #582, for the rows of the delete-then-build plan. Lines are added here as each row's build is planned; a build cites this entry.",
   "lines": [
-    { "paths": "packages/naive/src/engine/kinds/**", "verdict": "keep", "why": "The node kinds folder matches D1 and A1 (one machine, one file per kind). B5 adds build.ts and its test beside the route, the other derived kind." },
-    { "paths": "packages/naive/src/checks/check-build-readiness*.ts", "verdict": "add", "why": "D11's preflight. Nothing on main derives build readiness: a search of checks/, scripts/ and .github/ for preflight, five-step and build record found none." },
-    { "paths": "packages/naive/src/checks/*.json", "verdict": "keep", "why": "Baselines the checks own (graph coverage, Effect foundation). A new kind or check moves a count in them." },
-    { "paths": "packages/naive/src/terms/bypass-guard-test.ts", "verdict": "keep", "why": "The EE-095 bypass guard registry lists every check; a new check joins it." },
-    { "paths": "packages/naive/src/interfaces/tests/naive-cli-test.ts", "verdict": "keep", "why": "naive check's not-a-venture list; a check of Naive's own repository joins it." },
-    { "paths": "packages/naive/lean/**", "verdict": "keep", "why": "Generated from the kinds list by scripts/graph-lean.ts; a new kind regenerates it." },
-    { "paths": "docs/reference/**", "verdict": "keep", "why": "Generated reference pages (RULE_MAP.md) that list checks and kinds." },
-    { "paths": "scripts/*.json", "verdict": "keep", "why": "The layer, stack and dependency registries list every source file; a new file joins them." },
-    { "paths": "test.ts", "verdict": "keep", "why": "The suite's step list; a new test joins it." },
-    { "paths": "doc-claims.lock.json", "verdict": "keep", "why": "Pinned doc claims move when a doc they pin changes." },
-    { "paths": ".github/workflows/preflight.yml", "verdict": "add", "why": "D11's job on pull_request and merge_group. Kept apart from test.yml so it is one required check with one name." }
+    {
+      "paths": "packages/naive/src/engine/kinds/**",
+      "verdict": "keep",
+      "why": "The node kinds folder matches D1 and A1 (one machine, one file per kind). B5 adds build.ts and its test beside the route, the other derived kind."
+    },
+    {
+      "paths": "scripts/preflight*.ts",
+      "verdict": "add",
+      "why": "D11's preflight, beside scripts/ci-paths.ts whose docs-only rule it reuses. Nothing on main derives build readiness: a search of packages/naive/src/checks/, scripts/ and .github/ for preflight, five-step and build record found none."
+    },
+    {
+      "paths": "packages/naive/src/checks/*.json",
+      "verdict": "keep",
+      "why": "Baselines the checks own (graph coverage, Effect foundation). A new kind or check moves a count in them."
+    },
+    {
+      "paths": "packages/naive/src/terms/bypass-guard-test.ts",
+      "verdict": "keep",
+      "why": "The EE-095 bypass guard registry lists every check; a new check joins it."
+    },
+    {
+      "paths": "packages/naive/src/interfaces/tests/naive-cli-test.ts",
+      "verdict": "keep",
+      "why": "naive check's not-a-venture list; a check of Naive's own repository joins it."
+    },
+    {
+      "paths": "packages/naive/lean/**",
+      "verdict": "keep",
+      "why": "Generated from the kinds list by scripts/graph-lean.ts; a new kind regenerates it."
+    },
+    {
+      "paths": "docs/reference/**",
+      "verdict": "keep",
+      "why": "Generated reference pages (RULE_MAP.md) that list checks and kinds."
+    },
+    {
+      "paths": "scripts/*.json",
+      "verdict": "keep",
+      "why": "The layer, stack and dependency registries list every source file; a new file joins them."
+    },
+    {
+      "paths": "test.ts",
+      "verdict": "keep",
+      "why": "The suite's step list; a new test joins it."
+    },
+    {
+      "paths": "doc-claims.lock.json",
+      "verdict": "keep",
+      "why": "Pinned doc claims move when a doc they pin changes."
+    },
+    {
+      "paths": ".github/workflows/preflight.yml",
+      "verdict": "add",
+      "why": "D11's job on pull_request and merge_group. Kept apart from test.yml so it is one required check with one name."
+    }
   ]
 }
