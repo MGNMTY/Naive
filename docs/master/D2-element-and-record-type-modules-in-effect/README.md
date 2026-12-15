@@ -115,6 +115,24 @@ The request a `RecordMissing` raises is written through the door with an act id 
 
 When a harness's model meets this failure, it is returned as typed data on the tool result ([D3](../D3-models-and-ai/README.md)).
 
+## Record-type versions and migrations (R4, R5)
+
+The rules are in [B1](../B1-levels-0-to-6/README.md#versions-everything-versioned-is-pinned-r5) and [B7 section 5](../B7-ownership-and-master-records/README.md#5-an-owner-change-is-a-migration-act-r4). In the modules, sketch, not built:
+
+- A record-type module exports its schema version beside its schema. A breaking change raises the version and exports a migration from the previous version: a pure `Schema` transformation that decodes the old shape and encodes the new one.
+- The build check classifies each schema change against main. A breaking change without a migration fails. With one, the check decodes every recorded fixture of the old shape through the migration and the new schema, and fails on the first that does not decode.
+- `importRecord` returns the value with its record version, and `store` takes the versions the step read, so `basedOn` is written by code ([B15 8.2](../B15-programs/README.md#82-an-output-records-the-input-versions-it-was-computed-from)).
+- A run decodes with the schema of the program version it is pinned to. The door migrates its writes to the current version before the gate ([D1](../D1-the-levels-in-effect/README.md#versions-and-owner-changes-in-effect-r4-r5)).
+- A derived record's cache key holds the hash of its module's code as well as its sources' versions, so a code change recomputes it.
+- When T8 moves a record type's owner, the generator moves the type's line in the owner's master record module, and the same pull request carries the placement migration.
+
+```ts
+// sketch, not built
+declare const importRecord: <K extends DeclaredInput>(key: K) => Effect<Versioned<RecordOf<K>>, RecordMissing>
+declare const store: <T>(route: Route, read: readonly Version[]) => (value: T) => Effect<Stored<T>, GateRefused>
+type RecordTypeModule<T, Prev> = { schema: Schema<T>; version: number; migrate?: Schema<T, Prev> }
+```
+
 ## Gap table for the `element` kind
 
 The 12 questions of the [gap table](../README.md#gap-table) for `element/<id>`, the derived kind built by #606 (B3). Its state is the weakest of its slots, read on every read and stored nowhere.
@@ -159,7 +177,7 @@ The 12 questions of the [gap table](../README.md#gap-table) for this view (the e
 
 | # | State | Answer |
 |---|---|---|
-| 1 | open | a record-type module changing while records of that type and pinned runs exist has no schema version or migration; not built (owner F-master) |
+| 1 | answered | a record-type module carries a version and a breaking change ships a checked migration; pinned runs decode with their own version ([Record-type versions and migrations](#record-type-versions-and-migrations-r4-r5), model [VersionPin](../models/version-pin/VersionPin.tla)) |
 | 2 | answered | `importRecord` returns the value with its record version and `store` takes `basedOn` ([Importing a record](#importing-a-record-moved-from-b8-0418z)) |
 | 3 | answered | the `trigger` slot is one of three typed triggers, and record-state cycles are refused by `Graph.isAcyclic` ([part 1](#1-the-element-declaration)) |
 | 4 | answered | a missing required input fails with `RecordMissing`; a missing optional one lowers the grade ([part 1](#1-the-element-declaration), [Importing a record](#importing-a-record-moved-from-b8-0418z)) |

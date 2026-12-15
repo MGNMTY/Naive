@@ -157,13 +157,21 @@ sequenceDiagram
 - **End state:** the run is closed, and the competitor record stays drafted.
 - **Not built:** Maya's answer completes the wait directly; it is not first appended to the timeline as a signed act by the Business entity (section 1), and the CLI, MCP and HTTP doors do not take an answer yet (`scripts/run-program.ts --answer` does).
 
+## 4. Versions across a deploy (R5)
+
+The version rule is in [B1](../B1-levels-0-to-6/README.md#versions-everything-versioned-is-pinned-r5). What it means for the cluster, sketch, not built:
+
+1. **Persisted message schemas are append only.** `SubmitAct`, `Tick` and `Send` wait in `MessageStorage` across a deploy and are decoded by the new code's Rpc schemas. A change may add a tag or an optional field, and may never remove or retype one. A build check compares each persisted schema with the one in the last release and fails on anything else. A change that needs more is a new message tag, and the old tag is kept until `MessageRetention` has removed its last message.
+2. **Program versions run side by side.** Each version is its own workflow name, registered while a run is pinned to it ([D1](../D1-the-levels-in-effect/README.md#versions-and-owner-changes-in-effect-r4-r5)), so a journal written under one version is never replayed under another.
+3. **Migrations are acts.** An owner change or a schema migration ([B7 section 5](../B7-ownership-and-master-records/README.md#5-an-owner-change-is-a-migration-act-r4)) reaches each business as a `SubmitAct` on its `Business` entity, with an act id made from the release and the migration, so a redelivery after a crash is recognised like any other act (`DoorEntity.tla`).
+
 ## Gap table
 
 The 12 questions of the [gap table](../README.md#gap-table) for this view. Effect facts checked against the vendored effect@4.2.1.
 
 | # | State | Answer |
 |---|---|---|
-| 1 | open | how the persisted message schemas in `MessageStorage` may change across deploys, and how two pinned program versions register side by side, is not built (owner F-master) |
+| 1 | answered | persisted message schemas are append only and checked against the last release, and program versions run side by side ([4. Versions across a deploy](#4-versions-across-a-deploy-r5), model [VersionPin](../models/version-pin/VersionPin.tla)) |
 | 2 | answered | reads go to the store directly, and the handler checks acts against current state in the entity's one-at-a-time mailbox ([section 1](#1-effect-cluster-explained-torian-asked-0321z), door and Reads rows); a stale act is refused by seq ([D10](../D10-the-web-app/README.md) part 4) |
 | 3 | answered | only the door's messages start work, and the tick chain stays one chain because `Tick`'s `PrimaryKey` is the business and due slot ([section 1](#1-effect-cluster-explained-torian-asked-0321z), [Tick.tla](../models/door-entity/Tick.tla)) |
 | 4 | answered | the handler verifies and gates every message, and a timed send rechecks its meeting ([section 1](#1-effect-cluster-explained-torian-asked-0321z)) |

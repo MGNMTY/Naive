@@ -91,6 +91,13 @@ Failure path (from `NoLock.cfg`): if the owner started before the limit was deci
 
 Built or not: the router, the prerequisites lock, decision cards and the run event stream are built. `element()`, `importRef`, `importRecord`, `RecordMissing`, the request node kind and the requirement cycle check are not built.
 
+## When the owner or the contract changes under an open request
+
+- A request names only the record type, and the door resolves its owner each time the request moves, never once at raise time. When T8 moves the owner, the migration act ([B7 section 5](../B7-ownership-and-master-records/README.md#5-an-owner-change-is-a-migration-act-r4)) resolves every open request for that type again, so a request never waits on an element that may no longer write the record (model [OwnerMigration](../models/owner-migration/OwnerMigration.tla), `RequestToOwner`).
+- A request whose importers no longer declare the input, because a contract change removed it, closes with that reason. A contract change is versioned like every other definition ([B1](../B1-levels-0-to-6/README.md#versions-everything-versioned-is-pinned-r5)), and a run pinned to the old contract keeps its import until it ends.
+
+Built or not: resolving a request's owner again and closing a request whose input was removed are not built.
+
 ## Waits and endings
 
 Rules R1 and R3 of the gap triage of 2026-12-15, applied to this view.
@@ -104,7 +111,7 @@ The 12 questions are in [the master design's gap table](../README.md#gap-table).
 
 | # | State | Answer |
 |---|---|---|
-| 1 | open | An open request is addressed to the owner the door resolved when it was raised; nothing says it is resolved again when T8 moves the owner, or closed when the importer's contract no longer declares the input. The fix is not built: it follows rule R4 of the gap triage of 2026-12-15 (owner change is a migration act), written by its own pull request. |
+| 1 | answered | the door resolves the owner again when the owner moves, and a request whose input was removed closes ([When the owner or the contract changes](#when-the-owner-or-the-contract-changes-under-an-open-request), model [OwnerMigration](../models/owner-migration/OwnerMigration.tla)) |
 | 2 | answered | The prerequisites lock checks requirements when the owner starts (EE-217; model [ImportRequest](../models/import-request/ImportRequest.tla) `NoLock.cfg`, `ProducedWhenReady`); the produced record's later changes reach its readers through `basedOn` ([B15](../B15-programs/README.md) 8.2). |
 | 3 | answered | [Bullets 3 and 4](#inputs-import-a-record-fail-request-decided-1311z-to-1316z) (a failed import raises one request naming the record type); the static requirement-cycle check (bullet 7; `Cycle.cfg`) stops a request chain from feeding itself. |
 | 4 | answered | The whole view: `RecordMissing`, one request, a request for each missing requirement, escalation to a need when nothing owns or writes the type ([B5](../B5-needs-amendments-and-the-membership-test/README.md)). |

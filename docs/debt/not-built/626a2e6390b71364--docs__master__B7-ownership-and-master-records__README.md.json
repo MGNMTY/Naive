@@ -1,6 +1,0 @@
-{
-  "file": "docs/master/B7-ownership-and-master-records/README.md",
-  "anchor": "626a2e6390b71364",
-  "owner": "F-master",
-  "text": "| 1 | open | No rule says how stored sections are carried across a change to their record type's schema, or across a change of owner under T8 that moves a section into another master record (the \"migration\" B7 lists as not built is the one from per-file records, not this). The fix is not built: it follows rule R4 of the gap triage of 2026-12-15 (owner change is a migration act), written by its own pull request; schema changes follow R5. |"
-}

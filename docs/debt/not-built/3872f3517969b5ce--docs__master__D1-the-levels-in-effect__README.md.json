@@ -1,6 +1,0 @@
-{
-  "file": "docs/master/D1-the-levels-in-effect/README.md",
-  "anchor": "3872f3517969b5ce",
-  "owner": "F-master",
-  "text": "| 1 | open | a run stays pinned to its program version ([B15](../B15-programs/README.md) 8.1); keeping two versions of one `Workflow.make` loaded, with one run per process and subject across them, is not built (owner F-master) |"
-}

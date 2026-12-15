@@ -1,6 +1,0 @@
-{
-  "file": "docs/master/D5-other-effect-modules/README.md",
-  "anchor": "a99a8780472e3429",
-  "owner": "F-master",
-  "text": "| 1 | open | the version is pinned and every module sits behind a port (rule above); a replay test and migration rule for an Effect pin bump while journals, cluster messages and queue items are live is not built (owner F-master) |"
-}

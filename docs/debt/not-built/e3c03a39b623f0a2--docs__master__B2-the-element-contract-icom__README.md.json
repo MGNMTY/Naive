@@ -1,6 +1,0 @@
-{
-  "file": "docs/master/B2-the-element-contract-icom/README.md",
-  "anchor": "e3c03a39b623f0a2",
-  "owner": "F-master",
-  "text": "| 2 | open | The contract is drafted from the APQC text, the ontology and the verb list; a new APQC release is diffed against our amendments ([B5](../B5-needs-amendments-and-the-membership-test/README.md) \"Versions\"), but nothing says which arrows and parses are rechecked when an ontology edge, a verb part or a record type an arrow names changes (for example a T8 split). The fix is not built: it follows rule R5 of the gap triage of 2026-12-15 (everything versioned is pinned, and changes migrate), written by its own pull request. |"
-}

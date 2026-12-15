@@ -51,13 +51,22 @@ Rule (decided 03:30Z): every Effect module is used behind a Naive port, with the
 | `devtools`, `socket`, `net` | Dev and transport plumbing | |
 | `ui` (Effect UI, Elm-style components) | Not used | DECIDED 03:30Z: keep Next.js + shadcn; Effect `reactivity` (Atom) for state underneath. |
 
+## Moving the Effect pin (R5)
+
+The version rule is in [B1](../B1-levels-0-to-6/README.md#versions-everything-versioned-is-pinned-r5). The Effect pin is a version too: workflow journals, cluster `MessageStorage` rows and `PersistedQueue` items written by one Effect version are replayed and decoded by the next, and every module here is `@stability unstable`. Sketch, not built:
+
+1. A pin bump is its own pull request (repository rule), and the vendored source moves with it (`scripts/vendored.ts`).
+2. It passes a replay test: the recorded journals and model fixtures of runs ([B15 8.4](../B15-programs/README.md#84-the-other-rules) rule 6) replay under the new version with the same results. A replay that differs blocks the bump.
+3. The `sql` `Migrator` runs the cluster and queue table migrations of the new version before any runner on it takes a shard.
+4. Caches built by Effect code (`PersistedCache`, and the derived cache of [B4](../B4-output-types-and-derivation/README.md)) hold the Effect version in their key, so a bump recomputes rather than reads an entry the old version wrote.
+
 ## Gap table
 
 The 12 questions of the [gap table](../README.md#gap-table) for this view. Effect facts checked against the vendored effect@4.2.1.
 
 | # | State | Answer |
 |---|---|---|
-| 1 | open | the version is pinned and every module sits behind a port (rule above); a replay test and migration rule for an Effect pin bump while journals, cluster messages and queue items are live is not built (owner F-master) |
+| 1 | answered | a pin bump passes a replay of recorded journals, runs the `Migrator` first and keys caches by the Effect version ([Moving the Effect pin](#moving-the-effect-pin-r5), model [VersionPin](../models/version-pin/VersionPin.tla)) |
 | 2 | answered | a `Cache` key holds the record version, a settings write invalidates the business's `LayerMap` entry, and a judge answer is keyed by input, prompt version and model ([module families](#the-module-families-0327z-decided-0330z)) |
 | 3 | answered | `reactivity` re-derives along `record:` imports that the one cycle check keeps acyclic ([module families](#the-module-families-0327z-decided-0330z), [D1](../D1-the-levels-in-effect/README.md) Bounds) |
 | 4 | answered | a missing setting or secret fails only that business's layer with `ConfigMissing` ([module families](#the-module-families-0327z-decided-0330z), `Config` row) |

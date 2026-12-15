@@ -10,7 +10,7 @@ Up: [the master design](../README.md)
 | Platform (MDA, relative) | Independent of the Effect platform |
 | Stage (ISO/IEC/IEEE 15288) | design definition |
 | Verification method | none |
-| Evidence | `packages/naive/src/functions/metamodel/element-test.ts` |
+| Evidence | `packages/naive/src/functions/metamodel/element-test.ts`, models/version-pin |
 | Encoded as schema | partly: inputs, outputs, controls and mechanism with a place in `functions/metamodel/element.ts`; the parsed definition is not encoded |
 | Implemented | no |
 | Sources | 17 3. From an APQC definition to ICOM; 17 5. Example: Finance 9.2 (shape only); 16 4. Operating against management and support; 1 5. Types (sketch) (moved from B4) |
@@ -92,6 +92,17 @@ flowchart LR
 
 Strategy's goal enters only at Finance level 1, which hands it to 9.2, which hands it to 9.2.1. 9.2.1's budget line goes to 9.2.3 because 9.2 wired it there; 9.2.1 never names 9.2.3.
 
+## Contract versions (R5)
+
+Every change to an ICOM is a new contract version, under the version rule in [B1](../B1-levels-0-to-6/README.md#versions-everything-versioned-is-pinned-r5):
+
+1. A program's version hash covers the contracts of its ancestors that it was checked against, so a contract change gives every program under it a new version.
+2. The build reruns the level 2 fit check and every child's refinement check on the new contract before anything installs.
+3. A change that removes an arrow a live run imports is breaking. The run finishes on the version it is pinned to ([B15 8.1](../B15-programs/README.md#81-a-run-is-pinned-to-the-program-version-it-started-on)), and an open request for the removed input closes with that reason ([B8](../B8-inputs-import-fail-request/README.md#when-the-owner-or-the-contract-changes-under-an-open-request)).
+4. Arrows name record types. A change to a record type an arrow names (its schema or its owner) reruns the checks of every contract that names it, and a parse a person confirmed is redrafted beside the old one for the person to confirm again, never rewritten.
+
+Built or not: contract versions in the program hash and the recheck on a record-type change are not built.
+
 ## Waits and endings
 
 Rules R1 and R3 of the gap triage of 2026-12-15, applied to this view with its local fixes.
@@ -105,8 +116,8 @@ The 12 questions are in [the master design's gap table](../README.md#gap-table).
 
 | # | State | Answer |
 |---|---|---|
-| 1 | open | B2 does not say how a change to an ICOM reaches what depends on it: whether it reruns the level 2 fit check and every child's refinement check, and what a live run that reads a removed arrow does. The fix is not built: it follows rule R5 of the gap triage of 2026-12-15 (everything versioned is pinned, and changes migrate), written by its own pull request. |
-| 2 | open | The contract is drafted from the APQC text, the ontology and the verb list; a new APQC release is diffed against our amendments ([B5](../B5-needs-amendments-and-the-membership-test/README.md) "Versions"), but nothing says which arrows and parses are rechecked when an ontology edge, a verb part or a record type an arrow names changes (for example a T8 split). The fix is not built: it follows rule R5 of the gap triage of 2026-12-15 (everything versioned is pinned, and changes migrate), written by its own pull request. |
+| 1 | answered | every ICOM change is a new contract version inside the program's hash, rechecked before install, and live runs drain on the old one ([Contract versions](#contract-versions-r5), model [VersionPin](../models/version-pin/VersionPin.tla)) |
+| 2 | answered | a change to a record type an arrow names reruns every contract check that names it, and a confirmed parse is redrafted beside the old one ([Contract versions](#contract-versions-r5) rule 4) |
 | 3 | answered | B2 ["Where an element's ICOM comes from"](#where-an-elements-icom-comes-from) (authored at level 1 and level 3; a model drafts the parse, a person confirms); [B1](../B1-levels-0-to-6/README.md) "The rule" (the level 1 contract changes only through a need and an amendment, [B5](../B5-needs-amendments-and-the-membership-test/README.md)). A contract never changes itself. |
 | 4 | answered | B2 ["Where an element's ICOM comes from"](#where-an-elements-icom-comes-from), paragraph 2 (an input the level 1 contract does not supply is a static error raised as a need); [B8](../B8-inputs-import-fail-request/README.md) bullet 1. |
 | 5 | answered | [Waits and endings](#waits-and-endings) rule 1, [B15 8.5](../B15-programs/README.md#85-every-wait-on-a-person-is-a-person-step), model [PersonWait](../models/person-wait/PersonWait.tla) |

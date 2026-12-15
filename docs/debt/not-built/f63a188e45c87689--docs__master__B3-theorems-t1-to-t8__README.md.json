@@ -1,6 +1,0 @@
-{
-  "file": "docs/master/B3-theorems-t1-to-t8/README.md",
-  "anchor": "f63a188e45c87689",
-  "owner": "F-master",
-  "text": "| 7 | open | T8 is proved, but its inputs are membership facts a person confirms (this activity writes t); a wrong confirmed fact silently moves an owner, and no check surfaces a placement change for review. The fix is not built: it follows rule R4 of the gap triage of 2026-12-15 (owner change is a migration act), written by its own pull request. |"
-}

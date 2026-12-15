@@ -10,7 +10,7 @@ Up: [the master design](../README.md)
 | Platform (MDA, relative) | Independent of the Effect platform |
 | Stage (ISO/IEC/IEEE 15288) | design definition |
 | Verification method | analysis |
-| Evidence | models/master-record |
+| Evidence | models/master-record, models/owner-migration |
 | Encoded as schema | no |
 | Implemented | no |
 | Sources | 16 s5; 20 s1, s2, s4; T5 decision 12-14 05:12Z |
@@ -100,6 +100,68 @@ Failure paths are the two bug traces: a record-wide lock refuses the mission edi
 
 Built or not: the router, the gate, held drafts and decision cards are built, all per file. Section addressing, the per-section gate and lock, the per-section base check, master record files and the migration are not built.
 
+## 5. An owner change is a migration act (R4)
+
+T8 computes a record type's owner from its writers ([B3](../B3-theorems-t1-to-t8/README.md)). An amendment that adds or removes a writer can move the owner, for example from a process group up to its function, or from a function up to the venture. What is stored under the old owner moves with it, in one act.
+
+1. The build computes every record type's owner and compares it with the owner on main. Each change is reported with the old owner, the new owner and the membership fact (this activity writes t) that moved it ([B3](../B3-theorems-t1-to-t8/README.md#owner-changes-are-reported-and-migrated-r4)).
+2. A pull request that changes an owner ships a migration with it: a pure function from the old placement to the new one. The build check refuses an owner change without one.
+3. In each business the migration runs as one act through the door, one entry on the timeline. In that act it moves the record type's stored sections (or its transactional files) into the new owner's master record, the drafts of it held for a person, and the open requests for it. A request names only the record type ([B8](../B8-inputs-import-fail-request/README.md)), so moving it means the door resolves its owner again.
+4. A held draft keeps its hold and its person. The person accepts or rejects it where it now is.
+5. The door places every write by the owner computed now, never by the place a run read from, so a run pinned to an older program version ([B15 8.1](../B15-programs/README.md#81-a-run-is-pinned-to-the-program-version-it-started-on)) still writes to the new place.
+6. History stays where it was written. Timeline entries before the act name the old place, and the act links the two.
+
+A change to the record type's schema, rather than its owner, follows the version rule in [B1](../B1-levels-0-to-6/README.md#versions-everything-versioned-is-pinned-r5).
+
+### 5.1 Model check
+
+[`OwnerMigration.tla`](../models/owner-migration/OwnerMigration.tla): record type t is owned by a process group, an amendment moves its owner to the function, and meanwhile a step may write t, an agent may draft t for a person, and an import may miss t and raise a request. Checked with pstack's statechart script on TLC 1.8.0. Rules: `RecordsWithOwner` (every stored section of t is in its current owner's master record), `DraftWithOwner` and `RequestToOwner`.
+
+| Config | Result |
+|---|---|
+| [om-design](../models/owner-migration/om-design.cfg) (one act moves sections, drafts and requests) | holds, 16 distinct states |
+| [om-nomigration](../models/owner-migration/om-nomigration.cfg) (the owner changes with no migration) | all three break in 2 steps: a step writes t, then the owner moves and the section is left in the old master record |
+| [om-partial](../models/owner-migration/om-partial.cfg) (the migration moves sections only) | `RecordsWithOwner` breaks in 3 steps: an agent drafts t and it is held, the owner moves, the person accepts the draft and it is written to the old place |
+
+### 5.2 Runtime view: the competitor list moves up to Strategy
+
+Trigger: a Naive pull request adds a writer of `strategy/competitor-list` in 1.2 (business strategy). Its only writer was in 1.1 (concept and vision), so T8 moves its owner from the process group 1.1 to the Strategy function. Meanwhile an agent's draft of the list is held for the founder. The failure path is TLC's om-partial bug path.
+
+```mermaid
+sequenceDiagram
+  box Naive (pull request)
+    participant B as build check
+  end
+  box Hosted (Naive platform)
+    participant D as door (router and gate)
+    participant O as concept-and-vision master record
+    participant N as strategy master record (function)
+    participant T as timeline
+  end
+  box Outside
+    participant F as founder
+  end
+  B->>B: recompute T8: competitor-list owner 1.1 to Strategy
+  Note over B: owner change reported; refused unless the PR ships a migration
+  Note over O: section competitor-list: held (agent's draft, founder to accept)
+  B->>D: release installs, migration act for each business
+  D->>O: read competitor-list section, its history and the held draft
+  D->>N: write the section and the held draft, hold kept
+  D->>T: one entry: competitor-list moved, links old place to new
+  Note over N: section competitor-list: held; open requests now resolve to Strategy
+  F->>D: accept the competitor-list draft
+  D->>N: write as the founder
+  Note over N: section competitor-list: current
+  alt the migration moves sections only (om-partial)
+    D->>O: accept writes the draft where it was held
+    Note over O: a section left under the old owner, which T5 forbids
+  end
+```
+
+End state: one competitor list, in Strategy's master record, with the founder's accepted version, its full history reachable from the move entry, and no request or draft addressed to 1.1.
+
+Built or not: owner computation from T8, the owner-change report, the migration act and its build check are not built.
+
 ## Waits and endings
 
 Rules R1 and R3 of the gap triage of 2026-12-15, applied to this view.
@@ -113,7 +175,7 @@ The 12 questions are in [the master design's gap table](../README.md#gap-table).
 
 | # | State | Answer |
 |---|---|---|
-| 1 | open | No rule says how stored sections are carried across a change to their record type's schema, or across a change of owner under T8 that moves a section into another master record (the "migration" B7 lists as not built is the one from per-file records, not this). The fix is not built: it follows rule R4 of the gap triage of 2026-12-15 (owner change is a migration act), written by its own pull request; schema changes follow R5. |
+| 1 | answered | an owner change is one migration act ([section 5](#5-an-owner-change-is-a-migration-act-r4), model [OwnerMigration](../models/owner-migration/OwnerMigration.tla)); a schema change follows the version rule ([B1](../B1-levels-0-to-6/README.md#versions-everything-versioned-is-pinned-r5), model [VersionPin](../models/version-pin/VersionPin.tla)) |
 | 2 | answered | [Section 3](#3-why-sections-carry-the-state) and its chart ("a save based on an older version is refused and both versions are shown"); model [MasterRecord](../models/master-record/MasterRecord.tla) (`noBase.cfg`, `NoLostUpdate`). |
 | 3 | answered | [Section 3](#3-why-sections-carry-the-state) chart (a section moves only on an agent's draft, a person's save, or a person's accept or reject, all through the door); nothing moves a section by itself. |
 | 4 | answered | A section that is not written yet is a missing record: the import fails with `RecordMissing` and raises one request ([B8](../B8-inputs-import-fail-request/README.md)); a document renders the chain ([B9](../B9-documents-and-snapshots/README.md)). |

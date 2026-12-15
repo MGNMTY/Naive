@@ -1,6 +1,0 @@
-{
-  "file": "docs/master/D2-element-and-record-type-modules-in-effect/README.md",
-  "anchor": "e1e25a0e9a11c5b3",
-  "owner": "F-master",
-  "text": "| 1 | open | a record-type module changing while records of that type and pinned runs exist has no schema version or migration; not built (owner F-master) |"
-}
