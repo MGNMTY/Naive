@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "stakeholder.schema.json",
-  "title": "Stakeholder",
+  "$id": "project-stakeholder-register.schema.json",
+  "title": "Project stakeholder register",
   "description": "One person or organisation a project or a change affects or depends on: what they stand to gain or lose, how much they can influence it, where they stand today, and who in the business holds the relationship. It carries no contact details; those sit on the party or people record it points at. At <business>/capabilities/stakeholders/<id>.json (ISO 21502:2020 4.4 stakeholder engagement; IAP2 levels of engagement).",
   "type": "object",
   "required": [
@@ -101,7 +101,7 @@
   "transitions": [
     {
       "field": "status",
-      "says": "Stakeholder follows the register lifecycle",
+      "says": "Project stakeholder register follows the register lifecycle",
       "default": "proposed",
       "states": {
         "proposed": {

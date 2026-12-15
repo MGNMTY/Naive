@@ -17,12 +17,12 @@
   "layer": "operations",
   "records": [
     "service-offer",
-    "engagement",
+    "service-engagement",
     "service-level"
   ],
   "schemas": [
     "packages/naive/src/records/service-offer.schema.json",
-    "packages/naive/src/records/engagement.schema.json",
+    "packages/naive/src/records/service-engagement.schema.json",
     "packages/naive/src/records/service-level.schema.json"
   ],
   "templates": [],
