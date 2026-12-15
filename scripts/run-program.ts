@@ -7,6 +7,13 @@
 // generate and judge tasks' fixtures slot); without it the business's configured model answers. The run lives on the
 // durable engine (D4), so a run that waits on a person prints the wait it is on (end-or-retry/<activity>/<n>) and
 // stays open; a later call with --answer <wait>=retry|end completes that wait and the run carries on from its journal.
+//
+// A run whose workflow finished records itself in the business's run log under its program key, `<function>/<process>`
+// (B15 section 9): done when every activity is met, failed when a person ended it or it waits on records no activity
+// could read, and failed for a program with no activity written yet, which did nothing. The line names the activities
+// met (`steps`) and the program version. A run that waits on a person records nothing, stays open and exits 5, and so
+// does a start while another process holds the run's claim: the loop (packages/naive/src/engine/loop.ts) reads 5 as a
+// run already under way. Exit 0 is a done run, and 1 a failed one.
 
 import { fileURLToPath } from "node:url";
 import { Effect, ManagedRuntime } from "effect";
@@ -16,7 +23,9 @@ import { ModelFake } from "../packages/naive/src/core/effect/model.ts";
 import { out } from "../packages/naive/src/core/effect/print.ts";
 import { runMain } from "../packages/naive/src/core/effect/run.ts";
 import type { Program } from "../packages/naive/src/engine/program/program.ts";
-import { functionOf, programLayer, runProgram, type RunTrace } from "../packages/naive/src/engine/program/run.ts";
+import { functionOf, programLayer, runProgram, versionOf, type RunTrace } from "../packages/naive/src/engine/program/run.ts";
+import { recordRun, type WorkflowRun } from "../packages/naive/src/engine/due.ts";
+import { now } from "../packages/naive/src/platform/clock.ts";
 import "../packages/naive/src/router/router.ts";
 
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
@@ -38,6 +47,22 @@ export const fixtureModel = (p: Program, answers: Readonly<Record<string, readon
   });
 };
 
+/** The exit code of a run already under way: it waits on a person, or another process holds its claim. */
+export const UNDER_WAY = 5;
+
+/**
+ * The run log line a finished run records, or null for a run that waits on a person, which records nothing. Done when
+ * every activity is met, failed when it ended or waits on records. A program with no activity written yet (row B6)
+ * finishes at once with nothing done, so it is recorded failed, never done: its schedule stays due and the loop asks a
+ * person before it starts it again. Pure.
+ */
+export const runLine = (p: Program, t: RunTrace, at: string): WorkflowRun | null => {
+  if (t.outcome === "waiting" && t.waitsOn) return null;
+  const met = [...new Set(t.lines.filter((l) => l.state === "met").map((l) => l.activity))];
+  const done = t.outcome === "done" && Object.keys(p.activities).length > 0;
+  return { workflow: `${functionOf(p)}/${p.id}`, at, outcome: done ? "done" : "failed", by: `${functionOf(p)}-agent`, steps: met, program: { version: t.version } };
+};
+
 /** Whether a person's word is one a wait takes. Pure. */
 const isAnswer = (x: string | undefined): x is "retry" | "end" => x === "retry" || x === "end";
 
@@ -56,7 +81,9 @@ const main = Effect.gen(function* () {
   const [dir, id] = args.filter((a, i) => !a.startsWith("--") && !(i > 0 && args[i - 1]?.startsWith("--") && args[i - 1] !== "--json"));
   if (!dir || !id) return yield* new CannotRun({ message: "usage: node scripts/run-program.ts <business dir> <process id> [--subject <id>] [--fixtures <file>] [--answer <wait>=retry|end] [--json]" });
   const fn = functionOf({ id } as Program);
-  const path = `${ROOT}packages/naive/src/functions/${fn}/programs/p${id.replaceAll(".", "-")}.ts`;
+  // Compiled into the package's dist/ (EE-159) this file is .mjs, and so is every program beside it.
+  const ext = import.meta.url.endsWith(".mjs") ? ".mjs" : ".ts";
+  const path = `${ROOT}packages/naive/src/functions/${fn}/programs/p${id.replaceAll(".", "-")}${ext}`;
   const mod = yield* Effect.tryPromise({ try: () => import(path) as Promise<{ program?: Program }>, catch: (cause) => new CannotRun({ message: `cannot load ${path}`, cause }) });
   if (!mod.program) return yield* new CannotRun({ message: `${path} exports no program` });
   const p = mod.program;
@@ -70,8 +97,22 @@ const main = Effect.gen(function* () {
   const [wait, said] = given?.split("=") ?? [];
   const answer = wait && isAnswer(said) ? { wait, answer: said } : undefined;
   if (given !== undefined && !answer) return yield* new CannotRun({ message: `--answer takes <wait>=retry|end, as a waiting run prints it; got ${given}` });
-  const trace = yield* Effect.promise(() => runtime.runPromise(runProgram(p, dir, { subject, ...(answer ? { answer } : {}) })).finally(() => runtime.dispose()));
-  yield* show(trace);
+  const ran = yield* Effect.promise(() => runtime.runPromise(runProgram(p, dir, { subject, ...(answer ? { answer } : {}) }).pipe(
+    Effect.catchTag("Refused", (e) => e.rule === "one-run" ? Effect.succeed(e) : Effect.fail(e)))).finally(() => runtime.dispose()));
+  if (!("lines" in ran)) {
+    yield* out(`${p.id}: ${ran.message}. It is already under way, so nothing was started or recorded.`);
+    process.exitCode = UNDER_WAY;
+    return;
+  }
+  yield* show(ran);
+  const line = runLine(p, ran, now().toISOString());
+  if (line === null) { process.exitCode = UNDER_WAY; return; }
+  const recorded = yield* recordRun(dir, subject ? { ...line, for: subject } : line);
+  if (!args.includes("--json")) yield* out(`recorded ${recorded.workflow} ${recorded.outcome} at ${recorded.at} (program version ${versionOf(p)})`);
+  if (recorded.outcome !== "done") {
+    if (!Object.keys(p.activities).length && !args.includes("--json")) yield* out(`${functionOf(p)}/${p.id} has no activity written yet (row B6), so its run did nothing and is recorded failed.`);
+    process.exitCode = 1;
+  }
 });
 
 if (import.meta.url === `file://${process.argv[1]}`) runMain(main);

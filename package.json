@@ -68,6 +68,7 @@
     ".claude-plugin/plugin.json",
     "schema/",
     "scripts/diagnose-transcripts.ts",
+    "scripts/run-program.ts",
     "packages/",
     "governance/",
     "frameworks/",
