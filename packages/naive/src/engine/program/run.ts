@@ -9,20 +9,28 @@
 //   const trace = await runProgram(program, dir, { subject: "acme", layer })
 //
 // Every read of the record store, every model call and every write is one workflow activity (effect/workflow
-// Activity), so a run picked up again answers finished steps from its journal and asks no model twice. Every write goes
+// Activity), so a run picked up again answers finished steps from its journal and asks no model twice. The journal is
+// durable (D4): runs live on the cluster workflow engine over <business>/.naive/durable-programs.sqlite, or over the
+// host's Postgres when naive.config.json says `durable.engine: postgres`, so a run that waits on a person survives the
+// process and is picked up by the next one. Each wait on a person has its own name, `end-or-retry/<activity>/<n>` for
+// the activity's n-th wait in the run, because a DurableDeferred answers once and keeps its answer: one name per
+// activity would read an earlier "retry" as the answer to every later wait and call the model without end
+// (docs/master/models/durable-run/DurableRun.tla, onewait.cfg). Every write goes
 // through the door (the router port, ../../core/effect/router-port.ts) under the session `run:<run>/<task>`, so the
 // gate and provenance see it, and carries the versions of the inputs it was worked out from (`derived_from`,
 // the run lifecycle's basedOn seam). A model never calls a connector and never writes: a worker step's answer is
 // validated by code and written by code.
 //
 // Not built: the fetch and send steps (the connection port, B15 section 7), the deadline on a person's step, the run
-// budget and the program version on the workflow-run node; the run records its version in the trace only.
+// budget and the program version on the workflow-run node; the run records its version in the trace only. A person's
+// answer completes the wait directly; it does not enter as a signed act through the Business entity first (D4).
 
 import { createHash } from "node:crypto";
 import { basename, dirname } from "node:path";
 import { Effect, Layer, Option, Schema } from "effect";
 import { Activity, DurableDeferred, Workflow } from "effect/workflow";
-import { layerMemory, type WorkflowEngine } from "effect/workflow/WorkflowEngine";
+import type { WorkflowEngine } from "effect/workflow/WorkflowEngine";
+import { claimRun, closeRunEffect, durableEngine, engineLayer, openRunEffect } from "../../core/effect/durable.ts";
 import { CannotRun, type NaiveError } from "../../core/effect/errors.ts";
 import { VentureFs, readJson } from "../../core/effect/fs.ts";
 import { Model } from "../../core/effect/model.ts";
@@ -53,11 +61,18 @@ export type TraceLine = {
   readonly node?: string | null;
   readonly before?: string | null;
   readonly after?: string | null;
+  /** The wait a person answers, on the line where the run starts waiting: `end-or-retry/<activity>/<n>`. */
+  readonly wait?: string;
   readonly note: string;
 };
 
 /** What a run ends with: how it ended, the program version it ran, and every line of its trace. */
-export type RunTrace = { readonly process: string; readonly version: string; readonly outcome: "done" | "ended" | "waiting"; readonly why: string; readonly lines: readonly TraceLine[] };
+export type RunTrace = {
+  readonly process: string; readonly version: string; readonly outcome: "done" | "ended" | "waiting"; readonly why: string;
+  /** The wait a person answers to carry the run on, while it waits on one. */
+  readonly waitsOn?: string;
+  readonly lines: readonly TraceLine[];
+};
 
 /**
  * The program's version: a hash of its element and of every prompt, question and title it holds (run lifecycle,
@@ -73,8 +88,10 @@ const versionOfValue = (v: unknown): string => createHash("sha256").update(JSON.
 
 /** What a person answers when an activity used up its tries. */
 const Answer = Schema.Literals(["retry", "end"]);
-/** The wait point of one activity: the run suspends here until a person answers. */
-export const endOrRetry = (activity: string) => DurableDeferred.make(`end-or-retry/${activity}`, { success: Answer });
+/** A wait point, by its name: the run suspends there until a person answers retry or end. */
+export const waitPoint = (name: string) => DurableDeferred.make(name, { success: Answer });
+/** The name of an activity's n-th wait on a person in a run. Each wait is its own, so each answer is read once. Pure. */
+export const waitName = (activity: string, n: number): string => `end-or-retry/${activity}/${n}`;
 
 const Facts$ = Schema.Unknown;
 
@@ -110,6 +127,8 @@ type Carried = {
   tries: Map<string, number>;
   failed: Map<string, string>;
   ended: Set<string>;
+  /** How many times each activity has waited on a person in this run, which names its next wait. */
+  waits: Map<string, number>;
   verdicts: Map<string, Map<string, string>>;
   lines: TraceLine[];
 };
@@ -142,18 +161,22 @@ const parseReply = (text: string | null): { ok: true; value: unknown } | { ok: f
 const DRAFT_TRIES = 3;
 
 /**
- * The workflow of one program. Its execution is keyed by the business, the process and the subject (run lifecycle,
- * seam 8), so the same subject asked again is the same run.
+ * The workflow of one program. Its execution is keyed by the run, and a run is open for one business, process and
+ * subject until it is done or ended (run lifecycle, seam 8), so the same subject asked again while its run is open
+ * joins that run, and asked again after it closed starts a new one.
  */
 export const workflowOf = (p: Program) => Workflow.make(`naive/program/${p.id}`, {
   payload: { dir: Schema.String, run: Schema.String, subject: Schema.String },
   success: Schema.String,
-  idempotencyKey: (x) => `${x.dir}#${p.id}#${x.subject}`,
+  idempotencyKey: (x) => x.run,
 });
 
+/** The name a business's open run of one process and subject is held by. Pure. */
+export const runName = (p: Program, subject: string): string => `${p.id}#${subject}`;
+
 /**
- * The lines of each run this process is driving, by execution key, so a run that suspends on a person still shows
- * what it did. Process state only: the journal is what a run resumes from.
+ * The lines of each run this process is driving, by run, so a run that suspends on a person still shows what it did.
+ * Process state only, rebuilt by the replay: the journal is what a run resumes from.
  */
 const live = new Map<string, TraceLine[]>();
 
@@ -166,8 +189,8 @@ const bodyOf = (p: Program) => Effect.fn(`program ${p.id}`)(function* (payload: 
   const max = p.maxTries ?? DEFAULT_TRIES;
   const today = yield* Activity.make({ name: "today", success: Schema.String, execute: Effect.sync(() => now().toISOString().slice(0, 10)) });
   const lines: TraceLine[] = [];
-  live.set(`${dir}#${p.id}#${payload.subject}`, lines);
-  const c: Carried = { today, met: new Set(), tries: new Map(), failed: new Map(), ended: new Set(), verdicts: new Map(), lines };
+  live.set(run, lines);
+  const c: Carried = { today, met: new Set(), tries: new Map(), failed: new Map(), ended: new Set(), waits: new Map(), verdicts: new Map(), lines };
   let reads = 0, asks = 0, writes = 0;
 
   const readAll = Effect.fnUntraced(function* () {
@@ -323,8 +346,11 @@ const bodyOf = (p: Program) => Effect.fn(`program ${p.id}`)(function* (payload: 
       c.failed.set(aid, why);
       c.lines.push({ activity: aid, state: "unmet", note: `exit check fails: ${why}` });
       if (tries < max) continue;
-      c.lines.push({ activity: aid, state: "unmet", note: `${max} tries used up: waiting on a person to try again or end the run` });
-      const answer = yield* DurableDeferred.await(endOrRetry(aid));
+      const n = (c.waits.get(aid) ?? 0) + 1;
+      c.waits.set(aid, n);
+      const wait = waitName(aid, n);
+      c.lines.push({ activity: aid, state: "unmet", wait, note: `${max} tries used up: waiting on a person to try again or end the run` });
+      const answer = yield* DurableDeferred.await(waitPoint(wait));
       if (answer === "end") { c.ended.add(aid); c.lines.push({ activity: aid, state: "ended", note: "a person ended the run" }); return; }
       c.tries.set(aid, 0);
     }
@@ -356,34 +382,57 @@ const bodyOf = (p: Program) => Effect.fn(`program ${p.id}`)(function* (payload: 
 export type ProgramServices = WorkflowEngine | VentureServices;
 
 /**
- * A layer that registers the program's workflow and provides the business's services and an in-memory workflow
- * engine. A host that keeps runs across processes provides its own engine (../../core/effect/durable.ts).
+ * The durable engine a business's program runs live on (D4): SingleRunner over <business>/.naive/durable-programs.sqlite,
+ * or the host's Postgres when naive.config.json says so. Never the in-memory engine, which forgets a waiting run when
+ * the process ends.
  */
-export const programLayer = (p: Program, dir: string, overrides: VentureOverrides = {}, engine: Layer.Layer<WorkflowEngine> = layerMemory) =>
+export const durableProgramEngine = (dir: string): Layer.Layer<WorkflowEngine> =>
+  Layer.unwrap(Effect.promise(() => engineLayer(dir, "programs", durableEngine(dir) === "postgres" ? "postgres" : "sqlite")));
+
+/**
+ * A layer that registers the program's workflow and provides the business's services and the durable workflow
+ * engine. A test passes the in-memory engine (`layerMemory` from effect/workflow/WorkflowEngine) as `engine`.
+ */
+export const programLayer = (p: Program, dir: string, overrides: VentureOverrides = {}, engine: Layer.Layer<WorkflowEngine> = durableProgramEngine(dir)) =>
   workflowOf(p).toLayer(bodyOf(p)).pipe(Layer.provideMerge(engine), Layer.provideMerge(VentureLayer(dir, overrides)));
 
 /**
- * Starts or continues one run and answers its trace, or `waiting-on-person` with the activity when the run is
- * suspended on a person. `answer` completes that activity's wait point first, so a run picked up with a person's
- * answer carries on.
+ * Starts or continues the open run of one process and subject, and answers its trace. A run that waits on a person
+ * answers `waiting` with the wait to answer (`waitsOn`); `answer` completes that wait first, so the run carries on,
+ * in this process or a later one. While a process drives a run it holds the run's claim (rule one-run). The run stays
+ * open while it waits on a person and closes once its workflow finishes, done, ended or waiting on records, so the
+ * next request after that starts a new run.
  */
-export const runProgram = Effect.fn("runProgram")(function* (p: Program, dir: string, opts: { readonly run: string; readonly subject?: string; readonly answer?: { readonly activity: string; readonly answer: "retry" | "end" } }) {
+export const runProgram = Effect.fn("runProgram")(function* (p: Program, dir: string, opts: { readonly subject?: string; readonly answer?: { readonly wait: string; readonly answer: "retry" | "end" } } = {}) {
   const flow = workflowOf(p);
-  const payload = { dir, run: opts.run, subject: opts.subject ?? "" };
-  if (opts.answer) {
-    const point = endOrRetry(opts.answer.activity);
-    yield* DurableDeferred.succeed(point, { token: yield* DurableDeferred.tokenFromPayload(point, { workflow: flow, payload }), value: opts.answer.answer });
-  }
-  const id = yield* flow.execute(payload, { discard: true });
-  while (true) {
-    const polled = yield* flow.poll(id);
-    if (Option.isNone(polled)) { yield* Effect.sleep(2); continue; }
-    if (polled.value._tag === "Complete") {
-      const text = yield* polled.value.exit.pipe(Effect.mapError((e) => new CannotRun({ message: String(e) })));
-      return JSON.parse(text) as RunTrace;
+  const subject = opts.subject ?? "";
+  const name = runName(p, subject);
+  return yield* Effect.scoped(Effect.gen(function* () {
+    yield* claimRun(dir, "programs", name);
+    const run = yield* openRunEffect(dir, "programs", name);
+    const payload = { dir, run, subject };
+    if (opts.answer) {
+      const point = waitPoint(opts.answer.wait);
+      yield* DurableDeferred.succeed(point, { token: yield* DurableDeferred.tokenFromPayload(point, { workflow: flow, payload }), value: opts.answer.answer });
     }
-    const lines = live.get(`${dir}#${p.id}#${payload.subject}`) ?? [];
-    const on = lines.findLast((l) => l.state === "unmet")?.activity ?? "an activity";
-    return { process: p.id, version: versionOf(p), outcome: "waiting", why: `waiting on a person at ${on}: answer retry or end`, lines } satisfies RunTrace;
-  }
+    const id = yield* flow.execute(payload, { discard: true });
+    while (true) {
+      const polled = yield* flow.poll(id);
+      if (Option.isNone(polled)) { yield* Effect.sleep(2); continue; }
+      if (polled.value._tag === "Complete") {
+        const text = yield* polled.value.exit.pipe(Effect.mapError((e) => new CannotRun({ message: String(e) })));
+        const trace = JSON.parse(text) as RunTrace;
+        // A finished workflow keeps its result, so its run closes whatever the outcome: a run that ended waiting on
+        // records no activity could read is asked again as a new run, which reads them afresh.
+        yield* closeRunEffect(dir, "programs", name);
+        return trace;
+      }
+      const lines = live.get(run) ?? [];
+      const at = lines.findLast((l) => l.wait !== undefined);
+      // A wait just answered resumes the run; until the replay has passed it, the engine still reports it suspended.
+      if (opts.answer && (at === undefined || at.wait === opts.answer.wait)) { yield* Effect.sleep(2); continue; }
+      const on = at?.activity ?? "an activity";
+      return { process: p.id, version: versionOf(p), outcome: "waiting", why: `waiting on a person at ${on}: answer retry or end`, ...(at?.wait ? { waitsOn: at.wait } : {}), lines } satisfies RunTrace;
+    }
+  }));
 });

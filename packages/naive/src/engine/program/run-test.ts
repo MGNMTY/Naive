@@ -7,7 +7,9 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { tmpdir } from "node:os";
+import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
 import { Effect, ManagedRuntime } from "effect";
+import { layerMemory } from "effect/workflow/WorkflowEngine";
 import { MemoryFs, VentureFs } from "../../core/effect/fs.ts";
 import { ModelFake } from "../../core/effect/model.ts";
 import { useRouter, type RouterArgs } from "../../core/effect/router-port.ts";
@@ -66,10 +68,10 @@ const good = JSON.stringify([{ id: "acme", name: "Acme", offering: "An app" }]);
 const run = async (files: Record<string, string>, drafts: string[], verdicts: string[], answer?: "end" | "retry") => {
   const calls: RouterArgs[] = [];
   useRouter(door(calls));
-  const rt = ManagedRuntime.make(programLayer(program, DIR, { fs: MemoryFs(files), model: model(drafts, verdicts) }));
+  const rt = ManagedRuntime.make(programLayer(program, DIR, { fs: MemoryFs(files), model: model(drafts, verdicts) }, layerMemory));
   try {
-    const first: RunTrace = await rt.runPromise(runProgram(program, DIR, { run: "r1" }));
-    const second = answer ? await rt.runPromise(runProgram(program, DIR, { run: "r1", answer: { activity: "1.1.1.1", answer } })) : null;
+    const first: RunTrace = await rt.runPromise(runProgram(program, DIR));
+    const second = answer && first.waitsOn ? await rt.runPromise(runProgram(program, DIR, { answer: { wait: first.waitsOn, answer } })) : null;
     return { first, second, calls };
   } finally { await rt.dispose(); }
 };
@@ -89,7 +91,7 @@ test("an unmet activity goes back to its tasks with the reason, then meets, and 
   assert.match(first.lines.find((l) => l.state === "open" && l.note.startsWith("back"))?.note ?? "", /1\.1\.1\.1\.N2: acme is uncited/);
   assert.equal(calls.length, 2);
   assert.equal(calls[0]?.route, "purpose/competitor/acme");
-  assert.equal(calls[0]?.provenance?.agent?.session, "run:r1/1.1.1.1.N1");
+  assert.match(calls[0]?.provenance?.agent?.session ?? "", /^run:[0-9a-f-]{36}\/1\.1\.1\.1\.N1$/);
   assert.match(calls[0]?.provenance?.derived_from?.[0] ?? "", /^foundation\/problem\/problem@[0-9a-f]{12}$/);
 });
 
@@ -104,6 +106,54 @@ test("once tries are used up the run waits on a person, and a person's end ends 
   const { first, second, calls } = await run({ [`${DIR}/foundation/problem.json`]: problem }, [good], ["uncited"], "end");
   assert.equal(first.outcome, "waiting");
   assert.match(first.why, /waiting on a person at 1\.1\.1\.1/);
+  assert.equal(first.waitsOn, "end-or-retry/1.1.1.1/1");
   assert.equal(second?.outcome, "ended");
   assert.equal(calls.length, 2, "the replay answers the finished writes from the journal and writes nothing twice");
+});
+
+// docs/master/models/durable-run/DurableRun.tla. On the durable engine, each process that picks the run up is a new
+// runtime over the same SQLite journal, as a new process is.
+test("a run waits on a person across processes, asks no model twice, and each wait is answered once (DurableRun)", async () => {
+  const dir = mkdtempSync(`${tmpdir()}/naive-durable-run-`);
+  mkdirSync(`${dir}/foundation`, { recursive: true });
+  writeFileSync(`${dir}/foundation/problem.json`, problem);
+  const once = process(e1_1_1, { maxTries: 1, activities: { "1.1.1.1": program.activities["1.1.1.1"]! } });
+  let asks = 0;
+  const counting = ModelFake((ask) => {
+    asks++;
+    const said = ask.messages[0]?.content ?? "";
+    return { text: said.startsWith("DRAFT") ? good : "uncited", calls: [], usage: null, model: "fake" };
+  });
+  useRouter((args) => Effect.sync(() => {
+    mkdirSync(`${dir}/competitors`, { recursive: true });
+    writeFileSync(`${dir}/competitors/${args.route.split("/").at(-1)}.json`, JSON.stringify(args.input));
+    return { ok: true };
+  }));
+  const inProcess = async (opts: Parameters<typeof runProgram>[2] = {}) => {
+    const rt = ManagedRuntime.make(programLayer(once, dir, { model: counting }));
+    try { return await rt.runPromise(runProgram(once, dir, opts)); } finally { await rt.dispose(); }
+  };
+
+  const first = await inProcess();
+  assert.equal(first.outcome, "waiting");
+  assert.equal(first.waitsOn, "end-or-retry/1.1.1.1/1");
+  assert.equal(asks, 2, "one draft and one verdict");
+
+  const again = await inProcess();
+  assert.equal(again.waitsOn, "end-or-retry/1.1.1.1/1", "a later process finds the run waiting where it was");
+  assert.equal(asks, 2, "the replay answers from the journal and asks no model");
+
+  // TLC's onewait bug path: a second time the tries run out, the run waits on a person again.
+  const retried = await inProcess({ answer: { wait: "end-or-retry/1.1.1.1/1", answer: "retry" } });
+  assert.equal(retried.outcome, "waiting");
+  assert.equal(retried.waitsOn, "end-or-retry/1.1.1.1/2");
+  assert.equal(asks, 4, "one more try, then the person is asked again");
+
+  const ended = await inProcess({ answer: { wait: "end-or-retry/1.1.1.1/2", answer: "end" } });
+  assert.equal(ended.outcome, "ended");
+  assert.equal(asks, 4);
+
+  const next = await inProcess();
+  assert.equal(next.waitsOn, "end-or-retry/1.1.1.1/1", "an ended run is closed, so the next request starts a new run");
+  assert.equal(asks, 6);
 });

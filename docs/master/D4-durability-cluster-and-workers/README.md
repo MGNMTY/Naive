@@ -10,9 +10,9 @@ Up: [the master design](../README.md)
 | Platform (MDA, relative) | Specific to the Effect platform (effect/cluster and effect/workflow at 4.2.1, all marked unstable; used only behind Naive's door, engine and clock ports) |
 | Stage (ISO/IEC/IEEE 15288) | design definition |
 | Verification method | analysis |
-| Evidence | models/door-entity |
+| Evidence | models/door-entity; [models/durable-run](../models/durable-run/DurableRun.tla) (section 3) |
 | Encoded as schema | no |
-| Implemented | no |
+| Implemented | partly: a level 3 program run lives on `SingleRunner` over SQLite ([`engine/program/run.ts`](../../../packages/naive/src/engine/program/run.ts), section 3); the Business entity, `DeliverAt`, `ClusterCron` and workers are not built |
 | Sources | 25 3. Cluster and durability; 25 3b. Effect cluster explained (Torian asked 03:21Z); 25 3c. Effect workers (agreed 03:25Z) |
 | Fold pass | folded 2026-12-15, verified by Torian 04:43Z |
 
@@ -60,6 +60,91 @@ How it is written: an Rpc group served inside the worker (`RpcServer.layerProtoc
 Not durable: a crashed worker loses its in-flight work. So only pure, idempotent computation runs on it (heavy level 6 compute and compile steps: PCF parsing, checks over all elements, hash chain and signature verification, token counting, index builds). The Activity is the durable unit: it calls the pool and records the result; a crash means the Activity retries. Never on a worker: writing a fact, waiting on a person, a judged model call. Optional: a child-process worker to isolate a harness adapter or risky parser (no workspace-wide sandbox).
 
 Adoption: behind a compute port, only when a measured step is slow; not up front.
+
+## 3. A program run on the durable engine (built 2026-12-15)
+
+A level 3 program's run ([B15](../B15-programs/README.md)) is a `ClusterWorkflowEngine` run on `SingleRunner` over `<business>/.naive/durable-programs.sqlite`, through `engineLayer` in [`core/effect/durable.ts`](../../../packages/naive/src/core/effect/durable.ts). When naive.config.json says `durable.engine: postgres`, the same engine runs over the host's SQL client. The in-memory engine is for tests only. A run is open for one business, process and subject (the open-run file of `durable.ts`) from its first request until its workflow finishes, and a process holds the run's claim while it drives it.
+
+Each wait on a person has its own name, `end-or-retry/<activity>/<n>` for the activity's n-th wait in the run. A `DurableDeferred` is completed once and keeps its value, so one name per activity reads the first "retry" as the answer to every later wait.
+
+### 3.1 Model
+
+[`DurableRun.tla`](../models/durable-run/DurableRun.tla) models one activity: its tries, the person's answers, a process that stops, and the next process that picks the run up from the journal. Rules: `RetryOnlyWhenAsked` (every return to the tasks after the tries ran out follows a person's retry for that wait) and `AskedOnce` (no try asks a model twice, restarts included).
+
+| Config | Result |
+|---|---|
+| [design](../models/durable-run/design.cfg) (one wait per round, durable journal) | no error, 63 distinct states |
+| [onewait](../models/durable-run/onewait.cfg) (one wait per activity) | `RetryOnlyWhenAsked` breaks: tries used up, a person answers retry, the tries run out again, and the run reads the old retry without asking |
+| [memory](../models/durable-run/memory.cfg) (in-memory engine) | `AskedOnce` breaks: a try fails, the process stops, and the next process asks the model for that try again |
+
+```mermaid
+stateDiagram-v2
+  s0: Tasks running
+  s1: Done
+  s2: Tasks running (process stopped)
+  s3: Waiting on a person
+  s4: Waiting on a person (process stopped)
+  s5: Ended by a person
+  [*] --> s0
+  s0 --> s1: exit check passes
+  s0 --> s2: the process stops
+  s0 --> s3: tries used up
+  s2 --> s0: a process picks the run up from its journal
+  s3 --> s4: the process stops
+  s3 --> s5: the run reads end
+  s4 --> s3: a process picks the run up from its journal
+  s3 --> s0: the run reads retry
+```
+
+The onewait bug path replayed on main's runner before this change: after one retry, the run never waited again and called the model until the stand-in model stopped it. The test in [`run-test.ts`](../../../packages/naive/src/engine/program/run-test.ts) walks the path and now waits on the second wait.
+
+### 3.2 Runtime view: a person answers a run the next day
+
+Trigger: Maya runs Strategy 1.1.1 for her business. The judge finds an uncited claim on every try, so the run waits on her, and the process ends.
+
+```mermaid
+sequenceDiagram
+  box Outside
+    participant F as Maya (founder)
+    participant M as Model
+  end
+  box Hosted (the Naive platform)
+    participant C as CLI process
+    participant E as Workflow engine (SQLite journal)
+    participant P as Program 1.1.1 run
+    participant D as Door
+  end
+  F->>C: run 1.1.1
+  C->>C: claim run 1.1.1# and open it (open-run file)
+  C->>E: execute (key = run id)
+  E->>P: body
+  P->>M: N1 generate (Activity model/0, journaled)
+  P->>D: write purpose/competitor/a (Activity write/0): absent to drafted
+  P->>M: N2 judge (Activity model/1): uncited
+  Note over P: tries used up: 1.1.1.1 unmet, wait end-or-retry/1.1.1.1/1
+  P-->>E: suspend
+  E-->>C: suspended
+  C-->>F: waiting, answer end-or-retry/1.1.1.1/1
+  Note over C: process ends, claim released, run stays open
+  F->>C: next day: answer end-or-retry/1.1.1.1/1 = retry
+  C->>E: complete the wait, execute the same run
+  E->>P: replay: model/0, write/0 and model/1 answered from the journal
+  P->>M: N1 generate (try 2 of round 2, new Activity)
+  P->>M: N2 judge: uncited
+  Note over P: tries used up again: wait end-or-retry/1.1.1.1/2
+  C-->>F: waiting, answer end-or-retry/1.1.1.1/2
+  F->>C: answer end-or-retry/1.1.1.1/2 = end
+  E->>P: replay to the wait, read end
+  Note over P: 1.1.1.1 ended
+  C->>C: workflow finished: close the run
+```
+
+- **Where each step runs:** the CLI process, the engine and the run on the Naive platform; the model and Maya outside.
+- **Reads and writes:** each record read is one `read/<n>` Activity, each model call one `model/<n>`, and each write one `write/<n>` through the door under the session `run:<run>/<task>`.
+- **Person decisions:** retry or end, once per wait.
+- **Failure path:** TLC's onewait path. Each wait has its own name, so the second wait asks again.
+- **End state:** the run is closed, and the competitor record stays drafted.
+- **Not built:** Maya's answer completes the wait directly; it is not first appended to the timeline as a signed act by the Business entity (section 1), and the CLI, MCP and HTTP doors do not take an answer yet (`scripts/run-program.ts --answer` does).
 
 ## Folded out of this view
 - 2026-12-15 review: the eventlog row is deleted here. It repeated D5, and its sync use contradicted the 07:33Z rule that the box lives only on the Naive platform. [D5](../D5-other-effect-modules/README.md) holds the row.
