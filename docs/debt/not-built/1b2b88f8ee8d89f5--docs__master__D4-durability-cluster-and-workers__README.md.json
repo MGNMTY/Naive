@@ -1,6 +1,0 @@
-{
-  "file": "docs/master/D4-durability-cluster-and-workers/README.md",
-  "anchor": "1b2b88f8ee8d89f5",
-  "owner": "F-master",
-  "text": "| 11 | open | what suspending or ending a business or a worker does to its pending `DeliverAt` messages, running workflows and queued items is not built (owner F-master) |"
-}

@@ -61,7 +61,7 @@ The 12 questions of the [gap table](../README.md#gap-table) for this view. Effec
 | 2 | answered | a `Cache` key holds the record version, a settings write invalidates the business's `LayerMap` entry, and a judge answer is keyed by input, prompt version and model ([module families](#the-module-families-0327z-decided-0330z)) |
 | 3 | answered | `reactivity` re-derives along `record:` imports that the one cycle check keeps acyclic ([module families](#the-module-families-0327z-decided-0330z), [D1](../D1-the-levels-in-effect/README.md) Bounds) |
 | 4 | answered | a missing setting or secret fails only that business's layer with `ConfigMissing` ([module families](#the-module-families-0327z-decided-0330z), `Config` row) |
-| 5 | open | a timeout on every outgoing `http` call, counted as a failure by the `CircuitBreaker`, is not built (owner F-master) |
+| 5 | answered | every outgoing `http` call races a deadline, and a timeout counts as a failure for the `CircuitBreaker` ([B15 8.6](../B15-programs/README.md#86-every-outside-call-has-a-deadline)) |
 | 6 | answered | an inbound interaction or webhook is an act keyed by the platform's event id, and a send carries its send id to the provider ([module families](#the-module-families-0327z-decided-0330z), `chat` row) |
 | 7 | answered | `Schema` decodes every record, tool, decision and message; `Signature` and `Digest` catch a forged act and a broken chain ([module families](#the-module-families-0327z-decided-0330z)) |
 | 8 | answered | `RateLimiter` and `CircuitBreaker` on providers and connectors, `Semaphore` for local limits, a queue's depth checked before `offer` ([module families](#the-module-families-0327z-decided-0330z)); money budgets are [D1](../D1-the-levels-in-effect/README.md) Bounds |

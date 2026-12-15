@@ -1,6 +1,0 @@
-{
-  "file": "docs/master/D5-other-effect-modules/README.md",
-  "anchor": "71006c2f958766e5",
-  "owner": "F-master",
-  "text": "| 5 | open | a timeout on every outgoing `http` call, counted as a failure by the `CircuitBreaker`, is not built (owner F-master) |"
-}

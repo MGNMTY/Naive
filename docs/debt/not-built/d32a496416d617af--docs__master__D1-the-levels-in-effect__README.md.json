@@ -1,6 +1,0 @@
-{
-  "file": "docs/master/D1-the-levels-in-effect/README.md",
-  "anchor": "d32a496416d617af",
-  "owner": "F-master",
-  "text": "| 5 | open | resources across a long wait: [Scope](#scope-where-resources-live-agreed-0310z) and [Scope.tla](../models/scope/Scope.tla); a worker's silence: the deadline race ([DeadLetter.tla](../models/deadletter/DeadLetter.tla)); a reminder and a delegate on every person wait are not built (owner F-master) |"
-}

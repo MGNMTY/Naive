@@ -1,6 +1,0 @@
-{
-  "file": "docs/master/D4-durability-cluster-and-workers/README.md",
-  "anchor": "90c1ebba56cadcf5",
-  "owner": "F-master",
-  "text": "| 8 | open | the mailbox is 4,096 and long work never runs in the handler ([section 1](#1-effect-cluster-explained-torian-asked-0321z)); a time bound on the handler under the 35 second shard lock, and what a caller gets on `MailboxFull`, are not built (owner F-master) |"
-}

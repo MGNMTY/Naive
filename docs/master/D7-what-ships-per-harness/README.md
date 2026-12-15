@@ -99,7 +99,7 @@ The 12 questions of the [gap table](../README.md#gap-table) for this view.
 | 8 | answered | only the 13 function skills are installed; process guidance is served on demand ([part 4](#4-skill-level-decided-1245z-function-level)) |
 | 9 | open | which record contents a tool reply may carry into a harness's own model is not built (owner F-master) |
 | 10 | answered | two harnesses of one person meet the same router and door ([D3](../D3-models-and-ai/README.md) 2a, [D4](../D4-durability-cluster-and-workers/README.md)) |
-| 11 | open | what installs and live sessions see when an entry goes broken or a harness is dropped is not built (owner F-master) |
+| 11 | answered | a broken entry or a dropped harness ends through the one retire act ([B15 8.7](../B15-programs/README.md#87-one-retire-act-for-everything-that-ends), [Retire.tla](../models/retire/Retire.tla)) |
 | 12 | answered | our CLI key store signs and a harness never signs; the deny rules we write ([part 2](#2-what-naive-ships-per-harness-one-entry-template) items 4 and 5) |
 
 ## Folded out of this view

@@ -55,7 +55,7 @@ The 12 questions of the [gap table](../README.md#gap-table) for this view. Effec
 | 2 | answered | every reply carries the node's new state, and a stale call is `Refused` ([2a](#2a-outside-model-drives-naive-harness---mcp---router)) |
 | 3 | answered | a model is called only inside a generate or judge step, and the program picks the next step ([2b](#2b-naive-calls-a-model-inside-a-step-generate-or-judge)) |
 | 4 | answered | `RecordMissing` comes back as typed data; a missing or invalid answer is a tagged failure ([2a](#2a-outside-model-drives-naive-harness---mcp---router), [2b](#2b-naive-calls-a-model-inside-a-step-generate-or-judge)) |
-| 5 | open | a timeout on every model call, and a deadline on an unanswered `elicit`, are not built (owner F-master) |
+| 5 | answered | every model call and every `elicit` races a deadline, and a timeout feeds the `CircuitBreaker` ([B15 8.6](../B15-programs/README.md#86-every-outside-call-has-a-deadline)) |
 | 6 | answered | every write tool takes a request id used as the act id ([2a](#2a-outside-model-drives-naive-harness---mcp---router), a call sent twice) |
 | 7 | answered | answers are schema-validated and code sets thresholds ([2b](#2b-naive-calls-a-model-inside-a-step-generate-or-judge)); the conformance suite ([2c](#2c-how-we-know-the-model-is-actually-responding)); fixtures and evaluation sets ([B15](../B15-programs/README.md) 8.4 rule 6) |
 | 8 | answered | the budget check before every call, and the tool loop bounded by `maxSteps` and a token cap ([2b](#2b-naive-calls-a-model-inside-a-step-generate-or-judge), [D1](../D1-the-levels-in-effect/README.md) Bounds) |

@@ -1,6 +1,0 @@
-{
-  "file": "docs/master/D8-outside-design-tools/README.md",
-  "anchor": "a83eb1f37a4fc520",
-  "owner": "F-master",
-  "text": "| 11 | open | exported copies and pending returns after a connection is revoked or its manifest goes broken are not built (owner F-master) |"
-}

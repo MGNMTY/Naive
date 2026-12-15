@@ -163,13 +163,13 @@ The 12 questions of the [gap table](../README.md#gap-table) for this view (the e
 | 2 | answered | `importRecord` returns the value with its record version and `store` takes `basedOn` ([Importing a record](#importing-a-record-moved-from-b8-0418z)) |
 | 3 | answered | the `trigger` slot is one of three typed triggers, and record-state cycles are refused by `Graph.isAcyclic` ([part 1](#1-the-element-declaration)) |
 | 4 | answered | a missing required input fails with `RecordMissing`; a missing optional one lowers the grade ([part 1](#1-the-element-declaration), [Importing a record](#importing-a-record-moved-from-b8-0418z)) |
-| 5 | open | `step.person` raises a decision card ([part 3](#3-level-3-processes-in-code)); its reminder and delegate deadlines are not built (owner F-master) |
+| 5 | answered | `step.person` raises a decision card ([part 3](#3-level-3-processes-in-code)) and is a person step with a deadline, a reminder and a delegate ([B15 8.5](../B15-programs/README.md#85-every-wait-on-a-person-is-a-person-step), [PersonWait.tla](../models/person-wait/PersonWait.tla)) |
 | 6 | answered | the request a `RecordMissing` raises is keyed by record type and owning element, so a second miss joins it ([Importing a record](#importing-a-record-moved-from-b8-0418z), [ImportRequest.tla](../models/import-request/ImportRequest.tla)) |
 | 7 | answered | the check for each of T1 to T8 is named ([part 2](#2-method-top-down)); a declaration is held by `check-pcf-elements` ([part 1](#1-the-element-declaration)) |
 | 8 | answered | the step builders that spend call the budget service first ([part 3](#3-level-3-processes-in-code), [D1](../D1-the-levels-in-effect/README.md) Bounds) |
 | 9 | answered | there is no send builder; a send is an `Activity` that leaves only as a `Send` on the `Business` entity and holds for a person ([D4](../D4-durability-cluster-and-workers/README.md) section 1) |
 | 10 | answered | a process group provides the only write handle to its master record ([part 3](#3-level-3-processes-in-code), [B7](../B7-ownership-and-master-records/README.md)); one run per process and subject ([B15](../B15-programs/README.md) 8.4) |
-| 11 | open | retiring an element or record-type module while records, requests or pinned runs reference it is not built (owner F-master) |
+| 11 | answered | retiring an element or record-type module is the one retire act, refused while records, requests or pinned runs reference it ([B15 8.7](../B15-programs/README.md#87-one-retire-act-for-everything-that-ends), [Retire.tla](../models/retire/Retire.tla)) |
 | 12 | answered | level 1 slots are verified only by a person ([part 1](#1-the-element-declaration)); person-only records are written only by person steps ([part 3](#3-level-3-processes-in-code)); no runtime agent-written modules (rule above) |
 
 ## Folded out of this view
