@@ -3,6 +3,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { Effect } from "effect";
 import { ProcessFake } from "../packages/naive/src/core/effect/process.ts";
+import { globRegExp } from "../packages/naive/src/records/index.ts";
 import { kindOf, preflight, readiness, report, verified, viewFolder, type BuildRecord, type FiveStepEntry, type Main } from "./preflight.ts";
 
 const entry: FiveStepEntry = { id: "e1", date: "2026-12-15", lines: [{ paths: "packages/naive/src/engine/kinds/**", verdict: "keep", why: "kinds" }] };
@@ -35,6 +36,16 @@ test("a five-step entry missing on main is unplanned, and a path no line covers 
   const r = readiness([code, "scripts/other.ts"], [b5], main);
   assert.equal(r.state, "designed");
   assert.deepEqual(r.failing, ["path/scripts/other.ts"]);
+});
+test("a trailing ** in a five-step line covers files at any depth below it", () => {
+  const lean = globRegExp("packages/naive/lean/**");
+  assert.ok(lean.test("packages/naive/lean/README.md"));
+  assert.ok(lean.test("packages/naive/lean/Naive/Generated/GraphTables.lean"));
+  assert.ok(!lean.test("packages/naive/leaner/x.lean"));
+  assert.ok(globRegExp("a/**/b.json").test("a/b.json") && globRegExp("a/**/b.json").test("a/x/y/b.json"));
+  assert.ok(!globRegExp("a/*.json").test("a/x/b.json"));
+  const nested = { ...main, fiveStep: new Map([["e1", { ...entry, lines: [{ paths: "packages/naive/src/engine/**", verdict: "keep" as const, why: "engine" }] }]]) };
+  assert.equal(readiness(["packages/naive/src/engine/kinds/deep/build.ts"], [b5], nested).state, "ready");
 });
 test("a decision not in force, or not on main, is passed", () => {
   assert.equal(readiness([code], [{ ...b5, decisions: ["EE-9"] }], main).state, "passed");

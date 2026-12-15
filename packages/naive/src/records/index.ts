@@ -15,7 +15,7 @@
 //   listSchemas()         every schema file name in RECORDS, sorted
 //   schemaNameOf(stored)  a stored path to the name packages/naive/src/records/validate.ts --schema takes
 //   venturePaths(record)  a venture-level record type's paths relative to a venture folder (VENTURE_PREFIX)
-//   globRegExp(pattern)   a data-model glob (`*` within a folder, `**/` across folders) as a RegExp
+//   globRegExp(pattern)   a data-model glob (`*` within a folder, `**/` across folders, a trailing `**` at any depth) as a RegExp
 //   pathKind(path, model) the kind of a file at a logical path in a venture: record, log or derived (KINDS), or null
 //   recordsIn(root)       the same functions for another copy of the repository, such as a test's temp copy
 //                         (the EE_ROOT pattern of packages/naive/src/checks/check-data-model.ts)
@@ -71,9 +71,10 @@ export function venturePaths(record: { paths?: string[] } | null | undefined): s
   return (record?.paths ?? []).filter((p) => p.startsWith(VENTURE_PREFIX)).map((p) => p.slice(VENTURE_PREFIX.length));
 }
 
-// A data-model glob as a RegExp over a whole path: `*` matches within one folder, `**/` matches any folders.
+// A data-model glob as a RegExp over a whole path: `*` matches within one folder, `**/` matches any folders, and a
+// `**` not followed by `/` (as in `lean/**`) matches the rest of the path at any depth.
 export function globRegExp(pattern: string): RegExp {
-  return new RegExp("^" + pattern.replace(/[.+^${}()|[\]\\]/g, "\\$&").replace(/\*\*\//g, "\0").replace(/\*/g, "[^/]*").replace(/\0/g, "(?:[^/]+/)*") + "$");
+  return new RegExp("^" + pattern.replace(/[.+^${}()|[\]\\]/g, "\\$&").replace(/\*\*\//g, "\0").replace(/\*\*/g, "\x01").replace(/\*/g, "[^/]*").replace(/\0/g, "(?:[^/]+/)*").replace(/\x01/g, ".*") + "$");
 }
 
 /** What a host does with a file when it commits a venture's working copy (hosted working copy design, section 2).
