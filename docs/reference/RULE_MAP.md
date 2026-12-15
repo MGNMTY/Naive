@@ -16,7 +16,7 @@ Every rule Naive enforces about itself that the code names, marked by how far it
 | Node kinds on the machine | 506 | 493 | 0 | 3 | 10 | 0 | 0 |
 | Lean theorems on other models | 244 | 244 | 0 | 0 | 0 | 0 | 0 |
 | TLA+ models | 107 | 0 | 107 | 0 | 0 | 0 | 0 |
-| Refusal rules in code | 122 | 0 | 0 | 69 | 53 | 0 | 0 |
+| Refusal rules in code | 128 | 0 | 0 | 75 | 53 | 0 | 0 |
 | Checkers | 85 | 0 | 0 | 85 | 0 | 0 | 0 |
 | Stateful, not on the machine yet | 54 | 0 | 0 | 0 | 0 | 0 | 54 |
 
@@ -926,6 +926,7 @@ Every rule Naive enforces about itself that the code names, marked by how far it
 | goal-result | ... has no measure ... | enforced | packages/naive/src/engine/goals.ts | no test names the rule id |
 | goal-status | ... is not a goal status | enforced | packages/naive/src/engine/goals.ts | no test names the rule id |
 | goal-successor | superseding ... names the goal that replaces it | enforced | packages/naive/src/engine/goals.ts | no test names the rule id |
+| granted | Refused with rule granted (no sentence beside it in the code). | tested | packages/naive/src/functions/metamodel/element.ts | 1 test file(s), e.g. packages/naive/src/functions/metamodel/element-test.ts |
 | grants-reach | only a person changes when ... ... | tested | packages/naive/src/engine/agents/workers.ts, packages/naive/src/engine/kinds/permission.ts, packages/naive/src/engine/kinds/signing-key.ts, packages/naive/src/engine/kinds/worker.ts, packages/naive/src/platform/graph/conformance.ts | 3 test file(s), e.g. packages/naive/src/engine/kinds/permission-test.ts |
 | guard | Refused with rule guard (no sentence beside it in the code). | tested | packages/naive/src/platform/graph/machine.ts | 11 test file(s), e.g. packages/naive/src/engine/kinds/decision-test.ts |
 | hold | Refused with rule hold (no sentence beside it in the code). | tested | packages/naive/src/platform/graph/admit.ts | 5 test file(s), e.g. packages/naive/src/engine/kinds/decision-test.ts |
@@ -948,6 +949,7 @@ Every rule Naive enforces about itself that the code names, marked by how far it
 | ladder-order | ... stops at ... | enforced | packages/naive/src/engine/render-document.ts | no test names the rule id |
 | layout-not-hidden | ... is on the ... layout, where the records are the folder a person opens, so it has no rendered page to read back | tested | packages/naive/src/interfaces/folders-read.ts, packages/naive/src/interfaces/folders.ts, packages/naive/src/interfaces/rules.ts | 3 test file(s), e.g. packages/naive/src/interfaces/folders-read-test.ts |
 | leaks | internal term ...: ... | tested | packages/naive/src/engine/publish-lint.ts | 2 test file(s), e.g. packages/naive/src/engine/lint-findings-test.ts |
+| level | Refused with rule level (no sentence beside it in the code). | tested | packages/naive/src/functions/metamodel/element.ts | 5 test file(s), e.g. packages/naive/src/engine/element-state-test.ts |
 | locked | ... is locked by another writer | tested | packages/naive/src/store/connectors/filesystem.ts | 2 test file(s), e.g. packages/naive/src/engine/kinds/route-test.ts |
 | missing-path | no such file or folder, so nothing was checked | tested | packages/naive/src/engine/publish-lint.ts | 1 test file(s), e.g. packages/naive/src/engine/publish-lint-test.ts |
 | name-the-run | ... is not a workflow of a function this venture lists | enforced | packages/naive/src/engine/workflow-run.ts | no test names the rule id |
@@ -962,6 +964,7 @@ Every rule Naive enforces about itself that the code names, marked by how far it
 | one-loop | another loop tick is running in this venture | enforced | packages/naive/src/engine/loop.ts | no test names the rule id |
 | one-phase-change | another phase change is running in this venture | enforced | packages/naive/src/engine/freshness.ts | no test names the rule id |
 | one-run | another process is running ... in ... | tested | packages/naive/src/core/effect/durable.ts | 2 test file(s), e.g. packages/naive/src/interfaces/tests/durable-signals-test.ts |
+| one-type-per-step | Refused with rule one-type-per-step (no sentence beside it in the code). | tested | packages/naive/src/functions/metamodel/element.ts | 1 test file(s), e.g. packages/naive/src/functions/metamodel/element-test.ts |
 | outcome-range | an agent (...) is acting: only a person records what they made of a signal | tested | packages/naive/src/engine/recipes/probe-outcomes.ts | 1 test file(s), e.g. packages/naive/src/engine/recipes/probe-outcomes-test.ts |
 | overlap-decision | Refused with rule overlap-decision (no sentence beside it in the code). | enforced | packages/naive/src/engine/anatomy/overlap.ts | no test names the rule id |
 | overlap-id | ... is not a decision id | enforced | packages/naive/src/engine/anatomy/overlap.ts | no test names the rule id |
@@ -970,6 +973,7 @@ Every rule Naive enforces about itself that the code names, marked by how far it
 | person-only | ... is not a goal status | tested | packages/naive/src/engine/gate.ts, packages/naive/src/engine/goals.ts, packages/naive/src/engine/idea-resolve.ts, packages/naive/src/engine/idea.ts, packages/naive/src/engine/recipes/probe-outcomes.ts, packages/naive/src/engine/staffing.ts, packages/naive/src/engine/target.ts, packages/naive/src/engine/workflow-run.ts | 4 test file(s), e.g. packages/naive/src/engine/recipes/probe-outcomes-test.ts |
 | person-originates | only a person approves a rung, by writing approved_by on its artifact record | tested | packages/naive/src/engine/kinds/document.ts, packages/naive/src/engine/kinds/idea-slot.ts, packages/naive/src/engine/kinds/permission.ts, packages/naive/src/engine/kinds/phase.ts, packages/naive/src/engine/kinds/publication.ts, packages/naive/src/engine/kinds/reasoning-loop.ts, packages/naive/src/engine/kinds/recipe.ts, packages/naive/src/engine/kinds/role.ts, packages/naive/src/engine/kinds/sync-copy.ts, packages/naive/src/engine/kinds/workflow-run.ts | 9 test file(s), e.g. packages/naive/src/engine/kinds/document-test.ts |
 | person-sets-mode | a mode is one of ... | enforced | packages/naive/src/engine/loop.ts | no test names the rule id |
+| phantom | Refused with rule phantom (no sentence beside it in the code). | tested | packages/naive/src/functions/metamodel/element.ts | 2 test file(s), e.g. packages/naive/src/functions/metamodel/element-test.ts |
 | phase | ... names no phase the lifecycle knows (...) | tested | packages/naive/src/engine/freshness.ts | 11 test file(s), e.g. packages/naive/src/checks/premise-lint-test.ts |
 | pinned-version | Refused with rule pinned-version (no sentence beside it in the code). | tested | packages/naive/src/engine/gate.ts | 1 test file(s), e.g. packages/naive/src/interfaces/tests/gate-test.ts |
 | prerequisites | ... is written by ..., and ... blocked: ... | enforced | packages/naive/src/engine/prerequisites.ts | no test names the rule id |
@@ -998,6 +1002,7 @@ Every rule Naive enforces about itself that the code names, marked by how far it
 | staffing-decision | the specs no longer reach ..., so nothing is activated:\n... | enforced | packages/naive/src/engine/staffing.ts | no test names the rule id |
 | staffing-gate | the staffing plan waits until ... is reached, and these are missing:\n... | tested | packages/naive/src/engine/staffing.ts | 1 test file(s), e.g. packages/naive/src/engine/staffing-test.ts |
 | staffing-scope | the specs name no function a lead holds (...), so there is no one to deploy | enforced | packages/naive/src/engine/staffing.ts | no test names the rule id |
+| step-type-matches-output | Refused with rule step-type-matches-output (no sentence beside it in the code). | tested | packages/naive/src/functions/metamodel/element.ts | 1 test file(s), e.g. packages/naive/src/functions/metamodel/element-test.ts |
 | subject-list | ... is not a path inside this repository | enforced | packages/naive/src/engine/workflow-subject.ts | no test names the rule id |
 | suite-known | ... runs the lint suite ..., which is not a command route | tested | packages/naive/src/checks/role-program.ts | 1 test file(s), e.g. packages/naive/src/checks/role-program-test.ts |
 | sync-diverged | the store no longer holds what it held at ${rows.map((r) => | enforced | packages/naive/src/engine/sync.ts | no test names the rule id |
@@ -1009,6 +1014,7 @@ Every rule Naive enforces about itself that the code names, marked by how far it
 | token-by-person | only a person of the venture issues a worker token${by ? | enforced | packages/naive/src/engine/agents/workers.ts | no test names the rule id |
 | token-live-worker | only a person of the venture issues a worker token${by ? | enforced | packages/naive/src/engine/agents/workers.ts | no test names the rule id |
 | unattributed | ... has no venture.json | enforced | packages/naive/src/engine/unattributed.ts | no test names the rule id |
+| undeclared | Refused with rule undeclared (no sentence beside it in the code). | tested | packages/naive/src/functions/metamodel/element.ts | 1 test file(s), e.g. packages/naive/src/functions/metamodel/element-test.ts |
 | unknown-audience | no audience .... | tested | packages/naive/src/engine/render-document.ts | 1 test file(s), e.g. packages/naive/src/engine/render-document-test.ts |
 | unknown-document-kind | no document kind ... | enforced | packages/naive/src/engine/render-document.ts | no test names the rule id |
 | unknown-format | It is made as ... only, because ...... | enforced | packages/naive/src/engine/render-document.ts | no test names the rule id |

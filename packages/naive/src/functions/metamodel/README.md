@@ -23,6 +23,15 @@ Every slot the text does not prove is a typed hole (`{ _tag: "Hole", reason }`),
 - Every level above the step declares a set. A parent grants its children their types: a child using an ungranted type fails. The parent's set is the union of its children's: a type no child produces is a phantom, a child's type the parent does not list is undeclared.
 - An element declares needs (record type, operation, origin, freshness), never a connector.
 
+```mermaid
+flowchart TD
+  P["parent element<br/>output_types = {stored, computed}"] -- grants its types (control) --> A["child: stored"]
+  P -- grants --> B["child: computed"]
+  A -- union rolls up --> P
+  B -- union rolls up --> P
+  S["step (level 6)<br/>exactly one output type"] --- O["each output: record type, type, place"]
+```
+
 ## Run and test
 
 - `node packages/naive/src/functions/metamodel/element-test.ts` runs the cases; `node test.ts` runs it as a step.
