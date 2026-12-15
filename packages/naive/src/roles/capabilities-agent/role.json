@@ -8,7 +8,7 @@
   "default_tier": "workhorse",
   "lint_suites": [],
   "verified_by": "strategy-lead",
-  "skill": "packages/naive/src/functions/capabilities/agent.md",
+  "skill": "packages/naive/src/roles/capabilities-agent/SKILL.md",
   "pcf": [
     {
       "id": "13.0",

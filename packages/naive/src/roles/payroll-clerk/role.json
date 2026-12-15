@@ -9,7 +9,7 @@
   "default_tier": "workhorse",
   "lint_suites": [],
   "verified_by": "finance-lead",
-  "skill": "packages/naive/src/functions/finance/skills/process-payroll/SKILL.md",
+  "skill": "packages/naive/src/roles/payroll-clerk/SKILL.md",
   "pcf": [
     {
       "id": "9.5",

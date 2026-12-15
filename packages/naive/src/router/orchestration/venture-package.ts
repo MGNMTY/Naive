@@ -1,8 +1,6 @@
 #!/usr/bin/env node
-// The venture package with the idea map's routing (EE-067, EE-069, EE-061). packages/naive/src/engine/packages.ts computes
-// the package; route() in packages/naive/src/functions/strategy/frameworks/idea-map/route.ts says where the founder's ideas for each
-// record stand and the one step that moves it. The idea map reads schema/ itself, so packages/naive/src/engine/packages.ts
-// cannot import it without a cycle; this module composes the two (router inversion, step 4c).
+// The venture package (EE-067, EE-069). packages/naive/src/engine/packages.ts computes the package; this module is its
+// command line and the router's entry to it.
 //
 //   node packages/naive/src/router/orchestration/venture-package.ts <venture> [--raising] [--hiring] [--answers <jev.json>] [--write] [--json]
 //   node packages/naive/src/router/orchestration/venture-package.ts request <venture>   the Jev request for the questions the records leave open
@@ -12,24 +10,14 @@
 import { readFileSync } from "node:fs";
 
 import { packages, request, write } from "../../engine/packages.ts";
-import { route } from "../../functions/strategy/frameworks/idea-map/route.ts";
 import { isVentureDir } from "../../core/venture-paths.ts";
 
 const load = (p: string) => JSON.parse(readFileSync(p, "utf8"));
 
-/** The idea map's routing for a venture, or null when it cannot be computed (no idea map, a bad record). */
-export function routesOf(dir: string) {
-  try { return route(dir); } catch { return null; }
-}
-
-/**
- * The venture package with each record's idea-map title and route.
- */
+/** The venture package. */
 type PackagesOptions = NonNullable<Parameters<typeof packages>[1]>;
-export function venturePackage(dir: string, opts: Omit<PackagesOptions, "routes"> = {}) {
-  // The idea map's routing, as packages reads it. Its Routing type says next.by is a string where the idea map gives a
-  // string or null (a step no one owns yet); packages only prints it, so the value passes through unchanged.
-  return packages(dir, { ...opts, routes: routesOf(dir) as PackagesOptions["routes"] });
+export function venturePackage(dir: string, opts: PackagesOptions = {}) {
+  return packages(dir, opts);
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {

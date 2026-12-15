@@ -1,7 +1,7 @@
 // naive.config.json (P-2, like next.config.js): a venture's overrides to Naive's defaults. Every
 // field is optional; what a venture leaves out keeps the default here. The file holds the gate's
 // static rules (X-3, X-5, X-6), function owners (X-2), check settings (P-7, like
-// eslint.config.mjs), thresholds, which System 1 questions run, pinned package versions (U-4) and
+// eslint.config.mjs), thresholds, pinned package versions (U-4) and
 // how strictly the acting role is checked (M-18). Shape: packages/naive/src/records/naive-config.schema.json. Checked
 // by node packages/naive/src/checks/check-config.ts <venture dir>.
 //
@@ -22,7 +22,7 @@ import { writeRecord, type WriteInput } from "../store/record-write.ts";
 import type { NaiveConfig, NaiveConfigRule } from "../records/types/records.d.ts";
 
 /** The resolved config: naive.config.json over the defaults, so the sections the defaults hold are always there. */
-export type ResolvedConfig = NaiveConfig & Required<Pick<NaiveConfig, "gate" | "owners" | "checks" | "thresholds" | "questions" | "packages" | "acting">>;
+export type ResolvedConfig = NaiveConfig & Required<Pick<NaiveConfig, "gate" | "owners" | "checks" | "thresholds" | "packages" | "acting">>;
 /** A venture package as written (packages/naive/library/packages/<name>/package.json, which has no schema), and as
  *  packageDefs gives it, with its folder and version. */
 export type PackageFile = {
@@ -43,8 +43,7 @@ export const DEFAULTS = Object.freeze({
   gate: { fail_closed: [], rules: [], packages: true, variants: false },
   owners: {},
   checks: { off: [], warn: [] },
-  thresholds: { confidence: 0.7, "idea-map": load(join(repo, "packages/naive/src/functions/strategy/frameworks/idea-map/conventions.json")).threshold },
-  questions: {},
+  thresholds: { confidence: 0.7 },
   packages: {},
   acting: { unknown_roles: "allow" },
 } satisfies NaiveConfig);
@@ -72,7 +71,7 @@ export function inheritedConfig(dir: string | undefined): NaiveConfig {
 }
 
 /** The thresholds a detector holds (packages/naive/src/engine/detectors.ts): threshold name to detector id. */
-export const DETECTOR_THRESHOLDS = Object.freeze({ confidence: "gate-confidence", "idea-map": "idea-map-tag" });
+export const DETECTOR_THRESHOLDS = Object.freeze({ confidence: "gate-confidence" });
 
 /**
  * The resolved config: the defaults with the venture's overrides on top, and its workspace's decided settings over
@@ -97,27 +96,6 @@ export function threshold<F>(config: NaiveConfig | null | undefined, name: strin
 export function checksFor(config: NaiveConfig | null | undefined, checks: string[]) {
   const off = new Set(config?.checks?.off ?? []), warn = new Set(config?.checks?.warn ?? []);
   return checks.map((check) => ({ check, mode: off.has(check) ? "off" : warn.has(check) ? "warn" : "run" }));
-}
-
-// A question's kind is its key before the colon (dept.legal:i-01 is dept.legal). A pattern may end in *.
-export const questionKind = (key: string) => key.split(":")[0];
-const kindMatches = (pattern: string, kind: string) => pattern.endsWith("*") ? kind.startsWith(pattern.slice(0, -1)) : kind === pattern;
-
-/** Whether a System 1 question runs, for a framework (idea-map). */
-export function questionOn(config: NaiveConfig | null | undefined, framework: string, key: string) {
-  return !(config?.questions?.[framework]?.off ?? []).some((p) => kindMatches(p, questionKind(key)));
-}
-
-/** A System 1 request ({ state, model, questions }) with the questions the config turns off left out. */
-export function questionsFor<Q extends { questions?: object }>(request: Q, config: NaiveConfig | null | undefined, framework: string) {
-  const questions = Object.fromEntries(Object.entries(request.questions ?? {}).filter(([k]) => questionOn(config, framework, k)));
-  const off = Object.keys(request.questions ?? {}).length - Object.keys(questions).length;
-  return { ...request, questions, ...(off ? { questions_off: off } : {}) };
-}
-
-/** System 1 answers limited to the questions that run (an answer to a question turned off is ignored). */
-export function answersFor<T>(answers: Record<string, T> | null | undefined, config: NaiveConfig | null | undefined, framework: string): Record<string, T> {
-  return Object.fromEntries(Object.entries(answers ?? {}).filter(([k]) => questionOn(config, framework, k)));
 }
 
 // Package definitions, read once per process: they are framework files and do not change under a running gate.

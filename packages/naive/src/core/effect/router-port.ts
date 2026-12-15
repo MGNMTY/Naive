@@ -32,7 +32,7 @@ export interface RouterArgs {
   readonly actor_id?: string;
   readonly via?: string;
   /** Who is writing and under which session, which is what gathers a step's evidence (EE-227). */
-  readonly provenance?: { readonly agent?: { readonly id?: string; readonly session?: string } };
+  readonly provenance?: { readonly agent?: { readonly id?: string; readonly session?: string }; readonly derived_from?: string[] };
 }
 /** What a router action answers: ok, and the result or an error. The router's own `Answer` is this and more. */
 export interface RouterAnswer {

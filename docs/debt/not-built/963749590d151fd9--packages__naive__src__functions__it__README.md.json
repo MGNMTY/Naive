@@ -1,0 +1,6 @@
+{
+  "file": "packages/naive/src/functions/it/README.md",
+  "anchor": "963749590d151fd9",
+  "owner": "F-record-types",
+  "text": "A process workflow writes only what the function's write reach allows, `it/connections/[id]` and `decisions/[id]`, and records everything else on the handoff as evidence; the records these processes would otherwise want (an IT service catalog entry, a risk register row, a control test result, a continuity plan, an incident) are not built."
+}

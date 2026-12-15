@@ -24,12 +24,6 @@
       "name": "Operations Research Analysts"
     }
   ],
-  "skills": [
-    {
-      "id": "manage-service-delivery-resources",
-      "fact": "The SKILL.md names process_group 5.2, which is the membership. This record holds that the skill covers the whole group and not one process."
-    }
-  ],
   "controls": [
     {
       "id": "router",

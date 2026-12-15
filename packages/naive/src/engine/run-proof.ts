@@ -63,7 +63,8 @@ import { answerLineHash, judge, judgeConsented, JudgeWithheld } from "./caching.
 import { criterionFor } from "./detectors.ts";
 import { LOG as ANSWER_LOG } from "./judge-answers.ts";
 import { functionOfAgent, functionWrites, within, workerOfAgent } from "./agents/reach.ts";
-import { readRuns, routeMatches, workflowsOf, type DueWorkflow, type WorkflowRun } from "./due.ts";
+import { readRuns, routeMatches, type WorkflowRun } from "./due.ts";
+import { workflowsOf, type DueWorkflow } from "./workflow-files.ts";
 import { chainText, checkRunChain } from "../platform/run-chain.ts";
 import type { FunctionWorkflow } from "../records/types/records.d.ts";
 import type { Instant } from "../platform/graph/machine.ts";

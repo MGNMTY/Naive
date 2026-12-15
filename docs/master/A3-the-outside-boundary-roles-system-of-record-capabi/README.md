@@ -150,7 +150,7 @@ Onboarding first asks whether the business already runs on other systems.
 
 ## 5. Runtime view: a founder moves customers from a CRM into Naive
 
-Trigger: during plugin onboarding, the founder says "we use HubSpot for customers". Where: the harness on the founder's laptop (Claude Code), the naive MCP server (the Naive platform's door) on the same laptop, HubSpot outside, reached through the harness's own HubSpot connection.
+Trigger: during plugin onboarding, the founder says "we use HubSpot for customers". Where: the harness on the founder's laptop (Claude Code), a client of the naive MCP server (the Naive platform's door) on the hosted Naive platform ([D13](../D13-hosted-platform/README.md)), HubSpot outside, reached through the harness's own HubSpot connection.
 
 1. The harness agent calls the naive MCP tool for the capability manifest. It reads that `party` and `relationship` pass all four tests. Node: system-of-record kind for `party`, state external.
 2. Naive proposes the move as an open decision (`sor-party`), with the test results and what stays in HubSpot (sequences). Route `decisions/[id]`: open.
@@ -170,8 +170,10 @@ sequenceDiagram
     participant F as Founder
     participant H as HubSpot
   end
-  box Laptop
+  box Founder's laptop
     participant A as Harness agent
+  end
+  box Hosted Naive platform
     participant N as naive MCP (router, Naive platform)
   end
   A->>N: capability manifest

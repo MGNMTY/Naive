@@ -1,0 +1,19 @@
+// human-capital 7.6.3 "Relocate employees and manage assignments". Written by scripts/generate-programs.ts from the element tree (B15, EE-340).
+// Once written this file is source: fill its holes by pull request, as Strategy 1.1.1 does.
+
+import { e7_6_3 } from "../pcf/p7-6-3.ts";
+import { activity, process, task, unchecked, unwritten } from "../../../engine/program/program.ts";
+
+export const program = process(e7_6_3, {
+  activities: {
+    "7.6.3.1": activity({
+      title: "Manage expatriates",
+      entry: unwritten,
+      exit: unchecked,
+      tasks: {},
+    }),
+  },
+  triggers: [{ kind: "request" }],
+  requires: { meetings: ["human-capital/7.1.1"] },
+  writes: ["decisions/*"],
+});

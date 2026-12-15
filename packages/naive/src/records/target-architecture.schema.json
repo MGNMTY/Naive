@@ -25,7 +25,7 @@
           "additionalProperties": false,
           "required": ["product_anatomy"],
           "properties": {
-            "product_anatomy": { "type": "string", "pattern": "^[a-z0-9][a-z0-9_]*$", "description": "A column of the Product Anatomy Matrix: a question id of packages/naive/src/functions/products/frameworks/product-anatomy/product-anatomy.questions.json, or spillover. The row is the target's product" }
+            "product_anatomy": { "type": "string", "pattern": "^[a-z0-9][a-z0-9_]*$", "description": "A column of the Product Anatomy Matrix: a column of packages/naive/src/engine/product-anatomy.json, or spillover. The row is the target's product" }
           }
         },
         {

@@ -365,6 +365,10 @@ One row is one event of one kind. `by` is who may fire it. `agent` is what an ac
 | project | resume | person | hold |  | Only a person resumes {id}. |
 | project | complete | anyone | hold |  | Anyone marks {id} completed. |
 | project | cancel | person | hold |  | Only a person cancels {id} once it is past a draft; anyone may drop a draft. |
+| project-stakeholder-register | create | anyone | hold |  | anyone writes {id} first as proposed |
+| project-stakeholder-register | activate | person | hold |  | Only a person puts {id} in force. |
+| project-stakeholder-register | retire | person | hold |  | Only a person retires {id}, because retiring takes it out of force. |
+| project-stakeholder-register | retire-proposed | anyone | hold |  | Only a person retires {id}, because retiring takes it out of force. |
 | property-option | create | anyone | hold |  | anyone writes {id} first as proposed |
 | property-option | activate | person | hold |  | Only a person puts {id} in force. |
 | property-option | retire | person | hold |  | Only a person retires {id}, because retiring takes it out of force. |
@@ -459,10 +463,6 @@ One row is one event of one kind. `by` is who may fire it. `agent` is what an ac
 | software-release | finish | system runner | refuse | wrong-party | The runner reports that {id} finished. |
 | software-release | fail | system runner | refuse | wrong-party | The runner reports that {id} failed. |
 | software-release | cancel | person | hold |  | Only a person cancels {id} once it is past a draft; anyone may drop a draft. |
-| stakeholder | create | anyone | hold |  | anyone writes {id} first as proposed |
-| stakeholder | activate | person | hold |  | Only a person puts {id} in force. |
-| stakeholder | retire | person | hold |  | Only a person retires {id}, because retiring takes it out of force. |
-| stakeholder | retire-proposed | anyone | hold |  | Only a person retires {id}, because retiring takes it out of force. |
 | support-case | file | anyone | hold |  | anyone files {id} |
 | support-case | start | anyone | hold |  | anyone starts working {id} |
 | support-case | resolve | anyone | hold |  | anyone resolves {id} |

@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/B5-needs-amendments-and-the-membership-test/README.md",
+  "anchor": "2aab4ec7b9b38624",
+  "owner": "F-master",
+  "text": "| 1 | open | A need in search or proposed keeps the results of a search run against an earlier tree, ontology and verb list; only acceptance rechecks writers (part 5), so a change to the ontology or tree can make the owner guess, the candidate ranking or the membership test result stale. The fix is not built: it follows rule R5 of the gap triage of 2026-12-15 (everything versioned is pinned, and changes migrate), written by its own pull request. |"
+}

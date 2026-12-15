@@ -9,7 +9,7 @@
   "default_tier": "frontier",
   "lint_suites": [],
   "verified_by": "finance-lead",
-  "skill": "packages/naive/src/functions/risk-and-compliance/skills/manage-compliance/SKILL.md",
+  "skill": "packages/naive/src/roles/compliance-manager/SKILL.md",
   "pcf": [
     {
       "id": "11.2",

@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/D7-what-ships-per-harness/README.md",
+  "anchor": "217e485e4c34fa30",
+  "owner": "F-master",
+  "text": "| 1 | open | an installed plugin older than the hosted Naive platform version, and a harness updated past its probed version, are not built (owner F-master) |"
+}

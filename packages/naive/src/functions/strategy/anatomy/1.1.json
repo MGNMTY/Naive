@@ -8,7 +8,7 @@
     {
       "name": "Telos",
       "ref": "frameworks/telos/framework.json",
-      "note": "The end state is a telos. The skill brings the founder the words, and the founder states them."
+      "note": "The end state is a telos. The founder states its words."
     }
   ],
   "service_offered": "The end state the other functions plan toward.",
@@ -17,12 +17,6 @@
       "framework": "onet",
       "code": "11-1011.00",
       "name": "Chief Executives"
-    }
-  ],
-  "skills": [
-    {
-      "id": "define-the-business-concept-and-long-term-vision",
-      "fact": "The SKILL.md names process_group 1.1, which is the membership. This record holds that the skill covers the whole group and not one process."
     }
   ],
   "controls": [

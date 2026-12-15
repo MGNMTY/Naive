@@ -6,7 +6,7 @@ Up: [functions](../README.md)
 
 In the box this module is one function node of the 13, the root of the APQC elements beneath it (process group, process and activity) and the home of the workflows that perform them and the records they write.
 
-The marketing and sales function (APQC 3.0, Market and Sell Products and Services). Its governance side is brand guidelines and the publication policy; its operations side is the marketing website (EE-044), campaigns, marketing assets, the sales pipeline. This module holds the skills, templates and frameworks Naive ships for it (EE-118 step 7). A function exists even when it ships nothing yet (EE-115), so the folder is here either way.
+The marketing and sales function (APQC 3.0, Market and Sell Products and Services). Its governance side is brand guidelines and the publication policy; its operations side is the marketing website (EE-044), campaigns, marketing assets, the sales pipeline. This module holds the templates and frameworks Naive ships for it (EE-118 step 7). A function exists even when it ships nothing yet (EE-115), so the folder is here either way.
 
 ## Where things are
 
@@ -47,7 +47,6 @@ readers.
 |---|---|
 | [function.json](./function.json) | The manifest: purpose, intake, measures, capability clusters |
 | [record-types.json](./record-types.json) | The record types this function defines as data (F-record-types): `interaction` (`customers/interactions/[id]`), `campaign` (`marketing/campaigns/[id]`), `marketing-plan` (`marketing/plans/[id]`), `channel` (`marketing/channels/[id]`), `price-list` (`sales/price-lists/[id]`), `loyalty-program` (`customers/loyalty-programs/[id]`), `quote` (`sales/quotes/[id]`), `sales-order` (`sales/orders/[id]`), `segment` (`marketing/segments/[id]`), `market-study` (`marketing/market-studies/[id]`), `customer-journey` (`marketing/customer-journeys/[id]`). `node scripts/record-catalog.ts` generates each one's schema, transitions block, data-model entry, route and need-now priors; edit this file, never the generated ones. |
-| [agent.md](./agent.md) | The marketing and sales agent's instructions |
 | [decisions.json](./decisions.json) | The decision matrix |
 | [engine/element-code/marketing-and-sales.ts](../../engine/element-code/marketing-and-sales.ts) | The readers the workflow modules share: the records in one logical folder, the business's phase, its opportunities, customers, interviews and support cases, and today in its own zone |
 | [workflows/marketing-and-sales-code-test.ts](./workflows/marketing-and-sales-code-test.ts) | Tests every body and test the modules carry, on a copy of the coaching example business held in memory, for a case that holds and a case that does not, and holds each shipped JSON to its module |
@@ -64,55 +63,48 @@ readers.
 | [marketing/publish-build-test.ts](./marketing/publish-build-test.ts) | Its test |
 | [marketing/publish-build.ts](./marketing/publish-build.ts) | The publish build: gate, compile, build, leak check and sha256 of each output |
 | [marketing/site](./marketing/site) | Site presence: read a venture's website, judge which pages say what with Jev, and score how present its public records are, weighed by who the site must speak to now and  |
-| [skills/brand-pillar](./skills/brand-pillar) | Skill: Provide Brand pillar context: teams, roles, Tier 1 deliverables (identity, voice, asset library, foreshadowing invariants, version-identities), cross-pillar overlap zone |
-| [skills/pipeline-review](./skills/pipeline-review) | Skill: keep the sales pipeline true: MEDDIC qualification, stage evidence, leads with no reply, deals with no next step, and the win-loss reason of each closed deal |
-| [skills/site-copy](./skills/site-copy) | Skill: write a public page's words as records before anything is designed: name the records that are missing, offer two or three options per element with the records each one cites, ask the founder which they want, and build only from the elements they approved |
-| [skills/publication-policy](./skills/publication-policy) | Skill: Help a venture decide where it publishes and who may publish what there: its channels (website, docs site, social, newsletter, app store, press, investor update, regulato |
-| [templates/marketing-brand.md](./templates/marketing-brand.md) | Template: brand |
-| [templates/public-assets.md](./templates/public-assets.md) | Template: public assets |
-| [templates/research-program.md](./templates/research-program.md) | Template: the function's starter research program (autoresearch). Init and `naive upgrade` copy it to a venture's `programs/marketing-and-sales.md` once, when the venture lists this function in venture.json departments and has no program; the copy is then the founder's, and only a person writes it |
 
-Each workflow names its `goal`, what one run must make true, and the telos measure kinds it moves, which are a subset of this function's in `function.json`; `agent.md` names what the agent works toward, the routes it writes, what to do when it does not know, and when to load each skill in this module (EE-215). `node packages/naive/src/checks/check-functions.ts` fails on any drift between the three.
+Each workflow names its `goal`, what one run must make true, and the telos measure kinds it moves, which are a subset of this function's in `function.json` (EE-215). `node packages/naive/src/checks/check-functions.ts` fails on any drift between them.
 
 Each workflow's done criterion `records-valid` runs `node packages/naive/src/platform/check-records.ts "$NAIVE_VENTURE"`: it validates the business's records, the folder the handoff runner names in `NAIVE_VENTURE`, not Naive's own.
 
 ## APQC processes
 
-Every level 3 process of APQC category 3.0, Market and Sell Products and Services, has a workflow of its own named by its hierarchy id, which the file carries in its `process` field (EE-226). Each runs on request, after the founder has walked [workflows/intake.json](./workflows/intake.json) in a meeting, and each step names the skill of its process group. `node packages/naive/src/checks/check-pcf-coverage.ts --function marketing-and-sales --gaps` reports the coverage.
+Every level 3 process of APQC category 3.0, Market and Sell Products and Services, has a workflow of its own named by its hierarchy id, which the file carries in its `process` field (EE-226). Each runs on request, after the founder has walked [workflows/intake.json](./workflows/intake.json) in a meeting.
 
-| Process | APQC name | Workflow | Skill |
-|---|---|---|---|
-| 3.1.1 | Perform customer and market intelligence analysis | [3-1-1-perform-customer-and-market-intelligence-analysis.json](./workflows/3-1-1-perform-customer-and-market-intelligence-analysis.json) | [understand-markets-customers-and-capabilities](./skills/understand-markets-customers-and-capabilities) |
-| 3.1.2 | Evaluate and prioritize market opportunities | [3-1-2-evaluate-and-prioritize-market-opportunities.json](./workflows/3-1-2-evaluate-and-prioritize-market-opportunities.json) | [understand-markets-customers-and-capabilities](./skills/understand-markets-customers-and-capabilities) |
-| 3.2.1 | Define offering and customer value proposition | [3-2-1-define-offering-and-customer-value-proposition.json](./workflows/3-2-1-define-offering-and-customer-value-proposition.json) | [develop-marketing-strategy](./skills/develop-marketing-strategy) |
-| 3.2.2 | Develop and manage brands | [3-2-2-develop-and-manage-brands.json](./workflows/3-2-2-develop-and-manage-brands.json) | [develop-marketing-strategy](./skills/develop-marketing-strategy) |
-| 3.2.3 | Define pricing strategy | [3-2-3-define-pricing-strategy.json](./workflows/3-2-3-define-pricing-strategy.json) | [develop-marketing-strategy](./skills/develop-marketing-strategy) |
-| 3.2.4 | Define and manage channel strategy | [3-2-4-define-and-manage-channel-strategy.json](./workflows/3-2-4-define-and-manage-channel-strategy.json) | [develop-marketing-strategy](./skills/develop-marketing-strategy) |
-| 3.2.5 | Analyze and manage channel performance | [3-2-5-analyze-and-manage-channel-performance.json](./workflows/3-2-5-analyze-and-manage-channel-performance.json) | [develop-marketing-strategy](./skills/develop-marketing-strategy) |
-| 3.2.6 | Develop marketing communication strategy | [3-2-6-develop-marketing-communication-strategy.json](./workflows/3-2-6-develop-marketing-communication-strategy.json) | [develop-marketing-strategy](./skills/develop-marketing-strategy) |
-| 3.2.7 | Design and manage customer loyalty program | [3-2-7-design-and-manage-customer-loyalty-program.json](./workflows/3-2-7-design-and-manage-customer-loyalty-program.json) | [develop-marketing-strategy](./skills/develop-marketing-strategy) |
-| 3.3.1 | Establish goals, objectives, and measures for products/services by channel/segment | [3-3-1-establish-goals-objectives-and-measures-for.json](./workflows/3-3-1-establish-goals-objectives-and-measures-for.json) | [develop-and-manage-marketing-plans](./skills/develop-and-manage-marketing-plans) |
-| 3.3.2 | Establish marketing budgets | [3-3-2-establish-marketing-budgets.json](./workflows/3-3-2-establish-marketing-budgets.json) | [develop-and-manage-marketing-plans](./skills/develop-and-manage-marketing-plans) |
-| 3.3.3 | Develop and manage pricing | [3-3-3-develop-and-manage-pricing.json](./workflows/3-3-3-develop-and-manage-pricing.json) | [develop-and-manage-marketing-plans](./skills/develop-and-manage-marketing-plans) |
-| 3.3.4 | Develop and manage promotional activities | [3-3-4-develop-and-manage-promotional-activities.json](./workflows/3-3-4-develop-and-manage-promotional-activities.json) | [develop-and-manage-marketing-plans](./skills/develop-and-manage-marketing-plans) |
-| 3.3.5 | Track customer management measures | [3-3-5-track-customer-management-measures.json](./workflows/3-3-5-track-customer-management-measures.json) | [develop-and-manage-marketing-plans](./skills/develop-and-manage-marketing-plans) |
-| 3.3.6 | Analyze and respond to customer insight | [3-3-6-analyze-and-respond-to-customer-insight.json](./workflows/3-3-6-analyze-and-respond-to-customer-insight.json) | [develop-and-manage-marketing-plans](./skills/develop-and-manage-marketing-plans) |
-| 3.3.7 | Develop and manage packaging strategy | [3-3-7-develop-and-manage-packaging-strategy.json](./workflows/3-3-7-develop-and-manage-packaging-strategy.json) | [develop-and-manage-marketing-plans](./skills/develop-and-manage-marketing-plans) |
-| 3.3.8 | Develop go-to-market strategy | [3-3-8-develop-go-to-market-strategy.json](./workflows/3-3-8-develop-go-to-market-strategy.json) | [develop-and-manage-marketing-plans](./skills/develop-and-manage-marketing-plans) |
-| 3.3.9 | Manage product marketing material | [3-3-9-manage-product-marketing-material.json](./workflows/3-3-9-manage-product-marketing-material.json) | [develop-and-manage-marketing-plans](./skills/develop-and-manage-marketing-plans) |
-| 3.4.1 | Develop sales forecast | [3-4-1-develop-sales-forecast.json](./workflows/3-4-1-develop-sales-forecast.json) | [develop-sales-strategy](./skills/develop-sales-strategy) |
-| 3.4.2 | Develop sales partner/alliance relationships | [3-4-2-develop-sales-partner-alliance-relationships.json](./workflows/3-4-2-develop-sales-partner-alliance-relationships.json) | [develop-sales-strategy](./skills/develop-sales-strategy) |
-| 3.4.3 | Establish overall sales budgets | [3-4-3-establish-overall-sales-budgets.json](./workflows/3-4-3-establish-overall-sales-budgets.json) | [develop-sales-strategy](./skills/develop-sales-strategy) |
-| 3.4.4 | Establish sales goals and measures | [3-4-4-establish-sales-goals-and-measures.json](./workflows/3-4-4-establish-sales-goals-and-measures.json) | [develop-sales-strategy](./skills/develop-sales-strategy) |
-| 3.4.5 | Establish customer management measures | [3-4-5-establish-customer-management-measures.json](./workflows/3-4-5-establish-customer-management-measures.json) | [develop-sales-strategy](./skills/develop-sales-strategy) |
-| 3.5.1 | Manage leads/opportunities | [3-5-1-manage-leads-opportunities.json](./workflows/3-5-1-manage-leads-opportunities.json) | [develop-and-manage-sales-plans](./skills/develop-and-manage-sales-plans) |
-| 3.5.2 | Manage customers and accounts | [3-5-2-manage-customers-and-accounts.json](./workflows/3-5-2-manage-customers-and-accounts.json) | [develop-and-manage-sales-plans](./skills/develop-and-manage-sales-plans) |
-| 3.5.3 | Develop and manage sales proposals, bids, and quotes | [3-5-3-develop-and-manage-sales-proposals-bids-and-quotes.json](./workflows/3-5-3-develop-and-manage-sales-proposals-bids-and-quotes.json) | [develop-and-manage-sales-plans](./skills/develop-and-manage-sales-plans) |
-| 3.5.4 | Manage sales orders | [3-5-4-manage-sales-orders.json](./workflows/3-5-4-manage-sales-orders.json) | [develop-and-manage-sales-plans](./skills/develop-and-manage-sales-plans) |
-| 3.5.5 | Manage sales partners and alliances | [3-5-5-manage-sales-partners-and-alliances.json](./workflows/3-5-5-manage-sales-partners-and-alliances.json) | [develop-and-manage-sales-plans](./skills/develop-and-manage-sales-plans) |
-| 3.5.6 | Perform sales at physical outlets | [3-5-6-perform-sales-at-physical-outlets.json](./workflows/3-5-6-perform-sales-at-physical-outlets.json) | [develop-and-manage-sales-plans](./skills/develop-and-manage-sales-plans) |
-| 3.5.7 | Perform field sales | [3-5-7-perform-field-sales.json](./workflows/3-5-7-perform-field-sales.json) | [develop-and-manage-sales-plans](./skills/develop-and-manage-sales-plans) |
-| 3.5.8 | Perform digital sales | [3-5-8-perform-digital-sales.json](./workflows/3-5-8-perform-digital-sales.json) | [develop-and-manage-sales-plans](./skills/develop-and-manage-sales-plans) |
+| Process | APQC name | Workflow |
+|---|---|---|
+| 3.1.1 | Perform customer and market intelligence analysis | [3-1-1-perform-customer-and-market-intelligence-analysis.json](./workflows/3-1-1-perform-customer-and-market-intelligence-analysis.json) |
+| 3.1.2 | Evaluate and prioritize market opportunities | [3-1-2-evaluate-and-prioritize-market-opportunities.json](./workflows/3-1-2-evaluate-and-prioritize-market-opportunities.json) |
+| 3.2.1 | Define offering and customer value proposition | [3-2-1-define-offering-and-customer-value-proposition.json](./workflows/3-2-1-define-offering-and-customer-value-proposition.json) |
+| 3.2.2 | Develop and manage brands | [3-2-2-develop-and-manage-brands.json](./workflows/3-2-2-develop-and-manage-brands.json) |
+| 3.2.3 | Define pricing strategy | [3-2-3-define-pricing-strategy.json](./workflows/3-2-3-define-pricing-strategy.json) |
+| 3.2.4 | Define and manage channel strategy | [3-2-4-define-and-manage-channel-strategy.json](./workflows/3-2-4-define-and-manage-channel-strategy.json) |
+| 3.2.5 | Analyze and manage channel performance | [3-2-5-analyze-and-manage-channel-performance.json](./workflows/3-2-5-analyze-and-manage-channel-performance.json) |
+| 3.2.6 | Develop marketing communication strategy | [3-2-6-develop-marketing-communication-strategy.json](./workflows/3-2-6-develop-marketing-communication-strategy.json) |
+| 3.2.7 | Design and manage customer loyalty program | [3-2-7-design-and-manage-customer-loyalty-program.json](./workflows/3-2-7-design-and-manage-customer-loyalty-program.json) |
+| 3.3.1 | Establish goals, objectives, and measures for products/services by channel/segment | [3-3-1-establish-goals-objectives-and-measures-for.json](./workflows/3-3-1-establish-goals-objectives-and-measures-for.json) |
+| 3.3.2 | Establish marketing budgets | [3-3-2-establish-marketing-budgets.json](./workflows/3-3-2-establish-marketing-budgets.json) |
+| 3.3.3 | Develop and manage pricing | [3-3-3-develop-and-manage-pricing.json](./workflows/3-3-3-develop-and-manage-pricing.json) |
+| 3.3.4 | Develop and manage promotional activities | [3-3-4-develop-and-manage-promotional-activities.json](./workflows/3-3-4-develop-and-manage-promotional-activities.json) |
+| 3.3.5 | Track customer management measures | [3-3-5-track-customer-management-measures.json](./workflows/3-3-5-track-customer-management-measures.json) |
+| 3.3.6 | Analyze and respond to customer insight | [3-3-6-analyze-and-respond-to-customer-insight.json](./workflows/3-3-6-analyze-and-respond-to-customer-insight.json) |
+| 3.3.7 | Develop and manage packaging strategy | [3-3-7-develop-and-manage-packaging-strategy.json](./workflows/3-3-7-develop-and-manage-packaging-strategy.json) |
+| 3.3.8 | Develop go-to-market strategy | [3-3-8-develop-go-to-market-strategy.json](./workflows/3-3-8-develop-go-to-market-strategy.json) |
+| 3.3.9 | Manage product marketing material | [3-3-9-manage-product-marketing-material.json](./workflows/3-3-9-manage-product-marketing-material.json) |
+| 3.4.1 | Develop sales forecast | [3-4-1-develop-sales-forecast.json](./workflows/3-4-1-develop-sales-forecast.json) |
+| 3.4.2 | Develop sales partner/alliance relationships | [3-4-2-develop-sales-partner-alliance-relationships.json](./workflows/3-4-2-develop-sales-partner-alliance-relationships.json) |
+| 3.4.3 | Establish overall sales budgets | [3-4-3-establish-overall-sales-budgets.json](./workflows/3-4-3-establish-overall-sales-budgets.json) |
+| 3.4.4 | Establish sales goals and measures | [3-4-4-establish-sales-goals-and-measures.json](./workflows/3-4-4-establish-sales-goals-and-measures.json) |
+| 3.4.5 | Establish customer management measures | [3-4-5-establish-customer-management-measures.json](./workflows/3-4-5-establish-customer-management-measures.json) |
+| 3.5.1 | Manage leads/opportunities | [3-5-1-manage-leads-opportunities.json](./workflows/3-5-1-manage-leads-opportunities.json) |
+| 3.5.2 | Manage customers and accounts | [3-5-2-manage-customers-and-accounts.json](./workflows/3-5-2-manage-customers-and-accounts.json) |
+| 3.5.3 | Develop and manage sales proposals, bids, and quotes | [3-5-3-develop-and-manage-sales-proposals-bids-and-quotes.json](./workflows/3-5-3-develop-and-manage-sales-proposals-bids-and-quotes.json) |
+| 3.5.4 | Manage sales orders | [3-5-4-manage-sales-orders.json](./workflows/3-5-4-manage-sales-orders.json) |
+| 3.5.5 | Manage sales partners and alliances | [3-5-5-manage-sales-partners-and-alliances.json](./workflows/3-5-5-manage-sales-partners-and-alliances.json) |
+| 3.5.6 | Perform sales at physical outlets | [3-5-6-perform-sales-at-physical-outlets.json](./workflows/3-5-6-perform-sales-at-physical-outlets.json) |
+| 3.5.7 | Perform field sales | [3-5-7-perform-field-sales.json](./workflows/3-5-7-perform-field-sales.json) |
+| 3.5.8 | Perform digital sales | [3-5-8-perform-digital-sales.json](./workflows/3-5-8-perform-digital-sales.json) |
 
 ## Engines (EE-254)
 
@@ -234,3 +226,5 @@ What the model does not cover, and what the code does not do yet:
 ## Its APQC elements as code
 
 [`pcf/`](./pcf/index.ts) holds this function's elements of levels 1 to 5 as Elements of the metamodel (EE-337): one module per process group and one per process with its activities and tasks, APQC's words verbatim, every slot not derived yet a hole. See [`../metamodel/README.md`](../metamodel/README.md).
+
+[`programs/`](./programs/index.ts) holds one program per level 3 process (B15, EE-340): its activities from the level 4 elements, each an entry guard and an exit check, and its tasks with the hand-written code steps of `engine/element-code/` attached. `node scripts/generate-programs.ts` wrote the modules, which are now source; their guards, checks and tasks are holes until a pull request writes them. See [`../../engine/program/README.md`](../../engine/program/README.md).

@@ -1,0 +1,15 @@
+// service-delivery 5.3.4 "Assure service delivery system service". Written by scripts/generate-programs.ts from the element tree (B15, EE-340).
+// Once written this file is source: fill its holes by pull request, as Strategy 1.1.1 does.
+
+import { e5_3_4 } from "../pcf/p5-3-4.ts";
+import { CODE_STEPS } from "../../../engine/element-code/service-delivery.ts";
+import { codeStep } from "../../../engine/element-code/index.ts";
+import { process } from "../../../engine/program/program.ts";
+
+export const program = process(e5_3_4, {
+  activities: {},
+  unplaced: [codeStep(CODE_STEPS, "service-delivery/5-3-4-assure-service-delivery-system-service", "tell-the-client", "test")],
+  triggers: [{ kind: "request" }],
+  requires: { meetings: ["service-delivery/5.1.1"] },
+  writes: ["decisions/*", "operations/handoff/[id]", "service-delivery/offers/[id]"],
+});

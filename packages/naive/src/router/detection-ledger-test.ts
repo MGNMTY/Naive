@@ -44,6 +44,9 @@ function venture(id: string, withDetector: boolean): string {
   const made = cli("init", join(ws, `ventures/${id}`), "--id", id, "--layers", "purpose");
   if (made.status !== 0) throw new Error(made.stderr);
   const dir = join(ws, `ventures/${id}`);
+  // The test is about the detection ledger, not the order of work: a person opens the lock on strategy 1.1.2, the one
+  // program that writes the solution, which waits on the strategy intake and the pre-registration.
+  writeFileSync(join(dir, "naive.config.json"), json({ prerequisites: { set_by: { person: "Torian", at: "2026-12-15T12:00:00Z" }, workflows: { "strategy/1.1.2": { off: ["meeting strategy/1.1.1", "foundation/pre-registration"] } } } }));
   if (withDetector) { mkdirSync(join(dir, "governance/detectors"), { recursive: true }); writeFileSync(join(dir, "governance/detectors/gate-confidence.json"), json(DETECTOR)); }
   return dir;
 }

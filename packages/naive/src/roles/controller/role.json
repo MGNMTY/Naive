@@ -9,7 +9,7 @@
   "default_tier": "frontier",
   "lint_suites": [],
   "verified_by": "finance-lead",
-  "skill": "packages/naive/src/functions/finance/skills/manage-international-funds-consolidation/SKILL.md",
+  "skill": "packages/naive/src/roles/controller/SKILL.md",
   "pcf": [
     {
       "id": "9.10",

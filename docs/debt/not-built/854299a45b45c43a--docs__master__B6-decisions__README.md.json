@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/B6-decisions/README.md",
+  "anchor": "854299a45b45c43a",
+  "owner": "F-master",
+  "text": "| 1 | open | `DecidedOnCurrentFacts` covers facts, but a decision waiting on a person is not reranked when the venture's decision weights are updated (part 1.2 moves them after every choice), when the decision code changes, or when decision rights change. The fix is not built: it follows rule R5 of the gap triage of 2026-12-15 (everything versioned is pinned, and changes migrate), written by its own pull request. |"
+}

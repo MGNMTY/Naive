@@ -13,8 +13,8 @@ import { join } from "node:path";
 import { Effect } from "effect";
 import { runPromise } from "../core/effect/run.ts";
 import { countsOf, labelOf, nodesOf, prerequisite, problemsOf, ranking, scoreOf, treeFindings, treeOf } from "./problems.ts";
-import type { Coding, Node, Profile } from "./problems.ts";
-import type { ProblemPriority, ValidationProblem } from "../records/types/records.d.ts";
+import type { Coding, Definition, Node, Profile } from "./problems.ts";
+import type { ValidationProblem } from "../records/types/records.d.ts";
 
 const MODULE = new URL("./problems.ts", import.meta.url).pathname;
 let failed = 0;
@@ -33,8 +33,7 @@ const RECORD: ValidationProblem = {
   ],
   evidence: [],
 };
-const DEF: ProblemPriority = {
-  version: "test",
+const DEF: Definition = {
   weights: { raised_unprompted: 1, ranked_first: 2, pays_for_workaround: 3 },
   ranked_statuses: ["open", "target"],
   labels: [{ from: 1, label: "primary" }, { from: 2, label: "secondary" }, { from: 3, label: "tertiary" }],

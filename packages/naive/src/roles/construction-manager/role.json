@@ -9,7 +9,7 @@
   "default_tier": "workhorse",
   "lint_suites": [],
   "verified_by": "finance-lead",
-  "skill": "packages/naive/src/functions/assets/skills/design-and-construct-assets/SKILL.md",
+  "skill": "packages/naive/src/roles/construction-manager/SKILL.md",
   "pcf": [
     {
       "id": "10.2",

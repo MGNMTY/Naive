@@ -42,7 +42,7 @@ expect("phase-module: a draft with no gate is refused", !draft({ id: "validation
 // The check, broken on copies.
 const copy = (): string => {
   const dir = mkdtempSync(join(tmpdir(), "check-phases-"));
-  for (const p of ["packages/naive/src/phases", "packages/naive/src/functions", "packages/naive/src/records", "packages/naive/src/engine/need-now.json"]) cpSync(join(repo, p), join(dir, p), { recursive: true });
+  for (const p of ["packages/naive/src/phases", "packages/naive/src/functions", "packages/naive/src/records", "packages/naive/src/engine/need-now.json", "packages/naive/src/engine/playbooks"]) cpSync(join(repo, p), join(dir, p), { recursive: true });
   return dir;
 };
 type Requires = { records?: string[], meetings?: string[], decisions?: string[] };
@@ -59,7 +59,7 @@ const cases: [string, (dir: string) => void, RegExp][] = [
   // Subphases and their checkpoints.
   ["a subphase id used twice fails", (dir) => edit(dir, VAL, (j) => { j.subphases[1].id = j.subphases[0].id; }), /subphase v1-offer is already a subphase of validation/],
   ["a checkpoint requiring a route the router does not serve fails", (dir) => edit(dir, VAL, (j) => { j.subphases[0].exit!.requires.records!.push("nowhere/at-all"); }), /subphase v1-offer's exit checkpoint requires record nowhere\/at-all, which the router serves no record route for/],
-  ["a checkpoint requiring a meeting of no function workflow fails", (dir) => edit(dir, VAL, (j) => { j.subphases[0].exit!.requires.meetings!.push("finance/no-such-review"); }), /subphase v1-offer's exit checkpoint requires meeting finance\/no-such-review, which is no function workflow/],
+  ["a checkpoint requiring a meeting of no program fails", (dir) => edit(dir, VAL, (j) => { j.subphases[0].exit!.requires.meetings!.push("finance/no-such-review"); }), /subphase v1-offer's exit checkpoint requires meeting finance\/no-such-review, which is no program/],
   ["a checkpoint requiring a decision fails", (dir) => edit(dir, VAL, (j) => { j.subphases[0].exit!.requires.decisions = ["pricing-1"]; }), /subphase v1-offer's exit checkpoint requires decision pricing-1: a venture's decision ids are its own/],
   ["a checkpoint requiring the brand fails", (dir) => edit(dir, VAL, (j) => { j.subphases[0].exit!.requires.records!.push("marketing/brand"); }), /requires marketing\/brand, the brand: a brand is never required by a checkpoint/],
   ["a parallel group with no subphase after it fails", (dir) => edit(dir, DISC, (j) => { j.subphases.pop(); }), /parallel group d4-experiments has no subphase after it/],
@@ -82,8 +82,7 @@ const cases: [string, (dir: string) => void, RegExp][] = [
   ["a gate evidence source that is not a record type fails", (dir) => edit(dir, VAL, (j) => { j.gate.evidence[0].source = "retention-chart"; }), /source retention-chart, which is not a record type/],
   ["a gate that asks nothing fails", (dir) => edit(dir, VAL, (j) => { j.gate.asks = []; }), /the gate asks no question/],
   ["a missing need-now prior fails", (dir) => edit(dir, "packages/naive/src/engine/need-now.json", (j) => { delete j.records.product.base.validation; }), /record product has no prior for validation/],
-  ["phases.json holding phases again fails", (dir) => edit(dir, "packages/naive/src/functions/products/frameworks/product-anatomy/phases.json", (j) => { j.phases = []; }), /holds phases; their names, questions and gates belong in the phase modules/],
-  ["a playbook repeating the gate name fails", (dir) => edit(dir, "packages/naive/src/functions/products/frameworks/product-anatomy/playbooks/product-first.json", (j) => { j.phases[2].gate = "Repeatability"; }), /repeats the phase module's gate name "Repeatability"/],
+  ["a playbook repeating the gate name fails", (dir) => edit(dir, "packages/naive/src/engine/playbooks/product-first.json", (j) => { j.phases[2].gate = "Repeatability"; }), /repeats the phase module's gate name "Repeatability"/],
 ];
 for (const [name, breakIt, want] of cases) {
   const dir = copy();

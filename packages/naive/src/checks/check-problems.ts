@@ -15,8 +15,8 @@
 //   - an interview that codes a problem no form has, or ranks two problems first;
 //   - a solution that names a problem no form has, or a dropped one;
 //   - the fail-closed rule: a solution, offer or public content is already written while the primary profile has no
-//     core problem or no form is the target (packages/naive/src/functions/strategy/problem-priority.json
-//     requires_target). A venture that has written none of them is told what is missing and passes.
+//     core problem or no form is the target (DEFINITION.requires_target in
+//     packages/naive/src/engine/problems.ts). A venture that has written none of them is told what is missing and passes.
 //
 // A record with no forms stays valid: it is a one-problem tree, and the check says what naming the core problem and
 // the target would unlock. Findings exit 1; a venture whose files cannot be read exits 2. --json prints

@@ -54,7 +54,13 @@ try {
   mkdirSync(dir, { recursive: true });
   writeFileSync(join(dir, "venture.json"), JSON.stringify({ id: "v", name: "V", type: "software-startup", parent: null, owner: "self", status: "active", layers: {}, phase: "discovery", departments: ["strategy"] }));
 
-  // The plan comes first. bet-review requires a pre-registration (EE-217, EE-220), so until one is live the bets
+  // The bets route is written by strategy 1.3.2, the program the bet review became (B15 section 9). It waits on a
+  // meeting that walked strategy 1.1.1, the old strategy intake, which this test is not about, so that meeting is held
+  // closed here first.
+  mkdirSync(join(dir, "operations/meetings"), { recursive: true });
+  writeFileSync(join(dir, "operations/meetings/strategy-intake.json"), JSON.stringify({ id: "strategy-intake", title: "Strategy intake", goal: "Settle the strategy foundation.", outcome_expected: ["a record"], workflow: "strategy/1.1.1", called_by: "Torian", attendees: [{ id: "Torian", kind: "person" }], status: "closed", agenda: [{ id: "work", title: "Work", status: "done" }], outcome: { reached: "yes", summary: "Settled." } }));
+
+  // The plan comes first. Strategy 1.3.2 requires a pre-registration (EE-217, EE-220), so until one is live the bets
   // route is locked for a person too: the claim a search is written against cannot be written after the search.
   const locked = await write(bet());
   expect("the bets route is locked until a pre-registration is live", !locked.ok && /no record is live at foundation\/pre-registration/.test(locked.error ?? ""), locked);

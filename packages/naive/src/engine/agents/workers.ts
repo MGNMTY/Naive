@@ -680,7 +680,7 @@ export function rolePlan(input: RoleInput, ctx: RoleContext): Plan<Role> {
   if (fn) {
     if (!catalog().some((d) => d.id === fn)) return no("function", `${fn} is not an id in packages/naive/src/functions/departments.json`);
     if (ctx.portfolio && !ctx.portfolio.includes(fn)) return no("never-wider", `${fn} is outside ${by}'s portfolio (${ctx.portfolio.join(", ")}), and a lead's role is never wider than its portfolio`);
-    return { ok: true, record: { ...base, function: fn, description: input.description?.trim() || `A temporary role ${by} wrote for the ${fn} function.`, skill: `packages/naive/src/functions/${fn}/agent.md` } };
+    return { ok: true, record: { ...base, function: fn, description: input.description?.trim() || `A temporary role ${by} wrote for the ${fn} function.`, skill: `packages/naive/src/roles/${fn}-agent/SKILL.md` } };
   }
   if (parents.length < 2) return no("merge", "a merge names at least two roles");
   const missing = parents.filter((p) => !ctx.roles.has(p) && !functionOfAgent(p));
@@ -702,7 +702,7 @@ export function rolePlan(input: RoleInput, ctx: RoleContext): Plan<Role> {
   return { ok: true, record: {
     ...base, merged_from: parents, function: fnOf(parents[0], rs[0]) ?? "all",
     description: input.description?.trim() || `A temporary role ${by} merged from ${parents.join(" and ")}: their PCF elements and artifacts, and their reach together.`,
-    skill: rs.find((r) => r?.skill)?.skill ?? `packages/naive/src/functions/${fnOf(parents[0], rs[0])}/agent.md`,
+    skill: rs.find((r) => r?.skill)?.skill ?? `packages/naive/src/roles/${fnOf(parents[0], rs[0])}-agent/SKILL.md`,
     ...(pcf.length ? { pcf } : {}), ...(artifacts.length ? { artifacts } : {}),
   } };
 }

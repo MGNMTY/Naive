@@ -14,7 +14,7 @@ Up: [the master design](../README.md)
 | Encoded as schema | no |
 | Implemented | no |
 | Sources | 14 3. Piece 2: the activity (decided); 14 4. Piece 3: the conversation (decided); 14 5. Piece 4: identity linking (decided); 14 6. Piece 5: channel policy per function (decided); 14 7. Frequent questions (decided; lives in Customer service co; 14 8. Piece 6: model check; 14 9. Runtime views; 14 10. Piece 7: connections and the marketplace (decided 12:05-; 14 11. Objects with no node kind yet (graph coverage, proposed ; 14 12. Model check of the three new tables (12:20Z) |
-| Fold pass | folded 2026-12-15, verified by Torian 04:32Z |
+| Fold pass | folded 2026-12-15, verified by Torian 04:32Z; group C review fixes verified by Torian 14:51Z |
 
 ## 1. The activity
 
@@ -43,18 +43,19 @@ Relayed content never counts as a fact.
 
 **Inbound activities are immutable events (decided).** A grade improves only by a newer activity that `corroborates` the older one. A fact's grade is the best grade among the activities supporting it.
 
-**Outbound is a delivery node:** intended, then sent, then delivered or failed. It is logged as intended before sending and re-checked at delivery, the fix for the send-before-log bug found in the fold design.
+**Outbound is a delivery node,** the one kind for everything we send, the pre-meeting send of [C4](../C4-meetings-and-scheduling/README.md) included. States: drafted, approved (a person approves exact bytes, recipient, channel and time), stale (anything changed after approval), sending (intent logged), then sent and delivered, or failed, or withdrawn. It is bound to its target (a conversation, or the one meeting it was approved for) and rechecked against that target at delivery, the fix for the send-before-log bug found in the fold design.
 
 **Speech acts become nodes (decided).** The judge reads an inbound activity, after the guardrail screen, and answers whether it holds a request, of what kind, from whom, and which words state the deadline. Code turns those words into a date.
 
-- **A request node** uses the shared `request` lifecycle. Its states:
+- **An ask node** (what a counterpart asks of us; named so it does not share a name with the [B8](../B8-inputs-import-fail-request/README.md) request) uses the shared `request` lifecycle. Its states:
   - open, until our reply in the same conversation (code decides);
   - answered;
   - fulfilled, when a meeting is booked or documents are delivered;
-  - overdue, a cause raised at the deadline that propagates to the conversation and the relationship;
   - declined, a person's act;
   - withdrawn, by their later message.
-- **Above the judge's yes line, the request is created open at once**, and a person may dismiss it. Below the line it waits for a person. Nothing is sent without a person.
+
+  Overdue is a cause, not a state: code raises it at the deadline on an open ask, and it propagates to the conversation and the relationship.
+- **Above the judge's yes line, the ask is created open at once**, and a person may dismiss it. Below the line it waits for a person. Nothing is sent without a person.
 - **Our own promise** ("I'll send it by Friday") becomes an obligation node, as in [C4](../C4-meetings-and-scheduling/README.md).
 
 ## 2. The conversation
@@ -68,7 +69,7 @@ Its state is computed, never stored:
 
 | State | When |
 |---|---|
-| waiting on us | a request we owe is open |
+| waiting on us | an ask we owe is open |
 | waiting on them | our last activity asked something, or an obligation they owe is open |
 | active | recent activity, nothing owed |
 | dormant | quiet longer than a business-set prior |
@@ -83,7 +84,7 @@ A join across **different parties** is never automatic. It is a person's act.
 
 **A join merges whole conversations, replies included** (found by TLC, part 5). A split reverses it whole.
 
-The relationship's function owns its conversations (T8, [B7](../B7-ownership-and-master-records/README.md)).
+The conversation is Computed ([B4](../B4-output-types-and-derivation/README.md)): derived on read from its activities and stored nowhere, so it has no owner.
 
 ## 3. Identity linking
 
@@ -120,6 +121,8 @@ The policy is data in the box, one record per function.
 | Customer service | email, chat, SMS with consent | Slack | forum |
 | External relationships (12) | email | Slack | none |
 
+Functions not listed use the business-wide row for their audience.
+
 **Inbound routing:** by the conversation's relationship. Internal Slack channels are mapped to functions. Anything unmatched goes to function 12's intake, which routes it to its owner.
 
 **Outbound reply order (decided):** same leg, then the party's stated preference (stored as a preference, never an address), then the function default.
@@ -154,7 +157,7 @@ Result: **no error, 257 distinct states.**
 
 ## 6. Runtime views
 
-### 6.1 An investor emails a request, then follows up on Slack
+### 6.1 An investor emails an ask, then follows up on Slack
 
 ```mermaid
 sequenceDiagram
@@ -171,7 +174,7 @@ sequenceDiagram
   box Box
     participant A as Activities
     participant C as Conversation
-    participant R as Request
+    participant R as Ask
   end
   I->>G: "Send the cap table by Friday"
   G->>B: new message (webhook)
@@ -179,10 +182,10 @@ sequenceDiagram
   D->>D: HMAC handle, link verified, party = investor
   D->>A: append a1 (address stripped)
   Note over C: new conversation c1, leg email, waiting on us
-  D->>J: request? kind? deadline words?
-  J-->>D: request, documents, "by Friday" (yes line met)
-  D->>R: create request (code parses Friday)
-  Note over R: open, deadline Fri, owner Finance (relationship)
+  D->>J: an ask? kind? deadline words?
+  J-->>D: ask, documents, "by Friday" (yes line met)
+  D->>R: create ask (code parses Friday)
+  Note over R: ask open, deadline Fri, owner External relationships (investor); Finance gets a B8 request for the cap table
   I->>S: "also, can we meet next week?"
   S->>B: message
   B->>D: activity a2, channel slack
@@ -190,7 +193,7 @@ sequenceDiagram
   J-->>D: same, sure
   D->>C: join leg slack to c1
   Note over C: c1, legs email + slack
-  D->>R: second request, meeting, to section 4 booking
+  D->>R: second ask, a meeting, to a meeting proposal (C4)
   alt Friday passes, no reply
     Note over R: overdue cause raised, propagates to c1 and relationship
   else Founder approves send of the cap table
@@ -229,7 +232,7 @@ Failure path: the fetch fails, so the activity stays relayed. Nothing built on i
 
 ### 6.3 Failure scenario from TLC: a person joins two conversations
 
-1. a1 (P1, email) opens a request in c2.
+1. a1 (P1, email) opens an ask in c2.
 2. We reply in c2, so the request is answered.
 3. A person joins a1's conversation into P2's conversation c1.
 4. With a one-activity move, a1 lands in c1 while our reply stays in c2. The request reads answered with no reply in its conversation.
@@ -240,12 +243,12 @@ Failure path: the fetch fails, so the activity stays relayed. Nothing built on i
 
 - Nango sits behind Naive's connection port.
 - The token vault is a Naive platform service. The box keeps only connection records (provider, scopes, status) and Nango's connection id as a pointer.
-- The Effect modules that realize connections are in [D3](../D3-models-and-ai/README.md) and [D5](../D5-other-effect-modules/README.md); Effect has no marketplace.
+- The Effect modules that realize connections are in [D3](../D3-models-and-ai/README.md) and [D5](../D5-other-effect-modules/README.md).
 - Hand work that remains: an OAuth app per branded provider, and Google's verification for Gmail's restricted scopes.
 
 ### 7.1 The connection
 
-The connection keeps the existing node kind (`packages/naive/src/engine/kinds/connection.ts`): declared, connected, failing and revoked, with revoked absorbing.
+The connection keeps the existing node kind: declared, connected, failing and revoked, with revoked absorbing.
 
 | Event | Source | Who fires it |
 |---|---|---|
@@ -266,12 +269,12 @@ The connection keeps the existing node kind (`packages/naive/src/engine/kinds/co
 3. The provider message id is the activity's idempotency key, so a duplicate webhook, or a webhook plus a poll, writes one activity. Timeline order is arrival order. The provider's timestamp is kept as a field.
 4. A system with no push is polled by Nango's scheduled sync into the same bridge.
 5. If a fetch fails, nothing is recorded as fact. The bridge retries on a schedule and, past the bound, fires the connection's `fail`. The next sync cursor catches missed events.
-6. Backfill: the person picks the window at connect, with a default of 30 days. Backfilled messages become activities, but open request nodes only for threads that are still unanswered.
+6. Backfill: the person picks the window at connect, with a default of 30 days. Backfilled messages become activities, but open ask nodes only for threads that are still unanswered.
 
 ### 7.3 Email for greenfield businesses
 
 - Now: onboarding recommends connecting an existing business email, or creating a Google Workspace or Microsoft 365 account. Naive links to the signup and does not resell. Workspace reselling (the Reseller API plus the Directory API) needs a partner agreement.
-- Later: addresses provided by the Naive platform come through an agent inbox provider (AgentMail, or Nylas Agent Accounts; still to be checked against their docs). An address is always on the business's own domain, never on Naive's, so the business can leave with its email identity. It is only the address the business's agents send from. The founder's own mail stays in tools they own (03:31Z decision).
+- Later: addresses provided by the Naive platform come through an agent inbox provider. An address is always on the business's own domain, never on Naive's, so the business can leave with its email identity. It is only the address the business's agents send from. The founder's own mail stays in tools they own (03:31Z decision).
 - Either way, the mailbox is a connection, and its system of record is external.
 
 ### 7.4 Capability manifests
@@ -298,7 +301,7 @@ sequenceDiagram
   Prov-->>Br: original bytes
   Br->>D: activity (grade original, key = message id)
   D->>T: append once
-  Note over T: activity: new; request node opened if the judge is sure
+  Note over T: activity: new; ask node opened if the judge is sure
   alt fetch fails past retry bound
     Br->>D: connection fail (system)
     Note over T: connection: connected to failing
@@ -310,9 +313,9 @@ sequenceDiagram
 | Object | On the graph as |
 |---|---|
 | Activity | An event, immutable (a coverage exception of class event) |
-| Delivery | A kind: intended, sent, delivered, failed |
+| Delivery | A kind: drafted, approved, stale, sending, sent, delivered, failed, withdrawn (one kind for every outbound send, C4's included) |
 | Conversation | A derived kind over its legs |
-| Request | A kind from the shared request lifecycle (transitions block, generated) |
+| Ask | A kind from the shared request lifecycle (transitions block, generated) |
 | Obligation | A kind: open, kept, broken, released (new table) |
 | Handle link | A kind: proposed, verified, rejected (new table) |
 | Channel policy | A kind shaped like the permission: drafted, active, superseded, tighten only |
@@ -323,7 +326,7 @@ sequenceDiagram
 
 ## 9. Model check: obligations, handle links and consent
 
-Models are in `models/channel-kinds/`. Each was run with TLC with `-deadlock`, and the `.out` files are kept.
+Models are in `models/channel-kinds/`. Each has a `Done` step for its end states, so pstack's statechart runs them with the deadlock check on.
 
 | Model | Design config | Bug configs (each breaks the rule named) |
 |---|---|---|
@@ -338,11 +341,39 @@ Rules the tables carry:
 
 The bug configs are guards that were left out on purpose, so each rule is shown to be load-bearing. Unlike part 5, TLC found no new design bug here.
 
+## Gap table
+
+The 12 questions of the [gap table](../README.md#gap-table).
+
+| # | State | Answer |
+|---|---|---|
+| 1 | open | not built (owner F-master): a channel policy that changes while a conversation is live |
+| 2 | answered | [section 1](#1-the-activity): a delivery whose inputs change goes stale |
+| 3 | answered | [6.1](#61-an-investor-emails-an-ask-then-follows-up-on-slack): an inbound event at the door makes an ask node |
+| 4 | answered | [6.1](#61-an-investor-emails-an-ask-then-follows-up-on-slack): Finance gets a B8 request for what the ask needs |
+| 5 | answered | [section 9](#9-model-check-obligations-handle-links-and-consent): model Obligation (overdue is a cause, not a state) |
+| 6 | open | not built (owner F-master): the same inbound event delivered twice by a connection |
+| 7 | answered | [6.2](#62-a-harness-relays-an-email): a harness relay is graded relayed, never fact; 6.3: the TLC failure path |
+| 8 | open | not built (owner F-master): a bound on sends per channel and on connection cost |
+| 9 | answered | [section 1](#1-the-activity): a delivery is sent only after approval; section 9: model Consent |
+| 10 | answered | [6.3](#63-failure-scenario-from-tlc-a-person-joins-two-conversations): a person joins two conversations (the TLC failure scenario) |
+| 11 | answered | [section 1](#1-the-activity): the withdrawn state; section 9: consent withdrawn |
+| 12 | answered | [section 4](#4-channel-policy-per-function): channel policy per function; section 3: a probabilistic handle link waits for a person, a deterministic one is verified by the channel or a code |
+
 ## Folded out of this view
 - Headings renumbered 1 to 9 and the "Piece N" and "(decided)" labels dropped; every piece here was decided in section 14 (10:33Z to 12:20Z). Internal references follow the new numbers.
-- Frequent questions (section 14, 7) moves to [C2.6](../C2-6-customer-service-apqc-6-0/README.md), which already holds its loop (14, 13); its text is kept word for word below for that move.
+- Frequent questions (section 14, 7) moves to [C2.6](../C2-6-customer-service-apqc-6-0/README.md), which already holds its loop (14, 13).
 - "The Effect modules that realize connections" replaces the line listing `McpClient`, `HttpClient`, `Layer`, `Config`, `Redacted` and `Skill`: those are in [D3](../D3-models-and-ai/README.md) and [D5](../D5-other-effect-modules/README.md). Manifest rendering through Effect's `Skill` and `McpClient` points to D3.
 - Every "platform" now names the Naive platform (key service, token vault, bridge, probes, manifests, diagram box).
 - Old section numbers replaced by links: section 4 to C4, section 13 to B4, section 8 to part 5.
 - Capability manifests (part 7.4) moved to A3 and settled as Naive platform records; part 8's "in Naive's own box" corrected (confirmed by Torian 04:32Z).
 - Evidence now cites the two model folders; verification method stays analysis.
+
+## Folded out of this view (pstack review of group C, 2026-12-15, to verify)
+- One outbound kind: the delivery now carries the approval states of C4's pre-meeting send, and is bound to its target.
+- The inbound "request" node is renamed the ask node; "request" stays the B8 request only.
+- Overdue is a cause on an open ask, not one of its states.
+- The conversation is Computed with no owner; the T8 line is removed (derived records are not stored or owned, B4).
+- Runtime view 6.1: the ask's owner is the investor relationship's function (12), and Finance gets a B8 request.
+- `connection.ts`, "Effect has no marketplace" and the vendor check note are removed (binding: D3, D5; checks: plans).
+- Obligation, HandleLink and Consent models gain a `Done` step; all three design configs pass the deadlock check, and all 9 bug configs still break their named rule. Channels.tla now charts too (a crash in pstack's statechart script on specs that EXTEND standard modules is patched in the review copy).

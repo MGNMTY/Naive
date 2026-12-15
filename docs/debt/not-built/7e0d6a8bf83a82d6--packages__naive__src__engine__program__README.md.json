@@ -1,0 +1,6 @@
+{
+  "file": "packages/naive/src/engine/program/README.md",
+  "anchor": "7e0d6a8bf83a82d6",
+  "owner": "F-workflows",
+  "text": "- A judge's verdicts are kept in the run's journal; a verdict record type is not built."
+}

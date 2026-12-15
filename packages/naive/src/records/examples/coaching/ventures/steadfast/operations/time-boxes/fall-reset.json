@@ -10,7 +10,7 @@
     "marketing-and-sales"
   ],
   "workflows": [
-    "marketing-and-sales/campaign-daily-review"
+    "marketing-and-sales/3.3.4"
   ],
   "loop_mode": "ask",
   "set_by": {

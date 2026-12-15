@@ -7,7 +7,7 @@
     "The problem and the primary customer profile drafted",
     "The first quarter's goal and its exit criterion drafted"
   ],
-  "workflow": "strategy/intake",
+  "workflow": "strategy/1.1.1",
   "called_by": "p-maya",
   "facilitator": "strategy-agent",
   "attendees": [

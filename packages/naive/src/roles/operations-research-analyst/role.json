@@ -9,7 +9,7 @@
   "default_tier": "workhorse",
   "lint_suites": [],
   "verified_by": "product-lead",
-  "skill": "packages/naive/src/functions/service-delivery/skills/manage-service-delivery-resources/SKILL.md",
+  "skill": "packages/naive/src/roles/operations-research-analyst/SKILL.md",
   "pcf": [
     {
       "id": "5.2",
@@ -37,7 +37,7 @@
     }
   ],
   "reads": [
-    "engagement",
+    "service-engagement",
     "opportunity",
     "team-plan",
     "validation-team",
@@ -47,7 +47,7 @@
   ],
   "artifacts": [
     {
-      "record_type": "engagement"
+      "record_type": "service-engagement"
     }
   ],
   "standards": [

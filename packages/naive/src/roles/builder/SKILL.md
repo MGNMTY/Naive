@@ -11,8 +11,6 @@ An agent holds this role. Act only within the decision classes delegation grants
 
 Function: products. Default tier: workhorse. Verified by: architect. Classes it may be granted: implementation-detail, accept-verified-work, schema-change-within-adr, security-tightening.
 
-The role's work draws on `packages/naive/src/functions/human-capital/skills/team-design/SKILL.md`.
-
 ## What it decides
 
 - how to implement within the handoff

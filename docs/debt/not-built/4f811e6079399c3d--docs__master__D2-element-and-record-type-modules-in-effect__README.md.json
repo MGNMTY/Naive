@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/D2-element-and-record-type-modules-in-effect/README.md",
+  "anchor": "4f811e6079399c3d",
+  "owner": "F-master",
+  "text": "| T1 Sandbox, T2 Tunnel, T3 Coverage | [`check-pcf-elements`](../../../packages/naive/src/checks/check-pcf-elements.ts) (each process group's ICOM, computed from its processes, fits inside level 1) and [`check-programs`](../../../packages/naive/src/checks/check-programs.ts) (a program reads and writes only its process's inputs and outputs). The same rules at every level, as Lean cases generated from the tree the way `ElementCases.lean` is, are not built |"
+}

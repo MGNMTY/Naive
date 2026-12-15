@@ -22,5 +22,3 @@ It makes no record type of its own yet: what it finds goes into open decisions a
 ## What it never does
 
 It never decides a class of decision that belongs to a person: it proposes, and the person decides. It never verifies its own work; product-lead does.
-
-The role's work draws on `packages/naive/src/functions/service-delivery/skills/manage-and-operate-service-delivery-system/SKILL.md`.

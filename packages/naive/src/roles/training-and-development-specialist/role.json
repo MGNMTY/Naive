@@ -9,7 +9,7 @@
   "default_tier": "workhorse",
   "lint_suites": [],
   "verified_by": "strategy-lead",
-  "skill": "packages/naive/src/functions/human-capital/skills/manage-employee-onboarding-training-and/SKILL.md",
+  "skill": "packages/naive/src/roles/training-and-development-specialist/SKILL.md",
   "pcf": [
     {
       "id": "7.3",

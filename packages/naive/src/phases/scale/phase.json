@@ -19,7 +19,7 @@
             "people/team-plan"
           ],
           "meetings": [
-            "finance/intake"
+            "finance/9.1.1"
           ]
         },
         "note": "A budget to run to and a team plan to staff it, drafted in the finance intake."
@@ -77,29 +77,29 @@
     ]
   },
   "workflows": [
-    "marketing-and-sales/intake",
-    "marketing-and-sales/weekly-pipeline-review",
-    "marketing-and-sales/campaign-daily-review",
-    "products/intake",
-    "products/weekly-product-review",
-    "customer-service/intake",
-    "customer-service/case-triage",
-    "service-delivery/intake",
-    "service-delivery/weekly-engagement-review",
-    "finance/intake",
-    "finance/monthly-spend-review",
-    "human-capital/intake",
-    "human-capital/quarterly-team-review",
-    "it/intake",
-    "it/quarterly-access-review",
-    "risk-and-compliance/intake",
-    "risk-and-compliance/quarterly-risk-review",
-    "supply-chain/intake",
-    "supply-chain/monthly-supply-review",
-    "capabilities/intake",
-    "capabilities/weekly-process-review",
-    "capabilities/postmortem",
-    "assets/intake"
+    "marketing-and-sales/3.1.1",
+    "marketing-and-sales/3.5.1",
+    "marketing-and-sales/3.3.4",
+    "products/2.1.1",
+    "products/2.1.2",
+    "customer-service/6.1.1",
+    "customer-service/6.2.2",
+    "service-delivery/5.1.1",
+    "service-delivery/5.4.2",
+    "finance/9.1.1",
+    "finance/9.1.4",
+    "human-capital/7.1.1",
+    "human-capital/7.1.3",
+    "it/8.1.1",
+    "it/8.3.8",
+    "risk-and-compliance/11.1.1",
+    "risk-and-compliance/11.1.2",
+    "supply-chain/4.1.1",
+    "supply-chain/4.2.5",
+    "capabilities/13.1.1",
+    "capabilities/13.1.4",
+    "capabilities/13.3.3",
+    "assets/10.1.1"
   ],
   "weights": {
     "version": "0.1.0",

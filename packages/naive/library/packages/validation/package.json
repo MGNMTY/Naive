@@ -77,25 +77,14 @@
     "packages/naive/src/records/validation-plan.schema.json",
     "packages/naive/src/records/research-synthesis.schema.json"
   ],
-  "templates": [
-    "packages/naive/src/functions/strategy/kits/validation/templates/go-to-market.md",
-    "packages/naive/src/functions/strategy/kits/validation/templates/operations-readiness.md",
-    "packages/naive/src/functions/strategy/kits/validation/templates/pricing.md",
-    "packages/naive/src/functions/strategy/kits/validation/templates/problem-interview.md",
-    "packages/naive/src/functions/strategy/kits/validation/templates/problem.md",
-    "packages/naive/src/functions/strategy/kits/validation/templates/product-market-fit.md",
-    "packages/naive/src/functions/strategy/kits/validation/templates/solution.md",
-    "packages/naive/src/functions/strategy/kits/validation/templates/team.md"
-  ],
   "checks": [
     "packages/naive/src/checks/check-validation.ts",
     "packages/naive/src/engine/assess-problem.ts",
-    "packages/naive/src/engine/bdd.ts",
     "packages/naive/src/checks/lint-validation.ts"
   ],
   "skill": {
-    "id": "problem-validation",
-    "path": "packages/naive/src/functions/strategy/kits/validation/skills/problem-validation/SKILL.md"
+    "id": "validation-function",
+    "path": "packages/naive/library/packages/validation/skill/SKILL.md"
   },
   "use_model": [],
   "use_cache": [
@@ -117,7 +106,6 @@
     "validation-go-to-market",
     "validation-team",
     "validation-operations-readiness",
-    "validation-weights",
     "validation-interview",
     "validation-feedback",
     "validation-plan",
@@ -128,12 +116,8 @@
     "product"
   ],
   "writes": [],
-  "template_dir": "packages/naive/src/functions/strategy/kits/validation/templates",
-  "references": "packages/naive/src/functions/strategy/kits/validation/references/references.json",
   "gaps": [
     "Jev does not score the probability yet; the example uses an owner value",
-    "Validation weights and floors are ours and unevaluated (version 0.x)",
-    "The single validation score (validation-score skill, purpose/validation/score) is held, not removed: EE-050 replaces it for the problem; the other sub-scores are not yet assessed the new way"
-  ],
-  "absorbed": "packages/naive/src/functions/strategy/kits/validation/kit.json (EE-071). The held validation-score skill stays on the purpose layer."
+    "The sub-scores other than the problem are not yet assessed the way EE-050 assesses the problem"
+  ]
 }

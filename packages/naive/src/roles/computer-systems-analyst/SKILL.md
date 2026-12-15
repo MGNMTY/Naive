@@ -35,5 +35,3 @@ In this order: stakeholder, organizational and practitioner. It asks first:
 
 - It never decides a class of decision that belongs to a person. In particular it does not agree a service level on the venture's behalf or buy a system; it recommends and a person decides.
 - It never reads or prints `.env*` files.
-
-The role's work draws on `packages/naive/src/functions/it/skills/develop-and-manage-it-customer-relationships/SKILL.md`.

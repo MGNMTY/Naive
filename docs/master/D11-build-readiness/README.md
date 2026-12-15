@@ -12,7 +12,7 @@ Up: [the master design](../README.md)
 | Evidence | [`models/build/`](../models/build/Build.tla); tests `packages/naive/src/engine/kinds/build-test.ts`, `scripts/preflight-test.ts` |
 | Encoded as schema | yes: the build record and the five-step entry as Effect Schema in `scripts/preflight.ts` |
 | Implemented | partly: the `build` kind (`packages/naive/src/engine/kinds/build.ts`) and the preflight (`scripts/preflight.ts`) |
-| Sources | Torian 2026-12-15 13:03Z (design on main, then five steps, then decisions, then build), 13:08Z (preflight, encode lessons in structure), 13:11Z (shape B), 13:32Z (merge queue, gate table); EE-339; skills master-design and master-build |
+| Sources | Torian 2026-12-15 13:03Z (design on main, then five steps, then decisions, then build), 13:08Z (preflight, encode lessons in structure), 13:11Z (shape B), 13:32Z (merge queue, gate table), 20:56Z (what counts as verified); EE-339, EE-342; skills master-design and master-build |
 | Fold pass | new 2026-12-15, verified by Torian 13:14Z with all three recommendations; rewritten as a gate table per his 13:32Z decision |
 | Placement | This view describes how the Naive platform's own repository is built, which is the IT function's work (APQC 8.0, software engineering). It stays in D until C2.8 is re-derived, then moves there. |
 
@@ -20,14 +20,14 @@ Up: [the master design](../README.md)
 
 A build is any pull request that changes code. Before it may merge, the master-build gates must hold: the views it realizes are on main and verified, a five-step entry covers every code path it touches, and every decision it cites is in force. The build is a node kind on the one machine, `build`. Its state is derived from records on every read and is never stored. The preflight is the check that asks the machine for the state of a pull request's build, at the commit it is about to merge.
 
-Two kinds of pull request are not builds and are exempt: docs-only (the classification `scripts/ci-paths.ts` already makes) and dependency pins (every changed file is a `package.json`, `package-lock.json` or a file under `repos/`).
+Two kinds of pull request are not builds and are exempt: docs-only (the classification `scripts/ci-paths.ts` already makes) and dependency pins (every changed file is a `package.json`, `package-lock.json` or a file under `repos/`). One docs-only pull request is not exempt: one that changes a view's status lines (the header rows Stage, Verification method, Evidence, Implemented or Fold pass). The preflight checks its `verified by` citations, so an agent cannot mark a view verified on its own (EE-342).
 
 ## The records it reads
 
 Everything a gate reads comes from main at the base commit. Only the build record and the changed paths come from the pull request, so a pull request cannot make itself ready by adding its own view, five-step line or decision. Those land on main first, in their own pull request.
 
 1. **The build record**, one per pull request, written by the author in it: `docs/master/builds/<id>.json` with `id`, `realizes` (view ids such as `D11`), `five_step` (an entry id) and `decisions` (EE ids).
-2. **The views** in `docs/master/` at the base, by id. A view is verified when its header's Fold pass row says `verified by`.
+2. **The views** in `docs/master/` at the base, by id. A view is verified when its header's Fold pass row says `verified by` and cites an id a check resolves: an EE id whose decision is in force, or the id of the person's message (a message on a conversation node, C5) that verified it. Text that says `verified by` with no id it can resolve does not count (EE-342).
 3. **The five-step entry** at the base: `docs/master/five-step/<id>.json`, with `id`, `date` and `lines`. Each line has `paths` (a glob, `*` within one folder and `**/` across folders), `verdict` (`keep`, `merge`, `delete`, or `add` for a path the design names that does not exist yet) and `why`. A line covers a path when its glob matches it.
 4. **The decisions** at the base: `docs/decisions/EE-<NNN>.json` with status `in-force`.
 5. **The changed paths**: the diff between the base and the head being checked. Paths `isDocsPath` accepts need no five-step line.
@@ -81,5 +81,27 @@ Failure path: the author pushes a commit that touches `packages/naive/src/engine
 2. Only docs-only and dependency-pin pull requests are exempt (13:14Z).
 3. A business's own software builds (APQC 8.x) do not get this kind now; the IT function's re-derivation takes it up (13:14Z).
 4. The preflight runs in a GitHub merge queue (`merge_group`), and this view is a gate table (13:32Z).
+5. `verified by` counts only with an EE id or a message id that a check resolves, and docs pull requests that change a view's status lines are not exempt (20:56Z, EE-342).
 
 Not built: the preflight job, the merge queue, and `preflight` as a required check.
+
+Not built: the preflight reading `verified by` citations and resolving them (EE ids against `docs/decisions/`, message ids against a store of the person's messages a check can read), and the end of the exemption for docs pull requests that change a view's status lines (EE-342).
+
+## Gap table
+
+The 12 questions of the [gap table](../README.md#gap-table), for the `build` kind and this view.
+
+| # | State | Answer |
+|---|---|---|
+| 1 | answered | [the records it reads](#the-records-it-reads): every gate reads views, five-step entries and decisions from main at the base, and the run that counts is on the `merge_group` commit ([where it runs](#where-it-runs-the-merge-queue)) |
+| 2 | answered | [what it is](#what-it-is): the state is derived on every read and never stored; [`Build.tla`](../models/build/Build.tla) `derived.cfg` holds `MergedOnlyWhenReady` and `cached.cfg` shows the stored-state bug ([the rule TLC checked](#the-rule-tlc-checked)) |
+| 3 | answered | [where it runs](#where-it-runs-the-merge-queue): the preflight runs on `pull_request` and `merge_group`; a build has no events and nothing starts itself ([states](#states-the-first-unmet-gate)) |
+| 4 | answered | [states](#states-the-first-unmet-gate): no build record is `unplanned`; a missing view, five-step line or decision fails its gate in order |
+| 5 | answered | a build waiting on a decision stays `passed`; the decision it waits on is a person step with a deadline, a reminder, the delegate holder and then level 0, [B15 8.5](../B15-programs/README.md#85-every-wait-on-a-person-is-a-person-step) (model [`PersonWait.tla`](../models/person-wait/PersonWait.tla)). Nothing merges on its own |
+| 6 | answered | [states](#states-the-first-unmet-gate): the state is a function of the records at a commit, so a second run gives the same answer |
+| 7 | answered | tests `build-test.ts` and `preflight-test.ts`; [the rule TLC checked](#the-rule-tlc-checked) |
+| 8 | not applicable | the preflight reads a few files at two commits and their diff and calls no model or outside service |
+| 9 | answered | [where it runs](#where-it-runs-the-merge-queue): merge happens only through the queue with `preflight` required; what a merged program change does to live runs is [B15](../B15-programs/README.md) 8.1 |
+| 10 | answered | [where it runs](#where-it-runs-the-merge-queue): a merge group of several pull requests is checked as one commit |
+| 11 | answered | a merged build stays `merged` (it is history); a view or decision it cites is retired or superseded only by the one retire act, refused while live references remain unless a migration act moves them, [B15 8.7](../B15-programs/README.md#87-one-retire-act-for-everything-that-ends) (model [`Retire.tla`](../models/retire/Retire.tla)) |
+| 12 | answered | [the records it reads](#the-records-it-reads) item 2 and [decided](#decided-torian-2026-12-15-ee-339) item 5: verified counts only with an id a check resolves, and docs pull requests that change status lines are not exempt (EE-342); the check that enforces it is listed above with its owner |

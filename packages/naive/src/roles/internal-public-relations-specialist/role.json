@@ -9,7 +9,7 @@
   "default_tier": "frontier",
   "lint_suites": [],
   "verified_by": "strategy-lead",
-  "skill": "packages/naive/src/functions/human-capital/skills/manage-employee-communication/SKILL.md",
+  "skill": "packages/naive/src/roles/internal-public-relations-specialist/SKILL.md",
   "pcf": [
     {
       "id": "7.8",

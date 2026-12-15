@@ -11,7 +11,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { runSync } from "../core/effect/run.ts";
-import { workflowsOf } from "./due.ts";
+import { workflowsOf } from "./workflow-files.ts";
 import { propose } from "./decisions.ts";
 import { reviewFlags, reviewRun, verifyStep, type ProofFacts, type Step, type StepCheck } from "./run-proof.ts";
 import { feedCall, NONE } from "./step-judge.ts";

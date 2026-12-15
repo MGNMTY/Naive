@@ -27,9 +27,10 @@ Every element of levels 0 to 5 is a value of the `Element` schema ([`functions/m
 - The tree has one owner of each edge: a child names its `parent`. No element lists its children.
 - APQC's name and definition stay verbatim in `apqc`, as notes that never decide anything.
 - Each slot (`outputs`, `output_types`, `inputs`, `controls`, `mechanism`, `trigger`, `conditions`, `purpose`, `arrows`) is a hole, a proposal with its source, a declared value or a verified value (EE-302).
-- An input is `{ record_type, place, origin? }` and a mechanism is `{ role, place }`. What the box reaches outside itself is an input or a mechanism with place `outside`; there is no `needs` slot.
+- An input is `{ record_type, place, origin? }` and a mechanism is `{ role, place }`. An input also says whether it is required ([B15](../B15-programs/README.md) 8.4 rule 4): a missing required input fails with `RecordMissing`, and a missing optional one makes `importRecord` return `Option.none`, so the output's grade drops one level with the input named. The `required` flag is not built in `element.ts`. What the box reaches outside itself is an input or a mechanism with place `outside`; there is no `needs` slot.
 - The function element, the level 1 contract, has its own file (`p1-0.ts`) so the generator never rewrites it. Its ICOM slots are verified only by a person.
 - `check-pcf-elements` holds one element per PCF element, the words verbatim, the output-type rules, the level 1 contract rules (each process group's inputs and outputs, computed from its processes, fit inside level 1), and the holes per function to a baseline that only shrinks.
+- The `trigger` slot is one of the three typed triggers of [B15](../B15-programs/README.md) 8.3: a request, a schedule (a `Cron` value) or a record state (record type and named state). The check that refuses cycles among record-state triggers builds an Effect `Graph` and fails on `Graph.isAcyclic` false ([D1](../D1-the-levels-in-effect/README.md), Bounds); the typed slot and that check are not built.
 - A level 6 step is not a declaration. It is a builder call inside its process's Effect program (part 3).
 
 Our own activities and tasks are added only after the membership test passes ([B5](../B5-needs-amendments-and-the-membership-test/README.md)).
@@ -44,7 +45,18 @@ For each function, in this order:
 4. Write each process's Effect program, with its activities and tasks as steps.
 5. Write step prompts, only for generate and judge steps.
 
-A function is sealed when `tsc` and the checks for T1 to T8 pass. Strategy is the pilot. After it, the other 12 run in parallel, and the dependency order (strategy, then finance, then products) decides which reviews come first.
+A function is sealed when `tsc` and the checks for T1 to T8 pass ([B3](../B3-theorems-t1-to-t8/README.md)):
+
+| Theorem | Check |
+|---|---|
+| T1 Sandbox, T2 Tunnel, T3 Coverage | [`check-pcf-elements`](../../../packages/naive/src/checks/check-pcf-elements.ts) (each process group's ICOM, computed from its processes, fits inside level 1) and [`check-programs`](../../../packages/naive/src/checks/check-programs.ts) (a program reads and writes only its process's inputs and outputs). The same rules at every level, as Lean cases generated from the tree the way `ElementCases.lean` is, are not built |
+| T4 Controls inherit | not built: a check that each child carries its parent's controls |
+| T5 One owner | a corollary of T8, so it is checked by recomputing each record type's owner by T8; the recompute check is not built |
+| T6 Membership | an admission rule, not a check: the membership test's code steps and judge, and a person's call ([B5](../B5-needs-amendments-and-the-membership-test/README.md)) |
+| T7 Outside | [`check-authority`](../../../packages/naive/src/checks/check-authority.ts) (one authority point: every write is admitted at the door) |
+| T8 Placement | [`Placement.lean`](../models/placement/Placement.lean) |
+
+Strategy is the pilot. After it, the other 12 run in parallel, and the dependency order (strategy, then finance, then products) decides which reviews come first.
 
 ## 3. Level 3 processes in code
 
@@ -62,7 +74,7 @@ export const program = Effect.fn("strategy/1.2.1")(function* () {
 })
 ```
 
-A missing `stakeholder-profile` fails with `RecordMissing` and raises one request to 1.2.8 ([B8](../B8-inputs-import-fail-request/README.md)). (confirmed by Torian 04:43Z) Mission and values are person-only, so the person steps raise decision cards and an agent never writes them.
+A missing `stakeholder-profile` fails with `RecordMissing` and raises one request to 1.2.8 ([B8](../B8-inputs-import-fail-request/README.md)). (confirmed by Torian 04:43Z) Mission and values are person-only, so the person steps raise decision cards and an agent never writes them. `step.generate`, `step.judge` and every worker or outside-call step call the budget service before they spend, and fail with `BudgetExceeded` instead of calling ([D1](../D1-the-levels-in-effect/README.md), Bounds).
 
 
 <!-- moved from B4 (fold, confirmed 04:18Z) -->
@@ -70,12 +82,14 @@ A missing `stakeholder-profile` fails with `RecordMissing` and raises one reques
 
 A derived record module imports its sources with `import x from "record:<route>"`. The graph reads the edge statically from the module. Not built: the `record:` import resolver.
 
+The `record:` imports form a graph that must have no cycle, because `reactivity` re-derives along it and a cycle would feed itself; the one cycle check of [D1](../D1-the-levels-in-effect/README.md) (Bounds) covers it.
+
 ## Record-type modules and output types (moved from B4, 04:18Z)
 
 A record type module is an Effect Schema module and is canonical; its `*.schema.json` is generated from it (`Schema.toJsonSchemaDocument`), and `--check` fails when a generated file is stale, so outside readers (Ajv, `validate.ts` today) keep their files (12-14 07:18Z flip). The output types of [B4](../B4-output-types-and-derivation/README.md) are written as, sketch, not built:
 
 ```ts
-declare const store:   <T>(route: Route) => (value: T) => Effect<Stored<T>, GateRefused>
+declare const store:   <T>(route: Route) => (value: T, basedOn: readonly RecordVersion[]) => Effect<Stored<T>, GateRefused>
 declare const compute: <I, T>(fn: (inputs: I) => T) => (inputs: I) => Computed<T>      // pure, code only
 declare const compile: <K extends CompileKind, T>(rule: K) => (items: readonly Ref[]) => Effect<Compiled<K, T>>
 ```
@@ -87,7 +101,7 @@ Re-derivation on write is `effect/reactivity` within one process, and a timeline
 The import is an Effect, and its key is typed by the element's declared `inputs`: a program can import only a record its declaration lists, and a check fails a declared input the program never reads (Torian, 2026-12-15 13:45Z, EE-338). When the record is missing it fails with a tagged error:
 
 ```ts
-const budget = yield* importRecord("finance/budget")
+const budget = yield* importRecord("finance/budget")   // Versioned<Budget>: the value and its record version
 class RecordMissing extends Schema.TaggedError<RecordMissing>()("RecordMissing", {
   type: Schema.String,        // finance/budget
   owner: Schema.String,       // the owning element and its role
@@ -95,9 +109,89 @@ class RecordMissing extends Schema.TaggedError<RecordMissing>()("RecordMissing",
 }) {}
 ```
 
+`importRecord` is a level 6 `Activity`, memoized by run and step, and returns `Versioned<T>`: the value with the record version it read. A replay reads the version the run first read, and `store` takes the versions the step read, so `basedOn` ([B15](../B15-programs/README.md) 8.2) is written by code ([D1](../D1-the-levels-in-effect/README.md), level 6 row).
+
+The request a `RecordMissing` raises is written through the door with an act id derived from the record type and the owning element, so a second miss, from this run or another, joins the open request instead of raising a second one ([B8](../B8-inputs-import-fail-request/README.md); [ImportRequest.tla](../models/import-request/ImportRequest.tla), whose `NoDedupe` config breaks without it).
+
 When a harness's model meets this failure, it is returned as typed data on the tool result ([D3](../D3-models-and-ai/README.md)).
 
+## Record-type versions and migrations (R4, R5)
+
+The rules are in [B1](../B1-levels-0-to-6/README.md#versions-everything-versioned-is-pinned-r5) and [B7 section 5](../B7-ownership-and-master-records/README.md#5-an-owner-change-is-a-migration-act-r4). In the modules, sketch, not built:
+
+- A record-type module exports its schema version beside its schema. A breaking change raises the version and exports a migration from the previous version: a pure `Schema` transformation that decodes the old shape and encodes the new one.
+- The build check classifies each schema change against main. A breaking change without a migration fails. With one, the check decodes every recorded fixture of the old shape through the migration and the new schema, and fails on the first that does not decode.
+- `importRecord` returns the value with its record version, and `store` takes the versions the step read, so `basedOn` is written by code ([B15 8.2](../B15-programs/README.md#82-an-output-records-the-input-versions-it-was-computed-from)).
+- A run decodes with the schema of the program version it is pinned to. The door migrates its writes to the current version before the gate ([D1](../D1-the-levels-in-effect/README.md#versions-and-owner-changes-in-effect-r4-r5)).
+- A derived record's cache key holds the hash of its module's code as well as its sources' versions, so a code change recomputes it.
+- When T8 moves a record type's owner, the generator moves the type's line in the owner's master record module, and the same pull request carries the placement migration.
+
+```ts
+// sketch, not built
+declare const importRecord: <K extends DeclaredInput>(key: K) => Effect<Versioned<RecordOf<K>>, RecordMissing>
+declare const store: <T>(route: Route, read: readonly Version[]) => (value: T) => Effect<Stored<T>, GateRefused>
+type RecordTypeModule<T, Prev> = { schema: Schema<T>; version: number; migrate?: Schema<T, Prev> }
+```
+
+## Gap table for the `element` kind
+
+The 12 questions of the [gap table](../README.md#gap-table) for `element/<id>`, the derived kind built by #606 (B3). Its state is the weakest of its slots, read on every read and stored nowhere.
+
+| # | State | Answer |
+|---|---|---|
+| 1 | answered | derived on every read from its slot nodes, so a changed declaration is read at once ([element.ts](../../../packages/naive/src/engine/kinds/element.ts)) |
+| 2 | answered | it reads only its slot nodes over `contains` edges, and a slot's change changes it on the next read ([element.ts](../../../packages/naive/src/engine/kinds/element.ts)) |
+| 3 | not applicable | a derived kind is never started; it has no events, so it cannot start itself |
+| 4 | answered | an absent slot, or no slot nodes at all, reads `hole` ([element.ts](../../../packages/naive/src/engine/kinds/element.ts)) |
+| 5 | not applicable | no person acts on an element; the person steps are on its slots (the `element-slot` table, row 5) |
+| 6 | not applicable | it has no events, so nothing can arrive twice |
+| 7 | answered | the rule is pure and broken on copies in [element-test.ts](../../../packages/naive/src/engine/kinds/element-test.ts); a wrong slot value is caught at the slot ([ElementSlot.tla](../models/element-slot/ElementSlot.tla)) |
+| 8 | answered | one read covers at most its eleven slot nodes and nothing else ([element.ts](../../../packages/naive/src/engine/kinds/element.ts)) |
+| 9 | not applicable | a derived state never leaves the box |
+| 10 | not applicable | it writes nothing, and one node exists per element id |
+| 11 | open | retiring an element on the machine is not built: its running state (started, operating, retired) stays in `engine/element-state.ts`, listed as `graph:element` in graph-coverage.json |
+| 12 | answered | no one acts on an element; every change is an act on one slot ([element-slot.ts](../../../packages/naive/src/engine/kinds/element-slot.ts)) |
+
+## Gap table for the `element-slot` kind
+
+The 12 questions for `element-slot/<element id>/<slot>`, built by #606 (B3), with its TLC model.
+
+| # | State | Answer |
+|---|---|---|
+| 1 | answered | the declaration is the source and changes by pull request; a slot's state is read back from its tag ([element-nodes.ts](../../../packages/naive/src/functions/metamodel/element-nodes.ts)) |
+| 2 | answered | a structural proof that stops holding moves `verified` back to `declared`, and never takes back a person's confirmation (the `proved` guard, [element-slot.ts](../../../packages/naive/src/engine/kinds/element-slot.ts), [ElementSlot.tla](../models/element-slot/ElementSlot.tla)) |
+| 3 | answered | only an act starts it: anyone proposes with a source, a person declares ([element-slot.ts](../../../packages/naive/src/engine/kinds/element-slot.ts)); it never moves by itself |
+| 4 | answered | a missing value is the `absent` state, and a proposal without a source is refused (the `sourced` guard, [element-slot.ts](../../../packages/naive/src/engine/kinds/element-slot.ts)) |
+| 5 | open | a deadline on a declaration held for a person is not built; the escalation it would use is [B15](../B15-programs/README.md) 8.4 rule 5 |
+| 6 | answered | every move lands in the same state when repeated, and `clear` on `absent` is `same` ([element-slot.ts](../../../packages/naive/src/engine/kinds/element-slot.ts)) |
+| 7 | answered | a proposal never lands over a declared or verified value, and a proof never verifies a proposal or a level 1 slot ([ElementSlot.tla](../models/element-slot/ElementSlot.tla): each guard off breaks an invariant) |
+| 8 | answered | a move calls nothing; a model's proposal is paid from its run's budget ([B15](../B15-programs/README.md) 8.4 rule 7) |
+| 9 | not applicable | a slot is part of a declaration in the repository; nothing leaves the box |
+| 10 | answered | the door admits one act at a time per business ([B12](../B12-authority-and-threat-model/README.md) section 3), and a declare over a proposal or another declaration replaces it |
+| 11 | answered | `clear` returns a slot to `absent`; nothing absorbs, so a value can always change by pull request ([element-slot.ts](../../../packages/naive/src/engine/kinds/element-slot.ts)) |
+| 12 | answered | anyone proposes; a person declares, confirms and clears; the evidence reader alone proves or observes a failed proof; an agent's declare is held and its confirm refused ([element-slot.ts](../../../packages/naive/src/engine/kinds/element-slot.ts)) |
+
+## Gap table
+
+The 12 questions of the [gap table](../README.md#gap-table) for this view (the element and record-type modules). The kinds have their own tables above.
+
+| # | State | Answer |
+|---|---|---|
+| 1 | answered | a record-type module carries a version and a breaking change ships a checked migration; pinned runs decode with their own version ([Record-type versions and migrations](#record-type-versions-and-migrations-r4-r5), model [VersionPin](../models/version-pin/VersionPin.tla)) |
+| 2 | answered | `importRecord` returns the value with its record version and `store` takes `basedOn` ([Importing a record](#importing-a-record-moved-from-b8-0418z)) |
+| 3 | answered | the `trigger` slot is one of three typed triggers, and record-state cycles are refused by `Graph.isAcyclic` ([part 1](#1-the-element-declaration)) |
+| 4 | answered | a missing required input fails with `RecordMissing`; a missing optional one lowers the grade ([part 1](#1-the-element-declaration), [Importing a record](#importing-a-record-moved-from-b8-0418z)) |
+| 5 | answered | `step.person` raises a decision card ([part 3](#3-level-3-processes-in-code)) and is a person step with a deadline, a reminder and a delegate ([B15 8.5](../B15-programs/README.md#85-every-wait-on-a-person-is-a-person-step), [PersonWait.tla](../models/person-wait/PersonWait.tla)) |
+| 6 | answered | the request a `RecordMissing` raises is keyed by record type and owning element, so a second miss joins it ([Importing a record](#importing-a-record-moved-from-b8-0418z), [ImportRequest.tla](../models/import-request/ImportRequest.tla)) |
+| 7 | answered | the check for each of T1 to T8 is named ([part 2](#2-method-top-down)); a declaration is held by `check-pcf-elements` ([part 1](#1-the-element-declaration)) |
+| 8 | answered | the step builders that spend call the budget service first ([part 3](#3-level-3-processes-in-code), [D1](../D1-the-levels-in-effect/README.md) Bounds) |
+| 9 | answered | there is no send builder; a send is an `Activity` that leaves only as a `Send` on the `Business` entity and holds for a person ([D4](../D4-durability-cluster-and-workers/README.md) section 1) |
+| 10 | answered | a process group provides the only write handle to its master record ([part 3](#3-level-3-processes-in-code), [B7](../B7-ownership-and-master-records/README.md)); one run per process and subject ([B15](../B15-programs/README.md) 8.4) |
+| 11 | answered | retiring an element or record-type module is the one retire act, refused while records, requests or pinned runs reference it ([B15 8.7](../B15-programs/README.md#87-one-retire-act-for-everything-that-ends), [Retire.tla](../models/retire/Retire.tla)) |
+| 12 | answered | level 1 slots are verified only by a person ([part 1](#1-the-element-declaration)); person-only records are written only by person steps ([part 3](#3-level-3-processes-in-code)); no runtime agent-written modules (rule above) |
+
 ## Folded out of this view
+- 2026-12-15 gap rules (R6, R7, R8) and local fixes: `importRecord` returns `Versioned<T>` and `store` takes `basedOn`; the input's `required` flag and the typed `trigger` slot; the T1 to T8 check table; request dedupe by record type and owning element; the budget check in the step builders; derived imports in the one cycle check.
 - 2026-12-15 review (EE-338): `importRecord` is typed by the declared `inputs`, so the declaration is the one owner of what an element reads. `RecordMissing.ready` is removed: it repeated `missing` being empty.
 - 2026-12-15 review: part 2 "The element module" (one module per element, `element({... children })`, path `functions/finance/9.2/9.2.1.ts`) replaced by the element declaration as main has it (EE-336, EE-337): data, one file per process, `parent` edges, slots with holes and proposals. The 1.2 `element({...})` sketch with `children`, `owns` and `wiring` removed for the same reason.
 - 2026-12-15 review: part 6 "What this binding changes in the code" (counts measured at c45ceaf) moved to [assessments](../outside-the-design/assessments.md), because a view holds no measurements. Parts renumbered 1 to 3.

@@ -1,7 +1,6 @@
 #!/usr/bin/env node
 // The decision matrix (EE-054, EE-057): every decision a venture has open, by layer and phase,
-// with its parent, its boundary and whether it renders now. Behaviors:
-// packages/naive/src/functions/strategy/features/decisions.feature.
+// with its parent, its boundary and whether it renders now.
 //
 //   node packages/naive/src/engine/decisions.ts <venture or workspace dir> [--json | --md]
 //

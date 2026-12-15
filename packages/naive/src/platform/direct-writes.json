@@ -13,6 +13,10 @@
       "writes": 1,
       "why": "With --fix, this repository's effect-foundation.json baseline, lowered to what the code holds; no record"
     },
+    "packages/naive/src/checks/check-programs.ts": {
+      "writes": 1,
+      "why": "With --fix, this repository's programs.json baseline, lowered to the holes the programs hold; no record"
+    },
     "packages/naive/src/checks/check-pcf-elements.ts": {
       "writes": 1,
       "why": "With --fix, this repository's functions/metamodel/holes.json baseline, lowered to what the modules hold; no record"
@@ -44,10 +48,6 @@
     "packages/naive/src/engine/caching.ts": {
       "writes": 2,
       "why": "A cache entry under .naive/cache, written to a temporary name and renamed"
-    },
-    "packages/naive/src/engine/calendar.ts": {
-      "writes": 3,
-      "why": "The workspace's calendar files and an ICS export to a path the person names, outside any venture"
     },
     "packages/naive/src/engine/decision-index.ts": {
       "writes": 2,
@@ -129,10 +129,6 @@
       "writes": 1,
       "why": "A one-time rewrite of idea records at the workspace level, outside any venture"
     },
-    "packages/naive/src/engine/research-programs.ts": {
-      "writes": 1,
-      "why": "Cannot move yet: copies a function's research program template into a venture once; the program is a record only a person writes, so the copy needs an author and a line of its own first"
-    },
     "packages/naive/src/engine/recipes/types.ts": {
       "writes": 1,
       "why": "With naive typegen, the generated type files a venture's recipes import, under .naive/types/; a generated file is no record, so it has no schema, no route and no provenance line"
@@ -173,33 +169,9 @@
       "writes": 10,
       "why": "Workspace-level files outside any venture: the meta logs, raw captures, inbox chunks, workspace.json, AGENTS.md and .gitkeep files; and one untriaged chunk dropped into a venture's raw/inbox/, which no record type claims"
     },
-    "packages/naive/src/functions/capabilities/skills/design-coverage/check.ts": {
-      "writes": 2,
-      "why": "The coverage report (JSON and Markdown) of a vault entity, written where the command says; no venture's record. Its model answers are kept by the judgment cache since EE-252"
-    },
-    "packages/naive/src/functions/capabilities/skills/design-coverage/scan.ts": {
-      "writes": 1,
-      "why": "The status page at a vault's root, a workspace-level file"
-    },
-    "packages/naive/src/functions/capabilities/skills/fidelity-ladder-audit/ladder-census.ts": {
-      "writes": 1,
-      "why": "A census report of a component tree, written to the path the command names; no venture's record"
-    },
     "packages/naive/src/functions/marketing-and-sales/marketing/publish-build.ts": {
       "writes": 1,
       "why": "The publish build's output in the release folder, a build file that publishing reads; no venture's record"
-    },
-    "packages/naive/src/functions/products/frameworks/product-anatomy/anatomy.ts": {
-      "writes": 1,
-      "why": "Cannot move yet: the anatomy answers file is written to whatever path the caller passes, with no venture folder named; the command must take a venture and a path first"
-    },
-    "packages/naive/src/functions/strategy/frameworks/idea-map/graph.ts": {
-      "writes": 1,
-      "why": "Cannot move yet: the idea graph (purpose/ideas/graph.json) is a venture's file, but the module reads and writes it at the folder root and not through the venture's layout, so its reads must move to ventureFile first"
-    },
-    "packages/naive/src/functions/strategy/frameworks/idea-map/ideamap.ts": {
-      "writes": 1,
-      "why": "Cannot move yet: the idea map (purpose/ideas/map.mdx) is a venture's file, but the module reads and writes it at the folder root and not through the venture's layout, so its reads must move to ventureFile first"
     },
     "packages/naive/src/interfaces/adapters.ts": {
       "writes": 2,
@@ -220,10 +192,6 @@
     "packages/naive/src/interfaces/demo/live-agent.ts": {
       "writes": 2,
       "why": "Copies the example workspace into a temporary folder and writes the agent's MCP config there"
-    },
-    "packages/naive/src/interfaces/harness/run.ts": {
-      "writes": 3,
-      "why": "The agent's MCP config, the run trace and a temporary answers file at the workspace root, all outside any venture"
     },
     "packages/naive/src/records/record-types.ts": {
       "writes": 1,

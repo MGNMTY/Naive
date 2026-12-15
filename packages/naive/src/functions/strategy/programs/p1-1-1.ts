@@ -1,0 +1,208 @@
+// Strategy 1.1.1 "Assess the external environment": the template every other program follows (B15, EE-340).
+// scripts/generate-programs.ts wrote its skeleton from the element tree; its guards, checks, tasks and prompts are
+// written here by pull request. Once written this file is source, and the generator never writes it again.
+//
+// Six activities run. Four cannot open yet, and each says why: 1.1.1.6, 1.1.1.7 and 1.1.1.9 write something no record
+// type holds (environmental factors, social and cultural changes, a count of the customer), and a record type for
+// each is B7's to name. Until one exists their guard is unwritten, so a run ends waiting on them by name and never
+// writes their findings into a record that does not fit.
+
+import { e1_1_1 } from "../pcf/p1-1-1.ts";
+import { CODE_STEPS } from "../../../engine/element-code/strategy.ts";
+import { codeStep } from "../../../engine/element-code/index.ts";
+import {
+  activity, allOf, asWhen, both, every, has, judged, met, process, task, unchecked, unwritten,
+  type Check, type Rec,
+} from "../../../engine/program/program.ts";
+
+/** The prompts this program sends, beside the tasks that send them (B15 rule 8). */
+export const prompts = {
+  identifyCompetitors: {
+    id: "identifyCompetitors",
+    text: "Read the problem record and each customer profile, then list every company that serves the same customer with an offering that could replace the venture's. Write one competitor record each, of kind competitor, with its domain, offering, who it is for, its published price and every public source with the date you read it.",
+  },
+  claimsCited: {
+    id: "claimsCited",
+    text: "Does every claim in this competitor record rest on one of the sources it lists, read on the date it gives?",
+  },
+  fillDoes: {
+    id: "fillDoes",
+    text: "For each competitor record, fill does and does_not against the venture's product as the product record describes it today, and keep every other field as it is. Mark in notes every claim that rests only on the competitor's own words.",
+  },
+  identifyAlternatives: {
+    id: "identifyAlternatives",
+    text: "List what the customer does today in place of the venture's offering, a spreadsheet or a person hired and doing nothing included, from the interview records. Write each as a competitor record of kind alternative, with basis interview when an interview names it and guess when none does.",
+  },
+  economicTrends: {
+    id: "economicTrends",
+    text: "Read public figures for what this customer spends and what it costs a new entrant to reach them. Answer with the industry record, every field kept, and its buyer_power, capital_intensity and time_to_revenue_days cells written with the status known or estimated, the date each value was true (valid_from) and its source in evidence or note.",
+  },
+  regulation: {
+    id: "regulation",
+    text: "List the laws, licences, filings and standards that bear on selling this offering to this customer in this place. Answer with the industry record, every field kept, and its regulation cell written as none, light, licensed or heavy with the date and the source behind it. Name in the cell's note anything that reads as an obligation the venture has not met.",
+  },
+  technologies: {
+    id: "technologies",
+    text: "List the technologies that could build this offering more cheaply, replace it outright or become a dependency. Answer with the industry record, every field kept, and its clockspeed and threat_of_substitutes cells written with the status, the date and the evidence behind each.",
+  },
+  intellectualProperty: {
+    id: "intellectualProperty",
+    text: "List the patents, marks and licences the venture holds or would infringe and the ones competitors hold. Answer with the industry record, every field kept, and its threat_of_entrants cell written from how far that keeps a new entrant out, with the date and the source. Do not judge infringement: name it in the cell's note.",
+  },
+} as const;
+
+const text = (v: unknown): boolean => typeof v === "string" && v.trim().length > 0;
+const list = (v: unknown): boolean => Array.isArray(v) && v.length > 0;
+const isAlternative = (r: Rec): boolean => r.value.kind === "alternative";
+
+/** What is missing from one competitor record of kind competitor, or null. Alternatives are 1.1.1.3's. */
+const competitorProblem = (r: Rec): string | null => {
+  if (isAlternative(r)) return null;
+  const missing = ["domain", "offering", "for"].filter((f) => !text(r.value[f]));
+  const sources = Array.isArray(r.value.sources) ? r.value.sources as { read?: unknown }[] : [];
+  if (!sources.length || sources.some((s) => !text(s.read))) missing.push("a source with the date it was read");
+  return missing.length ? `missing ${missing.join(", ")}` : null;
+};
+
+/** The check that every named industry cell is known or estimated, dated, and carries its source. */
+const cells = (...names: readonly string[]): Check => every("industries", `has ${names.join(", ")} known or estimated, dated and sourced`, (r) => {
+  const c = (r.value.cells ?? {}) as Record<string, { status?: unknown; valid_from?: unknown; note?: unknown; evidence?: unknown } | undefined>;
+  const off = names.filter((n) => {
+    const cell = c[n];
+    return !cell || (cell.status !== "known" && cell.status !== "estimated") || !text(cell.valid_from) || (!text(cell.note) && !list(cell.evidence));
+  });
+  return off.length ? `${off.join(", ")} not known or estimated with a date and a source` : null;
+});
+
+/**
+ * Porter's rivalry from how many competitors chase the venture's customer: low at one or none, medium at two to four,
+ * high at five or more. The cut points are an unvalidated prior, kept here so a pull request moves them.
+ */
+export const rivalryOf = (count: number): "low" | "medium" | "high" => count <= 1 ? "low" : count <= 4 ? "medium" : "high";
+
+/** Each industry record with its rivalry cell worked out from the competitor records. Pure. */
+const computeRivalry = (records: ReadonlyMap<string, readonly Rec[]>, today: string): readonly Rec[] => {
+  const n = (records.get("purpose/competitor") ?? []).filter((r) => !isAlternative(r)).length;
+  return (records.get("industries") ?? []).map((r) => ({
+    id: r.id,
+    value: { ...r.value, cells: { ...(r.value.cells as object), rivalry: { status: "estimated", value: rivalryOf(n), valid_from: today, note: `${n} competitor record${n === 1 ? "" : "s"} chase the venture's customer` } } },
+  }));
+};
+
+/** Every alternative whose basis is interview but whose name no interview record holds, marked a guess. Pure. */
+const computeGuesses = (records: ReadonlyMap<string, readonly Rec[]>): readonly Rec[] => {
+  const heard = (records.get("validation/interviews") ?? []).map((r) => JSON.stringify(r.value).toLowerCase());
+  return (records.get("purpose/competitor") ?? [])
+    .filter((r) => isAlternative(r) && r.value.basis === "interview")
+    .filter((r) => !heard.some((h) => [r.id, r.value.name].some((x) => typeof x === "string" && h.includes(x.toLowerCase().replace(/-/g, " ")))))
+    .map((r) => ({ id: r.id, value: { ...r.value, basis: "guess" } }));
+};
+
+export const program = process(e1_1_1, {
+  // A test from the competitor review: whether new competitor signals arrived. It guards predicting a competitor's next
+  // move, which is a task 1.1.1.2 does not hold yet, so it stays with the process until that task is written.
+  unplaced: [codeStep(CODE_STEPS, "strategy/competitor-review", "predict-next-move", "test")],
+  inputs: [
+    { type: "foundation/problem", required: true },
+    { type: "foundation/icp", required: true },
+    { type: "validation/interviews", required: false },
+    { type: "product", required: false },
+  ],
+  activities: {
+    "1.1.1.1": activity({
+      title: "Identify competitors",
+      entry: has("foundation/problem", "foundation/icp"),
+      exit: allOf(
+        every("purpose/competitor", "names its domain, offering, who it is for, and a source with the date it was read", competitorProblem),
+        judged("1.1.1.1.N2", "cited"),
+      ),
+      tasks: {
+        "1.1.1.1.N1": task.worker.generate({ title: "Draft competitor records", reads: ["foundation/problem", "foundation/icp"], writes: "purpose/competitor", schema: "competitor.schema.json", prompt: prompts.identifyCompetitors }),
+        "1.1.1.1.N2": task.worker.judge({ title: "Check every claim cites a source", judges: "purpose/competitor", question: prompts.claimsCited, answers: ["cited", "uncited"] }),
+        "1.1.1.1.N3": task.hole("Learn the venture's strategy", "intake carried from strategy/intake; tasks not written yet"),
+      },
+    }),
+    "1.1.1.2": activity({
+      title: "Analyze and evaluate competition",
+      entry: met("1.1.1.1"),
+      exit: allOf(
+        every("purpose/competitor", "says what it does and does not do", (r) => isAlternative(r) || (list(r.value.does) && list(r.value.does_not)) ? null : "does or does_not is empty"),
+        cells("rivalry"),
+      ),
+      tasks: {
+        "1.1.1.2.N1": task.worker.generate({ title: "Fill does and does_not", reads: ["purpose/competitor", "product"], writes: "purpose/competitor", schema: "competitor.schema.json", owns: ["does", "does_not", "notes"], prompt: prompts.fillDoes }),
+        "1.1.1.2.N2": task.code.compute({ title: "Compute rivalry from the competitors chasing the same customer", reads: ["purpose/competitor", "industries"], writes: "industries", compute: (f) => computeRivalry(f.records, f.today) }),
+      },
+    }),
+    "1.1.1.3": activity({
+      title: "Identify potential product or service alternatives",
+      entry: has("validation/interviews"),
+      exit: every("purpose/competitor", "is an alternative whose basis is interview only where an interview names it", (r) => !isAlternative(r) || text(r.value.basis) ? null : "no basis"),
+      tasks: {
+        "1.1.1.3.N1": task.worker.generate({ title: "Draft alternatives", reads: ["validation/interviews", "foundation/icp"], writes: "purpose/competitor", schema: "competitor.schema.json", prompt: prompts.identifyAlternatives }),
+        "1.1.1.3.N2": task.code.compute({ title: "Mark the alternatives no interview names as guesses", reads: ["purpose/competitor", "validation/interviews"], writes: "purpose/competitor", compute: (f) => computeGuesses(f.records) }),
+      },
+    }),
+    "1.1.1.4": activity({
+      title: "Identify economic trends",
+      entry: has("foundation/problem", "foundation/icp", "industries"),
+      exit: cells("buyer_power", "capital_intensity", "time_to_revenue_days"),
+      tasks: {
+        "1.1.1.4.N1": task.worker.generate({ title: "Draft the economic cells", reads: ["foundation/icp", "industries"], writes: "industries", schema: "industry-anatomy.schema.json", owns: ["cells.buyer_power", "cells.capital_intensity", "cells.time_to_revenue_days"], prompt: prompts.economicTrends }),
+      },
+    }),
+    "1.1.1.5": activity({
+      title: "Identify political and regulatory factors",
+      entry: has("foundation/icp", "industries"),
+      exit: allOf(
+        every("industries", "has a regulation cell of none, light, licensed or heavy", (r) => ["none", "light", "licensed", "heavy"].includes(String((r.value.cells as Record<string, { value?: unknown }> | undefined)?.regulation?.value)) ? null : "regulation is not none, light, licensed or heavy"),
+        cells("regulation"),
+      ),
+      tasks: {
+        "1.1.1.5.N1": task.worker.generate({ title: "Draft the regulation cell", reads: ["foundation/icp", "industries"], writes: "industries", schema: "industry-anatomy.schema.json", owns: ["cells.regulation"], prompt: prompts.regulation }),
+        "1.1.1.5.N2": task.hole("Raise each obligation as a request to risk and compliance", "requests by type through the door (B8) are not built"),
+      },
+    }),
+    "1.1.1.6": activity({
+      title: "Identify environmental factors",
+      entry: unwritten,
+      exit: unchecked,
+      tasks: { "1.1.1.6.N1": task.hole("Draft the environmental factors", "no record type holds environmental factors; B7 names one") },
+    }),
+    "1.1.1.7": activity({
+      title: "Identify social and cultural changes",
+      entry: unwritten,
+      exit: unchecked,
+      when: [
+        asWhen(codeStep(CODE_STEPS, "strategy/1-1-1-assess-the-external-environment", "identify-social-and-cultural-changes")),
+        asWhen(codeStep(CODE_STEPS, "strategy/1-1-1-assess-the-external-environment", "identify-social-and-cultural-changes-check-citations")),
+      ],
+      tasks: { "1.1.1.7.N1": task.hole("Draft the social and cultural changes", "no record type holds social and cultural changes; B7 names one") },
+    }),
+    "1.1.1.8": activity({
+      title: "Assess new technologies",
+      entry: both(has("industries"), met("1.1.1.1")),
+      exit: cells("clockspeed", "threat_of_substitutes"),
+      tasks: {
+        "1.1.1.8.N1": task.worker.generate({ title: "Draft the technology cells", reads: ["purpose/competitor", "industries"], writes: "industries", schema: "industry-anatomy.schema.json", owns: ["cells.clockspeed", "cells.threat_of_substitutes"], prompt: prompts.technologies }),
+      },
+    }),
+    "1.1.1.9": activity({
+      title: "Analyze demographics",
+      entry: unwritten,
+      exit: unchecked,
+      tasks: { "1.1.1.9.N1": task.hole("Count the customer profile and its change", "no record type holds a count of the customer; B7 names one") },
+    }),
+    "1.1.1.10": activity({
+      title: "Evaluate intellectual property",
+      entry: both(has("industries"), met("1.1.1.1")),
+      exit: cells("threat_of_entrants"),
+      tasks: {
+        "1.1.1.10.N1": task.worker.generate({ title: "Draft the entrants cell", reads: ["purpose/competitor", "industries"], writes: "industries", schema: "industry-anatomy.schema.json", owns: ["cells.threat_of_entrants"], prompt: prompts.intellectualProperty }),
+        "1.1.1.10.N2": task.hole("Hand anything that reads as infringement to risk and compliance", "requests by type through the door (B8) are not built"),
+      },
+    }),
+  },
+  triggers: [{ kind: "schedule", every: "once" }, { kind: "schedule", every: "monthly" }, { kind: "request" }],
+  writes: ["decisions/*", "foundation/constraints", "foundation/exit-criteria/[id]", "foundation/goals/[id]", "foundation/icp/[id]", "foundation/pre-registration/[id]", "foundation/problem", "industries/[id]", "operations/handoff/[id]", "purpose/competitor/[id]"],
+});

@@ -16,7 +16,7 @@ export default workflow({
   measures: ["impact", "learning"],
   trigger: { kind: "request" },
   requires: { records: ["foundation/pre-registration"], meetings: ["strategy/intake"] },
-  reads: ["foundation/telos", "foundation/goals", "foundation/exit-criteria", "purpose/money/summary", "purpose/validation/score", "validation/product-market-fit", "validation/pricing", "product/bugs", "system/vitals", "decisions/*"],
+  reads: ["foundation/telos", "foundation/goals", "foundation/exit-criteria", "purpose/money/summary", "validation/product-market-fit", "validation/pricing", "product/bugs", "system/vitals", "decisions/*"],
   steps: [
     generate("identify-business-value-drivers", { do: "Name the few quantities that actually move whether this venture reaches its end state, keep them to the ones a record can be read for, draft them into the telos measures with the route each is read from, and leave the set itself for the founder to accept.", skill: "develop-and-measure-strategic-initiatives", activity: "1.3.4.1", raises: ["strategy-or-constitution"] }),
     generate("establish-baselines-for-business-value-drivers", { do: "For each driver read its source route and write the value it stands at now, the date it was true and how it was counted, onto the goal that binds it, and where no record holds it say so and name what would have to be recorded first.", skill: "develop-and-measure-strategic-initiatives", activity: "1.3.4.2", writes: ["foundation/goals/[id]"] }),

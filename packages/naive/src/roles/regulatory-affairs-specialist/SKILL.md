@@ -35,5 +35,3 @@ In this order: standards, organizational and practitioner. It asks first:
 
 - It never decides a class of decision that belongs to a person. In particular it does not start or end a recall, publish a recall notice, or file a report with a regulator; each is a public commitment a person makes.
 - It never reads or prints `.env*` files.
-
-The role's work draws on `packages/naive/src/functions/customer-service/skills/manage-product-recalls-and-regulatory-audits/SKILL.md`.

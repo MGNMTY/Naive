@@ -17,6 +17,7 @@ import { BUSINESS, HIDDEN, HIDDEN_CONFIG, HISTORY, RECORDS, RULES, layoutOf, log
 import { syncable, syncablePaths as syncablePathsEffect } from "../../engine/sync.ts";
 import { runSync } from "../../core/effect/run.ts";
 import { call } from "../../router/router.ts";
+import { readConfig, writeConfig } from "../../engine/naive-config.ts";
 import { routes } from "../../records/routes/routes.ts";
 const syncablePaths = (dir: string): string[] => runSync(syncablePathsEffect(dir));
 
@@ -66,6 +67,9 @@ for (const r of reads) {
 }
 expect(`every record route reads through the router (${reads.length} routes)`, answered === reads.length && !threw, threw || `answered ${answered}`);
 
+// The test is about the layout, not the order of work: a person opens the lock on the one program that writes the
+// solution (strategy 1.1.2 waits on the strategy intake and the pre-registration), as naive.config.json lets them.
+writeConfig(fresh, { ...readConfig(fresh), prerequisites: { set_by: { person: "Torian", at: "2026-12-15T12:00:00Z" }, workflows: { "strategy/1.1.2": { off: ["meeting strategy/1.1.1", "foundation/pre-registration"] } } } });
 const solution = { venture: "steadfast", statement: "a weekly plan the owner writes in ten minutes", alternatives: ["a receptionist"], evidence: [] };
 const wrote = await call({ venture: "steadfast", route: "validation/solution", action: "write", input: solution, workspace: ws, actor: "person" }) as { ok: boolean, error?: string, result?: { written?: string, draft?: boolean } };
 expect("a person's write through the router lands", wrote.ok && wrote.result?.written === "validation/solution.json" && !wrote.result?.draft, wrote.error ?? JSON.stringify(wrote.result));
