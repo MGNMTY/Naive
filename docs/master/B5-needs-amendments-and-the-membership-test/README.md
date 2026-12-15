@@ -34,7 +34,7 @@ A need is not an element. It is a typed, stateful node that says "this thing mus
 
 Decided 12-15 01:21Z (card): a need is its own node kind, raised by a request. A request asks a known owner to produce an existing record type; when no owner or writer can, it escalates into a need, which may end in an amendment. A need is noticed in five ways:
 
-1. **A failed climb.** An `importRecord` fails with `RecordMissing`, and no ancestor up to the venture can supply the record ([B8](../B8-inputs-import-fail-request/README.md)).
+1. **A request with no owner.** An import fails with `RecordMissing`, and the door finds that the record type has no owner and no writer ([B8](../B8-inputs-import-fail-request/README.md)).
 2. **An unmodeled noun.** A parsed definition names a noun we have no record for. For example, 1.1.5.3.1 evaluates acquisition candidates, but no record holds them.
 3. **An outside document type.** A standard document, such as a cap table or a 10-K, has properties our records don't model.
 4. **A superset term.** A definition writes a superset ("stakeholders") where it should name a class.
@@ -48,8 +48,10 @@ Before it enters, a new need is checked against the open needs and merged if it 
 flowchart TD
   N0[0 Notice: 5 sources, dedupe] --> N1[1 Classify: document, record, property, KPI, superset; data class]
   N1 --> N2[2 Break down: each property stored, computed, compiled or missing]
-  N2 --> N3[3 Readers: who takes it as input; run the climb with and without it]
-  N3 -->|nothing blocked| X[dropped]
+  N2 --> N3[3 Readers: who takes it as input; resolve with and without it]
+  N3 -->|nothing blocked, sources 1 to 4| X[dropped]
+  N3 -->|nothing blocked, research| Q[research queue, ranked]
+  Q -->|a person takes it| N4
   N3 --> N4[4 Owner guessed from level 1 definitions incl. exclusions]
   N4 --> N5[5 Writer search: syllogism over candidates, inside and outside the owner]
   N5 -->|an existing step writes it| R[resolved: declare the write]
@@ -71,7 +73,7 @@ flowchart TD
    - missing.
 
    Only "missing" is a record gap. A property that could be computed or compiled but has no module doing it is a derivation gap, fixed by a pull request to Naive.
-3. **Readers first.** List every element whose definition needs the thing as an input, even though it doesn't exist yet. Run the climb twice, without the thing and with it. The elements that are blocked without it and freed with it are what the need is worth. If nothing is blocked, the need is dropped.
+3. **Readers first.** List every element whose definition needs the thing as an input, even though it doesn't exist yet. Resolve their imports twice, without the thing and with it. The elements that are blocked without it and freed with it are what the need is worth. If nothing is blocked, a need from sources 1 to 4 is dropped. A research candidate (source 5) is not dropped: it joins the research queue, ranked by the readers it would serve and its source, and goes on to step 4 when a person takes it from the queue.
 4. **Owner, guessed first.** Check each function's level 1 definition, including its exclusions (12.0: "This is not related to customer management"). Decided 00:18Z: the owner is guessed first, the writer search confirms it, and T8 stays the final rule. If the writers turn out to be elsewhere, ownership moves up to their lowest common ancestor.
 
    Supersets follow the class rule. A superset is never written directly. Its owner is the lowest common ancestor of the owners of its classes:
@@ -113,17 +115,21 @@ Finding a function for something starts from its record type and a writes edge, 
 
 ## 5. Model check: the need lifecycle
 
-`models/need/Need.tla`: two needs for the same record type at once.
-- Invariants: `NoEarlyProposal` (no proposal before every level was searched) and `NoDuplicateElement` (one record type never gets two new writing elements).
-- `fresh.cfg`: no error, 151 distinct states.
+`models/need/Need.tla`: two needs for the same record type at once, one of them a research candidate. Run with pstack's statechart script (TLC 1.7.4, deadlock checked).
+- Invariants: `NoEarlyProposal` (no proposal before every level was searched), `NoDuplicateElement` (one record type never gets two new writing elements) and `ResearchNeverDropped` (a research candidate is queued, never dropped).
+- `fresh.cfg`: no error, 163 states.
 - `stale.cfg`: `NoDuplicateElement` violated.
+- `dropResearch.cfg`: `ResearchNeverDropped` violated in 2 steps (classify, then drop).
 
 ```mermaid
 stateDiagram-v2
   [*] --> noticed
   noticed --> classified
   classified --> readers
-  classified --> dropped: nothing blocked
+  classified --> dropped: nothing blocked (sources 1 to 4)
+  classified --> queued: nothing blocked (research)
+  queued --> owner: a person takes it
+  queued --> left: stays queued
   readers --> owner
   owner --> search
   search --> search: go down a level
@@ -136,6 +142,7 @@ stateDiagram-v2
   resolved --> [*]
   accepted --> [*]
   rejected --> [*]
+  left --> [*]
 ```
 
 ## 6. Runtime view: a shareholder register is needed
@@ -154,16 +161,16 @@ Everything inside runs where the venture runs, on the Naive platform.
 sequenceDiagram
   box Venture
     participant S as 12.1.3 step
-    participant F12 as 12 External relationships (level 1)
-    participant V as Venture boundary (Naive platform router, venture timeline)
+    participant V as Door (Naive platform, venture timeline)
     participant F9 as 9 Finance (level 1)
   end
   box Outside
     participant P as Founder
   end
-  S->>F12: importRecord(shareholder list) fails: RecordMissing
+  S->>V: import shareholder list
+  V-->>S: fail RecordMissing
   Note over S: step: running to waiting (not built)
-  F12->>V: climb: no ancestor in 12 supplies it
+  V->>V: request names the record type; no owner and no writer
   V->>V: need: noticed to classified (master record; superset? no, a class)
   V->>V: readers: 12.1.3, 12.3, 9.3.4.6 blocked without it
   V->>F9: owner guessed: Finance (ownership records)
@@ -188,6 +195,7 @@ Failure scenario, from the TLC bug path:
 The design refuses this: accepting rechecks the writers first. If a writer now exists, the need resolves instead.
 
 ## Folded out of this view
+- Torian's yes 2026-12-15 13:45Z (pstack review choices 2 and 6): source 1 is a request whose record type has no owner and no writer, since the door resolves owners and the climb is gone; research candidates join a ranked queue instead of being dropped. `Need.tla` gained the queue and `dropResearch.cfg`; the chart now drops from step 3 only for sources 1 to 4.
 - pstack review 2026-12-15: "Naive on Naive" now reads "our own business".
 - Section 22's decision model check (8.2) and decision runtime view (9.2) moved to [B6](../B6-decisions/README.md). Evidence now cites only models/need.
 - Decision Q1 of section 22's open questions (need = own node kind, raised by a request) is now stated in part 2, word for word.

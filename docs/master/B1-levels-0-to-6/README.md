@@ -20,13 +20,15 @@ Up: [the master design](../README.md)
 
 Levels nest. Only level 1 declares arrows that cross a function's boundary: inputs from and outputs to other functions, controls and mechanisms (roles). Every lower level receives only what its parent hands it and returns its outputs to its parent. The parent declares the wiring between its children; a child never names a sibling or anything outside its parent (IDEF0, IEEE 1320.1: a parent diagram is the boundary of its children). Functions talk only through the venture, and a crossing rises only to the lowest common ancestor ([B10](../B10-wiring-hand-off-and-resource-lifetime/README.md)). Every level's definition names its immediate children and what each adds, checked against the tree.
 
+Each contract has one authored source. The level 1 contract, what crosses the function boundary, is authored, confirmed by a person and versioned, and it changes only through a need and an amendment ([B5](../B5-needs-amendments-and-the-membership-test/README.md)). Level 3 is authored. Level 2 is computed from its processes, and a check compares it with level 1: an input or output that the level 1 contract lacks is a static error, found before anything runs. A contract computed from its children could never refuse a child, so level 1 is not computed.
+
 ## The levels at a glance
 
 | Level | Is | Names from | Owns records | ICOM |
 |---|---|---|---|---|
 | 0 Venture | the versioned model of one enterprise (A-0 context and A0 wiring) | Naive | records owned across functions ([B7](../B7-ownership-and-master-records/README.md)) | A-0: the arrows between the venture and the outside. A0: the arrows between functions |
-| 1 Function | a lasting division of work by kind of result | APQC PCF 8.0 category, verbatim (13) | records owned across its process groups | computed from children |
-| 2 Process group | one coherent part of a function's work | APQC, verbatim | the lowest level that owns records; one master record | computed |
+| 1 Function | a lasting division of work by kind of result | APQC PCF 8.0 category, verbatim (13) | records owned across its process groups | authored and confirmed by a person; its process groups must fit inside it |
+| 2 Process group | one coherent part of a function's work | APQC, verbatim | the lowest level that owns records; one master record | computed from its processes, checked against level 1 |
 | 3 Process | a repeatable transformation with a trigger | APQC, verbatim | none | authored here first |
 | 4 Activity | one state a process run passes through | APQC, or Naive's own after the membership test | none (writes, does not own) | refines its parent's |
 | 5 Task | the smallest piece for one performer | APQC, or Naive's own after the membership test | none | refines its parent's |
@@ -63,7 +65,7 @@ Holds:
 - owner role;
 - APQC text (note).
 
-ICOM: computed from its children. Its declaration to the venture is the set of child needs that nothing inside it can supply.
+ICOM: authored, confirmed by a person and versioned. It declares every arrow that crosses the function boundary. The computed ICOM of its process groups must fit inside it. A process that needs more is a static error, fixed by a need and an amendment ([B5](../B5-needs-amendments-and-the-membership-test/README.md)) or by changing the process.
 
 ## Level 2: process group
 
@@ -87,7 +89,7 @@ Holds:
 - accountable role;
 - APQC text (note).
 
-ICOM: computed.
+ICOM: computed from its processes, and checked against its function's level 1 contract.
 
 ## Level 3: process
 
@@ -198,6 +200,7 @@ Holds:
 It has no members.
 
 ## Folded out of this view
+- Torian's yes 2026-12-15 13:45Z (pstack review choice 1): the level 1 contract is authored and confirmed by a person; level 2 is computed and checked against it. "Computed from children" for level 1 is gone.
 - pstack review 2026-12-15: the research suggestions block was cut to one line (it was confidential and this repository is public; kept in private project files); the decide row says person only (a rule-settled answer is a compute); level 0 names both IDEF0 diagrams, A-0 and A0; the stale evidence note and the `check-pcf` name were dropped.
 - Section 17's level table is replaced by the table above. Its line "level 0 owns the router, decision queue and timeline" is dropped: under the 12-14 box versus platform decision the router and the decision queue are the Naive platform; the venture holds only their records and its timeline (confirmed by Torian 04:18Z).
 - "The process is an Effect program" moves to [D1](../D1-the-levels-in-effect/README.md), so this view stays independent of the Effect platform.
