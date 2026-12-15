@@ -13,6 +13,10 @@
       "writes": 1,
       "why": "With --fix, this repository's effect-foundation.json baseline, lowered to what the code holds; no record"
     },
+    "packages/naive/src/checks/check-programs.ts": {
+      "writes": 1,
+      "why": "With --fix, this repository's programs.json baseline, lowered to the holes the programs hold; no record"
+    },
     "packages/naive/src/checks/check-pcf-elements.ts": {
       "writes": 1,
       "why": "With --fix, this repository's functions/metamodel/holes.json baseline, lowered to what the modules hold; no record"

@@ -94,3 +94,5 @@ Since EE-263 `bet-review` screens new evidence with a judge step, `screen-eviden
 ## Its APQC elements as code
 
 [`pcf/`](./pcf/index.ts) holds this function's elements of levels 1 to 5 as Elements of the metamodel (EE-337): one module per process group and one per process with its activities and tasks, APQC's words verbatim, every slot not derived yet a hole. See [`../metamodel/README.md`](../metamodel/README.md).
+
+[`programs/`](./programs/index.ts) holds one program per level 3 process (B15, EE-340): its activities from the level 4 elements, each an entry guard and an exit check, and its tasks with the hand-written code steps of `engine/element-code/` attached. `node scripts/generate-programs.ts` wrote the modules, which are now source; their guards, checks and tasks are holes until a pull request writes them. [`programs/p1-1-1.ts`](./programs/p1-1-1.ts), Strategy 1.1.1, is written in full and is the template the others follow. See [`../../engine/program/README.md`](../../engine/program/README.md).

@@ -121,6 +121,8 @@ export const REGISTRY: Registry = {
   "packages/naive/src/checks/check-runs.ts": plain("proof of work for workflow runs (EE-227): it matches each step result's evidence against provenance line hashes, sessions, roles, times, route patterns and blob hashes; it compares hashes, strings and times, it does not decide what a thing is"),
   "packages/naive/src/checks/check-pcf-elements.ts": plain("APQC's elements as Element modules (EE-337): one module per pcf.json id, APQC's words kept verbatim, each element decodes, a proposal's grades match what gradesOf computes, and holes and unverified slots stay under a shrink-only baseline; it compares ids, strings and counts, it decides no term"),
   "packages/naive/src/checks/check-pcf-elements-test.ts": plain("breaks each rule of check-pcf-elements.ts on copies of the element modules and the baseline"),
+  "packages/naive/src/checks/check-programs.ts": plain("the programs (B4, EE-340): one per level 3 process, activity and task ids match the element tree or are numbered parent.N, every hand-written code step attached once or listed as waiting, holes under a shrink-only baseline; it compares ids and counts, it decides no term"),
+  "packages/naive/src/checks/check-programs-test.ts": plain("breaks each rule of check-programs.ts on copies of a small element tree and its programs"),
   "packages/naive/src/checks/check-data-model.ts": plain("every JSON file maps to a declared record type by path; record types are schema types, not glossary terms"),
   "packages/naive/src/checks/check-data-packages.ts": plain("data package layout, append-only streams and immutable raw sources"),
   "packages/naive/src/checks/check-decisions.ts": plain("decision ids are unique: it counts id strings and decides no term"),

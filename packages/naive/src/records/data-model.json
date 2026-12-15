@@ -7838,6 +7838,14 @@
       "reason": "EE-099: the record types still without a record generator, read by check-data-model.ts; a ratchet list, not a record"
     },
     {
+      "path": "packages/naive/src/checks/programs.json",
+      "reason": "EE-340: the program holes per function and the code steps still waiting on their element, read by check-programs.ts; a ratchet list, not a record"
+    },
+    {
+      "path": "packages/naive/src/functions/strategy/programs/fixtures/p1-1-1.json",
+      "reason": "EE-340: saved model answers for the 1.1.1 program, read by scripts/run-program.ts --fixtures; a fixture, not a record"
+    },
+    {
       "path": "packages/naive/src/engine/fixtures/sandbox-3.5.1.6.json",
       "reason": "EE-302: the harness settings naive sandbox --element 3.5.1.6 prints, read by packages/naive/src/engine/harness-sandbox-test.ts; a fixture, not a record"
     },

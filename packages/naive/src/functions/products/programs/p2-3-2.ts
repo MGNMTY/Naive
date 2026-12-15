@@ -1,0 +1,34 @@
+// products 2.3.2 "Test market for new or revised products and services". Written by scripts/generate-programs.ts from the element tree (B15, EE-340).
+// Once written this file is source: fill its holes by pull request, as Strategy 1.1.1 does.
+
+import { e2_3_2 } from "../pcf/p2-3-2.ts";
+import { activity, process, task, unchecked, unwritten } from "../../../engine/program/program.ts";
+
+export const program = process(e2_3_2, {
+  activities: {
+    "2.3.2.1": activity({
+      title: "Prepare detailed market study",
+      entry: unwritten,
+      exit: unchecked,
+      tasks: {},
+    }),
+    "2.3.2.2": activity({
+      title: "Conduct customer tests and interviews",
+      entry: unwritten,
+      exit: unchecked,
+      tasks: {},
+    }),
+    "2.3.2.3": activity({
+      title: "Finalize product/service characteristics and business cases",
+      entry: unwritten,
+      exit: unchecked,
+      tasks: {},
+    }),
+    "2.3.2.4": activity({
+      title: "Finalize technical requirements",
+      entry: unwritten,
+      exit: unchecked,
+      tasks: {},
+    }),
+  },
+});
