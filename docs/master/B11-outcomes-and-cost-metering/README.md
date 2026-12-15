@@ -16,7 +16,7 @@ Up: [the master design](../README.md)
 | Sources | new 2026-12-15 (Torian 05:05Z: add views for the drivers A0 found unserved) |
 | Fold pass | new 2026-12-15, verified by Torian 05:49Z |
 
-Serves driver: performance efficiency, resource utilization: cost per verified outcome below a general harness ([A0](../A0-architecture-drivers/README.md), the bet cheaper-verified-outcomes, line his).
+Serves driver: performance efficiency, resource utilization: cost per verified outcome below a general harness ([A0](../A0-architecture-drivers/README.md), the bet cheaper-verified-outcomes).
 
 ## 1. What this view decides
 
@@ -108,16 +108,7 @@ sequenceDiagram
 
 End state: every attempt's cost is on the timeline once; the outcome is verified or not with evidence; the measure includes failed runs.
 
-## Binding needed (for the D views)
+Its binding gaps are listed in [D1](../D1-the-levels-in-effect/README.md).
 
-- Where the per-attempt cost entry is written relative to an Effect Activity's result, and how it survives replay ([D1](../D1-the-levels-in-effect/README.md), [D4](../D4-durability-cluster-and-workers/README.md)).
-- Reading token usage from the model response and provider (`Response` usage parts, `Tokenizer`, `Telemetry` gen_ai spans) and reconciling by request id ([D3](../D3-models-and-ai/README.md)).
-- The budget check before an attempt, and cost per verified outcome as a derived record.
-- Person time capture (from signed acts and their timestamps).
-
-## Open questions (recommendations)
-
-1. Is a verified outcome the process run's end state with every done condition checked and evidenced? Recommend yes.
-2. Do failed and abandoned runs stay in the numerator? Recommend yes.
-3. Is person time metered, at a business-set rate? Recommend yes, otherwise the measure rewards pushing work onto the person.
-4. Is the bet's baseline a general harness running the same process, metered the same way? Recommend yes.
+## Folded out of this view
+- pstack review 2026-12-15: the open questions were dropped (all confirmed 05:49Z); "Binding needed" moved to D1's gap table; a typo in the driver line was fixed.

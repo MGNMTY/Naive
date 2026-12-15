@@ -88,7 +88,7 @@ flowchart TD
 6. **Go down.** At the best candidate, test its existing activities, then their tasks, then their steps, for anything that already performs the write as currently configured. Only after every level has been searched does the need become a proposal.
 7. **Proposal.** Widening an existing definition comes before adding an element, and a new element goes in at the lowest level that fits. The membership test (part 4 below, with its fixes) runs on the proposal. A person decides. The amendment is logged with the need, its evidence and the decision.
 
-**Who runs it.** The procedure is APQC's 13.1.2 "Define and manage process frameworks", with 13.1.5 "Improve processes". For Naive's own PCF it runs in Naive's business (Naive on Naive) and lands as pull requests. For a business adjusting its own process model, it runs in that business's 13.1.2.
+**Who runs it.** The procedure is APQC's 13.1.2 "Define and manage process frameworks", with 13.1.5 "Improve processes". For Naive's own PCF it runs in our own business and lands as pull requests. For a business adjusting its own process model, it runs in that business's 13.1.2.
 
 **Versions.** Our PCF is the set of element modules plus the amendment log. When APQC releases a new PCF, it is diffed against our amendments.
 
@@ -188,6 +188,7 @@ Failure scenario, from the TLC bug path:
 The design refuses this: accepting rechecks the writers first. If a writer now exists, the need resolves instead.
 
 ## Folded out of this view
+- pstack review 2026-12-15: "Naive on Naive" now reads "our own business".
 - Section 22's decision model check (8.2) and decision runtime view (9.2) moved to [B6](../B6-decisions/README.md). Evidence now cites only models/need.
 - Decision Q1 of section 22's open questions (need = own node kind, raised by a request) is now stated in part 2, word for word.
 - The membership test is renumbered part 4 and placed after the procedure, with the 23:34Z fixes moved from the procedure to sit directly under it. Criterion 4 gains a pointer to the fix "the judge may only veto, never admit" (confirmed by Torian 04:18Z: the 23:34Z fix and section 1's "the judge answers and a line in code decides" are read together as: the judge's answer can only reject).
