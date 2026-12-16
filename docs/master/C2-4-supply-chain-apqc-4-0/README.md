@@ -86,6 +86,24 @@ Each design config also holds PersonOnly (a state only a person's event reaches 
 
 Trigger: the materials plan (4.1.3) finds a part short for a planned production order. Where: the hosted working copy. The supplier is outside.
 
+```mermaid
+sequenceDiagram
+    actor F as Founder
+    participant W as 4.1.3 workflow run
+    participant M as Model step
+    participant C as Code
+    participant R as requisition (supply-chain/requisitions)
+    W->>M: requisition generator's questions
+    M-->>C: answers
+    C->>C: schema check, lines against the bill of materials
+    C->>R: create (code): absent to draft
+    C->>R: submit (code): draft to submitted
+    F->>R: approve (person): submitted to approved
+    Note over F: 4.2.4 writes the purchase order, goods arrive from the supplier
+    F->>R: fulfil (person): approved to fulfilled
+    Note over M,R: Failure (Request-anyone.cfg): the agent fires create itself, absent to draft with by = agent. Under the design it is held and the node stays absent.
+```
+
 1. 4.1.3 runs as a workflow run. Its model step answers the requisition generator's questions from the bill of materials and the shortfall. Code validates the answer against the requisition schema. Node `requisition` (route supply-chain/requisitions): absent to draft (`create`, code).
 2. Code checks the lines against the bill of materials and submits it. Node `requisition`: draft to submitted (`submit`, code).
 3. The founder reads it and approves it in the web app. Node `requisition`: submitted to approved (`approve`, person). 4.2.4 then writes the purchase order, which is outside this view.
