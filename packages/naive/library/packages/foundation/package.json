@@ -57,10 +57,7 @@
     "packages/naive/src/checks/lint-foundation.ts",
     "packages/naive/src/engine/check-frameworks.ts"
   ],
-  "skill": {
-    "id": "foundation-function",
-    "path": "packages/naive/library/packages/foundation/skill/SKILL.md"
-  },
+  "skill": null,
   "use_model": [],
   "use_cache": [
     {

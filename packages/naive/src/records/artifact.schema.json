@@ -42,7 +42,7 @@
     },
     "action": {
       "type": "string",
-      "description": "The action that built it, as in the choosing-artifacts map"
+      "description": "The action that built it"
     },
     "audience": {
       "type": "array",

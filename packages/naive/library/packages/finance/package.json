@@ -80,9 +80,6 @@
   "checks": [
     "packages/naive/src/checks/lint-finance.ts"
   ],
-  "skill": {
-    "id": "finance-function",
-    "path": "packages/naive/library/packages/finance/skill/SKILL.md"
-  },
+  "skill": null,
   "use_model": []
 }
