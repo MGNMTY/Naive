@@ -1,0 +1,216 @@
+# B17. Nouns, definitions and metrics
+
+Up: [the master design](../README.md)
+
+| Field | Value |
+|---|---|
+| Viewpoint (ISO/IEC/IEEE 42010) | Metamodel |
+| Layer (MOF) | M2, with one M1 worked example (6.0) |
+| Platform (MDA, relative) | independent of the Naive platform's realization |
+| Stage (ISO/IEC/IEEE 15288) | concept, being considered: agreed in the fold thread 2026-12-16 02:16Z to 03:10Z; each section names the message that agreed it |
+| Verification method | analysis: TLA+ models [`models/customer-interactions`](../models/customer-interactions/CustomerInteractions.tla) and [`models/metric`](../models/metric/MetricBreach.tla), section 7 |
+| Encoded as schema | no |
+| Evidence | - |
+| Implemented | no |
+| Fold pass | new 2026-12-16 |
+| Sources | Fold thread, 2026-12-16 02:16Z to 03:10Z |
+
+## 1. What this view covers
+
+[B16](../B16-plans-verbs-and-requirements/README.md) declares the verbs. This view declares their counterpart, the nouns, and two things built on them:
+
+- the noun catalog, and which level declares which nouns;
+- how an element's definition is written;
+- business performance measurement: metrics, readings and KPIs on the graph.
+
+It is metamodel prose and two models. Nothing else here is encoded or built.
+
+## 2. The noun catalog
+
+The ontology (`packages/naive/src/terms/ontology.json`, canonical for nouns) grows into the noun catalog. A frame ([B16 section 4.2](../B16-plans-verbs-and-requirements/README.md#42-frames-a-verb-is-classified-with-its-object)) joins one verb class to one noun class. Today the ontology holds 159 nouns and covers 44 of APQC's 548 head nouns.
+
+Every noun declares:
+
+1. its genus and differentia (its broader noun), and one of the ontology's 7 top categories;
+2. what it is:
+   - a record class (a record type module);
+   - a computed concept (a characteristic derived from records, never stored by hand);
+   - an outside thing (a party or material object held as a pointer);
+3. count or mass, and what makes one instance (identity criteria);
+4. four qualia (Pustejovsky's Generative Lexicon): category, parts, purpose and origin; its parts feed the narrowing "part of" test;
+5. its states (its statechart); a participle in a name must be one of them;
+6. its modifiers, each one of: a subtype, a state, or a dimension value, never a new record type by default;
+7. its owner (lowest common ancestor, [B7](../B7-ownership-and-master-records/README.md)) and its allowed verbs (the frames it appears in);
+8. its synonyms, mapped to one canonical noun; APQC's wording stays as a note.
+
+Standards: WordNet for broader nouns and parts, BFO and IAO (the ontology's categories), Pustejovsky's qualia.
+
+Agreed 2026-12-16 02:20Z (message cmsg_01TRojivaFzywKqAKrsycdv8EgFnNdNw4oQhD26Tr3v7s4).
+
+## 3. Top down: who declares which nouns
+
+The whole is declared first, and every child is a part of it:
+
+- **Level 0 (the business)** declares what every function shares: the parties (stakeholders, a superset it owns), places, capitals and the dimensions.
+- **Level 1 (each function)** declares its domain at genus level:
+  - the record classes it owns;
+  - the metrics it is accountable for (section 6), starting from APQC's key metrics;
+  - the parties it faces, narrowed from level 0's.
+- **Processes are not declared as nouns.** The element tree is the process breakdown. A process noun in a name ("Manage training") must resolve to an element.
+- **Below level 1 a child only narrows** what its parent declared: a subtype, a part, a state or a dimension value. A child that needs a noun its parent did not declare raises a request to the parent, as inputs do ([B8](../B8-inputs-import-fail-request/README.md)).
+- A child's output is a part of its parent's output, or an input to it (B16 section 4.5).
+
+Agreed 2026-12-16 03:10Z (message cmsg_01TRojivaFzywKqAKrsycdv8X88C8yZe3Jfqf2C1ZJ2BiJ). The noun declarations per level are not built.
+
+## 4. How a definition is written
+
+Every authored definition fills one template:
+
+| Slot | Holds |
+|---|---|
+| verb | the verb, normalized (B16 section 4.2) |
+| object | the noun at genus level |
+| restriction | a declared state, a subtype or a dimension value of that noun |
+| trigger | when it starts |
+| purpose | what it is for |
+
+Every state a definition names must be a declared state of its noun. APQC's text stays as a note.
+
+Agreed 2026-12-16 02:53Z (message cmsg_01TRojivaFzywKqAKrsycdv8XR8ApzxFVR6FtnAknQoHs7).
+
+## 5. Worked example: 6.0 Manage customer service
+
+APQC: "Managing interactions with current customers after the delivery of products and services."
+
+| Slot | Value |
+|---|---|
+| verb | manage (coordinate: the object is a process noun) |
+| object | customer interaction (one interaction on the timeline, [C5](../C5-channels-activities-conversations-identity-and-con/README.md)) |
+| restriction | about a delivered product or service (a delivery record exists), in any relationship state |
+| trigger | the customer raises an inquiry, complaint or warranty claim, or a recall reaches them |
+| purpose | resolve it and keep the customer able to use what was delivered |
+
+Authored: "Manage customer interactions about delivered products and services."
+
+The restriction is on the delivery, not on the customer. A former customer still claims warranty and still receives recalls. Restricting 6.0 to current customers leaves those with no owner (section 7).
+
+Customer states are not a new statechart. A customer is a role on the [C3](../C3-relationships-stakeholder-profiles-and-the-engagem/README.md) relationship (party x role):
+
+- C3's "lapsed" is a prospect gone quiet; a committed customer never lapses.
+- A customer who stopped buying stays committed, with an inactive cause.
+- A missed payment is a state of the receivable, owned by 9.2.4; the customer stays a customer.
+- Ended stays ended (C3 `EndedStays`), so a win-back opens a new relationship that cites the ended one.
+
+| Interaction | Owner |
+|---|---|
+| presale inquiry (prospect) | 3.5.1 Manage leads/opportunities |
+| support, warranty, recall (delivered) | 6.0 |
+| collection (overdue receivable) | 9.2.4 Manage and process collections |
+| win back (inactive or ended) | 3.5.2.N1 Re-engage inactive and former customers (new) |
+
+APQC has no element that re-engages former customers. 3.5.2.N1 is added under 3.5.2 Manage customers and accounts, because winning a customer back is a sale. The authored 6.0 definition and 3.5.2.N1 are not built.
+
+Agreed 2026-12-16 03:10Z (message cmsg_01TRojivaFzywKqAKrsycdv8X88C8yZe3Jfqf2C1ZJ2BiJ).
+
+## 6. Business performance measurement
+
+The subject is business performance measurement (Neely; Kaplan and Norton's Balanced Scorecard). KPIs, scorecards and benchmarking are topics within it.
+
+**Terms.** The three words are a ladder:
+
+| Term | Meaning |
+|---|---|
+| measure | a raw aggregation over records (a sum, a count); used only inside a metric's formula |
+| metric | a defined business calculation: formula, unit, direction, minimum count, roll-up |
+| KPI | a metric an active goal cites, with a target and an owner |
+
+APQC's tables say "Metric ID" and "KPI". The `measure` record type on main follows ISO/IEC 15939, a software measurement standard; it is renamed `metric`, and its useful fields (information need, decision criteria) stay. The rename is not built.
+
+**On the graph:**
+
+- **A metric** is a stored definition with a lifecycle: proposed, active, superseded. A changed definition is a new metric dated from that day, so a break in the series is never read as a trend.
+- **A reading** is a Computed output ([B4](../B4-output-types-and-derivation/README.md)) appended once to the timeline. Code computes it; a model never does the arithmetic. It records the input versions it used, so the staleness rule of [B15](../B15-programs/README.md) applies.
+- **A metric's state is derived** on every read: no data, not enough data, stale, within, warning, breach. Too few records gives "not enough data", never a 0.
+- **Failures** are typed: source missing, stale input, too few records, definition changed.
+- **A KPI is an edge**: the `goal` record's `measures` already carry targets. Only a person chooses a KPI and sets its target.
+- **Template metrics.** Every element gets metrics computed from its own runs: cost per run (B11), cycle time, throughput, first-try met rate and escalations. Function metrics start from APQC's.
+- **Roll-up.** A metric declares its aggregation, so a parent's metric is computed from its children's.
+
+**How metrics meet the rest of the design:**
+
+- A kept condition of an ongoing activity (B16 section 4.3) is a metric staying in its band.
+- Variance against a plan (B16) is a metric; a breach starts replanning (9.1.2.5).
+- A breach raises one request to the owning element, once, until it recovers or a person acknowledges it. A person decides the response.
+- A metric is a computed characteristic noun; a person defines it, code computes it, an activity monitors it.
+- **Goodhart's law.** Every KPI is paired with a guard metric (handle time with repeat contacts).
+- **Leading and lagging links** ("training hours drive first-contact resolution") are hypotheses: a `bet` with evidence, tested by the readings.
+
+**APQC's key metrics.** APQC's PDFs in `packages/naive/src/functions/pcf-definitions/` list 238 key metrics with APQC metric ids, each under the element APQC lists it with. By category: 9.0 has 101, 7.0 38, 4.0 27, 8.0 22, 2.0 13, 6.0 13, 3.0 12, 13.0 9, 11.0 2 and 10.0 1; 1.0, 5.0 and 12.0 list none. APQC sometimes lists a metric under an element it does not name (2.1.1 lists the cost of 2.2's ideas); the data keeps APQC's placement. A first name parse sorts them as cost effectiveness 91, staff productivity 63, cycle time 37, process efficiency 34 and quality 13; the classes follow APQC's benchmarking families.
+
+The key metrics as a data file beside the definitions, the metric catalog, the derived state, the breach request, template metrics and roll-up are not built.
+
+Agreed 2026-12-16 03:05Z and 03:10Z (messages cmsg_01TRojivaFzywKqAKrsycdv8GXRdZsz2g64qUM3DZ9LuWh, cmsg_01TRojivaFzywKqAKrsycdv8X88C8yZe3Jfqf2C1ZJ2BiJ).
+
+## 7. What TLC checked
+
+| Model and config | Result |
+|---|---|
+| `customer-interactions/CustomerInteractions.cfg` (owner keyed on the delivery, win-back element exists) | holds, 514 distinct states: `EveryInteractionOwned` |
+| `CustomerInteractionsCurrentOnly.cfg` (6.0 only for current customers) | breaks in 4 steps: sale, relationship ended, support raised, no owner |
+| `CustomerInteractionsNoWinBack.cfg` (no win-back element) | breaks in 4 steps: sale, inactive, win-back raised, no owner |
+| `metric/MetricBreach.cfg` (state derived, one request per breach) | holds, 44 distinct states: `OneRequest`, `BreachIsFresh`, `BreachNotLost` |
+| `MetricBreachStored.cfg` (state stored, not derived) | `BreachIsFresh` breaks in 4 steps: two readings, breach, a source changes, still shown as breach |
+| `MetricBreachEveryReading.cfg` (a request per breaching reading) | `OneRequest` breaks in 4 steps: breach, recompute, a second request |
+
+## 8. Runtime view: a metric breaches and the owner is asked
+
+Trigger: a source record of a KPI changes.
+
+```mermaid
+sequenceDiagram
+  box Hosted
+    participant D as Door
+    participant C as Compute (code)
+    participant M as Metric node
+    participant R as Request
+  end
+  box Outside
+    participant P as Owner (person)
+  end
+  D->>C: source record written (version 7)
+  Note over M: reading stale (derived)
+  C->>M: reading appended, inputs v7, value in breach band
+  Note over M: derived state: breach
+  M->>R: one request to the owning element
+  Note over R: open
+  C->>M: recompute on the next change, still breach
+  Note over R: still one request (OneRequest)
+  P->>D: acknowledge, decide the response (signed act)
+  Note over R: closed; no new request while the breach lasts
+  alt state stored instead of derived (MetricBreachStored)
+    D->>C: source changes after the breach
+    Note over M: stored state still says breach on stale inputs: refused by deriving the state
+  end
+  Note over C,M: not built
+```
+
+End state: the owner has one request per breach; what they see is computed from fresh readings under the current definition.
+
+## 9. Gap table
+
+The 12 questions are in [the master design's gap table](../README.md#gap-table).
+
+| # | State | Answer |
+|---|---|---|
+| 1 | answered | A changed metric definition is a new metric; older readings are not compared across it ([section 6](#6-business-performance-measurement), `BreachIsFresh`). |
+| 2 | answered | A changed source makes the reading stale and the state "stale" until recomputed ([section 7](#7-what-tlc-checked), MetricBreachStored). |
+| 3 | answered | A source write starts a recompute; a breach starts one request; nothing starts itself ([section 8](#8-runtime-view-a-metric-breaches-and-the-owner-is-asked)). |
+| 4 | answered | Too few records gives "not enough data", never a 0 ([section 6](#6-business-performance-measurement)). |
+| 5 | open | A breach request nobody answers needs the person-wait escalation of B15; the escalation for metric requests is not built. |
+| 6 | answered | One request per breach, however many readings ([section 7](#7-what-tlc-checked), `OneRequest`). |
+| 7 | answered | Readings are computed by code from recorded inputs and a person checks the definition; a wrong definition is superseded, never edited ([section 6](#6-business-performance-measurement)). |
+| 8 | open | A recompute's cost is bounded by the run budget (B11); a limit on how often one metric recomputes is not built. |
+| 9 | not applicable | A metric and its readings stay in the box; a scorecard that leaves is a snapshot (B9). |
+| 10 | answered | Two recomputes of one metric are serialized by the door; readings are appended in order ([section 6](#6-business-performance-measurement)). |
+| 11 | answered | A superseded metric keeps its readings and raises no new requests ([section 6](#6-business-performance-measurement)). |
+| 12 | answered | Only a person defines a metric, chooses a KPI, sets a target and decides a breach response; code computes ([section 6](#6-business-performance-measurement)). |
