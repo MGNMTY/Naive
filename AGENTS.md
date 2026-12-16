@@ -18,7 +18,7 @@ In short:
 - People are outside.
   Inside, a person is a pointer, a channel and a role, and a person's input enters only as a signed act through the router.
 - Every stateful thing is a node of a node kind on one machine.
-  On main, 110 kinds are registered (23 hand-written, 87 generated from record schemas) and 99 of 184 stateful things are on the graph; the rest are listed in `packages/naive/src/checks/graph-coverage.json` with a reason.
+  On main, 111 kinds are registered (24 hand-written, 87 generated from record schemas) and 99 of 184 stateful things are on the graph; the rest are listed in `packages/naive/src/checks/graph-coverage.json` with a reason.
 - Code decides.
   A model only answers questions, at a line a detector sets, and only a person settles what is a person's.
 
@@ -198,6 +198,9 @@ It moves with its pin in the same pull request, and `node scripts/vendored.ts` f
 
 ### Pull requests and the verifier
 
+- Claim a build before you write its code (D11, "Claims: one agent per build"): `node scripts/claims.ts take <build> --agent <harness>:<session or run> --branch <branch>`, on a branch that carries the build record.
+  `node scripts/claims.ts list` shows who holds what; every commit of the build carries the trailer `Claim: <build> <agent>`.
+  Push at least once a day or the claim expires; the merge releases it, and `node scripts/claims.ts release <build> --agent <agent>` lets it go sooner.
 - One item per pull request.
   Never push to main.
   No force-push to a shared branch.

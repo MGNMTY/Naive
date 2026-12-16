@@ -42,8 +42,8 @@
     {"kind": "release-by-person", "payload": "{ claim_commit, by, why }: the person who releases the claim and the reason", "sender": "person"}
   ],
   "invariants": [
-    {"name": "no overlap", "tla": "NoOverlap", "predicate": "the preflight's claim gate in scripts/preflight.ts (not built): a pull request merges only when its head commit is on the branch of a live claim of its build, and no path it touches belongs to a build another agent holds"},
-    {"name": "never stolen", "tla": "NeverStolen", "predicate": "the guard ref-free on take in packages/naive/src/engine/kinds/claim.ts, backed by the claim command's create-only push of refs/claims/<build id> (both not built)"}
+    {"name": "no overlap", "tla": "NoOverlap", "predicate": "the preflight's claim gate, claimGate in packages/naive/src/engine/kinds/claim.ts, run by node scripts/preflight.ts --claims: a pull request merges only when its head commit is on the branch of a live claim of its build, and no path it touches belongs to a build another agent holds"},
+    {"name": "never stolen", "tla": "NeverStolen", "predicate": "the guard ref-free on take in packages/naive/src/engine/kinds/claim.ts, backed by the claim command's create-only push of refs/claims/<build id>"}
   ],
   "operations": [
     {

@@ -15,8 +15,6 @@
 // merge check the preflight runs (`claimGate`) are pure and live here too, so the model's two invariants are tested on
 // plain values: NeverStolen (docs/master/models/claim/noatomic.cfg) and NoOverlap (noguard.cfg).
 //
-// Not built: this is the skeleton of build spec d11-claims; every body below is the builder's. Each placeholder body
-// answers a value the tests reject, so all of them fail until it is built.
 
 import { Schema } from "effect";
 import type { DerivedKind, EdgeKind, Effective, Instant, KindId, RegisteredKind } from "../../platform/graph/machine.ts";
@@ -68,15 +66,32 @@ export interface ClaimData {
 
 /** The rule, pure: the first match of the four above, at time `on`. */
 export function claimState(facts: ClaimFacts, on: Instant): { readonly s: ClaimState; readonly data: ClaimData } {
-  void facts; void on;
-  return { s: "released", data: { rule: 1, expires_at: null, failing: false } }; // not built
+  if (!facts.claim || facts.pull === "merged") return { s: "released", data: { rule: 1, expires_at: null, failing: false } };
+  const expires_at = new Date(Date.parse(facts.last_push ?? facts.claim.claimed_at) + TTL_MS).toISOString() as Instant;
+  if (Date.parse(on) >= Date.parse(expires_at)) return { s: "expired", data: { rule: 2, expires_at, failing: false } };
+  if (facts.pull === "open") return { s: "building", data: { rule: 3, expires_at, failing: facts.checks === "red" } };
+  return { s: "claimed", data: { rule: 4, expires_at, failing: false } };
 }
+
+const isClaim = Schema.is(Claim);
+const PULLS: readonly string[] = ["none", "open", "closed", "merged"] satisfies readonly PullState[];
+const CHECKS: readonly string[] = ["none", "pending", "green", "red"] satisfies readonly ChecksState[];
 
 /** Reads the edges into ClaimFacts: `requires` to the ref node (own.data is `{ claim, last_push }`), `relates` to the
  *  pull request node (own.s is its PullState). Pure. */
 export function factsFromEdges(depends: (edge: EdgeKind) => readonly Effective[]): ClaimFacts {
-  void depends;
-  return { claim: null, last_push: null, pull: "none" }; // not built
+  const ref = depends("requires")[0]?.own.data;
+  const pr = depends("relates")[0]?.own;
+  const field = (data: unknown, key: string): unknown => (typeof data === "object" && data !== null ? (data as Record<string, unknown>)[key] : undefined);
+  const claim = field(ref, "claim");
+  const last_push = field(ref, "last_push");
+  const checks = field(pr?.data, "checks");
+  return {
+    claim: isClaim(claim) ? claim : null,
+    last_push: typeof last_push === "string" ? last_push as Instant : null,
+    pull: pr && PULLS.includes(pr.s) ? pr.s as PullState : "none",
+    ...(typeof checks === "string" && CHECKS.includes(checks) ? { checks: checks as ChecksState } : {}),
+  };
 }
 
 /** A claim that is live now: its ref exists and its state is claimed or building. */
@@ -104,8 +119,26 @@ export type TakeRefusal =
  */
 export function refuseTake(build: string, agent: string, branch: string, live: readonly LiveClaim[], ready: string,
   follows: readonly string[] = []): TakeRefusal | null {
-  void build; void agent; void branch; void live; void ready; void follows;
-  return { reason: "not-ready", state: "not built" }; // not built
+  const had = live.find((l) => l.claim.build === build);
+  if (had && (had.claim.agent !== agent || had.claim.branch !== branch)) return { reason: "taken", by: had.claim.agent };
+  const held = live.filter((l) => l.claim.agent === agent && l.claim.build !== build).map((l) => l.claim.build);
+  if (held.length >= CAP) return { reason: "cap", held };
+  for (const on of follows) {
+    const other = live.find((l) => l.claim.build === on && l.claim.agent !== agent);
+    if (other) return { reason: "stacked", on, by: other.claim.agent };
+  }
+  if (ready !== "ready") return { reason: "not-ready", state: ready };
+  return null;
+}
+
+/** The refusal as one line for a person or an agent to read. Pure. */
+export function refusalMessage(build: string, r: TakeRefusal): string {
+  switch (r.reason) {
+    case "taken": return `build ${build} is claimed by ${r.by}`;
+    case "cap": return `the agent already holds ${r.held.length} claims (${r.held.join(", ")}), the most one agent holds at once`;
+    case "stacked": return `build ${build} follows ${r.on}, which ${r.by} holds: a stack belongs to one agent`;
+    case "not-ready": return `build ${build} is not ready (its state is ${r.state})`;
+  }
 }
 
 /** Who asks to let a claim go. */
@@ -117,8 +150,11 @@ export type Releaser =
 /** Whether `by` may delete the claim, pure: its holder or a person any time, the expiry job only once it is expired,
  *  any other agent never (the model's NeverStolen). */
 export function mayRelease(by: Releaser, claim: Claim, state: ClaimState): boolean {
-  void by; void claim; void state;
-  return false; // not built
+  switch (by.kind) {
+    case "agent": return by.agent === claim.agent;
+    case "person": return true;
+    case "expiry": return state === "expired";
+  }
 }
 
 /** What the merge check reads about one change. */
@@ -149,6 +185,12 @@ export interface OtherClaim extends LiveClaim {
   readonly paths: readonly string[];
 }
 
+/** A claim that still holds its build. */
+export const isLive = (s: ClaimState): boolean => s === "claimed" || s === "building";
+
+/** A docs page, never overlap. The caller's `shared` adds the rest of the docs paths (scripts/ci-paths.ts). */
+const docsPage = (p: string): boolean => p.endsWith(".md") || p.endsWith(".mdx");
+
 /**
  * The preflight's claim check, pure: the lines that fail it, empty when it passes. A change fails when a build it
  * names has no live claim, is held by a claim whose branch does not contain the change, has expired, when a commit
@@ -160,15 +202,38 @@ export interface OtherClaim extends LiveClaim {
  */
 export function claimGate(input: GateInput, claims: ReadonlyMap<string, LiveClaim>, others: readonly OtherClaim[],
   shared: (path: string) => boolean): string[] {
-  void input; void claims; void others; void shared;
-  return ["not built: claimGate (build spec d11-claims)"];
+  if (input.hold) return [];
+  const out: string[] = [];
+  for (const b of input.builds) {
+    const c = claims.get(b);
+    if (!c || c.state === "released") out.push(`build ${b} is not claimed`);
+    else if (c.state === "expired") out.push(`build ${b}: the claim by ${c.claim.agent} expired`);
+    else if (!input.mine.has(b)) out.push(`build ${b} is claimed by ${c.claim.agent}`);
+  }
+  const held = new Map([...input.mine].flatMap((b) => { const c = claims.get(b); return c && isLive(c.state) ? [[b, c.claim.agent] as const] : []; }));
+  if (held.size > 0) {
+    for (const commit of input.commits) {
+      if (commit.claims.length === 0) { out.push(`commit ${commit.sha} has no Claim trailer`); continue; }
+      for (const value of commit.claims) {
+        const [build = "", agent = ""] = value.trim().split(/\s+/);
+        const holder = held.get(build);
+        if (holder !== undefined && holder !== agent) out.push(`commit ${commit.sha} says Claim: ${value.trim()}, but ${build} is claimed by ${holder}`);
+      }
+    }
+  }
+  for (const p of input.paths) {
+    if (docsPage(p) || shared(p)) continue;
+    for (const o of others) if (isLive(o.state) && o.paths.includes(p)) out.push(`path ${p} is also changed by build ${o.claim.build}, claimed by ${o.claim.agent}`);
+  }
+  return out;
 }
+
 
 /** One line per live claim for the roadmap state report: build, agent, state, until when, and ", failing" when the
  *  holder's pull request is red. Pure. */
 export function claimLines(claims: readonly { readonly claim: Claim; readonly state: ClaimState; readonly data: ClaimData }[]): string[] {
-  void claims;
-  return []; // not built
+  return claims.filter((c) => isLive(c.state)).map((c) =>
+    `${c.claim.build}  ${c.state} by ${c.claim.agent} until ${c.data.expires_at}${c.data.failing ? ", failing" : ""}`);
 }
 
 export const claimKind: DerivedKind<ClaimState, ClaimData> = {
