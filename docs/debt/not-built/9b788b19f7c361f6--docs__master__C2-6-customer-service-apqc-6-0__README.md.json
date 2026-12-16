@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/C2-6-customer-service-apqc-6-0/README.md",
+  "anchor": "9b788b19f7c361f6",
+  "owner": "F-master",
+  "text": "- Senders. Every event the code opens to `anyone` is declared as a person's act, because an agent only drafts. Code reports an event that the code gives to the system (`settle` on a commitment). The code still says `anyone` for those events, so gate `contract-2` counts them. The change to the senders is one later build for every generated kind, not built (owner F-master)."
+}

@@ -15,7 +15,7 @@ Every rule Naive enforces about itself that the code names, marked by how far it
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Node kinds on the machine | 516 | 503 | 0 | 3 | 10 | 0 | 0 |
 | Lean theorems on other models | 244 | 244 | 0 | 0 | 0 | 0 | 0 |
-| TLA+ models | 223 | 0 | 223 | 0 | 0 | 0 | 0 |
+| TLA+ models | 225 | 0 | 225 | 0 | 0 | 0 | 0 |
 | Refusal rules in code | 132 | 0 | 0 | 78 | 54 | 0 | 0 |
 | Checkers | 91 | 0 | 0 | 91 | 0 | 0 | 0 |
 | Stateful, not on the machine yet | 54 | 0 | 0 | 0 | 0 | 0 | 54 |
@@ -974,6 +974,8 @@ Every rule Naive enforces about itself that the code names, marked by how far it
 | start.NoHalfBusiness | Starting a business without the plugin: naive new (create-venture) runs init-venture.ts on a folder. Invariant NoHalfBusiness. | model-checked | docs/master/models/start/ | TLC checks it in Start.cfg, StartClaimOnly.cfg, StartFixed.cfg, StartStale.cfg; a model of the code, not the code |
 | start.OneRunPerFolder | Starting a business without the plugin: naive new (create-venture) runs init-venture.ts on a folder. Invariant OneRunPerFolder. | model-checked | docs/master/models/start/ | TLC checks it in Start.cfg, StartFixed.cfg, StartRace.cfg, StartStale.cfg, StartStuck.cfg, StartTakeBlind.cfg, StartTakeLive.cfg, StartTakeNorecheck.cfg; a model of the code, not the code |
 | start.OnlyOneWriterEver | Starting a business without the plugin: naive new (create-venture) runs init-venture.ts on a folder. Invariant OnlyOneWriterEver. | model-checked | docs/master/models/start/ | TLC checks it in StartClaimOnly.cfg, StartFixed.cfg, StartStale.cfg, StartStuck.cfg, StartTakeBlind.cfg, StartTakeLive.cfg, StartTakeNorecheck.cfg; a model of the code, not the code |
+| support-case.AbsorbingStays | The lifecycle of the `support-case` node kind, written from its registered table Invariant AbsorbingStays. | model-checked | docs/master/models/support-case/ | TLC checks it in SupportCase.cfg, SupportCaseAgentCloses.cfg; a model of the code, not the code |
+| support-case.PersonOnly | The lifecycle of the `support-case` node kind, written from its registered table Invariant PersonOnly. | model-checked | docs/master/models/support-case/ | TLC checks it in SupportCase.cfg, SupportCaseAgentCloses.cfg; a model of the code, not the code |
 | sync.NoDuplicateRun | Offline sync between working copies and the hosted business store. Invariant NoDuplicateRun. | model-checked | docs/master/models/sync/ | TLC checks it in SyncPosition.cfg, SyncPositionAppend.cfg, SyncPositionCounter.cfg; a model of the code, not the code |
 | sync.SeenUpToPoint | Offline sync between working copies and the hosted business store. Invariant SeenUpToPoint. | model-checked | docs/master/models/sync/ | TLC checks it in Sync.cfg, SyncFixed.cfg, SyncPosition.cfg, SyncPositionAppend.cfg, SyncPositionCounter.cfg; a model of the code, not the code |
 | system-of-record.NoLostWrite | One record type moving its system of record from an outside tool into Naive. Invariant NoLostWrite. | model-checked | docs/master/models/system-of-record/ | TLC checks it in SorAgentMoves.cfg, SorNoDrain.cfg, SorNoFreeze.cfg, SorNoFreezeLoss.cfg, SystemOfRecord.cfg; a model of the code, not the code |
