@@ -1,7 +1,7 @@
 {
   "id": "2026-12-16-strategy-names",
   "date": "2026-12-16",
-  "about": "Five-step pass for retiring the word foundation from the names EE-351 left: the strategic foundation report, foundation lint, the foundation publish channel, the foundation-written checkpoint and the foundation decision sets (EE-352). Nothing is deleted: each moves under its new name and every caller follows by codemod.",
+  "about": "Five-step pass for retiring the word foundation from the names EE-351 left: the strategic foundation report, foundation lint, the foundation publish channel, the foundation-written checkpoint and the foundation decision sets (EE-352). Nothing is deleted: each moves under its new name and every caller follows by codemod. These are the verdicts the strategy-names build carries out; the moves and the migration land with it.",
   "lines": [
     {
       "paths": "packages/naive/src/engine/foundation*.ts",
@@ -41,167 +41,167 @@
     {
       "paths": "packages/naive/src/engine/upgrades.json",
       "verdict": "keep",
-      "why": "Kept; only the names the strategic foundation, foundation lint, the foundation channel, the foundation-written checkpoint and the foundation decision sets carried change to strategy brief, strategy lint, brief, strategy-written and product-strategy or fund-strategy (EE-352). Done by a codemod plus the term engine for the ontology."
+      "why": "Kept; callers follow the EE-352 names by codemod."
     },
     {
       "paths": "packages/naive/src/checks/**",
       "verdict": "keep",
-      "why": "Kept; only the names the strategic foundation, foundation lint, the foundation channel, the foundation-written checkpoint and the foundation decision sets carried change to strategy brief, strategy lint, brief, strategy-written and product-strategy or fund-strategy (EE-352). Done by a codemod plus the term engine for the ontology."
+      "why": "Kept; callers follow the EE-352 names by codemod."
     },
     {
       "paths": "packages/naive/src/core/**",
       "verdict": "keep",
-      "why": "Kept; only the names the strategic foundation, foundation lint, the foundation channel, the foundation-written checkpoint and the foundation decision sets carried change to strategy brief, strategy lint, brief, strategy-written and product-strategy or fund-strategy (EE-352). Done by a codemod plus the term engine for the ontology."
+      "why": "Kept; callers follow the EE-352 names by codemod."
     },
     {
       "paths": "packages/naive/src/engine/**",
       "verdict": "keep",
-      "why": "Kept; only the names the strategic foundation, foundation lint, the foundation channel, the foundation-written checkpoint and the foundation decision sets carried change to strategy brief, strategy lint, brief, strategy-written and product-strategy or fund-strategy (EE-352). Done by a codemod plus the term engine for the ontology."
+      "why": "Kept; callers follow the EE-352 names by codemod."
     },
     {
       "paths": "packages/naive/src/functions/**",
       "verdict": "keep",
-      "why": "Kept; only the names the strategic foundation, foundation lint, the foundation channel, the foundation-written checkpoint and the foundation decision sets carried change to strategy brief, strategy lint, brief, strategy-written and product-strategy or fund-strategy (EE-352). Done by a codemod plus the term engine for the ontology."
+      "why": "Kept; callers follow the EE-352 names by codemod."
     },
     {
       "paths": "packages/naive/src/interfaces/**",
       "verdict": "keep",
-      "why": "Kept; only the names the strategic foundation, foundation lint, the foundation channel, the foundation-written checkpoint and the foundation decision sets carried change to strategy brief, strategy lint, brief, strategy-written and product-strategy or fund-strategy (EE-352). Done by a codemod plus the term engine for the ontology."
+      "why": "Kept; callers follow the EE-352 names by codemod."
     },
     {
       "paths": "packages/naive/src/phases/**",
       "verdict": "keep",
-      "why": "Kept; only the names the strategic foundation, foundation lint, the foundation channel, the foundation-written checkpoint and the foundation decision sets carried change to strategy brief, strategy lint, brief, strategy-written and product-strategy or fund-strategy (EE-352). Done by a codemod plus the term engine for the ontology."
+      "why": "Kept; callers follow the EE-352 names by codemod."
     },
     {
       "paths": "packages/naive/src/platform/**",
       "verdict": "keep",
-      "why": "Kept; only the names the strategic foundation, foundation lint, the foundation channel, the foundation-written checkpoint and the foundation decision sets carried change to strategy brief, strategy lint, brief, strategy-written and product-strategy or fund-strategy (EE-352). Done by a codemod plus the term engine for the ontology."
+      "why": "Kept; callers follow the EE-352 names by codemod."
     },
     {
       "paths": "packages/naive/src/records/**",
       "verdict": "keep",
-      "why": "Kept; only the names the strategic foundation, foundation lint, the foundation channel, the foundation-written checkpoint and the foundation decision sets carried change to strategy brief, strategy lint, brief, strategy-written and product-strategy or fund-strategy (EE-352). Done by a codemod plus the term engine for the ontology."
+      "why": "Kept; callers follow the EE-352 names by codemod."
     },
     {
       "paths": "packages/naive/src/roles/**",
       "verdict": "keep",
-      "why": "Kept; only the names the strategic foundation, foundation lint, the foundation channel, the foundation-written checkpoint and the foundation decision sets carried change to strategy brief, strategy lint, brief, strategy-written and product-strategy or fund-strategy (EE-352). Done by a codemod plus the term engine for the ontology."
+      "why": "Kept; callers follow the EE-352 names by codemod."
     },
     {
       "paths": "packages/naive/src/router/**",
       "verdict": "keep",
-      "why": "Kept; only the names the strategic foundation, foundation lint, the foundation channel, the foundation-written checkpoint and the foundation decision sets carried change to strategy brief, strategy lint, brief, strategy-written and product-strategy or fund-strategy (EE-352). Done by a codemod plus the term engine for the ontology."
+      "why": "Kept; callers follow the EE-352 names by codemod."
     },
     {
       "paths": "packages/naive/src/store/**",
       "verdict": "keep",
-      "why": "Kept; only the names the strategic foundation, foundation lint, the foundation channel, the foundation-written checkpoint and the foundation decision sets carried change to strategy brief, strategy lint, brief, strategy-written and product-strategy or fund-strategy (EE-352). Done by a codemod plus the term engine for the ontology."
+      "why": "Kept; callers follow the EE-352 names by codemod."
     },
     {
       "paths": "packages/naive/src/terms/**",
       "verdict": "keep",
-      "why": "Kept; only the names the strategic foundation, foundation lint, the foundation channel, the foundation-written checkpoint and the foundation decision sets carried change to strategy brief, strategy lint, brief, strategy-written and product-strategy or fund-strategy (EE-352). Done by a codemod plus the term engine for the ontology."
+      "why": "Kept; callers follow the EE-352 names by codemod."
     },
     {
       "paths": "packages/naive/template/**",
       "verdict": "keep",
-      "why": "Kept; only the names the strategic foundation, foundation lint, the foundation channel, the foundation-written checkpoint and the foundation decision sets carried change to strategy brief, strategy lint, brief, strategy-written and product-strategy or fund-strategy (EE-352). Done by a codemod plus the term engine for the ontology."
+      "why": "Kept; callers follow the EE-352 names by codemod."
     },
     {
       "paths": "packages/naive/test/**",
       "verdict": "keep",
-      "why": "Kept; only the names the strategic foundation, foundation lint, the foundation channel, the foundation-written checkpoint and the foundation decision sets carried change to strategy brief, strategy lint, brief, strategy-written and product-strategy or fund-strategy (EE-352). Done by a codemod plus the term engine for the ontology."
+      "why": "Kept; callers follow the EE-352 names by codemod."
     },
     {
       "paths": "packages/naive/library/packages/*/package.json",
       "verdict": "keep",
-      "why": "Kept; only the names the strategic foundation, foundation lint, the foundation channel, the foundation-written checkpoint and the foundation decision sets carried change to strategy brief, strategy lint, brief, strategy-written and product-strategy or fund-strategy (EE-352). Done by a codemod plus the term engine for the ontology."
+      "why": "Kept; callers follow the EE-352 names by codemod."
     },
     {
       "paths": "packages/naive/library/packages/catalog.json",
       "verdict": "keep",
-      "why": "Kept; only the names the strategic foundation, foundation lint, the foundation channel, the foundation-written checkpoint and the foundation decision sets carried change to strategy brief, strategy lint, brief, strategy-written and product-strategy or fund-strategy (EE-352). Done by a codemod plus the term engine for the ontology."
+      "why": "Kept; callers follow the EE-352 names by codemod."
     },
     {
       "paths": "packages/create-venture/**",
       "verdict": "keep",
-      "why": "Kept; only the names the strategic foundation, foundation lint, the foundation channel, the foundation-written checkpoint and the foundation decision sets carried change to strategy brief, strategy lint, brief, strategy-written and product-strategy or fund-strategy (EE-352). Done by a codemod plus the term engine for the ontology."
+      "why": "Kept; callers follow the EE-352 names by codemod."
     },
     {
       "paths": "frameworks/**",
       "verdict": "keep",
-      "why": "Kept; only the names the strategic foundation, foundation lint, the foundation channel, the foundation-written checkpoint and the foundation decision sets carried change to strategy brief, strategy lint, brief, strategy-written and product-strategy or fund-strategy (EE-352). Done by a codemod plus the term engine for the ontology."
+      "why": "Kept; callers follow the EE-352 names by codemod."
     },
     {
       "paths": "beta/**",
       "verdict": "keep",
-      "why": "Kept; only the names the strategic foundation, foundation lint, the foundation channel, the foundation-written checkpoint and the foundation decision sets carried change to strategy brief, strategy lint, brief, strategy-written and product-strategy or fund-strategy (EE-352). Done by a codemod plus the term engine for the ontology."
+      "why": "Kept; callers follow the EE-352 names by codemod."
     },
     {
       "paths": "site/**",
       "verdict": "keep",
-      "why": "Kept; only the names the strategic foundation, foundation lint, the foundation channel, the foundation-written checkpoint and the foundation decision sets carried change to strategy brief, strategy lint, brief, strategy-written and product-strategy or fund-strategy (EE-352). Done by a codemod plus the term engine for the ontology."
+      "why": "Kept; callers follow the EE-352 names by codemod."
     },
     {
       "paths": "scripts/*.ts",
       "verdict": "keep",
-      "why": "Kept; only the names the strategic foundation, foundation lint, the foundation channel, the foundation-written checkpoint and the foundation decision sets carried change to strategy brief, strategy lint, brief, strategy-written and product-strategy or fund-strategy (EE-352). Done by a codemod plus the term engine for the ontology."
+      "why": "Kept; callers follow the EE-352 names by codemod."
     },
     {
       "paths": "test.ts",
       "verdict": "keep",
-      "why": "Kept; only the names the strategic foundation, foundation lint, the foundation channel, the foundation-written checkpoint and the foundation decision sets carried change to strategy brief, strategy lint, brief, strategy-written and product-strategy or fund-strategy (EE-352). Done by a codemod plus the term engine for the ontology."
+      "why": "Kept; callers follow the EE-352 names by codemod."
     },
     {
       "paths": "shard-seconds.ts",
       "verdict": "keep",
-      "why": "Kept; only the names the strategic foundation, foundation lint, the foundation channel, the foundation-written checkpoint and the foundation decision sets carried change to strategy brief, strategy lint, brief, strategy-written and product-strategy or fund-strategy (EE-352). Done by a codemod plus the term engine for the ontology."
+      "why": "Kept; callers follow the EE-352 names by codemod."
     },
     {
       "paths": "docs/reference/**",
       "verdict": "keep",
-      "why": "Kept; only the names the strategic foundation, foundation lint, the foundation channel, the foundation-written checkpoint and the foundation decision sets carried change to strategy brief, strategy lint, brief, strategy-written and product-strategy or fund-strategy (EE-352). Done by a codemod plus the term engine for the ontology."
+      "why": "Kept; callers follow the EE-352 names by codemod."
     },
     {
       "paths": ".claude-plugin/**",
       "verdict": "keep",
-      "why": "Kept; only the names the strategic foundation, foundation lint, the foundation channel, the foundation-written checkpoint and the foundation decision sets carried change to strategy brief, strategy lint, brief, strategy-written and product-strategy or fund-strategy (EE-352). Done by a codemod plus the term engine for the ontology."
+      "why": "Kept; callers follow the EE-352 names by codemod."
     },
     {
       "paths": "docs/master/**/README.md",
       "verdict": "keep",
-      "why": "Kept; only the names the strategic foundation, foundation lint, the foundation channel, the foundation-written checkpoint and the foundation decision sets carried change to strategy brief, strategy lint, brief, strategy-written and product-strategy or fund-strategy (EE-352). Done by a codemod plus the term engine for the ontology."
+      "why": "Kept; callers follow the EE-352 names by codemod."
     },
     {
       "paths": "docs/master/outside-the-design/**",
       "verdict": "keep",
-      "why": "Kept; only the names the strategic foundation, foundation lint, the foundation channel, the foundation-written checkpoint and the foundation decision sets carried change to strategy brief, strategy lint, brief, strategy-written and product-strategy or fund-strategy (EE-352). Done by a codemod plus the term engine for the ontology."
+      "why": "Kept; callers follow the EE-352 names by codemod."
     },
     {
       "paths": "docs/debt/**",
       "verdict": "keep",
-      "why": "Kept; only the names the strategic foundation, foundation lint, the foundation channel, the foundation-written checkpoint and the foundation decision sets carried change to strategy brief, strategy lint, brief, strategy-written and product-strategy or fund-strategy (EE-352). Done by a codemod plus the term engine for the ontology."
+      "why": "Kept; callers follow the EE-352 names by codemod."
     },
     {
       "paths": "packages/naive/lean/Naive/Generated/**",
       "verdict": "keep",
-      "why": "Kept; only the names the strategic foundation, foundation lint, the foundation channel, the foundation-written checkpoint and the foundation decision sets carried change to strategy brief, strategy lint, brief, strategy-written and product-strategy or fund-strategy (EE-352). Done by a codemod plus the term engine for the ontology."
+      "why": "Kept; callers follow the EE-352 names by codemod."
     },
     {
       "paths": "packages/naive/library/README.md",
       "verdict": "keep",
-      "why": "Kept; only the names the strategic foundation, foundation lint, the foundation channel, the foundation-written checkpoint and the foundation decision sets carried change to strategy brief, strategy lint, brief, strategy-written and product-strategy or fund-strategy (EE-352). Done by a codemod plus the term engine for the ontology."
+      "why": "Kept; callers follow the EE-352 names by codemod."
     },
     {
       "paths": "packages/naive/library/packages/**",
       "verdict": "keep",
-      "why": "Kept; only the names the strategic foundation, foundation lint, the foundation channel, the foundation-written checkpoint and the foundation decision sets carried change to strategy brief, strategy lint, brief, strategy-written and product-strategy or fund-strategy (EE-352). Done by a codemod plus the term engine for the ontology."
+      "why": "Kept; callers follow the EE-352 names by codemod."
     },
     {
       "paths": "scripts/*.json",
       "verdict": "keep",
-      "why": "Kept; only the names the strategic foundation, foundation lint, the foundation channel, the foundation-written checkpoint and the foundation decision sets carried change to strategy brief, strategy lint, brief, strategy-written and product-strategy or fund-strategy (EE-352). Done by a codemod plus the term engine for the ontology."
+      "why": "Kept; callers follow the EE-352 names by codemod."
     }
   ]
 }

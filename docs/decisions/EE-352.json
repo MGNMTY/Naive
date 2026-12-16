@@ -1,44 +1,12 @@
 {
   "id": "EE-352",
   "date": "2026-12-16",
-  "decision": "The word foundation is retired from what remained after EE-351. The strategic foundation (EE-051, EE-052), the records a founder keeps in front of them by the Five Ws and How plus whether, is the strategy brief: its frame is packages/naive/src/functions/strategy/strategy-brief.json (record type strategy-brief), its report is packages/naive/src/engine/strategy-brief.ts at the route strategy/brief (was purpose/foundation), and each of its items is a strategy statement (was a foundation statement), whose computed decision id is strategy-<statement> (was foundation-<statement>). Foundation lint is strategy lint (packages/naive/src/checks/lint-strategy.ts, naive.config.json strategy_lint, was foundation_lint). Naive's own publish channel foundation is brief (artifact/brief.html, site/scripts/brief.mjs). The checkpoint foundation-written is strategy-written, and the venture type decision sets product-foundation and fund-foundation are product-strategy and fund-strategy. The ontology's term strategic foundation becomes strategy brief through the term engine. The `strategy-names` migration of framework 0.8.0 renames a venture's foundation_lint config key and its records' foundation-written checkpoint. A channel a business named itself keeps its name. check-effect-foundation, about Effect, and third-party names such as Zurb Foundation keep theirs.",
+  "decision": "The word foundation is retired from what remained after EE-351, and these are the names that replace it. The build strategy-names (docs/master/builds/strategy-names.json) makes them true; until it merges, main still has the old names. The strategic foundation (EE-051, EE-052), the records a founder keeps in front of them by the Five Ws and How plus whether, is the strategy brief: its frame is packages/naive/src/functions/strategy/strategy-brief.json (record type strategy-brief), its report is packages/naive/src/engine/strategy-brief.ts at the route strategy/brief (was purpose/foundation), and each of its items is a strategy statement (was a foundation statement), whose computed decision id is strategy-<statement> (was foundation-<statement>). Foundation lint is strategy lint (packages/naive/src/checks/lint-strategy.ts, naive.config.json strategy_lint, was foundation_lint). Naive's own publish channel foundation is brief (artifact/brief.html, site/scripts/brief.mjs). The checkpoint foundation-written is strategy-written, and the venture type decision sets product-foundation and fund-foundation are product-strategy and fund-strategy. The ontology's term strategic foundation becomes strategy brief through the term engine. The `strategy-names` migration of framework 0.8.0 renames a venture's foundation_lint config key and its records' foundation-written checkpoint. A channel a business named itself keeps its name. check-effect-foundation, about Effect, and third-party names such as Zurb Foundation keep theirs.",
   "why": "Torian, 2026-12-16 22:19Z (message cmsg_01TRojivaFzywKqAKrsycdv89nFRGMimiCuQsC6dGSGe4p): \"Yes, we should rename all of those things\" and \"Go with your recommendations in the rename thread\", answering the offer to rename the strategic foundation report, lint-foundation and the foundation publish channel left after EE-351. He retired the word foundation on 2026-11-01. Strategy brief names the owning function (C2.1) and a brief is the short document a person keeps at hand; strategy statement is the established term for a firm's short statement of its objective, scope and advantage (Collis and Rukstad, 2008), widened here by the Five Ws and How.",
   "status": "in-force",
   "related": [
     "EE-051",
     "EE-052",
     "EE-351"
-  ],
-  "affects": [
-    {
-      "kind": "path",
-      "target": "packages/naive/src/engine/strategy-brief.ts",
-      "root": "repo",
-      "expect": "exists"
-    },
-    {
-      "kind": "path",
-      "target": "packages/naive/src/engine/foundation.ts",
-      "root": "repo",
-      "expect": "absent"
-    },
-    {
-      "kind": "path",
-      "target": "packages/naive/src/checks/lint-strategy.ts",
-      "root": "repo",
-      "expect": "exists"
-    },
-    {
-      "kind": "path",
-      "target": "packages/naive/src/checks/lint-foundation.ts",
-      "root": "repo",
-      "expect": "absent"
-    },
-    {
-      "kind": "path",
-      "target": "packages/naive/src/engine/migrations/strategy-names.ts",
-      "root": "repo",
-      "expect": "exists"
-    }
   ]
 }
