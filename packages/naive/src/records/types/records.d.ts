@@ -11251,7 +11251,7 @@ export type Risk = {
   note?: string;
 };
 
-/** One role module (EE-229): a role an agent or a person holds, at packages/naive/src/roles/<id>/role.json in the role library beside the role's SKILL.md, overlaid by a venture's own roles at <venture>/governance/roles/<id>/role.json. A person role (kind person) is never deployed as an agent. The founder is the chief delegator and holds all authority; every other role holds only what is granted to it in governance/delegation.json, and only from the classes it lists as grantable. An agent's work is verified by another role (verified_by), never by itself; only the chief delegator has no verifier. Checked by packages/naive/src/checks/check-roles.ts and packages/naive/src/checks/check-delegation.ts. */
+/** One role module (EE-229): a role an agent or a person holds, at packages/naive/src/roles/<id>/role.json in the role library, overlaid by a venture's own roles at <venture>/governance/roles/<id>/role.json. A person role (kind person) is never deployed as an agent. The founder is the chief delegator and holds all authority; every other role holds only what is granted to it in governance/delegation.json, and only from the classes it lists as grantable. An agent's work is verified by another role (verified_by), never by itself; only the chief delegator has no verifier. Checked by packages/naive/src/checks/check-roles.ts and packages/naive/src/checks/check-delegation.ts. */
 export type Role = {
   /** Matches the role's folder name */
   id: string;
@@ -11289,8 +11289,16 @@ export type Role = {
   verified_by?: string | null;
   /** Further verifiers for some work, such as the founder for spend */
   also_verified_by?: string[];
-  /** Path from the repository root to the skill the role's work draws on; the role's own SKILL.md beside role.json says how to act as the role */
+  /** Optional: path from the repository root to a shared skill the role's work draws on (the lead and research skills). The role's own instructions are rendered from this file (packages/naive/src/roles/render.ts, EE-346); no role keeps its own SKILL.md */
   skill?: string;
+  /** Optional: the role's own holder line, when it differs from the one its kind gets (render.ts HOLDER) */
+  holder?: string;
+  /** Optional: guidance a rule cannot hold yet, rendered into the role's instructions in order (EE-346). An entry with no heading is an opening paragraph; the heading never adds lines to What you never do */
+  guidance?: {
+    heading?: string;
+    /** Markdown, as the role's instructions show it */
+    body: string;
+  }[];
   /** The tools the role needs, beside its skill (EE-311). Each entry names a capability cluster (packages/naive/src/functions/it/capability-clusters.json) or a tool kind (packages/naive/src/functions/it/visibility-rubric.json), never a vendor, a host or a secret: a business's own connection record (it/connections/<id>.json) is what fills a cluster. This is the ceiling: a business says which of its connections the role may use in that role's permission record (it/permissions/<role>.json tooling), and no connection outside a cluster named here is allowed. A role that leaves the field out falls back to its function module's clusters for a <function>-agent, and to its portfolio's clusters as preferred for a lead (toolsOf in packages/naive/src/engine/role-tools.ts). Checked by packages/naive/src/checks/check-roles.ts */
   tools?: {
     /** The kinds of outside tool the role cannot do its work without */

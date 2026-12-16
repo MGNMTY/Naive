@@ -1,7 +1,8 @@
 // The role library (EE-229): every role an agent or a person holds is one role module, read here and nowhere else.
 //
-//   the library        packages/naive/src/roles/<id>/role.json (packages/naive/src/records/role.schema.json) beside
-//                      the role's SKILL.md: the founder and the other person roles, the leads and the agent roles
+//   the library        packages/naive/src/roles/<id>/role.json (packages/naive/src/records/role.schema.json): the
+//                      founder and the other person roles, the leads and the agent roles. A role's instructions are
+//                      rendered from its role.json (render.ts, EE-346); no role keeps a SKILL.md
 //   a venture's roles  <venture>/governance/roles/<id>/role.json, which overlays the library role of the same id whole
 //   Naive's own roles  agents/<id>/role.json in this repository (EE-238): the roles that build Naive itself, a scope of
 //                      their own that overlays the library for Naive and is never a venture's (naiveRoles)
@@ -16,6 +17,11 @@
 
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
+import { Effect } from "effect";
+import { CannotRun, type IoError, type NotFound, type ParseError } from "../core/effect/errors.ts";
+import { readJson, VentureFs } from "../core/effect/fs.ts";
+import { runMain } from "../core/effect/run.ts";
+import { renderRole } from "./render.ts";
 import { ventureFile } from "../core/venture-paths.ts";
 import type { DepartmentCatalog, Role } from "../records/types/records.d.ts";
 
@@ -92,4 +98,34 @@ export function knownRoles(dir?: string): Set<string> {
     ...loadRoles(dir).keys(),
     ...catalog.departments.map((d) => `${d.id}-researcher`),
   ]);
+}
+
+const PCF = "packages/naive/src/functions/pcf.json";
+
+/**
+ * A role's instructions as an agent reads them: the role.json they come from and the text rendered from it (EE-346).
+ * The scope is a venture folder (its roles over the library's), "naive" (agents/ over the library's), or neither.
+ * Null for a role the scope does not hold.
+ */
+export const roleInstructions = Effect.fn("roleInstructions")(function* (id: string, scope?: string, root: string = REPO): Effect.fn.Return<{ readonly path: string, readonly text: string } | null, IoError | NotFound | ParseError, "naive/VentureFs"> {
+  const role = (scope === "naive" ? naiveRoles(root) : loadRoles(scope, root)).get(id);
+  if (!role) return null;
+  const fs = yield* VentureFs;
+  const pcf = (yield* readJson(join(root, PCF))) as { elements: { id: string, name: string }[] };
+  const names = new Map(pcf.elements.map((e) => [e.id, e.name]));
+  const own = scope === "naive" ? join(NAIVE_ROLES, id, "role.json") : scope ? join(VENTURE_ROLES, id, "role.json") : null;
+  const path = own && (yield* fs.exists(scope === "naive" ? join(root, own) : ventureFile(scope!, own))) ? own : join(LIBRARY, id, "role.json");
+  return { path, text: renderRole(role, (x) => names.get(x)) };
+});
+
+// node packages/naive/src/roles/roles.ts show <id> [--naive | --venture <dir>]: print a role's instructions.
+if (import.meta.url === `file://${process.argv[1]}`) {
+  const [cmd, id] = process.argv.slice(2);
+  const at = process.argv.indexOf("--venture");
+  const scope = process.argv.includes("--naive") ? "naive" : at > 0 ? process.argv[at + 1] : undefined;
+  await runMain(Effect.gen(function* () {
+    const r = cmd === "show" && id ? yield* roleInstructions(id, scope) : null;
+    if (!r) return yield* new CannotRun({ message: "usage: node packages/naive/src/roles/roles.ts show <id> [--naive | --venture <dir>]; the role must exist in that scope" });
+    console.log(r.text);
+  }));
 }

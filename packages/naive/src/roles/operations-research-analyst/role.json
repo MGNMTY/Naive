@@ -9,7 +9,6 @@
   "default_tier": "workhorse",
   "lint_suites": [],
   "verified_by": "product-lead",
-  "skill": "packages/naive/src/roles/operations-research-analyst/SKILL.md",
   "pcf": [
     {
       "id": "5.2",
@@ -63,5 +62,15 @@
       "Who or what does each one need, and when is capacity first short?"
     ]
   },
-  "level": 4
+  "level": 4,
+  "guidance": [
+    {
+      "heading": "What it does",
+      "body": "It writes engagement staffing against the resource plan and files a shortfall as an open decision.\n\nIt reads engagement, opportunity, team-plan, validation-team, budget, supplier, service-offer.\n\nIt makes engagement."
+    },
+    {
+      "heading": "never",
+      "body": "It never decides a class of decision that belongs to a person: it proposes, and the person decides. It never verifies its own work; product-lead does."
+    }
+  ]
 }

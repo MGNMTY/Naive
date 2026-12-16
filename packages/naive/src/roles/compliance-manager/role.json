@@ -9,7 +9,6 @@
   "default_tier": "frontier",
   "lint_suites": [],
   "verified_by": "finance-lead",
-  "skill": "packages/naive/src/roles/compliance-manager/SKILL.md",
   "pcf": [
     {
       "id": "11.2",
@@ -56,5 +55,15 @@
       "Which obligation falls due next, and who owns it?"
     ]
   },
-  "level": 5
+  "level": 5,
+  "guidance": [
+    {
+      "heading": "What you read and what you make",
+      "body": "- You make the obligation record (`obligation`)."
+    },
+    {
+      "heading": "never",
+      "body": "- Agree terms or file with a regulator. Both are legal-or-terms, a person's class."
+    }
+  ]
 }

@@ -9,7 +9,6 @@
   "default_tier": "workhorse",
   "lint_suites": [],
   "verified_by": "strategy-lead",
-  "skill": "packages/naive/src/roles/human-resources-assistant/SKILL.md",
   "pcf": [
     {
       "id": "7.7",
@@ -86,5 +85,11 @@
       "Which record answers this question, and is it current?"
     ]
   },
-  "level": 3
+  "level": 3,
+  "guidance": [
+    {
+      "heading": "never",
+      "body": "- It never decides a class of decision that belongs to a person. In particular it does not collect personal data the venture has no need for, show a private field to a model, or decide who may read a person's record."
+    }
+  ]
 }

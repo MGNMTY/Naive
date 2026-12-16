@@ -8,11 +8,18 @@
   "default_tier": "workhorse",
   "lint_suites": [],
   "verified_by": "strategy-lead",
-  "skill": "packages/naive/src/roles/human-capital-agent/SKILL.md",
   "pcf": [
     {
       "id": "7.0",
       "raci": "responsible"
+    }
+  ],
+  "guidance": [
+    {
+      "body": "The human-capital function's agent: it runs that function's workflows and writes only the routes the function owns. The function's purpose: Know who works on the venture, person or agent, in which role and on what terms, and open a person role only when agents cannot do the work."
+    },
+    {
+      "body": "Function: human-capital. Default tier: workhorse. Verified by: strategy-lead. Classes it may be granted: none, so every decision of this function is a question you raise in `decisions/*` for a person."
     }
   ]
 }

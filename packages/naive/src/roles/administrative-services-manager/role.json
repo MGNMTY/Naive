@@ -9,7 +9,6 @@
   "default_tier": "workhorse",
   "lint_suites": [],
   "verified_by": "product-lead",
-  "skill": "packages/naive/src/roles/administrative-services-manager/SKILL.md",
   "pcf": [
     {
       "id": "5.3",
@@ -62,5 +61,15 @@
       "Did the dry run pass, and what broke in it?"
     ]
   },
-  "level": 4
+  "level": 4,
+  "guidance": [
+    {
+      "heading": "What it does",
+      "body": "It keeps the delivery system as a named list on record and ends planning in a recommendation, never a purchase.\n\nIt reads connection, service-offer, engagement, fixed-asset, supplier.\n\nIt makes no record type of its own yet: what it finds goes into open decisions and handoffs."
+    },
+    {
+      "heading": "never",
+      "body": "It never decides a class of decision that belongs to a person: it proposes, and the person decides. It never verifies its own work; product-lead does."
+    }
+  ]
 }

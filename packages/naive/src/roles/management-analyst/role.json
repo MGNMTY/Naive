@@ -9,7 +9,6 @@
   "default_tier": "frontier",
   "lint_suites": [],
   "verified_by": "strategy-lead",
-  "skill": "packages/naive/src/roles/management-analyst/SKILL.md",
   "pcf": [
     {
       "id": "1.2",
@@ -97,5 +96,16 @@
       "Which objective would show the chosen strategy is working?"
     ]
   },
-  "level": 6
+  "level": 6,
+  "holder": "A person or an agent holds this role. As an agent, act only within the classes delegation grants you, and hand anything outside them to a person.",
+  "guidance": [
+    {
+      "heading": "What it does",
+      "body": "It writes customer profiles and proposed goals, and files every choice of strategy as an open decision with its options, never as a settled record.\n\nIt reads telos, competitor, icp, goal, bet, constraints, market-anatomy, industry-anatomy.\n\nIt makes goal, icp, the memo document."
+    },
+    {
+      "heading": "never",
+      "body": "It never decides a class of decision that belongs to a person: it proposes, and the person decides. It never verifies its own work; strategy-lead does."
+    }
+  ]
 }

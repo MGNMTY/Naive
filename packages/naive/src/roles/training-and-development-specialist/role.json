@@ -9,7 +9,6 @@
   "default_tier": "workhorse",
   "lint_suites": [],
   "verified_by": "strategy-lead",
-  "skill": "packages/naive/src/roles/training-and-development-specialist/SKILL.md",
   "pcf": [
     {
       "id": "7.3",
@@ -62,5 +61,11 @@
       "Which goal does each objective serve, and how will it be measured?"
     ]
   },
-  "level": 4
+  "level": 4,
+  "guidance": [
+    {
+      "heading": "never",
+      "body": "- It never decides a class of decision that belongs to a person. In particular it does not rate a person's performance or decide on their pay, promotion or certification; it prepares the material and a person decides."
+    }
+  ]
 }

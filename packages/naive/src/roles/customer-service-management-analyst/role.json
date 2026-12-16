@@ -9,7 +9,6 @@
   "default_tier": "frontier",
   "lint_suites": [],
   "verified_by": "growth-lead",
-  "skill": "packages/naive/src/roles/customer-service-management-analyst/SKILL.md",
   "pcf": [
     {
       "id": "6.1",
@@ -73,5 +72,11 @@
       "What response target can the venture keep for each segment with the people and agents it has?"
     ]
   },
-  "level": 5
+  "level": 5,
+  "guidance": [
+    {
+      "heading": "never",
+      "body": "- It never decides a class of decision that belongs to a person. In particular it does not adopt the support policy, set the refund rule or limit, or promise a service level to a customer; those are a person's commitments."
+    }
+  ]
 }

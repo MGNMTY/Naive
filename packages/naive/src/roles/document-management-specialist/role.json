@@ -9,7 +9,6 @@
   "default_tier": "workhorse",
   "lint_suites": [],
   "verified_by": "strategy-lead",
-  "skill": "packages/naive/src/roles/document-management-specialist/SKILL.md",
   "pcf": [
     {
       "id": "13.6",
@@ -71,5 +70,11 @@
       "Which term is used in two senses?"
     ]
   },
-  "level": 4
+  "level": 4,
+  "guidance": [
+    {
+      "heading": "never",
+      "body": "- Delete content. Archive it, and a person decides what is removed."
+    }
+  ]
 }

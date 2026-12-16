@@ -9,7 +9,6 @@
   "default_tier": "frontier",
   "lint_suites": [],
   "verified_by": "strategy-lead",
-  "skill": "packages/naive/src/roles/internal-public-relations-specialist/SKILL.md",
   "pcf": [
     {
       "id": "7.8",
@@ -56,5 +55,11 @@
       "Is the team large enough for a survey to stay anonymous?"
     ]
   },
-  "level": 4
+  "level": 4,
+  "guidance": [
+    {
+      "heading": "never",
+      "body": "- It never decides a class of decision that belongs to a person. In particular it does not send a message to the team in a person's name; it drafts and a person sends."
+    }
+  ]
 }

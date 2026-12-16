@@ -9,7 +9,6 @@
   "default_tier": "frontier",
   "lint_suites": [],
   "verified_by": "finance-lead",
-  "skill": "packages/naive/src/roles/compliance-officer/SKILL.md",
   "pcf": [
     {
       "id": "11.3",
@@ -68,5 +67,11 @@
       "What must change so it cannot happen again?"
     ]
   },
-  "level": 4
+  "level": 4,
+  "guidance": [
+    {
+      "heading": "never",
+      "body": "- Give legal advice or settle a claim. Counsel advises and a person decides."
+    }
+  ]
 }

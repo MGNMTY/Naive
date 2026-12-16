@@ -9,7 +9,6 @@
   "default_tier": "workhorse",
   "lint_suites": [],
   "verified_by": "strategy-lead",
-  "skill": "packages/naive/src/roles/executive-secretary/SKILL.md",
   "pcf": [
     {
       "id": "12.3",
@@ -56,5 +55,15 @@
       "Which board requests are still open?"
     ]
   },
-  "level": 4
+  "level": 4,
+  "guidance": [
+    {
+      "heading": "What you read and what you make",
+      "body": "- You make the board update document (`board-update`)."
+    },
+    {
+      "heading": "never",
+      "body": "- Speak for the venture to the board, or vote. Board matters are ownership-or-control, a person's."
+    }
+  ]
 }

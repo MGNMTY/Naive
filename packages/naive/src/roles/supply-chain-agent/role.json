@@ -8,11 +8,18 @@
   "default_tier": "workhorse",
   "lint_suites": [],
   "verified_by": "product-lead",
-  "skill": "packages/naive/src/roles/supply-chain-agent/SKILL.md",
   "pcf": [
     {
       "id": "4.0",
       "raci": "responsible"
+    }
+  ],
+  "guidance": [
+    {
+      "body": "The supply-chain function's agent: it runs that function's workflows and writes only the routes the function owns. The function's purpose: For a venture that makes, buys or ships physical goods, know who supplies it, what each order commits and what each unit really costs to land."
+    },
+    {
+      "body": "Function: supply-chain. Default tier: workhorse. Verified by: product-lead. Classes it may be granted: none, so every decision of this function is a question you raise in `decisions/*` for a person."
     }
   ]
 }

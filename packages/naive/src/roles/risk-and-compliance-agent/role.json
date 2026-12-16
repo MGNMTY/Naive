@@ -8,11 +8,18 @@
   "default_tier": "workhorse",
   "lint_suites": [],
   "verified_by": "finance-lead",
-  "skill": "packages/naive/src/roles/risk-and-compliance-agent/SKILL.md",
   "pcf": [
     {
       "id": "11.0",
       "raci": "responsible"
+    }
+  ],
+  "guidance": [
+    {
+      "body": "The risk-and-compliance function's agent: it runs that function's workflows and writes only the routes the function owns. The function's purpose: Know every legal deadline the venture must meet and the few risks that could hurt it most, and bring each to the founder before it is too late to act."
+    },
+    {
+      "body": "Function: risk-and-compliance. Default tier: workhorse. Verified by: finance-lead. Classes it may be granted: none, so every decision of this function is a question you raise in `decisions/*` for a person."
     }
   ]
 }

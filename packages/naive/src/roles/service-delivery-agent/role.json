@@ -8,11 +8,18 @@
   "default_tier": "workhorse",
   "lint_suites": [],
   "verified_by": "product-lead",
-  "skill": "packages/naive/src/roles/service-delivery-agent/SKILL.md",
   "pcf": [
     {
       "id": "5.0",
       "raci": "responsible"
+    }
+  ],
+  "guidance": [
+    {
+      "body": "The service-delivery function's agent: it runs that function's workflows and writes only the routes the function owns. The function's purpose: Say which services the venture sells and deliver each client engagement on time, inside its scope and with the client's written acceptance."
+    },
+    {
+      "body": "Function: service-delivery. Default tier: workhorse. Verified by: product-lead. Classes it may be granted: none, so every decision of this function is a question you raise in `decisions/*` for a person."
     }
   ]
 }
