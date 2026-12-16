@@ -7,6 +7,6 @@ import { process } from "../../../engine/program/program.ts";
 export const program = process(e1_3_6, {
   activities: {},
   triggers: [{ kind: "schedule", every: "monthly" }, { kind: "request" }],
-  requires: { meetings: ["strategy/1.1.1"], records: ["foundation/goals", "foundation/icp", "foundation/pre-registration", "foundation/problem"] },
-  writes: ["decisions/*", "foundation/goals/[id]"],
+  requires: { meetings: ["strategy/1.1.1"], records: ["strategy/goals", "strategy/icp", "strategy/pre-registration", "strategy/problem"] },
+  writes: ["decisions/*", "strategy/goals/[id]"],
 });

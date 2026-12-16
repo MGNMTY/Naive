@@ -52,7 +52,7 @@ export function filesOf(dir: string, type: string): string[] {
     const d = ventureFile(dir, folder);
     if (existsSync(d)) for (const f of readdirSync(d)) if (f.endsWith(rest)) found.push(folder + f);
   }
-  // A collection item waiting as a draft counts too: _drafts/foundation__icp__<id>.json.draft.
+  // A collection item waiting as a draft counts too: _drafts/strategy__icp__<id>.json.draft.
   for (const g of gs.filter((x) => x.includes("*") && !x.slice(x.indexOf("*") + 1).includes("*"))) {
     const star = g.indexOf("*"), pre = g.slice(0, star).replace(/\//g, "__"), rest = `${g.slice(star + 1)}.draft`;
     if (existsSync(ventureFile(dir, "_drafts"))) for (const f of readdirSync(ventureFile(dir, "_drafts"))) if (f.startsWith(pre) && f.endsWith(rest)) {
@@ -92,7 +92,7 @@ export const unsignedWrite = (dir: string, file: string) => wrote(dir, file, (e)
 
 /** Whether a person confirmed one statement in a file: their write or accept of the file, or a
  *  confirm of that statement, after the last write by anyone else. A write that lists statements
- *  (foundation/core shares venture.json with other statements) confirms only those. */
+ *  (strategy/core shares venture.json with other statements) confirms only those. */
 export function confirmedIn(dir: string, file: string, id: string | null, seen = new Set<string>()): boolean {
   if (seen.has(file)) return false;
   seen.add(file);
@@ -140,24 +140,24 @@ export function foundation(dir: string) {
   return done;
 }
 
-/** The venture's ICP profiles: one record each in foundation/icp/, else the profiles of the older single file. */
+/** The venture's ICP profiles: one record each in strategy/icp/, else the profiles of the older single file. */
 export function icpProfiles(dir: string): IcpRead[] {
-  const folder = ventureFile(dir, "foundation/icp");
-  if (existsSync(folder)) return readdirSync(folder).filter((f) => f.endsWith(".json")).sort().map((f) => ({ file: `foundation/icp/${f}`, ...load(join(folder, f)) }));
-  const old = ["foundation/icp.json", "purpose/icp.json"].find((f) => existsSync(ventureFile(dir, f)));
+  const folder = ventureFile(dir, "strategy/icp");
+  if (existsSync(folder)) return readdirSync(folder).filter((f) => f.endsWith(".json")).sort().map((f) => ({ file: `strategy/icp/${f}`, ...load(join(folder, f)) }));
+  const old = ["strategy/icp.json", "purpose/icp.json"].find((f) => existsSync(ventureFile(dir, f)));
   return old ? (load(ventureFile(dir, old)).profiles ?? []).map((p: IcpProfile) => ({ file: old, ...p })) : [];
 }
 
 export function problems(dir: string): string[] {
   const out = FRAME.questions.flatMap((q) => q.statements).filter((s) => s.record && !MODEL.records.some((r) => r.id === s.record)).map((s) => `frame: ${s.id} names record type ${s.record}, which the data model lacks`);
   const there = (...fs: string[]) => fs.map((f) => ventureFile(dir, f)).find((p) => existsSync(p));
-  const prob = there("foundation/problem.json", "purpose/validation/problem.json");
+  const prob = there("strategy/problem.json", "purpose/validation/problem.json");
   const profiles = icpProfiles(dir);
   if (profiles.length) {
     const forms = new Set(prob ? (load(prob).forms ?? []).map((f: { id: string }) => f.id) : []);
     for (const p of profiles) for (const f of p.problem_forms ?? []) if (!forms.has(f)) out.push(`icp ${p.id}: problem form ${f} is not in the problem record`);
     // Each profile is its own record, so its id is its file name and is unique.
-    for (const p of profiles) if (p.file.startsWith("foundation/icp/") && p.file !== `foundation/icp/${p.id}.json`) out.push(`${p.file}: its id is ${p.id}; the file must be foundation/icp/${p.id}.json`);
+    for (const p of profiles) if (p.file.startsWith("strategy/icp/") && p.file !== `strategy/icp/${p.id}.json`) out.push(`${p.file}: its id is ${p.id}; the file must be strategy/icp/${p.id}.json`);
     const primaries = profiles.filter((p) => p.primary).length;
     if (profiles.length > 1 && primaries !== 1) out.push(`icp: ${primaries} primary profiles; exactly one is primary`);
     // promised-to is derived from the ICP; a hand-written one that differs has drifted.

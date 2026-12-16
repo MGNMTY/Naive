@@ -110,7 +110,7 @@ expect("one folder per function the business runs, in plain words",
   venture.departments.every((d) => top.includes(functionFolder(d))), top.join(", "));
 expect("no folder for a function the business does not run", !top.includes("External relationships") && !venture.departments.includes("external-relationships"));
 expect("no developer words at the top: no src/, no decisions/, no record and no config",
-  top.every((e) => !["src", "decisions", "public", "venture.json", "naive.config.json", "provenance.jsonl", "governance", "foundation"].includes(e)), top.join(", "));
+  top.every((e) => !["src", "decisions", "public", "venture.json", "naive.config.json", "provenance.jsonl", "governance", "strategy"].includes(e)), top.join(", "));
 expect("the only loose files at the top are the rules for agents, and every hidden folder is the store or a harness's",
   top.filter((e) => !statSync(join(dir, e)).isDirectory()).every((e) => e === "AGENTS.md" || e === "README.md" || e === ".mcp.json")
   && top.filter((e) => e.startsWith(".")).join(",") === ".claude,.cursor,.mcp.json,.naive" && top.includes("AGENTS.md"), top.join(", "));

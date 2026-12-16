@@ -13,7 +13,7 @@ import { record } from "../core/provenance.ts";
 import type { PreRegistration } from "../records/types/records.d.ts";
 
 const CHECK = new URL("./check-pre-registration.ts", import.meta.url).pathname;
-const REL = "foundation/pre-registration/price.json";
+const REL = "strategy/pre-registration/price.json";
 let failed = 0;
 const t = (name: string, ok: boolean, detail: unknown = ""): void => { console.log(`${ok ? "ok  " : "FAIL"}  ${name}${ok ? "" : `  ${JSON.stringify(detail).slice(0, 700)}`}`); if (!ok) failed++; };
 const tmp = mkdtempSync(join(tmpdir(), "check-prereg-test-"));
@@ -41,11 +41,11 @@ const registered = (over: Partial<PreRegistration> = {}): PreRegistration => ({
  */
 function venture({ logged, live, files = {}, args = [] }: { logged?: PreRegistration; live?: PreRegistration; files?: Record<string, unknown>; args?: string[] } = {}) {
   const dir = join(tmp, `v-${++n}`);
-  mkdirSync(join(dir, "foundation/pre-registration"), { recursive: true });
+  mkdirSync(join(dir, "strategy/pre-registration"), { recursive: true });
   writeFileSync(join(dir, "venture.json"), JSON.stringify({ id: "t", name: "T", phase: "discovery", departments: ["strategy"] }));
   if (logged) {
     writeFileSync(join(dir, REL), JSON.stringify(logged, null, 2) + "\n");
-    record(dir, { entity: REL, route: "foundation/pre-registration/price", activity: "write", agent: { kind: "person", id: "Torian" } });
+    record(dir, { entity: REL, route: "strategy/pre-registration/price", activity: "write", agent: { kind: "person", id: "Torian" } });
   }
   if (live) writeFileSync(join(dir, REL), JSON.stringify(live, null, 2) + "\n");
   for (const [rel, value] of Object.entries(files)) { mkdirSync(join(dir, rel, ".."), { recursive: true }); writeFileSync(join(dir, rel), JSON.stringify(value, null, 2) + "\n"); }

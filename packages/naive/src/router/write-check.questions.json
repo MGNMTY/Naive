@@ -14,7 +14,7 @@
   },
   "fills": {
     "record": "the record type's name in the data model",
-    "route": "the route pattern the write goes through, such as foundation/goals/[id]",
+    "route": "the route pattern the write goes through, such as strategy/goals/[id]",
     "about": "the record type's schema description"
   },
   "questions": {

@@ -30,16 +30,16 @@ const hold = (path: string, rec: unknown) => {
 const acceptsOf = (route: string) => decisions(dir).decisions.filter((d) => d.status === "open" && d.action?.kind === "accept" && d.action.route === route);
 
 try {
-  hold("foundation/icp/shop-owners.json", { id: "shop-owners", name: "Shop owners" });
-  const one = acceptsOf("foundation/icp/shop-owners");
-  expect("a lone ICP draft is accepted through its statement, which names the draft", one.length === 1 && one[0].id === "foundation-icp" && one[0].render === "now" && one[0].question.includes("foundation/icp/shop-owners.json"), one);
+  hold("strategy/icp/shop-owners.json", { id: "shop-owners", name: "Shop owners" });
+  const one = acceptsOf("strategy/icp/shop-owners");
+  expect("a lone ICP draft is accepted through its statement, which names the draft", one.length === 1 && one[0].id === "foundation-icp" && one[0].render === "now" && one[0].question.includes("strategy/icp/shop-owners.json"), one);
 
-  hold("foundation/icp/cafe-owners.json", { id: "cafe-owners", name: "Cafe owners" });
-  const routes = ["foundation/icp/cafe-owners", "foundation/icp/shop-owners"];
+  hold("strategy/icp/cafe-owners.json", { id: "cafe-owners", name: "Cafe owners" });
+  const routes = ["strategy/icp/cafe-owners", "strategy/icp/shop-owners"];
   const each = routes.map(acceptsOf);
   expect("with two ICP drafts, each has exactly one decision that accepts it", each.every((ds) => ds.length === 1), each.map((ds) => ds.map((d) => d.id)));
   expect("each accept decision renders now: none waits on the statement it settles", each.flat().every((d) => d.render === "now"), each.flat().map((d) => [d.id, d.render, d.held_by]));
-  expect("each is part of the foundation", each.flat().every((d) => d.part_of === "foundation"), each.flat().map((d) => d.part_of));
+  expect("each is part of the foundation", each.flat().every((d) => d.part_of === "strategy"), each.flat().map((d) => d.part_of));
 
   hold("marketing/brand.json", { name: "Acme" });
   const brand = acceptsOf("marketing/brand");

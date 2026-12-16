@@ -8,9 +8,9 @@
         "kind": "schedule"
       },
       "reads": [
-        "foundation/icp/[id]",
-        "foundation/problem",
         "product/[id]",
+        "strategy/icp/[id]",
+        "strategy/problem",
         "validation/interviews/[id]"
       ],
       "steps": [
@@ -783,7 +783,7 @@
       "title": "Evaluate strategic initiatives",
       "trigger": {
         "kind": "event",
-        "route": "foundation/bets"
+        "route": "strategy/bets"
       },
       "reads": [],
       "steps": [

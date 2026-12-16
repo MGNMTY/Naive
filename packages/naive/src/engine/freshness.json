@@ -29,7 +29,7 @@
       "expire": "365d",
       "note": "What the venture believes about its problem, solution, price and market: tested again each phase, and stale after 90 days"
     },
-    "foundation": {
+    "strategy": {
       "per_phase": true,
       "stale": "1d",
       "revalidate": "365d",
@@ -64,9 +64,9 @@
     "validation-go-to-market": "assumption",
     "validation-team": "assumption",
     "validation-operations-readiness": "assumption",
-    "telos": "foundation",
-    "icp": "foundation",
-    "alignment": "foundation",
+    "telos": "strategy",
+    "icp": "strategy",
+    "alignment": "strategy",
     "idea-dump": "none",
     "idea-map": "none",
     "idea-graph": "none",

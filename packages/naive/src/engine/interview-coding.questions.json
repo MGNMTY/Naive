@@ -1,6 +1,6 @@
 {
   "site": "interview-coding",
-  "description": "Interview coding down the problem tree (C19 of the Jev inventory, EE-219, EE-262): one level of foundation/problem.json at a time, a Choice over the forms under the current one and none or this one, then three Nouls on the form reached: raised unprompted, ranked first and pays for a workaround. packages/naive/src/engine/interview-coding.ts asks it and proposes the interview's problems entry for a person to confirm; it writes nothing, and an answer in the band is left uncoded.",
+  "description": "Interview coding down the problem tree (C19 of the Jev inventory, EE-219, EE-262): one level of strategy/problem.json at a time, a Choice over the forms under the current one and none or this one, then three Nouls on the form reached: raised unprompted, ranked first and pays for a workaround. packages/naive/src/engine/interview-coding.ts asks it and proposes the interview's problems entry for a person to confirm; it writes nothing, and an answer in the band is left uncoded.",
   "module": "packages/naive/src/engine/interview-coding.ts",
   "detector": "interview-coding",
   "line": {

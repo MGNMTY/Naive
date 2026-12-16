@@ -71,8 +71,8 @@ Keys, and where the text stays:
 
 | Key | Route | What you may put in the team plan |
 |---|---|---|
-| the problem | `foundation/problem` | The route name. The statement stays on the problem record. |
-| `alignment:<id>` | `foundation/alignment` | The id, as `alignment:<id>`. The statement stays on the alignment record. |
+| the problem | `strategy/problem` | The route name. The statement stays on the problem record. |
+| `alignment:<id>` | `strategy/alignment` | The id, as `alignment:<id>`. The statement stays on the alignment record. |
 | a gap | `people/team` | The skill string, on the hiring bar of the role that covers it. |
 | a person | `people`, `people/founders/[id]` | The id. The founder file stays where it is. |
 | a decision class | `governance/decision-rights` | Nothing, unless that file exists and names this role as the class owner. |
@@ -80,17 +80,17 @@ Keys, and where the text stays:
 
 ### 1. Read the work
 
-Routes: `foundation/problem` read, `knowledge/venture-profile` read.
+Routes: `strategy/problem` read, `knowledge/venture-profile` read.
 
-Read `foundation/problem`. Read `knowledge/venture-profile`. The profile route is read only. If both reads come back with no record, stop. Write the problem with the foundation function, then come back. The culture doc is about this venture's work. It does not invent a purpose.
+Read `strategy/problem`. Read `knowledge/venture-profile`. The profile route is read only. If both reads come back with no record, stop. Write the problem with the foundation function, then come back. The culture doc is about this venture's work. It does not invent a purpose.
 
 If the profile is missing and the problem is there, continue from the problem. Do not paste the problem statement into the team plan. You will name the route in `Rests on`.
 
 ### 2. Read alignment, and cite it by id
 
-Route: `foundation/alignment` read.
+Route: `strategy/alignment` read.
 
-Read `foundation/alignment`. For each principle, keep the id. You will write `alignment:<id>` in the culture doc. The statement stays in the alignment record. If the read comes back with no record, you will write `Cites: none`. Do not invent a principle to cite.
+Read `strategy/alignment`. For each principle, keep the id. You will write `alignment:<id>` in the culture doc. The statement stays in the alignment record. If the read comes back with no record, you will write `Cites: none`. Do not invent a principle to cite.
 
 ### 3. Read who is here, and the gaps
 
@@ -128,7 +128,7 @@ Behaviors:
 Not for: <who should not join>
 Question: <the question you will ask before you hire someone, and again before you keep them>
 Cites: alignment:<id>
-Rests on: foundation/problem, people/team
+Rests on: strategy/problem, people/team
 Revised: <the next time you will read this, such as the next phase change>
 ```
 
@@ -227,12 +227,12 @@ It does not fail when there is no team plan. It does not read the culture note. 
 
 ### The culture check
 
-Read `people/team-plan`, `foundation/alignment`, `people/team`, `governance/ownership`, the brief file, and `decisions/team-plan-culture`.
+Read `people/team-plan`, `strategy/alignment`, `people/team`, `governance/ownership`, the brief file, and `decisions/team-plan-culture`.
 
 It fails when any of these is true:
 
 - `note` is missing, or a behavior line has no colon, or `Not for`, `Question`, `Cites`, `Rests on`, or `Revised` is missing.
-- `Cites` names an id that is not on `foundation/alignment`, or the note contains a principle's statement.
+- `Cites` names an id that is not on `strategy/alignment`, or the note contains a principle's statement.
 - `Cites` is not `none` when alignment has no principles.
 - The note or the brief contains a phrase from the trademark list.
 - An open person role needed now has a gap you meant it to cover, and that skill is not under `Must have` in its brief.

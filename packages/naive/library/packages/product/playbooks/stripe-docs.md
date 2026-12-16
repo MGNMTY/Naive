@@ -80,7 +80,7 @@ The method to borrow: every caller-visible change gets an entry with a date, wha
 
 Work in your venture, from a checkout of this framework. Each step names the route it reads or writes. Commands are `node packages/naive/src/interfaces/cli/mentura.ts`, as in `AGENTS.md`. Replace `<venture>` with your venture id.
 
-The product function reads `foundation/icp` and does not keep its own copy of who the reader is. `offered_to` on a product card stores ICP profile ids (`packages/naive/src/records/product.schema.json`). Do not paste a profile's `who`, `jobs`, or `traits` into the card.
+The product function reads `strategy/icp` and does not keep its own copy of who the reader is. `offered_to` on a product card stores ICP profile ids (`packages/naive/src/records/product.schema.json`). Do not paste a profile's `who`, `jobs`, or `traits` into the card.
 
 This template does not publish. Publishing waits on `governance/publication-policy` (a channel and a person approving). That route is not a step here.
 
@@ -88,13 +88,13 @@ A missing record comes back as `ok: true` with `result: null` and `not_found`. T
 
 ### 1. Read the reader
 
-Route: read `foundation/icp`.
+Route: read `strategy/icp`.
 
 ```bash
-node packages/naive/src/interfaces/cli/mentura.ts foundation/icp read --venture <venture> --json
+node packages/naive/src/interfaces/cli/mentura.ts strategy/icp read --venture <venture> --json
 ```
 
-The venture provides this record. This playbook does not write it. `foundation/icp` is the list of profiles and takes no write. Each profile is written at `foundation/icp/<id>`. An agent's write there is a draft for you to accept, because the route is a strategy-or-constitution record.
+The venture provides this record. This playbook does not write it. `strategy/icp` is the list of profiles and takes no write. Each profile is written at `strategy/icp/<id>`. An agent's write there is a draft for you to accept, because the route is a strategy-or-constitution record.
 
 If `result` is null, stop. There is no profile id to point at, and later steps would be guessing.
 
@@ -227,7 +227,7 @@ A check passes or fails from the records on the routes above. A placeholder line
 
 ### Check 1. The card names a reader the venture has
 
-Read `product/<product-id>` and `foundation/icp`.
+Read `product/<product-id>` and `strategy/icp`.
 
 Pass: `offered_to` has at least one string, and every string is a profile id on that list.
 

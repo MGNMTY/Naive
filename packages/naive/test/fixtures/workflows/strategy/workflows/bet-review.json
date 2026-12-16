@@ -8,18 +8,18 @@
   ],
   "trigger": {
     "kind": "event",
-    "route": "foundation/bets"
+    "route": "strategy/bets"
   },
   "requires": {
     "records": [
-      "foundation/pre-registration"
+      "strategy/pre-registration"
     ]
   },
   "reads": [
-    "foundation/bets",
-    "foundation/pre-registration",
-    "foundation/goals",
-    "foundation/requirements",
+    "strategy/bets",
+    "strategy/pre-registration",
+    "strategy/goals",
+    "strategy/requirements",
     "validation/*",
     "evidence",
     "decisions/*"
@@ -37,7 +37,7 @@
       "skill": "bet-writing",
       "ask": true,
       "writes": [
-        "foundation/bets/[id]"
+        "strategy/bets/[id]"
       ],
       "raises": [
         "strategy-or-constitution"
@@ -58,7 +58,7 @@
       "do": "Run the registered plan's method as it was written, with a set of queries aimed at evidence against, and record every item screened in or out as evidence on the bet with supports true or false, the source and the date it was read, with the counts found, screened and excluded. Append a deviation to the plan for anything done differently, and state the denominator or say it is unknown.",
       "engine": "generate",
       "writes": [
-        "foundation/bets/[id]"
+        "strategy/bets/[id]"
       ]
     },
     {
@@ -75,7 +75,7 @@
       "do": "For each evidence item the screen flagged, append a correcting entry with what the item shows and the entry it corrects in its note, or raise it to the founder as a decision, never editing or removing an entry and never resolving the bet.",
       "engine": "generate",
       "writes": [
-        "foundation/bets/[id]",
+        "strategy/bets/[id]",
         "decisions/*"
       ]
     },
@@ -84,7 +84,7 @@
       "do": "Attack each bet rather than defend it: run naive lint premises over the register, write the rival claim beside each bet and the observation that would tell them apart, write a pre-mortem that assumes the bet was wrong and says why, and answer each generated question or raise it as a decision. The agent that ran the search does not run this step, because the builder is not the verifier.",
       "engine": "generate",
       "writes": [
-        "foundation/bets/[id]",
+        "strategy/bets/[id]",
         "decisions/*"
       ],
       "raises": [

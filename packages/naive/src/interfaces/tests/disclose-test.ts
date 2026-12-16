@@ -83,8 +83,8 @@ try {
   const id2 = d2.ok ? d2.value.id : "";
   expect("a second draft of the same kind takes the next id", id2 === "northwind-capital-one-pager-2", d2);
   await run(approve(dir, id2, PERSON));
-  const problem = JSON.parse(readFileSync(join(dir, "foundation/problem.json"), "utf8")) as Record<string, unknown>;
-  const moved = await write("foundation/problem", { ...problem, statement: "Every program I try wants more time than my week has, so I stop after two weeks" });
+  const problem = JSON.parse(readFileSync(join(dir, "strategy/problem.json"), "utf8")) as Record<string, unknown>;
+  const moved = await write("strategy/problem", { ...problem, statement: "Every program I try wants more time than my week has, so I stop after two weeks" });
   expect("a record the one-pager reads is changed", moved.ok, moved);
   const mismatch = await run(sent(dir, id2, PERSON));
   expect("a sha256 mismatch is refused, and nothing is logged", ruleOf(mismatch) === "disclosure-bytes-changed" && stored(id2).status === "approved" && !stored(id2).logged_at, mismatch);

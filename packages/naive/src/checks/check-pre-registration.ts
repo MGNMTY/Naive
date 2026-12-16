@@ -4,7 +4,7 @@
 //
 // The router already refuses a write that moves a registered field (packages/naive/src/router/pre-registration.ts).
 // This is the check at rest, which catches a hand edit that never went through the router. It fails when:
-//   - a file in foundation/pre-registration/ does not match pre-registration.schema.json;
+//   - a file in strategy/pre-registration/ does not match pre-registration.schema.json;
 //   - a registered field differs from the version that was live when the record was registered, read out of the
 //     venture's blob store (packages/naive/src/core/blobs.ts, packages/naive/src/store/as-of.ts);
 //   - a measure has no threshold or no date it is judged by, or the record names no exclusion, or either action is
@@ -31,7 +31,7 @@ import { validateValue } from "../records/validate.ts";
 import type { PreRegistration } from "../records/types/records.d.ts";
 
 /** The folder a venture keeps its pre-registrations in, as a logical path. */
-export const DIR = "foundation/pre-registration";
+export const DIR = "strategy/pre-registration";
 const same = (a: unknown, b: unknown): boolean => JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
 
 /**

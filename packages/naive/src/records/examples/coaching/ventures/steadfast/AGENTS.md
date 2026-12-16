@@ -11,7 +11,7 @@ An online strength and nutrition coaching business for busy parents, run by Maya
 | Path | Holds |
 |---|---|
 | `venture.json` | The business's machine fields: promise, phase, industry, functions |
-| `foundation/` | Goals, requirements, the customer profile, bets, the pre-registration and the target |
+| `strategy/` | Goals, requirements, the customer profile, bets, the pre-registration and the target |
 | `decisions/` | Decided and open decisions, such as `price-monthly` and `in-person-workshops` |
 | `product/`, `products/` | The `coaching` product, its capabilities and version scopes |
 | `service-delivery/` | Service offers and client engagements |

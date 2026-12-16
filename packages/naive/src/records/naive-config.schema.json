@@ -1052,7 +1052,7 @@
     "foundation_lint": {
       "type": "object",
       "additionalProperties": false,
-      "description": "Foundation lint (foundation/lint): per-rule mode overrides. A rule stays fail-open unless its mode is fail-closed.",
+      "description": "Foundation lint (strategy/lint): per-rule mode overrides. A rule stays fail-open unless its mode is fail-closed.",
       "properties": {
         "rules": {
           "type": "object",

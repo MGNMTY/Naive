@@ -33,10 +33,10 @@ Every chart state still has an arrow out.
 | Rule | TLC | Replay |
 |---|---|---|
 | NoCrash. A missing or malformed record does not throw. | PASS | A venture with no validation records, a problem file of `{`, a solution file of `[]`, a bad decision file, a bad `naive.config.json`, and a bad freshness line all exit 0. |
-| InputsViaVentureFile. Records are read through `ventureFile`. | PASS | A structured venture's claim lives in `k-base/`. A stray copy at `foundation/problem.json` with no evidence is ignored, and the run stays silent. |
+| InputsViaVentureFile. Records are read through `ventureFile`. | PASS | A structured venture's claim lives in `k-base/`. A stray copy at `strategy/problem.json` with no evidence is ignored, and the run stays silent. |
 | MissingSafe. No record, or a record that will not parse, has no finding and exit 0. | PASS | Same fixtures as NoCrash. Findings are empty. |
 | CleanSilent. Fresh evidence, graded by the owner, in the phase it was collected, does not fire. A Validation decision on that evidence does not fire. | PASS | Problem with behavior evidence collected 2026-10-20, `probability.by` owner, a phase change on 2026-10-01, and a Validation decision. `--now 2026-10-29`. Zero findings, exit 0. |
-| ClaimFixture. A claim with no evidence fires `claim-no-evidence`. | PASS | `foundation/problem.json` with a statement and `evidence: []`. The only finding is `claim-no-evidence`. Exit 0. |
+| ClaimFixture. A claim with no evidence fires `claim-no-evidence`. | PASS | `strategy/problem.json` with a statement and `evidence: []`. The only finding is `claim-no-evidence`. Exit 0. |
 | StaleByTime. Evidence past the time shelf fires `stale-evidence`. | PASS | Collected 2025-09-01, checked at 2026-10-29. The message names the assumption shelf of 365d. |
 | StaleByPhase. A phase change after the evidence was collected fires `stale-evidence`, even while the evidence is young. | PASS | Collected 2026-10-20. Freshness log: phase from discovery to validation on 2026-10-28. A bad line in the log does not crash. |
 | FreshSamePhase. A phase change before collection does not fire. | PASS | Collected 2026-10-28. Phase change on 2026-10-01. Zero findings. |

@@ -26,14 +26,14 @@ const node = (file: string, args: string[], extra: NodeJS.ProcessEnv = {}) => sp
 const cfgPath = join(dir, "naive.config.json");
 const cfg = existsSync(cfgPath) ? JSON.parse(readFileSync(cfgPath, "utf8")) : {};
 writeFileSync(cfgPath, JSON.stringify({ ...cfg, triggers: [
-  { id: "icp", on: { activity: "write", route: "foundation/problem" }, run: { route: "foundation/icp/bakers", action: "write", input: { venture: "tock", id: "bakers", who: "Bakery owners" } } },
+  { id: "icp", on: { activity: "write", route: "strategy/problem" }, run: { route: "strategy/icp/bakers", action: "write", input: { venture: "tock", id: "bakers", who: "Bakery owners" } } },
 ] }, null, 2) + "\n");
 await new Promise((r) => setTimeout(r, 20));
 
 // The write lands with the provenance hook held, so the trigger runner below is the only one that runs.
 const input = join(ws, "problem.json");
 writeFileSync(input, JSON.stringify({ venture: "tock", statement: "Bakeries throw away a fifth of their bread", segment: "Neighbourhood bakeries", evidence: [] }));
-const w = node("packages/naive/src/interfaces/cli/mentura.ts", ["foundation/problem", "write", "--venture", "tock", "--input", input, "--as", "person"], { NAIVE_TRIGGERS_ACTIVE: "held" });
+const w = node("packages/naive/src/interfaces/cli/mentura.ts", ["strategy/problem", "write", "--venture", "tock", "--input", input, "--as", "person"], { NAIVE_TRIGGERS_ACTIVE: "held" });
 ok("the event lands", w.status === 0, w.stderr);
 
 const calls = () => readFileSync(join(dir, "provenance.jsonl"), "utf8").trim().split("\n").map((l) => JSON.parse(l) as { agent?: { id?: string }, note?: string }).filter((e) => e.agent?.id === "trigger-icp");

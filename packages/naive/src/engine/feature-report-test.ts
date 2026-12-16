@@ -51,8 +51,8 @@ expect("inputs an agent wrote are not scored, whatever set_by says", byAgent.sta
 
 const f = facts(tree.map((c) => located(c.id === "changelog" ? { ...c, goals: ["grow", "grow/paying", "gone"], requirements: ["fast", "missing"], since: "2026-11-01" } : c,
   c.id === "changelog" ? [ver({ sha256: "now", record: { ...c, status: "building" } }), ver({ at: "2026-11-05T00:00:00Z", sha256: "now", record: c })] : [])), {
-  goals: [{ file: "foundation/goals/grow.json", record: { id: "grow", statement: "Grow as a small tools company", kind: "scale", status: "active", measures: [{ id: "paying", statement: "Ten paying teams" }] } }],
-  requirements: [{ file: "foundation/requirements/fast.json", record: { id: "fast", statement: "A release takes under a minute", derives_from: ["grow"] } }],
+  goals: [{ file: "strategy/goals/grow.json", record: { id: "grow", statement: "Grow as a small tools company", kind: "scale", status: "active", measures: [{ id: "paying", statement: "Ten paying teams" }] } }],
+  requirements: [{ file: "strategy/requirements/fast.json", record: { id: "fast", statement: "A release takes under a minute", derives_from: ["grow"] } }],
   bugs: [
     { file: "product/bugs/b1.json", record: { id: "b1", title: "Empty changelog", severity: "P1", status: "open", found_in: "0.1", capability: "changelog" } },
     { file: "product/bugs/b2.json", record: { id: "b2", title: "Typo", severity: "P3", status: "fixed", found_in: "0.1", capability: "changelog" } },

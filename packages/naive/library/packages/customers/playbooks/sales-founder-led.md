@@ -32,7 +32,7 @@ The customers package already asks which buying stage the notes support, and its
 
 ### Marks
 
-Y Combinator is a trademark. Stripe, Airbnb, and Brex are trademarks of their owners; the sources above mention them. "Founding Sales" is the title of Kazanjy's book. This playbook borrows the method. It does not copy their names, marks, slogans, or emails into your records, your product, or a message you send. Do not paste a sample email from that talk. Write your own, short, in plain text, about the problem your `foundation/problem` record states, and ask for a conversation or for them to try it with you there.
+Y Combinator is a trademark. Stripe, Airbnb, and Brex are trademarks of their owners; the sources above mention them. "Founding Sales" is the title of Kazanjy's book. This playbook borrows the method. It does not copy their names, marks, slogans, or emails into your records, your product, or a message you send. Do not paste a sample email from that talk. Write your own, short, in plain text, about the problem your `strategy/problem` record states, and ask for a conversation or for them to try it with you there.
 
 Alströmer names several contact and CRM products in that talk. This playbook does not adopt them. The pipeline is `customers/[id]`.
 
@@ -60,9 +60,9 @@ If `records` names a source for the customer record type, that source is the sys
 
 ### 2. Read who you sell to
 
-Read `foundation/icp`, `foundation/problem`, and `product/[id]` for the product you are selling.
+Read `strategy/icp`, `strategy/problem`, and `product/[id]` for the product you are selling.
 
-Stop if any of the three is missing, or if `foundation/icp` lists no profile, or if the problem record has no statement. Do not invent a profile or a problem. Do not copy the profile's `who` text or the problem statement into a customer record. Keep the profile id. You will cite it.
+Stop if any of the three is missing, or if `strategy/icp` lists no profile, or if the problem record has no statement. Do not invent a profile or a problem. Do not copy the profile's `who` text or the problem statement into a customer record. Keep the profile id. You will cite it.
 
 Read `people/founders`. If the list is empty, you still hold the calls. You will write your own name in notes. If it has records, the `caller` you write later is one of those ids.
 
@@ -82,7 +82,7 @@ Write:
 
 - `id`: a lowercase slug you choose.
 - `name`: the person or the account, as you would say it.
-- `icp`: the profile id from `foundation/icp`. The id only.
+- `icp`: the profile id from `strategy/icp`. The id only.
 - `buying_stage`: `named`.
 - `summary`: the first-ten sentence below, filled in.
 - `notes`: `""`.
@@ -128,7 +128,7 @@ A promise of an amount, with no payment, stays `aware`. Keep the numeral in note
 
 Read `customers`. The list is the pipeline. Each item's `buying_stage` is the deal. The `summary` lines, read together, are the first-ten playbook: who you cite, how you reach them, what a yes is, and when you let go.
 
-Stop adding names and re-read `foundation/icp` when several records are `gone` for the same reason. This playbook does not change the ICP. You change `foundation/icp/<profile id>` yourself if you decide the profile is wrong.
+Stop adding names and re-read `strategy/icp` when several records are `gone` for the same reason. This playbook does not change the ICP. You change `strategy/icp/<profile id>` yourself if you decide the profile is wrong.
 
 ## Checks
 
@@ -137,7 +137,7 @@ Read the routes. A check that cannot fail tells you nothing. Each one below fail
 | Check | Pass | Fail |
 |---|---|---|
 | List started | `customers` returns at least one record | The read is missing |
-| ICP cited | Every record's `icp` is an id on `foundation/icp` | `icp` is missing, or it is not an id on that list |
+| ICP cited | Every record's `icp` is an id on `strategy/icp` | `icp` is missing, or it is not an id on that list |
 | Buying stage known | `buying_stage` is `named`, `aware`, `trying`, `paying`, or `gone` | Any other word, including a CRM stage |
 | Named is only a list | `buying_stage` `named` has empty `notes` | `named` with notes |
 | Notes for a later stage | `aware`, `trying`, `paying`, or `gone` has non-empty `notes` | One of those stages with empty notes |

@@ -106,7 +106,7 @@ const lt = await nav("product/shop-lite");
 const pf = (r: { result: { prefetch?: { entries?: Prefetched[] } } }) => Object.fromEntries((r.result.prefetch?.entries ?? []).map((e) => [e.route, e]));
 expect("L-12 a ref (part_of) is prefetched as its item route", pf(lt)["product/shop-app"]?.why === "ref part_of", JSON.stringify(lt.result.prefetch));
 const pr = pf(full);
-expect("N-3 prefetch includes what waits on the record (the after links) and the next step", pr["foundation/telos"]?.why === "waits on this" && pr["validation/solution"]?.why === "waits on this"
+expect("N-3 prefetch includes what waits on the record (the after links) and the next step", pr["strategy/telos"]?.why === "waits on this" && pr["validation/solution"]?.why === "waits on this"
   && Object.values(pr).some((e) => e.why === "next step"), JSON.stringify(Object.values(pr).map((e) => [e.route, e.why])));
 const off = await nav("purpose/validation/problem", { prefetch: false });
 expect("N-3 prefetch can be turned off", off.result.prefetch === undefined);
@@ -133,27 +133,27 @@ const tight = await nav("purpose/validation/problem");
 expect("C-16 prefetch stays within its budget, every entry priced, the rest dropped", tight.result.prefetch.spent <= 25 && tight.result.prefetch.entries.every((e: Prefetched) => e.cost > 0) && tight.result.prefetch.dropped?.length > 0, JSON.stringify(tight.result.prefetch));
 
 // N-13: a context budget per route, measured like bundle size.
-config({ instrumentation: { events: true }, context: { routes: { "foundation/**": 300 } } });
+config({ instrumentation: { events: true }, context: { routes: { "strategy/**": 300 } } });
 const over = await nav("purpose/validation/problem");
 expect("N-13 an answer reports its size by part against the route's budget", over.result.budget.limit === 300 && over.result.budget.over === true && over.result.budget.parts.result > 0);
 expect("N-13 over budget, prefetch is given back first", over.result.prefetch.entries.length === 0 && over.result.prefetch.dropped.length > 0);
 const report = spawnSync("node", [join(repo, "packages/naive/src/router/context.ts"), tandem, "budget", "--check", "--json"], { encoding: "utf8" });
 const rep = JSON.parse(report.stdout);
-expect("N-13 the budget report lists every route, flags the ones over, and --check exits 1", report.status === 1 && rep.over.includes("foundation/problem") && rep.routes.length > 20
-  && rep.routes.find((x: { route: string }) => x.route === "foundation/problem").advice, report.stderr);
+expect("N-13 the budget report lists every route, flags the ones over, and --check exits 1", report.status === 1 && rep.over.includes("strategy/problem") && rep.routes.length > 20
+  && rep.routes.find((x: { route: string }) => x.route === "strategy/problem").advice, report.stderr);
 config({ instrumentation: { events: true } });
 const viaRoute = await call({ venture: "tandem", route: "system/context", action: "run" });
 expect("N-13 the report is the route system/context", viaRoute.ok && viaRoute.result.routes.length > 20 && viaRoute.result.over.length === 0, viaRoute.error);
 
 // S-14: context as low in the tree as it is needed.
-appendFileSync(join(tandem, "AGENTS.md"), "[foundation/problem] evidence: cite every source by path\n");
+appendFileSync(join(tandem, "AGENTS.md"), "[strategy/problem] evidence: cite every source by path\n");
 const scoped = await nav("purpose/validation/problem");
 const unscoped = await nav("purpose/telos");
 expect("S-14 a scoped instruction reaches only its routes", scoped.result.layout.parts.instructions.evidence && unscoped.result.layout.parts.instructions.evidence === undefined);
 expect("S-14 the router's plain layout ignores scoped lines", (await call({ venture: "tandem", route: "purpose/telos", action: "layout" })).result.instructions.evidence === undefined);
 appendFileSync(join(tandem, "AGENTS.md"), "need_now: telos first\n");
 const rules = (await ctx.budget(tandem)).rules;
-expect("S-14 the report says to move a scoped line into the folder it serves", rules.some((x) => x.rule === "S-14" && /foundation\/problem\/AGENTS.md|foundation\/AGENTS.md/.test(x.fix)), JSON.stringify(rules));
+expect("S-14 the report says to move a scoped line into the folder it serves", rules.some((x) => x.rule === "S-14" && /strategy\/problem\/AGENTS.md|strategy\/AGENTS.md/.test(x.fix)), JSON.stringify(rules));
 expect("F-6 the report flags a computed value written into a layout", rules.some((x) => x.rule === "F-6" && x.key === "need_now"));
 writeFileSync(join(tandem, "AGENTS.md"), "# Tandem\n\nvoice: plain\n");
 

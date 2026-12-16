@@ -65,6 +65,6 @@ export const program = process(e3_5_1, {
     }),
   },
   triggers: [{ kind: "schedule", every: "weekly" }, { kind: "request" }],
-  requires: { meetings: ["marketing-and-sales/3.1.1"], records: ["foundation/icp"] },
+  requires: { meetings: ["marketing-and-sales/3.1.1"], records: ["strategy/icp"] },
   writes: ["customers/[id]", "decisions/*", "operations/handoff/[id]", "sales/opportunities/[id]"],
 });

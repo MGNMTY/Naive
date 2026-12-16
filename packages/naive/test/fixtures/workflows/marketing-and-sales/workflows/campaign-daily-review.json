@@ -15,7 +15,7 @@
   "reads": [
     "operations/time-box/[id]",
     "sales/opportunities",
-    "foundation/icp",
+    "strategy/icp",
     "governance/publication-policy"
   ],
   "steps": [

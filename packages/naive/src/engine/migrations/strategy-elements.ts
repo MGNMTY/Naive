@@ -4,7 +4,7 @@
 //
 //   mission.json            statement from core.promise, serves from core.promised_to
 //   vision.json             statement, end_state and horizon from the telos: the goal of kind venture, else an
-//                           unmigrated foundation/telos.json
+//                           unmigrated strategy/telos.json
 //   values.json             will_not from constraints.must_not[].statement and core.must_not
 //   value-proposition.json  advantage from core.competence and core.unfair_advantage
 //   initiatives/<phase>-exit.json  one proposed initiative per phase whose exit criteria are written: each criterion a
@@ -84,38 +84,38 @@ export function fold(s: Sources): { writes: Fold[]; escalations: string[] } {
   const promise = text(core.promise);
   if (!s.mission && promise) {
     const serves = text(core.promised_to);
-    writes.push({ path: "foundation/mission.json", schema: "mission", body: { ...base, statement: promise, ...(serves ? { serves } : {}) }, from: ["venture.json"], note: "mission from venture.json core.promise and core.promised_to" });
+    writes.push({ path: "strategy/mission.json", schema: "mission", body: { ...base, statement: promise, ...(serves ? { serves } : {}) }, from: ["venture.json"], note: "mission from venture.json core.promise and core.promised_to" });
   }
 
   const end = s.goals.find((g) => g.value.kind === "venture");
-  const telos = end ? { path: end.path, value: end.value } : s.telos ? { path: "foundation/telos.json", value: s.telos } : null;
+  const telos = end ? { path: end.path, value: end.value } : s.telos ? { path: "strategy/telos.json", value: s.telos } : null;
   const statement = telos ? text(telos.value.statement) : null;
   if (!s.vision && telos && statement) {
     const endState = text(telos.value.end_state), horizon = telos.value.horizon;
-    writes.push({ path: "foundation/vision.json", schema: "vision", body: { ...base, statement, ...(endState ? { end_state: endState } : {}), ...(typeof horizon === "number" || typeof horizon === "string" ? { horizon } : {}) },
+    writes.push({ path: "strategy/vision.json", schema: "vision", body: { ...base, statement, ...(endState ? { end_state: endState } : {}), ...(typeof horizon === "number" || typeof horizon === "string" ? { horizon } : {}) },
       from: [telos.path], note: `vision from the telos's statement, end state and horizon (${telos.path})` });
   }
 
   const mustNot = s.constraints && Array.isArray(s.constraints.must_not) ? s.constraints.must_not : [];
   const willNot = [...new Set([...mustNot.map((c) => (isObj(c) ? text(c.statement) : null)), text(core.must_not)].filter((x): x is string => x !== null))];
-  const willFrom = [...(mustNot.length ? ["foundation/constraints.json"] : []), ...(text(core.must_not) ? ["venture.json"] : [])];
+  const willFrom = [...(mustNot.length ? ["strategy/constraints.json"] : []), ...(text(core.must_not) ? ["venture.json"] : [])];
   if (willNot.length && s.values && blank(s.values.will_not))
-    writes.push({ path: "foundation/values.json", schema: "values", body: { ...s.values, will_not: willNot }, from: willFrom, note: "will_not from constraints.must_not and core.must_not" });
+    writes.push({ path: "strategy/values.json", schema: "values", body: { ...s.values, will_not: willNot }, from: willFrom, note: "will_not from constraints.must_not and core.must_not" });
   else if (willNot.length && !s.values)
-    escalations.push(`foundation/values.json does not exist and needs at least one value a person names, so what the business will not do (${willNot.join("; ")}) stays in ${willFrom.join(" and ")}: write the values, then add those lines to will_not`);
+    escalations.push(`strategy/values.json does not exist and needs at least one value a person names, so what the business will not do (${willNot.join("; ")}) stays in ${willFrom.join(" and ")}: write the values, then add those lines to will_not`);
 
   const advantage = [text(core.competence), text(core.unfair_advantage)].filter((x): x is string => x !== null).map(sentence).join(" ");
   if (advantage && s.valueProposition && blank(s.valueProposition.advantage))
-    writes.push({ path: "foundation/value-proposition.json", schema: "value-proposition", body: { ...s.valueProposition, advantage }, from: ["venture.json"], note: "advantage from venture.json core.competence and core.unfair_advantage" });
+    writes.push({ path: "strategy/value-proposition.json", schema: "value-proposition", body: { ...s.valueProposition, advantage }, from: ["venture.json"], note: "advantage from venture.json core.competence and core.unfair_advantage" });
   else if (advantage && !s.valueProposition)
-    escalations.push(`foundation/value-proposition.json does not exist and needs a statement a person writes, so the competitive advantage (${advantage}) stays in venture.json core: write the value proposition, then set its advantage`);
+    escalations.push(`strategy/value-proposition.json does not exist and needs a statement a person writes, so the competitive advantage (${advantage}) stays in venture.json core: write the value proposition, then set its advantage`);
 
   const fallback = end ? text(end.value.id) : null;
   for (const { path, value } of s.exits) {
     const phase = text(value.phase);
     const criteria = (Array.isArray(value.criteria) ? value.criteria : []).filter(isObj).filter((c) => text(c.statement));
     if (!phase || !criteria.length) continue;
-    const initiative = `${phase}-exit`, file = `foundation/initiatives/${initiative}.json`;
+    const initiative = `${phase}-exit`, file = `strategy/initiatives/${initiative}.json`;
     if (s.initiatives.includes(file)) continue;
     const served = goalsServed(criteria.flatMap((c) => (Array.isArray(c.serves) ? c.serves.filter((x): x is string => typeof x === "string") : [])), s.goals);
     const serves = served.length ? served : fallback ? [fallback] : [];
@@ -133,15 +133,15 @@ const objsIn = (got: Got[]): { path: string; value: Obj }[] => got.flatMap((g) =
 export function apply(_dir: string, ctx: Ctx) {
   const sources: Sources = {
     venture: objOf(ctx.record("venture.json")),
-    goals: objsIn(ctx.records("foundation/goals")),
-    telos: objOf(ctx.record("foundation/telos.json")),
-    constraints: objOf(ctx.record("foundation/constraints.json")),
-    exits: objsIn(ctx.records("foundation/exit-criteria")),
-    mission: objOf(ctx.record("foundation/mission.json")),
-    vision: objOf(ctx.record("foundation/vision.json")),
-    values: objOf(ctx.record("foundation/values.json")),
-    valueProposition: objOf(ctx.record("foundation/value-proposition.json")),
-    initiatives: ctx.records("foundation/initiatives").map((g) => g.path),
+    goals: objsIn(ctx.records("strategy/goals")),
+    telos: objOf(ctx.record("strategy/telos.json")),
+    constraints: objOf(ctx.record("strategy/constraints.json")),
+    exits: objsIn(ctx.records("strategy/exit-criteria")),
+    mission: objOf(ctx.record("strategy/mission.json")),
+    vision: objOf(ctx.record("strategy/vision.json")),
+    values: objOf(ctx.record("strategy/values.json")),
+    valueProposition: objOf(ctx.record("strategy/value-proposition.json")),
+    initiatives: ctx.records("strategy/initiatives").map((g) => g.path),
   };
   const { writes, escalations } = fold(sources);
   let wrote = 0;

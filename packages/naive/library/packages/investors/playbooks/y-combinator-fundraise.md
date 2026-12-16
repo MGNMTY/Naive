@@ -117,9 +117,9 @@ Each prompt names the Naive route it reads or writes. Reads use the record that 
 Required. If the read is `not_found`, stop. Do not write the missing record from this playbook.
 
 - Read `purpose/foundation` (run). See which foundation statements are confirmed, drafted, or missing.
-- Read `foundation/problem`. The problem, the segment, and the cited evidence. Traction later depends on this `evidence` array, or on results under `evidence`.
-- Read `foundation/icp`. Who the customer is.
-- Read `foundation/alignment`. Principles any term has to sit beside. Do not rewrite a principle here.
+- Read `strategy/problem`. The problem, the segment, and the cited evidence. Traction later depends on this `evidence` array, or on results under `evidence`.
+- Read `strategy/icp`. Who the customer is.
+- Read `strategy/alignment`. Principles any term has to sit beside. Do not rewrite a principle here.
 - Read `product/<id>` for the product this round is about. Use its `market` and its business model only if those fields are already there.
 - Read `people/founders/<id>` for each founder the summary will name.
 - Run `system/need-now`. Copy its phase into the decision's `needed_in`. Do not pick a later phase to make the raise look due.
@@ -132,7 +132,7 @@ May be missing. Read them. If the answer is `not_found`, leave the matching chec
 - Read `people/team-plan` for the roles the money would pay for.
 - Read `validation/pricing` if you want the business-model line to point at evidence that someone pays.
 - Read `validation/go-to-market` if you want the "how you reach them" line to point at a path already recorded.
-- Read `foundation/telos` if you want the vision line to point at an accepted end state.
+- Read `strategy/telos` if you want the vision line to point at an accepted end state.
 
 ### 2. Write the raise plan
 
@@ -200,9 +200,9 @@ Each criterion is `kind` `review`, `reviewer` `founder` (not the holder), and `c
 
 Required lines fail while the read is `not_found`, or while the field named here is empty. Optional lines are omitted from the handoff when that read is `not_found`. They are not a failure by themselves.
 
-- `route foundation/problem` required: the problem line. The traction line fails while `foundation/problem`'s `evidence` array is empty and `evidence` has no results.
-- `route foundation/icp` required: the customer line.
-- `route foundation/alignment` required: principles the terms sit beside.
+- `route strategy/problem` required: the problem line. The traction line fails while `strategy/problem`'s `evidence` array is empty and `evidence` has no results.
+- `route strategy/icp` required: the customer line.
+- `route strategy/alignment` required: principles the terms sit beside.
 - `route product/<id>` required: the product line. The market line fails while `market` is absent. Do not invent a total available market, including the "$1 billion if possible" figure from the 2016 essay.
 - `route people/founders/<id>` required: the team line, including roles.
 - `route people/team-plan` required: who a raise would hire.
@@ -212,7 +212,7 @@ Required lines fail while the read is `not_found`, or while the field named here
 - `route evidence` optional: check results, if any. Not required when the problem record already cites evidence.
 - `route validation/pricing` optional: the business-model line, only if that record exists.
 - `route validation/go-to-market` optional: how you reach them, only if that record exists.
-- `route foundation/telos` optional: the vision line, only if that record exists.
+- `route strategy/telos` optional: the vision line, only if that record exists.
 - `outside:` formation documents, kept with counsel. There is no Naive route for them.
 - `outside:` an unmodified form from <https://www.ycombinator.com/documents>, if the founder is working through one, after a lawyer licensed where the company was formed has read it. Do not paste the form into the venture.
 - `outside:` board consent to issue, which the documents page and the primer both say the board must give before issuance. There is no Naive route for the consent.
@@ -233,7 +233,7 @@ Each check can pass or fail. A draft with blank labels fails. Filling the labels
 
 2. Investors. Read `investors`. Fail if there is no record, or if any record has no `name`, or if `decisions/raise-plan` is `not_found`. Otherwise pass.
 
-3. Data room. Read `operations/handoff/data-room`. Fail if it is `not_found`. Fail if any `route` criterion names a route the router does not serve. Fail if a required line's read is `not_found` or fails the empty-field rule in the list above. An optional line is not a failure when its record is `not_found`; it is a failure when the criterion is present and the read is `not_found`. `outside:` lines are not router checks. They stay the founder's review, and the handoff stays `draft` until the founder accepts them. The traction line fails when `foundation/problem`'s `evidence` is empty and `evidence` has no results.
+3. Data room. Read `operations/handoff/data-room`. Fail if it is `not_found`. Fail if any `route` criterion names a route the router does not serve. Fail if a required line's read is `not_found` or fails the empty-field rule in the list above. An optional line is not a failure when its record is `not_found`; it is a failure when the criterion is present and the read is `not_found`. `outside:` lines are not router checks. They stay the founder's review, and the handoff stays `draft` until the founder accepts them. The traction line fails when `strategy/problem`'s `evidence` is empty and `evidence` has no results.
 
 4. Cap table. Read `governance/ownership`. Fail if the only copy is a pending draft. When the read returns the record, fail if an `instruments` entry has a `kind` outside `safe-post-money`, `safe-pre-money`, and `convertible-note`. Pass when the record is present and every instrument kind is one of those three. This check is allowed to fail while the round is still a plan. It passes only after a person has written the cap table.
 

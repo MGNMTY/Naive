@@ -54,7 +54,7 @@ import type { DataModel, DecisionRecord, DecisionRecordReason, DecisionRights, D
 import { now as clockNow, nowMs } from "../platform/clock.ts";
 
 /** Where a decision in the matrix comes from: a root, a decision record, an unconfirmed foundation statement or an agent's draft. */
-export type DecisionSource = "root" | "file" | "foundation" | "draft";
+export type DecisionSource = "root" | "file" | "strategy" | "draft";
 /** What a decision decides: a record type, a venture-relative file, or both. */
 export type Decides = { record: string | null; path?: string };
 /** A decision gathered for the matrix, before its boundary and render state are resolved. A file's entry carries its record's fields. */
@@ -65,7 +65,7 @@ type Entry = Omit<DecisionRecord, "layer" | "decides" | "boundary" | "parent"> &
   boundary: "fail-closed" | "fail-open" | "inherit";
   parent: string | null;
   file?: string;
-  part_of?: "foundation";
+  part_of?: "strategy";
   statement_status?: string;
 };
 /** One foundation statement as foundation.ts reports it, with its status. */
@@ -100,7 +100,7 @@ export type ResolvedDecision = {
   held_by?: string;
   due?: string;
   due_in_hours?: number;
-  part_of?: "foundation";
+  part_of?: "strategy";
   decides?: Decides;
   file?: string;
   answer?: string | null;
@@ -214,7 +214,7 @@ function decisionsAt(dir: string, now = Date.parse(process.env.DECISIONS_NOW ?? 
 
   const list: Entry[] = [
     { id: "venture", question: `Build ${venture.name} as a venture`, source: "root", layer: "governance", parent: null, boundary: productOnly ? "fail-open" : "fail-closed", status: "decided", decided_at: null },
-    { id: "foundation", question: `Settle the strategic foundation (${statements.filter((s) => !["confirmed", "planned"].includes(s.status)).length} statements open)`, source: "root", layer: "purpose", parent: "venture", boundary: productOnly ? "fail-open" : "fail-closed",
+    { id: "strategy", question: `Settle the strategic foundation (${statements.filter((s) => !["confirmed", "planned"].includes(s.status)).length} statements open)`, source: "root", layer: "purpose", parent: "venture", boundary: productOnly ? "fail-open" : "fail-closed",
       status: settled ? "decided" : "open", decided_at: null, needed_in: venture.phase },
   ];
   for (const f of decisionFiles(dir)) {
@@ -222,7 +222,7 @@ function decisionsAt(dir: string, now = Date.parse(process.env.DECISIONS_NOW ?? 
     const path = d.decides?.path ?? decidedPath(f);
     const record = d.decides?.record ?? recordOf(path);
     const layer = d.layer ?? MODEL.records.find((r) => r.id === record)?.layer ?? f.split("/")[0];
-    if (["venture", "foundation"].includes(d.id)) errors.push(`${f}: ${d.id} is a reserved root`);
+    if (["venture", "strategy"].includes(d.id)) errors.push(`${f}: ${d.id} is a reserved root`);
     // Provenance (EE-058): a decision is decided only when a person approved its wording, at a
     // time and in a phase; an agent's wording waits for that approval.
     const pv = d.provenance;
@@ -236,7 +236,7 @@ function decisionsAt(dir: string, now = Date.parse(process.env.DECISIONS_NOW ?? 
     // A decision that settles a foundation statement is part of the foundation, not under it. One
     // about a foundation record waits on that record's open statement, set below, not the whole foundation.
     const parent = d.parent ?? (d.statement ? "venture" : null);
-    list.push({ ...d, file: f, source: "file", decides: { record, path }, layer, boundary, parent, ...(d.statement ? { part_of: "foundation" } : {}) });
+    list.push({ ...d, file: f, source: "file", decides: { record, path }, layer, boundary, parent, ...(d.statement ? { part_of: "strategy" } : {}) });
   }
   for (const d of list) if (d.duplicate_of && !list.some((x) => x.id === d.duplicate_of)) errors.push(`${d.file}: duplicate_of ${d.duplicate_of}, which is no decision here`);
   // A decision may not claim a phase the venture never stood in. A venture that has gone back (EE-264)
@@ -250,11 +250,11 @@ function decisionsAt(dir: string, now = Date.parse(process.env.DECISIONS_NOW ?? 
   // part of the foundation rather than under it, so the foundation does not hold it.
   for (const s of statements.filter((x) => !["confirmed", "planned"].includes(x.status) && !x.derived_from && !covered.has(x.id))) {
     const question = ({ missing: `Write the ${s.id} statement`, draft: `Accept the agent's draft of the ${s.id} statement`, agent: `Confirm the ${s.id} statement${s.agent_wrote ? " an agent wrote" : ""}` } as Record<string, string>)[s.status] ?? `Confirm the ${s.id} statement (${s.status})`;
-    list.push({ id: `foundation-${s.id}`, question, source: "foundation", statement_status: s.status, layer: MODEL.records.find((r) => r.id === s.record)?.layer ?? "purpose",
+    list.push({ id: `foundation-${s.id}`, question, source: "strategy", statement_status: s.status, layer: MODEL.records.find((r) => r.id === s.record)?.layer ?? "purpose",
       // Only a planned statement comes back without a record (foundation.ts statement()), and planned ones are skipped above.
-      decides: { record: s.record ?? null, ...(s.path ? { path: s.path } : {}) }, parent: "venture", part_of: "foundation", boundary: "inherit", status: "open", needed_in: venture.phase });
+      decides: { record: s.record ?? null, ...(s.path ? { path: s.path } : {}) }, parent: "venture", part_of: "strategy", boundary: "inherit", status: "open", needed_in: venture.phase });
   }
-  const statementFor = (record: string | null | undefined) => list.find((x) => x.part_of === "foundation" && x.status === "open" && x.decides?.record === record);
+  const statementFor = (record: string | null | undefined) => list.find((x) => x.part_of === "strategy" && x.status === "open" && x.decides?.record === record);
   // An agent's draft of a gated record waits for a person to accept it.
   const drafts = existsSync(join(ventureFile(dir, "_drafts"))) ? readdirSync(join(ventureFile(dir, "_drafts"))).filter((f) => f.endsWith(".draft")).sort() : [];
   for (const d of drafts) {
@@ -270,7 +270,7 @@ function decisionsAt(dir: string, now = Date.parse(process.env.DECISIONS_NOW ?? 
     // hold the draft forever.
     list.push({ id: `draft-${path.replace(/[^a-z0-9]+/g, "-").replace(/-json$/, "")}`, question: `Accept the agent's draft of ${path}`, source: "draft",
       layer: MODEL.records.find((r) => r.id === record)?.layer ?? path.split("/")[0], decides: { record, path }, parent: "venture",
-      ...(FOUNDATION_RECORDS.has(record) ? { part_of: "foundation" } : {}), boundary: "inherit", status: "open", needed_in: venture.phase });
+      ...(FOUNDATION_RECORDS.has(record) ? { part_of: "strategy" } : {}), boundary: "inherit", status: "open", needed_in: venture.phase });
   }
   // A decision about a foundation record waits on that record's open statement only, so one open
   // statement does not hold every decision about the foundation.
@@ -349,8 +349,8 @@ export function actionFor(d: { id: string; question: string; source: DecisionSou
   if (d.source === "file") return { kind: "decide", confirm: d.id, command: `mentura decide ${d.id} ${v} --by <your name> [--answer "<your words>"]` };
   const route = routeOf(d.decides?.path, d.decides?.record);
   if (d.source === "draft" || d.statement_status === "draft") return { kind: "accept", route, confirm: route, command: `mentura accept ${route} ${v}` };
-  if (d.source === "foundation" && d.statement_status === "agent") { const id = d.id.replace(/^foundation-/, ""); return { kind: "confirm", statement: id, confirm: id, command: `mentura confirm ${id} ${v}` }; }
-  if (d.source === "foundation") return { kind: "write", route, command: `write ${route}${route ? "" : ` (${d.decides?.record})`} yourself, or ask an agent to draft it` };
+  if (d.source === "strategy" && d.statement_status === "agent") { const id = d.id.replace(/^foundation-/, ""); return { kind: "confirm", statement: id, confirm: id, command: `mentura confirm ${id} ${v}` }; }
+  if (d.source === "strategy") return { kind: "write", route, command: `write ${route}${route ? "" : ` (${d.decides?.record})`} yourself, or ask an agent to draft it` };
   return { kind: "settle", command: d.question };
 }
 
@@ -380,7 +380,7 @@ export function ownScore(d: Scorable, phase: string, now = nowMs()): { score: nu
   else if (d.render === "stale") s += 30;
   for (const c of d.reasons_changed ?? []) { const w = `the reason you decided ${d.id} changed: ${c.ref}`; why.push(w); cites.push({ why: w, cites: [c.ref] }); }
   if (d.unlocks?.length) { s += 10 * d.unlocks.length; why.push(`unlocks ${d.unlocks.join("; ")}`); }
-  if (d.part_of === "foundation") { s += phase === "discovery" ? 20 : 10; why.push("settles the strategic foundation"); }
+  if (d.part_of === "strategy") { s += phase === "discovery" ? 20 : 10; why.push("settles the strategic foundation"); }
   if (d.awaiting) { s += 8; why.push("an agent has drafted it: approving takes a minute"); }
   if (d.outcomes?.total) { s += 3 * d.outcomes.total; why.push(`${d.outcomes.total} expected outcome${d.outcomes.total > 1 ? "s" : ""} to test`); }
   // Cited reasons carry no weight of their own yet; they say what the decision rests on.
@@ -1040,7 +1040,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     console.log(`\n${relative(process.cwd(), r.dir) || "."} (${r.phase}, ${r.kind})`);
     const order = ["overdue", "stale", "now", "waiting", "later", "deferred", "done"];
     const byDue = (a: RankedDecision, b: RankedDecision) => (b.rank ?? -1) - (a.rank ?? -1) || (a.due ?? "~").localeCompare(b.due ?? "~");
-    for (const state of order) for (const d of r.decisions.filter((x) => x.render === state && x.source !== "root" || (x.id === "foundation" && x.render === state)).sort(byDue)) console.log(`  ${state.padEnd(8)} ${d.id.padEnd(30)} ${d.boundary.padEnd(11)} ${d.layer.padEnd(10)} ${d.question}${d.held_by ? ` [held by ${d.held_by}]` : ""}${d.render === "done" ? ` [${d.firmness}${d.provenance?.approved_by ? `, approved by ${d.provenance.approved_by} in ${d.provenance.phase}` : ""}]` : ""}${d.awaiting ? " [agent's wording, awaiting approval]" : ""}${d.candidates?.length && d.render !== "done" ? ` [${d.candidates.length} ideas on the table: ${d.candidates.map((c) => c.id).join(", ")}]` : ""}${d.due && d.render !== "done" ? ` [due ${d.due}, ${d.due_in_hours}h]` : ""}${d.outcomes?.due?.length ? ` [outcomes due: ${d.outcomes.due.join(", ")}]` : ""}${d.why?.length ? `\n           why now: ${d.why.join("; ")}` : ""}`);
+    for (const state of order) for (const d of r.decisions.filter((x) => x.render === state && x.source !== "root" || (x.id === "strategy" && x.render === state)).sort(byDue)) console.log(`  ${state.padEnd(8)} ${d.id.padEnd(30)} ${d.boundary.padEnd(11)} ${d.layer.padEnd(10)} ${d.question}${d.held_by ? ` [held by ${d.held_by}]` : ""}${d.render === "done" ? ` [${d.firmness}${d.provenance?.approved_by ? `, approved by ${d.provenance.approved_by} in ${d.provenance.phase}` : ""}]` : ""}${d.awaiting ? " [agent's wording, awaiting approval]" : ""}${d.candidates?.length && d.render !== "done" ? ` [${d.candidates.length} ideas on the table: ${d.candidates.map((c) => c.id).join(", ")}]` : ""}${d.due && d.render !== "done" ? ` [due ${d.due}, ${d.due_in_hours}h]` : ""}${d.outcomes?.due?.length ? ` [outcomes due: ${d.outcomes.due.join(", ")}]` : ""}${d.why?.length ? `\n           why now: ${d.why.join("; ")}` : ""}`);
     if (process.argv.includes("--md")) {
       const m = matrix(r);
       console.log(`\n| layer | ${PHASES.join(" | ")} |\n| --- | ${PHASES.map(() => "---").join(" | ")} |`);

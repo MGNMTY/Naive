@@ -19,7 +19,7 @@ import type { Render } from "./decisions.ts";
 
 const FILE = new URL("../records/examples/docket-scenarios.json", import.meta.url).pathname;
 const NOW = Date.parse("2026-10-29T12:00:00Z");
-const TITLE: Record<string, string> = { foundation: "Foundation", validation: "Validation", product: "Product", marketing: "Marketing and sales", finance: "Finance", people: "People", legal: "Legal and governance", operations: "Operations" };
+const TITLE: Record<string, string> = { strategy: "Strategy", validation: "Validation", product: "Product", marketing: "Marketing and sales", finance: "Finance", people: "People", legal: "Legal and governance", operations: "Operations" };
 
 // docket-scenarios.json has no schema (the data model lists it as an example file), so its shape is named here.
 /** One open decision in a scenario, before it is resolved. */
@@ -39,7 +39,7 @@ function resolve(decisions: ScenarioDecision[], settled: Set<string>) {
     const render: Render = d.state === "waiting" ? (held ? "waiting" : "now") : d.state;
     return { id: d.id, question: d.question, source: "file", render, ...(held ? { held_by: d.held_by } : {}),
       ...(d.due_in_hours != null ? { due: new Date(NOW + d.due_in_hours * 36e5).toISOString() } : {}),
-      ...(d.unlocks?.length ? { unlocks: d.unlocks } : {}), ...(d.foundation ? { part_of: "foundation" as const } : {}),
+      ...(d.unlocks?.length ? { unlocks: d.unlocks } : {}), ...(d.foundation ? { part_of: "strategy" as const } : {}),
       ...(d.drafted ? { awaiting: "approval" as const } : {}), ...(d.outcomes ? { outcomes: { total: d.outcomes, pending: d.outcomes } } : {}),
       function: { id: d.function, title: TITLE[d.function] ?? d.function } };
   });

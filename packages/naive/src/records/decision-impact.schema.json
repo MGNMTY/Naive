@@ -17,7 +17,7 @@
         "required": ["function", "affected_records", "stale", "note", "proposed_decisions"],
         "additionalProperties": false,
         "properties": {
-          "function": { "enum": ["foundation", "validation", "product", "marketing", "finance", "people", "customers", "investors", "money", "operations"] },
+          "function": { "enum": ["strategy", "validation", "product", "marketing", "finance", "people", "customers", "investors", "money", "operations"] },
           "affected_records": { "type": "array", "items": { "type": "string" } },
           "stale": { "type": "array", "items": { "type": "string" } },
           "note": { "type": ["string", "null"], "description": "An agent's draft of what changes for this function; null until one is written" },

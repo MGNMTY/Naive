@@ -73,7 +73,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const today = now();
   for (const root of walk(dir)) {
     const v = load<Venture>(ventureFile(root, "venture.json"));
-    const where: [string, string | null][] = [["foundation/problem.json", "problem"], ["validation", null], ["purpose/validation", null]];
+    const where: [string, string | null][] = [["strategy/problem.json", "problem"], ["validation", null], ["purpose/validation", null]];
     const places = where.flatMap(([rel, name]): [string, string, string][] => {
       const p = ventureFile(root, rel);
       if (name) return existsSync(p) ? [[name, p, `${v.id}/${rel}`]] : [];

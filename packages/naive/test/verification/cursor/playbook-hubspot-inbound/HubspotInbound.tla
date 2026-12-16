@@ -22,8 +22,8 @@ vars == <<step, available, readLog, wrote, outcome>>
 
 Routes == {
   "marketing/sitemap",
-  "foundation/icp",
-  "foundation/problem",
+  "strategy/icp",
+  "strategy/problem",
   "marketing/design-system/inputs",
   "product",
   "product/[id]",
@@ -36,8 +36,8 @@ Routes == {
 \* Records a step can read. Commands are routes too, and they are always there.
 RecordRoutes == {
   "marketing/sitemap",
-  "foundation/icp",
-  "foundation/problem",
+  "strategy/icp",
+  "strategy/problem",
   "product",
   "product/[id]",
   "governance/publication-policy",
@@ -46,8 +46,8 @@ RecordRoutes == {
 
 Provided == {
   "marketing/sitemap",
-  "foundation/icp",
-  "foundation/problem",
+  "strategy/icp",
+  "strategy/problem",
   "product",
   "governance/publication-policy"
 }
@@ -55,8 +55,8 @@ Provided == {
 \* What the plan step requires to have been read already.
 NeededBeforePlan == {
   "marketing/sitemap",
-  "foundation/icp",
-  "foundation/problem",
+  "strategy/icp",
+  "strategy/problem",
   "marketing/design-system/inputs",
   "product",
   "product/[id]",
@@ -78,7 +78,7 @@ Init ==
   /\ available \in {
        Provided,
        Provided \ {"marketing/sitemap"},
-       Provided \ {"foundation/icp"}
+       Provided \ {"strategy/icp"}
      }
   /\ readLog = <<>>
   /\ wrote = {}
@@ -100,17 +100,17 @@ StopNoSitemap ==
   /\ step' = "stopped"
   /\ UNCHANGED <<available, readLog, wrote, outcome>>
 
-\* Step 2. Read foundation/icp. Stop when the venture has none.
-ReadIcp == Read("foundation/icp", "sitemap", "people")
+\* Step 2. Read strategy/icp. Stop when the venture has none.
+ReadIcp == Read("strategy/icp", "sitemap", "people")
 StopNoIcp ==
   /\ step = "sitemap"
-  /\ "foundation/icp" \notin available
+  /\ "strategy/icp" \notin available
   /\ step' = "stopped"
   /\ UNCHANGED <<available, readLog, wrote, outcome>>
 
 \* Steps 3 to 7. Each read is enabled only when the record is already available,
 \* or the route is a command.
-ReadProblem == Read("foundation/problem", "people", "problem")
+ReadProblem == Read("strategy/problem", "people", "problem")
 ReadInputs ==
   /\ step = "problem"
   /\ "marketing/design-system/inputs" \in Routes

@@ -1,6 +1,6 @@
 // Tests the route that serves the pattern library (EE-268, packages/naive/src/engine/patterns.ts): the pure view of the
 // whole library, one catalog and one block with the blocks that require it, a reference that names nothing, and the
-// route foundation/target/patterns through the router on a copy of the example software workspace, the same answer in
+// route strategy/target/patterns through the router on a copy of the example software workspace, the same answer in
 // any venture. Run: node packages/naive/src/interfaces/tests/pattern-library-test.ts
 import assert from "node:assert/strict";
 import { cpSync, mkdtempSync, rmSync } from "node:fs";
@@ -34,14 +34,14 @@ const root = mkdtempSync(join(tmpdir(), "pattern-library-test-"));
 try {
   const ws = join(root, "ws");
   cpSync(join(import.meta.dirname, "../../records/examples/software"), ws, { recursive: true });
-  const r = await call({ venture: "relay", route: "foundation/target/patterns", action: "run", input: { value: "st-gallen-business-models/freemium" }, workspace: ws, via: "cli" });
+  const r = await call({ venture: "relay", route: "strategy/target/patterns", action: "run", input: { value: "st-gallen-business-models/freemium" }, workspace: ws, via: "cli" });
   assert.ok(r.ok, JSON.stringify(r));
   const got = r.result as BlockView;
   assert.equal(got.block.name, "Freemium");
   assert.equal(got.block.slot.submatrix, "business-model");
-  const whole = await call({ venture: "relay", route: "foundation/target/patterns", action: "run", workspace: ws, via: "cli" });
+  const whole = await call({ venture: "relay", route: "strategy/target/patterns", action: "run", workspace: ws, via: "cli" });
   assert.ok(whole.ok && (whole.result as LibraryView).catalogs.length >= 1);
-  const missing = await call({ venture: "relay", route: "foundation/target/patterns", action: "run", input: { value: "nope" }, workspace: ws, via: "cli" });
+  const missing = await call({ venture: "relay", route: "strategy/target/patterns", action: "run", input: { value: "nope" }, workspace: ws, via: "cli" });
   assert.equal(missing.ok, false);
   console.log("pattern-library-test: ok");
 } finally { rmSync(root, { recursive: true, force: true }); }

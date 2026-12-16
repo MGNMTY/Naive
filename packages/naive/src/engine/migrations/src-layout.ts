@@ -1,13 +1,13 @@
 // Moves a venture onto the src layout (EE-118 step 8): each package folder a function owns goes to
 // src/<function>/<package>/, and everything else stays at the top beside src/ and public/. Only the files
-// move: every record keeps its logical path (foundation/problem.json stays foundation/problem.json to the
+// move: every record keeps its logical path (strategy/problem.json stays strategy/problem.json to the
 // router, the provenance log and every citation), because packages/naive/src/core/venture-paths.ts
 // resolves it into src/<function>/ once venture.json says the layout is src. So the old routes and paths
 // keep working with no alias table: a route names a logical path, never a folder on disk.
 //
 // It works from either earlier layout. A flat venture's package folders move into src/. A structured
 // venture's k-base/ and meta/ empty out: each file goes from where the structured layout put it to where
-// the src layout puts it (provenance.jsonl back to the top, foundation/ into src/strategy/), and profile.md
+// the src layout puts it (provenance.jsonl back to the top, strategy/ into src/strategy/), and profile.md
 // keeps its README.md. Files git tracks move with git mv. A venture already on the src layout is left alone.
 
 import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmdirSync, statSync, writeFileSync } from "node:fs";

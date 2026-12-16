@@ -35,7 +35,7 @@ function venture(goals: Goal[], requirements: Requirement[] = [], args: string[]
   if (requirements.length) mkdirSync(join(dir, REQUIREMENTS), { recursive: true });
   for (const r of requirements) writeFileSync(join(dir, REQUIREMENTS, `${r.id}.json`), JSON.stringify(r, null, 2));
   if (drafts.length) mkdirSync(join(dir, "_drafts"), { recursive: true });
-  for (const g of drafts) writeFileSync(join(dir, "_drafts", `foundation__goals__${g.id}.json.draft`), JSON.stringify(g, null, 2));
+  for (const g of drafts) writeFileSync(join(dir, "_drafts", `strategy__goals__${g.id}.json.draft`), JSON.stringify(g, null, 2));
   const r = spawnSync(process.execPath, [CHECK, dir, ...args], { encoding: "utf8" });
   return { status: r.status, out: r.stdout + r.stderr };
 }
@@ -92,7 +92,7 @@ try {
   const sound = venture([adopted("end"), adopted("price", { kind: "function", parent: "end" })]);
   t("a sound ledger passes", sound.status === 0 && /ok {2}2 goals in 1 venture \(0 settled\)/.test(sound.out), sound);
   const broken = venture([goal({ id: "price", parent: "end" })]);
-  t("a broken link exits 1 and names the file", broken.status === 1 && /foundation\/goals\/price\.json: parent end is no goal/.test(broken.out), broken);
+  t("a broken link exits 1 and names the file", broken.status === 1 && /strategy\/goals\/price\.json: parent end is no goal/.test(broken.out), broken);
   const json = venture([goal({ id: "end", status: "met", status_by: "T", result: { note: "done" } })], [], ["--json"]);
   const parsed = JSON.parse(json.out) as { ok: boolean, goals: number, settled: number, errors: string[] };
   t("--json gives ok, the counts and the errors", json.status === 0 && parsed.ok && parsed.goals === 1 && parsed.settled === 1 && parsed.errors.length === 0, json.out.slice(0, 300));

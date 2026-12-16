@@ -1,6 +1,115 @@
 {
   "id": "d11-claims",
-  "realizes": ["D11"],
+  "realizes": [
+    "D11"
+  ],
   "five_step": "2026-12-15b",
-  "decisions": ["EE-348"]
+  "decisions": [
+    "EE-339",
+    "EE-348"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [
+      {
+        "kind": "claim",
+        "model": "docs/master/models/claim",
+        "design_cfg": "design.cfg",
+        "bug_cfgs": [
+          "noatomic.cfg",
+          "noguard.cfg"
+        ]
+      }
+    ],
+    "effect": [
+      "repos/effect/packages/effect/src/Schema.ts",
+      "repos/effect/packages/effect/src/Effect.ts",
+      "repos/effect/packages/effect/src/Context.ts",
+      "repos/effect/packages/effect/src/Layer.ts",
+      "repos/effect/packages/effect/src/Result.ts",
+      "packages/naive/src/core/effect/process.ts"
+    ],
+    "edge_cases": [
+      {
+        "source": "noatomic.cfg",
+        "case": "two agents take one build at once: one push wins, the ref is never overwritten",
+        "test": "scripts/claims-test.ts"
+      },
+      {
+        "source": "noguard.cfg",
+        "case": "a claim expired while its agent kept working, another agent claimed the build: the first change fails the merge check",
+        "test": "packages/naive/src/engine/kinds/claim-test.ts"
+      },
+      {
+        "source": "D11 cap",
+        "case": "a fourth claim by one agent is refused; the cap is per agent",
+        "test": "packages/naive/src/engine/kinds/claim-test.ts"
+      },
+      {
+        "source": "D11 enforcement 1",
+        "case": "a build that is not ready cannot be claimed",
+        "test": "scripts/claims-test.ts"
+      },
+      {
+        "source": "D11 gap answers",
+        "case": "expiry counts from GitHub's last push, or claimed_at; a merged claim never expires; only the holder, a person or the expiry job releases",
+        "test": "packages/naive/src/engine/kinds/claim-test.ts"
+      },
+      {
+        "source": "D11 enforcement 2",
+        "case": "a path another live claim's branch changes fails the merge check; docs and generated shared outputs do not",
+        "test": "scripts/claims-test.ts"
+      },
+      {
+        "source": "D11 gap answers",
+        "case": "the hold label, set by a person, passes the merge check",
+        "test": "packages/naive/src/engine/kinds/claim-test.ts"
+      },
+      {
+        "source": "Claim design.cfg",
+        "case": "NoOverlap and NeverStolen hold over the pure rules",
+        "test": "packages/naive/src/engine/kinds/claim-test.ts"
+      },
+      {
+        "source": "Torian 05:16Z",
+        "case": "every commit carries a Claim trailer matching the claim; a missing or wrong one fails",
+        "test": "packages/naive/src/engine/kinds/claim-test.ts"
+      },
+      {
+        "source": "gap row 6",
+        "case": "a take retried after a lost answer returns the agent's own claim",
+        "test": "scripts/claims-test.ts"
+      },
+      {
+        "source": "gap row 4",
+        "case": "GitHub unreadable: take and the merge check fail closed",
+        "test": "scripts/claims-test.ts"
+      },
+      {
+        "source": "D11 trust and the edges",
+        "case": "a stack belongs to one agent: a build following another agent's live claim is refused",
+        "test": "packages/naive/src/engine/kinds/claim-test.ts"
+      },
+      {
+        "source": "D11 trust and the edges",
+        "case": "claim.json may name the expired branch it continues (from)",
+        "test": "packages/naive/src/engine/kinds/claim-test.ts"
+      },
+      {
+        "source": "D11 05:32Z",
+        "case": "the holder owns its PR to merge: a building claim with red checks reads failing in roadmap state",
+        "test": "packages/naive/src/engine/kinds/claim-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/engine/kinds/claim-test.ts",
+      "scripts/claims-test.ts"
+    ],
+    "skeleton": "65641f75799cb74b69b75f6f8091ba98331e1f81",
+    "frozen": [
+      "packages/naive/src/engine/kinds/claim-test.ts",
+      "scripts/claims-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv88NFfFsTHjsWz6DQStyndR9"
+  }
 }

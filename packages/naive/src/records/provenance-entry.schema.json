@@ -252,7 +252,7 @@
     "statements": {
       "type": "array",
       "items": { "type": "string" },
-      "description": "write to foundation/core only: the foundation statements this write confirms. Other statements in the same file stay as they were."
+      "description": "write to strategy/core only: the foundation statements this write confirms. Other statements in the same file stay as they were."
     },
     "gate": {
       "type": "string",

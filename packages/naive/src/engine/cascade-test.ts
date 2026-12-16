@@ -25,7 +25,7 @@ expect("with the draft variable unset, or hosted (no environment), the one agent
 expect("with no person in set_by the cascade does not run", cascadePlan({ cascade: { set_by: { person: "", at: SET.at }, sites: { "copy-draft": { draft: "NAIVE_DRAFT_CMD" } } } }, "copy-draft", { NAIVE_DRAFT_CMD: "x" }).kind === "single");
 
 // ---- The request.
-const ask = askFor("Write the hero headline.", { words: "Scheduling for dental clinics", destination: "none" }, { "foundation/icp.json": { segment: "dental clinics" } });
+const ask = askFor("Write the hero headline.", { words: "Scheduling for dental clinics", destination: "none" }, { "strategy/icp.json": { segment: "dental clinics" } });
 expect("one Noul per field, with the task, the draft and the cited records as the state", Object.keys(ask.questions).join() === "field-wrong:words,field-wrong:destination" && JSON.stringify(ask.state).includes("dental clinics"));
 
 // ---- The check.

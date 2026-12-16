@@ -33,7 +33,7 @@
           "type": "array",
           "minItems": 1,
           "items": { "type": "string", "minLength": 1 },
-          "description": "Record routes whose record must be live in the venture, such as foundation/problem. A draft the gate holds is not live until a person accepts it."
+          "description": "Record routes whose record must be live in the venture, such as strategy/problem. A draft the gate holds is not live until a person accepts it."
         },
         "meetings": {
           "type": "array",
@@ -72,7 +72,7 @@
       "type": "array",
       "minItems": 1,
       "uniqueItems": true,
-      "description": "The telos measure kinds this workflow moves (foundation/telos measures[].kind), each one of its function's measures in function.json. This is how an agent says which of the venture's goals its work serves: a goal binds a measure, and a lead weighs the workflow by it.",
+      "description": "The telos measure kinds this workflow moves (strategy/telos measures[].kind), each one of its function's measures in function.json. This is how an agent says which of the venture's goals its work serves: a goal binds a measure, and a lead weighs the workflow by it.",
       "items": { "type": "string", "pattern": "^[a-z_]+$" }
     },
     "trigger": {

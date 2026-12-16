@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Tests the derived read routes over ledgers and catalogs that had only a command: operations/skipped, it/languages,
-// it/languages/score, documents/audiences, foundation/goal-tree and foundation/goal-history/[id]. Each answers through
+// it/languages/score, documents/audiences, strategy/goal-tree and strategy/goal-history/[id]. Each answers through
 // the router on a copy of the coaching example and writes nothing; a command route ending in [id] hands the id to its
 // script.
 //
@@ -43,13 +43,13 @@ const audiences = await read("documents/audiences") as Out;
 const founder = (audiences.result?.audiences as { id: string; document_kinds: string[] }[] | undefined)?.find((a) => a.id === "founder");
 expect("documents/audiences answers the catalog with the document kinds written for each", audiences.ok && founder && founder.document_kinds.length > 0, audiences);
 
-const tree = await read("foundation/goal-tree") as Out;
+const tree = await read("strategy/goal-tree") as Out;
 const goals = (tree.result?.goals as { id: string }[] | undefined) ?? [];
-expect("foundation/goal-tree answers the goal tree", tree.ok && goals.length > 0, tree);
+expect("strategy/goal-tree answers the goal tree", tree.ok && goals.length > 0, tree);
 
-const history = await read(`foundation/goal-history/${goals[0]?.id}`) as Out;
-expect("foundation/goal-history/[id] hands the id to the script and answers that goal's versions", history.ok && history.result?.goal === goals[0]?.id && Array.isArray(history.result?.versions), history);
-const missing = await read("foundation/goal-history/no-such-goal") as Out;
+const history = await read(`strategy/goal-history/${goals[0]?.id}`) as Out;
+expect("strategy/goal-history/[id] hands the id to the script and answers that goal's versions", history.ok && history.result?.goal === goals[0]?.id && Array.isArray(history.result?.versions), history);
+const missing = await read("strategy/goal-history/no-such-goal") as Out;
 expect("a goal with no provenance has no versions", missing.ok && (missing.result?.versions as unknown[]).length === 0, missing);
 
 expect("the routes write nothing in the business folder but the score file the test put there", files() === JSON.stringify([...JSON.parse(before), "score.json"].sort()), files());

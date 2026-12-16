@@ -71,8 +71,8 @@ const put = (dir: string, rel: string, x: unknown) => { mkdirSync(join(dir, rel,
 const settleStrategyLocks = (d: string): void => {
   mkdirSync(join(d, "operations/meetings"), { recursive: true });
   writeFileSync(join(d, "operations/meetings/strategy-intake.json"), JSON.stringify({ id: "strategy-intake", title: "Strategy intake", goal: "Settle the strategy foundation.", outcome_expected: ["a record"], workflow: "strategy/1.1.1", called_by: "founder", attendees: [{ id: "founder", kind: "person" }], status: "closed", agenda: [{ id: "work", title: "Work", status: "done" }], outcome: { reached: "yes", summary: "Settled." } }, null, 2) + "\n");
-  mkdirSync(join(d, "foundation/pre-registration"), { recursive: true });
-  writeFileSync(join(d, "foundation/pre-registration/first-plan.json"), JSON.stringify({ id: "first-plan", status: "draft",
+  mkdirSync(join(d, "strategy/pre-registration"), { recursive: true });
+  writeFileSync(join(d, "strategy/pre-registration/first-plan.json"), JSON.stringify({ id: "first-plan", status: "draft",
     thesis: { statement: "Clinics lose bookings to missed calls", falsified_if: "Fewer than half of the clinics asked say so" },
     assumptions: [{ id: "clinics-answer", statement: "A clinic answers the question", criticality: "high", uncertainty: "high" }],
     method: { who: "small clinics", how_many: 10, recruitment: "every clinic in the sample frame, no selection", asked_or_observed: "how many bookings a missed call loses" },
@@ -92,20 +92,20 @@ const c = async <T = Items>(route: string, action: string, extra: Partial<CallAr
 
 // M-3 and M-17: a write answers with what it changed and the next route.
 const problem = { venture: "acme", statement: "Solo physios lose their evenings to booking calls", segment: "solo physiotherapy clinics", evidence: [] };
-const w1 = await c<Written>("foundation/problem", "write", { input: problem, actor: "person" });
+const w1 = await c<Written>("strategy/problem", "write", { input: problem, actor: "person" });
 const ch = w1.result?.changed;
-expect("M-3: a write answers with the record's state before and after", ch?.record?.from === "missing" && ch?.record?.to === "confirmed" && ch?.record?.package === "foundation", ch);
-expect("M-3: it names each package whose progress moved", ch?.packages?.some((p: { package: string; progress: { from: number; to: number } }) => p.package === "foundation" && p.progress.to > p.progress.from), ch?.packages);
+expect("M-3: a write answers with the record's state before and after", ch?.record?.from === "missing" && ch?.record?.to === "confirmed" && ch?.record?.package === "strategy", ch);
+expect("M-3: it names each package whose progress moved", ch?.packages?.some((p: { package: string; progress: { from: number; to: number } }) => p.package === "strategy" && p.progress.to > p.progress.from), ch?.packages);
 expect("M-3: it names the records that move now because of it", ch?.moves_now?.some((m: Row) => m.record === "validation-solution" && m.route === "validation/solution"), ch?.moves_now);
 // naive#71: a record that names another venture is refused, and nothing is written.
-const wrongVenture = await c<Written>("foundation/problem", "write", { venture: "other", input: problem, actor: "person" });
+const wrongVenture = await c<Written>("strategy/problem", "write", { venture: "other", input: problem, actor: "person" });
 expect("a record whose venture field names another venture is refused", !wrongVenture.ok && /names venture acme, but it is being written to other/.test(wrongVenture.error ?? ""), wrongVenture);
 expect("M-3: it names the need-now rows it settled", ch?.need_now?.some((n: Row) => n.record === "validation-problem" && n.from === "suggest now" && n.to === "held"), ch?.need_now);
-expect("M-17: a write answers with the next route: the next required record in its package", w1.result?.next?.route === "foundation/icp/[id]" && w1.result.next.action === "write" && /mentura foundation\/icp\/<id> write --venture acme/.test(w1.result.next.command), w1.result?.next);
+expect("M-17: a write answers with the next route: the next required record in its package", w1.result?.next?.route === "strategy/icp/[id]" && w1.result.next.action === "write" && /mentura strategy\/icp\/<id> write --venture acme/.test(w1.result.next.command), w1.result?.next);
 const w2 = await c<Written>("validation/solution", "write", { input: { venture: "acme", statement: "Online booking", alternatives: ["a receptionist"], evidence: [] } });
 expect("M-17: after an agent's write, the next step is a person reviewing it", w2.result?.next?.action === "review" && w2.result.next.route === "validation/solution" && w2.result.next.who === "a person", w2.result?.next);
-const w3 = await c<Written>("foundation/problem", "write", { input: { ...problem, statement: "Physios lose evenings" } });
-expect("M-17: after a write held as a draft, the next route is accepting it", w3.result?.draft === true && w3.result.next?.action === "accept" && w3.result.next.command === "mentura accept foundation/problem --venture acme", w3.result?.next);
+const w3 = await c<Written>("strategy/problem", "write", { input: { ...problem, statement: "Physios lose evenings" } });
+expect("M-17: after a write held as a draft, the next route is accepting it", w3.result?.draft === true && w3.result.next?.action === "accept" && w3.result.next.command === "mentura accept strategy/problem --venture acme", w3.result?.next);
 const cliW = spawnSync("node", [join(repo, "packages/naive/src/interfaces/cli/mentura.ts"), "validation/solution", "write", "--venture", "acme", "--input", "-", "--as", "person"], { encoding: "utf8", env, input: JSON.stringify({ venture: "acme", statement: "Online booking", alternatives: ["a receptionist"], evidence: [] }) });
 const cliOut = JSON.parse(cliW.stdout || "{}");
 expect("M-3 and M-17 through the CLI: the answer carries changed and next", cliW.status === 0 && cliOut.changed?.record?.to === "confirmed" && cliOut.next?.route, cliW.stderr || cliOut);
@@ -144,11 +144,11 @@ for (const type of recordTypes) {
   checkHint(`need-now ${type}`, await next({ ...quiet, need: { rows: [{ type, status: "suggest now", now: 1, why: "probe" }] } }, probe) as Hint);
   checkHint(`required ${type}`, await next({
     ...quiet,
-    packages: { core: [{ id: "foundation", title: "Foundation", records: [
+    packages: { core: [{ id: "strategy", title: "Foundation", records: [
       { record: "validation-problem", role: "required", moves: "now", status: "confirmed" },
       { record: type, role: "required", moves: "now", status: "missing" },
     ] }], handoff: [] },
-  }, { ...probe, record: "validation-problem", route: "foundation/problem" }) as Hint);
+  }, { ...probe, record: "validation-problem", route: "strategy/problem" }) as Hint);
 }
 for (const r of routeTable) {
   if (r.kind !== "record") continue;
@@ -158,7 +158,7 @@ expect("every next the router can produce names a route that has the suggested a
 const profileHint = await next({ ...quiet, need: { rows: [{ type: "venture-profile", status: "suggest now", now: 1, why: "A few sentences on what the venture is" }] } }, probe) as Hint;
 expect("need-now gives no next for knowledge/venture-profile, which has no write", profileHint.route === null && profileHint.action === null && profileHint.command === undefined, profileHint);
 const problemHint = await next({ ...quiet, need: { rows: [{ type: "validation-problem", status: "suggest now", now: 1, why: "probe" }] } }, probe) as Hint;
-expect("need-now still suggests a write when the route has one", problemHint.action === "write" && problemHint.route === "foundation/problem" && named(problemHint.route, problemHint.action) && /mentura foundation\/problem write --venture acme/.test(problemHint.command ?? ""), problemHint);
+expect("need-now still suggests a write when the route has one", problemHint.action === "write" && problemHint.route === "strategy/problem" && named(problemHint.route, problemHint.action) && /mentura strategy\/problem write --venture acme/.test(problemHint.command ?? ""), problemHint);
 const movedProfile = await next(quiet, { ...probe, change: { moves_now: [{ record: "venture-profile", package: "knowledge", route: "knowledge/venture-profile" }] } }) as Hint;
 expect("a record that now moves is not a next write when its route has no write", movedProfile.route === null && movedProfile.action === null, movedProfile);
 
@@ -174,10 +174,10 @@ expect("a write with non-JSON input exits 2 with one line naming the file and th
   { status: badW.status, stderr: badW.stderr.slice(0, 400), stdout: badW.stdout });
 
 // P-37 and L-6: a package's own route.
-const fnd = await c<PackageRead>("foundation", "read");
-expect("L-6: a package's route returns its records and their state", fnd.ok && fnd.result.package === "foundation" && fnd.result.records.some((r: Row) => r.route === "foundation/problem" && r.status === "draft") && typeof fnd.result.progress === "number", fnd);
-expect("L-6: it says what moves now and what waits", fnd.result?.moves_now?.includes("foundation/icp/[id]") && Array.isArray(fnd.result.waits), fnd.result);
-expect("P-37: a package's pending state lists its drafts and how to accept them", fnd.result?.loading?.drafts?.[0]?.route === "foundation/problem" && fnd.result.loading.drafts[0].accept === "mentura accept foundation/problem --venture acme" && fnd.pending_drafts?.length === 1, fnd.result?.loading);
+const fnd = await c<PackageRead>("strategy", "read");
+expect("L-6: a package's route returns its records and their state", fnd.ok && fnd.result.package === "strategy" && fnd.result.records.some((r: Row) => r.route === "strategy/problem" && r.status === "draft") && typeof fnd.result.progress === "number", fnd);
+expect("L-6: it says what moves now and what waits", fnd.result?.moves_now?.includes("strategy/icp/[id]") && Array.isArray(fnd.result.waits), fnd.result);
+expect("P-37: a package's pending state lists its drafts and how to accept them", fnd.result?.loading?.drafts?.[0]?.route === "strategy/problem" && fnd.result.loading.drafts[0].accept === "mentura accept strategy/problem --venture acme" && fnd.pending_drafts?.length === 1, fnd.result?.loading);
 const val = await c<PackageRead>("validation", "read");
 expect("P-37: a package with no drafts has no pending state", val.ok && val.result.loading === null, val.result?.loading);
 const prod = await c<PackageRead>("packages/product", "read");
@@ -224,13 +224,13 @@ expect("O-1: a Markdown record's frontmatter is its metadata", map.metadata?.fro
 expect("O-3: a file written outside the router says so and how to adopt it", map.metadata?.from === "file" && /baseline/.test(map.metadata.note), map.metadata);
 
 // P-28: the hierarchy.
-const h1 = await c<Row | null>("foundation/icp", "read", { input: { hierarchy: true } });
+const h1 = await c<Row | null>("strategy/icp", "read", { input: { hierarchy: true } });
 expect("P-28: a read lists its levels in order: layout, template, error, loading, not-found, page", h1.hierarchy?.map((l: Row) => l.level).join() === "layout,template,error,loading,not-found,page", h1.hierarchy);
 expect("P-28: a missing record resolves at not-found", h1.resolved_by === "not-found" && h1.hierarchy?.find((l) => l.level === "not-found")?.caught, h1.resolved_by);
 expect("P-28: the layout and template levels hold the context and the fresh context", h1.hierarchy?.[0].holds?.chain?.[0] === "AGENTS.md" && h1.hierarchy[1].holds?.need_now?.status, h1.hierarchy?.slice(0, 2));
-expect("P-28: a record with a draft waiting resolves at loading", (await c("foundation/problem", "read")).resolved_by === "loading");
+expect("P-28: a record with a draft waiting resolves at loading", (await c("strategy/problem", "read")).resolved_by === "loading");
 expect("P-28: a record that is there resolves at page", (await c("validation/solution", "read")).resolved_by === "page");
-const cliH = cli("foundation/icp", "read", "--venture", "acme", "--hierarchy");
+const cliH = cli("strategy/icp", "read", "--venture", "acme", "--hierarchy");
 expect("P-28: the CLI's --hierarchy shows the levels", cliH.status === 0 && JSON.parse(cliH.stdout).hierarchy?.length === 6, cliH.stdout + cliH.stderr);
 
 // E-6: per-record containment.
@@ -277,10 +277,10 @@ put(acme, "(go-to-market)/AGENTS.md", "# Go to market\n\naudience: clinic owners
 const gl = await c<Layout>("marketing/sitemap", "layout");
 expect("P-36: a package in a group gets the group's layout", gl.ok && gl.result.group?.group === "(go-to-market)" && gl.result.group.packages.includes("relationships"), gl.result?.group);
 expect("P-36: the group's AGENTS.md sits after the venture root's in the chain", gl.result?.chain?.map((x: Row) => x.path).slice(0, 2).join() === "AGENTS.md,(go-to-market)/AGENTS.md" && gl.result.instructions.audience === "clinic owners", gl.result?.chain?.map((x: Row) => x.path));
-const fl = await c<Layout>("foundation/problem", "layout");
+const fl = await c<Layout>("strategy/problem", "layout");
 expect("P-36: the group layout is opt-in: a package outside it does not get it", fl.ok && !fl.result.group && !fl.result.chain.some((x: { path: string }) => x.path.startsWith("(")), fl.result?.group);
-put(acme, "naive.config.json", { groups: { strategy: { packages: ["foundation", "validation"], context: "The problem and the proof travel together." } } });
-const fl2 = await c<Layout>("foundation/problem", "layout");
+put(acme, "naive.config.json", { groups: { strategy: { packages: ["strategy", "validation"], context: "The problem and the proof travel together." } } });
+const fl2 = await c<Layout>("strategy/problem", "layout");
 expect("P-36: a venture adds a group in naive.config.json", fl2.result?.group?.group === "(strategy)" && fl2.result.group.context === "The problem and the proof travel together.", fl2.result?.group);
 const gr = await c<{ packages: Row[] }>("(go-to-market)", "read");
 expect("P-36: a group's route reads its packages' states", gr.ok && gr.result.packages.map((p: Row) => p.package).join() === "marketing,relationships,customers", gr.result);
@@ -294,14 +294,14 @@ const al = await c<Layout>("validation/solution", "layout");
 const pricing = al.result?.actions?.routes?.find((x: Row) => x.route === "validation/pricing");
 expect("M-9: a layout lists the routes in its folder with their actions", al.result?.actions?.folder === "validation" && al.result.actions.routes.length >= 5 && pricing?.actions?.includes("write"), al.result?.actions);
 expect("M-9: it says whether an agent's write lands as the record", pricing?.write?.lands === "record" && pricing.available.includes("write"), pricing);
-const fa = await c<Layout>("foundation/problem", "layout");
-expect("M-9: a gated record's write lands as a draft for an agent, with why", fa.result?.actions?.routes?.find((x: Row) => x.route === "foundation/problem")?.write?.lands === "draft", fa.result?.actions?.routes);
-const fp = await c<Layout>("foundation/problem", "layout", { actor: "person" });
-expect("M-9: for a person the same write lands as the record", fp.result?.actions?.routes?.find((x: Row) => x.route === "foundation/problem")?.write?.lands === "record");
+const fa = await c<Layout>("strategy/problem", "layout");
+expect("M-9: a gated record's write lands as a draft for an agent, with why", fa.result?.actions?.routes?.find((x: Row) => x.route === "strategy/problem")?.write?.lands === "draft", fa.result?.actions?.routes);
+const fp = await c<Layout>("strategy/problem", "layout", { actor: "person" });
+expect("M-9: for a person the same write lands as the record", fp.result?.actions?.routes?.find((x: Row) => x.route === "strategy/problem")?.write?.lands === "record");
 put(acme, "validation/decisions/pricing.decision.json", { id: "pricing-model", question: "Do we charge per clinic or per seat?", layer: "purpose", boundary: "fail-open", needed_in: "discovery", status: "open", unlocks: [{ activity: "Write the pricing record", routes: ["validation/pricing"] }] });
 const locked = (await c<Layout>("validation/solution", "layout")).result.actions?.routes.find((x: Row) => x.route === "validation/pricing");
 expect("M-9: a route a decision keeps locked offers no write, and names the decision", locked?.write?.lands === null && /pricing-model/.test(locked.write.why) && !locked.available.includes("write"), locked);
-put(acme, "people/team-plan.json", { roles: [{ id: "scribe", occupant: "agent", status: "filled", routes: { read: ["**"], write: ["foundation/**"] } }] });
+put(acme, "people/team-plan.json", { roles: [{ id: "scribe", occupant: "agent", status: "filled", routes: { read: ["**"], write: ["strategy/**"] } }] });
 const robot = (await c<Layout>("validation/solution", "layout", { actor_id: "scribe" })).result.actions?.routes.find((x: Row) => x.route === "validation/solution");
 expect("M-9: a role the team plan keeps out of a route is told so", robot?.write?.lands === null && /team plan/.test(robot.write.why), robot);
 rmSync(join(acme, "people/team-plan.json")); rmSync(join(acme, "validation/decisions"), { recursive: true });
@@ -314,20 +314,20 @@ const empty = slot?.find((p: Row) => p.package === "product");
 expect("P-17: a package with nothing in it shows its default: what to write first", empty?.default === true && /nothing written yet/.test(empty.shows) && empty.start === "mentura product/<id> write --venture acme --input <file>" , empty);
 const fresh = (await c<Overview>("system/overview", "run", { venture: "other" })).result.slots.find((s) => s.slot === "@packages")?.data.find((p) => p.package === "validation");
 expect("P-17: a route with no template starts from a write", fresh?.default && fresh.start === "mentura validation/solution write --venture other --input <file>", fresh);
-expect("P-17: a package with records shows its state instead", slot?.find((p: Row) => p.package === "foundation")?.default === undefined && slot?.find((p) => p.package === "foundation")?.state, slot);
+expect("P-17: a package with records shows its state instead", slot?.find((p: Row) => p.package === "strategy")?.default === undefined && slot?.find((p) => p.package === "strategy")?.state, slot);
 
 // P-3: venture.json declares packages, kits and function owners.
 const m0 = await manifest(acme);
-expect("P-3: the manifest derives the packages in use when venture.json lists none", !m0.packages.declared && m0.packages.list.some((p: Row) => p.name === "foundation") && m0.packages.list.some((p: Row) => p.name === "customers"), m0.packages);
+expect("P-3: the manifest derives the packages in use when venture.json lists none", !m0.packages.declared && m0.packages.list.some((p: Row) => p.name === "strategy") && m0.packages.list.some((p: Row) => p.name === "customers"), m0.packages);
 expect("P-3: a solo founder owns every function", m0.functions.find((f) => f.function === "strategy")?.owner === "the founder", m0.functions);
 const vj = JSON.parse(readFileSync(join(acme, "venture.json"), "utf8"));
-writeFileSync(join(acme, "venture.json"), JSON.stringify({ ...vj, packages: ["foundation", "validation", "customers"], kits: [{ id: "interviews", extends: "validation" }], functions: { strategy: { owner: "Torian" } } }, null, 2));
+writeFileSync(join(acme, "venture.json"), JSON.stringify({ ...vj, packages: ["strategy", "validation", "customers"], kits: [{ id: "interviews", extends: "validation" }], functions: { strategy: { owner: "Torian" } } }, null, 2));
 const valid = spawnSync(process.execPath, [join(repo, "packages/naive/src/records/validate.ts"), "--schema", "venture.schema.json", "--file", join(acme, "venture.json")], { encoding: "utf8" });
 expect("P-3: venture.json with packages, kits and functions matches its schema", valid.status === 0, valid.stdout + valid.stderr);
 const m1 = (await c<VentureRead>("venture", "read")).result;
-expect("P-3: the venture route reads the manifest: declared packages, kits and owners", m1?.packages?.declared && m1.packages.list.map((p: Row) => p.name).join() === "foundation,validation,customers" && m1.kits[0].extends === "validation" && m1.functions.find((f) => f.function === "strategy")?.owner === "Torian", m1);
+expect("P-3: the venture route reads the manifest: declared packages, kits and owners", m1?.packages?.declared && m1.packages.list.map((p: Row) => p.name).join() === "strategy,validation,customers" && m1.kits[0].extends === "validation" && m1.functions.find((f) => f.function === "strategy")?.owner === "Torian", m1);
 expect("P-3: a declared owner reaches a record's derived metadata", (await c("validation/solution", "read")).metadata?.derived?.owner === "Torian");
-writeFileSync(join(acme, "venture.json"), JSON.stringify({ ...vj, packages: ["foundation", "nope"], kits: [{ id: "x", extends: "marketing" }], functions: { strategy: {}, dancing: { owner: "me" } } }, null, 2));
+writeFileSync(join(acme, "venture.json"), JSON.stringify({ ...vj, packages: ["strategy", "nope"], kits: [{ id: "x", extends: "marketing" }], functions: { strategy: {}, dancing: { owner: "me" } } }, null, 2));
 const errs = checkManifest(acme);
 expect("P-3: the check refuses an unknown package, a kit on a package not in use, an ownerless or unknown function", errs.some((e) => /nope is not a Naive package/.test(e)) && errs.some((e) => /x extends marketing, which the venture does not list/.test(e)) && errs.some((e) => /strategy has no owner/.test(e)) && errs.some((e) => /dancing is not a function/.test(e)), errs);
 writeFileSync(join(acme, "venture.json"), JSON.stringify(vj, null, 2) + "\n");
@@ -336,20 +336,20 @@ writeFileSync(join(acme, "venture.json"), JSON.stringify(vj, null, 2) + "\n");
 // The problem tree and a primary profile naming its core problem exist, so the foundation package's own check
 // (check-problems.ts, EE-219) passes and only the broken validation record fails below.
 {
-  const pf = join(acme, "foundation/problem.json");
+  const pf = join(acme, "strategy/problem.json");
   const prob = JSON.parse(readFileSync(pf, "utf8")) as Record<string, unknown>;
   writeFileSync(pf, JSON.stringify({ ...prob, forms: [{ id: "lost-evenings", statement: "Physios lose evenings to admin.", status: "target" }] }, null, 2));
-  mkdirSync(join(acme, "foundation/icp"), { recursive: true });
-  writeFileSync(join(acme, "foundation/icp/physio.json"), JSON.stringify({ id: "physio", who: "A solo physiotherapist", primary: true, problem_forms: ["lost-evenings"], core_problem: "lost-evenings" }, null, 2));
+  mkdirSync(join(acme, "strategy/icp"), { recursive: true });
+  writeFileSync(join(acme, "strategy/icp/physio.json"), JSON.stringify({ id: "physio", who: "A solo physiotherapist", primary: true, problem_forms: ["lost-evenings"], core_problem: "lost-evenings" }, null, 2));
 }
 writeFileSync(join(acme, "validation/solution.json"), JSON.stringify({ venture: "acme", statement: 5 }));
 const b = await boundaries(acme);
-const vb = b.packages.find((p) => p.package === "validation"), fb = b.packages.find((p) => p.package === "foundation");
+const vb = b.packages.find((p) => p.package === "validation"), fb = b.packages.find((p) => p.package === "strategy");
 expect("E-5: a failing record in one package is contained there", !b.ok && b.reached === "package" && b.contained?.includes("validation") && vb?.records?.some((r) => r.file === "validation/solution.json" && !r.ok && r.fix?.schema), b);
-expect("E-5: the other packages proceed", b.venture.ok && fb?.ok && b.proceeds.includes("foundation"), { venture: b.venture, foundation: fb });
+expect("E-5: the other packages proceed", b.venture.ok && fb?.ok && b.proceeds.includes("strategy"), { venture: b.venture, foundation: fb });
 const pc = await c<{ package: string; records: Row[] }>("validation", "check");
 expect("E-5: a package's own check runs its boundary", pc.ok === false && pc.result.package === "validation" && pc.result.records.some((r: Row) => !r.ok), pc);
-expect("E-5: a sound package's check passes", (await c("foundation", "check")).ok === true);
+expect("E-5: a sound package's check passes", (await c("strategy", "check")).ok === true);
 put(acme, "marketing/_drafts/x.draft", "{}");
 const vb2 = await boundaries(acme);
 expect("E-5: a venture-level failure reaches the venture", vb2.reached === "venture" && !vb2.venture.ok && vb2.venture.errors?.some((e) => /_drafts\/ is reserved/.test(e)), vb2.venture);
@@ -362,10 +362,10 @@ writeFileSync(join(acme, "validation/solution.json"), JSON.stringify({ venture: 
 writeFileSync(join(other, "venture.json"), "{ \"id\": \"other\", \"name\": ");
 expect("E-8: one broken venture.json does not stop the router finding the others", (await c("validation/solution", "read")).ok);
 expect("E-8: ventures lists the broken one as broken", ventures(ws).find((v: Row) => v.id === "other")?.broken === true);
-const ge = await c<Row | null>("foundation/problem", "read", { venture: "other" });
+const ge = await c<Row | null>("strategy/problem", "read", { venture: "other" });
 expect("E-8: a broken venture.json answers with what is wrong and the recovery steps", !ge.ok && ge.global_error?.scope === "venture" && /does not parse/.test(ge.global_error.problem) && /line 1/.test(ge.global_error.problem) && /Recovery:/.test(ge.error ?? "") && ge.global_error.recovery.some((s: string) => /boundaries\.ts recover/.test(s)), ge);
 expect("P-15: the global error carries a minimal venture.json to start from", ge.global_error?.template?.id === "other" && ge.global_error.template.layers, ge.global_error?.template);
-const cge = cli("foundation/problem", "read", "--venture", "other");
+const cge = cli("strategy/problem", "read", "--venture", "other");
 expect("E-8: the CLI prints the recovery steps and exits 1", cge.status === 1 && /Recovery:/.test(cge.stderr) && !/at .*\.(?:mjs|ts):\d+/.test(cge.stderr), cge.stderr);
 writeFileSync(join(other, "venture.json"), JSON.stringify({ id: "other", name: "Other", parent: null, phase: "nowhere", owner: "self", status: "active", layers: {} }));
 expect("E-8: a venture.json that parses but has a bad phase is a global error too", /phase "nowhere"/.test(ventureHealth(other)?.problem ?? ""), ventureHealth(other));
@@ -382,10 +382,10 @@ for (const d of ["schema", "interface", "knowledge", "purpose", "operations", "e
 // The copy resolves its packages (effect, EE-125) from the repository's node_modules.
 symlinkSync(join(repo, "node_modules"), join(copy, "node_modules"), "dir");
 writeFileSync(recordsIn(copy).dataModelFile(), readFileSync(dataModelFile(), "utf8").slice(0, 500));
-const fw = spawnSync("node", [join(copy, "packages/naive/src/interfaces/cli/mentura.ts"), "foundation/problem", "read", "--venture", "acme"], { encoding: "utf8", env });
+const fw = spawnSync("node", [join(copy, "packages/naive/src/interfaces/cli/mentura.ts"), "strategy/problem", "read", "--venture", "acme"], { encoding: "utf8", env });
 expect("E-8: a broken data model answers with recovery steps, not a stack trace", fw.status === 1 && /the framework is broken: packages\/naive\/src\/records\/data-model\.json/.test(fw.stderr) && /Recovery:/.test(fw.stderr) && /check-data-model/.test(fw.stderr), fw.stderr.slice(0, 400));
 rmSync(copy, { recursive: true, force: true });
-const fix = await c<Written>("foundation/problem", "write", { input: { statement: 5 }, actor: "person" });
+const fix = await c<Written>("strategy/problem", "write", { input: { statement: 5 }, actor: "person" });
 expect("P-15: a write that fails answers with the package's schema and its skills, if any", !fix.ok && fix.fix?.schema && Array.isArray(fix.fix.skills), fix.fix);
 
 rmSync(ws, { recursive: true, force: true });

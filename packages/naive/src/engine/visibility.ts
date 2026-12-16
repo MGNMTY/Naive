@@ -47,7 +47,7 @@ const load = (f: string) => JSON.parse(readFileSync(f, "utf8"));
 export const hash = (v: unknown) => createHash("sha256").update(typeof v === "string" ? v : JSON.stringify(v)).digest("hex");
 const get = (o: unknown, path: string) => path.split(".").reduce<unknown>((x, k) => (x == null ? undefined : (x as Record<string, unknown>)[k]), o);
 
-/** The visibility sidecar of a venture-relative record path (foundation/problem.json), or {}. */
+/** The visibility sidecar of a venture-relative record path (strategy/problem.json), or {}. */
 export function sidecar(dir: string, rel: string): Record<string, SidecarField> {
   const f = ventureFile(dir, rel.replace(/\.json$/, ".visibility.json"));
   return existsSync(f) ? load(f).fields ?? {} : {};

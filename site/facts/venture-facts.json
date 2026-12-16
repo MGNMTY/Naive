@@ -6,7 +6,7 @@
       "kind": "tagline",
       "source": "marketing/message/tagline.json",
       "cites": [
-        "foundation/core#tagline"
+        "strategy/core#tagline"
       ]
     },
     "footer": {
@@ -14,7 +14,7 @@
       "kind": "footer",
       "source": "marketing/message/footer.json",
       "cites": [
-        "foundation/core#tagline"
+        "strategy/core#tagline"
       ]
     },
     "home-what": {
@@ -22,7 +22,7 @@
       "kind": "headline",
       "source": "marketing/message/home-what.json",
       "cites": [
-        "foundation/core#tagline"
+        "strategy/core#tagline"
       ]
     },
     "home-who-for": {
@@ -30,8 +30,8 @@
       "kind": "value-proposition",
       "source": "marketing/message/home-who-for.json",
       "cites": [
-        "foundation/core#promise",
-        "foundation/icp/makers.json#who"
+        "strategy/core#promise",
+        "strategy/icp/makers.json#who"
       ]
     },
     "home-next-step": {
@@ -51,7 +51,7 @@
       "kind": "body",
       "source": "marketing/message/home-problem.json",
       "cites": [
-        "foundation/problem#statement"
+        "strategy/problem#statement"
       ]
     },
     "home-how": {

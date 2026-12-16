@@ -24,7 +24,7 @@ try {
   w("venture.json", { id: "acme", name: "Acme", type: "software-startup", parent: null, owner: "self", status: "active", layers: {}, phase: "discovery" });
   w("evidence/survey.json", { n: 40 });
   const internal = "Our founders decide what is next by reading every interview note twice and then writing one short memo for the team";
-  w("foundation/problem.json", { statement: internal });
+  w("strategy/problem.json", { statement: internal });
 
   w("pages/clean.mdx", page("title: Clean\npublish: false", "We help you decide what to build next."));
   w("pages/leak.mdx", page("title: Leak\npublish: true", "As decided in EE-045, we ship weekly."));
@@ -54,7 +54,7 @@ try {
   expect("secrets: an API key shape is an error and is masked", sc.some((f) => f.rule === "secrets" && f.severity === "error" && !f.text.includes("abcdefghij")), sc);
 
   // copy distance: a marketing variant that copies its internal record
-  w("operations/marketing/content/launch.mdx", page("variant_of: foundation/problem.json\naudience: founder\npublish: false", internal));
+  w("operations/marketing/content/launch.mdx", page("variant_of: strategy/problem.json\naudience: founder\npublish: false", internal));
   const cd = await check([join(v, "operations/marketing/content")], { venture: v });
   expect("copy distance: a copied run of ten words warns", cd.stages[0] === "copy-distance" && cd.findings.some((f) => f.rule === "copy-distance" && f.severity === "warn"), cd);
   // brand stage runs when a venture is named
@@ -118,10 +118,10 @@ try {
 
   // A field a person approved as public is copy too; an internal field is not.
   w("people/people.json", { people: [{ id: "founder", name: "Torian" }] });
-  w("foundation/core.json", { statement: "We ship in EE-045 time.", notes: "internal, EE-045 again" });
+  w("strategy/core.json", { statement: "We ship in EE-045 time.", notes: "internal, EE-045 again" });
   const { setPublic } = await import("./visibility.ts");
-  setPublic(v, "foundation/core.json", "statement", { by: "Torian" });
-  const pub = await check([join(v, "foundation/core.json")], { venture: v });
+  setPublic(v, "strategy/core.json", "statement", { by: "Torian" });
+  const pub = await check([join(v, "strategy/core.json")], { venture: v });
   expect("record copy: a public field is linted", pub.findings.some((f) => f.rule === "leaks" && f.field === "statement"), pub.findings);
   expect("record copy: an internal field is not", !pub.findings.some((f) => f.field === "notes"), pub.findings);
 

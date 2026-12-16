@@ -6,7 +6,7 @@
     "coaching"
   ],
   "governed_by": [
-    "foundation/requirements/missed-week.json"
+    "strategy/requirements/missed-week.json"
   ],
   "role": "domain-lead",
   "brief": "missed-week-rules.md",

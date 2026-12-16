@@ -25,7 +25,7 @@ const dir = join(ws, "v");
 const copy = join(ws, "w");
 const answersFile = join(ws, "answers.json"), judgeScript = join(ws, "judge.mjs"), asked = join(ws, "asked.jsonl");
 const CATALOG = "st-gallen-business-models";
-const DECISION = "foundation/target/decisions/business.borrow-business-model.decision.json";
+const DECISION = "strategy/target/decisions/business.borrow-business-model.decision.json";
 
 writeFileSync(judgeScript, `import { appendFileSync, readFileSync } from "node:fs";
 let s = ""; for await (const c of process.stdin) s += c;
@@ -116,7 +116,7 @@ try {
   expect("each candidate is a part adopted from the library into the business model slot, and its why names the original part and the judge's answer",
     subPart?.origin?.kind === "adopted" && subPart.origin.block === `${CATALOG}/subscription` && subPart.slot?.anatomy === "business-model"
     && /small-teams/.test(sub?.why ?? "") && /0\.82/.test(sub?.why ?? "") && /none fits at 0\.08/.test(sub?.why ?? ""), sub);
-  expect("nothing is adopted by filing: the target holds only the maker's own part", json<TargetArchitecture>(join(dir, "foundation/target/business.json")).parts.map((p) => p.id).join() === "small-teams");
+  expect("nothing is adopted by filing: the target holds only the maker's own part", json<TargetArchitecture>(join(dir, "strategy/target/business.json")).parts.map((p) => p.id).join() === "small-teams");
   const shown = naive(["target"]);
   expect("naive target show points at naive target recommend", shown.status === 0 && /naive target recommend/.test(shown.out), shown.out);
 
@@ -130,12 +130,12 @@ try {
   expect("an agent running naive target accept on a borrowed candidate is refused", agentAccepts.status === 1 && /only a person accepts a part/.test(agentAccepts.out), agentAccepts.out);
   const decided = approve(dir, "target-borrow-business-model", { by: "Torian", answer: "subscription" });
   const merged = decided.ok ? merge(dir, "target-borrow-business-model", { by: "Torian" }) : decided;
-  const t = json<TargetArchitecture>(join(dir, "foundation/target/business.json"));
+  const t = json<TargetArchitecture>(join(dir, "strategy/target/business.json"));
   const adopted = t.parts.find((p) => p.id === "subscription");
   expect("a person's decide and merge adopts the block as a part accepted in their name, keeping the maker's own part",
     merged.ok && adopted?.origin.kind === "adopted" && adopted.origin.block === `${CATALOG}/subscription` && adopted.accepted_by === "Torian" && t.parts.some((p) => p.id === "small-teams" && p.accepted_by === "Torian"), { decided, merged, t });
   const viaAccept = naive(["target", "accept", "freemium", "--by", "Torian", "--json"], { cwd: copy });
-  const tc = json<TargetArchitecture>(join(copy, "foundation/target/business.json"));
+  const tc = json<TargetArchitecture>(join(copy, "strategy/target/business.json"));
   expect("naive target accept also adopts a borrowed candidate, deciding and merging its decision in the person's name",
     viaAccept.status === 0 && (JSON.parse(viaAccept.stdout || "{}") as { decision?: string }).decision === "target-borrow-business-model"
     && tc.parts.find((p) => p.id === "freemium")?.accepted_by === "Torian" && json<DecisionRecord>(join(copy, DECISION)).status === "decided", { out: viaAccept.out, tc });

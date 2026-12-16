@@ -430,7 +430,7 @@ async function dev(dir: string): Promise<void> {
   const pending = new Map<string, NodeJS.Timeout>();
   watch(dir, { recursive: true }, (_, raw) => {
     if (!raw || !raw.endsWith(".json") || raw.startsWith("node_modules") || raw.startsWith(".naive")) return;
-    // The record's logical path (packages/naive/src/core/venture-paths.ts): knowledge/foundation/icp.json is foundation/icp.json.
+    // The record's logical path (packages/naive/src/core/venture-paths.ts): knowledge/strategy/icp.json is strategy/icp.json.
     const physicalPath = raw, f = logical(dir, raw);
     if (f.startsWith("_private")) return;
     clearTimeout(pending.get(f));

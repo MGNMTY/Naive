@@ -27,14 +27,14 @@ const tel = copy("telos", "tandem");
 migrate(tel, telosToGoals);
 const migrated = run("check-telos.ts", tel);
 expect("check-telos checks a migrated venture's canonical records", migrated.status === 0 && /^1 ventures with a telos/m.test(migrated.stdout), migrated.stdout + migrated.stderr);
-const ec = join(tel, "foundation/exit-criteria/validation.json");
+const ec = join(tel, "strategy/exit-criteria/validation.json");
 save(ec, { ...load(ec), criteria: load(ec).criteria.map((c: object, i: number) => i ? c : { ...c, serves: ["no-such-measure"] }) });
 const broken = run("check-telos.ts", tel);
 expect("check-telos fails a migrated exit criterion that serves no known measure", broken.status === 1 && /validation\/\S+ serves unknown measure no-such-measure/.test(broken.stderr), broken.stdout + broken.stderr);
 
-const w = await call({ venture: "tandem", route: "foundation/telos", action: "write", actor: "person", input: load(join(tel, "_private/archive/telos.json")), workspace: join(tmp, "telos") });
-expect("a telos write after migration is refused", !w.ok && /foundation\/exit-criteria/.test(String(w.error)), JSON.stringify(w));
-expect("the refused write leaves no second telos record", !existsSync(join(tel, "foundation/telos.json")) && !existsSync(join(tel, "purpose/telos.json")));
+const w = await call({ venture: "tandem", route: "strategy/telos", action: "write", actor: "person", input: load(join(tel, "_private/archive/telos.json")), workspace: join(tmp, "telos") });
+expect("a telos write after migration is refused", !w.ok && /strategy\/exit-criteria/.test(String(w.error)), JSON.stringify(w));
+expect("the refused write leaves no second telos record", !existsSync(join(tel, "strategy/telos.json")) && !existsSync(join(tel, "purpose/telos.json")));
 
 // Canonical records with no venture goal are no telos yet: the lifecycle gate asks for exit criteria in Discovery.
 const criteria = { phase: "discovery", criteria: [{ id: "problem-is-real", statement: "Ten people describe the problem unprompted", met: null }] };
@@ -42,8 +42,8 @@ const withCriteria = (ws: string, phase: string): string => {
   const d = copy(ws, "tandem");
   rmSync(join(d, "purpose/telos.json"));
   save(join(d, "venture.json"), { ...load(join(d, "venture.json")), phase });
-  mkdirSync(join(d, "foundation/exit-criteria"), { recursive: true });
-  save(join(d, "foundation/exit-criteria/discovery.json"), criteria);
+  mkdirSync(join(d, "strategy/exit-criteria"), { recursive: true });
+  save(join(d, "strategy/exit-criteria/discovery.json"), criteria);
   return d;
 };
 const fresh = run("check-telos.ts", withCriteria("fresh", "discovery"));
@@ -52,8 +52,8 @@ const past = run("check-telos.ts", withCriteria("past", "validation"));
 expect("past Discovery, exit criteria with no venture goal warn that the telos is missing", past.status === 0 && /past Discovery with no telos/.test(past.stderr), past.stdout + past.stderr);
 
 const unmigrated = copy("unmigrated", "tandem");
-mkdirSync(join(unmigrated, "foundation/exit-criteria"), { recursive: true });
-save(join(unmigrated, "foundation/exit-criteria/discovery.json"), criteria);
+mkdirSync(join(unmigrated, "strategy/exit-criteria"), { recursive: true });
+save(join(unmigrated, "strategy/exit-criteria/discovery.json"), criteria);
 const kept = run("check-telos.ts", unmigrated);
 expect("a valid unmigrated telos plus one canonical record still checks the telos", kept.status === 0 && /^1 ventures with a telos/m.test(kept.stdout), kept.stdout + kept.stderr);
 const tf = join(unmigrated, "purpose/telos.json");
@@ -62,8 +62,8 @@ const keptBroken = run("check-telos.ts", unmigrated);
 expect("that unmigrated telos still fails its own rules", keptBroken.status === 1 && /purpose\/telos.json: exactly one measure is primary/.test(keptBroken.stderr), keptBroken.stdout + keptBroken.stderr);
 
 const bare = withCriteria("bare", "discovery");
-mkdirSync(join(bare, "foundation/goals"));
-save(join(bare, "foundation/goals/telos.json"), { id: "telos", statement: "Every household keeps its own books", kind: "venture" });
+mkdirSync(join(bare, "strategy/goals"));
+save(join(bare, "strategy/goals/telos.json"), { id: "telos", statement: "Every household keeps its own books", kind: "venture" });
 const noMeasures = run("check-telos.ts", bare);
 expect("a venture goal with no measures warns", noMeasures.status === 0 && /the venture goal has no measures yet/.test(noMeasures.stderr), noMeasures.stdout + noMeasures.stderr);
 
@@ -72,8 +72,8 @@ const amb = copy("ambition", "tandem");
 migrate(amb, telosToGoals);
 rmSync(join(amb, "governance/exit.json"), { force: true });
 save(join(amb, "venture.json"), { ...load(join(amb, "venture.json")), ambition: "lifestyle" });
-save(join(amb, "foundation/goals/scale.json"), { id: "scale", statement: "The venture means to grow fast", kind: "scale", value: "aggressive-growth" });
-save(join(amb, "foundation/goals/owner-outcome.json"), { id: "owner-outcome", statement: "The owners intend to hold", kind: "owner", value: "hold" });
+save(join(amb, "strategy/goals/scale.json"), { id: "scale", statement: "The venture means to grow fast", kind: "scale", value: "aggressive-growth" });
+save(join(amb, "strategy/goals/owner-outcome.json"), { id: "owner-outcome", statement: "The owners intend to hold", kind: "owner", value: "hold" });
 const ambition = run("check-telos.ts", amb);
 expect("ambition comes from canonical.scale, not venture.json", ambition.status === 0 && /aggressive growth usually means investors/.test(ambition.stderr), ambition.stdout + ambition.stderr);
 

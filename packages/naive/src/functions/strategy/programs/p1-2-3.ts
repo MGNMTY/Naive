@@ -54,6 +54,6 @@ export const program = process(e1_2_3, {
     }),
   },
   triggers: [{ kind: "request" }],
-  requires: { meetings: ["strategy/1.1.1"], records: ["foundation/pre-registration"] },
+  requires: { meetings: ["strategy/1.1.1"], records: ["strategy/pre-registration"] },
   writes: ["decisions/*"],
 });

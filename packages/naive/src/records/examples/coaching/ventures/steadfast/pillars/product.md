@@ -19,7 +19,7 @@ One product, `coaching`: online strength and nutrition coaching for parents aged
 
 ## Rules the product never breaks
 
-The requirements in `foundation/requirements/`: a program never asks more than three hours a week (`three-hours`), a missed week never resets progress (`missed-week`), every client completes the health questionnaire before the first session (`health-intake`), and every weekly check-in is answered within 24 hours (`reply-24h`).
+The requirements in `strategy/requirements/`: a program never asks more than three hours a week (`three-hours`), a missed week never resets progress (`missed-week`), every client completes the health questionnaire before the first session (`health-intake`), and every weekly check-in is answered within 24 hours (`reply-24h`).
 
 ## How it is delivered
 

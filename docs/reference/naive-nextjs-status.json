@@ -1614,7 +1614,7 @@
    "status": "built",
    "evidence": [
     "packages/naive/src/engine/caching.ts",
-    "packages/naive/library/packages/foundation/package.json",
+    "packages/naive/library/packages/strategy/package.json",
     "packages/naive/library/packages/decisions/package.json",
     "packages/naive/library/packages/validation/package.json",
     "packages/naive/src/interfaces/tests/caching-test.ts"

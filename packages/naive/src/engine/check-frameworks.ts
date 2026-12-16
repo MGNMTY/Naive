@@ -5,7 +5,7 @@
 //
 // Fails when:
 //   - a frameworks/<id>/framework.json maps_to targets a route that is not a canonical record route
-//     (foundation/goals, foundation/requirements, foundation/exit-criteria, foundation/constraints);
+//     (strategy/goals, strategy/requirements, strategy/exit-criteria, strategy/constraints);
 //   - core code (schema/*.mjs) reads a framework-only field, telos.json or a venture's ambition, outside
 //     the framework adapters, the migration, the canonical fallback (packages/naive/src/engine/canonical.ts) and the checks a
 //     framework declares as its own. A simple static check; tests are not core code.
@@ -14,7 +14,7 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { Framework } from "../records/types/records.d.ts";
 
-export const CANONICAL = ["foundation/goals", "foundation/requirements", "foundation/exit-criteria", "foundation/constraints"];
+export const CANONICAL = ["strategy/goals", "strategy/requirements", "strategy/exit-criteria", "strategy/constraints"];
 const canonical = (route: string) => CANONICAL.some((c) => route === c || route === `${c}/[id]` || (route.startsWith(`${c}/`) && !route.slice(c.length + 1).includes("/")));
 const FRAMEWORK_ONLY = [/telos\.json/, /\.ambition\b/];
 const ALWAYS_ALLOWED = ["packages/naive/src/engine/canonical.ts", "packages/naive/src/engine/check-frameworks.ts", "packages/naive/src/engine/upgrades.ts", "packages/naive/src/records/validate.ts"];

@@ -17,7 +17,7 @@ const t = async (n: string, f: () => void | Promise<void>) => { await f(); pass+
 const floor: Inherited[] = [
   { path: "premise_lint.rules.no-owner", value: "error", decision: "lint-floor" },
   { path: "premise_lint.rules.orphan", value: "warn", decision: "lint-floor" },
-  { path: "gate.fail_closed", value: ["foundation"], decision: "lint-floor" },
+  { path: "gate.fail_closed", value: ["strategy"], decision: "lint-floor" },
   { path: "thresholds.confidence", value: 0.8, decision: "lint-floor" },
 ];
 
@@ -25,7 +25,7 @@ await t("the merge fills what the venture leaves out, keeps what it tightens and
   const { config, loosened, unordered } = applyInherited({ premise_lint: { rules: { "no-owner": "off", orphan: "error" } }, gate: { fail_closed: ["finance"] }, thresholds: { confidence: 0.5 } }, floor);
   assert.equal(config.premise_lint?.rules?.["no-owner"], "error", "a looser level keeps the workspace's");
   assert.equal(config.premise_lint?.rules?.orphan, "error", "a tighter level stands");
-  assert.deepEqual(config.gate?.fail_closed, ["foundation", "finance"], "a list missing an inherited route gets it back and keeps its own");
+  assert.deepEqual(config.gate?.fail_closed, ["strategy", "finance"], "a list missing an inherited route gets it back and keeps its own");
   assert.equal(config.thresholds?.confidence, 0.5, "a setting with no order keeps the venture's value");
   assert.deepEqual(loosened.map((l) => l.path), ["premise_lint.rules.no-owner", "gate.fail_closed"]);
   assert.deepEqual(unordered.map((u) => u.path), ["thresholds.confidence"]);

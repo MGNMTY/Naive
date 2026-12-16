@@ -1,6 +1,6 @@
 // The pattern library as a route (EE-268): every catalog of packages/naive/library/patterns/ with its blocks, one
 // catalog whole, or one block with the blocks that require it. The library is the framework's, not a business's, so
-// the answer is the same in every venture; the route `foundation/target/patterns` serves it beside the target the blocks
+// the answer is the same in every venture; the route `strategy/target/patterns` serves it beside the target the blocks
 // are adopted into, and `naive target patterns` prints it. It reads only.
 //
 //   node packages/naive/src/engine/patterns.ts <venture dir> [<catalog> | <catalog>/<block>] [--json]

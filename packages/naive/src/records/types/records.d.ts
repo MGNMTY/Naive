@@ -565,7 +565,7 @@ export type Artifact = {
    */
   built_at: string;
   built_from: {
-    /** The record's logical path in the venture, such as foundation/problem.json */
+    /** The record's logical path in the venture, such as strategy/problem.json */
     record: string;
     /** The record's content hash when the artifact was built */
     sha256?: string;
@@ -784,7 +784,7 @@ export type BenchmarkComparison = {
   updated?: string;
 };
 
-/** One strategic claim the venture is betting on, at <venture>/foundation/bets/<id>.json (route foundation/bets/[id], EE-221). A bet is to strategy what a requirement is to a product: one claim, singular and unambiguous, with the observation that would show it wrong and the method that would check it (ISO/IEC/IEEE 29148:2018 characteristics; EARS, Mavin et al. 2009, for a fixed sentence form per kind). Its kind says what sort of claim it is, and what can be done with it: an empirical claim, a forecast, a causal claim, a premise another bet rests on, or a selection rule, which is a value and is never reported as supported by evidence. The claim's parts (population, measure, comparator, threshold, resolves_by) are fields, not prose, so a machine can check that the bet is verifiable without reading the sentence; packages/naive/src/engine/bets.ts statementForm renders the fixed form from them. Naive ships no threshold and no probability: a threshold is the venture's own, and only a person sets a probability or resolves a bet (Tetlock and Gardner 2015 for the probability and the score, Brier 1950 for the score itself). Once a person registers the bet, or a pre-registration that tests it is registered, the claim never changes: a real change is a new bet that supersedes it with a reason, so the old claim and its outcome stay readable (Nosek et al., The preregistration revolution, PNAS 2018). packages/naive/src/engine/bets.ts holds the freeze and the lifecycle, the router applies it to every write, packages/naive/src/checks/check-bets.ts checks the set at rest and naive lint premises attacks each bet's premises. */
+/** One strategic claim the venture is betting on, at <venture>/strategy/bets/<id>.json (route strategy/bets/[id], EE-221). A bet is to strategy what a requirement is to a product: one claim, singular and unambiguous, with the observation that would show it wrong and the method that would check it (ISO/IEC/IEEE 29148:2018 characteristics; EARS, Mavin et al. 2009, for a fixed sentence form per kind). Its kind says what sort of claim it is, and what can be done with it: an empirical claim, a forecast, a causal claim, a premise another bet rests on, or a selection rule, which is a value and is never reported as supported by evidence. The claim's parts (population, measure, comparator, threshold, resolves_by) are fields, not prose, so a machine can check that the bet is verifiable without reading the sentence; packages/naive/src/engine/bets.ts statementForm renders the fixed form from them. Naive ships no threshold and no probability: a threshold is the venture's own, and only a person sets a probability or resolves a bet (Tetlock and Gardner 2015 for the probability and the score, Brier 1950 for the score itself). Once a person registers the bet, or a pre-registration that tests it is registered, the claim never changes: a real change is a new bet that supersedes it with a reason, so the old claim and its outcome stay readable (Nosek et al., The preregistration revolution, PNAS 2018). packages/naive/src/engine/bets.ts holds the freeze and the lifecycle, the router applies it to every write, packages/naive/src/checks/check-bets.ts checks the set at rest and naive lint premises attacks each bet's premises. */
 export type Bet = {
   /** The file name without .json */
   id: string;
@@ -1147,7 +1147,7 @@ export type Bug = {
   capability?: string;
 };
 
-/** How the business creates, delivers and captures value, at <business>/foundation/business-model.json (EE-283, APQC 1.4 Develop and maintain business models). The fields are the Business Model Canvas's blocks (Osterwalder and Pigneur 2010) less the two other records hold: customer segments are the customer profiles (foundation/icp/) and the value proposition is foundation/value-proposition.json. Cost structure is not copied: it names the budget it is read from (finance/budget/<id>). The business model canvas, the business plan and the one-pager read it, and the validation pricing and go-to-market scores cite it. */
+/** How the business creates, delivers and captures value, at <business>/strategy/business-model.json (EE-283, APQC 1.4 Develop and maintain business models). The fields are the Business Model Canvas's blocks (Osterwalder and Pigneur 2010) less the two other records hold: customer segments are the customer profiles (strategy/icp/) and the value proposition is strategy/value-proposition.json. Cost structure is not copied: it names the budget it is read from (finance/budget/<id>). The business model canvas, the business plan and the one-pager read it, and the validation pricing and go-to-market scores cite it. */
 export type BusinessModel = {
   /** The business this record belongs to */
   venture?: string;
@@ -1652,7 +1652,7 @@ export type ConnectionGrant = {
   scope: string;
 };
 
-/** The venture's canonical constraints, at <venture>/foundation/constraints.json: what it must not do, whatever framework states its goals. */
+/** The venture's canonical constraints, at <venture>/strategy/constraints.json: what it must not do, whatever framework states its goals. */
 export type Constraints = {
   venture?: string;
   must_not: {
@@ -1937,7 +1937,7 @@ export type ConversationRef = {
   sha256: string;
 };
 
-/** One deal that changes who owns what: buying or selling a business or a line of it, taking investment, merging, or changing the entity itself. It holds the shape of the deal, what diligence found, what the close is conditioned on and the dates it was signed and closed. At <business>/foundation/corporate-transactions/<id>.json (ABA Model Stock Purchase Agreement; ABA Model Asset Purchase Agreement). */
+/** One deal that changes who owns what: buying or selling a business or a line of it, taking investment, merging, or changing the entity itself. It holds the shape of the deal, what diligence found, what the close is conditioned on and the dates it was signed and closed. At <business>/strategy/corporate-transactions/<id>.json (ABA Model Stock Purchase Agreement; ABA Model Asset Purchase Agreement). */
 export type CorporateTransaction = {
   /** The business this record belongs to */
   venture?: string;
@@ -2378,7 +2378,7 @@ export type DecisionImpact = {
   /** The venture-relative files the merge wrote (applies_to) */
   changed?: string[];
   functions: {
-    function: "foundation" | "validation" | "product" | "marketing" | "finance" | "people" | "customers" | "investors" | "money" | "operations";
+    function: "strategy" | "validation" | "product" | "marketing" | "finance" | "people" | "customers" | "investors" | "money" | "operations";
     affected_records: string[];
     stale: string[];
     /** An agent's draft of what changes for this function; null until one is written */
@@ -2471,7 +2471,7 @@ export type DecisionRecord = {
     from: "discovery" | "validation" | "beachhead" | "scale" | "platform";
     /** The phase it went back to. Earlier than from for a recycle */
     to: "discovery" | "validation" | "beachhead" | "scale" | "platform";
-    /** The gate items of the phase it left that motivated the move, by id: a phase gate item (packages/naive/src/phases/gate-policies.json) or an exit criterion of that phase (foundation/exit-criteria/<phase>.json). Absent when the person named none */
+    /** The gate items of the phase it left that motivated the move, by id: a phase gate item (packages/naive/src/phases/gate-policies.json) or an exit criterion of that phase (strategy/exit-criteria/<phase>.json). Absent when the person named none */
     gate_items?: string[];
   };
   /**
@@ -2682,7 +2682,7 @@ export type DecisionRecord = {
   rolled_back_from?: number;
   /** How reversible the decision is. A one-way door is heavy: the decision index weighs it more and carries propagation further through it (packages/naive/src/engine/decision-index.ts). */
   door?: "one-way" | "two-way";
-  /** The venture requirements (foundation/requirements/<id>.json) this decision satisfies, is constrained by, or violates. A heavy requirement lifts a later-phase decision into the current phase; a violation is flagged now (packages/naive/src/engine/decision-index.ts). */
+  /** The venture requirements (strategy/requirements/<id>.json) this decision satisfies, is constrained by, or violates. A heavy requirement lifts a later-phase decision into the current phase; a violation is flagged now (packages/naive/src/engine/decision-index.ts). */
   requirements?: {
     id: string;
     relation: "satisfies" | "constrains" | "violates";
@@ -3158,7 +3158,7 @@ export type DocumentCatalog = {
     sections: ({
       id: string;
       title: string;
-      /** The logical path of the record it reads, such as foundation/problem.json. A path with * reads every record it matches, one block each. */
+      /** The logical path of the record it reads, such as strategy/problem.json. A path with * reads every record it matches, one block each. */
       from?: string;
       /** A field path (EE-300) to a string or a list of strings in that record, or in each item at items for a list. Without it the section names the record and leaves the words to the writer. A table reads its columns instead. */
       field?: string;
@@ -3190,7 +3190,7 @@ export type DocumentCatalog = {
         status?: string[];
       };
     } & ({
-      /** The logical path of the record it reads, such as foundation/problem.json. A path with * reads every record it matches, one block each. */
+      /** The logical path of the record it reads, such as strategy/problem.json. A path with * reads every record it matches, one block each. */
       from: string;
     } | {
       /** In place of from: a fact the document needs that no record type holds yet, said in one plain sentence with the record that would hold it (EE-230). The reading copy shows it as a hole, so the gap stays visible until a record type is added and the section reads it, unless the document's own record (documents/<kind>.md) holds a passage for the section, which the copy shows and cites instead (EE-282). */
@@ -3529,7 +3529,7 @@ export type Exercise = {
   updated?: string;
 };
 
-/** A phase's canonical exit criteria, at <venture>/foundation/exit-criteria/<phase>.json: what must be true to leave the phase, each serving a goal measure. The lifecycle gate (packages/naive/src/engine/lifecycle.ts) reads these; a criterion is met when a person says so. */
+/** A phase's canonical exit criteria, at <venture>/strategy/exit-criteria/<phase>.json: what must be true to leave the phase, each serving a goal measure. The lifecycle gate (packages/naive/src/engine/lifecycle.ts) reads these; a criterion is met when a person says so. */
 export type ExitCriteria = {
   phase: "discovery" | "validation" | "beachhead" | "scale" | "platform";
   venture?: string;
@@ -4484,7 +4484,7 @@ export type FreshnessProfiles = {
   profiles?: {
     [key: string]: FreshnessProfilesProfile;
   };
-  /** Profile name by record type id, or by route prefix (validation, foundation/problem); a route prefix wins over the record type, and the longest prefix wins */
+  /** Profile name by record type id, or by route prefix (validation, strategy/problem); a route prefix wins over the record type, and the longest prefix wins */
   records?: {
     [key: string]: string;
   };
@@ -4528,7 +4528,7 @@ export type FunctionModule = {
   id: string;
   /** What the function is for, in one plain sentence a founder reads. */
   purpose: string;
-  /** The telos measure kinds the function's work moves (foundation/telos measures[].kind), so a lead can weigh it. */
+  /** The telos measure kinds the function's work moves (strategy/telos measures[].kind), so a lead can weigh it. */
   measures: string[];
   /** The capability clusters (packages/naive/src/functions/it/capability-clusters.json ids) whose outside systems the function relies on. Empty when GitHub plus Naive is enough. */
   clusters: string[];
@@ -4556,7 +4556,7 @@ export type FunctionWorkflow = {
     /** What naming a subject means for the run, in one plain sentence. */
     means: string;
   };
-  /** The telos measure kinds this workflow moves (foundation/telos measures[].kind), each one of its function's measures in function.json. This is how an agent says which of the venture's goals its work serves: a goal binds a measure, and a lead weighs the workflow by it. */
+  /** The telos measure kinds this workflow moves (strategy/telos measures[].kind), each one of its function's measures in function.json. This is how an agent says which of the venture's goals its work serves: a goal binds a measure, and a lead weighs the workflow by it. */
   measures: string[];
   trigger: {
     /** intake: once, when the function joins a venture, and again when its records are missing. schedule: on a cadence. event: when a route is written. request: when a lead or person hands it off. */
@@ -4629,7 +4629,7 @@ export type FunctionWorkflowQuestion = {
 
 /** What must exist before this runs (EE-217, packages/naive/src/engine/prerequisites.ts). It fails closed: an entry that cannot be resolved blocks, `naive due` and `naive loop` never start a blocked workflow, `naive agent run --workflow` refuses one, and the router refuses a write to a route only blocked workflows write, for an agent and for a person alike. A step inherits its workflow's entries and may add its own. A venture loosens or tightens an entry under `prerequisites` in naive.config.json, which names the person who set it. */
 export type FunctionWorkflowRequires = {
-  /** Record routes whose record must be live in the venture, such as foundation/problem. A draft the gate holds is not live until a person accepts it. */
+  /** Record routes whose record must be live in the venture, such as strategy/problem. A draft the gate holds is not live until a person accepts it. */
   records?: string[];
   /** Programs, `<function>/<process>` (B15 section 9), or in a workflow file the function workflows, `<function>/<workflow>`, that a meeting must have walked and closed with its goal reached (meeting.schema.json, EE-200). This is how a person's meeting, and the records drafted in it, come before the work. A phase module's checkpoint uses this shape too. */
   meetings?: string[];
@@ -4790,7 +4790,7 @@ export type Glossary = {
   }[];
 };
 
-/** A canonical goal, at <venture>/foundation/goals/<id>.json: what the venture means to reach, by when, how anyone would know (measures with targets) and who owns it. Framework-neutral: the telos, ambition tiers, OKRs and other frameworks for thinking write goals through their maps_to and never change this shape (Torian, 2026-10-30: opinionated schema, swappable frameworks). Requirements derive from goals and measures; exit criteria serve measures. A goal is a durable record, like the decision ledger (EE-210): it carries a status only a person settles, the goal it serves, the goals it replaces, and every version of it stays readable from the provenance log and the blob store (naive goals history, packages/naive/src/store/as-of.ts). */
+/** A canonical goal, at <venture>/strategy/goals/<id>.json: what the venture means to reach, by when, how anyone would know (measures with targets) and who owns it. Framework-neutral: the telos, ambition tiers, OKRs and other frameworks for thinking write goals through their maps_to and never change this shape (Torian, 2026-10-30: opinionated schema, swappable frameworks). Requirements derive from goals and measures; exit criteria serve measures. A goal is a durable record, like the decision ledger (EE-210): it carries a status only a person settles, the goal it serves, the goals it replaces, and every version of it stays readable from the provenance log and the blob store (naive goals history, packages/naive/src/store/as-of.ts). */
 export type Goal = {
   id: string;
   venture?: string;
@@ -5107,7 +5107,7 @@ export type HazardousSubstance = {
   updated?: string;
 };
 
-/** One ideal customer profile (EE-051), at <venture>/foundation/icp/<id>.json: the 'who' foundation statement is the enumeration of these records, one primary. Each is specific enough to go and find ten of them: two founders who differ in what they can do (an excellent engineer, a founder who cannot code) are two profiles, not one. Gated like the telos: an agent's write is a draft the founder accepts. Replaces the single foundation/icp.json, which the icp-profiles migration splits. */
+/** One ideal customer profile (EE-051), at <venture>/strategy/icp/<id>.json: the 'who' foundation statement is the enumeration of these records, one primary. Each is specific enough to go and find ten of them: two founders who differ in what they can do (an excellent engineer, a founder who cannot code) are two profiles, not one. Gated like the telos: an agent's write is a draft the founder accepts. Replaces the single strategy/icp.json, which the icp-profiles migration splits. */
 export type IcpProfile = {
   venture?: string;
   /**
@@ -5116,7 +5116,7 @@ export type IcpProfile = {
   updated?: string;
   /** The decision that set it, such as EE-045 */
   decision?: string;
-  /** The profile's id: unique in the venture and equal to its file name (foundation/icp/<id>.json) */
+  /** The profile's id: unique in the venture and equal to its file name (strategy/icp/<id>.json) */
   id: string;
   /** Who they are, specifically enough to find ten of them */
   who: string;
@@ -5237,7 +5237,7 @@ export type IdeaProfile = {
       value?: IdeaProfileCustomer;
       [key: string]: unknown;
     };
-    /** The problem it would solve, in the person's words. It becomes foundation/problem.json as a hypothesis on resolve, never as a finding. */
+    /** The problem it would solve, in the person's words. It becomes strategy/problem.json as a hypothesis on resolve, never as a finding. */
     problem?: IdeaProfileSlot & {
       value?: string;
       [key: string]: unknown;
@@ -6239,13 +6239,13 @@ export type Layer = {
   name: string;
 };
 
-/** One lead's plan (lead agents design, "Who writes what"), at operations/leads/<lead>.json (route operations/lead/[id]); the file name avoids *.plan.json, which the evidence/eval-plan route matches. A lead is a role with a portfolio (packages/naive/src/roles/<lead>/role.json). The plan names the lead, the functions of its portfolio it plans for, the telos measures it is bound to (foundation/telos measures[].id), its current bets, each citing measure ids and handoff ids, and how often it reviews them. A lead writes only this plan, decisions/* and operations/handoff/*; packages/naive/src/checks/check-team.ts refuses a lead in a team plan with no plan binding a measure. */
+/** One lead's plan (lead agents design, "Who writes what"), at operations/leads/<lead>.json (route operations/lead/[id]); the file name avoids *.plan.json, which the evidence/eval-plan route matches. A lead is a role with a portfolio (packages/naive/src/roles/<lead>/role.json). The plan names the lead, the functions of its portfolio it plans for, the telos measures it is bound to (strategy/telos measures[].id), its current bets, each citing measure ids and handoff ids, and how often it reviews them. A lead writes only this plan, decisions/* and operations/handoff/*; packages/naive/src/checks/check-team.ts refuses a lead in a team plan with no plan binding a measure. */
 export type LeadPlan = {
   /** The lead's role id, a role template with a portfolio; the file name without .json */
   lead: string;
   /** The functions this lead plans for, ids in packages/naive/src/functions/departments.json; within its role template's portfolio */
   portfolio: ("strategy" | "products" | "marketing-and-sales" | "supply-chain" | "service-delivery" | "customer-service" | "human-capital" | "it" | "finance" | "assets" | "risk-and-compliance" | "external-relationships" | "capabilities")[];
-  /** The telos measure ids (foundation/telos measures[].id) this lead is accountable for. One accountable lead per measure (lead agents design, default 1) */
+  /** The telos measure ids (strategy/telos measures[].id) this lead is accountable for. One accountable lead per measure (lead agents design, default 1) */
   measures: string[];
   /** What the lead is betting on now, in priority order; a lead granted set-priorities over its plan reorders them without a person (default 4) */
   bets: {
@@ -6718,9 +6718,9 @@ export type ListenerPredicate = {
   why?: string;
 };
 
-/** A literal (a scalar, or a list of scalars for in and not-in); one field of one venture record read through the router ({ "read": "foundation/icp.json#markets" }); or the ids of projected records ({ "ids": "competitors" }). Every fact a predicate reads is cited in the write's derived_from */
+/** A literal (a scalar, or a list of scalars for in and not-in); one field of one venture record read through the router ({ "read": "strategy/icp.json#markets" }); or the ids of projected records ({ "ids": "competitors" }). Every fact a predicate reads is cited in the write's derived_from */
 export type ListenerOperand = string | number | boolean | null | (string | number | boolean | null)[] | {
-  /** A venture file and one field in it: foundation/icp.json#markets */
+  /** A venture file and one field in it: strategy/icp.json#markets */
   read: string;
 } | {
   /** A collection of projected records: competitors */
@@ -6875,7 +6875,7 @@ export type MaintenancePlan = {
       value: number;
       currency: string;
     };
-    /** The goal it serves, by id (foundation/goals/<id>) */
+    /** The goal it serves, by id (strategy/goals/<id>) */
     goal: string;
     /** How it is paid for. Finance a founder must guarantee is a legal-or-terms decision as well as a spend-money one */
     funding?: "cash" | "finance" | "lease" | "used" | "rent" | "defer";
@@ -6898,7 +6898,7 @@ export type MaintenancePlan = {
   updated?: string;
 };
 
-/** The market the business sells into, at <business>/foundation/market-analysis.json (EE-283): its size as total, serviceable and obtainable market, each a cell with its status and cited evidence as the Venture Anatomy Matrix's cells are, the segments with their sizes and the trends that make now the time. The industry is venture.json's industry, named once there. The business plan's market analysis section, the market analysis document and the strategic plan read it. markets/*.json and industries/*.json stay the matrix's cells until a migration folds them in (not built). */
+/** The market the business sells into, at <business>/strategy/market-analysis.json (EE-283): its size as total, serviceable and obtainable market, each a cell with its status and cited evidence as the Venture Anatomy Matrix's cells are, the segments with their sizes and the trends that make now the time. The industry is venture.json's industry, named once there. The business plan's market analysis section, the market analysis document and the strategic plan read it. markets/*.json and industries/*.json stay the matrix's cells until a migration folds them in (not built). */
 export type MarketAnalysis = {
   /** The business this record belongs to */
   venture?: string;
@@ -7171,7 +7171,7 @@ export type MarketingDesignSystem = {
     id: string;
     purpose: string;
     tokens?: string[];
-    /** Records whose content the component shows, such as foundation/problem */
+    /** Records whose content the component shows, such as strategy/problem */
     reads?: string[];
   }[];
   /** Where the design system is shown, such as a Claude Design System artifact URL */
@@ -7205,7 +7205,7 @@ export type MarketingMessage = {
   };
   /** Where these words come from: at least one record, named even when it is missing, so the gap report can say what is still owed before the words are trusted. */
   cites: {
-    /** A route or a venture-relative file: foundation/problem, foundation/icp.json, decisions/<id>.decision.json. */
+    /** A route or a venture-relative file: strategy/problem, strategy/icp.json, decisions/<id>.decision.json. */
     record: string;
     /** The field of that record these words rest on, such as statement. */
     field?: string;
@@ -7535,7 +7535,7 @@ export type Metric = {
   updated?: string;
 };
 
-/** What the business does, for whom, and why, at <business>/foundation/mission.json (EE-283, APQC 1.2.1 Develop mission statement). One statement a person writes and every strategy document cites: the business plan's company description, the one-pager and the strategic plan read it. It is the business's present purpose; where it means to be is the vision (foundation/vision.json). Only a person settles it; an agent may draft it. */
+/** What the business does, for whom, and why, at <business>/strategy/mission.json (EE-283, APQC 1.2.1 Develop mission statement). One statement a person writes and every strategy document cites: the business plan's company description, the one-pager and the strategic plan read it. It is the business's present purpose; where it means to be is the vision (strategy/vision.json). Only a person settles it; an agent may draft it. */
 export type Mission = {
   /** The business this record belongs to */
   venture?: string;
@@ -7994,7 +7994,7 @@ export type NaiveConfig = {
       };
     };
   };
-  /** Foundation lint (foundation/lint): per-rule mode overrides. A rule stays fail-open unless its mode is fail-closed. */
+  /** Foundation lint (strategy/lint): per-rule mode overrides. A rule stays fail-open unless its mode is fail-closed. */
   foundation_lint?: {
     rules?: {
       [key: string]: {
@@ -8536,7 +8536,7 @@ export type Opportunity = {
   account?: string;
   /** The customer record (customers/<id>.json) once the opportunity is won */
   customer?: string;
-  /** The ideal customer profile it fits, by foundation/icp id */
+  /** The ideal customer profile it fits, by strategy/icp id */
   icp?: string;
   /** lead: interest shown, not yet qualified. qualified: the economic buyer, decision criteria and a reason to act now are known. proposal: an offer was sent. negotiation: terms are being agreed. won or lost: closed */
   pipeline_stage: "lead" | "qualified" | "proposal" | "negotiation" | "won" | "lost";
@@ -9447,7 +9447,7 @@ export type Postmortem = {
   note?: string;
 };
 
-/** A plan for one test, fixed before the test runs, at <venture>/foundation/pre-registration/<id>.json (route foundation/pre-registration/[id], EE-220). It is the first durable object of the strategy function: the mission, the vision and the other strategy documents are written after a pre-registration is registered, so the standard of proof is set before the evidence arrives. The practice is preregistration in science (Nosek et al., The preregistration revolution, PNAS 2018), discovery-driven planning's assumption checklist and milestones (McGrath and MacMillan, HBR 1995) and the Test Card's metric and success criterion (Bland and Osterwalder, Testing Business Ideas, 2019). Once a person registers it, the thesis, assumptions, method, measures, thresholds, judged-by dates, exclusions and the actions on a pass and a fail never change: a deviation is appended to deviations, and a real change is a new pre-registration that supersedes this one with a reason, so every deviation stays visible. packages/naive/src/engine/pre-registration.ts holds that rule, the router applies it to every write and packages/naive/src/checks/check-pre-registration.ts checks the registered fields against the version in the blob store. Naive ships no threshold: each one is the venture's own, proposed as a decision a person settles. */
+/** A plan for one test, fixed before the test runs, at <venture>/strategy/pre-registration/<id>.json (route strategy/pre-registration/[id], EE-220). It is the first durable object of the strategy function: the mission, the vision and the other strategy documents are written after a pre-registration is registered, so the standard of proof is set before the evidence arrives. The practice is preregistration in science (Nosek et al., The preregistration revolution, PNAS 2018), discovery-driven planning's assumption checklist and milestones (McGrath and MacMillan, HBR 1995) and the Test Card's metric and success criterion (Bland and Osterwalder, Testing Business Ideas, 2019). Once a person registers it, the thesis, assumptions, method, measures, thresholds, judged-by dates, exclusions and the actions on a pass and a fail never change: a deviation is appended to deviations, and a real change is a new pre-registration that supersedes this one with a reason, so every deviation stays visible. packages/naive/src/engine/pre-registration.ts holds that rule, the router applies it to every write and packages/naive/src/checks/check-pre-registration.ts checks the registered fields against the version in the blob store. Naive ships no threshold: each one is the venture's own, proposed as a decision a person settles. */
 export type PreRegistration = {
   /** The file name without .json */
   id: string;
@@ -9466,7 +9466,7 @@ export type PreRegistration = {
   };
   /** The experiment of the catalog this plan was drafted from, by its id in packages/naive/src/functions/strategy/experiments.json (record type experiment-catalog), when it came from one. It is one of the registered fields, so a registered plan cannot be pointed at a different experiment afterwards, and it is how the subphase that runs several experiments at once tells each plan's result and verdict from the next. A plan a venture wrote for a test the catalog does not hold names none */
   experiment?: string;
-  /** The bets this plan tests, by id (foundation/bets/<id>.json, EE-221). It is one of the registered fields, so a registered plan cannot be pointed at a different claim afterwards, and registering the plan fixes each named bet's claim as the plan was written against it. A plan may name none, for a thesis the venture has not written as a bet */
+  /** The bets this plan tests, by id (strategy/bets/<id>.json, EE-221). It is one of the registered fields, so a registered plan cannot be pointed at a different claim afterwards, and registering the plan fixes each named bet's claim as the plan was written against it. A plan may name none, for a thesis the venture has not written as a bet */
   tests?: string[];
   /** What the thesis rests on, after discovery-driven planning's assumption checklist. The ones that are critical and uncertain are the ones to test first */
   assumptions?: {
@@ -9836,9 +9836,9 @@ export type ProductCapability = {
    */
   since?: string;
   note?: string;
-  /** The goals it serves, each a goal id in foundation/goals or goal/measure for one measure of it (EE-228). The feature report reads each goal's status from its record */
+  /** The goals it serves, each a goal id in strategy/goals or goal/measure for one measure of it (EE-228). The feature report reads each goal's status from its record */
   goals?: string[];
-  /** The requirements it meets, each a requirement id in foundation/requirements (EE-228) */
+  /** The requirements it meets, each a requirement id in strategy/requirements (EE-228) */
   requirements?: string[];
   /** A person's RICE inputs for it (Intercom's method): the score is reach times impact times confidence over effort, computed by the feature report and never stored (EE-228). Naive ships no value: each is the venture's own estimate */
   rice?: {
@@ -10250,7 +10250,7 @@ export type ProvenanceEntry = {
   };
   /** confirm only: the id of the guiding statement confirmed (purpose/guiding-statements.json) */
   statement?: string;
-  /** write to foundation/core only: the foundation statements this write confirms. Other statements in the same file stay as they were. */
+  /** write to strategy/core only: the foundation statements this write confirms. Other statements in the same file stay as they were. */
   statements?: string[];
   /** gate only: the function id the membership gate ran as. */
   gate?: string;
@@ -10875,7 +10875,7 @@ export type Recipe = {
   hears: {
     /** The signal type ranges the recipe hears: every signal of these types about the subject, observed at or before asOf, reaches it, and it returns one reception for each */
     signals: SignalTypeRange[];
-    /** Named facts, each a venture file and optionally one field in it (foundation/icp.json#markets), read as of asOf and passed in under its name */
+    /** Named facts, each a venture file and optionally one field in it (strategy/icp.json#markets), read as of asOf and passed in under its name */
     facts?: {
       [key: string]: string;
     };
@@ -10982,7 +10982,7 @@ export type Request = {
   status: "requested" | "approved" | "rejected" | "withdrawn";
 };
 
-/** A canonical requirement, at <venture>/foundation/requirements/<id>.json: something that must hold, derived from goals or their measures, by a phase, constraining named functions and verified by a check, evidence or a person, owned by one named person. A requirement is never removed: deleting one sets status deleted and records who deleted it, when and why, so the deletion can be traced and the requirement added back. Read by validation, premise lint and the decision index; framework-neutral. */
+/** A canonical requirement, at <venture>/strategy/requirements/<id>.json: something that must hold, derived from goals or their measures, by a phase, constraining named functions and verified by a check, evidence or a person, owned by one named person. A requirement is never removed: deleting one sets status deleted and records who deleted it, when and why, so the deletion can be traced and the requirement added back. Read by validation, premise lint and the decision index; framework-neutral. */
 export type Requirement = {
   id: string;
   venture?: string;
@@ -12540,7 +12540,7 @@ export type StrategicFoundation = {
   [key: string]: unknown;
 };
 
-/** One piece of work the business commits to so that a goal is met, at <business>/foundation/initiatives/<id>.json (EE-283, APQC 1.3 Develop and measure strategic initiatives): the goals it serves, who owns it, when it runs, its budget and its milestones, each with the record that shows it reached. Milestones take the place of the telos's phase exit criteria. The strategic plan and the annual plan read it. */
+/** One piece of work the business commits to so that a goal is met, at <business>/strategy/initiatives/<id>.json (EE-283, APQC 1.3 Develop and measure strategic initiatives): the goals it serves, who owns it, when it runs, its budget and its milestones, each with the record that shows it reached. Milestones take the place of the telos's phase exit criteria. The strategic plan and the annual plan read it. */
 export type StrategicInitiative = {
   /** The business this record belongs to */
   venture?: string;
@@ -12549,7 +12549,7 @@ export type StrategicInitiative = {
   name: string;
   /** What it changes, in a sentence */
   why?: string;
-  /** The goal ids (foundation/goals/<id>.json) it serves */
+  /** The goal ids (strategy/goals/<id>.json) it serves */
   serves: string[];
   /** The person or role who answers for it */
   owner?: string;
@@ -12800,7 +12800,7 @@ export type Survey = {
   updated?: string;
 };
 
-/** Strengths, weaknesses, opportunities and threats, at <business>/foundation/swot.json (EE-283, Humphrey's SWOT). Each item says the point, the records that show it (bets, competitors, risks, results, interviews) and what the business will do about it, so the analysis cites evidence instead of holding it. The SWOT document, the strategic plan and the business plan read it. */
+/** Strengths, weaknesses, opportunities and threats, at <business>/strategy/swot.json (EE-283, Humphrey's SWOT). Each item says the point, the records that show it (bets, competitors, risks, results, interviews) and what the business will do about it, so the analysis cites evidence instead of holding it. The SWOT document, the strategic plan and the business plan read it. */
 export type Swot = {
   /** The business this record belongs to */
   venture?: string;
@@ -12858,16 +12858,16 @@ export type SystemsCatalog = {
   functions: { [K in "strategy" | "products" | "marketing-and-sales" | "supply-chain" | "service-delivery" | "customer-service" | "human-capital" | "it" | "finance" | "assets" | "risk-and-compliance" | "external-relationships" | "capabilities" | "legal"]?: string[] };
 };
 
-/** What the maker means the business or one of its products to be (EE-266), the target architecture of TOGAF 10's Architecture Development Method held as an ISO/IEC/IEEE 42010 architecture description: foundation/target/business.json for the business, foundation/target/products/<product>.json for each product. Each part fills one slot: a sub-matrix (and optionally a cell) of the Venture Anatomy Matrix on the business target, a column of the product's row of the Product Anatomy Matrix on a product target, or a linked telos, goal, requirement or bet, named by its route and never copied. An agent proposes a part as a candidate on an open decision (EE-211); only a person accepts one, and the router refuses an agent's write that sets or changes a part's accepted_by or accepted_at. packages/naive/src/checks/check-target.ts checks it across files. The baseline and the gap are read by packages/naive/src/engine/gap.ts (EE-267, EE-269), and a gap whose slot the current phase gate reads holds the phase change. packages/naive/src/engine/borrowed-parts.ts (naive target recommend) recommends building blocks for an empty slot of the business target as candidates on an open decision, target-borrow-<slot>, and adopts none. */
+/** What the maker means the business or one of its products to be (EE-266), the target architecture of TOGAF 10's Architecture Development Method held as an ISO/IEC/IEEE 42010 architecture description: strategy/target/business.json for the business, strategy/target/products/<product>.json for each product. Each part fills one slot: a sub-matrix (and optionally a cell) of the Venture Anatomy Matrix on the business target, a column of the product's row of the Product Anatomy Matrix on a product target, or a linked telos, goal, requirement or bet, named by its route and never copied. An agent proposes a part as a candidate on an open decision (EE-211); only a person accepts one, and the router refuses an agent's write that sets or changes a part's accepted_by or accepted_at. packages/naive/src/checks/check-target.ts checks it across files. The baseline and the gap are read by packages/naive/src/engine/gap.ts (EE-267, EE-269), and a gap whose slot the current phase gate reads holds the phase change. packages/naive/src/engine/borrowed-parts.ts (naive target recommend) recommends building blocks for an empty slot of the business target as candidates on an open decision, target-borrow-<slot>, and adopts none. */
 export type TargetArchitecture = {
-  /** business for foundation/target/business.json, product for foundation/target/products/<product>.json */
+  /** business for strategy/target/business.json, product for strategy/target/products/<product>.json */
   level: "business" | "product";
   /** The product the target is for (products/<product>.json). Required on a product target */
   product?: TargetArchitectureSlug;
   /** The business target this product target nests under (EE-266) */
-  parent?: "foundation/target";
+  parent?: "strategy/target";
   parts: TargetArchitecturePart[];
-  /** The purpose half of the target (ISO/IEC/IEEE 29148:2018): a part whose slot links the telos, foundation/telos */
+  /** The purpose half of the target (ISO/IEC/IEEE 29148:2018): a part whose slot links the telos, strategy/telos */
   concept_of_operations?: TargetArchitecturePart;
 };
 
@@ -13170,9 +13170,9 @@ export type TimeBox = {
     statement: string;
     /** record: a record is live at `record`. measure: the goal measure `measure` reached `threshold`. person: a person confirmed it, which is what `confirmed_by` records */
     judged_by: "record" | "measure" | "person";
-    /** The record route that must be live, as the route table serves it (`foundation/problem`, `operations/handoff/launch-review`). A draft the gate holds is not live. judged_by record only */
+    /** The record route that must be live, as the route table serves it (`strategy/problem`, `operations/handoff/launch-review`). A draft the gate holds is not live. judged_by record only */
     record?: string;
-    /** `<goal>/<measure>`: a measure of one of the venture's goals (foundation/goals/<goal>.json). judged_by measure only */
+    /** `<goal>/<measure>`: a measure of one of the venture's goals (strategy/goals/<goal>.json). judged_by measure only */
     measure?: string;
     /** The number the measure must reach. The observed value is the one a person recorded in that goal's result.measures (EE-210), and nothing else counts. judged_by measure only */
     threshold?: number;
@@ -13541,7 +13541,7 @@ export type Trigger = {
   /** Which provenance entries start it; every field given must match */
   on: {
     activity?: "write" | "draft" | "accept" | "baseline" | "confirm" | "move" | "release" | ("write" | "draft" | "accept" | "baseline" | "confirm" | "move" | "release")[];
-    /** A glob over the entry's route, such as foundation/** */
+    /** A glob over the entry's route, such as strategy/** */
     route?: string;
     /** A glob over the file the entry names */
     entity?: string;
@@ -13742,7 +13742,7 @@ export type ValidationInterview = {
   at?: string;
   /** An anonymised reference (p-07), never a name or contact detail; the key to the real person stays in a _private record */
   person: string;
-  /** The ideal customer profile id (foundation/icp/<id>.json) this person fits */
+  /** The ideal customer profile id (strategy/icp/<id>.json) this person fits */
   icp: string;
   consent: {
     given: boolean;
@@ -13766,9 +13766,9 @@ export type ValidationInterview = {
   }[];
   /** The one bottleneck the person chose to work on */
   chosen_problem?: string;
-  /** What this interview says about the venture's problem tree (EE-219): one entry per form of foundation/problem.json the interview bears on, coded from the transcript the way qualitative research codes to a codebook, so the ranking counts evidence instead of guessing from words. The counts are what packages/naive/src/engine/problems.ts ranks by, and nothing here is a score. */
+  /** What this interview says about the venture's problem tree (EE-219): one entry per form of strategy/problem.json the interview bears on, coded from the transcript the way qualitative research codes to a codebook, so the ranking counts evidence instead of guessing from words. The counts are what packages/naive/src/engine/problems.ts ranks by, and nothing here is a score. */
   problems?: {
-    /** The form's id in foundation/problem.json forms */
+    /** The form's id in strategy/problem.json forms */
     problem: string;
     /** unprompted: they named it before the interviewer did, answering an open question about last week. prompted: they agreed once asked, which is weaker evidence */
     raised: "unprompted" | "prompted";
@@ -13980,7 +13980,7 @@ export type ValidationSolution = {
   updated?: string;
   /** How it solves the problem, in one or two sentences */
   statement: string;
-  /** The form of the problem tree this solution solves (EE-219), normally the venture's target problem: foundation/problem.json forms, by id */
+  /** The form of the problem tree this solution solves (EE-219), normally the venture's target problem: strategy/problem.json forms, by id */
   problem?: string;
   /** Product id, if one product carries the solution */
   product?: string;
@@ -14033,13 +14033,13 @@ export type ValidationTeam = {
   };
 };
 
-/** Why the customers it serves choose this business over the alternatives, at <business>/foundation/value-proposition.json (EE-283). It holds the statement, the customer profiles it is for, the competitive advantage (what makes the promise deliverable and hard to copy, the one home of what venture.json core.competence and core.unfair_advantage each held) and the proof points behind it. The alternatives themselves are the customer problem's workarounds (foundation/problem.json). The business plan, the one-pager, the business model canvas and the competitive analysis read it. */
+/** Why the customers it serves choose this business over the alternatives, at <business>/strategy/value-proposition.json (EE-283). It holds the statement, the customer profiles it is for, the competitive advantage (what makes the promise deliverable and hard to copy, the one home of what venture.json core.competence and core.unfair_advantage each held) and the proof points behind it. The alternatives themselves are the customer problem's workarounds (strategy/problem.json). The business plan, the one-pager, the business model canvas and the competitive analysis read it. */
 export type ValueProposition = {
   /** The business this record belongs to */
   venture?: string;
   /** The value proposition in one or two sentences */
   statement: string;
-  /** The customer profile ids (foundation/icp/<id>.json) it is for */
+  /** The customer profile ids (strategy/icp/<id>.json) it is for */
   for?: string[];
   /** What the business has that makes the promise deliverable and cannot easily be copied or bought (core competence, Prahalad and Hamel 1990; unfair advantage, Maurya 2012) */
   advantage?: string;
@@ -14057,7 +14057,7 @@ export type ValueProposition = {
   updated?: string;
 };
 
-/** What the business holds to and what it will not do, at <business>/foundation/values.json (EE-283). Each value names what it means and the behaviours that show it; will_not is the one home of what the business must never do, which constraints.must_not and venture.json core.must_not each held before. The strategic plan and the business plan's company description read it. How the business's agents and products must behave stays in alignment.json (governance). Only a person settles it. */
+/** What the business holds to and what it will not do, at <business>/strategy/values.json (EE-283). Each value names what it means and the behaviours that show it; will_not is the one home of what the business must never do, which constraints.must_not and venture.json core.must_not each held before. The strategic plan and the business plan's company description read it. How the business's agents and products must behave stays in alignment.json (governance). Only a person settles it. */
 export type Values = {
   /** The business this record belongs to */
   venture?: string;
@@ -14145,7 +14145,7 @@ export type VentureAnatomy = {
   }[];
 };
 
-/** The fields of venture.json a founder writes through foundation/core. Anything else, such as id, name or phase, is refused. */
+/** The fields of venture.json a founder writes through strategy/core. Anything else, such as id, name or phase, is refused. */
 export type VentureCore = {
   /** What anyone can claim from this venture, in one or two sentences. */
   promise?: string;
@@ -14212,7 +14212,7 @@ export type VentureDataModel = {
   updated?: string;
 };
 
-/** What the business produces, by its current flagship: the fields of venture.json `industry` a person writes through foundation/industry. Anything else in the venture record, such as id, name or phase, is refused. */
+/** What the business produces, by its current flagship: the fields of venture.json `industry` a person writes through strategy/industry. Anything else in the venture record, such as id, name or phase, is refused. */
 export type VentureIndustry = {
   /** NAICS (North American Industry Classification System), production-oriented. The only system Naive reads, and what a new industry starts as. */
   system?: "naics";
@@ -14404,7 +14404,7 @@ export type VersionScope = {
   vision: {
     /** The part of the vision this version reaches, in the venture's own words */
     statement: string;
-    /** The logical route of the record the vision is stated in, foundation/telos in a Naive venture */
+    /** The logical route of the record the vision is stated in, strategy/telos in a Naive venture */
     record?: string;
     /** Measure ids of that record this version moves toward */
     serves?: string[];
@@ -14434,7 +14434,7 @@ export type VersionScope = {
 
 /** One thing the version ships: a product capability or a requirement of this venture, named by kind and id */
 export type VersionScopeLine = {
-  /** capability: an id in product/capabilities. requirement: an id in foundation/requirements */
+  /** capability: an id in product/capabilities. requirement: an id in strategy/requirements */
   kind: "capability" | "requirement";
   id: string;
   note?: string;
@@ -14442,7 +14442,7 @@ export type VersionScopeLine = {
 
 /** One thing the version does not ship, with the reason and, when it is only deferred, the version it is planned for */
 export type VersionScopeExclusion = {
-  /** capability: an id in product/capabilities. requirement: an id in foundation/requirements */
+  /** capability: an id in product/capabilities. requirement: an id in strategy/requirements */
   kind: "capability" | "requirement";
   id: string;
   /** Why it is out of this version */
@@ -14559,7 +14559,7 @@ export type VisibilityRubric = {
   }[];
 };
 
-/** Where the business means to be, at <business>/foundation/vision.json (EE-283, APQC 1.1 Define the business concept and long-term vision). It takes the statement, the end state and the horizon the telos held; the telos's measures become goals (foundation/goals/), its owner outcome stays with ownership and its phase exit criteria become milestones on strategic initiatives. Only a person settles it; an agent may draft it. */
+/** Where the business means to be, at <business>/strategy/vision.json (EE-283, APQC 1.1 Define the business concept and long-term vision). It takes the statement, the end state and the horizon the telos held; the telos's measures become goals (strategy/goals/), its owner outcome stays with ownership and its phase exit criteria become milestones on strategic initiatives. Only a person settles it; an agent may draft it. */
 export type Vision = {
   /** The business this record belongs to */
   venture?: string;

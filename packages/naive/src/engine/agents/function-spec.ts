@@ -29,7 +29,7 @@
 //
 //   const spec = functionAgent("strategy");      // throws on an id departments.json does not list
 //   spec.role                                    // "strategy-agent"
-//   spec.writes                                  // ["decisions/*", "foundation/alignment", ..., "validation/solution"]
+//   spec.writes                                  // ["decisions/*", "strategy/alignment", ..., "validation/solution"]
 //   teamPlanEntry(spec, "discovery")             // the entry a person adds to the venture's team plan
 //
 // Each function also has a researcher (the autoresearch records, see ../recipes/README.md), derived the same way:

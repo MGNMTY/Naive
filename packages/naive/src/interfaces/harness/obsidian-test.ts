@@ -62,7 +62,7 @@ expect("a function's folder opens with its documents, and its records sit one le
   plan.length > 0 && documents.every((p) => /^\d\d [^/]+\/[^/]+\.md$/.test(p)) && notes.every((p) => documents.includes(p) || indexes.includes(p) || p.startsWith("00 Business/") || /^\d\d [^/]+\/Records\//.test(p)));
 expect("a document note carries the document class, its kind in a hidden comment and its title block",
   plan.startsWith("---\ncssclasses:\n  - naive-document\n---\n\n<!-- naive:document business-plan -->\n# Business plan\n\n**Steadfast Coaching** · "));
-expect("a document note wraps each section for the read-back and cites in footnotes", plan.includes("<!-- naive:section problem -->\n## Market analysis: the problem") && /\n\[\^\d+\]: Source: `foundation\/problem\.json`/.test(plan));
+expect("a document note wraps each section for the read-back and cites in footnotes", plan.includes("<!-- naive:section problem -->\n## Market analysis: the problem") && /\n\[\^\d+\]: Source: `strategy\/problem\.json`/.test(plan));
 expect("a table row links to its record's note", plan.includes("| [[01 Strategy/Records/Ideal customer profiles/"));
 expect("only the functions the business lists get documents, and none of the kinds Naive's own roles make",
   !documents.some((p) => /Docs page|Release note|Changelog entry/.test(p)) && documents.length >= 20);

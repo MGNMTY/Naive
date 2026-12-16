@@ -23,7 +23,7 @@ const refusal = async (audience: string) => runPromise(Effect.flip(render(v, "on
 
 try {
   // A person set the problem's statement as partner; every other field is internal, the default.
-  writeFileSync(join(v, "foundation/problem.visibility.json"), JSON.stringify({ fields: { statement: { visibility: "partner", approved_by: "Maya Okafor" } } }));
+  writeFileSync(join(v, "strategy/problem.visibility.json"), JSON.stringify({ fields: { statement: { visibility: "partner", approved_by: "Maya Okafor" } } }));
   await runPromise(render(v, "one-pager", "md", { now: AT }));
   const full = read("artifacts/one-pager-reading-copy.md");
   await runPromise(render(v, "one-pager", "md", { now: AT, audience: "investor" }));
@@ -36,14 +36,14 @@ try {
   t("a partner field is shown to an investor", copy.includes("I stopped training after the kids"), copy);
   const mark = /## What it costs them today\n\n_Withheld for Investor\._ \[\^(\d+)\]/.exec(copy);
   t("an internal field is withheld from an investor, the marker keeping its footnote",
-    mark !== null && copy.includes(`[^${mark[1]}]: Source: \`foundation/problem.json\` (\`cost\`)`) && !copy.includes("Lost strength and energy"), copy);
+    mark !== null && copy.includes(`[^${mark[1]}]: Source: \`strategy/problem.json\` (\`cost\`)`) && !copy.includes("Lost strength and energy"), copy);
   t("a partner level a role set, not a person, reads as internal and is withheld", await (async () => {
-    writeFileSync(join(v, "foundation/problem.visibility.json"), JSON.stringify({ fields: { statement: { visibility: "partner", approved_by: "marketing-lead" } } }));
+    writeFileSync(join(v, "strategy/problem.visibility.json"), JSON.stringify({ fields: { statement: { visibility: "partner", approved_by: "marketing-lead" } } }));
     await runPromise(render(v, "one-pager", "md", { now: AT, audience: "investor" }));
     return !read("artifacts/one-pager-reading-copy-for-investor.md").includes("I stopped training");
   })());
 
-  writeFileSync(join(v, "foundation/problem.visibility.json"), JSON.stringify({ fields: { statement: { visibility: "partner", approved_by: "Maya Okafor" } }, record: { visibility: "confidential", level: "C2", access: ["Maya Okafor"] } }));
+  writeFileSync(join(v, "strategy/problem.visibility.json"), JSON.stringify({ fields: { statement: { visibility: "partner", approved_by: "Maya Okafor" } }, record: { visibility: "confidential", level: "C2", access: ["Maya Okafor"] } }));
   await runPromise(render(v, "one-pager", "md", { now: AT, audience: "investor" }));
   const secret = read("artifacts/one-pager-reading-copy-for-investor.md");
   t("a record confidential as a whole is withheld whole, its partner field too",

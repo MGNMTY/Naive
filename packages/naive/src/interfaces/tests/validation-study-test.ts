@@ -53,7 +53,7 @@ const cfg = (c: unknown) => writeFileSync(join(dir, "naive.config.json"), json(c
 const settleStrategyLocks = async (venture: string, at: string): Promise<void> => {
   mkdirSync(join(at, "operations/meetings"), { recursive: true });
   writeFileSync(join(at, "operations/meetings/strategy-intake.json"), json({ id: "strategy-intake", title: "Strategy intake", goal: "Settle the strategy foundation.", outcome_expected: ["a record"], workflow: "strategy/1.1.1", called_by: "founder", attendees: [{ id: "founder", kind: "person" }], status: "closed", agenda: [{ id: "work", title: "Work", status: "done" }], outcome: { reached: "yes", summary: "Settled." } }));
-  const planned = await call({ venture, route: "foundation/pre-registration/ask-founders", action: "write", actor: "person", workspace: ws, input: {
+  const planned = await call({ venture, route: "strategy/pre-registration/ask-founders", action: "write", actor: "person", workspace: ws, input: {
     id: "ask-founders", status: "draft",
     thesis: { statement: "Founders lose a week deciding what to build", falsified_if: "Fewer than half of the founders asked say so" },
     assumptions: [{ id: "founders-answer", statement: "A founder answers the question", criticality: "high", uncertainty: "high" }],
@@ -95,7 +95,7 @@ await settleStrategyLocks("vs", dir);
 
 // Telemetry.
 {
-  const e = { name: "route.write", capability: "foundation", session: "s-1234", duration_ms: 12, outcome: "ok", source: "plugin-beta" };
+  const e = { name: "route.write", capability: "strategy", session: "s-1234", duration_ms: 12, outcome: "ok", source: "plugin-beta" };
   expect("telemetry is off by default: nothing is written", !record(dir, e).written && !existsSync(join(dir, ".naive/telemetry.jsonl")));
   cfg({ telemetry: { enabled: true } });
   const w = record(dir, e);
@@ -107,7 +107,7 @@ await settleStrategyLocks("vs", dir);
   expect("telemetry refuses free text in source", !record(dir, { ...e, source: "customer list: Bob, Alice" }).written && !refuse({ ...events(dir)[0], source: "mentura" }));
   expect("an event is valid against telemetry.schema.json", valid("telemetry.schema.json", events(dir)[0]));
   expect("telemetry refuses record contents", !record(dir, { ...e, input: { statement: "secret plan" } }).written);
-  expect("telemetry refuses a _private path", !record(dir, { ...e, name: "route.read", capability: "foundation", session: "_private/x" }).written && !valid("telemetry.schema.json", { ...events(dir)[0], path: "_private/people.json" }));
+  expect("telemetry refuses a _private path", !record(dir, { ...e, name: "route.read", capability: "strategy", session: "_private/x" }).written && !valid("telemetry.schema.json", { ...events(dir)[0], path: "_private/people.json" }));
   let sent: unknown[] = [];
   const send = async (b: unknown[]) => { sent = sent.concat(b); };
   expect("nothing is sent while telemetry.send is off", (await flush(dir, { send })).sent === 0 && sent.length === 0);
@@ -138,7 +138,7 @@ await settleStrategyLocks("vs", dir);
 // The beta gate.
 {
   const m = manifest();
-  expect("the manifest: core is venture, docket and foundation, in order", m.capabilities.filter((c: { core?: boolean }) => c.core).map((c: { id: string }) => c.id).join() === "venture,docket,foundation" && m.capabilities.findIndex((c: { core?: boolean }) => !c.core) === 3);
+  expect("the manifest: core is venture, docket and strategy, in order", m.capabilities.filter((c: { core?: boolean }) => c.core).map((c: { id: string }) => c.id).join() === "venture,docket,strategy" && m.capabilities.findIndex((c: { core?: boolean }) => !c.core) === 3);
   expect("the gate is off by default: a non-core route is not blocked", blocked(dir, "validation/solution", { tester: "t1" }) === null);
   // The router imports no harness: until one registers the gate, as the CLI and the MCP server do, no
   // route is locked, even with the gate on.
@@ -150,18 +150,18 @@ await settleStrategyLocks("vs", dir);
   const off = await call({ venture: "vs", route: "ideas/map", action: "read", workspace: ws });
   expect("off, the router behaves as before", !off.beta_locked, JSON.stringify(off).slice(0, 200));
   cfg({ beta: { enabled: true } });
-  expect("on, core routes are open", blocked(dir, "foundation/telos", { tester: "t1" }) === null && blocked(dir, "decisions/d-1", { tester: "t1", table: "decisions/[id]" }) === null);
+  expect("on, core routes are open", blocked(dir, "strategy/telos", { tester: "t1" }) === null && blocked(dir, "decisions/d-1", { tester: "t1", table: "decisions/[id]" }) === null);
   expect("on, feedback and bugs are always open", blocked(dir, "validation/feedback/x", { tester: "t1", table: "validation/feedback/[id]" }) === null && blocked(dir, "product/bugs/b-1", { tester: "t1" }) === null);
   const b = blocked(dir, "ideas/map", { tester: "t1" });
-  expect("on, the first non-core capability is locked until feedback on foundation", b?.capability === "ideas" && b.needs.capability === "foundation" && /naive beta feedback foundation/.test(b.message), JSON.stringify(b));
+  expect("on, the first non-core capability is locked until feedback on foundation", b?.capability === "ideas" && b.needs.capability === "strategy" && /naive beta feedback strategy/.test(b.message), JSON.stringify(b));
   process.env.NAIVE_BETA_TESTER = "t1";
   const refused = await call({ venture: "vs", route: "ideas/map", action: "read", workspace: ws, actor_id: "builder" });
-  expect("the router refuses a locked capability's route, naming the feedback to give", !refused.ok && refused.beta_locked === "ideas" && /feedback on foundation/.test(String(refused.error)), JSON.stringify(refused).slice(0, 300));
+  expect("the router refuses a locked capability's route, naming the feedback to give", !refused.ok && refused.beta_locked === "ideas" && /feedback on strategy/.test(String(refused.error)), JSON.stringify(refused).slice(0, 300));
   expect("unlock before the feedback is refused", !unlock(dir, "t1").ok);
-  const missing = await giveFeedback(dir, "foundation", { wrong: "the ICP" }, { tester: "t1", routing: {} });
+  const missing = await giveFeedback(dir, "strategy", { wrong: "the ICP" }, { tester: "t1", routing: {} });
   expect("feedback missing a required answer is refused, naming the question", !missing.ok && /sounds_like_you/.test(missing.error ?? ""));
   expect("feedback on a locked capability is refused", !(await giveFeedback(dir, "validation", { next_test: "yes", trust: 3 }, { tester: "t1", routing: {} })).ok);
-  const given = await giveFeedback(dir, "foundation", { sounds_like_you: "4", wrong: "the ICP is too broad" }, { tester: "t1", routing: {} });
+  const given = await giveFeedback(dir, "strategy", { sounds_like_you: "4", wrong: "the ICP is too broad" }, { tester: "t1", routing: {} });
   expect("checkpoint feedback is recorded as validation/feedback/<id>.json with its routing", given.ok && given.written !== undefined && existsSync(given.written) && given.record?.routing?.fallback === true && given.next?.ready, JSON.stringify(given));
   expect("the feedback record is valid", valid("validation-feedback.schema.json", given.record));
   expect("another tester's feedback does not unlock for t2", !unlock(dir, "t2").ok);

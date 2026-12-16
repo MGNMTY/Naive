@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "business-model.schema.json",
   "title": "Business model",
-  "description": "How the business creates, delivers and captures value, at <business>/foundation/business-model.json (EE-283, APQC 1.4 Develop and maintain business models). The fields are the Business Model Canvas's blocks (Osterwalder and Pigneur 2010) less the two other records hold: customer segments are the customer profiles (foundation/icp/) and the value proposition is foundation/value-proposition.json. Cost structure is not copied: it names the budget it is read from (finance/budget/<id>). The business model canvas, the business plan and the one-pager read it, and the validation pricing and go-to-market scores cite it.",
+  "description": "How the business creates, delivers and captures value, at <business>/strategy/business-model.json (EE-283, APQC 1.4 Develop and maintain business models). The fields are the Business Model Canvas's blocks (Osterwalder and Pigneur 2010) less the two other records hold: customer segments are the customer profiles (strategy/icp/) and the value proposition is strategy/value-proposition.json. Cost structure is not copied: it names the budget it is read from (finance/budget/<id>). The business model canvas, the business plan and the one-pager read it, and the validation pricing and go-to-market scores cite it.",
   "type": "object",
   "required": [],
   "additionalProperties": false,

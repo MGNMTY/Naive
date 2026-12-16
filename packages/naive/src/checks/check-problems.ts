@@ -2,7 +2,7 @@
 //
 //   node packages/naive/src/checks/check-problems.ts <workspace or venture dir> [--json]
 //
-// The tree is foundation/problem.json (or purpose/validation/problem.json): its statement is the root problem and
+// The tree is strategy/problem.json (or purpose/validation/problem.json): its statement is the root problem and
 // its forms are the problems below it, held together by parent (a narrower case, Torres's opportunity solution tree)
 // and cause_of (a problem behind it, the Logical Framework Approach's problem tree).
 // packages/naive/src/engine/problems.ts reads and ranks it; this check fails on:

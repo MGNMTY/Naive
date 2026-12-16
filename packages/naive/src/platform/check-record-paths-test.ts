@@ -116,7 +116,7 @@ try {
       [".naive/decision-index.json", "derived"],
       [".naive/cache/shared/release.json", "derived"],
       [".naive/beta.json", "record"],
-      ["foundation/problem.json", "record"],
+      ["strategy/problem.json", "record"],
       ["./venture.json", "record"],
       ["README.md", "record"],
       ["portfolio/kilnworks/provenance.jsonl", "log"],

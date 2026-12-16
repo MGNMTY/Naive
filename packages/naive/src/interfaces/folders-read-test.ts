@@ -65,8 +65,8 @@ try {
   expect("a sentence, a table cell and a written section become one write each, by route",
     JSON.stringify((planned?.written ?? []).map((w) => `${w.route} (${w.fields.join(",")})`).sort()) === JSON.stringify([
       "documents/business-plan (executive-summary)",
-      "foundation/problem (statement)",
       "service-delivery/offers/monthly-coaching (price)",
+      "strategy/problem (statement)",
     ]), (planned?.written ?? []).map((w) => `${w.route} (${w.fields.join(",")})`).join(" / "));
   expect("a dry run writes no record and renders no page", record("service-delivery/offers/monthly-coaching.json").price === 189 && dry.rendered.length === 0);
 
@@ -75,14 +75,14 @@ try {
   expect("a real run writes each record once, live, and nothing fails",
     !!done && done.written.length === 3 && done.written.every((w) => !w.draft) && done.failed.length === 0,
     JSON.stringify(done?.failed ?? []));
-  expect("the person's sentence is the record's words", String(record("foundation/problem.json").statement).startsWith("After the kids I stopped training,"));
+  expect("the person's sentence is the record's words", String(record("strategy/problem.json").statement).startsWith("After the kids I stopped training,"));
   expect("the cell is a number in the record, not its text", record("service-delivery/offers/monthly-coaching.json").price === 199);
   expect("the section that is the person's to write is kept as Markdown in the document's own passages",
     passagesFrom(readFileSync(ventureFile(dir, "documents/business-plan.md"), "utf8")).get("executive-summary")
       === "Steadfast Coaching helps busy parents get strong again.\n\nWe ask for nothing yet.");
   const log = readFileSync(ventureFile(dir, "provenance.jsonl"), "utf8").trim().split("\n").map((l) => JSON.parse(l) as { entity?: string; agent?: { kind?: string; via?: string } });
   expect("each write has its provenance line, by the person through the business folder",
-    ["foundation/problem.json", "service-delivery/offers/monthly-coaching.json", "documents/business-plan.md"]
+    ["strategy/problem.json", "service-delivery/offers/monthly-coaching.json", "documents/business-plan.md"]
       .every((p) => log.some((l) => l.entity === p && l.agent?.kind === "person" && l.agent.via === "folders")));
 
   // Several pages read one record, so the ones nobody edited are brought up to it before the run ends.
@@ -148,7 +148,7 @@ try {
 
   // A section bound to the venture record: the business's own record takes no write of its own, so each field goes
   // through the view route that owns it (packages/naive/src/engine/venture-views.ts). The business plan's industry
-  // is still venture.json industry.label, so it writes foundation/industry. Its competence section now reads the
+  // is still venture.json industry.label, so it writes strategy/industry. Its competence section now reads the
   // value proposition's advantage, which this example does not hold, so the page does not write core.competence.
   // A field no view owns is refused by name, which is how id, name, phase, owner and status stay out of reach.
   writeFileSync(ask, before);
@@ -160,7 +160,7 @@ try {
   const bound = venture.read.find((r) => r.kind === "business-plan");
   expect("each edited field of the venture record goes through the view route that owns it",
     JSON.stringify((bound?.written ?? []).map((w) => `${w.route} (${w.fields.join(",")})`).sort())
-      === JSON.stringify(["foundation/industry (industry.label)"]),
+      === JSON.stringify(["strategy/industry (industry.label)"]),
     (bound?.written ?? []).map((w) => `${w.route} (${w.fields.join(",")})`).join(" / "));
   expect("a field of the venture record no view owns is refused by name, and nothing of it is written",
     (bound?.refused ?? []).some((x) => /no route writes form\.legal_form of the business's own record/.test(x.why))

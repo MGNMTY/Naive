@@ -8,7 +8,7 @@
 //   2. a weight per decision: phase weight (1 in the venture's phase, halved for each phase further
 //      out), lifted to 1 when a heavy requirement pins it, and heavier for one-way doors, the foundation
 //      and requirements;
-//   3. requirements (foundation/requirements/<id>.json, when a venture has them): a decision that
+//   3. requirements (strategy/requirements/<id>.json, when a venture has them): a decision that
 //      violates one is flagged now, whatever phase the requirement holds in (a structural check only:
 //      relation "violates", or an answer that fails the requirement's check pattern);
 //   4. update: every run re-scores every active decision (a score moves with time, as a due date
@@ -55,7 +55,7 @@ export const scored = (flags: Violation[]): Violation[] => flags.filter((f) => f
 
 export const INDEX = ".naive/decision-index.json";
 export const HISTORY = ".naive/decision-index-history.jsonl";
-export const REQUIREMENTS = "foundation/requirements";
+export const REQUIREMENTS = "strategy/requirements";
 /** Propagation stops when an update's weight falls below this. The index records the decision-index-note
  *  detector's line (packages/naive/src/engine/detectors.ts), with this as the fallback. */
 export const THRESHOLD = 0.25;
@@ -98,7 +98,7 @@ export function weigh(d: Pick<RankedDecision, "needed_in" | "part_of" | "source"
   else if (pw < 1) why.push(`needed in ${d.needed_in}: a draft at ${pw} weight`);
   let heavy = 1;
   if (raw.door === "one-way" || d.one_way) { heavy *= 1.5; why.push("a one-way door"); }
-  if (d.part_of === "foundation" || d.source === "foundation") { heavy *= 1.5; why.push("part of the foundation"); }
+  if (d.part_of === "strategy" || d.source === "strategy") { heavy *= 1.5; why.push("part of the foundation"); }
   if (links.length) heavy *= 1 + Math.max(...links.map((l) => reqWeight(l.requirement))) / 2;
   return { phase: pw, heavy: Math.round(heavy * 100) / 100, total: Math.round(pw * heavy * 100) / 100, lifted_by, why };
 }
