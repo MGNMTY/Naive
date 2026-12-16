@@ -5,10 +5,15 @@
 # A comment by this workflow's token starts no other workflow, so verifier.yml does not run twice;
 # verifier.yml stays for a person's or Cursor's PASS comment.
 # A fork pull request gets no secrets, so the verifier does not run on one and a person verifies it.
+# It runs on pull_request_target, so GitHub runs main's copy of this file, never the pull request's (EE-347).
+# A pull request that edits the verifier is judged by the verifier already on main.
+# The working tree is main: the rules (AGENTS.md, CLAUDE.md, .claude/) come from main, and no file from the pull
+# request is checked out or run, because this job holds a secret. The pull request's head is fetched as a ref only,
+# and the verifier reads it through git diff and git show.
 name: verifier-agent
 
 on:
-  pull_request:
+  pull_request_target:
     types: [opened, reopened, ready_for_review, synchronize]
 
 concurrency:
@@ -33,9 +38,14 @@ jobs:
     steps:
       - uses: actions/checkout@v6
         with:
-          ref: ${{ github.event.pull_request.head.sha }}
+          ref: ${{ github.event.pull_request.base.sha }}
           fetch-depth: 0
           persist-credentials: false
+
+      - name: Fetch the pull request's head as a ref, never checked out
+        run: |
+          git fetch --no-tags origin "refs/pull/${PR}/head:refs/remotes/pr/head"
+          test "$(git rev-parse refs/remotes/pr/head)" = "$HEAD"
 
       - name: Mark the verifier pending on this head
         env:
@@ -52,16 +62,18 @@ jobs:
           prompt: |
             You are the independent verifier for pull request #${{ github.event.pull_request.number }} in ${{ github.repository }}, head ${{ github.event.pull_request.head.sha }}.
             You did not write it. Read it cold. Do not edit, commit, push, comment, approve or merge anything.
+            The working tree is main, not the pull request. The pull request's head is the ref `pr/head`; read its files with `git show pr/head:<path>`, never from the working tree.
 
-            1. Read AGENTS.md and CLAUDE.md for the repository's rules.
-            2. Read what it says it does: `git log origin/${{ github.event.pull_request.base.ref }}..HEAD`.
-            3. Read the change: `git diff origin/${{ github.event.pull_request.base.ref }}...HEAD` and the changed files in full where you need them.
+            1. Read AGENTS.md and CLAUDE.md (main's copies) for the repository's rules.
+            2. Read what it says it does: `git log origin/${{ github.event.pull_request.base.ref }}..pr/head`.
+            3. Read the change: `git diff origin/${{ github.event.pull_request.base.ref }}...pr/head` and the changed files in full with `git show pr/head:<path>` where you need them.
             4. Judge it against the rules, at least:
                - It does what its title and body say, and nothing unrelated.
                - No secrets, credentials, tokens, `.env` content or personal email addresses.
                - New or changed code has a test that exercises it, and a shrink-only list (effect-foundation.json, layer-rules.json, graph-coverage.json exceptions, direct-writes.json) never grows without a stated reason.
                - Docs that the change makes false are updated in the same pull request, or the body says "No docs change: " with a real reason.
                - Nothing is claimed as built that is not.
+               - A change that weakens a check, a test, a required status or this verifier (its workflow, prompt or rubric) says so in its body and cites the decision (EE id or a person's message); without that it is a FAIL.
                Never read `.env*` files.
             5. Give your verdict as the structured output: `verdict` is PASS, PASS+NOTES or FAIL, and `body` is a short list of what you checked and, for PASS+NOTES or FAIL, each finding with its file and line.
                FAIL only for a real defect: a bug, a broken rule above, or a false claim. Style alone is a note.
