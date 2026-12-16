@@ -1,6 +1,0 @@
-{
-  "file": "docs/master/D11-build-readiness/README.md",
-  "anchor": "09e17b58b76ff1f0",
-  "owner": "F-master",
-  "text": "Not built: the preflight job, the merge queue, and `preflight` as a required check."
-}
