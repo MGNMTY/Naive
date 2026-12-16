@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/C4-meetings-and-scheduling/README.md",
+  "anchor": "822b6947760c8f7a",
+  "owner": "F-master",
+  "text": "| Implemented | partly: the `meeting` and `meeting-agenda-item` kinds (section 6.4); the scheduling states, cadence, solver and send are not built |"
+}

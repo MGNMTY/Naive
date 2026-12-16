@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/C4-meetings-and-scheduling/README.md",
+  "anchor": "8cfe3c13b31acb77",
+  "owner": "V1",
+  "text": "Not built: a guard that reads the meeting's status before an agenda item moves. Today an item can move while its meeting is planned, and a skipped item can still be done after the meeting closes or is abandoned."
+}

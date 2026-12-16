@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/C4-meetings-and-scheduling/README.md",
+  "anchor": "8d84cdc9e0375042",
+  "owner": "F-concurrency",
+  "text": "Not built: a base version on a meeting write, so two writers' edits of fields other than the status are last write wins."
+}
