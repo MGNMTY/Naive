@@ -30,14 +30,14 @@ const fx = (f: string) => relative(v, join(repo, "packages/naive/src/functions/m
 const channels = {
   site: { outputs: ["generated/venture-facts.json"], builders: [fx("facts.ts")] },
   artifact: { outputs: ["generated/venture-facts.json", "artifact/index.html"], builders: [fx("facts.ts"), fx("page.ts")] },
-  foundation: { outputs: ["artifact/foundation.html"], builders: [fx("foundation.ts")] },
+  brief: { outputs: ["artifact/brief.html"], builders: [fx("brief.ts")] },
 };
 w("naive.config.json", { publish_build: { channels } });
 const CHANNELS = channelsFor(v).channels;
 const all = () => Object.keys(CHANNELS).flatMap((c) => CHANNELS[c].outputs.map((p) => { try { return readFileSync(join(out, p), "utf8"); } catch { return ""; } })).join("\n");
 
 try {
-  expect("the venture's naive.config.json names its channels, builders resolved against the venture folder", Object.keys(CHANNELS).join() === "site,artifact,foundation" && CHANNELS.site.builders[0] === join(repo, "packages/naive/src/functions/marketing-and-sales/marketing/fixtures/facts.ts"), CHANNELS);
+  expect("the venture's naive.config.json names its channels, builders resolved against the venture folder", Object.keys(CHANNELS).join() === "site,artifact,brief" && CHANNELS.site.builders[0] === join(repo, "packages/naive/src/functions/marketing-and-sales/marketing/fixtures/facts.ts"), CHANNELS);
   const none = build("site", join(repo, "packages/naive/src/records/examples/workspace/ventures/acme-labs"), { out });
   expect("a venture that names no channel has none: Naive ships no builder", !none.ok && /names no channel/.test(none.errors.join(" ")), none);
   for (const c of Object.keys(CHANNELS)) {
@@ -55,8 +55,8 @@ try {
   r = build("artifact", v, { out });
   const page = readFileSync(join(out, "artifact/index.html"), "utf8");
   expect("an approved variant (variant_of record#field) passes the gate and reaches the artifact", r.ok && page.includes("Picking the decision that matters") && r.sources[0]?.approved_by === "Founder", r);
-  r = build("foundation", v, { out });
-  expect("the foundation one-pager shows the approved variant, and no internal wording", r.ok && readFileSync(join(out, "artifact/foundation.html"), "utf8").includes("Picking the decision that matters") && !all().includes(CANARY), r);
+  r = build("brief", v, { out });
+  expect("the strategy brief one-pager shows the approved variant, and no internal wording", r.ok && readFileSync(join(out, "artifact/brief.html"), "utf8").includes("Picking the decision that matters") && !all().includes(CANARY), r);
   const rec = JSON.parse(readFileSync(join(out, "generated/publish-build.artifact.json"), "utf8")) as BuildRecord;
   expect("the build record names each output's sha256 and the variants it drew on", rec.outputs.every((o) => /^[0-9a-f]{64}$/.test(o.sha256)) && rec.sources.length === 1, rec);
 
@@ -83,9 +83,9 @@ writeFileSync(process.env.NAIVE_PUBLISH_OUT + "/artifact/bad.html", "<p>" + p.se
   expect("every published fact is confirmed by construction, so no fact carries a status", !Object.values(JSON.parse(readFileSync(join(out, "generated/venture-facts.json"), "utf8"))).some((f) => f && typeof f === "object" && "status" in f));
   r = build("missing", v, { out, channels: { missing: { outputs: ["artifact/never.html"], builders: [fx("facts.ts")] } } });
   expect("an output the builders did not write is refused at the build stage", !r.ok && r.stage === "build", r);
-  // An app registers its channels in code; an example venture builds its foundation one-pager through the gate.
-  const example = build("foundation", join(repo, "packages/naive/src/records/examples/workspace/ventures/acme-labs"), { out, channels: { foundation: { outputs: ["artifact/foundation.html"], builders: [join(repo, "packages/naive/src/functions/marketing-and-sales/marketing/fixtures/foundation.ts")] } } });
-  expect("channels registered in code build an example venture's foundation one-pager through the gate", example.ok, example);
+  // An app registers its channels in code; an example venture builds its strategy brief one-pager through the gate.
+  const example = build("brief", join(repo, "packages/naive/src/records/examples/workspace/ventures/acme-labs"), { out, channels: { brief: { outputs: ["artifact/brief.html"], builders: [join(repo, "packages/naive/src/functions/marketing-and-sales/marketing/fixtures/brief.ts")] } } });
+  expect("channels registered in code build an example venture's strategy brief one-pager through the gate", example.ok, example);
 } finally {
   rmSync(tmp, { recursive: true, force: true });
 }

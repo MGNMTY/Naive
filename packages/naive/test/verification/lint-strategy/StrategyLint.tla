@@ -1,9 +1,9 @@
----- MODULE FoundationLint ----
-\* One foundation-lint run (schema/lint-foundation.mjs, route strategy/lint).
+---- MODULE StrategyLint ----
+\* One strategy-lint run (schema/lint-strategy.mjs, route strategy/lint).
 \* Load reads the venture only through ventureFile. Judge fires a rule on its fixture
 \* and stays silent on a clean venture. A missing or malformed record is skipped.
 \* Finish exits 1 only when a fail-closed rule has a finding. The mode is
-\* naive.config.json foundation_lint.rules.<id>.mode, else fail-open.
+\* naive.config.json strategy_lint.rules.<id>.mode, else fail-open.
 
 VARIABLES
   step,       \* "start", "loaded", "judged", "done"
@@ -32,7 +32,7 @@ Init ==
   /\ shape \in Shapes
   /\ closed \in BOOLEAN
 
-\* schema/lint-foundation.mjs loadRecord and icpProfiles: every path goes through ventureFile.
+\* schema/lint-strategy.mjs loadRecord and icpProfiles: every path goes through ventureFile.
 Load ==
   /\ step = "start"
   /\ step' = "loaded"

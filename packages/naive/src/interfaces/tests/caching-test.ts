@@ -62,7 +62,7 @@ expect("C-5: package versions are part of a judgment key", JSON.stringify(versio
 
 // C-2 and C-3: on in the recommended defaults; declared in package definitions
 expect("C-2: caching is on in the recommended defaults", configOf(dir).enabled === true);
-expect("C-3: packages declare use_cache (foundation, decisions, validation)", ["purpose/foundation", "governance/decisions", "purpose/validation/assess"].every((r) => declarationFor(dir, r)?.by?.startsWith("packages/naive/library/packages/")));
+expect("C-3: packages declare use_cache (strategy, decisions, validation)", ["strategy/brief", "governance/decisions", "purpose/validation/assess"].every((r) => declarationFor(dir, r)?.by?.startsWith("packages/naive/library/packages/")));
 expect("C-3: a route nobody declares is not cached", declarationFor(dir, "knowledge/catalog") === null);
 
 // C-1, C-3, S-8: a derived record is stored and reused until the venture changes
@@ -201,11 +201,11 @@ writeFileSync(join(dir, "naive.config.json"), JSON.stringify(CONSENT));
 // C-8: one answer mixes confirmed records, agent records, cached judgments and fresh computation
 await run("system/time-to-ready");
 const ans = await call({ venture: "kettle", route: "system/answer", action: "run", workspace: ws,
-  input: { routes: ["strategy/problem", "strategy/telos", "system/time-to-ready", "purpose/foundation"], judge: req } });
+  input: { routes: ["strategy/problem", "strategy/telos", "system/time-to-ready", "strategy/brief"], judge: req } });
 const kinds = Object.fromEntries((ans.result?.parts ?? []).map((p: { route: string, kind: string }) => [p.route, p.kind]));
 expect("C-8: a record a person wrote is confirmed", kinds["strategy/problem"] === "confirmed", JSON.stringify(kinds));
 expect("C-8: a record not written yet is missing", kinds["strategy/telos"] === "missing");
-expect("C-8: a cached command result is cached, a new one fresh", kinds["system/time-to-ready"] === "cached" && kinds["purpose/foundation"] === "fresh", JSON.stringify(kinds));
+expect("C-8: a cached command result is cached, a new one fresh", kinds["system/time-to-ready"] === "cached" && kinds["strategy/brief"] === "fresh", JSON.stringify(kinds));
 expect("C-8: a judgment part says it came from the cache", kinds["system/judge"] === "cached" && ans.result.parts.find((p: { route: string }) => p.route === "system/judge")?.level === "judgment");
 expect("C-8: the answer counts its mix", ans.result.mix.confirmed === 1 && ans.result.mix.cached === 2 && ans.result.mix.fresh === 1, JSON.stringify(ans.result?.mix));
 const agentWrite = await call({ venture: "kettle", route: "system/answer", action: "run", workspace: ws, input: { value: "strategy/problem" } });

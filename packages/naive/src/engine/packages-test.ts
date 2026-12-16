@@ -40,7 +40,7 @@ t("the assumed model leaves out what it does not model: no legal, operations or 
   ok(!r.core.some((p) => ["legal", "operations", "relationships"].includes(p.id)) && r.not_modeled.some((x) => x.id === "legal"), JSON.stringify(r.not_modeled));
 });
 
-t("a discovery venture opens foundation and validation, and holds the investor handoff", () => {
+t("a discovery venture opens strategy and validation, and holds the investor handoff", () => {
   const r = packages(venture(base));
   const p = by(r), c = core(r);
   ok(p.strategy.in === "now" && p.validation.in === "now" && p.investor.in === "held", JSON.stringify(Object.values(p).map((x) => [x.id, x.in])));

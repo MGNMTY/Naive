@@ -2,7 +2,7 @@
   "name": "fund",
   "title": "Fund",
   "kind": "core",
-  "purpose": "A fund's foundation: the thesis it invests on and the terms it raises under (EE-082). The VC fund venture type starts with it; a startup never needs it.",
+  "purpose": "A fund's strategy: the thesis it invests on and the terms it raises under (EE-082). The VC fund venture type starts with it; a startup never needs it.",
   "department": "finance",
   "layer": "purpose",
   "records": [

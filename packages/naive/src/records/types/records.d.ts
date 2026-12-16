@@ -382,7 +382,7 @@ export type AgentCapability = {
   }[];
 };
 
-/** How the venture's products and agents must behave (EE-053): a list of principles, each with its source and the check that holds it, at <venture>/purpose/alignment.json. A foundation statement, gated: an agent's change is a draft the founder accepts. */
+/** How the venture's products and agents must behave (EE-053): a list of principles, each with its source and the check that holds it, at <venture>/purpose/alignment.json. A strategy statement, gated: an agent's change is a draft the founder accepts. */
 export type Alignment = {
   venture: string;
   /**
@@ -2433,7 +2433,7 @@ export type DecisionRecord = {
     /** A venture-relative file, such as purpose/icp.json */
     path?: string;
   };
-  /** The strategic-foundation statement this decision settles (packages/naive/src/functions/strategy/strategic-foundation.json), if any. It then stands in for that statement in the matrix and is part of the foundation. */
+  /** The strategy-brief statement this decision settles (packages/naive/src/functions/strategy/strategy-brief.json), if any. It then stands in for that statement in the matrix and is part of the strategy brief. */
   statement?: string;
   /** The layer it belongs to; defaults to the decided record's layer */
   layer?: "purpose" | "knowledge" | "operations" | "evidence" | "governance" | "interface" | "system";
@@ -2457,9 +2457,9 @@ export type DecisionRecord = {
   withdrawn_at?: string;
   /** The decision class (governance/decision-rights.json) this decision belongs to. A delegation grant can let a role merge decisions of a class (may_merge); a one-way-door class is never delegated, and with no class only the founder merges */
   class?: string;
-  /** The decision this one depends on. Defaults to foundation for a foundation record, else venture. */
+  /** The decision this one depends on. Defaults to strategy for a strategy record, else venture. */
   parent?: string | null;
-  /** fail-closed: while this decision is open, decisions under it wait and agents only draft. fail-open: work under it goes on. inherit: the parent's boundary. The venture root and the foundation fail closed; a product fails open (EE-054). */
+  /** fail-closed: while this decision is open, decisions under it wait and agents only draft. fail-open: work under it goes on. inherit: the parent's boundary. The venture root and the strategy brief fail closed; a product fails open (EE-054). */
   boundary?: "fail-closed" | "fail-open" | "inherit";
   /** The phase in which it must be made. One needed in a later phase than the venture's is speculative and held back (EE-057). */
   needed_in?: "discovery" | "validation" | "beachhead" | "scale" | "platform";
@@ -2558,7 +2558,7 @@ export type DecisionRecord = {
   provenance?: {
     /** Who wrote the wording */
     drafted_by: {
-      /** framework: Naive asked the question itself, as a convention (the product foundation); a person still answers it */
+      /** framework: Naive asked the question itself, as a convention (the product strategy); a person still answers it */
       kind: "person" | "agent" | "framework";
       /** The person's name or the agent's id */
       id?: string;
@@ -4663,7 +4663,7 @@ export type FundTerms = {
   }[];
 };
 
-/** What a fund invests in and why it wins (fund/thesis.json): rounds, sectors, geographies, check size, and the edge. The fund's strategic foundation, as the problem record is a startup's. */
+/** What a fund invests in and why it wins (fund/thesis.json): rounds, sectors, geographies, check size, and the edge. The fund's strategy brief, as the problem record is a startup's. */
 export type FundThesis = {
   venture: string;
   /** The thesis in one or two sentences */
@@ -5107,7 +5107,7 @@ export type HazardousSubstance = {
   updated?: string;
 };
 
-/** One ideal customer profile (EE-051), at <venture>/strategy/icp/<id>.json: the 'who' foundation statement is the enumeration of these records, one primary. Each is specific enough to go and find ten of them: two founders who differ in what they can do (an excellent engineer, a founder who cannot code) are two profiles, not one. Gated like the telos: an agent's write is a draft the founder accepts. Replaces the single strategy/icp.json, which the icp-profiles migration splits. */
+/** One ideal customer profile (EE-051), at <venture>/strategy/icp/<id>.json: the 'who' strategy statement is the enumeration of these records, one primary. Each is specific enough to go and find ten of them: two founders who differ in what they can do (an excellent engineer, a founder who cannot code) are two profiles, not one. Gated like the telos: an agent's write is a draft the founder accepts. Replaces the single strategy/icp.json, which the icp-profiles migration splits. */
 export type IcpProfile = {
   venture?: string;
   /**
@@ -7135,7 +7135,7 @@ export type MarketingBrandVoice = {
   rules?: MarketingBrandRule[];
 };
 
-/** The venture's design system, in the marketing package at marketing/design-system.json: the ethos read from the strategic foundation, and every brand choice (color, type, shape, motion, imagery, voice) with why it was made and the records it comes from. The values themselves live in marketing/brand.json; this record says why, so a choice can be revisited when the mission, the ICPs or the market change. Inputs are inherited from other functions through marketing/design-system/inputs, never copied. An agent's write is a draft a person accepts (experience-design). */
+/** The venture's design system, in the marketing package at marketing/design-system.json: the ethos read from the strategy brief, and every brand choice (color, type, shape, motion, imagery, voice) with why it was made and the records it comes from. The values themselves live in marketing/brand.json; this record says why, so a choice can be revisited when the mission, the ICPs or the market change. Inputs are inherited from other functions through marketing/design-system/inputs, never copied. An agent's write is a draft a person accepts (experience-design). */
 export type MarketingDesignSystem = {
   venture: string;
   /**
@@ -7994,7 +7994,15 @@ export type NaiveConfig = {
       };
     };
   };
-  /** Foundation lint (strategy/lint): per-rule mode overrides. A rule stays fail-open unless its mode is fail-closed. */
+  /** Strategy lint (strategy/lint): per-rule mode overrides. A rule stays fail-open unless its mode is fail-closed. */
+  strategy_lint?: {
+    rules?: {
+      [key: string]: {
+        mode?: "fail-open" | "fail-closed";
+      };
+    };
+  };
+  /** Retired (EE-352) and ignored: the 0.8.0 upgrade moves it to strategy_lint. When strategy_lint already exists, the upgrade leaves this block for you to merge into strategy_lint and delete. */
   foundation_lint?: {
     rules?: {
       [key: string]: {
@@ -10250,7 +10258,7 @@ export type ProvenanceEntry = {
   };
   /** confirm only: the id of the guiding statement confirmed (purpose/guiding-statements.json) */
   statement?: string;
-  /** write to strategy/core only: the foundation statements this write confirms. Other statements in the same file stay as they were. */
+  /** write to strategy/core only: the strategy statements this write confirms. Other statements in the same file stay as they were. */
   statements?: string[];
   /** gate only: the function id the membership gate ran as. */
   gate?: string;
@@ -12519,27 +12527,6 @@ export type StockCount = {
   updated?: string;
 };
 
-/** The framework's map of strategic foundation (EE-051): per question of the Five Ws and How plus whether, the record attributes that answer it. */
-export type StrategicFoundation = {
-  version: string;
-  note?: string;
-  questions: {
-    id: string;
-    ask: string;
-    statements: {
-      id: string;
-      record: string | null;
-      attribute: string | null;
-      /** The id of another statement this one is derived from; it takes that statement's status and value */
-      derived_from?: string;
-      note?: string;
-      [key: string]: unknown;
-    }[];
-    [key: string]: unknown;
-  }[];
-  [key: string]: unknown;
-};
-
 /** One piece of work the business commits to so that a goal is met, at <business>/strategy/initiatives/<id>.json (EE-283, APQC 1.3 Develop and measure strategic initiatives): the goals it serves, who owns it, when it runs, its budget and its milestones, each with the record that shows it reached. Milestones take the place of the telos's phase exit criteria. The strategic plan and the annual plan read it. */
 export type StrategicInitiative = {
   /** The business this record belongs to */
@@ -12585,6 +12572,27 @@ export type StrategicInitiative = {
    * @format date
    */
   updated?: string;
+};
+
+/** The framework's map of strategy brief (EE-051): per question of the Five Ws and How plus whether, the record attributes that answer it. */
+export type StrategyBrief = {
+  version: string;
+  note?: string;
+  questions: {
+    id: string;
+    ask: string;
+    statements: {
+      id: string;
+      record: string | null;
+      attribute: string | null;
+      /** The id of another statement this one is derived from; it takes that statement's status and value */
+      derived_from?: string;
+      note?: string;
+      [key: string]: unknown;
+    }[];
+    [key: string]: unknown;
+  }[];
+  [key: string]: unknown;
 };
 
 /** Declares one append-only stream under a data package's _streams/<id>/ (EE-070). sensitive true means the stream's events stay out of git and only summary.md is versioned. */
@@ -14240,7 +14248,7 @@ export type VentureTypes = {
     /** Package directories created at the venture root */
     packages: string[];
     /** The first questions the venture answers, written as open decisions by the scaffold */
-    decisions: "product-foundation" | "fund-foundation" | "none";
+    decisions: "product-strategy" | "fund-strategy" | "none";
     funding?: "bootstrapped" | "grant" | "angel" | "venture-capital" | "debt" | "mixed";
     /** Layers on from the start, when the phase's defaults would leave a layer the type needs off */
     layers?: ("purpose" | "knowledge" | "operations" | "evidence" | "governance" | "interface")[];
@@ -14253,7 +14261,7 @@ export type Venture = {
   name: string;
   /** The venture's scope level (EE-264, packages/naive/src/core/scope.ts): project, the middle level, whose Naive name is the venture. It is a resource in a resource hierarchy, so a venture inside a venture is a project inside a project, and a working copy or a session of it is local. It takes the workspace's settings and may tighten them, never loosen them. Optional, so a venture written before EE-264 is still valid; init writes it */
   scope?: "project";
-  /** venture: building a venture, whose root and strategic foundation fail closed. product: a product without a venture, which fails open (EE-054). */
+  /** venture: building a venture, whose root and strategy brief fail closed. product: a product without a venture, which fails open (EE-054). */
   kind?: "venture" | "product";
   /** The venture type, an id from packages/naive/src/engine/venture-types.json: what kind of venture this is (a software startup, a VC fund), which decides its starting packages, first decisions, functions and roles (EE-082) */
   type?: string;
@@ -14300,7 +14308,7 @@ export type Venture = {
     code: string;
     label?: string;
   };
-  /** The core product (Product Anatomy): what anyone can claim from this venture. Required once the venture leaves discovery. The mission (promise) can be decided and land on its own; promised_to, must_not and competence follow as they are decided, and the foundation report names any still missing. */
+  /** The core product (Product Anatomy): what anyone can claim from this venture. Required once the venture leaves discovery. The mission (promise) can be decided and land on its own; promised_to, must_not and competence follow as they are decided, and the strategy brief report names any still missing. */
   core?: {
     promise: string;
     promised_to?: string;
@@ -14400,7 +14408,7 @@ export type VersionScope = {
   version: string;
   /** The product the version belongs to: a product card's id in product/ or products/ */
   product: string;
-  /** The vision this version cuts from. Naive holds the vision as the end state of the venture's telos (packages/naive/src/records/telos.schema.json, the why question of the strategic foundation), so record names that record when the venture has one */
+  /** The vision this version cuts from. Naive holds the vision as the end state of the venture's telos (packages/naive/src/records/telos.schema.json, the why question of the strategy brief), so record names that record when the venture has one */
   vision: {
     /** The part of the vision this version reaches, in the venture's own words */
     statement: string;

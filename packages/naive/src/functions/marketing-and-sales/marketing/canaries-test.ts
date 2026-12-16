@@ -1,7 +1,7 @@
 // Leak canaries (publishing gate item 9): prove no internal record text reaches public output.
 // Copies a fixture venture, plants a unique canary in the prose fields of every internal record (one
 // canary per record, so a hit names the record), then builds what the public sees through the publish
-// build (packages/naive/src/functions/marketing-and-sales/marketing/publish-build.ts): the facts, a one-page artifact and the foundation
+// build (packages/naive/src/functions/marketing-and-sales/marketing/publish-build.ts): the facts, a one-page artifact and the strategy brief
 // one-pager, with Naive's stand-in builders (packages/naive/src/functions/marketing-and-sales/marketing/fixtures/) named in the copy's
 // naive.config.json the way an app names its own. Any canary in the output is a leak. Known leaks are
 // listed in packages/naive/src/engine/known-leaks.json: a leak not listed fails, and a listed leak that no longer happens
@@ -43,11 +43,11 @@ const fx = (f: string) => join(repo, "packages/naive/src/functions/marketing-and
 const channels = {
   facts: { outputs: ["generated/venture-facts.json"], builders: [fx("facts.ts")] },
   artifact: { outputs: ["generated/venture-facts.json", "artifact/index.html"], builders: [fx("facts.ts"), fx("page.ts")] },
-  foundation: { outputs: ["artifact/foundation.html"], builders: [fx("foundation.ts")] },
+  brief: { outputs: ["artifact/brief.html"], builders: [fx("brief.ts")] },
 };
 const out = join(ws, "out");
 writeFileSync(join(v, "naive.config.json"), JSON.stringify({ publish_build: { channels, out } }, null, 2) + "\n");
-const outputs = ["generated/venture-facts.json", "artifact/index.html", "artifact/foundation.html"];
+const outputs = ["generated/venture-facts.json", "artifact/index.html", "artifact/brief.html"];
 try {
   expect("a canary is planted in every internal record type with prose", Object.keys(seeded).length >= 20, Object.keys(seeded).length);
   for (const c of Object.keys(channels)) {

@@ -1,0 +1,6 @@
+{
+  "file": "packages/naive/src/engine/README.md",
+  "anchor": "ae260c342197cb0f",
+  "owner": "F-phases-gates",
+  "text": "`node packages/naive/src/engine/prerequisites-test.ts` tests the pure rules, the shipped chain of programs, the checks, and one venture end to end: nothing live, the strategy records settling the record entries, a meeting open then closed partly then closed with its goal reached, under the old intake's key and under the program's, a person's line in `naive.config.json` opening one lock, `naive blocked`, due, loop, `naive agent run` and the router refusing an agent and a person, an agent's override rejected and a person's override written and kept in provenance. Not built: a `requires` entry on a handoff, and a lock on an activity assignment."
+}

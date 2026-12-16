@@ -126,7 +126,7 @@ expect("P-31: a private record and a private field are withheld, by count and by
 expect("N-10: collection items known at build time are enumerated", JSON.stringify(m.items["product/[id]"]) === '["kettle"]' && JSON.stringify(m.items["customers/[id]"]) === '["bean"]', JSON.stringify(m.items));
 // H-4: a read that touches no model and no live data is frozen; one that does is a hole.
 const route = (r: string) => m.routes.find((x: { route: string }) => x.route === r);
-expect("H-4: a command that reads only records is run at build time and frozen in", route("purpose/foundation")?.in === "release" && m.commands["purpose/foundation"]?.result && m.commands["purpose/foundation"].built_from === m.release, JSON.stringify(route("purpose/foundation")));
+expect("H-4: a command that reads only records is run at build time and frozen in", route("strategy/brief")?.in === "release" && m.commands["strategy/brief"]?.result && m.commands["strategy/brief"].built_from === m.release, JSON.stringify(route("strategy/brief")));
 expect("H-4: a command that reads the clock or calls a model is a live hole that says why", route("governance/decisions")?.in === "hole" && /clock/.test(route("governance/decisions").why) && route("system/package")?.in === "hole" && /model/.test(route("system/package").why), JSON.stringify([route("governance/decisions"), route("system/package")]));
 expect("H-4, C-10: frozen answers are computed from the confirmed records alone", !JSON.stringify(m.commands).includes("AGENT-PMF") && !JSON.stringify(m.commands).includes(ws), "a frozen answer leaks an unconfirmed value or a temp path");
 expect("H-4: record routes say whether the release holds them", route("strategy/problem")?.in === "release" && route("money/[id]")?.in === "hole" && route("validation/go-to-market")?.in === "empty" && route("raw/dump")?.in === "left out", JSON.stringify([route("strategy/problem"), route("money/[id]"), route("validation/go-to-market")]));
@@ -170,7 +170,7 @@ g = get(dir, "/money/bank");
 expect("C-11: a hole is served as a hole, with where to read it live", g.status === 0 && g.body.hole === true && /money\/bank read/.test(g.body.live), JSON.stringify(g.body));
 g = get(dir, "/product");
 expect("N-10: a list route serves the items known at build time", g.status === 0 && Object.keys(g.body.items).join() === "kettle", JSON.stringify(g.body).slice(0, 200));
-g = get(dir, "/purpose/foundation");
+g = get(dir, "/strategy/brief");
 expect("H-4: a frozen command answer is served from the release", g.status === 0 && g.body.frozen === true && g.body.built_from, JSON.stringify(g.body).slice(0, 200));
 // Change the venture after the build: the release still answers as built.
 rmSync(join(dir, "strategy/problem.json"));

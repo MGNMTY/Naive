@@ -1,10 +1,10 @@
 #!/usr/bin/env node
-// Reports a venture's strategic foundation (EE-051, EE-052): for each question of the Five Ws and How plus
-// whether (packages/naive/src/functions/strategy/strategic-foundation.json), the record attributes that answer it, and whether
+// Reports a venture's strategy brief (EE-051, EE-052): for each question of the Five Ws and How plus
+// whether (packages/naive/src/functions/strategy/strategy-brief.json), the record attributes that answer it, and whether
 // each is confirmed, drafted by an agent, waiting as a draft, or missing. This is what a founder
 // keeps in front of them; a platform renders it always visible.
 //
-//   node packages/naive/src/engine/foundation.ts <venture dir> [--json]
+//   node packages/naive/src/engine/strategy-brief.ts <venture dir> [--json]
 //
 // Status: confirmed (the last write was a person's, or a person accepted it), agent (an agent
 //   wrote it and no person has confirmed it), draft (a draft waits in _drafts/), missing, planned
@@ -18,9 +18,9 @@ import { isVentureDir, ventureFile } from "../core/venture-paths.ts";
 import { canonicalHome, migrated } from "./canonical.ts";
 import { readDataModel, venturePaths } from "../records/index.ts";
 
-import type { DataModel, IcpProfile, ProvenanceEntry, StrategicFoundation } from "../records/types/records.d.ts";
+import type { DataModel, IcpProfile, ProvenanceEntry, StrategyBrief } from "../records/types/records.d.ts";
 
-/** A foundation statement as the frame (or a Lean Canvas box) names it. */
+/** A strategy statement as the frame (or a Lean Canvas box) names it. */
 export type Statement = { id: string; record?: string | null; attribute?: string | null; note?: string; derived_from?: string };
 /** One statement's status and value, as statement() reports it. */
 export type StatementReport = {
@@ -32,7 +32,7 @@ export type IcpRead = IcpProfile & { file: string };
 
 const repo = new URL("../../../..", import.meta.url).pathname;
 const load = (f: string) => JSON.parse(readFileSync(f, "utf8"));
-export const FRAME: StrategicFoundation = load(join(repo, "packages/naive/src/functions/strategy/strategic-foundation.json"));
+export const FRAME: StrategyBrief = load(join(repo, "packages/naive/src/functions/strategy/strategy-brief.json"));
 const MODEL: DataModel = readDataModel();
 
 // "." is the whole record: a collection whose items are the statement, such as one file per ICP profile.
@@ -122,8 +122,8 @@ export function statement(dir: string, s: Statement): StatementReport {
     value: attribute === "." ? values.map(({ v }) => v) : values.length === 1 && !files[0].includes("products/") ? values[0].v : Object.fromEntries(values.map(({ f, v }) => [f, v])) };
 }
 
-/** Each foundation statement of a venture, with its status and value. */
-export function foundation(dir: string) {
+/** Each strategy statement of a venture, with its status and value. */
+export function strategyBrief(dir: string) {
   const report = FRAME.questions.map((q) => ({ question: q.id, ask: q.ask, statements: q.statements.map((s): StatementReport | Statement => s.derived_from ? s : statement(dir, s)) }));
   // A derived statement takes its source's status and shows the primary ICP profile's short form.
   const all = report.flatMap((q) => q.statements);
@@ -170,14 +170,14 @@ export function problems(dir: string): string[] {
 
 if (import.meta.url === `file://${process.argv[1]}`) {
   const arg = process.argv[2];
-  if (!arg) { console.error("usage: node packages/naive/src/engine/foundation.ts <venture or workspace dir> [--json]"); process.exit(2); }
+  if (!arg) { console.error("usage: node packages/naive/src/engine/strategy-brief.ts <venture or workspace dir> [--json]"); process.exit(2); }
   const walk = (d: string): string[] => isVentureDir(d) ? [d] : readdirSync(d, { withFileTypes: true }).filter((e) => e.isDirectory() && !e.name.startsWith(".") && !e.name.startsWith("_")).flatMap((e) => walk(join(d, e.name)));
   const dirs = walk(arg);
   const errs = dirs.flatMap((d) => problems(d).map((p) => `${d}: ${p}`));
-  if (process.argv.includes("--json")) console.log(JSON.stringify(dirs.length === 1 ? foundation(dirs[0]) : Object.fromEntries(dirs.map((d) => [d, foundation(d)])), null, 2));
+  if (process.argv.includes("--json")) console.log(JSON.stringify(dirs.length === 1 ? strategyBrief(dirs[0]) : Object.fromEntries(dirs.map((d) => [d, strategyBrief(d)])), null, 2));
   else for (const d of dirs) {
     if (dirs.length > 1) console.log(`\n${d}`);
-    for (const q of foundation(d)) console.log(`${q.question.padEnd(8)} ${q.ask}\n${q.statements.map((s) => `         ${s.id.padEnd(16)} ${s.status}${s.value !== undefined ? `: ${JSON.stringify(s.value).slice(0, 90)}` : ""}`).join("\n")}`);
+    for (const q of strategyBrief(d)) console.log(`${q.question.padEnd(8)} ${q.ask}\n${q.statements.map((s) => `         ${s.id.padEnd(16)} ${s.status}${s.value !== undefined ? `: ${JSON.stringify(s.value).slice(0, 90)}` : ""}`).join("\n")}`);
   }
   for (const e of errs) console.error(`FAIL  ${e}`);
   process.exit(errs.length ? 1 : 0);

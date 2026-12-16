@@ -1316,7 +1316,7 @@
    "reads": [
     "marketing/sitemap",
     "marketing/message/*",
-    "purpose/foundation",
+    "strategy/brief",
     "strategy/icp",
     "strategy/problem",
     "governance/publication-policy",
@@ -2210,7 +2210,7 @@
     },
     {
      "id": "summarize",
-     "do": "Summarize the foundation in a decision for the founder: what is confirmed, what is drafted, and the first assumption to test, each citing its record.",
+     "do": "Summarize the strategy brief in a decision for the founder: what is confirmed, what is drafted, and the first assumption to test, each citing its record.",
      "engine": "generate",
      "writes": [
       "decisions/*"

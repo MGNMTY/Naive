@@ -116,7 +116,7 @@ Each prompt names the Naive route it reads or writes. Reads use the record that 
 
 Required. If the read is `not_found`, stop. Do not write the missing record from this playbook.
 
-- Read `purpose/foundation` (run). See which foundation statements are confirmed, drafted, or missing.
+- Read `strategy/brief` (run). See which strategy statements are confirmed, drafted, or missing.
 - Read `strategy/problem`. The problem, the segment, and the cited evidence. Traction later depends on this `evidence` array, or on results under `evidence`.
 - Read `strategy/icp`. Who the customer is.
 - Read `strategy/alignment`. Principles any term has to sit beside. Do not rewrite a principle here.

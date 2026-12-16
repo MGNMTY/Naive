@@ -254,10 +254,10 @@ ok(rerun.status === 0 && kept.question === "older wording" && kept.status === "d
 const d13 = fresh("Grow a good business.");
 run(d13);
 const [linterId] = premiseFiles(d13).map((f) => f.replace(".decision.json", ""));
-for (const [id, parent] of [["under-venture", "venture"], ["under-foundation", "strategy"], ["under-linter", linterId]]) put(d13, `decisions/${id}.decision.json`, { id, question: "Which plan?", status: "open", parent });
+for (const [id, parent] of [["under-venture", "venture"], ["under-strategy", "strategy"], ["under-linter", linterId]]) put(d13, `decisions/${id}.decision.json`, { id, question: "Which plan?", status: "open", parent });
 put(d13, "decisions/under-nothing.decision.json", { id: "under-nothing", question: "Which plan?", status: "open", parent: "gone" });
 const parents = lint(d13, { config: {} }).filter((f) => f.field === "parent");
-ok(parents.length === 1 && parents[0].record === "decisions/under-nothing", "linter-drafted, venture and foundation parents resolve; a missing one is still reported");
+ok(parents.length === 1 && parents[0].record === "decisions/under-nothing", "linter-drafted, venture and strategy parents resolve; a missing one is still reported");
 
 // A requirement names one owner; a deleted one is no premise, and a requirement deriving from it says who deleted it.
 const d14 = fresh("Grow a business.");

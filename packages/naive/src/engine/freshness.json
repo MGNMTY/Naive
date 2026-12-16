@@ -33,7 +33,7 @@
       "per_phase": true,
       "stale": "1d",
       "revalidate": "365d",
-      "note": "The strategic foundation: tested again each phase; in Discovery even confirmed statements are"
+      "note": "The strategy brief: tested again each phase; in Discovery even confirmed statements are"
     },
     "max": {
       "stale": "1d",

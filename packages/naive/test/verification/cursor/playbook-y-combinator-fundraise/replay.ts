@@ -191,9 +191,9 @@ for (const [route, input] of Object.entries(ventureRecords)) {
   check(`venture provides ${route}`, wrote.body?.ok === true && wrote.body?.result?.draft === false, wrote.body?.result?.note ?? wrote.stderr?.trim() ?? wrote.stdout?.slice(0, 200));
 }
 
-const foundation = call("purpose/foundation", "run");
+const brief = call("strategy/brief", "run");
 const need = call("system/need-now", "run");
-check("read purpose/foundation", foundation.body?.ok === true && Array.isArray(foundation.body?.result), foundation.status ? foundation.stderr : "ran");
+check("read strategy/brief", brief.body?.ok === true && Array.isArray(brief.body?.result), brief.status ? brief.stderr : "ran");
 check("read system/need-now", need.body?.ok === true && need.body?.result?.phase === "validation", need.body?.result?.phase ?? need.stderr);
 
 const agentOwnership = call("governance/ownership", "write", {

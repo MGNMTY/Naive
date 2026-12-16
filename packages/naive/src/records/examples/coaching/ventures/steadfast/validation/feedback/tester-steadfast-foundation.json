@@ -4,7 +4,7 @@
   "at": "2026-04-16T19:30:00Z",
   "tester": "tester-steadfast",
   "capability": "strategy",
-  "checkpoint": "foundation-written",
+  "checkpoint": "strategy-written",
   "answers": {
     "sounds_like_you": 4,
     "wrong": "The first draft of the problem said parents lack motivation. They do not; they lack time. I changed it."

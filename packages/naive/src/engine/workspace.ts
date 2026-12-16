@@ -135,7 +135,7 @@ export function split(text: string, opts: CaptureOpts = {}) {
   return out;
 }
 
-/** How well a chunk fits each venture, 0..1: the share of the chunk's words found in the venture's foundation. A model can replace it (opts.score). */
+/** How well a chunk fits each venture, 0..1: the share of the chunk's words found in the venture's strategy brief. A model can replace it (opts.score). */
 export function score(chunk: string, vocab: Set<string>, opts: CaptureOpts = {}) {
   if (opts.score) return opts.score(chunk, vocab);
   const c = [...terms(chunk)];

@@ -54,9 +54,9 @@ await t("an answer the model relays is open, with the founder's words as its wor
   ok(s.waiting.some((w) => w.id === "product-exists") && !s.waiting.some((w) => w.id === "founding-team") && s.counts.settled === 1, JSON.stringify({ waiting: s.waiting, settled: s.counts.settled }));
 });
 
-await t("a foundation answer becomes the statement's proposal, and the goal is proposed too", async () => {
-  ok((await tool("mentura_setup_answer", { venture: "acme", id: "foundation-problem", answer: "Clinics lose hours a week to scheduling" })).ok);
-  ok(find("statement-problem")?.answer === "Clinics lose hours a week to scheduling" && !find("foundation-problem"));
+await t("a strategy statement answer becomes the statement's proposal, and the goal is proposed too", async () => {
+  ok((await tool("mentura_setup_answer", { venture: "acme", id: "strategy-problem", answer: "Clinics lose hours a week to scheduling" })).ok);
+  ok(find("statement-problem")?.answer === "Clinics lose hours a week to scheduling" && !find("strategy-problem"));
   ok((await tool("mentura_setup_answer", { venture: "acme", id: "discovery-goal", answer: "Ten clinic owners confirm the problem by December" })).ok);
   ok(find("discovery-goal")?.status === "open");
 });

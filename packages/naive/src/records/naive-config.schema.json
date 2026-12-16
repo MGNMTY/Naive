@@ -1049,10 +1049,32 @@
         }
       }
     },
+    "strategy_lint": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Strategy lint (strategy/lint): per-rule mode overrides. A rule stays fail-open unless its mode is fail-closed.",
+      "properties": {
+        "rules": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "mode": {
+                "enum": [
+                  "fail-open",
+                  "fail-closed"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
     "foundation_lint": {
       "type": "object",
       "additionalProperties": false,
-      "description": "Foundation lint (strategy/lint): per-rule mode overrides. A rule stays fail-open unless its mode is fail-closed.",
+      "description": "Retired (EE-352) and ignored: the 0.8.0 upgrade moves it to strategy_lint. When strategy_lint already exists, the upgrade leaves this block for you to merge into strategy_lint and delete.",
       "properties": {
         "rules": {
           "type": "object",

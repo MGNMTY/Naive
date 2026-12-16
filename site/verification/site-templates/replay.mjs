@@ -45,7 +45,7 @@ for (const kind of kinds) {
   for (const category of categories) {
     for (const framework of frameworks) {
       for (const use of useIds) {
-        for (const q of ["", "zzzz-no-match", "foundation"]) {
+        for (const q of ["", "zzzz-no-match", "strategy"]) {
           combinations += 1;
           const shown = applyFilters(items, {
             q,

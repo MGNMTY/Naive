@@ -12,7 +12,7 @@ const label = (v: Vars) => {
   return v.exitCode === 1 ? "Exited failed" : "Exited with no failure";
 };
 
-export const title = "Foundation lint: a finding, and how the run exits";
+export const title = "Strategy lint: a finding, and how the run exits";
 export const state = (v: Vars) => label(v);
 export const group = (v: Vars) => {
   const name = label(v);

@@ -55,7 +55,7 @@ expect("the wait point is named for the step, so the pair (run, step) keys it", 
 expect("a required step is done or skipped; a step to consider may also be judged not needed",
   waitOptions(step()).join() === "done,skip" && waitOptions(step({ consider: { why: "early", when: "after revenue" } })).join() === "done,skip,not-needed");
 expect("every step whose engine is person is a person's, and no other", personSteps(flowOf([step(), step({ id: "write", engine: "generate" })])).map((s) => s.id).join() === "ask");
-const q = waitQuestion({ ...flowOf([step()]), goal: "A foundation a person stands behind" }, step(), "9f1e", "About the pricing test.");
+const q = waitQuestion({ ...flowOf([step()]), goal: "A strategy a person stands behind" }, step(), "9f1e", "About the pricing test.");
 expect("the question names the step and the run, says how to answer it and how to carry the run on, and says which session its records count under",
   /is yours: Ask the founder\./.test(q.question) && /Run 9f1e of strategy\/intake/.test(q.note) && /naive workflow resume 9f1e/.test(q.note) && /run:9f1e\/ask/.test(q.note) && /About the pricing test\./.test(q.note), q);
 expect("the note offers not-needed only on a step to consider",

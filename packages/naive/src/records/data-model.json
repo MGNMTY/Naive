@@ -429,7 +429,7 @@
           "checked_by": "packages/naive/src/records/validate.ts"
         }
       ],
-      "note": "The end the venture exists to reach: statement, end state, measures, owner outcome, exit criteria per phase (EE-023). Since foundation 0.5.0 a framework for thinking (frameworks/telos): the telos-to-goals migration splits it into canonical goals and exit criteria and archives it; the route still reads, rendered from them",
+      "note": "The end the venture exists to reach: statement, end state, measures, owner outcome, exit criteria per phase (EE-023). Since strategy 0.5.0 a framework for thinking (frameworks/telos): the telos-to-goals migration splits it into canonical goals and exit criteria and archives it; the route still reads, rendered from them",
       "decision_class": "strategy-or-constitution"
     },
     {
@@ -502,7 +502,7 @@
         "instance/**/strategy/mission.json",
         "packages/naive/src/records/examples/**/strategy/mission.json"
       ],
-      "note": "What the business does, for whom and why (EE-283, APQC 1.2.1): one statement every strategy document cites; a foundation statement, gated",
+      "note": "What the business does, for whom and why (EE-283, APQC 1.2.1): one statement every strategy document cites; a strategy statement, gated",
       "decision_class": "strategy-or-constitution"
     },
     {
@@ -517,7 +517,7 @@
         "instance/**/strategy/vision.json",
         "packages/naive/src/records/examples/**/strategy/vision.json"
       ],
-      "note": "Where the business means to be and by when (EE-283, APQC 1.1): the statement, end state and horizon the telos held; a foundation statement, gated",
+      "note": "Where the business means to be and by when (EE-283, APQC 1.1): the statement, end state and horizon the telos held; a strategy statement, gated",
       "decision_class": "strategy-or-constitution"
     },
     {
@@ -532,7 +532,7 @@
         "instance/**/strategy/values.json",
         "packages/naive/src/records/examples/**/strategy/values.json"
       ],
-      "note": "What the business holds to and what it will not do (EE-283): the one home of will_not, which constraints.must_not and core.must_not each held; a foundation statement, gated",
+      "note": "What the business holds to and what it will not do (EE-283): the one home of will_not, which constraints.must_not and core.must_not each held; a strategy statement, gated",
       "decision_class": "strategy-or-constitution"
     },
     {
@@ -554,7 +554,7 @@
           "checked_by": null
         }
       ],
-      "note": "Why its customers choose the business over the alternatives (EE-283): the statement, the profiles it is for, the competitive advantage (the one home of core.competence and core.unfair_advantage) and proof points; a foundation statement, gated",
+      "note": "Why its customers choose the business over the alternatives (EE-283): the statement, the profiles it is for, the competitive advantage (the one home of core.competence and core.unfair_advantage) and proof points; a strategy statement, gated",
       "decision_class": "strategy-or-constitution"
     },
     {
@@ -602,7 +602,7 @@
           "checked_by": null
         }
       ],
-      "note": "How the business creates, delivers and captures value (EE-283, APQC 1.4): the Business Model Canvas's blocks less segments and value proposition, which other records hold, and cost structure by reference to a budget; a foundation statement, gated",
+      "note": "How the business creates, delivers and captures value (EE-283, APQC 1.4): the Business Model Canvas's blocks less segments and value proposition, which other records hold, and cost structure by reference to a budget; a strategy statement, gated",
       "decision_class": "strategy-or-constitution"
     },
     {
@@ -2978,7 +2978,7 @@
         {
           "field": "problem_forms",
           "to": "validation-problem",
-          "checked_by": "packages/naive/src/engine/foundation.ts"
+          "checked_by": "packages/naive/src/engine/strategy-brief.ts"
         },
         {
           "field": "core_problem",
@@ -2986,7 +2986,7 @@
           "checked_by": "packages/naive/src/checks/check-problems.ts"
         }
       ],
-      "note": "Who the venture serves: one record per ideal customer profile, each with its own id, exactly one primary (EE-051); a foundation statement, gated. The older single strategy/icp.json is split by the icp-profiles migration",
+      "note": "Who the venture serves: one record per ideal customer profile, each with its own id, exactly one primary (EE-051); a strategy statement, gated. The older single strategy/icp.json is split by the icp-profiles migration",
       "decision_class": "strategy-or-constitution"
     },
     {
@@ -3002,26 +3002,26 @@
         "instance/**/purpose/alignment.json",
         "packages/naive/src/records/examples/**/purpose/alignment.json"
       ],
-      "note": "How the venture's products and agents must behave: principles with a source and a check (EE-053); a foundation statement, gated",
+      "note": "How the venture's products and agents must behave: principles with a source and a check (EE-053); a strategy statement, gated",
       "decision_class": "strategy-or-constitution"
     },
     {
-      "id": "strategic-foundation",
+      "id": "strategy-brief",
       "layer": "purpose",
       "function": "strategy",
       "level": "method",
-      "schema": "packages/naive/src/records/strategic-foundation.schema.json",
+      "schema": "packages/naive/src/records/strategy-brief.schema.json",
       "paths": [
-        "packages/naive/src/functions/strategy/strategic-foundation.json"
+        "packages/naive/src/functions/strategy/strategy-brief.json"
       ],
       "refs": [
         {
           "field": "questions.statements.record",
           "to": "(record types)",
-          "checked_by": "packages/naive/src/engine/foundation.ts"
+          "checked_by": "packages/naive/src/engine/strategy-brief.ts"
         }
       ],
-      "note": "The map of strategic foundation by the Five Ws and How plus whether (EE-051)"
+      "note": "The map of strategy brief by the Five Ws and How plus whether (EE-051)"
     },
     {
       "id": "lean-canvas",
@@ -4066,7 +4066,7 @@
         }
       ],
       "decision_class": "public-commitment",
-      "note": "The design system in the marketing package: the ethos read from the strategic foundation and every brand choice with why and the records it rests on (mission, ICP profiles, market, founders), inherited through marketing/design-system/inputs. The values stay in marketing/brand.json"
+      "note": "The design system in the marketing package: the ethos read from the strategy brief and every brand choice with why and the records it rests on (mission, ICP profiles, market, founders), inherited through marketing/design-system/inputs. The values stay in marketing/brand.json"
     },
     {
       "id": "marketing-brand",

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Foundation lint, through the CLI and the strategy/lint route, on ventures in a temp folder.
+// Strategy lint, through the CLI and the strategy/lint route, on ventures in a temp folder.
 // A clean venture is silent. One fixture fires each rule. The config mode sets the exit code.
 // A missing or malformed record is skipped and the run still exits. Structured ventures are read
 // through ventureFile (k-base/ and meta/), so a decoy at the flat path does not count.
@@ -12,7 +12,7 @@ import { call } from "../../router/router.ts";
 import { read } from "./answer.ts";
 
 const repo = new URL("../../../../..", import.meta.url).pathname;
-const root = mkdtempSync(join(tmpdir(), "lint-foundation-"));
+const root = mkdtempSync(join(tmpdir(), "lint-strategy-"));
 let failed = 0;
 const expect = (name: string, ok: unknown, detail: unknown = ""): void => {
   console.log(`${ok ? "pass" : "FAIL"}  ${name}${ok ? "" : `  ${typeof detail === "string" ? detail : JSON.stringify(detail)}`}`);
@@ -21,7 +21,7 @@ const expect = (name: string, ok: unknown, detail: unknown = ""): void => {
 /** The lint's JSON report: only the fields this test reads. */
 type Finding = { rule: string, mode: string, file: string, message: string, suggestion: string, severity?: string };
 type Report = { ok?: boolean, findings: Finding[], rules: { id: string, severity: string, mode: string }[] };
-const cli = (dir: string, ...args: string[]) => spawnSync("node", [join(repo, "packages/naive/src/checks/lint-foundation.ts"), dir, ...args], { encoding: "utf8" });
+const cli = (dir: string, ...args: string[]) => spawnSync("node", [join(repo, "packages/naive/src/checks/lint-strategy.ts"), dir, ...args], { encoding: "utf8" });
 const jsonOf = (r: { stdout: string }): Report | null => { try { return JSON.parse(r.stdout) as Report; } catch { return null; } };
 const rulesOf = (r: { stdout: string }): Set<string> => new Set((jsonOf(r)?.findings ?? []).map((f) => f.rule));
 
@@ -91,7 +91,7 @@ const problem = (forms: unknown[] = [{ id: "next-step", statement: "The next ste
     && body?.findings.every((f) => f.mode === "fail-open" && f.suggestion));
   const human = cli(dir);
   expect("a fail-open finding is a warning on the console", human.status === 0 && /WARN\s+\[icp-no-jobs\]/.test(human.stdout));
-  put(dir, "naive.config.json", { foundation_lint: { rules: { "icp-no-jobs": { mode: "fail-closed" } } } });
+  put(dir, "naive.config.json", { strategy_lint: { rules: { "icp-no-jobs": { mode: "fail-closed" } } } });
   const mixed = cli(dir, "--json");
   const mixedBody = jsonOf(mixed);
   expect("exit 1 when one of several findings is fail-closed, and the others stay warnings",
@@ -107,16 +107,16 @@ const problem = (forms: unknown[] = [{ id: "next-step", statement: "The next ste
   put(dir, "strategy/icp.json", icp());
   put(dir, "strategy/alignment.json", alignment());
   put(dir, "strategy/problem.json", problem());
-  put(dir, "naive.config.json", { foundation_lint: { rules: { "alignment-no-check": { mode: "fail-closed" } } } });
+  put(dir, "naive.config.json", { strategy_lint: { rules: { "alignment-no-check": { mode: "fail-closed" } } } });
   const silent = cli(dir, "--json");
   expect("a fail-closed rule with no finding still exits 0", silent.status === 0 && jsonOf(silent)?.findings?.length === 1 && jsonOf(silent)?.findings[0].rule === "mission-names-no-icp", silent.stdout);
-  put(dir, "naive.config.json", { foundation_lint: { rules: { "mission-names-no-icp": { mode: "fail-closed" } } } });
+  put(dir, "naive.config.json", { strategy_lint: { rules: { "mission-names-no-icp": { mode: "fail-closed" } } } });
   const closed = cli(dir, "--json");
   const closedBody = jsonOf(closed);
   expect("exit 1 when the rule that fired is fail-closed", closed.status === 1 && closedBody?.ok === false && closedBody.findings[0].mode === "fail-closed", closed.stdout);
   const text = cli(dir);
   expect("a fail-closed finding prints FAIL", text.status === 1 && /FAIL\s+\[mission-names-no-icp\]/.test(text.stdout));
-  put(dir, "naive.config.json", { foundation_lint: { rules: { "mission-names-no-icp": { mode: "fail-open" }, "icp-no-jobs": { mode: "nope" } } } });
+  put(dir, "naive.config.json", { strategy_lint: { rules: { "mission-names-no-icp": { mode: "fail-open" }, "icp-no-jobs": { mode: "nope" } } } });
   const open = cli(dir, "--json");
   expect("fail-open, and an unknown mode, keep the default and exit 0", open.status === 0 && jsonOf(open)?.findings?.every((f) => f.mode === "fail-open"), open.stdout);
 }
@@ -125,7 +125,7 @@ const problem = (forms: unknown[] = [{ id: "next-step", statement: "The next ste
 {
   const bare = venture();
   const missing = cli(bare, "--json");
-  expect("a venture with no foundation records exits 0 and reports nothing", missing.status === 0 && jsonOf(missing)?.findings?.length === 0, missing.stderr);
+  expect("a venture with no strategy records exits 0 and reports nothing", missing.status === 0 && jsonOf(missing)?.findings?.length === 0, missing.stderr);
   const bad = venture({ core: { promise: "We help early founders.", promised_to: "", must_not: "", competence: "" } });
   put(bad, "strategy/icp.json", "{not json");
   put(bad, "strategy/alignment.json", "[]");
@@ -195,8 +195,8 @@ const problem = (forms: unknown[] = [{ id: "next-step", statement: "The next ste
   put(dir, "k-base/strategy/icp.json", icp([]));
   put(dir, "k-base/strategy/alignment.json", alignment());
   put(dir, "k-base/strategy/problem.json", problem());
-  put(dir, "meta/naive.config.json", { foundation_lint: { rules: { "icp-no-jobs": { mode: "fail-closed" } } } });
-  put(dir, "naive.config.json", { foundation_lint: { rules: { "icp-no-jobs": { mode: "fail-open" } } } });
+  put(dir, "meta/naive.config.json", { strategy_lint: { rules: { "icp-no-jobs": { mode: "fail-closed" } } } });
+  put(dir, "naive.config.json", { strategy_lint: { rules: { "icp-no-jobs": { mode: "fail-open" } } } });
   const r = cli(dir, "--json");
   const body = jsonOf(r);
   expect("a structured venture reads k-base and meta, not the flat decoy",
@@ -206,7 +206,7 @@ const problem = (forms: unknown[] = [{ id: "next-step", statement: "The next ste
 
 // ---- Usage.
 {
-  const none = spawnSync("node", [join(repo, "packages/naive/src/checks/lint-foundation.ts")], { encoding: "utf8" });
+  const none = spawnSync("node", [join(repo, "packages/naive/src/checks/lint-strategy.ts")], { encoding: "utf8" });
   expect("no venture dir exits 2", none.status === 2 && /usage:/.test(none.stderr), none.stderr);
   const missing = cli(join(root, "nope"));
   expect("a folder with no venture.json exits 2", missing.status === 2, missing.stderr);
@@ -233,7 +233,7 @@ const problem = (forms: unknown[] = [{ id: "next-step", statement: "The next ste
   expect("bets that stand, and a proposed bet only a goal rests on, are no finding", clean?.findings.length === 0, clean);
   put(dir, "strategy/bets/draft.json", bet("draft", "proposed", ["strategy/mission#statement", "vision"]));
   put(dir, "strategy/bets/fell.json", bet("fell", "refuted", ["strategy/vision"]));
-  put(dir, "naive.config.json", { foundation_lint: { rules: { "statement-rests-on-unregistered-bet": { mode: "fail-closed" } } } });
+  put(dir, "naive.config.json", { strategy_lint: { rules: { "statement-rests-on-unregistered-bet": { mode: "fail-closed" } } } });
   const r = cli(dir, "--json");
   const found = (jsonOf(r)?.findings ?? []).filter((f) => f.rule === "statement-rests-on-unregistered-bet");
   const draft = found.find((f) => f.file === "strategy/bets/draft.json");

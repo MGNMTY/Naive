@@ -43,7 +43,7 @@
         "investors",
         "money"
       ],
-      "decisions": "product-foundation"
+      "decisions": "product-strategy"
     },
     {
       "id": "vc-fund",
@@ -83,7 +83,7 @@
         "finance",
         "money"
       ],
-      "decisions": "fund-foundation",
+      "decisions": "fund-strategy",
       "funding": "mixed",
       "layers": [
         "purpose",
@@ -126,7 +126,7 @@
         "customers",
         "money"
       ],
-      "decisions": "product-foundation"
+      "decisions": "product-strategy"
     },
     {
       "id": "local-business",
@@ -167,7 +167,7 @@
         "customers",
         "money"
       ],
-      "decisions": "product-foundation"
+      "decisions": "product-strategy"
     },
     {
       "id": "ecommerce",
@@ -207,7 +207,7 @@
         "investors",
         "money"
       ],
-      "decisions": "product-foundation"
+      "decisions": "product-strategy"
     },
     {
       "id": "creator-media",
@@ -243,7 +243,7 @@
         "customers",
         "money"
       ],
-      "decisions": "product-foundation"
+      "decisions": "product-strategy"
     },
     {
       "id": "nonprofit",
@@ -280,7 +280,7 @@
         "people",
         "money"
       ],
-      "decisions": "product-foundation",
+      "decisions": "product-strategy",
       "funding": "grant"
     },
     {
@@ -340,7 +340,7 @@
         "strategy",
         "product"
       ],
-      "decisions": "product-foundation"
+      "decisions": "product-strategy"
     }
   ]
 }

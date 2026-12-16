@@ -5,7 +5,7 @@
 //   node packages/naive/src/interfaces/beta-gate.ts <venture dir> unlock
 //   (naive beta status | feedback <capability> | unlock)
 //
-// The manifest is beta/capabilities.json. Core capabilities (creating the venture, the docket, the foundation
+// The manifest is beta/capabilities.json. Core capabilities (creating the venture, the docket, the strategy brief
 // records) start unlocked. A later capability unlocks only once a feedback record (validation/feedback/<id>.json)
 // exists for the capability before it, from the same tester. Unlock state lives in the venture's
 // .naive/beta.json, per tester. The gate is on only when naive.config.json has beta.enabled true; off, it

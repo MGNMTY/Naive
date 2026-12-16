@@ -103,24 +103,24 @@ expect("a workflow-level entry on a record the workflow writes is still an edge,
 expect("a collection route and its item route are one place", routeKey("strategy/goals/[id]") === "strategy/goals" && routeKey("product/*") === "product" && routeKey("strategy/problem") === "strategy/problem");
 
 // The pre-registration tier (EE-220) turns itself on when its route lands, so the entry cannot be forgotten.
-const writesFoundation = new Map([flow("a/intake", { steps: [{ id: "s", writes: ["strategy/goals/[id]"] }] })]);
+const writesBrief = new Map([flow("a/intake", { steps: [{ id: "s", writes: ["strategy/goals/[id]"] }] })]);
 const noRoute = { ...ok, recordRoute: (ref: string) => ref !== PRE_REGISTRATION && ok.recordRoute(ref) };
 const withRoute = { ...ok, recordRoute: (ref: string) => ref === PRE_REGISTRATION || ok.recordRoute(ref) };
-expect("while the pre-registration route does not exist, nothing is asked of a workflow that writes a foundation record", requireProblems(writesFoundation, noRoute).length === 0);
-expect("once it exists, a workflow that writes a foundation record must require it", requireProblems(writesFoundation, withRoute).some((p) => /must require the record strategy\/pre-registration/.test(p.error)), requireProblems(writesFoundation, withRoute));
+expect("while the pre-registration route does not exist, nothing is asked of a workflow that writes a strategy record", requireProblems(writesBrief, noRoute).length === 0);
+expect("once it exists, a workflow that writes a strategy record must require it", requireProblems(writesBrief, withRoute).some((p) => /must require the record strategy\/pre-registration/.test(p.error)), requireProblems(writesBrief, withRoute));
 expect("and one that requires it passes", requireProblems(new Map([flow("a/intake", { requires: { records: [PRE_REGISTRATION] }, steps: [{ id: "s", writes: ["strategy/goals/[id]"] }] })]), withRoute).length === 0);
 // A program has no steps (B15 section 9): one that writes the pre-registration itself registers inside its own run.
-expect("a program that writes the pre-registration and the foundation registers in its own run, so it need not require it", requireProblems(new Map([flow("a/1.1.1", { writes: [`${PRE_REGISTRATION}/[id]`, "strategy/goals/[id]"] })]), withRoute).length === 0);
-expect("but a program that writes the foundation and not the pre-registration must still require it", requireProblems(new Map([flow("a/1.1.2", { writes: ["strategy/goals/[id]"] })]), withRoute).some((p) => /must require the record strategy\/pre-registration/.test(p.error)));
+expect("a program that writes the pre-registration and the strategy brief registers in its own run, so it need not require it", requireProblems(new Map([flow("a/1.1.1", { writes: [`${PRE_REGISTRATION}/[id]`, "strategy/goals/[id]"] })]), withRoute).length === 0);
+expect("but a program that writes the strategy brief and not the pre-registration must still require it", requireProblems(new Map([flow("a/1.1.2", { writes: ["strategy/goals/[id]"] })]), withRoute).some((p) => /must require the record strategy\/pre-registration/.test(p.error)));
 expect("the chain Naive ships is clean under the rule the modules are checked by today", requireProblems(allFlows(), { recordRoute: (ref) => resolveRoute(ref).r?.kind === "record", hasWorkflow: (id) => allFlows().has(id) }).length === 0);
 
 // ---------------------------------------------------------------------------------------------------------------
 // The chain Naive ships, read from the programs (functions/programs-facts.json).
 
 expect("strategy 1.1.1, which carries the strategy intake, is the root: it requires nothing", Object.keys(allFlows().get("strategy/1.1.1")?.requires ?? { x: 1 }).length === 0);
-expect("products 2.1.1, which carries the products intake, waits on the strategy foundation and the meeting that walked strategy 1.1.1", JSON.stringify(allFlows().get("products/2.1.1")?.requires) === JSON.stringify({ meetings: ["strategy/1.1.1"], records: ["strategy/goals", "strategy/icp", "strategy/problem"] }), allFlows().get("products/2.1.1")?.requires);
+expect("products 2.1.1, which carries the products intake, waits on the strategy brief and the meeting that walked strategy 1.1.1", JSON.stringify(allFlows().get("products/2.1.1")?.requires) === JSON.stringify({ meetings: ["strategy/1.1.1"], records: ["strategy/goals", "strategy/icp", "strategy/problem"] }), allFlows().get("products/2.1.1")?.requires);
 expect("the product card is written by products 2.1.1 and by products programs that wait on its meeting, so the chain really locks it", writersOf("product/kettle", "product/[id]").includes("products/2.1.1") && writersOf("product/kettle", "product/[id]").length > 1 && writersOf("product/kettle", "product/[id]").every((id) => id === "products/2.1.1" || (id.startsWith("products/") && (allFlows().get(id)?.requires?.meetings ?? []).includes("products/2.1.1"))), writersOf("product/kettle", "product/[id]"));
-expect("the strategy foundation is written by strategy 1.1.1, so the lock can always be opened", writersOf("strategy/problem").includes("strategy/1.1.1"), writersOf("strategy/problem"));
+expect("the strategy brief is written by strategy 1.1.1, so the lock can always be opened", writersOf("strategy/problem").includes("strategy/1.1.1"), writersOf("strategy/problem"));
 
 // ---------------------------------------------------------------------------------------------------------------
 // A venture folder, end to end.
@@ -135,7 +135,7 @@ const write = (rel: string, body: unknown) => { mkdirSync(join(dir, rel.split("/
 write("venture.json", { id: "acme", name: "Acme", type: "software-startup", parent: null, owner: "self", status: "active", layers: {}, phase: "discovery", departments: ["strategy", "products"] });
 
 const blocked = () => runSync(blockedForEffect(dir));
-expect("with no foundation, every program that waits on one is blocked and the root is not", blocked().get("strategy/1.1.1")?.met === true && blocked().get("products/2.1.1")?.met === false && blocked().get("strategy/1.3.6")?.met === false, [...blocked()].map(([k, v]) => [k, v.met]));
+expect("with no strategy records, every program that waits on one is blocked and the root is not", blocked().get("strategy/1.1.1")?.met === true && blocked().get("products/2.1.1")?.met === false && blocked().get("strategy/1.3.6")?.met === false, [...blocked()].map(([k, v]) => [k, v.met]));
 expect("prerequisitesOf answers the one shape every caller reads", (() => { const p = prerequisitesOf(dir, "products/2.1.1"); return p.met === false && p.missing.every((m) => m.kind && m.ref && m.why && m.state); })(), prerequisitesOf(dir, "products/2.1.1"));
 expect("an activity inherits its program's entries", prerequisitesOf(dir, "products/2.1.1", "2.1.1.1").missing.length === prerequisitesOf(dir, "products/2.1.1").missing.length);
 expect("an activity the program does not have cannot be asked about", (() => { try { prerequisitesOf(dir, "products/2.1.1", "nope"); return false; } catch (e) { return /products\/2\.1\.1 has no activity nope/.test(String(e)); } })());
@@ -144,9 +144,9 @@ expect("an old workflow key is read as the program it became, its step on the pr
 write("strategy/problem.json", { venture: "acme", problem: "Nobody can tell what is blocked." });
 write("strategy/icp/primary.json", { venture: "acme", id: "primary", name: "Solo founder" });
 write("strategy/goals/telos.json", { venture: "acme", id: "telos", goal: "Know what is blocked." });
-const withFoundation = blocked();
-expect("the records being live settles the record entries", withFoundation.get("products/2.1.1")?.missing.every((m) => m.kind === "meeting") === true, withFoundation.get("products/2.1.1"));
-expect("the meeting a person must hold still blocks, and says to hold it and close it", withFoundation.get("products/2.1.1")?.met === false && /no meeting has walked strategy\/1\.1\.1/.test(withFoundation.get("products/2.1.1")?.missing[0].why ?? ""), withFoundation.get("products/2.1.1"));
+const withBrief = blocked();
+expect("the records being live settles the record entries", withBrief.get("products/2.1.1")?.missing.every((m) => m.kind === "meeting") === true, withBrief.get("products/2.1.1"));
+expect("the meeting a person must hold still blocks, and says to hold it and close it", withBrief.get("products/2.1.1")?.met === false && /no meeting has walked strategy\/1\.1\.1/.test(withBrief.get("products/2.1.1")?.missing[0].why ?? ""), withBrief.get("products/2.1.1"));
 
 // A meeting (EE-200) that walked the program but is not closed with its goal reached does not settle it. This one was
 // written before the programs, so it names the old strategy intake, which is read as strategy/1.1.1.
@@ -233,7 +233,7 @@ mkdirSync(makerDir, { recursive: true });
 writeFileSync(join(makerDir, "venture.json"), JSON.stringify({ id: "maker", name: "Maker", parent: null, owner: "self", status: "active", layers: {}, phase: "discovery", departments: ["strategy", "products", "marketing-and-sales"] }, null, 2) + "\n");
 const made = runSync(blockedForEffect(makerDir));
 expect("in the maker start products 2.1.1 waits on nothing of the strategy intake", made.get("products/2.1.1")?.met === true, made.get("products/2.1.1"));
-expect("and strategy 1.1.1, which carries the competitor review, waits on no strategy foundation", made.get("strategy/1.1.1")?.met === true, made.get("strategy/1.1.1"));
+expect("and strategy 1.1.1, which carries the competitor review, waits on no strategy brief", made.get("strategy/1.1.1")?.met === true, made.get("strategy/1.1.1"));
 expect("so a product card and a competitor record are not locked there", blockedWrite(makerDir, { route: "product/kettle", table: "product/[id]" }) === null && blockedWrite(makerDir, { route: "purpose/competitor/acme", table: "purpose/competitor/[id]" }) === null);
 expect("the rest of the strategy chain still waits on the strategy intake", made.get("strategy/1.3.6")?.met === false && made.get("strategy/1.1.2")?.met === false);
 expect("the other products programs still wait on the meeting that walked products 2.1.1", made.get("products/2.1.2")?.met === false && made.get("products/2.1.2")?.missing.some((m) => m.kind === "meeting" && m.ref === "products/2.1.1") === true, made.get("products/2.1.2"));

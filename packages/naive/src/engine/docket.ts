@@ -9,7 +9,7 @@
 //
 // The model, in code (no model call):
 //   own(d)    a decision's own weight: 10 for being open, plus ownScore in packages/naive/src/engine/decisions.ts (deadline,
-//             staleness, what it unlocks, the foundation, a draft to approve, outcomes to test)
+//             staleness, what it unlocks, the strategy brief, a draft to approve, outcomes to test)
 //   value(d)  own(d) plus the own weight of every decision it holds, transitively. A fail-closed gate carries
 //             the weight of everything waiting behind it, so one decision can outweigh whole functions.
 //   attention(f)  the values of the decisions in f the founder can act on now, highest first, each worth half

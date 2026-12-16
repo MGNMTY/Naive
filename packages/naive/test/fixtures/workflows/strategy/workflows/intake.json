@@ -113,7 +113,7 @@
     },
     {
       "id": "summarize",
-      "do": "Summarize the foundation in a decision for the founder: what is confirmed, what is drafted, and the first assumption to test, each citing its record.",
+      "do": "Summarize the strategy brief in a decision for the founder: what is confirmed, what is drafted, and the first assumption to test, each citing its record.",
       "engine": "generate",
       "writes": [
         "decisions/*"
@@ -142,9 +142,9 @@
       "check": "node packages/naive/src/platform/check-records.ts \"$NAIVE_VENTURE\""
     },
     {
-      "id": "foundation-cites",
+      "id": "strategy-cites",
       "kind": "review",
-      "check": "Does each drafted foundation record name its source, and is the first assumption to test the one the founder is least sure of?",
+      "check": "Does each drafted strategy record name its source, and is the first assumption to test the one the founder is least sure of?",
       "reviewer": "strategy-lead"
     }
   ]

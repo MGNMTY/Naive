@@ -21,7 +21,7 @@
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { factsOf as needFacts, probability } from "./need-now.ts";
-import { confirmedIn, filesOf, icpProfiles } from "./foundation.ts";
+import { confirmedIn, filesOf, icpProfiles } from "./strategy-brief.ts";
 
 import { loadPackages } from "./load-packages.ts";
 import type { CorePackage, HandoffPackage, Question } from "./load-packages.ts";

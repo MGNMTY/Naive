@@ -92,8 +92,8 @@
           },
           "decisions": {
             "enum": [
-              "product-foundation",
-              "fund-foundation",
+              "product-strategy",
+              "fund-strategy",
               "none"
             ],
             "description": "The first questions the venture answers, written as open decisions by the scaffold"

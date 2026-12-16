@@ -122,7 +122,7 @@ try {
   expect("a nearer due date scores higher", five.score > far.score && far.score > 0, { five, far });
   expect("fail-closed adds weight over the same decision failing open", five.score > open.score && open.score > 0, { five, open });
 }
-// The dogfood run: a one-way door ranked 0, below the framework's foundation placeholders. It now ranks above them,
+// The dogfood run: a one-way door ranked 0, below the framework's strategy placeholders. It now ranks above them,
 // whether the record says door one-way or its class is one of the delegation's one_way_doors.
 {
   const w2 = mkdtempSync(join(tmpdir(), "dindex-door-"));

@@ -1,16 +1,16 @@
-// Writes the venture's strategic foundation as a one-page artifact, artifact/foundation.html: the Five Ws and
+// Writes the venture's strategy brief as a one-page artifact, artifact/brief.html: the Five Ws and
 // How plus whether, each statement marked as confirmed by the founder, drafted, or missing. NAIVE_VENTURE
 // names the venture, as a venture folder or an id in the workspace (MENTURA_WORKSPACE, passed through), and is
 // required: the company venture's records live in the tenant's store, not in this repository (EE-118 step 9c).
 // naive publish build sets NAIVE_VENTURE when it runs this as a channel builder. NAIVE_PUBLISH_OUT moves the output (default site/).
 // The page goes through the publishing gate (EE-064): the structure and each statement's status come from
-// naive-framework/src/engine/foundation.mjs, but a statement's words reach the page only through naive-framework/src/engine/visibility.mjs
+// naive-framework/src/engine/strategy-brief.mjs, but a statement's words reach the page only through naive-framework/src/engine/visibility.mjs
 // publicValue, the one public-field function: the field itself when a person approved its wording as
 // public, or its approved public variant. Every other statement shows as written but not yet public.
 
 import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { basename, join, resolve } from "node:path";
-import { filesOf, foundation as statements } from "naive-framework/src/engine/foundation.mjs";
+import { filesOf, strategyBrief as statements } from "naive-framework/src/engine/strategy-brief.mjs";
 import { publicValue } from "naive-framework/src/engine/visibility.mjs";
 import { ventureDir } from "naive-framework/src/records/routes/routes.mjs";
 import { fonts, style } from "./artifact-style.mjs";
@@ -18,7 +18,7 @@ import { fonts, style } from "./artifact-style.mjs";
 const site = new URL("../", import.meta.url).pathname;
 const out = process.env.NAIVE_PUBLISH_OUT ? resolve(process.env.NAIVE_PUBLISH_OUT) : site;
 const named = process.env.NAIVE_VENTURE;
-if (!named) throw new Error("set NAIVE_VENTURE to the venture folder (or workspace id) whose foundation to write");
+if (!named) throw new Error("set NAIVE_VENTURE to the venture folder (or workspace id) whose brief to write");
 const dir = existsSync(join(resolve(named), "venture.json")) ? resolve(named) : ventureDir(named);
 if (!dir) throw new Error(`no venture ${named}`);
 const venture = basename(dir);
@@ -30,7 +30,7 @@ function publicOf(s) {
   if (files.length !== 1) return null;
   return publicValue(dir, files[0], s.attribute);
 }
-const foundation = statements(dir).map((q) => ({ ...q, statements: q.statements.map((s) => {
+const brief = statements(dir).map((q) => ({ ...q, statements: q.statements.map((s) => {
   const p = publicOf(s);
   const { value, note, ...rest } = s;
   return p ? { ...rest, value: p.value, public: true } : { ...rest, written: value !== undefined };
@@ -63,9 +63,9 @@ ${p.jobs?.length ? `<p class="kind">Jobs</p><ul>${p.jobs.map((j) => `<li>${esc(j
 }
 
 const counts = {};
-for (const q of foundation) for (const s of q.statements) counts[s.status] = (counts[s.status] ?? 0) + 1;
+for (const q of brief) for (const s of q.statements) counts[s.status] = (counts[s.status] ?? 0) + 1;
 
-const page = `<title>Naive Strategic Foundation</title>
+const page = `<title>Naive Strategy Brief</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 ${fonts}
 <style>${style}
@@ -85,10 +85,10 @@ ${fonts}
 .status.missing{border-style:dashed}
 @media (max-width:40rem){.q{grid-template-columns:1fr;gap:.5rem}}</style>
 <div class="wrap">
-<h1>Strategic foundation</h1>
+<h1>Strategy brief</h1>
 <p class="lede">What Naive is, for whom, and why, by the Five Ws and How plus whether. Built by Naive from the ${esc(venture)} venture's public variants.</p>
 <div class="summary">${Object.entries(counts).map(([k, n]) => `<span class="status ${k}">${n} ${esc(labels[k] ?? k)}</span>`).join("")}</div>
-${foundation.map((q) => `<section class="q" id="${esc(q.question)}">
+${brief.map((q) => `<section class="q" id="${esc(q.question)}">
 <div><h2>${esc(q.question[0].toUpperCase() + q.question.slice(1))}</h2><p class="ask">${esc(q.ask)}</p></div>
 <div class="items">${q.statements.map((s) => `<div class="item"><h3>${esc(names[s.id] ?? s.id)} <span class="status ${s.status}">${esc(labels[s.status] ?? s.status)}</span></h3>${value(s)}</div>`).join("")}</div>
 </section>`).join("\n")}
@@ -97,5 +97,5 @@ ${foundation.map((q) => `<section class="q" id="${esc(q.question)}">
 `;
 
 mkdirSync(join(out, "artifact"), { recursive: true });
-writeFileSync(join(out, "artifact/foundation.html"), page);
-console.log(`foundation one-pager written for ${venture}`);
+writeFileSync(join(out, "artifact/brief.html"), page);
+console.log(`strategy brief one-pager written for ${venture}`);

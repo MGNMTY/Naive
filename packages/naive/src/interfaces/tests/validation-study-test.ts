@@ -52,7 +52,7 @@ const cfg = (c: unknown) => writeFileSync(join(dir, "naive.config.json"), json(c
 // in prerequisites-test.ts, so a person settles both in each venture here first.
 const settleStrategyLocks = async (venture: string, at: string): Promise<void> => {
   mkdirSync(join(at, "operations/meetings"), { recursive: true });
-  writeFileSync(join(at, "operations/meetings/strategy-intake.json"), json({ id: "strategy-intake", title: "Strategy intake", goal: "Settle the strategy foundation.", outcome_expected: ["a record"], workflow: "strategy/1.1.1", called_by: "founder", attendees: [{ id: "founder", kind: "person" }], status: "closed", agenda: [{ id: "work", title: "Work", status: "done" }], outcome: { reached: "yes", summary: "Settled." } }));
+  writeFileSync(join(at, "operations/meetings/strategy-intake.json"), json({ id: "strategy-intake", title: "Strategy intake", goal: "Settle the strategy brief.", outcome_expected: ["a record"], workflow: "strategy/1.1.1", called_by: "founder", attendees: [{ id: "founder", kind: "person" }], status: "closed", agenda: [{ id: "work", title: "Work", status: "done" }], outcome: { reached: "yes", summary: "Settled." } }));
   const planned = await call({ venture, route: "strategy/pre-registration/ask-founders", action: "write", actor: "person", workspace: ws, input: {
     id: "ask-founders", status: "draft",
     thesis: { statement: "Founders lose a week deciding what to build", falsified_if: "Fewer than half of the founders asked say so" },
@@ -153,7 +153,7 @@ await settleStrategyLocks("vs", dir);
   expect("on, core routes are open", blocked(dir, "strategy/telos", { tester: "t1" }) === null && blocked(dir, "decisions/d-1", { tester: "t1", table: "decisions/[id]" }) === null);
   expect("on, feedback and bugs are always open", blocked(dir, "validation/feedback/x", { tester: "t1", table: "validation/feedback/[id]" }) === null && blocked(dir, "product/bugs/b-1", { tester: "t1" }) === null);
   const b = blocked(dir, "ideas/map", { tester: "t1" });
-  expect("on, the first non-core capability is locked until feedback on foundation", b?.capability === "ideas" && b.needs.capability === "strategy" && /naive beta feedback strategy/.test(b.message), JSON.stringify(b));
+  expect("on, the first non-core capability is locked until feedback on the strategy", b?.capability === "ideas" && b.needs.capability === "strategy" && /naive beta feedback strategy/.test(b.message), JSON.stringify(b));
   process.env.NAIVE_BETA_TESTER = "t1";
   const refused = await call({ venture: "vs", route: "ideas/map", action: "read", workspace: ws, actor_id: "builder" });
   expect("the router refuses a locked capability's route, naming the feedback to give", !refused.ok && refused.beta_locked === "ideas" && /feedback on strategy/.test(String(refused.error)), JSON.stringify(refused).slice(0, 300));
