@@ -110,6 +110,40 @@ sequenceDiagram
 
 Gates 4 to 6, the `spec` part of the build record and the frozen-file check are not built.
 
+## Build contracts: every kind declared (EE-348)
+
+A builder realizes node kinds, so the unit a weaker model builds from is the kind, not the view. Agreed by Torian 2026-12-16 07:13Z (message cmsg_01TRojivaFzywKqAKrsycdv8BGhqk8ZiLT5BU6ff7BbLoA, choosing the recommended shape B of two sketched with pstack's architect skill).
+
+**One contract file per kind**, in the view that owns it: `docs/master/<view>/kinds/<kind>.json`, decoded by one Effect Schema, `KindContract`. Where the file sits is the kind's owning view, so there is no separate map from kind to view.
+
+**One owner per fact.** The contract's `machine` part has exactly the shape of the kind's machine table (states, events, who sends each, moves, guard names). A kind generated from a record schema names that schema instead, because its transitions block already owns the table. For a registered kind, the check compares the sha of the contract's machine with the registered kind's machine sha, so what is declared equals what is built.
+
+**What a contract declares beyond the machine table**, each item a list the check reads:
+
+| # | Item | The check fails when |
+|---|---|---|
+| 1 | Events: payload record type and sender | an event has no payload type or no sender |
+| 2 | Authority: sender is code, model, person or outside | a sender is `anyone`, or `model` on a transition B6 or B12 gives to a person |
+| 3 | Invariants: name, TLA+ name, code predicate | a TLA+ name is not in its model's design config, or a built kind lacks the predicate |
+| 4 | Operations: failures, tagged error, recovery (retry, request, park, fail), idempotency key | an operation that writes or calls outside has no idempotency key, or a built kind's tag is not a tagged error of the code |
+| 5 | Services: methods and test layer | a service has no test layer |
+| 6 | Records: route, single writer, owning element | a record has two writers, or an owner below level 2 |
+| 7 | Derived values: pure formula and worked examples | a derived value has no example, or a built kind's example is not a test |
+| 8 | Fixtures: path, scenario, expected end state | a bug config or runtime view scenario of the kind has no fixture |
+| 9 | Model steps: prompt, output record type, code check, recorded fixture | a model step has no output type or no code check |
+| 10 | Time: clock reads, ordering key, concurrent-write rule | the concurrent-write rule is empty while gap question 10 says two can run at once |
+| 11 | Record versions and migrations | a record's schema changed with no new version and migration |
+| 12 | Terms, each in the B17 catalog | a term is not in the catalog |
+| 13 | Scope: paths, non-goals, prerequisite builds | no paths, or a prerequisite build that does not exist |
+| 14 | Owning view | a registered kind has no contract or two, or a contract names no registered or planned kind |
+| 15 | Observability: span name and attributes per operation | an operation has no span name |
+
+An empty list is allowed only where the item does not apply, which the check decides (a derived kind has no events). Every other gap is an `open` line with an owner, counted in `design-docs.json`, which only shrinks. Gap table questions 8 and 9 must be answered, not open, for every kind with a contract. B and C views own items 1 to 3, 6 to 10, 12 and 13; the D view that binds the kind fills 4, 5, 11 and 15. A generator writes each contract as tables into its view's README between markers, and the check fails on a stale table.
+
+**The build spec reads contracts.** The `spec` part of a build record (gates 4 to 6) names the contracts it realizes instead of restating kinds, bindings and edge cases.
+
+Not built (owner F-master): `KindContract`, its loader, the `build-contract` gate in check-design-docs, the README table generator, and the contract files themselves.
+
 ## Rules that were skills (EE-346)
 
 The master-build and master-design skills held rules a check can hold. Agreed by Torian 2026-12-16 03:41Z (message cmsg_01TRojivaFzywKqAKrsycdv8ECsHE439HGnFRzR7RaP3E5). Each check below keeps a shrink-only exceptions list, like `gap-table.json`, so it fails on day one only for what is new.
