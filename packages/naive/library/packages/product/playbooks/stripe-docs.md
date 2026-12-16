@@ -10,7 +10,7 @@ tags: [naive, playbook, product, stripe-docs, draft]
 
 This playbook is a draft. It decides nothing for the founder. It studies how Stripe keeps a caller-facing description next to every API change, then asks you to fill a spec and a changelog habit in your own words. An agent may propose the decision records below. It leaves them `open`. You decide them.
 
-Specs and roadmap are planned records, not routes yet. This template writes the spec as a proposal on `decisions/[id]`, which is what the product function does with a spec until that record exists (`packages/naive/library/packages/product/skill/SKILL.md`).
+Specs and roadmap are planned records, not routes yet. This template writes the spec as a proposal on `decisions/[id]`, which is what the product function does with a spec until that record exists.
 
 ## Trademark
 

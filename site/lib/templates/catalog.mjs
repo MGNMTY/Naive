@@ -539,7 +539,7 @@ function build() {
         category: "Skill",
         title: name,
         description: description || name,
-        framework: name === "install-mentura" ? "Mentura" : "Naive",
+        framework: "Naive",
         useCases: [{ id: `layer:${layer}`, label: layer, group: "Layer" }],
         source: rel,
         commands,

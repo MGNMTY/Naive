@@ -12,7 +12,7 @@
     "people/lint"
   ],
   "verified_by": "founder",
-  "skill": "packages/naive/library/packages/people/skill/SKILL.md",
+  "skill": "packages/naive/src/roles/people-lead/SKILL.md",
   "pcf": [
     {
       "id": "7.0",

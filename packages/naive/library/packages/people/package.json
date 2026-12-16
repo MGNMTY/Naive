@@ -63,10 +63,7 @@
     "packages/naive/src/checks/check-team.ts",
     "packages/naive/src/checks/lint-people.ts"
   ],
-  "skill": {
-    "id": "people-function",
-    "path": "packages/naive/library/packages/people/skill/SKILL.md"
-  },
+  "skill": null,
   "use_model": [],
   "records": [
     "org-unit",

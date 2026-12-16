@@ -69,10 +69,7 @@
     "packages/naive/src/checks/check-assets.ts",
     "packages/naive/src/engine/design-system.ts"
   ],
-  "skill": {
-    "id": "marketing-function",
-    "path": "packages/naive/library/packages/marketing/skill/SKILL.md"
-  },
+  "skill": null,
   "use_model": [],
   "records": [
     "campaign",

@@ -8,7 +8,7 @@ tags: [naive, playbook, finance, bessemer, saas, metrics, draft]
 
 # Playbook: Bessemer SaaS metrics
 
-Draft. This playbook does not set a venture's targets. It files Bessemer Venture Partners' published benchmarks, then proposes a metrics record whose phase targets stay `no published Bessemer target` until a person replaces one with a number copied from those pages. Finance has no metrics record type of its own (`packages/naive/library/packages/finance/package.json` lists no schemas, and `packages/naive/library/packages/finance/skill/SKILL.md` says an agent may not settle a finance record). The record this template produces is the open decision `decisions/finance-saas-metrics`.
+Draft. This playbook does not set a venture's targets. It files Bessemer Venture Partners' published benchmarks, then proposes a metrics record whose phase targets stay `no published Bessemer target` until a person replaces one with a number copied from those pages. Finance has no metrics record type of its own (`packages/naive/library/packages/finance/package.json` lists no schemas). The record this template produces is the open decision `decisions/finance-saas-metrics`.
 
 Bessemer Venture Partners, BVP, the BVP Nasdaq Emerging Cloud Index, Cloud 100, Centaur, and Bessemer Efficiency Score are their names. This playbook borrows the measurement method. It does not use their marks, deck templates, or calls to action. Naive is not affiliated with Bessemer Venture Partners.
 
