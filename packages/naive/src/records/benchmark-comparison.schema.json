@@ -2,11 +2,11 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "benchmark-comparison.schema.json",
   "title": "Benchmark comparison",
-  "description": "One comparison of one of the business's measures with a peer figure, from public sources only: what the business reads, what the peer group reads, which peer group it is, and whether the two are comparable at all. It is appended once and dated, and a figure that is not comparable is marked so rather than adjusted into agreement. At <business>/capabilities/benchmarks/<id>.json (APQC Open Standards Benchmarking (measure, peer group and quartiles)).",
+  "description": "One comparison of one of the business's metrics with a peer figure, from public sources only: what the business reads, what the peer group reads, which peer group it is, and whether the two are comparable at all. It is appended once and dated, and a figure that is not comparable is marked so rather than adjusted into agreement. At <business>/capabilities/benchmarks/<id>.json (APQC Open Standards Benchmarking (measure, peer group and quartiles)).",
   "type": "object",
   "required": [
     "id",
-    "measure",
+    "metric",
     "as_of",
     "our_value"
   ],
@@ -20,10 +20,10 @@
       "type": "string",
       "pattern": "^[a-z0-9-]+$"
     },
-    "measure": {
+    "metric": {
       "type": "string",
       "pattern": "^[a-z0-9-]+$",
-      "description": "The measure id compared"
+      "description": "The metric id compared"
     },
     "as_of": {
       "type": "string",

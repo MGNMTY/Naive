@@ -124,7 +124,7 @@ The subject is business performance measurement (Neely; Kaplan and Norton's Bala
 | metric | a defined business calculation: formula, unit, direction, minimum count, roll-up |
 | KPI | a metric an active goal cites, with a target and an owner |
 
-APQC's tables say "Metric ID" and "KPI". The `measure` record type on main follows ISO/IEC 15939, a software measurement standard; it is renamed `metric`, and its useful fields (information need, decision criteria) stay. The rename is not built.
+APQC's tables say "Metric ID" and "KPI". The record type that followed ISO/IEC 15939, a software measurement standard, as `measure` is renamed `metric` (with `metric-reading`), and its useful fields (information need, decision criteria) stay.
 
 **On the graph:**
 

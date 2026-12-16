@@ -4567,77 +4567,6 @@ export const BLOCKS: readonly ResolvedBlock[] = [
     ]
   },
   {
-    "kind": "measure",
-    "record": "measure",
-    "schema": "measure.schema.json",
-    "field": "status",
-    "list": null,
-    "at": "status",
-    "part_id": null,
-    "says": "Measure follows the register lifecycle",
-    "fallback": "proposed",
-    "states": {
-      "proposed": {
-        "stage": "proposed"
-      },
-      "active": {
-        "stage": "done"
-      },
-      "retired": {
-        "stage": "gone",
-        "absorbing": true
-      }
-    },
-    "events": {
-      "create": {
-        "class": "act",
-        "by": "anyone",
-        "agent": "hold",
-        "why": "anyone writes {id} first as proposed"
-      },
-      "activate": {
-        "class": "act",
-        "by": "person",
-        "agent": "hold",
-        "why": "Only a person puts {id} in force."
-      },
-      "retire": {
-        "class": "act",
-        "by": "person",
-        "agent": "hold",
-        "why": "Only a person retires {id}, because retiring takes it out of force."
-      },
-      "retire-proposed": {
-        "class": "act",
-        "by": "anyone",
-        "agent": "hold",
-        "why": "Only a person retires {id}, because retiring takes it out of force."
-      }
-    },
-    "moves": [
-      {
-        "from": "absent",
-        "on": "create",
-        "to": "proposed"
-      },
-      {
-        "from": "proposed",
-        "on": "activate",
-        "to": "active"
-      },
-      {
-        "from": "active",
-        "on": "retire",
-        "to": "retired"
-      },
-      {
-        "from": "proposed",
-        "on": "retire-proposed",
-        "to": "retired"
-      }
-    ]
-  },
-  {
     "kind": "meeting",
     "record": "meeting",
     "schema": "meeting.schema.json",
@@ -4799,6 +4728,77 @@ export const BLOCKS: readonly ResolvedBlock[] = [
         ],
         "on": "revisit",
         "to": "pending"
+      }
+    ]
+  },
+  {
+    "kind": "metric",
+    "record": "metric",
+    "schema": "metric.schema.json",
+    "field": "status",
+    "list": null,
+    "at": "status",
+    "part_id": null,
+    "says": "Metric follows the register lifecycle",
+    "fallback": "proposed",
+    "states": {
+      "proposed": {
+        "stage": "proposed"
+      },
+      "active": {
+        "stage": "done"
+      },
+      "retired": {
+        "stage": "gone",
+        "absorbing": true
+      }
+    },
+    "events": {
+      "create": {
+        "class": "act",
+        "by": "anyone",
+        "agent": "hold",
+        "why": "anyone writes {id} first as proposed"
+      },
+      "activate": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "Only a person puts {id} in force."
+      },
+      "retire": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "Only a person retires {id}, because retiring takes it out of force."
+      },
+      "retire-proposed": {
+        "class": "act",
+        "by": "anyone",
+        "agent": "hold",
+        "why": "Only a person retires {id}, because retiring takes it out of force."
+      }
+    },
+    "moves": [
+      {
+        "from": "absent",
+        "on": "create",
+        "to": "proposed"
+      },
+      {
+        "from": "proposed",
+        "on": "activate",
+        "to": "active"
+      },
+      {
+        "from": "active",
+        "on": "retire",
+        "to": "retired"
+      },
+      {
+        "from": "proposed",
+        "on": "retire-proposed",
+        "to": "retired"
       }
     ]
   },

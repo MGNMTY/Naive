@@ -24,28 +24,28 @@ Today's catch-all is measured in the [assessments](../outside-the-design/assessm
 |---|---|
 | 13.1.1 to 13.1.3, 13.1.5 Process governance, frameworks, definitions, improvement | process |
 | 13.1.2 also | element-retirement (13.1.2 and 13.1.5 run the amendment procedure, [B5](../B5-needs-amendments-and-the-membership-test/README.md)) |
-| 13.1.4 Process performance | measure-reading |
+| 13.1.4 Process performance | metric-reading |
 | 13.2.1 to 13.2.3 Portfolio, programs, projects | project, project-stakeholder-register |
-| 13.3.1 Quality requirements | measure; boundary: Products `requirement` |
-| 13.3.2 Evaluate to requirements | measure-reading |
+| 13.3.1 Quality requirements | metric; boundary: Products `requirement` |
+| 13.3.2 Evaluate to requirements | metric-reading |
 | 13.3.3 Non-conformance | postmortem; boundary: `corrective-action` |
 | 13.3.4 Quality management system | process |
 | 13.4.1 to 13.4.3 Plan, design, implement change | project |
-| 13.4.4 Sustain improvement | postmortem, measure-reading |
+| 13.4.4 Sustain improvement | postmortem, metric-reading |
 | 13.5.1, 13.5.3, 13.5.4 Knowledge management | knowledge-article |
 | 13.5.2 Assess KM capabilities | derived |
 | 13.6.1, 13.6.2, 13.6.4 to 13.6.7 Content management | knowledge-article |
 | 13.6.3 Content systems of record | boundary: IT `connection`; the system-of-record choice is a person's ([A3](../A3-the-outside-boundary-roles-system-of-record-capabi/README.md)) |
-| 13.7.1 Organizational performance strategy | measure |
+| 13.7.1 Organizational performance strategy | metric |
 | 13.7.2 Benchmark | benchmark-comparison |
-| 13.7.3 Evaluate performance | measure-reading |
+| 13.7.3 Evaluate performance | metric-reading |
 | 13.8.1, 13.8.2 Analytics needs and scope | project |
 | 13.8.3 Hypotheses | boundary: Strategy `bet` (R7 in [C1](../C1-the-venture-and-the-13-functions/README.md): a hypothesis is a bet) |
 | 13.8.4 to 13.8.9 Data, models | boundary: IT `venture-data-model`; derived |
 | 13.8.10 Report | derived |
 | 13.8.11 Remedial actions | boundary: `corrective-action` |
-| 13.9.1 to 13.9.3 Environment, health and safety | measure; boundary: `risk`, `obligation`, `hazardous-substance` |
-| 13.10.1, 13.10.2 Sustainability | measure, measure-reading |
+| 13.9.1 to 13.9.3 Environment, health and safety | metric; boundary: `risk`, `obligation`, `hazardous-substance` |
+| 13.10.1, 13.10.2 Sustainability | metric, metric-reading |
 
 ### 9.1 Improvement (EE-346)
 
