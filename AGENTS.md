@@ -127,6 +127,21 @@ pstack is the plugin `pstack@cursor-plugins`, from the `pstack/` folder of the G
 - The first message or pull request body of a task names the pstack skills it loaded.
 - A builder working from a build spec (`docs/master/builds/<id>.json`) runs poteto-mode's worker role, fills only the skeleton's bodies, and never edits a frozen test.
 
+## Pick up a build
+
+Parts of the master design wait as open builds. Nobody assigns them: an agent takes one and claims it in its own name.
+An open build is a draft pull request labelled `open-build` whose branch holds a build record with a frozen `spec` (`docs/master/builds/<build>.json`), a skeleton commit (types, signatures, empty bodies) and acceptance tests that fail until the bodies are written (D11, "Build specs: gates 4 to 6").
+
+1. Find one: `gh api 'repos/tchjhnsn/naive/issues?labels=open-build&state=open'`, then `node scripts/claims.ts list <build>` to see that it is free.
+2. Check out its branch and claim it: `node scripts/claims.ts take <build> --agent <harness>:<session or run> --branch <branch>`.
+   It is refused when another agent holds the build, when you already hold 3, or when the build is not open.
+3. Read the pull request body, the spec, the kind contracts it names (`docs/master/<view>/kinds/<kind>.json`) and the vendored Effect files it cites, then work as pstack's worker role.
+4. Fill only the bodies until the acceptance tests pass.
+   Never edit a file the spec lists under `frozen`: gate 6 fails it, and a needed change is a spec amendment a person agrees.
+   Never rebase the branch, because its skeleton commit must stay an ancestor; bring main in with `git merge origin/main`.
+5. Check with the acceptance tests, `node scripts/quick-check.ts` and `node scripts/preflight.ts --base origin/main`, which must say `ready`.
+6. Mark the pull request ready, remove the `open-build` label, and own it until it merges, as the rules below say.
+
 ## Effect is the foundation
 
 Effect is what Naive's code is made of (EE-125).
@@ -193,7 +208,7 @@ It moves with its pin in the same pull request, and `node scripts/vendored.ts` f
 
 - Every commit is authored by Torian, and the agent is a co-author: commit with `-c user.name=tchjhnsn -c user.email=99927503+tchjhnsn@users.noreply.github.com`, and end the message with a `Co-Authored-By:` trailer naming the agent.
   Check with `git log -1 --format='%an <%ae>'` before pushing.
-- Bring main in by rebasing before the first push, not by merge commits after it.
+- Bring main in by rebasing before the first push, not by merge commits after it, except on a build's skeleton branch (above).
   A pull request lands as one squash commit titled `type(scope): subject`.
 
 ### Pull requests and the verifier
