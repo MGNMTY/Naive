@@ -17,7 +17,7 @@ Every rule Naive enforces about itself that the code names, marked by how far it
 | Lean theorems on other models | 244 | 244 | 0 | 0 | 0 | 0 | 0 |
 | TLA+ models | 221 | 0 | 221 | 0 | 0 | 0 | 0 |
 | Refusal rules in code | 132 | 0 | 0 | 78 | 54 | 0 | 0 |
-| Checkers | 85 | 0 | 0 | 85 | 0 | 0 | 0 |
+| Checkers | 90 | 0 | 0 | 90 | 0 | 0 | 0 |
 | Stateful, not on the machine yet | 54 | 0 | 0 | 0 | 0 | 0 | 54 |
 
 ## Node kinds on the machine
@@ -1100,7 +1100,7 @@ Every rule Naive enforces about itself that the code names, marked by how far it
 | person-originates | only a person approves a rung, by writing approved_by on its artifact record | tested | packages/naive/src/engine/kinds/document.ts, packages/naive/src/engine/kinds/idea-slot.ts, packages/naive/src/engine/kinds/permission.ts, packages/naive/src/engine/kinds/phase.ts, packages/naive/src/engine/kinds/publication.ts, packages/naive/src/engine/kinds/reasoning-loop.ts, packages/naive/src/engine/kinds/recipe.ts, packages/naive/src/engine/kinds/role.ts, packages/naive/src/engine/kinds/sync-copy.ts, packages/naive/src/engine/kinds/workflow-run.ts | 9 test file(s), e.g. packages/naive/src/engine/kinds/document-test.ts |
 | person-sets-mode | a mode is one of ... | enforced | packages/naive/src/engine/loop.ts | no test names the rule id |
 | phantom | Refused with rule phantom (no sentence beside it in the code). | tested | packages/naive/src/functions/metamodel/element.ts | 2 test file(s), e.g. packages/naive/src/functions/metamodel/element-test.ts |
-| phase | ... names no phase the lifecycle knows (...) | tested | packages/naive/src/engine/freshness.ts | 11 test file(s), e.g. packages/naive/src/checks/premise-lint-test.ts |
+| phase | ... names no phase the lifecycle knows (...) | tested | packages/naive/src/engine/freshness.ts | 12 test file(s), e.g. packages/naive/src/checks/check-design-docs-models-test.ts |
 | pinned-version | Refused with rule pinned-version (no sentence beside it in the code). | tested | packages/naive/src/engine/gate.ts | 1 test file(s), e.g. packages/naive/src/interfaces/tests/gate-test.ts |
 | prerequisites | ... is written by ..., and ... blocked: ... | enforced | packages/naive/src/engine/prerequisites.ts | no test names the rule id |
 | program-definition | ...#...${kind ? | enforced | packages/naive/src/engine/element-code/index.ts, packages/naive/src/engine/program/program.ts | no test names the rule id |
@@ -1178,6 +1178,10 @@ Every rule Naive enforces about itself that the code names, marked by how far it
 | check-delegation | Checks delegation: who has handed which decision classes to whom, and who verifies whose work. | tested | packages/naive/src/checks/check-delegation.ts | checked at rest; tested by packages/naive/src/engine/permissions-test.ts |
 | check-departments | Checks each venture's departments (EE-047): every id in venture.json `departments` is in the | tested | packages/naive/src/checks/check-departments.ts | checked at rest; tested by packages/naive/src/checks/test.ts |
 | check-derivation | Checks that every spec-level record traces to the record above it (EE-264), after the bidirectional traceability | tested | packages/naive/src/checks/check-derivation.ts | checked at rest; tested by packages/naive/src/checks/check-derivation-test.ts |
+| check-design-docs-baseline | Holds every D11 docs gate to the shrink-only exceptions list in design-docs.json (EE-346). | tested | packages/naive/src/checks/check-design-docs-baseline.ts | checked at rest; tested by packages/naive/src/checks/check-design-docs-models-test.ts |
+| check-design-docs-models | Holds the three D11 docs gates that tie views to their models: runtime view, bug paths and model pins (EE-346). | tested | packages/naive/src/checks/check-design-docs-models.ts | checked at rest; tested by packages/naive/src/checks/check-design-docs-models-test.ts |
+| check-design-docs-text | Finds the D11 docs gates that read the words of the master design and the READMEs: platform word, binding terms and B concepts bound (EE-346). | tested | packages/naive/src/checks/check-design-docs-text.ts | checked at rest; tested by packages/naive/src/checks/check-design-docs-text-test.ts |
+| check-design-docs | Checks the master design's words and models against six D11 docs gates, holding each to a shrink-only list (EE-346). | tested | packages/naive/src/checks/check-design-docs.ts | checked at rest; tested by packages/naive/src/checks/check-design-docs-models-test.ts |
 | check-detectors | Checks a venture's detectors and their detection ledgers, and reports what each ledger says about its detector. | tested | packages/naive/src/checks/check-detectors.ts | checked at rest; tested by packages/naive/src/checks/check-detectors-test.ts |
 | check-docs-claims | Checks that the docs describe only what is built. Scans docs/master/*.md, | tested | packages/naive/src/checks/check-docs-claims.ts | checked at rest; tested by packages/naive/src/checks/doc-pins-cli-test.ts |
 | check-documents | Checks the document catalog, packages/naive/src/functions/documents.json (EE-218), and a venture's own rendered | tested | packages/naive/src/checks/check-documents.ts | checked at rest; tested by packages/naive/src/checks/check-documents-test.ts |
@@ -1229,6 +1233,7 @@ Every rule Naive enforces about itself that the code names, marked by how far it
 | check-validation | Grades each venture's validation records (purpose/validation/*.json, EE-026) from their cited | tested | packages/naive/src/checks/check-validation.ts | checked at rest; tested by packages/naive/src/checks/test.ts |
 | check-venture-mode | Whether a venture record is observed or a person is running it (EE-193). | tested | packages/naive/src/checks/check-venture-mode.ts | checked at rest; tested by packages/naive/src/engine/venture-mode-test.ts |
 | check-ventures | Checks the rules across a workspace's ventures that one venture.json alone cannot | tested | packages/naive/src/checks/check-ventures.ts | checked at rest; tested by packages/naive/src/checks/parties-test.ts |
+| check-view-header | Checks that every master design view opens with a whole header table whose Serves row cites an A0 driver, whose Evidence links resolve, and that no view cites the pre-restructure section numbers. | tested | packages/naive/src/checks/check-view-header.ts | checked at rest; tested by packages/naive/src/checks/check-view-header-test.ts |
 | check-visibility-rubric | Checks the visibility rubric, packages/naive/src/functions/it/visibility-rubric.json (EE-222), and ranks its worked | tested | packages/naive/src/checks/check-visibility-rubric.ts | checked at rest; tested by packages/naive/src/checks/check-visibility-rubric-test.ts |
 | check-visibility | The publish check for field visibility: every fact a public page uses must come through the gate. | tested | packages/naive/src/checks/check-visibility.ts | checked at rest; tested by packages/naive/src/checks/check-visibility-rubric-test.ts |
 | check-direct-writes | Code outside the router writes a venture's records through one writer (the direct-writes design of 2026-11-27, | tested | packages/naive/src/platform/check-direct-writes.ts | checked at rest; tested by packages/naive/src/platform/check-direct-writes-test.ts |

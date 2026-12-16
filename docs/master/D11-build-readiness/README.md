@@ -132,7 +132,9 @@ The master-build and master-design skills held rules a check can hold. Agreed by
 
 **Review and supply chain.** The verifier's rubric is data: five axes (correctness, readability, architecture, security, performance), each finding with a severity label. A dependency audit runs on every pull request that changes a lockfile. A commit check fails a commit not authored by tchjhnsn or without the agent's co-author trailer.
 
-Not built (owner F-master): every check in this section, the two build record fields, the registry manifest, the rubric data and the dependency audit.
+Built: the docs gates, as `check-view-header` and `check-design-docs` in [`packages/naive/src/checks/`](../../../packages/naive/src/checks/README.md), each finding that existed when they were built listed in `design-docs.json`, which only shrinks. The B concepts gate checks per B view until B17's nouns record the view that defines them.
+
+Not built (owner F-master): the two build record fields, the registry manifest, the rubric data and the dependency audit.
 
 ## Where it runs: the merge queue
 
