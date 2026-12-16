@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/D4-durability-cluster-and-workers/README.md",
+  "anchor": "27cc566c3c2c97b9",
+  "owner": "V1",
+  "text": "- **Not built:** the door reads every write to ended as `end`, because decoding a write into its named event (`stored.intents`) is not built, so an expiry written through the router is admitted as the staffing rules' end."
+}
