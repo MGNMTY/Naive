@@ -10,17 +10,26 @@
 // docs-only (scripts/ci-paths.ts's isDocsPath for every file) and dependency pins (every file a package.json,
 // package-lock.json or under repos/).
 //
+// Gates 4 to 6 read a build's spec (D11, "Build specs: gates 4 to 6"): for each build record with a `spec`, TLC on every
+// model config (scripts/tla.ts), the skeleton's ancestry and the spec's hash at it, each acceptance test in a temporary
+// worktree at the skeleton and at the head, and the frozen paths changed since the skeleton. A build with no spec
+// passes them only when main's no-spec-builds.json lists it, and that list may only shrink.
+//
 // What it does not prove: that a five-step line's verdict is right, or that a build realizes the views it names.
 // A person checks those when the design pull request lands.
 
+import { createHash } from "node:crypto";
+import { join } from "node:path";
 import { Effect, Schema } from "effect";
 import { isDocsPath } from "./ci-paths.ts";
 import { CannotRun, Refused } from "../packages/naive/src/core/effect/errors.ts";
+import { NodeFs, VentureFs } from "../packages/naive/src/core/effect/fs.ts";
 import { runProcess } from "../packages/naive/src/core/effect/process.ts";
 import { runMain } from "../packages/naive/src/core/effect/run.ts";
 import { buildState, type BuildState } from "../packages/naive/src/engine/kinds/build.ts";
 import type { EdgeKind, Effective, NodeId } from "../packages/naive/src/platform/graph/machine.ts";
 import { globRegExp } from "../packages/naive/src/records/index.ts";
+import { tlc } from "./tla.ts";
 
 /** Where a build record lives in the change. */
 export const BUILDS = "docs/master/builds";
@@ -129,36 +138,60 @@ const node = (id: string, done: boolean): Effective => ({
   causes: [], standing: "sound", level: null, capped_by: [],
 });
 
-// Not built yet: each body below is a skeleton placeholder the builder replaces (D11 gate 5). It answers a value the
-// tests reject, never a throw, so the file stays inside the Effect foundation check.
+/** Sorts every object's keys, so one value has one JSON text. Pure. */
+const canonical = (v: unknown): unknown =>
+  Array.isArray(v) ? v.map(canonical)
+  : v !== null && typeof v === "object" ? Object.fromEntries(Object.entries(v).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)).map(([k, x]) => [k, canonical(x)]))
+  : v;
 
 /** The spec's hash: sha256 of its canonical JSON without `skeleton` and `agreed_by`. Pure. */
 export function specHash(spec: BuildSpec): string {
-  void spec;
-  return "";
+  const { skeleton: _skeleton, agreed_by: _agreed, ...rest } = spec;
+  return createHash("sha256").update(JSON.stringify(canonical(rest))).digest("hex");
 }
 
 /** True when an agreement names an EE decision id or a person's message id. Form only: nothing resolves the id yet. Pure. */
 export function wellFormedAgreement(id: string): boolean {
-  void id;
-  return false;
+  return /^EE-\d+$/.test(id) || /^cmsg_[0-9A-Za-z]+$/.test(id);
 }
 
 /**
- * The nodes gates 4 to 6 read for each build, pure. A build on `noSpec` gets none. A build with no spec gets a failing
- * `spec/<id>`. A build with a spec gets `spec/<id>`, one `model/<dir>/<cfg>` per design and bug config (a design config
- * is done when it holds, a bug config when it does not), `skeleton/<sha>`, `agreed/<id>`, `spec-hash/<id>`, one
- * `test/<file>` per acceptance test, and `frozen/<id>`. Evidence missing for a build with a spec fails its nodes.
+ * The nodes gates 4 to 6 read for each build, pure. A build with a spec gets `spec/<id>`, one `model/<dir>/<cfg>` per
+ * design and bug config (a design config is done when it holds, a bug config when it does not), `skeleton/<sha>`,
+ * `agreed/<id>`, `spec-hash/<id>`, one `test/<file>` per acceptance test, and `frozen/<id>`; evidence missing for it
+ * fails those nodes. A build with no spec gets none when it is on `noSpec`, and a failing `spec/<id>` when it is not.
+ * A spec is always read, so listing a build on `noSpec` never waives one.
  */
 export function specNodes(builds: readonly BuildRecord[], evidence: ReadonlyMap<string, SpecEvidence>, noSpec: ReadonlySet<string>): Effective[] {
-  void builds; void evidence; void noSpec;
-  return [];
+  const out: Effective[] = [];
+  for (const b of builds) {
+    const spec = b.spec;
+    if (spec === undefined) {
+      if (!noSpec.has(b.id)) out.push(node(`spec/${b.id}`, false));
+      continue;
+    }
+    const ev = evidence.get(b.id);
+    out.push(node(`spec/${b.id}`, true));
+    for (const k of spec.kinds) {
+      out.push(node(`model/${k.model}/${k.design_cfg}`, ev?.models.get(`${k.model}/${k.design_cfg}`)?.holds === true));
+      for (const bug of k.bug_cfgs) out.push(node(`model/${k.model}/${bug}`, ev?.models.get(`${k.model}/${bug}`)?.holds === false));
+    }
+    out.push(node(`skeleton/${spec.skeleton}`, ev?.skeletonAncestor === true));
+    out.push(node(`agreed/${b.id}`, wellFormedAgreement(spec.agreed_by)));
+    out.push(node(`spec-hash/${b.id}`, ev !== undefined && ev.specHashAtSkeleton === specHash(spec)));
+    for (const t of spec.acceptance) {
+      const run = ev?.tests.get(t);
+      out.push(node(`test/${t}`, run?.failedAtSkeleton === true && run.passesAtHead));
+    }
+    out.push(node(`frozen/${b.id}`, ev !== undefined && ev.frozenChanged.length === 0));
+  }
+  return out;
 }
 
 /** The ids the head's `no-spec-builds.json` adds to the base's: the list may only shrink, so any is a failure. Pure. */
 export function noSpecAdded(base: readonly string[], head: readonly string[]): string[] {
-  void base; void head;
-  return [];
+  const was = new Set(base);
+  return head.filter((id) => !was.has(id));
 }
 
 /**
@@ -178,6 +211,7 @@ export function readiness(changed: readonly string[], builds: readonly BuildReco
   const patterns = entries.flatMap((e) => main.fiveStep.get(e)?.lines ?? []).map((l) => globRegExp(l.paths));
   const contains = changed.filter((f) => !isDocsPath(f)).map((f) => node(`path/${f}`, patterns.some((re) => re.test(f))));
   const cites = [...new Set(builds.flatMap((b) => b.decisions))].map((d) => node(`decision/${d}`, main.decisions.get(d) === "in-force"));
+  requires.push(...specNodes(builds, evidence, main.noSpec));
   const edges: Partial<Record<EdgeKind, Effective[]>> = { requires, contains, cites };
   const r = buildState((e) => edges[e] ?? []);
   return { kind, builds: ids, state: r.s, gate: r.data.gate, failing: r.data.failing };
@@ -198,24 +232,72 @@ const decode = <A>(schema: Schema.Codec<A, unknown>, what: string, text: string)
     Effect.mapError((e) => e._tag === "Refused" ? e : new Refused({ rule: "preflight", message: `${what} does not decode: ${String(e)}` })),
   );
 
-/** Runs TLC on one config of one model and reports whether it holds. Through NaiveProcess, with the pinned jar. */
-export const modelCheck = Effect.fn("preflight.modelCheck")(function* (root: string, model: string, cfg: string): Effect.fn.Return<ModelRun, CannotRun> {
-  return yield* new CannotRun({ message: `not built: modelCheck ${root} ${model} ${cfg}` });
+/** Runs TLC on one config of one model and reports whether it holds. Through NaiveProcess, with the pinned jar (scripts/tla.ts). */
+export const modelCheck = Effect.fn("preflight.modelCheck")(function* (root: string, model: string, cfg: string) {
+  return { holds: yield* tlc(join(root, model), cfg) } satisfies ModelRun;
 });
 
-/** Runs one test file at a commit (in a temporary worktree) and reports whether it passed. */
-export const testAt = Effect.fn("preflight.testAt")(function* (root: string, commit: string, file: string): Effect.fn.Return<boolean, CannotRun> {
-  return yield* new CannotRun({ message: `not built: testAt ${root} ${commit} ${file}` });
+/**
+ * Runs one test file at a commit and reports whether it passed. The commit is checked out in a temporary worktree
+ * whose node_modules is a link to the root's, and the worktree is removed whatever the run did.
+ */
+export const testAt = Effect.fn("preflight.testAt")(function* (root: string, commit: string, file: string) {
+  const fs = yield* VentureFs;
+  const dir = yield* fs.makeTempDirectory("naive-preflight-").pipe(Effect.mapError((e) => new CannotRun({ message: `preflight: ${e.message}`, cause: e })));
+  const tree = join(dir, "tree");
+  const run = Effect.gen(function* () {
+    yield* git(root, ["worktree", "add", "--detach", "--quiet", tree, commit]);
+    const link = yield* runProcess({ feature: "preflight", command: "ln", args: ["-s", join(root, "node_modules"), join(tree, "node_modules")] });
+    if (link.status !== 0) return yield* new CannotRun({ message: `preflight: cannot link node_modules into ${tree}: ${link.stderr.trim()}` });
+    const r = yield* runProcess({ feature: "preflight", command: process.execPath, args: [file], cwd: tree });
+    return r.status === 0;
+  });
+  return yield* run.pipe(Effect.ensuring(Effect.ignore(git(root, ["worktree", "remove", "--force", tree])).pipe(Effect.andThen(Effect.ignore(fs.remove(dir))))));
 });
 
 /** The paths matching any frozen glob that changed between the skeleton commit and the head. */
-export const frozenChanged = Effect.fn("preflight.frozenChanged")(function* (root: string, skeleton: string, head: string, frozen: readonly string[]): Effect.fn.Return<readonly string[], CannotRun> {
-  return yield* new CannotRun({ message: `not built: frozenChanged ${root} ${skeleton} ${head} ${frozen.length}` });
+export const frozenChanged = Effect.fn("preflight.frozenChanged")(function* (root: string, skeleton: string, head: string, frozen: readonly string[]) {
+  const globs = frozen.map(globRegExp);
+  return lines(yield* git(root, ["diff", "--name-only", skeleton, head])).filter((f) => globs.some((re) => re.test(f)));
 });
 
-/** Gathers one spec's evidence: TLC on each config, the skeleton's ancestry and spec hash, each test at both ends, frozen paths. */
-export const gatherEvidence = Effect.fn("preflight.gatherEvidence")(function* (root: string, head: string, spec: BuildSpec): Effect.fn.Return<SpecEvidence, CannotRun> {
-  return yield* new CannotRun({ message: `not built: gatherEvidence ${root} ${head} ${spec.version}` });
+/**
+ * Gathers one build's spec evidence: TLC on each config, the skeleton's ancestry and the spec's hash at it, each
+ * acceptance test at both ends, and the frozen paths. A config or test that cannot run is left out, so its node fails
+ * (gate 4 never passes by default). With the skeleton not an ancestor of the head, nothing after it is read, and every
+ * frozen path counts as changed.
+ */
+export const gatherEvidence = Effect.fn("preflight.gatherEvidence")(function* (root: string, head: string, id: string, spec: BuildSpec) {
+  const unread = (what: string) => (e: CannotRun | Refused) => Effect.logWarning(`preflight: ${id}: ${what}: ${e.message}`).pipe(Effect.as(undefined));
+  const models = new Map<string, ModelRun>();
+  for (const k of spec.kinds) {
+    for (const cfg of [k.design_cfg, ...k.bug_cfgs]) {
+      const run = yield* modelCheck(root, k.model, cfg).pipe(Effect.catch(unread(`TLC on ${k.model}/${cfg}`)));
+      if (run !== undefined) models.set(`${k.model}/${cfg}`, run);
+    }
+  }
+  const ancestor = yield* runProcess({ feature: "preflight", command: "git", args: ["merge-base", "--is-ancestor", spec.skeleton, head], cwd: root });
+  const skeletonAncestor = spec.skeleton !== "" && ancestor.status === 0;
+  if (!skeletonAncestor) return { models, skeletonAncestor, specHashAtSkeleton: null, tests: new Map(), frozenChanged: [...spec.frozen] } satisfies SpecEvidence;
+  const then = yield* show(root, spec.skeleton, `${BUILDS}/${id}.json`).pipe(Effect.option);
+  const thenSpec = then._tag === "Some" ? (yield* decode(BuildRecord, `${BUILDS}/${id}.json at ${spec.skeleton}`, then.value)).spec : undefined;
+  const tests = new Map<string, { failedAtSkeleton: boolean; passesAtHead: boolean }>();
+  for (const file of spec.acceptance) {
+    const before = yield* testAt(root, spec.skeleton, file).pipe(Effect.catch(unread(`${file} at the skeleton`)));
+    const after = yield* testAt(root, head, file).pipe(Effect.catch(unread(`${file} at the head`)));
+    if (before !== undefined && after !== undefined) tests.set(file, { failedAtSkeleton: !before, passesAtHead: after });
+  }
+  return {
+    models, skeletonAncestor, specHashAtSkeleton: thenSpec === undefined ? null : specHash(thenSpec), tests,
+    frozenChanged: yield* frozenChanged(root, spec.skeleton, head, spec.frozen),
+  } satisfies SpecEvidence;
+});
+
+/** The ids of `no-spec-builds.json` at a commit, or none when the commit has no list. */
+const noSpecAt = Effect.fn("preflight.noSpecAt")(function* (root: string, ref: string) {
+  const text = yield* show(root, ref, NO_SPEC).pipe(Effect.option);
+  if (text._tag === "None") return undefined;
+  return (yield* decode(Schema.Struct({ about: Schema.String, builds: Schema.Array(Schema.String) }), `${NO_SPEC} at ${ref}`, text.value)).builds;
 });
 
 /** Reads the change and main, and derives the readiness. */
@@ -247,7 +329,20 @@ export const preflight = Effect.fn("preflight")(function* (root: string, base: s
       }
     }
   }
-  return readiness(changed, builds, { views, fiveStep, decisions, noSpec: new Set() });
+  // no-spec-builds.json may only shrink, whatever kind of change this is. A base with no list predates build specs, so
+  // none of its builds is read for a spec it could not have had; a spec is read wherever it is.
+  const baseNoSpec = yield* noSpecAt(root, base);
+  const headNoSpec = yield* noSpecAt(root, head);
+  if (baseNoSpec !== undefined) {
+    if (headNoSpec === undefined) return yield* new Refused({ rule: "preflight", message: `${NO_SPEC} may only shrink, and this change removes it` });
+    const added = noSpecAdded(baseNoSpec, headNoSpec);
+    if (added.length > 0) return yield* new Refused({ rule: "preflight", message: `${NO_SPEC} may only shrink, and this change adds ${added.join(", ")}` });
+  }
+  const noSpec = new Set(baseNoSpec ?? builds.map((b) => b.id));
+  // Evidence is gathered on the real disk (temporary worktrees, the TLC jar's cache), so it gets the node file system.
+  const evidence = new Map<string, SpecEvidence>();
+  if (kindOf(changed) === "build") for (const b of builds) if (b.spec !== undefined) evidence.set(b.id, yield* gatherEvidence(root, head, b.id, b.spec).pipe(Effect.provide(NodeFs)));
+  return readiness(changed, builds, { views, fiveStep, decisions, noSpec }, evidence);
 });
 
 /** What the check prints. */
@@ -255,8 +350,10 @@ export function report(r: Readiness): string[] {
   if (r.state === "exempt") return [`pass  ${r.kind}: not a build, exempt (EE-339)`];
   const who = r.builds.length ? `build ${r.builds.join(", ")}` : "a change to code with no build record";
   if (r.state === "ready") return [`pass  ${who}: ready`];
-  return [`FAIL  ${who}: ${r.state}, because not ${r.gate}`, ...r.failing.map((f) => `  ${f}`),
-    `  Fix on main first (a view, a line in ${FIVE_STEP}/, or a decision), or add ${BUILDS}/<id>.json to this change.`];
+  const fix = r.state === "decided" || r.state === "modeled" || r.state === "encoded"
+    ? `  Fix the build's spec evidence (D11, "Build specs: gates 4 to 6"), or list a build that predates specs in ${NO_SPEC} on main.`
+    : `  Fix on main first (a view, a line in ${FIVE_STEP}/, or a decision), or add ${BUILDS}/<id>.json to this change.`;
+  return [`FAIL  ${who}: ${r.state}, because not ${r.gate}`, ...r.failing.map((f) => `  ${f}`), fix];
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {

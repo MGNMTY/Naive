@@ -42,7 +42,7 @@ export interface BuildData {
 /** The rule, pure: the first unmet gate, or ready. */
 export function buildState(depends: (edge: EdgeKind) => readonly Effective[]): { readonly s: BuildState; readonly data: BuildData } {
   for (const g of GATES) {
-    const failing = depends(g.edge).filter((d) => d.stage !== "done").map((d) => d.id);
+    const failing = depends(g.edge).filter((d) => g.prefixes.some((p) => d.id.startsWith(p)) && d.stage !== "done").map((d) => d.id);
     if (failing.length > 0) return { s: g.fails, data: { gate: g.gate, failing } };
   }
   return { s: "ready", data: { gate: null, failing: [] } };
