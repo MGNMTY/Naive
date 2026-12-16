@@ -30,7 +30,7 @@
 
 import { createHash } from "node:crypto";
 import { basename, dirname } from "node:path";
-import { Effect, Layer, Option, Schema } from "effect";
+import { Data, Effect, Layer, Option, Schema } from "effect";
 import { Activity, DurableDeferred, Workflow } from "effect/workflow";
 import type { WorkflowEngine } from "effect/workflow/WorkflowEngine";
 import { claimRun, closeRunEffect, durableEngine, engineLayer, openRunEffect } from "../../core/effect/durable.ts";
@@ -192,9 +192,25 @@ const DRAFT_TRIES = 3;
  * joins that run, and asked again after it closed starts a new one.
  */
 export const workflowOf = (p: Program) => Workflow.make(`naive/program/${p.id}`, {
-  payload: { dir: Schema.String, run: Schema.String, subject: Schema.String },
+  payload: { dir: Schema.String, run: Schema.String, subject: Schema.String, version: Schema.optional(Schema.String) },
   success: Schema.String,
   idempotencyKey: (x) => x.run,
+});
+
+/**
+ * A replay refused because the run is pinned to another program version (B1 R5, B15 8.1): the run stays waiting, and
+ * a person ends it and starts a new one. Never replayed under the new version.
+ */
+export class VersionMismatch extends Data.TaggedError("VersionMismatch")<{ run: string; pinned: string; current: string; message: string }> {}
+
+/**
+ * Checks a run's pin before anything replays: fails with VersionMismatch when the payload's version is not the
+ * program's version now. A payload with no version (a run opened before pinning) passes. Not built: the skeleton
+ * lets every run through (build spec b1-run-pin). The open run's record holds the pinned version, so a resume builds
+ * its payload, and so its wait tokens, from the version it started on.
+ */
+export const pinCheck = Effect.fn("program.pinCheck")(function* (p: Program, payload: { readonly run: string; readonly version?: string }): Effect.fn.Return<void, VersionMismatch> {
+  void p; void payload;
 });
 
 /** The name a business's open run of one process and subject is held by. Pure. */
