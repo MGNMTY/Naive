@@ -19,8 +19,8 @@ Up: [the master design](../README.md)
 
 [B16](../B16-plans-verbs-and-requirements/README.md) declares the verbs. This view declares their counterpart, the nouns, and two things built on them:
 
-- the noun catalog, and which level declares which nouns;
-- how an element's definition is written;
+- the noun catalog, and which level declares which nouns
+- how an element's definition is written
 - business performance measurement: metrics, readings and KPIs on the graph.
 
 It is metamodel prose and two models. Nothing else here is encoded or built.
@@ -31,16 +31,16 @@ The ontology (`packages/naive/src/terms/ontology.json`, canonical for nouns) gro
 
 Every noun declares:
 
-1. its genus and differentia (its broader noun), and one of the ontology's 7 top categories;
+1. its genus and differentia (its broader noun), and one of the ontology's 7 top categories
 2. what it is:
-   - a record class (a record type module);
-   - a computed concept (a characteristic derived from records, never stored by hand);
-   - an outside thing (a party or material object held as a pointer);
-3. count or mass, and what makes one instance (identity criteria);
-4. four qualia (Pustejovsky's Generative Lexicon): category, parts, purpose and origin; its parts feed the narrowing "part of" test;
-5. its states (its statechart); a participle in a name must be one of them;
-6. its modifiers, each one of: a subtype, a state, or a dimension value, never a new record type by default;
-7. its owner (lowest common ancestor, [B7](../B7-ownership-and-master-records/README.md)) and its allowed verbs (the frames it appears in);
+   - a record class (a record type module)
+   - a computed concept (a characteristic derived from records, never stored by hand)
+   - an outside thing (a party or material object held as a pointer)
+3. count or mass, and what makes one instance (identity criteria)
+4. four qualia (Pustejovsky's Generative Lexicon): category, parts, purpose and origin. Its parts feed the narrowing "part of" test
+5. its states (its statechart). A participle in a name must be one of them
+6. its modifiers, each one of: a subtype, a state, or a dimension value, never a new record type by default
+7. its owner (lowest common ancestor, [B7](../B7-ownership-and-master-records/README.md)) and its allowed verbs (the frames it appears in)
 8. its synonyms, mapped to one canonical noun; APQC's wording stays as a note.
 
 Standards: WordNet for broader nouns and parts, BFO and IAO (the ontology's categories), Pustejovsky's qualia.
@@ -53,8 +53,8 @@ The whole is declared first, and every child is a part of it:
 
 - **Level 0 (the business)** declares what every function shares: the parties (stakeholders, a superset it owns), places, capitals and the dimensions.
 - **Level 1 (each function)** declares its domain at genus level:
-  - the record classes it owns;
-  - the metrics it is accountable for (section 6), starting from APQC's key metrics;
+  - the record classes it owns
+  - the metrics it is accountable for (section 6), starting from APQC's key metrics
   - the parties it faces, narrowed from level 0's.
 - **Processes are not declared as nouns.** The element tree is the process breakdown. A process noun in a name ("Manage training") must resolve to an element.
 - **Below level 1 a child only narrows** what its parent declared: a subtype, a part, a state or a dimension value. A child that needs a noun its parent did not declare raises a request to the parent, as inputs do ([B8](../B8-inputs-import-fail-request/README.md)).
@@ -96,9 +96,9 @@ The restriction is on the delivery, not on the customer. A former customer still
 
 Customer states are not a new statechart. A customer is a role on the [C3](../C3-relationships-stakeholder-profiles-and-the-engagem/README.md) relationship (party x role):
 
-- C3's "lapsed" is a prospect gone quiet; a committed customer never lapses.
+- C3's "lapsed" is a prospect gone quiet. A committed customer never lapses.
 - A customer who stopped buying stays committed, with an inactive cause.
-- A missed payment is a state of the receivable, owned by 9.2.4; the customer stays a customer.
+- A missed payment is a state of the receivable, owned by 9.2.4. The customer stays a customer.
 - Ended stays ended (C3 `EndedStays`), so a win-back opens a new relationship that cites the ended one.
 
 | Interaction | Owner |
@@ -129,7 +129,7 @@ APQC's tables say "Metric ID" and "KPI". The record type that followed ISO/IEC 1
 **On the graph:**
 
 - **A metric** is a stored definition with a lifecycle: proposed, active, superseded. A changed definition is a new metric dated from that day, so a break in the series is never read as a trend.
-- **A reading** is a Computed output ([B4](../B4-output-types-and-derivation/README.md)) appended once to the timeline. Code computes it; a model never does the arithmetic. It records the input versions it used, so the staleness rule of [B15](../B15-programs/README.md) applies.
+- **A reading** is a Computed output ([B4](../B4-output-types-and-derivation/README.md)) appended once to the timeline. Code computes it. A model never does the arithmetic. It records the input versions it used, so the staleness rule of [B15](../B15-programs/README.md) applies.
 - **A metric's state is derived** on every read: no data, not enough data, stale, within, warning, breach. Too few records gives "not enough data", never a 0.
 - **Failures** are typed: source missing, stale input, too few records, definition changed.
 - **A KPI is an edge**: the `goal` record's `measures` already carry targets. Only a person chooses a KPI and sets its target.
@@ -139,13 +139,20 @@ APQC's tables say "Metric ID" and "KPI". The record type that followed ISO/IEC 1
 **How metrics meet the rest of the design:**
 
 - A kept condition of an ongoing activity (B16 section 4.3) is a metric staying in its band.
-- Variance against a plan (B16) is a metric; a breach starts replanning (9.1.2.5).
+- Variance against a plan (B16) is a metric. A breach starts replanning (9.1.2.5).
 - A breach raises one request to the owning element, once, until it recovers or a person acknowledges it. A person decides the response.
-- A metric is a computed characteristic noun; a person defines it, code computes it, an activity monitors it.
+- A metric is a computed characteristic noun. A person defines it, code computes it, an activity monitors it.
 - **Goodhart's law.** Every KPI is paired with a guard metric (handle time with repeat contacts).
 - **Leading and lagging links** ("training hours drive first-contact resolution") are hypotheses: a `bet` with evidence, tested by the readings.
 
-**APQC's key metrics.** [`metrics.json`](../../../packages/naive/src/functions/pcf-definitions/metrics.json) holds the 238 key metrics APQC's PDFs list with APQC metric ids, each under the element APQC lists it with. By category: 9.0 has 101, 7.0 38, 4.0 27, 8.0 22, 2.0 13, 6.0 13, 3.0 12, 13.0 9, 11.0 2 and 10.0 1; 1.0, 5.0 and 12.0 list none. APQC sometimes lists a metric under an element it does not name (2.1.1 lists the cost of 2.2's ideas); the data keeps APQC's placement. A first name parse sorts them as cost effectiveness 91, staff productivity 63, cycle time 37, process efficiency 34 and quality 13; the classes follow APQC's benchmarking families.
+**APQC's key metrics.** [`metrics.json`](../../../packages/naive/src/functions/pcf-definitions/metrics.json) holds the 238 key metrics APQC's PDFs list with APQC metric ids, each under the element APQC lists it with. By category: 9.0 has 101, 7.0 38, 4.0 27, 8.0 22, 2.0 13, 6.0 13, 3.0 12, 13.0 9, 11.0 2 and 10.0 1; 1.0, 5.0 and 12.0 list none. APQC sometimes lists a metric under an element it does not name (2.1.1 lists the cost of 2.2's ideas). The data keeps APQC's placement. A first name parse sorts them as cost effectiveness 91, staff productivity 63, cycle time 37, process efficiency 34 and quality 13. The classes follow APQC's benchmarking families.
+
+**The metric's build contract.** [The metric contract](kinds/metric.json) declares the kind's events, senders, invariants, operations, records and derived state for a builder (D11, EE-348). Two facts in it differ from the code today:
+
+- The code's metric lifecycle ends in "retired", and this view's ends in "superseded". The contract keeps the code's states.
+- The design gives every metric event to a person. The code opens `create` and `retire-proposed` to anyone. Narrowing senders is one build for every kind.
+
+Not built (owner F-master): the rename of the metric state "retired" to "superseded", and a person as the only sender of `create` and `retire-proposed`.
 
 The metric catalog, the derived state, the breach request, template metrics and roll-up are not built.
 
@@ -153,7 +160,7 @@ Agreed 2026-12-16 03:05Z and 03:10Z (messages cmsg_01TRojivaFzywKqAKrsycdv8GXRdZ
 
 ## 6a. Rigidity and false friends (EE-346)
 
-1. Every noun declares `rigid`: whether an instance can stop being one and stay the same thing. A rigid noun is an identity or a function; a noun that is not rigid is a phase or a role, and is written as a state or a role of a rigid noun, never as its own record class.
+1. Every noun declares `rigid`: whether an instance can stop being one and stay the same thing. A rigid noun is an identity or a function. A noun that is not rigid is a phase or a role, and is written as a state or a role of a rigid noun, never as its own record class.
 2. The catalog keeps a false-friends list: a word another standard or platform uses for a different thing, with what it means there and the canonical noun here. The first entries are the Effect platform's `Activity` (Naive's step, level 6, not Naive's activity, level 4) and `Worker` (a thread, not a digital worker).
 3. Every program carries three template metrics, rate, errors and duration (RED), declared once here and read by [D9](../D9-observability/README.md).
 
@@ -192,9 +199,9 @@ sequenceDiagram
   M->>R: one request to the owning element
   Note over R: open
   C->>M: recompute on the next change, still breach
-  Note over R: still one request (OneRequest)
+  Note over R: still one request (OneRequest). A request per reading breaks it (MetricBreachEveryReading)
   P->>D: acknowledge, decide the response (signed act)
-  Note over R: closed; no new request while the breach lasts
+  Note over R: closed. No new request while the breach lasts
   alt state stored instead of derived (MetricBreachStored)
     D->>C: source changes after the breach
     Note over M: stored state still says breach on stale inputs: refused by deriving the state
@@ -202,7 +209,7 @@ sequenceDiagram
   Note over C,M: not built
 ```
 
-End state: the owner has one request per breach; what they see is computed from fresh readings under the current definition.
+End state: the owner has one request per breach. What they see is computed from fresh readings under the current definition.
 
 ## 9. Gap table
 
