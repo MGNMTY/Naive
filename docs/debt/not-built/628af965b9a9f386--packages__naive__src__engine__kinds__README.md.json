@@ -1,0 +1,6 @@
+{
+  "file": "packages/naive/src/engine/kinds/README.md",
+  "anchor": "628af965b9a9f386",
+  "owner": "F-ship",
+  "text": "The claim is a derived kind too (D11, \"Claims: one agent per build\"): which agent holds a build, read from its git ref `refs/claims/<build id>`, the last push GitHub saw on its branch and its pull request. [`claim.ts`](./claim.ts) is the skeleton of build spec `d11-claims` and is not built: its bodies are placeholders, the kind is not registered, and its tests fail until a builder fills them."
+}
