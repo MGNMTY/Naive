@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/B7-ownership-and-master-records/README.md",
+  "anchor": "aea6683a4124e3ad",
+  "owner": "F-master",
+  "text": "Built or not: the route node kind and its rule are built, and propagation derives a route from its edges. Not built (owner F-master): a producer of a route's requires edges, because a capability and a prerequisite are not node kinds yet, so the router still asks the capability lock, the prerequisites lock and the gate directly."
+}
