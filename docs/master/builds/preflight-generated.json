@@ -1,0 +1,52 @@
+{
+  "id": "preflight-generated",
+  "realizes": [
+    "D11"
+  ],
+  "five_step": "2026-12-15b",
+  "decisions": [
+    "EE-339",
+    "EE-348"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [
+      {
+        "kind": "build",
+        "model": "docs/master/models/build",
+        "design_cfg": "derived.cfg",
+        "bug_cfgs": [
+          "cached.cfg"
+        ]
+      }
+    ],
+    "effect": [
+      "repos/effect/packages/effect/src/Effect.ts"
+    ],
+    "edge_cases": [
+      {
+        "source": "D11",
+        "case": "a design change regenerates docs/reference/RULE_MAP.md and adds no code",
+        "test": "scripts/preflight-generated-test.ts"
+      },
+      {
+        "source": "D11",
+        "case": "a reference doc beside a code path still needs a spec",
+        "test": "scripts/preflight-generated-test.ts"
+      },
+      {
+        "source": "D11",
+        "case": "a reference doc alone still needs a build record and a five-step line",
+        "test": "scripts/preflight-generated-test.ts"
+      }
+    ],
+    "acceptance": [
+      "scripts/preflight-generated-test.ts"
+    ],
+    "skeleton": "bded9984d0796680f3440163ac72726acf37ceab",
+    "frozen": [
+      "scripts/preflight-generated-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8SKVsZSVLUK3oPMmMqr34Dv"
+  }
+}
