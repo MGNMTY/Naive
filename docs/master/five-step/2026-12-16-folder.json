@@ -162,6 +162,21 @@
       "paths": "shard-seconds.ts",
       "verdict": "keep",
       "why": "Stays; loses only what served the offline sync client, the sync-copy kind or the decision record's sync_conflict (EE-350)."
+    },
+    {
+      "paths": "packages/naive/src/checks/check-folder*.ts",
+      "verdict": "add",
+      "why": "The offline checker for a business folder (B18 section 4): conventions, route, schema, state and acts rules, run by `naive folder check` with no Naive platform. It is the preview of import; import runs the same rules (EE-350)."
+    },
+    {
+      "paths": "packages/naive/src/interfaces/tests/naive-cli-test.ts",
+      "verdict": "keep",
+      "why": "Kept: the checker joins the set of checks that read no venture."
+    },
+    {
+      "paths": "packages/naive/src/terms/bypass-guard-test.ts",
+      "verdict": "keep",
+      "why": "Kept: the checker is registered as a plain checker."
     }
   ]
 }
