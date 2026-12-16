@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/B16-plans-verbs-and-requirements/README.md",
+  "anchor": "6e8f544676fcce60",
+  "owner": "F-master",
+  "text": "The model does not cover an item retired under a plan that is already committed. The proposed rule for that case: the retirement files a request to amend the plan, and the retire act waits for a person. The model for that rule is not built."
+}

@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/A5-sdks-and-variation-points/README.md",
+  "anchor": "e6c65608c347e135",
+  "owner": "F-master",
+  "text": "| 8 | open | Rate limits and budgets per client key are not built; the metering of [B11](../B11-outcomes-and-cost-metering/README.md) covers runs, not client calls. |"
+}
