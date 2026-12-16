@@ -1,0 +1,360 @@
+{
+  "kind": "disclosure",
+  "machine": {
+    "from_schema": "disclosure"
+  },
+  "events": [
+    {
+      "kind": "draft",
+      "payload": "disclosure",
+      "sender": "code"
+    },
+    {
+      "kind": "approve",
+      "payload": "disclosure",
+      "sender": "person"
+    },
+    {
+      "kind": "log",
+      "payload": "disclosure",
+      "sender": "person"
+    },
+    {
+      "kind": "deliver",
+      "payload": "disclosure",
+      "sender": "person"
+    },
+    {
+      "kind": "withdraw",
+      "payload": "disclosure",
+      "sender": "person"
+    }
+  ],
+  "invariants": [
+    {
+      "name": "only a person approves",
+      "tla": "OnlyPersonApproves",
+      "predicate": "personActing in packages/naive/src/router/orchestration/disclose.ts: an agent acting is refused (person-originates)"
+    },
+    {
+      "name": "sent once",
+      "tla": "SentOnce",
+      "predicate": "sent in packages/naive/src/router/orchestration/disclose.ts: a delivered disclosure is refused (disclosure-delivered)"
+    },
+    {
+      "name": "never delivered unlogged",
+      "tla": "NeverUnlogged",
+      "predicate": "sent in packages/naive/src/router/orchestration/disclose.ts: it writes logged before delivered"
+    },
+    {
+      "name": "the bytes sent are the bytes approved",
+      "tla": "SentIsApproved",
+      "predicate": "sent in packages/naive/src/router/orchestration/disclose.ts: the log is refused when the bytes rendered now differ from the approved sha256 (disclosure-bytes-changed)"
+    },
+    {
+      "name": "nothing withheld leaks",
+      "tla": "NothingWithheldLeaks",
+      "predicate": "draft in packages/naive/src/router/orchestration/disclose.ts: the snapshot is rendered for the party's audience, so a field above its clearance is withheld"
+    }
+  ],
+  "operations": [
+    {
+      "name": "draft",
+      "effect": "write",
+      "failures": [
+        {
+          "failure": "no document kind of that name",
+          "error": "Refused",
+          "recovery": "fail"
+        },
+        {
+          "failure": "the party is not written",
+          "error": "Refused",
+          "recovery": "request"
+        },
+        {
+          "failure": "the disclosure does not match its schema",
+          "error": "Refused",
+          "recovery": "fail"
+        },
+        {
+          "failure": "the blob cannot be written",
+          "error": "IoError",
+          "recovery": "retry"
+        }
+      ],
+      "idempotency_key": "<party>-<document kind>-<n>, the next free n",
+      "span": "draft",
+      "attributes": [
+        "venture",
+        "id",
+        "party",
+        "document_kind",
+        "sha256"
+      ]
+    },
+    {
+      "name": "approve",
+      "effect": "write",
+      "failures": [
+        {
+          "failure": "no person names themself, or an agent acts",
+          "error": "Refused",
+          "recovery": "fail"
+        },
+        {
+          "failure": "the disclosure is not drafted",
+          "error": "Refused",
+          "recovery": "fail"
+        },
+        {
+          "failure": "the approved bytes are not in the blob store",
+          "error": "Refused",
+          "recovery": "fail"
+        }
+      ],
+      "idempotency_key": "the disclosure id: a second approve is refused, because only a drafted disclosure is approved",
+      "span": "approve",
+      "attributes": [
+        "venture",
+        "id",
+        "party",
+        "document_kind",
+        "sha256"
+      ]
+    },
+    {
+      "name": "sent",
+      "effect": "outside",
+      "failures": [
+        {
+          "failure": "the disclosure is drafted or withdrawn",
+          "error": "Refused",
+          "recovery": "fail"
+        },
+        {
+          "failure": "the records it reads moved after approval",
+          "error": "Refused",
+          "recovery": "fail"
+        },
+        {
+          "failure": "it was already delivered",
+          "error": "Refused",
+          "recovery": "fail"
+        },
+        {
+          "failure": "the file cannot be written",
+          "error": "IoError",
+          "recovery": "retry"
+        }
+      ],
+      "idempotency_key": "the disclosure id: a logged one is only delivered, and a delivered one is refused",
+      "span": "sent",
+      "attributes": [
+        "venture",
+        "id",
+        "party",
+        "document_kind",
+        "sha256"
+      ]
+    },
+    {
+      "name": "withdraw",
+      "effect": "write",
+      "failures": [
+        {
+          "failure": "the disclosure was already logged",
+          "error": "Refused",
+          "recovery": "fail"
+        }
+      ],
+      "idempotency_key": "the disclosure id",
+      "span": "withdraw",
+      "attributes": [
+        "venture",
+        "id",
+        "party",
+        "document_kind",
+        "sha256"
+      ]
+    },
+    {
+      "name": "known",
+      "effect": "read",
+      "failures": [
+        {
+          "failure": "the log cannot be read",
+          "error": "IoError",
+          "recovery": "fail"
+        }
+      ],
+      "idempotency_key": null,
+      "span": "known",
+      "attributes": [
+        "venture",
+        "party"
+      ]
+    },
+    {
+      "name": "changed",
+      "effect": "read",
+      "failures": [
+        {
+          "failure": "nothing was sent yet",
+          "error": "Refused",
+          "recovery": "fail"
+        },
+        {
+          "failure": "the sent bytes are not in the blob store",
+          "error": "Refused",
+          "recovery": "fail"
+        }
+      ],
+      "idempotency_key": null,
+      "span": "changed",
+      "attributes": [
+        "venture",
+        "id"
+      ]
+    }
+  ],
+  "services": [
+    {
+      "service": "VentureFs",
+      "methods": [
+        "readText",
+        "writeText",
+        "exists"
+      ],
+      "test_layer": "MemoryFs"
+    },
+    {
+      "service": "RecordValidator",
+      "methods": [
+        "validate"
+      ],
+      "test_layer": "RecordValidatorOver"
+    },
+    {
+      "service": "Provenance",
+      "methods": [
+        "record"
+      ],
+      "test_layer": "ProvenanceLog over MemoryFs"
+    }
+  ],
+  "records": [
+    {
+      "type": "disclosure",
+      "route": "governance/disclosures/<id>.json",
+      "writer": "the disclose program, for the element that sends (none declares the write yet)",
+      "owner": "the venture (level 0)",
+      "version": 1,
+      "migration_from": null
+    }
+  ],
+  "derived": [
+    {
+      "value": "sendable",
+      "formula": "the sha256 of the snapshot rendered now, for the same date and reader, equals the approved sha256",
+      "examples": [
+        {
+          "inputs": {
+            "approved": "h1",
+            "now": "h1"
+          },
+          "output": true
+        },
+        {
+          "inputs": {
+            "approved": "h1",
+            "now": "h2"
+          },
+          "output": false
+        }
+      ]
+    },
+    {
+      "value": "latest per kind",
+      "formula": "for one party, the newest delivered disclosure of each document kind",
+      "examples": [
+        {
+          "inputs": {
+            "delivered": [
+              {
+                "kind": "board-update",
+                "at": "2026-11-01"
+              },
+              {
+                "kind": "board-update",
+                "at": "2026-12-01"
+              }
+            ]
+          },
+          "output": [
+            {
+              "kind": "board-update",
+              "at": "2026-12-01"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "fixtures": [
+    {
+      "path": "packages/naive/src/interfaces/tests/disclose-test.ts",
+      "scenario": "disclosure/AgentApproves.cfg: an agent approves the bytes",
+      "end_state": "refused by the command and at the door: the disclosure stays drafted"
+    },
+    {
+      "path": "packages/naive/src/interfaces/tests/disclose-test.ts",
+      "scenario": "disclosure/DeliverFirst.cfg: sent logs it, then delivers it, and a second delivery is refused",
+      "end_state": "logged, then delivered once"
+    },
+    {
+      "path": "packages/naive/src/interfaces/tests/disclose-test.ts",
+      "scenario": "disclosure/NoHashCheck.cfg: a record the snapshot reads changes after approval",
+      "end_state": "refused (disclosure-bytes-changed): approved, not logged"
+    },
+    {
+      "path": "packages/naive/src/interfaces/tests/disclose-test.ts",
+      "scenario": "disclosure/NoFilter.cfg: a field above the party's clearance (this case is not in the test yet)",
+      "end_state": "delivered with the field withheld"
+    }
+  ],
+  "model_steps": [],
+  "time": {
+    "clock_reads": [
+      "nowIso() in packages/naive/src/platform/clock.ts, for rendered_at, approved_at, logged_at and delivered_at"
+    ],
+    "ordering_key": "the event's place on the venture's one timeline",
+    "concurrent_writes": "each step re-reads the disclosure and refuses unless it is in the state the step starts from, so two sends of one disclosure deliver once"
+  },
+  "terms": [
+    "disclosure",
+    "snapshot",
+    "party",
+    "audience",
+    "document kind"
+  ],
+  "scope": {
+    "paths": [
+      "packages/naive/src/router/orchestration/disclose.ts",
+      "packages/naive/src/records/disclosure.schema.json",
+      "packages/naive/src/engine/generators/disclosure.ts"
+    ],
+    "non_goals": [
+      "sending the bytes over a channel: a person sends them",
+      "narrowing draft from anyone: one later build for every kind"
+    ],
+    "prerequisites": []
+  },
+  "open": [],
+  "not_applicable": [
+    {
+      "item": 9,
+      "reason": "no model step: the snapshot is rendered by code and a person approves its bytes"
+    }
+  ]
+}

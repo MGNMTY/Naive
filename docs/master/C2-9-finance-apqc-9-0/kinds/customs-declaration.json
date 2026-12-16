@@ -1,0 +1,212 @@
+{
+  "kind": "customs-declaration",
+  "machine": {
+    "from_schema": "customs-declaration"
+  },
+  "events": [
+    {
+      "kind": "create",
+      "payload": "customs-declaration",
+      "sender": "code"
+    },
+    {
+      "kind": "issue",
+      "payload": "customs-declaration",
+      "sender": "person"
+    },
+    {
+      "kind": "settle",
+      "payload": "customs-declaration",
+      "sender": "code"
+    },
+    {
+      "kind": "dispute",
+      "payload": "customs-declaration",
+      "sender": "person"
+    },
+    {
+      "kind": "void",
+      "payload": "customs-declaration",
+      "sender": "person"
+    },
+    {
+      "kind": "void-draft",
+      "payload": "customs-declaration",
+      "sender": "code"
+    }
+  ],
+  "invariants": [
+    {
+      "name": "a state only a person's event reaches was reached by a person",
+      "tla": "PersonOnly",
+      "predicate": "mayFire in packages/naive/src/platform/graph/machine.ts, through eventSpec in packages/naive/src/engine/kinds/record-kind.ts (models/record-types/Commitment.tla)"
+    },
+    {
+      "name": "a model never moves it",
+      "tla": "AgentNeverMoves",
+      "predicate": "the agent column (hold) of each event in the customs-declaration transitions block; holds once its by-anyone events are narrowed (models/record-types/Commitment.tla)"
+    },
+    {
+      "name": "a state only code reaches was reached by code",
+      "tla": "SystemOnly",
+      "predicate": "mayFire's system case in packages/naive/src/platform/graph/machine.ts (models/record-types/Commitment.tla)"
+    }
+  ],
+  "operations": [
+    {
+      "name": "write customs-declaration",
+      "effect": "write",
+      "failures": [
+        {
+          "failure": "the record does not match its schema",
+          "error": "SchemaInvalid",
+          "recovery": "fail"
+        },
+        {
+          "failure": "the actor may not fire the event and its agent column refuses it",
+          "error": "Refused",
+          "recovery": "fail"
+        },
+        {
+          "failure": "the record changed after the writer read it",
+          "error": "VersionConflict",
+          "recovery": "retry"
+        },
+        {
+          "failure": "the file cannot be written",
+          "error": "IoError",
+          "recovery": "retry"
+        }
+      ],
+      "idempotency_key": "finance/customs-declarations/<id>.json with the version the writer read",
+      "span": "door.write",
+      "attributes": [
+        "venture",
+        "route",
+        "id",
+        "event",
+        "actor",
+        "held"
+      ]
+    },
+    {
+      "name": "read customs-declaration",
+      "effect": "read",
+      "failures": [
+        {
+          "failure": "no record at the route",
+          "error": "NotFound",
+          "recovery": "fail"
+        },
+        {
+          "failure": "the bytes are not JSON",
+          "error": "ParseError",
+          "recovery": "fail"
+        }
+      ],
+      "idempotency_key": null,
+      "span": "door.read",
+      "attributes": [
+        "venture",
+        "route",
+        "id",
+        "as_of"
+      ]
+    }
+  ],
+  "services": [
+    {
+      "service": "VentureFs",
+      "methods": [
+        "readText",
+        "writeText",
+        "exists"
+      ],
+      "test_layer": "MemoryFs"
+    },
+    {
+      "service": "RecordValidator",
+      "methods": [
+        "validate"
+      ],
+      "test_layer": "RecordValidatorOver"
+    },
+    {
+      "service": "Gate",
+      "methods": [
+        "evaluate"
+      ],
+      "test_layer": "rulesGate"
+    },
+    {
+      "service": "Provenance",
+      "methods": [
+        "record"
+      ],
+      "test_layer": "ProvenanceLog over MemoryFs"
+    }
+  ],
+  "records": [
+    {
+      "type": "customs-declaration",
+      "route": "finance/customs-declarations/<id>.json",
+      "writer": "9.11.6",
+      "owner": "9.11",
+      "version": 1,
+      "migration_from": null
+    }
+  ],
+  "derived": [
+    {
+      "value": "duty total",
+      "formula": "the sum of the duty on each line of goods",
+      "examples": [
+        {
+          "inputs": {
+            "duties": [
+              120,
+              30
+            ]
+          },
+          "output": 150
+        }
+      ]
+    }
+  ],
+  "fixtures": [
+    {
+      "path": "packages/naive/src/engine/kinds/customs-declaration-test.ts",
+      "scenario": "record-types/Commitment-anyone.cfg: an agent fires dispute on a customs-declaration itself",
+      "end_state": "the event is held for a person and the status does not move"
+    }
+  ],
+  "model_steps": [],
+  "time": {
+    "clock_reads": [],
+    "ordering_key": "the event's place on the venture's one timeline",
+    "concurrent_writes": "the door re-reads the record before it writes; when the bytes changed since the base the writer read, nothing is written and the writer reads again and retries (writeRecordInner in packages/naive/src/router/router.ts)"
+  },
+  "terms": [
+    "customs declaration",
+    "trade screening"
+  ],
+  "scope": {
+    "paths": [
+      "packages/naive/src/records/customs-declaration.schema.json",
+      "packages/naive/src/engine/generators/customs-declaration.ts",
+      "packages/naive/src/engine/kinds/blocks.ts"
+    ],
+    "non_goals": [
+      "filing with the customs authority: outside the box",
+      "narrowing the by-anyone events: one later build for every kind"
+    ],
+    "prerequisites": []
+  },
+  "open": [],
+  "not_applicable": [
+    {
+      "item": 9,
+      "reason": "no model step is designed: an agent's write of this record is held for a person by its agent column, so no model output moves the kind"
+    }
+  ]
+}
