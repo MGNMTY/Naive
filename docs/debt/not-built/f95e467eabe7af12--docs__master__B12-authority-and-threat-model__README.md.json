@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/B12-authority-and-threat-model/README.md",
+  "anchor": "f95e467eabe7af12",
+  "owner": "F-master",
+  "text": "Not built (owner F-master): a person as the only sender of a permission configuration's `draft`, `tighten`, `ask-to-widen` and `supersede`, and of a signing key's `propose`."
+}
