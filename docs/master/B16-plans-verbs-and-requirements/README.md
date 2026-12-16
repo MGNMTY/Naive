@@ -169,6 +169,24 @@ Its own modes, beyond T1 to T9:
 E1, E5, E7 and E8 change the program and are not built.
 Agreed 2026-12-16 01:52Z (message cmsg_01TRojivaFzywKqAKrsycdv8JYwnzbBNvXJQFdNTdHhkR7).
 
+How each fix is built (EE-345):
+
+- **E1.** The finding is a research synthesis with the id `competitors-none-found`, written by task 1.1.1.1.N4 with its searches. Task 1.1.1.1.N5 is a person task: the person approves or rejects it. The exit check passes on cited competitors, or on none found and approved, and the second branch grades the run lower. A person task in a program run is a durable wait, `confirm/<task>/<n>`.
+- **E5 and E7.** Task 1.1.1.5.N2 drafts one `request` record for each obligation. Task 1.1.1.5.N3 is a judge: does the regulation cell name an unmet obligation? The exit check refuses met while the judge says yes and no request from 1.1.1.5 exists. 1.1.1.10 does the same for possible infringement, with a request for `ip-asset`. The owner's side of a request, which picks it up and answers it ([B8](../B8-inputs-import-fail-request/README.md)), is `not built`.
+- **E8.** A code task of kind `sources` fetches every cited URL and keeps `sha256` and `fetched` on the citation. A later read that differs or fails writes `changed`, and the activity's exit check refuses that claim.
+
+TLC on [`models/failure-modes-1-1-1`](../models/failure-modes-1-1-1/NoneFound.tla), one model per fix:
+
+| Model | Config | Turns off | Result |
+|---|---|---|---|
+| NoneFound.tla | nonefound-design.cfg | nothing | holds, 7 distinct states; EventuallyMet holds |
+| NoneFound.tla | nonefound-today.cfg | the none-found branch | EventuallyMet breaks: a market with none loops unmet |
+| NoneFound.tla | nonefound-noperson.cfg | the person gate | NoneMetOnlyApproved breaks |
+| ObligationRequest.tla | request-design.cfg | nothing | holds, 34 distinct states |
+| ObligationRequest.tla | request-today.cfg | the request gate | NamedNeverSilent breaks |
+| SourceHash.tla | sourcehash-design.cfg | nothing | holds, 26 distinct states |
+| SourceHash.tla | sourcehash-today.cfg | the compare on re-read | MetRestsOnLastRead breaks |
+
 ## 6. Requirements: the verb says what, the parent says where from
 
 A child element knows what it needs, not where the need comes from. Its parent wires it ([B1](../B1-levels-0-to-6/README.md) level contract).
