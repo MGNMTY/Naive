@@ -48,6 +48,22 @@ Measured, not assumed: a conformance suite per harness x model pair (`McpTest` p
 
 Not built: the Model port's audience check and the filtering of tool replies at the door (EE-342).
 
+### 2d. Runtime view: one generate step runs Naive's reasoning loop
+
+The `reasoning-loop` kind is one run of the loop over one step. Its build contract is [`kinds/reasoning-loop.json`](kinds/reasoning-loop.json), and its model is [`models/workflows-as-effect/Reason.tla`](../models/workflows-as-effect/Reason.tla). `Reason.cfg` holds `DoneMeansValid`, `WithinBudget`, `EveryRefusalIsSeen` and `NoCallAfterEnd` (119 distinct states).
+
+| # | Who, where | Reads | Writes | Node and state |
+|---|---|---|---|---|
+| 1 | the program, hosted run | the step's prompt, tools and output schema | nothing | `reasoning-loop`: asking |
+| 2 | the model, behind the Model port | the messages so far | a reply that calls one route | `reasoning-loop`: calling |
+| 3 | the router, as the step's role | the route's gate | a write, held as a draft | `reasoning-loop`: feeding |
+| 4 | the program | the router's answer | the same answer, told to the model | `reasoning-loop`: asking |
+| 5 | the model | the messages so far | a final output | `reasoning-loop`: done, once the output passes the step's schema |
+
+Failure path (the `ReasonDrop.cfg` bug path): the router refuses the write and the program tells the model it was written. `EveryRefusalIsSeen` breaks in three moves. The design refuses it: `feed` must carry the outcome the router gave, so a loop that drops a refusal cannot leave `feeding`.
+
+The loop ends `out-of-budget` when its calls are spent, which fails the step, and `stopped` only by a person.
+
 ## Gap table
 
 The 12 questions of the [gap table](../README.md#gap-table) for this view. Effect facts checked against the vendored effect@4.2.1.
