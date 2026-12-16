@@ -15,7 +15,7 @@ Every rule Naive enforces about itself that the code names, marked by how far it
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Node kinds on the machine | 516 | 503 | 0 | 3 | 10 | 0 | 0 |
 | Lean theorems on other models | 244 | 244 | 0 | 0 | 0 | 0 | 0 |
-| TLA+ models | 220 | 0 | 220 | 0 | 0 | 0 | 0 |
+| TLA+ models | 221 | 0 | 221 | 0 | 0 | 0 | 0 |
 | Refusal rules in code | 131 | 0 | 0 | 77 | 54 | 0 | 0 |
 | Checkers | 85 | 0 | 0 | 85 | 0 | 0 | 0 |
 | Stateful, not on the machine yet | 54 | 0 | 0 | 0 | 0 | 0 | 54 |
@@ -803,6 +803,7 @@ Every rule Naive enforces about itself that the code names, marked by how far it
 | box-lifecycle.DeletedIsUnreadable | One business's box on the hosted Naive platform on Cloudflare (EE-344). Invariant DeletedIsUnreadable. | model-checked | docs/master/models/box-lifecycle/ | TLC checks it in deleteall.cfg, design.cfg, keyinpitr.cfg, noexport.cfg; a model of the code, not the code |
 | box-lifecycle.ExportBeforeDelete | One business's box on the hosted Naive platform on Cloudflare (EE-344). Invariant ExportBeforeDelete. | model-checked | docs/master/models/box-lifecycle/ | TLC checks it in deleteall.cfg, design.cfg, keyinpitr.cfg, noexport.cfg; a model of the code, not the code |
 | build.MergedOnlyWhenReady | A build's readiness on the graph machine: designed, passed, decided, ready. Invariant MergedOnlyWhenReady. | model-checked | docs/master/models/build/ | TLC checks it in cached.cfg, derived.cfg; a model of the code, not the code |
+| build-spec.MergedMeetsSpec | One build's spec, tests and code (D11 gates 4 to 6). Invariant MergedMeetsSpec. | model-checked | docs/master/models/build-spec/ | TLC checks it in BuildSpec.cfg, BuildSpecNoFreeze.cfg, BuildSpecNoVersion.cfg; a model of the code, not the code |
 | channel-kinds.Absorbing | A party's consent to a channel (SMS, WhatsApp, marketing). granted -> withdrawn (absorbing). Invariant Absorbing. | model-checked | docs/master/models/channel-kinds/ | TLC checks it in Obligation.cfg, ObligationBugTimerAfterKeep.cfg; a model of the code, not the code |
 | channel-kinds.AnsweredWithApprovedArticle | A party's consent to a channel (SMS, WhatsApp, marketing). granted -> withdrawn (absorbing). Invariant AnsweredWithApprovedArticle. | model-checked | docs/master/models/channel-kinds/ | TLC checks it in QuestionCluster.cfg, QuestionClusterBugAnswerBeforePublish.cfg; a model of the code, not the code |
 | channel-kinds.DeliveredOnlyWithConsent | A party's consent to a channel (SMS, WhatsApp, marketing). granted -> withdrawn (absorbing). Invariant DeliveredOnlyWithConsent. | model-checked | docs/master/models/channel-kinds/ | TLC checks it in Consent.cfg, ConsentBugCheckAtIntentOnly.cfg; a model of the code, not the code |
