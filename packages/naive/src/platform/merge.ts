@@ -1,4 +1,4 @@
-// The field merge for offline sync (EE-174). A working copy that was
+// The three-way field merge, written for offline sync, whose client was deleted (EE-350). A working copy that was
 // away from the business store comes back with records changed on both sides. For each record, this module takes
 // three copies, the base (the version the working copy last pulled), the local copy and the store copy, and
 // returns the merged record and the conflicts: paths where both sides changed the same field to different values.

@@ -1,6 +1,0 @@
-{
-  "file": "docs/master/D13-hosted-platform/README.md",
-  "anchor": "82adf4253a2b1590",
-  "owner": "F-master",
-  "text": "| Implemented | no. Today a program run uses `SingleRunner` over SQLite, and `durable.engine: postgres` exists in config (D4); the vendored effect 4.2.1 ships `@effect/platform-cloudflare`, marked experimental. The `sync-copy` kind and the `naive sync` client are built and are to be deleted (section 9). The `box` kind and provisioning from a business folder (section 11) are not built |"
-}

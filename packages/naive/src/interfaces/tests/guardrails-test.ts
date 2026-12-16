@@ -15,7 +15,6 @@ import { typed } from "./answer.ts";
 import { chunks, CHUNK, codeScreen, FALLBACK, screenText } from "../../engine/screen.ts";
 import { LINE, readScreen } from "../../core/guardrails.ts";
 import { screenRemoteSignals } from "../../router/orchestration/signals.ts";
-import { newText, pull, STATE, type Http } from "../../engine/sync.ts";
 import { runPromise } from "../../core/effect/run.ts";
 import { plan, screenProject } from "../../router/orchestration/migrate-venture.ts";
 import type { Library, Pulled } from "../../engine/signals.ts";
@@ -100,21 +99,6 @@ const sig = (library: string, id: string, text: string) => ({ library, address: 
 const sg = await screenRemoteSignals(dir, libs, [sig("feed", "a", INJECTED), sig("feed", "b", "price up"), sig("venture-local", "c", INJECTED), sig("shared", "d", INJECTED)]);
 expect("signals: an injected signal from a remote source is left out and named with why", sg.quarantined.length === 1 && sg.quarantined[0].signal === "feed://signals/a" && sg.problems.some((p) => /left out of this pull/.test(p)), sg);
 expect("signals: local and folder libraries are not screened, and a clean remote signal is kept", sg.kept.map((x) => x.signal.id).join() === "b,c,d", sg.kept.map((x) => x.signal.id));
-
-// Site 3: a sync pull's incoming text.
-expect("only new or changed strings count as incoming", newText({ a: "x", b: ["y"] }, { a: "x", b: ["y", "z"], c: "w" }).join() === "z,w");
-writeFileSync(join(dir, STATE), JSON.stringify({ host: "https://store.test", business: "gr", working_copy: "w1", point: null, bases: {} }));
-const goal = (statement: string) => ({ id: "grow", kind: "venture", statement });
-const http: Http = async (req) => {
-  if (req.url.includes("/changes")) return { status: 200, body: Buffer.from(JSON.stringify({ business: "gr", point: "p1", records: [
-    { path: "foundation/goals/grow.json", version: "v1", sha256: null, content: goal(INJECTED), by: "other", at: "2026-11-28T00:00:00Z" },
-    { path: "foundation/goals/keep.json", version: "v1", sha256: null, content: { ...goal("keep the lights on"), id: "keep" }, by: "other", at: "2026-11-28T00:00:00Z" },
-  ] })) };
-  return { status: 404, body: Buffer.from("{}") };
-};
-const pulled = await runPromise(pull(dir, { http, token: "t" }));
-expect("sync: a record whose incoming text is quarantined is not written, and a decision holds the store's copy", pulled.quarantined?.[0]?.path === "foundation/goals/grow.json" && !existsSync(join(dir, "foundation/goals/grow.json")) && pulled.conflicts.some((c) => c.path === "foundation/goals/grow.json"), pulled);
-expect("sync: a clean record lands", pulled.written.some((w) => w.path === "foundation/goals/keep.json"), pulled.written);
 
 // Site 4: site pages a site reader passes in.
 const siteCmd = join(ws, "site.ts");

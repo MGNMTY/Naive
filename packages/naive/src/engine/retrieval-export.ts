@@ -9,7 +9,7 @@ import { entriesEffect, type Entry } from "../core/provenance.ts";
 import type { Json } from "../platform/merge.ts";
 import { readDataModel } from "../records/index.ts";
 import { freshness, type FreshnessState, recordFiles } from "./freshness.ts";
-import { readRecord, syncable, syncablePaths } from "./sync.ts";
+import { folderPaths, inFolder, readRecord } from "./folder-files.ts";
 import { isVentureDir } from "../core/venture-paths.ts";
 
 export type RetrievalFormat = "jsonl" | "md";
@@ -130,10 +130,10 @@ function ventureId(dir: string, body: unknown): string {
   return dir.split(sep).at(-1) ?? dir;
 }
 
-/** What the export reads from the venture, in one Effect: the venture record, the syncable records with their bodies, and the provenance log. */
+/** What the export reads from the venture, in one Effect: the venture record, the folder's records with their bodies, and the provenance log. */
 const gather = Effect.fnUntraced(function* (dir: string, paths: readonly string[]) {
   const venture = yield* readRecord(dir, "venture.json");
-  const allowed = new Set((yield* syncablePaths(dir)).map(norm));
+  const allowed = new Set((yield* folderPaths(dir)).map(norm));
   const lines = yield* entriesEffect(dir);
   const bodies = new Map<string, Json | undefined>();
   for (const path of paths) if (allowed.has(path) && !bodies.has(path)) bodies.set(path, yield* readRecord(dir, path));
@@ -167,7 +167,7 @@ export const documentsIn = Effect.fnUntraced(function* (dir: string) {
     const path = norm(file.path);
     if (!bodies.has(path) || seen.has(path)) continue;
     const body = bodies.get(path);
-    if (body === undefined || !path.endsWith(".json") || !syncable(path, body)) continue;
+    if (body === undefined || !path.endsWith(".json") || !inFolder(path, body)) continue;
     seen.add(path);
     const citation = cites.get(path);
     if (!citation) {

@@ -27,7 +27,6 @@ import { transition } from "./kinds/decision.ts";
 export { decisionAdmission } from "./kinds/decision.ts";
 import { pathText } from "../platform/merge.ts";
 import { brief, type Candidate, type CandidateBrief, candidateFor, liveCandidates, optionsOf, proposesOf, withdrawnCandidate, writeOf } from "./decision-candidates.ts";
-import { applySyncConflict, chosenValue, wholeRecord, type SyncConflict } from "../platform/sync-apply.ts";
 import { spawnSync } from "node:child_process";
 import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -488,7 +487,7 @@ export const decisionStatus = (dir: string, id: string): string | null => {
 const inside = (f: unknown) => typeof f === "string" && f !== "" && !isAbsolute(f) && !/^[a-zA-Z]:/.test(f) && !f.split(/[\\/]/).some((x) => ["", ".", ".."].includes(x));
 
 /** What a proposal may not change on a decision an agent did not draft: who may decide it, what it locks and what it writes to. */
-const AUTHORITY_FIELDS = ["class", "door", "boundary", "unlocks", "blocks", "applies_to", "decides", "parent", "candidates", "assigned_to", "publish", "sync_conflict", "detector_trial",
+const AUTHORITY_FIELDS = ["class", "door", "boundary", "unlocks", "blocks", "applies_to", "decides", "parent", "candidates", "assigned_to", "publish", "detector_trial",
   "decided_by", "decided_at", "withdrawn_by", "withdrawn_at", "reopened"] as const;
 
 /** An agent proposes a decision, or new wording for an open one. It stays open until a person
@@ -558,7 +557,6 @@ export function merge(dir: string, id: string, { by, role, via = "cli", note, to
   const got = loaded(ventureFile(dir, file));
   const d: DecisionRecord = got.value;
   if (d.status !== "decided") return { ok: false, error: `${id} is not decided; approve it before merging` };
-  const sc = d.sync_conflict as SyncConflict | undefined;
   // A chosen candidate (EE-211) brings the record it proposes: its whole body, or the fields it patches.
   // One with neither is an option with provenance, so its label merges at applies_to the way an answer does.
   const chosen = candidateFor(d, d.answer);
@@ -567,12 +565,10 @@ export function merge(dir: string, id: string, { by, role, via = "cli", note, to
   const write = cw?.ok ? cw.write : null;
   const whole = write?.kind === "body" ? write : null, patch = write?.kind === "patch" ? write.targets : null;
   const value = write?.kind === "label" ? write.label : d.answer;
-  if (!d.applies_to?.length && !sc && !whole && !patch) return { ok: false, error: `${id} names no applies_to: nothing to merge into` };
+  if (!d.applies_to?.length && !whole && !patch) return { ok: false, error: `${id} names no applies_to: nothing to merge into` };
   const version = d.version ?? 1;
   if (d.merged?.version === version) return { ok: false, error: `${id} version ${version} is already merged` };
-  // A sync conflict (EE-174) writes the chosen value at its path in its one file instead of an answer at applies_to.
-  const targets = whole ? [{ file: whole.file, field: pathText([]) }] : patch ? patch.map((t) => ({ file: t.file, field: t.field }))
-    : sc ? [{ file: sc.file, field: pathText(sc.path) }] : d.applies_to ?? [];
+  const targets = whole ? [{ file: whole.file, field: pathText([]) }] : patch ? patch.map((t) => ({ file: t.file, field: t.field })) : d.applies_to ?? [];
   const outside = targets.find((t) => !inside(t?.file));
   if (outside) return { ok: false, error: `${id} applies_to ${outside?.file} is not a path inside the venture` };
   const may = mayMerge(dir, d, { by, role, today });
@@ -593,10 +589,6 @@ export function merge(dir: string, id: string, { by, role, via = "cli", note, to
     return got;
   };
   const recordAt = (rel: string): Fields => recs.get(rel) ?? readTarget(rel).value;
-  // A decided whole-record sync conflict leaves a file that is not a JSON object: the text of a text record, or
-  // nothing when the chosen side removed it (null). It skips the schema and role checks, which read JSON records.
-  const raw = new Map<string, string | null>();
-  const rawBase = new Map<string, string | null>();
   for (const t of targets) if (t.file.endsWith(".json")) readTarget(t.file);
   if (whole) recs.set(whole.file, whole.body as Fields);
   // A target architecture's part (EE-266, packages/naive/src/engine/target-parts.ts) is added by its id and stamped
@@ -605,22 +597,6 @@ export function merge(dir: string, id: string, { by, role, via = "cli", note, to
     const rec = recordAt(t.file);
     const part = applyTargetPatch(recordOf(t.file), rec, t.field, t.value, { person: role ? null : by ?? null, at: clockNow().toISOString().replace(/\.\d+Z$/, "Z") });
     if (part) recs.set(t.file, part); else { setField(rec, t.field, t.value); recs.set(t.file, rec); }
-  }
-  else if (sc) {
-    const picked = chosenValue(d.answer, sc);
-    if (!picked.ok) return { ok: false, error: `${id}: ${picked.error}` };
-    if (sc.path.length === 0) {
-      const w = wholeRecord(picked.value);
-      rawBase.set(sc.file, readTarget(sc.file, true).base);
-      if (w.remove) raw.set(sc.file, null);
-      else if (!sc.file.endsWith(".json")) raw.set(sc.file, typeof w.value === "string" ? w.value : JSON.stringify(w.value, null, 2) + "\n");
-      else if (typeof w.value === "object" && w.value !== null && !Array.isArray(w.value)) recs.set(sc.file, w.value as Fields);
-      else return { ok: false, error: `${id}: ${sc.file} is a JSON record, so the answer is store, local or an object as JSON` };
-    } else {
-      const applied = applySyncConflict(readTarget(sc.file).value, sc.path, picked.value);
-      if (!applied.ok) return { ok: false, error: `${id}: ${applied.error}` };
-      recs.set(sc.file, applied.record);
-    }
   }
   else for (const t of targets) {
     const rec = recordAt(t.file);
@@ -652,14 +628,12 @@ export function merge(dir: string, id: string, { by, role, via = "cli", note, to
   // The targets are written under the decision's own lock, after the compare with the bytes this merge loaded and
   // before merged is set, so a merge of a version someone has since revised or merged writes nothing. Each target is
   // compared too, under its own lock, with the bytes this merge read of it, so a merge of another decision into the
-  // same target writes nothing over it. A whole-record sync conflict writes the text it chose, or removes the file,
-  // under that same lock. A merge that stopped after its targets left merged unset, and running it again writes the
+  // same target writes nothing over it. A merge that stopped after its targets left merged unset, and running it again writes the
   // same targets and then merged. A merge may create a target, in a folder the venture does not have yet.
   const noteFor = (field: string) => `merged ${id} version ${version}${chosen ? ` candidate ${chosen.id}` : ""} into ${field}`;
   const inputFor = (field: string) => ({ route: "governance/decisions", activity: "write", agent: actor, decision: id, note: noteFor(field) });
   const companions = [
-    ...targets.filter((t) => recs.has(t.file) && !raw.has(t.file)).map((t) => ({ logical: t.file, text: JSON.stringify(recs.get(t.file), null, 2) + "\n", base: readTarget(t.file).base, input: inputFor(t.field) })),
-    ...[...raw].map(([logical, text]) => ({ logical, text: text ?? "", base: rawBase.get(logical) ?? null, ...(text === null ? { remove: true } : {}), input: inputFor(targets.find((t) => t.file === logical)?.field ?? logical) })),
+    ...targets.filter((t) => recs.has(t.file)).map((t) => ({ logical: t.file, text: JSON.stringify(recs.get(t.file), null, 2) + "\n", base: readTarget(t.file).base, input: inputFor(t.field) })),
   ];
   const files = targets.map((t) => t.file);
   const out = { ...d, merged: { version, by, at: clockNow().toISOString().replace(/\.\d+Z$/, "Z"), files } };

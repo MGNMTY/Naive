@@ -16,7 +16,7 @@
 //
 // The lines a push sends are a subsequence of that log, not a run of it: a working copy leaves out the lines
 // about records it does not sync, because a line's entity is a path, so a line about a private record would
-// name that record to the host even though its content never travels (EE-178, packages/naive/src/engine/sync.ts).
+// name that record to the host even though its content never travels.
 // So each line is checked on its own, by its own hash over its own prev, and never against the line handed in
 // before it. What a store holds is each line as its working copy wrote it, in the order it received them.
 //

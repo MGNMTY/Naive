@@ -1,6 +1,0 @@
-{
-  "file": "docs/master/D13-hosted-platform/README.md",
-  "anchor": "39dc4c3b760e3592",
-  "owner": "F-master",
-  "text": "| 10 | open | Two copies that push at once meet the host's all-or-none write with base versions ([SyncFixed](../models/sync/SyncFixed.tla)). Two sync commands on one working copy take no lock; the lock is not built. |"
-}
