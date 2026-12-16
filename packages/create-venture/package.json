@@ -3,7 +3,7 @@
   "version": "0.6.0",
   "description": "Create a new Naive venture: npx create-venture my-venture",
   "type": "module",
-  "license": "MIT",
+  "license": "UNLICENSED",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/tchjhnsn/naive.git",
