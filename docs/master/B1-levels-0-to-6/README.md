@@ -302,6 +302,103 @@ End state: the founder's confirmation lands on the program it was asked under, t
 
 Built or not: programs record a version (`versionOf` in [`run.ts`](../../../packages/naive/src/engine/program/run.ts)) but the run is not pinned to it, and schema versions, migrations, the door's write migration, the breaking-change check and the derived cache key are not built.
 
+## Element slots: who fills a contract
+
+Each element is a declaration with slots: the two verb parts, outputs, output types, inputs, controls, mechanism, trigger, conditions, purpose and arrows. Each slot is its own node, `element-slot`, with four states:
+
+- **Hole.** Nothing says what the slot holds.
+- **Proposed.** The judge recorded a value with its source: a model's answer or the evidence. Nothing has verified it.
+- **Declared.** A person wrote the value by pull request and answers for it.
+- **Verified.** A structural proof holds over the declared value (record type, producer, covered, part of), or a person confirmed it.
+
+Code decides who may move a slot. The judge proposes, and an agent's own proposal is held for a person. Only a person declares, confirms or clears. Only the evidence reader proves, or says that a proof stopped holding. A proposal never lands over a declared or verified value. A proof never verifies a level 1 slot, because the level 1 contract is authored and a person confirms it. A proof that stops holding takes back its own verification, never a person's confirmation.
+
+The element node, `element`, holds no state of its own. It reads its slots, and the weakest slot wins: any hole makes a hole, then any proposal makes it proposed, then any declared slot makes it declared. With every slot verified, the element is verified.
+
+```mermaid
+stateDiagram-v2
+  s0: Hole
+  s1: Declared
+  s2: Proposed
+  s3: Verified by a person
+  s4: Verified by a proof
+  [*] --> s0
+  s0 --> s1: a person declares (pull request)
+  s0 --> s2: the judge proposes, with a source
+  s1 --> s0: a person opens the slot again
+  s1 --> s3: a person confirms
+  s1 --> s4: a structural proof holds
+  s2 --> s0: a person opens the slot again
+  s2 --> s1: a person declares (pull request)
+  s3 --> s0: a person opens the slot again
+  s3 --> s1: a person declares (pull request)
+  s4 --> s0: a person opens the slot again
+  s4 --> s1: a person declares (pull request) or the proof stops holding
+```
+
+The build contracts are [element](kinds/element.json) and [element-slot](kinds/element-slot.json).
+
+### Model check: element slots
+
+[`ElementSlot.tla`](../models/element-slot/ElementSlot.tla) runs two slots of one element through every event. Rules: `DeclaredByPerson` (a declared or verified value was declared by a person), `ContractByPerson` (at level 1, a verified slot was confirmed by a person), `ElementVerifiedOnlyWhenAll` and `ElementHoleWhenAnyAbsent`. Checked on TLC 1.8.0 on 2026-12-16.
+
+| Config | Result |
+|---|---|
+| [design.cfg](../models/element-slot/design.cfg) (level 3, every guard on) | holds, 25 distinct states |
+| [level1.cfg](../models/element-slot/level1.cfg) (level 1, every guard on) | holds, 16 distinct states |
+| [chart.cfg](../models/element-slot/chart.cfg) (one slot, for the chart above) | holds |
+| [agentlands.cfg](../models/element-slot/agentlands.cfg) (an agent's declare is not held) | `DeclaredByPerson` breaks in 2 steps: an agent declares a value |
+| [proveproposal.cfg](../models/element-slot/proveproposal.cfg) (a proof may verify a proposal) | `DeclaredByPerson` breaks in 3 steps: the judge proposes, a proof verifies the proposal, and no person declared it |
+| [noguard.cfg](../models/element-slot/noguard.cfg) (no level guard on proofs) | `ContractByPerson` breaks in 3 steps: a person declares a level 1 slot, and a proof verifies it |
+
+### Runtime view: a level 3 slot goes from hole to verified
+
+Trigger: the element generator reads the evidence for process 9.2.1 and finds a producer for its `outputs` slot. Each slot change lands in the element's declaration by pull request.
+
+```mermaid
+sequenceDiagram
+  box Naive (pull request)
+    participant G as element generator
+    participant J as judge
+    participant A as agent
+    participant P as person (author)
+    participant C as element checks
+  end
+  box Graph
+    participant S as element-slot 9.2.1/outputs
+    participant E as element 9.2.1
+  end
+  G->>J: evidence for 9.2.1 outputs, with its source
+  J->>S: propose (source evidence, p 0.8)
+  Note over S: Hole to Proposed
+  Note over E: proposed (no hole left, a proposal remains)
+  A->>S: declare
+  Note over S: held for a person, stays Proposed
+  P->>S: declare (pull request merged)
+  Note over S: Declared
+  C->>S: prove (method producer, level 3)
+  Note over S: Verified by a proof
+  Note over E: verified when every other slot is verified
+  alt a proof may verify a proposal (proveproposal.cfg)
+    C->>S: prove while Proposed
+    Note over S: verified with no person's choice behind it
+  end
+  alt an agent's declare is not held (agentlands.cfg)
+    A->>S: declare lands
+    Note over S: Declared by an agent
+  end
+  alt no level guard (noguard.cfg)
+    C->>S: prove a level 1 slot
+    Note over S: the level 1 contract verified without a person
+  end
+```
+
+End state: `element-slot/9.2.1/outputs` is verified by a proof, declared by a person. The element 9.2.1 is verified only once every slot is.
+
+Failure paths. The three bug configs are the three `alt` blocks, and the design refuses each. The proveproposal.cfg path is refused because a proof has no move from Proposed. The agentlands.cfg path is refused because an agent's declare is held for a person. The noguard.cfg path is refused because a proof at level 1 fails the level guard, so a person must confirm.
+
+Built or not: the slot and element node kinds and their tables are built, and a slot's state is read back from its tag in the declaration. Not built (owner F-master): the judge as the one sender of a proposal, because the code still lets anyone propose, and slot events on the timeline, because the declaration is the source.
+
 ## Waits and endings
 
 Rules R1 and R3 of the gap triage of 2026-12-15, applied to this view.

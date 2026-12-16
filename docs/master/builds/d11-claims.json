@@ -5,7 +5,8 @@
   ],
   "five_step": "2026-12-15b",
   "decisions": [
-    "EE-339"
+    "EE-339",
+    "EE-348"
   ],
   "spec": {
     "version": 1,

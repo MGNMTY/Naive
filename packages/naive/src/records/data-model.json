@@ -7674,6 +7674,10 @@
       "reason": "A build record of this repository (EE-339, D11), one per pull request that changes code. scripts/preflight.ts decodes it with its Effect Schema; it is a file of Naive's own repository, not a venture's record"
     },
     {
+      "path": "docs/master/*/kinds/*.json",
+      "reason": "A node kind's build contract (EE-348, D11). packages/naive/src/checks/kind-contract.ts decodes it with its Effect Schema; it is a design file of Naive's own repository, not a venture's record"
+    },
+    {
       "path": "docs/master/five-step/*.json",
       "reason": "A five-step entry of this repository (EE-339, D11). scripts/preflight.ts decodes it with its Effect Schema; it is a file of Naive's own repository, not a venture's record"
     },
@@ -7768,6 +7772,10 @@
     {
       "path": "scripts/layer-rules.json",
       "reason": "The wrong-way imports between layers that the layer check accepts, a list that may only shrink, read by scripts/layer-rules.ts; repository tooling, not a record"
+    },
+    {
+      "path": "scripts/registries.json",
+      "reason": "Every registry that lists files, the globs it must cover and how a file counts as listed (D11, EE-346), read by scripts/check-registries.ts and scripts/quick-check.ts; repository tooling, not a record"
     },
     {
       "path": "scripts/stack-layers.json",

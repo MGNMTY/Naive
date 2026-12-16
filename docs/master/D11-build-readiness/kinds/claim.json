@@ -1,0 +1,170 @@
+{
+  "kind": "claim",
+  "planned": "d11-claims",
+  "machine": {
+    "table": {
+      "states": [
+        {"s": "absent", "stage": "absent", "absorbing": false},
+        {"s": "claimed", "stage": "open", "absorbing": false},
+        {"s": "building", "stage": "open", "absorbing": false},
+        {"s": "expired", "stage": "gone", "absorbing": true},
+        {"s": "released", "stage": "done", "absorbing": true}
+      ],
+      "events": [
+        {"kind": "take", "class": "act", "by": {"who": "party", "field": "agent"}, "agent": "refuse", "refuse_rule": "wrong-party", "overridable": false, "why": "an agent takes a claim only in its own name, through the claim command, which pushes refs/claims/<build id> only when the ref does not exist"},
+        {"kind": "open", "class": "observation", "by": {"who": "system", "id": "evidence"}, "agent": "refuse", "refuse_rule": "wrong-party", "overridable": false, "why": "GitHub reports a pull request opened on the claim's branch"},
+        {"kind": "close", "class": "observation", "by": {"who": "system", "id": "evidence"}, "agent": "refuse", "refuse_rule": "wrong-party", "overridable": false, "why": "GitHub reports the claim's pull request closed without merge"},
+        {"kind": "merge", "class": "observation", "by": {"who": "system", "id": "evidence"}, "agent": "refuse", "refuse_rule": "wrong-party", "overridable": false, "why": "GitHub reports the claim's pull request merged, which releases the claim"},
+        {"kind": "expire", "class": "timer", "by": {"who": "system", "id": "clock"}, "agent": "refuse", "refuse_rule": "wrong-party", "overridable": false, "why": "a claim expires 24 hours after the last push GitHub saw on its branch"},
+        {"kind": "release", "class": "act", "by": {"who": "party", "field": "agent"}, "agent": "refuse", "refuse_rule": "wrong-party", "overridable": false, "why": "only the holder releases its own claim"},
+        {"kind": "release-by-person", "class": "act", "by": {"who": "person"}, "agent": "refuse", "refuse_rule": "person-originates", "overridable": false, "why": "a person releases any claim"}
+      ],
+      "moves": [
+        {"from": "absent", "on": "take", "to": "claimed", "when": ["build-ready", "ref-free", "stack-holder", "under-cap"]},
+        {"from": "claimed", "on": "open", "to": "building", "when": ["on-claim-branch"]},
+        {"from": "building", "on": "close", "to": "claimed", "when": []},
+        {"from": "building", "on": "merge", "to": "released", "when": []},
+        {"from": "claimed", "on": "expire", "to": "expired", "when": ["no-push-for-a-day"]},
+        {"from": "building", "on": "expire", "to": "expired", "when": ["no-push-for-a-day"]},
+        {"from": "claimed", "on": "release", "to": "released", "when": []},
+        {"from": "claimed", "on": "release-by-person", "to": "released", "when": []}
+      ],
+      "guards": ["build-ready", "no-push-for-a-day", "on-claim-branch", "ref-free", "stack-holder", "under-cap"]
+    }
+  },
+  "events": [
+    {"kind": "take", "payload": "claim.json: { build, agent (<harness>:<session or run>), harness, branch, claimed_at, from? }, the file on the commit the claim command pushes as refs/claims/<build id>", "sender": "code"},
+    {"kind": "open", "payload": "{ pull_request, head_branch }: the pull request GitHub reports opened, read by the evidence reader", "sender": "code"},
+    {"kind": "close", "payload": "{ pull_request }: the pull request GitHub reports closed without merge", "sender": "code"},
+    {"kind": "merge", "payload": "{ pull_request, merge_commit }: the squash commit GitHub reports on main", "sender": "code"},
+    {"kind": "expire", "payload": "{ last_push }: the last push time GitHub reports for the claim's branch, read when the expiry job runs", "sender": "code"},
+    {"kind": "release", "payload": "{ claim_commit }: the commit refs/claims/<build id> points at, which the holder's release deletes", "sender": "code"},
+    {"kind": "release-by-person", "payload": "{ claim_commit, by, why }: the person who releases the claim and the reason", "sender": "person"}
+  ],
+  "invariants": [
+    {"name": "no overlap", "tla": "NoOverlap", "predicate": "the preflight's claim gate in scripts/preflight.ts (not built): a pull request merges only when its head commit is on the branch of a live claim of its build, and no path it touches belongs to a build another agent holds"},
+    {"name": "never stolen", "tla": "NeverStolen", "predicate": "the guard ref-free on take in packages/naive/src/engine/kinds/claim.ts, backed by the claim command's create-only push of refs/claims/<build id> (both not built)"}
+  ],
+  "operations": [
+    {
+      "name": "takeClaim",
+      "effect": "outside",
+      "failures": [
+        {"failure": "refs/claims/<build id> exists and names another agent", "error": "Refused", "recovery": "fail"},
+        {"failure": "the agent already holds 3 live claims", "error": "Refused", "recovery": "fail"},
+        {"failure": "the build's state is not ready", "error": "Refused", "recovery": "fail"},
+        {"failure": "the build follows a build whose live claim another agent holds", "error": "Refused", "recovery": "fail"},
+        {"failure": "GitHub cannot be read or the push does not reach it", "error": "CannotRun", "recovery": "fail"}
+      ],
+      "idempotency_key": "the build id: a take retried after a lost answer reads refs/claims/<build id> and returns the agent's own claim when claim.json names the agent",
+      "span": "claim.take",
+      "attributes": ["build", "agent", "harness", "branch", "held"]
+    },
+    {
+      "name": "releaseClaim",
+      "effect": "outside",
+      "failures": [
+        {"failure": "the claim's ref names another agent and no person releases it", "error": "Refused", "recovery": "fail"},
+        {"failure": "GitHub cannot be reached", "error": "CannotRun", "recovery": "retry"}
+      ],
+      "idempotency_key": "the build id and the claim commit: the ref is deleted only while it still points at that commit (git push --force-with-lease=refs/claims/<build id>:<commit>), so a retry after it is gone, or after another agent took the build, changes nothing",
+      "span": "claim.release",
+      "attributes": ["build", "agent", "by"]
+    },
+    {
+      "name": "expireClaims",
+      "effect": "outside",
+      "failures": [
+        {"failure": "GitHub cannot be read", "error": "CannotRun", "recovery": "retry"}
+      ],
+      "idempotency_key": "the build id and the claim commit, as for releaseClaim: the job deletes a ref only while it still points at the commit it read",
+      "span": "claim.expire",
+      "attributes": ["build", "agent", "last_push", "expired"]
+    },
+    {
+      "name": "preflightClaim",
+      "effect": "read",
+      "failures": [
+        {"failure": "the pull request's head commit is not on the branch of a live claim of its build", "error": "Refused", "recovery": "fail"},
+        {"failure": "a touched path belongs to a build another agent holds", "error": "Refused", "recovery": "fail"},
+        {"failure": "a commit's Claim trailer does not match claim.json", "error": "Refused", "recovery": "fail"},
+        {"failure": "GitHub cannot be read", "error": "CannotRun", "recovery": "fail"}
+      ],
+      "idempotency_key": null,
+      "span": "preflight.claim",
+      "attributes": ["build", "head", "holder", "state"]
+    }
+  ],
+  "services": [
+    {"service": "NaiveProcess (packages/naive/src/core/effect/process.ts)", "methods": ["run: git push, git ls-remote and gh api against GitHub"], "test_layer": "ProcessFake"},
+    {"service": "Clock (naiveClock in packages/naive/src/platform/clock-effect.ts, over repos/effect/packages/effect/src/Clock.ts)", "methods": ["currentTimeMillis"], "test_layer": "TestClock (repos/effect/packages/effect/src/testing/TestClock.ts)"}
+  ],
+  "records": [
+    {"type": "claim", "route": "refs/claims/<build id>: claim.json on the commit the ref points at", "writer": "8.0", "owner": "8.0", "version": 1, "migration_from": null}
+  ],
+  "derived": [
+    {
+      "value": "expires_at",
+      "formula": "the last push GitHub saw on the claim's branch plus 24 hours; never stored, so any push renews it",
+      "examples": [
+        {"inputs": {"last_push": "2026-12-16T04:00:00Z"}, "output": "2026-12-17T04:00:00Z"},
+        {"inputs": {"last_push": "2026-12-16T22:30:00Z"}, "output": "2026-12-17T22:30:00Z"}
+      ]
+    },
+    {
+      "value": "may take",
+      "formula": "no live claim of the build, the agent's live claims fewer than 3, the build's state ready, and no live claim of another agent on a build it follows",
+      "examples": [
+        {"inputs": {"build_claimed": false, "held": 2, "build_state": "ready", "follows_claim_of_other": false}, "output": true},
+        {"inputs": {"build_claimed": false, "held": 3, "build_state": "ready", "follows_claim_of_other": false}, "output": false},
+        {"inputs": {"build_claimed": true, "held": 0, "build_state": "ready", "follows_claim_of_other": false}, "output": false}
+      ]
+    },
+    {
+      "value": "holds",
+      "formula": "the pull request's head commit is on the branch of a live claim of the build its record names",
+      "examples": [
+        {"inputs": {"head_on_claim_branch": true, "claim_live": true}, "output": true},
+        {"inputs": {"head_on_claim_branch": true, "claim_live": false}, "output": false}
+      ]
+    }
+  ],
+  "fixtures": [
+    {"path": "packages/naive/src/engine/kinds/claim-test.ts", "scenario": "Claim.tla noatomic.cfg: claude and hermes both read b1 free, claude takes it, hermes takes it", "end_state": "claimed by claude; hermes's take refused by ref-free"},
+    {"path": "scripts/preflight-test.ts", "scenario": "Claim.tla noguard.cfg: claude's claim expires while it works, hermes takes b1, both pull requests reach the merge queue", "end_state": "claude's pull request fails preflight (build b1 is claimed by hermes); hermes's merges and claim/b1 is released"},
+    {"path": "packages/naive/src/engine/kinds/claim-test.ts", "scenario": "D11 runtime view, two agents want the same build: claude takes b1, hermes is refused, claude opens and merges", "end_state": "released"},
+    {"path": "packages/naive/src/engine/kinds/claim-test.ts", "scenario": "a pull request closed without merge, then 24 hours with no push", "end_state": "expired"}
+  ],
+  "model_steps": [],
+  "time": {
+    "clock_reads": [
+      "the last push time GitHub reports for the claim's branch, read by the evidence reader, never an agent's clock",
+      "now, when the expiry job runs, through packages/naive/src/platform/clock.ts"
+    ],
+    "ordering_key": "git's create-only update of refs/claims/<build id>: the first push wins",
+    "concurrent_writes": "two takes of one build race on one ref, and git creates it only when it does not exist, so one push wins and the other is refused (Claim.tla noatomic.cfg breaks NeverStolen without it). A release and the expiry job delete the ref only while it still points at the claim commit they read."
+  },
+  "terms": ["claim", "holder", "build", "build record", "agent", "harness", "pull request", "merge queue", "preflight"],
+  "scope": {
+    "paths": [
+      "packages/naive/src/engine/kinds/claim.ts",
+      "packages/naive/src/engine/kinds/claim-test.ts",
+      "packages/naive/src/interfaces/cli/naive.ts",
+      "scripts/preflight.ts",
+      "scripts/preflight-test.ts",
+      ".github/workflows/claim-expiry.yml",
+      "AGENTS.md"
+    ],
+    "non_goals": [
+      "claims for views (refs/claims/view-<id>)",
+      "one GitHub App or token per harness, so authorship tells agents apart",
+      "the claims column in roadmap state (D12)",
+      "the ruleset on refs/claims/*, a GitHub setting a person turns on"
+    ],
+    "prerequisites": ["b5-preflight"]
+  },
+  "open": [],
+  "not_applicable": [
+    {"item": 9, "reason": "no model step: every guard is code, and which free build an agent picks is not an event of this kind"}
+  ]
+}

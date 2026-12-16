@@ -61,7 +61,7 @@ The author arms the merge and leaves. The verifier is a different actor and only
 
 `.github/workflows/verifier.yml` runs on that comment when the author is OWNER, MEMBER, COLLABORATOR, or `cursor[bot]`. It reads the pull request head and, when the named sha is a prefix of that head, posts a commit status with context `verifier` using the workflow token. PASS and PASS+NOTES are success. FAIL is failure. A comment that names any other sha posts nothing and the log says why. The workflow on main is the one a comment runs, so a comment does nothing until that file is on main.
 
-The ruleset on main is `main: tests and docs before merge`. It requires `test`, `docs-required`, and `verifier`. Without `verifier` on that list, auto-merge can land a pull request that no verifier passed. The steward still refuses a pull request that touches the person-only paths below, and a pull request labelled `hold`. Auto-merge does not read that list. Those paths stay with a person unless the required checks alone are what you accept.
+The ruleset on main is `main: tests and docs before merge`. It requires `test`, `docs-required`, and `verifier`. Without `verifier` on that list, auto-merge can land a pull request that no verifier passed. No path and no author needs a person: the required checks and the independent verifier are the gate for every pull request (pstack, Autopilot-full). The steward and auto-merge both refuse a pull request labelled `hold`.
 
 ## Merging
 
@@ -78,18 +78,10 @@ The ruleset on main is `main: tests and docs before merge`. It requires `test`, 
 - **merge** (script, no model): when the test workflow finishes green, or the owner comments PASS, it squash-merges a PR that has every check green and an owner PASS naming that exact head commit (format in step 5 above). The author's session ends at auto-merge, and the verifier's session ends at the PASS comment. The workflow posts the status. Neither waits on CI. The merge passes `sha`, so a push that lands between the guards and the merge fails the merge instead of landing unverified code.
 - **Dispatch before merge.** A push to a pull request runs `test.yml`, and so does a push to main. When every other guard passes and the head commit has no green `test` check, the merge job starts `test.yml` on the head branch (`actions: write`, `createWorkflowDispatch`), comments why, and stops. That run's completion fires the steward's `workflow_run` trigger, and the merge job reads the head's checks again and merges. A PASS on a pushed commit is enough. Two things follow from it. A dispatched run carries no `workflow_run.pull_requests`, so the merge job finds the PR by the run's head branch. And the dispatch uses the branch's own `test.yml`, so a branch that predates `workflow_dispatch` in that file is refused, and the steward reports it as the blocker: merge main into the branch and PASS again.
 - **retarget** (script): when a PR merges, its children move to main, so a stack never closes. Events raised by GITHUB_TOKEN start no workflow, so the `pull_request: closed` job only ever sees a merge a person made. The merge job retargets its own merges itself, in the same job, right after merging.
-- **learn** (Claude, daily): runs this skill's "Learn one lesson per run" against `scripts/ship/cycle-times.sh` and opens one PR. It never merges, and it cannot: see the person-only paths below.
+- **learn** (Claude, daily): runs this skill's "Learn one lesson per run" against `scripts/ship/cycle-times.sh` and opens one PR. It never merges its own PR: the owner of a PR carries it to merge, and the independent verifier judges it like any other.
 - **A red run is still a person's job.** The steward does not repair failing CI. It reports the red check as the blocker, and the thread that owns the PR fixes it. No job checks out or runs a PR's own code, so no PR's code ever runs with the steward's token.
 
-**What a person merges.** The steward merges only a PR Torian opened, and only when it touches none of these paths, under a file's old path as well as its new one, so moving a file out of a guarded path is guarded too:
-
-- `.github/` — the steward itself and every other workflow and gate.
-- `.claude/` — the skills that tell the steward and the learn job what to do.
-- `scripts/ship/` — the metric the learn job is scored on.
-- `packages/naive/src/checks/check-docs-claims.ts` — a gate that runs on every PR.
-- `scripts/quick-check.ts` — the runner that calls that gate.
-
-So the optimizer cannot change its own judge. A learn PR is from `claude[bot]`, and the author rule alone is enough to keep it waiting for a person; when its lesson appends a Lessons or Ledger line under `.claude/`, it fails the path rule too. When the lesson is a change to a gate, a check, the verifier's rubric, a metric or a skill beyond one appended Lessons or Ledger line, the learn job puts the proposed diff in the PR body instead of editing the file.
+**What the gate is.** Every pull request, including one that changes `.github/`, `.claude/`, `scripts/ship/` or a check, lands on the three required checks and the independent verifier's verdict. When the learn job's lesson changes a gate, a check, the verifier's rubric or a metric, the verifier judges that diff like any other.
 
 It also never merges a PR carrying the `hold` label. A merge made with GITHUB_TOKEN starts no workflow on main. To keep a PR out of its hands, label it `hold`.
 

@@ -116,6 +116,17 @@ The checks still enforce three older schemes, and none of them names a zone yet 
 - Each checker's README says how to run it and its test.
   `node packages/naive/src/checks/check-graph-coverage.ts` reports the kinds and the coverage counts this file states.
 
+## How every agent works here: pstack
+
+Every agent that works on this repository follows pstack, whatever harness runs it: Claude Code, Cursor, Hermes, Grok or a local model.
+pstack is the plugin `pstack@cursor-plugins`, from the `pstack/` folder of the GitHub repository cursor/plugins; `.claude/settings.json` enables it for Claude Code.
+
+- Before any design, spec, review or build work, read `skills/poteto-mode/SKILL.md` from pstack and follow it, then read each skill a step needs from the same `skills/` folder: architect before a design doc, statechart for any lifecycle or loop, swarm for parallel work.
+- Never use interrogate (the adversarial review).
+- A harness with no adapter of its own in pstack's `docs/harness/` maps tools the way `docs/harness/claude-code.md` does.
+- The first message or pull request body of a task names the pstack skills it loaded.
+- A builder working from a build spec (`docs/master/builds/<id>.json`) runs poteto-mode's worker role, fills only the skeleton's bodies, and never edits a frozen test.
+
 ## Effect is the foundation
 
 Effect is what Naive's code is made of (EE-125).
@@ -192,14 +203,18 @@ It moves with its pin in the same pull request, and `node scripts/vendored.ts` f
   No force-push to a shared branch.
 - Open the pull request ready, which starts the one CI run of the suite.
   Put the docs a change owes in the same pull request.
-- The agent marks the pull request ready, enables auto-merge with `gh pr merge <number> --auto --squash`, and stops.
-  It does not merge by hand and does not wait on CI.
+- The agent marks the pull request ready and enables auto-merge with `gh pr merge <number> --auto --squash`.
+  It does not merge by hand (one exception below) and does not sit waiting on CI, but it owns the pull request until it merges: it comes back on every CI result and verifier verdict and fixes what fails (D11, "Trust and the edges of claims").
 - The ruleset on main requires `test`, `docs-required` and `verifier`.
   `.github/workflows/verifier-agent.yml` runs the independent verifier on every ready head from this repository and posts the `verifier` status; the verifier never pushes or merges.
   `.github/workflows/verifier.yml` turns a trusted comment whose first line is `PASS <sha>`, `PASS+NOTES <sha>` or `FAIL <sha>` for the current head into that status.
   The author never comments PASS on their own pull request.
+- `.github/workflows/preflight.yml` runs `node scripts/preflight.ts` on every pull request and merge group (EE-339, [D11](./docs/master/D11-build-readiness/README.md)).
+  A pull request that changes code carries `docs/master/builds/<id>.json` naming the views it realizes, its five-step entry and its decisions, and those are on main first.
 - A verdict covers one head; a later head keeps it only when its `git patch-id` matches (EE-333).
   A stack lands from the bottom, one pull request at a time.
 - The ship steward (`.github/workflows/ship-steward.yml`, `.claude/skills/ship-loop/SKILL.md`) merges green, verified pull requests and moves a merged pull request's children to main.
   It does not repair a red run.
-- A person merges a pull request that touches `.github/`, `.claude/`, `scripts/ship/`, `packages/naive/src/checks/check-docs-claims.ts` or `scripts/quick-check.ts` (a renamed file's old path counts), and one labelled `hold`.
+- No path and no author needs a person to merge (EE-347, pstack Autopilot-full): the required checks and the independent verifier, which never wrote the code, are the gate for every pull request, workflows and skills included.
+  A pull request labelled `hold` waits for whoever labelled it.
+- When GitHub refuses auto-merge because the pull request is already mergeable, the owner merges it with a squash pinned to the verified head (`sha`), once the three required checks are green.
