@@ -224,7 +224,7 @@ Failure path: the author pushes a commit that touches `packages/naive/src/engine
 
 ## Lessons encoded in the same build
 
-1. A new file under `packages/naive/src/checks/` makes `scripts/quick-check.ts` run every test that lists check files (bypass guard, `naive check`'s list), so a local run catches what CI caught on 2026-12-15.
+1. A checker, lint or gate under `packages/naive/src/` that is added, renamed or removed makes `scripts/quick-check.ts` run every step whose script lists the checkers (the EE-095 bypass guard, `naive check`'s list and the rule map), so a local run catches what CI caught on 2026-12-15. `scripts/quick-check-test.ts` holds the rule to that.
 2. The `passed` gate is the lesson "look at what exists before writing": a path no five-step line covers is a path nobody looked at.
 
 ## Decided (Torian 2026-12-15, EE-339)
@@ -235,7 +235,7 @@ Failure path: the author pushes a commit that touches `packages/naive/src/engine
 4. The preflight runs in a GitHub merge queue (`merge_group`), and this view is a gate table (13:32Z).
 5. `verified by` counts only with an EE id or a message id that a check resolves, and docs pull requests that change a view's status lines are not exempt (20:56Z, EE-342).
 
-Not built: the preflight job, the merge queue, `preflight` as a required check, and the quick-check rule.
+Not built: the preflight job, the merge queue, and `preflight` as a required check.
 
 Not built: the preflight reading `verified by` citations and resolving them (EE ids against `docs/decisions/`, message ids against a store of the person's messages a check can read), and the end of the exemption for docs pull requests that change a view's status lines (EE-342).
 

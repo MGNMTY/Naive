@@ -7,14 +7,15 @@
 // The change is every file that differs from the base (committed, staged, unstaged or untracked). A step of `node test.ts` runs when
 // one of its paths changed or its script names a changed file (an import, or a path it starts or reads), so a test runs when the code
 // under it changes. ESLint runs on the changed files, the type gate when a .ts or .mjs file outside site/ changed, the docs claims check
-// when a Markdown file changed, and a generated doc's stale check when the files it is rendered from changed. A change under site/
+// when a Markdown file changed, and a generated doc's stale check when the files it is rendered from changed. A checker, lint or gate
+// that is added, renamed or removed runs every step that lists the checkers, which names no new file. A change under site/
 // runs the site test that names it, the content check when the content changed, and the site build. CI runs the whole suite once,
 // when a pull request is marked ready.
 
 import { spawnSync } from "node:child_process";
 import { existsSync, readFileSync, statSync } from "node:fs";
 import { availableParallelism } from "node:os";
-import { dirname, join, relative } from "node:path";
+import { basename, dirname, join, relative } from "node:path";
 import { cheap, run, steps, type Step } from "../test.ts";
 
 const root = join(dirname(new URL(import.meta.url).pathname), "..");
@@ -33,10 +34,11 @@ const merging = git("rev-parse", "-q", "--verify", "MERGE_HEAD");
 if (merging?.length) { console.error("quick check: a merge is in progress; commit it first, then run the quick check"); process.exit(2); }
 const committed = git("diff", "--name-only", `${base}...HEAD`);
 if (!committed) { console.error(`quick check: cannot compare with ${base}; pass --base <ref>`); process.exit(2); }
+const untracked = git("ls-files", "--others", "--exclude-standard") ?? [];
 const changed = [...new Set([
   ...committed,
   ...(git("diff", "--name-only", "HEAD") ?? []),
-  ...(git("ls-files", "--others", "--exclude-standard") ?? []),
+  ...untracked,
 ])].filter((f) => !f.startsWith("repos/")).sort();
 
 if (!changed.length) { console.log(`quick check: nothing differs from ${base}`); process.exit(0); }
@@ -48,10 +50,13 @@ const under = (f: string, ...prefixes: string[]) => prefixes.some((p) => f === p
 
 // Does the script at `script` (repo-relative) name the file `f`: by its repo path, or by a relative path from the script's folder?
 const cache = new Map<string, string>();
+const read = (script: string) => {
+  if (!cache.has(script)) cache.set(script, isFile(script) ? readFileSync(join(root, script), "utf8") : "");
+  return cache.get(script) ?? "";
+};
 const names = (script: string, f: string) => {
-  if (!isFile(script)) return false;
-  if (!cache.has(script)) cache.set(script, readFileSync(join(root, script), "utf8"));
-  const text = cache.get(script) ?? "";
+  const text = read(script);
+  if (!text) return false;
   let rel = relative(dirname(script), f);
   if (!rel.startsWith(".")) rel = `./${rel}`;
   // A root file named alone ("test.ts") is too common a string to count; its path from the script still counts.
@@ -97,6 +102,19 @@ for (const step of steps) if (touches(step)) add(step);
 const effectFoundation = "packages/naive/src/checks/check-effect-foundation.ts";
 if (changed.some((f) => code(f) && under(f, "packages/naive/src", "scripts", "frameworks"))) {
   for (const step of steps) if (step[2][0] === effectFoundation) add(step);
+}
+
+// A test that lists every checker in its folder fails when one is added, renamed or removed, yet names no new file:
+// the EE-095 bypass guard's registry, naive check's list and the rule map (CI caught this on 2026-12-15). Such a step's
+// script lists a folder and picks the files whose names start with check-, and the bypass guard also lists gates.
+const comeOrGone = [
+  ...(git("diff", "--name-only", "--diff-filter=ADR", `${base}...HEAD`) ?? []),
+  ...(git("diff", "--name-only", "--diff-filter=ADR", "HEAD") ?? []),
+  ...untracked,
+];
+const listsCheckers = (script: string) => /readdirSync\(|\.list\(|listEntries\(/.test(read(script)) && /startsWith\(["'`]check-|\/\^\(?check/.test(read(script));
+if (comeOrGone.some((f) => code(f) && under(f, "packages/naive/src") && /^(check|lint)-|gate/.test(basename(f)))) {
+  for (const step of [...cheap, ...steps]) if (step[2].some((a) => code(a) && listsCheckers(a))) add(step);
 }
 
 // Data files no script names by path: the checks over the folder they sit in.
