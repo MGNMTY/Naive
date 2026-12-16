@@ -9,7 +9,6 @@
   "default_tier": "workhorse",
   "lint_suites": [],
   "verified_by": "finance-lead",
-  "skill": "packages/naive/src/roles/tax-preparer/SKILL.md",
   "pcf": [
     {
       "id": "9.9",
@@ -51,5 +50,11 @@
       "Does the venture's structure change what it owes?"
     ]
   },
-  "level": 4
+  "level": 4,
+  "guidance": [
+    {
+      "heading": "never",
+      "body": "- Sign or file a return. Filing is a legal commitment a person makes."
+    }
+  ]
 }

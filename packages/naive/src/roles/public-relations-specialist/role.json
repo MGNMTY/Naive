@@ -9,7 +9,6 @@
   "default_tier": "workhorse",
   "lint_suites": [],
   "verified_by": "strategy-lead",
-  "skill": "packages/naive/src/roles/public-relations-specialist/SKILL.md",
   "pcf": [
     {
       "id": "12.5",
@@ -62,5 +61,11 @@
       "Does the statement say only what the venture's records support?"
     ]
   },
-  "level": 4
+  "level": 4,
+  "guidance": [
+    {
+      "heading": "never",
+      "body": "- Issue a release or a statement. Publishing is public-commitment, a person's."
+    }
+  ]
 }

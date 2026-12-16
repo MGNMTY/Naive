@@ -9,7 +9,6 @@
   "default_tier": "workhorse",
   "lint_suites": [],
   "verified_by": "strategy-lead",
-  "skill": "packages/naive/src/roles/portfolio-project-management-specialist/SKILL.md",
   "pcf": [
     {
       "id": "13.2",
@@ -56,5 +55,11 @@
       "Which project is late, and what is it waiting on?"
     ]
   },
-  "level": 4
+  "level": 4,
+  "guidance": [
+    {
+      "heading": "never",
+      "body": "- Start, stop or reprioritise a project. Those are set-priorities and continue-or-stop, decided by a person or the lead granted them."
+    }
+  ]
 }

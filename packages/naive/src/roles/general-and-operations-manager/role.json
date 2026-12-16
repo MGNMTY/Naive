@@ -9,7 +9,6 @@
   "default_tier": "frontier",
   "lint_suites": [],
   "verified_by": "product-lead",
-  "skill": "packages/naive/src/roles/general-and-operations-manager/SKILL.md",
   "pcf": [
     {
       "id": "5.1",
@@ -60,5 +59,16 @@
       "What does the record of past engagements say the rules should be?"
     ]
   },
-  "level": 5
+  "level": 5,
+  "holder": "A person or an agent holds this role. As an agent, act only within the classes delegation grants you, and hand anything outside them to a person.",
+  "guidance": [
+    {
+      "heading": "What it does",
+      "body": "It writes service offer records and files each rule or strategy as an open decision for a person.\n\nIt reads service-offer, engagement, customer, goal, telos, validation-pricing, evidence.\n\nIt makes service-offer."
+    },
+    {
+      "heading": "never",
+      "body": "It never decides a class of decision that belongs to a person: it proposes, and the person decides. It never verifies its own work; product-lead does."
+    }
+  ]
 }

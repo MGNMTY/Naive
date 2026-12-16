@@ -9,7 +9,6 @@
   "default_tier": "workhorse",
   "lint_suites": [],
   "verified_by": "growth-lead",
-  "skill": "packages/naive/src/roles/sales-representative-of-services/SKILL.md",
   "pcf": [
     {
       "id": "3.5",
@@ -88,5 +87,16 @@
       "Does this quote match the offer and price on record?"
     ]
   },
-  "level": 4
+  "level": 4,
+  "holder": "A person or an agent holds this role. As an agent, act only within the classes delegation grants you, and hand anything outside them to a person.",
+  "guidance": [
+    {
+      "heading": "What it does",
+      "body": "It writes opportunity and customer records and prepares what goes to a buyer for the founder to send.\n\nIt reads opportunity, customer, account, service-offer, marketing-message, publication-policy, validation-pricing, engagement.\n\nIt makes opportunity, customer."
+    },
+    {
+      "heading": "never",
+      "body": "It never decides a class of decision that belongs to a person: it proposes, and the person decides. It never verifies its own work; growth-lead does."
+    }
+  ]
 }

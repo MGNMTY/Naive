@@ -9,7 +9,6 @@
   "default_tier": "workhorse",
   "lint_suites": [],
   "verified_by": "strategy-lead",
-  "skill": "packages/naive/src/roles/occupational-health-and-safety-specialist/SKILL.md",
   "pcf": [
     {
       "id": "13.9",
@@ -54,5 +53,15 @@
       "Which EHS obligation applies where the venture operates?"
     ]
   },
-  "level": 4
+  "level": 4,
+  "guidance": [
+    {
+      "heading": "What you answer for",
+      "body": "- APQC PCF 13.9, Manage environmental health and safety (EHS): accountable."
+    },
+    {
+      "heading": "never",
+      "body": "- Accept an EHS risk. Accepting a risk is a person's decision."
+    }
+  ]
 }

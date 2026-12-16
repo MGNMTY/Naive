@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "role.schema.json",
   "title": "Role",
-  "description": "One role module (EE-229): a role an agent or a person holds, at packages/naive/src/roles/<id>/role.json in the role library beside the role's SKILL.md, overlaid by a venture's own roles at <venture>/governance/roles/<id>/role.json. A person role (kind person) is never deployed as an agent. The founder is the chief delegator and holds all authority; every other role holds only what is granted to it in governance/delegation.json, and only from the classes it lists as grantable. An agent's work is verified by another role (verified_by), never by itself; only the chief delegator has no verifier. Checked by packages/naive/src/checks/check-roles.ts and packages/naive/src/checks/check-delegation.ts.",
+  "description": "One role module (EE-229): a role an agent or a person holds, at packages/naive/src/roles/<id>/role.json in the role library, overlaid by a venture's own roles at <venture>/governance/roles/<id>/role.json. A person role (kind person) is never deployed as an agent. The founder is the chief delegator and holds all authority; every other role holds only what is granted to it in governance/delegation.json, and only from the classes it lists as grantable. An agent's work is verified by another role (verified_by), never by itself; only the chief delegator has no verifier. Checked by packages/naive/src/checks/check-roles.ts and packages/naive/src/checks/check-delegation.ts.",
   "type": "object",
   "required": ["id", "name", "kind", "description"],
   "properties": {
@@ -30,7 +30,9 @@
     "lint_suites": { "type": "array", "items": { "type": "string", "pattern": "^[a-z0-9-]+/[a-z0-9-]+$" }, "uniqueItems": true, "description": "Lint routes it runs, such as marketing/brand-lint" },
     "verified_by": { "type": ["string", "null"], "description": "The role that verifies its work; null only for the chief delegator" },
     "also_verified_by": { "type": "array", "items": { "type": "string" }, "description": "Further verifiers for some work, such as the founder for spend" },
-    "skill": { "type": "string", "description": "Path from the repository root to the skill the role's work draws on; the role's own SKILL.md beside role.json says how to act as the role" },
+    "skill": { "type": "string", "description": "Optional: path from the repository root to a shared skill the role's work draws on (the lead and research skills). The role's own instructions are rendered from this file (packages/naive/src/roles/render.ts, EE-346); no role keeps its own SKILL.md" },
+    "holder": { "type": "string", "description": "Optional: the role's own holder line, when it differs from the one its kind gets (render.ts HOLDER)" },
+    "guidance": { "type": "array", "description": "Optional: guidance a rule cannot hold yet, rendered into the role's instructions in order (EE-346). An entry with no heading is an opening paragraph; the heading never adds lines to What you never do", "items": { "type": "object", "required": ["body"], "additionalProperties": false, "properties": { "heading": { "type": "string" }, "body": { "type": "string", "description": "Markdown, as the role's instructions show it" } } } },
     "tools": {
       "type": "object",
       "additionalProperties": false,
@@ -111,7 +113,7 @@
   },
   "dependentRequired": { "portfolio": ["default_measure_kinds"], "default_measure_kinds": ["portfolio"] },
   "if": { "properties": { "kind": { "enum": ["agent", "either"] } }, "not": { "required": ["extends"] } },
-  "then": { "required": ["function", "grantable_classes", "default_tier", "lint_suites", "verified_by", "skill"] },
+  "then": { "required": ["function", "grantable_classes", "default_tier", "lint_suites", "verified_by"] },
   "allOf": [{ "if": { "properties": { "status": { "enum": ["proposed", "temporary"] } }, "required": ["status"] }, "then": { "required": ["proposed_by", "created_at"] } }],
   "additionalProperties": false
 }

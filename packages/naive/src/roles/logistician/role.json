@@ -9,7 +9,6 @@
   "default_tier": "workhorse",
   "lint_suites": [],
   "verified_by": "product-lead",
-  "skill": "packages/naive/src/roles/logistician/SKILL.md",
   "pcf": [
     {
       "id": "4.4",
@@ -70,5 +69,15 @@
       "Which delivery is at risk of missing what the customer was promised?"
     ]
   },
-  "level": 4
+  "level": 4,
+  "guidance": [
+    {
+      "heading": "What it does",
+      "body": "It updates purchase orders and supplier records as goods move and raises a late or lost shipment as an open decision.\n\nIt reads purchase-order, supplier, customer, deal, product, support-case.\n\nIt makes purchase-order."
+    },
+    {
+      "heading": "never",
+      "body": "It never decides a class of decision that belongs to a person: it proposes, and the person decides. It never verifies its own work; product-lead does."
+    }
+  ]
 }

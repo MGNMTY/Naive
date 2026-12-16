@@ -8,11 +8,18 @@
   "default_tier": "workhorse",
   "lint_suites": [],
   "verified_by": "finance-lead",
-  "skill": "packages/naive/src/roles/assets-agent/SKILL.md",
   "pcf": [
     {
       "id": "10.0",
       "raci": "responsible"
+    }
+  ],
+  "guidance": [
+    {
+      "body": "The assets function's agent: it runs that function's workflows and writes only the routes the function owns. The function's purpose: Know what equipment and space the venture has, who holds each item, and every lease date that needs a decision before it passes."
+    },
+    {
+      "body": "Function: assets. Default tier: workhorse. Verified by: finance-lead. Classes it may be granted: none, so every decision of this function is a question you raise in `decisions/*` for a person."
     }
   ]
 }

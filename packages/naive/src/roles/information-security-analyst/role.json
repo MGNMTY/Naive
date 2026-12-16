@@ -9,7 +9,6 @@
   "default_tier": "frontier",
   "lint_suites": [],
   "verified_by": "product-lead",
-  "skill": "packages/naive/src/roles/information-security-analyst/SKILL.md",
   "pcf": [
     {
       "id": "8.3",
@@ -77,5 +76,11 @@
       "Which person, agent role or digital worker can reach each system, and does the work need it?"
     ]
   },
-  "level": 5
+  "level": 5,
+  "guidance": [
+    {
+      "heading": "never",
+      "body": "- It never decides a class of decision that belongs to a person. In particular it does not accept a risk, grant access wider than the work needs, or read a secret; it recommends and a person decides."
+    }
+  ]
 }

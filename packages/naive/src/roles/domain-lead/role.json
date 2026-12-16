@@ -10,7 +10,6 @@
   "default_tier": "frontier",
   "lint_suites": [],
   "verified_by": "chief-of-staff",
-  "skill": "packages/naive/src/roles/domain-lead/SKILL.md",
   "pcf": [
     {
       "id": "13.0",
@@ -35,6 +34,24 @@
     {
       "id": "13.5.4",
       "raci": "responsible"
+    }
+  ],
+  "guidance": [
+    {
+      "heading": "What it decides",
+      "body": "- what the sources say and how reliable they are\n- domain design within decided strategy\n- which sources to add to the source register"
+    },
+    {
+      "heading": "What it researches",
+      "body": "Primary sources, law, official records, academic and industry literature."
+    },
+    {
+      "heading": "What it reviews",
+      "body": "Domain accuracy of others' work on request."
+    },
+    {
+      "heading": "Where it escalates",
+      "body": "Ecosystem chief-of-staff.\n\nNew role; no human template yet. Core where data is the product."
     }
   ]
 }

@@ -9,7 +9,6 @@
   "default_tier": "workhorse",
   "lint_suites": [],
   "verified_by": "product-lead",
-  "skill": "packages/naive/src/roles/business-operations-specialist/SKILL.md",
   "pcf": [
     {
       "id": "5.4",
@@ -63,5 +62,15 @@
       "Has each deliverable passed its own acceptance test?"
     ]
   },
-  "level": 4
+  "level": 4,
+  "guidance": [
+    {
+      "heading": "What it does",
+      "body": "It writes the engagement record as work moves and never sends anything to a client itself.\n\nIt reads engagement, service-offer, customer, obligation, evidence, budget.\n\nIt makes engagement."
+    },
+    {
+      "heading": "never",
+      "body": "It never decides a class of decision that belongs to a person: it proposes, and the person decides. It never verifies its own work; product-lead does."
+    }
+  ]
 }

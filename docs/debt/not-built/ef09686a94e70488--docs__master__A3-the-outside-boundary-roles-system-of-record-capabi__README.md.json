@@ -1,6 +1,0 @@
-{
-  "file": "docs/master/A3-the-outside-boundary-roles-system-of-record-capabi/README.md",
-  "anchor": "ef09686a94e70488",
-  "owner": "F-master",
-  "text": "- Roles are manifests too (EE-346). A role's `role.json` (what it answers for, what it reads and makes, who verifies it, its tier, level and decision classes) is the only source of its instructions. The text an agent reads is rendered from it and served in the brief, so no role keeps a hand-written SKILL.md, and a role's \"never\" rules are its decision classes at the door, the reviewer rule of a handoff, and the deny rules the harness entry ships ([D7](../D7-what-ships-per-harness/README.md)). Not built (owner F-master): the renderer, and deleting the 111 hand-written role SKILL.md files."
-}

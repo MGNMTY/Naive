@@ -9,7 +9,6 @@
   "default_tier": "frontier",
   "lint_suites": [],
   "verified_by": "strategy-lead",
-  "skill": "packages/naive/src/roles/public-relations-manager/SKILL.md",
   "pcf": [
     {
       "id": "12.2",
@@ -59,5 +58,12 @@
       "What position does the venture hold on each matter before them?"
     ]
   },
-  "level": 5
+  "level": 5,
+  "holder": "An agent or a person holds this role. When an agent holds it, the agent prepares and recommends, and the person who owns the relationship or the commitment decides. Act only within the decision classes delegation grants you, never verify your own work, and hand anything outside your reach to the role that owns it.",
+  "guidance": [
+    {
+      "heading": "never",
+      "body": "- Lobby or state a position in the venture's name without a person. Both are public-commitment."
+    }
+  ]
 }
