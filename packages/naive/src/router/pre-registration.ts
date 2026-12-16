@@ -1,5 +1,5 @@
 // The freeze on a pre-registration, at the router (EE-220). Every write of
-// foundation/pre-registration/<id> passes through here, after the schema and before the gate, so a write that would
+// strategy/pre-registration/<id> passes through here, after the schema and before the gate, so a write that would
 // change a registered field is refused outright and never waits as a draft.
 //
 // The rules themselves are pure and live in packages/naive/src/engine/pre-registration.ts, so the command and the

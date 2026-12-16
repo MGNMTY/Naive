@@ -30,6 +30,7 @@
     "kind:campaign",
     "kind:change-request",
     "kind:channel",
+    "kind:claim",
     "kind:configuration-item",
     "kind:connection",
     "kind:continuity-plan",

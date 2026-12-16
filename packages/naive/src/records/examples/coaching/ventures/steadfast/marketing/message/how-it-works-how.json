@@ -14,12 +14,12 @@
       "why": "The weekly check-in is the rhythm of the week."
     },
     {
-      "record": "foundation/requirements/three-hours.json",
+      "record": "strategy/requirements/three-hours.json",
       "field": "statement",
       "why": "Three sessions of about an hour keep the week under three hours."
     },
     {
-      "record": "foundation/requirements/missed-week.json",
+      "record": "strategy/requirements/missed-week.json",
       "field": "statement",
       "why": "The missed-week rule is a requirement every program meets."
     }

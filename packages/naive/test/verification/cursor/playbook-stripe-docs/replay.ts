@@ -140,19 +140,19 @@ try {
   const tableRun = node(router, []);
   const table = JSON.parse(tableRun.stdout);
   const names = new Set(table.map((r: { route: string }) => r.route));
-  const wanted = ["foundation/icp", "product", "product/[id]", "decisions", "decisions/[id]", "glossary/[id]"];
+  const wanted = ["strategy/icp", "product", "product/[id]", "decisions", "decisions/[id]", "glossary/[id]"];
   const missing = wanted.filter((r) => !names.has(r));
   note("RouteReal", missing.length === 0, missing.length ? `missing from node packages/naive/src/router/router.ts: ${missing.join(", ")}` : `all ${wanted.length} template routes are in the route table (${table.length} routes)`);
 
   const made = node(init, [venture, "docs-probe", "--phase", "validation"]);
   if (made.status !== 0) throw new Error(made.stderr || made.stdout || "init failed");
 
-  const noIcp = mentura(["foundation/icp", "read"]);
-  note("No reader yet", noIcp.json?.ok === true && noIcp.json?.result === null && noIcp.json?.not_found, `foundation/icp read before any record: result ${JSON.stringify(noIcp.json?.result)}, not_found ${JSON.stringify(noIcp.json?.not_found?.note)}`);
+  const noIcp = mentura(["strategy/icp", "read"]);
+  note("No reader yet", noIcp.json?.ok === true && noIcp.json?.result === null && noIcp.json?.not_found, `strategy/icp read before any record: result ${JSON.stringify(noIcp.json?.result)}, not_found ${JSON.stringify(noIcp.json?.not_found?.note)}`);
 
   const icpFile = writeJson("icp.json", { id: "builders", who: "People who call the product from their own software.", primary: true });
-  const icpWrite = mentura(["foundation/icp/builders", "write", "--as", "person", "--note", "replay reader"], icpFile);
-  const icpRead = mentura(["foundation/icp", "read"]);
+  const icpWrite = mentura(["strategy/icp/builders", "write", "--as", "person", "--note", "replay reader"], icpFile);
+  const icpRead = mentura(["strategy/icp", "read"]);
   const profileIds = Object.keys(icpRead.json?.result ?? {});
   note("Venture provides the reader", icpWrite.status === 0 && profileIds.includes("builders"), `person write status ${icpWrite.status}; read profiles ${profileIds.join(", ") || "(none)"}`);
 

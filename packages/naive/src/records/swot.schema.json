@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "swot.schema.json",
   "title": "SWOT analysis",
-  "description": "Strengths, weaknesses, opportunities and threats, at <business>/foundation/swot.json (EE-283, Humphrey's SWOT). Each item says the point, the records that show it (bets, competitors, risks, results, interviews) and what the business will do about it, so the analysis cites evidence instead of holding it. The SWOT document, the strategic plan and the business plan read it.",
+  "description": "Strengths, weaknesses, opportunities and threats, at <business>/strategy/swot.json (EE-283, Humphrey's SWOT). Each item says the point, the records that show it (bets, competitors, risks, results, interviews) and what the business will do about it, so the analysis cites evidence instead of holding it. The SWOT document, the strategic plan and the business plan read it.",
   "type": "object",
   "required": [],
   "additionalProperties": false,

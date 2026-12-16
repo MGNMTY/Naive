@@ -267,7 +267,7 @@ async function main() {
   const table = routes();
   const wanted = [
     "product/[id]", "validation/pricing", "purpose/money/summary", "validation/product-market-fit",
-    "foundation/telos", "raw/sources/[id]", "decisions/[id]", "evidence/[id]",
+    "strategy/telos", "raw/sources/[id]", "decisions/[id]", "evidence/[id]",
   ];
   for (const route of wanted) assert(table.some((r: { route: string }) => r.route === route), `router table has no ${route}`);
   assert(!table.some((r: { route: string }) => r.route === "finance/metrics" || r.route === "venture"), "venture and finance/metrics are not generated table rows");
@@ -295,11 +295,11 @@ async function main() {
   assert((await write(workspace, passId, "purpose/money/summary", money)).ok, "money summary write failed");
   const fit = { venture: passId, product: "ledger", segment: "fixture segment", evidence: [evidenceItem("fit")] };
   assert((await write(workspace, passId, "validation/product-market-fit", fit)).ok, "fit write failed");
-  assert((await write(workspace, passId, "foundation/telos", telosBody(passId))).ok, "telos write failed");
+  assert((await write(workspace, passId, "strategy/telos", telosBody(passId))).ok, "telos write failed");
   await fileSources(workspace, passId);
 
   const reads: Record<string, unknown> = {};
-  for (const route of ["product/ledger", "validation/pricing", "purpose/money/summary", "validation/product-market-fit", "foundation/telos"]) {
+  for (const route of ["product/ledger", "validation/pricing", "purpose/money/summary", "validation/product-market-fit", "strategy/telos"]) {
     const r = await read(workspace, passId, route);
     assert(r.ok && r.result, `${route} did not return a record: ${r.error ?? r.not_found?.note}`);
     reads[route] = r.result;
@@ -313,7 +313,7 @@ async function main() {
     question: "Which published Bessemer benchmarks, if any, are the targets for each phase?",
     needed_in: "beachhead",
     boundary: "fail-open",
-    decides: { record: "telos", path: "foundation/telos.json" },
+    decides: { record: "telos", path: "strategy/telos.json" },
     note: JSON.stringify(note),
   }, { agentId: "replay", via: "replay" });
   assert(proposed.ok, `propose: ${proposed.error}`);
@@ -438,26 +438,26 @@ async function main() {
   const proseAnswer = grade(metricsOf({ ...decided, answer: "We will aim for good retention." }), { ...ctx, decision: decided });
   assert(proseAnswer.byRule["targets-sourced"].length, "an answer that is not the metrics record should fail");
   record("targets-sourced reads the decided answer", true, "decide --answer carried the target; an invented number and a prose answer both failed");
-  const liveBefore = readFileSync(join(workspace, "ventures", passId, "foundation/telos.json"), "utf8");
+  const liveBefore = readFileSync(join(workspace, "ventures", passId, "strategy/telos.json"), "utf8");
   const draftedTelos = JSON.parse(liveBefore);
   draftedTelos.phases[0].exit_criteria.push({
     id: "net-retention", statement: "125% net retention", serves: ["recurring-revenue"], evidence: SCALING,
   });
-  const agentTelos = await write(workspace, passId, "foundation/telos", draftedTelos, "agent");
+  const agentTelos = await write(workspace, passId, "strategy/telos", draftedTelos, "agent");
   assert(agentTelos.ok && agentTelos.result?.draft === true, `agent telos write should be a draft: ${JSON.stringify(agentTelos).slice(0, 500)}`);
-  const liveAfter = readFileSync(join(workspace, "ventures", passId, "foundation/telos.json"), "utf8");
+  const liveAfter = readFileSync(join(workspace, "ventures", passId, "strategy/telos.json"), "utf8");
   assert(liveAfter === liveBefore, "agent write changed the live telos");
-  assert(existsSync(join(workspace, "ventures", passId, "_drafts/foundation__telos.json.draft")), "draft file missing");
+  assert(existsSync(join(workspace, "ventures", passId, "_drafts/strategy__telos.json.draft")), "draft file missing");
   const telosGrade = grade(metricsOf(decided), {
     ...ctx, decision: decided, telosWrittenByPlaybook: true,
     telosCriteria: draftedTelos.phases[0].exit_criteria,
   });
   assert(telosGrade.passed, `telos draft path: ${JSON.stringify(telosGrade.findings)}`);
-  record("telos draft after a person decides", true, `agent write of foundation/telos returned draft true; live file unchanged; approved_by ${decided.provenance?.approved_by}`);
+  record("telos draft after a person decides", true, `agent write of strategy/telos returned draft true; live file unchanged; approved_by ${decided.provenance?.approved_by}`);
 
   // The main chart path, in order, on the pass venture. Each call is the route the model names.
   const path: string[] = [];
-  for (const route of ["venture", "product/ledger", "validation/pricing", "purpose/money/summary", "validation/product-market-fit", "foundation/telos", "raw/sources/bessemer-scaling-100m", "decisions/finance-saas-metrics", "evidence/bessemer-saas-metrics"]) {
+  for (const route of ["venture", "product/ledger", "validation/pricing", "purpose/money/summary", "validation/product-market-fit", "strategy/telos", "raw/sources/bessemer-scaling-100m", "decisions/finance-saas-metrics", "evidence/bessemer-saas-metrics"]) {
     const r = await read(workspace, passId, route);
     assert(r.ok, `${route}: ${r.error}`);
     path.push(`${route} ${r.result ? "record" : r.not_found?.note ?? "ok"}`);

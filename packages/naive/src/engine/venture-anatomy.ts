@@ -350,11 +350,11 @@ const linksEffect = Effect.fnUntraced(function* (dir: string, subs: SubResult[],
       const parent = subs.find((x) => x.id === nesting.in);
       const parentIds = idsOf(yield* read(parent?.files ?? []));
       const icpIds = idsOf(yield* read(yield* filesEffect(dir, "icp", opts.asOf)));
-      // ICP profiles held as drafts (_drafts/foundation__icp__<id>.json.draft). Drafts keep no history, so a read as of
+      // ICP profiles held as drafts (_drafts/strategy__icp__<id>.json.draft). Drafts keep no history, so a read as of
       // a past time names none.
       const fs = yield* VentureFs;
       const drafts = opts.asOf ? [] : (yield* fs.list(ventureFile(dir, "_drafts")));
-      const heldIcp = new Set(drafts.flatMap((f) => { const m = /^foundation__icp__(.+)\.json\.draft$/.exec(f); return m ? [m[1]] : []; }));
+      const heldIcp = new Set(drafts.flatMap((f) => { const m = /^strategy__icp__(.+)\.json\.draft$/.exec(f); return m ? [m[1]] : []; }));
       const links: Link[] = [];
       for (const f of s.files) {
         const rec = yield* recordEffect(dir, f, opts.asOf);

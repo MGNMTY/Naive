@@ -7,7 +7,7 @@
 // block; naive target gap --propose files one decision each with change-the-thing and change-the-target, drafted by
 // strategy-agent, and a rerun files nothing; an agent cannot decide; change-the-target with no reason leaves the gap
 // open and with a reason clears the block, and merging it changes the part; change-the-thing holds the block until
-// the evidence matches; and the foundation/target/gap route returns the same report. That a blocking gap refuses the
+// the evidence matches; and the strategy/target/gap route returns the same report. That a blocking gap refuses the
 // phase change is packages/naive/src/interfaces/tests/gap-phase-test.ts.
 //
 //   node packages/naive/src/interfaces/tests/gap-test.ts
@@ -55,14 +55,14 @@ try {
   const industry = read<{ cells: Record<string, unknown> }>("industries/primary.json");
   industry.cells.regulation = { status: "estimated", value: "light" };
   put("industries/primary.json", industry);
-  put("foundation/goals/first-ten.json", { id: "first-ten", statement: "Ten makers pay for it", kind: "venture", status: "met", status_by: "Torian", status_at: "2026-11-28T00:00:00Z", result: { note: "Ten paid by 2026-11-28" } });
-  writeRecord(dir, "foundation/icp/teams.json", { id: "teams", who: "Small founding teams", customer_type: "consumer" }, { route: "foundation/icp/teams", agent: person });
+  put("strategy/goals/first-ten.json", { id: "first-ten", statement: "Ten makers pay for it", kind: "venture", status: "met", status_by: "Torian", status_at: "2026-11-28T00:00:00Z", result: { note: "Ten paid by 2026-11-28" } });
+  writeRecord(dir, "strategy/icp/teams.json", { id: "teams", who: "Small founding teams", customer_type: "consumer" }, { route: "strategy/icp/teams", agent: person });
 
   // The target: five parts an agent proposes and a person accepts.
   const parts = [
     { id: "deal-size", slot: { anatomy: "market", cell: "deal_size_usd" }, value: "500" },
     { id: "regulation", slot: { anatomy: "industry", cell: "regulation" }, value: "Light." },
-    { id: "first-ten", slot: { record: "foundation/goals/first-ten" } },
+    { id: "first-ten", slot: { record: "strategy/goals/first-ten" } },
     { id: "buyer-type", slot: { anatomy: "customer", cell: "customer_type" }, value: "business" },
     { id: "problem", slot: { anatomy: "identity", cell: "problem" }, value: "Founders lose track of their decisions" },
   ];
@@ -73,7 +73,7 @@ try {
     const accepted = naive(["target", "accept", p.id, "--by", "Torian"]);
     if (proposed.status !== 0 || accepted.status !== 0) expect(`part ${p.id} is proposed and accepted`, false, { proposed, accepted });
   }
-  expect("the five parts are accepted by the person", read<TargetArchitecture>("foundation/target/business.json").parts.filter((p) => p.accepted_by === "Torian").length === 5);
+  expect("the five parts are accepted by the person", read<TargetArchitecture>("strategy/target/business.json").parts.filter((p) => p.accepted_by === "Torian").length === 5);
 
   // The report.
   const r1 = gap();
@@ -88,16 +88,16 @@ try {
   expect("the counts add up: 2 met, 1 differs, 2 unknown", r1.counts.met === 2 && r1.counts.differs === 1 && r1.counts.unknown === 2, r1.counts);
 
   // An agent's write of a value with no evidence does not count, and a person's does.
-  writeRecord(dir, "foundation/icp/teams.json", { id: "teams", who: "Small founding teams", customer_type: "consumer" }, { route: "foundation/icp/teams", agent: { kind: "agent", id: "strategy-agent", via: "cli" } });
+  writeRecord(dir, "strategy/icp/teams.json", { id: "teams", who: "Small founding teams", customer_type: "consumer" }, { route: "strategy/icp/teams", agent: { kind: "agent", id: "strategy-agent", via: "cli" } });
   expect("the same ICP field last written by an agent counts as unknown", partOf(gap(), "buyer-type")?.reading === "unknown");
-  writeRecord(dir, "foundation/icp/teams.json", { id: "teams", who: "Small founding teams", customer_type: "consumer" }, { route: "foundation/icp/teams", agent: person });
+  writeRecord(dir, "strategy/icp/teams.json", { id: "teams", who: "Small founding teams", customer_type: "consumer" }, { route: "strategy/icp/teams", agent: person });
 
   // --propose files one decision per blocking gap, and a rerun files nothing.
   const proposed = gap(["--propose"]);
   expect("--propose files gap-business-buyer-type and gap-business-problem, and nothing for the parts that do not block",
     proposed.proposed.filter((x) => x.filed).map((x) => x.decision).sort().join(",") === "gap-business-buyer-type,gap-business-problem", proposed.proposed);
-  const dBuyer = read<DecisionRecord>("foundation/target/decisions/gap-business-buyer-type.decision.json");
-  const dProblem = read<DecisionRecord>("foundation/target/decisions/gap-business-problem.decision.json");
+  const dBuyer = read<DecisionRecord>("strategy/target/decisions/gap-business-buyer-type.decision.json");
+  const dProblem = read<DecisionRecord>("strategy/target/decisions/gap-business-problem.decision.json");
   const ids = (d: DecisionRecord) => (d.candidates ?? []).map((c) => c.id).join(",");
   expect("each decision is open, drafted by strategy-agent, with change-the-thing and change-the-target",
     dBuyer.status === "open" && dBuyer.provenance?.drafted_by?.id === "strategy-agent" && ids(dBuyer) === "change-the-thing,change-the-target" && ids(dProblem) === "change-the-thing,change-the-target"
@@ -105,10 +105,10 @@ try {
   const patch = (dBuyer.candidates ?? []).find((c) => c.id === "change-the-target")?.patch?.[0];
   expect("change-the-target patches the part to the evidenced baseline when it differs, and is a label when the baseline is unknown",
     patch?.field === "parts" && (patch.value as { value: string }[])[0]?.value === "consumer" && !(dProblem.candidates ?? []).find((c) => c.id === "change-the-target")?.patch, patch);
-  const before = readFileSync(join(dir, "foundation/target/decisions/gap-business-buyer-type.decision.json"), "utf8");
+  const before = readFileSync(join(dir, "strategy/target/decisions/gap-business-buyer-type.decision.json"), "utf8");
   const rerun = gap(["--propose"]);
   expect("a rerun files nothing and leaves each decision as it is", rerun.proposed.every((x) => !x.filed) && rerun.proposed.length === 2
-    && readFileSync(join(dir, "foundation/target/decisions/gap-business-buyer-type.decision.json"), "utf8") === before, rerun.proposed);
+    && readFileSync(join(dir, "strategy/target/decisions/gap-business-buyer-type.decision.json"), "utf8") === before, rerun.proposed);
   expect("while the decision is open the gap stays open and blocking", partOf(rerun, "buyer-type")?.state === "open" && partOf(rerun, "buyer-type")?.decision?.status === "open");
 
   // Only a person decides.
@@ -124,7 +124,7 @@ try {
   const r3 = gap();
   expect("change-the-target decided with a reason clears the block: target_changed", reopened.ok && withReason.ok && partOf(r3, "buyer-type")?.state === "target_changed" && partOf(r3, "buyer-type")?.blocking === false, { reopened, withReason, p: partOf(r3, "buyer-type") });
   const merged = merge(dir, "gap-business-buyer-type", { by: "Torian" });
-  const after = read<TargetArchitecture>("foundation/target/business.json").parts.find((p) => p.id === "buyer-type");
+  const after = read<TargetArchitecture>("strategy/target/business.json").parts.find((p) => p.id === "buyer-type");
   expect("merging change-the-target changes the part, accepted by the person who merges", merged.ok && after?.value === "consumer" && after.accepted_by === "Torian", { merged, after });
   expect("the changed part now matches its baseline and stays target_changed", partOf(gap(), "buyer-type")?.reading === "matches" && partOf(gap(), "buyer-type")?.state === "target_changed");
 
@@ -132,30 +132,30 @@ try {
   const thing = approve(dir, "gap-business-problem", { by: "Torian", answer: "change-the-thing" });
   const r4 = gap();
   expect("change-the-thing decided: changing_thing, still blocking while the baseline is unknown", thing.ok && partOf(r4, "problem")?.state === "changing_thing" && partOf(r4, "problem")?.blocking === true, partOf(r4, "problem"));
-  writeRecord(dir, "foundation/problem.json", { venture: "v", statement: "Founders cannot find last week's notes.", segment: "Small founding teams", evidence: [evidence("interviews")] }, { route: "foundation/problem", agent: { kind: "agent", id: "strategy-agent", via: "cli" } });
+  writeRecord(dir, "strategy/problem.json", { venture: "v", statement: "Founders cannot find last week's notes.", segment: "Small founding teams", evidence: [evidence("interviews")] }, { route: "strategy/problem", agent: { kind: "agent", id: "strategy-agent", via: "cli" } });
   const twice = partOf(gap(), "problem");
   expect("evidence that differs again under the same change-the-thing stays changing_thing and counts both readings",
     twice?.reading === "differs" && twice.state === "changing_thing" && twice.differed === 2 && twice.blocking === true, twice);
-  writeRecord(dir, "foundation/problem.json", { venture: "v", statement: "Founders lose track of their decisions.", segment: "Small founding teams", evidence: [evidence("interviews")] }, { route: "foundation/problem", agent: { kind: "agent", id: "strategy-agent", via: "cli" } });
+  writeRecord(dir, "strategy/problem.json", { venture: "v", statement: "Founders lose track of their decisions.", segment: "Small founding teams", evidence: [evidence("interviews")] }, { route: "strategy/problem", agent: { kind: "agent", id: "strategy-agent", via: "cli" } });
   const r5 = gap();
   expect("once a record cites evidence that matches, the gap is met and the block clears", partOf(r5, "problem")?.reading === "matches" && partOf(r5, "problem")?.state === "met" && !partOf(r5, "problem")?.blocking && r5.counts.blocking === 0, partOf(r5, "problem"));
 
   // The words and the route.
   const text = naive(["target", "gap"]);
   expect("naive target gap prints each part and that none blocks the gate now", text.status === 0 && /met\s+deal-size/.test(text.out) && /open \(unknown\)\s+regulation/.test(text.out) && /0 block the Problem-solution fit gate\./.test(text.out), text.out);
-  const routed = await call({ venture: "v", workspace: ws, route: "foundation/target/gap", action: "run" });
+  const routed = await call({ venture: "v", workspace: ws, route: "strategy/target/gap", action: "run" });
   const body = (routed as { ok: boolean; result?: GapReport }).result;
-  expect("the foundation/target/gap route returns the same report", routed.ok && body?.counts.blocking === 0 && body.targets[0]?.parts.length === 5, routed);
+  expect("the strategy/target/gap route returns the same report", routed.ok && body?.counts.blocking === 0 && body.targets[0]?.parts.length === 5, routed);
 
   // The telos: this venture has no telos.json, so the telos is its goal of kind venture, and a part linking it reads that goal's status.
   const end = join(ws, "end.json");
-  writeFileSync(end, JSON.stringify({ id: "end", slot: { record: "foundation/telos" }, origin: { kind: "original" } }));
+  writeFileSync(end, JSON.stringify({ id: "end", slot: { record: "strategy/telos" }, origin: { kind: "original" } }));
   const endProposed = naive(["target", "propose", "--part", end], "strategy-agent");
   const endAccepted = naive(["target", "accept", "end", "--by", "Torian"]);
   const telosMet = partOf(gap(), "end");
   expect("a part linking the telos is accepted with no telos.json, and reads the venture goal a person set met",
-    endProposed.status === 0 && endAccepted.status === 0 && telosMet?.reading === "matches" && telosMet.baseline === "met" && telosMet.evidence.join(" ") === "foundation/goals/first-ten.json", { endProposed, endAccepted, telosMet });
-  put("foundation/goals/first-ten.json", { id: "first-ten", statement: "Ten makers pay for it", kind: "venture", status: "missed", status_by: "Torian", status_at: "2026-11-29T00:00:00Z", result: { note: "Four paid" } });
+    endProposed.status === 0 && endAccepted.status === 0 && telosMet?.reading === "matches" && telosMet.baseline === "met" && telosMet.evidence.join(" ") === "strategy/goals/first-ten.json", { endProposed, endAccepted, telosMet });
+  put("strategy/goals/first-ten.json", { id: "first-ten", statement: "Ten makers pay for it", kind: "venture", status: "missed", status_by: "Torian", status_at: "2026-11-29T00:00:00Z", result: { note: "Four paid" } });
   expect("the same part differs once a person settles the venture goal missed", partOf(gap(), "end")?.reading === "differs");
 } finally {
   rmSync(ws, { recursive: true, force: true });

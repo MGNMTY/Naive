@@ -5,7 +5,7 @@
 //   naive <cmd> / mentura <cmd>   the command is dispatched by packages/naive/src/interfaces/cli/naive.ts or mentura.ts
 //   --flag after a naive command  the command (or the script it runs) reads that flag
 //   schema/..., interface/..., purpose/..., packages/naive/library/packages/..., docs/...   the repository path exists
-//   foundation/problem            a record route in the route table (packages/naive/src/records/routes/routes.ts routes())
+//   strategy/problem            a record route in the route table (packages/naive/src/records/routes/routes.ts routes())
 //   [text](../other/README.md)    a relative Markdown link, inline or reference-style, resolves to a file or folder
 //                                 next to the doc (HTML href and src are not checked)
 //   [text](../code.ts#L3-L9)      a pinned claim: the lines still hash as they did when someone confirmed the claim

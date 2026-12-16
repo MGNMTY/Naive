@@ -29,10 +29,10 @@ const expect = (name: string, ok: boolean, detail: unknown = ""): void => { cons
 const dir = mkdtempSync(join(tmpdir(), "naive-loop-"));
 const TOOLS: readonly RouteTool[] = [
   { route: "purpose/competitor/[id]", actions: ["read", "write"], note: "a competitor" },
-  { route: "foundation/problem", actions: ["read"], note: "the customer's problem" },
+  { route: "strategy/problem", actions: ["read"], note: "the customer's problem" },
 ];
 const WRITE = toolName("write", "purpose/competitor/[id]");
-const READ = toolName("read", "foundation/problem");
+const READ = toolName("read", "strategy/problem");
 
 const callTool = (name: string, args: unknown, id = "c1"): ModelReply => ({ text: null, calls: [{ id, name, arguments: args }], usage: null, model: "fake" });
 const answers = (text: string): ModelReply => ({ text, calls: [], usage: null, model: "fake" });
@@ -60,7 +60,7 @@ const loop = (model: Layer.Layer<"naive/Model">, input: Partial<LoopInput> & Pic
 const said = (asks: ModelAsk[]): string => asks.at(-1)?.messages.map((m) => `${m.role}: ${m.content}`).join("\n") ?? "";
 
 // ---- The pure parts.
-expect("a tool is named by its action and its route", WRITE === "write__purpose_competitor_id" && READ === "read__foundation_problem", [WRITE, READ]);
+expect("a tool is named by its action and its route", WRITE === "write__purpose_competitor_id" && READ === "read__strategy_problem", [WRITE, READ]);
 expect("the model is offered the step's routes and nothing else", modelTools(TOOLS).map((t) => t.name).join(",") === `read__purpose_competitor_id,${WRITE},${READ}`, modelTools(TOOLS).map((t) => t.name));
 expect("a write tool takes the record and an item tool takes an id", (() => {
   const w = modelTools(TOOLS).find((t) => t.name === WRITE)?.parameters as { required?: string[] } | undefined;
@@ -68,7 +68,7 @@ expect("a write tool takes the record and an item tool takes an id", (() => {
   return (w?.required ?? []).join(",") === "id,input" && (r?.required ?? []).length === 0;
 })());
 expect("a tool name resolves to its route and action", toolFor(TOOLS, WRITE)?.action === "write" && toolFor(TOOLS, "write__anything") === null);
-expect("an item route takes the id the model gave", concrete("purpose/competitor/[id]", "acme") === "purpose/competitor/acme" && concrete("foundation/problem", null) === "foundation/problem");
+expect("an item route takes the id the model gave", concrete("purpose/competitor/[id]", "acme") === "purpose/competitor/acme" && concrete("strategy/problem", null) === "strategy/problem");
 expect("a held write is held and a plain write is written", outcomeFor("write", { ok: true, result: { draft: true } }) === "held" && outcomeFor("write", wrote) === "written" && outcomeFor("read", { ok: true }) === "read" && outcomeFor("write", { ok: false, error: "no" }) === "refused");
 expect("a refusal goes back with its reason", answerText("refused", { ok: false, error: "the gate holds it" }).includes("the gate holds it"));
 expect("the session is the one the run's evidence is gathered by", sessionFor("r1", "identify-competitors") === "run:r1/identify-competitors");
@@ -186,9 +186,9 @@ expect("a JSON object of the wrong shape does not pass", !wrongShape.ok && wrong
 
 expect("the hook a host registers says the loop runs generate steps", reasoningLoopHook(3).loop === true && reasoningLoopHook(3).budget === 3);
 expect("a step's tools are the routes it writes and the routes its workflow reads", (() => {
-  const made = toolsForStep({ reads: ["foundation/problem"] }, { writes: ["purpose/competitor/[id]"] });
+  const made = toolsForStep({ reads: ["strategy/problem"] }, { writes: ["purpose/competitor/[id]"] });
   return made.length === 2 && made[0]?.actions.join(",") === "read,write" && made[1]?.actions.join(",") === "read";
-})(), toolsForStep({ reads: ["foundation/problem"] }, { writes: ["purpose/competitor/[id]"] }));
+})(), toolsForStep({ reads: ["strategy/problem"] }, { writes: ["purpose/competitor/[id]"] }));
 
 // ---- The runner, on the frozen strategy intake: with no harness and the `agent` hook registered as the loop, a generate step runs through it.
 // The venture configures no model, so the loop refuses before it asks anything, which is what the step then says.

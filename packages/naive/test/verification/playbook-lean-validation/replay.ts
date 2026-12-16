@@ -55,27 +55,27 @@ const main = () => {
   const a = venture("main-path");
   const b = venture("profile-provided");
   try {
-    const readMissing = mentura(a.workspace, a.id, ["foundation/icp", "read"]);
+    const readMissing = mentura(a.workspace, a.id, ["strategy/icp", "read"]);
     const missing = jsonOf(readMissing);
-    ok("WhoWasProvided: a read of foundation/icp before any profile is not a record", readMissing.status === 0 && missing?.result == null && missing?.not_found, JSON.stringify(missing?.not_found ?? readMissing.stderr));
+    ok("WhoWasProvided: a read of strategy/icp before any profile is not a record", readMissing.status === 0 && missing?.result == null && missing?.not_found, JSON.stringify(missing?.not_found ?? readMissing.stderr));
 
-    const wroteIcp = mentura(a.workspace, a.id, ["foundation/icp/shop-owners", "write", "--as", "person", "--input", inputFile("icp", icp(a.id))]);
+    const wroteIcp = mentura(a.workspace, a.id, ["strategy/icp/shop-owners", "write", "--as", "person", "--input", inputFile("icp", icp(a.id))]);
     const icpBody = jsonOf(wroteIcp);
-    ok("RouteExists: foundation/icp/shop-owners write", wroteIcp.status === 0 && icpBody?.ok && icpBody?.result?.draft === false, icpBody?.error ?? wroteIcp.stderr);
+    ok("RouteExists: strategy/icp/shop-owners write", wroteIcp.status === 0 && icpBody?.ok && icpBody?.result?.draft === false, icpBody?.error ?? wroteIcp.stderr);
 
-    const readIcp = jsonOf(mentura(a.workspace, a.id, ["foundation/icp", "read"]));
+    const readIcp = jsonOf(mentura(a.workspace, a.id, ["strategy/icp", "read"]));
     ok("WhoWasProvided: the profile can be read after it is written", readIcp?.result?.["shop-owners"]?.primary === true, JSON.stringify(readIcp?.result ?? readIcp));
 
-    const drafted = jsonOf(mentura(a.workspace, a.id, ["foundation/problem", "write", "--input", inputFile("claim", claim(a.id, []))]));
+    const drafted = jsonOf(mentura(a.workspace, a.id, ["strategy/problem", "write", "--input", inputFile("claim", claim(a.id, []))]));
     ok("AgentDraftsClaim: an agent write is a draft", drafted?.ok && drafted?.result?.draft === true, drafted?.error ?? JSON.stringify(drafted));
-    ok("DraftIsNotTheRecord: the accepted file is absent while the draft waits", !existsSync(join(a.dir, "foundation/problem.json")), "foundation/problem.json exists");
+    ok("DraftIsNotTheRecord: the accepted file is absent while the draft waits", !existsSync(join(a.dir, "strategy/problem.json")), "strategy/problem.json exists");
 
     const assessDraft = jsonOf(mentura(a.workspace, a.id, ["purpose/validation/assess", "run"]));
     const draftMissing = assessDraft?.needs_input?.missing?.some((m: { field: string }) => m.field === "purpose/validation/problem.json");
     ok("CheckAgrees: the assessment asks while the claim is only a draft", assessDraft?.ok && draftMissing, JSON.stringify(assessDraft?.needs_input ?? assessDraft));
 
-    const accepted = mentura(a.workspace, a.id, ["accept", "foundation/problem", "--confirm", "foundation/problem"]);
-    ok("AcceptClaim: you accept the draft", accepted.status === 0 && existsSync(join(a.dir, "foundation/problem.json")), accepted.stderr || accepted.stdout);
+    const accepted = mentura(a.workspace, a.id, ["accept", "strategy/problem", "--confirm", "strategy/problem"]);
+    ok("AcceptClaim: you accept the draft", accepted.status === 0 && existsSync(join(a.dir, "strategy/problem.json")), accepted.stderr || accepted.stdout);
 
     const asked = jsonOf(mentura(a.workspace, a.id, ["purpose/validation/assess", "run"]));
     const askedFor = asked?.needs_input?.missing?.find((m: { field: string }) => m.field === "evidence")?.items ?? [];
@@ -83,7 +83,7 @@ const main = () => {
     const asIs = jsonOf(mentura(a.workspace, a.id, ["purpose/validation/assess", "run", "--as-is"]));
     ok("CheckAgrees: running as is on that claim supports explore", asIs?.result?.supports === "explore", JSON.stringify(asIs?.result ?? asIs?.needs_input));
 
-    const emptyCheck = mentura(a.workspace, a.id, ["foundation/problem", "check"]);
+    const emptyCheck = mentura(a.workspace, a.id, ["strategy/problem", "check"]);
     ok("CheckAgrees: the source check passes when no path is cited", emptyCheck.status === 0, emptyCheck.stderr || emptyCheck.stdout);
 
     const plan = jsonOf(mentura(a.workspace, a.id, ["raw/sources/problem-interview-plan", "write", "--as", "person", "--input", inputFile("plan", source("problem-interview-plan", "Fixture plan: learn segment and hurts. Ask for a next meeting."))]));
@@ -102,9 +102,9 @@ const main = () => {
     const notesRead = jsonOf(mentura(a.workspace, a.id, ["purpose/raw/text/problem-interview-notes", "read"]));
     ok("RouteExists: purpose/raw/text/problem-interview-notes read", typeof notesRead?.result === "string" && notesRead.result.includes("Five shop owners"), JSON.stringify(notesRead?.result ?? notesRead));
 
-    const bad = mentura(a.workspace, a.id, ["foundation/problem", "write", "--as", "person", "--input", inputFile("bad", claim(a.id, [{ ...behavior("bad-cite", "hurts"), source: { path: "raw/sources/does-not-exist/text.md" } }]))]);
+    const bad = mentura(a.workspace, a.id, ["strategy/problem", "write", "--as", "person", "--input", inputFile("bad", claim(a.id, [{ ...behavior("bad-cite", "hurts"), source: { path: "raw/sources/does-not-exist/text.md" } }]))]);
     ok("CiteMissingPath: a write that cites a missing file is accepted by the schema", bad.status === 0, bad.stderr || bad.stdout);
-    const badCheck = mentura(a.workspace, a.id, ["foundation/problem", "check"]);
+    const badCheck = mentura(a.workspace, a.id, ["strategy/problem", "check"]);
     ok("CheckAgrees: the source check fails when the cited file is missing", badCheck.status === 1 && /not found/.test(badCheck.stderr), badCheck.stderr || badCheck.stdout);
 
     const goodEvidence = [behavior("segment-pay", "segment"), behavior("hurts-pay", "hurts"), {
@@ -116,27 +116,27 @@ const main = () => {
       supports: true, source: { url: "https://example.com/fixture-why", checked: today },
       audience: "unknown", collected: today, assumption: "why-now",
     }];
-    const good = mentura(a.workspace, a.id, ["foundation/problem", "write", "--as", "person", "--input", inputFile("good", claim(a.id, goodEvidence))]);
+    const good = mentura(a.workspace, a.id, ["strategy/problem", "write", "--as", "person", "--input", inputFile("good", claim(a.id, goodEvidence))]);
     ok("EvidenceFollowsNotes: evidence citing the notes file is written", good.status === 0, good.stderr || good.stdout);
-    const goodCheck = mentura(a.workspace, a.id, ["foundation/problem", "check"]);
+    const goodCheck = mentura(a.workspace, a.id, ["strategy/problem", "check"]);
     ok("CheckAgrees: the source check passes when the cited file exists", goodCheck.status === 0, goodCheck.stderr || goodCheck.stdout);
     const held = jsonOf(mentura(a.workspace, a.id, ["purpose/validation/assess", "run"]));
     ok("CheckAgrees: first-hand behavior from five people supports charge", held?.result?.supports === "charge", JSON.stringify(held?.result ?? held?.needs_input));
-    ok("CheckReadsTheRecordTheTemplateWrote: the assessment read foundation/problem.json", existsSync(join(a.dir, "foundation/problem.json")) && !existsSync(join(a.dir, "purpose/validation/problem.json")) && held?.result?.supports === "charge", "assess did not use the route file");
+    ok("CheckReadsTheRecordTheTemplateWrote: the assessment read strategy/problem.json", existsSync(join(a.dir, "strategy/problem.json")) && !existsSync(join(a.dir, "purpose/validation/problem.json")) && held?.result?.supports === "charge", "assess did not use the route file");
 
-    mkdirSync(join(b.dir, "foundation/icp"), { recursive: true });
-    writeFileSync(join(b.dir, "foundation/icp/shop-owners.json"), JSON.stringify(icp(b.id), null, 2) + "\n");
-    const seeded = jsonOf(mentura(b.workspace, b.id, ["foundation/icp", "read"]));
+    mkdirSync(join(b.dir, "strategy/icp"), { recursive: true });
+    writeFileSync(join(b.dir, "strategy/icp/shop-owners.json"), JSON.stringify(icp(b.id), null, 2) + "\n");
+    const seeded = jsonOf(mentura(b.workspace, b.id, ["strategy/icp", "read"]));
     ok("WhoWasProvided: a profile the venture already has can be read", seeded?.result?.["shop-owners"]?.who?.includes("shop owners"), JSON.stringify(seeded?.result ?? seeded));
     const second = { id: "market-stalls", who: "Market stall holders with one pitch" };
-    const draftedIcp = jsonOf(mentura(b.workspace, b.id, ["foundation/icp/market-stalls", "write", "--input", inputFile("icp-b", second)]));
-    const whileDraft = jsonOf(mentura(b.workspace, b.id, ["foundation/icp", "read"]));
+    const draftedIcp = jsonOf(mentura(b.workspace, b.id, ["strategy/icp/market-stalls", "write", "--input", inputFile("icp-b", second)]));
+    const whileDraft = jsonOf(mentura(b.workspace, b.id, ["strategy/icp", "read"]));
     ok("WhoWasProvided: an agent's profile is a draft and the list does not show it", draftedIcp?.result?.draft === true && whileDraft?.result?.["market-stalls"] == null, JSON.stringify(draftedIcp?.error ?? whileDraft?.result));
-    const acceptedIcp = mentura(b.workspace, b.id, ["accept", "foundation/icp/market-stalls", "--confirm", "foundation/icp/market-stalls"]);
-    const afterAccept = jsonOf(mentura(b.workspace, b.id, ["foundation/icp", "read"]));
+    const acceptedIcp = mentura(b.workspace, b.id, ["accept", "strategy/icp/market-stalls", "--confirm", "strategy/icp/market-stalls"]);
+    const afterAccept = jsonOf(mentura(b.workspace, b.id, ["strategy/icp", "read"]));
     ok("WhoWasProvided: the accepted profile is in the list", acceptedIcp.status === 0 && afterAccept?.result?.["market-stalls"]?.id === "market-stalls", acceptedIcp.stderr || JSON.stringify(afterAccept?.result));
-    const person = jsonOf(mentura(b.workspace, b.id, ["foundation/problem", "write", "--as", "person", "--input", inputFile("claim-b", claim(b.id, []))]));
-    ok("PersonWritesClaim: a person write is the accepted file", person?.ok && person?.result?.draft === false && existsSync(join(b.dir, "foundation/problem.json")), person?.error ?? JSON.stringify(person));
+    const person = jsonOf(mentura(b.workspace, b.id, ["strategy/problem", "write", "--as", "person", "--input", inputFile("claim-b", claim(b.id, []))]));
+    ok("PersonWritesClaim: a person write is the accepted file", person?.ok && person?.result?.draft === false && existsSync(join(b.dir, "strategy/problem.json")), person?.error ?? JSON.stringify(person));
   } finally {
     a.cleanup();
     b.cleanup();

@@ -56,7 +56,7 @@ export function check(dir: string) {
   const allowed = new Set(publicText.flatMap((t) => [...runs(t)]));
   const results = CONTENT_ROOTS.flatMap((root) => files(ventureFile(dir, root))).map((f) => {
     const rel = relative(dir, f), { meta, body } = frontmatter(readFileSync(f, "utf8")), errors: string[] = [];
-    // variant_of names a record (foundation/problem.json) or one field of it (foundation/problem.json#statement,
+    // variant_of names a record (strategy/problem.json) or one field of it (strategy/problem.json#statement,
     // the form packages/naive/src/engine/visibility.ts variantOf reads); a field narrows the copy check to that field's text.
     const [srcRel, field] = String(meta.variant_of ?? "").split("#");
     if (!meta.variant_of) errors.push("names no internal record (variant_of): marketing content is a variant of an internal record");

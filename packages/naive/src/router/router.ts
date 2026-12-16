@@ -431,7 +431,7 @@ async function callInAction({ venture, route, action, input, actor = "agent", ac
     const script = r.script;
     if (script === null) return { ok: false, error: `${route} has no script` };
     // system/anatomy/[element] carries the hierarchy id in the route. The script reads it as --element. A command
-    // route ending in [id] (foundation/goal-history/[id]) hands the id to the script as the next positional argument.
+    // route ending in [id] (strategy/goal-history/[id]) hands the id to the script as the next positional argument.
     // A view of a route that names view_args runs those arguments in place of --json.
     const element = r.route.endsWith("/[element]") && params.id ? ["--element", String(params.id)] : r.route.endsWith("/[id]") && params.id ? [String(params.id)] : [];
     const tail = action === "view" && r.view_args ? r.view_args : ["--json"];
@@ -495,7 +495,7 @@ async function callInAction({ venture, route, action, input, actor = "agent", ac
     // Framework view hook: a migrated venture's telos is rendered from its canonical goals and exit criteria (frameworks/telos).
     if (!found.length && r.record === "telos" && !remote && actor !== "public" && cut === null) {
       const view = telosView(dir);
-      if (view) return { ok: true, result: view, view: { framework: "telos", from: ["foundation/goals", "foundation/exit-criteria"] }, ...deprecated };
+      if (view) return { ok: true, result: view, view: { framework: "telos", from: ["strategy/goals", "strategy/exit-criteria"] }, ...deprecated };
     }
     // As-of hook: an as-of answer says the instant it is as of, and carries nothing computed from the live venture.
     const asOfMark = cut === null ? {} : { as_of: { at: new Date(cut).toISOString(), role: actor_id ?? null } };
@@ -749,7 +749,7 @@ const writeRecordInner = Effect.fnUntraced(function* ({ dir, r, route, requested
   // Not prose, so the input is the record, an object (checked above).
   let rec: Obj = handoffInput ?? {};
   // A migrated venture's telos is a view of its canonical records; a telos.json written now would be a second record the lifecycle never reads.
-  if (r.record === "telos" && !remote && migrated(dir)) return { ok: false, error: `${venture} keeps its goals and exit criteria as canonical records, so a telos.json is not written: write foundation/goals/telos (measures), foundation/goals/owner-outcome and foundation/exit-criteria/<phase> instead` };
+  if (r.record === "telos" && !remote && migrated(dir)) return { ok: false, error: `${venture} keeps its goals and exit criteria as canonical records, so a telos.json is not written: write strategy/goals/telos (measures), strategy/goals/owner-outcome and strategy/exit-criteria/<phase> instead` };
   if (["idea-dump", "raw-text", "raw-dump", "triage"].includes(r.record) && (yield* fs.exists(ventureFile(dir, file)))) return { ok: false, error: `${route} is raw and immutable: add a new capture, do not edit this one` };
   // Agent drafts are refused here because accepting one moves the whole file into place, and this draft holds only a view of it.
   if (r.view_of && (actor !== "person" || actingAgent(provenance.agent?.id) || remote || attrs.length)) return { ok: false, error: `only a person writes ${route}, in the venture's own folder; it holds part of ${file}` };

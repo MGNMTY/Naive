@@ -36,7 +36,7 @@ const dir = join(ventures, "kettle");
 expect("init a venture", mentura("init", dir, "--id", "kettle", "--layers", "purpose").status === 0);
 // The test is about releases, not the order of work: a person opens the lock on strategy 1.1.2, the one program that
 // writes the solution and the pricing, which waits on the strategy intake and the pre-registration.
-writeConfig(dir, { ...readConfig(dir), prerequisites: { set_by: { person: "Torian", at: "2026-10-29T00:00:00Z" }, workflows: { "strategy/1.1.2": { off: ["meeting strategy/1.1.1", "foundation/pre-registration"] } } } });
+writeConfig(dir, { ...readConfig(dir), prerequisites: { set_by: { person: "Torian", at: "2026-10-29T00:00:00Z" }, workflows: { "strategy/1.1.2": { off: ["meeting strategy/1.1.1", "strategy/pre-registration"] } } } });
 
 // ---- I-17, C-10: a fresh venture builds; the same records give the same release, whatever "now" is ----
 let b = build(dir, "--now", "2026-10-29T00:00:00Z", "--port", "9");
@@ -51,12 +51,12 @@ expect("C-17: the second build reuses the local cache", second.cache.fresh === f
 // ---- C-13: an agent's unconfirmed write or a waiting draft in an open package blocks the build ----
 const problem = { venture: "kettle", statement: "Cafes lose an hour a day to slow kettles", segment: "Independent cafes", evidence: [] };
 writeJson(join(ws, "problem.json"), problem);
-const w = mentura("foundation/problem", "write", "--venture", "kettle", "--input", join(ws, "problem.json"));
-expect("an agent's write of the problem is held as a draft", w.status === 0 && existsSync(join(dir, "_drafts/foundation__problem.json.draft")), w.stdout + w.stderr);
+const w = mentura("strategy/problem", "write", "--venture", "kettle", "--input", join(ws, "problem.json"));
+expect("an agent's write of the problem is held as a draft", w.status === 0 && existsSync(join(dir, "_drafts/strategy__problem.json.draft")), w.stdout + w.stderr);
 b = build(dir);
-expect("C-13: a draft in an open package blocks the build, names the file and the fix, exit 1", b.status === 1 && /foundation cannot be released/.test(b.stderr) && /_drafts\/foundation__problem\.json\.draft/.test(b.stderr) && /accept foundation\/problem/.test(b.stderr), b.stderr);
+expect("C-13: a draft in an open package blocks the build, names the file and the fix, exit 1", b.status === 1 && /strategy cannot be released/.test(b.stderr) && /_drafts\/strategy__problem\.json\.draft/.test(b.stderr) && /accept strategy\/problem/.test(b.stderr), b.stderr);
 expect("C-13: a refused build leaves the last release as it was", manifest(dir).release === first.release);
-expect("accept the draft as a person", mentura("accept", "foundation/problem", "--venture", "kettle", "--confirm", "foundation/problem").status === 0);
+expect("accept the draft as a person", mentura("accept", "strategy/problem", "--venture", "kettle", "--confirm", "strategy/problem").status === 0);
 const solution = { venture: "kettle", statement: "A kettle that boils in a minute", alternatives: ["two kettles"], evidence: [] };
 writeJson(join(ws, "solution.json"), solution);
 const sw = mentura("validation/solution", "write", "--venture", "kettle", "--input", join(ws, "solution.json"));
@@ -67,7 +67,7 @@ expect("write the solution again as a person", mentura("validation/solution", "w
 
 // ---- the rest of the venture ----
 writeJson(join(ws, "icp.json"), { venture: "kettle", id: "cafes", who: "Independent cafe owners" });
-mentura("foundation/icp/cafes", "write", "--venture", "kettle", "--input", join(ws, "icp.json"), "--as", "person");
+mentura("strategy/icp/cafes", "write", "--venture", "kettle", "--input", join(ws, "icp.json"), "--as", "person");
 writeJson(join(ws, "pricing.json"), { venture: "kettle", product: "kettle", model: "subscription", buyer: "cafe owner", evidence: [], points: [{ name: "Cafe", amount: 49, currency: "USD", period: "month" }] });
 mentura("validation/pricing", "write", "--venture", "kettle", "--input", join(ws, "pricing.json"), "--as", "person");
 // C-14: the product's description is mastered in the shop's own folder; the rest of the product is the venture's.
@@ -87,7 +87,7 @@ writeFileSync(join(dir, "customers/_streams/orders/events.jsonl"), '{"at":"2026-
 writeJson(join(ws, "bank.json"), { id: "bank", name: "Checking", balance: 1200 });
 mentura("money/bank", "write", "--venture", "kettle", "--input", join(ws, "bank.json"), "--as", "person");
 // P-31: notes, private files and an agent's unconfirmed optional record never ship.
-writeFileSync(join(dir, "foundation/notes.md"), "NOTES-NEVER-SHIP\n");
+writeFileSync(join(dir, "strategy/notes.md"), "NOTES-NEVER-SHIP\n");
 mkdirSync(join(dir, "_private/legal"), { recursive: true });
 writeFileSync(join(dir, "_private/legal/term-sheet.md"), "PRIVATE-TERMS\n");
 writeJson(join(ws, "pmf.json"), { venture: "kettle", product: "kettle", segment: "AGENT-PMF-UNCONFIRMED", evidence: [] });
@@ -95,7 +95,7 @@ const tw = mentura("validation/product-market-fit", "write", "--venture", "kettl
 expect("an agent writes product-market fit (optional in the validation package)", tw.status === 0, tw.stderr);
 // A draft beside a confirmed record: the confirmed one ships, the draft does not.
 writeJson(join(ws, "icp2.json"), { venture: "kettle", id: "cafes", who: "DRAFT-WHO" });
-mentura("foundation/icp/cafes", "write", "--venture", "kettle", "--input", join(ws, "icp2.json"));
+mentura("strategy/icp/cafes", "write", "--venture", "kettle", "--input", join(ws, "icp2.json"));
 
 b = build(dir, "--now", "2026-10-30T00:00:00Z");
 expect("build passes once every required record is confirmed or not yet written", b.status === 0, b.stderr + b.stdout);
@@ -105,8 +105,8 @@ const all = tree(join(dir, ".release")).map((f) => readFileSync(join(dir, ".rele
 
 // C-11: confirmed records frozen in, holes for what stays live.
 expect("C-11: confirmed records are frozen in with their sha256, date and who confirmed them",
-  ["foundation/problem.json", "foundation/icp/cafes.json", "validation/solution.json", "validation/pricing.json", "product/kettle.json", "customers/bean.json"].every((f) => files.includes(f)) && m.records.every((r: Rec) => /^[0-9a-f]{64}$/.test(r.sha256) && r.as_of && r.confirmed_by), JSON.stringify(files));
-expect("C-11: the frozen copy is the record as confirmed", JSON.parse(readFileSync(join(dir, ".release/records/foundation/problem.json"), "utf8")).statement === problem.statement);
+  ["strategy/problem.json", "strategy/icp/cafes.json", "validation/solution.json", "validation/pricing.json", "product/kettle.json", "customers/bean.json"].every((f) => files.includes(f)) && m.records.every((r: Rec) => /^[0-9a-f]{64}$/.test(r.sha256) && r.as_of && r.confirmed_by), JSON.stringify(files));
+expect("C-11: the frozen copy is the record as confirmed", JSON.parse(readFileSync(join(dir, ".release/records/strategy/problem.json"), "utf8")).statement === problem.statement);
 const kinds = new Set(m.holes.map((h: Hole) => h.kind));
 expect("C-11: open decisions, streams and money are named live holes", ["decision", "stream", "money", "attribute"].every((k) => kinds.has(k)) && !files.includes("money/bank.json"), JSON.stringify([...kinds]));
 // C-14: holes sit at the leaves.
@@ -120,7 +120,7 @@ expect("C-14: each hole is one item (one decision, one stream, one account), wit
 expect("C-13: every open package is reported releasable, with the gaps it still has", m.packages.length >= 3 && m.packages.every((p: Pkg) => p.releasable) && m.packages.find((p: Pkg) => p.id === "validation").gaps.includes("validation-go-to-market"), JSON.stringify(m.packages.map((p: Pkg) => [p.id, p.gaps])));
 // P-31: only confirmed records ship.
 expect("P-31: notes, _private/, drafts and an agent's unconfirmed record never ship", !/NOTES-NEVER-SHIP|PRIVATE-TERMS|AGENT-PMF-UNCONFIRMED|DRAFT-WHO/.test(all) && !files.some((f) => f.startsWith("_") || f.includes("_drafts")), files.join(", "));
-expect("P-31: an unconfirmed optional record and a draft beside a confirmed record are listed as left out, with why", m.left_out.some((x: Why) => /validation(\/|__)product-market-fit\.json/.test(x.file) && /agent|draft/.test(x.why)) && m.left_out.some((x: Why) => x.file === "_drafts/foundation__icp__cafes.json.draft" && /confirmed version ships/.test(x.why)) && m.left_out.some((x: Why) => x.file === "foundation/notes.md"), JSON.stringify(m.left_out));
+expect("P-31: an unconfirmed optional record and a draft beside a confirmed record are listed as left out, with why", m.left_out.some((x: Why) => /validation(\/|__)product-market-fit\.json/.test(x.file) && /agent|draft/.test(x.why)) && m.left_out.some((x: Why) => x.file === "_drafts/strategy__icp__cafes.json.draft" && /confirmed version ships/.test(x.why)) && m.left_out.some((x: Why) => x.file === "strategy/notes.md"), JSON.stringify(m.left_out));
 expect("P-31: a private record and a private field are withheld, by count and by field name only", !/SECRET-CAFE-NAME|555-0100/.test(all) && m.withheld.private_records === 1 && m.withheld.private_folder_files === 1 && m.records.find((r: Rec) => r.file === "customers/bean.json")?.withheld_fields?.[0] === "phone", JSON.stringify(m.withheld));
 // N-10: items known at build time are enumerated.
 expect("N-10: collection items known at build time are enumerated", JSON.stringify(m.items["product/[id]"]) === '["kettle"]' && JSON.stringify(m.items["customers/[id]"]) === '["bean"]', JSON.stringify(m.items));
@@ -129,7 +129,7 @@ const route = (r: string) => m.routes.find((x: { route: string }) => x.route ===
 expect("H-4: a command that reads only records is run at build time and frozen in", route("purpose/foundation")?.in === "release" && m.commands["purpose/foundation"]?.result && m.commands["purpose/foundation"].built_from === m.release, JSON.stringify(route("purpose/foundation")));
 expect("H-4: a command that reads the clock or calls a model is a live hole that says why", route("governance/decisions")?.in === "hole" && /clock/.test(route("governance/decisions").why) && route("system/package")?.in === "hole" && /model/.test(route("system/package").why), JSON.stringify([route("governance/decisions"), route("system/package")]));
 expect("H-4, C-10: frozen answers are computed from the confirmed records alone", !JSON.stringify(m.commands).includes("AGENT-PMF") && !JSON.stringify(m.commands).includes(ws), "a frozen answer leaks an unconfirmed value or a temp path");
-expect("H-4: record routes say whether the release holds them", route("foundation/problem")?.in === "release" && route("money/[id]")?.in === "hole" && route("validation/go-to-market")?.in === "empty" && route("raw/dump")?.in === "left out", JSON.stringify([route("foundation/problem"), route("money/[id]"), route("validation/go-to-market")]));
+expect("H-4: record routes say whether the release holds them", route("strategy/problem")?.in === "release" && route("money/[id]")?.in === "hole" && route("validation/go-to-market")?.in === "empty" && route("raw/dump")?.in === "left out", JSON.stringify([route("strategy/problem"), route("money/[id]"), route("validation/go-to-market")]));
 expect("C-10: building called no model", !existsSync(join(ws, "AGENT_CALLED")));
 
 // P-25, O-7: the release card.
@@ -161,8 +161,8 @@ const imports = (f: string, seen = new Set<string>()): Set<string> => { if (seen
 const served = [...imports(join(repo, "packages/naive/src/interfaces/cli/start-release.ts"))].map((f) => f.slice(repo.length));
 expect("C-12: start-release reads the release without the router (no import reaches packages/naive/src/router/router.ts)", !served.includes("packages/naive/src/router/router.ts") && served.includes("packages/naive/src/engine/release-read.ts"), served.join(", "));
 let g = get(dir, "/");
-expect("C-12: the index names the release, its routes and its holes", g.status === 0 && g.body.release === base.release && g.body.routes.includes("foundation/problem") && g.body.holes.length === base.holes.length, JSON.stringify(g.body).slice(0, 300));
-g = get(dir, "/foundation/problem");
+expect("C-12: the index names the release, its routes and its holes", g.status === 0 && g.body.release === base.release && g.body.routes.includes("strategy/problem") && g.body.holes.length === base.holes.length, JSON.stringify(g.body).slice(0, 300));
+g = get(dir, "/strategy/problem");
 expect("C-12: a frozen record is served with its date and who confirmed it", g.status === 0 && g.body.record.statement === problem.statement && g.body.as_of && g.body.confirmed_by, JSON.stringify(g.body));
 g = get(dir, "/product/kettle");
 expect("C-14: a served record names its live fields", g.status === 0 && g.body.live_fields?.[0] === "description", JSON.stringify(g.body));
@@ -173,12 +173,12 @@ expect("N-10: a list route serves the items known at build time", g.status === 0
 g = get(dir, "/purpose/foundation");
 expect("H-4: a frozen command answer is served from the release", g.status === 0 && g.body.frozen === true && g.body.built_from, JSON.stringify(g.body).slice(0, 200));
 // Change the venture after the build: the release still answers as built.
-rmSync(join(dir, "foundation/problem.json"));
-g = get(dir, "/foundation/problem");
+rmSync(join(dir, "strategy/problem.json"));
+g = get(dir, "/strategy/problem");
 expect("C-12: the release answers as built after the venture's records change", g.status === 0 && g.body.record.statement === problem.statement);
-mentura("accept", "foundation/problem", "--venture", "kettle", "--confirm", "foundation/problem");
+mentura("accept", "strategy/problem", "--venture", "kettle", "--confirm", "strategy/problem");
 writeJson(join(ws, "problem.json"), problem);
-mentura("foundation/problem", "write", "--venture", "kettle", "--input", join(ws, "problem.json"), "--as", "person");
+mentura("strategy/problem", "write", "--venture", "kettle", "--input", join(ws, "problem.json"), "--as", "person");
 
 // The server itself.
 const server = spawn("node", [join(repo, "packages/naive/src/interfaces/cli/start-release.ts"), dir, "--port", "0"], { cwd: repo, env });
@@ -187,7 +187,7 @@ expect("I-17: node packages/naive/src/interfaces/cli/start-release.ts <venture d
 if (port) {
   const at = (p: string, o?: RequestInit) => fetch(`http://127.0.0.1:${port}${p}`, o);
   const idx = (await at("/").then((r) => r.json())) as { release: string };
-  const post = await at("/foundation/problem", { method: "POST", body: "{}" });
+  const post = await at("/strategy/problem", { method: "POST", body: "{}" });
   const svgRes = await at("/card.svg");
   const missing = await at("/customers/acme");
   expect("C-12: the server serves the release index", idx.release === base.release);
@@ -221,9 +221,9 @@ const ex = build(dir, "--export", out);
 const exported = tree(out);
 const exText = exported.map((f) => readFileSync(join(out, f), "utf8")).join("\n");
 const exManifest = JSON.parse(readFileSync(join(out, "release.json"), "utf8"));
-expect("Z-3: export writes the release as Markdown and JSON files", ex.status === 0 && exported.includes("README.md") && exported.includes("records/foundation/problem.json") && exported.includes("records/foundation/problem.md"), ex.stderr + exported.join(","));
+expect("Z-3: export writes the release as Markdown and JSON files", ex.status === 0 && exported.includes("README.md") && exported.includes("records/strategy/problem.json") && exported.includes("records/strategy/problem.md"), ex.stderr + exported.join(","));
 expect("Z-3: an export has no live holes, only their count", !("holes" in exManifest) && exManifest.export.holes === 0 && exManifest.export.live_left_out > 0 && !/founding-team|_streams|money\/bank/.test(exText), JSON.stringify(exManifest.export));
-expect("Z-3: every number and record in an export carries its date", JSON.parse(readFileSync(join(out, "card.json"), "utf8")).headline.every((h: Headline) => h.as_of) && /As of 20\d\d-/.test(readFileSync(join(out, "records/foundation/problem.md"), "utf8")) && exManifest.records.every((r: Rec) => r.as_of));
+expect("Z-3: every number and record in an export carries its date", JSON.parse(readFileSync(join(out, "card.json"), "utf8")).headline.every((h: Headline) => h.as_of) && /As of 20\d\d-/.test(readFileSync(join(out, "records/strategy/problem.md"), "utf8")) && exManifest.records.every((r: Rec) => r.as_of));
 const ex2 = build(dir, "--export", out);
 expect("Z-3: an export never writes over files", ex2.status === 1 && /not empty/.test(ex2.stderr));
 
@@ -231,7 +231,7 @@ expect("Z-3: an export never writes over files", ex2.status === 1 && /not empty/
 const broken = join(ventures, "broken");
 mentura("init", broken, "--id", "broken", "--layers", "purpose");
 writeJson(join(ws, "bp.json"), { venture: "broken", statement: "x", segment: "y", evidence: [] });
-mentura("foundation/problem", "write", "--venture", "broken", "--input", join(ws, "bp.json"), "--as", "person");
+mentura("strategy/problem", "write", "--venture", "broken", "--input", join(ws, "bp.json"), "--as", "person");
 const lines = readFileSync(join(broken, "provenance.jsonl"), "utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l));
 lines[0].note = "edited after the fact";
 writeFileSync(join(broken, "provenance.jsonl"), lines.map((e) => JSON.stringify(e)).join("\n") + "\n");
@@ -239,7 +239,7 @@ const bb = build(broken);
 expect("C-13: a failing check (an edited provenance line) refuses the release", bb.status === 1 && /check-provenance/.test(bb.stderr) && !existsSync(join(broken, ".release/release.json")), bb.stderr);
 lines[0].hash = lineHash("genesis", lines[0]);
 writeFileSync(join(broken, "provenance.jsonl"), lines.map((e) => JSON.stringify(e)).join("\n") + "\n");
-writeFileSync(join(broken, "foundation/problem.json"), JSON.stringify({ ...JSON.parse(readFileSync(join(broken, "foundation/problem.json"), "utf8")), statement: "edited by hand" }));
+writeFileSync(join(broken, "strategy/problem.json"), JSON.stringify({ ...JSON.parse(readFileSync(join(broken, "strategy/problem.json"), "utf8")), statement: "edited by hand" }));
 const edited = build(broken);
 expect("C-13, P-31: a confirmed record edited by hand afterwards is no longer confirmed, and blocks", edited.status === 1 && /changed since its last provenance entry/.test(edited.stderr), edited.stderr);
 expect("start-release without a release says to build one, exit 1", start(broken, "--get", "/").status === 1);

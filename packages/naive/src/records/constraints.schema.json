@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "constraints.schema.json",
   "title": "Constraints",
-  "description": "The venture's canonical constraints, at <venture>/foundation/constraints.json: what it must not do, whatever framework states its goals.",
+  "description": "The venture's canonical constraints, at <venture>/strategy/constraints.json: what it must not do, whatever framework states its goals.",
   "type": "object",
   "required": ["must_not"],
   "additionalProperties": false,

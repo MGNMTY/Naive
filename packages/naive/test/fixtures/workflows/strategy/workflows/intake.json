@@ -11,13 +11,13 @@
   },
   "reads": [
     "venture",
-    "foundation/pre-registration",
-    "foundation/telos",
-    "foundation/problem",
-    "foundation/icp",
-    "foundation/goals",
-    "foundation/constraints",
-    "foundation/exit-criteria",
+    "strategy/pre-registration",
+    "strategy/telos",
+    "strategy/problem",
+    "strategy/icp",
+    "strategy/goals",
+    "strategy/constraints",
+    "strategy/exit-criteria",
     "purpose/competitor"
   ],
   "steps": [
@@ -33,7 +33,7 @@
       "skill": "pre-registration",
       "ask": true,
       "writes": [
-        "foundation/pre-registration/[id]"
+        "strategy/pre-registration/[id]"
       ],
       "raises": [
         "strategy-or-constitution"
@@ -45,13 +45,13 @@
       "engine": "person",
       "requires": {
         "records": [
-          "foundation/pre-registration"
+          "strategy/pre-registration"
         ]
       },
       "skill": "telos",
       "ask": true,
       "writes": [
-        "foundation/goals/[id]"
+        "strategy/goals/[id]"
       ],
       "raises": [
         "strategy-or-constitution"
@@ -63,13 +63,13 @@
       "engine": "person",
       "requires": {
         "records": [
-          "foundation/pre-registration"
+          "strategy/pre-registration"
         ]
       },
       "ask": true,
       "writes": [
-        "foundation/problem",
-        "foundation/icp/[id]"
+        "strategy/problem",
+        "strategy/icp/[id]"
       ],
       "raises": [
         "strategy-or-constitution"
@@ -81,12 +81,12 @@
       "engine": "person",
       "requires": {
         "records": [
-          "foundation/pre-registration"
+          "strategy/pre-registration"
         ]
       },
       "ask": true,
       "writes": [
-        "foundation/constraints"
+        "strategy/constraints"
       ],
       "consider": {
         "why": "Hard limits on money, time and values keep later plans honest.",
@@ -99,13 +99,13 @@
       "engine": "person",
       "requires": {
         "records": [
-          "foundation/pre-registration"
+          "strategy/pre-registration"
         ]
       },
       "ask": true,
       "writes": [
-        "foundation/goals/[id]",
-        "foundation/exit-criteria/[id]"
+        "strategy/goals/[id]",
+        "strategy/exit-criteria/[id]"
       ],
       "raises": [
         "strategy-or-constitution"

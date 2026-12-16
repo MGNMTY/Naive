@@ -174,7 +174,7 @@ const asProgram = (entry: string): string => {
 /** A `requires` with each meeting read as the program it became. Pure. */
 const meetingsAsPrograms = <R extends RequireList>(r: R | undefined): R | undefined => r?.meetings ? { ...r, meetings: r.meetings.map(asProgram) } : r;
 
-/** A collection route and its item route are one place: `foundation/goals/[id]` is a write to `foundation/goals`. */
+/** A collection route and its item route are one place: `strategy/goals/[id]` is a write to `strategy/goals`. */
 export const routeKey = (route: string): string => route.replace(/\/(\[[^\]]+\]|\*)$/, "");
 
 /**
@@ -440,9 +440,9 @@ export const blockedList = Effect.fn("blockedList")(function* (dir: string): Eff
  * the entry cannot be forgotten when a new workflow is added. A program has no steps, so one that writes the
  * pre-registration itself is taken to register inside its own run, before its foundation records.
  */
-export const PRE_REGISTRATION = "foundation/pre-registration";
+export const PRE_REGISTRATION = "strategy/pre-registration";
 /** Whether a workflow writes a foundation record, which is what must come after a pre-registration. */
-const writesFoundation = (w: Flow): boolean => flowWrites(w).some((x) => x === "foundation" || x.startsWith("foundation/"));
+const writesFoundation = (w: Flow): boolean => flowWrites(w).some((x) => x === "strategy" || x.startsWith("strategy/"));
 
 /**
  * What is wrong with the `requires` of a set of workflows. Pure, over the modules alone: every record entry is a

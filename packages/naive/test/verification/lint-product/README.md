@@ -31,7 +31,7 @@ Copy `/tmp/product-lint-chart/chart.mmd` to `packages/naive/test/verification/li
 | ExitIffFailClosed | PASS | Same test: `product_lint.rules.product-no-icp.mode` set to `fail-closed` while that rule has no finding exits 0. `feature-no-job` set to `fail-closed` while it has a finding exits 1. A mode other than `fail-open` or `fail-closed` stays fail-open. |
 | MalformedNeverCrashes | PASS | Same test: a product file, an ICP file, a pricing file, and `naive.config.json` that are not JSON. Exit 0. The sibling card is still judged. A directory with no `venture.json` exits 2. |
 | InputsFromVentureFile | PASS | Same test: `layout: "structured"`. The card, the per-file ICP, and `purpose/validation/pricing.json` sit under `k-base/` and `meta/`. Exit 0. No findings. |
-| IcpReadByKeyNeverCopied | PASS | Same test: rewriting only `foundation/icp.json` jobs makes `feature-no-job` fire. The product file bytes are unchanged, so the ICP was not copied onto it. |
+| IcpReadByKeyNeverCopied | PASS | Same test: rewriting only `strategy/icp.json` jobs makes `feature-no-job` fire. The product file bytes are unchanged, so the ICP was not copied onto it. |
 
 A scratch `Finish` that always sets the exit code to 0 breaks `ExitIffFailClosed`. TLC's shortest path is: records not read, read the venture's records, the product names no ICP, the finding stays a warning, Exit 0. The real CLI with `product_lint.rules.product-no-icp.mode` set to `fail-closed` exits 1 on that fixture, so the scratch action was wrong. It is not part of this model.
 

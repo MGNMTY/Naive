@@ -38,17 +38,17 @@ export function inputs(dir: string): Record<string, Input> {
   if (m) out.mission = m;
   const core = read(dir, "venture.json")?.core;
   if (core?.promised_to) out["promised-to"] = { value: core.promised_to, route: "venture" };
-  const problem = read(dir, "foundation/problem.json");
-  if (problem?.statement) out.problem = { value: problem.statement, route: "foundation/problem" };
-  if (problem?.segment) out.segment = { value: problem.segment, route: "foundation/problem" };
+  const problem = read(dir, "strategy/problem.json");
+  if (problem?.statement) out.problem = { value: problem.statement, route: "strategy/problem" };
+  if (problem?.segment) out.segment = { value: problem.segment, route: "strategy/problem" };
   // One record per ICP profile; the older single file still answers until it is migrated.
-  const profiles = list(dir, "foundation/icp").length
-    ? list(dir, "foundation/icp").map((f) => read(dir, `foundation/icp/${f}`))
-    : read(dir, "foundation/icp.json")?.profiles ?? [];
+  const profiles = list(dir, "strategy/icp").length
+    ? list(dir, "strategy/icp").map((f) => read(dir, `strategy/icp/${f}`))
+    : read(dir, "strategy/icp.json")?.profiles ?? [];
   for (const p of profiles.filter((x: { id?: string; status?: string } | null) => x?.id && x.status !== "retired")) {
-    out[`icp:${p.id}`] = { value: { who: p.who, short: p.short, primary: !!p.primary, traits: p.traits ?? [], jobs: p.jobs ?? [] }, route: `foundation/icp/${p.id}` };
+    out[`icp:${p.id}`] = { value: { who: p.who, short: p.short, primary: !!p.primary, traits: p.traits ?? [], jobs: p.jobs ?? [] }, route: `strategy/icp/${p.id}` };
   }
-  for (const a of read(dir, "foundation/alignment.json")?.principles ?? []) out[`alignment:${a.id}`] = { value: a.statement, route: "foundation/alignment" };
+  for (const a of read(dir, "strategy/alignment.json")?.principles ?? []) out[`alignment:${a.id}`] = { value: a.statement, route: "strategy/alignment" };
   for (const f of list(dir, "product")) {
     const p = read(dir, `product/${f}`);
     if (p?.market) out[`market:${p.id ?? f.replace(".json", "")}`] = { value: p.market, route: `product/${p.id ?? f.replace(".json", "")}` };

@@ -19,7 +19,7 @@ export const program = process(e1_3_2, {
       tasks: {},
     }),
   },
-  triggers: [{ kind: "record-state", type: "foundation/bets", state: "registered" }, { kind: "request" }],
-  requires: { meetings: ["strategy/1.1.1"], records: ["foundation/pre-registration"] },
-  writes: ["decisions/*", "foundation/bets/[id]", "foundation/goals/[id]"],
+  triggers: [{ kind: "record-state", type: "strategy/bets", state: "registered" }, { kind: "request" }],
+  requires: { meetings: ["strategy/1.1.1"], records: ["strategy/pre-registration"] },
+  writes: ["decisions/*", "strategy/bets/[id]", "strategy/goals/[id]"],
 });

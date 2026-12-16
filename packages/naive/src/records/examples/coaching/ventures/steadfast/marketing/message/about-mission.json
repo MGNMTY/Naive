@@ -9,7 +9,7 @@
   "item": "mission",
   "cites": [
     {
-      "record": "foundation/telos.json",
+      "record": "strategy/telos.json",
       "field": "statement",
       "why": "The telos holds why the business exists."
     },

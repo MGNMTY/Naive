@@ -9,7 +9,7 @@
   "item": "who-for",
   "cites": [
     {
-      "record": "foundation/icp/busy-parents.json",
+      "record": "strategy/icp/busy-parents.json",
       "field": "who",
       "why": "The ideal customer profile names the parents Steadfast is for."
     },

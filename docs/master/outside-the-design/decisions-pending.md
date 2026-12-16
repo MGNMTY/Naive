@@ -41,7 +41,7 @@ Picked: **B**. One owner for the lifecycle, one way to ask, and the role records
 <!-- from section 2: 9. Questions answered by Torian (MASTER_DESIGN_2_RELATIONSHIPS_2026-12-14.md) -->
 ## 9. Questions answered by Torian
 
-1. Decided 2026-12-14 (Torian): `icp-profile` merges into the stakeholder profile. The customer profile becomes `foundation/stakeholders/customer`, one shape for every role, with the ICP's extra fields as role-specific fields; `icp-profile` migrates and its route redirects.
+1. Decided 2026-12-14 (Torian): `icp-profile` merges into the stakeholder profile. The customer profile becomes `strategy/stakeholders/customer`, one shape for every role, with the ICP's extra fields as role-specific fields; `icp-profile` migrates and its route redirects.
 2. Decided 2026-12-14 (Torian): yes. One party may hold several roles at once, one relationship per role (`relationship/<party>/investor` and `relationship/<party>/board`), each with its own lifecycle.
 3. Decided 2026-12-14 (Torian): only in the founder's own tools. Naive keeps a pointer to the founder's CRM or inbox entry (through a connection), and contact details never enter the box.
 

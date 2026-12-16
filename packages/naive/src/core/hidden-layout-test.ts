@@ -20,11 +20,11 @@ const PLACES: [string, string][] = [
   ["governance/delegation.json", `${RULES}/delegation.json`],
   ["governance/roles/strategy-agent/role.json", `${RULES}/roles/strategy-agent/role.json`],
   [".release/v1", `${HIDDEN}/releases/v1`],
-  ["foundation/problem.json", `${RECORDS}/foundation/problem.json`],
+  ["strategy/problem.json", `${RECORDS}/strategy/problem.json`],
   ["decisions/statement-problem.decision.json", `${RECORDS}/decisions/statement-problem.decision.json`],
   ["people/people.json", `${RECORDS}/people/people.json`],
   ["public/index.html", `${RECORDS}/public/index.html`],
-  ["_drafts/foundation/problem.json", `${RECORDS}/_drafts/foundation/problem.json`],
+  ["_drafts/strategy/problem.json", `${RECORDS}/_drafts/strategy/problem.json`],
   ["profile.md", `${RECORDS}/profile.md`],
   // The rules any harness reads stay visible, and so do the folders that hold no record.
   ["AGENTS.md", "AGENTS.md"],
@@ -39,7 +39,7 @@ const PLACES: [string, string][] = [
   [".vscode/settings.json", ".vscode/settings.json"],
   // An AGENTS.md at any depth stays in the folder it governs, because that is where the harness reads it.
   ["Strategy/AGENTS.md", "Strategy/AGENTS.md"],
-  ["foundation/AGENTS.md", "foundation/AGENTS.md"],
+  ["strategy/AGENTS.md", "strategy/AGENTS.md"],
   // An internal of the store is already where every layout keeps it.
   [".naive/blobs/ab/abc", ".naive/blobs/ab/abc"],
   [".naive/sync.json", ".naive/sync.json"],
@@ -70,8 +70,8 @@ expect("each internal stays where it is, under .naive/",
 
 // Nothing a person sees is a record's place, and nothing else is left at the top.
 expect("a folder the layout does not leave visible moves into the hidden store",
-  ["foundation", "evidence", "raw", "ideas", "products"].every((f) => hiddenPath(`${f}/x.json`).startsWith(`${RECORDS}/`)));
-expect("the rules a harness reads are the visible ones", VISIBLE.has("AGENTS.md") && VISIBLE.has(".claude") && VISIBLE.has(".cursor") && !VISIBLE.has("foundation"));
+  ["strategy", "evidence", "raw", "ideas", "products"].every((f) => hiddenPath(`${f}/x.json`).startsWith(`${RECORDS}/`)));
+expect("the rules a harness reads are the visible ones", VISIBLE.has("AGENTS.md") && VISIBLE.has(".claude") && VISIBLE.has(".cursor") && !VISIBLE.has("strategy"));
 expect("the npm manifest and every lockfile stay where npm and npx read them, so the store never holds one",
   ["package.json", "package-lock.json", "pnpm-lock.yaml", "yarn.lock", "bun.lock", "bun.lockb"].every((f) => hiddenPath(f) === f && hiddenLogical(f) === f));
 expect("an AGENTS.md is the rules of its folder wherever it sits, and no other file of that folder is",

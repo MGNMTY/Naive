@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Foundation lint, through the CLI and the foundation/lint route, on ventures in a temp folder.
+// Foundation lint, through the CLI and the strategy/lint route, on ventures in a temp folder.
 // A clean venture is silent. One fixture fires each rule. The config mode sets the exit code.
 // A missing or malformed record is skipped and the run still exits. Structured ventures are read
 // through ventureFile (k-base/ and meta/), so a decoy at the flat path does not count.
@@ -56,28 +56,28 @@ const problem = (forms: unknown[] = [{ id: "next-step", statement: "The next ste
 // ---- Clean venture: every rule stays silent, exit 0.
 {
   const dir = venture(cleanRecords());
-  put(dir, "foundation/icp.json", icp());
-  put(dir, "foundation/alignment.json", alignment());
-  put(dir, "foundation/problem.json", problem());
+  put(dir, "strategy/icp.json", icp());
+  put(dir, "strategy/alignment.json", alignment());
+  put(dir, "strategy/problem.json", problem());
   const r = cli(dir, "--json");
   const body = jsonOf(r);
   expect("a clean venture exits 0 with no findings", r.status === 0 && body?.ok === true && body?.findings.length === 0, r.stdout + r.stderr);
-  const route = read<{ findings: unknown[] }>(await call({ venture: dir.split("/").at(-1), workspace: root, route: "foundation/lint", action: "run" }));
-  expect("foundation/lint on a clean venture returns no findings", route.ok && route.result?.findings?.length === 0, JSON.stringify(route));
+  const route = read<{ findings: unknown[] }>(await call({ venture: dir.split("/").at(-1), workspace: root, route: "strategy/lint", action: "run" }));
+  expect("strategy/lint on a clean venture returns no findings", route.ok && route.result?.findings?.length === 0, JSON.stringify(route));
 }
 
 // ---- One fixture fires each rule.
 {
   const dir = venture({ core: { promise: "We help everyone.", promised_to: "", must_not: "", competence: "" } });
-  put(dir, "foundation/icp.json", {
+  put(dir, "strategy/icp.json", {
     venture: "fixture",
     profiles: [{ id: "mentors", who: "People who advise founders", short: "mentors", primary: true, jobs: [], problem_forms: [] }],
   });
-  put(dir, "foundation/alignment.json", {
+  put(dir, "strategy/alignment.json", {
     venture: "fixture",
     principles: [{ id: "sourced", statement: "Every default traces to a source", source: "EE-014", check: null }],
   });
-  put(dir, "foundation/problem.json", problem([{ id: "orphan", statement: "A form nobody claimed." }]));
+  put(dir, "strategy/problem.json", problem([{ id: "orphan", statement: "A form nobody claimed." }]));
   const r = cli(dir, "--json");
   const body = jsonOf(r);
   const ids = [...rulesOf(r)].sort();
@@ -85,9 +85,9 @@ const problem = (forms: unknown[] = [{ id: "next-step", statement: "The next ste
   const by = Object.fromEntries((body?.findings ?? []).map((f) => [f.rule, f]));
   expect("each finding names its file and the record that broke the rule",
     by["mission-names-no-icp"].file === "venture.json" && /ICP/.test(by["mission-names-no-icp"].message)
-    && by["icp-no-jobs"].file === "foundation/icp.json" && /mentors/.test(by["icp-no-jobs"].message)
-    && by["alignment-no-check"].file === "foundation/alignment.json" && /sourced/.test(by["alignment-no-check"].message)
-    && by["problem-form-no-icp"].file === "foundation/problem.json" && /orphan/.test(by["problem-form-no-icp"].message)
+    && by["icp-no-jobs"].file === "strategy/icp.json" && /mentors/.test(by["icp-no-jobs"].message)
+    && by["alignment-no-check"].file === "strategy/alignment.json" && /sourced/.test(by["alignment-no-check"].message)
+    && by["problem-form-no-icp"].file === "strategy/problem.json" && /orphan/.test(by["problem-form-no-icp"].message)
     && body?.findings.every((f) => f.mode === "fail-open" && f.suggestion));
   const human = cli(dir);
   expect("a fail-open finding is a warning on the console", human.status === 0 && /WARN\s+\[icp-no-jobs\]/.test(human.stdout));
@@ -104,9 +104,9 @@ const problem = (forms: unknown[] = [{ id: "next-step", statement: "The next ste
 // ---- The mode override drives the exit code.
 {
   const dir = venture({ core: { promise: "We help everyone.", promised_to: "", must_not: "", competence: "" } });
-  put(dir, "foundation/icp.json", icp());
-  put(dir, "foundation/alignment.json", alignment());
-  put(dir, "foundation/problem.json", problem());
+  put(dir, "strategy/icp.json", icp());
+  put(dir, "strategy/alignment.json", alignment());
+  put(dir, "strategy/problem.json", problem());
   put(dir, "naive.config.json", { foundation_lint: { rules: { "alignment-no-check": { mode: "fail-closed" } } } });
   const silent = cli(dir, "--json");
   expect("a fail-closed rule with no finding still exits 0", silent.status === 0 && jsonOf(silent)?.findings?.length === 1 && jsonOf(silent)?.findings[0].rule === "mission-names-no-icp", silent.stdout);
@@ -127,16 +127,16 @@ const problem = (forms: unknown[] = [{ id: "next-step", statement: "The next ste
   const missing = cli(bare, "--json");
   expect("a venture with no foundation records exits 0 and reports nothing", missing.status === 0 && jsonOf(missing)?.findings?.length === 0, missing.stderr);
   const bad = venture({ core: { promise: "We help early founders.", promised_to: "", must_not: "", competence: "" } });
-  put(bad, "foundation/icp.json", "{not json");
-  put(bad, "foundation/alignment.json", "[]");
-  put(bad, "foundation/problem.json", "\"hello\"");
+  put(bad, "strategy/icp.json", "{not json");
+  put(bad, "strategy/alignment.json", "[]");
+  put(bad, "strategy/problem.json", "\"hello\"");
   put(bad, "naive.config.json", "{not");
   const malformed = cli(bad, "--json");
   expect("malformed records are skipped and the run exits 0", malformed.status === 0 && jsonOf(malformed)?.findings?.length === 0, malformed.stdout + malformed.stderr);
   const holes = venture(cleanRecords());
-  put(holes, "foundation/icp.json", icp());
-  put(holes, "foundation/alignment.json", { venture: "fixture", principles: [null, { id: "sourced", statement: "Every default traces to a source", source: "EE-014", check: "packages/naive/src/checks/check-nouns.ts" }] });
-  put(holes, "foundation/problem.json", problem([
+  put(holes, "strategy/icp.json", icp());
+  put(holes, "strategy/alignment.json", { venture: "fixture", principles: [null, { id: "sourced", statement: "Every default traces to a source", source: "EE-014", check: "packages/naive/src/checks/check-nouns.ts" }] });
+  put(holes, "strategy/problem.json", problem([
     null,
     { id: "next-step", statement: "Kept." },
     { id: "old", statement: "Dropped.", status: "dropped" },
@@ -145,9 +145,9 @@ const problem = (forms: unknown[] = [{ id: "next-step", statement: "The next ste
   const kept = cli(holes, "--json");
   expect("a null principle, a dropped form and a form with no id add no finding", kept.status === 0 && jsonOf(kept)?.findings?.length === 0, kept.stdout);
   const blanks = venture(cleanRecords());
-  put(blanks, "foundation/icp.json", icp(["  "]));
-  put(blanks, "foundation/alignment.json", alignment("  "));
-  put(blanks, "foundation/problem.json", problem());
+  put(blanks, "strategy/icp.json", icp(["  "]));
+  put(blanks, "strategy/alignment.json", alignment("  "));
+  put(blanks, "strategy/problem.json", problem());
   const blank = cli(blanks, "--json");
   expect("a blank job and a blank check are findings", rulesOf(blank).has("icp-no-jobs") && rulesOf(blank).has("alignment-no-check") && !rulesOf(blank).has("problem-form-no-icp"), blank.stdout);
 }
@@ -160,26 +160,26 @@ const problem = (forms: unknown[] = [{ id: "next-step", statement: "The next ste
   put(old, "purpose/validation/problem.json", problem([{ id: "next-step", statement: "Unclaimed." }]));
   const r = cli(old, "--json");
   const files = new Set((jsonOf(r)?.findings ?? []).map((f) => `${f.rule}:${f.file}`));
-  expect("purpose/ records count when foundation/ has none",
+  expect("purpose/ records count when strategy/ has none",
     files.has("alignment-no-check:purpose/alignment.json") && files.has("problem-form-no-icp:purpose/validation/problem.json") && !files.has("icp-no-jobs:purpose/icp.json"),
     [...files].join(" "));
   const folder = venture({ core: { promise: "We help mentors.", promised_to: "", must_not: "", competence: "" } });
-  put(folder, "foundation/icp/mentors.json", { id: "mentors", who: "Advisors", short: "mentors", jobs: [] });
-  put(folder, "foundation/problem.json", problem([{ id: "advice", statement: "No profile claimed it." }]));
+  put(folder, "strategy/icp/mentors.json", { id: "mentors", who: "Advisors", short: "mentors", jobs: [] });
+  put(folder, "strategy/problem.json", problem([{ id: "advice", statement: "No profile claimed it." }]));
   const fromFolder = cli(folder, "--json");
   expect("a profile file with no jobs fires, and its form is unowned",
     rulesOf(fromFolder).has("icp-no-jobs") && rulesOf(fromFolder).has("problem-form-no-icp") && !rulesOf(fromFolder).has("mission-names-no-icp"),
     fromFolder.stdout);
   const retired = venture(cleanRecords());
-  put(retired, "foundation/icp.json", {
+  put(retired, "strategy/icp.json", {
     venture: "fixture",
     profiles: [
       { id: "early-founders", who: "People starting a company", short: "early founders", primary: true, jobs: ["decide the next step"], problem_forms: ["next-step"] },
       { id: "old", who: "Gone", short: "old", status: "retired", jobs: [], problem_forms: ["ghost"] },
     ],
   });
-  put(retired, "foundation/alignment.json", alignment());
-  put(retired, "foundation/problem.json", problem([
+  put(retired, "strategy/alignment.json", alignment());
+  put(retired, "strategy/problem.json", problem([
     { id: "next-step", statement: "Claimed by the current profile." },
     { id: "ghost", statement: "Only the retired profile claimed it." },
   ]));
@@ -191,16 +191,16 @@ const problem = (forms: unknown[] = [{ id: "next-step", statement: "The next ste
 // ---- Inputs come through ventureFile: a structured venture reads k-base/ and meta/.
 {
   const dir = venture({ layout: "structured", core: { promise: "We help early founders.", promised_to: "early founders", must_not: "", competence: "" } });
-  put(dir, "foundation/icp.json", icp());
-  put(dir, "k-base/foundation/icp.json", icp([]));
-  put(dir, "k-base/foundation/alignment.json", alignment());
-  put(dir, "k-base/foundation/problem.json", problem());
+  put(dir, "strategy/icp.json", icp());
+  put(dir, "k-base/strategy/icp.json", icp([]));
+  put(dir, "k-base/strategy/alignment.json", alignment());
+  put(dir, "k-base/strategy/problem.json", problem());
   put(dir, "meta/naive.config.json", { foundation_lint: { rules: { "icp-no-jobs": { mode: "fail-closed" } } } });
   put(dir, "naive.config.json", { foundation_lint: { rules: { "icp-no-jobs": { mode: "fail-open" } } } });
   const r = cli(dir, "--json");
   const body = jsonOf(r);
   expect("a structured venture reads k-base and meta, not the flat decoy",
-    r.status === 1 && body?.findings?.length === 1 && body?.findings[0].rule === "icp-no-jobs" && body?.findings[0].file === "foundation/icp.json" && body?.findings[0].mode === "fail-closed",
+    r.status === 1 && body?.findings?.length === 1 && body?.findings[0].rule === "icp-no-jobs" && body?.findings[0].file === "strategy/icp.json" && body?.findings[0].mode === "fail-closed",
     r.stdout);
 }
 
@@ -215,7 +215,7 @@ const problem = (forms: unknown[] = [{ id: "next-step", statement: "The next ste
 // ---- The mission names its ICP in core.promised_to, not only in the promise.
 {
   const dir = venture({ core: { promise: "We help builders decide.", promised_to: "early founders", must_not: "", competence: "" } });
-  put(dir, "foundation/icp.json", icp());
+  put(dir, "strategy/icp.json", icp());
   expect("an ICP named in core.promised_to counts as named", !rulesOf(cli(dir, "--json")).has("mission-names-no-icp"));
 }
 
@@ -223,21 +223,21 @@ const problem = (forms: unknown[] = [{ id: "next-step", statement: "The next ste
 {
   const bet = (id: string, status: string, used_by: string[]) => ({ id, kind: "empirical", statement: `Bet ${id}`, status, used_by });
   const dir = venture(cleanRecords());
-  put(dir, "foundation/icp.json", icp());
-  put(dir, "foundation/alignment.json", alignment());
-  put(dir, "foundation/problem.json", problem());
-  put(dir, "foundation/bets/fixed.json", bet("fixed", "registered", ["foundation/mission"]));
-  put(dir, "foundation/bets/held-up.json", bet("held-up", "supported", ["foundation/vision#statement"]));
-  put(dir, "foundation/bets/elsewhere.json", bet("elsewhere", "proposed", ["foundation/goals/first-ten"]));
+  put(dir, "strategy/icp.json", icp());
+  put(dir, "strategy/alignment.json", alignment());
+  put(dir, "strategy/problem.json", problem());
+  put(dir, "strategy/bets/fixed.json", bet("fixed", "registered", ["strategy/mission"]));
+  put(dir, "strategy/bets/held-up.json", bet("held-up", "supported", ["strategy/vision#statement"]));
+  put(dir, "strategy/bets/elsewhere.json", bet("elsewhere", "proposed", ["strategy/goals/first-ten"]));
   const clean = jsonOf(cli(dir, "--json"));
   expect("bets that stand, and a proposed bet only a goal rests on, are no finding", clean?.findings.length === 0, clean);
-  put(dir, "foundation/bets/draft.json", bet("draft", "proposed", ["foundation/mission#statement", "vision"]));
-  put(dir, "foundation/bets/fell.json", bet("fell", "refuted", ["foundation/vision"]));
+  put(dir, "strategy/bets/draft.json", bet("draft", "proposed", ["strategy/mission#statement", "vision"]));
+  put(dir, "strategy/bets/fell.json", bet("fell", "refuted", ["strategy/vision"]));
   put(dir, "naive.config.json", { foundation_lint: { rules: { "statement-rests-on-unregistered-bet": { mode: "fail-closed" } } } });
   const r = cli(dir, "--json");
   const found = (jsonOf(r)?.findings ?? []).filter((f) => f.rule === "statement-rests-on-unregistered-bet");
-  const draft = found.find((f) => f.file === "foundation/bets/draft.json");
-  const fell = found.find((f) => f.file === "foundation/bets/fell.json");
+  const draft = found.find((f) => f.file === "strategy/bets/draft.json");
+  const fell = found.find((f) => f.file === "strategy/bets/fell.json");
   expect("a proposed bet the mission and vision rest on is a finding that names the command to register it",
     !!draft && /mission and vision rest on bet draft, which is proposed/.test(draft.message) && /naive bets register draft --by <person>/.test(draft.suggestion), draft);
   expect("a refuted bet the vision rests on is a finding", !!fell && /vision rests on bet fell, which is refuted/.test(fell.message), fell);

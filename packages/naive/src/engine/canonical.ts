@@ -1,5 +1,5 @@
 // The canonical core (Torian, 2026-10-30: an opinionated schema, swappable frameworks for thinking).
-// Goals, requirements, exit criteria and constraints are framework-neutral records under foundation/.
+// Goals, requirements, exit criteria and constraints are framework-neutral records under strategy/.
 // Core code reads them through here, never a framework's own record. A venture not yet migrated by
 // telos-to-goals is read through its frameworks' adapters as a fallback, so nothing breaks before it upgrades.
 //
@@ -21,12 +21,12 @@ const collection = (dir: string, rel: string): { file: string; rec: unknown }[] 
 
 const PHASES = ["discovery", "validation", "beachhead", "scale", "platform"];
 
-export const goals = (dir: string): Goal[] => collection(dir, "foundation/goals").map((x) => x.rec as Goal);
+export const goals = (dir: string): Goal[] => collection(dir, "strategy/goals").map((x) => x.rec as Goal);
 /** Requirements in force: a deleted requirement stays as a record but constrains nothing. */
-export const requirements = (dir: string): Requirement[] => collection(dir, "foundation/requirements").map((x) => x.rec as Requirement).filter((r) => r.status !== "deleted");
-export const exitCriteriaFile = (phase: string) => `foundation/exit-criteria/${phase}.json`;
+export const requirements = (dir: string): Requirement[] => collection(dir, "strategy/requirements").map((x) => x.rec as Requirement).filter((r) => r.status !== "deleted");
+export const exitCriteriaFile = (phase: string) => `strategy/exit-criteria/${phase}.json`;
 /** True once the venture has canonical goals or exit criteria (it ran telos-to-goals, or started canonical). */
-export const migrated = (dir: string) => collection(dir, "foundation/goals").length > 0 || collection(dir, "foundation/exit-criteria").length > 0;
+export const migrated = (dir: string) => collection(dir, "strategy/goals").length > 0 || collection(dir, "strategy/exit-criteria").length > 0;
 
 /** A phase's exit criteria and where they came from. A telos fallback's record is the telos and its criteria the telos phase's. */
 export type PhaseCriteria = { file: string | null; source: "canonical" | "telos" | null; record: ExitCriteria | Telos | null; criteria: ExitCriteria["criteria"] };
@@ -43,7 +43,7 @@ export function exitCriteria(dir: string, phase: string): PhaseCriteria {
 /** Phases that have exit criteria, canonical or (unmigrated) the telos's. */
 export function phasesWithCriteria(dir: string): string[] {
   // A record's phase becomes a file path, so only a real phase counts.
-  const c = collection(dir, "foundation/exit-criteria").map((x) => (x.rec as ExitCriteria).phase).filter((p) => PHASES.includes(p));
+  const c = collection(dir, "strategy/exit-criteria").map((x) => (x.rec as ExitCriteria).phase).filter((p) => PHASES.includes(p));
   if (c.length || migrated(dir)) return c;
   return PHASES.filter((p) => telosExitCriteria(dir, p)?.criteria.length);
 }
@@ -56,7 +56,7 @@ function criteriaFiles(dir: string): string[] {
 
 /** The canonical files and attribute that hold a telos statement of a migrated venture. */
 export const canonicalHome = (dir: string, statement: string) => statement === "vision"
-  ? { files: ["foundation/goals/telos.json"], attribute: "end_state" }
+  ? { files: ["strategy/goals/telos.json"], attribute: "end_state" }
   : { files: criteriaFiles(dir), attribute: "criteria" };
 
 /** The venture's measures ({ id, statement, kind, primary }): every canonical goal's, else the unmigrated telos's.

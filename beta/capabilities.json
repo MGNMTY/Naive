@@ -32,10 +32,10 @@
       }
     },
     {
-      "id": "foundation",
+      "id": "strategy",
       "title": "Foundation records",
       "core": true,
-      "routes": ["foundation/**", "purpose/foundation"],
+      "routes": ["strategy/**", "purpose/foundation"],
       "checkpoint": {
         "id": "foundation-written",
         "questions": [

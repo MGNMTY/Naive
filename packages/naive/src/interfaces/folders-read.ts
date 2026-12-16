@@ -35,7 +35,7 @@
 //
 // An edit to a section bound to the venture record is written through the view that owns the field
 // (packages/naive/src/engine/venture-views.ts): the mission, the competence and the tagline through
-// foundation/core, the industry through foundation/industry. A field no view owns is refused by name and the page
+// strategy/core, the industry through strategy/industry. A field no view owns is refused by name and the page
 // is left as it is. A question a person edited is left on the page by the next render, including when the
 // decision record has moved, so the attempt is still there when they come back to it.
 //

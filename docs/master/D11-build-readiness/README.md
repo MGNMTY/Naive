@@ -9,9 +9,9 @@ Up: [the master design](../README.md)
 | Platform (MDA, relative) | specific to the Naive platform's own repository and GitHub Actions |
 | Stage (ISO/IEC/IEEE 15288) | design definition |
 | Verification method | analysis: TLA+ model [`models/build/Build.tla`](../models/build/Build.tla), TLC (derived.cfg: no error, 156 states; cached.cfg: bug path below); claims: [`models/claim/Claim.tla`](../models/claim/Claim.tla) (design.cfg: no error, 108 states; noatomic.cfg and noguard.cfg: bug paths in the claims section) |
-| Evidence | [`models/build/`](../models/build/Build.tla); tests `packages/naive/src/engine/kinds/build-test.ts`, `scripts/preflight-test.ts`, `scripts/tla-test.ts`, `scripts/check-registries-test.ts` |
+| Evidence | [`models/build/`](../models/build/Build.tla); tests `packages/naive/src/engine/kinds/build-test.ts`, `scripts/preflight-test.ts`, `scripts/tla-test.ts`, `scripts/check-registries-test.ts`, `packages/naive/src/engine/kinds/claim-test.ts`, `scripts/claims-test.ts` |
 | Encoded as schema | yes: the build record and the five-step entry as Effect Schema in `scripts/preflight.ts` |
-| Implemented | partly: the `build` kind (`packages/naive/src/engine/kinds/build.ts`), the preflight (`scripts/preflight.ts`) with gates 4 to 6 and the pinned TLC runner (`scripts/tla.ts`), and its job (`.github/workflows/preflight.yml`, not yet required), and the registry check (`scripts/check-registries.ts`) |
+| Implemented | partly: the `build` kind (`packages/naive/src/engine/kinds/build.ts`), the preflight (`scripts/preflight.ts`) with gates 4 to 6 and the pinned TLC runner (`scripts/tla.ts`), and its job (`.github/workflows/preflight.yml`, not yet required), the registry check (`scripts/check-registries.ts`), and claims: the `claim` kind (`packages/naive/src/engine/kinds/claim.ts`) and the claim command (`scripts/claims.ts`), whose merge check runs as `node scripts/preflight.ts --claims` and which the job does not run yet |
 | Sources | Torian 2026-12-15 13:03Z (design on main, then five steps, then decisions, then build), 13:08Z (preflight, encode lessons in structure), 13:11Z (shape B), 13:32Z (merge queue, gate table), 20:56Z (what counts as verified), 2026-12-16 04:23Z and 04:33Z (claims, cap of 3); EE-339, EE-342; skills master-design and master-build |
 | Fold pass | new 2026-12-15, verified by Torian 13:14Z with all three recommendations; rewritten as a gate table per his 13:32Z decision |
 | Placement | This view describes how the Naive platform's own repository is built, which is the IT function's work (APQC 8.0, software engineering). It stays in D until C2.8 is re-derived, then moves there. |
@@ -66,6 +66,8 @@ A build is written by a model, often a local one, so it gets a closed spec it ca
 | 5 | encoded: the skeleton commit exists, and a person agreed the spec | modeled |
 | 6 | tests first: every acceptance test failed at the skeleton commit and passes at the head; no file the skeleton commit froze (spec, types, signatures, tests) changed after it | encoded |
 | none fail | | ready |
+
+A build whose only files outside the docs are generated reference docs (`docs/reference/`, such as the rule map regenerated beside a new TLA+ model) writes no code, so gates 4 to 6 do not read it; gates 1 to 3 still do. A spec it carries is still read.
 
 **The builder** gets one package: the spec, the skeleton, the failing tests, the cited vendored Effect files and pstack's worker instructions. It only fills bodies until the tests pass. An edit to a frozen file fails gate 6; a needed change is a spec amendment, which a person agrees again, and the tests are rewritten from the new version.
 
@@ -192,7 +194,7 @@ The ref points at a commit whose one file, `claim.json`, names the build, the ag
 
 Where it is enforced:
 
-1. Before work: the CLI's claim command pushes the ref, and fails when the ref exists, the agent already holds 3, or the build's state is not `ready`. Roadmap state shows each build free, claimed (by whom, until when) or done.
+1. Before work: the claim command pushes the ref, and fails when the ref exists, the agent already holds 3, or the build is not open: its state is not `ready`, or `encoded` with only its acceptance tests failing, which is what a skeleton is until its builder fills the bodies. Roadmap state shows each build free, claimed (by whom, until when) or done.
 2. At merge: the preflight fails a pull request whose build record names a build that its author does not hold, and one that touches a path owned by a build another agent holds. This catches an agent that skipped step 1 or whose claim expired under it. Every commit is authored by Torian, so "holds" is proved by commit, not by name: the pull request's head commit must be on the claim's branch. Every commit also carries a trailer `Claim: <build> <agent>`, which the preflight checks against `claim.json` as a second check for mistakes (Torian 2026-12-16 05:16Z), and which keeps in git history which agent built what. If GitHub cannot be read, taking a claim and the merge check both fail; neither passes.
 3. The ruleset forbids force-pushing `refs/claims/*`. Only the holder, the expiry job or a person deletes a claim.
 
@@ -211,7 +213,7 @@ stateDiagram-v2
   released --> [*]
 ```
 
-Each claim is its own node, keyed by its build and the commit its ref points at. Expired and released are final, so the next claim of the same build is a new node. The build contract is [`kinds/claim.json`](kinds/claim.json), for the planned build `d11-claims`. It names who sends each event. The claim command takes a claim, and releases it, in the holder's name. GitHub reports a pull request opened, closed or merged, and the evidence reader records it. The clock expires a claim. A person may release any claim.
+Each claim is its own node, keyed by its build and the commit its ref points at. Expired and released are final, so the next claim of the same build is a new node. The build contract is [`kinds/claim.json`](kinds/claim.json), built by `d11-claims`. Like `build`, `claim` is a derived kind with no events, so the contract says who moves it in its reasons. The claim command takes a claim, and releases it, in the holder's name. GitHub reports a pull request opened, closed or merged, and the evidence reader records it. The clock expires a claim. A person may release any claim.
 
 The rules TLC checked, in [`models/claim/Claim.tla`](../models/claim/Claim.tla) with two agents and one build: `NoOverlap` (at most one agent's work for a build merges) and `NeverStolen` (a claim moves to another agent only through release or expiry). `design.cfg` holds both (108 states). `noatomic.cfg`, where agents read the list and then write the claim, breaks `NeverStolen` in 2 steps: both read "free", both claim, the second overwrites the first. `noguard.cfg`, with no check at merge, breaks `NoOverlap` in 7 steps: the first agent's claim expires while it keeps working, the second claims the build, and both pull requests merge. So both halves are needed: the atomic ref stops the race, and the merge check stops the agent whose claim expired.
 
@@ -239,7 +241,7 @@ Torian agreed these on 2026-12-16 at 05:22Z.
 - Every harness learns the rule from `AGENTS.md`, which Claude Code, Hermes, Grok and local models all read: claim before you build. The merge check catches any agent that skips it.
 - A long build renews its claim by pushing. A local model that works offline pushes its work in progress at least once a day, or its claim expires.
 - Half-finished work: once a claim expires, the next agent may continue the old branch. Its `claim.json` names that branch in `from`, and its pull request carries the earlier commits.
-- The holder sees its pull request through to merge (Torian 2026-12-16 05:32Z). Merging is what releases the claim, so a failing run or a `FAIL` verdict is the holder's to fix, and the holder comes back on every CI result and verdict instead of stopping once auto-merge is on. Roadmap state is to show a building claim whose checks fail as failing, so a stuck pull request is visible (not built). Work changes hands only when the claim expires after 24 hours with no push, and then the next agent continues the branch through `from`. The verifier stays independent: it never pushes, so the agent that wrote the code is never the one that checks it.
+- The holder sees its pull request through to merge (Torian 2026-12-16 05:32Z). Merging is what releases the claim, so a failing run or a `FAIL` verdict is the holder's to fix, and the holder comes back on every CI result and verdict instead of stopping once auto-merge is on. Roadmap state shows a building claim whose checks fail as failing, so a stuck pull request is visible. Work changes hands only when the claim expires after 24 hours with no push, and then the next agent continues the branch through `from`. The verifier stays independent: it never pushes, so the agent that wrote the code is never the one that checks it.
 - A stack belongs to one agent. A build that follows another build whose claim is live can be claimed only by that claim's holder, so the overlap check never flags a stack against itself.
 - Design and docs edits are not claimable today: a docs-only change is exempt from build records, so two threads can edit one view at once. Claims for views, `refs/claims/view-<id>`, are the follow-up (not built).
 
@@ -254,7 +256,19 @@ Claims answer the gap questions in these ways.
 - Two limits bound cost and time. A claim lasts at most 24 hours past its last push, and an agent holds at most 3 claims.
 - The one thing that leaves the box is the ref on GitHub, and a release or the expiry job deletes it.
 
-Not built: the `claim` node kind, the claim command, the claims column in roadmap state, the preflight's claim check and trailer check, the `AGENTS.md` rule, the ruleset on `refs/claims/*` and the expiry job.
+### The claim command
+
+`scripts/claims.ts` is the claim command, one script every harness runs the same way:
+
+- `node scripts/claims.ts take <build> --agent <harness>:<session or run> --branch <branch> [--from <branch>]` takes the claim. It reads the build's state the way the preflight does, from the build record on the branch against `origin/main`, so the branch carries `docs/master/builds/<build>.json` first. A take retried on the same branch answers the claim the agent already holds.
+- `node scripts/claims.ts release <build> --agent <harness>:<session or run>` lets the holder's claim go, and `--person <name>` lets a person release any claim.
+- `node scripts/claims.ts list [<build> ...]` prints each claim (claimed or building, by whom, until when, and `failing` when its pull request is red), each expired claim not yet deleted, and `free` for each build named that no live claim holds.
+- `node scripts/claims.ts expire` is the expiry job: it deletes every expired claim.
+- `node scripts/preflight.ts --claims [--hold]` adds the merge check to the preflight, and `node scripts/roadmap-state.ts --claims` adds the claims to roadmap state.
+
+The rules are pure, in `claim.ts`. The program reaches GitHub over one port, `ClaimRefs`, whose git adapter creates a ref with `git push --force-with-lease=refs/claims/<build>:`, so of two racing takes one push is rejected, and deletes one with a lease on the commit it read. Each command fails when GitHub cannot be read.
+
+Not built: the preflight job running the claim check (`--claims`, with `--hold` when the pull request carries the label), because it fails every pull request whose build no agent has claimed; the claim check in a merge group, whose head is GitHub's merge commit and so on no claim's branch; the stacked refusal in the take command, which does not know which builds a build follows; deleting the ref of a merged claim; the ruleset on `refs/claims/*`; and the expiry workflow that runs `expire` every hour.
 
 ## Where it runs: the merge queue
 

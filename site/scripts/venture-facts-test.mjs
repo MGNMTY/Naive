@@ -23,7 +23,7 @@ const w = (rel, x) => { mkdirSync(join(v, rel, ".."), { recursive: true }); writ
 const CANARY = "CANARY-7f3a internal wording (Torian, 2026-10-28)";
 w("venture.json", { id: "canary", name: "Canary", type: "software-startup", parent: null, owner: "self", status: "active", layers: {}, phase: "discovery", core: { promise: "We help founders decide what is next." } });
 w("people/people.json", { venture: "canary", mode: "solo", people: [{ id: "founder", name: "Founder", role: "founder" }] });
-w("foundation/problem.json", { venture: "canary", statement: CANARY, segment: "Solo founders (EE-045)", evidence: [] });
+w("strategy/problem.json", { venture: "canary", statement: CANARY, segment: "Solo founders (EE-045)", evidence: [] });
 
 // NAIVE_PUBLISH_OUT keeps the site's own generated/ untouched.
 const facts = () => {
@@ -44,8 +44,8 @@ try {
   text = facts();
   expect("changed wording does not reach the site until re-approved", !JSON.parse(text).promise, text);
 
-  w("foundation/problem.visibility.json", { fields: { statement: { visibility: "variant" } } });
-  w("marketing/content/problem.mdx", "---\nvariant_of: foundation/problem.json#statement\npublish: true\napproved_by: Founder\n---\nBuilding is easy now. Knowing what to decide next is not.\n");
+  w("strategy/problem.visibility.json", { fields: { statement: { visibility: "variant" } } });
+  w("marketing/content/problem.mdx", "---\nvariant_of: strategy/problem.json#statement\npublish: true\napproved_by: Founder\n---\nBuilding is easy now. Knowing what to decide next is not.\n");
   text = facts();
   expect("a variant field reaches the site only as its approved public variant", JSON.parse(text).problem?.value === "Building is easy now. Knowing what to decide next is not." && !text.includes("CANARY"), text);
 

@@ -89,7 +89,7 @@ function variants(dir: string) {
 }
 
 // The wording of every record field that is not approved as public: strings of 24 characters or more in
-// foundation/*, products/* and venture.json. None of them may appear in public output as written.
+// strategy/*, products/* and venture.json. None of them may appear in public output as written.
 export function internalWording(dir: string) {
   const found: { rel: string, field: string, text: string }[] = [];
   const walk = (rel: string, x: unknown, path: string) => {
@@ -98,7 +98,7 @@ export function internalWording(dir: string) {
     else if (x && typeof x === "object") for (const [k, y] of Object.entries(x)) walk(rel, y, path ? `${path}.${k}` : k);
   };
   const files = ["venture.json"];
-  for (const d of ["foundation", "products"]) {
+  for (const d of ["strategy", "products"]) {
     const root = ventureFile(dir, d);
     if (existsSync(root)) files.push(...readdirSync(root, { recursive: true }).map(String).filter((n) => n.endsWith(".json") && !n.endsWith(".visibility.json")).map((n) => `${d}/${n}`));
   }

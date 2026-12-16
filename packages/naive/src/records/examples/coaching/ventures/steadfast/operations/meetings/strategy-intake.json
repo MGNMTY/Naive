@@ -42,7 +42,7 @@
       "status": "done",
       "result": "Maya chose to interview 25 parents and set the line at 10 who would pay $150 a month, judged by 2026-04-15.",
       "writes": [
-        "foundation/pre-registration/paid-demand"
+        "strategy/pre-registration/paid-demand"
       ]
     },
     {
@@ -63,8 +63,8 @@
       "status": "done",
       "result": "The agent drafted the problem and the busy-parents profile from Maya's words.",
       "writes": [
-        "foundation/problem",
-        "foundation/icp/busy-parents"
+        "strategy/problem",
+        "strategy/icp/busy-parents"
       ]
     },
     {
@@ -85,7 +85,7 @@
       "status": "done",
       "result": "The goal is 10 paying clients by 2026-05-01, and the bet ends if fewer than 10 of 25 parents say they would pay.",
       "writes": [
-        "foundation/goals/first-ten"
+        "strategy/goals/first-ten"
       ]
     },
     {
@@ -121,10 +121,10 @@
     "reached": "yes",
     "summary": "The first test was pre-registered and the problem, customer profile and first goal were drafted for Maya to confirm.",
     "records": [
-      "foundation/pre-registration/paid-demand",
-      "foundation/problem",
-      "foundation/icp/busy-parents",
-      "foundation/goals/first-ten"
+      "strategy/pre-registration/paid-demand",
+      "strategy/problem",
+      "strategy/icp/busy-parents",
+      "strategy/goals/first-ten"
     ],
     "follow_up": "Maya registers paid-demand and books the first interviews."
   },

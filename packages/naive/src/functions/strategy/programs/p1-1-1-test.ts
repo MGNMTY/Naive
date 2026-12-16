@@ -47,8 +47,8 @@ const model = (answers: Record<string, string>) => ModelFake((ask) => {
 });
 
 const inputs = {
-  [`${DIR}/foundation/problem.json`]: JSON.stringify({ id: "problem", statement: "Apartment potters have no kiln" }),
-  [`${DIR}/foundation/icp/apartment-potters.json`]: JSON.stringify({ id: "icp", who: "Apartment potters" }),
+  [`${DIR}/strategy/problem.json`]: JSON.stringify({ id: "problem", statement: "Apartment potters have no kiln" }),
+  [`${DIR}/strategy/icp/apartment-potters.json`]: JSON.stringify({ id: "icp", who: "Apartment potters" }),
 };
 
 /** The pages the runs read, by URL: a URL not here cannot be read. */

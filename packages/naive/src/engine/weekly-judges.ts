@@ -317,7 +317,7 @@ const betScreen: JudgeSite = {
     // An agent's write of a bet waits as a held draft (a bet is strategy-or-constitution), so the screen reads what the
     // run wrote: the held draft when there is one, else the live record.
     const written = new Set(mine.filter((l) => LIVE.has(l.activity) || l.activity === "draft").map((l) => (l.entity ?? "").startsWith(`${DRAFTS}/`) ? undrafted(l.entity ?? "") : l.entity));
-    const bets = recordsIn<Bet>(dir, "foundation/bets").filter((b) => written.has(b.entity)).map((b) => {
+    const bets = recordsIn<Bet>(dir, "strategy/bets").filter((b) => written.has(b.entity)).map((b) => {
       const held = ventureFile(dir, draftOf(b.entity));
       try { return existsSync(held) ? { ...b, body: JSON.parse(readFileSync(held, "utf8")) as Bet } : b; } catch { return b; }
     });
@@ -333,7 +333,7 @@ const betScreen: JudgeSite = {
       });
     });
     if (!items.length) return { rule: "this run appended no evidence to a bet, so there is nothing to screen; code decided it and no judge was asked" };
-    const plans = recordsIn<PreRegistration>(dir, "foundation/pre-registration").filter((p) => p.body.status === "registered" || !!p.body.registered_at);
+    const plans = recordsIn<PreRegistration>(dir, "strategy/pre-registration").filter((p) => p.body.status === "registered" || !!p.body.registered_at);
     const exclusions = (bet: string) => plans.filter((p) => (p.body.tests ?? []).includes(bet)).flatMap((p) => (p.body.exclusions ?? []).map((x) => x.statement));
     const questions: Record<string, JudgeQuestion> = {};
     for (const it of items) {

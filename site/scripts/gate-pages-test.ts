@@ -21,7 +21,7 @@ const writeGate = (dir: string, wording: unknown, terms: unknown) => {
   if (terms !== undefined) writeFileSync(join(dir, "governance/internal-terms.json"), JSON.stringify(terms));
 };
 const fixtureTerms = { patterns: [{ id: "codename-zephyr", regex: "\\bZephyr\\b", severity: "warn" }] };
-writeGate(venture, [{ rel: "foundation/plan.json", field: "summary", text: secret }], fixtureTerms);
+writeGate(venture, [{ rel: "strategy/plan.json", field: "summary", text: secret }], fixtureTerms);
 
 expect("the committed gate loads", !throws(() => loadGate()) && loadGate().wording.length > 0);
 const broken = mkdtempSync(join(tmpdir(), "gate-broken-"));

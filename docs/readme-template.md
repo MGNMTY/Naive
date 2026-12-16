@@ -29,7 +29,7 @@ One paragraph: what this folder does, for whom, and the decision that set it up 
 
 - Called by: [`<caller>`](<relative path>).
 - Calls: [`<dependency>`](<relative path>).
-- Records it reads or writes, by route (`foundation/problem`).
+- Records it reads or writes, by route (`strategy/problem`).
 
 ## Not built
 

@@ -47,10 +47,10 @@ const MIN_SAMPLE = 5, MAX_AGE_MONTHS = 18;
 const months = (from: string, to: Date) => (+to - +new Date(from)) / (1000 * 60 * 60 * 24 * 30.44);
 export const originOf = (e: ValidationEvidence) => e.origin ?? (e.source?.path && !e.source?.url ? "first-hand" : "reported");
 
-// The foundation/problem route writes foundation/problem.json (the first path in the data model)
+// The strategy/problem route writes strategy/problem.json (the first path in the data model)
 // and keeps purpose/validation/problem.json when that file is already the record. Read the same
 // file the route reads, or the assessment cannot see a claim the template just wrote.
-const PROBLEM_FILES = ["foundation/problem.json", "purpose/validation/problem.json"];
+const PROBLEM_FILES = ["strategy/problem.json", "purpose/validation/problem.json"];
 export function problemFile(dir: string): string | null {
   for (const rel of PROBLEM_FILES) {
     const p = ventureFile(dir, rel);
@@ -126,7 +126,7 @@ export function assess(dir: string, { as_is = false, today = now() }: { as_is?: 
   const rec: ValidationProblem | null = f ? JSON.parse(readFileSync(f, "utf8")) : null;
   const missing = preflight(rec);
   if (missing.length && !as_is) return { needs_input: { ask: ASK, missing, options: [
-    { choice: "fill-in", how: "write the missing fields through foundation/problem (foundation/problem.json, or purpose/validation/problem.json when that file is already the record), then run again" },
+    { choice: "fill-in", how: "write the missing fields through strategy/problem (strategy/problem.json, or purpose/validation/problem.json when that file is already the record), then run again" },
     { choice: "run-as-is", how: "run again with as_is (CLI --as-is; MCP and API as_is: true)" }] } };
   const labels = label(rec, today);
   // Each open form is assessed from its own evidence; its evidence also counts for the root.

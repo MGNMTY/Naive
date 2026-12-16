@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "VentureIndustry",
-  "description": "What the business produces, by its current flagship: the fields of venture.json `industry` a person writes through foundation/industry. Anything else in the venture record, such as id, name or phase, is refused.",
+  "description": "What the business produces, by its current flagship: the fields of venture.json `industry` a person writes through strategy/industry. Anything else in the venture record, such as id, name or phase, is refused.",
   "type": "object",
   "minProperties": 1,
   "properties": {

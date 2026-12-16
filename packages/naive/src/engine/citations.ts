@@ -3,7 +3,7 @@
 //
 //   The weekend rush is why cafes run out.
 //   > Owners keep a second paper list for the weekend rush
-//   Source: `foundation/problem`#statement
+//   Source: `strategy/problem`#statement
 //
 // a sentence (the claim), the record's own words on lines that start with "> " (the quote), and a Source line naming a
 // route or a venture path and, after #, the field. The artifact form, Source: `<path>` (`<field>`), is read too.

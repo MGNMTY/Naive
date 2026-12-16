@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // The target architecture (EE-266): what the maker means the
-// business, or one of its products, to be. foundation/target/business.json is the business target and
-// foundation/target/products/<product>.json each product's, record type target-architecture
+// business, or one of its products, to be. strategy/target/business.json is the business target and
+// strategy/target/products/<product>.json each product's, record type target-architecture
 // (packages/naive/src/records/target-architecture.schema.json).
 //
 //   naive target show [--product <id>] [--json]                         the target, its parts and the proposals waiting
@@ -70,8 +70,8 @@ const schemaErrors = (value: unknown): string[] => {
 
 /** The target's file and route, and the decision ids its proposals go on. */
 export const where = ({ product }: Level) => product
-  ? { file: productFile(product), route: productRoute(product), base: `target-product-${product}`, at: "foundation/target/products", name: product, what: `the target for product ${product}` }
-  : { file: BUSINESS_FILE, route: BUSINESS_ROUTE, base: "target-business", at: "foundation/target", name: "business", what: "the business target" };
+  ? { file: productFile(product), route: productRoute(product), base: `target-product-${product}`, at: "strategy/target/products", name: product, what: `the target for product ${product}` }
+  : { file: BUSINESS_FILE, route: BUSINESS_ROUTE, base: "target-business", at: "strategy/target", name: "business", what: "the business target" };
 
 /** Every catalog of the pattern library, in file name order, each with its blocks in the catalog's own order. */
 export const catalogsEffect = Effect.fnUntraced(function* (): Effect.fn.Return<Partial<PatternCatalog>[], NaiveError, "naive/VentureFs"> {
@@ -106,7 +106,7 @@ export function partErrors(p: Part, level: "business" | "product", known: Known,
   const kind = slotKind(p.slot);
   const s = p.slot;
   if (conops) {
-    if (!("record" in s) || s.record !== "foundation/telos") out.push(`the concept of operations links the telos: its slot is { "record": "foundation/telos" }, not ${slotText(s)}`);
+    if (!("record" in s) || s.record !== "strategy/telos") out.push(`the concept of operations links the telos: its slot is { "record": "strategy/telos" }, not ${slotText(s)}`);
     if (p.id !== CONOPS_ID) out.push(`the concept of operations has the id ${CONOPS_ID}, not ${p.id}`);
   } else if (p.id === CONOPS_ID) out.push(`${CONOPS_ID} is the concept of operations' id: give the part another id`);
   if ("anatomy" in s) {
@@ -148,7 +148,7 @@ export const readTarget = Effect.fnUntraced(function* (dir: string, level: Level
 /** The products that have a target, by file name. */
 export const productTargets = Effect.fnUntraced(function* (dir: string): Effect.fn.Return<string[], NaiveError, "naive/VentureFs"> {
   const fs = yield* VentureFs;
-  const d = ventureFile(dir, "foundation/target/products");
+  const d = ventureFile(dir, "strategy/target/products");
   if (!(yield* fs.isDirectory(d))) return [];
   return (yield* fs.list(d)).filter((x) => x.endsWith(".json")).map((x) => x.slice(0, -5)).sort();
 });
@@ -190,7 +190,7 @@ const filedFor = Effect.fnUntraced(function* (dir: string, level: Level): Effect
 /** The open borrow decisions of the business target (target-borrow-<slot>, borrowed-parts.ts), whose candidates a person accepts too. */
 const openBorrowed = Effect.fnUntraced(function* (dir: string): Effect.fn.Return<Filed[], NaiveError, "naive/VentureFs"> {
   const out: Filed[] = [];
-  for (const file of decisionFiles(dir).filter((f) => /(^|\/)foundation\/target\/decisions\/business\.borrow-[a-z0-9-]+\.decision\.json$/.test(f)).sort()) {
+  for (const file of decisionFiles(dir).filter((f) => /(^|\/)strategy\/target\/decisions\/business\.borrow-[a-z0-9-]+\.decision\.json$/.test(f)).sort()) {
     const f = yield* filedAt(dir, file);
     if (f.id.startsWith(BORROW_PREFIX) && (f.record.status === "open" || f.record.status === "deferred")) out.push(f);
   }

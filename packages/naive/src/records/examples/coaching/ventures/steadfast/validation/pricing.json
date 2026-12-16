@@ -34,7 +34,7 @@
       "summary": "13 of 25 parents said yes to $150 a month and 9 paid a deposit",
       "source": {
         "title": "Pre-registration paid-demand",
-        "path": "foundation/pre-registration/paid-demand.json"
+        "path": "strategy/pre-registration/paid-demand.json"
       },
       "audience": "target",
       "sample": {

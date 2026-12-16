@@ -129,7 +129,7 @@
   "records": [
     {
       "type": "corporate-transaction",
-      "route": "<business>/foundation/corporate-transactions/<id>.json",
+      "route": "<business>/strategy/corporate-transactions/<id>.json",
       "writer": "1.1.5",
       "owner": "1.1",
       "version": 1,

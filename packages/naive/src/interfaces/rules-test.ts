@@ -51,7 +51,7 @@ expect("a function folder's rules name the folder, its agent and the brief that 
   strategy.startsWith("# AGENTS.md: Strategy") && strategy.includes("`strategy-agent`") && strategy.includes("mentura_agent_brief"),
   strategy.split("\n")[0]);
 expect("they list the routes that function writes, and say a page is never edited by hand",
-  strategy.includes("## Routes this function writes") && strategy.includes("- `foundation/mission`")
+  strategy.includes("## Routes this function writes") && strategy.includes("- `strategy/mission`")
   && /Never edit a page in this folder/.test(strategy));
 expect("they say the rules at the top are read first and that this file wins where the two differ",
   /Read the AGENTS.md at the top of the business folder first/.test(strategy) && /this one wins/.test(strategy));

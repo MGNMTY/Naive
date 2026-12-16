@@ -16,8 +16,8 @@
           "records": [
             "ideas/graph",
             "people/founders",
-            "foundation/goals",
-            "foundation/pre-registration"
+            "strategy/goals",
+            "strategy/pre-registration"
           ]
         },
         "note": "The idea written down, who is building it, the first goals and a registered pre-registration for the first test. The pre-registration sets the standard of proof before the evidence arrives (EE-220)."
@@ -33,7 +33,7 @@
       "title": "Customer",
       "runs": { "parallel": "d2-understand" },
       "exit": {
-        "requires": { "records": ["foundation/icp"] },
+        "requires": { "records": ["strategy/icp"] },
         "note": "A customer profile: who has the problem and where to find them. A first pass counts, and the lock reads a live record, so a draft the gate holds counts once a person accepts it."
       },
       "unlocks": [
@@ -45,7 +45,7 @@
       "title": "Problem",
       "runs": { "parallel": "d2-understand" },
       "exit": {
-        "requires": { "records": ["foundation/problem"] },
+        "requires": { "records": ["strategy/problem"] },
         "note": "A problem statement with its segment. The tree under it is ranked from coded interviews later (EE-219)."
       },
       "unlocks": []
@@ -87,7 +87,7 @@
       "entry": {
         "requires": {
           "records": [
-            "foundation/pre-registration"
+            "strategy/pre-registration"
           ]
         },
         "note": "A registered pre-registration, which every experiment has, public or not."

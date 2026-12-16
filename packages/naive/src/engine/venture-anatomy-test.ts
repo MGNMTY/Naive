@@ -115,15 +115,15 @@ const marketFile = ventureFile(dir, "markets/primary.json");
 const market = JSON.parse(readFileSync(marketFile, "utf8")) as Record<string, unknown>;
 const icpLink = (id: string) => { writeFileSync(marketFile, JSON.stringify({ ...market, icp: id }, null, 2) + "\n"); return ventureAnatomy(dir).submatrices.find((s) => s.id === "market")?.nesting?.links?.find((l) => l.field === "icp"); };
 mkdirSync(ventureFile(dir, "_drafts"), { recursive: true });
-writeFileSync(ventureFile(dir, "_drafts/foundation__icp__shop-owners.json.draft"), JSON.stringify({ id: "shop-owners", name: "Shop owners" }) + "\n");
+writeFileSync(ventureFile(dir, "_drafts/strategy__icp__shop-owners.json.draft"), JSON.stringify({ id: "shop-owners", name: "Shop owners" }) + "\n");
 const held = icpLink("shop-owners");
 expect("a market naming an ICP held as a draft links to it as held, not resolved", held?.resolved === false && held.held === true, held);
 const heldText = node(["packages/naive/src/engine/venture-anatomy.ts", dir]);
 expect("the command names the reference to a held draft", heldText.stdout.includes("markets/primary.json: icp shop-owners is only a held draft"), heldText.stdout);
 const nothing = icpLink("nobody");
 expect("a market naming no ICP at all is unresolved and not held", nothing?.resolved === false && nothing.held === undefined, nothing);
-mkdirSync(ventureFile(dir, "foundation/icp"), { recursive: true });
-writeFileSync(ventureFile(dir, "foundation/icp/shop-owners.json"), JSON.stringify({ id: "shop-owners", name: "Shop owners" }) + "\n");
+mkdirSync(ventureFile(dir, "strategy/icp"), { recursive: true });
+writeFileSync(ventureFile(dir, "strategy/icp/shop-owners.json"), JSON.stringify({ id: "shop-owners", name: "Shop owners" }) + "\n");
 const accepted = icpLink("shop-owners");
 expect("once the profile is a record the link resolves and is no longer held", accepted?.resolved === true && accepted.held === undefined, accepted);
 

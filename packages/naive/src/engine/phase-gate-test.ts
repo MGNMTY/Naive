@@ -166,7 +166,7 @@ expect("the phase_gates config passes the config check", cfgCheck.status === 0, 
 const person = { kind: "person", via: "cli", id: "maya" };
 type Moved = { result?: { gate?: { overridden?: string | null, strength?: { enforced: boolean, ready: boolean } | null } } };
 const gateOf = (r: unknown) => (r as Moved).result?.gate;
-const criteria = (dir: string): void => put(dir, "foundation/exit-criteria/discovery.json", { phase: "discovery", criteria: [{ id: "problem", statement: "A problem is real", met: { by: "maya", at: "2026-11-01T00:00:00Z" } }] });
+const criteria = (dir: string): void => put(dir, "strategy/exit-criteria/discovery.json", { phase: "discovery", criteria: [{ id: "problem", statement: "A problem is real", met: { by: "maya", at: "2026-11-01T00:00:00Z" } }] });
 const enforced = make("enforced");
 criteria(enforced);
 put(enforced, "naive.config.json", { phase_gates: { enforce: true } });
@@ -202,8 +202,8 @@ expect("an unknown preset is a bad call (exit 2)", bad.status === 2, bad.stderr)
 expect("no venture is a bad call (exit 2)", node(["packages/naive/src/engine/phase-gate.ts"]).status === 2);
 // ---- The ambiguity item over a venture's own records (EE-264) ----
 const worded = make("worded");
-put(worded, "foundation/goals/good.json", { id: "good", statement: "Grow a good business.", kind: "venture", why: "Torian said so", owner: "maya", measures: [{ id: "customers", statement: "Paying customers", target: 10 }] });
-put(worded, "foundation/goals/clear.json", { id: "clear", statement: "Reach ten paying customers by March.", kind: "venture", why: "Torian said so", owner: "maya", measures: [{ id: "paid", statement: "Paying customers", target: 10 }] });
+put(worded, "strategy/goals/good.json", { id: "good", statement: "Grow a good business.", kind: "venture", why: "Torian said so", owner: "maya", measures: [{ id: "customers", statement: "Paying customers", target: 10 }] });
+put(worded, "strategy/goals/clear.json", { id: "clear", statement: "Reach ten paying customers by March.", kind: "venture", why: "Torian said so", owner: "maya", measures: [{ id: "paid", statement: "Paying customers", target: 10 }] });
 const read = rateOfRecords(worded).find((r) => r.record_type === "goal");
 expect("the gate reads the ambiguity rate from the venture's own records", read?.linted === 2 && read?.ambiguous === 1 && read?.rate === 0.5, read);
 const line = (max: Record<string, number>, person = "maya", preset = "standard"): void => put(worded, "naive.config.json", { phase_gates: { preset, ambiguity: { set_by: { person, at: "2026-11-29" }, max } } });

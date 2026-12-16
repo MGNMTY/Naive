@@ -22,19 +22,19 @@ Source: `venture.json` (`core.promised_to`)
 
 I stopped training after the kids, and every program I try wants more time than my week has, so I fall off and feel I have to start over
 
-Source: `foundation/problem.json` (`statement`)
+Source: `strategy/problem.json` (`statement`)
 
 ## What it costs them today
 
 Lost strength and energy, back and knee pain, and money spent on gym memberships and apps they stopped using
 
-Source: `foundation/problem.json` (`cost`)
+Source: `strategy/problem.json` (`cost`)
 
 ## Why now
 
 Short, coached home and gym programs can be delivered entirely online now, with a training app and a weekly video call, so a coach can serve parents who cannot come to a gym at fixed hours
 
-Source: `foundation/problem.json` (`why_now`)
+Source: `strategy/problem.json` (`why_now`)
 
 ## Why us
 

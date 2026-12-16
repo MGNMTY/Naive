@@ -20,11 +20,11 @@ const page = (meta: string, body: string) => `---\n${meta}\n---\n${body}\n`;
 try {
   w("venture.json", { id: "acme", name: "Acme", phase: "discovery" });
   w("naive.config.json", { publish_lint: { rules: { leaks: "off", "copy-distance": "off", brand: "off" } } });
-  w("foundation/problem.json", { statement: "Owners keep a second paper list for the weekend rush." });
+  w("strategy/problem.json", { statement: "Owners keep a second paper list for the weekend rush." });
   w("pages/renewed.mdx", page("title: Renewed", "Half of our pilots renewed."));
   w("pages/teams.mdx", page("title: Teams", "We built the export for 10 teams of designers to try."));
   w("pages/maybe.mdx", page("title: Maybe", "Most owners like it."));
-  w("pages/rush.mdx", page("title: Rush\nsources: foundation/problem.json", "Cafes have no weekend rush at all."));
+  w("pages/rush.mdx", page("title: Rush\nsources: strategy/problem.json", "Cafes have no weekend rush at all."));
   expect("sentences are split as the regular expressions read them", sentencesOf("# Head\nOne. Two!\nThree").join("|") === "One.|Two!|Three");
 
   const off = await check([join(v, "pages")], { venture: v, judgeCmd: "", send: true });

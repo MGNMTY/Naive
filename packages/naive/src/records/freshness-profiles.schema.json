@@ -16,7 +16,7 @@
     },
     "records": {
       "type": "object",
-      "description": "Profile name by record type id, or by route prefix (validation, foundation/problem); a route prefix wins over the record type, and the longest prefix wins",
+      "description": "Profile name by record type id, or by route prefix (validation, strategy/problem); a route prefix wins over the record type, and the longest prefix wins",
       "additionalProperties": { "type": "string" }
     }
   },

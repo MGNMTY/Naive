@@ -45,7 +45,7 @@ await t("the page and its state answer; people and the Rho source of truth from 
   const s = await get("/setup/state");
   ok(s.steps.people && s.steps.truth && !s.steps.docket && !s.done, JSON.stringify(s.steps));
   ok(s.functions.finance.systems[0].status === "connected" && s.functions.finance.systems[0].fixture === true, JSON.stringify(s.functions));
-  ok(!s.docket.some((d) => ["venture", "foundation"].includes(d.id)), "the roots are not questions");
+  ok(!s.docket.some((d) => ["venture", "strategy"].includes(d.id)), "the roots are not questions");
 });
 
 await t("pointing a function at a system writes knowledge/sources.json through the router, with provenance", async () => {

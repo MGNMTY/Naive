@@ -38,6 +38,8 @@ export const FIVE_STEP = "docs/master/five-step";
 
 /** The builds that predate build specs (D11 gates 4 to 6): a list on main that may only shrink. */
 export const NO_SPEC = "docs/master/no-spec-builds.json";
+/** Generated reference docs: not docs to the docs-only rule (a check regenerates them), but not code a builder writes. */
+const REFERENCE = "docs/reference/";
 
 /**
  * A build's spec (D11, "Build specs: gates 4 to 6"): what a builder, often a local model, builds against and may not
@@ -211,7 +213,10 @@ export function readiness(changed: readonly string[], builds: readonly BuildReco
   const patterns = entries.flatMap((e) => main.fiveStep.get(e)?.lines ?? []).map((l) => globRegExp(l.paths));
   const contains = changed.filter((f) => !isDocsPath(f)).map((f) => node(`path/${f}`, patterns.some((re) => re.test(f))));
   const cites = [...new Set(builds.flatMap((b) => b.decisions))].map((d) => node(`decision/${d}`, main.decisions.get(d) === "in-force"));
-  requires.push(...specNodes(builds, evidence, main.noSpec));
+  // A build spec frames code a builder writes. A change whose only non-docs files are generated reference docs (the
+  // rule map regenerated beside a new model) adds none, so gates 4 to 6 do not read it; gates 1 to 3 still do.
+  const writesCode = changed.some((f) => !isDocsPath(f) && !f.startsWith(REFERENCE));
+  requires.push(...specNodes(builds, evidence, writesCode ? main.noSpec : new Set(ids)));
   const edges: Partial<Record<EdgeKind, Effective[]>> = { requires, contains, cites };
   const r = buildState((e) => edges[e] ?? []);
   return { kind, builds: ids, state: r.s, gate: r.data.gate, failing: r.data.failing };
@@ -365,6 +370,12 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     if (args.includes("--json")) console.log(JSON.stringify(r, null, 2));
     else for (const line of report(r)) console.log(line);
     if (r.state !== "ready" && r.state !== "exempt") process.exitCode = 1;
+    if (args.includes("--claims") && r.state !== "exempt") {
+      const { preflightClaims } = yield* Effect.promise(() => import("./claims.ts"));
+      const failing = yield* preflightClaims(root, arg("--base") ?? "origin/main", arg("--head") ?? "HEAD", r.builds, args.includes("--hold"));
+      for (const line of failing.length ? failing.map((f) => `FAIL  claim: ${f}`) : [`pass  claims: ${args.includes("--hold") ? "the hold label passes" : `${r.builds.join(", ")} held by this change`}`]) console.log(line);
+      if (failing.length) process.exitCode = 1;
+    }
   });
   await runMain(program);
 }

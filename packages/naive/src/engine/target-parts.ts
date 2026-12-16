@@ -22,11 +22,11 @@ export type Slot = Part["slot"];
 /** The record type the rules apply to. */
 export const RECORD = "target-architecture";
 /** The business target's file, and each product target's. */
-export const BUSINESS_FILE = "foundation/target/business.json";
-export const productFile = (product: string): string => `foundation/target/products/${product}.json`;
+export const BUSINESS_FILE = "strategy/target/business.json";
+export const productFile = (product: string): string => `strategy/target/products/${product}.json`;
 /** The route of the business target, and of a product's. */
-export const BUSINESS_ROUTE = "foundation/target";
-export const productRoute = (product: string): string => `foundation/target/products/${product}`;
+export const BUSINESS_ROUTE = "strategy/target";
+export const productRoute = (product: string): string => `strategy/target/products/${product}`;
 /** The field that holds the concept of operations (ISO/IEC/IEEE 29148), and the id its part carries. */
 export const CONOPS_FIELD = "concept_of_operations";
 export const CONOPS_ID = "concept-of-operations";

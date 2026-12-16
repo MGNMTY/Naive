@@ -3,7 +3,7 @@
 // (packages/naive/src/engine/problems.ts) counts what interviews say, and each interview's problems entry is coded from
 // its transcript the way qualitative research codes to a codebook. This module asks the judge to propose that entry:
 //
-//   1. a staged Choice down foundation/problem.json: the forms under the root statement and none, then the forms under
+//   1. a staged Choice down strategy/problem.json: the forms under the root statement and none, then the forms under
 //      the one picked and this one, until the judge answers this one or reaches a form with nothing under it;
 //   2. three Nouls on the form reached: raised unprompted, ranked first, pays for a workaround.
 //
@@ -105,7 +105,7 @@ export async function codeInterview(dir: string, id: string, { cmd, send }: { cm
   const text = transcriptOf(dir, interview.transcript.source);
   if (text === null) return { ...base, left: `no transcript at ${interview.transcript.source}` };
   const { nodes } = await runPromise(problemInputs(dir).pipe(Effect.map((i) => ({ nodes: i.nodes }))));
-  if (!nodes.length) return { ...base, left: "foundation/problem.json has no forms to code to" };
+  if (!nodes.length) return { ...base, left: "strategy/problem.json has no forms to code to" };
   const transcript = String(redact(text));
   let at: string | null = null;
   try {

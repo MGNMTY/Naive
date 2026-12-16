@@ -452,7 +452,7 @@
       "from": "chief-of-staff",
       "to": "strategy-lead",
       "classes": ["set-priorities"],
-      "scope": "foundation/",
+      "scope": "strategy/",
       "may_redelegate": false,
       "may_merge": false,
       "expires": null

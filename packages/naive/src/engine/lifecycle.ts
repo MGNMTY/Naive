@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // The venture development lifecycle (VDL): where a venture is, what its phase's gate asks, and whether
 // it may move on. Phases and gates are defined once, in the phase modules (packages/naive/src/phases/<id>/phase.json, EE-126);
-// each venture states its own exit criteria per phase (foundation/exit-criteria/<phase>.json, or its telos before migration). A criterion is met when a person
+// each venture states its own exit criteria per phase (strategy/exit-criteria/<phase>.json, or its telos before migration). A criterion is met when a person
 // says so, with evidence; a phase change is a person's decision, and the gate refuses it while the
 // current phase has unmet criteria, unless the person overrides it with a reason (logged).
 //
@@ -98,7 +98,7 @@ export const playbooks = Effect.fnUntraced(function* (): Effect.fn.Return<Lifecy
 export const playbookOf = Effect.fnUntraced(function* (id: string): Effect.fn.Return<LifecyclePlaybook | null, IoError | NotFound | ParseError, "naive/VentureFs"> {
   return (yield* playbooks()).find((p) => p.id === id) ?? null;
 });
-// Exit criteria are canonical records (foundation/exit-criteria/<phase>.json), read through packages/naive/src/engine/canonical.ts;
+// Exit criteria are canonical records (strategy/exit-criteria/<phase>.json), read through packages/naive/src/engine/canonical.ts;
 // a venture not yet migrated by telos-to-goals falls back to its telos's phases.
 
 /**
@@ -123,7 +123,7 @@ export const lifecycle = Effect.fn("lifecycle")(function* (dir: string, { decide
   });
   const missing = chosen ? evidence.filter((e) => !e.met) : [];
   const blocking = [
-    ...(!criteria.length ? [`no exit criteria for ${v.phase}: state what must be true to leave it (foundation/exit-criteria/${v.phase}.json)`] : unmet.map((id) => `exit criterion ${id} is not met`)),
+    ...(!criteria.length ? [`no exit criteria for ${v.phase}: state what must be true to leave it (strategy/exit-criteria/${v.phase}.json)`] : unmet.map((id) => `exit criterion ${id} is not met`)),
     ...(!pb && chosen ? [`no lifecycle playbook ${v.lifecycle_playbook}`] : []),
     ...missing.map((e) => `the ${pb?.id} playbook clears ${v.phase} on ${e.statement}; no met exit criterion supplies it`),
   ];
@@ -176,7 +176,7 @@ export function meet(dir: string, id: string, { evidence, by }: { evidence?: str
   // Checked against its schema first, so a bad record never lands.
   const ok = validateValue(ec.source === "telos" ? "telos.schema.json" : "exit-criteria.schema.json", rec);
   if (ok.status !== 0) return { ok: false, error: `the record would not match its schema:\n${(ok.stdout + ok.stderr).trim()}` };
-  writeRecord(dir, ec.file, rec, { route: ec.source === "telos" ? "foundation/telos" : `foundation/exit-criteria/${v.phase}`, activity: "confirm", agent, note: `exit criterion ${v.phase}/${id} met${evidence ? `: ${evidence}` : ""}` });
+  writeRecord(dir, ec.file, rec, { route: ec.source === "telos" ? "strategy/telos" : `strategy/exit-criteria/${v.phase}`, activity: "confirm", agent, note: `exit criterion ${v.phase}/${id} met${evidence ? `: ${evidence}` : ""}` });
   return { ok: true, result: { phase: v.phase, criterion: id, met: c.met } };
 }
 

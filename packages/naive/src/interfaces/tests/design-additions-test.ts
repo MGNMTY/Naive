@@ -18,12 +18,12 @@ t("a record downstream of use_model stays agent until a person confirms it or it
 });
 
 t("the gate holds a fail-closed write as a draft and makes no model or network call", () => {
-  ok(hold({ fail_closed: ["foundation"] }, "foundation/problem", "agent")?.hold === "draft");
-  ok(hold({ fail_closed: ["foundation"] }, "foundation/problem", "person") === null);
-  ok(hold({ fail_closed: ["foundation"] }, "validation/solution", "agent") === null);
+  ok(hold({ fail_closed: ["strategy"] }, "strategy/problem", "agent")?.hold === "draft");
+  ok(hold({ fail_closed: ["strategy"] }, "strategy/problem", "person") === null);
+  ok(hold({ fail_closed: ["strategy"] }, "validation/solution", "agent") === null);
   const src = readFileSync(new URL("../../engine/gate.ts", import.meta.url), "utf8");
   ok(!/\bfetch\s*\(|\bhttps?:\/\/|child_process|node:http|node:https/.test(src), "gate.ts calls out");
-  ok(packageGates().some((g) => g.package === "foundation"));
+  ok(packageGates().some((g) => g.package === "strategy"));
 });
 
 t("a judgment below its threshold is uncertain, not an error and not an answer", () => {

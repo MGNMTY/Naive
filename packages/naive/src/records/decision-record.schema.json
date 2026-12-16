@@ -161,7 +161,7 @@
             "type": "string",
             "minLength": 1
           },
-          "description": "The gate items of the phase it left that motivated the move, by id: a phase gate item (packages/naive/src/phases/gate-policies.json) or an exit criterion of that phase (foundation/exit-criteria/<phase>.json). Absent when the person named none"
+          "description": "The gate items of the phase it left that motivated the move, by id: a phase gate item (packages/naive/src/phases/gate-policies.json) or an exit criterion of that phase (strategy/exit-criteria/<phase>.json). Absent when the person named none"
         }
       }
     },
@@ -833,7 +833,7 @@
     },
     "requirements": {
       "type": "array",
-      "description": "The venture requirements (foundation/requirements/<id>.json) this decision satisfies, is constrained by, or violates. A heavy requirement lifts a later-phase decision into the current phase; a violation is flagged now (packages/naive/src/engine/decision-index.ts).",
+      "description": "The venture requirements (strategy/requirements/<id>.json) this decision satisfies, is constrained by, or violates. A heavy requirement lifts a later-phase decision into the current phase; a violation is flagged now (packages/naive/src/engine/decision-index.ts).",
       "items": {
         "type": "object",
         "required": [
