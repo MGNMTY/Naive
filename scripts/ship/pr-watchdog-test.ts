@@ -24,6 +24,9 @@ ok("no verifier status is flagged", kinds({ ...green, statuses: [] }), ["never-s
 ok("a cancelled test names its run to re-run",
   diagnose({ ...green, checks: [{ name: "test", status: "completed", conclusion: "cancelled" }, green.checks[1]!] }, now).map((f) => JSON.stringify(f)),
   [JSON.stringify({ kind: "stopped", check: "test", rerun: 7 })]);
+ok("a run already re-run to the cap is not re-run again",
+  diagnose({ ...green, runs: [{ id: 7, name: "test", status: "completed", conclusion: "cancelled", run_attempt: 3 }], checks: [{ name: "test", status: "completed", conclusion: "cancelled" }, green.checks[1]!] }, now).map((f) => JSON.stringify(f)),
+  [JSON.stringify({ kind: "stopped", check: "test", rerun: null })]);
 ok("a verifier with no verdict names its run", kinds({ ...green, statuses: [{ context: "verifier", state: "error" }] }), ["stopped verifier"]);
 ok("a red test is the owner's, not the watchdog's", kinds({ ...green, checks: [{ name: "test", status: "completed", conclusion: "failure" }, green.checks[1]!] }), []);
 ok("a FAIL verdict is the owner's", kinds({ ...green, statuses: [{ context: "verifier", state: "failure" }] }), []);
