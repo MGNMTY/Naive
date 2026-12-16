@@ -161,18 +161,18 @@ Events, with who sends each. A person's events are refused for a model, an agent
 
 | Event | Sent by | Moves | Guards |
 |---|---|---|---|
-| `found` | the founding person: their first signed act, with or without a folder | absent to provisioning | signed, stamped |
+| `found` | the founding person: their first signed act, with or without a folder | absent to provisioning | stamped |
 | `provisioned` | the door's code: the Durable Object and its key exist | provisioning to importing with a folder, else to active | with-folder |
 | `imported` | the door's code: the replay founded every record | importing to active | |
 | `import-refused` | the door's code: the replay was refused | importing to absent: nothing founded | |
-| `suspend` | the founder, or a holder of the close right | active to suspended | signed, close-right |
-| `resume` | the founder, or a holder of the close right | suspended to active | signed, close-right |
-| `close` | the founder, or a holder of the close right | active or suspended to closing, which starts the 30-day grace period | signed, close-right, stamped |
+| `suspend` | the founder, or a holder of the close right | active to suspended | close-right |
+| `resume` | the founder, or a holder of the close right | suspended to active | close-right |
+| `close` | the founder, or a holder of the close right | active or suspended to closing, which starts the 30-day grace period | close-right, stamped |
 | `archived` | the door's code: the final signed archive reached the owner | closing stays closing | |
-| `cancel` | the founder, or a holder of the close right | closing to active, until the delete | signed, close-right |
+| `cancel` | the founder, or a holder of the close right | closing to active, until the delete | close-right |
 | `delete` | the cleanup singleton only | closing to deleted | grace-over, final-archive |
 
-The guards: `signed`, a person's act is signed (section 4); `stamped`, `found` and `close` carry the instant the door admits them, so a close is never back-dated into its grace period; `close-right`, the person is the founder or holds the close right (gap row 12); `with-folder`, the founding act carried a folder; `grace-over`, 30 days have passed since the close; `final-archive`, the final signed archive reached the owner after the close, since each close clears it. The box was born at `found`. "Does this business have a box, and since when" is one read of this node. Without a node the answer is "no box". The offline checker ([B18 section 4](../B18-the-business-folder/README.md#4-the-offline-checker)) answers what the folder is.
+The guards: `stamped`, `found` and `close` carry the instant the door admits them, so a close is never back-dated into its grace period; `close-right`, the person is the founder or holds the close right (gap row 12); `with-folder`, the founding act carried a folder; `grace-over`, 30 days have passed since the close; `final-archive`, the final signed archive reached the owner after the close, since each close clears it. That a person's act is signed (section 4) is not a guard of this kind: the door judges a signature for every kind (EE-300), and a kind that reads the actor itself fails the one authority point check. The door refusing an unsigned person's event is not built: `admit` applies `unverified_counts` to field checks only. The box was born at `found`. "Does this business have a box, and since when" is one read of this node. Without a node the answer is "no box". The offline checker ([B18 section 4](../B18-the-business-folder/README.md#4-the-offline-checker)) answers what the folder is.
 
 Three choices of the 2026-12-16 design pass for the build, each for a person to confirm. `provisioned` and `archived` are added to the events agreed at 17:26Z, because nothing moved a box out of provisioning, and the delete needs a fact to read that the final archive was written after the close. `suspend` and `resume` are a person's acts with the close right: the design names no cause for the Naive platform to suspend a box, and Naive staff never act in a box ([B12](../B12-authority-and-threat-model/README.md)). A close may be cancelled after the 30 days until the cleanup singleton deletes, because the node admits one event at a time and whichever lands first wins.
 
