@@ -43,7 +43,7 @@
     "acceptance": [
       "scripts/preflight-generated-test.ts"
     ],
-    "skeleton": "0000000000000000000000000000000000000000",
+    "skeleton": "bded9984d0796680f3440163ac72726acf37ceab",
     "frozen": [
       "scripts/preflight-generated-test.ts"
     ],
