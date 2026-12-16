@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "measure.schema.json",
-  "title": "Measure",
-  "description": "One measure the business computes the same way every window: the question it answers, what is measured, how the figure is derived, its unit and frequency, the records it is computed from, and the reading that would make the business do something different. A definition that has to change becomes a new measure dated from the day it takes force, so a break in the series is never read as a trend. At <business>/capabilities/measures/<id>.json (ISO/IEC 15939:2017 measurement information model (information need, entity, attribute, base and derived measure, measurement function, indicator, decision criteria)).",
+  "$id": "metric.schema.json",
+  "title": "Metric",
+  "description": "One metric the business computes the same way every window: the question it answers, what is measured, how the figure is derived, its unit and frequency, the records it is computed from, and the reading that would make the business do something different. A definition that has to change becomes a new metric dated from the day it takes force, so a break in the series is never read as a trend. At <business>/capabilities/metrics/<id>.json (ISO/IEC 15939:2017 measurement information model (information need, entity, attribute, base and derived measure, measurement function, indicator, decision criteria)).",
   "type": "object",
   "required": [
     "id",
@@ -54,7 +54,7 @@
     "attribute": {
       "type": "string",
       "minLength": 1,
-      "description": "The property of that entity the measure quantifies, such as days from trigger to done"
+      "description": "The property of that entity the metric quantifies, such as days from trigger to done"
     },
     "measurement_function": {
       "type": "string",
@@ -106,7 +106,7 @@
     },
     "decision_criteria": {
       "type": "string",
-      "description": "What reading would make the business do something different (ISO/IEC 15939 decision criteria). A measure with none is dropped"
+      "description": "What reading would make the business do something different (ISO/IEC 15939 decision criteria). A metric with none is dropped"
     },
     "goal": {
       "type": "string",
@@ -119,7 +119,7 @@
     "defined_on": {
       "type": "string",
       "format": "date",
-      "description": "The day this definition took force; readings before it belong to the measure it replaced"
+      "description": "The day this definition took force; readings before it belong to the metric it replaced"
     },
     "updated": {
       "type": "string",
@@ -130,7 +130,7 @@
   "transitions": [
     {
       "field": "status",
-      "says": "Measure follows the register lifecycle",
+      "says": "Metric follows the register lifecycle",
       "default": "proposed",
       "states": {
         "proposed": {

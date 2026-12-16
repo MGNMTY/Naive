@@ -7581,77 +7581,6 @@ example : step marketing_plan "absent" "no-such-event" { principal := .agent, sy
 example : step marketing_plan "absent" "no-such-event" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noEvent } := by decide
 example : step marketing_plan "absent" "no-such-event" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noEvent } := by decide
 
-/-! ## measure: 68 cases over 4 states and 4 events -/
-
-example : step measure "absent" "create" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "proposed", verdict := .moved } := by decide
-example : step measure "absent" "create" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "proposed", verdict := .moved } := by decide
-example : step measure "absent" "create" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "proposed", verdict := .moved } := by decide
-example : step measure "absent" "create" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "proposed", verdict := .moved } := by decide
-example : step measure "absent" "activate" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noRow } := by decide
-example : step measure "absent" "activate" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noRow } := by decide
-example : step measure "absent" "activate" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noRow } := by decide
-example : step measure "absent" "activate" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noRow } := by decide
-example : step measure "absent" "retire" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noRow } := by decide
-example : step measure "absent" "retire" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noRow } := by decide
-example : step measure "absent" "retire" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noRow } := by decide
-example : step measure "absent" "retire" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noRow } := by decide
-example : step measure "absent" "retire-proposed" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noRow } := by decide
-example : step measure "absent" "retire-proposed" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noRow } := by decide
-example : step measure "absent" "retire-proposed" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noRow } := by decide
-example : step measure "absent" "retire-proposed" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noRow } := by decide
-example : step measure "proposed" "create" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "proposed", verdict := .refused .noRow } := by decide
-example : step measure "proposed" "create" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "proposed", verdict := .refused .noRow } := by decide
-example : step measure "proposed" "create" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "proposed", verdict := .refused .noRow } := by decide
-example : step measure "proposed" "create" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "proposed", verdict := .refused .noRow } := by decide
-example : step measure "proposed" "activate" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "active", verdict := .moved } := by decide
-example : step measure "proposed" "activate" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "proposed", verdict := .held } := by decide
-example : step measure "proposed" "activate" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "proposed", verdict := .held } := by decide
-example : step measure "proposed" "activate" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "proposed", verdict := .held } := by decide
-example : step measure "proposed" "retire" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "proposed", verdict := .refused .noRow } := by decide
-example : step measure "proposed" "retire" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "proposed", verdict := .refused .noRow } := by decide
-example : step measure "proposed" "retire" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "proposed", verdict := .refused .noRow } := by decide
-example : step measure "proposed" "retire" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "proposed", verdict := .refused .noRow } := by decide
-example : step measure "proposed" "retire-proposed" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "retired", verdict := .moved } := by decide
-example : step measure "proposed" "retire-proposed" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "retired", verdict := .moved } := by decide
-example : step measure "proposed" "retire-proposed" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "retired", verdict := .moved } := by decide
-example : step measure "proposed" "retire-proposed" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "retired", verdict := .moved } := by decide
-example : step measure "active" "create" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "active", verdict := .refused .noRow } := by decide
-example : step measure "active" "create" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "active", verdict := .refused .noRow } := by decide
-example : step measure "active" "create" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "active", verdict := .refused .noRow } := by decide
-example : step measure "active" "create" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "active", verdict := .refused .noRow } := by decide
-example : step measure "active" "activate" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "active", verdict := .refused .noRow } := by decide
-example : step measure "active" "activate" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "active", verdict := .refused .noRow } := by decide
-example : step measure "active" "activate" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "active", verdict := .refused .noRow } := by decide
-example : step measure "active" "activate" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "active", verdict := .refused .noRow } := by decide
-example : step measure "active" "retire" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "retired", verdict := .moved } := by decide
-example : step measure "active" "retire" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "active", verdict := .held } := by decide
-example : step measure "active" "retire" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "active", verdict := .held } := by decide
-example : step measure "active" "retire" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "active", verdict := .held } := by decide
-example : step measure "active" "retire-proposed" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "active", verdict := .refused .noRow } := by decide
-example : step measure "active" "retire-proposed" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "active", verdict := .refused .noRow } := by decide
-example : step measure "active" "retire-proposed" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "active", verdict := .refused .noRow } := by decide
-example : step measure "active" "retire-proposed" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "active", verdict := .refused .noRow } := by decide
-example : step measure "retired" "create" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "retired", verdict := .refused .noRow } := by decide
-example : step measure "retired" "create" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "retired", verdict := .refused .noRow } := by decide
-example : step measure "retired" "create" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "retired", verdict := .refused .noRow } := by decide
-example : step measure "retired" "create" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "retired", verdict := .refused .noRow } := by decide
-example : step measure "retired" "activate" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "retired", verdict := .refused .noRow } := by decide
-example : step measure "retired" "activate" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "retired", verdict := .refused .noRow } := by decide
-example : step measure "retired" "activate" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "retired", verdict := .refused .noRow } := by decide
-example : step measure "retired" "activate" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "retired", verdict := .refused .noRow } := by decide
-example : step measure "retired" "retire" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "retired", verdict := .refused .noRow } := by decide
-example : step measure "retired" "retire" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "retired", verdict := .refused .noRow } := by decide
-example : step measure "retired" "retire" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "retired", verdict := .refused .noRow } := by decide
-example : step measure "retired" "retire" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "retired", verdict := .refused .noRow } := by decide
-example : step measure "retired" "retire-proposed" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "retired", verdict := .refused .noRow } := by decide
-example : step measure "retired" "retire-proposed" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "retired", verdict := .refused .noRow } := by decide
-example : step measure "retired" "retire-proposed" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "retired", verdict := .refused .noRow } := by decide
-example : step measure "retired" "retire-proposed" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "retired", verdict := .refused .noRow } := by decide
-example : step measure "absent" "no-such-event" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noEvent } := by decide
-example : step measure "absent" "no-such-event" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noEvent } := by decide
-example : step measure "absent" "no-such-event" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noEvent } := by decide
-example : step measure "absent" "no-such-event" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noEvent } := by decide
-
 /-! ## meeting: 84 cases over 5 states and 4 events -/
 
 example : step meeting "absent" "call" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "planned", verdict := .moved } := by decide
@@ -7845,6 +7774,77 @@ example : step meeting_agenda_item "absent" "no-such-event" { principal := .pers
 example : step meeting_agenda_item "absent" "no-such-event" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noEvent } := by decide
 example : step meeting_agenda_item "absent" "no-such-event" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noEvent } := by decide
 example : step meeting_agenda_item "absent" "no-such-event" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noEvent } := by decide
+
+/-! ## metric: 68 cases over 4 states and 4 events -/
+
+example : step metric "absent" "create" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "proposed", verdict := .moved } := by decide
+example : step metric "absent" "create" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "proposed", verdict := .moved } := by decide
+example : step metric "absent" "create" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "proposed", verdict := .moved } := by decide
+example : step metric "absent" "create" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "proposed", verdict := .moved } := by decide
+example : step metric "absent" "activate" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noRow } := by decide
+example : step metric "absent" "activate" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noRow } := by decide
+example : step metric "absent" "activate" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noRow } := by decide
+example : step metric "absent" "activate" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noRow } := by decide
+example : step metric "absent" "retire" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noRow } := by decide
+example : step metric "absent" "retire" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noRow } := by decide
+example : step metric "absent" "retire" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noRow } := by decide
+example : step metric "absent" "retire" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noRow } := by decide
+example : step metric "absent" "retire-proposed" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noRow } := by decide
+example : step metric "absent" "retire-proposed" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noRow } := by decide
+example : step metric "absent" "retire-proposed" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noRow } := by decide
+example : step metric "absent" "retire-proposed" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noRow } := by decide
+example : step metric "proposed" "create" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "proposed", verdict := .refused .noRow } := by decide
+example : step metric "proposed" "create" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "proposed", verdict := .refused .noRow } := by decide
+example : step metric "proposed" "create" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "proposed", verdict := .refused .noRow } := by decide
+example : step metric "proposed" "create" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "proposed", verdict := .refused .noRow } := by decide
+example : step metric "proposed" "activate" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "active", verdict := .moved } := by decide
+example : step metric "proposed" "activate" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "proposed", verdict := .held } := by decide
+example : step metric "proposed" "activate" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "proposed", verdict := .held } := by decide
+example : step metric "proposed" "activate" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "proposed", verdict := .held } := by decide
+example : step metric "proposed" "retire" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "proposed", verdict := .refused .noRow } := by decide
+example : step metric "proposed" "retire" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "proposed", verdict := .refused .noRow } := by decide
+example : step metric "proposed" "retire" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "proposed", verdict := .refused .noRow } := by decide
+example : step metric "proposed" "retire" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "proposed", verdict := .refused .noRow } := by decide
+example : step metric "proposed" "retire-proposed" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "retired", verdict := .moved } := by decide
+example : step metric "proposed" "retire-proposed" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "retired", verdict := .moved } := by decide
+example : step metric "proposed" "retire-proposed" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "retired", verdict := .moved } := by decide
+example : step metric "proposed" "retire-proposed" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "retired", verdict := .moved } := by decide
+example : step metric "active" "create" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "active", verdict := .refused .noRow } := by decide
+example : step metric "active" "create" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "active", verdict := .refused .noRow } := by decide
+example : step metric "active" "create" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "active", verdict := .refused .noRow } := by decide
+example : step metric "active" "create" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "active", verdict := .refused .noRow } := by decide
+example : step metric "active" "activate" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "active", verdict := .refused .noRow } := by decide
+example : step metric "active" "activate" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "active", verdict := .refused .noRow } := by decide
+example : step metric "active" "activate" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "active", verdict := .refused .noRow } := by decide
+example : step metric "active" "activate" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "active", verdict := .refused .noRow } := by decide
+example : step metric "active" "retire" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "retired", verdict := .moved } := by decide
+example : step metric "active" "retire" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "active", verdict := .held } := by decide
+example : step metric "active" "retire" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "active", verdict := .held } := by decide
+example : step metric "active" "retire" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "active", verdict := .held } := by decide
+example : step metric "active" "retire-proposed" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "active", verdict := .refused .noRow } := by decide
+example : step metric "active" "retire-proposed" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "active", verdict := .refused .noRow } := by decide
+example : step metric "active" "retire-proposed" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "active", verdict := .refused .noRow } := by decide
+example : step metric "active" "retire-proposed" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "active", verdict := .refused .noRow } := by decide
+example : step metric "retired" "create" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "retired", verdict := .refused .noRow } := by decide
+example : step metric "retired" "create" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "retired", verdict := .refused .noRow } := by decide
+example : step metric "retired" "create" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "retired", verdict := .refused .noRow } := by decide
+example : step metric "retired" "create" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "retired", verdict := .refused .noRow } := by decide
+example : step metric "retired" "activate" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "retired", verdict := .refused .noRow } := by decide
+example : step metric "retired" "activate" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "retired", verdict := .refused .noRow } := by decide
+example : step metric "retired" "activate" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "retired", verdict := .refused .noRow } := by decide
+example : step metric "retired" "activate" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "retired", verdict := .refused .noRow } := by decide
+example : step metric "retired" "retire" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "retired", verdict := .refused .noRow } := by decide
+example : step metric "retired" "retire" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "retired", verdict := .refused .noRow } := by decide
+example : step metric "retired" "retire" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "retired", verdict := .refused .noRow } := by decide
+example : step metric "retired" "retire" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "retired", verdict := .refused .noRow } := by decide
+example : step metric "retired" "retire-proposed" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "retired", verdict := .refused .noRow } := by decide
+example : step metric "retired" "retire-proposed" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "retired", verdict := .refused .noRow } := by decide
+example : step metric "retired" "retire-proposed" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "retired", verdict := .refused .noRow } := by decide
+example : step metric "retired" "retire-proposed" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "retired", verdict := .refused .noRow } := by decide
+example : step metric "absent" "no-such-event" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noEvent } := by decide
+example : step metric "absent" "no-such-event" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noEvent } := by decide
+example : step metric "absent" "no-such-event" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noEvent } := by decide
+example : step metric "absent" "no-such-event" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noEvent } := by decide
 
 /-! ## org-unit: 68 cases over 4 states and 4 events -/
 

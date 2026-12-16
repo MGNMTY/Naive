@@ -1,12 +1,12 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "measure-reading.schema.json",
-  "title": "Measure reading",
-  "description": "One reading of one measure at one moment: the figure, the window it covers, the count behind it and where it came from. It is appended once and never edited, so the series is the readings in order and a trend is read across several of them. At <business>/capabilities/measure-readings/<id>.json (ISO/IEC 15939:2017 measurement process; XBRL fact (entity, period and scenario as its context)).",
+  "$id": "metric-reading.schema.json",
+  "title": "Metric reading",
+  "description": "One reading of one metric at one moment: the figure, the window it covers, the count behind it and where it came from. It is appended once and never edited, so the series is the readings in order and a trend is read across several of them. At <business>/capabilities/metric-readings/<id>.json (ISO/IEC 15939:2017 measurement process; XBRL fact (entity, period and scenario as its context)).",
   "type": "object",
   "required": [
     "id",
-    "measure",
+    "metric",
     "as_of",
     "value"
   ],
@@ -20,10 +20,10 @@
       "type": "string",
       "pattern": "^[a-z0-9-]+$"
     },
-    "measure": {
+    "metric": {
       "type": "string",
       "pattern": "^[a-z0-9-]+$",
-      "description": "The measure id this reading is of"
+      "description": "The metric id this reading is of"
     },
     "as_of": {
       "type": "string",
@@ -40,7 +40,7 @@
     },
     "unit": {
       "type": "string",
-      "description": "The unit, when it differs from the measure's own"
+      "description": "The unit, when it differs from the metric's own"
     },
     "count": {
       "type": "integer",
@@ -57,7 +57,7 @@
     },
     "entity": {
       "type": "string",
-      "description": "Which part the reading is for, when the measure covers several"
+      "description": "Which part the reading is for, when the metric covers several"
     },
     "source": {
       "type": "string",
