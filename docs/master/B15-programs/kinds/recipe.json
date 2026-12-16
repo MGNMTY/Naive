@@ -1,0 +1,445 @@
+{
+  "kind": "recipe",
+  "machine": {
+    "table": {
+      "states": [
+        {
+          "s": "none",
+          "stage": "absent",
+          "absorbing": false
+        },
+        {
+          "s": "held",
+          "stage": "proposed",
+          "absorbing": false
+        },
+        {
+          "s": "live",
+          "stage": "open",
+          "absorbing": false
+        },
+        {
+          "s": "rollback-proposed",
+          "stage": "open",
+          "absorbing": false
+        }
+      ],
+      "events": [
+        {
+          "kind": "keep",
+          "class": "observation",
+          "by": {
+            "who": "system",
+            "id": "evaluator"
+          },
+          "agent": "refuse",
+          "refuse_rule": "wrong-party",
+          "overridable": false,
+          "why": "the evaluator scores an agent's write inside it, and its keep makes the candidate the tip a person still has to accept"
+        },
+        {
+          "kind": "own-write",
+          "class": "act",
+          "by": {
+            "who": "person"
+          },
+          "agent": "hold",
+          "refuse_rule": null,
+          "overridable": false,
+          "why": "only a person's own write lands a recipe live: an agent's keep is held as a draft for a person, whatever the gate says"
+        },
+        {
+          "kind": "accept",
+          "class": "act",
+          "by": {
+            "who": "person"
+          },
+          "agent": "refuse",
+          "refuse_rule": "person-originates",
+          "overridable": false,
+          "why": "only a person accepts a recipe: an agent never accepts its own work"
+        },
+        {
+          "kind": "propose-rollback",
+          "class": "observation",
+          "by": {
+            "who": "system",
+            "id": "monitor"
+          },
+          "agent": "refuse",
+          "refuse_rule": "wrong-party",
+          "overridable": false,
+          "why": "the forward check files a rollback question for a person and changes nothing else"
+        },
+        {
+          "kind": "decide-rollback",
+          "class": "act",
+          "by": {
+            "who": "person"
+          },
+          "agent": "hold",
+          "refuse_rule": null,
+          "overridable": false,
+          "why": "only a person answers a rollback question, on its decision record"
+        }
+      ],
+      "moves": [
+        {
+          "from": "none",
+          "on": "keep",
+          "to": "held",
+          "when": []
+        },
+        {
+          "from": "live",
+          "on": "keep",
+          "to": "held",
+          "when": [
+            "differs-from-live"
+          ]
+        },
+        {
+          "from": "rollback-proposed",
+          "on": "keep",
+          "to": "held",
+          "when": [
+            "differs-from-live"
+          ]
+        },
+        {
+          "from": "held",
+          "on": "keep",
+          "to": "held",
+          "when": [
+            "differs-from-live"
+          ]
+        },
+        {
+          "from": "held",
+          "on": "keep",
+          "to": "rollback-proposed",
+          "when": [
+            "rollback-open"
+          ]
+        },
+        {
+          "from": "held",
+          "on": "keep",
+          "to": "live",
+          "when": []
+        },
+        {
+          "from": "none",
+          "on": "own-write",
+          "to": "live",
+          "when": []
+        },
+        {
+          "from": "live",
+          "on": "own-write",
+          "to": "live",
+          "when": [
+            "differs-from-live"
+          ]
+        },
+        {
+          "from": "rollback-proposed",
+          "on": "own-write",
+          "to": "live",
+          "when": [
+            "differs-from-live"
+          ]
+        },
+        {
+          "from": "held",
+          "on": "own-write",
+          "to": "rollback-proposed",
+          "when": [
+            "rewrites-live",
+            "rollback-open"
+          ]
+        },
+        {
+          "from": "held",
+          "on": "own-write",
+          "to": "live",
+          "when": []
+        },
+        {
+          "from": "held",
+          "on": "accept",
+          "to": "live",
+          "when": [
+            "holds-the-tip",
+            "passed-or-over"
+          ]
+        },
+        {
+          "from": "live",
+          "on": "propose-rollback",
+          "to": "rollback-proposed",
+          "when": []
+        },
+        {
+          "from": "held",
+          "on": "propose-rollback",
+          "to": "same",
+          "when": [
+            "has-live",
+            "no-rollback-open"
+          ]
+        },
+        {
+          "from": "rollback-proposed",
+          "on": "decide-rollback",
+          "to": "live",
+          "when": [
+            "answers-the-open"
+          ]
+        },
+        {
+          "from": "held",
+          "on": "decide-rollback",
+          "to": "same",
+          "when": [
+            "answers-the-open"
+          ]
+        }
+      ],
+      "guards": [
+        "answers-the-open",
+        "differs-from-live",
+        "has-live",
+        "holds-the-tip",
+        "no-rollback-open",
+        "passed-or-over",
+        "rewrites-live",
+        "rollback-open"
+      ]
+    }
+  },
+  "events": [
+    {
+      "kind": "keep",
+      "payload": "recipe experiment",
+      "sender": "code"
+    },
+    {
+      "kind": "own-write",
+      "payload": "recipe",
+      "sender": "person"
+    },
+    {
+      "kind": "accept",
+      "payload": "recipe",
+      "sender": "person"
+    },
+    {
+      "kind": "propose-rollback",
+      "payload": "decision",
+      "sender": "code"
+    },
+    {
+      "kind": "decide-rollback",
+      "payload": "decision",
+      "sender": "person"
+    }
+  ],
+  "invariants": [
+    {
+      "name": "only a person makes a recipe live",
+      "tla": "OnlyAPersonMakesLive",
+      "predicate": "mayAct in packages/naive/src/engine/kinds/recipe.ts; the router writes an agent's recipe as a draft whatever the gate says, and accept refuses a masked agent"
+    },
+    {
+      "name": "a held tip never renders",
+      "tla": "HeldTipNeverRenders",
+      "predicate": "the held state keeps the live sha in RecipeData; packages/naive/src/router/recipes.ts renders only data.live"
+    },
+    {
+      "name": "a failed holdout needs a person's override",
+      "tla": "FailedHoldoutNeedsOverride",
+      "predicate": "the passed-or-over guard on accept"
+    },
+    {
+      "name": "one open rollback question per live recipe",
+      "tla": "OneOpenRollbackPerLive",
+      "predicate": "the no-rollback-open guard on propose-rollback"
+    },
+    {
+      "name": "budgets hold",
+      "tla": "BudgetsHold",
+      "predicate": "the eval plan's dev and holdout budgets in packages/naive/src/router/recipes.ts"
+    },
+    {
+      "name": "held is not live",
+      "tla": "HeldIsNotLive",
+      "predicate": "the held and live shas are separate fields of RecipeData"
+    }
+  ],
+  "operations": [
+    {
+      "name": "write recipe",
+      "effect": "write",
+      "failures": [
+        {
+          "failure": "an agent writes a recipe",
+          "error": "Refused",
+          "recovery": "request"
+        },
+        {
+          "failure": "the eval budget is spent",
+          "error": "Refused",
+          "recovery": "fail"
+        },
+        {
+          "failure": "the recipe file changed since it was read",
+          "error": "VersionConflict",
+          "recovery": "retry"
+        }
+      ],
+      "idempotency_key": "the pattern and the candidate's sha",
+      "span": "recipe.write",
+      "attributes": [
+        "pattern",
+        "sha",
+        "verdict",
+        "by"
+      ]
+    },
+    {
+      "name": "accept recipe",
+      "effect": "write",
+      "failures": [
+        {
+          "failure": "an agent accepts, or the holdout failed with no override",
+          "error": "Refused",
+          "recovery": "request"
+        }
+      ],
+      "idempotency_key": "the pattern and the held sha",
+      "span": "recipe.accept",
+      "attributes": [
+        "pattern",
+        "sha",
+        "holdout"
+      ]
+    },
+    {
+      "name": "monitor",
+      "effect": "write",
+      "failures": [
+        {
+          "failure": "a rollback question naming the live recipe is open",
+          "error": "Refused",
+          "recovery": "park"
+        }
+      ],
+      "idempotency_key": "the pattern and the live sha",
+      "span": "recipe.monitor",
+      "attributes": [
+        "pattern",
+        "live",
+        "question"
+      ]
+    }
+  ],
+  "services": [
+    {
+      "service": "VentureFs",
+      "methods": [
+        "readText",
+        "writeText",
+        "append",
+        "exists"
+      ],
+      "test_layer": "MemoryFs"
+    }
+  ],
+  "records": [],
+  "derived": [
+    {
+      "value": "state",
+      "formula": "recipeStateOf admits the experiment log's lines and the open rollback questions one event at a time: a person's write is live, an evaluator's keep of an agent's candidate is held, an open question naming the live sha is rollback-proposed",
+      "examples": [
+        {
+          "inputs": {
+            "before": "a1",
+            "lines": [
+              {
+                "kind": "experiment",
+                "candidate": "b2",
+                "verdict": "keep",
+                "person": false
+              }
+            ],
+            "open": []
+          },
+          "output": "held"
+        }
+      ]
+    }
+  ],
+  "fixtures": [
+    {
+      "path": "packages/naive/src/engine/kinds/recipe-test.ts",
+      "scenario": "ShippedGate.cfg: a gate passes recipes/** for agents",
+      "end_state": "held, not live"
+    },
+    {
+      "path": "packages/naive/src/engine/kinds/recipe-test.ts",
+      "scenario": "ShippedMask.cfg: an agent says it is a person",
+      "end_state": "accept refused"
+    },
+    {
+      "path": "packages/naive/src/engine/kinds/recipe-test.ts",
+      "scenario": "ShippedRollback.cfg: the monitor files a second question",
+      "end_state": "refused, one question open"
+    }
+  ],
+  "model_steps": [
+    {
+      "step": "the researcher's generate step (B15 section 10)",
+      "prompt": "the plan, the log and the training feedback, asking for one change",
+      "output": "recipe experiment",
+      "check": "the evaluator's dev and holdout scores in packages/naive/src/router/recipes.ts",
+      "fixture": "packages/naive/src/engine/kinds/recipe-test.ts"
+    }
+  ],
+  "time": {
+    "clock_reads": [
+      "the experiment line's time, read through packages/naive/src/platform/clock.ts"
+    ],
+    "ordering_key": "the line order of <pattern>.experiments.jsonl",
+    "concurrent_writes": "the router writes one recipe file per pattern with a version check; a second write against a stale version fails and is retried"
+  },
+  "terms": [
+    "recipe",
+    "route pattern",
+    "evaluator",
+    "holdout",
+    "rollback"
+  ],
+  "scope": {
+    "paths": [
+      "packages/naive/src/engine/kinds/recipe.ts",
+      "packages/naive/src/router/recipes.ts"
+    ],
+    "non_goals": [
+      "decide-rollback fired by the decision door (not built)",
+      "the recipe's events on the timeline (not built)"
+    ],
+    "prerequisites": []
+  },
+  "open": [
+    {
+      "item": 6,
+      "owner": "F-master"
+    },
+    {
+      "item": 11,
+      "owner": "F-master"
+    }
+  ],
+  "not_applicable": []
+}

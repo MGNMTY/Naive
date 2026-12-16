@@ -1,0 +1,606 @@
+{
+  "kind": "workflow-run",
+  "machine": {
+    "table": {
+      "states": [
+        {
+          "s": "absent",
+          "stage": "absent",
+          "absorbing": false
+        },
+        {
+          "s": "running",
+          "stage": "open",
+          "absorbing": false
+        },
+        {
+          "s": "waiting",
+          "stage": "open",
+          "absorbing": false
+        },
+        {
+          "s": "finished",
+          "stage": "done",
+          "absorbing": true
+        },
+        {
+          "s": "failed",
+          "stage": "gone",
+          "absorbing": true
+        },
+        {
+          "s": "abandoned",
+          "stage": "gone",
+          "absorbing": true
+        }
+      ],
+      "events": [
+        {
+          "kind": "start",
+          "class": "act",
+          "by": {
+            "who": "anyone"
+          },
+          "agent": "hold",
+          "refuse_rule": null,
+          "overridable": false,
+          "why": "a person or the function's agent starts a run once its prerequisites are met"
+        },
+        {
+          "kind": "step-start",
+          "class": "reaction",
+          "by": {
+            "who": "system",
+            "id": "runner"
+          },
+          "agent": "refuse",
+          "refuse_rule": "wrong-party",
+          "overridable": false,
+          "why": "the runner reached a step, and every step of the group before it had settled"
+        },
+        {
+          "kind": "step-done",
+          "class": "reaction",
+          "by": {
+            "who": "system",
+            "id": "runner"
+          },
+          "agent": "refuse",
+          "refuse_rule": "wrong-party",
+          "overridable": false,
+          "why": "the step's verdict is proven, considered or reasoned"
+        },
+        {
+          "kind": "await-person",
+          "class": "reaction",
+          "by": {
+            "who": "system",
+            "id": "runner"
+          },
+          "agent": "refuse",
+          "refuse_rule": "wrong-party",
+          "overridable": false,
+          "why": "the runner reached a person's step, which no agent runs"
+        },
+        {
+          "kind": "step-fail",
+          "class": "reaction",
+          "by": {
+            "who": "system",
+            "id": "runner"
+          },
+          "agent": "refuse",
+          "refuse_rule": "wrong-party",
+          "overridable": false,
+          "why": "a step that is not a person's did not settle"
+        },
+        {
+          "kind": "child-started",
+          "class": "reaction",
+          "by": {
+            "who": "system",
+            "id": "runner"
+          },
+          "agent": "refuse",
+          "refuse_rule": "wrong-party",
+          "overridable": false,
+          "why": "a step that calls another workflow started its child run, whose id is derived from this run and the step"
+        },
+        {
+          "kind": "child-ended",
+          "class": "reaction",
+          "by": {
+            "who": "system",
+            "id": "runner"
+          },
+          "agent": "refuse",
+          "refuse_rule": "wrong-party",
+          "overridable": false,
+          "why": "the child run of a step reached an end state, which the parent read"
+        },
+        {
+          "kind": "rerun",
+          "class": "act",
+          "by": {
+            "who": "person"
+          },
+          "agent": "refuse",
+          "refuse_rule": "person-originates",
+          "overridable": false,
+          "why": "only a person reruns a run from a step, and the new run carries only the steps before it that still prove"
+        },
+        {
+          "kind": "answer",
+          "class": "act",
+          "by": {
+            "who": "person"
+          },
+          "agent": "refuse",
+          "refuse_rule": "person-originates",
+          "overridable": false,
+          "why": "only a person answers a person's step, on its decision record"
+        },
+        {
+          "kind": "finish",
+          "class": "reaction",
+          "by": {
+            "who": "system",
+            "id": "runner"
+          },
+          "agent": "refuse",
+          "refuse_rule": "wrong-party",
+          "overridable": false,
+          "why": "every step of the workflow settled"
+        },
+        {
+          "kind": "abandon",
+          "class": "act",
+          "by": {
+            "who": "person"
+          },
+          "agent": "refuse",
+          "refuse_rule": "person-originates",
+          "overridable": false,
+          "why": "only a person abandons a run, with a reason"
+        }
+      ],
+      "moves": [
+        {
+          "from": "absent",
+          "on": "start",
+          "to": "running",
+          "when": [
+            "prerequisites-met"
+          ]
+        },
+        {
+          "from": "absent",
+          "on": "rerun",
+          "to": "running",
+          "when": [
+            "carries-only-proven"
+          ]
+        },
+        {
+          "from": "running",
+          "on": "step-start",
+          "to": "same",
+          "when": [
+            "group-joined"
+          ]
+        },
+        {
+          "from": "waiting",
+          "on": "step-start",
+          "to": "same",
+          "when": [
+            "group-joined"
+          ]
+        },
+        {
+          "from": "running",
+          "on": "step-done",
+          "to": "same",
+          "when": []
+        },
+        {
+          "from": "waiting",
+          "on": "step-done",
+          "to": "same",
+          "when": []
+        },
+        {
+          "from": "running",
+          "on": "await-person",
+          "to": "waiting",
+          "when": []
+        },
+        {
+          "from": "waiting",
+          "on": "await-person",
+          "to": "waiting",
+          "when": []
+        },
+        {
+          "from": "running",
+          "on": "step-fail",
+          "to": "failed",
+          "when": []
+        },
+        {
+          "from": "waiting",
+          "on": "step-fail",
+          "to": "failed",
+          "when": []
+        },
+        {
+          "from": "running",
+          "on": "child-started",
+          "to": "same",
+          "when": [
+            "one-child-per-step"
+          ]
+        },
+        {
+          "from": "waiting",
+          "on": "child-started",
+          "to": "same",
+          "when": [
+            "one-child-per-step"
+          ]
+        },
+        {
+          "from": "running",
+          "on": "child-ended",
+          "to": "same",
+          "when": [
+            "child-running"
+          ]
+        },
+        {
+          "from": "waiting",
+          "on": "child-ended",
+          "to": "same",
+          "when": [
+            "child-running"
+          ]
+        },
+        {
+          "from": "waiting",
+          "on": "answer",
+          "to": "running",
+          "when": [
+            "answers-the-last"
+          ]
+        },
+        {
+          "from": "waiting",
+          "on": "answer",
+          "to": "same",
+          "when": [
+            "answers-one-waiting"
+          ]
+        },
+        {
+          "from": "running",
+          "on": "finish",
+          "to": "finished",
+          "when": [
+            "every-step-settled",
+            "children-finished"
+          ]
+        },
+        {
+          "from": "running",
+          "on": "abandon",
+          "to": "abandoned",
+          "when": [
+            "has-reason"
+          ]
+        },
+        {
+          "from": "waiting",
+          "on": "abandon",
+          "to": "abandoned",
+          "when": [
+            "has-reason"
+          ]
+        }
+      ],
+      "guards": [
+        "answers-one-waiting",
+        "answers-the-last",
+        "carries-only-proven",
+        "child-running",
+        "children-finished",
+        "every-step-settled",
+        "group-joined",
+        "has-reason",
+        "one-child-per-step",
+        "prerequisites-met"
+      ]
+    }
+  },
+  "events": [
+    {
+      "kind": "start",
+      "payload": "workflow-run",
+      "sender": "code"
+    },
+    {
+      "kind": "step-start",
+      "payload": "workflow-run",
+      "sender": "code"
+    },
+    {
+      "kind": "step-done",
+      "payload": "workflow-run",
+      "sender": "code"
+    },
+    {
+      "kind": "await-person",
+      "payload": "workflow-run",
+      "sender": "code"
+    },
+    {
+      "kind": "step-fail",
+      "payload": "workflow-run",
+      "sender": "code"
+    },
+    {
+      "kind": "child-started",
+      "payload": "workflow-run",
+      "sender": "code"
+    },
+    {
+      "kind": "child-ended",
+      "payload": "workflow-run",
+      "sender": "code"
+    },
+    {
+      "kind": "finish",
+      "payload": "workflow-run",
+      "sender": "code"
+    },
+    {
+      "kind": "rerun",
+      "payload": "workflow-run",
+      "sender": "person"
+    },
+    {
+      "kind": "answer",
+      "payload": "decision",
+      "sender": "person"
+    },
+    {
+      "kind": "abandon",
+      "payload": "workflow-run",
+      "sender": "person"
+    }
+  ],
+  "invariants": [
+    {
+      "name": "an honest run verifies",
+      "tla": "HonestRunVerifies",
+      "predicate": "verifyStep in packages/naive/src/engine/run-proof.ts proves a step only from evidence inside its began and ended times; the result is stored before the next step"
+    },
+    {
+      "name": "a stored step is never run again",
+      "tla": "NoRerunOfStored",
+      "predicate": "the durable activity of each step in packages/naive/src/engine/workflow-run.ts answers a resumed run from storage"
+    },
+    {
+      "name": "one process per run",
+      "tla": "OneProcessPerRun",
+      "predicate": "openRun in packages/naive/src/engine/workflow-run.ts claims the run under .naive/durable-runs/"
+    },
+    {
+      "name": "only a person settles their step",
+      "tla": "PersonSettlesTheirStep",
+      "predicate": "answer is a person's act refused for an agent (person-originates) in packages/naive/src/engine/kinds/workflow-run.ts"
+    },
+    {
+      "name": "a run never waits on a person who already answered",
+      "tla": "NeverWaitsOnAnAnsweredPerson",
+      "predicate": "packages/naive/src/engine/workflow-wait.ts reads the step's decision before it waits on the DurableDeferred"
+    },
+    {
+      "name": "a parallel group joins",
+      "tla": "JoinHolds",
+      "predicate": "the group-joined guard on step-start"
+    },
+    {
+      "name": "no child outlives its parent",
+      "tla": "NoOrphanChild",
+      "predicate": "the children-finished guard on finish, and abandon and fail abandon running children"
+    },
+    {
+      "name": "a rerun carries only proven steps",
+      "tla": "RerunCarriesOnlyProven",
+      "predicate": "the carries-only-proven guard on rerun"
+    }
+  ],
+  "operations": [
+    {
+      "name": "run workflow",
+      "effect": "write",
+      "failures": [
+        {
+          "failure": "a prerequisite of the workflow is not met",
+          "error": "Refused",
+          "recovery": "request"
+        },
+        {
+          "failure": "another process holds the run",
+          "error": "Refused",
+          "recovery": "fail"
+        },
+        {
+          "failure": "the process dies mid-step",
+          "error": "CannotRun",
+          "recovery": "retry"
+        },
+        {
+          "failure": "a step's evidence does not prove it",
+          "error": "Refused",
+          "recovery": "fail"
+        },
+        {
+          "failure": "a person's step has no answer yet",
+          "error": "NotFound",
+          "recovery": "park"
+        }
+      ],
+      "idempotency_key": "the run id, derived from the workflow, the subject and the start; a child's id from the parent run and the step",
+      "span": "workflow.run",
+      "attributes": [
+        "workflow",
+        "run",
+        "subject",
+        "step",
+        "state"
+      ]
+    },
+    {
+      "name": "verify run",
+      "effect": "read",
+      "failures": [
+        {
+          "failure": "the run line does not parse",
+          "error": "ParseError",
+          "recovery": "fail"
+        }
+      ],
+      "idempotency_key": null,
+      "span": "workflow.verify",
+      "attributes": [
+        "run",
+        "verdicts"
+      ]
+    }
+  ],
+  "services": [
+    {
+      "service": "VentureFs",
+      "methods": [
+        "readText",
+        "append",
+        "exists",
+        "listEntries"
+      ],
+      "test_layer": "MemoryFs"
+    },
+    {
+      "service": "NaiveProcess",
+      "methods": [
+        "run"
+      ],
+      "test_layer": "a fake process layer in workflow-run-test.ts"
+    }
+  ],
+  "records": [
+    {
+      "type": "workflow-run",
+      "route": ".naive/workflow-runs.jsonl",
+      "writer": "0",
+      "owner": "0",
+      "version": 1,
+      "migration_from": null
+    }
+  ],
+  "derived": [
+    {
+      "value": "state",
+      "formula": "runEvents turns the run line and run-proof's verdict on each step into events in step order, and runStateOf admits them one by one",
+      "examples": [
+        {
+          "inputs": {
+            "outcome": "done",
+            "steps": [
+              {
+                "step": "a",
+                "verdict": "proven",
+                "person": false
+              }
+            ]
+          },
+          "output": "finished"
+        },
+        {
+          "inputs": {
+            "outcome": "done",
+            "steps": [
+              {
+                "step": "ask",
+                "verdict": "skipped",
+                "person": true
+              }
+            ]
+          },
+          "output": "waiting"
+        }
+      ]
+    }
+  ],
+  "fixtures": [
+    {
+      "path": "packages/naive/src/engine/kinds/workflow-run-test.ts",
+      "scenario": "WorkflowRun.cfg: a process dies after a step's agent ran and before its result was stored",
+      "end_state": "the resumed run answers the step from storage"
+    },
+    {
+      "path": "packages/naive/src/engine/kinds/workflow-run-test.ts",
+      "scenario": "Concurrent.cfg and ConcurrentDurable.cfg: two processes start one run",
+      "end_state": "one running run, the second process refused"
+    },
+    {
+      "path": "packages/naive/src/engine/kinds/workflow-run-test.ts",
+      "scenario": "WorkflowWaitSkip.cfg and WorkflowWaitNoAnswerFirst.cfg: a person's step",
+      "end_state": "waiting until the person answers"
+    },
+    {
+      "path": "packages/naive/src/engine/kinds/workflow-run-test.ts",
+      "scenario": "B15 8.11 runtime view: two processes pick up one run",
+      "end_state": "finished"
+    }
+  ],
+  "model_steps": [
+    {
+      "step": "a step whose engine is a model",
+      "prompt": "the step's prompt text from the program",
+      "output": "the step's output record type",
+      "check": "verifyStep in packages/naive/src/engine/run-proof.ts, and the step's own output check",
+      "fixture": "packages/naive/src/engine/kinds/workflow-run-test.ts"
+    }
+  ],
+  "time": {
+    "clock_reads": [
+      "a step's began and ended times, read through packages/naive/src/platform/clock.ts"
+    ],
+    "ordering_key": "the step order of the workflow, then the run line's position in .naive/workflow-runs.jsonl",
+    "concurrent_writes": "one process per run and subject, by the claim openRun takes (OneProcessPerRun); a second process is refused"
+  },
+  "terms": [
+    "workflow run",
+    "program",
+    "step",
+    "person step",
+    "rerun",
+    "subject"
+  ],
+  "scope": {
+    "paths": [
+      "packages/naive/src/engine/kinds/workflow-run.ts",
+      "packages/naive/src/engine/workflow-run.ts",
+      "packages/naive/src/engine/run-proof.ts",
+      "packages/naive/src/engine/workflow-wait.ts"
+    ],
+    "non_goals": [
+      "version pinning, typed triggers, the retire act and run budgets (B15 8.10, not built)",
+      "the run's events on the timeline (not built)"
+    ],
+    "prerequisites": []
+  },
+  "open": [],
+  "not_applicable": []
+}
