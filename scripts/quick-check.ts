@@ -23,8 +23,10 @@ const args = process.argv.slice(2);
 const listOnly = args.includes("--list");
 const baseArg = args.indexOf("--base");
 
+// The output of a command run at the root.
+const output = (cmd: string, a: string[]) => spawnSync(cmd, a, { cwd: root, encoding: "utf8" });
 const git = (...a: string[]) => {
-  const r = spawnSync("git", a, { cwd: root, encoding: "utf8" });
+  const r = output("git", a);
   return r.status === 0 ? r.stdout.split("\n").filter(Boolean) : null;
 };
 
@@ -134,6 +136,24 @@ for (const [folder, scripts] of dataChecks) {
 
 // The docs claims check, when a Markdown file changed.
 if (changed.some((f) => /\.mdx?$/.test(f))) add(["docs claim only what is built (check-docs-claims.ts)", "node", ["packages/naive/src/checks/check-docs-claims.ts"]]);
+
+// A file added or renamed: the registry check (scripts/registries.json, D11), and the own checker of each registry that
+// must cover it, since those checkers name no new file and the step selection above cannot find them. The check prints
+// those checkers with --owed; it runs as its own process so this script imports nothing beyond test.ts.
+const registryCheck = "scripts/check-registries.ts";
+const added = [
+  ...(git("diff", "--name-only", "--diff-filter=AR", `${base}...HEAD`) ?? []),
+  ...(git("diff", "--name-only", "--diff-filter=AR", "HEAD") ?? []),
+  ...untracked,
+].filter((f) => !f.startsWith("repos/"));
+if (added.length && isFile(registryCheck)) {
+  add(["the registry check: every new file is in each registry that must cover it (check-registries.ts)", "node", [registryCheck, "--base", base]]);
+  const owedCheckers = output("node", [registryCheck, "--base", base, "--owed"]).stdout?.split("\n").filter(Boolean) ?? [];
+  for (const check of owedCheckers) {
+    if (plan.some(({ step }) => step[2][0] === check)) continue;
+    add([...steps, ...cheap].find((st) => st[2][0] === check) ?? [`registry checker ${check}`, "node", [check]]);
+  }
+}
 
 // The site: its own npm project. These are the site job's tests in .github/workflows/test.yml.
 const siteTests = [
