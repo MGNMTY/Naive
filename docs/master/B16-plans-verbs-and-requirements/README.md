@@ -103,7 +103,7 @@ Each element's verb either specializes its parent's ("is a kind of", MIT Process
 | Level | Allowed verbs |
 |---|---|
 | 1 to 2 | governance verbs: manage, develop, govern |
-| 3 process | catalog verb classes: plan, design, produce, deliver, monitor, decide |
+| 3 process | catalog verb classes: plan, design, produce, deliver, monitor, assess, decide; manage only when the process's activities cover the whole cycle (plan, do, check, act) |
 | 4 activity | outcome verbs only, because an activity performs nothing and states what must be true |
 | 5 task | one performer and one act: draft, compute, compile, decide, approve, request |
 | 6 step | the closed step grammar: read, write, compute, compile, generate, judge, ask a person, fetch, send, wait |
@@ -112,7 +112,70 @@ Vague verbs such as "manage" and "develop" are not allowed below level 3. The ob
 
 Definitions follow genus and differentia: "a [parent verb] that [how it differs]". "Decide" is a person's at every level.
 
-Where APQC's wording breaks the rule, our authored definition fixes it, and APQC's text stays as a note. Running the rule over the 2,017 elements is calibration that is not built.
+Where APQC's wording breaks the rule, our authored definition fixes it, and APQC's text stays as a note.
+
+### 4.1 What calibration over APQC found
+
+A first pass over the 2,017 elements (analysis only, with hand-written word lists that missed 21% of head nouns) found:
+
+- 223 of 363 processes, 500 of 1,352 activities and 61 of 215 tasks start with a vague verb.
+- About 60% of children change their parent's generic verb (manage to create 204 times). That is decomposition into parts, so a check on verbs alone cannot tell a part from a mistake.
+- Of the 366 elements whose generic verb is proposed as "decide", about 41 commit to something; about 215 assess, and most of the rest are reviews behind a light verb.
+
+The draft with the counts is `naive-design/master-design-restructure/plans/VERB_FRAMES_DRAFT.md` in the project files.
+
+### 4.2 Frames: a verb is classified with its object
+
+A verb's meaning depends on its object (selectional restrictions; FrameNet and VerbNet frames).
+"Manage" in APQC is four verbs:
+
+| Object class | Example | Generic verb |
+|---|---|---|
+| process | Manage IT portfolio strategy | manage (coordinate) |
+| record (information artifact) | Manage bills of material | preserve (keep it current) |
+| characteristic | Manage enterprise risk | monitor and control |
+| party | Manage supplier relationships | manage the relationship |
+
+So the unit is the frame, not the word. A frame is:
+
+- the verb's lemma, after light verbs are normalized ("Conduct financial review" is review; 134 elements start with perform, conduct or carry out);
+- the object's record class, with its top category from the ontology (`packages/naive/src/terms/ontology.json`);
+- its aspect (Vendler): ongoing, or with an end;
+- whether its object is bounded.
+
+Each frame is a type defined once on the Naive platform, like a record type: one catalog row per verb and object class.
+The row lists the effect type, the states and the template failure modes (section 5.1) for that frame.
+The catalog therefore states how many object classes each verb may act on.
+An element whose frame is not in the catalog fails a check.
+A new frame or word is admitted through the term engine (EE-095), where a model may propose a class and code checks it.
+
+Record types declare two roles from the Generative Lexicon (Pustejovsky's qualia): what the record is for, and how it comes into being.
+"Manage <record>" then resolves in code to that record's lifecycle verbs.
+Participles in names ("approved budget", "signed contract") map to record states, never free text.
+
+### 4.3 Endings: target states, kept conditions and bounds
+
+Whether an element ends depends on its verb and its object:
+
+- **A verb with an end and a bounded object** gets a target state as its exit check.
+- **An ongoing element** ("Manage bills of material") gets a condition that must stay true ("bills of material are current and approved"). It is re-checked on every write and started by record-state triggers, not by a one-off exit.
+- **A verb with an end and an unbounded object** ("Identify competitors": a bare plural has no end point) must declare a bound: scope (market, segment, period), an as-of date, and a stopping rule (sources searched, or a person confirms there are no more). Without one it fails the check. This is the general form of 1.1.1's E1 (section 5.2). About 563 activities are in this group.
+
+### 4.4 Assess and decide are two verbs
+
+MIT's "decide" splits in our catalog:
+
+- **assess**: frame, score, rank, recommend ([B6](../B6-decisions/README.md)); code or a judge step may perform it;
+- **decide**: commit; only a person.
+
+### 4.5 Narrowing is checked on objects
+
+A child's output must be its parent's output type, a part of it, or an input to it.
+The level table above stays as a vocabulary rule; the narrowing check runs on frames and record types.
+It needs each function's record types ([B7](../B7-ownership-and-master-records/README.md)), so it runs as each function is re-derived.
+
+Agreed 2026-12-16 02:02Z and 02:11Z (messages cmsg_01TRojivaFzywKqAKrsycdv81wdAT28P3cxQ2L39sZvzqN, cmsg_01TRojivaFzywKqAKrsycdv8PiXV9C7vZ9p6WYXeNyhchm).
+The frame catalog, the qualia roles, the bound check and the narrowing check are not built.
 
 ## 5. Effects, states and failure modes
 
