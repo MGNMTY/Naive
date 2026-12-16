@@ -8,11 +8,11 @@ Up: [the master design](../README.md)
 | Layer (MOF) | binding |
 | Platform (MDA, relative) | specific to the Naive platform's own repository and GitHub Actions |
 | Stage (ISO/IEC/IEEE 15288) | design definition |
-| Verification method | analysis: TLA+ model [`models/build/Build.tla`](../models/build/Build.tla), TLC (derived.cfg: no error, 156 states; cached.cfg: bug path below) |
+| Verification method | analysis: TLA+ model [`models/build/Build.tla`](../models/build/Build.tla), TLC (derived.cfg: no error, 156 states; cached.cfg: bug path below); claims: [`models/claim/Claim.tla`](../models/claim/Claim.tla) (design.cfg: no error, 108 states; noatomic.cfg and noguard.cfg: bug paths in the claims section) |
 | Evidence | [`models/build/`](../models/build/Build.tla); tests `packages/naive/src/engine/kinds/build-test.ts`, `scripts/preflight-test.ts`, `scripts/check-registries-test.ts` |
 | Encoded as schema | yes: the build record and the five-step entry as Effect Schema in `scripts/preflight.ts` |
 | Implemented | partly: the `build` kind (`packages/naive/src/engine/kinds/build.ts`), the preflight (`scripts/preflight.ts`) and the registry check (`scripts/check-registries.ts`) |
-| Sources | Torian 2026-12-15 13:03Z (design on main, then five steps, then decisions, then build), 13:08Z (preflight, encode lessons in structure), 13:11Z (shape B), 13:32Z (merge queue, gate table), 20:56Z (what counts as verified); EE-339, EE-342; skills master-design and master-build |
+| Sources | Torian 2026-12-15 13:03Z (design on main, then five steps, then decisions, then build), 13:08Z (preflight, encode lessons in structure), 13:11Z (shape B), 13:32Z (merge queue, gate table), 20:56Z (what counts as verified), 2026-12-16 04:23Z and 04:33Z (claims, cap of 3); EE-339, EE-342; skills master-design and master-build |
 | Fold pass | new 2026-12-15, verified by Torian 13:14Z with all three recommendations; rewritten as a gate table per his 13:32Z decision |
 | Placement | This view describes how the Naive platform's own repository is built, which is the IT function's work (APQC 8.0, software engineering). It stays in D until C2.8 is re-derived, then moves there. |
 
@@ -135,6 +135,55 @@ The master-build and master-design skills held rules a check can hold. Agreed by
 Built: the docs gates, as `check-view-header` and `check-design-docs` in [`packages/naive/src/checks/`](../../../packages/naive/src/checks/README.md), each finding that existed when they were built listed in `design-docs.json`, which only shrinks. The B concepts gate checks per B view until B17's nouns record the view that defines them.
 
 Not built (owner F-master): the two build record fields, the rubric data and the dependency audit.
+
+## Claims: one agent per build
+
+Torian 2026-12-16 04:23Z and 04:33Z: agents in different harnesses (Claude Code, Hermes, Grok, a local model) must never build the same thing. Before an agent writes code for a build, it holds that build's claim. The claim lives on GitHub, the one place every harness shares, as one git ref per build: `refs/claims/<build id>`. Git creates a ref only when it does not exist, so when two agents race, one push wins and the other is rejected. The unit is one build id, which already names the build's paths.
+
+The ref points at a commit whose one file, `claim.json`, names the build, the agent (`<harness>:<session or run>`), the harness, the branch, when it was claimed, and when it expires: 24 hours after the last push to the claim's branch. An agent holds at most 3 claims at once, so one agent cannot lock up the roadmap.
+
+Where it is enforced:
+
+1. Before work: the CLI's claim command pushes the ref, and fails when the ref exists, the agent already holds 3, or the build's state is not `ready`. Roadmap state shows each build free, claimed (by whom, until when) or done.
+2. At merge: the preflight fails a pull request whose build record names a build that its author does not hold, and one that touches a path owned by a build another agent holds. This catches an agent that skipped step 1 or whose claim expired under it.
+3. The ruleset forbids force-pushing `refs/claims/*`. Only the holder, the expiry job or a person deletes a claim.
+
+`claim` is a node kind:
+
+```mermaid
+stateDiagram-v2
+  [*] --> claimed: agent pushes refs/claims/<build> (rejected if it exists)
+  claimed --> building: pull request opened on the claim's branch
+  building --> claimed: pull request closed without merge
+  claimed --> expired: 24 hours with no push
+  building --> expired: 24 hours with no push
+  claimed --> released: holder or a person releases it
+  building --> released: pull request merged
+  expired --> [*]
+  released --> [*]
+```
+
+The rules TLC checked, in [`models/claim/Claim.tla`](../models/claim/Claim.tla) with two agents and one build: `NoOverlap` (at most one agent's work for a build merges) and `NeverStolen` (a claim moves to another agent only through release or expiry). `design.cfg` holds both (108 states). `noatomic.cfg`, where agents read the list and then write the claim, breaks `NeverStolen` in 2 steps: both read "free", both claim, the second overwrites the first. `noguard.cfg`, with no check at merge, breaks `NoOverlap` in 7 steps: the first agent's claim expires while it keeps working, the second claims the build, and both pull requests merge. So both halves are needed: the atomic ref stops the race, and the merge check stops the agent whose claim expired.
+
+### Runtime view: two agents want the same build
+
+| # | Who, where | Reads | Writes | Node and state |
+|---|---|---|---|---|
+| 1 | Claude, cloud session | roadmap state | nothing | `claim/b1`: none (free) |
+| 2 | Claude | | pushes `refs/claims/b1` | `claim/b1`: claimed by Claude |
+| 3 | Hermes, Torian's machine | roadmap state | nothing | `claim/b1`: claimed |
+| 4 | Hermes | | push of `refs/claims/b1` rejected (the ref exists); Hermes picks another free build | unchanged |
+| 5 | Claude | | opens the pull request on its branch | `claim/b1`: building |
+| 6 | Merge queue, preflight | the claim ref | status `preflight` passes (the author holds the claim) | `build/b1`: ready |
+| 7 | GitHub | | squash on main; the claim ref is deleted | `claim/b1`: released |
+
+Failure path (the `noatomic.cfg` bug path): without the create-only push, Claude and Hermes both read b1 as free and both write the claim, so Hermes overwrites Claude (`claim/b1`: claimed by hermes while Claude builds). The design refuses it: the second push is rejected because the ref exists.
+
+Failure path (the `noguard.cfg` bug path): Claude stops pushing for 24 hours, the expiry job deletes the ref (`claim/b1`: expired), and Hermes claims the build. When Claude's pull request reaches the queue, the preflight fails it with "build b1 is claimed by hermes", so only one of the two merges.
+
+Answers to the gap questions: a claim never made fails at merge; a build split across agents is split into two builds first; a person's own pull request needs the claim too, or the `hold` label; expiry reads the last push time from GitHub, never an agent's clock; only the holder, the expiry job or a person may release.
+
+Not built: the `claim` node kind, `naive claim`, the claims column in roadmap state, the preflight's claim check, the ruleset on `refs/claims/*` and the expiry job.
 
 ## Where it runs: the merge queue
 

@@ -58,9 +58,8 @@ async function harnessSuite(a: Listed): Promise<Result[]> {
     const layout = lay.result as { chain: { path: string }[], instructions: { private: string } };
     t("the layout an agent gets starts with the venture's AGENTS.md and its instructions", lay.ok && layout.chain[0]?.path === "AGENTS.md" && layout.instructions.private === "_private/", lay.error ?? "");
     const skills = a.skills;
-    if (skills) {
-      const want = await skillsFor(dir);
-      t("the venture has packages open now with skills to copy", want.length > 0, "no open package has a skill");
+    const want = skills ? await skillsFor(dir) : [];
+    if (skills && want.length) {
       t("each open package's skill is copied byte for byte where the harness loads skills", want.every((s) => existsSync(join(dir, skills, s.id, "SKILL.md")) && readFileSync(join(dir, skills, s.id, "SKILL.md"), "utf8") === readFileSync(join(repo, s.path), "utf8")), JSON.stringify(want.map((s) => s.id)));
       rmSync(join(dir, skills, want[0].id, "SKILL.md"));
       const back = await refresh(dir);

@@ -45,9 +45,6 @@
     "packages/naive/src/checks/check-ventures.ts",
     "packages/naive/src/checks/lint-product.ts"
   ],
-  "skill": {
-    "id": "product-function",
-    "path": "packages/naive/library/packages/product/skill/SKILL.md"
-  },
+  "skill": null,
   "use_model": []
 }

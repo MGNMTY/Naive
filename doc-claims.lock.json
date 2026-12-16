@@ -1,1 +1,3 @@
-[]
+[
+{"doc":"docs/master/models/claim/README.md","claim":"34ec00fd710d","target":"scripts/preflight.ts","lines":[94,111],"sha256":"82902041536b2773a6d9da2dfbbea8b87f0dd87a01bf619cfe086176db90d8b6","confirmed":{"by":"claude","at":"2026-12-16T04:41:33Z","commit":"f8e9ca4e"}}
+]

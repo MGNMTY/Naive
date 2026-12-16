@@ -15,7 +15,7 @@ Every rule Naive enforces about itself that the code names, marked by how far it
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Node kinds on the machine | 516 | 503 | 0 | 3 | 10 | 0 | 0 |
 | Lean theorems on other models | 244 | 244 | 0 | 0 | 0 | 0 | 0 |
-| TLA+ models | 221 | 0 | 221 | 0 | 0 | 0 | 0 |
+| TLA+ models | 223 | 0 | 223 | 0 | 0 | 0 | 0 |
 | Refusal rules in code | 132 | 0 | 0 | 78 | 54 | 0 | 0 |
 | Checkers | 90 | 0 | 0 | 90 | 0 | 0 | 0 |
 | Stateful, not on the machine yet | 54 | 0 | 0 | 0 | 0 | 0 | 54 |
@@ -820,6 +820,8 @@ Every rule Naive enforces about itself that the code names, marked by how far it
 | channels.NeverOneThread | Section 14: one conversation across a channel switch, requests, links and grades. Invariant NeverOneThread. | model-checked | docs/master/models/channels/ | TLC checks it in BugJoinByThreadOnly.cfg, OneThreadReachable.cfg; a model of the code, not the code |
 | channels.NoAutoCrossParty | Section 14: one conversation across a channel switch, requests, links and grades. Invariant NoAutoCrossParty. | model-checked | docs/master/models/channels/ | TLC checks it in BugAnswerAnyReply.cfg, BugCrossPartyAuto.cfg, BugGradeByRelay.cfg, BugMoveOneActivity.cfg, Channels.cfg; a model of the code, not the code |
 | channels.OriginalOnlyIfFetched | Section 14: one conversation across a channel switch, requests, links and grades. Invariant OriginalOnlyIfFetched. | model-checked | docs/master/models/channels/ | TLC checks it in BugAnswerAnyReply.cfg, BugCrossPartyAuto.cfg, BugGradeByRelay.cfg, BugMoveOneActivity.cfg, Channels.cfg; a model of the code, not the code |
+| claim.NeverStolen | Agent claims (D11, "Claims: one agent per build"): an agent claims an item before building it, so two agents never build the same thing. Invariant NeverStolen. | model-checked | docs/master/models/claim/ | TLC checks it in design.cfg, noatomic.cfg, noguard.cfg; a model of the code, not the code |
+| claim.NoOverlap | Agent claims (D11, "Claims: one agent per build"): an agent claims an item before building it, so two agents never build the same thing. Invariant NoOverlap. | model-checked | docs/master/models/claim/ | TLC checks it in design.cfg, noatomic.cfg, noguard.cfg; a model of the code, not the code |
 | copy.AdviceWorks | copy.ts stateOf: live when the record is there, undecided when a decision is open over it, else missing. Invariant AdviceWorks. | model-checked | docs/master/models/copy/ | TLC checks it in Copy.cfg, CopyFixed.cfg; a model of the code, not the code |
 | copy.RecordTrue | copy.ts stateOf: live when the record is there, undecided when a decision is open over it, else missing. Invariant RecordTrue. | model-checked | docs/master/models/copy/ | TLC checks it in Copy.cfg, CopyFixed.cfg, CopyRecord.cfg; a model of the code, not the code |
 | customer-interactions.EveryInteractionOwned | Which function owns each interaction with one customer, by the Invariant EveryInteractionOwned. | model-checked | docs/master/models/customer-interactions/ | TLC checks it in CustomerInteractions.cfg, CustomerInteractionsCurrentOnly.cfg, CustomerInteractionsNoWinBack.cfg; a model of the code, not the code |
