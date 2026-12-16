@@ -53,6 +53,6 @@ export const program = process(e3_1_1, {
     }),
   },
   triggers: [{ kind: "schedule", every: "once" }, { kind: "request" }],
-  requires: { records: ["foundation/icp", "product"] },
+  requires: { records: ["strategy/icp", "product"] },
   writes: ["customers/[id]", "decisions/*", "marketing/brand", "operations/handoff/[id]", "sales/opportunities/[id]"],
 });

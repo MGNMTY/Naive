@@ -5,12 +5,12 @@
 \* only holds still at the end.
 \*
 \* SameFile is TRUE once schema/assess-problem.mjs problemFile reads the file the
-\* foundation/problem route writes. A run with SameFile == FALSE breaks
+\* strategy/problem route writes. A run with SameFile == FALSE breaks
 \* CheckReadsTheRecordTheTemplateWrote. TLC's shortest path for that break
 \* (203 states) was: read the profile, write the claim, write the plan, read
 \* the plan, file the notes, read the notes, add evidence, run the assessment.
 \* Before problemFile(), assess on instance/ventures/everything-ecosystem
-\* reported no problem record although foundation/problem.json is there.
+\* reported no problem record although strategy/problem.json is there.
 
 VARIABLES
   icp,      \* "absent" | "provided" | "written"
@@ -26,8 +26,8 @@ VARIABLES
 vars == <<icp, who, claim, plan, notes, evidence, learn, sources, step>>
 
 Routes == {
-  "foundation/icp",
-  "foundation/problem",
+  "strategy/icp",
+  "strategy/problem",
   "purpose/validation/assess",
   "raw/sources/problem-interview-plan",
   "raw/sources/problem-interview-notes",
@@ -53,7 +53,7 @@ fresh == learn' = "not checked" /\ sources' = "not checked"
 WriteIcp ==
   /\ icp = "absent"
   /\ icp' = "written"
-  /\ step' = "foundation/icp"
+  /\ step' = "strategy/icp"
   /\ fresh
   /\ UNCHANGED <<who, claim, plan, notes, evidence>>
 
@@ -61,14 +61,14 @@ ReadIcp ==
   /\ icp \in {"provided", "written"}
   /\ who = "unread"
   /\ who' = "read"
-  /\ step' = "foundation/icp"
+  /\ step' = "strategy/icp"
   /\ UNCHANGED <<icp, claim, plan, notes, evidence, learn, sources>>
 
 PersonWritesClaim ==
   /\ who = "read"
   /\ claim = "absent"
   /\ claim' = "accepted"
-  /\ step' = "foundation/problem"
+  /\ step' = "strategy/problem"
   /\ fresh
   /\ UNCHANGED <<icp, who, plan, notes, evidence>>
 
@@ -76,14 +76,14 @@ AgentDraftsClaim ==
   /\ who = "read"
   /\ claim = "absent"
   /\ claim' = "draft"
-  /\ step' = "foundation/problem"
+  /\ step' = "strategy/problem"
   /\ fresh
   /\ UNCHANGED <<icp, who, plan, notes, evidence>>
 
 AcceptClaim ==
   /\ claim = "draft"
   /\ claim' = "accepted"
-  /\ step' = "foundation/problem"
+  /\ step' = "strategy/problem"
   /\ fresh
   /\ UNCHANGED <<icp, who, plan, notes, evidence>>
 
@@ -118,7 +118,7 @@ WriteEvidence ==
   /\ claim = "accepted"
   /\ evidence = "none"
   /\ evidence' = "linked"
-  /\ step' = "foundation/problem"
+  /\ step' = "strategy/problem"
   /\ fresh
   /\ UNCHANGED <<icp, who, claim, plan, notes>>
 
@@ -128,7 +128,7 @@ CiteMissingPath ==
   /\ claim = "accepted"
   /\ evidence = "none"
   /\ evidence' = "dangling"
-  /\ step' = "foundation/problem"
+  /\ step' = "strategy/problem"
   /\ fresh
   /\ UNCHANGED <<icp, who, claim, plan, notes>>
 
@@ -136,7 +136,7 @@ RepairCite ==
   /\ evidence = "dangling"
   /\ notes = "read"
   /\ evidence' = "linked"
-  /\ step' = "foundation/problem"
+  /\ step' = "strategy/problem"
   /\ fresh
   /\ UNCHANGED <<icp, who, claim, plan, notes>>
 
@@ -165,7 +165,7 @@ RunAsIs ==
 RunSourceCheck ==
   /\ sources # SourceResult
   /\ sources' = SourceResult
-  /\ step' = "foundation/problem"
+  /\ step' = "strategy/problem"
   /\ UNCHANGED <<icp, who, claim, plan, notes, evidence, learn>>
 
 Success ==

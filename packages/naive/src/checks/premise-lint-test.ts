@@ -17,52 +17,52 @@ const put = (dir: string, rel: string, o: unknown) => { mkdirSync(join(dir, rel,
 
 const dir = mkdtempSync(join(tmpdir(), "premise-lint-"));
 put(dir, "venture.json", { id: "fixture", phase: "discovery", functions: { product: {}, validation: {}, marketing: {} } });
-put(dir, "foundation/goals/grow.json", { id: "grow", statement: "Grow a good business.", kind: "venture", why: "Torian said so", owner: "Torian", measures: [{ id: "paying-customers", statement: "Paying customers", target: 10, unit: "customers" }] });
-put(dir, "foundation/goals/ownerless.json", { id: "ownerless", statement: "Ship the product.", kind: "product" });
-put(dir, "foundation/requirements/validate.json", { id: "validate", statement: "The problem is graded moderate or better from interviews with at least five ICP founders before any product card goes live.", derives_from: ["default-convention"], must_hold_by: "validation", constrains: ["validation", "product"], verified_by: { kind: "evidence", ref: "foundation/problem" }, weight: 3 });
-put(dir, "foundation/requirements/unverified.json", { id: "unverified", statement: "Records stay portable.", derives_from: ["grow", "nowhere"], constrains: ["legal"], weight: 2 });
-put(dir, "foundation/requirements/loop-a.json", { id: "loop-a", statement: "A holds.", derives_from: ["loop-b"], must_hold_by: "discovery", verified_by: { kind: "check", ref: "x" } });
-put(dir, "foundation/requirements/loop-b.json", { id: "loop-b", statement: "B holds.", derives_from: ["loop-a"], must_hold_by: "discovery", verified_by: { kind: "check", ref: "x" } });
-put(dir, "foundation/exit-criteria/discovery.json", { phase: "discovery", criteria: [
+put(dir, "strategy/goals/grow.json", { id: "grow", statement: "Grow a good business.", kind: "venture", why: "Torian said so", owner: "Torian", measures: [{ id: "paying-customers", statement: "Paying customers", target: 10, unit: "customers" }] });
+put(dir, "strategy/goals/ownerless.json", { id: "ownerless", statement: "Ship the product.", kind: "product" });
+put(dir, "strategy/requirements/validate.json", { id: "validate", statement: "The problem is graded moderate or better from interviews with at least five ICP founders before any product card goes live.", derives_from: ["default-convention"], must_hold_by: "validation", constrains: ["validation", "product"], verified_by: { kind: "evidence", ref: "strategy/problem" }, weight: 3 });
+put(dir, "strategy/requirements/unverified.json", { id: "unverified", statement: "Records stay portable.", derives_from: ["grow", "nowhere"], constrains: ["legal"], weight: 2 });
+put(dir, "strategy/requirements/loop-a.json", { id: "loop-a", statement: "A holds.", derives_from: ["loop-b"], must_hold_by: "discovery", verified_by: { kind: "check", ref: "x" } });
+put(dir, "strategy/requirements/loop-b.json", { id: "loop-b", statement: "B holds.", derives_from: ["loop-a"], must_hold_by: "discovery", verified_by: { kind: "check", ref: "x" } });
+put(dir, "strategy/exit-criteria/discovery.json", { phase: "discovery", criteria: [
   { id: "problem-graded-moderate", statement: "Problem record grades moderate or better from interviews with at least five ICP founders", serves: ["validated-before-build"] },
   { id: "no-parent", statement: "Ten paying customers", evidence: "invoices" },
 ] });
-put(dir, "foundation/constraints.json", { must_not: [{ id: "bare", statement: "Sell user data" }] });
+put(dir, "strategy/constraints.json", { must_not: [{ id: "bare", statement: "Sell user data" }] });
 // Bets (EE-221): a bet with every hole in it, and the premise it rests on, refuted.
-put(dir, "foundation/bets/small-teams.json", { id: "small-teams", kind: "forecast", statement: "Many small teams will reach significant revenue.", premises: ["tools-exist"] });
-put(dir, "foundation/bets/tools-exist.json", { id: "tools-exist", kind: "premise", statement: "The tools a small team needs exist today.", status: "refuted", owner: "Torian",
+put(dir, "strategy/bets/small-teams.json", { id: "small-teams", kind: "forecast", statement: "Many small teams will reach significant revenue.", premises: ["tools-exist"] });
+put(dir, "strategy/bets/tools-exist.json", { id: "tools-exist", kind: "premise", statement: "The tools a small team needs exist today.", status: "refuted", owner: "Torian",
   registered_at: "2026-11-01T00:00:00Z", registered_by: "Torian", resolution: { outcome: "did-not-happen", at: "2026-11-20T00:00:00Z", by: "Torian" },
   claim: { population: "teams of five or fewer", measure: "the share whose stack is available today", comparator: ">=", threshold: { value: 90, unit: "%", set_by: "Torian" }, resolves_by: "2026-11-20", source: "a review of the tools" },
   falsified_by: "Fewer than 90 % of the stack is available by 2026-11-20.", confidence: [{ p: 0.6, set_by: "Torian", at: "2026-10-01T00:00:00Z", data_seen: "before-access" }],
   evidence: [{ ref: "evidence/tools", supports: false }], rivals: [{ statement: "The tools exist but cannot be joined up." }] });
 put(dir, "decisions/pick.decision.json", { id: "pick", question: "Which pricing?", status: "decided", answer: "flat", parent: "missing-parent" });
 // A draft stands for the record it would become.
-put(dir, "_drafts/foundation__goals__drafted.json.draft", { id: "drafted", statement: "Be stable enough.", kind: "venture", why: "x", owner: "T" });
+put(dir, "_drafts/strategy__goals__drafted.json.draft", { id: "drafted", statement: "Be stable enough.", kind: "venture", why: "x", owner: "T" });
 
-const before = readdirSync(join(dir, "foundation/goals")).map((f) => readFileSync(join(dir, "foundation/goals", f), "utf8")).join();
+const before = readdirSync(join(dir, "strategy/goals")).map((f) => readFileSync(join(dir, "strategy/goals", f), "utf8")).join();
 const all = lint(dir, { config: {} });
 const has = (aspect: string, record: string, field?: string) => all.some((f) => f.aspect === aspect && f.record === record && (!field || f.field === field));
 
-const crit = "foundation/exit-criteria/discovery#problem-graded-moderate";
+const crit = "strategy/exit-criteria/discovery#problem-graded-moderate";
 ok(all.some((f) => f.record === crit && f.aspect === "undefined-term" && /"moderate"/.test(f.question)), "'problem graded moderate or better' is an undefined term");
 ok(has("unmeasurable", crit, "statement"), "'problem graded moderate or better' is unmeasurable");
 ok(has("conflict", crit, "serves.validated-before-build"), "criterion serving a measure no goal has is a conflict");
 ok(has("phase-mismatch", crit, "phase"), "discovery criterion relying on a validation requirement is a phase mismatch");
-ok(has("orphan", "foundation/exit-criteria/discovery#no-parent", "serves"), "criterion serving nothing is an orphan");
-ok(has("orphan", "foundation/requirements/validate", "derives_from"), "requirement deriving from no goal is an orphan");
-ok(has("unsupported-premise", "foundation/requirements/validate", "statement"), "requirement with no resolvable parent is an unsupported premise");
-ok(has("conflict", "foundation/requirements/validate", "constrains.validation"), "weight 3 requirement constraining a function no goal names is a conflict");
-ok(has("unmeasurable", "foundation/requirements/unverified", "verified_by"), "requirement without verified_by is unmeasurable");
-ok(has("dependency", "foundation/requirements/unverified", "derives_from"), "missing derives_from target is a missing dependency");
-ok(has("dependency", "foundation/requirements/unverified", "constrains.legal"), "constraining an unknown function is a missing dependency");
-ok(has("dependency", "foundation/requirements/loop-a", "derives_from") && all.some((f) => /itself/.test(f.question)), "requirement cycle is a circular dependency");
-ok(has("no-owner", "foundation/goals/ownerless", "owner"), "goal without owner is flagged");
-ok(has("unsupported-premise", "foundation/goals/ownerless", "statement"), "goal with no why is an unsupported premise");
-ok(has("unmeasurable", "foundation/goals/ownerless", "measures"), "goal with no measures is unmeasurable");
-ok(has("undefined-term", "foundation/goals/grow", "statement"), "'good' with no definition is an undefined term");
-ok(has("unsupported-premise", "foundation/constraints#bare", "statement"), "constraint with no why or source is unsupported");
+ok(has("orphan", "strategy/exit-criteria/discovery#no-parent", "serves"), "criterion serving nothing is an orphan");
+ok(has("orphan", "strategy/requirements/validate", "derives_from"), "requirement deriving from no goal is an orphan");
+ok(has("unsupported-premise", "strategy/requirements/validate", "statement"), "requirement with no resolvable parent is an unsupported premise");
+ok(has("conflict", "strategy/requirements/validate", "constrains.validation"), "weight 3 requirement constraining a function no goal names is a conflict");
+ok(has("unmeasurable", "strategy/requirements/unverified", "verified_by"), "requirement without verified_by is unmeasurable");
+ok(has("dependency", "strategy/requirements/unverified", "derives_from"), "missing derives_from target is a missing dependency");
+ok(has("dependency", "strategy/requirements/unverified", "constrains.legal"), "constraining an unknown function is a missing dependency");
+ok(has("dependency", "strategy/requirements/loop-a", "derives_from") && all.some((f) => /itself/.test(f.question)), "requirement cycle is a circular dependency");
+ok(has("no-owner", "strategy/goals/ownerless", "owner"), "goal without owner is flagged");
+ok(has("unsupported-premise", "strategy/goals/ownerless", "statement"), "goal with no why is an unsupported premise");
+ok(has("unmeasurable", "strategy/goals/ownerless", "measures"), "goal with no measures is unmeasurable");
+ok(has("undefined-term", "strategy/goals/grow", "statement"), "'good' with no definition is an undefined term");
+ok(has("unsupported-premise", "strategy/constraints#bare", "statement"), "constraint with no why or source is unsupported");
 ok(has("no-owner", "decisions/pick", "decided_by") && has("unsupported-premise", "decisions/pick", "answer") && has("dependency", "decisions/pick", "parent"), "decided decision with no decider, reasons or real parent");
-const bet = "foundation/bets/small-teams";
+const bet = "strategy/bets/small-teams";
 ok(has("undefined-term", bet, "statement"), "'many' and 'significant' in a bet are undefined terms");
 ok(has("unmeasurable", bet, "claim"), "a bet with no population, measure, line, date or source is unmeasurable");
 ok(has("unmeasurable", bet, "falsified_by"), "a bet that says nothing would show it wrong is unmeasurable");
@@ -70,12 +70,12 @@ ok(has("unmeasurable", bet, "confidence"), "a bet nobody put odds on is unmeasur
 ok(has("no-counter-evidence", bet, "evidence"), "a bet with no evidence against it and no rival is attacked");
 ok(has("orphan", bet, "used_by"), "a bet nothing rests on and that serves nothing is an orphan");
 ok(has("conflict", bet, "premises"), "a bet resting on a refuted bet is a conflict");
-ok(!all.some((f) => f.record === "foundation/bets/tools-exist" && f.aspect === "no-counter-evidence"), "a bet with evidence against it and a rival is not attacked for it");
+ok(!all.some((f) => f.record === "strategy/bets/tools-exist" && f.aspect === "no-counter-evidence"), "a bet with evidence against it and a rival is not attacked for it");
 ok(Object.keys(ASPECTS).every((a) => all.some((f) => f.aspect === a)), "every aspect is triggered");
 ok(all.every((f) => f.question && f.severity === "warn" && Array.isArray(f.links)), "findings carry question, links and default warn severity");
-ok(!all.some((f) => f.record === "foundation/goals/drafted"), "drafts are left out by default");
-ok(lint(dir, { config: {}, includeDrafts: true }).some((f) => f.record === "foundation/goals/drafted" && f.draft), "--drafts includes drafts");
-ok(lint(dir, { config: {}, route: "foundation/goals" }).every((f) => f.record.startsWith("foundation/goals/")), "a route filters findings");
+ok(!all.some((f) => f.record === "strategy/goals/drafted"), "drafts are left out by default");
+ok(lint(dir, { config: {}, includeDrafts: true }).some((f) => f.record === "strategy/goals/drafted" && f.draft), "--drafts includes drafts");
+ok(lint(dir, { config: {}, route: "strategy/goals" }).every((f) => f.record.startsWith("strategy/goals/")), "a route filters findings");
 const lv = lint(dir, { config: { premise_lint: { rules: { "undefined-term": "off", orphan: "error" } } } });
 ok(!lv.some((f) => f.aspect === "undefined-term") && lv.filter((f) => f.aspect === "orphan").every((f) => f.severity === "error"), "rules are off|warn|error from config");
 
@@ -101,7 +101,7 @@ ok(/ambiguity rate/.test(ratesText(rs)) && /goal {14}1 of 2 {2}0\.50 {2}\(undefi
 // A defined term is not flagged: a number beside it in the record or a parent.
 const d2 = mkdtempSync(join(tmpdir(), "premise-lint-"));
 put(d2, "venture.json", { id: "f2" });
-put(d2, "foundation/goals/g.json", { id: "g", statement: "Keep churn moderate.", kind: "venture", why: "x", owner: "T", note: undefined, end_state: "moderate means: 5% monthly churn or less", measures: [{ id: "churn", statement: "churn", target: 5 }] });
+put(d2, "strategy/goals/g.json", { id: "g", statement: "Keep churn moderate.", kind: "venture", why: "x", owner: "T", note: undefined, end_state: "moderate means: 5% monthly churn or less", measures: [{ id: "churn", statement: "churn", target: 5 }] });
 ok(!lint(d2, { config: {} }).some((f) => f.aspect === "undefined-term"), "a term defined with a threshold is not flagged");
 
 // The CLI exits 1 on an error-level finding and never edits records.
@@ -112,7 +112,7 @@ const reported = JSON.parse(r.stdout).ambiguity as { class: unknown[], rates: { 
 ok(reported.class.length === 2 && reported.rates.some((x) => x.record_type === "goal" && x.rate === 0.5), "--json carries the ambiguity class and a rate per record type");
 const asText = spawnSync("node", [new URL("./premise-lint.ts", import.meta.url).pathname, dir], { encoding: "utf8" });
 ok(/ambiguity rate/.test(asText.stdout) && /goal {14}1 of 2/.test(asText.stdout), "the run prints the ambiguity rate as text");
-const after = readdirSync(join(dir, "foundation/goals")).map((f) => readFileSync(join(dir, "foundation/goals", f), "utf8")).join();
+const after = readdirSync(join(dir, "strategy/goals")).map((f) => readFileSync(join(dir, "strategy/goals", f), "utf8")).join();
 ok(before === after, "records are never edited");
 
 // --propose writes open decisions only.
@@ -133,30 +133,30 @@ ok(readdirSync(join(dir, "decisions")).filter((f) => f.startsWith("premise-")).l
 // Measure ids are scoped by goal: two goals with the same measure id do not overwrite each other.
 const d3 = mkdtempSync(join(tmpdir(), "premise-lint-"));
 put(d3, "venture.json", { id: "f3" });
-put(d3, "foundation/goals/a.json", { id: "a", statement: "Sell.", kind: "venture", why: "x", owner: "T", measures: [{ id: "count", statement: "customers", target: 10 }] });
-put(d3, "foundation/goals/b.json", { id: "b", statement: "Hire.", kind: "venture", why: "x", owner: "T", measures: [{ id: "count", statement: "hires" }] });
-put(d3, "foundation/exit-criteria/discovery.json", { phase: "discovery", criteria: [{ id: "sold", statement: "Ten customers", serves: ["a/count"] }, { id: "vague", statement: "Ten of them", serves: ["count"] }] });
+put(d3, "strategy/goals/a.json", { id: "a", statement: "Sell.", kind: "venture", why: "x", owner: "T", measures: [{ id: "count", statement: "customers", target: 10 }] });
+put(d3, "strategy/goals/b.json", { id: "b", statement: "Hire.", kind: "venture", why: "x", owner: "T", measures: [{ id: "count", statement: "hires" }] });
+put(d3, "strategy/exit-criteria/discovery.json", { phase: "discovery", criteria: [{ id: "sold", statement: "Ten customers", serves: ["a/count"] }, { id: "vague", statement: "Ten of them", serves: ["count"] }] });
 const f3 = lint(d3, { config: {} });
-ok(!f3.some((f) => f.record === "foundation/exit-criteria/discovery#sold" && f.aspect === "unmeasurable"), "a criterion serving <goal>/<measure> uses that goal's target, not another goal's same-named measure");
-ok(f3.some((f) => f.record === "foundation/exit-criteria/discovery#vague" && f.aspect === "conflict" && /a and b/.test(f.question)), "a bare measure id two goals share is flagged as ambiguous");
+ok(!f3.some((f) => f.record === "strategy/exit-criteria/discovery#sold" && f.aspect === "unmeasurable"), "a criterion serving <goal>/<measure> uses that goal's target, not another goal's same-named measure");
+ok(f3.some((f) => f.record === "strategy/exit-criteria/discovery#vague" && f.aspect === "conflict" && /a and b/.test(f.question)), "a bare measure id two goals share is flagged as ambiguous");
 
 // Measure references compare by <goal>/<measure>, however they are spelled.
-put(d3, "foundation/goals/c.json", { id: "c", statement: "Keep.", kind: "venture", why: "x", owner: "T", measures: [{ id: "kept", statement: "kept", target: 3 }] });
-put(d3, "foundation/requirements/shared.json", { id: "shared", statement: "Shared.", derives_from: ["count"], must_hold_by: "discovery", verified_by: { kind: "check", ref: "x" } });
-put(d3, "foundation/requirements/later.json", { id: "later", statement: "Later.", derives_from: ["c/kept"], must_hold_by: "scale", verified_by: { kind: "check", ref: "x" } });
-put(d3, "foundation/exit-criteria/validation.json", { phase: "validation", criteria: [{ id: "bare", statement: "Kept three", serves: ["kept"] }] });
-put(d3, "foundation/exit-criteria/bogus.json", { phase: "bogus", criteria: [{ id: "odd", statement: "Kept three again", serves: ["c/kept"] }] });
+put(d3, "strategy/goals/c.json", { id: "c", statement: "Keep.", kind: "venture", why: "x", owner: "T", measures: [{ id: "kept", statement: "kept", target: 3 }] });
+put(d3, "strategy/requirements/shared.json", { id: "shared", statement: "Shared.", derives_from: ["count"], must_hold_by: "discovery", verified_by: { kind: "check", ref: "x" } });
+put(d3, "strategy/requirements/later.json", { id: "later", statement: "Later.", derives_from: ["c/kept"], must_hold_by: "scale", verified_by: { kind: "check", ref: "x" } });
+put(d3, "strategy/exit-criteria/validation.json", { phase: "validation", criteria: [{ id: "bare", statement: "Kept three", serves: ["kept"] }] });
+put(d3, "strategy/exit-criteria/bogus.json", { phase: "bogus", criteria: [{ id: "odd", statement: "Kept three again", serves: ["c/kept"] }] });
 const f4 = lint(d3, { config: {} });
-ok(f4.some((f) => f.record === "foundation/requirements/shared" && f.aspect === "conflict" && /a and b share/.test(f.question)), "a requirement deriving from a bare measure two goals share is flagged as ambiguous");
-ok(f4.some((f) => f.record === "foundation/exit-criteria/validation#bare" && f.aspect === "phase-mismatch"), "phase-mismatch matches c/kept against a unique bare kept");
-ok(!f4.some((f) => f.record === "foundation/exit-criteria/bogus#odd" && f.aspect === "phase-mismatch"), "an unknown phase is not a phase mismatch");
-ok(!f4.some((f) => f.record === "foundation/exit-criteria/discovery#vague" && f.aspect === "unmeasurable"), "an ambiguous measure gets its conflict, not a false unmeasurable");
+ok(f4.some((f) => f.record === "strategy/requirements/shared" && f.aspect === "conflict" && /a and b share/.test(f.question)), "a requirement deriving from a bare measure two goals share is flagged as ambiguous");
+ok(f4.some((f) => f.record === "strategy/exit-criteria/validation#bare" && f.aspect === "phase-mismatch"), "phase-mismatch matches c/kept against a unique bare kept");
+ok(!f4.some((f) => f.record === "strategy/exit-criteria/bogus#odd" && f.aspect === "phase-mismatch"), "an unknown phase is not a phase mismatch");
+ok(!f4.some((f) => f.record === "strategy/exit-criteria/discovery#vague" && f.aspect === "unmeasurable"), "an ambiguous measure gets its conflict, not a false unmeasurable");
 
 // Repeated real CLI runs on fresh state.
 const linterPath = new URL("./premise-lint.ts", import.meta.url).pathname;
 const run = (d: string, ...a: string[]) => spawnSync("node", [linterPath, d, "--propose", ...a], { encoding: "utf8" });
 const premiseFiles = (d: string) => existsSync(join(d, "decisions")) ? readdirSync(join(d, "decisions")).filter((f) => f.startsWith("premise-")) : [];
-const fresh = (statement: string) => { const d = mkdtempSync(join(tmpdir(), "premise-lint-")); put(d, "venture.json", { id: "fresh", phase: "discovery" }); put(d, "foundation/goals/g.json", { id: "g", statement, kind: "venture", why: "x", owner: "T", measures: [{ id: "m", statement: "m", target: 1 }] }); return d; };
+const fresh = (statement: string) => { const d = mkdtempSync(join(tmpdir(), "premise-lint-")); put(d, "venture.json", { id: "fresh", phase: "discovery" }); put(d, "strategy/goals/g.json", { id: "g", statement, kind: "venture", why: "x", owner: "T", measures: [{ id: "m", statement: "m", target: 1 }] }); return d; };
 const d4 = fresh("Grow a good business.");
 const counts = [1, 2, 3, 4].map(() => { run(d4); return premiseFiles(d4).length; });
 const events = () => existsSync(join(d4, "provenance.jsonl")) ? readFileSync(join(d4, "provenance.jsonl"), "utf8") : "";
@@ -215,12 +215,12 @@ ok(redone.ok && JSON.parse(readFileSync(join(d8, "decisions", `${own}.decision.j
 
 // An unrelated parent does not re-ask a question a person answered.
 const d9 = fresh("Grow a business.");
-put(d9, "foundation/goals/h.json", { id: "h", statement: "Hire.", kind: "venture", why: "x", owner: "T", measures: [{ id: "n", statement: "n" }] });
+put(d9, "strategy/goals/h.json", { id: "h", statement: "Hire.", kind: "venture", why: "x", owner: "T", measures: [{ id: "n", statement: "n" }] });
 const parented = (derives_from: string[], serves: string[]) => {
-  put(d9, "foundation/requirements/r.json", { id: "r", statement: "Stay reliable.", derives_from, must_hold_by: "discovery", verified_by: { kind: "check", ref: "x" } });
-  put(d9, "foundation/exit-criteria/discovery.json", { phase: "discovery", criteria: [{ id: "c", statement: "Done", serves }] });
+  put(d9, "strategy/requirements/r.json", { id: "r", statement: "Stay reliable.", derives_from, must_hold_by: "discovery", verified_by: { kind: "check", ref: "x" } });
+  put(d9, "strategy/exit-criteria/discovery.json", { phase: "discovery", criteria: [{ id: "c", statement: "Done", serves }] });
 };
-put(d9, "foundation/goals/k.json", { id: "k", statement: "Keep.", kind: "venture", why: "x", owner: "T", measures: [{ id: "bare", statement: "bare" }] });
+put(d9, "strategy/goals/k.json", { id: "k", statement: "Keep.", kind: "venture", why: "x", owner: "T", measures: [{ id: "bare", statement: "bare" }] });
 parented(["g"], ["k/bare"]);
 run(d9);
 const answered = premiseFiles(d9);
@@ -231,9 +231,9 @@ ok(answered.length >= 1 && premiseFiles(d9).length === answered.length, "adding 
 
 // Each missing parent and each mismatched requirement is its own decision.
 const d10 = fresh("Grow a business.");
-put(d10, "foundation/requirements/two-missing.json", { id: "two-missing", statement: "Holds.", owner: "T", derives_from: ["g", "gone-a", "gone-b"], must_hold_by: "discovery", verified_by: { kind: "check", ref: "x" } });
-for (const id of ["late-a", "late-b"]) put(d10, `foundation/requirements/${id}.json`, { id, statement: `${id} holds.`, owner: "T", derives_from: ["g/m"], must_hold_by: "scale", verified_by: { kind: "check", ref: "x" } });
-put(d10, "foundation/exit-criteria/discovery.json", { phase: "discovery", criteria: [{ id: "c", statement: "Done", serves: ["g/m"] }] });
+put(d10, "strategy/requirements/two-missing.json", { id: "two-missing", statement: "Holds.", owner: "T", derives_from: ["g", "gone-a", "gone-b"], must_hold_by: "discovery", verified_by: { kind: "check", ref: "x" } });
+for (const id of ["late-a", "late-b"]) put(d10, `strategy/requirements/${id}.json`, { id, statement: `${id} holds.`, owner: "T", derives_from: ["g/m"], must_hold_by: "scale", verified_by: { kind: "check", ref: "x" } });
+put(d10, "strategy/exit-criteria/discovery.json", { phase: "discovery", criteria: [{ id: "c", statement: "Done", serves: ["g/m"] }] });
 run(d10); run(d10);
 const asked = premiseFiles(d10).map((f) => JSON.parse(readFileSync(join(d10, "decisions", f), "utf8")).question);
 ok(asked.length === 4 && ["gone-a", "gone-b", "late-a", "late-b"].every((x) => asked.some((q) => q.includes(x))), "findings differing only by target file separate decisions");
@@ -254,23 +254,23 @@ ok(rerun.status === 0 && kept.question === "older wording" && kept.status === "d
 const d13 = fresh("Grow a good business.");
 run(d13);
 const [linterId] = premiseFiles(d13).map((f) => f.replace(".decision.json", ""));
-for (const [id, parent] of [["under-venture", "venture"], ["under-foundation", "foundation"], ["under-linter", linterId]]) put(d13, `decisions/${id}.decision.json`, { id, question: "Which plan?", status: "open", parent });
+for (const [id, parent] of [["under-venture", "venture"], ["under-foundation", "strategy"], ["under-linter", linterId]]) put(d13, `decisions/${id}.decision.json`, { id, question: "Which plan?", status: "open", parent });
 put(d13, "decisions/under-nothing.decision.json", { id: "under-nothing", question: "Which plan?", status: "open", parent: "gone" });
 const parents = lint(d13, { config: {} }).filter((f) => f.field === "parent");
 ok(parents.length === 1 && parents[0].record === "decisions/under-nothing", "linter-drafted, venture and foundation parents resolve; a missing one is still reported");
 
 // A requirement names one owner; a deleted one is no premise, and a requirement deriving from it says who deleted it.
 const d14 = fresh("Grow a business.");
-put(d14, "foundation/requirements/unowned.json", { id: "unowned", statement: "Holds.", derives_from: ["g/m"], must_hold_by: "discovery", verified_by: { kind: "check", ref: "x" } });
-put(d14, "foundation/requirements/cut.json", { id: "cut", statement: "Holds.", status: "deleted", deleted: { by: "Torian", at: "2026-11-19T05:00:00Z", why: "No goal needs it." }, derives_from: ["gone"] });
-put(d14, "foundation/requirements/child.json", { id: "child", statement: "Holds.", owner: "T", derives_from: ["g/m", "cut"], must_hold_by: "discovery", verified_by: { kind: "check", ref: "x" } });
-put(d14, "foundation/requirements/only.json", { id: "only", statement: "Holds.", owner: "T", derives_from: ["cut"], must_hold_by: "discovery", verified_by: { kind: "check", ref: "x" } });
+put(d14, "strategy/requirements/unowned.json", { id: "unowned", statement: "Holds.", derives_from: ["g/m"], must_hold_by: "discovery", verified_by: { kind: "check", ref: "x" } });
+put(d14, "strategy/requirements/cut.json", { id: "cut", statement: "Holds.", status: "deleted", deleted: { by: "Torian", at: "2026-11-19T05:00:00Z", why: "No goal needs it." }, derives_from: ["gone"] });
+put(d14, "strategy/requirements/child.json", { id: "child", statement: "Holds.", owner: "T", derives_from: ["g/m", "cut"], must_hold_by: "discovery", verified_by: { kind: "check", ref: "x" } });
+put(d14, "strategy/requirements/only.json", { id: "only", statement: "Holds.", owner: "T", derives_from: ["cut"], must_hold_by: "discovery", verified_by: { kind: "check", ref: "x" } });
 const f14 = lint(d14, { config: {} });
-ok(f14.some((f) => f.record === "foundation/requirements/unowned" && f.field === "owner" && f.aspect === "no-owner"), "a requirement with no owner is asked who owns it");
-ok(!f14.some((f) => f.record === "foundation/requirements/cut"), "a deleted requirement is not linted");
+ok(f14.some((f) => f.record === "strategy/requirements/unowned" && f.field === "owner" && f.aspect === "no-owner"), "a requirement with no owner is asked who owns it");
+ok(!f14.some((f) => f.record === "strategy/requirements/cut"), "a deleted requirement is not linted");
 const deletedBy = (rec: string) => f14.some((f) => f.record === rec && f.aspect === "dependency" && f.deleted_by === "Torian");
-ok(deletedBy("foundation/requirements/child"), "a requirement deriving from a deleted one names who deleted it");
-ok(deletedBy("foundation/requirements/only"), "a requirement whose only parent was deleted still names who deleted it");
+ok(deletedBy("strategy/requirements/child"), "a requirement deriving from a deleted one names who deleted it");
+ok(deletedBy("strategy/requirements/only"), "a requirement whose only parent was deleted still names who deleted it");
 
 for (const d of [bare, d4, d5, d6, d7, d8, d9, d10, d11, d13, d14]) rmSync(d, { recursive: true, force: true });
 rmSync(d3, { recursive: true, force: true });

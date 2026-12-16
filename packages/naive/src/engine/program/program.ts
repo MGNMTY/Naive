@@ -8,7 +8,7 @@
 //     activities: {
 //       "1.1.1.1": activity({
 //         title: "Identify competitors",
-//         entry: has("foundation/problem", "foundation/icp"),
+//         entry: has("strategy/problem", "strategy/icp"),
 //         exit: every("purpose/competitor", "each competitor names its domain, offering and a dated source", (c) => ...),
 //         tasks: {
 //           "1.1.1.1.N1": task.worker.generate({ ... }),

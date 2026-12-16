@@ -302,7 +302,7 @@ export function candidates(r: RouteLike, record: unknown, template: Template | n
       const vals = valuesAt(record, ref.field).filter((v) => typeof v === "string");
       for (const v of vals) add(routeOfType(ref.to, v), `ref ${ref.field}`);
     }
-    // Links: a string in the record that is itself a route (foundation/icp), Naive's <Link>.
+    // Links: a string in the record that is itself a route (strategy/icp), Naive's <Link>.
     for (const s of strings(record).filter((x) => ROUTEISH.test(x))) { const { r: hit } = resolve(s); if (hit?.kind === "record") add(s, "link"); }
   }
   const after = AFTER();

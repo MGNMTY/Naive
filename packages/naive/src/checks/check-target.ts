@@ -1,5 +1,5 @@
 // Checks a venture's target architecture (EE-266):
-// foundation/target/business.json and every foundation/target/products/<product>.json.
+// strategy/target/business.json and every strategy/target/products/<product>.json.
 //
 //   node packages/naive/src/checks/check-target.ts <venture dir> [--json]
 //

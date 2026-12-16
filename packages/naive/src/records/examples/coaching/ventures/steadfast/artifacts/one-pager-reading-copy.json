@@ -17,8 +17,8 @@
       "sha256": "1ef7e68cd7a0bb9e9238620c54b40ba81ca56199e6576bc5dd073fc61e2a18e2"
     },
     {
-      "record": "foundation/problem.json",
-      "sha256": "bb451998a21b7f32123dcb008918b740efc773958d07f63da707b383514c15e4"
+      "record": "strategy/problem.json",
+      "sha256": "6c19c1b3c415252931b240f383a5efbd73b0be13f98c59170aaa23d8d5e8ec57"
     }
   ],
   "output": {

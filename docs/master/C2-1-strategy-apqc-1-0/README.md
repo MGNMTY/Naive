@@ -834,7 +834,7 @@ Outbound: what a process asks of another function's owner when its result needs 
 | 1. Customer stakeholder profile owner | C3 (verified) makes 1.1.4.2 its only writer; 1.2.8 reads it and writes the customer-experience-strategy (N1). LCA{1.1.4.2} = 1.1.4, lifted to level 2: owner 1.1. B7's example layout puts stakeholder profiles in business-strategy.json: that line should move to concept-and-vision.json (a fix for B7, not made here). |
 | 2. Handoff in the boundary-only processes | Each of the six now ends in a typed result (Decision, Computed, Compiled or Request) and raises B8 requests named RO1 to RO9 to the record type's owner. None of them owns a record, as decided. |
 | 3. Strategic plan as a document rung | A key document: Compiled<key-document, strategic-plan> at 1.0, compiled from mission, values, vision, value-proposition, long-term-strategy, goals and initiatives. |
-| 4. Mission route | A section (mission) of process group 1.2's master record, business-strategy.json (B7). Route foundation/mission is retired in the design; the schema's path line is a code change (not built). |
+| 4. Mission route | A section (mission) of process group 1.2's master record, business-strategy.json (B7). Route strategy/mission is retired in the design; the schema's path line is a code change (not built). |
 | 5. TypeScript sketch | Moves to D2; this draft keeps only the boundary table. |
 | 6. Owner in the runtime view's missing-record reply | owner 1.1 via 1.1.4.2 (from item 1). |
 
@@ -899,7 +899,7 @@ caught | amendment without a membership-test status | ['R6 1.2.1.4: amendment wi
 ## Findings for other views (not changed here)
 
 - B7's Strategy layout puts stakeholder profiles in business-strategy.json; by C3 and T8 they belong in concept-and-vision.json.
-- C3 names the route foundation/stakeholders/<role>.json; under B7 the profile is a keyed section of 1.1's master record. One of the two should change.
+- C3 names the route strategy/stakeholders/<role>.json; under B7 the profile is a keyed section of 1.1's master record. One of the two should change.
 - B4 names three output types; boundary-only processes end in a Decision (B6) or Request (B8) node. B4 or B11 should say these count as a typed primary result.
 - validation-pricing and validation-solution may also be written by Marketing and Sales and by Products; if so T8 moves them to the venture (P5).
 
@@ -952,7 +952,7 @@ Each design config also holds PersonOnly (a state only a person's event reaches 
 
 ## Runtime view: a model drafts a corporate transaction, a person moves it
 
-Trigger: element 1.1.5 needs a `corporate-transaction`. Where: the hosted working copy. Node: `corporate-transaction:<id>` (route foundation/corporate-transactions).
+Trigger: element 1.1.5 needs a `corporate-transaction`. Where: the hosted working copy. Node: `corporate-transaction:<id>` (route strategy/corporate-transactions).
 
 ```mermaid
 sequenceDiagram

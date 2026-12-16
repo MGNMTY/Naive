@@ -56,7 +56,7 @@ const investor = (extra: Record<string, unknown>) => ({ id: "north", name: "Nort
 // ---- Each rule fires, and a clean venture stays silent.
 {
   const bad = venture();
-  put(bad, "foundation/alignment.json", alignment);
+  put(bad, "strategy/alignment.json", alignment);
   put(bad, "investors/decisions/seed-raise.decision.json", raise("Yes, we will raise now."));
   put(bad, "investors/north.json", investor({
     terms: "The round gives North a full-ratchet anti-dilution right.",
@@ -71,7 +71,7 @@ const investor = (extra: Record<string, unknown>) => ({ id: "north", name: "Nort
   expect("the CLI JSON matches lint()", JSON.stringify(body) === JSON.stringify(lint(bad)));
 
   const clean = venture();
-  put(clean, "foundation/alignment.json", alignment);
+  put(clean, "strategy/alignment.json", alignment);
   put(clean, "investors/decisions/seed-raise.decision.json", raise("Yes. Use of funds: eighteen months of runway and one engineer."));
   put(clean, "investors/north.json", investor({
     terms: "A post-money SAFE with a valuation cap and no discount.",
@@ -86,7 +86,7 @@ const investor = (extra: Record<string, unknown>) => ({ id: "north", name: "Nort
 // ---- The words that count as a conflict, and the words that do not.
 {
   const dir = venture();
-  put(dir, "foundation/alignment.json", alignment);
+  put(dir, "strategy/alignment.json", alignment);
   put(dir, "investors/north.json", investor({ terms: "Never accept a full-ratchet anti-dilution right." }));
   expect("quoting the principle's whole statement stays silent", lint(dir).findings.length === 0, lint(dir).findings);
   put(dir, "investors/north.json", investor({ terms: "Standard broad-based protection." }));
@@ -103,7 +103,7 @@ const investor = (extra: Record<string, unknown>) => ({ id: "north", name: "Nort
     id: "round-terms", question: "What terms do we offer?", status: "decided", answer: "The note carries a full-ratchet anti-dilution right.",
   });
   expect("a terms decision's answer can conflict too", lint(dir).findings.some((f) => f.file === "investors/decisions/round-terms.decision.json"));
-  put(dir, "foundation/alignment.json", { venture: "acme", principles: [{ id: "short", statement: "Never rush.", source: "founder" }] });
+  put(dir, "strategy/alignment.json", { venture: "acme", principles: [{ id: "short", statement: "Never rush.", source: "founder" }] });
   put(dir, "investors/north.json", investor({ terms: "We will not rush the round, and the right is full-ratchet anti-dilution." }));
   expect("a principle with no distinctive words stays silent", !lint(dir).findings.some((f) => f.rule === "terms-conflict-alignment"));
 }
@@ -129,7 +129,7 @@ const investor = (extra: Record<string, unknown>) => ({ id: "north", name: "Nort
 // ---- naive.config.json mode: exit 1 if and only if a fail-closed rule has findings.
 {
   const dir = venture();
-  put(dir, "foundation/alignment.json", alignment);
+  put(dir, "strategy/alignment.json", alignment);
   put(dir, "investors/decisions/seed-raise.decision.json", raise("Yes, we will raise now."));
   put(dir, "investors/north.json", investor({
     terms: "The round gives North a full-ratchet anti-dilution right.",
@@ -173,7 +173,7 @@ const investor = (extra: Record<string, unknown>) => ({ id: "north", name: "Nort
   expect("a venture with no investors records does not crash", !threw && emptyCli.status === 0 && result?.findings.length === 0, emptyCli.stderr);
 
   const dir = venture();
-  put(dir, "foundation/alignment.json", "{");
+  put(dir, "strategy/alignment.json", "{");
   put(dir, "investors/north.json", "{not json");
   put(dir, "investors/decisions/seed-raise.decision.json", "[]");
   put(dir, "governance/ownership.json", "null");
@@ -193,15 +193,15 @@ const investor = (extra: Record<string, unknown>) => ({ id: "north", name: "Nort
   const legacy = venture();
   put(legacy, "purpose/alignment.json", alignment);
   put(legacy, "investors/north.json", investor({ terms: "The round gives North a full-ratchet anti-dilution right." }));
-  expect("purpose/alignment.json is read when foundation/alignment.json is absent", lint(legacy).findings.some((f) => f.rule === "terms-conflict-alignment"));
-  put(legacy, "foundation/alignment.json", { venture: "acme", principles: [{ id: "plain", statement: "Always tell the founder the truth.", source: "founder" }] });
+  expect("purpose/alignment.json is read when strategy/alignment.json is absent", lint(legacy).findings.some((f) => f.rule === "terms-conflict-alignment"));
+  put(legacy, "strategy/alignment.json", { venture: "acme", principles: [{ id: "plain", statement: "Always tell the founder the truth.", source: "founder" }] });
   expect("foundation alignment wins when both files exist", !lint(legacy).findings.some((f) => f.rule === "terms-conflict-alignment"));
 }
 
 // ---- Inputs come through ventureFile: a structured venture, and nothing under _private or _drafts.
 {
   const dir = venture("structured");
-  put(dir, "foundation/alignment.json", alignment);
+  put(dir, "strategy/alignment.json", alignment);
   put(dir, "investors/decisions/seed-raise.decision.json", raise("Yes, we will raise now."));
   put(dir, "investors/north.json", investor({
     terms: "The round gives North a full-ratchet anti-dilution right.",

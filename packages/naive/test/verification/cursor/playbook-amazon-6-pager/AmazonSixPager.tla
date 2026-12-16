@@ -13,9 +13,9 @@ VARIABLES stage, provided, gap, full
 vars == <<stage, provided, gap, full>>
 
 VentureProvides == {
-  "foundation/problem",
-  "foundation/icp",
-  "foundation/alignment",
+  "strategy/problem",
+  "strategy/icp",
+  "strategy/alignment",
   "governance/decision-rights"
 }
 
@@ -27,7 +27,7 @@ RealRoutes == VentureProvides \union {
   "governance/decisions"
 }
 
-RouteReadInputs == {"foundation/problem", "foundation/icp", "foundation/alignment", "governance/decision-rights"}
+RouteReadInputs == {"strategy/problem", "strategy/icp", "strategy/alignment", "governance/decision-rights"}
 RouteDraft == "decisions/[id]"
 RouteNarrative == "decisions/[id]"
 RouteEvidence == "evidence/[id]"
@@ -77,10 +77,10 @@ DraftFull ==
   /\ UNCHANGED gap
 
 \* Write the customer, the problem, and the solution into the open draft.
-\* Reads foundation/icp, foundation/problem, foundation/alignment, and the draft.
+\* Reads strategy/icp, strategy/problem, strategy/alignment, and the draft.
 WriteNarrative ==
   /\ stage = "drafted"
-  /\ {"decisions/full", "foundation/icp", "foundation/problem", "foundation/alignment"} \subseteq provided
+  /\ {"decisions/full", "strategy/icp", "strategy/problem", "strategy/alignment"} \subseteq provided
   /\ full.status = "open"
   /\ stage' = "narrative"
   /\ full' = [full EXCEPT !.customer = TRUE, !.problem = TRUE, !.solution = TRUE]
@@ -171,9 +171,9 @@ NoReadBeforeProvided ==
   /\ (stage # "start" => VentureProvides \subseteq provided)
   /\ (stage \in {"gap", "drafted", "narrative", "finding", "faq", "matrix", "proposed", "decided"} => "decisions/gap" \in provided)
   /\ (stage \in {"drafted", "narrative", "finding", "faq", "matrix", "proposed", "decided"} => "decisions/full" \in provided)
-  /\ full.customer => {"foundation/icp", "decisions/full"} \subseteq provided
-  /\ full.problem => {"foundation/problem", "decisions/full"} \subseteq provided
-  /\ full.solution => {"foundation/alignment", "decisions/full"} \subseteq provided
+  /\ full.customer => {"strategy/icp", "decisions/full"} \subseteq provided
+  /\ full.problem => {"strategy/problem", "decisions/full"} \subseteq provided
+  /\ full.solution => {"strategy/alignment", "decisions/full"} \subseteq provided
   /\ full.faq => {"evidence/full", "decisions/full"} \subseteq provided
   /\ full.answer => full.customer /\ full.problem /\ full.solution /\ full.faq
   /\ gap.customer = FALSE /\ gap.problem = FALSE /\ gap.solution = FALSE /\ gap.faq = FALSE /\ gap.answer = FALSE

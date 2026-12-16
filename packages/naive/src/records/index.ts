@@ -85,7 +85,7 @@ export const KINDS: readonly DataModelKind[] = Object.freeze(["record", "log", "
 
 const kindPatterns = new WeakMap<object, { re: RegExp; kind: DataModelKind; from: string }[]>();
 
-// The kind of the file at a logical path in a venture (`provenance.jsonl`, `foundation/problem.json`,
+// The kind of the file at a logical path in a venture (`provenance.jsonl`, `strategy/problem.json`,
 // `.naive/decision-index.json`): the kind of each venture-level record type and each data-model `files` entry
 // whose pattern matches it, or null when nothing names the file. A nested venture's files match too, as
 // `instance/**/` always has. Throws when the matches disagree, which is a defect in the data model. Pass the

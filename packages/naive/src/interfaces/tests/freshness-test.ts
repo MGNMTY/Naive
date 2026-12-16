@@ -41,8 +41,8 @@ const days = (n: number) => new Date(Date.now() + n * 86400e3).toISOString();
 const settleStrategyLocks = (d: string): void => {
   mkdirSync(join(d, "operations/meetings"), { recursive: true });
   writeFileSync(join(d, "operations/meetings/strategy-intake.json"), JSON.stringify({ id: "strategy-intake", title: "Strategy intake", goal: "Settle the strategy foundation.", outcome_expected: ["a record"], workflow: "strategy/1.1.1", called_by: "founder", attendees: [{ id: "founder", kind: "person" }], status: "closed", agenda: [{ id: "work", title: "Work", status: "done" }], outcome: { reached: "yes", summary: "Settled." } }, null, 2) + "\n");
-  mkdirSync(join(d, "foundation/pre-registration"), { recursive: true });
-  writeFileSync(join(d, "foundation/pre-registration/first-plan.json"), JSON.stringify({ id: "first-plan", status: "draft",
+  mkdirSync(join(d, "strategy/pre-registration"), { recursive: true });
+  writeFileSync(join(d, "strategy/pre-registration/first-plan.json"), JSON.stringify({ id: "first-plan", status: "draft",
     thesis: { statement: "Clinics lose bookings to missed calls", falsified_if: "Fewer than half of the clinics asked say so" },
     assumptions: [{ id: "clinics-answer", statement: "A clinic answers the question", criticality: "high", uncertainty: "high" }],
     method: { who: "small clinics", how_many: 10, recruitment: "every clinic in the sample frame, no selection", asked_or_observed: "how many bookings a missed call loses" },

@@ -111,8 +111,8 @@ ok(total(noOwnership, 0) - total(noOwnership, 1) < total(owned, 0) - total(owned
 const dir = join(tmp, "v");
 mkdirSync(dir, { recursive: true });
 put(dir, "venture.json", { id: "v", phase: "discovery", departments: ["finance", "strategy"] });
-put(dir, "foundation/goals/paying.json", { id: "paying", statement: "Ten teams pay", kind: "venture", measures: [{ id: "teams", statement: "Teams paying", target: 10 }] });
-put(dir, "foundation/requirements/calls-recorded.json", { id: "calls-recorded", statement: "Every call leaves a transcript.", derives_from: ["paying/teams"], constrains: ["finance"] });
+put(dir, "strategy/goals/paying.json", { id: "paying", statement: "Ten teams pay", kind: "venture", measures: [{ id: "teams", statement: "Teams paying", target: 10 }] });
+put(dir, "strategy/requirements/calls-recorded.json", { id: "calls-recorded", statement: "Every call leaves a transcript.", derives_from: ["paying/teams"], constrains: ["finance"] });
 const rec = runSync(recommend(dir, { goal: "paying" }));
 ok(rec.functions.map((f) => f.id).join() === "finance" && rec.functions[0].from === "requirement", "the requirement puts one function in scope", rec.functions);
 ok(rec.goal?.measures.join() === "paying/teams" && rec.decides === "person" && /never decides/.test(rec.note), "the goal's measures are reported and a person decides", rec.goal);

@@ -3,7 +3,7 @@
   "concept_of_operations": {
     "id": "concept-of-operations",
     "slot": {
-      "record": "foundation/telos"
+      "record": "strategy/telos"
     },
     "origin": {
       "kind": "original"
@@ -73,7 +73,7 @@
     {
       "id": "revenue-goal",
       "slot": {
-        "record": "foundation/goals/revenue-12k"
+        "record": "strategy/goals/revenue-12k"
       },
       "origin": {
         "kind": "original"
@@ -84,7 +84,7 @@
     {
       "id": "three-hours",
       "slot": {
-        "record": "foundation/requirements/three-hours"
+        "record": "strategy/requirements/three-hours"
       },
       "origin": {
         "kind": "original"
@@ -108,7 +108,7 @@
     {
       "id": "workshops",
       "slot": {
-        "record": "foundation/bets/workshops-reduce-churn"
+        "record": "strategy/bets/workshops-reduce-churn"
       },
       "origin": {
         "kind": "original"

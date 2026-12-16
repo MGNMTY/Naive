@@ -59,7 +59,7 @@ stateDiagram-v2
 
 ## Runtime view: a process imports a missing budget
 
-Trigger: the 9.2.1 program runs and imports `finance/budget`, which no one has written. The budget's owner needs `strategy/goal`, which exists, and a person's approval of the spending limit.
+Trigger: the 9.2.1 program runs and imports `finance/budget`, which no one has written. The budget's owner needs `strategy/goals`, which exists, and a person's approval of the spending limit.
 
 ```mermaid
 sequenceDiagram

@@ -1,6 +1,6 @@
 # Foundation lint
 
-Model of one run of `packages/naive/src/checks/lint-foundation.ts` (route `foundation/lint`). TLC checks the rules below. The chart draws the same run in coarser labels: the four fixtures share two judged states, because a finding exits the same way whichever rule produced it.
+Model of one run of `packages/naive/src/checks/lint-foundation.ts` (route `strategy/lint`). TLC checks the rules below. The chart draws the same run in coarser labels: the four fixtures share two judged states, because a finding exits the same way whichever rule produced it.
 
 The chart hides the `Done` step. That step changes nothing after the run has exited. TLC found 14 of them (7 record shapes, each with the rule fail-open and fail-closed).
 
@@ -41,7 +41,7 @@ node packages/naive/src/interfaces/tests/lint-foundation-test.ts
 | FixtureFires (`icp-no-jobs`) | PASS | That ICP has `jobs: []`. Same test |
 | FixtureFires (`alignment-no-check`) | PASS | Principle `sourced` has `check: null`. Same test |
 | FixtureFires (`problem-form-no-icp`) | PASS | Form `orphan` is on no profile. Same test |
-| SilentOnClean | PASS | Promise contains the short "early founders", the profile has a job, the principle has a check, and the form is on that profile. Test: "a clean venture exits 0 with no findings" and "foundation/lint on a clean venture returns no findings" |
+| SilentOnClean | PASS | Promise contains the short "early founders", the profile has a job, the principle has a check, and the form is on that profile. Test: "a clean venture exits 0 with no findings" and "strategy/lint on a clean venture returns no findings" |
 | GapSkipped | PASS | No foundation records, and a venture whose ICP, alignment, problem and config do not parse. Tests: "a venture with no foundation records exits 0 and reports nothing", "malformed records are skipped and the run exits 0" |
 | NoCrash | PASS | Those runs exit 0. The same CLI on `instance/ventures/everything-ecosystem` and on `packages/naive/src/records/examples/workspace` exits 0 |
 | ExitIffFailClosed | PASS | Fail-closed with no finding exits 0. Fail-closed on the rule that fired exits 1. An unknown mode stays fail-open. One fail-closed finding among warnings exits 1. Tests: "a fail-closed rule with no finding still exits 0", "exit 1 when the rule that fired is fail-closed", "fail-open, and an unknown mode, keep the default and exit 0", "exit 1 when one of several findings is fail-closed, and the others stay warnings" |

@@ -105,7 +105,7 @@ Object.assign(venture, { owner: observed ? null : "self", status: "active", prof
 // folders are not function ids.
 if (observed) venture.functions = Object.fromEntries(departmentIds().map((id) => [id, { owner: null }]));
 // The package folders (EE-070); a typed venture gets its type's packages.
-const packageDirs = vtype ? vtype.packages : ["foundation", "validation", "product", "marketing", "finance", "people", "customers", "investors", "money"];
+const packageDirs = vtype ? vtype.packages : ["strategy", "validation", "product", "marketing", "finance", "people", "customers", "investors", "money"];
 if (structured) {
   // venture.json first, so every path below resolves into k-base/ and meta/. The org chart starts flat:
   // one function per package, owned by no one until create-venture or the founder names the owner.

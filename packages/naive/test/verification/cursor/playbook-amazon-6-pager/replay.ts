@@ -21,9 +21,9 @@ const playbook = readFileSync(join(repo, "packages/naive/library/packages/decisi
 const spec = readFileSync(join(import.meta.dirname, "AmazonSixPager.tla"), "utf8");
 
 const patternRoutes = [
-  "foundation/problem",
-  "foundation/icp",
-  "foundation/alignment",
+  "strategy/problem",
+  "strategy/icp",
+  "strategy/alignment",
   "governance/decision-rights",
   "decisions/[id]",
   "evidence/[id]",
@@ -113,9 +113,9 @@ try {
   };
 
   const inputs: [string, object][] = [
-    ["foundation/problem", problem],
-    [`foundation/icp/${profileId}`, profile],
-    ["foundation/alignment", alignment],
+    ["strategy/problem", problem],
+    [`strategy/icp/${profileId}`, profile],
+    ["strategy/alignment", alignment],
     ["governance/decision-rights", rights],
   ];
   for (const [route, input] of inputs) {
@@ -124,18 +124,18 @@ try {
     const back = await readRoute<unknown>(venture, route);
     if (!back.ok || back.result == null) die(`read ${route} after write: ${JSON.stringify(back)}`);
   }
-  const listWrite = await writeRoute(venture, "foundation/icp", { profiles: [profile] });
-  if (listWrite.ok) die("foundation/icp should have no write action");
-  const profiles = await readRoute<Record<string, IcpProfile>>(venture, "foundation/icp");
+  const listWrite = await writeRoute(venture, "strategy/icp", { profiles: [profile] });
+  if (listWrite.ok) die("strategy/icp should have no write action");
+  const profiles = await readRoute<Record<string, IcpProfile>>(venture, "strategy/icp");
   const primary = Object.values(profiles.result ?? {}).find((p) => p.primary);
-  if (primary?.id !== profileId) die(`foundation/icp read has no primary profile ${profileId}: ${JSON.stringify(profiles.result)}`);
-  note("NoReadBeforeProvided", "PASS", `the four inputs were written, then read, before any memo; foundation/icp lists primary profile ${primary?.id}`);
+  if (primary?.id !== profileId) die(`strategy/icp read has no primary profile ${profileId}: ${JSON.stringify(profiles.result)}`);
+  note("NoReadBeforeProvided", "PASS", `the four inputs were written, then read, before any memo; strategy/icp lists primary profile ${primary?.id}`);
 
   const bare = "bare";
   init(bare);
-  const missing = await readRoute<unknown>(bare, "foundation/problem");
-  if (!missing.not_found) die(`expected foundation/problem to be missing on ${bare}, got ${JSON.stringify(missing)}`);
-  note("NoReadBeforeProvided", "PASS", `on a venture with no problem record, foundation/problem read is not_found (${missing.not_found?.note}); the replay does not write a memo there`);
+  const missing = await readRoute<unknown>(bare, "strategy/problem");
+  if (!missing.not_found) die(`expected strategy/problem to be missing on ${bare}, got ${JSON.stringify(missing)}`);
+  note("NoReadBeforeProvided", "PASS", `on a venture with no problem record, strategy/problem read is not_found (${missing.not_found?.note}); the replay does not write a memo there`);
 
   const ctx = { profileId, statement, principleId, findingId, findingReadable: false };
   const gapInput = { id: "gap-memo", question: "Should we leave the sections empty?", status: "open" };

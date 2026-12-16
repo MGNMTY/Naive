@@ -18,17 +18,17 @@ const expect = (name: string, ok: unknown, detail?: unknown) => { console.log(`$
 
 const v = mkdtempSync(join(tmpdir(), "candidates-"));
 const json = (rel: string) => JSON.parse(readFileSync(join(v, rel), "utf8"));
-const D = "foundation/goals/decisions/north-star.decision.json";
-const GOAL = "foundation/goals/north-star.json";
+const D = "strategy/goals/decisions/north-star.decision.json";
+const GOAL = "strategy/goals/north-star.json";
 const LAYERS = { purpose: true, knowledge: false, operations: false, evidence: false, governance: true, interface: false };
 const phase = (p: string) => writeFileSync(join(v, "venture.json"), JSON.stringify({ id: "cand", name: "Cand", type: "software-startup", parent: null, owner: "self", status: "active", phase: p, layers: LAYERS }, null, 2));
-mkdirSync(join(v, "foundation/goals/decisions"), { recursive: true });
+mkdirSync(join(v, "strategy/goals/decisions"), { recursive: true });
 mkdirSync(join(v, "people"), { recursive: true });
 phase("discovery");
 writeFileSync(join(v, "people/people.json"), JSON.stringify({ venture: "cand", mode: "solo", people: [{ id: "founder", name: "Torian", role: "founder" }] }, null, 2));
 const goal = (id: string, statement: string) => ({ id, statement, kind: "venture" });
 
-const p = propose(v, { at: "foundation/goals", name: "north-star", id: "north-star", question: "What is the venture's north star goal?" }, { agentId: "strategy-agent" });
+const p = propose(v, { at: "strategy/goals", name: "north-star", id: "north-star", question: "What is the venture's north star goal?" }, { agentId: "strategy-agent" });
 expect("an agent proposes the open decision beside the goal", p.ok && json(D).status === "open", p);
 
 // --- 1. Candidates: any number of ideas coexist on one open decision ---
@@ -39,11 +39,11 @@ expect("an agent adds two ideas and both stay on the table", one.ok && two.ok &&
 expect("each idea keeps who proposed it and when", json(D).candidates[0].proposed_by.id === "strategy-agent" && json(D).candidates[1].proposed_by.id === "products-agent" && !!json(D).candidates[0].created, json(D).candidates);
 expect("each candidate's id is an option", optionsOf(json(D)).join(",") === "reach,depth", optionsOf(json(D)));
 const three = addCandidate(v, "north-star", { id: "measure", label: "Add a measure to whichever goal wins", patch: [{ field: "why", value: "Because a goal with no measure is a wish." }] }, { agentId: "strategy-agent" });
-expect("a third idea patches fields instead of proposing a whole record", three.ok && three.result.proposes === "foundation/goals/north-star.json why", three);
+expect("a third idea patches fields instead of proposing a whole record", three.ok && three.result.proposes === "strategy/goals/north-star.json why", three);
 expect("a duplicate id is refused", /already has an option reach/.test(addCandidate(v, "north-star", { id: "reach", label: "Again" }, { agentId: "strategy-agent" }).error ?? ""));
 expect("an idea cannot be written in as already withdrawn", /withdrawn with mentura withdraw/.test(addCandidate(v, "north-star", { id: "sneaky", label: "x", withdrawn_by: "Torian" }, { agentId: "strategy-agent" }).error ?? ""));
 expect("an idea needs an id and a label", /needs an id and a label/.test(addCandidate(v, "north-star", { label: "No id" }, { agentId: "strategy-agent" }).error ?? ""));
-const bad = addCandidate(v, "north-star", { id: "folder", label: "A folder is not a record", file: "foundation/goals/", body: goal("x", "x") }, { agentId: "strategy-agent" });
+const bad = addCandidate(v, "north-star", { id: "folder", label: "A folder is not a record", file: "strategy/goals/", body: goal("x", "x") }, { agentId: "strategy-agent" });
 expect("an idea that writes a folder is refused when it is added, not at merge", !bad.ok && /not a record file/.test(bad.error ?? ""), bad);
 
 // --- 2. Reads: the record is undecided and every live idea is on it ---
@@ -53,7 +53,7 @@ expect("the decision matrix lists the ideas without their bodies", listed?.candi
 const un = undecidedFor(v, GOAL, "cand");
 expect("the record reads as undecided, with every live idea whole", un.length === 1 && un[0].decision === "north-star" && un[0].candidates.length === 3 && !!un[0].candidates[0].body, un);
 expect("the undecided read says how to decide it, with the live options", /--answer <reach\|depth\|measure>/.test(un[0].decide), un[0].decide);
-const read = await call({ venture: "cand", route: "foundation/goals/north-star", action: "read", workspace: v, actor: "agent" }) as { ok: boolean; result: unknown; undecided?: { decision: string; candidates: unknown[] }[] };
+const read = await call({ venture: "cand", route: "strategy/goals/north-star", action: "read", workspace: v, actor: "agent" }) as { ok: boolean; result: unknown; undecided?: { decision: string; candidates: unknown[] }[] };
 expect("a route read of a record that does not exist yet still shows its ideas", read.ok && read.result === null && read.undecided?.[0]?.decision === "north-star" && read.undecided[0].candidates.length === 3, read.undecided);
 
 // --- 3. Withdrawing: one command, and nothing is removed ---
@@ -136,15 +136,15 @@ expect("a founder with the override reopens a one-way door", founder.ok && json(
 // --- 5b. Rollback after a reopen: the failure paths TLC found (docs/master/models/decision-merge/Decision.tla) ---
 
 // WithdrawnAbsorbing: decide, reopen, withdraw, then roll back to the decided version. A withdrawn question stays withdrawn.
-const PR = "foundation/goals/decisions/pricing.decision.json";
-expect("a pricing decision is proposed", propose(v, { at: "foundation/goals", name: "pricing", id: "pricing", question: "What do we charge?" }, { agentId: "strategy-agent" }).ok);
+const PR = "strategy/goals/decisions/pricing.decision.json";
+expect("a pricing decision is proposed", propose(v, { at: "strategy/goals", name: "pricing", id: "pricing", question: "What do we charge?" }, { agentId: "strategy-agent" }).ok);
 expect("a person decides it, reopens it and withdraws it", approve(v, "pricing", { by: "Torian", answer: "Monthly" }).ok && reopen(v, "pricing", { by: "Torian" }).ok && withdraw(v, "pricing", { by: "Torian" }).ok && json(PR).status === "withdrawn");
 const rbGone = rollback(v, "pricing", 1, { by: "Torian" });
 expect("a rollback never brings a withdrawn decision back", !rbGone.ok && json(PR).status === "withdrawn" && /withdrawn/.test(rbGone.error ?? ""), rbGone);
 
 // AnswerLive: decide x, revise to y, withdraw x, then roll back to version 1. The answer would name an idea a person took off the table.
-const TR = "foundation/goals/decisions/tier.decision.json";
-expect("a tier decision with two ideas is proposed", propose(v, { at: "foundation/goals", name: "tier", id: "tier", question: "Which tier first?" }, { agentId: "strategy-agent" }).ok
+const TR = "strategy/goals/decisions/tier.decision.json";
+expect("a tier decision with two ideas is proposed", propose(v, { at: "strategy/goals", name: "tier", id: "tier", question: "Which tier first?" }, { agentId: "strategy-agent" }).ok
   && addCandidate(v, "tier", { id: "solo", label: "Solo founders" }, { agentId: "strategy-agent" }).ok && addCandidate(v, "tier", { id: "teams", label: "Small teams" }, { agentId: "strategy-agent" }).ok);
 expect("a person decides solo, revises to teams, and withdraws solo", approve(v, "tier", { by: "Torian", answer: "solo" }).ok && approve(v, "tier", { by: "Torian", answer: "teams" }).ok
   && withdraw(v, "tier", { by: "Torian", option: "solo" }).ok && json(TR).version === 2);

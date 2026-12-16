@@ -42,8 +42,8 @@ try {
   expect("only the edited document reads back", dry.length === 1 && !!planResult && planResult.refused.length === 0);
   expect("a bound sentence, a table cell and a written section become writes", JSON.stringify(routes) === JSON.stringify([
     "documents/business-plan (executive-summary)",
-    "foundation/problem (statement)",
     "service-delivery/offers/monthly-coaching (price)",
+    "strategy/problem (statement)",
   ]));
   expect("a dry run writes nothing", JSON.parse(readFileSync(join(dir, "service-delivery/offers/monthly-coaching.json"), "utf8")).price === 189);
 
@@ -70,11 +70,11 @@ try {
   const written = real.find((r) => r.kind === "business-plan");
   expect("a real run writes each record once, live, as the person", !!written && written.written.length === 3 && written.written.every((w) => !w.draft) && written.failed.length === 0);
   expect("the price is a number in the record", JSON.parse(readFileSync(join(dir, "service-delivery/offers/monthly-coaching.json"), "utf8")).price === 199);
-  expect("the problem statement is the person's words", (JSON.parse(readFileSync(join(dir, "foundation/problem.json"), "utf8")) as { statement: string }).statement.startsWith("After the kids I stopped training,"));
+  expect("the problem statement is the person's words", (JSON.parse(readFileSync(join(dir, "strategy/problem.json"), "utf8")) as { statement: string }).statement.startsWith("After the kids I stopped training,"));
   const passages = passagesFrom(readFileSync(join(dir, "documents/business-plan.md"), "utf8"));
   expect("the written section is kept as Markdown in the document's passages", passages.get("executive-summary") === "Steadfast Coaching helps busy parents get strong again.\n\nWe ask for nothing yet.");
   const log = readFileSync(join(dir, "provenance.jsonl"), "utf8").trim().split("\n").map((l) => JSON.parse(l) as { entity?: string; agent?: { kind?: string; via?: string } });
-  expect("each write has its provenance line, by the person through Obsidian", ["service-delivery/offers/monthly-coaching.json", "foundation/problem.json", "documents/business-plan.md"].every((p) => log.some((l) => l.entity === p && l.agent?.kind === "person" && l.agent.via === "obsidian")));
+  expect("each write has its provenance line, by the person through Obsidian", ["service-delivery/offers/monthly-coaching.json", "strategy/problem.json", "documents/business-plan.md"].every((p) => log.some((l) => l.entity === p && l.agent?.kind === "person" && l.agent.via === "obsidian")));
 
   // Mirrored again, the business reads back nothing: the edits are the records now.
   writeMirror(join(tmp, "vault"), id, mirrorVenture(dir).files);

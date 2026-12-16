@@ -58,7 +58,7 @@ expect("C-1: a failed computation (undefined) is not stored", (await cached(dir,
 
 // C-5: the key is the arguments plus captured values
 expect("C-5: keys do not depend on property order", keyOf({ a: 1, b: { c: 2, d: 3 } }) === keyOf({ b: { d: 3, c: 2 }, a: 1 }));
-expect("C-5: package versions are part of a judgment key", JSON.stringify(versionsOf(["foundation"])) !== JSON.stringify(versionsOf(["decisions"])) && versionsOf().naive === readFileSync(join(repo, "packages/naive/src/records/VERSION"), "utf8").trim());
+expect("C-5: package versions are part of a judgment key", JSON.stringify(versionsOf(["strategy"])) !== JSON.stringify(versionsOf(["decisions"])) && versionsOf().naive === readFileSync(join(repo, "packages/naive/src/records/VERSION"), "utf8").trim());
 
 // C-2 and C-3: on in the recommended defaults; declared in package definitions
 expect("C-2: caching is on in the recommended defaults", configOf(dir).enabled === true);
@@ -71,7 +71,7 @@ const r2 = await run("system/need-now");
 expect("C-1: the first run computes and stores", r1.ok && r1.cache?.status === "miss", JSON.stringify(r1.cache));
 expect("C-1: the second run is a hit with the same answer", r2.cache?.status === "hit" && JSON.stringify(r2.result) === JSON.stringify(r1.result));
 const problem = { venture: "kettle", statement: "Kettles boil over.", segment: "home cooks", evidence: [] };
-const pw = await call({ venture: "kettle", route: "foundation/problem", action: "write", input: problem, actor: "person", workspace: ws });
+const pw = await call({ venture: "kettle", route: "strategy/problem", action: "write", input: problem, actor: "person", workspace: ws });
 expect("H-3: a write never uses the cache", pw.ok && pw.cache === undefined && !JSON.stringify(pw).includes('"cache"'), JSON.stringify(pw).slice(0, 300));
 const r3 = await run("system/need-now");
 expect("C-5: changing the venture's files changes the key, so it is computed again", r3.cache?.status === "miss" && r3.cache.key !== r1.cache.key);
@@ -124,7 +124,7 @@ expect("C-5: a changed state is asked again", asked().at(-1) === "a,b");
 await judge(dir, { ...req, model: "jev-next" }, { cmd });
 expect("C-5: a changed model is asked again", asked().at(-1) === "a,b");
 const before = asked().length;
-await judge(dir, req, { cmd, packages: ["foundation"] });
+await judge(dir, req, { cmd, packages: ["strategy"] });
 expect("C-5: a different package version set is asked again", asked().length === before + 1);
 expect("S-8: with nothing cached and no judge, it says so", await judge(dir, { ...req, state: { new: 1 } }, { cmd: "" }).then(() => false, (e) => /NAIVE_JUDGE_CMD/.test(e.message)));
 process.env.NAIVE_JUDGE_CMD = `node ${judgeScript}`;
@@ -201,14 +201,14 @@ writeFileSync(join(dir, "naive.config.json"), JSON.stringify(CONSENT));
 // C-8: one answer mixes confirmed records, agent records, cached judgments and fresh computation
 await run("system/time-to-ready");
 const ans = await call({ venture: "kettle", route: "system/answer", action: "run", workspace: ws,
-  input: { routes: ["foundation/problem", "foundation/telos", "system/time-to-ready", "purpose/foundation"], judge: req } });
+  input: { routes: ["strategy/problem", "strategy/telos", "system/time-to-ready", "purpose/foundation"], judge: req } });
 const kinds = Object.fromEntries((ans.result?.parts ?? []).map((p: { route: string, kind: string }) => [p.route, p.kind]));
-expect("C-8: a record a person wrote is confirmed", kinds["foundation/problem"] === "confirmed", JSON.stringify(kinds));
-expect("C-8: a record not written yet is missing", kinds["foundation/telos"] === "missing");
+expect("C-8: a record a person wrote is confirmed", kinds["strategy/problem"] === "confirmed", JSON.stringify(kinds));
+expect("C-8: a record not written yet is missing", kinds["strategy/telos"] === "missing");
 expect("C-8: a cached command result is cached, a new one fresh", kinds["system/time-to-ready"] === "cached" && kinds["purpose/foundation"] === "fresh", JSON.stringify(kinds));
 expect("C-8: a judgment part says it came from the cache", kinds["system/judge"] === "cached" && ans.result.parts.find((p: { route: string }) => p.route === "system/judge")?.level === "judgment");
 expect("C-8: the answer counts its mix", ans.result.mix.confirmed === 1 && ans.result.mix.cached === 2 && ans.result.mix.fresh === 1, JSON.stringify(ans.result?.mix));
-const agentWrite = await call({ venture: "kettle", route: "system/answer", action: "run", workspace: ws, input: { value: "foundation/problem" } });
+const agentWrite = await call({ venture: "kettle", route: "system/answer", action: "run", workspace: ws, input: { value: "strategy/problem" } });
 expect("C-8: value a,b names the routes too", agentWrite.ok && agentWrite.result.parts.length === 1);
 
 // F-2, F-12, O-5: within one action, reads and computed values are shared
@@ -216,29 +216,29 @@ const st = await actionScope(async () => { const ov = await call({ venture: "ket
 const nnKey = Object.keys(st.computed).find((k) => k.startsWith("cmd:packages/naive/src/engine/need-now.ts"));
 expect("O-5: need-now runs once for the overview, shared by the layouts and the command", st.ok && nnKey !== undefined && st.computed[nnKey] === 1 && (st.shared[nnKey] ?? 0) >= 1, JSON.stringify({ c: nnKey && st.computed[nnKey], s: nnKey && st.shared[nnKey] }));
 expect("F-12: the route table is built once per action and shared", st.computed.routes === 1 && st.shared.routes >= 5, JSON.stringify(st));
-const dl = await actionScope(async () => { const first = decisions(dir); holding(dir, "foundation/problem.json"); return { same: decisions(dir) === first, ...statsNow() }; });
+const dl = await actionScope(async () => { const first = decisions(dir); holding(dir, "strategy/problem.json"); return { same: decisions(dir) === first, ...statsNow() }; });
 expect("F-12: the decision list is computed once per action and shared", dl.same && dl.computed.decisions === 1 && dl.shared.decisions === 2, JSON.stringify(dl));
 expect("F-12: an explicit now is computed, not shared", decisions(dir, Date.now()) !== decisions(dir, Date.now()));
 expect("F-2: the venture state is hashed once per action", st.computed.state === 1);
-const twice = await actionScope(async () => { await Promise.all([1, 2].map(() => call({ venture: "kettle", route: "foundation/problem", action: "read", workspace: ws }))); return statsNow(); });
-const readKey = Object.keys(twice.computed).find((k) => k.startsWith("read:") && k.endsWith("foundation/problem.json"));
+const twice = await actionScope(async () => { await Promise.all([1, 2].map(() => call({ venture: "kettle", route: "strategy/problem", action: "read", workspace: ws }))); return statsNow(); });
+const readKey = Object.keys(twice.computed).find((k) => k.startsWith("read:") && k.endsWith("strategy/problem.json"));
 expect("F-2: the same record asked for twice in one action is read once", readKey && twice.computed[readKey] === 1 && twice.shared[readKey] === 1, JSON.stringify(twice));
 const after = await actionScope(async () => {
-  const x = await call({ venture: "kettle", route: "foundation/problem", action: "read", workspace: ws });
-  await call({ venture: "kettle", route: "foundation/problem", action: "write", input: { ...problem, statement: "Kettles scald." }, actor: "person", workspace: ws });
-  const y = await call({ venture: "kettle", route: "foundation/problem", action: "read", workspace: ws });
+  const x = await call({ venture: "kettle", route: "strategy/problem", action: "read", workspace: ws });
+  await call({ venture: "kettle", route: "strategy/problem", action: "write", input: { ...problem, statement: "Kettles scald." }, actor: "person", workspace: ws });
+  const y = await call({ venture: "kettle", route: "strategy/problem", action: "read", workspace: ws });
   return [x.result.statement, y.result.statement];
 });
 expect("F-2: a write in the action forgets what was read, so the next read sees it", after[0] === "Kettles boil over." && after[1] === "Kettles scald.", JSON.stringify(after));
 expect("F-12: outside an action a memo computes every time", memo("k", () => 1) === 1 && actionStats() === null);
-const separate = [await call({ venture: "kettle", route: "foundation/problem", action: "read", workspace: ws }), await call({ venture: "kettle", route: "foundation/problem", action: "read", workspace: ws })];
+const separate = [await call({ venture: "kettle", route: "strategy/problem", action: "read", workspace: ws }), await call({ venture: "kettle", route: "strategy/problem", action: "read", workspace: ws })];
 expect("F-2: two top-level calls are two actions, each reading fresh", separate.every((x) => x.ok && x.result.statement === "Kettles scald."));
 
 // H-3: through the HTTP API, reads may use the cache and writes never do
 const g1 = await http("POST", "/ventures/kettle/system/need-now/run");
 const g2 = await http("POST", "/ventures/kettle/system/need-now/run");
 expect("H-3: an API read uses the cache", g1[0] === 200 && g2[0] === 200 && g2[1].cache?.status === "hit", JSON.stringify([g1[1].cache, g2[1].cache]));
-const put = await http("PUT", "/ventures/kettle/foundation/problem", { ...problem, statement: "Kettles whistle." });
+const put = await http("PUT", "/ventures/kettle/strategy/problem", { ...problem, statement: "Kettles whistle." });
 expect("H-3: an API write never does, and the next read is computed again", put[1].ok && put[1].cache === undefined && (await http("POST", "/ventures/kettle/system/need-now/run"))[1].cache?.status === "miss", JSON.stringify(put[1]).slice(0, 300));
 
 // C-1, C-17: looking after the store
@@ -252,7 +252,7 @@ expect("C-17: nothing was written into the repository", !existsSync(join(repo, "
 
 // O-5: the layout and the need-now command share one memo. The value is the command result, so either order works.
 const layoutThen = await actionScope(async () => {
-  const lay = await routerCall({ venture: "kettle", route: "foundation/problem", action: "layout", workspace: ws });
+  const lay = await routerCall({ venture: "kettle", route: "strategy/problem", action: "layout", workspace: ws });
   const cmd = await routerCall({ venture: "kettle", route: "system/need-now", action: "run", workspace: ws });
   return { lay, cmd };
 });
@@ -261,7 +261,7 @@ const cmd1 = layoutThen.cmd as { ok?: boolean; result?: { rows?: unknown[] } };
 expect("O-5: a layout and then need-now in one action both answer", lay1.ok === true && typeof lay1.result?.need_now?.status === "string" && cmd1.ok === true && Array.isArray(cmd1.result?.rows));
 const commandThen = await actionScope(async () => {
   const cmd = await routerCall({ venture: "kettle", route: "system/need-now", action: "run", workspace: ws });
-  const lay = await routerCall({ venture: "kettle", route: "foundation/telos", action: "layout", workspace: ws });
+  const lay = await routerCall({ venture: "kettle", route: "strategy/telos", action: "layout", workspace: ws });
   return { lay, cmd };
 });
 const lay2 = commandThen.lay as { ok?: boolean; result?: { need_now?: { status?: string } } };

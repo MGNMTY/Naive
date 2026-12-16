@@ -118,7 +118,7 @@
         "properties": {
           "record": {
             "type": "string",
-            "description": "The record's logical path in the venture, such as foundation/problem.json"
+            "description": "The record's logical path in the venture, such as strategy/problem.json"
           },
           "sha256": {
             "type": "string",

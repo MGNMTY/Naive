@@ -12,14 +12,14 @@
   },
   "requires": {
     "records": [
-      "foundation/problem",
-      "foundation/icp"
+      "strategy/problem",
+      "strategy/icp"
     ]
   },
   "reads": [
     "decisions/*",
-    "foundation/icp",
-    "foundation/problem",
+    "strategy/icp",
+    "strategy/problem",
     "product",
     "purpose/competitor",
     "purpose/competitor-signals",

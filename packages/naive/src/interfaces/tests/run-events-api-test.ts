@@ -39,7 +39,7 @@ import { call } from ${JSON.stringify(join(ROOT, "packages/naive/src/router/rout
 const step = process.env.NAIVE_STEP;
 const say = (r) => writeFileSync(process.env.NAIVE_STEP_RESULT, JSON.stringify(r));
 if (step === "read-what-exists") {
-  const r = await call({ workspace: ${JSON.stringify(ws)}, venture: "v", route: "foundation/pre-registration/first", action: "write", actor: "agent", actor_id: process.env.MENTURA_ACTOR_ID,
+  const r = await call({ workspace: ${JSON.stringify(ws)}, venture: "v", route: "strategy/pre-registration/first", action: "write", actor: "agent", actor_id: process.env.MENTURA_ACTOR_ID,
     input: { id: "first", status: "draft", thesis: { statement: "Solo founders pay for a weekly plan", falsified_if: "Fewer than two of ten pay" } } });
   if (!r.ok) { console.error(r.error); process.exit(3); }
   say({ status: "done" });
@@ -94,7 +94,7 @@ try {
   const seen = frames(await watching);
   expect("the run the watcher followed is the run the runner recorded", ran.run.run === id, { watched: id, recorded: ran.run.run });
   expect("each record the step wrote through the router arrives as its own frame while the run is going",
-    seen.filter((f) => f.event === "wrote").every((f) => f.data.step === "read-what-exists" && /^foundation\/pre-registration/.test(String(f.data.route))) && seen[0].event === "wrote",
+    seen.filter((f) => f.event === "wrote").every((f) => f.data.step === "read-what-exists" && /^strategy\/pre-registration/.test(String(f.data.route))) && seen[0].event === "wrote",
     seen.filter((f) => f.event === "wrote"));
   expect("the kind's own events follow, each carrying the state it left",
     seen.filter((f) => f.event === "start").length === 1 && seen.some((f) => f.event === "step-done" && f.data.state === "running") && seen.at(-1)?.event === "finish" && seen.at(-1)?.data.state === "waiting",

@@ -2,7 +2,7 @@
 import { cli } from "./generate.ts";
 import { strategyGenerator } from "./strategy-record.ts";
 
-const gen = strategyGenerator("swot", () => "foundation/swot", { fields: [], says: "" });
+const gen = strategyGenerator("swot", () => "strategy/swot", { fields: [], says: "" });
 export const { record, describe, draft } = gen;
 
 if (import.meta.url === `file://${process.argv[1]}`) process.exitCode = await cli(gen);

@@ -13,8 +13,8 @@ export default workflow({
   goal: "Each competitor and alternative that bears on an open decision has a current record with its sources, and every finding is attached to the decision it confirms or changes.",
   measures: ["learning"],
   trigger: { kind: "schedule", cadence: "monthly" },
-  requires: { records: ["foundation/problem", "foundation/icp"] },
-  reads: ["decisions/*", "foundation/icp", "foundation/problem", "product", "purpose/competitor", "purpose/competitor-signals", "sales/opportunities", "validation/*"],
+  requires: { records: ["strategy/problem", "strategy/icp"] },
+  reads: ["decisions/*", "strategy/icp", "strategy/problem", "product", "purpose/competitor", "purpose/competitor-signals", "sales/opportunities", "validation/*"],
   steps: [
     code("name-the-decision", { do: "Name the open decisions this review serves, those that settle a competitor, a product, a customer profile, the problem, a bet or the value proposition, with the date each is due, and when there is none say so and keep the review to bringing the records up to date." }, nameTheDecision),
     // Who else serves this customer, read from two sources that do not wait on each other: the public web and the

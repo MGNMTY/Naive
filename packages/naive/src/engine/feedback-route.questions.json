@@ -20,7 +20,7 @@
         "product/bugs": "Something is broken: a crash, an error, lost data or a step that fails",
         "validation/feedback": "An opinion or a reaction to the product: how it feels, what is confusing or what is missing",
         "decisions": "A choice the venture has to make between options",
-        "foundation": "Who the venture is for: the customer, their problem, the mission or the telos",
+        "strategy": "Who the venture is for: the customer, their problem, the mission or the telos",
         "inbox": "None of these fits, so a person reads it"
       }
     }

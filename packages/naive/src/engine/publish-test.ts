@@ -38,22 +38,22 @@ const load = (rel: string) => JSON.parse(readFileSync(join(dir, rel), "utf8"));
 const decisions = () => readdirSync(join(dir, "decisions")).map((f) => load(`decisions/${f}`));
 
 w("venture.json", { id: "t", name: "t", parent: null, phase: "discovery", owner: "self", status: "active", layers: {} });
-w("foundation/problem.json", { statement: "internal wording of the problem" });
+w("strategy/problem.json", { statement: "internal wording of the problem" });
 w("governance/publication-policy.json", { venture: "t", channels: [
   { id: "site", name: "Site", kind: "docs-site", rules: [], deploy: { adapter: "folder", path: hostDir, file: "index.md" } },
   { id: "x", name: "X", kind: "social", platform: "x", rules: [], deploy: { adapter: "folder", path: join(hostDir, "x") } },
   { id: "nowhere", name: "Nowhere", kind: "docs-site", rules: [] },
 ] });
 w("governance/delegation.json", { founder: ["Torian"], delegations: [{ class: "public-commitment", door: "two-way", role: "marketing", people: ["Ana"], max_exposure: "medium" }] });
-w("marketing/content/home.mdx", "---\nvariant_of: foundation/problem.json#statement\npublish: true\napproved_by: Torian\nchannel: site, x\n---\nFounders lose weeks to decisions they could have made in a day.\n{/* internal: from foundation/problem.json */}\n");
+w("marketing/content/home.mdx", "---\nvariant_of: strategy/problem.json#statement\npublish: true\napproved_by: Torian\nchannel: site, x\n---\nFounders lose weeks to decisions they could have made in a day.\n{/* internal: from strategy/problem.json */}\n");
 
 // Build
 const b = build(dir, "site");
 expect("build compiles the channel's approved MDX into the artifact's output", b.sources.length === 1 && readFileSync(join(dir, b.output), "utf8").includes("Founders lose weeks"));
 expect("the output has no MDX comments and passes the leak check", b.leaks.length === 0 && !readFileSync(join(dir, b.output), "utf8").includes("internal:"));
 const art = load("artifacts/site.json");
-expect("the artifact is built from the MDX and the record it varies, with the output's sha256", art.built_from.some((x: { record: string }) => x.record === "foundation/problem.json") && art.output.sha256 === b.sha256);
-w("marketing/content/leak.mdx", "---\npublish: true\napproved_by: Torian\nchannel: x\n---\nSee foundation/icp.json and EE-012.\n");
+expect("the artifact is built from the MDX and the record it varies, with the output's sha256", art.built_from.some((x: { record: string }) => x.record === "strategy/problem.json") && art.output.sha256 === b.sha256);
+w("marketing/content/leak.mdx", "---\npublish: true\napproved_by: Torian\nchannel: x\n---\nSee strategy/icp.json and EE-012.\n");
 const bx = build(dir, "x");
 expect("build runs check-leaks on the output and reports leaks", bx.leaks.length >= 2);
 expect("a leaking build cannot be published", await refused(() => publish(dir, "x", { by: "Torian" }), /internal text/));
@@ -124,12 +124,12 @@ const xp = await publish(dir, "x", { by: "Torian" });
 expect("the founder approves a one-way door", xp.entry.door === "one-way" && load(xp.decision).publish.door === "one-way");
 
 // Republish on change
-w("foundation/problem.json", { statement: "the problem, reworded" });
+w("strategy/problem.json", { statement: "the problem, reworded" });
 const s = stale(dir);
 expect("a changed source record marks the publications built from it stale", s.length === 2 && manifest(dir).entries.every((e) => e.stale));
 expect("check-publications warns on a stale publication", checkVenture(dir).warnings.some((x) => /stale/.test(x)));
 expect("a stale artifact is refused until it is rebuilt", await refused(() => publish(dir, "site", { by: "Torian" }), /stale/));
-w("marketing/content/home.mdx", "---\nvariant_of: foundation/problem.json#statement\npublish: true\napproved_by: Torian\nchannel: site\n---\nFounders lose weeks to decisions a day would settle.\n");
+w("marketing/content/home.mdx", "---\nvariant_of: strategy/problem.json#statement\npublish: true\napproved_by: Torian\nchannel: site\n---\nFounders lose weeks to decisions a day would settle.\n");
 const b2 = build(dir, "site");
 const p2 = await publish(dir, "site", { by: "Torian" });
 expect("republishing keeps the previous version", p2.entry.sha256 === b2.sha256 && p2.entry.previous?.[0].sha256 === b.sha256 && !p2.entry.stale);
@@ -147,7 +147,7 @@ expect("check-publications passes after a rollback", checkVenture(dir).errors.le
 
 // Rollback after a failed deploy: the host may serve part of the new bytes, so the version put back is the one last
 // verified live, and the earlier versions are left as they were.
-w("marketing/content/home.mdx", "---\nvariant_of: foundation/problem.json#statement\npublish: true\napproved_by: Torian\nchannel: site\n---\nA third wording that never reaches the host whole.\n");
+w("marketing/content/home.mdx", "---\nvariant_of: strategy/problem.json#statement\npublish: true\napproved_by: Torian\nchannel: site\n---\nA third wording that never reaches the host whole.\n");
 build(dir, "site");
 host = Layer.succeed(Deployer, Deployer.of({ deploy: (i) => Effect.sync(() => { writeFileSync(join(hostDir, "index.md"), "half a page"); return { location: `partial:${i.channel}`, url: null }; }), served: () => Effect.succeed("f".repeat(64)) }));
 expect("a host that took half the bytes leaves the channel failed", await refused(() => publish(dir, "site", { by: "Torian" }), /not the decided/) && manifest(dir).entries.find((e) => e.channel === "site")?.deployment?.state === "failed");

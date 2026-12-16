@@ -35,7 +35,7 @@ for (const v of readdirSync(join(ws, "ventures"))) {
 expect("the venture is on the src layout: src/<function>/ for each of the 13, public/, and package folders under their function",
   layoutOf(dir) === "src" && FUNCTIONS.every((f) => existsSync(join(dir, "src", f))) && existsSync(join(dir, "public"))
   && existsSync(join(dir, "src/human-capital/people")) && !existsSync(join(dir, "people")) && existsSync(join(dir, "decisions")) && existsSync(join(dir, "provenance.jsonl")));
-expect("logical paths resolve where the files went", ventureFile(dir, "foundation/problem.json") === join(dir, "src/strategy/foundation/problem.json") && existsSync(ventureFile(dir, "people/people.json"))
+expect("logical paths resolve where the files went", ventureFile(dir, "strategy/problem.json") === join(dir, "src/strategy/strategy/problem.json") && existsSync(ventureFile(dir, "people/people.json"))
   && existsSync(ventureFile(dir, "decisions/statement-problem.decision.json")) && logical(dir, physical(dir, "people/people.json")) === "people/people.json");
 expect("a structured venture's k-base/ and meta/ empty into src/ and the top", layoutOf(viaStructured) === "src" && !existsSync(join(viaStructured, "k-base")) && !existsSync(join(viaStructured, "meta"))
   && existsSync(join(viaStructured, "provenance.jsonl")) && existsSync(join(viaStructured, "README.md")));
@@ -54,7 +54,7 @@ const fresh = join(base, "fresh");
 const init = spawnSync("node", [join(repo, "packages/naive/src/engine/init-venture.ts"), join(fresh, "v"), "fresh", "--type", "software-startup", "--layout", "src"], { encoding: "utf8" });
 expect("init-venture --layout src copies the template's src/ and public/ and puts package folders under their function",
   init.status === 0 && layoutOf(join(fresh, "v")) === "src" && FUNCTIONS.every((f) => existsSync(join(fresh, "v/src", f))) && existsSync(join(fresh, "v/public"))
-  && existsSync(join(fresh, "v/src/strategy/foundation")) && !existsSync(join(fresh, "v/foundation")), init.stderr);
+  && existsSync(join(fresh, "v/src/strategy/strategy")) && !existsSync(join(fresh, "v/strategy")), init.stderr);
 const fc = spawnSync("node", [naiveScript("check-ventures"), fresh], { encoding: "utf8" });
 expect("a new src venture passes check-ventures", fc.status === 0, fc.stdout + fc.stderr);
 

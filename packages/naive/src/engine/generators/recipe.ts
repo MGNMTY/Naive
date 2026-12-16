@@ -14,7 +14,7 @@ export const record = "recipe";
 export const describe = () => ({ record, ask: [
   { field: "pattern", required: true, type: "string", says: "The projected route pattern the recipe makes, as its path without .recipe.ts: competitors/[id]/signals" },
   { field: "hears.signals", required: true, type: "array", says: "The signal type ranges it hears: competitor-funding@^1" },
-  { field: "hears.facts", required: false, type: "object", says: "Named facts, each a venture file and optionally a field: { \"markets\": \"foundation/icp.json#markets\" }" },
+  { field: "hears.facts", required: false, type: "object", says: "Named facts, each a venture file and optionally a field: { \"markets\": \"strategy/icp.json#markets\" }" },
   { field: "knobs", required: false, type: "object", says: "Numbers, short strings and short lists a knob search may step" },
 ], derived: { file: "<pattern>.recipe.ts", render: "renders no record: every heard signal is noise until render is edited" } });
 

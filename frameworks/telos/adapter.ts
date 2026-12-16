@@ -8,7 +8,7 @@ import { ventureFile } from "../../packages/naive/src/core/venture-paths.ts";
 import type { ExitCriteria, Goal, Telos } from "../../packages/naive/src/records/types/records.d.ts";
 
 const load = (f: string): unknown => JSON.parse(readFileSync(f, "utf8"));
-export const TELOS_FILES = ["foundation/telos.json", "purpose/telos.json"];
+export const TELOS_FILES = ["strategy/telos.json", "purpose/telos.json"];
 export const telosFile = (dir: string): string | null => TELOS_FILES.find((t) => existsSync(ventureFile(dir, t))) ?? null;
 export const PHASE_IDS = ["discovery", "validation", "beachhead", "scale", "platform"];
 
@@ -31,23 +31,23 @@ export function telosMeasures(dir: string): Telos["measures"] {
 export function split(t: Telos, { venture }: { venture?: string } = {}) {
   const base = venture ? { venture } : {};
   const goals: { file: string, rec: Record<string, unknown> }[] = [{
-    file: "foundation/goals/telos.json",
+    file: "strategy/goals/telos.json",
     rec: { id: "telos", ...base, statement: t.statement, kind: "venture", ...(t.horizon !== undefined ? { horizon: t.horizon } : {}),
       ...(t.end_state ? { end_state: t.end_state } : {}),
       measures: (t.measures ?? []).map((m) => ({ id: m.id, statement: m.statement, ...(m.target !== undefined ? { target: m.target } : {}), ...(m.primary ? { primary: true } : {}), ...(m.kind ? { kind: m.kind } : {}) })),
       framework: "telos" },
   }];
-  if (t.owner_outcome) goals.push({ file: "foundation/goals/owner-outcome.json", rec: { id: "owner-outcome", ...base, statement: `The owners intend ${t.owner_outcome.path} once the end is reached`, kind: "owner", value: t.owner_outcome.path, ...(t.owner_outcome.why ? { why: t.owner_outcome.why } : {}), framework: "telos" } });
-  const exit = (t.phases ?? []).map((p) => ({ file: `foundation/exit-criteria/${p.phase}.json`, rec: { phase: p.phase, ...base,
+  if (t.owner_outcome) goals.push({ file: "strategy/goals/owner-outcome.json", rec: { id: "owner-outcome", ...base, statement: `The owners intend ${t.owner_outcome.path} once the end is reached`, kind: "owner", value: t.owner_outcome.path, ...(t.owner_outcome.why ? { why: t.owner_outcome.why } : {}), framework: "telos" } });
+  const exit = (t.phases ?? []).map((p) => ({ file: `strategy/exit-criteria/${p.phase}.json`, rec: { phase: p.phase, ...base,
     criteria: p.exit_criteria.map((c) => ({ id: c.id, statement: c.statement, ...(c.serves ? { serves: c.serves } : {}), ...(c.evidence ? { evidence: c.evidence } : {}), met: c.met ?? null })), framework: "telos" } }));
   return { goals, exit, steering: t.steering ?? null };
 }
 
-/** Canonical -> telos (the view a migrated venture's foundation/telos route renders), or null when there is nothing to render. */
+/** Canonical -> telos (the view a migrated venture's strategy/telos route renders), or null when there is nothing to render. */
 export function telosView(dir: string | null | undefined) {
   if (!dir) return null;
   const read = <T>(rel: string): T[] => { const d = ventureFile(dir, rel); return existsSync(d) ? readdirSync(d).filter((f) => f.endsWith(".json")).sort().map((f) => load(join(d, f)) as T) : []; };
-  const goals = read<Goal>("foundation/goals"), exit = read<ExitCriteria>("foundation/exit-criteria");
+  const goals = read<Goal>("strategy/goals"), exit = read<ExitCriteria>("strategy/exit-criteria");
   const end = goals.find((g) => g.kind === "venture");
   if (!end && !exit.length) return null;
   const owner = goals.find((g) => g.kind === "owner");

@@ -46,7 +46,7 @@ ok("raised in the band leaves the entry uncoded", "left" in decideCodes(oat, { u
 const v = mkdtempSync(join(tmpdir(), "interview-coding-"));
 const put = (rel: string, body: unknown) => { mkdirSync(join(v, rel, ".."), { recursive: true }); writeFileSync(join(v, rel), typeof body === "string" ? body : JSON.stringify(body, null, 2)); };
 put("venture.json", { id: "cafe", name: "Cafe", phase: "discovery" });
-put("foundation/problem.json", problem);
+put("strategy/problem.json", problem);
 put("raw/sources/i1/text.md", "Q: Tell me about last week.\nA: Saturday we ran out of oat milk again, so I pay a runner to fetch more.\n");
 const interview = { id: "i1", person: "p1", icp: "owner", consent: { given: true, at: "2026-11-20T10:00:00Z", method: "written" }, transcript: { source: "i1" }, bottlenecks: ["oat milk"] };
 put("validation/interviews/i1.json", interview);

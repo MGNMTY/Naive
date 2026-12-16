@@ -27,9 +27,9 @@ const ctx = { venture: "kettle", workspace: ws };
 
 // ls: folders end in a slash; a file says whether it holds a record.
 const top = await ls(ctx, "/");
-ok("ls / lists folders", top.some((f) => f.path === "/decisions/" && f.is_dir) && top.some((f) => f.path === "/foundation/" && f.is_dir));
-const foundation = await ls(ctx, "/foundation");
-ok("ls /foundation lists record files and whether each exists", foundation.some((f) => f.path === "/foundation/core" && !f.is_dir && f.exists === true) && foundation.some((f) => f.path === "/foundation/problem" && f.exists === false));
+ok("ls / lists folders", top.some((f) => f.path === "/decisions/" && f.is_dir) && top.some((f) => f.path === "/strategy/" && f.is_dir));
+const foundation = await ls(ctx, "/strategy");
+ok("ls /foundation lists record files and whether each exists", foundation.some((f) => f.path === "/strategy/core" && !f.is_dir && f.exists === true) && foundation.some((f) => f.path === "/strategy/problem" && f.exists === false));
 const decisions = await ls(ctx, "/decisions");
 ok("ls of a collection lists its items", decisions.some((f) => f.path === "/decisions/venture.team" && !f.is_dir));
 
@@ -37,11 +37,11 @@ ok("ls of a collection lists its items", decisions.some((f) => f.path === "/deci
 const team = await read(ctx, "/decisions/venture.team");
 ok("read numbers lines like cat -n", /^\s+1\t\{/.test(team) && team.includes('"status": "open"'));
 ok("read with offset and limit returns that window", (await read(ctx, "/decisions/venture.team", 1, 2)).split("\n").length === 2 && (await read(ctx, "/decisions/venture.team", 1, 2)).startsWith("     2\t"));
-ok("reading a record that does not exist is an error", (await read(ctx, "/foundation/problem")).startsWith("Error:"));
+ok("reading a record that does not exist is an error", (await read(ctx, "/strategy/problem")).startsWith("Error:"));
 
 // glob and grep see only records that exist.
 const all = await glob(ctx, "**");
-ok("glob ** finds the records that exist, and no empty routes", all.some((f) => f.path === "/decisions/venture.team") && !all.some((f) => f.path === "/foundation/problem"));
+ok("glob ** finds the records that exist, and no empty routes", all.some((f) => f.path === "/decisions/venture.team") && !all.some((f) => f.path === "/strategy/problem"));
 ok("glob within a folder", (await glob(ctx, "governance/pillar/*")).length === 3);
 const hits = await grep(ctx, "founding-team", "/decisions");
 ok("grep finds the line in the record", Array.isArray(hits) && hits.some((h) => h.path === "/decisions/venture.team" && h.line === 2));
@@ -54,7 +54,7 @@ delete (pricing as Record<string, unknown>).decides; delete (pricing as Record<s
 const w = await write(ctx, "/decisions/pricing", JSON.stringify(pricing, null, 2));
 ok("write creates a record through the router", w.ok && existsSync(join(dir, "decisions/pricing.decision.json")), w.error ?? "");
 ok("write refuses text that is not JSON", !(await write(ctx, "/decisions/pricing", "free beta")).ok);
-const bad = await write(ctx, "/foundation/problem", JSON.stringify({ nope: 1 }));
+const bad = await write(ctx, "/strategy/problem", JSON.stringify({ nope: 1 }));
 ok("write refuses a record that does not match its schema", !bad.ok && /does not match/.test(bad.error ?? ""));
 
 // edit: once, or all; ambiguity and absence are refused.

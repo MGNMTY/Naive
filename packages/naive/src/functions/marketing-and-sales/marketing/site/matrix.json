@@ -461,7 +461,7 @@
         "kind": "tagline",
         "label": "Name and tagline",
         "from": [
-          "foundation/core#brand.tagline"
+          "strategy/core#brand.tagline"
         ],
         "why": "The tagline sits beside the name in the header, the browser tab and the footer, and no page section covers it. Only a person writes the core statement it comes from."
       },
@@ -470,7 +470,7 @@
         "kind": "footer",
         "label": "Footer line",
         "from": [
-          "foundation/core#core.promise"
+          "strategy/core#core.promise"
         ],
         "why": "The line under every page: the name, what the venture is, and nothing a record does not hold."
       }

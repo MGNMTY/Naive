@@ -121,7 +121,7 @@ export const phaseProof = Effect.fn("phaseProof")(function* (dir: string, phaseI
       if (!(yield* fs.exists(ventureFile(dir, f)))) continue;
       out.push(proofOfFile(type, f, sha(yield* fs.readBytes(ventureFile(dir, f))), lines, identity));
     }
-    records.push(out.length ? out : [{ type, file: null, state: "missing", line: null, why: type === "exit-criteria" ? `the venture states no exit criteria for ${phase} (foundation/exit-criteria/${phase}.json)` : `no ${type} record exists, and the ${def.gate.name} gate needs one` }]);
+    records.push(out.length ? out : [{ type, file: null, state: "missing", line: null, why: type === "exit-criteria" ? `the venture states no exit criteria for ${phase} (strategy/exit-criteria/${phase}.json)` : `no ${type} record exists, and the ${def.gate.name} gate needs one` }]);
   }
   const programs = new Map((yield* programsOf(dir)).map((p) => [p.key, p]));
   const raw = yield* readRuns(dir);

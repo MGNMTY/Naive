@@ -11,7 +11,7 @@
     "title": { "type": "string", "minLength": 1, "description": "What is being sold to whom, in a few words" },
     "account": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$", "description": "The buying party by reference: the id of an account record (accounts/<id>/account.json)" },
     "customer": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$", "description": "The customer record (customers/<id>.json) once the opportunity is won" },
-    "icp": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$", "description": "The ideal customer profile it fits, by foundation/icp id" },
+    "icp": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$", "description": "The ideal customer profile it fits, by strategy/icp id" },
     "pipeline_stage": {
       "enum": ["lead", "qualified", "proposal", "negotiation", "won", "lost"],
       "description": "lead: interest shown, not yet qualified. qualified: the economic buyer, decision criteria and a reason to act now are known. proposal: an offer was sent. negotiation: terms are being agreed. won or lost: closed"

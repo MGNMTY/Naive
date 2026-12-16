@@ -32,10 +32,14 @@ const OLD = "foundation";
 const NEW = "strategy";
 
 /** One string with the old folder or package renamed. Pure. */
-export const renamedString = (s: string): string => s;
+export const renamedString = (s: string): string =>
+  s === OLD ? NEW : s.startsWith(`${OLD}/`) ? `${NEW}/${s.slice(OLD.length + 1)}` : s;
 
 /** A JSON value with every string and key that names the old folder or package renamed. Pure. */
 export function renamed(x: unknown): unknown {
+  if (typeof x === "string") return renamedString(x);
+  if (Array.isArray(x)) return x.map(renamed);
+  if (x && typeof x === "object") return Object.fromEntries(Object.entries(x).map(([k, v]) => [renamedString(k), renamed(v)]));
   return x;
 }
 
@@ -43,4 +47,27 @@ export function renamed(x: unknown): unknown {
 const skipped = (rel: string): boolean =>
   rel === "naive.config.json" || rel === ".naive/config.json" || rel.startsWith(".naive/blobs/") || rel.startsWith(".naive/history/") || rel.startsWith(".release/");
 
-export function apply(_dir: string, _ctx: Ctx) {}
+export function apply(dir: string, ctx: Ctx) {
+  const files = logicalFiles(dir);
+  const moving = files.filter((f) => f.startsWith(`${OLD}/`));
+  if (moving.length && files.some((f) => f.startsWith(`${NEW}/`))) ctx.escalate(`${NEW}/ already exists, so ${OLD}/ stayed where it is; move its records into ${NEW}/ yourself and upgrade again`);
+  else {
+    for (const f of moving) ctx.mv(f, renamedString(f));
+    ctx.removeEmpty(OLD);
+  }
+  for (const rel of logicalFiles(dir).filter((f) => f.endsWith(".json") && !skipped(f))) {
+    const text = ctx.read(rel);
+    if (text === null || !text.includes(OLD)) continue;
+    let value: unknown;
+    try { value = JSON.parse(text); } catch { ctx.escalate(`${rel} does not parse, so it was left as it is`); continue; }
+    const next = renamed(value);
+    if (JSON.stringify(next) !== JSON.stringify(value)) ctx.write(rel, JSON.stringify(next, null, 2) + "\n", { note: `renamed ${OLD} to ${NEW} (EE-351)` });
+  }
+  const pins = ctx.config.packages;
+  if (pins && OLD in pins) {
+    if (!(NEW in pins)) pins[NEW] = pins[OLD];
+    delete pins[OLD];
+    ctx.configChanged();
+    ctx.note(`the ${OLD} package pin is now the ${NEW} pin`);
+  }
+}

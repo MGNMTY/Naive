@@ -17,10 +17,10 @@
   },
   "reads": [
     "venture",
-    "foundation/pre-registration",
-    "foundation/problem",
-    "foundation/icp",
-    "foundation/goals",
+    "strategy/pre-registration",
+    "strategy/problem",
+    "strategy/icp",
+    "strategy/goals",
     "marketing/message/*",
     "validation/*",
     "decisions/*"
@@ -38,7 +38,7 @@
       "engine": "generate",
       "skill": "run-experiment",
       "writes": [
-        "foundation/pre-registration/[id]"
+        "strategy/pre-registration/[id]"
       ]
     },
     {
@@ -48,7 +48,7 @@
       "skill": "pre-registration",
       "ask": true,
       "writes": [
-        "foundation/pre-registration/[id]"
+        "strategy/pre-registration/[id]"
       ],
       "raises": [
         "strategy-or-constitution"
@@ -73,12 +73,12 @@
       "engine": "generate",
       "requires": {
         "records": [
-          "foundation/pre-registration"
+          "strategy/pre-registration"
         ]
       },
       "skill": "run-experiment",
       "writes": [
-        "foundation/pre-registration/[id]"
+        "strategy/pre-registration/[id]"
       ]
     },
     {
@@ -87,7 +87,7 @@
       "engine": "generate",
       "requires": {
         "records": [
-          "foundation/pre-registration"
+          "strategy/pre-registration"
         ]
       },
       "skill": "run-experiment",
@@ -118,12 +118,12 @@
       "engine": "code",
       "requires": {
         "records": [
-          "foundation/pre-registration"
+          "strategy/pre-registration"
         ]
       },
       "skill": "run-experiment",
       "writes": [
-        "foundation/pre-registration/[id]"
+        "strategy/pre-registration/[id]"
       ]
     },
     {
@@ -132,12 +132,12 @@
       "engine": "person",
       "requires": {
         "records": [
-          "foundation/pre-registration"
+          "strategy/pre-registration"
         ]
       },
       "skill": "run-experiment",
       "writes": [
-        "foundation/pre-registration/[id]",
+        "strategy/pre-registration/[id]",
         "decisions/*"
       ],
       "raises": [

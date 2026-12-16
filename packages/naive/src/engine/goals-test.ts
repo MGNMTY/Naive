@@ -126,7 +126,7 @@ try {
   // A held draft of a goal is shown, marked as a draft, so a reader is not told there are no goals.
   const draftDir = ventureFile(dir, "_drafts");
   mkdirSync(draftDir, { recursive: true });
-  writeFileSync(join(draftDir, "foundation__goals__growth.json.draft"), JSON.stringify(goal({ id: "growth", kind: "function", statement: "Grow the pipeline" })) + "\n");
+  writeFileSync(join(draftDir, "strategy__goals__growth.json.draft"), JSON.stringify(goal({ id: "growth", kind: "function", statement: "Grow the pipeline" })) + "\n");
   const drafts = await runPromise(readDraftGoals(dir));
   expect("a goal waiting as a held draft is read, marked as a draft", drafts.length === 1 && drafts[0].goal.id === "growth" && drafts[0].draft, drafts);
   const every = await runPromise(allGoals(dir));

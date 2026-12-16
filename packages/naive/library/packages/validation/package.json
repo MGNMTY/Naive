@@ -50,7 +50,7 @@
       "id": "validation-low-confidence",
       "routes": [
         "validation/**",
-        "foundation/problem",
+        "strategy/problem",
         "people/team"
       ],
       "actors": [

@@ -33,7 +33,7 @@
         "finance"
       ],
       "packages": [
-        "foundation",
+        "strategy",
         "validation",
         "product",
         "marketing",
@@ -74,7 +74,7 @@
         "human-capital"
       ],
       "packages": [
-        "foundation",
+        "strategy",
         "fund",
         "deals",
         "portfolio",
@@ -117,7 +117,7 @@
         "finance"
       ],
       "packages": [
-        "foundation",
+        "strategy",
         "validation",
         "product",
         "marketing",
@@ -158,7 +158,7 @@
         "assets"
       ],
       "packages": [
-        "foundation",
+        "strategy",
         "validation",
         "product",
         "marketing",
@@ -197,7 +197,7 @@
         "finance"
       ],
       "packages": [
-        "foundation",
+        "strategy",
         "validation",
         "product",
         "marketing",
@@ -234,7 +234,7 @@
         "finance"
       ],
       "packages": [
-        "foundation",
+        "strategy",
         "validation",
         "product",
         "marketing",
@@ -252,7 +252,7 @@
       "examples": [
         "nonprofit",
         "charity",
-        "foundation",
+        "strategy",
         "NGO",
         "community organization"
       ],
@@ -272,7 +272,7 @@
         "risk-and-compliance"
       ],
       "packages": [
-        "foundation",
+        "strategy",
         "validation",
         "product",
         "marketing",
@@ -308,7 +308,7 @@
         "human-capital"
       ],
       "packages": [
-        "foundation",
+        "strategy",
         "portfolio",
         "finance",
         "people",
@@ -337,7 +337,7 @@
         "products"
       ],
       "packages": [
-        "foundation",
+        "strategy",
         "product"
       ],
       "decisions": "product-foundation"

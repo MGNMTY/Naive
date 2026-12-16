@@ -29,7 +29,7 @@ try {
   const locked = await get("/ventures/relay/ideas/map");
   assert.equal(locked.body.ok, false, "a beta-locked route is refused");
   assert.ok(locked.body.beta_locked, "the refusal says it is beta-locked");
-  const open = await get("/ventures/relay/foundation/problem");
+  const open = await get("/ventures/relay/strategy/problem");
   assert.equal(open.body.ok, true, "an open route answers");
   console.log("ok   naive api refuses a beta-locked route and answers an open one");
 } catch (e) {

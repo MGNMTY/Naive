@@ -407,8 +407,8 @@
       "data": "master",
       "schema": "packages/naive/src/records/telos.schema.json",
       "paths": [
-        "instance/**/foundation/telos.json",
-        "packages/naive/src/records/examples/**/foundation/telos.json",
+        "instance/**/strategy/telos.json",
+        "packages/naive/src/records/examples/**/strategy/telos.json",
         "instance/**/purpose/telos.json",
         "packages/naive/src/records/examples/**/purpose/telos.json"
       ],
@@ -441,8 +441,8 @@
       "schema": "packages/naive/src/records/pre-registration.schema.json",
       "generator": "packages/naive/src/engine/generators/pre-registration.ts",
       "paths": [
-        "instance/**/foundation/pre-registration/*.json",
-        "packages/naive/src/records/examples/**/foundation/pre-registration/*.json"
+        "instance/**/strategy/pre-registration/*.json",
+        "packages/naive/src/records/examples/**/strategy/pre-registration/*.json"
       ],
       "refs": [
         {
@@ -456,7 +456,7 @@
           "checked_by": "packages/naive/src/checks/check-pre-registration.ts"
         }
       ],
-      "note": "The plan for one test, fixed before the test runs (EE-220): a thesis written so it can fail, the assumptions under it, the method, the measures with their thresholds and the dates they are judged by, what does not count as evidence, and the action on a pass and on a fail. The first durable object of the strategy function: the mission, vision and other strategy documents come after it. Once a person registers it those fields never change; a deviation is appended and a real change is a new version that supersedes it. Route foundation/pre-registration/[id]",
+      "note": "The plan for one test, fixed before the test runs (EE-220): a thesis written so it can fail, the assumptions under it, the method, the measures with their thresholds and the dates they are judged by, what does not count as evidence, and the action on a pass and on a fail. The first durable object of the strategy function: the mission, vision and other strategy documents come after it. Once a person registers it those fields never change; a deviation is appended and a real change is a new version that supersedes it. Route strategy/pre-registration/[id]",
       "decision_class": "strategy-or-constitution"
     },
     {
@@ -467,8 +467,8 @@
       "data": "master",
       "schema": "packages/naive/src/records/goal.schema.json",
       "paths": [
-        "instance/**/foundation/goals/*.json",
-        "packages/naive/src/records/examples/**/foundation/goals/*.json"
+        "instance/**/strategy/goals/*.json",
+        "packages/naive/src/records/examples/**/strategy/goals/*.json"
       ],
       "refs": [
         {
@@ -499,8 +499,8 @@
       "schema": "packages/naive/src/records/mission.schema.json",
       "generator": "packages/naive/src/engine/generators/mission.ts",
       "paths": [
-        "instance/**/foundation/mission.json",
-        "packages/naive/src/records/examples/**/foundation/mission.json"
+        "instance/**/strategy/mission.json",
+        "packages/naive/src/records/examples/**/strategy/mission.json"
       ],
       "note": "What the business does, for whom and why (EE-283, APQC 1.2.1): one statement every strategy document cites; a foundation statement, gated",
       "decision_class": "strategy-or-constitution"
@@ -514,8 +514,8 @@
       "schema": "packages/naive/src/records/vision.schema.json",
       "generator": "packages/naive/src/engine/generators/vision.ts",
       "paths": [
-        "instance/**/foundation/vision.json",
-        "packages/naive/src/records/examples/**/foundation/vision.json"
+        "instance/**/strategy/vision.json",
+        "packages/naive/src/records/examples/**/strategy/vision.json"
       ],
       "note": "Where the business means to be and by when (EE-283, APQC 1.1): the statement, end state and horizon the telos held; a foundation statement, gated",
       "decision_class": "strategy-or-constitution"
@@ -529,8 +529,8 @@
       "schema": "packages/naive/src/records/values.schema.json",
       "generator": "packages/naive/src/engine/generators/values.ts",
       "paths": [
-        "instance/**/foundation/values.json",
-        "packages/naive/src/records/examples/**/foundation/values.json"
+        "instance/**/strategy/values.json",
+        "packages/naive/src/records/examples/**/strategy/values.json"
       ],
       "note": "What the business holds to and what it will not do (EE-283): the one home of will_not, which constraints.must_not and core.must_not each held; a foundation statement, gated",
       "decision_class": "strategy-or-constitution"
@@ -544,8 +544,8 @@
       "schema": "packages/naive/src/records/value-proposition.schema.json",
       "generator": "packages/naive/src/engine/generators/value-proposition.ts",
       "paths": [
-        "instance/**/foundation/value-proposition.json",
-        "packages/naive/src/records/examples/**/foundation/value-proposition.json"
+        "instance/**/strategy/value-proposition.json",
+        "packages/naive/src/records/examples/**/strategy/value-proposition.json"
       ],
       "refs": [
         {
@@ -566,8 +566,8 @@
       "schema": "packages/naive/src/records/market-analysis.schema.json",
       "generator": "packages/naive/src/engine/generators/market-analysis.ts",
       "paths": [
-        "instance/**/foundation/market-analysis.json",
-        "packages/naive/src/records/examples/**/foundation/market-analysis.json"
+        "instance/**/strategy/market-analysis.json",
+        "packages/naive/src/records/examples/**/strategy/market-analysis.json"
       ],
       "refs": [
         {
@@ -587,8 +587,8 @@
       "schema": "packages/naive/src/records/business-model.schema.json",
       "generator": "packages/naive/src/engine/generators/business-model.ts",
       "paths": [
-        "instance/**/foundation/business-model.json",
-        "packages/naive/src/records/examples/**/foundation/business-model.json"
+        "instance/**/strategy/business-model.json",
+        "packages/naive/src/records/examples/**/strategy/business-model.json"
       ],
       "refs": [
         {
@@ -614,8 +614,8 @@
       "schema": "packages/naive/src/records/swot.schema.json",
       "generator": "packages/naive/src/engine/generators/swot.ts",
       "paths": [
-        "instance/**/foundation/swot.json",
-        "packages/naive/src/records/examples/**/foundation/swot.json"
+        "instance/**/strategy/swot.json",
+        "packages/naive/src/records/examples/**/strategy/swot.json"
       ],
       "note": "Strengths, weaknesses, opportunities and threats, each item citing the records that show it (EE-283)"
     },
@@ -628,8 +628,8 @@
       "schema": "packages/naive/src/records/strategic-initiative.schema.json",
       "generator": "packages/naive/src/engine/generators/strategic-initiative.ts",
       "paths": [
-        "instance/**/foundation/initiatives/*.json",
-        "packages/naive/src/records/examples/**/foundation/initiatives/*.json"
+        "instance/**/strategy/initiatives/*.json",
+        "packages/naive/src/records/examples/**/strategy/initiatives/*.json"
       ],
       "refs": [
         {
@@ -654,8 +654,8 @@
       "data": "master",
       "schema": "packages/naive/src/records/requirement.schema.json",
       "paths": [
-        "instance/**/foundation/requirements/*.json",
-        "packages/naive/src/records/examples/**/foundation/requirements/*.json"
+        "instance/**/strategy/requirements/*.json",
+        "packages/naive/src/records/examples/**/strategy/requirements/*.json"
       ],
       "refs": [
         {
@@ -676,8 +676,8 @@
       "schema": "packages/naive/src/records/bet.schema.json",
       "generator": "packages/naive/src/engine/generators/bet.ts",
       "paths": [
-        "instance/**/foundation/bets/*.json",
-        "packages/naive/src/records/examples/**/foundation/bets/*.json"
+        "instance/**/strategy/bets/*.json",
+        "packages/naive/src/records/examples/**/strategy/bets/*.json"
       ],
       "refs": [
         {
@@ -696,7 +696,7 @@
           "checked_by": "packages/naive/src/checks/check-bets.ts"
         }
       ],
-      "note": "One strategic claim the venture is betting on (EE-221): a requirement for strategy. Its kind says what sort of claim it is (empirical, forecast, causal, premise, selection-rule) and the claim's parts (population, measure, comparator, threshold, resolves_by) are fields, so a machine can check that the bet is verifiable without reading the sentence. A person registers it, or a pre-registration that tests it is registered, and from then on the claim never changes: a narrowed claim is a new bet that supersedes it. Only a person sets a probability or resolves one, and a forecast's prior is scored by Brier. Route foundation/bets/[id]",
+      "note": "One strategic claim the venture is betting on (EE-221): a requirement for strategy. Its kind says what sort of claim it is (empirical, forecast, causal, premise, selection-rule) and the claim's parts (population, measure, comparator, threshold, resolves_by) are fields, so a machine can check that the bet is verifiable without reading the sentence. A person registers it, or a pre-registration that tests it is registered, and from then on the claim never changes: a narrowed claim is a new bet that supersedes it. Only a person sets a probability or resolves one, and a forecast's prior is scored by Brier. Route strategy/bets/[id]",
       "decision_class": "strategy-or-constitution"
     },
     {
@@ -708,10 +708,10 @@
       "schema": "packages/naive/src/records/target-architecture.schema.json",
       "generator": "packages/naive/src/engine/generators/target-architecture.ts",
       "paths": [
-        "instance/**/foundation/target/business.json",
-        "instance/**/foundation/target/products/*.json",
-        "packages/naive/src/records/examples/**/foundation/target/business.json",
-        "packages/naive/src/records/examples/**/foundation/target/products/*.json"
+        "instance/**/strategy/target/business.json",
+        "instance/**/strategy/target/products/*.json",
+        "packages/naive/src/records/examples/**/strategy/target/business.json",
+        "packages/naive/src/records/examples/**/strategy/target/products/*.json"
       ],
       "refs": [
         {
@@ -755,7 +755,7 @@
           "checked_by": "packages/naive/src/checks/check-target.ts"
         }
       ],
-      "note": "What the maker means the business or one product to be (EE-266), the target architecture of TOGAF 10 held as an ISO/IEC/IEEE 42010 architecture description. Each part fills one slot: a Venture Anatomy Matrix sub-matrix on the business target, a column of the product row of the Product Anatomy Matrix on a product target, or a linked telos, goal, requirement or bet named by route and never copied; its origin is original or a pattern library block adopted (EE-268). An agent proposes parts as candidates on an open decision; only a person accepts one, and the router refuses an agent write of accepted_by or accepted_at. Routes foundation/target and foundation/target/products/[id]. The baseline and the gap are read by packages/naive/src/engine/gap.ts, and a gap whose slot the current phase gate reads holds the phase change. naive target recommend (packages/naive/src/engine/borrowed-parts.ts) recommends building blocks for an empty slot of the business target as candidates on an open decision, target-borrow-<slot>, and adopts none",
+      "note": "What the maker means the business or one product to be (EE-266), the target architecture of TOGAF 10 held as an ISO/IEC/IEEE 42010 architecture description. Each part fills one slot: a Venture Anatomy Matrix sub-matrix on the business target, a column of the product row of the Product Anatomy Matrix on a product target, or a linked telos, goal, requirement or bet named by route and never copied; its origin is original or a pattern library block adopted (EE-268). An agent proposes parts as candidates on an open decision; only a person accepts one, and the router refuses an agent write of accepted_by or accepted_at. Routes strategy/target and strategy/target/products/[id]. The baseline and the gap are read by packages/naive/src/engine/gap.ts, and a gap whose slot the current phase gate reads holds the phase change. naive target recommend (packages/naive/src/engine/borrowed-parts.ts) recommends building blocks for an empty slot of the business target as candidates on an open decision, target-borrow-<slot>, and adopts none",
       "decision_class": "strategy-or-constitution"
     },
     {
@@ -766,8 +766,8 @@
       "data": "master",
       "schema": "packages/naive/src/records/exit-criteria.schema.json",
       "paths": [
-        "instance/**/foundation/exit-criteria/*.json",
-        "packages/naive/src/records/examples/**/foundation/exit-criteria/*.json"
+        "instance/**/strategy/exit-criteria/*.json",
+        "packages/naive/src/records/examples/**/strategy/exit-criteria/*.json"
       ],
       "refs": [
         {
@@ -792,8 +792,8 @@
       "data": "master",
       "schema": "packages/naive/src/records/constraints.schema.json",
       "paths": [
-        "instance/**/foundation/constraints.json",
-        "packages/naive/src/records/examples/**/foundation/constraints.json"
+        "instance/**/strategy/constraints.json",
+        "packages/naive/src/records/examples/**/strategy/constraints.json"
       ],
       "note": "What the venture must not do, whatever framework states its goals",
       "decision_class": "strategy-or-constitution"
@@ -864,8 +864,8 @@
       "data": "master",
       "schema": "packages/naive/src/records/validation-problem.schema.json",
       "paths": [
-        "instance/**/foundation/problem.json",
-        "packages/naive/src/records/examples/**/foundation/problem.json",
+        "instance/**/strategy/problem.json",
+        "packages/naive/src/records/examples/**/strategy/problem.json",
         "instance/**/purpose/validation/problem.json",
         "packages/naive/src/records/examples/**/purpose/validation/problem.json"
       ],
@@ -2971,8 +2971,8 @@
       "data": "master",
       "schema": "packages/naive/src/records/icp-profile.schema.json",
       "paths": [
-        "instance/**/foundation/icp/*.json",
-        "packages/naive/src/records/examples/**/foundation/icp/*.json"
+        "instance/**/strategy/icp/*.json",
+        "packages/naive/src/records/examples/**/strategy/icp/*.json"
       ],
       "refs": [
         {
@@ -2986,7 +2986,7 @@
           "checked_by": "packages/naive/src/checks/check-problems.ts"
         }
       ],
-      "note": "Who the venture serves: one record per ideal customer profile, each with its own id, exactly one primary (EE-051); a foundation statement, gated. The older single foundation/icp.json is split by the icp-profiles migration",
+      "note": "Who the venture serves: one record per ideal customer profile, each with its own id, exactly one primary (EE-051); a foundation statement, gated. The older single strategy/icp.json is split by the icp-profiles migration",
       "decision_class": "strategy-or-constitution"
     },
     {
@@ -2997,8 +2997,8 @@
       "data": "master",
       "schema": "packages/naive/src/records/alignment.schema.json",
       "paths": [
-        "instance/**/foundation/alignment.json",
-        "packages/naive/src/records/examples/**/foundation/alignment.json",
+        "instance/**/strategy/alignment.json",
+        "packages/naive/src/records/examples/**/strategy/alignment.json",
         "instance/**/purpose/alignment.json",
         "packages/naive/src/records/examples/**/purpose/alignment.json"
       ],
@@ -7230,11 +7230,11 @@
       "data": "transactional",
       "schema": "packages/naive/src/records/corporate-transaction.schema.json",
       "generator": "packages/naive/src/engine/generators/corporate-transaction.ts",
-      "route": "foundation/corporate-transactions",
+      "route": "strategy/corporate-transactions",
       "catalog": "packages/naive/src/functions/strategy/record-types.json",
       "paths": [
-        "instance/**/foundation/corporate-transactions/*.json",
-        "packages/naive/src/records/examples/**/foundation/corporate-transactions/*.json"
+        "instance/**/strategy/corporate-transactions/*.json",
+        "packages/naive/src/records/examples/**/strategy/corporate-transactions/*.json"
       ],
       "refs": [
         {

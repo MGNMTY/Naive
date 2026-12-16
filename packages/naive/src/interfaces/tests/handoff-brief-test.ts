@@ -68,7 +68,7 @@ try {
   expect("the lead then makes it ready through the router", made2.ok, show(made2));
 
   // Refusals write nothing.
-  const outside = await write("escape", { ...handoff("escape", { brief: "../../foundation/problem.md" }), brief_text: BRIEF });
+  const outside = await write("escape", { ...handoff("escape", { brief: "../../strategy/problem.md" }), brief_text: BRIEF });
   expect("a brief outside the handoff's folder is refused", !outside.ok && /beside the handoff/.test(String(outside.error)) && !existsSync(ventureFile(dir, "operations/handoffs/escape.json")), show(outside));
   const notMd = await write("plain", { ...handoff("plain", { brief: "plain.txt" }), brief_text: BRIEF });
   expect("a brief that is not Markdown is refused", !notMd.ok, show(notMd));

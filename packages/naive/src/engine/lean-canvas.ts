@@ -44,7 +44,7 @@ function phases(): PhaseModule[] {
 const gateRecords = (p: PhaseModule | undefined): string[] => [...new Set((p?.gate.evidence ?? []).map((e) => e.source).filter((x) => typeof x === "string"))];
 
 /**
- * The routes a record type lives at, from its venture paths: `instance/**\/foundation/icp/*.json` is `foundation/icp`.
+ * The routes a record type lives at, from its venture paths: `instance/**\/strategy/icp/*.json` is `strategy/icp`.
  */
 export function routesOf(type: string): string[] {
   const r = MODEL.records.find((x) => x.id === type);
@@ -52,7 +52,7 @@ export function routesOf(type: string): string[] {
   return [...new Set(venturePaths(r).map((g: string) => g.replace(/\/\*\.json$/, "").replace(/\.json$/, "").replace(/\*\.[a-z.]+$/, "").replace(/\/$/, "")))].filter(Boolean);
 }
 
-/** A program and the routes it reads, `foundation/icp` for a read of `foundation/icp/[id]`. */
+/** A program and the routes it reads, `strategy/icp` for a read of `strategy/icp/[id]`. */
 export type ProgramReads = { program: string; title: string; reads: string[] };
 
 /** Every program with what it reads, from the program graph `node scripts/generate-programs.ts` writes. */

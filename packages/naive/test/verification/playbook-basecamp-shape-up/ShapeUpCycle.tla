@@ -22,7 +22,7 @@ vars == <<phase, pitch, bet, check, evidence, cool, coolFrom, tripped, lastRoute
 
 Routes == {
   "product/[id]",
-  "foundation/icp",
+  "strategy/icp",
   "governance/decision-rights",
   "operations/handoff/[id]",
   "decisions/[id]",
@@ -59,12 +59,12 @@ ReadProduct ==
   /\ readOk' = ("product" \in Have)
   /\ UNCHANGED <<pitch, bet, check, evidence, cool, coolFrom, tripped>>
 
-\* foundation/icp read. The product function reads it and does not copy it.
+\* strategy/icp read. The product function reads it and does not copy it.
 ReadIcp ==
   /\ phase = "saw-product"
   /\ "icp" \in Have
   /\ phase' = "who-read"
-  /\ lastRoute' = "foundation/icp"
+  /\ lastRoute' = "strategy/icp"
   /\ readOk' = ("icp" \in Have)
   /\ UNCHANGED <<pitch, bet, check, evidence, cool, coolFrom, tripped>>
 

@@ -236,7 +236,7 @@
   "records": [
     {
       "type": "target-architecture",
-      "route": "foundation/target and foundation/target/products/[id]",
+      "route": "strategy/target and strategy/target/products/[id]",
       "writer": "1.0",
       "owner": "1.0",
       "version": 1,

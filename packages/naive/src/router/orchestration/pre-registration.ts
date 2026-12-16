@@ -38,7 +38,7 @@ export type PreRegAnswer = { ok: boolean; error?: string; errors?: string[]; res
 /** What show answers with: the records themselves, so a caller reads them without a cast. */
 export type PreRegList = { ok: false; error: string } | { ok: true; result: PreRegistration[] };
 
-const ROUTE = "foundation/pre-registration";
+const ROUTE = "strategy/pre-registration";
 const route = (id: string) => `${ROUTE}/${id}`;
 const errorOf = (a: { ok: boolean; error?: string }) => a.error ?? "the router refused it";
 /** The venture's id, so the router finds its folder with the folder itself as the workspace. */
@@ -137,7 +137,7 @@ function print(what: string, a: PreRegAnswer): void {
   if (!a.ok) { console.error(`FAIL  ${a.error}`); for (const e of a.errors ?? []) console.error(`      ${e}`); return; }
   if (what === "show") {
     const list = (a.result ?? []) as PreRegistration[];
-    if (!list.length) { console.log("no pre-registration yet: naive <route> template foundation/pre-registration/[id] gives the shape, and a person registers it"); return; }
+    if (!list.length) { console.log("no pre-registration yet: naive <route> template strategy/pre-registration/[id] gives the shape, and a person registers it"); return; }
     for (const rec of list) {
       console.log(`${rec.id}  ${rec.status}${rec.registered_by ? ` (registered by ${rec.registered_by} at ${rec.registered_at})` : ""}`);
       console.log(`  thesis     ${rec.thesis?.statement ?? ""}`);

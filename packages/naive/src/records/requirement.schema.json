@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "requirement.schema.json",
   "title": "Requirement",
-  "description": "A canonical requirement, at <venture>/foundation/requirements/<id>.json: something that must hold, derived from goals or their measures, by a phase, constraining named functions and verified by a check, evidence or a person, owned by one named person. A requirement is never removed: deleting one sets status deleted and records who deleted it, when and why, so the deletion can be traced and the requirement added back. Read by validation, premise lint and the decision index; framework-neutral.",
+  "description": "A canonical requirement, at <venture>/strategy/requirements/<id>.json: something that must hold, derived from goals or their measures, by a phase, constraining named functions and verified by a check, evidence or a person, owned by one named person. A requirement is never removed: deleting one sets status deleted and records who deleted it, when and why, so the deletion can be traced and the requirement added back. Read by validation, premise lint and the decision index; framework-neutral.",
   "type": "object",
   "required": ["id", "statement", "derives_from"],
   "additionalProperties": false,

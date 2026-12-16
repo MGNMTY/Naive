@@ -43,11 +43,11 @@
           "serves": [
             "paying-clients"
           ],
-          "evidence": "foundation/pre-registration/paid-demand.json",
+          "evidence": "strategy/pre-registration/paid-demand.json",
           "met": {
             "at": "2026-04-15T18:00:00Z",
             "by": "p-maya",
-            "evidence": "13 of 25 said yes and 9 paid a deposit (foundation/pre-registration/paid-demand.json)"
+            "evidence": "13 of 25 said yes and 9 paid a deposit (strategy/pre-registration/paid-demand.json)"
           }
         }
       ]
@@ -61,7 +61,7 @@
           "serves": [
             "paying-clients"
           ],
-          "evidence": "foundation/goals/first-ten.json",
+          "evidence": "strategy/goals/first-ten.json",
           "met": {
             "at": "2026-04-24T20:00:00Z",
             "by": "p-maya",
@@ -93,7 +93,7 @@
           "serves": [
             "active-clients"
           ],
-          "evidence": "foundation/goals/clients-70.json"
+          "evidence": "strategy/goals/clients-70.json"
         },
         {
           "id": "churn-under-four",
@@ -101,7 +101,7 @@
           "serves": [
             "monthly-churn"
           ],
-          "evidence": "foundation/goals/retention.json"
+          "evidence": "strategy/goals/retention.json"
         },
         {
           "id": "revenue-covers-two",
@@ -109,7 +109,7 @@
           "serves": [
             "monthly-revenue"
           ],
-          "evidence": "foundation/goals/revenue-12k.json"
+          "evidence": "strategy/goals/revenue-12k.json"
         }
       ]
     }

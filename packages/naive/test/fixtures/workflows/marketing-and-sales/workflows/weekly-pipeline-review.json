@@ -12,13 +12,13 @@
   },
   "requires": {
     "records": [
-      "foundation/icp"
+      "strategy/icp"
     ]
   },
   "reads": [
     "sales/opportunities",
     "customers",
-    "foundation/icp",
+    "strategy/icp",
     "purpose/competitor",
     "governance/publication-policy"
   ],

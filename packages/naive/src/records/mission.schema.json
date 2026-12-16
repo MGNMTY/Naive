@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "mission.schema.json",
   "title": "Mission",
-  "description": "What the business does, for whom, and why, at <business>/foundation/mission.json (EE-283, APQC 1.2.1 Develop mission statement). One statement a person writes and every strategy document cites: the business plan's company description, the one-pager and the strategic plan read it. It is the business's present purpose; where it means to be is the vision (foundation/vision.json). Only a person settles it; an agent may draft it.",
+  "description": "What the business does, for whom, and why, at <business>/strategy/mission.json (EE-283, APQC 1.2.1 Develop mission statement). One statement a person writes and every strategy document cites: the business plan's company description, the one-pager and the strategic plan read it. It is the business's present purpose; where it means to be is the vision (strategy/vision.json). Only a person settles it; an agent may draft it.",
   "type": "object",
   "required": [
     "statement"

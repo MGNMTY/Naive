@@ -22,18 +22,18 @@ const dir = mkdtempSync(join(tmpdir(), "premise-judge-"));
 put(dir, "venture.json", { id: "fixture", name: "Fixture", phase: "discovery" });
 put(dir, "naive.config.json", { premise_lint: { rules: { "undefined-term": "error", conflict: "error" } } });
 // No word of the VAGUE list, and still vague.
-put(dir, "foundation/goals/traction.json", { id: "traction", statement: "Reach product-led traction with cafes.", kind: "venture", why: "w", owner: "T", measures: [{ id: "cafes", statement: "Cafes", target: 10 }] });
+put(dir, "strategy/goals/traction.json", { id: "traction", statement: "Reach product-led traction with cafes.", kind: "venture", why: "w", owner: "T", measures: [{ id: "cafes", statement: "Cafes", target: 10 }] });
 // Two bets that say one thing in other words (Jaccard under 0.6), and two that share words and contradict.
-put(dir, "foundation/bets/reorder.json", { id: "reorder", kind: "forecast", statement: "Cafe owners will pay for a weekly reorder draft." });
-put(dir, "foundation/bets/reorder-pay.json", { id: "reorder-pay", kind: "forecast", statement: "Owners of cafes pay for the reorder draft each week." });
-put(dir, "foundation/bets/rush.json", { id: "rush", kind: "forecast", statement: "Cafes run out of oat milk during the weekend rush." });
-put(dir, "foundation/bets/no-rush.json", { id: "no-rush", kind: "forecast", statement: "Cafes never run out of oat milk during the weekend rush." });
+put(dir, "strategy/bets/reorder.json", { id: "reorder", kind: "forecast", statement: "Cafe owners will pay for a weekly reorder draft." });
+put(dir, "strategy/bets/reorder-pay.json", { id: "reorder-pay", kind: "forecast", statement: "Owners of cafes pay for the reorder draft each week." });
+put(dir, "strategy/bets/rush.json", { id: "rush", kind: "forecast", statement: "Cafes run out of oat milk during the weekend rush." });
+put(dir, "strategy/bets/no-rush.json", { id: "no-rush", kind: "forecast", statement: "Cafes never run out of oat milk during the weekend rush." });
 
 const g = graph(dir);
 const a = asked(g);
 const keyOf = (route: string) => a.statements.findIndex((s) => s.record === route) + 1;
-const pairOf = (x: string, y: string) => a.pairs.findIndex((p) => p.key === `foundation/bets/${x}|foundation/bets/${y}` || p.key === `foundation/bets/${y}|foundation/bets/${x}`) + 1;
-ok("every statement the lint reads is asked once, with its text", a.statements.length === 5 && keyOf("foundation/goals/traction") > 0, a.statements.map((s) => s.record));
+const pairOf = (x: string, y: string) => a.pairs.findIndex((p) => p.key === `strategy/bets/${x}|strategy/bets/${y}` || p.key === `strategy/bets/${y}|strategy/bets/${x}`) + 1;
+ok("every statement the lint reads is asked once, with its text", a.statements.length === 5 && keyOf("strategy/goals/traction") > 0, a.statements.map((s) => s.record));
 ok("pairs at Jaccard 0.3 or more are on the short list, the paraphrase included", pairOf("reorder", "reorder-pay") > 0 && pairOf("rush", "no-rush") > 0, a.pairs.map((p) => `${p.key} ${p.overlap.toFixed(2)}`));
 const req = premiseRequest(a.statements, a.pairs);
 ok("the request is one the judge protocol carries: a vague Noul and a term Choice per statement, a pair Choice per pair", requestErrors(req).length === 0 && "vague:1" in req.questions && "term:1" in req.questions && "pair:1" in req.questions, requestErrors(req));
@@ -42,22 +42,22 @@ ok("the state holds the statements' text and no owner", !JSON.stringify(req.stat
 // With no judge: the word list and Jaccard, as before.
 const plain = lint(dir, { judged: NO_JUDGE });
 const conflicts = (fs: typeof plain) => fs.filter((f) => f.aspect === "conflict").map((f) => `${f.record}<${f.links[0]}`).sort();
-ok("with no judge the vague goal is not flagged and only the high-overlap pair restates", !plain.some((f) => f.aspect === "undefined-term" && f.record === "foundation/goals/traction")
-  && conflicts(plain).join() === "foundation/bets/rush<foundation/bets/no-rush", conflicts(plain));
+ok("with no judge the vague goal is not flagged and only the high-overlap pair restates", !plain.some((f) => f.aspect === "undefined-term" && f.record === "strategy/goals/traction")
+  && conflicts(plain).join() === "strategy/bets/rush<strategy/bets/no-rush", conflicts(plain));
 
 const noul = (p: number): JudgeAnswer => ({ type: "noul", noul: p });
 const choice = (c: string, confidence: number): JudgeAnswer => ({ type: "choice", choice: c, confidence });
-const t = keyOf("foundation/goals/traction");
+const t = keyOf("strategy/goals/traction");
 const answers: Record<string, JudgeAnswer> = { [`vague:${t}`]: noul(0.9), [`term:${t}`]: choice("traction", 0.85), [`pair:${pairOf("reorder", "reorder-pay")}`]: choice("same", 0.9), [`pair:${pairOf("rush", "no-rush")}`]: choice("contradicts", 0.92) };
 const judged = lint(dir, { judged: decidePremises(a.statements, a.pairs, answers) });
-const vague = judged.find((f) => f.aspect === "undefined-term" && f.record === "foundation/goals/traction");
+const vague = judged.find((f) => f.aspect === "undefined-term" && f.record === "strategy/goals/traction");
 ok("a vague term the word list missed is a finding at the rule's level, naming the judge's term", vague?.severity === "error" && vague.term === "traction" && vague.by === "judge", vague);
-ok("a sure same restates the paraphrase Jaccard missed", judged.some((f) => f.aspect === "conflict" && /restates/.test(f.question) && [f.record, f.links[0]].sort().join() === "foundation/bets/reorder,foundation/bets/reorder-pay"), judged.filter((f) => f.aspect === "conflict"));
-const rushPair = (f: { record: string, links: string[] }) => [f.record, f.links[0]].sort().join() === "foundation/bets/no-rush,foundation/bets/rush";
+ok("a sure same restates the paraphrase Jaccard missed", judged.some((f) => f.aspect === "conflict" && /restates/.test(f.question) && [f.record, f.links[0]].sort().join() === "strategy/bets/reorder,strategy/bets/reorder-pay"), judged.filter((f) => f.aspect === "conflict"));
+const rushPair = (f: { record: string, links: string[] }) => [f.record, f.links[0]].sort().join() === "strategy/bets/no-rush,strategy/bets/rush";
 ok("a sure contradicts names a contradiction instead of a restatement", judged.some((f) => /contradicts/.test(f.question) && rushPair(f)) && !judged.some((f) => /restates/.test(f.question) && rushPair(f)));
-const band = lint(dir, { judged: decidePremises(a.statements, a.pairs, { [`vague:${t}`]: noul(0.5) }) }).find((f) => f.aspect === "undefined-term" && f.record === "foundation/goals/traction");
+const band = lint(dir, { judged: decidePremises(a.statements, a.pairs, { [`vague:${t}`]: noul(0.5) }) }).find((f) => f.aspect === "undefined-term" && f.record === "strategy/goals/traction");
 ok("in the band the finding is at most warn and asks which term, since none was sure", band?.severity === "warn" && band.band === true && !band.term && /Which term/.test(band.question), band);
-ok("a clear no adds nothing", !lint(dir, { judged: decidePremises(a.statements, a.pairs, { [`vague:${t}`]: noul(0.1) }) }).some((f) => f.aspect === "undefined-term" && f.record === "foundation/goals/traction"));
+ok("a clear no adds nothing", !lint(dir, { judged: decidePremises(a.statements, a.pairs, { [`vague:${t}`]: noul(0.1) }) }).some((f) => f.aspect === "undefined-term" && f.record === "strategy/goals/traction"));
 const related = lint(dir, { judged: decidePremises(a.statements, a.pairs, { [`pair:${pairOf("rush", "no-rush")}`]: choice("related", 0.9) }) });
 ok("a sure related clears a pair Jaccard flagged", !related.some((f) => f.aspect === "conflict" && rushPair(f)));
 const unsure = lint(dir, { judged: decidePremises(a.statements, a.pairs, { [`pair:${pairOf("rush", "no-rush")}`]: choice("related", 0.5) }) }).find((f) => f.aspect === "conflict" && rushPair(f));
@@ -78,7 +78,7 @@ console.log(JSON.stringify({ model: "stand-in", answers: Object.fromEntries(Obje
 `);
 const on = await judgePremises(dir, { cmd: ["node", script], send: true });
 const viaSeam = lint(dir, { judged: on.judged });
-ok("judgePremises asks the stand-in judge and its answers reach the lint", on.model === "stand-in" && viaSeam.some((f) => f.record === "foundation/goals/traction" && f.term === "traction" && f.by === "judge"), on);
+ok("judgePremises asks the stand-in judge and its answers reach the lint", on.model === "stand-in" && viaSeam.some((f) => f.record === "strategy/goals/traction" && f.term === "traction" && f.by === "judge"), on);
 
 if (fails) { console.log(`${fails} failed`); process.exit(1); }
 console.log("premise-lint judge: all pass");

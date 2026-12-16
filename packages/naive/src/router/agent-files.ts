@@ -1,5 +1,5 @@
 // The agent filesystem (EE-122): the six file operations deep agents work through (ls, read, write, edit, glob,
-// grep), over Naive's router. A path is a route with a leading slash (/foundation/mission, /decisions/pricing),
+// grep), over Naive's router. A path is a route with a leading slash (/strategy/mission, /decisions/pricing),
 // a folder is a route prefix or a collection, and a file's content is its record, as JSON. Every operation goes
 // through call(), so a read meets team plan access and confidentiality, a write meets the schema, the gate,
 // decision rights and provenance, and a gated agent write comes back as a draft for a person to accept. Each

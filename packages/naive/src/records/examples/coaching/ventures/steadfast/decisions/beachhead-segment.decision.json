@@ -3,7 +3,7 @@
   "question": "Which segment should Steadfast win first?",
   "decides": {
     "record": "icp",
-    "path": "foundation/icp/busy-parents.json"
+    "path": "strategy/icp/busy-parents.json"
   },
   "class": "strategy-or-constitution",
   "needed_in": "beachhead",

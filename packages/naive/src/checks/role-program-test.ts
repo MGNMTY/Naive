@@ -60,7 +60,7 @@ const empty = await run(runProgram(defaultProgram(reader), reader, input({ ventu
 t("reads-present: a record type the venture holds none of is a design warning", has(empty, "reads-present", "warn", /goal/), empty);
 t("a suite's fail-open finding is a design warning naming the suite and file", empty.some((l) => l.rule === "product-no-icp" && l.family === "design" && l.severity === "warn" && l.message === "product/lint: products/cli.json offered to no ICP profile" && l.artifact === "products/cli.json"), empty);
 t("a suite's fail-closed finding is an error", has(empty, "feature-no-job", "error"), empty);
-const held = await run(runProgram(defaultProgram(reader), reader, input({ venture: V, runSuite: suites([]) }), AT), { [`${V}/foundation/goals/scale.json`]: json({ id: "scale" }) });
+const held = await run(runProgram(defaultProgram(reader), reader, input({ venture: V, runSuite: suites([]) }), AT), { [`${V}/strategy/goals/scale.json`]: json({ id: "scale" }) });
 t("a venture holding a record of each type it reads, and a clean suite, give no findings", held.length === 0, held);
 const adrInput: LintInput = { path: "artifacts/adr-reading-copy.json", ref: { document_kind: "adr" }, format: "pptx" };
 const writer = stub({ artifacts: [{ document_kind: "adr" }] });
@@ -100,7 +100,7 @@ const adrOk: LintInput = { path: "artifacts/adr-reading-copy.json", ref: { docum
 const arch = (files: Record<string, string>) => run(runProgram(archProgram, architect, input({ venture: V, artifacts: [adrOk], runSuite: suites([]) }), AT), { [`${V}/decisions/release.decision.json`]: json({ id: "release" }), ...files });
 const archOk = await arch({ [`${V}/artifacts/adr-reading-copy.json`]: adr(["decisions/release.decision.json"]) });
 t("architect: an ADR built from a decision record the venture has passes", !archOk.some((l) => l.rule === "adr-cites-decision"), archOk);
-const archNone = await arch({ [`${V}/artifacts/adr-reading-copy.json`]: adr(["foundation/problem.json"]) });
+const archNone = await arch({ [`${V}/artifacts/adr-reading-copy.json`]: adr(["strategy/problem.json"]) });
 t("architect: an ADR built from no decision record is a protocol error", has(archNone, "adr-cites-decision", "error", /no decision record/), archNone);
 const archGone = await arch({ [`${V}/artifacts/adr-reading-copy.json`]: adr(["decisions/gone.decision.json"]) });
 t("architect: an ADR built from a decision the venture does not have is a protocol error", has(archGone, "adr-cites-decision", "error", /gone\.decision\.json/), archGone);
@@ -109,7 +109,7 @@ t("architect: an ADR built from a decision the venture does not have is a protoc
 const productsProgram = await Effect.runPromise(importProgram(programFile("products-agent") as string, "products-agent"));
 const cap = (id: string, over: Record<string, unknown> = {}) => [`${V}/product/capabilities/${id}.json`, json({ id, name: id, product: "cli", kind: "capability", parent: null, owner: "x", status: "live", ...over })];
 const productsLines = await run(runProgram(productsProgram, productsAgent, input({ venture: V, runSuite: suites([]) }), AT), Object.fromEntries([
-  [`${V}/foundation/goals/scale.json`, json({ id: "scale" })],
+  [`${V}/strategy/goals/scale.json`, json({ id: "scale" })],
   cap("served", { goals: ["scale/weekly-users"] }), cap("unserved"), cap("dangling", { goals: ["growth"] }),
   cap("group", { kind: "category" }), cap("old", { status: "retired" }),
 ]));
@@ -147,7 +147,7 @@ t("recordsOf: a `*` folder reads each match", wild[0].map((r) => r.path).join(",
 t("recordsOf: `**` reads any depth and skips a hidden folder and a nested venture", wild[2].map((r) => r.path).join(",") === "product/deep/a.reception.json", wild[2]);
 
 // checkRoles appends every line to the venture's log, against the schema.
-const files = { [`${V}/venture.json`]: json({ id: "v" }), [`${V}/artifacts/adr-reading-copy.json`]: adr(["foundation/problem.json"]) };
+const files = { [`${V}/venture.json`]: json({ id: "v" }), [`${V}/artifacts/adr-reading-copy.json`]: adr(["strategy/problem.json"]) };
 const logged = await Effect.runPromise(Effect.provide(Effect.gen(function* () {
   const r = yield* checkRoles(["architect", "founder"], { venture: V, at: AT, config: {}, runSuite: suites([]) });
   const text = yield* (yield* VentureFs).readText(`${V}/.naive/lint-findings.jsonl`);
@@ -182,7 +182,7 @@ try {
   const okRun = cli("architect", "--venture", relay, "--json");
   t("naive role check passes the architect on a rendered ADR built from decisions", okRun.status === 0 && JSON.parse(okRun.stdout).errors === 0, okRun.stdout + okRun.stderr);
   const artifact = join(relay, "artifacts/adr-reading-copy.json");
-  writeFileSync(artifact, readFileSync(artifact, "utf8").replace(/"record": "decisions\/[^"]+"/g, '"record": "foundation/problem.json"'));
+  writeFileSync(artifact, readFileSync(artifact, "utf8").replace(/"record": "decisions\/[^"]+"/g, '"record": "strategy/problem.json"'));
   const badRun = cli("architect", "--venture", relay);
   t("naive role check exits 1 once the ADR cites no decision, and says so", badRun.status === 1 && /adr-cites-decision/.test(badRun.stdout), badRun.stdout + badRun.stderr);
   const log = readFileSync(join(relay, ".naive/lint-findings.jsonl"), "utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l) as LintFinding);

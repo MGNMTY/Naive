@@ -22,7 +22,7 @@
       "description": "The vision this version cuts from. Naive holds the vision as the end state of the venture's telos (packages/naive/src/records/telos.schema.json, the why question of the strategic foundation), so record names that record when the venture has one",
       "properties": {
         "statement": { "type": "string", "minLength": 1, "description": "The part of the vision this version reaches, in the venture's own words" },
-        "record": { "type": "string", "description": "The logical route of the record the vision is stated in, foundation/telos in a Naive venture" },
+        "record": { "type": "string", "description": "The logical route of the record the vision is stated in, strategy/telos in a Naive venture" },
         "serves": { "type": "array", "items": { "type": "string", "pattern": "^[a-z0-9-]+$" }, "description": "Measure ids of that record this version moves toward" }
       }
     },
@@ -55,7 +55,7 @@
       "additionalProperties": false,
       "description": "One thing the version ships: a product capability or a requirement of this venture, named by kind and id",
       "properties": {
-        "kind": { "enum": ["capability", "requirement"], "description": "capability: an id in product/capabilities. requirement: an id in foundation/requirements" },
+        "kind": { "enum": ["capability", "requirement"], "description": "capability: an id in product/capabilities. requirement: an id in strategy/requirements" },
         "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$" },
         "note": { "type": "string" }
       }
@@ -66,7 +66,7 @@
       "additionalProperties": false,
       "description": "One thing the version does not ship, with the reason and, when it is only deferred, the version it is planned for",
       "properties": {
-        "kind": { "enum": ["capability", "requirement"], "description": "capability: an id in product/capabilities. requirement: an id in foundation/requirements" },
+        "kind": { "enum": ["capability", "requirement"], "description": "capability: an id in product/capabilities. requirement: an id in strategy/requirements" },
         "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$" },
         "why": { "type": "string", "minLength": 1, "description": "Why it is out of this version" },
         "planned_for": {

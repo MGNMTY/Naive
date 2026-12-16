@@ -1,7 +1,7 @@
 {
   "level": "product",
   "product": "coaching",
-  "parent": "foundation/target",
+  "parent": "strategy/target",
   "parts": [
     {
       "id": "promise",
@@ -42,7 +42,7 @@
     {
       "id": "missed-week",
       "slot": {
-        "record": "foundation/requirements/missed-week"
+        "record": "strategy/requirements/missed-week"
       },
       "origin": {
         "kind": "original"
@@ -53,7 +53,7 @@
     {
       "id": "reply-24h",
       "slot": {
-        "record": "foundation/requirements/reply-24h"
+        "record": "strategy/requirements/reply-24h"
       },
       "origin": {
         "kind": "original"

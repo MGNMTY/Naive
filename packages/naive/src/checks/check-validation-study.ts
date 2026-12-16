@@ -57,7 +57,7 @@ export const check = Effect.fn("checkValidationStudy")(function* (dir: string): 
   for (const { f, r } of yield* list<ValidationInterview>(ventureFile(dir, "validation/interviews"))) {
     if (r.id !== f.replace(/\.json$/, "")) problems.push(`validation/interviews/${f}: id ${r.id} is not the file name`);
     if (!r.consent?.given) problems.push(`validation/interviews/${f}: no consent given; keep only the raw source until there is`);
-    if (r.icp && !(yield* fs.exists(ventureFile(dir, `foundation/icp/${r.icp}.json`)))) problems.push(`validation/interviews/${f}: no ICP profile ${r.icp} (foundation/icp/${r.icp}.json)`);
+    if (r.icp && !(yield* fs.exists(ventureFile(dir, `strategy/icp/${r.icp}.json`)))) problems.push(`validation/interviews/${f}: no ICP profile ${r.icp} (strategy/icp/${r.icp}.json)`);
     if (r.follow_up?.outcome_vs_prediction && !r.prediction) problems.push(`validation/interviews/${f}: a follow-up outcome without a prediction to compare it to`);
   }
   for (const { f, r } of yield* list<ValidationFeedback>(ventureFile(dir, "validation/feedback"))) {

@@ -3,7 +3,7 @@
   "question": "Should Steadfast run quarterly in-person workshops in Columbus?",
   "decides": {
     "record": "bet",
-    "path": "foundation/bets/workshops-reduce-churn.json"
+    "path": "strategy/bets/workshops-reduce-churn.json"
   },
   "class": "strategy-or-constitution",
   "needed_in": "beachhead",
@@ -22,8 +22,8 @@
       },
       "created": "2026-11-26T15:00:00Z",
       "evidence": [
-        "foundation/bets/workshops-reduce-churn.json",
-        "foundation/goals/retention.json"
+        "strategy/bets/workshops-reduce-churn.json",
+        "strategy/goals/retention.json"
       ]
     },
     {

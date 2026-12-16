@@ -25,9 +25,9 @@ type Read = IoError | NotFound | ParseError;
 
 // Which record field each fact name stands for (the fields a facts builder asks for).
 export const FACT_FIELDS: Record<string, [string, string]> = {
-  problem: ["foundation/problem.json", "statement"],
-  segment: ["foundation/problem.json", "segment"],
-  forms: ["foundation/problem.json", "forms"],
+  problem: ["strategy/problem.json", "statement"],
+  segment: ["strategy/problem.json", "segment"],
+  forms: ["strategy/problem.json", "forms"],
   promise: ["venture.json", "core.promise"],
   tagline: ["marketing/decisions/tagline.decision.json", "answer"],
 };

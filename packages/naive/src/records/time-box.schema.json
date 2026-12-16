@@ -53,8 +53,8 @@
           "id": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "The criterion's id, unique within this time box" },
           "statement": { "type": "string", "minLength": 1, "description": "What must be true, in one plain sentence" },
           "judged_by": { "enum": ["record", "measure", "person"], "description": "record: a record is live at `record`. measure: the goal measure `measure` reached `threshold`. person: a person confirmed it, which is what `confirmed_by` records" },
-          "record": { "type": "string", "minLength": 1, "description": "The record route that must be live, as the route table serves it (`foundation/problem`, `operations/handoff/launch-review`). A draft the gate holds is not live. judged_by record only" },
-          "measure": { "type": "string", "pattern": "^[a-z0-9-]+/[a-z0-9-]+$", "description": "`<goal>/<measure>`: a measure of one of the venture's goals (foundation/goals/<goal>.json). judged_by measure only" },
+          "record": { "type": "string", "minLength": 1, "description": "The record route that must be live, as the route table serves it (`strategy/problem`, `operations/handoff/launch-review`). A draft the gate holds is not live. judged_by record only" },
+          "measure": { "type": "string", "pattern": "^[a-z0-9-]+/[a-z0-9-]+$", "description": "`<goal>/<measure>`: a measure of one of the venture's goals (strategy/goals/<goal>.json). judged_by measure only" },
           "threshold": { "type": "number", "description": "The number the measure must reach. The observed value is the one a person recorded in that goal's result.measures (EE-210), and nothing else counts. judged_by measure only" },
           "direction": { "enum": ["at-least", "at-most"], "default": "at-least", "description": "Whether the observed value must be at least or at most the threshold" },
           "confirmed_by": {

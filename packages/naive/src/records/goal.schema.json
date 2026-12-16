@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "goal.schema.json",
   "title": "Goal",
-  "description": "A canonical goal, at <venture>/foundation/goals/<id>.json: what the venture means to reach, by when, how anyone would know (measures with targets) and who owns it. Framework-neutral: the telos, ambition tiers, OKRs and other frameworks for thinking write goals through their maps_to and never change this shape (Torian, 2026-10-30: opinionated schema, swappable frameworks). Requirements derive from goals and measures; exit criteria serve measures. A goal is a durable record, like the decision ledger (EE-210): it carries a status only a person settles, the goal it serves, the goals it replaces, and every version of it stays readable from the provenance log and the blob store (naive goals history, packages/naive/src/store/as-of.ts).",
+  "description": "A canonical goal, at <venture>/strategy/goals/<id>.json: what the venture means to reach, by when, how anyone would know (measures with targets) and who owns it. Framework-neutral: the telos, ambition tiers, OKRs and other frameworks for thinking write goals through their maps_to and never change this shape (Torian, 2026-10-30: opinionated schema, swappable frameworks). Requirements derive from goals and measures; exit criteria serve measures. A goal is a durable record, like the decision ledger (EE-210): it carries a status only a person settles, the goal it serves, the goals it replaces, and every version of it stays readable from the provenance log and the blob store (naive goals history, packages/naive/src/store/as-of.ts).",
   "type": "object",
   "required": ["id", "statement", "kind"],
   "additionalProperties": false,

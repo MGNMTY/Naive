@@ -33,8 +33,8 @@ const env = (agent?: string): NodeJS.ProcessEnv => {
 };
 const naive = (args: string[], agent?: string) => { const r = spawnSync(process.execPath, [NAIVE, ...args], { cwd: dir, encoding: "utf8", env: env(agent) }); return { status: r.status, out: r.stdout + r.stderr }; };
 const partFile = (name: string, part: unknown): string => { const f = join(ws, `${name}.json`); writeFileSync(f, JSON.stringify(part)); return f; };
-const target = (rel = "foundation/target/business.json"): TargetArchitecture => JSON.parse(readFileSync(join(dir, rel), "utf8"));
-const write = (input: unknown, agent?: string) => call({ venture: "v", workspace: ws, route: "foundation/target", action: "write", ...(agent ? { actor_id: agent } : { actor: "person" as const }), input });
+const target = (rel = "strategy/target/business.json"): TargetArchitecture => JSON.parse(readFileSync(join(dir, rel), "utf8"));
+const write = (input: unknown, agent?: string) => call({ venture: "v", workspace: ws, route: "strategy/target", action: "write", ...(agent ? { actor_id: agent } : { actor: "person" as const }), input });
 
 const addOn = { id: "add-on-revenue", slot: { anatomy: "business-model" }, value: "A cheap base with paid extras.", origin: { kind: "adopted", block: "st-gallen-business-models/add-on" }, why: "Most of the margin comes from the options." };
 const teams = { id: "small-teams", slot: { anatomy: "customer", cell: "segment" }, value: "Founding teams of one to five people.", origin: { kind: "original" } };
@@ -49,13 +49,13 @@ try {
   const proposed = naive(["target", "propose", "--part", partFile("add-on", addOn), "--json"], "strategy-agent");
   const p1 = JSON.parse(proposed.out || "{}") as { decision?: string; added?: boolean };
   expect("an agent's proposal files the part as a candidate on target-business", proposed.status === 0 && p1.decision === "target-business" && p1.added === true, proposed);
-  const decision = JSON.parse(readFileSync(join(dir, "foundation/target/decisions/business.decision.json"), "utf8"));
+  const decision = JSON.parse(readFileSync(join(dir, "strategy/target/decisions/business.decision.json"), "utf8"));
   expect("the candidate's patch adds the part and the target's level, and names the agent who proposed it",
     decision.status === "open" && decision.candidates?.[0]?.id === "add-on-revenue" && decision.candidates[0].proposed_by?.id === "strategy-agent"
     && decision.candidates[0].patch.some((x: { field: string }) => x.field === "parts") && decision.candidates[0].patch.some((x: { field: string; value: unknown }) => x.field === "level" && x.value === "business"), decision);
   const again = naive(["target", "propose", "--part", partFile("add-on", addOn), "--json"], "strategy-agent");
   expect("a rerun of the same part adds nothing", again.status === 0 && (JSON.parse(again.out) as { added: boolean }).added === false
-    && JSON.parse(readFileSync(join(dir, "foundation/target/decisions/business.decision.json"), "utf8")).candidates.length === 1, again);
+    && JSON.parse(readFileSync(join(dir, "strategy/target/decisions/business.decision.json"), "utf8")).candidates.length === 1, again);
   const carries = naive(["target", "propose", "--part", partFile("accepted", { ...teams, accepted_by: "strategy-agent", accepted_at: "2026-11-29T00:00:00Z" })], "strategy-agent");
   expect("a proposal that carries its own acceptance is refused, naming naive target accept", carries.status === 1 && /naive target accept small-teams --by <person>/.test(carries.out), carries);
 
@@ -66,7 +66,7 @@ try {
   expect("adopting a block the pattern library lacks is refused", noBlock.status === 1 && /not a block of the pattern library/.test(noBlock.out), noBlock);
   const noSub = naive(["target", "propose", "--part", partFile("no-sub", { ...teams, id: "weather", slot: { anatomy: "weather" } })], "strategy-agent");
   expect("a slot the Venture Anatomy Matrix lacks is refused", noSub.status === 1 && /weather is not a sub-matrix/.test(noSub.out), noSub);
-  const noLink = naive(["target", "propose", "--part", partFile("no-link", { id: "first-goal", slot: { record: "foundation/goals/first-ten" }, origin: { kind: "original" } })], "strategy-agent");
+  const noLink = naive(["target", "propose", "--part", partFile("no-link", { id: "first-goal", slot: { record: "strategy/goals/first-ten" }, origin: { kind: "original" } })], "strategy-agent");
   expect("a linked goal the venture does not hold is refused, since a target links a record and never copies it", noLink.status === 1 && /does not hold/.test(noLink.out), noLink);
 
   // The agent cannot accept, by the command or by writing the field through the router.
@@ -117,8 +117,8 @@ try {
   const onProduct = naive(["target", "propose", "--product", "shop", "--part", partFile("promise", promise), "--json"], "strategy-agent");
   expect("a product part is proposed on target-product-shop", onProduct.status === 0 && (JSON.parse(onProduct.out) as { decision: string }).decision === "target-product-shop", onProduct);
   const productAccepted = naive(["target", "accept", "next-day", "--product", "shop", "--by", "Torian"]);
-  const shop = target("foundation/target/products/shop.json");
-  expect("a person's accept writes the product target with its product and its parent", productAccepted.status === 0 && shop.level === "product" && shop.product === "shop" && shop.parent === "foundation/target" && shop.parts[0]?.accepted_by === "Torian", { productAccepted, shop });
+  const shop = target("strategy/target/products/shop.json");
+  expect("a person's accept writes the product target with its product and its parent", productAccepted.status === 0 && shop.level === "product" && shop.product === "shop" && shop.parent === "strategy/target" && shop.parts[0]?.accepted_by === "Torian", { productAccepted, shop });
 
   // show prints it, in words and as JSON.
   const shown = naive(["target"]);
@@ -133,7 +133,7 @@ try {
   expect("check-target passes on the targets the doors wrote", ok.status === 0, ok.stdout + ok.stderr);
   const edited = target();
   edited.parts[0] = { ...edited.parts[0], accepted_by: "strategy-agent" };
-  writeFileSync(join(dir, "foundation/target/business.json"), JSON.stringify(edited, null, 2));
+  writeFileSync(join(dir, "strategy/target/business.json"), JSON.stringify(edited, null, 2));
   const bad = spawnSync(process.execPath, [CHECK, dir], { encoding: "utf8" });
   expect("check-target catches a hand edit that names a role as the one who accepted", bad.status === 1 && /strategy-agent is a role/.test(bad.stdout + bad.stderr), bad.stdout + bad.stderr);
 

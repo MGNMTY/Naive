@@ -2,7 +2,7 @@
 import { cli } from "./generate.ts";
 import { strategyGenerator } from "./strategy-record.ts";
 
-const gen = strategyGenerator("business-model", () => "foundation/business-model", { fields: ["revenue_streams"], says: "a business model needs at least one revenue stream" });
+const gen = strategyGenerator("business-model", () => "strategy/business-model", { fields: ["revenue_streams"], says: "a business model needs at least one revenue stream" });
 export const { record, describe, draft } = gen;
 
 if (import.meta.url === `file://${process.argv[1]}`) process.exitCode = await cli(gen);

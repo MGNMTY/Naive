@@ -25,7 +25,7 @@ Version 0.1.0, ours and unevaluated (EE-062, EE-063, EE-064, EE-065). For the de
 
 ## The words each item shows (EE-216)
 
-The matrix's `copy` block says what the words of each item are, so the gap report and the records agree on one name per element. `copy.chrome` lists the elements no section covers, the name and tagline and the footer line, each with the record it comes from (`foundation/core#brand.tagline`). `copy.kinds` gives each of the matrix's items the kind of message its words are: `what` is a headline, `who-for` a value proposition, `proof` a proof point, `next-step` the primary call to action, `contact` the contact line, and the rest body copy. Those kinds are the kinds of `marketing-message`, the record that holds one element's words (route `marketing/message/[id]`), and `packages/naive/src/functions/marketing-and-sales/marketing/copy.ts` reads this block to list what a page shows. The block is ours and unevaluated too: the gap report reads it as it stands.
+The matrix's `copy` block says what the words of each item are, so the gap report and the records agree on one name per element. `copy.chrome` lists the elements no section covers, the name and tagline and the footer line, each with the record it comes from (`strategy/core#brand.tagline`). `copy.kinds` gives each of the matrix's items the kind of message its words are: `what` is a headline, `who-for` a value proposition, `proof` a proof point, `next-step` the primary call to action, `contact` the contact line, and the rest body copy. Those kinds are the kinds of `marketing-message`, the record that holds one element's words (route `marketing/message/[id]`), and `packages/naive/src/functions/marketing-and-sales/marketing/copy.ts` reads this block to list what a page shows. The block is ours and unevaluated too: the gap report reads it as it stands.
 
 ## Who the customers are, and why they look for what they look for (EE-063)
 
@@ -38,7 +38,7 @@ The reasons are claims to test with the venture's own customers, not findings.
 
 - **The ICP.** It comes, in order of preference, from:
   - the founder's own sentence;
-  - the venture's ICP records (one file per profile under `foundation/icp/`, or the older single `foundation/icp.json` or `purpose/icp.json`);
+  - the venture's ICP records (one file per profile under `strategy/icp/`, or the older single `strategy/icp.json` or `purpose/icp.json`);
   - failing both, the home page's opening text, marked inferred.
 - **Placing the ICP.** Jev places the ICP into types. It answers "mainly" conservatively, so a type counts at 0.25 or more and within 0.6 of the strongest type.
 - **Several types at once.** A customer who is several types needs what the most demanding one needs.

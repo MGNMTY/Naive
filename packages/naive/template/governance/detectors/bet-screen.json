@@ -16,7 +16,7 @@
     "sources": [
       {
         "source": "venture",
-        "records": "foundation/bets/[id]",
+        "records": "strategy/bets/[id]",
         "note": "Evidence entries and the corrections appended to them"
       }
     ],

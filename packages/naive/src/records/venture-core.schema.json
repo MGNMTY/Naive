@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "VentureCore",
-  "description": "The fields of venture.json a founder writes through foundation/core. Anything else, such as id, name or phase, is refused.",
+  "description": "The fields of venture.json a founder writes through strategy/core. Anything else, such as id, name or phase, is refused.",
   "type": "object",
   "minProperties": 1,
   "properties": {

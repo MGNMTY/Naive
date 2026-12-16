@@ -10,8 +10,8 @@
 EXTENDS FiniteSets
 
 RealRoutes == {
-  "foundation/icp",
-  "foundation/problem",
+  "strategy/icp",
+  "strategy/problem",
   "product/[id]",
   "validation/pricing",
   "people/founders",
@@ -22,7 +22,7 @@ RealRoutes == {
 }
 
 VARIABLES
-  foundation,     \* the venture has foundation/icp, foundation/problem, and a product
+  foundation,     \* the venture has strategy/icp, strategy/problem, and a product
   source,         \* "absent" or "external": knowledge/knowledge-sources names no other source, or it does
   sourcesRead,    \* step 1 has read knowledge/knowledge-sources
   foundationRead, \* step 2 has read the three foundation routes
@@ -110,13 +110,13 @@ ReadSources ==
   /\ used' = used \cup {"knowledge/knowledge-sources"}
   /\ UNCHANGED <<foundation, source, foundationRead, price, stream, deal, notes, amount, caller, nextAsk, icpKey, pointer, stopped, verdict>>
 
-\* Read foundation/icp, foundation/problem, and product/[id].
+\* Read strategy/icp, strategy/problem, and product/[id].
 \* Missing records stop the template. They are not filled in.
 ReadFoundation ==
   /\ sourcesRead /\ ~foundationRead /\ verdict = "none" /\ ~stopped
   /\ foundationRead' = TRUE
   /\ stopped' = ~foundation
-  /\ used' = used \cup {"foundation/icp", "foundation/problem", "product/[id]"}
+  /\ used' = used \cup {"strategy/icp", "strategy/problem", "product/[id]"}
   /\ UNCHANGED <<foundation, source, sourcesRead, price, stream, deal, notes, amount, caller, nextAsk, icpKey, pointer, verdict>>
 
 \* Read validation/pricing. "absent" and "known" are the two answers.
@@ -206,12 +206,12 @@ BadStage ==
   /\ used' = used \cup {"customers/[id]"}
   /\ UNCHANGED <<foundation, source, sourcesRead, foundationRead, price, stream, notes, amount, caller, nextAsk, icpKey, pointer, stopped, verdict>>
 
-\* Read customers, customers/[id], foundation/icp, and purpose/data-stream/[id], and judge the checks.
+\* Read customers, customers/[id], strategy/icp, and purpose/data-stream/[id], and judge the checks.
 RunCheck ==
   /\ verdict = "none"
   /\ stopped \/ price # "unread" \/ deal # "none"
   /\ verdict' = IF Passes THEN "pass" ELSE "fail"
-  /\ used' = used \cup {"customers", "customers/[id]", "foundation/icp", "purpose/data-stream/[id]"}
+  /\ used' = used \cup {"customers", "customers/[id]", "strategy/icp", "purpose/data-stream/[id]"}
   /\ UNCHANGED <<foundation, source, sourcesRead, foundationRead, price, stream, deal, notes, amount, caller, nextAsk, icpKey, pointer, stopped>>
 
 \* End: the template stopped, or the checks have a result. Changes nothing.

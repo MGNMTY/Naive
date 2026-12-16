@@ -17,6 +17,6 @@
   "adapter": "frameworks/ambition-tier/adapter.ts",
   "checks": [],
   "maps_to": [
-    { "framework_field": "ambition", "canonical_route": "foundation/goals/[id]", "canonical_field": "value", "note": "goal id scale, kind scale" }
+    { "framework_field": "ambition", "canonical_route": "strategy/goals/[id]", "canonical_field": "value", "note": "goal id scale, kind scale" }
   ]
 }

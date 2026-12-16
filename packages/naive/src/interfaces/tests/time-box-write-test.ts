@@ -31,7 +31,7 @@ try {
   const ended = await call({ venture: "v", workspace: ws, route: "operations/time-box/good", action: "write", actor: "person", input: { ...box, ...span, id: "good", status: "closed", closed_by: { person: "Ada", at: "2026-06-14T09:00:00.000Z" } } });
   expect("a person closes it by naming themselves and the moment", ended.ok && readFileSync(join(dir, "operations/time-boxes/good.json"), "utf8").includes("\"Ada\""), ended);
   const confirmed = await call({ venture: "v", workspace: ws, route: "operations/time-box/judged", action: "write", actor: "person", input: { ...box, ...span, id: "judged",
-    exit_criteria: [{ id: "signed-off", statement: "The founder says it is done.", judged_by: "record", record: "foundation/problem", confirmed_by: { person: "Ada", at: "2026-06-14T09:00:00.000Z" } }] } });
+    exit_criteria: [{ id: "signed-off", statement: "The founder says it is done.", judged_by: "record", record: "strategy/problem", confirmed_by: { person: "Ada", at: "2026-06-14T09:00:00.000Z" } }] } });
   expect("a confirmation on a criterion a record judges is refused: only a person-judged criterion is confirmed by hand", !confirmed.ok, confirmed);
 } finally {
   rmSync(ws, { recursive: true, force: true });

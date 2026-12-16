@@ -16,7 +16,7 @@
     "sources": [
       {
         "source": "venture",
-        "records": "foundation/target",
+        "records": "strategy/target",
         "note": "The business target's accepted parts, and whether a person adopted a recommended block through its target-borrow decision"
       }
     ],

@@ -258,7 +258,7 @@
   },
   "order": {
     "core": [
-      "foundation",
+      "strategy",
       "validation",
       "product",
       "marketing",

@@ -127,7 +127,7 @@ In [OwnerMigration](../models/owner-migration/OwnerMigration.tla), a process gro
 
 ### 5.2 Runtime view: the competitor list moves up to Strategy
 
-Trigger: a Naive pull request adds a writer of `strategy/competitor-list` in 1.2 (business strategy). Its only writer was in 1.1 (concept and vision), so T8 moves its owner from the process group 1.1 to the Strategy function. Meanwhile an agent's draft of the list is held for the founder. The failure paths are TLC's two bug paths. With om-partial.cfg the migration moves sections only, and the held draft is accepted into the old place, which breaks `RecordsWithOwner`. With om-nomigration.cfg the owner changes and nothing moves, which breaks all three rules, because the section, the draft and the request stay with the old owner.
+Trigger: a Naive pull request adds a writer of the competitor list in 1.2 (business strategy). Its only writer was in 1.1 (concept and vision), so T8 moves its owner from the process group 1.1 to the Strategy function. Meanwhile an agent's draft of the list is held for the founder. The failure paths are TLC's two bug paths. With om-partial.cfg the migration moves sections only, and the held draft is accepted into the old place, which breaks `RecordsWithOwner`. With om-nomigration.cfg the owner changes and nothing moves, which breaks all three rules, because the section, the draft and the request stay with the old owner.
 
 ```mermaid
 sequenceDiagram
@@ -193,7 +193,7 @@ The build contract is [route](kinds/route.json).
 
 ### 6.2 Runtime view: the telos route opens for intake
 
-Trigger: a new business starts, and the founder opens intake. The route `foundation/telos` has two declared writers. Process 1.1.4 requires intake to be closed, and intake does not.
+Trigger: a new business starts, and the founder opens intake. The route `strategy/telos` has two declared writers. Process 1.1.4 requires intake to be closed, and intake does not.
 
 ```mermaid
 sequenceDiagram
@@ -205,7 +205,7 @@ sequenceDiagram
     participant I as intake
   end
   box Graph
-    participant R as route/foundation%2Ftelos
+    participant R as route/strategy%2Ftelos
   end
   Note over R: open: intake, a declared writer, is not blocked
   F->>I: open intake
@@ -221,7 +221,7 @@ sequenceDiagram
   end
 ```
 
-End state: the telos record exists, intake is closed, and `route/foundation%2Ftelos` is open.
+End state: the telos record exists, intake is closed, and `route/strategy%2Ftelos` is open.
 
 Failure path. The PrereqLockOnlyProcess.cfg path breaks `NoDeadlock` from its first state. Only process 1.1.4 declares the telos write, so the route is locked until intake closes, and intake closes only once the telos exists. The design refuses it by rule R3: the cross-function check fails a record type with no declared writer that can run from nothing.
 

@@ -142,11 +142,6 @@
       "paths": "shard-seconds.ts",
       "verdict": "keep",
       "why": "Kept; only the strategy records' folder, routes and package name change from foundation to strategy (EE-351). Done by a codemod: a path segment foundation/ becomes strategy/ and the package id \"foundation\" becomes \"strategy\"."
-    },
-    {
-      "paths": "docs/reference/**",
-      "verdict": "keep",
-      "why": "Kept; the generated route table (ROUTES.md) and the Next.js status notes name the strategy routes, so they follow the rename (EE-351)."
     }
   ]
 }

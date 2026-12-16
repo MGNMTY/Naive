@@ -1,6 +1,6 @@
 // Moves a venture onto the hidden layout: the whole store goes under .naive/, so the folder a person opens holds the rules for agents and
-// nothing else. Only the files move: every record keeps its logical path (foundation/problem.json stays
-// foundation/problem.json to the router, the provenance log and every citation), because
+// nothing else. Only the files move: every record keeps its logical path (strategy/problem.json stays
+// strategy/problem.json to the router, the provenance log and every citation), because
 // packages/naive/src/core/venture-paths.ts resolves it under .naive/ once the venture record says the layout is
 // hidden. So the old routes and paths keep working with no alias table, as they did for the src layout.
 //
