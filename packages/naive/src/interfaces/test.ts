@@ -112,7 +112,7 @@ expect("[id]: an id with a path in it is refused", !(await call({ venture: "tand
 expect("[...venture]: a nested venture is reached by its folder path", (await call({ venture: "studio/print", route: "system/need-now", action: "run" })).ok
   && !(await call({ venture: "studio/nothing", route: "system/need-now", action: "run" })).ok);
 const lay = read<Layout>(await routerCall({ venture: "tandem", route: "purpose/validation/problem", action: "layout" })).result;
-expect("layout: the system layer, the record's layer and its package, in that order", lay.stack.map((k: { name: string }) => k.name).join() === "system,purpose,validation" && lay.stack[2].skills.length > 0);
+expect("layout: the system layer, the record's layer and its package, in that order", lay.stack.map((k: { name: string }) => k.name).join() === "system,purpose,validation" && Array.isArray(lay.stack[2].skills));
 writeFileSync(join(tandem, "AGENTS.md"), "tone: plain\n");
 mkdirSync(join(tandem, "foundation"), { recursive: true });
 writeFileSync(join(tandem, "foundation/AGENTS.md"), "tone: warm\n");
@@ -123,7 +123,7 @@ expect("layout: names the need-now status", lay.need_now?.status === "held");
 expect("layout: works without a venture", (await call({ route: "governance/ownership", action: "layout" })).result.gate.class === "ownership-or-control");
 expect("loading: a read says when an agent's draft is waiting", (await call({ venture: "tandem", route: "governance/ownership", action: "read" })).pending_draft?.file === "_drafts/governance__ownership.json.draft");
 const badCheck = await (async () => { const d = join(ws, "ventures/tandem/purpose/validation/problem.json"); const keep = readFileSync(d, "utf8"); const j = JSON.parse(keep); j.evidence[0].source = { url: "https://example.com" }; writeFileSync(d, JSON.stringify(j)); const r = (await call({ venture: "tandem", route: "purpose/validation/problem", action: "check" })); writeFileSync(d, keep); return r; })();
-expect("error: a failed check answers with the package's skills", !badCheck.ok && badCheck.fix?.skills.length > 0);
+expect("error: a failed check answers with the package's skills, if any", !badCheck.ok && Array.isArray(badCheck.fix?.skills));
 expect("error: a write that does not match answers with how to fix it", (await call({ venture: "tandem", route: "purpose/validation/problem", action: "write", input: { nope: 1 } })).fix?.schema === "packages/naive/src/records/validation-problem.schema.json");
 expect("view: a record renders as a Markdown page", /^# foundation\/problem\n/.test(read<string>(await routerCall({ venture: "tandem", route: "purpose/validation/problem", action: "view" })).result));
 const ov = read<{ slots: Slot[] }>(await routerCall({ venture: "tandem", route: "system/overview", action: "run" })).result;

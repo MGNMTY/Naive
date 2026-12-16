@@ -538,7 +538,7 @@ export type Artifact = {
   url?: string;
   /** The venture function whose action built it */
   function?: string;
-  /** The action that built it, as in the choosing-artifacts map */
+  /** The action that built it */
   action?: string;
   /** Who it is written for, as ids from the one audience vocabulary (EE-303, audience.schema.json). When document_kind is set, these ids are a subset of that kind's audience. */
   audience?: Audience[];

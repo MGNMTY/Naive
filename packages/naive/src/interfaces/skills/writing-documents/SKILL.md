@@ -92,6 +92,6 @@ Each harness adapter's `artifacts` list (`packages/naive/src/interfaces/adapters
 | Spreadsheet | `xlsx` | A model or a budget, when a person asked for one |
 | HTML page | `artifact-design`, then the Artifact tool | One page, published privately, and the link given to the person |
 
-Load the skill when you reach that step, not before, and load nothing heavier than the step needs. Before drawing any chart, load `dataviz`; before a diagram, `artifact-diagramming`. For which artifact kind a venture action produces at all, read the `choosing-artifacts` skill beside this one.
+Load the skill when you reach that step, not before, and load nothing heavier than the step needs. Before drawing any chart, load `dataviz`; before a diagram, `artifact-diagramming`.
 
 Marketplace plugins that render documents through an outside service (an HTML-to-PDF API, a hosted slides service) are not used here: a venture's own records would leave the tenant, and `NAIVE_RUNTIME=hosted` refuses to reach outside it. Keep the rendering local.
