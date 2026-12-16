@@ -1,0 +1,172 @@
+{
+  "kind": "element",
+  "machine": {
+    "table": {
+      "states": [
+        {
+          "s": "hole",
+          "stage": "open",
+          "absorbing": false
+        },
+        {
+          "s": "proposed",
+          "stage": "open",
+          "absorbing": false
+        },
+        {
+          "s": "declared",
+          "stage": "open",
+          "absorbing": false
+        },
+        {
+          "s": "verified",
+          "stage": "done",
+          "absorbing": false
+        }
+      ],
+      "events": [],
+      "moves": [],
+      "guards": []
+    }
+  },
+  "events": [],
+  "invariants": [
+    {
+      "name": "an element is verified only when every slot is",
+      "tla": "ElementVerifiedOnlyWhenAll",
+      "predicate": "elementState in packages/naive/src/engine/kinds/element.ts"
+    },
+    {
+      "name": "an element is a hole when any slot is absent",
+      "tla": "ElementHoleWhenAnyAbsent",
+      "predicate": "elementState in packages/naive/src/engine/kinds/element.ts"
+    }
+  ],
+  "operations": [
+    {
+      "name": "derive the element's state",
+      "effect": "read",
+      "failures": [],
+      "idempotency_key": null,
+      "span": "element.derive",
+      "attributes": [
+        "element",
+        "level",
+        "state",
+        "holes",
+        "proposed",
+        "declared"
+      ]
+    }
+  ],
+  "services": [],
+  "records": [],
+  "derived": [
+    {
+      "value": "element state",
+      "formula": "over the element's contains edges to its slot nodes: no slot or any absent is hole; else any proposed is proposed; else any declared is declared; else verified",
+      "examples": [
+        {
+          "inputs": {
+            "slots": []
+          },
+          "output": "hole"
+        },
+        {
+          "inputs": {
+            "slots": [
+              "verified",
+              "absent",
+              "proposed"
+            ]
+          },
+          "output": "hole"
+        },
+        {
+          "inputs": {
+            "slots": [
+              "verified",
+              "proposed",
+              "declared"
+            ]
+          },
+          "output": "proposed"
+        },
+        {
+          "inputs": {
+            "slots": [
+              "verified",
+              "declared"
+            ]
+          },
+          "output": "declared"
+        },
+        {
+          "inputs": {
+            "slots": [
+              "verified",
+              "verified"
+            ]
+          },
+          "output": "verified"
+        }
+      ]
+    }
+  ],
+  "fixtures": [
+    {
+      "path": "packages/naive/src/engine/kinds/element-test.ts",
+      "scenario": "the weakest slot wins; no slot nodes reads hole",
+      "end_state": "hole, proposed, declared or verified as the examples"
+    }
+  ],
+  "model_steps": [],
+  "time": {
+    "clock_reads": [],
+    "ordering_key": "none: derived on every read from the slot nodes",
+    "concurrent_writes": "none: the state is derived and never stored"
+  },
+  "terms": [
+    "element",
+    "slot",
+    "level"
+  ],
+  "scope": {
+    "paths": [
+      "packages/naive/src/engine/kinds/element.ts",
+      "packages/naive/src/functions/metamodel/element-nodes.ts"
+    ],
+    "non_goals": [
+      "B1's chain over the tree (every process has activities): a check over the declarations, not this state",
+      "the element's running state (engine/element-state.ts)"
+    ],
+    "prerequisites": []
+  },
+  "open": [],
+  "not_applicable": [
+    {
+      "item": 1,
+      "reason": "a derived kind has no events"
+    },
+    {
+      "item": 2,
+      "reason": "a derived kind has no events"
+    },
+    {
+      "item": 5,
+      "reason": "a pure derivation over edges the caller passes in; it reads no service"
+    },
+    {
+      "item": 6,
+      "reason": "derived and stored nowhere; the element declaration is the element-slot kind's record"
+    },
+    {
+      "item": 9,
+      "reason": "no model step: the rule is code"
+    },
+    {
+      "item": 11,
+      "reason": "no record of its own to version"
+    }
+  ]
+}
