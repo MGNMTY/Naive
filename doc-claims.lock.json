@@ -1,3 +1,5 @@
 [
-{"doc":"docs/master/models/claim/README.md","claim":"34ec00fd710d","target":"scripts/preflight.ts","lines":[94,111],"sha256":"82902041536b2773a6d9da2dfbbea8b87f0dd87a01bf619cfe086176db90d8b6","confirmed":{"by":"claude","at":"2026-12-16T04:41:33Z","commit":"f8e9ca4e"}}
+{"doc":"docs/master/models/claim/README.md","claim":"34ec00fd710d","target":"scripts/preflight.ts","lines":[94,111],"sha256":"82902041536b2773a6d9da2dfbbea8b87f0dd87a01bf619cfe086176db90d8b6","confirmed":{"by":"claude","at":"2026-12-16T04:41:33Z","commit":"f8e9ca4e"}},
+{"doc":"docs/master/models/target-gap/README.md","claim":"4a06149b5718","target":"packages/naive/src/engine/kinds/gap.ts","lines":[68,85],"sha256":"f6beb36e81cef98ab2e9ae4907cf056beccbe47bb972a2b2b5e5345c4945815f","confirmed":{"by":"claude","at":"2026-12-16T07:43:42Z","commit":"452077bbb"}},
+{"doc":"docs/master/models/target-gap/README.md","claim":"8e6c51c7d549","target":"packages/naive/src/engine/kinds/target-part.ts","lines":[55,60],"sha256":"1c395dbf6681ed440e9aec85453045b06f73868b26d89f46c94774b98350ea56","confirmed":{"by":"claude","at":"2026-12-16T07:43:42Z","commit":"452077bbb"}}
 ]
