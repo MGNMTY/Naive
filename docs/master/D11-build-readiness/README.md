@@ -140,12 +140,12 @@ Not built (owner F-master): the two build record fields, the registry manifest, 
 
 Torian 2026-12-16 04:23Z and 04:33Z: agents in different harnesses (Claude Code, Hermes, Grok, a local model) must never build the same thing. Before an agent writes code for a build, it holds that build's claim. The claim lives on GitHub, the one place every harness shares, as one git ref per build: `refs/claims/<build id>`. Git creates a ref only when it does not exist, so when two agents race, one push wins and the other is rejected. The unit is one build id, which already names the build's paths.
 
-The ref points at a commit whose one file, `claim.json`, names the build, the agent (`<harness>:<session or run>`), the harness, the branch, when it was claimed, and when it expires: 24 hours after the last push to the claim's branch. An agent holds at most 3 claims at once, so one agent cannot lock up the roadmap.
+The ref points at a commit whose one file, `claim.json`, names the build, the agent (`<harness>:<session or run>`), the harness, the branch, when it was claimed, and, for work picked up from an expired claim, the branch it continues (`from`). When it expires is derived, never stored: 24 hours after the last push GitHub saw on the claim's branch, so any push renews it (a stored expiry goes stale on the next push). An agent holds at most 3 claims at once, so one agent cannot lock up the roadmap.
 
 Where it is enforced:
 
 1. Before work: the CLI's claim command pushes the ref, and fails when the ref exists, the agent already holds 3, or the build's state is not `ready`. Roadmap state shows each build free, claimed (by whom, until when) or done.
-2. At merge: the preflight fails a pull request whose build record names a build that its author does not hold, and one that touches a path owned by a build another agent holds. This catches an agent that skipped step 1 or whose claim expired under it.
+2. At merge: the preflight fails a pull request whose build record names a build that its author does not hold, and one that touches a path owned by a build another agent holds. This catches an agent that skipped step 1 or whose claim expired under it. Every commit is authored by Torian, so "holds" is proved by commit, not by name: the pull request's head commit must be on the claim's branch. Every commit also carries a trailer `Claim: <build> <agent>`, which the preflight checks against `claim.json` as a second check for mistakes (Torian 2026-12-16 05:16Z), and which keeps in git history which agent built what. If GitHub cannot be read, taking a claim and the merge check both fail; neither passes.
 3. The ruleset forbids force-pushing `refs/claims/*`. Only the holder, the expiry job or a person deletes a claim.
 
 `claim` is a node kind:
@@ -181,13 +181,27 @@ Failure path (the `noatomic.cfg` bug path): without the create-only push, Claude
 
 Failure path (the `noguard.cfg` bug path): Claude stops pushing for 24 hours, the expiry job deletes the ref (`claim/b1`: expired), and Hermes claims the build. When Claude's pull request reaches the queue, the preflight fails it with "build b1 is claimed by hermes", so only one of the two merges.
 
-Answers to the gap questions: a claim never made fails at merge; a build split across agents is split into two builds first; a person's own pull request needs the claim too, or the `hold` label; expiry reads the last push time from GitHub, never an agent's clock; only the holder, the expiry job or a person may release.
+### Trust and the edges of claims
 
-Not built: the `claim` node kind, `naive claim`, the claims column in roadmap state, the preflight's claim check, the ruleset on `refs/claims/*` and the expiry job.
+Torian agreed these on 2026-12-16 at 05:22Z.
+
+- Trust: every agent pushes with Torian's one GitHub token, so a claim stops accidents, not an agent that lies. A trailer is text any agent can write, and a ref is a push any agent can make. Real identity needs one GitHub App or token per harness, so authorship tells agents apart (not built).
+- Every harness learns the rule from `AGENTS.md`, which Claude Code, Hermes, Grok and local models all read: claim before you build. The merge check catches any agent that skips it.
+- A long build renews its claim by pushing. A local model that works offline pushes its work in progress at least once a day, or its claim expires.
+- Half-finished work: once a claim expires, the next agent may continue the old branch. Its `claim.json` names that branch in `from`, and its pull request carries the earlier commits.
+- The holder sees its pull request through to merge (Torian 2026-12-16 05:32Z). Merging is what releases the claim, so a failing run or a `FAIL` verdict is the holder's to fix, and the holder comes back on every CI result and verdict instead of stopping once auto-merge is on. Roadmap state is to show a building claim whose checks fail as failing, so a stuck pull request is visible (not built). Work changes hands only when the claim expires after 24 hours with no push, and then the next agent continues the branch through `from`. The verifier stays independent: it never pushes, so the agent that wrote the code is never the one that checks it.
+- A stack belongs to one agent. A build that follows another build whose claim is live can be claimed only by that claim's holder, so the overlap check never flags a stack against itself.
+- Design and docs edits are not claimable today: a docs-only change is exempt from build records, so two threads can edit one view at once. Claims for views, `refs/claims/view-<id>`, are the follow-up (not built).
+
+Answers to the gap questions: a claim never made fails at merge; a take retried after a lost answer returns the agent's own claim; a build split across agents is split into two builds first; a person's own pull request needs the claim too, or the `hold` label; expiry reads the last push time from GitHub, never an agent's clock; only the holder, the expiry job or a person may release.
+
+Not built: the `claim` node kind, the claim command, the claims column in roadmap state, the preflight's claim check and trailer check, the `AGENTS.md` rule, the ruleset on `refs/claims/*` and the expiry job.
 
 ## Where it runs: the merge queue
 
 The preflight runs on `pull_request`, so the author sees the state early, and on `merge_group`, which is the run that counts. In a merge queue GitHub builds a temporary commit of main plus the queued pull requests and runs the required checks on it, so the check sees the changed paths and main exactly as they will merge. A group can hold several pull requests: the check reads every build record the group adds or changes, and a code path needs a line in the five-step entry of one of them.
+
+The queue waits on every required check, so the other three report on the group commit too. `test` runs on the files the group changes against main. `docs-required` passes because each queued pull request passed it on its head. `verifier` copies the verdict on the queued pull request's head (`.github/workflows/verifier.yml`, job `group`). The queue itself and `preflight` as a required check are ruleset settings Torian turns on (Torian 2026-12-15 14:52Z: both together).
 
 Without a queue, a required check passes on a head built against an older main and keeps its green after main moves, which is the bug below.
 
@@ -212,7 +226,7 @@ Failure path: the author pushes a commit that touches `packages/naive/src/engine
 
 ## Lessons encoded in the same build
 
-1. A new file under `packages/naive/src/checks/` makes `scripts/quick-check.ts` run every test that lists check files (bypass guard, `naive check`'s list), so a local run catches what CI caught on 2026-12-15.
+1. A checker, lint or gate under `packages/naive/src/` that is added, renamed or removed makes `scripts/quick-check.ts` run every step whose script lists the checkers (the EE-095 bypass guard, `naive check`'s list and the rule map), so a local run catches what CI caught on 2026-12-15. `scripts/quick-check-test.ts` holds the rule to that.
 2. The `passed` gate is the lesson "look at what exists before writing": a path no five-step line covers is a path nobody looked at.
 
 ## Decided (Torian 2026-12-15, EE-339)
@@ -223,7 +237,7 @@ Failure path: the author pushes a commit that touches `packages/naive/src/engine
 4. The preflight runs in a GitHub merge queue (`merge_group`), and this view is a gate table (13:32Z).
 5. `verified by` counts only with an EE id or a message id that a check resolves, and docs pull requests that change a view's status lines are not exempt (20:56Z, EE-342).
 
-Not built: the merge queue, `preflight` as a required check, and the quick-check rule.
+Not built: the merge queue and `preflight` as a required check.
 
 Not built: the preflight reading `verified by` citations and resolving them (EE ids against `docs/decisions/`, message ids against a store of the person's messages a check can read), and the end of the exemption for docs pull requests that change a view's status lines (EE-342).
 
