@@ -77,7 +77,7 @@
       "packages/naive/src/engine/kinds/build-test.ts",
       "scripts/preflight-test.ts"
     ],
-    "skeleton": "",
+    "skeleton": "aab34da63ab05c2b3a1283c26bf2287901906483",
     "frozen": [
       "docs/master/no-spec-builds.json",
       "packages/naive/src/engine/kinds/build-test.ts",
