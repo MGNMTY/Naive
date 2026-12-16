@@ -55,6 +55,7 @@ export const steps: Step[] = [
   ["decision ids are unique", "node", ["packages/naive/src/checks/check-decisions-test.ts"]],
   ["the roadmap state: each item's first unmet gate, read from roadmap.json, the views it covers, the gap table list and the ledger (D12)", "node", ["scripts/roadmap-state-test.ts"]],
   ["the preflight: docs-only and dependency pins exempt, every gate read from main at the base, the build record from the head, a merge group read as one (EE-339)", "node", ["scripts/preflight-test.ts"]],
+  ["the registry check: a new file a registry must cover fails until the registry names it, by path, by file name or by the registry's own checker (D11, EE-346)", "node", ["scripts/check-registries-test.ts"]],
   ["the decision log: composed from one file per decision, sorted by id with the schema's key order, the combined file refused, and a misnamed file, a shared id and a file that is not an object refused", "node", ["scripts/decisions-test.ts"]],
   ["split-ledgers converts a branch's combined ledger into one file per item and leaves the composed bytes equal to that ledger", "node", ["scripts/split-ledgers-test.ts"]],
   ["data packages and raw: examples", "node", ["packages/naive/src/checks/check-data-packages.ts", "packages/naive/src/records/examples/workspace"]],

@@ -16,6 +16,7 @@ import { existsSync, readFileSync, statSync } from "node:fs";
 import { availableParallelism } from "node:os";
 import { dirname, join, relative } from "node:path";
 import { cheap, run, steps, type Step } from "../test.ts";
+import { MANIFEST, owed as owedRegistries, type Manifest } from "./check-registries.ts";
 
 const root = join(dirname(new URL(import.meta.url).pathname), "..");
 const args = process.argv.slice(2);
@@ -47,10 +48,11 @@ const code = (f: string) => /\.(ts|mts|mjs|js|cjs|tsx|jsx)$/.test(f);
 const under = (f: string, ...prefixes: string[]) => prefixes.some((p) => f === p || f.startsWith(p.endsWith("/") ? p : `${p}/`));
 
 // Does the script at `script` (repo-relative) name the file `f`: by its repo path, or by a relative path from the script's folder?
+const readText = (p: string) => readFileSync(join(root, p), "utf8");
 const cache = new Map<string, string>();
 const names = (script: string, f: string) => {
   if (!isFile(script)) return false;
-  if (!cache.has(script)) cache.set(script, readFileSync(join(root, script), "utf8"));
+  if (!cache.has(script)) cache.set(script, readText(script));
   const text = cache.get(script) ?? "";
   let rel = relative(dirname(script), f);
   if (!rel.startsWith(".")) rel = `./${rel}`;
@@ -116,6 +118,23 @@ for (const [folder, scripts] of dataChecks) {
 
 // The docs claims check, when a Markdown file changed.
 if (changed.some((f) => /\.mdx?$/.test(f))) add(["docs claim only what is built (check-docs-claims.ts)", "node", ["packages/naive/src/checks/check-docs-claims.ts"]]);
+
+// A file added or renamed: the registry check (scripts/registries.json, D11), and the own checker of each registry that
+// must cover it, since those checkers name no new file and the step selection above cannot find them.
+const added = [...new Set([
+  ...(git("diff", "--name-only", "--diff-filter=AR", `${base}...HEAD`) ?? []),
+  ...(git("diff", "--name-only", "--diff-filter=AR", "HEAD") ?? []),
+  ...(git("ls-files", "--others", "--exclude-standard") ?? []),
+])].filter((f) => !f.startsWith("repos/"));
+if (added.length) {
+  add(["the registry check: every new file is in each registry that must cover it (check-registries.ts)", "node", ["scripts/check-registries.ts", "--base", base]]);
+  const manifest = JSON.parse(readText(MANIFEST)) as Manifest;
+  for (const { registry } of owedRegistries(manifest, added)) {
+    const check = registry.check ?? "";
+    if (plan.some(({ step }) => step[2][0] === check)) continue;
+    add([...steps, ...cheap].find((s) => s[2][0] === check) ?? [`registry ${registry.id} (${check})`, "node", [check]]);
+  }
+}
 
 // The site: its own npm project. These are the site job's tests in .github/workflows/test.yml.
 const siteTests = [
