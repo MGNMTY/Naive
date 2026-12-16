@@ -1,0 +1,490 @@
+{
+  "kind": "decision",
+  "machine": {
+    "table": {
+      "states": [
+        {
+          "s": "absent",
+          "stage": "absent",
+          "absorbing": false
+        },
+        {
+          "s": "open",
+          "stage": "open",
+          "absorbing": false
+        },
+        {
+          "s": "deferred",
+          "stage": "open",
+          "absorbing": false
+        },
+        {
+          "s": "decided",
+          "stage": "done",
+          "absorbing": false
+        },
+        {
+          "s": "withdrawn",
+          "stage": "gone",
+          "absorbing": true
+        }
+      ],
+      "events": [
+        {
+          "kind": "propose",
+          "class": "act",
+          "by": {
+            "who": "anyone"
+          },
+          "agent": "hold",
+          "refuse_rule": null,
+          "overridable": false,
+          "why": "anyone proposes a decision; an agent's wording waits for a person to approve it"
+        },
+        {
+          "kind": "amend",
+          "class": "act",
+          "by": {
+            "who": "anyone"
+          },
+          "agent": "hold",
+          "refuse_rule": null,
+          "overridable": false,
+          "why": "anyone rewords an open decision or adds an idea to it"
+        },
+        {
+          "kind": "defer",
+          "class": "act",
+          "by": {
+            "who": "anyone"
+          },
+          "agent": "hold",
+          "refuse_rule": null,
+          "overridable": false,
+          "why": "anyone sets an open decision aside"
+        },
+        {
+          "kind": "resume",
+          "class": "act",
+          "by": {
+            "who": "anyone"
+          },
+          "agent": "hold",
+          "refuse_rule": null,
+          "overridable": false,
+          "why": "anyone brings a deferred decision back"
+        },
+        {
+          "kind": "decide",
+          "class": "act",
+          "by": {
+            "who": "person"
+          },
+          "agent": "hold",
+          "refuse_rule": null,
+          "overridable": false,
+          "why": "only a person decides a decision"
+        },
+        {
+          "kind": "revise",
+          "class": "act",
+          "by": {
+            "who": "person"
+          },
+          "agent": "hold",
+          "refuse_rule": null,
+          "overridable": false,
+          "why": "only a person changes a decided answer, as its next version"
+        },
+        {
+          "kind": "withdraw",
+          "class": "act",
+          "by": {
+            "who": "person"
+          },
+          "agent": "hold",
+          "refuse_rule": null,
+          "overridable": false,
+          "why": "only a person withdraws a decision"
+        },
+        {
+          "kind": "reopen",
+          "class": "act",
+          "by": {
+            "who": "person"
+          },
+          "agent": "hold",
+          "refuse_rule": null,
+          "overridable": true,
+          "why": "only a person reopens a decided decision"
+        }
+      ],
+      "moves": [
+        {
+          "from": "absent",
+          "on": "propose",
+          "to": "open",
+          "when": []
+        },
+        {
+          "from": "open",
+          "on": "amend",
+          "to": "same",
+          "when": []
+        },
+        {
+          "from": "deferred",
+          "on": "amend",
+          "to": "same",
+          "when": []
+        },
+        {
+          "from": "open",
+          "on": "defer",
+          "to": "deferred",
+          "when": []
+        },
+        {
+          "from": "deferred",
+          "on": "resume",
+          "to": "open",
+          "when": []
+        },
+        {
+          "from": "open",
+          "on": "decide",
+          "to": "decided",
+          "when": []
+        },
+        {
+          "from": "deferred",
+          "on": "decide",
+          "to": "decided",
+          "when": []
+        },
+        {
+          "from": "decided",
+          "on": "revise",
+          "to": "same",
+          "when": []
+        },
+        {
+          "from": "open",
+          "on": "withdraw",
+          "to": "withdrawn",
+          "when": []
+        },
+        {
+          "from": "deferred",
+          "on": "withdraw",
+          "to": "withdrawn",
+          "when": []
+        },
+        {
+          "from": "decided",
+          "on": "reopen",
+          "to": "open",
+          "when": [
+            "fluid"
+          ]
+        }
+      ],
+      "guards": [
+        "fluid"
+      ]
+    }
+  },
+  "events": [
+    {
+      "kind": "propose",
+      "payload": "decision record: id, question, class, door, the phase it is needed in and its options, with the status quo always one option",
+      "sender": "code"
+    },
+    {
+      "kind": "amend",
+      "payload": "decision record: the question reworded, or an idea or candidate added to an open or deferred decision",
+      "sender": "person"
+    },
+    {
+      "kind": "defer",
+      "payload": "decision record: status deferred",
+      "sender": "person"
+    },
+    {
+      "kind": "resume",
+      "payload": "decision record: status open again",
+      "sender": "person"
+    },
+    {
+      "kind": "decide",
+      "payload": "decision record: the answer, decided_by, decided_at, the reasons and the reversal conditions",
+      "sender": "person"
+    },
+    {
+      "kind": "revise",
+      "payload": "decision record: a changed answer as the next version, with the old version kept in versions",
+      "sender": "person"
+    },
+    {
+      "kind": "withdraw",
+      "payload": "decision record: status withdrawn, withdrawn_by, withdrawn_at, and duplicate_of when it duplicates another",
+      "sender": "person"
+    },
+    {
+      "kind": "reopen",
+      "payload": "reopen: late (past Validation, or a one-way door) and, when late, the person's override with a reason",
+      "sender": "person"
+    }
+  ],
+  "invariants": [
+    {
+      "name": "only a person decides",
+      "tla": "OnlyPersonDecides",
+      "predicate": "decision.events decide, revise, withdraw and reopen are a person's with agent hold in packages/naive/src/engine/kinds/decision.ts; decisionAdmission in the router holds an agent's write that decides as a draft"
+    },
+    {
+      "name": "every decided decision is a person's, through watching and its outcome",
+      "tla": "ByPerson",
+      "predicate": "decision.events.decide is a person's in decision.ts, and approve in packages/naive/src/engine/decisions.ts asks transition with a person; watching and outcome are not built"
+    },
+    {
+      "name": "a decision is made on the facts as they stand when it is made",
+      "tla": "DecidedOnCurrentFacts",
+      "predicate": "not built: no ranking records the facts it was built on, so nothing reranks before decide (B6 section 5)"
+    },
+    {
+      "name": "child decisions from lifting a requirement stop at a depth limit",
+      "tla": "DepthBounded",
+      "predicate": "not built: lifting a requirement and child decisions (B6 part 1.3)"
+    }
+  ],
+  "operations": [
+    {
+      "name": "admit a decision record's write at the door",
+      "effect": "write",
+      "failures": [
+        {
+          "failure": "the table has no row for the move, such as out of withdrawn",
+          "error": "Refused",
+          "recovery": "fail"
+        },
+        {
+          "failure": "a late reopen with no person's override and reason",
+          "error": "Refused",
+          "recovery": "fail"
+        },
+        {
+          "failure": "the record changed since the writer read it",
+          "error": "Refused",
+          "recovery": "retry"
+        },
+        {
+          "failure": "the file's id is not the record's id",
+          "error": "Refused",
+          "recovery": "fail"
+        },
+        {
+          "failure": "the record fails decision-record.schema.json",
+          "error": "SchemaInvalid",
+          "recovery": "fail"
+        }
+      ],
+      "idempotency_key": "decision id and the version the writer read (the record's blob sha), compared under the record's lock",
+      "span": "decision.admit",
+      "attributes": [
+        "decision",
+        "event",
+        "from",
+        "to",
+        "actor",
+        "held",
+        "late",
+        "override"
+      ]
+    },
+    {
+      "name": "a person decides, withdraws or reopens",
+      "effect": "write",
+      "failures": [
+        {
+          "failure": "the person is not on the roster, or a one-way door is reopened by anyone but a founder",
+          "error": "Refused",
+          "recovery": "fail"
+        },
+        {
+          "failure": "the table refuses the move",
+          "error": "Refused",
+          "recovery": "fail"
+        }
+      ],
+      "idempotency_key": "decision id and event: deciding a decided decision with the same answer is a revise that changes nothing",
+      "span": "decision.act",
+      "attributes": [
+        "decision",
+        "event",
+        "by",
+        "from",
+        "to",
+        "version"
+      ]
+    },
+    {
+      "name": "read the decision queue",
+      "effect": "read",
+      "failures": [
+        {
+          "failure": "a decision record that does not parse",
+          "error": "ParseError",
+          "recovery": "fail"
+        }
+      ],
+      "idempotency_key": null,
+      "span": "decision.queue",
+      "attributes": [
+        "venture",
+        "phase",
+        "open",
+        "deferred",
+        "decided",
+        "withdrawn"
+      ]
+    }
+  ],
+  "services": [
+    {
+      "service": "VentureFs",
+      "methods": [
+        "exists",
+        "readText",
+        "writeText"
+      ],
+      "test_layer": "MemoryFs"
+    }
+  ],
+  "records": [
+    {
+      "type": "decision-record",
+      "route": "decisions/<id>.decision.json, in a decisions folder beside the record it decides",
+      "writer": "the deciding element, through the router",
+      "owner": "the deciding element at level 1 or 2 (T8)",
+      "version": 1,
+      "migration_from": null
+    }
+  ],
+  "derived": [
+    {
+      "value": "decision state",
+      "formula": "the record's status when it is open, deferred, decided or withdrawn; a record with no status reads open, and no record reads absent",
+      "examples": [
+        {
+          "inputs": {
+            "record": null
+          },
+          "output": "absent"
+        },
+        {
+          "inputs": {
+            "record": {
+              "status": "deferred"
+            }
+          },
+          "output": "deferred"
+        },
+        {
+          "inputs": {
+            "record": {
+              "question": "What price?"
+            }
+          },
+          "output": "open"
+        }
+      ]
+    },
+    {
+      "value": "late, the reopen guard's input",
+      "formula": "true when the venture's phase is neither discovery nor validation, or the decision's door is one-way, or its class is a one-way class",
+      "examples": [
+        {
+          "inputs": {
+            "phase": "validation",
+            "door": "two-way"
+          },
+          "output": false
+        },
+        {
+          "inputs": {
+            "phase": "beachhead",
+            "door": "two-way"
+          },
+          "output": true
+        },
+        {
+          "inputs": {
+            "phase": "discovery",
+            "door": "one-way"
+          },
+          "output": true
+        }
+      ]
+    }
+  ],
+  "fixtures": [
+    {
+      "path": "packages/naive/src/engine/kinds/decision-test.ts",
+      "scenario": "DecisionAgentLands.tla DecisionAgentLands.cfg: an agent's decide lands",
+      "end_state": "open (an agent's write that decides is held as a draft)"
+    },
+    {
+      "path": "packages/naive/src/engine/kinds/decision-test.ts",
+      "scenario": "a late reopen with no override",
+      "end_state": "decided (the fluid guard refuses it)"
+    },
+    {
+      "path": "packages/naive/src/engine/kinds/decision-test.ts",
+      "scenario": "a write that brings a withdrawn decision back",
+      "end_state": "withdrawn (withdrawn is absorbing)"
+    }
+  ],
+  "model_steps": [
+    {
+      "step": "draft a decision's frame",
+      "prompt": "B6 part 1.1 Frame: the options and factors, with the status quo always one option, for the element whose decide verb opened the decision",
+      "output": "decision-record",
+      "check": "the router checks decision-record.schema.json, and the decision kind admits propose and amend; an agent's decide, revise, withdraw or reopen is held as a draft for a person",
+      "fixture": "packages/naive/src/records/examples/workspace/ventures/acme-labs/decisions/statement-icp.decision.json"
+    }
+  ],
+  "time": {
+    "clock_reads": [
+      "now in packages/naive/src/platform/clock.ts, for decided_at, proposed_at, superseded_at and merged.at"
+    ],
+    "ordering_key": "the record's version and the blob sha a write is based on",
+    "concurrent_writes": "the router compares the stored record with the version the writer read under the record's lock; a write over a decision that moved is refused, nothing is written, and the writer reads again and retries (DecisionRace.tla in models/decision-merge)"
+  },
+  "terms": [
+    "decision",
+    "decision record",
+    "decision card",
+    "option",
+    "status quo",
+    "reversal condition",
+    "one-way door",
+    "override",
+    "draft"
+  ],
+  "scope": {
+    "paths": [
+      "packages/naive/src/engine/kinds/decision.ts",
+      "packages/naive/src/engine/decisions.ts",
+      "packages/naive/src/router/router.ts"
+    ],
+    "non_goals": [
+      "the decision code of B6 part 1.1: score, rank, flip analysis, value of information, watch and outcome",
+      "the two learning ledgers of B6 part 1.2",
+      "replay of a decision from the timeline"
+    ],
+    "prerequisites": []
+  },
+  "open": [],
+  "not_applicable": []
+}

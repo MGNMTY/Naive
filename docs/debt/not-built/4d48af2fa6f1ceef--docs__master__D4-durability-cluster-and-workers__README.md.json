@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/D4-durability-cluster-and-workers/README.md",
+  "anchor": "4d48af2fa6f1ceef",
+  "owner": "F-master",
+  "text": "- **Not built:** the operations open no span attributes of their own: `deploy` and `move` have only the span `Effect.fn` gives them, and `expireAll` has none."
+}

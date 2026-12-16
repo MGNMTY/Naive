@@ -8,9 +8,9 @@ Up: [the master design](../README.md)
 | Layer (MOF) | binding |
 | Platform (MDA, relative) | specific to the Naive platform's own repository |
 | Stage (ISO/IEC/IEEE 15288) | design definition |
-| Verification method | analysis: TLA+ model [`models/roadmap/Roadmap.tla`](../models/roadmap/Roadmap.tla). TLC on derived.cfg finds no error in 25 distinct states. stored.cfg breaks, and its bug path is in section 5 |
+| Verification method | analysis: TLA+ model [`models/roadmap/Roadmap.tla`](../models/roadmap/Roadmap.tla). TLC on derived.cfg finds no error in 25 distinct states. stored.cfg breaks in two steps, and its bug path is in What TLC checked and the second Runtime view |
 | Encoded as schema | yes: the roadmap file as Effect Schema in `scripts/roadmap-state.ts` |
-| Evidence | tests `packages/naive/src/engine/kinds/roadmap-item-test.ts`, `scripts/roadmap-state-test.ts` |
+| Evidence | tests `packages/naive/src/engine/kinds/roadmap-item-test.ts`, `scripts/roadmap-state-test.ts`; build contract [`kinds/roadmap-item.json`](kinds/roadmap-item.json) |
 | Implemented | partly: the `roadmap-item` kind, `docs/master/roadmap.json` and `scripts/roadmap-state.ts`; the builds read and the plan-change citation check are not built |
 | Fold pass | new 2026-12-15, verified by Torian 21:46Z (message cmsg_01TRojivaFzywKqAKrsycdv8GQLVqRkGsGzojpLU9cQjrm) |
 | Sources | Torian 2026-12-15 13:50Z ("make sure we're managing the state of all of this"); roadmap doc https://claude.ai/artifact/WtbBZAG6TiZ57V1HtGTv64, section "Keeping track of where the roadmap stands"; [D11](../D11-build-readiness/README.md) (EE-339) as the pattern |
@@ -18,7 +18,7 @@ Up: [the master design](../README.md)
 
 ## What it is
 
-The roadmap is the plan from today to the end state, in phases 0 to 6. Each phase holds items such as "B4 program generator" or "Strategy re-derived and built". Nobody records where an item stands by hand. It is a derived kind, `roadmap-item` ([`roadmap-item.ts`](../../../packages/naive/src/engine/kinds/roadmap-item.ts)), on the one machine, and its state is worked out from the records at one commit on every read. `node scripts/roadmap-state.ts` prints the result. It is a script of this repository, like the preflight, and not a `naive` command: `naive roadmap` already names a business's decision roadmaps (`packages/naive/src/engine/roadmaps.ts`), and the Naive platform's own plan is not a business's.
+The roadmap is the plan from today to the end state, in phases 0 to 6. Each phase holds items such as "B4 program generator" or "Strategy re-derived and built". Nobody records where an item stands by hand. It is a derived kind, `roadmap-item` ([`roadmap-item.ts`](../../../packages/naive/src/engine/kinds/roadmap-item.ts)), on the one machine, and its state is worked out from the records at one commit on every read. `node scripts/roadmap-state.ts` prints the result. It is a script of this repository, like the preflight, and not a `naive` command. `naive roadmap` already names a business's decision roadmaps (`packages/naive/src/engine/roadmaps.ts`), and the plan for Naive's own repository is not a business's.
 
 This follows the same rule as the `build` kind in D11: never store a readiness that you can derive. Here the stored version breaks in two steps (What TLC checked).
 
@@ -45,11 +45,11 @@ Gates are read in order, and the item is in the state of the first gate that fai
 
 A covered view's own state is the level it has reached (undesigned, gapped, building, built, done), so gates 2 to 5 read the one `requires` edge and the item takes the lowest level among its views. An item that covers no view is a milestone: it is done when everything it comes after is done.
 
-A phase is done when all its items are done, and otherwise it takes the earliest state among them (`rollup`). Phases are computed by the script; a phase as a node on the machine is not built.
+A phase is done when all its items are done, and otherwise it takes the earliest state among them (`rollup`). The script computes phases. A phase as a node on the machine is not built.
 
 ## Command and doc
 
-- [`node scripts/roadmap-state.ts`](../../../scripts/roadmap-state.ts) prints each phase, its items and their states, at `HEAD` or `--ref <ref>`. For an item that is not done, it shows the failing gate and what fails it, and for a waiting item its own views' levels. `--json` gives the same output for tools. A roadmap with a duplicate item, an unknown item in `after` or a cycle is refused.
+- [`node scripts/roadmap-state.ts`](../../../scripts/roadmap-state.ts) prints each phase, its items and their states, at `HEAD` or `--ref <ref>`. For an item that is not done, it shows the failing gate and what fails it, and for a waiting item its own views' levels. `--json` gives the same output for tools. The script refuses a roadmap with a duplicate item, an unknown item in `after` or a cycle (`Refused`). It stops with `CannotRun` when git cannot read the ref or a file it needs, `roadmap.json` included.
 - The Claude Doc roadmap stays the prose plan. A note at its top points to `node scripts/roadmap-state.ts` as the live state. A doc does not hold state.
 
 ## What TLC checked
@@ -72,7 +72,7 @@ sequenceDiagram
   C->>R: read roadmap.json and the records it names
   C->>M: one node per item, view, ledger line and build
   M->>M: derive each item: first failing gate
-  Note over M: B4 item: building (PR open realizes B15); Strategy item: waiting (after B4)
+  Note over M: B4 item: building (B15 does not read Implemented: yes); Strategy item: waiting (after B4)
   M-->>C: phases with item states and failing gates
   alt a view regresses (new not-built line)
     M->>M: next read derives built, not done, and later items show waiting
@@ -81,6 +81,29 @@ sequenceDiagram
 
 End state: every read shows the true state, and no one edits status by hand.
 
+## Runtime view: an item's own view moves while the item it follows is not done
+
+This scenario replays the bug path of [`stored.cfg`](../models/roadmap/stored.cfg), and shows how the derived design answers it. Item 2 comes after item 1, and each item covers one view.
+
+```mermaid
+sequenceDiagram
+  participant P as Person (pull request to a view)
+  participant R as Repository main
+  participant M as machine (roadmap-item kind)
+  Note over R: item 1's view absent, item 2's view absent
+  R->>M: read: item 1 undesigned, item 2 waiting
+  P->>R: merge: item 2's view is designed
+  alt stored.cfg: each item's state is stored and rewritten only for the item whose view changed
+    R->>M: the store rewrites item 2 from its own view
+    Note over M: item 2 shows undesigned, and Truthful breaks: item 1 is not done
+  else derived.cfg, the design: nothing is stored
+    R->>M: read: derive every item again
+    Note over M: item 2 still shows waiting, and Truthful holds
+  end
+```
+
+End state: item 2 shows `waiting` until item 1 is `done`, however far item 2's own view moves. Because the state is derived on every read, the test "waiting comes first, and names the items it waits on" in [`roadmap-item-test.ts`](../../../packages/naive/src/engine/kinds/roadmap-item-test.ts) checks this end state: an item that follows an unfinished item reads `waiting` whatever its own view says.
+
 ## Gap table
 
 | # | State | Answer |
@@ -88,7 +111,7 @@ End state: every read shows the true state, and no one edits status by hand.
 | 1 | answered | Changing the plan is a pull request to roadmap.json; states are derived, so nothing is left to migrate ([The records it reads](#the-records-it-reads)). |
 | 2 | answered | Derived on every read ([What TLC checked](#what-tlc-checked)). |
 | 3 | answered | A person's command or a tool reading it; it never starts itself ([Command and doc](#command-and-doc)). |
-| 4 | answered | An item that names a view missing from main fails gate 2, and a missing roadmap.json fails closed with "no roadmap" ([States](#states-the-first-unmet-gate)). |
+| 4 | answered | An item that names a view missing from main fails gate 2. A missing roadmap.json fails closed: git cannot read it, and the script stops with `CannotRun` ([Command and doc](#command-and-doc)). |
 | 5 | not applicable | No person step: a person moves the state only by acting on what it reads. |
 | 6 | not applicable | A pure read. |
 | 7 | answered | A view's header is written by agents; "verified by" must cite a message or decision id that a check resolves ([D11](../D11-build-readiness/README.md), decided 20:56Z). |

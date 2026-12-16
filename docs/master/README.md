@@ -48,12 +48,12 @@ Platform rule: "platform" always names which one (the Naive platform, the Effect
 | C1 | [The venture and the 13 functions](C1-the-venture-and-the-13-functions/README.md) | design definition, written before the metamodel | none | - | no | no |
 | C2.1 | [Strategy (APQC 1.0)](C2-1-strategy-apqc-1-0/README.md) | design definition, written before the metamodel; re-derive first | none | contracts/strategy-contracts.md | no | no |
 | C2.2 | [Products (APQC 2.0)](C2-2-products-apqc-2-0/README.md) | design definition, written before the metamodel; re-derive | none | contracts/products-contracts.md | no | no |
-| C2.3 | [Marketing and sales (APQC 3.0)](C2-3-marketing-and-sales-apqc-3-0/README.md) | design definition, written before the metamodel; re-derive | none | contracts/ | no | no |
-| C2.4 | [Supply chain (APQC 4.0)](C2-4-supply-chain-apqc-4-0/README.md) | design definition, written before the metamodel; re-derive | none | contracts/ | no | no |
+| C2.3 | [Marketing and sales (APQC 3.0)](C2-3-marketing-and-sales-apqc-3-0/README.md) | design definition, written before the metamodel; re-derive | analysis | kinds/; ../models/record-types/ (Commitment, Program, Document, Register, on Acts.tla) | no | no |
+| C2.4 | [Supply chain (APQC 4.0)](C2-4-supply-chain-apqc-4-0/README.md) | design definition, written before the metamodel; re-derive | analysis | kinds/; ../models/record-types/ (Document, Register, Run, Request, on Acts.tla) | no | no |
 | C2.5 | [Service delivery (APQC 5.0)](C2-5-service-delivery-apqc-5-0/README.md) | design definition, written before the metamodel; re-derive | none | contracts/ | no | no |
 | C2.6 | [Customer service (APQC 6.0)](C2-6-customer-service-apqc-6-0/README.md) | design definition, written before the metamodel; re-derive | none | contracts/ | no | no |
 | C2.7 | [Human capital (APQC 7.0)](C2-7-human-capital-apqc-7-0/README.md) | design definition, written before the metamodel; re-derive | none | contracts/ | no | no |
-| C2.8 | [IT (APQC 8.0)](C2-8-it-apqc-8-0/README.md) | design definition, written before the metamodel; re-derive | none | contracts/ | no | no |
+| C2.8 | [IT (APQC 8.0)](C2-8-it-apqc-8-0/README.md) | design definition, written before the metamodel; re-derive | analysis | kinds/; ../models/record-types/ (Case, Run, Request, Document, Register, on Acts.tla) | no | no |
 | C2.9 | [Finance (APQC 9.0)](C2-9-finance-apqc-9-0/README.md) | design definition, written before the metamodel; re-derive | none | contracts/finance-contracts.md | no | no |
 | C2.10 | [Assets (APQC 10.0)](C2-10-assets-apqc-10-0/README.md) | design definition, written before the metamodel; re-derive | none | contracts/ | no | no |
 | C2.11 | [Risk and compliance (APQC 11.0)](C2-11-risk-and-compliance-apqc-11-0/README.md) | design definition, written before the metamodel; re-derive | none | contracts/ | no | no |

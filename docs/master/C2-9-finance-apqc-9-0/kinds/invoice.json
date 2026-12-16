@@ -1,0 +1,298 @@
+{
+  "kind": "invoice",
+  "machine": {
+    "from_schema": "invoice"
+  },
+  "events": [
+    {
+      "kind": "create",
+      "payload": "invoice",
+      "sender": "code"
+    },
+    {
+      "kind": "issue",
+      "payload": "invoice",
+      "sender": "person"
+    },
+    {
+      "kind": "settle",
+      "payload": "invoice",
+      "sender": "code"
+    },
+    {
+      "kind": "dispute",
+      "payload": "invoice",
+      "sender": "person"
+    },
+    {
+      "kind": "void",
+      "payload": "invoice",
+      "sender": "person"
+    },
+    {
+      "kind": "void-draft",
+      "payload": "invoice",
+      "sender": "code"
+    }
+  ],
+  "invariants": [
+    {
+      "name": "a state only a person's event reaches was reached by a person",
+      "tla": "PersonOnly",
+      "predicate": "mayFire in packages/naive/src/platform/graph/machine.ts, through eventSpec in packages/naive/src/engine/kinds/record-kind.ts (models/record-types/Commitment.tla)"
+    },
+    {
+      "name": "a model never moves it",
+      "tla": "AgentNeverMoves",
+      "predicate": "the agent column (hold) of each event in the invoice transitions block; holds once its by-anyone events are narrowed (models/record-types/Commitment.tla)"
+    },
+    {
+      "name": "a state only code reaches was reached by code",
+      "tla": "SystemOnly",
+      "predicate": "mayFire's system case in packages/naive/src/platform/graph/machine.ts (models/record-types/Commitment.tla)"
+    },
+    {
+      "name": "never overpaid",
+      "tla": "NeverOverpaid",
+      "predicate": "not built: no code counts the approved payments against an invoice (owner F-master)"
+    },
+    {
+      "name": "settled only when fully paid",
+      "tla": "SettledMeansPaid",
+      "predicate": "not built: settle is the evidence system's event, and no code sums the payments (owner F-master)"
+    },
+    {
+      "name": "a void invoice was never paid",
+      "tla": "VoidMeansNothingPaid",
+      "predicate": "not built: void is a person's event with no guard on payments (owner F-master)"
+    }
+  ],
+  "operations": [
+    {
+      "name": "write invoice",
+      "effect": "write",
+      "failures": [
+        {
+          "failure": "the record does not match its schema",
+          "error": "SchemaInvalid",
+          "recovery": "fail"
+        },
+        {
+          "failure": "the actor may not fire the event and its agent column refuses it",
+          "error": "Refused",
+          "recovery": "fail"
+        },
+        {
+          "failure": "the record changed after the writer read it",
+          "error": "VersionConflict",
+          "recovery": "retry"
+        },
+        {
+          "failure": "the file cannot be written",
+          "error": "IoError",
+          "recovery": "retry"
+        }
+      ],
+      "idempotency_key": "finance/invoices/<id>.json with the version the writer read",
+      "span": "door.write",
+      "attributes": [
+        "venture",
+        "route",
+        "id",
+        "event",
+        "actor",
+        "held"
+      ]
+    },
+    {
+      "name": "read invoice",
+      "effect": "read",
+      "failures": [
+        {
+          "failure": "no record at the route",
+          "error": "NotFound",
+          "recovery": "fail"
+        },
+        {
+          "failure": "the bytes are not JSON",
+          "error": "ParseError",
+          "recovery": "fail"
+        }
+      ],
+      "idempotency_key": null,
+      "span": "door.read",
+      "attributes": [
+        "venture",
+        "route",
+        "id",
+        "as_of"
+      ]
+    },
+    {
+      "name": "sync invoice from the billing rail",
+      "effect": "outside",
+      "failures": [
+        {
+          "failure": "the billing rail cannot be reached",
+          "error": "CannotRun",
+          "recovery": "retry"
+        },
+        {
+          "failure": "what the billing rail sends does not match the schema",
+          "error": "SchemaInvalid",
+          "recovery": "park"
+        }
+      ],
+      "idempotency_key": "the id the billing rail gives the record",
+      "span": "sync.invoice",
+      "attributes": [
+        "venture",
+        "connection",
+        "outside_id",
+        "id"
+      ]
+    }
+  ],
+  "services": [
+    {
+      "service": "VentureFs",
+      "methods": [
+        "readText",
+        "writeText",
+        "exists"
+      ],
+      "test_layer": "MemoryFs"
+    },
+    {
+      "service": "RecordValidator",
+      "methods": [
+        "validate"
+      ],
+      "test_layer": "RecordValidatorOver"
+    },
+    {
+      "service": "Gate",
+      "methods": [
+        "evaluate"
+      ],
+      "test_layer": "rulesGate"
+    },
+    {
+      "service": "Provenance",
+      "methods": [
+        "record"
+      ],
+      "test_layer": "ProvenanceLog over MemoryFs"
+    },
+    {
+      "service": "Connection (the one connection port, not built)",
+      "methods": [
+        "pull"
+      ],
+      "test_layer": "a recorded-responses connection (not built)"
+    }
+  ],
+  "records": [
+    {
+      "type": "invoice",
+      "route": "finance/invoices/<id>.json",
+      "writer": "9.2.2",
+      "owner": "9.2",
+      "version": 1,
+      "migration_from": null
+    }
+  ],
+  "derived": [
+    {
+      "value": "owed",
+      "formula": "payable_amount minus the sum of the amounts of the payments against this invoice that are fulfilled; never stored",
+      "examples": [
+        {
+          "inputs": {
+            "payable_amount": 100,
+            "fulfilled": [
+              40
+            ]
+          },
+          "output": 60
+        },
+        {
+          "inputs": {
+            "payable_amount": 100,
+            "fulfilled": [
+              40,
+              60
+            ]
+          },
+          "output": 0
+        }
+      ]
+    },
+    {
+      "value": "overdue",
+      "formula": "owed is above zero and due_date is before today",
+      "examples": [
+        {
+          "inputs": {
+            "owed": 60,
+            "due_date": "2026-12-01",
+            "today": "2026-12-16"
+          },
+          "output": true
+        },
+        {
+          "inputs": {
+            "owed": 0,
+            "due_date": "2026-12-01",
+            "today": "2026-12-16"
+          },
+          "output": false
+        }
+      ]
+    }
+  ],
+  "fixtures": [
+    {
+      "path": "packages/naive/src/engine/kinds/invoice-test.ts",
+      "scenario": "record-types/Commitment-anyone.cfg: an agent fires dispute on a invoice itself",
+      "end_state": "the event is held for a person and the status does not move"
+    },
+    {
+      "path": "packages/naive/src/engine/kinds/invoice-test.ts",
+      "scenario": "record-types/InvoicePaymentNaive.cfg: two approved payments settle one invoice twice",
+      "end_state": "the second approval is refused and the invoice is settled once"
+    }
+  ],
+  "model_steps": [],
+  "time": {
+    "clock_reads": [
+      "nowIso() in packages/naive/src/platform/clock.ts, for overdue"
+    ],
+    "ordering_key": "the event's place on the venture's one timeline",
+    "concurrent_writes": "the door re-reads the record before it writes; when the bytes changed since the base the writer read, nothing is written and the writer reads again and retries (writeRecordInner in packages/naive/src/router/router.ts)"
+  },
+  "terms": [
+    "invoice",
+    "payment",
+    "receivable"
+  ],
+  "scope": {
+    "paths": [
+      "packages/naive/src/records/invoice.schema.json",
+      "packages/naive/src/engine/generators/invoice.ts",
+      "packages/naive/src/engine/kinds/blocks.ts"
+    ],
+    "non_goals": [
+      "moving money: Naive never moves money",
+      "narrowing the by-anyone events: one later build for every kind"
+    ],
+    "prerequisites": []
+  },
+  "open": [],
+  "not_applicable": [
+    {
+      "item": 9,
+      "reason": "no model step is designed: an agent's write of this record is held for a person by its agent column, so no model output moves the kind"
+    }
+  ]
+}

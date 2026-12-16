@@ -1,0 +1,396 @@
+{
+  "kind": "connection",
+  "machine": {
+    "table": {
+      "states": [
+        {
+          "s": "absent",
+          "stage": "absent",
+          "absorbing": false
+        },
+        {
+          "s": "declared",
+          "stage": "proposed",
+          "absorbing": false
+        },
+        {
+          "s": "connected",
+          "stage": "done",
+          "absorbing": false
+        },
+        {
+          "s": "failing",
+          "stage": "open",
+          "absorbing": false
+        },
+        {
+          "s": "revoked",
+          "stage": "gone",
+          "absorbing": true
+        }
+      ],
+      "events": [
+        {
+          "kind": "declare",
+          "class": "act",
+          "by": {
+            "who": "anyone"
+          },
+          "agent": "hold",
+          "refuse_rule": null,
+          "overridable": false,
+          "why": "anyone may declare a connection a capability cluster needs; connecting it is a person's act"
+        },
+        {
+          "kind": "connect",
+          "class": "act",
+          "by": {
+            "who": "person"
+          },
+          "agent": "refuse",
+          "refuse_rule": "grants-reach",
+          "overridable": false,
+          "why": "only a person connects a tool for connection {id}: a person connects it by writing the connection with status connected (mentura it/connections/{id} write --as person), and the credential stays in the host's secret store"
+        },
+        {
+          "kind": "fail",
+          "class": "observation",
+          "by": {
+            "who": "system",
+            "id": "evidence"
+          },
+          "agent": "refuse",
+          "refuse_rule": "wrong-party",
+          "overridable": false,
+          "why": "a connection is failing once calls to it fail, which whatever called it reports"
+        },
+        {
+          "kind": "recover",
+          "class": "observation",
+          "by": {
+            "who": "system",
+            "id": "evidence"
+          },
+          "agent": "refuse",
+          "refuse_rule": "wrong-party",
+          "overridable": false,
+          "why": "a failing connection is connected again once calls to it succeed, which whatever called it reports"
+        },
+        {
+          "kind": "revoke",
+          "class": "act",
+          "by": {
+            "who": "person"
+          },
+          "agent": "refuse",
+          "refuse_rule": "grants-reach",
+          "overridable": false,
+          "why": "only a person revokes connection {id}, and a revoked connection stays revoked: declare a new one"
+        }
+      ],
+      "moves": [
+        {
+          "from": "absent",
+          "on": "declare",
+          "to": "declared",
+          "when": []
+        },
+        {
+          "from": "declared",
+          "on": "connect",
+          "to": "connected",
+          "when": []
+        },
+        {
+          "from": "connected",
+          "on": "fail",
+          "to": "failing",
+          "when": []
+        },
+        {
+          "from": "failing",
+          "on": "recover",
+          "to": "connected",
+          "when": []
+        },
+        {
+          "from": "connected",
+          "on": "revoke",
+          "to": "revoked",
+          "when": []
+        },
+        {
+          "from": "failing",
+          "on": "revoke",
+          "to": "revoked",
+          "when": []
+        }
+      ],
+      "guards": []
+    }
+  },
+  "events": [
+    {
+      "kind": "declare",
+      "payload": "ConnectionEvents.declare: { id, cluster }, the connection record a person writes with status declared, or an agent's held declaration a person accepts",
+      "sender": "person"
+    },
+    {
+      "kind": "connect",
+      "payload": "ConnectionEvents.connect: { id }, the person's signed write with status connected once Nango's hosted auth finishes and its auth webhook reaches the bridge",
+      "sender": "person"
+    },
+    {
+      "kind": "fail",
+      "payload": "ConnectionEvents.fail: { id, why }, a failed token refresh or a refused probe past the retry bound",
+      "sender": "code"
+    },
+    {
+      "kind": "recover",
+      "payload": "ConnectionEvents.recover: { id }, a refresh or probe that succeeds",
+      "sender": "code"
+    },
+    {
+      "kind": "revoke",
+      "payload": "ConnectionEvents.revoke: { id }, the person's write with status revoked, made in the box before Nango's connection is deleted",
+      "sender": "person"
+    }
+  ],
+  "invariants": [
+    {
+      "name": "used only when connected",
+      "tla": "UsedOnlyWhenConnected",
+      "predicate": "isConnected in packages/naive/src/engine/kinds/connection.ts; policyFor in packages/naive/src/engine/runtime-policy.ts and runtime-providers.ts name a connection only in state connected"
+    },
+    {
+      "name": "connect only by a person",
+      "tla": "ConnectOnlyByPerson",
+      "predicate": "connection.events.connect.by is { who: person } with agent refuse, grants-reach; mayFire in platform/graph/machine.ts refuses a system actor"
+    },
+    {
+      "name": "deleted in Nango only after revoked",
+      "tla": "DeletedOnlyAfterRevoked",
+      "predicate": "not built: no code deletes a Nango connection yet; the revoke write lands in the box first, and the delete and the sweep read revoked"
+    },
+    {
+      "name": "revoked stays revoked",
+      "tla": "RevokedStays",
+      "predicate": "revoked is absorbing in connection.ts, and connectionAdmission refuses every write from revoked, for a person too"
+    }
+  ],
+  "operations": [
+    {
+      "name": "write it/connections/<id> (the door's connectionAdmission in router.ts)",
+      "effect": "write",
+      "failures": [
+        {
+          "failure": "the store cannot read the stored record",
+          "error": "CannotRun",
+          "recovery": "fail"
+        },
+        {
+          "failure": "the stored record does not parse as JSON",
+          "error": "none: answer ok false, gate_rule connection-lifecycle, naming the file to fix",
+          "recovery": "request"
+        },
+        {
+          "failure": "the stored status is a word the kind does not know",
+          "error": "none: answer ok false, gate_rule connection-lifecycle, naming naive upgrade",
+          "recovery": "request"
+        },
+        {
+          "failure": "the write claims a move no row makes, or a move out of revoked",
+          "error": "none: answer ok false, gate_rule connection-lifecycle",
+          "recovery": "fail"
+        },
+        {
+          "failure": "an agent connects or revokes",
+          "error": "none: refused, rule grants-reach, naming the person's write",
+          "recovery": "request"
+        },
+        {
+          "failure": "an agent declares",
+          "error": "none: held as a draft for a person to accept",
+          "recovery": "request"
+        }
+      ],
+      "idempotency_key": "the record path it/connections/<id> with the status it claims: a write that claims the stored status is no event, so a repeat moves nothing",
+      "span": "none: callEffect and writeRecordInner in router.ts are Effect.fnUntraced, so the write makes no span (not built)",
+      "attributes": [
+        "route",
+        "record",
+        "actor",
+        "from",
+        "to",
+        "event"
+      ]
+    }
+  ],
+  "services": [
+    {
+      "service": "Store, the router's store connector (ReadStore and Store in router/router.ts)",
+      "methods": [
+        "read",
+        "write"
+      ],
+      "test_layer": "a business folder made by init-venture in a temp folder (packages/naive/src/interfaces/tests/connection-door-test.ts)"
+    }
+  ],
+  "records": [
+    {
+      "type": "connection",
+      "route": "it/connections/<id>",
+      "writer": "8.0",
+      "owner": "8.0",
+      "version": 2,
+      "migration_from": "it package 0.1: statuses planned, connected and disconnected, migrated by packages/naive/src/engine/migrations/connection-states.ts"
+    }
+  ],
+  "derived": [
+    {
+      "value": "the event between two statuses",
+      "formula": "eventBetween(from, to): the event of the first move whose from includes from and whose to is to, else null",
+      "examples": [
+        {
+          "inputs": {
+            "from": "absent",
+            "to": "declared"
+          },
+          "output": "declare"
+        },
+        {
+          "inputs": {
+            "from": "failing",
+            "to": "revoked"
+          },
+          "output": "revoke"
+        },
+        {
+          "inputs": {
+            "from": "declared",
+            "to": "revoked"
+          },
+          "output": null
+        }
+      ]
+    },
+    {
+      "value": "reachable",
+      "formula": "isConnected(word) = statusOf(word) is connected",
+      "examples": [
+        {
+          "inputs": {
+            "status": "connected"
+          },
+          "output": true
+        },
+        {
+          "inputs": {
+            "status": "failing"
+          },
+          "output": false
+        },
+        {
+          "inputs": {
+            "status": "planned"
+          },
+          "output": false
+        }
+      ]
+    },
+    {
+      "value": "the state a record claims",
+      "formula": "stored.read(record): its status, or declared when it names none, or null for a word the kind does not know",
+      "examples": [
+        {
+          "inputs": {
+            "record": {
+              "cluster": "money-and-books"
+            }
+          },
+          "output": "declared"
+        },
+        {
+          "inputs": {
+            "record": {
+              "status": "planned"
+            }
+          },
+          "output": null
+        }
+      ]
+    }
+  ],
+  "fixtures": [
+    {
+      "path": "packages/naive/src/engine/kinds/connection-test.ts",
+      "scenario": "Connection.tla BugNangoConnects.cfg: a system actor, as Nango's webhook would be, fires connect",
+      "end_state": "declared (connect refused: only a person connects one)"
+    },
+    {
+      "path": "packages/naive/src/interfaces/tests/connection-door-test.ts",
+      "scenario": "Connection.tla BugReconnect.cfg: a person writes connected on a revoked connection",
+      "end_state": "revoked (refused: was revoked and stays revoked)"
+    },
+    {
+      "path": "packages/naive/src/engine/runtime-policy-test.ts",
+      "scenario": "Connection.tla BugCallUnchecked.cfg: a worker's sandbox policy for a business with declared, failing and revoked connections",
+      "end_state": "no network rule names a connection that is not connected"
+    },
+    {
+      "path": "packages/naive/src/engine/connections/revoke-test.ts (not built)",
+      "scenario": "Connection.tla BugNangoFirst.cfg: a crash between the box's revoke write and Nango's delete",
+      "end_state": "revoked, with a stray Nango connection the sweep deletes"
+    },
+    {
+      "path": "packages/naive/src/interfaces/tests/connection-door-test.ts",
+      "scenario": "C5 7.1: an agent declares, a person declares and connects, an agent's connect and revoke are refused, a person revokes",
+      "end_state": "revoked"
+    }
+  ],
+  "model_steps": [],
+  "time": {
+    "clock_reads": [],
+    "ordering_key": "the router's write order on it/connections/<id>: each write moves the status by at most one event",
+    "concurrent_writes": "one record per connection at it/connections/<id>, and the router handles one business's acts one at a time (D4); each write is decoded against the status it reads, so a second write that claims the same move is no event"
+  },
+  "terms": [
+    "connection",
+    "capability cluster",
+    "node kind",
+    "held draft",
+    "token vault",
+    "connection port"
+  ],
+  "scope": {
+    "paths": [
+      "packages/naive/src/engine/kinds/connection.ts",
+      "packages/naive/src/router/router.ts",
+      "packages/naive/src/engine/runtime-policy.ts",
+      "packages/naive/src/engine/runtime-providers.ts",
+      "packages/naive/src/engine/migrations/connection-states.ts",
+      "packages/naive/src/engine/generators/connection.ts",
+      "packages/naive/src/checks/check-connections.ts"
+    ],
+    "non_goals": [
+      "the connection port, Nango, the token vault, the bridge, the probe schedule and the sweep (bound in D3 and D5, not built)",
+      "inbound activities and their idempotency key (C5 7.2)",
+      "email for greenfield businesses (C5 7.3)",
+      "capability manifests (A3)",
+      "narrowing a role to some connections (the permission kind's tooling, EE-311)"
+    ],
+    "prerequisites": []
+  },
+  "open": [
+    {
+      "item": 15,
+      "owner": "F-master"
+    }
+  ],
+  "not_applicable": [
+    {
+      "item": 9,
+      "reason": "no model step: a person declares, connects and revokes, and code observes fail and recover"
+    }
+  ]
+}

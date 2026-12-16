@@ -1,0 +1,188 @@
+{
+  "kind": "customer-journey",
+  "machine": {
+    "from_schema": "customer-journey"
+  },
+  "events": [
+    {
+      "kind": "create",
+      "payload": "customer-journey",
+      "sender": "code"
+    },
+    {
+      "kind": "submit",
+      "payload": "customer-journey",
+      "sender": "code"
+    },
+    {
+      "kind": "revise",
+      "payload": "customer-journey",
+      "sender": "code"
+    },
+    {
+      "kind": "approve",
+      "payload": "customer-journey",
+      "sender": "person"
+    },
+    {
+      "kind": "supersede",
+      "payload": "customer-journey",
+      "sender": "person"
+    },
+    {
+      "kind": "retire",
+      "payload": "customer-journey",
+      "sender": "person"
+    }
+  ],
+  "invariants": [
+    {
+      "name": "a model never moves the record",
+      "tla": "AgentNeverMoves",
+      "predicate": "mayFire in packages/naive/src/platform/graph/machine.ts over the by column of packages/naive/src/records/customer-journey.schema.json: false for an agent on every event"
+    },
+    {
+      "name": "a person's state is reached by a person",
+      "tla": "PersonOnly",
+      "predicate": "mayFire: an event by person fires only for a person actor; an agent's attempt is held"
+    },
+    {
+      "name": "a code state is reached by code",
+      "tla": "SystemOnly",
+      "predicate": "mayFire: an event by system fires only for that system actor"
+    }
+  ],
+  "operations": [
+    {
+      "name": "draft customer-journey",
+      "effect": "outside",
+      "failures": [
+        {
+          "failure": "the model cannot be reached or times out",
+          "error": "CannotRun",
+          "recovery": "retry"
+        },
+        {
+          "failure": "the model's answer is not a valid record",
+          "error": "SchemaInvalid",
+          "recovery": "request"
+        }
+      ],
+      "idempotency_key": "the step's Activity id in its workflow run, so a replay never asks twice",
+      "span": "step",
+      "attributes": [
+        "engine",
+        "operation",
+        "record",
+        "run"
+      ]
+    },
+    {
+      "name": "write customer-journey",
+      "effect": "write",
+      "failures": [
+        {
+          "failure": "the record does not match its schema",
+          "error": "SchemaInvalid",
+          "recovery": "fail"
+        },
+        {
+          "failure": "the event has no row from the record's state, or the actor may not fire it and it is refused",
+          "error": "Refused",
+          "recovery": "fail"
+        },
+        {
+          "failure": "the file changed while the write was checked",
+          "error": "VersionConflict",
+          "recovery": "retry"
+        }
+      ],
+      "idempotency_key": "the act id of the signed act; the door writes an act id once",
+      "span": "door.act",
+      "attributes": [
+        "business",
+        "act",
+        "seq",
+        "record",
+        "event"
+      ]
+    }
+  ],
+  "services": [
+    {
+      "service": "VentureFs",
+      "methods": [
+        "readText",
+        "writeText",
+        "exists"
+      ],
+      "test_layer": "MemoryFs"
+    },
+    {
+      "service": "Model",
+      "methods": [
+        "ask"
+      ],
+      "test_layer": "ModelFake"
+    }
+  ],
+  "records": [
+    {
+      "type": "customer-journey",
+      "route": "<business>/marketing/customer-journeys/<id>.json",
+      "writer": "3.3",
+      "owner": "3.3",
+      "version": 1,
+      "migration_from": null
+    }
+  ],
+  "derived": [],
+  "fixtures": [
+    {
+      "path": "packages/naive/src/engine/kinds/record-acts-test.ts",
+      "scenario": "Document-anyone.cfg: an agent fires create on a customer-journey itself, with no program check and no person",
+      "end_state": "absent"
+    }
+  ],
+  "model_steps": [
+    {
+      "step": "draft customer-journey",
+      "prompt": "the questions of packages/naive/src/engine/generators/customer-journey.ts (describe), answered from what the person said",
+      "output": "customer-journey",
+      "check": "catalogGenerator(\"customer-journey\").draft validates the answer against packages/naive/src/records/customer-journey.schema.json; code writes it only when valid",
+      "fixture": "packages/naive/src/engine/kinds/record-acts-test.ts: a ModelFake answer for customer-journey"
+    }
+  ],
+  "time": {
+    "clock_reads": [
+      "updated: stamped from packages/naive/src/platform/clock.ts on every write"
+    ],
+    "ordering_key": "the timeline seq of each act on the record",
+    "concurrent_writes": "two acts on one record are ordered by timeline seq, and the second finds no row from the new state and is refused; two edits of one draft are a VersionConflict, retried after a fresh read; two drafts of one thing are two records with two ids"
+  },
+  "terms": [
+    "customer-journey",
+    "record type",
+    "node kind",
+    "draft",
+    "act"
+  ],
+  "scope": {
+    "paths": [
+      "packages/naive/src/records/customer-journey.schema.json",
+      "packages/naive/src/engine/generators/customer-journey.ts"
+    ],
+    "non_goals": [
+      "narrowing `by: anyone` in the schema: one build for every kind (EE-348)",
+      "the timers the clock reads would start"
+    ],
+    "prerequisites": []
+  },
+  "open": [],
+  "not_applicable": [
+    {
+      "item": 7,
+      "reason": "no field of customer-journey is computed from its other fields; every field is written"
+    }
+  ]
+}

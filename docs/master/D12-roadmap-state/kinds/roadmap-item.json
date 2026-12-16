@@ -1,0 +1,273 @@
+{
+  "kind": "roadmap-item",
+  "machine": {
+    "table": {
+      "states": [
+        {
+          "s": "waiting",
+          "stage": "proposed",
+          "absorbing": false
+        },
+        {
+          "s": "undesigned",
+          "stage": "proposed",
+          "absorbing": false
+        },
+        {
+          "s": "gapped",
+          "stage": "open",
+          "absorbing": false
+        },
+        {
+          "s": "building",
+          "stage": "open",
+          "absorbing": false
+        },
+        {
+          "s": "built",
+          "stage": "open",
+          "absorbing": false
+        },
+        {
+          "s": "done",
+          "stage": "done",
+          "absorbing": false
+        }
+      ],
+      "events": [],
+      "moves": [],
+      "guards": []
+    }
+  },
+  "events": [],
+  "invariants": [
+    {
+      "name": "the shown state is the computed state",
+      "tla": "Truthful",
+      "predicate": "roadmapItem is a DerivedKind with source edges (packages/naive/src/engine/kinds/roadmap-item.ts): derive calls roadmapItemState on every read and no state is stored"
+    }
+  ],
+  "operations": [
+    {
+      "name": "roadmapState",
+      "effect": "read",
+      "failures": [
+        {
+          "failure": "git cannot read the ref, roadmap.json, gap-table.json or the ledger folder (roadmap.json missing included)",
+          "error": "CannotRun",
+          "recovery": "fail"
+        },
+        {
+          "failure": "a hosted run, where Naive starts no outside process",
+          "error": "Refused",
+          "recovery": "fail"
+        },
+        {
+          "failure": "roadmap.json or gap-table.json is not valid JSON",
+          "error": "Refused",
+          "recovery": "fail"
+        },
+        {
+          "failure": "roadmap.json does not decode as Roadmap",
+          "error": "Refused",
+          "recovery": "fail"
+        },
+        {
+          "failure": "the roadmap has a duplicate item, an item after an unknown item, or a cycle (problems)",
+          "error": "Refused",
+          "recovery": "fail"
+        }
+      ],
+      "idempotency_key": null,
+      "span": "roadmap-state",
+      "attributes": [
+        "ref",
+        "items"
+      ]
+    }
+  ],
+  "services": [
+    {
+      "service": "NaiveProcess (packages/naive/src/core/effect/process.ts)",
+      "methods": [
+        "run"
+      ],
+      "test_layer": "ProcessFake"
+    }
+  ],
+  "records": [
+    {
+      "type": "roadmap (Roadmap, the Effect Schema in scripts/roadmap-state.ts)",
+      "route": "docs/master/roadmap.json, changed only by a merged pull request",
+      "writer": "8.0",
+      "owner": "8.0",
+      "version": 1,
+      "migration_from": null
+    }
+  ],
+  "derived": [
+    {
+      "value": "item state",
+      "formula": "roadmapItemState(depends): waiting when an item on follows is not done; else the lowest VIEW_LEVELS level among the views on requires that is not done (undesigned, gapped, building, built); else done. An unknown view level counts as undesigned",
+      "examples": [
+        {
+          "inputs": {
+            "follows": [
+              "a: building"
+            ],
+            "requires": [
+              "B1: undesigned"
+            ]
+          },
+          "output": "waiting"
+        },
+        {
+          "inputs": {
+            "follows": [],
+            "requires": [
+              "B1: built",
+              "B2: gapped",
+              "B3: gapped"
+            ]
+          },
+          "output": "gapped"
+        },
+        {
+          "inputs": {
+            "follows": [
+              "a: done"
+            ],
+            "requires": []
+          },
+          "output": "done"
+        },
+        {
+          "inputs": {
+            "follows": [],
+            "requires": [
+              "X: whatever"
+            ]
+          },
+          "output": "undesigned"
+        }
+      ]
+    },
+    {
+      "value": "view level",
+      "formula": "viewLevel(facts) in scripts/roadmap-state.ts: the first of its gates the view fails: missing or not verified is undesigned, listed in gap-table.json is gapped, Implemented not yes is building, an open not-built line or a stage other than implemented and verified is built, else done",
+      "examples": [
+        {
+          "inputs": null,
+          "output": "undesigned"
+        },
+        {
+          "inputs": {
+            "verified": true,
+            "hasGapTable": true,
+            "implemented": true,
+            "openLines": 2,
+            "stageDone": true
+          },
+          "output": "built"
+        },
+        {
+          "inputs": {
+            "verified": true,
+            "hasGapTable": true,
+            "implemented": true,
+            "openLines": 0,
+            "stageDone": true
+          },
+          "output": "done"
+        }
+      ]
+    },
+    {
+      "value": "phase state",
+      "formula": "rollup(states): done when every item is done or the phase has none, else the earliest state in STATUSES order among its items",
+      "examples": [
+        {
+          "inputs": [
+            "done",
+            "built",
+            "gapped"
+          ],
+          "output": "gapped"
+        },
+        {
+          "inputs": [
+            "done",
+            "done"
+          ],
+          "output": "done"
+        },
+        {
+          "inputs": [],
+          "output": "done"
+        }
+      ]
+    }
+  ],
+  "fixtures": [
+    {
+      "path": "packages/naive/src/engine/kinds/roadmap-item-test.ts",
+      "scenario": "Roadmap.tla stored.cfg, and the D12 runtime view of it: item 2's own view moves while item 1 is not done; the step-by-step replay of the bug path in this test is not built yet (it is a test the build adds)",
+      "end_state": "item 2 waiting, where a stored state would show undesigned"
+    },
+    {
+      "path": "packages/naive/src/engine/kinds/roadmap-item-test.ts",
+      "scenario": "D12 runtime view, a view regresses: an earlier item goes back from done, so the later item shows waiting on the next read",
+      "end_state": "waiting"
+    },
+    {
+      "path": "scripts/roadmap-state-test.ts",
+      "scenario": "D12 runtime view, Torian asks where the roadmap stands: items derive in dependency order and a phase takes its earliest item",
+      "end_state": "phase 0 building, phase 1 waiting"
+    }
+  ],
+  "model_steps": [],
+  "time": {
+    "clock_reads": [],
+    "ordering_key": "the git ref the script reads (HEAD or --ref): every record is read at that one commit",
+    "concurrent_writes": "none: the state is derived at one commit and never stored; roadmap.json changes only by a merged pull request, and git orders merges on main"
+  },
+  "terms": [
+    "roadmap",
+    "roadmap item",
+    "phase",
+    "gate",
+    "view",
+    "milestone",
+    "gap table",
+    "not-built ledger"
+  ],
+  "scope": {
+    "paths": [
+      "packages/naive/src/engine/kinds/roadmap-item.ts",
+      "scripts/roadmap-state.ts",
+      "docs/master/roadmap.json"
+    ],
+    "non_goals": [
+      "reading the builds that realize a covered view (not built)",
+      "the preflight check that a plan change cites Torian's message or decision id (not built)",
+      "a phase as a node on the machine (not built)",
+      "a naive command: naive roadmap names a business's decision roadmaps"
+    ],
+    "prerequisites": []
+  },
+  "open": [],
+  "not_applicable": [
+    {
+      "item": 1,
+      "reason": "a derived kind has no events"
+    },
+    {
+      "item": 2,
+      "reason": "a derived kind has no events"
+    },
+    {
+      "item": 9,
+      "reason": "no model step: every gate is code, and the script makes no model call"
+    }
+  ]
+}

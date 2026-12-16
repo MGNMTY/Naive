@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/C2-3-marketing-and-sales-apqc-3-0/README.md",
+  "anchor": "785950217b90ed7d",
+  "owner": "F-master",
+  "text": "5. The customer accepts outside the box, and the founder records it. 3.5.4 drafts the sales order from the quote, and the founder issues it. Node `sales-order` (route sales/orders): absent to draft (`create`, code), then draft to issued (`issue`, person). Node `quote`: issued to settled (`settle`, code) once the order cites it (not built: no evidence rule reads sales orders). Finance 9.2.2 writes the invoice from the order ([C2.9](../C2-9-finance-apqc-9-0/README.md))."
+}

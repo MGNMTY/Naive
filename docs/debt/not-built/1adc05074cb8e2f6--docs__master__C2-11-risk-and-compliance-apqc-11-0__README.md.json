@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/C2-11-risk-and-compliance-apqc-11-0/README.md",
+  "anchor": "1adc05074cb8e2f6",
+  "owner": "F-master",
+  "text": "- Policy, risk and corrective-action each have more than one writer process in this function. The contracts name them together. Their split into one writer each is not built (owner F-master)."
+}

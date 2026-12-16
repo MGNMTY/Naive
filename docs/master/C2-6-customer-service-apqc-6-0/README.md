@@ -92,58 +92,56 @@ KCS solve and evolve loops:
 
 ## Build contracts
 
-Each node kind this view owns has a build contract (D11, EE-348). A kind generated from a record schema names its schema as its machine, so the table below adds only what the schema does not say.
+Each kind below is generated from its record schema's transitions block, so its machine is the schema's table. Its contract declares the rest a builder needs (D11, EE-348). The writer is the lowest element that writes the record, and the owner is that element or its level 2 parent, never below level 2 (T8).
 
-| Kind | Lifecycle family | Model | Model config that holds | Writer | Owner |
-|---|---|---|---|---|---|
-| [`recall`](kinds/recall.json) | case | [Case](../models/record-types/Case.tla) | [design config](../models/record-types/Case.cfg) | 6.4 | 6.4 |
-| [`return-authorisation`](kinds/return-authorisation.json) | request | [Request](../models/record-types/Request.tla) | [design config](../models/record-types/Request.cfg) | 6.2.4 | 6.2 |
-| [`support-case`](kinds/support-case.json) | support-case | [SupportCase](../models/support-case/SupportCase.tla) | [design config](../models/support-case/SupportCase.cfg) | 6.0 | 6.0 |
-| [`survey`](kinds/survey.json) | program | [Program](../models/record-types/Program.tla) | [design config](../models/record-types/Program.cfg) | 6.5 | 6.5 |
+| Kind | Lifecycle model | Writer | Owner | Contract |
+|---|---|---|---|---|
+| `recall` | Case | 6.4 | 6.4 | [recall.json](kinds/recall.json) |
+| `return-authorisation` | Request | 6.2.4 | 6.2 | [return-authorisation.json](kinds/return-authorisation.json) |
+| `support-case` | SupportCase | 6.0 | 6.0 | [support-case.json](kinds/support-case.json) |
+| `survey` | Program | 6.5 | 6.5 | [survey.json](kinds/survey.json) |
 
-Every contract here declares the same shared parts, read from the code:
+Every contract gives each event one sender by the same rule:
 
-- Senders. Every event the code opens to `anyone` is declared as a person's act, because an agent only drafts. Code reports an event that the code gives to the system (`settle` on a commitment). The code still says `anyone` for those events, so gate `contract-2` counts them. The change to the senders is one later build for every generated kind, not built (owner F-master).
-- The write. One operation, `write`, goes through the router: `SchemaInvalid` and `Refused` fail, and `VersionConflict` and `IoError` retry. The idempotency key is the record id and the base version the write read. The span `naive.write <kind>` is not built (owner F-master).
-- Services. `RecordValidator`, `Gate`, `Provenance` and `VentureFs`, each with its test layer.
-- Fixture. The machine's own test holds the agent's try at a person's event, for every kind at once. A fixture per kind is not built (owner F-master).
-- Not applicable. No kind here derives a value (item 7) or runs a model step (item 9).
+- A program writes a draft (`cancel-draft`, `create`, `submit`) after a model step whose output passed the schema check. The sender is code.
+- Every other act the code opens to `anyone` (`complete`, `file`, `fulfil`, `hear`, `pause`, `reopen`, `resolve`, `start`, `wait`) is a person's.
+- An event the schema gives to a person stays a person's.
 
-## Runtime view: an agent drafts a support case, a person moves it
+The schemas still open these events to `anyone`, so an agent can fire them itself (not built: narrowing `by: anyone` is one build for every kind, EE-348).
 
-Trigger: a worker of this function writes a `support-case` and then tries `close`, an event the kind gives to a person. Node: `support-case:<id>`.
+The lifecycle models instance the rules in [`Acts.tla`](../models/record-types/Acts.tla), or write them out where a kind's table is its own. The design config narrows `anyone` as above. The `anyone` config is the code today.
+
+| Model | Design config | Bug config |
+|---|---|---|
+| [Case](../models/record-types/Case.tla) | Case-design.cfg holds | Case-anyone.cfg breaks AgentNeverMoves |
+| [Program](../models/record-types/Program.tla) | Program-design.cfg holds | Program-anyone.cfg breaks AgentNeverMoves |
+| [Request](../models/record-types/Request.tla) | Request-design.cfg holds | Request-anyone.cfg breaks AgentNeverMoves |
+| [SupportCase](../models/support-case/SupportCase.tla) | SupportCase-design.cfg holds | SupportCase-anyone.cfg breaks AgentNeverMoves |
+
+Each design config also holds PersonOnly (a state only a person's event reaches was reached by a person), SystemOnly and AbsorbingStays.
+
+## Runtime view: a person writes a support case
+
+Trigger: element 6.0 needs a `support-case`. Where: the hosted working copy. Node: `support-case:<id>` (route support/cases).
 
 ```mermaid
 sequenceDiagram
-  participant A as Agent (a function worker)
-  participant D as Door (router, admit.ts)
-  participant M as Machine (machine.ts step)
-  participant T as Timeline (provenance journal)
   participant P as Person
-  A->>D: write support-case with event file
-  D->>M: step from absent, actor agent
-  M-->>D: moved to new
-  D->>T: append file
-  A->>D: event close on support-case:<id> (new)
-  D->>M: step, actor agent
-  M-->>D: held, the status stays new
-  D-->>A: held draft, waiting for a person
-  P->>D: accept the draft (a signed act)
-  D->>M: step, actor person
-  M-->>D: moved to closed
-  D->>T: append close
+  participant D as Door
+  P->>D: file (a signed act)
+  D-->>P: support-case new
+  P->>D: start (a signed act)
+  D-->>P: support-case open
 ```
 
-1. The agent writes the record. The door admits `file` and the node `support-case:<id>` is `new`. Today the code opens `file` to anyone, so the agent moves it. The contract declares a person's act (see Build contracts).
-2. The agent tries `close`. The machine finds that only a person may fire it and the event's column holds, so the write is a held draft and the node stays `new`.
-3. A person accepts the draft. The door steps the event as the person's act and the node is `closed`, its end state for this scenario.
-4. Failure path: a schema failure or a refusal ends the write and nothing is appended. A stale base fails with `VersionConflict` and the agent reads again.
-5. The bug the hold prevents: [`SupportCaseAgentCloses.cfg`](../models/support-case/SupportCaseAgentCloses.cfg) lets the door pass an agent's try at a person's event, and `PersonOnly` breaks in 2 steps: an agent files the case, then closes it, with no person.
-
-Built: the door, the machine step, the hold and the timeline append. Where a held draft waits for the person is the door's concern, outside this view.
+1. A person writes the support case through the door as a signed act. Node `support-case`: absent to new (`file`, person).
+2. A person reads it and acts in the web app. Node `support-case`: new to open (`start`, person).
+3. Failure, the bug path of SupportCase-anyone.cfg: an agent fires `file` itself, with no person. TLC's path is two states long: absent, then new with `by = agent`. Under the design (SupportCase-design.cfg) the agent's attempt is held and the node stays absent. The same path breaks Case-anyone.cfg, Program-anyone.cfg and Request-anyone.cfg for the other kinds of this view, and their design configs hold (Case-design.cfg, Program-design.cfg and Request-design.cfg).
+4. A write that fails the schema or is refused ends with nothing appended. A stale base fails with `VersionConflict`, and the writer reads again.
+5. End: the node is open.
 
 ## Folded out of this view
 - Edge cases E2, E3 and E5 linked to C1.
 
 ## To re-derive
-1. "Route the choice" writes a handoff to the owning function; under [C1](../C1-the-venture-and-the-13-functions/README.md) R4 it is the decision's outcome raising a [B8](../B8-inputs-import-fail-request/README.md) request (or a need, [B5](../B5-needs-amendments-and-the-membership-test/README.md)) at the owning function. APQC's own wording "a handoff to marketing" stays verbatim.
+1. "Route the choice" writes a handoff to the owning function. Under [C1](../C1-the-venture-and-the-13-functions/README.md) R4 it is the decision's outcome raising a [B8](../B8-inputs-import-fail-request/README.md) request (or a need, [B5](../B5-needs-amendments-and-the-membership-test/README.md)) at the owning function. APQC's own wording "a handoff to marketing" stays verbatim.
