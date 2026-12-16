@@ -21,7 +21,7 @@ Up: [the master design](../README.md)
 The PCF already pairs evaluating with choosing:
 - many element names begin with an evaluate verb;
 - many begin with a decide verb (determine, select, prioritize, approve, set, finalize, authorize, decide);
-- 13.3.2.2 spells out the pattern in so many words: summarize, then "Recommend actions", then "Decide next steps".
+- 13.3.2.2 spells out the pattern: summarize, then "Recommend actions", then "Decide next steps".
 
 Our version generalizes that pattern. Every element whose parsed verb is a decide verb gets a built-in decision step, and its sibling evaluate elements become its scoring inputs. That gives us the inventory of every place a decision must take place, found from the definitions.
 
@@ -71,7 +71,7 @@ Three guards:
 
 ### 1.4 A missing decision is a missing input
 
-A step that needs a decision nobody has made fails with `RecordMissing`, exactly like a missing record ([B8](../B8-inputs-import-fail-request/README.md)). The request climbs, and at the top it becomes a decision card.
+A step that needs a decision nobody has made fails with `RecordMissing`, as a missing record does ([B8](../B8-inputs-import-fail-request/README.md)). The request climbs, and at the top it becomes a decision card.
 
 ## 2. Ownership (Torian 00:53Z: "lean towards the venture")
 
@@ -92,10 +92,12 @@ Split by the two existing rules (a rule for every business goes to the Naive pla
 
 ## 3. Model check: the decision lifecycle
 
-`models/decision/Decision.tla`: facts can change while a decision waits on the person.
-- Invariants: `DecidedOnCurrentFacts`, `ByPerson` (every decision is a person's) and `DepthBounded`.
-- `fresh.cfg`: no error, 83 distinct states (pstack statechart, TLC 1.7.4, 2026-12-15).
-- `stale.cfg`: `DecidedOnCurrentFacts` violated.
+[Decision.tla](../models/decision/Decision.tla) runs one decision while the facts it rests on change as it waits on the person. Rules: `DecidedOnCurrentFacts` (a decision is made on the facts as they stand when it is made), `ByPerson` (every decision is a person's) and `DepthBounded` (child decisions stop at the depth limit). Checked with tla2tools 1.8.0 on 2026-12-16.
+
+| Config | Result |
+|---|---|
+| [fresh.cfg](../models/decision/fresh.cfg) (deciding reranks a stale ranking first) | holds, 83 distinct states |
+| [stale.cfg](../models/decision/stale.cfg) (deciding trusts the ranking) | `DecidedOnCurrentFacts` breaks in 5 steps, the failure scenario in part 4 |
 
 ```mermaid
 stateDiagram-v2
@@ -124,12 +126,102 @@ Trigger: 7.2.3.4 Select and reject candidates opens a decision.
 5. **Rerank.** The parent's facts changed (the budget), so the parent is reranked before the person is asked.
 6. **Decide.** The founder picks A. The reversal condition "revenue below plan two months running" is stored and watched.
 
-Failure scenario, from the TLC bug path:
-1. Ranking finishes.
-2. The budget record changes.
-3. The person is asked to decide on the stale ranking.
+Failure scenario: the [stale.cfg](../models/decision/stale.cfg) bug path, where `DecidedOnCurrentFacts` breaks after 5 steps.
+1. The hire decision is scored, then ranked on the budget as it stands (decision/hire: open, ranked).
+2. Code recommends candidate A (decision/hire: open, recommended).
+3. The budget record changes (decision/hire: open, recommended on old facts).
+4. The person decides on the stale ranking (decision/hire: decided, on facts that no longer hold).
 
-The design refuses this: deciding requires the ranking to be built on the current facts, otherwise it reranks first.
+The design refuses this: deciding requires the ranking to be built on the current facts, otherwise it reranks first (decision/hire: open, scored again).
+
+## 5. The decision node: who moves a decision
+
+Each decision record is a node of the `decision` kind, with five states:
+
+- **Absent.** Nobody has proposed the decision yet.
+- **Open.** The decision asks its question and waits for a person.
+- **Deferred.** A person set the question aside. It still waits.
+- **Decided.** A person approved an answer. A changed answer is the decision's next version, so the decision stays decided.
+- **Withdrawn.** A person took the question off the table. Nothing reopens a withdrawn decision, so the same question asked again is a new decision.
+
+Code decides who may move a decision. The decision step proposes a decision and drafts its frame, with a person's or a model's words. Only a person decides, revises a decided answer, withdraws or reopens, and an agent's attempt at any of the four is held as a draft for a person to accept. Reopening is the one guarded move. In Discovery and Validation a person reopens as a matter of course. Past Validation, or for a one-way door in any phase, a person reopens only with an override and a reason, because work has been built on the answer.
+
+```mermaid
+stateDiagram-v2
+  s0: Absent
+  s1: Open
+  s2: Deferred
+  s3: Decided
+  s4: Withdrawn
+  [*] --> s0
+  s0 --> s1: the decision step proposes it
+  s1 --> s2: a person sets it aside
+  s2 --> s1: a person brings it back
+  s1 --> s3: a person decides
+  s2 --> s3: a person decides
+  s3 --> s3: a person revises the answer (next version)
+  s1 --> s4: a person withdraws it
+  s2 --> s4: a person withdraws it
+  s3 --> s1: a person reopens it [Discovery or Validation, or with an override and a reason]
+  s4 --> [*]
+```
+
+The build contract is [decision](kinds/decision.json).
+
+### Model check: the decision node
+
+[Decision.tla](../models/plugin-setup/decision/Decision.tla) runs one decision through every act of a person and an agent. Rule: `OnlyPersonDecides` (a decided decision was decided by a person). [DecisionAgentLands.tla](../models/plugin-setup/decision/DecisionAgentLands.tla) adds the one action the hold refuses, an agent's decide that lands, and leaves Decision.tla unchanged. Checked with tla2tools 1.8.0 on 2026-12-16.
+
+| Config | Result |
+|---|---|
+| [Decision.cfg](../models/plugin-setup/decision/Decision.cfg) (an agent's decide is held) | holds, 9 distinct states |
+| [DecisionAgentLands.cfg](../models/plugin-setup/decision/DecisionAgentLands.cfg) (an agent's decide lands) | `OnlyPersonDecides` breaks in 1 step: an agent decides an open decision |
+
+### Runtime view: an agent drafts a price, and the founder reopens it late
+
+Trigger: the decision step of 3.2 opens the decision "What monthly price?" in Discovery. The founder is Torian.
+
+```mermaid
+sequenceDiagram
+  box Naive (venture)
+    participant S as 3.2 decision step (code)
+    participant G as strategy agent
+    participant R as router (the one door)
+  end
+  box Outside
+    participant P as Torian (founder)
+  end
+  box Graph
+    participant D as decision/price
+  end
+  S->>R: propose, with the options $15, $20 and the status quo
+  R->>D: propose
+  Note over D: Absent to Open
+  G->>R: write the answer $20 (decide)
+  R-->>G: held as a draft for a person
+  Note over D: stays Open
+  P->>R: accept the draft (decide, signed)
+  R->>D: decide
+  Note over D: Decided, by Torian
+  Note over P: the venture moves to Beachhead
+  P->>R: reopen, with no override
+  R-->>P: refused: past Validation, give the override and a reason
+  Note over D: stays Decided
+  P->>R: reopen, override "The market moved"
+  R->>D: reopen
+  Note over D: Open
+  alt an agent's decide lands (DecisionAgentLands.cfg)
+    G->>R: write the answer $20 (decide)
+    R->>D: decide
+    Note over D: Decided by an agent, with no person behind it
+  end
+```
+
+End state: `decision/price` is open again, its earlier answer kept as a version, and the override's reason is on its record.
+
+Failure path. The DecisionAgentLands.cfg path breaks `OnlyPersonDecides`, and the design refuses it: the decision kind holds an agent's decide as a draft, and the router writes nothing until a person accepts it.
+
+Built or not: the decision node kind is built, the router admits every write of a decision record through it, and approve, withdraw and reopen ask the same table. Not built (owner F-master): narrowing the four events the code opens to anyone, so that the decision step alone proposes and amends and only a person defers or resumes; decision events on the timeline, because the record is the source; a ranking that records the facts it was built on, so `DecidedOnCurrentFacts` is checked only in the model; and lifting a requirement into a child decision, so `DepthBounded` is checked only in the model.
 
 ## Waits and endings
 
