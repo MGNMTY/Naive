@@ -93,13 +93,18 @@
         "source": "D11 trust and the edges",
         "case": "claim.json may name the expired branch it continues (from)",
         "test": "packages/naive/src/engine/kinds/claim-test.ts"
+      },
+      {
+        "source": "D11 05:32Z",
+        "case": "the holder owns its PR to merge: a building claim with red checks reads failing in roadmap state",
+        "test": "packages/naive/src/engine/kinds/claim-test.ts"
       }
     ],
     "acceptance": [
       "packages/naive/src/engine/kinds/claim-test.ts",
       "scripts/claims-test.ts"
     ],
-    "skeleton": "567d343a1c92f26072362d2b500dfdb108950205",
+    "skeleton": "133d3edee304ccdac05d40e961314432cb37d1eb",
     "frozen": [
       "packages/naive/src/engine/kinds/claim-test.ts",
       "scripts/claims-test.ts"
