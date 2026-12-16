@@ -61,7 +61,9 @@ One command checks a folder against the conventions with no part of the Naive pl
 
 That every reference names a record in the folder is not checked (not built). The data model declares 522 references (`refs`), each a field and the record type it names, but not how a value names its target: by the target's `id`, its file name, an item of a list record, or an entry of a catalog the Naive platform ships. Reading every value as a folder record's `id` or file name gave false findings on all five examples.
 
-It prints each finding with its file and line and exits 1 on any. The same rules run again inside import, so the checker is a preview of import, never a second judge.
+It also warns, and never fails, when the folder sits in a git repository and a record outside `_private/` holds what looks like a person's contact details: an email address or a phone number. Where a business keeps its people is its own choice (EE-350), but a git repository keeps every committed line in its history, so the warning names the file and says to move the name and contact into `_private/` and keep `_private/` out of git. The patterns are text patterns, not a guarantee; a public business address warns too, and the person may leave it. Import keeps the box's own access rules either way ([B12](../B12-authority-and-threat-model/README.md)). The warning is not built.
+
+It prints each finding with its file and line and exits 1 on any; a warning never changes the exit code. The same rules run again inside import, so the checker is a preview of import, never a second judge.
 
 `naive new` is to scaffold an empty folder that passes the checker; writing the conventions file is not built. The [`start`](../C1-the-venture-and-the-13-functions/kinds/start.json) kind keeps its lifecycle as that scaffold step: it claims an empty folder, writes it and finishes. It describes a folder, not a box.
 
