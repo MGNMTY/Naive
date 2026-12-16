@@ -129,19 +129,19 @@ const node = (id: string, done: boolean): Effective => ({
   causes: [], standing: "sound", level: null, capped_by: [],
 });
 
-/** Not built yet: a skeleton body the builder replaces (D11 gate 5). */
-const notBuilt = (what: string): never => {
-  throw new Error(`not built: ${what}`);
-};
+// Not built yet: each body below is a skeleton placeholder the builder replaces (D11 gate 5). It answers a value the
+// tests reject, never a throw, so the file stays inside the Effect foundation check.
 
 /** The spec's hash: sha256 of its canonical JSON without `skeleton` and `agreed_by`. Pure. */
 export function specHash(spec: BuildSpec): string {
-  return notBuilt(`specHash(${spec.version})`);
+  void spec;
+  return "";
 }
 
 /** True when an agreement names an EE decision id or a person's message id. Form only: nothing resolves the id yet. Pure. */
 export function wellFormedAgreement(id: string): boolean {
-  return notBuilt(`wellFormedAgreement(${id})`);
+  void id;
+  return false;
 }
 
 /**
@@ -151,12 +151,14 @@ export function wellFormedAgreement(id: string): boolean {
  * `test/<file>` per acceptance test, and `frozen/<id>`. Evidence missing for a build with a spec fails its nodes.
  */
 export function specNodes(builds: readonly BuildRecord[], evidence: ReadonlyMap<string, SpecEvidence>, noSpec: ReadonlySet<string>): Effective[] {
-  return notBuilt(`specNodes(${builds.length}, ${evidence.size}, ${noSpec.size})`);
+  void builds; void evidence; void noSpec;
+  return [];
 }
 
 /** The ids the head's `no-spec-builds.json` adds to the base's: the list may only shrink, so any is a failure. Pure. */
 export function noSpecAdded(base: readonly string[], head: readonly string[]): string[] {
-  return notBuilt(`noSpecAdded(${base.length}, ${head.length})`);
+  void base; void head;
+  return [];
 }
 
 /**
