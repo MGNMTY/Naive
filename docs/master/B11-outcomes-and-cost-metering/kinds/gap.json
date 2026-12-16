@@ -1,0 +1,416 @@
+{
+  "kind": "gap",
+  "machine": {
+    "table": {
+      "states": [
+        {
+          "s": "unread",
+          "stage": "absent",
+          "absorbing": false
+        },
+        {
+          "s": "met",
+          "stage": "done",
+          "absorbing": false
+        },
+        {
+          "s": "open",
+          "stage": "open",
+          "absorbing": false
+        },
+        {
+          "s": "changing_thing",
+          "stage": "open",
+          "absorbing": false
+        },
+        {
+          "s": "target_changed",
+          "stage": "gone",
+          "absorbing": true
+        }
+      ],
+      "events": [
+        {
+          "kind": "evidence-matches",
+          "class": "reaction",
+          "by": {
+            "who": "system",
+            "id": "evidence"
+          },
+          "agent": "refuse",
+          "refuse_rule": "wrong-party",
+          "overridable": false,
+          "why": "the cited baseline equals the accepted part"
+        },
+        {
+          "kind": "evidence-differs",
+          "class": "reaction",
+          "by": {
+            "who": "system",
+            "id": "evidence"
+          },
+          "agent": "refuse",
+          "refuse_rule": "wrong-party",
+          "overridable": false,
+          "why": "the cited baseline does not equal the accepted part"
+        },
+        {
+          "kind": "change-the-thing",
+          "class": "act",
+          "by": {
+            "who": "person"
+          },
+          "agent": "refuse",
+          "refuse_rule": "door-elsewhere",
+          "overridable": false,
+          "why": "a person chooses change-the-thing on the gap's decision"
+        },
+        {
+          "kind": "change-the-target",
+          "class": "act",
+          "by": {
+            "who": "person"
+          },
+          "agent": "refuse",
+          "refuse_rule": "door-elsewhere",
+          "overridable": false,
+          "why": "a person chooses change-the-target on the gap's decision, with a reason"
+        }
+      ],
+      "moves": [
+        {
+          "from": "unread",
+          "on": "evidence-matches",
+          "to": "met",
+          "when": []
+        },
+        {
+          "from": "changing_thing",
+          "on": "evidence-matches",
+          "to": "met",
+          "when": []
+        },
+        {
+          "from": "unread",
+          "on": "evidence-differs",
+          "to": "open",
+          "when": []
+        },
+        {
+          "from": "met",
+          "on": "evidence-differs",
+          "to": "open",
+          "when": []
+        },
+        {
+          "from": "open",
+          "on": "evidence-differs",
+          "to": "same",
+          "when": []
+        },
+        {
+          "from": "changing_thing",
+          "on": "evidence-differs",
+          "to": "same",
+          "when": []
+        },
+        {
+          "from": "open",
+          "on": "change-the-thing",
+          "to": "changing_thing",
+          "when": []
+        },
+        {
+          "from": "open",
+          "on": "change-the-target",
+          "to": "target_changed",
+          "when": [
+            "has-reason"
+          ]
+        }
+      ],
+      "guards": [
+        "has-reason"
+      ]
+    }
+  },
+  "events": [
+    {
+      "kind": "evidence-matches",
+      "payload": "baseline reading: matches, with the evidence items it cites (read on every call from the cited records, never stored)",
+      "sender": "code"
+    },
+    {
+      "kind": "evidence-differs",
+      "payload": "baseline reading: differs or unknown, with the evidence items it cites; or a filed gap decision, which says the gap was open when it was filed",
+      "sender": "code"
+    },
+    {
+      "kind": "change-the-thing",
+      "payload": "decision record gap-<level>-<part>: answer change-the-thing, decided by a person",
+      "sender": "person"
+    },
+    {
+      "kind": "change-the-target",
+      "payload": "decision record gap-<level>-<part>: answer change-the-target with the person's reason",
+      "sender": "person"
+    }
+  ],
+  "invariants": [
+    {
+      "name": "a gap is read only on an accepted part",
+      "tla": "GapOnAcceptedPart",
+      "predicate": "the gap engine (packages/naive/src/engine/gap.ts) reads only parts isAccepted in target-parts.ts holds; a part nobody accepted is listed apart"
+    },
+    {
+      "name": "only a person's decision takes a gap off open",
+      "tla": "DecidedByPerson",
+      "predicate": "change-the-thing and change-the-target are by person with agent refuse (door-elsewhere) in packages/naive/src/engine/kinds/gap.ts; theorems only_person_leaves_open and agent_never_decides in packages/naive/lean/Naive/Gaps.lean"
+    },
+    {
+      "name": "a changed target carries the person's reason",
+      "tla": "TargetChangedHasReason",
+      "predicate": "the has-reason guard on change-the-target in packages/naive/src/engine/kinds/gap.ts (hasReason in gap-state.ts)"
+    }
+  ],
+  "operations": [
+    {
+      "name": "read the gaps of a business",
+      "effect": "read",
+      "failures": [
+        {
+          "failure": "a record the baseline reads cannot be read",
+          "error": "IoError",
+          "recovery": "fail"
+        }
+      ],
+      "idempotency_key": null,
+      "span": "gap.read",
+      "attributes": [
+        "target",
+        "part",
+        "reading",
+        "state",
+        "decision",
+        "blocking"
+      ]
+    },
+    {
+      "name": "file a decision for each blocking gap",
+      "effect": "write",
+      "failures": [
+        {
+          "failure": "the decision door refuses the decision or a candidate (rule gap-decision)",
+          "error": "Refused",
+          "recovery": "fail"
+        }
+      ],
+      "idempotency_key": "the decision id gap-<level>-<part>: a rerun leaves a decision already filed as it is, whatever its status",
+      "span": "gap.propose",
+      "attributes": [
+        "decision",
+        "part",
+        "reading",
+        "filed"
+      ]
+    }
+  ],
+  "services": [
+    {
+      "service": "VentureFs",
+      "methods": [
+        "readBytes",
+        "exists"
+      ],
+      "test_layer": "MemoryFs"
+    }
+  ],
+  "records": [],
+  "derived": [
+    {
+      "value": "baseline reading",
+      "formula": "every evidenced baseline value against the part's value, both normalized (trimmed, white space made one space, a final period dropped, lower-cased, numbers as numbers): matches when one is equal, differs when there are some and none is, unknown when there are none",
+      "examples": [
+        {
+          "inputs": {
+            "target": "b2b",
+            "evidenced": [
+              "B2C",
+              "b2b"
+            ]
+          },
+          "output": "matches"
+        },
+        {
+          "inputs": {
+            "target": "b2b",
+            "evidenced": [
+              "consumer"
+            ]
+          },
+          "output": "differs"
+        },
+        {
+          "inputs": {
+            "target": "b2b",
+            "evidenced": []
+          },
+          "output": "unknown"
+        }
+      ]
+    },
+    {
+      "value": "gap state",
+      "formula": "admit, through the gap table, the events the decision and the reading imply in order: a filed decision not withdrawn is one evidence-differs; a decided one adds the person's choice; the reading now is the last event; an agent's choice is refused and moves nothing",
+      "examples": [
+        {
+          "inputs": {
+            "reading": "matches",
+            "decision": null
+          },
+          "output": "met"
+        },
+        {
+          "inputs": {
+            "reading": "differs",
+            "decision": null
+          },
+          "output": "open"
+        },
+        {
+          "inputs": {
+            "reading": "matches",
+            "decision": {
+              "status": "open"
+            }
+          },
+          "output": "open"
+        },
+        {
+          "inputs": {
+            "reading": "differs",
+            "decision": {
+              "status": "decided",
+              "answer": "change-the-thing",
+              "by": "person"
+            }
+          },
+          "output": "changing_thing"
+        },
+        {
+          "inputs": {
+            "reading": "differs",
+            "decision": {
+              "status": "decided",
+              "answer": "change-the-target",
+              "by": "person",
+              "reason": "we sell to consumers now"
+            }
+          },
+          "output": "target_changed"
+        },
+        {
+          "inputs": {
+            "reading": "differs",
+            "decision": {
+              "status": "decided",
+              "answer": "change-the-target",
+              "by": "person",
+              "reason": null
+            }
+          },
+          "output": "open"
+        }
+      ]
+    },
+    {
+      "value": "blocking",
+      "formula": "a gap blocks the phase change when its part's slot reads a record type the current phase's gate names as evidence and its state is open or changing_thing",
+      "examples": [
+        {
+          "inputs": {
+            "gated": true,
+            "state": "open"
+          },
+          "output": true
+        },
+        {
+          "inputs": {
+            "gated": true,
+            "state": "met"
+          },
+          "output": false
+        },
+        {
+          "inputs": {
+            "gated": false,
+            "state": "open"
+          },
+          "output": false
+        }
+      ]
+    }
+  ],
+  "fixtures": [
+    {
+      "path": "packages/naive/src/engine/gap-state-test.ts",
+      "scenario": "TargetGap.tla tg-agentdecides.cfg: an agent chooses change-the-thing on an open gap",
+      "end_state": "open (refused on door-elsewhere, naming the person)"
+    },
+    {
+      "path": "packages/naive/src/engine/gap-state-test.ts",
+      "scenario": "TargetGap.tla tg-noreason.cfg: a person chooses change-the-target with no reason",
+      "end_state": "open (the has-reason guard refuses: changing the target needs a reason)"
+    },
+    {
+      "path": "packages/naive/src/engine/gap-state-test.ts",
+      "scenario": "evidence that matches arrives while the gap is open",
+      "end_state": "open (evidence does not close an open gap by itself)"
+    }
+  ],
+  "model_steps": [],
+  "time": {
+    "clock_reads": [
+      "the read's instant, from the Naive clock (nowIso in platform/clock.ts), stamped on the admitted events"
+    ],
+    "ordering_key": "none stored: the decision's events, then the reading now, in that order on every read",
+    "concurrent_writes": "none: the gap is derived on every read; its decision is written through the decision door, one file per decision id"
+  },
+  "terms": [
+    "target architecture",
+    "baseline",
+    "gap",
+    "part",
+    "evidence",
+    "change the thing",
+    "change the target"
+  ],
+  "scope": {
+    "paths": [
+      "packages/naive/src/engine/kinds/gap.ts",
+      "packages/naive/src/engine/gap-state.ts",
+      "packages/naive/src/engine/gap.ts"
+    ],
+    "non_goals": [
+      "the decision's own lifecycle (the decision kind, B6)",
+      "a history of readings: a gap met and later differing under the same decided change-the-thing stays changing_thing",
+      "a fresh gap decision for a part whose target changed"
+    ],
+    "prerequisites": []
+  },
+  "open": [],
+  "not_applicable": [
+    {
+      "item": 6,
+      "reason": "a gap is read on every call and stored nowhere; its decision gap-<level>-<part> is a decision record, which the decision kind owns (B6)"
+    },
+    {
+      "item": 9,
+      "reason": "no model step: the reading is code (normalize and compare, no synonym and no judge) and only a person decides"
+    },
+    {
+      "item": 11,
+      "reason": "no record of its own to version"
+    }
+  ]
+}
