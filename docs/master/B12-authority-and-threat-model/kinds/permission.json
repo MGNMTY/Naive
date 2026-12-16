@@ -1,0 +1,391 @@
+{
+  "kind": "permission",
+  "machine": {
+    "table": {
+      "states": [
+        {
+          "s": "absent",
+          "stage": "absent",
+          "absorbing": false
+        },
+        {
+          "s": "drafted",
+          "stage": "proposed",
+          "absorbing": false
+        },
+        {
+          "s": "active",
+          "stage": "open",
+          "absorbing": false
+        },
+        {
+          "s": "widening",
+          "stage": "open",
+          "absorbing": false
+        },
+        {
+          "s": "superseded",
+          "stage": "gone",
+          "absorbing": true
+        }
+      ],
+      "events": [
+        {
+          "kind": "draft",
+          "class": "act",
+          "by": {
+            "who": "anyone"
+          },
+          "agent": "hold",
+          "refuse_rule": null,
+          "overridable": false,
+          "why": "it-agent or a person drafts a permission configuration for a role; a drafted record grants nothing, so the event itself asks for no person"
+        },
+        {
+          "kind": "activate",
+          "class": "act",
+          "by": {
+            "who": "person"
+          },
+          "agent": "refuse",
+          "refuse_rule": "grants-reach",
+          "overridable": false,
+          "why": "only a person activates a permission configuration ({role}): an active record is what gives the role its reach, so a person puts it in place with mentura it/permissions/{role} write --as person"
+        },
+        {
+          "kind": "tighten",
+          "class": "act",
+          "by": {
+            "who": "anyone"
+          },
+          "agent": "hold",
+          "refuse_rule": null,
+          "overridable": false,
+          "why": "it-agent or a person narrows a role's reach; tightening a permission configuration is a plain write"
+        },
+        {
+          "kind": "ask-to-widen",
+          "class": "act",
+          "by": {
+            "who": "anyone"
+          },
+          "agent": "hold",
+          "refuse_rule": null,
+          "overridable": false,
+          "why": "IT asks for a role to have more than it has, which files a security-loosening decision; the record keeps its own reach until a person answers"
+        },
+        {
+          "kind": "allow",
+          "class": "act",
+          "by": {
+            "who": "person"
+          },
+          "agent": "refuse",
+          "refuse_rule": "grants-reach",
+          "overridable": false,
+          "why": "only a person allows a role more than it has: answer the security-loosening decision {decision}, and mentura merge writes the wider reach"
+        },
+        {
+          "kind": "deny",
+          "class": "act",
+          "by": {
+            "who": "person"
+          },
+          "agent": "refuse",
+          "refuse_rule": "person-originates",
+          "overridable": false,
+          "why": "only a person answers the security-loosening decision {decision} for {role}"
+        },
+        {
+          "kind": "supersede",
+          "class": "act",
+          "by": {
+            "who": "anyone"
+          },
+          "agent": "hold",
+          "refuse_rule": null,
+          "overridable": false,
+          "why": "it-agent or a person replaces a role's permissions with a new version"
+        }
+      ],
+      "moves": [
+        {
+          "from": "absent",
+          "on": "draft",
+          "to": "drafted",
+          "when": []
+        },
+        {
+          "from": "drafted",
+          "on": "activate",
+          "to": "active",
+          "when": [
+            "within-ceiling"
+          ]
+        },
+        {
+          "from": "active",
+          "on": "tighten",
+          "to": "same",
+          "when": []
+        },
+        {
+          "from": "active",
+          "on": "ask-to-widen",
+          "to": "widening",
+          "when": []
+        },
+        {
+          "from": "widening",
+          "on": "allow",
+          "to": "active",
+          "when": [
+            "within-ceiling"
+          ]
+        },
+        {
+          "from": "widening",
+          "on": "deny",
+          "to": "active",
+          "when": []
+        },
+        {
+          "from": "active",
+          "on": "supersede",
+          "to": "superseded",
+          "when": []
+        }
+      ],
+      "guards": [
+        "within-ceiling"
+      ]
+    }
+  },
+  "events": [
+    {
+      "kind": "draft",
+      "payload": "permission",
+      "sender": "person"
+    },
+    {
+      "kind": "activate",
+      "payload": "permission",
+      "sender": "person"
+    },
+    {
+      "kind": "tighten",
+      "payload": "permission",
+      "sender": "person"
+    },
+    {
+      "kind": "ask-to-widen",
+      "payload": "decision",
+      "sender": "person"
+    },
+    {
+      "kind": "allow",
+      "payload": "decision",
+      "sender": "person"
+    },
+    {
+      "kind": "deny",
+      "payload": "decision",
+      "sender": "person"
+    },
+    {
+      "kind": "supersede",
+      "payload": "permission",
+      "sender": "person"
+    }
+  ],
+  "invariants": [
+    {
+      "name": "the reach never passes the delegation's ceiling",
+      "tla": "WithinCeiling",
+      "predicate": "the within-ceiling guard on activate and allow in packages/naive/src/engine/kinds/permission.ts, fed by reachCheck in packages/naive/src/engine/permissions.ts"
+    },
+    {
+      "name": "the reach is never more than a person granted",
+      "tla": "OnlyWhatWasGranted",
+      "predicate": "ACTIVE_FIELDS.never_widens in packages/naive/src/engine/kinds/permission.ts: an active record's writes, decision rights and tooling never widen"
+    }
+  ],
+  "operations": [
+    {
+      "name": "admit permission write",
+      "effect": "write",
+      "failures": [
+        {
+          "failure": "the write widens an active record",
+          "error": "Refused",
+          "recovery": "request"
+        },
+        {
+          "failure": "the ceiling could not be read",
+          "error": "Refused",
+          "recovery": "fail"
+        },
+        {
+          "failure": "an agent activates or allows",
+          "error": "Refused",
+          "recovery": "request"
+        },
+        {
+          "failure": "the record was changed since it was read",
+          "error": "VersionConflict",
+          "recovery": "retry"
+        },
+        {
+          "failure": "the record does not decode",
+          "error": "SchemaInvalid",
+          "recovery": "fail"
+        }
+      ],
+      "idempotency_key": "the act id",
+      "span": "permission.admit",
+      "attributes": [
+        "role",
+        "event",
+        "from",
+        "to",
+        "decision"
+      ]
+    },
+    {
+      "name": "read reach",
+      "effect": "read",
+      "failures": [
+        {
+          "failure": "the role has no active permission record",
+          "error": "NotFound",
+          "recovery": "fail"
+        }
+      ],
+      "idempotency_key": null,
+      "span": "permission.reach",
+      "attributes": [
+        "role",
+        "status"
+      ]
+    }
+  ],
+  "services": [
+    {
+      "service": "VentureFs",
+      "methods": [
+        "readText",
+        "exists",
+        "listEntries"
+      ],
+      "test_layer": "MemoryFs"
+    }
+  ],
+  "records": [
+    {
+      "type": "permission",
+      "route": "it/permissions/<role>.json",
+      "writer": "8.0",
+      "owner": "8.0",
+      "version": 1,
+      "migration_from": null
+    }
+  ],
+  "derived": [
+    {
+      "value": "reach",
+      "formula": "only an active or widening record's writes, decision rights and tooling are in force; a drafted or superseded record grants nothing",
+      "examples": [
+        {
+          "inputs": {
+            "status": "drafted",
+            "writes": [
+              "finance/**"
+            ]
+          },
+          "output": []
+        },
+        {
+          "inputs": {
+            "status": "widening",
+            "writes": [
+              "finance/**"
+            ],
+            "asked": [
+              "finance/**",
+              "sales/**"
+            ]
+          },
+          "output": [
+            "finance/**"
+          ]
+        }
+      ]
+    },
+    {
+      "value": "wider",
+      "formula": "the globs the input asks for that the role's own reach and the business's delegation do not cover",
+      "examples": [
+        {
+          "inputs": {
+            "asked": [
+              "finance/**",
+              "hr/**"
+            ],
+            "ceiling": [
+              "finance/**"
+            ]
+          },
+          "output": [
+            "hr/**"
+          ]
+        }
+      ]
+    }
+  ],
+  "fixtures": [
+    {
+      "path": "packages/naive/src/engine/kinds/permission-test.ts",
+      "scenario": "AgentWidens.cfg: an active record is written wider by a plain write",
+      "end_state": "refused, active, reach unchanged"
+    },
+    {
+      "path": "packages/naive/src/engine/kinds/permission-test.ts",
+      "scenario": "B12 runtime view 8a: IT asks to widen and the founder allows",
+      "end_state": "active with the wider reach"
+    }
+  ],
+  "model_steps": [],
+  "time": {
+    "clock_reads": [],
+    "ordering_key": "the door's timeline position of the act",
+    "concurrent_writes": "the door serializes writes to one record; a write against a stale version fails with VersionConflict and is retried"
+  },
+  "terms": [
+    "permission configuration",
+    "role",
+    "reach",
+    "delegation",
+    "security-loosening decision",
+    "digital worker"
+  ],
+  "scope": {
+    "paths": [
+      "packages/naive/src/engine/kinds/permission.ts",
+      "packages/naive/src/engine/permissions.ts",
+      "packages/naive/src/records/permission.schema.json"
+    ],
+    "non_goals": [
+      "stored intents, so a write decodes into one event by the table (not built)",
+      "a widening that asks for decision rights or tooling through its own block (not built)",
+      "a command that drafts, activates or widens a record"
+    ],
+    "prerequisites": []
+  },
+  "open": [],
+  "not_applicable": [
+    {
+      "item": 9,
+      "reason": "no model step: the door decides every move by code"
+    }
+  ]
+}

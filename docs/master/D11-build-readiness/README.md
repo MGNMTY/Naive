@@ -210,6 +210,8 @@ stateDiagram-v2
   released --> [*]
 ```
 
+Each claim is its own node, keyed by its build and the commit its ref points at. Expired and released are final, so the next claim of the same build is a new node. The build contract is [`kinds/claim.json`](kinds/claim.json), for the planned build `d11-claims`. It names who sends each event. The claim command takes a claim, and releases it, in the holder's name. GitHub reports a pull request opened, closed or merged, and the evidence reader records it. The clock expires a claim. A person may release any claim.
+
 The rules TLC checked, in [`models/claim/Claim.tla`](../models/claim/Claim.tla) with two agents and one build: `NoOverlap` (at most one agent's work for a build merges) and `NeverStolen` (a claim moves to another agent only through release or expiry). `design.cfg` holds both (108 states). `noatomic.cfg`, where agents read the list and then write the claim, breaks `NeverStolen` in 2 steps: both read "free", both claim, the second overwrites the first. `noguard.cfg`, with no check at merge, breaks `NoOverlap` in 7 steps: the first agent's claim expires while it keeps working, the second claims the build, and both pull requests merge. So both halves are needed: the atomic ref stops the race, and the merge check stops the agent whose claim expired.
 
 ### Runtime view: two agents want the same build
@@ -240,7 +242,16 @@ Torian agreed these on 2026-12-16 at 05:22Z.
 - A stack belongs to one agent. A build that follows another build whose claim is live can be claimed only by that claim's holder, so the overlap check never flags a stack against itself.
 - Design and docs edits are not claimable today: a docs-only change is exempt from build records, so two threads can edit one view at once. Claims for views, `refs/claims/view-<id>`, are the follow-up (not built).
 
-Answers to the gap questions: a claim never made fails at merge; a take retried after a lost answer returns the agent's own claim; a build split across agents is split into two builds first; a person's own pull request needs the claim too, or the `hold` label; expiry reads the last push time from GitHub, never an agent's clock; only the holder, the expiry job or a person may release.
+Claims answer the gap questions in these ways.
+
+- A claim never made fails at merge.
+- A take retried after a lost answer returns the agent's own claim.
+- A build split across agents is split into two builds first.
+- A person's own pull request needs the claim too, or the `hold` label.
+- Expiry reads the last push time from GitHub, never an agent's clock.
+- Only the holder, the expiry job or a person may release.
+- Two limits bound cost and time. A claim lasts at most 24 hours past its last push, and an agent holds at most 3 claims.
+- The one thing that leaves the box is the ref on GitHub, and a release or the expiry job deletes it.
 
 Not built: the `claim` node kind, the claim command, the claims column in roadmap state, the preflight's claim check and trailer check, the `AGENTS.md` rule, the ruleset on `refs/claims/*` and the expiry job.
 
