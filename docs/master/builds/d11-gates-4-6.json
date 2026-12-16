@@ -1,0 +1,88 @@
+{
+  "id": "d11-gates-4-6",
+  "realizes": [
+    "D11"
+  ],
+  "five_step": "2026-12-15b",
+  "decisions": [
+    "EE-339",
+    "EE-342"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [
+      {
+        "kind": "build",
+        "model": "docs/master/models/build-spec",
+        "design_cfg": "BuildSpec.cfg",
+        "bug_cfgs": [
+          "BuildSpecNoFreeze.cfg",
+          "BuildSpecNoVersion.cfg"
+        ]
+      },
+      {
+        "kind": "build",
+        "model": "docs/master/models/build",
+        "design_cfg": "derived.cfg",
+        "bug_cfgs": [
+          "cached.cfg"
+        ]
+      }
+    ],
+    "effect": [
+      "repos/effect/packages/effect/src/Schema.ts",
+      "repos/effect/packages/effect/src/Effect.ts",
+      "repos/effect/packages/effect/src/Option.ts",
+      "packages/naive/src/core/effect/process.ts",
+      "packages/naive/src/core/effect/errors.ts"
+    ],
+    "edge_cases": [
+      {
+        "source": "BuildSpecNoFreeze.cfg",
+        "case": "the builder weakens a test after the skeleton",
+        "test": "packages/naive/src/engine/kinds/build-test.ts"
+      },
+      {
+        "source": "BuildSpecNoVersion.cfg",
+        "case": "the spec is amended and the build merges against the old tests",
+        "test": "packages/naive/src/engine/kinds/build-test.ts"
+      },
+      {
+        "source": "Build.tla cached.cfg",
+        "case": "a new uncovered path after ready",
+        "test": "packages/naive/src/engine/kinds/build-test.ts"
+      },
+      {
+        "source": "D11",
+        "case": "the skeleton is not an ancestor of the head",
+        "test": "scripts/preflight-test.ts"
+      },
+      {
+        "source": "D11",
+        "case": "an acceptance test passes at the skeleton",
+        "test": "scripts/preflight-test.ts"
+      },
+      {
+        "source": "D11",
+        "case": "a model or TLC is missing: gate 4 fails, never passes by default",
+        "test": "scripts/preflight-test.ts"
+      },
+      {
+        "source": "D11",
+        "case": "a build record added to no-spec-builds.json",
+        "test": "scripts/preflight-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/engine/kinds/build-test.ts",
+      "scripts/preflight-test.ts"
+    ],
+    "skeleton": "",
+    "frozen": [
+      "docs/master/no-spec-builds.json",
+      "packages/naive/src/engine/kinds/build-test.ts",
+      "scripts/preflight-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8ECsHE439HGnFRzR7RaP3E5"
+  }
+}

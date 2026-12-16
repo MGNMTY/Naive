@@ -27,12 +27,33 @@ export const BUILDS = "docs/master/builds";
 /** Where five-step entries live on main. */
 export const FIVE_STEP = "docs/master/five-step";
 
+/** The builds that predate build specs (D11 gates 4 to 6): a list on main that may only shrink. */
+export const NO_SPEC = "docs/master/no-spec-builds.json";
+
+/**
+ * A build's spec (D11, "Build specs: gates 4 to 6"): what a builder, often a local model, builds against and may not
+ * change. `skeleton` and `agreed_by` are not part of its hash; everything else is, so an amendment after the skeleton
+ * shows.
+ */
+export const BuildSpec = Schema.Struct({
+  version: Schema.Number,
+  kinds: Schema.Array(Schema.Struct({ kind: Schema.String, model: Schema.String, design_cfg: Schema.String, bug_cfgs: Schema.Array(Schema.String) })),
+  effect: Schema.Array(Schema.String),
+  edge_cases: Schema.Array(Schema.Struct({ source: Schema.String, case: Schema.String, test: Schema.String })),
+  acceptance: Schema.Array(Schema.String),
+  skeleton: Schema.String,
+  frozen: Schema.Array(Schema.String),
+  agreed_by: Schema.String,
+});
+export type BuildSpec = typeof BuildSpec.Type;
+
 /** The build record: one per pull request, written in it. */
 export const BuildRecord = Schema.Struct({
   id: Schema.String,
   realizes: Schema.Array(Schema.String),
   five_step: Schema.String,
   decisions: Schema.Array(Schema.String),
+  spec: Schema.optional(BuildSpec),
 });
 export type BuildRecord = typeof BuildRecord.Type;
 
@@ -72,6 +93,27 @@ export interface Main {
   readonly views: ReadonlyMap<string, boolean>;
   readonly fiveStep: ReadonlyMap<string, FiveStepEntry>;
   readonly decisions: ReadonlyMap<string, string>;
+  /** The ids on main's `no-spec-builds.json`: builds that predate build specs, so gates 4 to 6 do not read them. */
+  readonly noSpec: ReadonlySet<string>;
+}
+
+/** What one model config did under TLC: whether the checker found no violation. */
+export interface ModelRun {
+  readonly holds: boolean;
+}
+
+/** What the preflight found for one build's spec, by git, TLC and the test runner. Gathered only for a build with a spec. */
+export interface SpecEvidence {
+  /** By `<model dir>/<cfg>`: the run of every design and bug config the spec names. */
+  readonly models: ReadonlyMap<string, ModelRun>;
+  /** The skeleton commit is an ancestor of the head. */
+  readonly skeletonAncestor: boolean;
+  /** `specHash` of the record's spec as it was at the skeleton commit, or null when the record was not there. */
+  readonly specHashAtSkeleton: string | null;
+  /** By acceptance test file: it failed at the skeleton, and it passes at the head. */
+  readonly tests: ReadonlyMap<string, { readonly failedAtSkeleton: boolean; readonly passesAtHead: boolean }>;
+  /** Paths matching the spec's frozen globs that changed between the skeleton and the head. */
+  readonly frozenChanged: readonly string[];
 }
 
 export interface Readiness {
@@ -87,11 +129,41 @@ const node = (id: string, done: boolean): Effective => ({
   causes: [], standing: "sound", level: null, capped_by: [],
 });
 
+/** Not built yet: a skeleton body the builder replaces (D11 gate 5). */
+const notBuilt = (what: string): never => {
+  throw new Error(`not built: ${what}`);
+};
+
+/** The spec's hash: sha256 of its canonical JSON without `skeleton` and `agreed_by`. Pure. */
+export function specHash(spec: BuildSpec): string {
+  return notBuilt(`specHash(${spec.version})`);
+}
+
+/** True when an agreement names an EE decision id or a person's message id. Form only: nothing resolves the id yet. Pure. */
+export function wellFormedAgreement(id: string): boolean {
+  return notBuilt(`wellFormedAgreement(${id})`);
+}
+
+/**
+ * The nodes gates 4 to 6 read for each build, pure. A build on `noSpec` gets none. A build with no spec gets a failing
+ * `spec/<id>`. A build with a spec gets `spec/<id>`, one `model/<dir>/<cfg>` per design and bug config (a design config
+ * is done when it holds, a bug config when it does not), `skeleton/<sha>`, `agreed/<id>`, `spec-hash/<id>`, one
+ * `test/<file>` per acceptance test, and `frozen/<id>`. Evidence missing for a build with a spec fails its nodes.
+ */
+export function specNodes(builds: readonly BuildRecord[], evidence: ReadonlyMap<string, SpecEvidence>, noSpec: ReadonlySet<string>): Effective[] {
+  return notBuilt(`specNodes(${builds.length}, ${evidence.size}, ${noSpec.size})`);
+}
+
+/** The ids the head's `no-spec-builds.json` adds to the base's: the list may only shrink, so any is a failure. Pure. */
+export function noSpecAdded(base: readonly string[], head: readonly string[]): string[] {
+  return notBuilt(`noSpecAdded(${base.length}, ${head.length})`);
+}
+
 /**
  * The state of the builds in one change, pure. A merge group can carry several pull requests, so the builds are read
  * as one: every view and decision any of them names, and every code path covered by a line of any of their entries.
  */
-export function readiness(changed: readonly string[], builds: readonly BuildRecord[], main: Main): Readiness {
+export function readiness(changed: readonly string[], builds: readonly BuildRecord[], main: Main, evidence: ReadonlyMap<string, SpecEvidence> = new Map()): Readiness {
   const kind = kindOf(changed);
   const ids = builds.map((b) => b.id);
   if (kind !== "build") return { kind, builds: ids, state: "exempt", gate: null, failing: [] };
@@ -124,6 +196,26 @@ const decode = <A>(schema: Schema.Codec<A, unknown>, what: string, text: string)
     Effect.mapError((e) => e._tag === "Refused" ? e : new Refused({ rule: "preflight", message: `${what} does not decode: ${String(e)}` })),
   );
 
+/** Runs TLC on one config of one model and reports whether it holds. Through NaiveProcess, with the pinned jar. */
+export const modelCheck = Effect.fn("preflight.modelCheck")(function* (root: string, model: string, cfg: string): Effect.fn.Return<ModelRun, CannotRun> {
+  return yield* new CannotRun({ message: `not built: modelCheck ${root} ${model} ${cfg}` });
+});
+
+/** Runs one test file at a commit (in a temporary worktree) and reports whether it passed. */
+export const testAt = Effect.fn("preflight.testAt")(function* (root: string, commit: string, file: string): Effect.fn.Return<boolean, CannotRun> {
+  return yield* new CannotRun({ message: `not built: testAt ${root} ${commit} ${file}` });
+});
+
+/** The paths matching any frozen glob that changed between the skeleton commit and the head. */
+export const frozenChanged = Effect.fn("preflight.frozenChanged")(function* (root: string, skeleton: string, head: string, frozen: readonly string[]): Effect.fn.Return<readonly string[], CannotRun> {
+  return yield* new CannotRun({ message: `not built: frozenChanged ${root} ${skeleton} ${head} ${frozen.length}` });
+});
+
+/** Gathers one spec's evidence: TLC on each config, the skeleton's ancestry and spec hash, each test at both ends, frozen paths. */
+export const gatherEvidence = Effect.fn("preflight.gatherEvidence")(function* (root: string, head: string, spec: BuildSpec): Effect.fn.Return<SpecEvidence, CannotRun> {
+  return yield* new CannotRun({ message: `not built: gatherEvidence ${root} ${head} ${spec.version}` });
+});
+
 /** Reads the change and main, and derives the readiness. */
 export const preflight = Effect.fn("preflight")(function* (root: string, base: string, head: string) {
   const changed = lines(yield* git(root, ["diff", "--name-only", `${base}...${head}`]));
@@ -153,7 +245,7 @@ export const preflight = Effect.fn("preflight")(function* (root: string, base: s
       }
     }
   }
-  return readiness(changed, builds, { views, fiveStep, decisions });
+  return readiness(changed, builds, { views, fiveStep, decisions, noSpec: new Set() });
 });
 
 /** What the check prints. */
