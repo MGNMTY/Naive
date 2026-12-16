@@ -4,43 +4,17 @@
   "machine": {
     "table": {
       "states": [
-        {"s": "absent", "stage": "absent", "absorbing": false},
         {"s": "claimed", "stage": "open", "absorbing": false},
         {"s": "building", "stage": "open", "absorbing": false},
-        {"s": "expired", "stage": "gone", "absorbing": true},
-        {"s": "released", "stage": "done", "absorbing": true}
+        {"s": "expired", "stage": "done", "absorbing": false},
+        {"s": "released", "stage": "done", "absorbing": false}
       ],
-      "events": [
-        {"kind": "take", "class": "act", "by": {"who": "party", "field": "agent"}, "agent": "refuse", "refuse_rule": "wrong-party", "overridable": false, "why": "an agent takes a claim only in its own name, through the claim command, which pushes refs/claims/<build id> only when the ref does not exist"},
-        {"kind": "open", "class": "observation", "by": {"who": "system", "id": "evidence"}, "agent": "refuse", "refuse_rule": "wrong-party", "overridable": false, "why": "GitHub reports a pull request opened on the claim's branch"},
-        {"kind": "close", "class": "observation", "by": {"who": "system", "id": "evidence"}, "agent": "refuse", "refuse_rule": "wrong-party", "overridable": false, "why": "GitHub reports the claim's pull request closed without merge"},
-        {"kind": "merge", "class": "observation", "by": {"who": "system", "id": "evidence"}, "agent": "refuse", "refuse_rule": "wrong-party", "overridable": false, "why": "GitHub reports the claim's pull request merged, which releases the claim"},
-        {"kind": "expire", "class": "timer", "by": {"who": "system", "id": "clock"}, "agent": "refuse", "refuse_rule": "wrong-party", "overridable": false, "why": "a claim expires 24 hours after the last push GitHub saw on its branch"},
-        {"kind": "release", "class": "act", "by": {"who": "party", "field": "agent"}, "agent": "refuse", "refuse_rule": "wrong-party", "overridable": false, "why": "only the holder releases its own claim"},
-        {"kind": "release-by-person", "class": "act", "by": {"who": "person"}, "agent": "refuse", "refuse_rule": "person-originates", "overridable": false, "why": "a person releases any claim"}
-      ],
-      "moves": [
-        {"from": "absent", "on": "take", "to": "claimed", "when": ["build-ready", "ref-free", "stack-holder", "under-cap"]},
-        {"from": "claimed", "on": "open", "to": "building", "when": ["on-claim-branch"]},
-        {"from": "building", "on": "close", "to": "claimed", "when": []},
-        {"from": "building", "on": "merge", "to": "released", "when": []},
-        {"from": "claimed", "on": "expire", "to": "expired", "when": ["no-push-for-a-day"]},
-        {"from": "building", "on": "expire", "to": "expired", "when": ["no-push-for-a-day"]},
-        {"from": "claimed", "on": "release", "to": "released", "when": []},
-        {"from": "claimed", "on": "release-by-person", "to": "released", "when": []}
-      ],
-      "guards": ["build-ready", "no-push-for-a-day", "on-claim-branch", "ref-free", "stack-holder", "under-cap"]
+      "events": [],
+      "moves": [],
+      "guards": []
     }
   },
-  "events": [
-    {"kind": "take", "payload": "claim.json: { build, agent (<harness>:<session or run>), harness, branch, claimed_at, from? }, the file on the commit the claim command pushes as refs/claims/<build id>", "sender": "code"},
-    {"kind": "open", "payload": "{ pull_request, head_branch }: the pull request GitHub reports opened, read by the evidence reader", "sender": "code"},
-    {"kind": "close", "payload": "{ pull_request }: the pull request GitHub reports closed without merge", "sender": "code"},
-    {"kind": "merge", "payload": "{ pull_request, merge_commit }: the squash commit GitHub reports on main", "sender": "code"},
-    {"kind": "expire", "payload": "{ last_push }: the last push time GitHub reports for the claim's branch, read when the expiry job runs", "sender": "code"},
-    {"kind": "release", "payload": "{ claim_commit }: the commit refs/claims/<build id> points at, which the holder's release deletes", "sender": "code"},
-    {"kind": "release-by-person", "payload": "{ claim_commit, by, why }: the person who releases the claim and the reason", "sender": "person"}
-  ],
+  "events": [],
   "invariants": [
     {"name": "no overlap", "tla": "NoOverlap", "predicate": "the preflight's claim gate, claimGate in packages/naive/src/engine/kinds/claim.ts, run by node scripts/preflight.ts --claims: a pull request merges only when its head commit is on the branch of a live claim of its build, and no path it touches belongs to a build another agent holds"},
     {"name": "never stolen", "tla": "NeverStolen", "predicate": "the guard ref-free on take in packages/naive/src/engine/kinds/claim.ts, backed by the claim command's create-only push of refs/claims/<build id>"}
@@ -165,6 +139,8 @@
   },
   "open": [],
   "not_applicable": [
+    {"item": 1, "reason": "a derived kind has no events: its state is read from GitHub on every read. The claim command creates refs/claims/<build id> (claim.json) and deletes it in the holder's name, GitHub reports the pull request opened, closed or merged, the expiry job deletes an expired claim and a person may release any claim"},
+    {"item": 2, "reason": "a derived kind has no events: who may take and release is refuseTake and mayRelease in packages/naive/src/engine/kinds/claim.ts"},
     {"item": 9, "reason": "no model step: every guard is code, and which free build an agent picks is not an event of this kind"}
   ]
 }
