@@ -1,0 +1,635 @@
+{
+  "kind": "copy-element",
+  "machine": {
+    "table": {
+      "states": [
+        {
+          "s": "missing",
+          "stage": "absent",
+          "absorbing": false
+        },
+        {
+          "s": "held",
+          "stage": "proposed",
+          "absorbing": false
+        },
+        {
+          "s": "undecided",
+          "stage": "proposed",
+          "absorbing": false
+        },
+        {
+          "s": "decided",
+          "stage": "open",
+          "absorbing": false
+        },
+        {
+          "s": "withdrawn",
+          "stage": "absent",
+          "absorbing": false
+        },
+        {
+          "s": "live",
+          "stage": "done",
+          "absorbing": false
+        }
+      ],
+      "events": [
+        {
+          "kind": "draft",
+          "class": "act",
+          "by": {
+            "who": "anyone"
+          },
+          "agent": "hold",
+          "refuse_rule": null,
+          "overridable": false,
+          "why": "anyone drafts options for an element with no record, as an open decision a person answers"
+        },
+        {
+          "kind": "merge",
+          "class": "act",
+          "by": {
+            "who": "anyone"
+          },
+          "agent": "hold",
+          "refuse_rule": null,
+          "overridable": false,
+          "why": "mentura merge writes the chosen option as the element's record; the merge door holds who may merge"
+        },
+        {
+          "kind": "decided",
+          "class": "reaction",
+          "by": {
+            "who": "system",
+            "id": "projector"
+          },
+          "agent": "refuse",
+          "refuse_rule": "wrong-party",
+          "overridable": false,
+          "why": "the element's decision was decided, on the decision kind's door"
+        },
+        {
+          "kind": "withdrawn",
+          "class": "reaction",
+          "by": {
+            "who": "system",
+            "id": "projector"
+          },
+          "agent": "refuse",
+          "refuse_rule": "wrong-party",
+          "overridable": false,
+          "why": "the element's decision was withdrawn, on the decision kind's door"
+        },
+        {
+          "kind": "reopened",
+          "class": "reaction",
+          "by": {
+            "who": "system",
+            "id": "projector"
+          },
+          "agent": "refuse",
+          "refuse_rule": "wrong-party",
+          "overridable": false,
+          "why": "the element's decision was reopened, on the decision kind's door"
+        },
+        {
+          "kind": "held",
+          "class": "reaction",
+          "by": {
+            "who": "system",
+            "id": "projector"
+          },
+          "agent": "refuse",
+          "refuse_rule": "wrong-party",
+          "overridable": false,
+          "why": "the gate held an agent's draft of the element's record for a person"
+        },
+        {
+          "kind": "written",
+          "class": "reaction",
+          "by": {
+            "who": "system",
+            "id": "projector"
+          },
+          "agent": "refuse",
+          "refuse_rule": "wrong-party",
+          "overridable": false,
+          "why": "the element's record was written live: a person's write, or a held draft a person accepted"
+        },
+        {
+          "kind": "rejected",
+          "class": "reaction",
+          "by": {
+            "who": "system",
+            "id": "projector"
+          },
+          "agent": "refuse",
+          "refuse_rule": "wrong-party",
+          "overridable": false,
+          "why": "a person rejected the held draft of the element's record"
+        },
+        {
+          "kind": "removed",
+          "class": "reaction",
+          "by": {
+            "who": "system",
+            "id": "projector"
+          },
+          "agent": "refuse",
+          "refuse_rule": "wrong-party",
+          "overridable": false,
+          "why": "the element's record is gone"
+        }
+      ],
+      "moves": [
+        {
+          "from": "missing",
+          "on": "draft",
+          "to": "undecided",
+          "when": []
+        },
+        {
+          "from": "undecided",
+          "on": "draft",
+          "to": "same",
+          "when": []
+        },
+        {
+          "from": "withdrawn",
+          "on": "draft",
+          "to": "undecided",
+          "when": [
+            "named"
+          ]
+        },
+        {
+          "from": "decided",
+          "on": "merge",
+          "to": "live",
+          "when": []
+        },
+        {
+          "from": "undecided",
+          "on": "decided",
+          "to": "decided",
+          "when": []
+        },
+        {
+          "from": "live",
+          "on": "decided",
+          "to": "same",
+          "when": []
+        },
+        {
+          "from": "undecided",
+          "on": "withdrawn",
+          "to": "withdrawn",
+          "when": []
+        },
+        {
+          "from": "decided",
+          "on": "reopened",
+          "to": "undecided",
+          "when": []
+        },
+        {
+          "from": "live",
+          "on": "reopened",
+          "to": "same",
+          "when": []
+        },
+        {
+          "from": "missing",
+          "on": "held",
+          "to": "held",
+          "when": []
+        },
+        {
+          "from": "undecided",
+          "on": "held",
+          "to": "held",
+          "when": []
+        },
+        {
+          "from": "decided",
+          "on": "held",
+          "to": "held",
+          "when": []
+        },
+        {
+          "from": "withdrawn",
+          "on": "held",
+          "to": "held",
+          "when": []
+        },
+        {
+          "from": "missing",
+          "on": "written",
+          "to": "live",
+          "when": []
+        },
+        {
+          "from": "held",
+          "on": "written",
+          "to": "live",
+          "when": []
+        },
+        {
+          "from": "undecided",
+          "on": "written",
+          "to": "live",
+          "when": []
+        },
+        {
+          "from": "decided",
+          "on": "written",
+          "to": "live",
+          "when": []
+        },
+        {
+          "from": "withdrawn",
+          "on": "written",
+          "to": "live",
+          "when": []
+        },
+        {
+          "from": "live",
+          "on": "written",
+          "to": "same",
+          "when": []
+        },
+        {
+          "from": "held",
+          "on": "rejected",
+          "to": "missing",
+          "when": []
+        },
+        {
+          "from": "live",
+          "on": "removed",
+          "to": "missing",
+          "when": []
+        }
+      ],
+      "guards": [
+        "named"
+      ]
+    }
+  },
+  "events": [
+    {
+      "kind": "draft",
+      "payload": "decision record copy-<element> (or copy-<element>-<n> when the element is named): the options the drafter proposes for one marketing message, each citing the records it was read from; named says whether a person named the element",
+      "sender": "code"
+    },
+    {
+      "kind": "merge",
+      "payload": "marketing message record marketing/message/<element>.json: the option a person chose on the decided decision",
+      "sender": "person"
+    },
+    {
+      "kind": "decided",
+      "payload": "decision record: the element's decision moved to decided on the decision kind's door",
+      "sender": "code"
+    },
+    {
+      "kind": "withdrawn",
+      "payload": "decision record: the element's decision moved to withdrawn on the decision kind's door",
+      "sender": "code"
+    },
+    {
+      "kind": "reopened",
+      "payload": "decision record: the element's decision moved back to open on the decision kind's door",
+      "sender": "code"
+    },
+    {
+      "kind": "held",
+      "payload": "held draft of the marketing message record: an agent's write the gate holds for a person",
+      "sender": "code"
+    },
+    {
+      "kind": "written",
+      "payload": "marketing message record: written live, by a person's write or a held draft a person accepted",
+      "sender": "code"
+    },
+    {
+      "kind": "rejected",
+      "payload": "held draft of the marketing message record: a person rejected it",
+      "sender": "code"
+    },
+    {
+      "kind": "removed",
+      "payload": "marketing message record: gone after a merge",
+      "sender": "code"
+    }
+  ],
+  "invariants": [
+    {
+      "name": "the step the copy gate names for an element with no record can be taken",
+      "tla": "AdviceWorks",
+      "predicate": "copyElement.moves in packages/naive/src/engine/kinds/copy-element.ts has no draft row from decided (NO_DRAFT names mentura merge) and leaves withdrawn on draft only under the named guard; NEXT gives each state's step"
+    },
+    {
+      "name": "the build record tells the truth when it is written",
+      "tla": "RecordTrue",
+      "predicate": "publish-build.ts runs the copy gate (unapproved over elementStatus) again at stage 5 and refuses when it fails or names another mode or another set of unapproved elements"
+    }
+  ],
+  "operations": [
+    {
+      "name": "read an element's state",
+      "effect": "read",
+      "failures": [
+        {
+          "failure": "a decision record or the sitemap is not JSON",
+          "error": "ParseError",
+          "recovery": "fail"
+        },
+        {
+          "failure": "the business folder cannot be read",
+          "error": "IoError",
+          "recovery": "fail"
+        }
+      ],
+      "idempotency_key": null,
+      "span": "copy-element.read",
+      "attributes": [
+        "element",
+        "state",
+        "decision",
+        "record",
+        "held"
+      ]
+    },
+    {
+      "name": "draft options for an element",
+      "effect": "outside",
+      "failures": [
+        {
+          "failure": "the harness cannot run, or a hosted run refuses the process",
+          "error": "CannotRun",
+          "recovery": "request"
+        },
+        {
+          "failure": "the table has no draft row from the element's state (decided, held, live, or withdrawn and not named)",
+          "error": "Refused",
+          "recovery": "fail"
+        },
+        {
+          "failure": "the harness answer does not parse, or an option fails the marketing message schema or the citation check",
+          "error": "Refused",
+          "recovery": "retry"
+        }
+      ],
+      "idempotency_key": "element and the id of its open decision: a second draft adds options to the open decision and files no second one",
+      "span": "copy-element.draft",
+      "attributes": [
+        "element",
+        "from",
+        "to",
+        "decision",
+        "named",
+        "options"
+      ]
+    },
+    {
+      "name": "merge the chosen words",
+      "effect": "write",
+      "failures": [
+        {
+          "failure": "the decision is not decided, or the merge door refuses the person",
+          "error": "Refused",
+          "recovery": "fail"
+        },
+        {
+          "failure": "the record cannot be written",
+          "error": "IoError",
+          "recovery": "retry"
+        }
+      ],
+      "idempotency_key": "the decided decision's id: a merged decision is not merged again",
+      "span": "copy-element.merge",
+      "attributes": [
+        "element",
+        "decision",
+        "by",
+        "from",
+        "to"
+      ]
+    }
+  ],
+  "services": [
+    {
+      "service": "VentureFs",
+      "methods": [
+        "readText",
+        "exists"
+      ],
+      "test_layer": "NodeFs over a temporary business folder (copy-test.ts); MemoryFs for a unit test"
+    },
+    {
+      "service": "NaiveProcess",
+      "methods": [
+        "run"
+      ],
+      "test_layer": "fakeProcess, given as Layer.succeed(NaiveProcess, fake) in copy-test.ts"
+    }
+  ],
+  "records": [
+    {
+      "type": "marketing-message",
+      "route": "marketing/message/<element>.json",
+      "writer": "3.0",
+      "owner": "3.0",
+      "version": 1,
+      "migration_from": null
+    }
+  ],
+  "derived": [
+    {
+      "value": "element state",
+      "formula": "step the table from missing through the events the business folder implies, in order: each withdrawn or decided decision is a draft (named after the first) then withdrawn, or decided then merge when merged; then written when the record exists, or removed when it was merged and is gone; then a draft per open or deferred decision; then held when there is no record and the gate holds a draft",
+      "examples": [
+        {
+          "inputs": {
+            "record": false,
+            "held": false,
+            "decisions": []
+          },
+          "output": "missing"
+        },
+        {
+          "inputs": {
+            "record": false,
+            "held": false,
+            "decisions": [
+              {
+                "id": "copy-a",
+                "status": "open"
+              }
+            ]
+          },
+          "output": "undecided"
+        },
+        {
+          "inputs": {
+            "record": false,
+            "held": false,
+            "decisions": [
+              {
+                "id": "copy-a",
+                "status": "decided",
+                "unmerged": true
+              }
+            ]
+          },
+          "output": "decided"
+        },
+        {
+          "inputs": {
+            "record": true,
+            "held": false,
+            "decisions": [
+              {
+                "id": "copy-a",
+                "status": "decided",
+                "unmerged": false
+              }
+            ]
+          },
+          "output": "live"
+        },
+        {
+          "inputs": {
+            "record": false,
+            "held": false,
+            "decisions": [
+              {
+                "id": "copy-a",
+                "status": "withdrawn"
+              },
+              {
+                "id": "copy-a-2",
+                "status": "open"
+              }
+            ]
+          },
+          "output": "undecided"
+        },
+        {
+          "inputs": {
+            "record": false,
+            "held": true,
+            "decisions": [
+              {
+                "id": "copy-a",
+                "status": "open"
+              }
+            ]
+          },
+          "output": "held"
+        }
+      ]
+    },
+    {
+      "value": "whether the copy gate is shut",
+      "formula": "the planned elements whose state is not live, in plan order; the gate passes when the list is empty or the one-shot decision is decided",
+      "examples": [
+        {
+          "inputs": {
+            "elements": [
+              [
+                "tagline",
+                "live"
+              ],
+              [
+                "hero",
+                "decided"
+              ]
+            ]
+          },
+          "output": [
+            "hero"
+          ]
+        },
+        {
+          "inputs": {
+            "elements": [
+              [
+                "tagline",
+                "live"
+              ]
+            ]
+          },
+          "output": []
+        }
+      ]
+    }
+  ],
+  "fixtures": [
+    {
+      "path": "packages/naive/src/functions/marketing-and-sales/marketing/copy-test.ts",
+      "scenario": "Copy.tla Copy.cfg, AdviceWorks: a person decides an element's words and has not merged them (bug path 3)",
+      "end_state": "decided; the gate and a second draft name the merge, and the merge makes the element live"
+    },
+    {
+      "path": "packages/naive/src/functions/marketing-and-sales/marketing/copy-test.ts",
+      "scenario": "Copy.tla Copy.cfg, AdviceWorks, longer path: a person withdraws an element's decision (bug path 4)",
+      "end_state": "withdrawn under a blanket draft; undecided under copy-<element>-2 when the element is named"
+    },
+    {
+      "path": "packages/naive/src/functions/marketing-and-sales/marketing/copy-test.ts",
+      "scenario": "Copy.tla CopyRecord.cfg, RecordTrue: the one-shot choice is taken back while the pages are built (bug path 2)",
+      "end_state": "the build is refused at the copy stage and writes no record"
+    },
+    {
+      "path": "packages/naive/src/functions/marketing-and-sales/marketing/copy-test.ts",
+      "scenario": "Copy.tla CopyRecord.cfg, RecordTrue: the site planner plans a section while the pages are built (bug path 1)",
+      "end_state": "the build is refused at the copy stage and writes no record"
+    },
+    {
+      "path": "packages/naive/src/engine/kinds/copy-element-test.ts",
+      "scenario": "B9 runtime view, the site's words go from a draft to a build: draft, decide, merge, gate",
+      "end_state": "live, and the gate passes when every planned element is live"
+    }
+  ],
+  "model_steps": [
+    {
+      "step": "draft options for an element's words",
+      "prompt": "the drafting prompt: the elements with no record, their page and label, and the business records the words may cite; asks for two or three short options per element, each citing its records",
+      "output": "decision record options: a marketing message body per option",
+      "check": "parseAnswer, then schemaError against the marketing message schema and the citation check on every option; only then does draft fire, through the table",
+      "fixture": "packages/naive/src/functions/marketing-and-sales/marketing/copy-test.ts (the fake harness's answer)"
+    }
+  ],
+  "time": {
+    "clock_reads": [],
+    "ordering_key": "the order elementEvents reads the business folder in: closed decisions, then the record, then open decisions, then a held draft",
+    "concurrent_writes": "nothing locks the business folder across the copy steps. Two drafts on one element add options to its one open decision. A write while the pages build is caught at stage 5, where the copy gate runs again and the build is refused when it changed (RecordTrue)"
+  },
+  "terms": [
+    "copy element",
+    "marketing message",
+    "decision",
+    "held draft",
+    "copy gate",
+    "one-shot decision",
+    "public-commitment decision"
+  ],
+  "scope": {
+    "paths": [
+      "packages/naive/src/engine/kinds/copy-element.ts",
+      "packages/naive/src/functions/marketing-and-sales/marketing/copy.ts",
+      "packages/naive/src/functions/marketing-and-sales/marketing/publish-build.ts"
+    ],
+    "non_goals": [
+      "who decides, withdraws and reopens an element's decision: the decision kind's door",
+      "the rendered page the words appear on: the document kind",
+      "logging the element's events on the timeline (read back from the business folder, not built)"
+    ],
+    "prerequisites": []
+  },
+  "open": [],
+  "not_applicable": []
+}
