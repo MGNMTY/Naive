@@ -1,3 +1,5 @@
 [
-{"doc":"docs/master/models/claim/README.md","claim":"34ec00fd710d","target":"scripts/preflight.ts","lines":[94,111],"sha256":"82902041536b2773a6d9da2dfbbea8b87f0dd87a01bf619cfe086176db90d8b6","confirmed":{"by":"claude","at":"2026-12-16T04:41:33Z","commit":"f8e9ca4e"}}
+{"doc":"docs/master/models/claim/README.md","claim":"34ec00fd710d","target":"scripts/preflight.ts","lines":[94,111],"sha256":"82902041536b2773a6d9da2dfbbea8b87f0dd87a01bf619cfe086176db90d8b6","confirmed":{"by":"claude","at":"2026-12-16T04:41:33Z","commit":"f8e9ca4e"}},
+{"doc":"docs/master/models/disclosure/README.md","claim":"c42957a285d2","target":"packages/naive/src/router/orchestration/disclose.ts","lines":[106,114],"sha256":"11d5e26787c461206dee7417fc4cd65b83f07013bed91715eaef7f447b2f3e89","confirmed":{"by":"claude","at":"2026-12-16T07:42:16Z","commit":"452077b"}},
+{"doc":"docs/master/models/disclosure/README.md","claim":"c43aa3731955","target":"packages/naive/src/router/orchestration/disclose.ts","lines":[121,137],"sha256":"970f168640659127a6cbe7cc1339a7dc6ab5de0a8484de7fe2cef20355a2a8c8","confirmed":{"by":"claude","at":"2026-12-16T07:42:16Z","commit":"452077b"}}
 ]
