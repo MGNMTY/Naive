@@ -4,10 +4,10 @@ import assert from "node:assert/strict";
 import { Effect } from "effect";
 import { ProcessFake } from "../packages/naive/src/core/effect/process.ts";
 import { globRegExp } from "../packages/naive/src/records/index.ts";
-import { kindOf, preflight, readiness, report, verified, viewFolder, type BuildRecord, type FiveStepEntry, type Main } from "./preflight.ts";
+import { kindOf, noSpecAdded, preflight, readiness, report, specHash, verified, viewFolder, wellFormedAgreement, type BuildRecord, type BuildSpec, type FiveStepEntry, type Main, type SpecEvidence } from "./preflight.ts";
 
 const entry: FiveStepEntry = { id: "e1", date: "2026-12-15", lines: [{ paths: "packages/naive/src/engine/kinds/**", verdict: "keep", why: "kinds" }] };
-const main: Main = { views: new Map([["D11", true]]), fiveStep: new Map([["e1", entry]]), decisions: new Map([["EE-339", "in-force"], ["EE-9", "proposed"]]) };
+const main: Main = { views: new Map([["D11", true]]), fiveStep: new Map([["e1", entry]]), decisions: new Map([["EE-339", "in-force"], ["EE-9", "proposed"]]), noSpec: new Set(["b5", "b6"]) };
 const b5: BuildRecord = { id: "b5", realizes: ["D11"], five_step: "e1", decisions: ["EE-339"] };
 const code = "packages/naive/src/engine/kinds/build.ts";
 
@@ -88,4 +88,65 @@ test("preflight reads the build record at the head and every gate at the base", 
   const r = await Effect.runPromise(preflight("/repo", "base", "HEAD").pipe(Effect.provide(layer)));
   assert.equal(r.state, "ready");
   assert.deepEqual(r.builds, ["b5"]);
+});
+
+// Gates 4 to 6 (D11 build specs). Written before the bodies: the acceptance tests of docs/master/builds/d11-gates-4-6.json.
+const theSpec: BuildSpec = {
+  version: 1,
+  kinds: [{ kind: "build", model: "docs/master/models/build-spec", design_cfg: "BuildSpec.cfg", bug_cfgs: ["BuildSpecNoFreeze.cfg"] }],
+  effect: ["repos/effect/packages/effect/src/Schema.ts"],
+  edge_cases: [{ source: "BuildSpecNoFreeze.cfg", case: "a frozen test changed", test: "scripts/preflight-test.ts" }],
+  acceptance: ["scripts/preflight-test.ts"],
+  skeleton: "abc123",
+  frozen: ["scripts/preflight-test.ts"],
+  agreed_by: "cmsg_01TRojivaFzywKqAKrsycdv8ECsHE439HGnFRzR7RaP3E5",
+};
+const b7: BuildRecord = { ...b5, id: "b7", spec: theSpec };
+const good: SpecEvidence = {
+  models: new Map([["docs/master/models/build-spec/BuildSpec.cfg", { holds: true }], ["docs/master/models/build-spec/BuildSpecNoFreeze.cfg", { holds: false }]]),
+  skeletonAncestor: true,
+  specHashAtSkeleton: null,
+  tests: new Map([["scripts/preflight-test.ts", { failedAtSkeleton: true, passesAtHead: true }]]),
+  frozenChanged: [],
+};
+const ev = (e: Partial<SpecEvidence>) => new Map([["b7", { ...good, specHashAtSkeleton: specHash(theSpec), ...e }]]);
+
+test("spec 6: a build with no spec and not on no-spec-builds.json is decided", () => {
+  const r = readiness([code], [{ ...b5, id: "b8" }], main);
+  assert.equal(r.state, "decided");
+  assert.deepEqual(r.failing, ["spec/b8"]);
+});
+test("spec 7: a build on no-spec-builds.json skips gates 4 to 6", () => {
+  assert.equal(readiness([code], [b5], main).state, "ready");
+});
+test("spec 8: TLC must hold the design config and break each bug config", () => {
+  assert.equal(readiness([code], [b7], main, ev({})).state, "ready");
+  const bugHolds = readiness([code], [b7], main, ev({ models: new Map([...good.models, ["docs/master/models/build-spec/BuildSpecNoFreeze.cfg", { holds: true }]]) }));
+  assert.equal(bugHolds.state, "decided");
+  assert.deepEqual(bugHolds.failing, ["model/docs/master/models/build-spec/BuildSpecNoFreeze.cfg"]);
+  const designBreaks = readiness([code], [b7], main, ev({ models: new Map([...good.models, ["docs/master/models/build-spec/BuildSpec.cfg", { holds: false }]]) }));
+  assert.equal(designBreaks.state, "decided");
+  assert.equal(readiness([code], [b7], main).state, "decided", "no evidence for a spec never passes");
+});
+test("spec 9: a skeleton that is not an ancestor, a changed spec, or a malformed agreement is modeled", () => {
+  assert.equal(readiness([code], [b7], main, ev({ skeletonAncestor: false })).state, "modeled");
+  assert.deepEqual(readiness([code], [b7], main, ev({ specHashAtSkeleton: "other" })).failing, ["spec-hash/b7"]);
+  assert.equal(readiness([code], [{ ...b7, spec: { ...theSpec, agreed_by: "trust me" } }], main, ev({})).state, "modeled");
+  assert.equal(wellFormedAgreement("EE-342"), true);
+  assert.equal(wellFormedAgreement("cmsg_01TRojivaFzywKqAKrsycdv8ECsHE439HGnFRzR7RaP3E5"), true);
+  assert.equal(wellFormedAgreement("verified"), false);
+});
+test("spec 10: a test that passed at the skeleton, fails at the head, or a frozen path changed is encoded", () => {
+  const t = (failedAtSkeleton: boolean, passesAtHead: boolean) => ev({ tests: new Map([["scripts/preflight-test.ts", { failedAtSkeleton, passesAtHead }]]) });
+  assert.equal(readiness([code], [b7], main, t(false, true)).state, "encoded");
+  assert.equal(readiness([code], [b7], main, t(true, false)).state, "encoded");
+  const frozen = readiness([code], [b7], main, ev({ frozenChanged: ["scripts/preflight-test.ts"] }));
+  assert.equal(frozen.state, "encoded");
+  assert.deepEqual(frozen.failing, ["frozen/b7"]);
+});
+test("spec 11: no-spec-builds.json may only shrink, and the spec hash ignores the skeleton and the agreement", () => {
+  assert.deepEqual(noSpecAdded(["a", "b"], ["a"]), []);
+  assert.deepEqual(noSpecAdded(["a"], ["a", "c"]), ["c"]);
+  assert.equal(specHash(theSpec), specHash({ ...theSpec, skeleton: "def456", agreed_by: "EE-1" }));
+  assert.notEqual(specHash(theSpec), specHash({ ...theSpec, acceptance: [] }));
 });
