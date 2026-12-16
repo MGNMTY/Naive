@@ -20,7 +20,7 @@
 import { Context, Data, Effect, Layer } from "effect";
 import { CannotRun, Refused } from "../packages/naive/src/core/effect/errors.ts";
 import type { Instant } from "../packages/naive/src/platform/graph/machine.ts";
-import type { Claim, CommitClaims, PullState, Releaser } from "../packages/naive/src/engine/kinds/claim.ts";
+import type { ChecksState, Claim, CommitClaims, PullState, Releaser } from "../packages/naive/src/engine/kinds/claim.ts";
 
 /** The ref exists: another agent holds the build. */
 export class ClaimTaken extends Data.TaggedError("ClaimTaken")<{ build: string; by: string; message: string }> {}
@@ -30,6 +30,8 @@ export interface ClaimRead {
   readonly claim: Claim;
   readonly last_push: Instant | null;
   readonly pull: PullState;
+  /** The pull request's required checks and verifier verdict on its head (`gh api .../commits/<sha>/check-runs`). */
+  readonly checks?: ChecksState;
 }
 
 export type ClaimRefsShape = {

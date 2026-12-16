@@ -1,4 +1,4 @@
-// The claim kind and its pure rules (D11, "Claims: one agent per build"). Build spec d11-claims, tests 1 to 12,
+// The claim kind and its pure rules (D11, "Claims: one agent per build"). Build spec d11-claims, tests 1 to 13,
 // written before the bodies. Tests 6 and 7 replay the TLC bug paths in docs/master/models/claim/ on plain values.
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -119,4 +119,13 @@ test("claim 12: claim.json may name the expired branch it continues", () => {
   const c: Claim = { ...claim("b1", "hermes:r1"), from: "claude/b1" };
   assert.equal(c.from, "claude/b1");
   assert.equal(claimState(facts({ claim: c }), at(1000)).s, "claimed");
+});
+test("claim 13: the holder owns its pull request to merge: a building claim with red checks reads failing", () => {
+  const red = claimState(facts({ pull: "open", checks: "red" }), at(1000));
+  assert.equal(red.s, "building");
+  assert.equal(red.data.failing, true);
+  assert.equal(claimState(facts({ pull: "open", checks: "green" }), at(1000)).data.failing, false);
+  assert.equal(claimState(facts({ pull: "merged", checks: "red" }), at(1000)).data.failing, false, "a merged claim is never failing");
+  const c = claim("b1", "claude:s1");
+  assert.deepEqual(claimLines([{ claim: c, ...(({ s, data }) => ({ state: s, data }))(red) }]), [`b1  building by claude:s1 until ${at(TTL_MS)}, failing`]);
 });

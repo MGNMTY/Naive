@@ -46,24 +46,30 @@ export type Claim = typeof Claim.Type;
 
 /** A pull request from the claim's branch, as GitHub reports it. */
 export type PullState = "none" | "open" | "closed" | "merged";
+/** The required checks and the verifier on the pull request's head: red when any failed or the verifier said FAIL. */
+export type ChecksState = "none" | "pending" | "green" | "red";
 
 /** What the rule reads: the claim (null when the ref is gone), the last push GitHub saw on its branch, and its PR. */
 export interface ClaimFacts {
   readonly claim: Claim | null;
   readonly last_push: Instant | null;
   readonly pull: PullState;
+  /** Absent reads as "none". */
+  readonly checks?: ChecksState;
 }
 
 /** Why a claim is in its state: the rule that matched, and when it expires (null once released). */
 export interface ClaimData {
   readonly rule: 1 | 2 | 3 | 4;
   readonly expires_at: Instant | null;
+  /** A building claim whose checks are red: the holder owes a fix, and roadmap state shows it as failing. */
+  readonly failing: boolean;
 }
 
 /** The rule, pure: the first match of the four above, at time `on`. */
 export function claimState(facts: ClaimFacts, on: Instant): { readonly s: ClaimState; readonly data: ClaimData } {
   void facts; void on;
-  return { s: "released", data: { rule: 1, expires_at: null } }; // not built
+  return { s: "released", data: { rule: 1, expires_at: null, failing: false } }; // not built
 }
 
 /** Reads the edges into ClaimFacts: `requires` to the ref node (own.data is `{ claim, last_push }`), `relates` to the
@@ -158,7 +164,8 @@ export function claimGate(input: GateInput, claims: ReadonlyMap<string, LiveClai
   return ["not built: claimGate (build spec d11-claims)"];
 }
 
-/** One line per live claim for the roadmap state report: build, agent, state, and until when. Pure. */
+/** One line per live claim for the roadmap state report: build, agent, state, until when, and ", failing" when the
+ *  holder's pull request is red. Pure. */
 export function claimLines(claims: readonly { readonly claim: Claim; readonly state: ClaimState; readonly data: ClaimData }[]): string[] {
   void claims;
   return []; // not built
