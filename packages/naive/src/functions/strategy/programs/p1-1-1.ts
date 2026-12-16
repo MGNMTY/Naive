@@ -49,6 +49,14 @@ export const prompts = {
     id: "regulation",
     text: "List the laws, licences, filings and standards that bear on selling this offering to this customer in this place. Answer with the industry record, every field kept, and its regulation cell written as none, light, licensed or heavy with the date and the source behind it. Name in the cell's note anything that reads as an obligation the venture has not met.",
   },
+  raiseObligations: {
+    id: "raiseObligations",
+    text: "Read each industry record's regulation cell. For each law, licence, filing or standard it names that the venture has not yet met, write one request of status requested, wants obligation, from 1.1.1.5, about naming the duty and who imposes it in plain words, and basis the industry record as industries/<id>. If the cell names none, answer with an empty array. Do not judge whether the venture complies: name the duty and leave that to risk and compliance.",
+  },
+  namesObligation: {
+    id: "namesObligation",
+    text: "Does this industry record's regulation cell, its note included, name a law, licence, filing or standard that the venture has not yet met?",
+  },
   technologies: {
     id: "technologies",
     text: "List the technologies that could build this offering more cheaply, replace it outright or become a dependency. Answer with the industry record, every field kept, and its clockspeed and threat_of_substitutes cells written with the status, the date and the evidence behind each.",
@@ -56,6 +64,14 @@ export const prompts = {
   intellectualProperty: {
     id: "intellectualProperty",
     text: "List the patents, marks and licences the venture holds or would infringe and the ones competitors hold. Answer with the industry record, every field kept, and its threat_of_entrants cell written from how far that keeps a new entrant out, with the date and the source. Do not judge infringement: name it in the cell's note.",
+  },
+  raiseInfringements: {
+    id: "raiseInfringements",
+    text: "Read each industry record's threat_of_entrants cell. For each patent, mark or licence its note says the venture might infringe, write one request of status requested, wants risk, from 1.1.1.10, about naming the right, who holds it and what of the venture's might touch it, and basis the industry record as industries/<id>. If the note names none, answer with an empty array. Do not judge infringement.",
+  },
+  namesInfringement: {
+    id: "namesInfringement",
+    text: "Does this industry record's threat_of_entrants cell, its note included, name a patent, mark or licence the venture might infringe?",
   },
 } as const;
 
@@ -105,6 +121,23 @@ const noneFound: Check = {
     return { ok: true, why: `no competitor found in ${(s.value.searches as unknown[]).length} searches, approved by a person`, lowers: "no competitor was found; a person confirmed the searches" };
   },
 };
+
+/**
+ * A named finding is never silent (E5, E7): wherever the judge task answered yes for a record, a request this activity
+ * raised for the owner's record type must exist. The model only answers whether the cell names one; code decides.
+ */
+const requested = (judge: string, from: string, wants: string, what: string): Check => ({
+  says: `every industry the judge says names ${what} has a request for ${wants} from ${from}`,
+  reads: ["operations/requests"],
+  check: (f) => {
+    const named = [...(f.verdicts.get(judge) ?? [])].filter(([, a]) => a === "yes").map(([id]) => id);
+    const ours = (f.records.get("operations/requests") ?? []).filter((r) => r.value.from === from && r.value.wants === wants);
+    const silent = named.filter((id) => !ours.some((r) => Array.isArray(r.value.basis) ? (r.value.basis as unknown[]).includes(`industries/${id}`) : false));
+    return silent.length
+      ? { ok: false, why: `${silent.join(", ")} name${silent.length === 1 ? "s" : ""} ${what} and no request for ${wants} from ${from} has it as its basis` }
+      : { ok: true, why: named.length ? `${ours.length} request${ours.length === 1 ? "" : "s"} for ${wants} cover the ${named.length} industr${named.length === 1 ? "y" : "ies"} naming ${what}` : `no industry names ${what}` };
+  },
+});
 
 /** The check that every named industry cell is known or estimated, dated, and carries its source. */
 const cells = (...names: readonly string[]): Check => every("industries", `has ${names.join(", ")} known or estimated, dated and sourced`, (r) => {
@@ -199,10 +232,13 @@ export const program = process(e1_1_1, {
       exit: allOf(
         every("industries", "has a regulation cell of none, light, licensed or heavy", (r) => ["none", "light", "licensed", "heavy"].includes(String((r.value.cells as Record<string, { value?: unknown }> | undefined)?.regulation?.value)) ? null : "regulation is not none, light, licensed or heavy"),
         cells("regulation"),
+        judged("1.1.1.5.N3", "yes", "no"),
+        requested("1.1.1.5.N3", "1.1.1.5", "obligation", "an obligation"),
       ),
       tasks: {
         "1.1.1.5.N1": task.worker.generate({ title: "Draft the regulation cell", reads: ["foundation/icp", "industries"], writes: "industries", schema: "industry-anatomy.schema.json", owns: ["cells.regulation"], prompt: prompts.regulation }),
-        "1.1.1.5.N2": task.hole("Raise each obligation as a request to risk and compliance", "requests by type through the door (B8) are not built"),
+        "1.1.1.5.N2": task.worker.generate({ title: "Raise each obligation as a request to risk and compliance", reads: ["industries"], writes: "operations/requests", schema: "request.schema.json", prompt: prompts.raiseObligations }),
+        "1.1.1.5.N3": task.worker.judge({ title: "Does the regulation cell name an unmet obligation?", judges: "industries", question: prompts.namesObligation, answers: ["yes", "no"] }),
       },
     }),
     "1.1.1.6": activity({
@@ -238,10 +274,15 @@ export const program = process(e1_1_1, {
     "1.1.1.10": activity({
       title: "Evaluate intellectual property",
       entry: both(has("industries"), met("1.1.1.1")),
-      exit: cells("threat_of_entrants"),
+      exit: allOf(
+        cells("threat_of_entrants"),
+        judged("1.1.1.10.N3", "yes", "no"),
+        requested("1.1.1.10.N3", "1.1.1.10", "risk", "a possible infringement"),
+      ),
       tasks: {
         "1.1.1.10.N1": task.worker.generate({ title: "Draft the entrants cell", reads: ["purpose/competitor", "industries"], writes: "industries", schema: "industry-anatomy.schema.json", owns: ["cells.threat_of_entrants"], prompt: prompts.intellectualProperty }),
-        "1.1.1.10.N2": task.hole("Hand anything that reads as infringement to risk and compliance", "requests by type through the door (B8) are not built"),
+        "1.1.1.10.N2": task.worker.generate({ title: "Hand anything that reads as infringement to risk and compliance", reads: ["industries"], writes: "operations/requests", schema: "request.schema.json", prompt: prompts.raiseInfringements }),
+        "1.1.1.10.N3": task.worker.judge({ title: "Does the entrants cell name a possible infringement?", judges: "industries", question: prompts.namesInfringement, answers: ["yes", "no"] }),
       },
     }),
   },

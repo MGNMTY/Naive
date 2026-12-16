@@ -6418,6 +6418,85 @@ export const BLOCKS: readonly ResolvedBlock[] = [
     ]
   },
   {
+    "kind": "request",
+    "record": "request",
+    "schema": "request.schema.json",
+    "field": "status",
+    "list": null,
+    "at": "status",
+    "part_id": null,
+    "says": "A request is asked for by anyone, and only a person grants, refuses or withdraws it",
+    "fallback": null,
+    "states": {
+      "requested": {
+        "stage": "proposed",
+        "says": "Asked for, and nobody has answered"
+      },
+      "approved": {
+        "stage": "done",
+        "says": "Granted"
+      },
+      "rejected": {
+        "stage": "gone",
+        "absorbing": true,
+        "says": "Refused; asking again is a new request"
+      },
+      "withdrawn": {
+        "stage": "gone",
+        "absorbing": true,
+        "says": "Taken back by whoever asked"
+      }
+    },
+    "events": {
+      "request": {
+        "class": "act",
+        "by": "anyone",
+        "agent": "hold",
+        "why": "anyone asks for {id}"
+      },
+      "approve": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "only a person grants {id}"
+      },
+      "reject": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "only a person refuses {id}"
+      },
+      "withdraw": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "only a person takes {id} back"
+      }
+    },
+    "moves": [
+      {
+        "from": "absent",
+        "on": "request",
+        "to": "requested"
+      },
+      {
+        "from": "requested",
+        "on": "approve",
+        "to": "approved"
+      },
+      {
+        "from": "requested",
+        "on": "reject",
+        "to": "rejected"
+      },
+      {
+        "from": "requested",
+        "on": "withdraw",
+        "to": "withdrawn"
+      }
+    ]
+  },
+  {
     "kind": "requisition",
     "record": "requisition",
     "schema": "requisition.schema.json",

@@ -385,6 +385,10 @@ One row is one event of one kind. `by` is who may fire it. `agent` is what an ac
 | recall | reopen | anyone | hold |  | Anyone reopens {id} when the resolution did not hold. |
 | recall | close | person | hold |  | Only a person closes {id}, confirming the resolution. |
 | recall | withdraw | person | hold |  | Only a person withdraws {id}. |
+| request | request | anyone | hold |  | anyone asks for {id} |
+| request | approve | person | hold |  | only a person grants {id} |
+| request | reject | person | hold |  | only a person refuses {id} |
+| request | withdraw | person | hold |  | only a person takes {id} back |
 | requisition | create | anyone | hold |  | anyone writes {id} first as draft |
 | requisition | submit | anyone | hold |  | Anyone puts {id} forward for a person to look at. |
 | requisition | approve | person | hold |  | Only a person approves {id}, because approving is the business standing behind it. |

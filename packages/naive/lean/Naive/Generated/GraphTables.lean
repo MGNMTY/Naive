@@ -2178,6 +2178,28 @@ def recipe : Table := {
     { src := "held", event := "decide-rollback", to := none, guards := ["answers-the-open"] }
   ]
 }
+/-- The request kind's table, as describe in machine.ts gives it. -/
+def request : Table := {
+  states := [
+    { name := "absent", stage := .absent, absorbing := false },
+    { name := "requested", stage := .proposed, absorbing := false },
+    { name := "approved", stage := .done, absorbing := false },
+    { name := "rejected", stage := .gone, absorbing := true },
+    { name := "withdrawn", stage := .gone, absorbing := true }
+  ],
+  events := [
+    { kind := "request", cls := .act, fire := .anyone, agent := .hold, overridable := false },
+    { kind := "approve", cls := .act, fire := .person, agent := .hold, overridable := false },
+    { kind := "reject", cls := .act, fire := .person, agent := .hold, overridable := false },
+    { kind := "withdraw", cls := .act, fire := .person, agent := .hold, overridable := false }
+  ],
+  moves := [
+    { src := "absent", event := "request", to := some "requested", guards := [] },
+    { src := "requested", event := "approve", to := some "approved", guards := [] },
+    { src := "requested", event := "reject", to := some "rejected", guards := [] },
+    { src := "requested", event := "withdraw", to := some "withdrawn", guards := [] }
+  ]
+}
 /-- The requisition kind's table, as describe in machine.ts gives it. -/
 def requisition : Table := {
   states := [

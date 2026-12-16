@@ -109,8 +109,17 @@
         },
         {
           "id": "1.1.1.5.N2",
-          "do": "not written: requests by type through the door (B8) are not built",
-          "engine": "code",
+          "do": "Raise each obligation as a request to risk and compliance",
+          "engine": "generate",
+          "activity": "1.1.1.5",
+          "writes": [
+            "operations/requests/[id]"
+          ]
+        },
+        {
+          "id": "1.1.1.5.N3",
+          "do": "Does the regulation cell name an unmet obligation?",
+          "engine": "judge",
           "activity": "1.1.1.5"
         },
         {
@@ -151,8 +160,17 @@
         },
         {
           "id": "1.1.1.10.N2",
-          "do": "not written: requests by type through the door (B8) are not built",
-          "engine": "code",
+          "do": "Hand anything that reads as infringement to risk and compliance",
+          "engine": "generate",
+          "activity": "1.1.1.10",
+          "writes": [
+            "operations/requests/[id]"
+          ]
+        },
+        {
+          "id": "1.1.1.10.N3",
+          "do": "Does the entrants cell name a possible infringement?",
+          "engine": "judge",
           "activity": "1.1.1.10"
         }
       ]

@@ -5,6 +5,7 @@
   "records": [
     "team-plan",
     "handoff",
+    "request",
     "lead-plan",
     "decision-queue-order",
     "time-box",

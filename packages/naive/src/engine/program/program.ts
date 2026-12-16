@@ -96,15 +96,19 @@ export const every = (type: string, says: string, problem: (_r: Rec) => string |
   },
 });
 
-/** The check that passes when the judge task gave the passing answer for every record it judged, and judged one at least. */
-export const judged = (task: string, pass: string): Check => ({
-  says: `${task} answered ${pass} for every record it judged`,
+/**
+ * The check that passes when the judge task gave a passing answer for every record it judged, and judged one at least.
+ * With several passing answers (`yes`, `no`) it only asks that every record got an answer, for a check that reads the
+ * answers themselves.
+ */
+export const judged = (task: string, ...pass: readonly [string, ...string[]]): Check => ({
+  says: `${task} answered ${pass.join(" or ")} for every record it judged`,
   reads: [],
   check: (f) => {
     const v = f.verdicts.get(task);
     if (!v || v.size === 0) return { ok: false, why: `${task} has judged nothing in this run` };
-    const off = [...v].filter(([, a]) => a !== pass).map(([id, a]) => `${id} is ${a}`);
-    return off.length ? { ok: false, why: `${task}: ${off.join(", ")}` } : { ok: true, why: `${task} answered ${pass} for all ${v.size}` };
+    const off = [...v].filter(([, a]) => !pass.includes(a)).map(([id, a]) => `${id} is ${a}`);
+    return off.length ? { ok: false, why: `${task}: ${off.join(", ")}` } : { ok: true, why: `${task} answered ${pass.join(" or ")} for all ${v.size}` };
   },
 });
 
