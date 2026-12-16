@@ -42,7 +42,7 @@ import { runSync } from "../../core/effect/run.ts";
 import type { VentureServices } from "../../core/effect/runtime.ts";
 import { readDataModel } from "../../records/index.ts";
 import { routes } from "../../records/routes/routes.ts";
-import { PLANS, narrowWrites, routeGlob, within } from "../../platform/access.ts";
+import { PLANS, SHARED_WRITES, narrowWrites, routeGlob, within } from "../../platform/access.ts";
 import { catalog } from "../departments.ts";
 import { ventureFile } from "../../core/venture-paths.ts";
 import { elementWork, shippedGraph } from "../element-graph.ts";
@@ -92,7 +92,7 @@ export function functionWrites(fn: string, dir?: string | null): string[] {
   const owned = all.filter((r) => r.actions?.includes("write") && r.files?.length && r.record && mine.has(r.record)
     && r.writer !== "projection" && !r.files.some((f) => PLANS.includes(f)));
   // Deduplicated: a function that owns the handoff record type would otherwise list operations/handoff/* twice.
-  const writes = [...new Set(["decisions/*", "operations/handoff/*", "operations/requests/*", ...[...new Set(owned.map((r) => r.route.replace("[id]", "*")))].sort()])];
+  const writes = [...new Set([...SHARED_WRITES, ...[...new Set(owned.map((r) => r.route.replace("[id]", "*")))].sort()])];
   cache.set(fn, writes);
   return writes;
 }

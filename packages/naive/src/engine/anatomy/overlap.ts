@@ -6,7 +6,8 @@
 //
 // The data model settles an overlap when its function names one of the functions whose steps write the
 // record type, and that function's category is one of the attached elements. That category is the
-// accountable element. A null function settles nothing. The source map settles what the data model does
+// accountable element. A null function settles nothing, except for a record type every function agent may write
+// (SHARED_WRITES in ../../platform/access.ts: decisions, handoffs, requests), which belongs to the venture, element 0. The source map settles what the data model does
 // not, the way a source-of-truth rule resolves (EE-042): one matching rule, no tie, and an owner that is
 // one of the writing functions. An owner is a function id, a <function>-agent role, or a role whose
 // accountable elements are that one function.
@@ -26,13 +27,14 @@ import { runMain } from "../../core/effect/run.ts";
 import { readDataModel } from "../../records/index.ts";
 import { resolve, type SourceMap, type SourceRule } from "../../store/connectors/resolve.ts";
 import { decisionFile, PHASES, propose } from "../decisions.ts";
+import { SHARED_WRITES } from "../../platform/access.ts";
 import { buildGraph, narrowTo, shippedInput, type ElementGraph, type GraphNode } from "../element-graph.ts";
 import { ventureFile } from "../../core/venture-paths.ts";
 
 /** One write the graph attaches to an element. */
 export type Claim = { readonly record: string; readonly element: string; readonly function: string };
 /** The part of a data-model record type the rule reads. */
-export type ModelType = { readonly id: string; readonly function: string | null };
+export type ModelType = { readonly id: string; readonly function: string | null; readonly route?: string | null };
 /** An overlap the data model or the source map settled on one element. */
 export type Kept = { readonly record: string; readonly element: string; readonly function: string; readonly by: "data-model" | "source-map" };
 /** An overlap neither source settled. */
@@ -133,6 +135,7 @@ export function classify(claims: readonly Claim[], types: readonly ModelType[], 
     else byRecord.set(c.record, [c]);
   }
   const typeOf = new Map(types.map((t) => [t.id, t.function]));
+  const sharedOf = new Set(types.filter((t) => t.route && SHARED_WRITES.includes(`${t.route}/*`)).map((t) => t.id));
   const kept: Kept[] = [];
   const open: OpenCase[] = [];
   for (const record of [...byRecord.keys()].sort(byString)) {
@@ -142,6 +145,7 @@ export function classify(claims: readonly Claim[], types: readonly ModelType[], 
     const functions = [...new Set(group.map((c) => c.function))].sort(byString);
     const writing = new Set(functions);
     const fn = typeOf.get(record) ?? null;
+    if (fn === null && sharedOf.has(record)) { kept.push({ record, element: "0", function: "venture", by: "data-model" }); continue; }
     const element = fn ? categoryOf.get(fn) : undefined;
     if (fn && element && writing.has(fn) && elements.includes(element)) { kept.push({ record, element, function: fn, by: "data-model" }); continue; }
     const picked = sourceOwner(map, phase, accountable, record, writing);
@@ -191,7 +195,7 @@ export const overlap = Effect.fn("overlap")(function* (dir: string, proposeDecis
   const graph = buildGraph(input);
   const categoryOf = new Map(input.functions.map((f) => [f.id, f.category]));
   const map = sourceMapOf(yield* readJson(join(dir, "knowledge/sources.json")).pipe(Effect.catchTag("NotFound", () => Effect.succeed({}))));
-  const types = readDataModel().records.map((r): ModelType => ({ id: r.id, function: r.function }));
+  const types = readDataModel().records.map((r): ModelType => ({ id: r.id, function: r.function, route: r.route ?? null }));
   const found = classify(claimsOf(graph), types, categoryOf, map, phase, accountableOf(graph));
   const filed: string[] = [];
   const open = found.open.map((o) => ({ ...o, already: decisionFile(dir, o.decision) !== undefined }));
