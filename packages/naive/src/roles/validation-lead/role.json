@@ -12,7 +12,6 @@
     "validation/lint"
   ],
   "verified_by": "founder",
-  "skill": "packages/naive/src/roles/validation-lead/SKILL.md",
   "pcf": [
     {
       "id": "1.0",

@@ -12,7 +12,6 @@
     "marketing/brand-lint"
   ],
   "verified_by": "chief-of-staff",
-  "skill": "packages/naive/src/roles/marketing-lead/SKILL.md",
   "pcf": [
     {
       "id": "3.0",
