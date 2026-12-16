@@ -18,7 +18,7 @@ Up: [the master design](../README.md)
 
 ## Where a crossing goes
 
-Declared arrows run only between a parent and its child or between siblings. A crossing between elements that are not siblings rises to their lowest common ancestor and comes back down (IDEF0 tunneling), so functions meet only at the venture (decided 12-14 02:02Z; see [A1](../A1-the-box-and-its-zones/README.md) and [B1](../B1-levels-0-to-6/README.md)).
+Declared arrows run only between a parent and its child or between siblings. A crossing between elements that are not siblings rises to their lowest common ancestor and comes back down (IDEF0 tunneling). So functions meet only at the venture (decided 12-14 02:02Z; see [A1](../A1-the-box-and-its-zones/README.md) and [B1](../B1-levels-0-to-6/README.md)).
 
 ## Siblings: order from wiring, hand-off per output (agreed 03:00Z)
 
@@ -30,9 +30,9 @@ Declared arrows run only between a parent and its child or between siblings. A c
 2. **Hand-off is per output, not per child.**
    - The parent holds one handle per wired output.
    - The producing task fills that handle the moment its output exists, and the rest of its activity runs on.
-   - The waiting sibling starts then. It only ever sees a value the run keeps: one already recorded in the run's journal, or one a pure step computes again to the same value on replay.
+   - The waiting sibling starts then. It sees only a value the run keeps: one already recorded in the run's journal, or one that a pure step computes again to the same value on replay.
    - A wait that crosses the run (a person's act, another run, an outside event, a deadline) is a durable wait. A hand-off inside one run is not, because completing a durable wait the run itself is waiting on restarts the run. (Torian, 2026-12-15 13:45Z, EE-338)
-   - Siblings never reference each other, only the parent's handles. That is "send it up to the parent the moment it's done".
+   - Siblings never reference each other. They reference only the parent's handles, so each output goes up to the parent the moment it is done.
 3. **The allowed vocabulary is the Workflow Patterns catalog** (van der Aalst et al.). A parent may wire only these shapes: sequence; parallel split and synchronization; exclusive choice and simple merge; multi-choice; first of n (discriminator); deferred choice (person or timeout); milestone; cancellation (with compensation); multiple instances; structured loop. How each is written in Effect is in [D1](../D1-the-levels-in-effect/README.md).
 
 Enumeration is code. For any process, the graph yields its chains (sequential), its layers (concurrent), and its joins and races.
@@ -49,47 +49,71 @@ A level's boundary (what it may read and write) is not the lifetime of the resou
 | 4 activity | none of its own; compensations register at the process |
 | 5 task, 6 step | one attempt |
 
-Rules: a child's lifetime ends before its parent's; a child only narrows what its parent grants; anything a task needs after a wait is held by the process run, never by the task's attempt, and the run acquires it again after every wait rather than trusting a handle from before it. The Effect scopes that realize this are in [D1](../D1-the-levels-in-effect/README.md).
+Rules:
+
+- A child's lifetime ends before its parent's.
+- A child only narrows what its parent grants.
+- Anything a task needs after a wait is held by the process run, never by the task's attempt. The run acquires it again after every wait, and never trusts a handle from before the wait. The Effect scopes that realize this are in [D1](../D1-the-levels-in-effect/README.md).
 
 ## Model check: the per-output hand-off
 
-`models/wiring/Wiring.tla`. A producer's output comes from a model step, so a rerun may produce a different value. A sibling waits on it, and the run may crash once.
+[Wiring](../models/wiring/Wiring.tla) has one producer and one waiting sibling. The producer's output comes from a model step, so a rerun may produce a different value. The run may crash once.
 - Invariant `SawWhatWasKept`: the sibling acted on exactly the value the run keeps.
 - `durable.cfg` (the value is recorded, then the sibling wakes): no error, 14 distinct states.
-- `memory.cfg` (the sibling wakes on a value that is not recorded yet): violated.
+- `memory.cfg` (the sibling wakes on a value that is not recorded yet): `SawWhatWasKept` is violated in 6 states.
 
 **Bug path:**
-1. The producer makes v2.
-2. The sibling wakes on v2.
-3. The run crashes before v2 is recorded.
-4. On replay the producer makes v1, and v1 is recorded.
+1. The producer makes v1.
+2. The sibling wakes on v1.
+3. The run crashes before v1 is recorded.
+4. On replay the producer makes v2, and v2 is recorded.
 5. The sibling has acted on a value the run no longer has.
 
-**Rule:** a sibling wakes only on a value the run keeps: recorded before the wake, or recomputed to the same value by a pure step. Inside one run the handle itself need not be durable. (Torian, 2026-12-15 13:45Z, EE-338)
+**Rule:** a sibling wakes only on a value the run keeps. The value is recorded before the wake, or a pure step recomputes it to the same value. Inside one run the handle itself need not be durable. (Torian, 2026-12-15 13:45Z, EE-338)
 
 ## Model check: resource lifetime
 
-[`models/scope/Scope.tla`](../models/scope/Scope.tla). A run acquires a resource, waits on a person, resumes and uses it. While it waits, the engine may release what the run held in memory (on Effect, the run's activation ends: [D1](../D1-the-levels-in-effect/README.md)).
-- Held by the process run and acquired again by the run after the wait (`replay.cfg`): no error, 9 distinct states; nothing left open at the end, and release work runs once.
-- Acquired once and kept across the wait (`once.cfg`): `UsedOpen` violated. Bug path: acquire, suspend, the engine releases it, resume, use a released resource.
-- Resource held for one task attempt (`attempt.cfg`): `UsedOpen` violated. Bug path: acquire, suspend (the attempt ends and the resource is released), resume, use a released resource.
+In [Scope](../models/scope/Scope.tla), a run acquires a resource, waits on a person, resumes and uses it. While it waits, the engine may release what the run held in memory (on Effect, the run's activation ends: [D1](../D1-the-levels-in-effect/README.md)).
+- Held by the process run and acquired again by the run after the wait (`replay.cfg`): no error, 9 distinct states. Nothing is left open at the end, and release work runs once.
+- Acquired once and kept across the wait (`once.cfg`): `UsedOpen` is violated. Bug path: acquire, suspend, the engine releases it, resume, and use a released resource.
+- Held for one task attempt (`attempt.cfg`): `UsedOpen` is violated. Bug path: acquire, suspend (the attempt ends and the resource is released), resume, and use a released resource.
+
+## Runtime view: a sibling wakes on a value the run keeps
+
+Trigger: a process run wires output o of activity A to activity B. A task in A makes o with a model step, and B waits on o. The run holds a resource that B uses after a wait on a person. Graph node: the run's `workflow-run`, running throughout.
 
 ```mermaid
 sequenceDiagram
-  participant P as Process run (level 3, parent)
+  participant P as Process run (level 3, parent; workflow-run: running)
   participant A as Task in activity A (producer)
   participant B as Activity B (waiting sibling)
   P->>P: create a handle for output o (wiring)
   P->>A: start
   P->>B: start; B awaits o
   A->>P: complete o: value recorded on the timeline
-  Note over P: run state: o recorded (before any wake)
+  Note over P: o recorded (before any wake)
   P-->>B: wake with the recorded o
   Note over A: A keeps working on its other tasks
-  alt crash before o was recorded
-    P->>A: replay: A runs again; B never woke, so nothing acted on a lost value
+  alt the sibling wakes before o is recorded (memory.cfg)
+    P-->>B: wake with o = v1, not recorded
+    Note over P: the run crashes, and v1 is lost
+    P->>A: replay: A runs again and makes v2, which is recorded
+    Note over B: B acted on v1, which the run no longer has
+  end
+  B->>P: wait on a person, then resume
+  P->>P: acquire the resource again, then B uses it
+  alt the resource is kept across the wait (once.cfg)
+    Note over P: the engine released it during the wait, and B uses a released resource
+  end
+  alt the resource is held by one task attempt (attempt.cfg)
+    Note over P: the attempt ended at the wait and released it, and B uses a released resource
   end
 ```
+
+End state: B acted on the value the run keeps, and the resource it used was acquired after the wait.
+
+Failure paths. Each bug config is one `alt` block. The memory.cfg path breaks `SawWhatWasKept`: the producer makes v1, the sibling wakes on it, the run crashes before v1 is recorded, and on replay the producer makes v2. The once.cfg path breaks `UsedOpen`, because the run keeps a handle across a wait that ended its activation. The attempt.cfg path breaks `UsedOpen`, because the resource lived only as long as one task attempt. The design refuses all three. The wake comes only after the record, and the process run acquires the resource again after every wait.
+
 
 ## Waits and endings
 
@@ -118,7 +142,7 @@ The 12 questions are in [the master design's gap table](../README.md#gap-table).
 
 ## Folded out of this view
 - 2026-12-15 review (EE-338): the hand-off rule said "always a durable deferred", and the parent made one durable deferred per output. Measured on Effect 4.2.1, completing a durable wait the run is waiting on interrupts and replays the run. The rule now says what the model checks: the sibling sees only a recorded or recomputable value. Durable waits are for waits that cross the run.
-- The Effect column of the Workflow Patterns table (`Effect.all`, `raceAll`, `DurableDeferred.raceAll`, `DurableClock.sleep`, `Workflow.withCompensation`, `Activity.retry`, `Effect.forEach`), the process body code sketch, and the names Effect `Graph`, `topo`, `isAcyclic` and `DurableDeferred.into` move to [D1](../D1-the-levels-in-effect/README.md). This view keeps the patterns and rules only, independent of the Effect platform. (confirmed by Torian 04:18Z) D1 does not yet hold the patterns table or the code sketch; they must be added there in D1's fold.
+- The Effect column of the Workflow Patterns table, the process body code sketch, and the Effect names for the wiring graph, its topological order, its cycle check and the durable wait move to [D1](../D1-the-levels-in-effect/README.md). This view keeps the patterns and rules only, independent of the Effect platform. (confirmed by Torian 04:18Z) D1 does not yet hold the patterns table or the code sketch; they must be added there in D1's fold.
 - Added "Where a crossing goes" (lowest common ancestor tunneling, decided 12-14 02:02Z), which [B1](../B1-levels-0-to-6/README.md) links to here.
-- Added "Resource lifetime": the scope rules of section 24 (agreed 03:10Z), stated without Effect's `Scope` and `Workflow.scope`, which stay in [D1](../D1-the-levels-in-effect/README.md); the scope model check summary is repeated here as this view's evidence.
-- Rule wording: "A plain `Deferred`" now reads "A plain in-memory deferred"; "(record, then wake, as `DurableDeferred.into` does)" now reads "(record, then wake)".
+- Added "Resource lifetime": the scope rules of section 24 (agreed 03:10Z), stated without Effect's names for scopes, which stay in [D1](../D1-the-levels-in-effect/README.md); the scope model check summary is repeated here as this view's evidence.
+- Rule wording: the Effect names in the hand-off rule now read as plain words, "a plain in-memory deferred" and "record, then wake".

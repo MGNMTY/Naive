@@ -1,0 +1,410 @@
+{
+  "kind": "element-slot",
+  "machine": {
+    "table": {
+      "states": [
+        {
+          "s": "absent",
+          "stage": "absent",
+          "absorbing": false
+        },
+        {
+          "s": "proposed",
+          "stage": "proposed",
+          "absorbing": false
+        },
+        {
+          "s": "declared",
+          "stage": "open",
+          "absorbing": false
+        },
+        {
+          "s": "verified",
+          "stage": "done",
+          "absorbing": false
+        }
+      ],
+      "events": [
+        {
+          "kind": "propose",
+          "class": "act",
+          "by": {
+            "who": "anyone"
+          },
+          "agent": "hold",
+          "refuse_rule": null,
+          "overridable": false,
+          "why": "anyone may propose a value for a slot with its source; a proposal is never a choice (EE-302)"
+        },
+        {
+          "kind": "declare",
+          "class": "act",
+          "by": {
+            "who": "person"
+          },
+          "agent": "hold",
+          "refuse_rule": null,
+          "overridable": false,
+          "why": "only a person declares a slot's value: the pull request's author makes the choice and answers for it, so an agent's is held for a person (EE-302)"
+        },
+        {
+          "kind": "prove",
+          "class": "observation",
+          "by": {
+            "who": "system",
+            "id": "evidence"
+          },
+          "agent": "refuse",
+          "refuse_rule": "wrong-party",
+          "overridable": false,
+          "why": "only the evidence reader observes that a structural proof holds over a declared value"
+        },
+        {
+          "kind": "confirm",
+          "class": "act",
+          "by": {
+            "who": "person"
+          },
+          "agent": "refuse",
+          "refuse_rule": "person-originates",
+          "overridable": false,
+          "why": "only a person confirms a declared value: the level 1 contract is verified only this way (B1)"
+        },
+        {
+          "kind": "proof-fails",
+          "class": "observation",
+          "by": {
+            "who": "system",
+            "id": "evidence"
+          },
+          "agent": "refuse",
+          "refuse_rule": "wrong-party",
+          "overridable": false,
+          "why": "only the evidence reader observes that a structural proof stopped holding"
+        },
+        {
+          "kind": "clear",
+          "class": "act",
+          "by": {
+            "who": "person"
+          },
+          "agent": "hold",
+          "refuse_rule": null,
+          "overridable": false,
+          "why": "only a person opens a slot again, so an agent's is held for a person"
+        }
+      ],
+      "moves": [
+        {
+          "from": "absent",
+          "on": "propose",
+          "to": "proposed",
+          "when": [
+            "sourced"
+          ]
+        },
+        {
+          "from": "proposed",
+          "on": "propose",
+          "to": "proposed",
+          "when": [
+            "sourced"
+          ]
+        },
+        {
+          "from": "absent",
+          "on": "declare",
+          "to": "declared",
+          "when": []
+        },
+        {
+          "from": "proposed",
+          "on": "declare",
+          "to": "declared",
+          "when": []
+        },
+        {
+          "from": "declared",
+          "on": "declare",
+          "to": "declared",
+          "when": []
+        },
+        {
+          "from": "verified",
+          "on": "declare",
+          "to": "declared",
+          "when": []
+        },
+        {
+          "from": "declared",
+          "on": "prove",
+          "to": "verified",
+          "when": [
+            "structural",
+            "below-contract"
+          ]
+        },
+        {
+          "from": "verified",
+          "on": "prove",
+          "to": "verified",
+          "when": [
+            "structural",
+            "below-contract"
+          ]
+        },
+        {
+          "from": "declared",
+          "on": "confirm",
+          "to": "verified",
+          "when": []
+        },
+        {
+          "from": "verified",
+          "on": "confirm",
+          "to": "verified",
+          "when": []
+        },
+        {
+          "from": "verified",
+          "on": "proof-fails",
+          "to": "declared",
+          "when": [
+            "proved"
+          ]
+        },
+        {
+          "from": "proposed",
+          "on": "clear",
+          "to": "absent",
+          "when": []
+        },
+        {
+          "from": "declared",
+          "on": "clear",
+          "to": "absent",
+          "when": []
+        },
+        {
+          "from": "verified",
+          "on": "clear",
+          "to": "absent",
+          "when": []
+        },
+        {
+          "from": "absent",
+          "on": "clear",
+          "to": "same",
+          "when": []
+        }
+      ],
+      "guards": [
+        "below-contract",
+        "proved",
+        "sourced",
+        "structural"
+      ]
+    }
+  },
+  "events": [
+    {
+      "kind": "propose",
+      "payload": "element slot proposal: the slot's value, its source (a model's answer or the evidence) and the judge's p",
+      "sender": "code"
+    },
+    {
+      "kind": "declare",
+      "payload": "element declaration: the slot's value, written by pull request",
+      "sender": "person"
+    },
+    {
+      "kind": "prove",
+      "payload": "structural proof: method (record-type, producer, covered, part-of) and the element's level",
+      "sender": "code"
+    },
+    {
+      "kind": "confirm",
+      "payload": "element declaration: the slot's verified tag with method person",
+      "sender": "person"
+    },
+    {
+      "kind": "proof-fails",
+      "payload": "structural proof: the method that stopped holding",
+      "sender": "code"
+    },
+    {
+      "kind": "clear",
+      "payload": "element declaration: the slot's hole tag",
+      "sender": "person"
+    }
+  ],
+  "invariants": [
+    {
+      "name": "a declared or verified value was declared by a person",
+      "tla": "DeclaredByPerson",
+      "predicate": "elementSlot.events.declare.by is person and agent hold in packages/naive/src/engine/kinds/element-slot.ts; no move leads from proposed to verified"
+    },
+    {
+      "name": "the level 1 contract is verified only by a person",
+      "tla": "ContractByPerson",
+      "predicate": "the below-contract guard in element-slot.ts, and personRule (contract-by-person) in functions/metamodel/element.ts"
+    },
+    {
+      "name": "an element is verified only when every slot is",
+      "tla": "ElementVerifiedOnlyWhenAll",
+      "predicate": "elementState in packages/naive/src/engine/kinds/element.ts"
+    },
+    {
+      "name": "an element is a hole when any slot is absent",
+      "tla": "ElementHoleWhenAnyAbsent",
+      "predicate": "elementState in packages/naive/src/engine/kinds/element.ts"
+    }
+  ],
+  "operations": [
+    {
+      "name": "read slot states",
+      "effect": "read",
+      "failures": [
+        {
+          "failure": "a tag the table refuses (a level 1 slot tagged verified by a proof)",
+          "error": "Refused",
+          "recovery": "fail"
+        }
+      ],
+      "idempotency_key": null,
+      "span": "element-slot.read",
+      "attributes": [
+        "element",
+        "slot",
+        "level",
+        "state",
+        "refused"
+      ]
+    },
+    {
+      "name": "declare a slot by pull request",
+      "effect": "outside",
+      "failures": [
+        {
+          "failure": "check-pcf-elements fails the declaration",
+          "error": "Refused",
+          "recovery": "fail"
+        }
+      ],
+      "idempotency_key": "element id, slot and head commit",
+      "span": "element-slot.declare",
+      "attributes": [
+        "element",
+        "slot",
+        "from",
+        "to",
+        "by"
+      ]
+    }
+  ],
+  "services": [
+    {
+      "service": "VentureFs",
+      "methods": [
+        "readText",
+        "listEntries"
+      ],
+      "test_layer": "MemoryFs"
+    }
+  ],
+  "records": [
+    {
+      "type": "element declaration",
+      "route": "packages/naive/src/functions/<function>/pcf/<element>.ts",
+      "writer": "8.0",
+      "owner": "8.0",
+      "version": 1,
+      "migration_from": null
+    }
+  ],
+  "derived": [
+    {
+      "value": "slot state",
+      "formula": "admit, through the slot table, the events the slot's tag implies: hole none; proposed propose; declared declare; verified declare then confirm (method person) or prove (any other method); a refused or held event leaves the state one lower",
+      "examples": [
+        {
+          "inputs": {
+            "tag": "verified",
+            "method": "producer",
+            "level": 3
+          },
+          "output": "verified"
+        },
+        {
+          "inputs": {
+            "tag": "verified",
+            "method": "producer",
+            "level": 1
+          },
+          "output": "declared"
+        },
+        {
+          "inputs": {
+            "tag": "proposed",
+            "source": "model",
+            "level": 3
+          },
+          "output": "proposed"
+        }
+      ]
+    }
+  ],
+  "fixtures": [
+    {
+      "path": "packages/naive/src/engine/kinds/element-slot-test.ts",
+      "scenario": "ElementSlot.tla agentlands.cfg: an agent's declare lands",
+      "end_state": "proposed (the agent's declare is held for a person)"
+    },
+    {
+      "path": "packages/naive/src/engine/kinds/element-slot-test.ts",
+      "scenario": "ElementSlot.tla proveproposal.cfg: a proof verifies a proposal",
+      "end_state": "proposed (prove has no row from proposed)"
+    },
+    {
+      "path": "packages/naive/src/engine/kinds/element-slot-test.ts",
+      "scenario": "ElementSlot.tla noguard.cfg: a proof verifies a level 1 slot",
+      "end_state": "declared (below-contract refuses the proof)"
+    }
+  ],
+  "model_steps": [
+    {
+      "step": "propose a slot value",
+      "prompt": "B1's level tests and the element's APQC definition; asks for one slot's value with the words it was read from",
+      "output": "element slot proposal",
+      "check": "the judge fires propose only through the slot table: the sourced guard (a proposal names its source), and check-pcf-elements on the proposed value's shape",
+      "fixture": "packages/naive/src/functions/metamodel/proposals.json"
+    }
+  ],
+  "time": {
+    "clock_reads": [],
+    "ordering_key": "the commit that changed the element declaration",
+    "concurrent_writes": "two pull requests that change one slot conflict in git; the second rebases and its author declares again"
+  },
+  "terms": [
+    "element",
+    "slot",
+    "level 1 contract",
+    "proposal",
+    "declaration",
+    "verification"
+  ],
+  "scope": {
+    "paths": [
+      "packages/naive/src/engine/kinds/element-slot.ts",
+      "packages/naive/src/functions/metamodel/element-nodes.ts",
+      "packages/naive/src/functions/metamodel/element.ts"
+    ],
+    "non_goals": [
+      "logging slot events on the timeline (the declaration is the source)",
+      "the element's running state (engine/element-state.ts)"
+    ],
+    "prerequisites": []
+  },
+  "open": [],
+  "not_applicable": []
+}
