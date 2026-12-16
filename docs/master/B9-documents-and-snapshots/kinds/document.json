@@ -1,0 +1,388 @@
+{
+  "kind": "document",
+  "machine": {
+    "table": {
+      "states": [
+        {
+          "s": "missing",
+          "stage": "absent",
+          "absorbing": false
+        },
+        {
+          "s": "drafted",
+          "stage": "proposed",
+          "absorbing": false
+        },
+        {
+          "s": "approved",
+          "stage": "done",
+          "absorbing": false
+        },
+        {
+          "s": "stale",
+          "stage": "open",
+          "absorbing": false
+        },
+        {
+          "s": "published",
+          "stage": "done",
+          "absorbing": false
+        }
+      ],
+      "events": [
+        {
+          "kind": "draft",
+          "class": "act",
+          "by": {
+            "who": "anyone"
+          },
+          "agent": "hold",
+          "refuse_rule": null,
+          "overridable": false,
+          "why": "anyone drafts a rung from the business's records, once the rung below it is approved"
+        },
+        {
+          "kind": "approve",
+          "class": "act",
+          "by": {
+            "who": "person"
+          },
+          "agent": "hold",
+          "refuse_rule": null,
+          "overridable": false,
+          "why": "only a person approves a rung, by writing approved_by on its artifact record"
+        },
+        {
+          "kind": "publish",
+          "class": "act",
+          "by": {
+            "who": "person"
+          },
+          "agent": "refuse",
+          "refuse_rule": "person-originates",
+          "overridable": false,
+          "why": "publishing is a public commitment a person makes: a person publishes it, and only once a public-commitment decision is decided"
+        },
+        {
+          "kind": "bound-record-changed",
+          "class": "reaction",
+          "by": {
+            "who": "system",
+            "id": "projector"
+          },
+          "agent": "refuse",
+          "refuse_rule": "wrong-party",
+          "overridable": false,
+          "why": "a record the rung binds was written, so the rung and every rung above it are stale"
+        }
+      ],
+      "moves": [
+        {
+          "from": "missing",
+          "on": "draft",
+          "to": "drafted",
+          "when": [
+            "below-approved"
+          ]
+        },
+        {
+          "from": "stale",
+          "on": "draft",
+          "to": "drafted",
+          "when": [
+            "below-approved"
+          ]
+        },
+        {
+          "from": "drafted",
+          "on": "approve",
+          "to": "approved",
+          "when": []
+        },
+        {
+          "from": "approved",
+          "on": "publish",
+          "to": "published",
+          "when": [
+            "publicly-committed"
+          ]
+        },
+        {
+          "from": "drafted",
+          "on": "bound-record-changed",
+          "to": "stale",
+          "when": []
+        },
+        {
+          "from": "approved",
+          "on": "bound-record-changed",
+          "to": "stale",
+          "when": []
+        },
+        {
+          "from": "published",
+          "on": "bound-record-changed",
+          "to": "stale",
+          "when": []
+        }
+      ],
+      "guards": [
+        "below-approved",
+        "publicly-committed"
+      ]
+    }
+  },
+  "events": [
+    {
+      "kind": "draft",
+      "payload": "artifact record artifacts/<kind>-<rung>.json: built_from, each bound record with the sha256 it had when the rung was rendered",
+      "sender": "code"
+    },
+    {
+      "kind": "approve",
+      "payload": "artifact record: approved_by, the person who read the rung and approved it",
+      "sender": "person"
+    },
+    {
+      "kind": "publish",
+      "payload": "artifact record: published, with the decided public-commitment decision it went out under",
+      "sender": "person"
+    },
+    {
+      "kind": "bound-record-changed",
+      "payload": "the logical path of a record the rung binds whose bytes moved since the rung was built",
+      "sender": "code"
+    }
+  ],
+  "invariants": [
+    {
+      "name": "a rung above the first stands only on an approved rung below",
+      "tla": "LadderHolds",
+      "predicate": "the below-approved guard on draft in packages/naive/src/engine/kinds/document.ts, and the staleness rungStates cascades up the ladder over the requires edges"
+    },
+    {
+      "name": "a rung is published only with a decided public-commitment decision",
+      "tla": "PublishedNeedsDecision",
+      "predicate": "the publicly-committed guard on publish in packages/naive/src/engine/kinds/document.ts"
+    }
+  ],
+  "operations": [
+    {
+      "name": "read a document kind's rungs",
+      "effect": "read",
+      "failures": [],
+      "idempotency_key": null,
+      "span": "document.read",
+      "attributes": [
+        "kind",
+        "rung",
+        "state",
+        "changed",
+        "below"
+      ]
+    },
+    {
+      "name": "render a rung",
+      "effect": "write",
+      "failures": [
+        {
+          "failure": "the rung below is not an approved artifact (ladder-order)",
+          "error": "Refused",
+          "recovery": "request"
+        },
+        {
+          "failure": "the kind, format, audience or rung is not in the document catalog",
+          "error": "Refused",
+          "recovery": "fail"
+        },
+        {
+          "failure": "writeRecord cannot write the artifact or its record",
+          "error": "IoError",
+          "recovery": "retry"
+        }
+      ],
+      "idempotency_key": "kind, rung, audience and the sha256 of every bound record: the same records render the same bytes",
+      "span": "document.render",
+      "attributes": [
+        "kind",
+        "rung",
+        "audience",
+        "format",
+        "from",
+        "to",
+        "built_from"
+      ]
+    }
+  ],
+  "services": [
+    {
+      "service": "VentureFs",
+      "methods": [
+        "readText",
+        "exists",
+        "list"
+      ],
+      "test_layer": "MemoryFs"
+    }
+  ],
+  "records": [
+    {
+      "type": "artifact",
+      "route": "artifacts/<kind>-<rung>.json, artifacts/<kind>-<rung>-for-<audience>.json for one audience",
+      "writer": "the document renderer",
+      "owner": "the function that declares the document kind (level 1)",
+      "version": 1,
+      "migration_from": null
+    }
+  ],
+  "derived": [
+    {
+      "value": "rung state",
+      "formula": "what the artifact's bytes claim (missing with no artifact, published when published is true, approved with an approved_by, else drafted), then bound-record-changed for each bound record whose sha256 now differs from built_from, and for a rung whose rung below is no longer done; stale if any fired",
+      "examples": [
+        {
+          "inputs": {
+            "artifact": null
+          },
+          "output": "missing"
+        },
+        {
+          "inputs": {
+            "artifact": {
+              "built_from": []
+            }
+          },
+          "output": "drafted"
+        },
+        {
+          "inputs": {
+            "artifact": {
+              "approved_by": "p-maya",
+              "built_from": [
+                {
+                  "record": "venture.json",
+                  "sha256": "a"
+                }
+              ]
+            },
+            "hashes": {
+              "venture.json": "a"
+            }
+          },
+          "output": "approved"
+        },
+        {
+          "inputs": {
+            "artifact": {
+              "approved_by": "p-maya",
+              "built_from": [
+                {
+                  "record": "venture.json",
+                  "sha256": "a"
+                }
+              ]
+            },
+            "hashes": {
+              "venture.json": "b"
+            }
+          },
+          "output": "stale"
+        },
+        {
+          "inputs": {
+            "artifact": {
+              "approved_by": "p-maya",
+              "published": true,
+              "built_from": []
+            },
+            "publicly_committed": true
+          },
+          "output": "published"
+        }
+      ]
+    },
+    {
+      "value": "unmet section requirements",
+      "formula": "the records a section binds whose status its requires.status does not list; a section with no requires allows every record",
+      "examples": [
+        {
+          "inputs": {
+            "section": "versions",
+            "bound": [
+              {
+                "path": "product/versions/v1.json",
+                "status": "proposed"
+              }
+            ]
+          },
+          "output": [
+            "product/versions/v1.json"
+          ]
+        },
+        {
+          "inputs": {
+            "section": "versions",
+            "bound": [
+              {
+                "path": "product/versions/v1.json",
+                "status": "committed"
+              }
+            ]
+          },
+          "output": []
+        }
+      ]
+    }
+  ],
+  "fixtures": [
+    {
+      "path": "packages/naive/src/engine/kinds/document-test.ts",
+      "scenario": "DocumentNoLadder.tla DocumentNoLadder.cfg, LadderHolds: the live page is drafted while the reading copy is missing",
+      "end_state": "missing (below-approved refuses the draft, for a person too)"
+    },
+    {
+      "path": "packages/naive/src/engine/kinds/document-test.ts",
+      "scenario": "Document.tla, PublishedNeedsDecision: a person publishes an approved rung with no decided decision",
+      "end_state": "approved (publicly-committed refuses the publish)"
+    },
+    {
+      "path": "packages/naive/src/engine/kinds/document-test.ts",
+      "scenario": "B9 runtime view, the site goes from records to a live page: a bound record moves under a published page",
+      "end_state": "stale, and every rung above it stale"
+    }
+  ],
+  "model_steps": [],
+  "time": {
+    "clock_reads": [],
+    "ordering_key": "the sha256 of each bound record against the one in built_from",
+    "concurrent_writes": "a record written while a rung renders leaves the rung built from the older bytes, so the next read finds it stale and the rung is drafted again; two renders of one rung write the same artifact path, and the later one wins"
+  },
+  "terms": [
+    "document",
+    "document kind",
+    "rung",
+    "reading copy",
+    "artifact",
+    "public-commitment decision"
+  ],
+  "scope": {
+    "paths": [
+      "packages/naive/src/engine/kinds/document.ts",
+      "packages/naive/src/engine/documents.ts",
+      "packages/naive/src/engine/render-document.ts"
+    ],
+    "non_goals": [
+      "the formats above the reading copy, which the harness renders",
+      "admitting an artifact write through the kind at the door (not built)",
+      "a superseded state for a rung a newer document replaces (not built)"
+    ],
+    "prerequisites": []
+  },
+  "open": [],
+  "not_applicable": [
+    {
+      "item": 9,
+      "reason": "no model step: rendering is code over records, and a document makes no model call (B9 gap table row 8)"
+    }
+  ]
+}

@@ -15,10 +15,11 @@ Up: [the master design](../README.md)
 | Implemented | see stage |
 | Sources | 18 1. Two kinds of document, one kind of view; 18 2. Snapshots; 18 3. Runtime view: a team member restyles the pitch deck; 18 4. Design tools (decided 13:52Z to 13:56Z); 18 6. Open |
 | Fold pass | folded 2026-12-15, verified by Torian 04:18Z |
+| Serves | FD5 (documents are compiled views of records), FD3 (only a person commits the business in public) |
 
 ## Two kinds of document, one kind of view
 
-Every document is a rendered view: layout, template and loading states. It holds no state of its own. It renders records, and an export (PDF, Word, slides) is a snapshot of it. (In the web app it is a React view, Next.js and shadcn, decided for stage 1; that realization belongs to the binding layer.)
+Every document is a rendered view, with a layout, a template and loading states. It holds no state of its own. It renders records, and an export to PDF, Word or slides is a snapshot of it. In the web app a document is a React view built with Next.js and shadcn, decided for stage 1. That realization belongs to a binding view.
 
 | | Master document | Key document |
 |---|---|---|
@@ -28,15 +29,15 @@ Every document is a rendered view: layout, template and loading states. It holds
 | Reads | its process group's own records, including its master record ([B7](../B7-ownership-and-master-records/README.md)) | records from anywhere, compiled |
 | Purpose | the state of that process group | an instrument activities use (a mechanism in ICOM), for one or more audiences |
 
-A key document is compiled: it cites records and adds no facts (a compiled output, [B4](../B4-output-types-and-derivation/README.md)). It obeys the boundary rule of [B1](../B1-levels-0-to-6/README.md), so it reads only what its function receives at level 1; a business plan in Strategy makes Strategy declare Finance's budget and Products' roadmap as inputs. Its audiences come from the audience catalog and may be several (co-founders and team as well as investors). One key document may serve activities in several functions.
+A key document is a compiled output ([B4](../B4-output-types-and-derivation/README.md)). It cites records and adds no facts. It obeys the boundary rule of [B1](../B1-levels-0-to-6/README.md), so it reads only what its function receives at level 1. A business plan in Strategy makes Strategy declare Finance's budget and Products' roadmap as inputs. Its audiences come from the audience catalog, and a key document may have several, such as the co-founders, the team and investors. One key document may serve activities in several functions.
 
-A section whose record is missing renders its RecordMissing chain ([B8](../B8-inputs-import-fail-request/README.md)): what is blocked, who owns it, what it would take. Master documents and key documents are views beside the others the web app has (a CRM board, a table, a calendar).
+A section whose record is missing renders its RecordMissing chain ([B8](../B8-inputs-import-fail-request/README.md)): what is blocked, who owns it, what it would take. Master documents and key documents are views beside the web app's other views, such as a CRM board, a table and a calendar.
 
-The 57 document kinds in today's catalog each map to a master document or a key document (not done).
+Each of the 57 document kinds in today's catalog maps to a master document or a key document. Nobody has written that mapping yet.
 
 ## Working copies
 
-A working copy is a copy of a rendered document that a person keeps working on, kept inside the box (it is not a snapshot: a snapshot is a frozen copy that leaves the box), mainly to design it: apply a template, rearrange the layout, restyle it, reorder or drop sections. Every bound passage in it keeps its source: record, field, and the hash of the words it was copied from (its base).
+A working copy is a copy of a rendered document that a person keeps working on inside the box, mainly to design it. A person may apply a template, rearrange the layout, restyle it, and reorder or drop sections. A working copy is not a snapshot, which is a frozen copy that leaves the box. Every bound passage in a working copy keeps its source: the record, the field, and the hash of the words it was copied from, called its base.
 
 ### Three permissions per bound passage
 
@@ -46,9 +47,9 @@ A working copy is a copy of a rendered document that a person keeps working on, 
 | Wording | changing the passage's words in this working copy only | per field; can be locked (the vision to the founder, even in a presentation) |
 | Record | changing the record itself | today's decision rights and person-only writes |
 
-A lock covers wording, never presence: a person with design permission may drop the vision slide, not reword it. Applying a template touches design only, so it can never change a word or a fact.
+A lock covers wording, never presence. A person with design permission may drop the vision slide but may not reword it. Applying a template touches design only, so it never changes a word or a fact.
 
-These live in the permission configuration (one per role, EE-308) beside its write reach and decision rights. Key people grant them to others through delegation: a grant never exceeds the grantor's own, and every chain reaches the founder.
+The three permissions live in the permission configuration, one per role (EE-308), beside its write reach and decision rights. Key people grant them to others through delegation. A grant never exceeds the grantor's own, and every chain of grants reaches the founder.
 
 ### Edit, ask, update
 
@@ -60,16 +61,16 @@ When someone rewords a bound passage, the working copy marks it "edited from the
 
 ### Model check
 
-`models/snapshot/Snapshot.tla`, TLC with `-deadlock`.
+[Snapshot.tla](../models/snapshot/Snapshot.tla), TLC with `-deadlock`.
 
 | Config | Result | Rule it guards |
 |---|---|---|
-| `Design.cfg` (staff granted wording) | no error, 180 distinct states | all four below |
-| `DesignLocked.cfg` (wording locked to the founder) | no error, 126 distinct states | all four below |
-| `NoWordingPerm.cfg` | NoLockedReword violated | someone without wording permission rewords a locked passage |
-| `NoRecordAuth.cfg` | NoUnauthorizedWrite violated | a yes from someone without authority writes the record |
-| `NoBase.cfg` | NoLostUpdate violated | the record moved after the copy and a yes overwrote the newer words |
-| `NoMark.cfg` | EditedIsMarked violated | reworded words shown as if they were the record's |
+| [Design.cfg](../models/snapshot/Design.cfg) (staff granted wording) | no error, 180 distinct states | all four below |
+| [DesignLocked.cfg](../models/snapshot/DesignLocked.cfg) (wording locked to the founder) | no error, 126 distinct states | all four below |
+| [NoWordingPerm.cfg](../models/snapshot/NoWordingPerm.cfg) | NoLockedReword violated | someone without wording permission rewords a locked passage |
+| [NoRecordAuth.cfg](../models/snapshot/NoRecordAuth.cfg) | NoUnauthorizedWrite violated | a yes from someone without authority writes the record |
+| [NoBase.cfg](../models/snapshot/NoBase.cfg) | NoLostUpdate violated | the record moved after the copy and a yes overwrote the newer words |
+| [NoMark.cfg](../models/snapshot/NoMark.cfg) | EditedIsMarked violated | reworded words shown as if they were the record's |
 
 ```mermaid
 stateDiagram-v2
@@ -86,7 +87,7 @@ stateDiagram-v2
 
 ## Runtime view: a team member restyles the pitch deck
 
-Trigger: a team member opens the pitch deck key document, takes a working copy and applies a new template; they then change the vision wording, which is locked to the founder, and the mission wording, which they are granted.
+Trigger: a team member opens the pitch deck key document, takes a working copy and applies a new template. The team member then changes the vision wording, which is locked to the founder, and the mission wording, which the team member is granted.
 
 ```mermaid
 sequenceDiagram
@@ -117,11 +118,236 @@ sequenceDiagram
   else founder declines
     Note over W: passage stays edited in this working copy only
   end
+  alt no wording permission check (NoWordingPerm.cfg)
+    T->>W: reword vision
+    Note over W: vision passage: bound to edited, by someone the lock excludes
+  end
+  alt no record authority check (NoRecordAuth.cfg)
+    W->>R: write strategy/business-strategy#mission in the team member's name
+    Note over W: mission passage: edited to bound, written by someone with no authority
+  end
+  alt no edited mark (NoMark.cfg)
+    T->>W: reword mission
+    Note over W: mission passage: stays bound, so the new words pass as the record's
+  end
 ```
 
-Failure path (from `NoBase.cfg`): the founder edits the mission record directly while the proposal is open; accepting the stale proposal would overwrite it, so the write compares with the base and the decision is refiled showing both versions.
+Failure paths. Each bug config is one way the design could go wrong, and TLC breaks each one.
+
+- [NoBase.cfg](../models/snapshot/NoBase.cfg) breaks `NoLostUpdate` in 3 steps. The founder rewords the mission in a working copy, the mission record moves under it, and a yes overwrites the newer words. The design compares the record with the base on write, so the decision is refiled with both versions.
+- [NoWordingPerm.cfg](../models/snapshot/NoWordingPerm.cfg) breaks `NoLockedReword` in 1 step. A team member rewords the vision, which is locked to the founder. The design checks wording permission before the reword, so the reword is refused, as the runtime view shows.
+- [NoRecordAuth.cfg](../models/snapshot/NoRecordAuth.cfg) breaks `NoUnauthorizedWrite` in 2 steps. A team member rewords the mission and answers yes, and the mission record is written in the team member's name. The design checks record authority on the yes, so the yes files a proposal to the founder instead.
+- [NoMark.cfg](../models/snapshot/NoMark.cfg) breaks `EditedIsMarked` in 1 step. A person rewords the mission and the passage stays marked bound. The design marks every reworded passage as edited.
 
 Built or not: the router, gate, decisions, delegation, permission configuration and read-back of edits are built. Master and key document views, working copies, per-passage permissions and drift detection are not built.
+
+## Rungs, copy elements and publications
+
+A document holds no state of its own, but three things around it do. Each is a node kind on the one graph, with a build contract in this view.
+
+- A document rung is one form of one document kind, such as the reading copy of the site copy.
+- A copy element is one passage of the public site's words, such as the tagline, settled by its own decision.
+- A publication is one channel's live copy, such as the website. It is the snapshot that leaves the box for the public. A snapshot sent to one party is a disclosure instead ([B4](../B4-output-types-and-derivation/README.md) rule 2).
+
+### Document rungs
+
+A document kind climbs a ladder of rungs: the reading copy, then an interactive form (slides or a page), then the live page. Each rung of each kind is its own node, `document/<kind>#<rung>`, with five states:
+
+- **Missing.** Nothing is rendered.
+- **Drafted.** Code rendered the rung from the records, once the rung below was approved.
+- **Approved.** A person read the rung and approved it.
+- **Stale.** A record the rung binds moved after the rung was built. Every rung above it goes stale too.
+- **Published.** A person published the rung under a decided public-commitment decision.
+
+Code renders a rung. Only a person approves one, and an agent's approval is held for a person. Only a person publishes, and an agent's publish is refused. Only code marks a rung stale, when a write to a record the rung binds lands. Two rules hold: a rung above the first is drafted only on an approved rung below (`LadderHolds`), and a rung is published only with a decided public-commitment decision (`PublishedNeedsDecision`).
+
+```mermaid
+stateDiagram-v2
+  [*] --> missing
+  missing --> drafted: code renders it (the rung below is approved)
+  stale --> drafted: code renders it again (the rung below is approved)
+  drafted --> approved: a person approves
+  approved --> published: a person publishes (public-commitment decided)
+  drafted --> stale: a bound record moves
+  approved --> stale: a bound record moves
+  published --> stale: a bound record moves
+```
+
+The build contract is [document](kinds/document.json).
+
+Not built (owner F-master): code as the one sender of a draft, because the code still lets anyone draft; the door admitting an artifact write through the rung, so the ladder is still checked at rest; and a superseded state for a rung that a newer document replaces.
+
+### Copy elements
+
+Each passage of the public site's words is one marketing message record, settled by its own decision. Each passage is its own node, `copy-element/<element>`, with six states:
+
+- **Missing.** It has no record, and no question is asked.
+- **Held.** An agent's draft of its record waits for a person at the gate.
+- **Undecided.** Its decision is open or deferred.
+- **Decided.** A person chose the words, and the merge has not written the record.
+- **Withdrawn.** A person took the question off the table.
+- **Live.** Its record exists. Only a live element passes the copy gate.
+
+The drafter, which is code, files the decision with options. A model writes the options, and they reach the graph only through the drafter's checks of schema and citations. A person merges the chosen words. The decision kind holds who decides, withdraws and reopens, and the element only hears those acts, as reactions code fires.
+
+Three rules come from the model check. A decided element is never drafted over: the gate names the merge, the step that writes the record (`AdviceWorks`). A withdrawn element is asked again only when a person names it, under a fresh decision. The build writes its record only when the copy gate still says what it said when the build started (`RecordTrue`).
+
+A copy element and a document rung do not overlap. When an element's record goes live or changes, the rungs that bind it hear `bound-record-changed`.
+
+The build contract is [copy-element](kinds/copy-element.json).
+
+Not built (owner F-master): the drafter as the one sender of a draft and a person as the one sender of a merge, because the code still lets anyone fire both; element events on the timeline, because the state is read back from the business folder on each call; and the door admitting a message record's write through the element.
+
+### Publications
+
+Each channel of a business has one node, `publication/<channel>`, with six states:
+
+- **Unpublished.** Nothing was asked yet.
+- **Requested.** A person asked to publish these exact bytes, and the public-commitment decision for them waits on a person.
+- **Deploying.** The publisher started the deploy of the decided bytes.
+- **Live.** The check read back from the host the bytes that were decided.
+- **Stale.** The page is live, and the records it was built from moved.
+- **Failed.** The check read back other bytes, or nothing.
+
+Only a person requests a publication or rolls one back, and an agent is refused, because each is a public commitment made under the business's name. The publisher, which is code, deploys only the decided bytes. Only the check that reads the host's bytes back says a deploy is live or failed. Two rules hold: nothing goes live without a person's decision for exactly those bytes (`LiveWasDecided`), and what the manifest calls live is what the host serves (`LiveIsServed`).
+
+```mermaid
+stateDiagram-v2
+  [*] --> unpublished
+  unpublished --> requested: a person asks (new bytes)
+  requested --> deploying: the publisher deploys (decision decided)
+  deploying --> live: the check reads back the decided bytes
+  deploying --> failed: the check reads back other bytes
+  live --> stale: code rebuilds from changed records
+  requested --> unpublished: code rebuilds (nothing was live), or the decision is refused
+  requested --> stale: code rebuilds (a version was live)
+  stale --> requested: a person asks again or rolls back
+  failed --> requested: a person asks again or rolls back
+  live --> requested: a person asks for new bytes or rolls back
+```
+
+The build contract is [publication](kinds/publication.json).
+
+Not built (owner F-master): a rule for two publishes of one channel at once, because both write the manifest and nothing serializes them; and a deploy host hook for a hosted run.
+
+### Model check: rungs, copy elements and publications
+
+Checked on TLC 1.8.0 on 2026-12-16. A step is one action of the model.
+
+| Config | Result |
+|---|---|
+| [Document.cfg](../models/plugin-setup/document/Document.cfg) (every guard on) | holds, 20 distinct states |
+| [DocumentNoLadder.cfg](../models/plugin-setup/document/DocumentNoLadder.cfg) (the live page with no ladder guard) | `LadderHolds` breaks in 1 step: the live page is drafted while the reading copy is missing |
+| [CopyFixed.cfg](../models/copy/CopyFixed.cfg) (the gate and the build as designed) | holds, 4,004 distinct states |
+| [Copy.cfg](../models/copy/Copy.cfg) (the gate and the build before the fix) | `AdviceWorks` breaks in 2 steps: a person decides an element's words, and the gate names a draft that cannot move it |
+| [CopyRecord.cfg](../models/copy/CopyRecord.cfg) (`RecordTrue` alone, before the fix) | `RecordTrue` breaks in 4 steps: the one-shot choice is taken back while the pages build, and the record says one-shot |
+| [Publish.cfg](../models/publish/Publish.cfg) (with the read-back check) | holds, 44 distinct states |
+| [PublishNoVerify.cfg](../models/publish/PublishNoVerify.cfg) (live when the deploy returns) | `LiveIsServed` breaks in 4 steps: a person asks and decides, the deploy starts, and the manifest says live with nothing read back from the host |
+
+[DocumentNoLadder.tla](../models/plugin-setup/document/DocumentNoLadder.tla) is [Document.tla](../models/plugin-setup/document/Document.tla) with the ladder guard taken off, and nothing else changed.
+
+## Runtime view: the site's words go from a draft to a build
+
+Trigger: the site map plans the tagline, and no tagline record exists. The copy gate names a draft.
+
+```mermaid
+sequenceDiagram
+  box Naive (laptop)
+    participant D as drafter
+    participant M as model
+    participant G as copy gate
+    participant B as publish build
+  end
+  box Graph
+    participant E as copy-element/tagline
+  end
+  box Outside
+    participant P as person
+  end
+  G->>D: tagline is missing: draft it
+  D->>M: drafting prompt with the records the words may cite
+  M-->>D: three options
+  Note over D: schema and citation checks pass
+  D->>E: draft (decision copy-tagline filed)
+  Note over E: missing to undecided
+  P->>E: decide copy-tagline (on the decision's door, heard as decided)
+  Note over E: undecided to decided
+  P->>E: merge the chosen words
+  Note over E: decided to live
+  B->>G: stage 0, the gate
+  G-->>B: passes, per element
+  B->>G: stage 5, the gate again
+  G-->>B: same mode, same unapproved elements
+  Note over B: the build record is written
+  alt the gate names a draft for a decided element (Copy.cfg)
+    G->>D: tagline is missing: draft it
+    Note over E: stays decided, and the draft cannot move it
+  end
+  alt the build writes what stage 0 saw (CopyRecord.cfg)
+    P->>G: take the one-shot choice back while the pages build
+    B->>B: stage 5 writes a one-shot record
+    Note over B: the record says one-shot after the person said no
+  end
+```
+
+End state: `copy-element/tagline` is live, and the build record says what the gate said when it was written.
+
+Failure paths. [Copy.cfg](../models/copy/Copy.cfg) breaks `AdviceWorks`: the element is decided and the gate names a draft, which cannot move it. The design refuses that path, because a decided element has no draft move and the gate names the merge instead. [CopyRecord.cfg](../models/copy/CopyRecord.cfg) breaks `RecordTrue`: the person takes the one-shot choice back while the pages build, and stage 5 writes what stage 0 saw. The design refuses that path, because stage 5 runs the gate again and refuses the build when the gate changed.
+
+## Runtime view: the site goes from records to a live page
+
+Trigger: every passage of the site copy is live. A person asks for the website to be published.
+
+```mermaid
+sequenceDiagram
+  box Naive (laptop)
+    participant R as renderer
+    participant X as publisher
+    participant V as read-back check
+  end
+  box Graph
+    participant RC as document/site-copy#reading-copy
+    participant LV as document/site-copy#live
+    participant PB as publication/website
+  end
+  box Outside
+    participant P as person
+    participant H as host
+  end
+  R->>RC: draft from the message records
+  Note over RC: missing to drafted
+  P->>RC: approve
+  Note over RC: drafted to approved
+  R->>LV: draft (the rung below is approved)
+  Note over LV: missing to drafted
+  P->>LV: approve
+  Note over LV: drafted to approved
+  P->>PB: request these bytes
+  Note over PB: unpublished to requested
+  P->>PB: decide the public-commitment decision
+  X->>H: deploy the decided bytes
+  Note over PB: requested to deploying
+  X->>V: read back
+  V->>H: what do you serve?
+  H-->>V: the decided bytes
+  V->>PB: verified
+  Note over PB: deploying to live
+  P->>LV: publish (decision decided)
+  Note over LV: approved to published
+  alt no ladder guard (DocumentNoLadder.cfg)
+    R->>LV: draft while the reading copy is missing
+    Note over LV: drafted on a rung nobody approved
+  end
+  alt live when the deploy returns (PublishNoVerify.cfg)
+    H-->>X: deploy accepted, and the host serves nothing new
+    X->>PB: live, with nothing read back
+    Note over PB: live while the host does not serve the decided bytes
+  end
+```
+
+End state: `publication/website` is live, the host serves the decided bytes, and `document/site-copy#live` is published.
+
+Failure paths. [DocumentNoLadder.cfg](../models/plugin-setup/document/DocumentNoLadder.cfg) breaks `LadderHolds`: the live page is drafted while the reading copy is missing. The design refuses that path, because the draft's ladder guard fails until the rung below is approved, for a person too. [PublishNoVerify.cfg](../models/publish/PublishNoVerify.cfg) breaks `LiveIsServed`: the deploy returns, nothing reads the host back, and the manifest says live while the host does not serve the decided bytes. The design refuses that path, because only the read-back check moves a publication to live, and only when the host serves the decided bytes.
 
 ## Design tools
 
@@ -157,9 +383,9 @@ The 12 questions are in [the master design's gap table](../README.md#gap-table).
 ## Folded out of this view
 - Torian's yes 2026-12-15 13:45Z (pstack review renames): the editable design copy is a "working copy". "Snapshot" now means only the frozen copy that leaves the box ([B4](../B4-output-types-and-derivation/README.md) rule 2). The model file keeps its name.
 - pstack review 2026-12-15: the runtime view writes the mission at strategy/business-strategy#mission ("foundation" was retired); the chart gains accept, decline and refile; the open questions were dropped.
-- "React view in the web app (Next.js and shadcn)" now reads "rendered view", with the React and Next.js realization noted as binding, so the metamodel names no web platform.
+- "React view in the web app (Next.js and shadcn)" now reads "rendered view", with the React and Next.js realization noted as binding, so the metamodel names no web framework.
 - Master document reads now name the process group's master record (section 20, decided 15:15Z to 15:23Z, after section 18). (confirmed by Torian 04:18Z) that a master document is the rendering of its process group's master record.
 - Key documents are marked as compiled outputs (section 22's output types, Compiled), linking [B4](../B4-output-types-and-derivation/README.md).
-- References to sections 14, 16 and 17 now link [C5](../C5-channels-activities-conversations-identity-and-con/README.md), [B8](../B8-inputs-import-fail-request/README.md) and [B1](../B1-levels-0-to-6/README.md); internal section numbers removed; "Hosted (platform)" now reads "Hosted (Naive platform)".
-- Phase A (per-audience rendering and the send log, section 18 s5) already moved to plans; this view's stage line still says the send log is implemented, evidence to link.
-- (confirmed by Torian 04:18Z) "Design tools" names specific outside tools (Google Slides, PPTX, Canva, Gamma, Figma): it is specific to those platforms, so it may belong in a binding view rather than the metamodel.
+- References to sections 14, 16 and 17 now link [C5](../C5-channels-activities-conversations-identity-and-con/README.md), [B8](../B8-inputs-import-fail-request/README.md) and [B1](../B1-levels-0-to-6/README.md); internal section numbers removed; the runtime view's hosted box now names the Naive platform.
+- Phase A (per-audience rendering and the send log, the fifth step of section 18) already moved to plans; this view's stage line still says the send log is implemented, evidence to link.
+- (confirmed by Torian 04:18Z) "Design tools" names specific outside tools (Google Slides, PPTX, Canva, Gamma, Figma): it is specific to those tools, so it may belong in a binding view rather than the metamodel.

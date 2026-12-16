@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/C2-8-it-apqc-8-0/README.md",
+  "anchor": "3b802a0f4a1b6d11",
+  "owner": "F-master",
+  "text": "5. The runner reports the deploy. Node `software-release`: running to completed (`finish`, code), or running to failed (`fail`, code). No runner reports a deploy yet (not built)."
+}
