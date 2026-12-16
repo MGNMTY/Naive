@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/D11-build-readiness/README.md",
+  "anchor": "e64a6108cf9efbf3",
+  "owner": "F-master",
+  "text": "Gates 4 to 6, the `spec` part of the build record and the frozen-file check are not built."
+}

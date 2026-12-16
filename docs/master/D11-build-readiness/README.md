@@ -45,6 +45,71 @@ The state is a function of the records, so it is a table and not a chart. Gates 
 
 A pull request that changes code and carries no build record is `unplanned`. It is a derived kind, like the route: no events, and no person acts on it. A person moves it only by acting on what it reads: merging a view, writing a five-step line, deciding.
 
+## Build specs: gates 4 to 6
+
+A build is written by a model, often a local one, so it gets a closed spec it cannot leave. The spec is generated mostly from what its views already hold, so it is not a second design to maintain. Agreed by Torian 2026-12-16 03:18Z (message cmsg_01TRojivaFzywKqAKrsycdv8NuSvKqGz5qCp8umEpnvHF8).
+
+**The build spec** is a `spec` part of the build record (`docs/master/builds/<id>.json`). It declares:
+
+1. **Node kinds:** each kind the build touches, its states and transitions, and the view's TLA+ model and configs they come from.
+2. **Effect binding:** each Effect module relied on, by its path in the vendored `repos/effect`, plus the services, layers and tagged errors (from the D views).
+3. **Edge cases:** every gap table row of the views it realizes, the template failure modes that apply ([B16 section 5.1](../B16-plans-verbs-and-requirements/README.md#51-template-failure-modes-every-element-inherits)), and every bug config of their models.
+4. **Acceptance:** one named test per item above; a bug config becomes a replayed trace test.
+5. **Skeleton commit:** the commit holding the Effect Schema types, the signatures with empty bodies, and the failing tests.
+6. **Agreed by:** the id of the person's message that agreed the spec, resolved by a check as for `verified by` (EE-342).
+
+**Gates.** The gate table above continues:
+
+| Order | Gate | Fails as |
+|---|---|---|
+| 4 | modeled: every kind the spec names has a model whose design config holds and whose bug configs fail | decided |
+| 5 | encoded: the skeleton commit exists, and a person agreed the spec | modeled |
+| 6 | tests first: every acceptance test failed at the skeleton commit and passes at the head; no file the skeleton commit froze (spec, types, signatures, tests) changed after it | encoded |
+| none fail | | ready |
+
+**The builder** gets one package: the spec, the skeleton, the failing tests, the cited vendored Effect files and pstack's worker instructions. It only fills bodies until the tests pass. An edit to a frozen file fails gate 6; a needed change is a spec amendment, which a person agrees again, and the tests are rewritten from the new version.
+
+**pstack's part.** `statechart` produces gate 4, `architect` (ground, sketch, agree, skeleton) produces gate 5, `tdd` produces gate 6, `swarm` runs independent build specs at once, and the verifier and existing checks run after. pstack supplies the steps; these gates tie them to the master design and stop a merge that skips one.
+
+**What TLC checked** ([`models/build-spec/BuildSpec.tla`](../models/build-spec/BuildSpec.tla)):
+
+| Config | Result |
+|---|---|
+| `BuildSpec.cfg` (frozen files, version check) | holds, 14 distinct states: `MergedMeetsSpec` |
+| `BuildSpecNoFreeze.cfg` (the builder may edit tests) | breaks in 5 steps: agree, write tests, the builder weakens a test, merge wrong code |
+| `BuildSpecNoVersion.cfg` (tests not tied to a spec version) | breaks in 6 steps: agree, write tests, the person amends the spec, implement, merge against the old tests |
+
+**Runtime view: a local model builds against a frozen spec.**
+
+```mermaid
+sequenceDiagram
+  box Local
+    participant L as Local model (builder)
+  end
+  box GitHub
+    participant PR as Build pull request
+    participant PF as Preflight
+  end
+  box Outside
+    participant P as Person
+  end
+  PR->>PF: build record with spec, skeleton commit
+  Note over PF: build/<id>: modeled (spec not agreed)
+  P->>PR: agrees the spec (message id)
+  Note over PF: build/<id>: encoded (tests not yet failing-then-passing)
+  L->>PR: fills bodies, pushes
+  PF->>PR: acceptance tests pass, frozen files unchanged
+  Note over PF: build/<id>: ready
+  alt the builder edits a test (BuildSpecNoFreeze)
+    L->>PR: changes a frozen test
+    PF->>PR: gate 6 fails: frozen file changed after the skeleton commit
+    Note over PF: build/<id>: encoded, never ready
+  end
+  Note over PF: gates 4 to 6 not built
+```
+
+Gates 4 to 6, the `spec` part of the build record and the frozen-file check are not built.
+
 ## Where it runs: the merge queue
 
 The preflight runs on `pull_request`, so the author sees the state early, and on `merge_group`, which is the run that counts. In a merge queue GitHub builds a temporary commit of main plus the queued pull requests and runs the required checks on it, so the check sees the changed paths and main exactly as they will merge. A group can hold several pull requests: the check reads every build record the group adds or changes, and a code path needs a line in the five-step entry of one of them.
