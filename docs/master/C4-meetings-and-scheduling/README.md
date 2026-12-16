@@ -12,7 +12,7 @@ Up: [the master design](../README.md)
 | Verification method | analysis |
 | Evidence | models/meetings |
 | Encoded as schema | no |
-| Implemented | no |
+| Implemented | partly: the `meeting` and `meeting-agenda-item` kinds (section 6.4); the scheduling states, cadence, solver and send are not built |
 | Sources | 4 1. Goal; 4 3. Prior art; 4 4. First principles: three times, three lists; 4 5. The solver (code); 4 6. Lifecycles; 4 7. Runtime view: the quarterly investor meeting |
 | Fold pass | folded 2026-12-15, verified by Torian 04:32Z; group C review fixes verified by Torian 14:51Z |
 
@@ -119,6 +119,54 @@ The send's own rules keep their model, `MeetingSend.tla`: `SentOnce`, `SentWhatW
 
 The first bug path above is a design bug the earlier models could not see, because `Occurrence.tla` had no cancel step. The earlier rule rechecked that "the meeting is still booked". After a cancel and a new booking, that check passes, and bytes approved for the old time go to the new meeting. The fix binds the send to its meeting. That path is the runtime view's failure scenario.
 
+### 6.4 The meeting as built, and its agenda items
+
+The `meeting` record is built today, with two node kinds generated from the transitions block of `meeting.schema.json` (EE-200, EE-305). The `meeting` kind is the record's own status. The `meeting-agenda-item` kind is the status of each item in `agenda[]`, and each item is its own node. The build contracts are [the meeting contract](kinds/meeting.json) and [the agenda item contract](kinds/meeting-agenda-item.json).
+
+```mermaid
+stateDiagram-v2
+  [*] --> planned: call (person)
+  planned --> open: start (person)
+  open --> closed: close, with an outcome (person)
+  open --> abandoned: abandon (person)
+  closed --> [*]
+  abandoned --> [*]
+```
+
+```mermaid
+stateDiagram-v2
+  state "handed-off" as handed_off
+  [*] --> pending: add (person)
+  pending --> done: do (person)
+  skipped --> done: do (person)
+  handed_off --> done: do (person)
+  pending --> skipped: skip (person)
+  handed_off --> skipped: skip (person)
+  pending --> handed_off: hand-off (person)
+  skipped --> handed_off: hand-off (person)
+  skipped --> pending: revisit (person)
+  handed_off --> pending: revisit (person)
+  done --> [*]
+```
+
+By design, only a person fires any event of either kind. When an agent writes a meeting move or an agenda item move, the router holds the whole write as a draft. The record stays as stored until a person accepts the draft. This follows section 7 and B12: an agent drafts the agenda, the result of an item or the outcome, and a person acts. The schema refuses a closed meeting that has a pending item or no outcome.
+
+- **Not built:** the code still opens `call`, `start` and the five agenda item events to anyone, so an agent's write moves the record today; narrowing them to a person is one build for every kind, owned by the build-contract tracker.
+
+The built kinds hold none of the scheduling of 6.1. `planned` covers both proposed and booked, `open` and `closed` together are held, and `abandoned` is the nearest state to cancelled. Not built: the proposed, booked and cancelled states on the meeting, its link to a cadence occurrence, and its location.
+
+Not built: a guard that reads the meeting's status before an agenda item moves. Today an item can move while its meeting is planned, and a skipped item can still be done after the meeting closes or is abandoned.
+
+Not built: a base version on a meeting write, so two writers' edits of fields other than the status are last write wins.
+
+Model: [MeetingWalk](../models/meetings/MeetingWalk.tla), one meeting with two agenda items, a person and an agent. Invariants: `OnlyPersonMovesTheMeeting` (every move of the meeting or an item was a person's) and `ClosedLeavesNoPendingItem`.
+
+| Config | Change | Result |
+|---|---|---|
+| `MeetingWalk.cfg` | the built kinds | no error, 276 distinct states |
+| `MeetingWalkBugAgentMoves.cfg` | an agent's write moves the record, as when the senders were anyone | `OnlyPersonMovesTheMeeting` breaks in 1 step: an agent calls a meeting |
+| `MeetingWalkBugPendingAtClose.cfg` | the schema does not refuse a pending item on a closed meeting | `ClosedLeavesNoPendingItem` breaks in 4 steps: call, start, close, then add a pending item |
+
 ## 7. Runtime view: the quarterly investor meeting
 
 Trigger: the clock passes the end of Q4; the obligation `investor-acme-quarterly` (4 per year, within 15 days after quarter end, cited from the side letter) generates its occurrence. Actors: founder and investor (outside), Finance function agent, the scheduling solver, the send program. Runs on the hosted Naive platform, reached through the founder's harness; calendar and mail are outside, through connections.
@@ -177,6 +225,20 @@ sequenceDiagram
   Note over O,P: not built: cadence, solver, meeting states, send program
 ```
 
+### 7.1 Runtime view: a meeting with a function's agent (design)
+
+Trigger: the founder calls a weekly review with the Operations agent. Actors: the founder (person, outside), the Operations agent, and the router's record door. The sender build adds it to the [record door test](../../../packages/naive/src/interfaces/tests/record-door-test.ts).
+
+1. The agent drafts the meeting with one agenda item and writes it. The door holds the write as a draft, and no meeting exists yet. This is the step that breaks `OnlyPersonMovesTheMeeting` in `MeetingWalkBugAgentMoves`.
+2. The founder writes the meeting: none to planned, and the item none to pending.
+3. The founder opens it: planned to open. The agent's earlier attempt to open it was held.
+4. The agent writes the meeting as closed. The door holds the write, and the meeting stays open.
+5. The founder skips the item, then works it: pending to skipped to done. A write that sends a done item back to pending is refused.
+6. The agent adds a second item, and the door holds the write. The founder adds the item, works it and closes the meeting with its outcome: open to closed.
+7. A write that reopens the meeting is refused for the founder too, because closed is final.
+
+Failure path (the TLC bug path of `MeetingWalkBugPendingAtClose`): after the close, a write adds a pending item to the closed meeting. The schema refuses the write, so a closed meeting never has a pending item (fixture: the [generators test](../../../packages/naive/src/engine/generators/generators-test.ts)).
+
 ## Gap table
 
 The 12 questions of the [gap table](../README.md#gap-table).
@@ -189,12 +251,12 @@ The 12 questions of the [gap table](../README.md#gap-table).
 | 4 | answered | [6.2](#62-the-pre-meeting-send-a-delivery): documents come from their owners through B8 requests |
 | 5 | answered | [6.1](#61-the-meeting-and-the-occurrence-derived-from-it): a missed occurrence raises (`NoSilentMiss`) |
 | 6 | answered | [6.1](#61-the-meeting-and-the-occurrence-derived-from-it): at most one held meeting counts (`CountsOnce`) |
-| 7 | answered | [6.3](#63-model-check-tlc-pstack-statechart): model Meeting and its three bug paths |
+| 7 | answered | [6.3](#63-model-check-tlc-pstack-statechart): model Meeting and its three bug paths; [6.4](#64-the-meeting-as-built-and-its-agenda-items): the built kinds, checked by a second model |
 | 8 | answered | [section 5](#5-the-solver-code): the solver is code and calls no model |
 | 9 | answered | [6.2](#62-the-pre-meeting-send-a-delivery): the send is held until a person approves, and is bound to its meeting (`SentToTheMeetingApproved`) |
 | 10 | answered | [6.3](#63-model-check-tlc-pstack-statechart): two meetings for one occurrence, and only one counts |
 | 11 | answered | [6.1](#61-the-meeting-and-the-occurrence-derived-from-it): the cancelled state; 6.2: a send for a cancelled meeting is withdrawn |
-| 12 | answered | [6.1](#61-the-meeting-and-the-occurrence-derived-from-it) and section 7: only a person proposes, books or approves |
+| 12 | answered | [6.1](#61-the-meeting-and-the-occurrence-derived-from-it) and section 7: only a person proposes, books or approves; [6.4](#64-the-meeting-as-built-and-its-agenda-items): only a person moves the built meeting or an agenda item, and an agent's write is a held draft |
 
 ## Folded out of this view
 - Obligation owner: "Finance for investors, Governance for the board" is replaced by the decided rule, owner = the relationship's function citing the agreement (04:30Z); examples: investor to External relationships, board to the venture, one-on-ones to Human capital (confirmed by Torian 04:32Z). "Governance" is not one of the 13 functions.
