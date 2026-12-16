@@ -447,7 +447,7 @@ for (const [name, change, pattern] of ([
   ["a skill no layer or package lists fails", (d) => { mkdirSync(join(d, "packages/naive/src/functions/service-delivery/skills/run-handoff"), { recursive: true }); writeFileSync(join(d, "packages/naive/src/functions/service-delivery/skills/run-handoff/SKILL.md"), "---\n---\n"); }, /no layer or package lists this skill/],
   ["a layer owning another layer's record fails", (d) => edit(join(d, "packages/naive/src/records/layers/purpose/layer.json"), (k: Layer) => { k.records.push("handoff"); }), /handoff: owned by both/],
   ["a layer reading an unknown record type fails", (d) => edit(join(d, "packages/naive/src/records/layers/operations/layer.json"), (k: Layer) => { k.reads.push("no-such-record"); }), /reads unknown record type no-such-record/],
-  ["a JSON file beside, not under, an ignored glob fails", (d) => writeFileSync(join(d, "docs/design/preserved.json"), "{}"), /docs\/design\/preserved.json: no record type/],
+  ["a JSON file beside, not under, an ignored glob fails", (d) => writeFileSync(join(d, "docs/master/five-step.json"), "{}"), /docs\/master\/five-step.json: no record type/],
   ["a file in an example venture with no kind fails", (d) => writeFileSync(join(d, "packages/naive/src/records/examples/software/ventures/relay/notes.txt"), "x"), /ventures\/relay\/notes.txt: no kind/],
   ["a json-lines record type that is not a log fails", (d) => edit(recordsIn(d).dataModelFile(), (m: DataModel) => { delete must(m.records.find((r) => r.id === "provenance")).kind; }), /provenance: kind record with form json-lines/],
   ["a log record type that is not json-lines fails", (d) => edit(recordsIn(d).dataModelFile(), (m: DataModel) => { must(m.records.find((r) => r.id === "venture")).kind = "log"; }), /venture: kind log with form json/],
@@ -469,8 +469,7 @@ for (const [name, change, pattern] of ([
 }
 {
   const d = copy("dmglob");
-  mkdirSync(join(d, "docs/design/preserved/someone-2026-11-04/deep"), { recursive: true });
-  writeFileSync(join(d, "docs/design/preserved/someone-2026-11-04/deep/copy.json"), "{}");
+  writeFileSync(join(d, "docs/master/five-step/2099-01-01.json"), "{}");
   expect("a JSON file under an ignored glob passes", run("check-data-model.ts", [], { EE_ROOT: d }).status === 0);
 }
 {
