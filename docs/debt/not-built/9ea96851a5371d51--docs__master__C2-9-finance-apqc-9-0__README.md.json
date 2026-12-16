@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/C2-9-finance-apqc-9-0/README.md",
+  "anchor": "9ea96851a5371d51",
+  "owner": "F-master",
+  "text": "2. The person step writes `finance/instruments/<id>` as the person (not built: the step declares no write, and no route writes `financial-instrument`). Node financial-instrument: none to proposed, then proposed to active when the person activates it (the register shape, checked by PersonOnly)."
+}

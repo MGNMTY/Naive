@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/C2-9-finance-apqc-9-0/README.md",
+  "anchor": "f191e0bece908bbb",
+  "owner": "F-master",
+  "text": "- The sync from each rail is declared as an operation that calls outside, through the one connection port. The sync is not built (owner F-master)."
+}
