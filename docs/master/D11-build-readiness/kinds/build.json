@@ -19,6 +19,21 @@
           "absorbing": false
         },
         {
+          "s": "decided",
+          "stage": "open",
+          "absorbing": false
+        },
+        {
+          "s": "modeled",
+          "stage": "open",
+          "absorbing": false
+        },
+        {
+          "s": "encoded",
+          "stage": "open",
+          "absorbing": false
+        },
+        {
           "s": "ready",
           "stage": "done",
           "absorbing": false
@@ -34,7 +49,12 @@
     {
       "name": "merged only when ready",
       "tla": "MergedOnlyWhenReady",
-      "predicate": "buildState in packages/naive/src/engine/kinds/build.ts: ready only when gates 1 to 3 hold"
+      "predicate": "buildState in packages/naive/src/engine/kinds/build.ts: ready only when gates 1 to 6 hold"
+    },
+    {
+      "name": "a build merges only against the tests and spec agreed at its skeleton",
+      "tla": "MergedMeetsSpec",
+      "predicate": "specNodes in scripts/preflight.ts: frozen paths unchanged and the spec's hash unchanged since the skeleton"
     }
   ],
   "operations": [
@@ -50,6 +70,11 @@
         {
           "failure": "the build is not ready",
           "error": "Refused",
+          "recovery": "fail"
+        },
+        {
+          "failure": "TLC or an acceptance test cannot run for a build's spec",
+          "error": "CannotRun",
           "recovery": "fail"
         }
       ],
@@ -71,6 +96,13 @@
         "listEntries"
       ],
       "test_layer": "MemoryFs"
+    },
+    {
+      "service": "NaiveProcess",
+      "methods": [
+        "run"
+      ],
+      "test_layer": "ProcessFake"
     }
   ],
   "records": [
@@ -86,7 +118,7 @@
   "derived": [
     {
       "value": "state",
-      "formula": "the first gate of [views verified, paths covered, decisions in force] that fails names the state (unplanned, designed, passed); none fail is ready",
+      "formula": "the first gate of [views verified, paths covered, decisions in force, models checked, skeleton agreed and unchanged, tests first and frozen paths unchanged] that fails names the state (unplanned, designed, passed, decided, modeled, encoded); none fail is ready",
       "examples": [
         {
           "inputs": {
@@ -112,6 +144,16 @@
       "path": "packages/naive/src/engine/kinds/build-test.ts",
       "scenario": "Build.tla cached.cfg: a new uncovered path after ready",
       "end_state": "designed"
+    },
+    {
+      "path": "packages/naive/src/engine/kinds/build-test.ts",
+      "scenario": "BuildSpecNoFreeze.cfg: the builder weakens a test after the skeleton",
+      "end_state": "encoded"
+    },
+    {
+      "path": "packages/naive/src/engine/kinds/build-test.ts",
+      "scenario": "BuildSpecNoVersion.cfg: the spec is amended after the skeleton",
+      "end_state": "modeled"
     }
   ],
   "model_steps": [],
@@ -129,11 +171,11 @@
   "scope": {
     "paths": [
       "packages/naive/src/engine/kinds/build.ts",
-      "scripts/preflight.ts"
+      "scripts/preflight.ts",
+      "scripts/tla.ts"
     ],
     "non_goals": [
-      "claims (models/claim)",
-      "gates 4 to 6"
+      "claims (models/claim)"
     ],
     "prerequisites": []
   },

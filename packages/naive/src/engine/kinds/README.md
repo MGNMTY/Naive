@@ -17,7 +17,12 @@ The build is a derived kind too (EE-339, D11): one pull request to Naive's own r
 | 1 | its build record exists, and every view it realizes is on main and verified | `requires` | unplanned |
 | 2 | every changed code path is covered by a five-step line on main | `contains` | designed |
 | 3 | every cited decision is in force on main | `cites` | passed |
+| 4 | the build has a spec (or predates specs), and every model it names holds its design config and fails each bug config | `requires` (`spec/`, `model/`) | decided |
+| 5 | the skeleton commit is an ancestor of the head, a person agreed the spec, and the spec is unchanged since the skeleton | `requires` (`skeleton/`, `agreed/`, `spec-hash/`) | modeled |
+| 6 | every acceptance test failed at the skeleton and passes at the head, and no frozen path changed after it | `requires` (`test/`, `frozen/`) | encoded |
 | none fail | | | ready |
+
+Gates 4 to 6 reuse the `requires` edge, so each gate reads only the nodes whose id starts with one of its prefixes (`GATES` in [`build.ts`](./build.ts)). The preflight gathers their evidence with git, TLC ([`scripts/tla.ts`](../../../../../scripts/tla.ts)) and the test runner.
 
 The roadmap item is a derived kind too (D12): one item of the plan in [`docs/master/roadmap.json`](../../../../../docs/master/roadmap.json). It has no events. Its state is waiting while an item it `follows` is not done, and otherwise the lowest level among the views it `requires` (undesigned, gapped, building, built, done), derived on every read and never stored, which is the fix for the bug TLC found in `docs/master/models/roadmap/`. [`scripts/roadmap-state.ts`](../../../../../scripts/roadmap-state.ts) reads each view's header, the gap table list and the not-built ledger at one commit, asks [`roadmap-item.ts`](./roadmap-item.ts) for each item, and rolls the items up by phase. The kind's gap table is in [D12](../../../../../docs/master/D12-roadmap-state/README.md#gap-table-for-roadmap-item).
 

@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/D11-build-readiness/README.md",
+  "anchor": "52d661c6f3d90f44",
+  "owner": "F-master",
+  "text": "The preflight checks `agreed_by` for its form only, an EE id or a message id: resolving it against the decision log or the person's messages is not built."
+}

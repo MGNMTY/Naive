@@ -16,7 +16,7 @@ Every rule Naive enforces about itself that the code names, marked by how far it
 | Node kinds on the machine | 509 | 496 | 0 | 3 | 10 | 0 | 0 |
 | Lean theorems on other models | 244 | 244 | 0 | 0 | 0 | 0 | 0 |
 | TLA+ models | 248 | 0 | 248 | 0 | 0 | 0 | 0 |
-| Refusal rules in code | 136 | 0 | 0 | 82 | 54 | 0 | 0 |
+| Refusal rules in code | 137 | 0 | 0 | 83 | 54 | 0 | 0 |
 | Checkers | 92 | 0 | 0 | 92 | 0 | 0 | 0 |
 | Stateful, not on the machine yet | 54 | 0 | 0 | 0 | 0 | 0 | 54 |
 
@@ -1121,6 +1121,7 @@ Every rule Naive enforces about itself that the code names, marked by how far it
 | person-only | ... is not a goal status | tested | packages/naive/src/engine/gate.ts, packages/naive/src/engine/goals.ts, packages/naive/src/engine/idea-resolve.ts, packages/naive/src/engine/idea.ts, packages/naive/src/engine/recipes/probe-outcomes.ts, packages/naive/src/engine/staffing.ts, packages/naive/src/engine/target.ts, packages/naive/src/engine/workflow-run.ts | 4 test file(s), e.g. packages/naive/src/engine/recipes/probe-outcomes-test.ts |
 | person-originates | only a person approves a rung, by writing approved_by on its artifact record | tested | packages/naive/src/engine/kinds/document.ts, packages/naive/src/engine/kinds/idea-slot.ts, packages/naive/src/engine/kinds/permission.ts, packages/naive/src/engine/kinds/phase.ts, packages/naive/src/engine/kinds/publication.ts, packages/naive/src/engine/kinds/reasoning-loop.ts, packages/naive/src/engine/kinds/recipe.ts, packages/naive/src/engine/kinds/role.ts, packages/naive/src/engine/kinds/workflow-run.ts | 9 test file(s), e.g. packages/naive/src/engine/kinds/document-test.ts |
 | person-sets-mode | a mode is one of ... | enforced | packages/naive/src/engine/loop.ts | no test names the rule id |
+| personal | holds ..., and git keeps every committed line; if ... a person's, move the name and contact into _private/ and keep _private/ out of git | tested | packages/naive/src/checks/check-folder.ts | 4 test file(s), e.g. packages/naive/src/interfaces/harness/obsidian-test.ts |
 | phantom | Refused with rule phantom (no sentence beside it in the code). | tested | packages/naive/src/functions/metamodel/element.ts | 2 test file(s), e.g. packages/naive/src/functions/metamodel/element-test.ts |
 | phase | ... names no phase the lifecycle knows (...) | tested | packages/naive/src/engine/freshness.ts | 12 test file(s), e.g. packages/naive/src/checks/check-design-docs-models-test.ts |
 | pinned-version | Refused with rule pinned-version (no sentence beside it in the code). | tested | packages/naive/src/engine/gate.ts | 1 test file(s), e.g. packages/naive/src/interfaces/tests/gate-test.ts |

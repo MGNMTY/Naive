@@ -13,6 +13,12 @@
 //   acts          the acts log, when present, replays through each record's kind without a refused move, and ends
 //                 where the record says it is
 //
+// One warning, which never fails the check (`folderWarnings`):
+//
+//   personal      the folder is in a git repository and a file outside _private/ holds what looks like a person's
+//                 email address or phone number. Where a business keeps its people is its own choice (EE-350); git
+//                 keeps every committed line, so the warning says to move it into _private/ and keep that out of git.
+//
 // Guards are not read: a guard reads what the box holds when the act lands, which a folder does not have, so a
 // claimed state passes when some path of moves reaches it. The import replays the same records through the door,
 // guards and all, so this checker is a preview of import and never a second judge.
@@ -23,8 +29,9 @@
 // folder. Tried on the examples, reading every value as an `id` or file name of a folder record gives false findings
 // on all five, so the rule waits for that to be declared.
 //
-// It prints each finding with its file and line and exits 1 on any, 2 when it cannot run.
+// It prints each finding with its file and line and exits 1 on any, 2 when it cannot run. A warning never changes the exit.
 
+import { dirname, join, resolve } from "node:path";
 import { Effect } from "effect";
 import { CannotRun } from "../core/effect/errors.ts";
 import { VentureFs } from "../core/effect/fs.ts";
@@ -48,7 +55,12 @@ export interface Folder {
   readonly conventions: unknown;
   /** The acts log's lines as text, or null when the folder has none. */
   readonly acts: readonly string[] | null;
+  /** Whether the folder, or a folder above it, is a git repository. */
+  readonly inGit?: boolean;
 }
+
+/** Something the person should see that does not fail the check. */
+export interface Warning { readonly file: string; readonly rule: "personal"; readonly why: string }
 
 /** The pieces of a kind the checker reads: the record it is stored in, how a record claims a state, and its rows. */
 export interface KindView {
@@ -203,6 +215,39 @@ export function folderProblems(folder: Folder, kinds: readonly KindView[] = kind
   return out;
 }
 
+const EMAIL = /\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b/g;
+// A North American number with separators (512-555-0100, (512) 555-0100, +1 512 555 0100) or an E.164 number (+442071838750).
+const PHONE = /(?<![\d.])(?:(?:\+?1[ .-]?)?\(?\d{3}\)?[ .-]\d{3}[ .-]\d{4}|\+[1-9]\d{7,14})(?![\d.])/g;
+
+/** Every string a JSON value holds, keys and values. */
+function strings(v: unknown, out: string[] = []): string[] {
+  if (typeof v === "string") out.push(v);
+  else if (Array.isArray(v)) for (const x of v) strings(x, out);
+  else if (isObj(v)) for (const [k, x] of Object.entries(v)) { out.push(k); strings(x, out); }
+  return out;
+}
+
+/** What looks like contact details in one value: the email addresses and phone numbers, each once. */
+export function contactDetails(content: unknown): { emails: string[]; phones: string[] } {
+  const text = strings(content).join("\n");
+  return { emails: [...new Set(text.match(EMAIL) ?? [])], phones: [...new Set(text.match(PHONE) ?? [])] };
+}
+
+/** The personal rule: a warning per file outside _private/ that holds contact details, when the folder is in git. Pure. */
+export function folderWarnings(folder: Folder): Warning[] {
+  if (!folder.inGit) return [];
+  const out: Warning[] = [];
+  for (const f of folder.files) {
+    if (f.path.startsWith("_private/") || f.content === undefined) continue;
+    const { emails, phones } = contactDetails(f.content);
+    const n = emails.length + phones.length;
+    if (!n) continue;
+    const what = [emails.length ? `${emails.length} email address${emails.length === 1 ? "" : "es"}` : "", phones.length ? `${phones.length} phone number${phones.length === 1 ? "" : "s"}` : ""].filter(Boolean).join(" and ");
+    out.push({ file: f.path, rule: "personal", why: `holds ${what}, and git keeps every committed line; if ${n === 1 ? "it is" : "they are"} a person's, move the name and contact into _private/ and keep _private/ out of git` });
+  }
+  return out;
+}
+
 /** The machinery a folder keeps beside its records; the checker reads the conventions and acts files by name. */
 const MACHINERY = /^(\.naive\/|\.git\/|\.git$)/;
 
@@ -218,7 +263,12 @@ export const readFolder = Effect.fn("readFolder")(function* (dir: string): Effec
   let conventions: unknown;
   try { conventions = conventionsText === null ? undefined : JSON.parse(conventionsText); } catch { conventions = null; }
   const actsText = yield* text(ACTS_FILE);
-  return { files, conventions, acts: actsText === null ? null : actsText.split("\n") };
+  let inGit = false;
+  for (let d = resolve(dir); ; d = dirname(d)) {
+    if (yield* fs.exists(join(d, ".git"))) { inGit = true; break; }
+    if (dirname(d) === d) break;
+  }
+  return { files, conventions, acts: actsText === null ? null : actsText.split("\n"), inGit };
 });
 
 /** Checks one folder: reads it, then applies every rule. */
@@ -226,13 +276,20 @@ export const checkFolder = Effect.fn("checkFolder")(function* (dir: string): Eff
   return folderProblems(yield* readFolder(dir));
 });
 
+/** Checks one folder and also returns its warnings. */
+export const checkFolderWithWarnings = Effect.fn("checkFolderWithWarnings")(function* (dir: string): Effect.fn.Return<{ findings: Finding[]; warnings: Warning[] }, CannotRun, "naive/VentureFs"> {
+  const folder = yield* readFolder(dir);
+  return { findings: folderProblems(folder), warnings: folderWarnings(folder) };
+});
+
 if (import.meta.url === `file://${process.argv[1]}`) {
   const argv = process.argv.slice(2);
   const dir = argv.find((a) => !a.startsWith("--"));
   if (!dir) { console.error("usage: node packages/naive/src/checks/check-folder.ts <folder> [--json]"); process.exit(2); }
-  await runMain(Effect.map(checkFolder(dir), (found) => {
-    if (argv.includes("--json")) console.log(JSON.stringify({ ok: found.length === 0, findings: found }, null, 2));
+  await runMain(Effect.map(checkFolderWithWarnings(dir), ({ findings: found, warnings }) => {
+    if (argv.includes("--json")) console.log(JSON.stringify({ ok: found.length === 0, findings: found, warnings }, null, 2));
     else {
+      for (const w of warnings) console.log(`warn  ${w.file}: ${w.rule}: ${w.why}`);
       for (const f of found) console.log(`${f.file}${f.line ? `:${f.line}` : ""}: ${f.rule}: ${f.why}`);
       console.log(found.length ? `${found.length} finding${found.length === 1 ? "" : "s"}` : "ok  the folder passes the conventions");
     }
