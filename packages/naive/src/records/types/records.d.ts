@@ -1463,6 +1463,12 @@ export type Competitor = {
     url?: string;
     /** The date the page was read */
     read?: string;
+    /** The sha256 of the page when code first read it (B16 5.2 E8, EE-345) */
+    sha256?: string;
+    /** The date code first read and hashed the page */
+    fetched?: string;
+    /** The date a later read differed or failed: the claim is stale until it is drafted again */
+    changed?: string;
   };
   /** What it does that bears on the venture's product */
   does?: string[];
@@ -1475,6 +1481,12 @@ export type Competitor = {
     read: string;
     /** Who read it: a person's id or an agent's role */
     by?: string;
+    /** The sha256 of the page when code first read it (B16 5.2 E8, EE-345) */
+    sha256?: string;
+    /** The date code first read and hashed the page */
+    fetched?: string;
+    /** The date a later read differed or failed: the claim is stale until it is drafted again */
+    changed?: string;
   }[];
   /** How the venture stands toward it, in a person's words */
   stance?: string;
@@ -13646,6 +13658,18 @@ export type ValidationEvidence = {
      */
     checked?: string;
     path?: string;
+    /** The sha256 of the page when code first read it (B16 5.2 E8, EE-345) */
+    sha256?: string;
+    /**
+     * The date code first read and hashed the page
+     * @format date
+     */
+    fetched?: string;
+    /**
+     * The date a later read differed or failed: the claim is stale until it is drafted again
+     * @format date
+     */
+    changed?: string;
   };
   /** Whether the people behind it are the venture's target segment for this claim (for pricing, the buyer) */
   audience: "target" | "adjacent" | "wrong" | "unknown";

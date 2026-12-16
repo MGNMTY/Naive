@@ -25,6 +25,7 @@
           "title": "Identify competitors",
           "tasks": [
             "1.1.1.1.N1",
+            "1.1.1.1.N6",
             "1.1.1.1.N2",
             "1.1.1.1.N3",
             "1.1.1.1.N4",
@@ -51,7 +52,8 @@
           "id": "1.1.1.4",
           "title": "Identify economic trends",
           "tasks": [
-            "1.1.1.4.N1"
+            "1.1.1.4.N1",
+            "1.1.1.4.N2"
           ]
         },
         {
@@ -59,6 +61,7 @@
           "title": "Identify political and regulatory factors",
           "tasks": [
             "1.1.1.5.N1",
+            "1.1.1.5.N4",
             "1.1.1.5.N2",
             "1.1.1.5.N3"
           ]
@@ -81,7 +84,8 @@
           "id": "1.1.1.8",
           "title": "Assess new technologies",
           "tasks": [
-            "1.1.1.8.N1"
+            "1.1.1.8.N1",
+            "1.1.1.8.N2"
           ]
         },
         {
@@ -96,6 +100,7 @@
           "title": "Evaluate intellectual property",
           "tasks": [
             "1.1.1.10.N1",
+            "1.1.1.10.N4",
             "1.1.1.10.N2",
             "1.1.1.10.N3"
           ]

@@ -44,8 +44,9 @@ import { resolve as resolveRoute } from "../../records/routes/routes.ts";
 import { validateValue } from "../../records/validate.ts";
 import {
   DEFAULT_TRIES, activityState, mergeOwned, stepsOf, typesOf,
-  type Activity as ProgramActivity, type Facts, type GenerateTask, type JudgeTask, type PersonTask, type Program, type Rec, type Step, type Task,
+  type Activity as ProgramActivity, type Facts, type GenerateTask, type JudgeTask, type PersonTask, type Program, type Rec, type SourcesTask, type Step, type Task,
 } from "./program.ts";
+import { SourceReader, SourceReaderLive, citedUrls, rehash, type PageRead } from "./sources.ts";
 
 /** The 13 functions by their APQC category number, so a program knows whose worker it runs as. */
 const FUNCTIONS = ["strategy", "products", "marketing-and-sales", "supply-chain", "service-delivery", "customer-service", "human-capital", "it", "finance", "assets", "risk-and-compliance", "external-relationships", "capabilities"] as const;
@@ -217,7 +218,7 @@ const bodyOf = (p: Program) => Effect.fn(`program ${p.id}`)(function* (payload: 
   const lines: TraceLine[] = [];
   live.set(run, lines);
   const c: Carried = { today, met: new Set(), tries: new Map(), failed: new Map(), ended: new Set(), waits: new Map(), lowered: [], verdicts: new Map(), lines };
-  let reads = 0, asks = 0, writes = 0;
+  let reads = 0, asks = 0, writes = 0, fetches = 0;
 
   const readAll = Effect.fnUntraced(function* () {
     const got = yield* Activity.make({
@@ -336,6 +337,29 @@ const bodyOf = (p: Program) => Effect.fn(`program ${p.id}`)(function* (payload: 
     }
   });
 
+  /** Reads every page the records of `t.of` cite, once each, and writes back the records whose citations changed (E8). */
+  const sources = Effect.fnUntraced(function* (aid: string, tid: string, t: SourcesTask, records: ReadonlyMap<string, readonly Rec[]>) {
+    const recs = t.of.flatMap((type) => (records.get(type) ?? []).map((r) => [type, r] as const));
+    const urls = [...new Set(recs.flatMap(([, r]) => citedUrls(r.value)))];
+    c.lines.push(lineOf(aid, tid, stepAt(t, "read"), `read ${t.of.map((o) => `${o} (${records.get(o)?.length ?? 0})`).join(", ")}: ${urls.length} cited page${urls.length === 1 ? "" : "s"}`));
+    const reads = new Map<string, PageRead>();
+    for (const url of urls) {
+      const got = yield* Activity.make({
+        name: `fetch/${fetches++}`, success: Schema.Struct({ ok: Schema.Boolean, sha256: Schema.optional(Schema.String), why: Schema.optional(Schema.String) }),
+        execute: Effect.gen(function* () { return yield* (yield* SourceReader).read(url); }),
+      });
+      reads.set(url, got.ok && got.sha256 ? { ok: true, sha256: got.sha256 } : { ok: false, why: got.why ?? "not read" });
+    }
+    const unread = [...reads].filter(([, r]) => !r.ok).length;
+    c.lines.push(lineOf(aid, tid, stepAt(t, "fetch"), `fetched ${urls.length - unread} of ${urls.length}${unread ? `, ${unread} could not be read` : ""}`));
+    const out = recs.map(([type, r]) => ({ type, r, ...rehash(r.value, reads, c.today) })).filter((x) => x.touched > 0);
+    c.lines.push(lineOf(aid, tid, stepAt(t, "compute"), out.length ? `${out.reduce((n, x) => n + x.touched, 0)} citation${out.length === 1 && out[0]?.touched === 1 ? "" : "s"} hashed or marked changed in ${out.length} record${out.length === 1 ? "" : "s"}` : "every citation as it was"));
+    for (const x of out) {
+      const w = yield* write(tid, x.type, { id: x.r.id, value: x.value as Rec["value"] }, [`${x.type}/${x.r.id}@${versionOfValue(x.r.value)}`]);
+      c.lines.push(writeLine(aid, tid, t, records.get(x.type) ?? [], x.r.id, w));
+    }
+  });
+
   /** Runs one activity's tasks once. Answers the reasons rule tasks gave for failing. */
   const tasksOnce = Effect.fnUntraced(function* (aid: string, a: ProgramActivity, reason: string | null) {
     const ruleFails: string[] = [];
@@ -365,6 +389,7 @@ const bodyOf = (p: Program) => Effect.fn(`program ${p.id}`)(function* (payload: 
         }
         case "hole": c.lines.push(lineOf(aid, tid, undefined, `not written yet: ${t.reason}`)); break;
         case "person": yield* person(aid, tid, t, records); break;
+        case "sources": yield* sources(aid, tid, t, records); break;
         case "send":
           c.lines.push(lineOf(aid, tid, undefined, `not built: a ${t.kind} task in a program run`)); break;
       }
@@ -434,7 +459,7 @@ const bodyOf = (p: Program) => Effect.fn(`program ${p.id}`)(function* (payload: 
 }, Effect.orDie);
 
 /** The services a program run needs: the workflow engine and the business's own services. */
-export type ProgramServices = WorkflowEngine | VentureServices;
+export type ProgramServices = WorkflowEngine | VentureServices | "naive/SourceReader";
 
 /**
  * The durable engine a business's program runs live on (D4): SingleRunner over <business>/.naive/durable-programs.sqlite,
@@ -446,10 +471,11 @@ export const durableProgramEngine = (dir: string): Layer.Layer<WorkflowEngine> =
 
 /**
  * A layer that registers the program's workflow and provides the business's services and the durable workflow
- * engine. A test passes the in-memory engine (`layerMemory` from effect/workflow/WorkflowEngine) as `engine`.
+ * engine. A test passes the in-memory engine (`layerMemory` from effect/workflow/WorkflowEngine) as `engine`, and saved
+ * pages (`SourceReaderFake` from ./sources.ts) as `sources`; a real run reads cited pages over fetch.
  */
-export const programLayer = (p: Program, dir: string, overrides: VentureOverrides = {}, engine: Layer.Layer<WorkflowEngine> = durableProgramEngine(dir)) =>
-  workflowOf(p).toLayer(bodyOf(p)).pipe(Layer.provideMerge(engine), Layer.provideMerge(VentureLayer(dir, overrides)));
+export const programLayer = (p: Program, dir: string, overrides: VentureOverrides = {}, engine: Layer.Layer<WorkflowEngine> = durableProgramEngine(dir), sources: Layer.Layer<"naive/SourceReader"> = SourceReaderLive) =>
+  workflowOf(p).toLayer(bodyOf(p)).pipe(Layer.provideMerge(engine), Layer.provideMerge(sources), Layer.provideMerge(VentureLayer(dir, overrides)));
 
 /**
  * Starts or continues the open run of one process and subject, and answers its trace. A run that waits on a person
