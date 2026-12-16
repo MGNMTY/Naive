@@ -256,6 +256,7 @@ The 12 questions are in [the master design's gap table](../README.md#gap-table).
 ## Folded out of this view
 - Torian's yes 2026-12-15 13:45Z (pstack review choice 7): the derived bullet names its owner rule.
 - Sections 3 and 4 no longer have a laptop copy or a sync: the box lives only on the hosted Naive platform (07:33Z card). The model was rewritten for one hosted copy; `fileLWW.cfg` is replaced by `noBase.cfg`.
+- 2026-12-16 17:26Z: this layout is also the layout of a business folder ([B18](../B18-the-business-folder/README.md)), the records a business keeps before it has a box. The folder is uploaded once and is never a copy that syncs.
 - Section 16 part 5's file layout ("each process group owns a folder ... every record is still its own file"; "one file per process group was considered and refused") is superseded by section 20 (decided 15:15Z to 15:23Z, amending 16.5): one master record per process group, transactional records one file per instance. Only its ownership rule is kept, in part 1.
 - T5 (one owner per record type, any step of the owner may write; 12-14 05:12Z card) is stated in part 1. Confirmed by Torian 04:18Z: that card said the owner is "function or venture"; the later level contract (13:28Z) places the owner at the lowest common ancestor, never below level 2, so a process group can own. Part 1 follows the later decision.
 - The header's verification and evidence now cite the master record model check (models/master-record), which this view already held.

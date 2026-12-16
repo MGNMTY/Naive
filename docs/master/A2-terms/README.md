@@ -39,6 +39,7 @@ Up: [the master design](../README.md)
 | gate | the part of the door that holds a draft until a person or a rule accepts it | decided 2026-12-15 13:45Z |
 | snapshot | a frozen copy that leaves the box (an export, a sent document), kept as evidence ([B4](../B4-output-types-and-derivation/README.md)) | decided 2026-12-15 13:45Z |
 | working copy | an editable copy of a rendered document kept inside the box, whose bound passages track their records ([B9](../B9-documents-and-snapshots/README.md)) | decided 2026-12-15 13:45Z |
+| business folder | a business's records at rest, outside any box, in the layout and schemas the conventions set; its states are claims until a replay into a box ([B18](../B18-the-business-folder/README.md)) | decided 2026-12-16 17:26Z |
 
 ## Folded out of this view
 - Torian's yes 2026-12-15 14:49Z: added operator, operators and holding (B14).

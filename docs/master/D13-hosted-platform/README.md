@@ -11,11 +11,13 @@ Up: [the master design](../README.md)
 | Verification method | analysis: TLA+ model [`models/box-lifecycle/BoxLifecycleDO.tla`](../models/box-lifecycle/BoxLifecycleDO.tla). TLC finds no error on design.cfg (14 distinct states). deleteall.cfg, keyinpitr.cfg and noexport.cfg each break, with the bug paths in section 6. The `sync-copy` kind: TLA+ models in [`models/sync`](../models/sync/SyncPosition.tla), section 9.2 |
 | Evidence | [`BoxLifecycleDO.tla`](../models/box-lifecycle/BoxLifecycleDO.tla); [`SyncFixed.tla`](../models/sync/SyncFixed.tla) and [`SyncPosition.tla`](../models/sync/SyncPosition.tla); tests `packages/naive/src/engine/kinds/sync-copy-test.ts` and `packages/naive/src/engine/sync-test.ts` |
 | Encoded as schema | no |
-| Implemented | no. Today a program run uses `SingleRunner` over SQLite, and `durable.engine: postgres` exists in config (D4); the vendored effect 4.2.1 ships `@effect/platform-cloudflare`, marked experimental. The `sync-copy` kind and the `naive sync` client are built, and section 9 says why they contradict this view |
+| Implemented | no. Today a program run uses `SingleRunner` over SQLite, and `durable.engine: postgres` exists in config (D4); the vendored effect 4.2.1 ships `@effect/platform-cloudflare`, marked experimental. The `sync-copy` kind and the `naive sync` client are built and are to be deleted (section 9). The `box` kind and provisioning from a business folder (section 11) are not built |
 | Fold pass | new 2026-12-15, verified by Torian 21:16Z (message cmsg_01TRojivaFzywKqAKrsycdv867XMwM6h3gi3NZGiWSpELT); rewritten for Cloudflare and verified 21:42Z (message cmsg_01TRojivaFzywKqAKrsycdv8RRKM7nnsDNkZYdXk7rmR9L) |
 | Sources | Torian 2026-12-15 07:33Z (the box lives only on the Naive platform), 21:03Z (vendors for the commodity edges only: Better Auth now, WorkOS SSO later, Nango for connector tokens), 21:16Z (verified; delete the laptop deployment from A1), 21:37Z (the Naive platform on Cloudflare, Fly plus Neon the fallback, EE-344), 21:42Z (rewrite verified; keys in a store with no restorable history); D4; B12; A1 |
 
 ## What it is
+
+**Binds:** [B18](../B18-the-business-folder/README.md) (the business folder: provisioning from it, section 11, and the JSON data export, section 4).
 
 The hosted runtime is one deployment of the Naive platform that holds many businesses' boxes (A1). This view says where it runs, how one box is kept apart from another, how a box is backed up, exported and deleted, and what a box costs. Everything here is a commodity edge that we rent. The door, the timeline, signing and the ladder stay ours.
 
@@ -51,7 +53,7 @@ Fallback (EE-344): Fly.io runners plus one Neon Postgres per box. The Effect pro
 
 ## 4. Export, close and delete
 
-- Export whole at any time: document export, JSON data export, signed archive (07:33Z).
+- Export whole at any time: document export, JSON data export, signed archive (07:33Z). The JSON data export is a business folder ([B18](../B18-the-business-folder/README.md)), so the same folder can be uploaded again (section 11).
 - Close: signed act with the passkey check, 30-day cancellable grace, final signed archive to the owner.
 - Delete after grace: `deleteAll()` on the box DO and its run DOs (with the 2026-02-24 compatibility date so alarms go too), delete the box's R2 prefix, delete the box's wrapped data key.
 - Why encryption in the application: `deleteAll()` leaves 30 days of PITR history that anyone with account access could restore. So record and blob payloads are encrypted under the box's data key before they reach SQLite or R2, and deleting the key makes every copy unreadable at once. The key store must not keep restorable history itself, or a restore brings the key back (TLC config keyinpitr).
@@ -118,7 +120,7 @@ Failure path (TLC keyinpitr): if the wrapped key sat in a DO, a restore of that 
 |---|---|---|
 | 1 | answered | A box's pin moves one Durable Object at a time, so businesses move at their own pace ([section 1](#1-tenancy-one-durable-object-per-box-pstack-architect)). A platform release never migrates a box without its pin moving ([A1](../A1-the-box-and-its-zones/README.md)). |
 | 2 | answered | The box object holds the timeline, so no stored fact goes stale here. Archives are nightly, and restore verifies the chain ([section 3](#3-backup-and-restore)). |
-| 3 | answered | Provisioning starts from the founder's first signed act at sign-up. Shared jobs are Singletons woken by Cron Triggers ([section 1](#1-tenancy-one-durable-object-per-box-pstack-architect)). |
+| 3 | answered | Provisioning starts from the founder's first signed act at sign-up, with or without a business folder ([section 11](#11-provisioning-from-a-business-folder-and-the-box-kind)). Shared jobs are Singletons woken by Cron Triggers ([section 1](#1-tenancy-one-durable-object-per-box-pstack-architect)). |
 | 4 | open | A box key deleted by error makes a live box unreadable. Proposal: only the cleanup singleton deletes keys, after the grace period, and the owner's archive carries a second wrapped copy; this is not built. |
 | 5 | answered | Closing has a grace period the person can cancel ([section 4](#4-export-close-and-delete)). |
 | 6 | answered | A box object is named by business id, so a second provisioning request reaches the same object ([section 1](#1-tenancy-one-durable-object-per-box-pstack-architect)). |
@@ -129,13 +131,13 @@ Failure path (TLC keyinpitr): if the wrapped key sat in a DO, a restore of that 
 | 11 | answered | [Section 4](#4-export-close-and-delete) and the model ([section 6](#6-what-tlc-checked)). |
 | 12 | answered | Only the founder, or a holder with the close right ([B14](../B14-operators/README.md)), may close; Naive staff never read or recover a box ([B12](../B12-authority-and-threat-model/README.md)). |
 
-## 9. The `sync-copy` kind: a laptop copy the hosted box contradicts
+## 9. The `sync-copy` kind: a laptop copy, to be deleted
 
 The [`sync-copy`](../../../packages/naive/src/engine/kinds/sync-copy.ts) kind is the state of a working copy as it syncs with a business store at a host (EE-178). A working copy here is a folder of one business's records on a laptop. The client is `naive sync link`, `pull`, `push`, `reset` and `status`, in [`sync.ts`](../../../packages/naive/src/engine/sync.ts). The kind's build contract is [`kinds/sync-copy.json`](kinds/sync-copy.json).
 
 The kind contradicts this view. The box lives only on the hosted Naive platform (07:33Z), and [B7](../B7-ownership-and-master-records/README.md) and [D5](../D5-other-effect-modules/README.md) dropped the laptop copy and its sync for that reason. The code still holds the client and the kind. A hosted run refuses every sync command (`NAIVE_RUNTIME=hosted`), so the client never runs inside a box. No part of sections 1 to 7 serves the host side. The box Durable Object takes no "changes since a point" call and no all-or-none push. The kind also uses "working copy" for a folder on a laptop, and [A2](../A2-terms/README.md) defines a working copy as an editable document copy inside the box.
 
-- Whether the kind and its client are retired, or kept as a client of the box Durable Object behind a host route in the front Worker, is open. That decision and the route are not built (owner F-master).
+- Decided 2026-12-16 17:26Z: the kind and its client are deleted. A business keeps records before it has a box in a one-way business folder ([B18](../B18-the-business-folder/README.md)), uploaded once (section 11), so no laptop copy syncs with a box. The deletion is not built (owner F-master); until it lands, sections 9.1 and 9.2 describe the code as it stands.
 - Not built (owner F-master): the kind's events on the timeline, so a copy's state is read from `.naive/sync.json` and its open conflict decisions on each command; a span for each sync operation, which runs as `Effect.fnUntraced` today; and a lock, so two sync commands on one working copy can run at once.
 
 ### 9.1 Who fires each event
@@ -196,7 +198,7 @@ sequenceDiagram
 
 | # | State | Answer |
 |---|---|---|
-| 1 | answered | The table is code, and the client reads a copy's state from `.naive/sync.json` and its open conflict decisions on each command, so a changed table applies at the next command ([section 9](#9-the-sync-copy-kind-a-laptop-copy-the-hosted-box-contradicts)). |
+| 1 | answered | The table is code, and the client reads a copy's state from `.naive/sync.json` and its open conflict decisions on each command, so a changed table applies at the next command ([section 9](#9-the-sync-copy-kind-a-laptop-copy-to-be-deleted)). |
 | 2 | answered | A store that moved under a push answers 409, and the copy pulls and tries again ([SyncFixed](../models/sync/SyncFixed.tla)). A store that went back holds another row at the copy's point, so the pull stops ([SyncPosition](../models/sync/SyncPosition.tla)). |
 | 3 | answered | A person or an agent runs a `naive sync` command, and the sync client fires the event. It never starts itself, and a hosted run refuses it ([section 9.1](#91-who-fires-each-event)). |
 | 4 | answered | No host, no token or no device code refuses the command. A record the pull cannot handle fails the pull before `pull-done`, so the point stays ([section 9.3](#93-runtime-view-a-working-copy-pulls-after-its-store-was-restored)). |
@@ -204,10 +206,42 @@ sequenceDiagram
 | 6 | answered | A pull writes only a real difference, so a second pull writes nothing. A push carries each record's base version, and run lines are imported once each by origin ([SyncPosition](../models/sync/SyncPosition.tla), `NoDuplicateRun`). |
 | 7 | answered | A host point below the copy's, or another row at its anchor, is refused before anything is written. A merged record that fails its schema keeps the store's value and files a decision ([section 9.3](#93-runtime-view-a-working-copy-pulls-after-its-store-was-restored)). |
 | 8 | answered | A stale push retries at most twice (`MAX_RETRIES`). The device sign-in is bounded by the host's `expires_in`. The guardrail judge is asked once per chunk of new text, and only with a person's consent ([section 9.1](#91-who-fires-each-event)). |
-| 9 | answered | An accepted push leaves records, provenance lines, run lines and files at the host, and other copies pull them. The client cannot recall them. The sync state in `.naive/sync.json`, `.env` files, a record marked private or sensitive, and the sign-in token never leave ([section 9](#9-the-sync-copy-kind-a-laptop-copy-the-hosted-box-contradicts)). |
+| 9 | answered | An accepted push leaves records, provenance lines, run lines and files at the host, and other copies pull them. The client cannot recall them. The sync state in `.naive/sync.json`, `.env` files, a record marked private or sensitive, and the sign-in token never leave ([section 9](#9-the-sync-copy-kind-a-laptop-copy-to-be-deleted)). |
 | 10 | open | Two copies that push at once meet the host's all-or-none write with base versions ([SyncFixed](../models/sync/SyncFixed.tla)). Two sync commands on one working copy take no lock; the lock is not built. |
 | 11 | answered | A pull that stops part way fails before `pull-done` and keeps the point, so a rerun ends in the same place. A push is all or none at the host ([section 9.3](#93-runtime-view-a-working-copy-pulls-after-its-store-was-restored)). |
 | 12 | answered | The sync client fires every event but `reset`, which is a person's alone. Only a person settles a conflict ([section 9.1](#91-who-fires-each-event)). |
+
+## 11. Provisioning from a business folder, and the `box` kind
+
+Agreed in the fold thread 2026-12-16 17:26Z.
+
+Sections 1 to 6 provision a box empty at sign-up, or restore one from its own signed archive. A business that kept a folder before it had a box ([B18](../B18-the-business-folder/README.md)) needs a third way in: provision from the folder.
+
+### 11.1 The `box` kind
+
+A box is a node of the kind `box`, kept by the Naive platform, not inside the box: a box cannot record that it does not exist. One node per business id. Its states extend the model of section 6. The import itself is checked by [`FolderImport.tla`](../models/box-lifecycle/FolderImport.tla) (B18 section 8):
+
+| State | Meaning |
+|---|---|
+| provisioning | the founding act arrived; the Durable Object and its key are being made |
+| importing | a folder is being replayed ([B18 section 5](../B18-the-business-folder/README.md#5-upload-is-the-founding-act)) |
+| active | the box serves acts |
+| suspended | section 4 |
+| closing | section 4, with its grace period |
+| deleted | section 4, crypto-shredded |
+
+Events: `found` (the founding person's first signed act, with or without a folder), `imported`, `import-refused` (back to no node: nothing founded), `suspend`, `resume`, `close`, `cancel`, `delete` (the cleanup singleton only). The box was born at `found`. "Does this business have a box, and since when" is one read of this node. Without a node the answer is "no box". The offline checker ([B18 section 4](../B18-the-business-folder/README.md#4-the-offline-checker)) answers what the folder is.
+
+### 11.2 The import
+
+1. The founding person uploads the folder with the `found` act. The box goes to provisioning, then importing.
+2. The door reads `.naive/conventions.json`, migrates from that conventions version or refuses an unknown one.
+3. It replays the acts log in order when there is one, else each record in route order. Each record goes through its kind's machine. A state the kind cannot reach refuses the whole import (`import-refused`).
+4. A person-only state enters as a proposal. The person signs each one inside the box.
+5. On success the box is active. Every replayed act carries origin grade **stated** ([A2](../A2-terms/README.md)), with the folder's date as a stated date and the upload as the recorded date.
+6. A later upload of the same folder is a fresh replay against the active box. Where the box has changed since, it is refused and the differences are shown; the person carries over what they want as new acts.
+
+Not built: the `box` kind, the `found` act with a folder, the import route, the deletion of `sync-copy` (owner F-master).
 
 ## Folded out of this view
 
