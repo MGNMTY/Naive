@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/C2-4-supply-chain-apqc-4-0/README.md",
+  "anchor": "418afd3e531ed3b0",
+  "owner": "F-master",
+  "text": "6. End: the requisition is fulfilled, which is absorbing. A lapsed `needed_by` date on an approved requisition makes it late (not built: no timer reads `needed_by`)."
+}
