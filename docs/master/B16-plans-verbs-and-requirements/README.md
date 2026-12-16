@@ -229,14 +229,14 @@ Its own modes, beyond T1 to T9:
 | E7 | 1.1.1.10 | a possible infringement named in a note | stays a note | a request to Risk and compliance, as in E5; never a judgement by a worker |
 | E8 | any | a source a claim cites disappears or changes | not detected | sources are fetched and hashed when read; a re-read that differs marks the claim stale |
 
-E1, E5, E7 and E8 change the program and are not built.
+E1, E5, E7 and E8 change the program; how each is built is below.
 Agreed 2026-12-16 01:52Z (message cmsg_01TRojivaFzywKqAKrsycdv8JYwnzbBNvXJQFdNTdHhkR7).
 
 How each fix is built (EE-345):
 
 - **E1.** Built ([PR 645](https://github.com/tchjhnsn/Naive/pull/645)). The finding is a research synthesis with the id `competitors-none-found`, written by task 1.1.1.1.N4 with its searches. Task 1.1.1.1.N5 is a person task: the person approves or rejects it. The exit check passes on cited competitors, or on none found and approved, and the second branch grades the run lower. A person task in a program run is a durable wait, `confirm/<task>/<n>`.
 - **E5 and E7.** Task 1.1.1.5.N2 drafts one `request` record for each obligation. Task 1.1.1.5.N3 is a judge: does the regulation cell name an unmet obligation? The exit check refuses met while the judge says yes and no request from 1.1.1.5 exists. 1.1.1.10 does the same for possible infringement, with a request for `risk`; both record types belong to Risk and compliance. Built in [`p1-1-1.ts`](../../../packages/naive/src/functions/strategy/programs/p1-1-1.ts), with the request record type [`request.schema.json`](../../../packages/naive/src/records/request.schema.json) and its node kind from the shared request lifecycle. The owner's side of a request, which picks it up and answers it ([B8](../B8-inputs-import-fail-request/README.md)), is `not built`.
-- **E8.** A code task of kind `sources` fetches every cited URL and keeps `sha256` and `fetched` on the citation. A later read that differs or fails writes `changed`, and the activity's exit check refuses that claim.
+- **E8.** A code task of kind `sources` fetches every cited URL and keeps `sha256` and `fetched` on the citation. A later read that differs or fails writes `changed`, and the activity's exit check refuses that claim. Built in [`sources.ts`](../../../packages/naive/src/engine/program/sources.ts) and [`p1-1-1.ts`](../../../packages/naive/src/functions/strategy/programs/p1-1-1.ts): 1.1.1.1 reads the pages its competitors cite, and 1.1.1.4, 1.1.1.5, 1.1.1.8 and 1.1.1.10 the pages their industry cells cite.
 
 TLC on [`models/failure-modes-1-1-1`](../models/failure-modes-1-1-1/NoneFound.tla), one model per fix:
 

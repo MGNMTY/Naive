@@ -2,7 +2,8 @@
 // is one property of docs/master/models/failure-modes-1-1-1: a market with no competitor reaches met graded lower once a
 // person approves the searches (NoneFound, EventuallyMet and NoneMetGradedLower), and never before (NoneMetOnlyApproved);
 // an obligation or a possible infringement the judge says a cell names is never met without a request for the owner's
-// record type (ObligationRequest, NamedNeverSilent).
+// record type (ObligationRequest, NamedNeverSilent); a claim rests on the page as last read, so a cited page that
+// changed since it was hashed leaves the claim unmet until it is drafted again (SourceHash, MetRestsOnLastRead).
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { tmpdir } from "node:os";
@@ -13,6 +14,7 @@ import { ModelFake } from "../../../core/effect/model.ts";
 import { useRouter, type RouterArgs } from "../../../core/effect/router-port.ts";
 import { has, process as programFor, type Program } from "../../../engine/program/program.ts";
 import { programLayer, runProgram, type RunTrace, type WaitAnswer } from "../../../engine/program/run.ts";
+import { SourceReaderFake, sha256 } from "../../../engine/program/sources.ts";
 import { NONE_FOUND, program as full, prompts } from "./p1-1-1.ts";
 
 const DIR = `${tmpdir()}/naive-p1-1-1-test`;
@@ -49,10 +51,13 @@ const inputs = {
   [`${DIR}/foundation/icp/apartment-potters.json`]: JSON.stringify({ id: "icp", who: "Apartment potters" }),
 };
 
-const run = async (answers: Record<string, string>, then: (_t: RunTrace) => WaitAnswer | null, p: Program = program, files: Record<string, string> = inputs) => {
+/** The pages the runs read, by URL: a URL not here cannot be read. */
+const PAGES: Record<string, string> = { "https://acme.example.com": "Acme rents apps to potters" };
+
+const run = async (answers: Record<string, string>, then: (_t: RunTrace) => WaitAnswer | null, p: Program = program, files: Record<string, string> = inputs, pages: Record<string, string> = PAGES) => {
   const calls: RouterArgs[] = [];
   useRouter(door(calls));
-  const rt = ManagedRuntime.make(programLayer(p, DIR, { fs: MemoryFs(files), model: model(answers) }, layerMemory));
+  const rt = ManagedRuntime.make(programLayer(p, DIR, { fs: MemoryFs(files), model: model(answers) }, layerMemory, SourceReaderFake(pages)));
   try {
     const traces: RunTrace[] = [await rt.runPromise(runProgram(p, DIR))];
     for (let next = then(traces.at(-1)!); next; next = then(traces.at(-1)!)) traces.push(await rt.runPromise(runProgram(p, DIR, { answer: next })));
@@ -130,4 +135,41 @@ test("a request for the wrong record type does not cover the finding: the infrin
     raiseInfringements: asRequest("kilnshare-mark", "ip-asset", "1.1.1.10"), namesInfringement: "yes",
   }, () => null, gated, withIndustry);
   assert.equal(traces[0]!.waitsOn, "end-or-retry/1.1.1.10/1");
+});
+
+const hashed = { ...acme, sources: [{ url: "https://acme.example.com", read: "2026-12-01", sha256: sha256("Acme rents apps to potters"), fetched: "2026-12-01" }] };
+/** 1.1.1.1 on a business that already holds acme's record, hashed on 2026-12-01, and a model that drafts `drafts`. */
+const reread = (drafts: readonly object[], pages: Record<string, string>) => run(
+  { identifyCompetitors: JSON.stringify(drafts), noneFound: "[]", claimsCited: "cited" }, () => null, program,
+  { ...inputs, [`${DIR}/competitors/acme.json`]: JSON.stringify(hashed) }, pages);
+
+test("a cited page is read and hashed when 1.1.1.1 first reads it, and the hash goes through the door (E8)", async () => {
+  const { traces, calls } = await run({ identifyCompetitors: JSON.stringify([acme]), noneFound: "[]", claimsCited: "cited" }, () => null);
+  assert.equal(traces[0]!.outcome, "done");
+  const written = calls.filter((c) => c.route === "purpose/competitor/acme").at(-1)?.input as { sources: { sha256?: string; fetched?: string; changed?: string }[] };
+  assert.equal(written.sources[0]?.sha256, sha256(PAGES["https://acme.example.com"]!));
+  assert.equal(written.sources[0]?.changed, undefined);
+});
+
+test("a page that changed since it was hashed marks the claim changed and leaves 1.1.1.1 unmet (E8, MetRestsOnLastRead)", async () => {
+  const { traces, calls } = await reread([], { "https://acme.example.com": "Acme now sells kilns" });
+  const t = traces[0]!;
+  assert.equal(t.waitsOn, "end-or-retry/1.1.1.1/1");
+  assert.ok(t.lines.some((l) => l.state === "unmet" && /a source changed since it was read \(https:\/\/acme\.example\.com\)/.test(l.note)), JSON.stringify(t.lines.map((l) => l.note)));
+  const written = calls.filter((c) => c.route === "purpose/competitor/acme").at(-1)?.input as { sources: { changed?: string }[] };
+  assert.match(written.sources[0]?.changed ?? "", /^\d{4}-\d{2}-\d{2}$/);
+});
+
+test("a page that can no longer be read counts as changed, and an unchanged page writes nothing (E8)", async () => {
+  const gone = await reread([], {});
+  assert.equal(gone.traces[0]!.waitsOn, "end-or-retry/1.1.1.1/1");
+  const same = await reread([], { "https://acme.example.com": "Acme rents apps to potters" });
+  assert.equal(same.traces[0]!.outcome, "done");
+  assert.ok(!same.calls.some((c) => c.route === "purpose/competitor/acme"), "a citation read as it was is not written again");
+});
+
+test("a claim drafted again with a fresh citation is read and hashed anew, and is met (E8, Redraft)", async () => {
+  const fresh = { ...acme, sources: [{ url: "https://acme.example.com/kilns", read: "2026-12-16" }] };
+  const { traces } = await reread([fresh], { "https://acme.example.com/kilns": "Acme sells kilns" });
+  assert.equal(traces[0]!.outcome, "done");
 });

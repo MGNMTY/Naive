@@ -56,6 +56,21 @@
         },
         "path": {
           "type": "string"
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$",
+          "description": "The sha256 of the page when code first read it (B16 5.2 E8, EE-345)"
+        },
+        "fetched": {
+          "type": "string",
+          "format": "date",
+          "description": "The date code first read and hashed the page"
+        },
+        "changed": {
+          "type": "string",
+          "format": "date",
+          "description": "The date a later read differed or failed: the claim is stale until it is drafted again"
         }
       }
     },

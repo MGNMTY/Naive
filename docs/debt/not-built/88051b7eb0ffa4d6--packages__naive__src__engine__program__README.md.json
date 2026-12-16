@@ -1,0 +1,6 @@
+{
+  "file": "packages/naive/src/engine/program/README.md",
+  "anchor": "88051b7eb0ffa4d6",
+  "owner": "F-workflows",
+  "text": "- A generate task's fetch steps and the send steps reach no connection, because the connection port is not built (B15 section 7); a sources task reads a cited public page over plain fetch."
+}

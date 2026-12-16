@@ -15,7 +15,7 @@ Every rule Naive enforces about itself that the code names, marked by how far it
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Node kinds on the machine | 516 | 503 | 0 | 3 | 10 | 0 | 0 |
 | Lean theorems on other models | 244 | 244 | 0 | 0 | 0 | 0 | 0 |
-| TLA+ models | 216 | 0 | 216 | 0 | 0 | 0 | 0 |
+| TLA+ models | 220 | 0 | 220 | 0 | 0 | 0 | 0 |
 | Refusal rules in code | 131 | 0 | 0 | 77 | 54 | 0 | 0 |
 | Checkers | 85 | 0 | 0 | 85 | 0 | 0 | 0 |
 | Stateful, not on the machine yet | 54 | 0 | 0 | 0 | 0 | 0 | 54 |
@@ -821,6 +821,7 @@ Every rule Naive enforces about itself that the code names, marked by how far it
 | channels.OriginalOnlyIfFetched | Section 14: one conversation across a channel switch, requests, links and grades. Invariant OriginalOnlyIfFetched. | model-checked | docs/master/models/channels/ | TLC checks it in BugAnswerAnyReply.cfg, BugCrossPartyAuto.cfg, BugGradeByRelay.cfg, BugMoveOneActivity.cfg, Channels.cfg; a model of the code, not the code |
 | copy.AdviceWorks | copy.ts stateOf: live when the record is there, undecided when a decision is open over it, else missing. Invariant AdviceWorks. | model-checked | docs/master/models/copy/ | TLC checks it in Copy.cfg, CopyFixed.cfg; a model of the code, not the code |
 | copy.RecordTrue | copy.ts stateOf: live when the record is there, undecided when a decision is open over it, else missing. Invariant RecordTrue. | model-checked | docs/master/models/copy/ | TLC checks it in Copy.cfg, CopyFixed.cfg, CopyRecord.cfg; a model of the code, not the code |
+| customer-interactions.EveryInteractionOwned | Which function owns each interaction with one customer, by the Invariant EveryInteractionOwned. | model-checked | docs/master/models/customer-interactions/ | TLC checks it in CustomerInteractions.cfg, CustomerInteractionsCurrentOnly.cfg, CustomerInteractionsNoWinBack.cfg; a model of the code, not the code |
 | deadletter.NoDeadlock | A process run hands a task to a digital worker through a DurableQueue and waits Invariant NoDeadlock. | model-checked | docs/master/models/deadletter/ | TLC checks it in deadline.cfg, nodeadline.cfg; a model of the code, not the code |
 | deadletter.OneOutcome | A process run hands a task to a digital worker through a DurableQueue and waits Invariant OneOutcome. | model-checked | docs/master/models/deadletter/ | TLC checks it in deadline.cfg, nodeadline.cfg; a model of the code, not the code |
 | decision.ByPerson | Lifecycle of one decision (section 22). Facts can change while the Invariant ByPerson. | model-checked | docs/master/models/decision/ | TLC checks it in fresh.cfg, stale.cfg; a model of the code, not the code |
@@ -899,6 +900,9 @@ Every rule Naive enforces about itself that the code names, marked by how far it
 | meetings.SentWhatWasApproved | C4 as revised: booking state lives on the meeting only. The occurrence is derived Invariant SentWhatWasApproved. | model-checked | docs/master/models/meetings/ | TLC checks it in MeetingSend.cfg, SendAgentApproves.cfg, SendCancelled.cfg, SendLogAfter.cfg, SendStale.cfg; a model of the code, not the code |
 | metering.MeterComplete | One process run, made of attempts (a step and its retries). Each attempt spends cost Invariant MeterComplete. | model-checked | docs/master/models/metering/ | TLC checks it in buffer.cfg, journal.cfg; a model of the code, not the code |
 | metering.MeterTrue | One process run, made of attempts (a step and its retries). Each attempt spends cost Invariant MeterTrue. | model-checked | docs/master/models/metering/ | TLC checks it in buffer.cfg, journal.cfg; a model of the code, not the code |
+| metric.BreachIsFresh | One metric's derived state and the one request a breach raises (B17). Invariant BreachIsFresh. | model-checked | docs/master/models/metric/ | TLC checks it in MetricBreach.cfg, MetricBreachEveryReading.cfg, MetricBreachStored.cfg; a model of the code, not the code |
+| metric.BreachNotLost | One metric's derived state and the one request a breach raises (B17). Invariant BreachNotLost. | model-checked | docs/master/models/metric/ | TLC checks it in MetricBreach.cfg, MetricBreachEveryReading.cfg, MetricBreachStored.cfg; a model of the code, not the code |
+| metric.OneRequest | One metric's derived state and the one request a breach raises (B17). Invariant OneRequest. | model-checked | docs/master/models/metric/ | TLC checks it in MetricBreach.cfg, MetricBreachEveryReading.cfg, MetricBreachStored.cfg; a model of the code, not the code |
 | need.NoDuplicateElement | Lifecycle of a need (section 22). Two needs for the same record type Invariant NoDuplicateElement. | model-checked | docs/master/models/need/ | TLC checks it in dropResearch.cfg, fresh.cfg, stale.cfg; a model of the code, not the code |
 | need.NoEarlyProposal | Lifecycle of a need (section 22). Two needs for the same record type Invariant NoEarlyProposal. | model-checked | docs/master/models/need/ | TLC checks it in dropResearch.cfg, fresh.cfg, stale.cfg; a model of the code, not the code |
 | need.ResearchNeverDropped | Lifecycle of a need (section 22). Two needs for the same record type Invariant ResearchNeverDropped. | model-checked | docs/master/models/need/ | TLC checks it in dropResearch.cfg, fresh.cfg, stale.cfg; a model of the code, not the code |
