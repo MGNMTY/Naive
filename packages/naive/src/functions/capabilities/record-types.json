@@ -30,7 +30,6 @@
         "decision_criteria": { "type": "string", "description": "What reading would make the business do something different (ISO/IEC 15939 decision criteria). A metric with none is dropped" },
         "goal": { "type": "string", "description": "The goal it serves, as a goal id or <goal>/<measure>" },
         "owner": { "type": "string", "description": "The person or role who answers for the definition and the reading" },
-<<<<<<< HEAD
         "defined_on": { "type": "string", "format": "date", "description": "The day this definition took force; readings before it belong to the metric it replaced. It is the definition version a reading names" },
         "min_count": { "type": "integer", "minimum": 1, "description": "How many readings under this definition the state needs before it reads a band; fewer reads insufficient. One when absent" },
         "bands": {
@@ -41,9 +40,6 @@
             "breach": { "type": "number" }
           }
         }
-=======
-        "defined_on": { "type": "string", "format": "date", "description": "The day this definition took force; readings before it belong to the metric it replaced" }
->>>>>>> origin/main
       },
       "refs": [{ "field": "goal", "to": "goal" }],
       "need_now": { "discovery": 0.0, "validation": 0.2, "beachhead": 0.5, "scale": 0.8, "platform": 0.8 },
