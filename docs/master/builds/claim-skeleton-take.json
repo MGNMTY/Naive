@@ -1,0 +1,53 @@
+{
+  "id": "claim-skeleton-take",
+  "realizes": [
+    "D11"
+  ],
+  "five_step": "2026-12-15b",
+  "decisions": [
+    "EE-339",
+    "EE-348"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [
+      {
+        "kind": "claim",
+        "model": "docs/master/models/claim",
+        "design_cfg": "design.cfg",
+        "bug_cfgs": [
+          "noatomic.cfg",
+          "noguard.cfg"
+        ]
+      }
+    ],
+    "effect": [
+      "repos/effect/packages/effect/src/Effect.ts"
+    ],
+    "edge_cases": [
+      {
+        "source": "D11",
+        "case": "a skeleton is encoded until its tests pass, and take must accept it",
+        "test": "scripts/claims-take-test.ts"
+      },
+      {
+        "source": "D11",
+        "case": "a frozen file changed on an encoded build keeps it unclaimable",
+        "test": "scripts/claims-take-test.ts"
+      },
+      {
+        "source": "D11",
+        "case": "a build stopped at gates 1 to 5 keeps its state",
+        "test": "scripts/claims-take-test.ts"
+      }
+    ],
+    "acceptance": [
+      "scripts/claims-take-test.ts"
+    ],
+    "skeleton": "0000000000000000000000000000000000000000",
+    "frozen": [
+      "scripts/claims-take-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8SKVsZSVLUK3oPMmMqr34Dv"
+  }
+}

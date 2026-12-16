@@ -337,6 +337,15 @@ export const preflightClaims = Effect.fn("preflight.claim")(function* (root: str
 /** A build id that is also a safe ref name. */
 const BUILD_ID = /^[a-z0-9][a-z0-9._-]*$/;
 /** An agent: `<harness>:<session or run>`. */
+/**
+ * The state `take` measures a build by, from the preflight's readiness. A skeleton's acceptance tests fail until the
+ * builder fills the bodies, so a build that is `encoded` only because its `test/` nodes fail is open to claim, as one
+ * that is `ready` is. Any other failing node keeps the preflight's state. Pure.
+ */
+export function claimable(r: { readonly state: string; readonly failing: readonly string[] }): string {
+  return r.state;
+}
+
 const AGENT = /^[a-z0-9][a-z0-9_-]*:[^\s:]+$/;
 
 if (import.meta.url === `file://${process.argv[1]}`) {
