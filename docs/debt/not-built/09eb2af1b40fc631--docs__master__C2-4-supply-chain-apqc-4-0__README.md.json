@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/C2-4-supply-chain-apqc-4-0/README.md",
+  "anchor": "09eb2af1b40fc631",
+  "owner": "F-master",
+  "text": "The schemas still open the draft events and `start` and `fulfil` to `anyone`, so an agent can fire them itself (not built: narrowing `by: anyone` is one build for every kind, EE-348)."
+}
