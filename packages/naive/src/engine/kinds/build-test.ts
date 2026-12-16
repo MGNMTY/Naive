@@ -34,3 +34,44 @@ test("a build has no events: every event is refused", () => {
   assert.equal(k!.source, "edges");
   assert.equal(k!.stepRaw({ s: "ready", data: null, causes: [] }, "merge", {}, { actor: { kind: "person", id: "p", verified: true }, at: "2026-01-01T00:00:00Z" as never, depends: () => [], override: null, party: () => false, admitted: false }).refused?.rule, "no-event");
 });
+
+// Gates 4 to 6 (D11 build specs, docs/master/models/build-spec/). Written before the bodies: the acceptance tests of
+// docs/master/builds/d11-gates-4-6.json.
+const spec = {
+  requires: [node("build-record", true), node("view/D11", true), node("spec/b", true), node("model/build-spec/BuildSpec.cfg", true),
+    node("skeleton/abc", true), node("agreed/b", true), node("spec-hash/b", true), node("test/scripts/preflight-test.ts", true), node("frozen/b", true)],
+  contains: [node("path/a.ts", true)], cites: [node("decision/EE-1", true)],
+};
+const without = (id: string) => ({ ...spec, requires: spec.requires.map((n) => n.id === id ? node(id, false) : n) });
+
+test("spec 1: ready only when all six gates hold", () => {
+  assert.equal(GATES.length, 6);
+  assert.equal(buildState(edges(spec)).s, "ready");
+});
+test("spec 2: each new gate fails as its own state and names its node", () => {
+  const decided = buildState(edges(without("model/build-spec/BuildSpec.cfg")));
+  assert.equal(decided.s, "decided");
+  assert.deepEqual(decided.data.failing, ["model/build-spec/BuildSpec.cfg"]);
+  assert.equal(buildState(edges(without("agreed/b"))).s, "modeled");
+  assert.equal(buildState(edges(without("test/scripts/preflight-test.ts"))).s, "encoded");
+});
+test("spec 3: the first unmet gate wins across all six; a later gate's node never fails an earlier gate", () => {
+  const r = buildState(edges({ ...without("frozen/b"), requires: without("frozen/b").requires.map((n) => n.id === "spec/b" ? node("spec/b", false) : n) }));
+  assert.equal(r.s, "decided");
+  assert.deepEqual(r.data.failing, ["spec/b"]);
+  assert.equal(buildState(edges({ ...without("frozen/b"), contains: [node("path/a.ts", false)] })).s, "designed");
+});
+test("spec 4: BuildSpecNoFreeze, a frozen test changed after the skeleton, is encoded and never ready", () => {
+  const r = buildState(edges(without("frozen/b")));
+  assert.equal(r.s, "encoded");
+  assert.equal(r.data.gate, GATES[5].gate);
+});
+test("spec 5: BuildSpecNoVersion, the spec amended after the skeleton, is modeled until a new skeleton and agreement", () => {
+  const r = buildState(edges(without("spec-hash/b")));
+  assert.equal(r.s, "modeled");
+  assert.deepEqual(r.data.failing, ["spec-hash/b"]);
+});
+test("spec: the kind lists all seven states", () => {
+  const [k] = REGISTERED;
+  assert.deepEqual(k!.table.states.map((s) => s.s), ["unplanned", "designed", "passed", "decided", "modeled", "encoded", "ready"]);
+});

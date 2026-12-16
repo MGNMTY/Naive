@@ -1,0 +1,20 @@
+{
+  "about": "Builds that predate build specs (D11 gates 4 to 6). Gates 4 to 6 do not read them. This list may only shrink.",
+  "builds": [
+    "1-1-1-none-found",
+    "1-1-1-requests",
+    "b17-pcf-metrics",
+    "b3-element-kinds",
+    "b4-durable-programs",
+    "b4-programs",
+    "b4-readers-on-programs",
+    "b4-rewire",
+    "b5-glob",
+    "b5-preflight",
+    "five-step-doc-folders",
+    "gap-table-check",
+    "roadmap-state",
+    "wave-d-extras",
+    "wave-d-renames"
+  ]
+}
