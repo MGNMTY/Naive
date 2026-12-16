@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/D13-hosted-platform/README.md",
+  "anchor": "053e621da3447926",
+  "owner": "F-master",
+  "text": "- **Not built:** the code still opens `link`, `pull-start` and `push-start` to anyone, and the client asks as an agent; narrowing them to the sync client is one build for every kind, owned by the build-contract tracker."
+}

@@ -1,6 +1,0 @@
-{
-  "file": "docs/master/C2-3-marketing-and-sales-apqc-3-0/README.md",
-  "anchor": "14d33312ca6ae8e8",
-  "owner": "F-master",
-  "text": "5. Failure: the quote expires unanswered. A timer on the quote moves it to expired (not built), and the engagement program's next round waits on the founder's spacing ([C3](../C3-relationships-stakeholder-profiles-and-the-engagem/README.md), the engagement program; TLC checked)."
-}
