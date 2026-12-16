@@ -1,0 +1,69 @@
+# The PR watchdog (EE-347): every 15 minutes, finds the open pull requests that cannot move and why.
+# A required check (test, docs-required, verifier) that stopped (cancelled, or the verifier gave no verdict) is
+# re-run. A required check that never started or hangs, and a green pull request with auto-merge off, get one
+# comment per head, which wakes the agent that owns the pull request. The rules are scripts/ship/pr-watchdog.ts.
+# A draft and a pull request labelled hold are left alone. The watchdog never pushes, approves or merges.
+name: pr-watchdog
+
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: pr-watchdog
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  pull-requests: write
+  issues: write
+  checks: read
+  statuses: read
+  actions: write
+
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          sparse-checkout: scripts/ship
+          persist-credentials: false
+
+      # github-script v8 runs on Node 24, which strips the rules file's types on import.
+      - uses: actions/github-script@v8
+        env:
+          RULES: ${{ github.workspace }}/scripts/ship/pr-watchdog.ts
+        with:
+          script: |
+            const { diagnose, marker, message } = await import(require("node:url").pathToFileURL(process.env.RULES).href);
+            const now = Date.now();
+            const pulls = await github.paginate(github.rest.pulls.list, { ...context.repo, state: "open", per_page: 100 });
+            for (const p of pulls) {
+              if (p.head.repo?.full_name !== `${context.repo.owner}/${context.repo.repo}`) continue;
+              const head = p.head.sha;
+              const { data: commit } = await github.rest.repos.getCommit({ ...context.repo, ref: head });
+              const checks = (await github.paginate(github.rest.checks.listForRef, { ...context.repo, ref: head, per_page: 100 }))
+                .sort((a, b) => Date.parse(b.started_at ?? 0) - Date.parse(a.started_at ?? 0));
+              const statuses = await github.paginate(github.rest.repos.listCommitStatusesForRef, { ...context.repo, ref: head, per_page: 100 });
+              const runs = (await github.paginate(github.rest.actions.listWorkflowRunsForRepo, { ...context.repo, head_sha: head, per_page: 100 }))
+                .sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at));
+              const findings = diagnose({
+                number: p.number, draft: p.draft, labels: p.labels.map((l) => l.name), head,
+                pushedAt: Date.parse(commit.commit.committer?.date ?? p.updated_at), autoMerge: p.auto_merge != null,
+                checks, statuses, runs,
+              }, now);
+              if (!findings.length) continue;
+              const comments = await github.paginate(github.rest.issues.listComments, { ...context.repo, issue_number: p.number, per_page: 100 });
+              for (const f of findings) {
+                if (f.kind === "stopped" && f.rerun) {
+                  await github.rest.actions.reRunWorkflowFailedJobs({ ...context.repo, run_id: f.rerun });
+                  core.notice(`#${p.number}: re-ran ${f.check} (run ${f.rerun})`);
+                  continue;
+                }
+                if (comments.some((c) => (c.body ?? "").includes(marker(head, f)))) continue;
+                await github.rest.issues.createComment({ ...context.repo, issue_number: p.number, body: message(head, f) });
+                core.notice(`#${p.number}: ${f.kind}${f.check ? ` ${f.check}` : ""}`);
+              }
+            }
