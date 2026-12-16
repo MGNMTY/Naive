@@ -15,7 +15,7 @@ Every rule Naive enforces about itself that the code names, marked by how far it
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Node kinds on the machine | 516 | 503 | 0 | 3 | 10 | 0 | 0 |
 | Lean theorems on other models | 244 | 244 | 0 | 0 | 0 | 0 | 0 |
-| TLA+ models | 236 | 0 | 236 | 0 | 0 | 0 | 0 |
+| TLA+ models | 240 | 0 | 240 | 0 | 0 | 0 | 0 |
 | Refusal rules in code | 132 | 0 | 0 | 78 | 54 | 0 | 0 |
 | Checkers | 91 | 0 | 0 | 91 | 0 | 0 | 0 |
 | Stateful, not on the machine yet | 54 | 0 | 0 | 0 | 0 | 0 | 54 |
@@ -870,6 +870,10 @@ Every rule Naive enforces about itself that the code names, marked by how far it
 | failure-modes-1-1-1.NoneMetGradedLower | E1 of B16 5.2: activity 1.1.1.1 "Identify competitors" when the market may truly hold none. Invariant NoneMetGradedLower. | model-checked | docs/master/models/failure-modes-1-1-1/ | TLC checks it in nonefound-design.cfg, nonefound-noperson.cfg, nonefound-today.cfg; a model of the code, not the code |
 | failure-modes-1-1-1.NoneMetOnlyApproved | E1 of B16 5.2: activity 1.1.1.1 "Identify competitors" when the market may truly hold none. Invariant NoneMetOnlyApproved. | model-checked | docs/master/models/failure-modes-1-1-1/ | TLC checks it in nonefound-design.cfg, nonefound-noperson.cfg, nonefound-today.cfg; a model of the code, not the code |
 | failure-modes-1-1-1.UnmetHasWayOut | E1 of B16 5.2: activity 1.1.1.1 "Identify competitors" when the market may truly hold none. Invariant UnmetHasWayOut. | model-checked | docs/master/models/failure-modes-1-1-1/ | TLC checks it in request-design.cfg, request-today.cfg; a model of the code, not the code |
+| goal.AbsorbingStays | The lifecycle of the `goal` node kind, written from its registered table Invariant AbsorbingStays. | model-checked | docs/master/models/goal/ | TLC checks it in Goal-anyone.cfg, Goal-design.cfg; a model of the code, not the code |
+| goal.AgentNeverMoves | The lifecycle of the `goal` node kind, written from its registered table Invariant AgentNeverMoves. | model-checked | docs/master/models/goal/ | TLC checks it in Goal-anyone.cfg, Goal-design.cfg; a model of the code, not the code |
+| goal.PersonOnly | The lifecycle of the `goal` node kind, written from its registered table Invariant PersonOnly. | model-checked | docs/master/models/goal/ | TLC checks it in Goal-anyone.cfg, Goal-design.cfg; a model of the code, not the code |
+| goal.SystemOnly | The lifecycle of the `goal` node kind, written from its registered table Invariant SystemOnly. | model-checked | docs/master/models/goal/ | TLC checks it in Goal-anyone.cfg, Goal-design.cfg; a model of the code, not the code |
 | graph-propagation.CacheEqualsReplay | Replay as a left fold over the timeline, and the checkpoint cache that must equal a full replay Invariant CacheEqualsReplay. | model-checked | docs/master/models/graph-propagation/ | TLC checks it in Ahead.cfg, Cache.cfg, NoClock.cfg, NoHead.cfg, NoMachine.cfg; a model of the code, not the code |
 | graph-propagation.CheckpointInRange | Replay as a left fold over the timeline, and the checkpoint cache that must equal a full replay Invariant CheckpointInRange. | model-checked | docs/master/models/graph-propagation/ | TLC checks it in Ahead.cfg, Cache.cfg, NoClock.cfg, NoHead.cfg, NoMachine.cfg; a model of the code, not the code |
 | graph-propagation.Monotone | Replay as a left fold over the timeline, and the checkpoint cache that must equal a full replay Invariant Monotone. | model-checked | docs/master/models/graph-propagation/ | TLC checks it in Chain.cfg, Diamond.cfg, Propagate.cfg, TwoCycle.cfg; a model of the code, not the code |
