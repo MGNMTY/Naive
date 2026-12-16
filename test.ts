@@ -308,7 +308,6 @@ export const steps: Step[] = [
   ["route kind: locked beats held beats open, and a route has no events of its own (EE-305)", "node", ["packages/naive/src/engine/kinds/route-test.ts"]],
   ["decision kind: only a person decides, withdraws or reopens, withdrawn absorbing, a late reopen only with an override and a reason, and the door reading a decision record's write (EE-306)", "node", ["packages/naive/src/engine/kinds/decision-test.ts"]],
   ["workflow run kind: absent, running, waiting, finished, failed and abandoned on the one machine, the end states absorbing, only a person answering or abandoning, a waiting run never finishing, and a run line with its verdicts folded to its state (EE-227, EE-300)", "node", ["packages/naive/src/engine/kinds/workflow-run-test.ts"]],
-  ["sync-copy kind: the point moves only at the end of a pull and only forward, an accepted push keeps it, only a person resets it, a stale push retries at most twice, and only the sync client fires the outcomes (EE-178, EE-300)", "node", ["packages/naive/src/engine/kinds/sync-copy-test.ts"]],
   ["connection kind: declared, connected, failing and the absorbing revoked; only a person connects or revokes one, calls failing and succeeding are the system's, and the door decodes one write into one event (EE-310)", "node", ["packages/naive/src/engine/kinds/connection-test.ts"]],
   ["the record door: a record whose schema carries a transitions block is admitted at the one door, so a move the table has no row for is refused for a person too and a move only a person makes is held for an agent, over a bug, a meeting with its agenda items and a goal (EE-305, EE-300)", "node", ["packages/naive/src/interfaces/tests/record-door-test.ts"]],
   ["signing an act: a signature verifies only for its own act and key, and judgeSigned names each way a signed act fails to stand (signed identity)", "node", ["packages/naive/src/core/signing-test.ts"]],
@@ -434,10 +433,8 @@ export const steps: Step[] = [
   ["one replay over every node and the checkpoint cache: the three keys of the TLA model, a read as of an earlier clock, and checkState against a full replay", "node", ["packages/naive/src/platform/graph/checkpoints-test.ts"]],
   ["the timeline check: every example venture's old logs decode to the records as they stand, and a hand-edited judge log fails", "node", ["packages/naive/src/platform/check-timeline-test.ts"]],
   ["the field merge for offline sync: the five rules, removals, arrays merged by id, records created on both sides, key order is not a change", "node", ["packages/naive/src/platform/merge-test.ts"]],
-  ["conflict decisions for offline sync: a conflict is filed once as an open decision holding both values, a person approves store, local or their own value, and merging writes it at the path, items by id included", "node", ["packages/naive/src/engine/sync-conflicts-test.ts"]],
   ["provenance re-chaining for offline sync: a working copy's lines are written again onto the store's chain, keep what they said and prove their original hash, and check-provenance refuses a tampered block, a wrong prev or no working copy", "node", ["packages/naive/src/core/rechain-test.ts"]],
-  ["naive sync end to end against a stand-in store: the device sign-in, two working copies of one business, a pull, offline edits on both, a push, a 409 pulled and retried, one same-field conflict filed as a decision, a file synced by hash, a pull after a pull that writes nothing, and every command refused in hosted mode", "node", ["packages/naive/src/engine/sync-test.ts"]],
-  ["retrieval export: one cited document per syncable record, a private or sensitive record left out, two runs byte-identical, nothing written inside the venture", "node", ["packages/naive/src/engine/retrieval-export-test.ts"]],
+  ["retrieval export: one cited document per record of the folder, a private or sensitive record left out, two runs byte-identical, nothing written inside the venture", "node", ["packages/naive/src/engine/retrieval-export-test.ts"]],
   ["detection arithmetic: Macmillan and Creelman worked examples, Wilson intervals, ROC area equals 2AFC, best criterion is an observed score", "node", ["packages/naive/src/engine/detection-test.ts"]],
   ["thresholds as detectors: shipped defaults hold today's constants, a venture's detector file moves the line, overrides keep precedence, yes_when below matches the gate", "node", ["packages/naive/src/engine/detectors-test.ts"]],
   ["founders before ventures: opaque ids, ideas, references, inspirations, _private/ secrets, only the founder confirms", "node", ["packages/naive/src/engine/founders-test.ts"]],
@@ -529,7 +526,7 @@ export const steps: Step[] = [
   ["router, CLI, MCP server and API", "node", ["packages/naive/src/interfaces/test.ts"]],
   ["write scope: router, engine and interfaces tests write only inside the venture, the temp dir and named exceptions", "node", ["packages/naive/src/platform/check-write-scope.ts"]],
   ["write scope: a write outside the venture in a broken copy fails the check", "node", ["packages/naive/src/platform/check-write-scope-test.ts"]],
-  ["shard balance: the long steps land on different shards, and the slowest shard's planned minutes are under round-robin", "node", ["scripts/shard-balance-test.ts"]],
+  ["shard balance: the long steps land on different shards, and the slowest shard's planned minutes are under round-robin", "node", ["scripts/shard-balance-test.ts"]]
 ];
 
 // Generated files: the committed copy must equal a fresh render.
@@ -554,13 +551,13 @@ export const cheap: Step[] = [
   ["docs/reference/AUTHORITY.md matches the shipped kinds (regenerate with node packages/naive/src/engine/authority.ts --md; naive authority prints the same rows, EE-300)", "node", ["packages/naive/src/engine/authority.ts", "--check"]],
   ["packages/naive/lean/Naive/Generated/SubphaseCases.lean matches packages/naive/src/engine/position.ts and the phase modules (regenerate with node packages/naive/src/engine/subphase-cases.ts; lake build checks the Lean model against it)", "node", ["packages/naive/src/engine/subphase-cases.ts", "--check"]],
   ["packages/naive/lean/Naive/Generated/Ontology.lean matches packages/naive/src/terms/ontology.json (regenerate with node packages/naive/src/terms/gen-concepts.ts)", "node", ["packages/naive/src/terms/gen-concepts.ts", "--check"]],
-  ["AGENTS.md holds one sentence per line, so two changes to different sentences of one bullet do not conflict (reflow with node scripts/md-reflow.ts AGENTS.md)", "node", ["scripts/md-reflow.ts", "--check", "AGENTS.md"]],
+  ["AGENTS.md holds one sentence per line, so two changes to different sentences of one bullet do not conflict (reflow with node scripts/md-reflow.ts AGENTS.md)", "node", ["scripts/md-reflow.ts", "--check", "AGENTS.md"]]
 ];
 
 // The first two write the same repo files (site/generated/venture-facts.json, site/artifact). The third touched .naive in the venture.
 export const exclusive = new Set([
   "publishing gate: field visibility, leak canaries, internal terms",
-  "leak canaries: every internal record seeded, facts and both artifacts built through the publish build, only known leaks",
+  "leak canaries: every internal record seeded, facts and both artifacts built through the publish build, only known leaks"
 ]);
 
 for (const name of exclusive) if (!steps.some(([n]) => n === name)) throw new Error(`no step named: ${name}`);

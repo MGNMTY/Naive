@@ -1,6 +1,0 @@
-{
-  "file": "docs/master/D13-hosted-platform/README.md",
-  "anchor": "59c986fd059bbc39",
-  "owner": "F-master",
-  "text": "- Not built (owner F-master): the kind's events on the timeline, so a copy's state is read from `.naive/sync.json` and its open conflict decisions on each command; a span for each sync operation, which runs as `Effect.fnUntraced` today; and a lock, so two sync commands on one working copy can run at once."
-}

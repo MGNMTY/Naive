@@ -46,8 +46,6 @@
     "packages/naive/src/engine/screen.ts": "knowledge",
     "packages/naive/src/engine/stale.ts": "knowledge",
     "packages/naive/src/engine/structure.ts": "knowledge",
-    "packages/naive/src/engine/sync-conflicts.ts": "knowledge",
-    "packages/naive/src/engine/sync.ts": "knowledge",
     "packages/naive/src/engine/upgrade-venture.ts": "knowledge",
     "packages/naive/src/engine/upgrades.ts": "knowledge",
     "packages/naive/src/engine/use-model.ts": "knowledge",

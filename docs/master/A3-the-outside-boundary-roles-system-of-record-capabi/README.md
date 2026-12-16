@@ -121,7 +121,7 @@ stateDiagram-v2
 ```
 
 - external: the outside tool is the system of record; Naive reads (a source).
-- synced: both write; the existing sync merge (EE-178) files same-field conflicts as decisions.
+- synced: both write; a same-field conflict is filed as a decision for a person (not built: the offline sync merge that did this was deleted with the laptop working copy, EE-350).
 - cutover: the old tool is frozen (read-only or its write access revoked through its connection), and Naive pulls until nothing is pending.
 - naive: Naive is the system of record; the old tool is a downstream copy at most.
 - retired: the old tool is gone; absorbing, so no revert.
@@ -164,7 +164,7 @@ Trigger: during plugin onboarding, the founder says "we use HubSpot for customer
 
 Failure path: step 6 with a pending HubSpot edit is refused and names the pull to run. A conflict during step 4 is a decision, never a silent overwrite.
 
-Built today: the source-of-truth matrix and `check-sources` (resolve.ts), sync merge and conflict decisions (EE-178), `naive migrate` (agent rewrites a project as records). Not built: the manifest, the four-test rule, the system-of-record kind, the import route, the freeze, entity resolution by embeddings.
+Built today: the source-of-truth matrix and `check-sources` (resolve.ts), `naive migrate` (agent rewrites a project as records). Not built: synced conflict decisions, the manifest, the four-test rule, the system-of-record kind, the import route, the freeze, entity resolution by embeddings.
 
 ```mermaid
 sequenceDiagram

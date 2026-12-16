@@ -1,6 +1,0 @@
-{
-  "file": "docs/master/D13-hosted-platform/README.md",
-  "anchor": "4ea6e5e865380654",
-  "owner": "F-master",
-  "text": "- Decided 2026-12-16 17:26Z: the kind and its client are deleted. A business keeps records before it has a box in a one-way business folder ([B18](../B18-the-business-folder/README.md)), uploaded once (section 11), so no laptop copy syncs with a box. The deletion is not built (owner F-master); until it lands, sections 9.1 and 9.2 describe the code as it stands."
-}

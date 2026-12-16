@@ -36,7 +36,6 @@
     "packages/naive/src/engine/spec-gates.ts -> packages/naive/src/engine/agents/function-spec.ts",
     "packages/naive/src/engine/staffing.ts -> packages/naive/src/engine/agents/workers.ts",
     "packages/naive/src/engine/structure.ts -> packages/naive/src/engine/packages.ts",
-    "packages/naive/src/engine/sync-conflicts.ts -> packages/naive/src/engine/decisions.ts",
     "packages/naive/src/engine/upgrade-venture.ts -> packages/naive/src/engine/kits.ts",
     "packages/naive/src/engine/upgrades.ts -> packages/naive/src/engine/adapters.ts",
     "packages/naive/src/engine/upgrades.ts -> packages/naive/src/engine/packages.ts",

@@ -1,0 +1,6 @@
+{
+  "file": "packages/naive/src/core/README.md",
+  "anchor": "d6b1ca123f380bd0",
+  "owner": "F-master",
+  "text": "| [`log-sync.ts`](./log-sync.ts) | Re-chaining an append-only log's lines onto another chain (F-sync). Its offline sync caller was deleted (EE-350); the folder import (B18) is to reuse it, which is not built. `SYNCED_LOGS` names the run log alone. The host re-chains a copy's own lines onto its log with `rechainLines`, keeping `rechained_from: { hash, prev, working_copy, seq, timeline_key }`, so `originalLineHash` recomputes what each line was; a pull appends with `importableLines` the lines of other copies it does not hold, by original hash, never its own, and `lineOriginProblem` is what `check-runs.ts` reports. Pure. Tested by `node packages/naive/src/core/log-sync-test.ts`. |"
+}

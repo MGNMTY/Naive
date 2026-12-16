@@ -188,8 +188,8 @@ try {
   expect("the folder is still the renderer's: the page it read is rendered again", (said.rendered ?? []).includes("Finance/Budget.md") && existsSync(join(dir, "Strategy/Business plan.md")),
     (said.rendered ?? []).join(", "));
 
-  // The read-back runs before naive watch and before naive sync push (section 4.2): an edit is a write in the
-  // person's name before anything counts the records as changed by nobody, or sends them to the store.
+  // The read-back runs before naive watch (section 4.2): an edit is a write in the person's name before anything
+  // counts the records as changed by nobody.
   writeFileSync(budget, readFileSync(budget, "utf8").replace("so the budget starts in April.", "so the budget starts in April. Maya reads it on a Monday."));
   const listed = naive("watch", "--list", "--venture", dir);
   // naive watch exits 1 when it finds a record nothing explains, which the example has of its own, so its exit code
@@ -201,13 +201,6 @@ try {
   expect("naive watch reads the pages back, so the edit is a write in the person's name and not a change nobody explains",
     String(record("finance/budget/fy2026-base.json").note).includes("on a Monday")
     && !/unattributed-finance-budget/.test(watched.stdout), watched.stdout.split("\n").slice(0, 2).join(" / "));
-  writeFileSync(budget, readFileSync(budget, "utf8").replace("Maya reads it on a Monday.", "Maya reads it on a Friday."));
-  const pushed = naive("sync", "push", "--venture", dir);
-  expect("naive sync push reads the pages back first, so the push carries the records and not a stale page",
-    String(record("finance/budget/fy2026-base.json").note).includes("on a Friday")
-    && /naive render folders --read:/.test(pushed.stdout), pushed.stdout.split("\n").slice(0, 2).join(" / "));
-  const status = naive("sync", "status", "--venture", dir);
-  expect("naive sync status reads nothing back: it is a read of where this copy stands", !/naive render folders --read:/.test(status.stdout), status.stdout.split("\n")[0]);
 
   // The watch reads back on every tick, not only before it starts: an edit made while it runs is a write in the
   // person's name at the next tick, before that tick's scan (packages/naive/src/interfaces/watch-folders.ts).
@@ -222,7 +215,7 @@ try {
   try {
     // The first tick has read and scanned once the example's own unattributed records are filed, or after a pause.
     await new Promise((r) => setTimeout(r, 4000));
-    writeFileSync(budget, readFileSync(budget, "utf8").replace("Maya reads it on a Friday.", "Maya reads it on a Sunday."));
+    writeFileSync(budget, readFileSync(budget, "utf8").replace("Maya reads it on a Monday.", "Maya reads it on a Sunday."));
     const tick = await until(() => String(record("finance/budget/fy2026-base.json").note).includes("on a Sunday"), 20000);
     expect("naive watch --every reads an edit made while it runs back into the records at the next tick", tick, heard.split("\n").slice(-4).join(" / "));
     await until(() => /naive render folders --read:/.test(heard), 10000);
