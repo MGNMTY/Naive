@@ -90,8 +90,8 @@
         "test": "packages/naive/src/engine/kinds/box-test.ts"
       },
       {
-        "source": "D13 section 4, signed",
-        "case": "box 14: an unsigned found, suspend, close or cancel is refused by a guard",
+        "source": "D13 section 10.1, archived",
+        "case": "box 14: archived before a close has no row in active, suspended or provisioning, so only an archive written while closing is the one the delete reads",
         "test": "packages/naive/src/engine/kinds/box-test.ts"
       },
       {

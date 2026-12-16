@@ -20,10 +20,10 @@
 // absorbing: what a delete does to storage is BoxLifecycleDO.tla's.
 //
 // Who sends each event. found, suspend, resume, close and cancel are a person's acts; a model or an agent is refused
-// (person-originates), never held. provisioned, imported, import-refused and archived are the door's code. delete is
-// the cleanup singleton's alone (wrong-party for anyone else). Six guards, each a rule of D13 or a TLC bug path:
+// (person-originates), never held. That the person's act is signed is the door's to judge for every kind (EE-300,
+// EE-313), not a guard here. provisioned, imported, import-refused and archived are the door's code. delete is the
+// cleanup singleton's alone (wrong-party for anyone else). Five guards, each a rule of D13 or a TLC bug path:
 //
-//   signed         a person's act on a box is signed (D13 section 4)
 //   stamped        found and close carry the instant the door admits them, so a close is never back-dated
 //   close-right    the person is the founder or holds the close right (B14, D13 gap row 12)
 //   with-folder    the founding act carried a business folder, so provisioning goes on to the import
@@ -122,22 +122,21 @@ export const box: NodeKind<BoxState, BoxData, BoxEvents> = {
     delete: { class: "act", by: { who: "system", id: "cleanup" }, agent: "refuse", refuse_rule: "wrong-party", why: "only the cleanup singleton deletes a box, once its grace period is over and its final archive reached the owner", parse: asIs() },
   },
   moves: [
-    { from: "absent", on: "found", to: "provisioning", when: ["signed", "stamped"] },
+    { from: "absent", on: "found", to: "provisioning", when: ["stamped"] },
     { from: "provisioning", on: "provisioned", to: "importing", when: ["with-folder"] },
     { from: "provisioning", on: "provisioned", to: "active" },
     { from: "importing", on: "imported", to: "active" },
     { from: "importing", on: "import-refused", to: "absent" },
-    { from: "active", on: "suspend", to: "suspended", when: ["signed", "close-right"] },
-    { from: "suspended", on: "resume", to: "active", when: ["signed", "close-right"] },
-    { from: ["active", "suspended"], on: "close", to: "closing", when: ["signed", "close-right", "stamped"] },
+    { from: "active", on: "suspend", to: "suspended", when: ["close-right"] },
+    { from: "suspended", on: "resume", to: "active", when: ["close-right"] },
+    { from: ["active", "suspended"], on: "close", to: "closing", when: ["close-right", "stamped"] },
     { from: "closing", on: "archived", to: "same" },
-    { from: "closing", on: "cancel", to: "active", when: ["signed", "close-right"] },
+    { from: "closing", on: "cancel", to: "active", when: ["close-right"] },
     { from: "closing", on: "delete", to: "deleted", when: ["grace-over", "final-archive"] },
   ],
   // Each guard answers null when it holds, else the reason it refuses (a reason a caller can read). Not built: every
   // placeholder holds, so nothing is ever refused by a guard.
   guards: {
-    signed: () => null, // not built: a person's act on a box is signed
     stamped: () => null, // not built: found and close carry the instant the door admits them
     "close-right": () => null, // not built: the person is the founder or holds the close right; the reason names "close right"
     "with-folder": () => null, // not built: the founding act carried a business folder

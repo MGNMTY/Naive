@@ -228,12 +228,14 @@ test("box 13 (D13 gap row 6): one node per business id: found is refused in ever
   }
 });
 
-test("box 14: a person's acts on a box are signed: an unsigned found, suspend, close or cancel is refused by a guard", () => {
-  refused(ask(START, { event: "found", at: T0, actor: unsigned }), "guard", null, /signed/);
-  refused(ask(walk(toActive()), { event: "suspend", at: T0, actor: unsigned }), "guard", null, /signed/);
-  refused(ask(walk(toActive()), { event: "close", at: T0, actor: unsigned }), "guard", null, /signed/);
-  refused(ask(walk(closedAt(T0)), { event: "cancel", at: T0, actor: unsigned }), "guard", null, /signed/);
-  assert.equal(ask(START, { event: "found", at: T0 }).to.s, "provisioning", "the same act signed moves");
+test("box 14: the final archive is written only while the box is closing: archived before a close has no row, so an export never stands in for it", () => {
+  refused(ask(walk(toActive()), { event: "archived", at: T0 }), "no-row");
+  refused(ask(walk([...toActive(), { event: "suspend", at: T0 }]), { event: "archived", at: T0 }), "no-row");
+  refused(ask(walk([{ event: "found", at: T0 }]), { event: "archived", at: T0 }), "no-row");
+  const closing = walk(closedAt(T0));
+  const written = ask(closing, { event: "archived", at: T0 });
+  assert.equal(written.to.s, "closing", "archived keeps the box closing");
+  assert.equal(ask(written.to, { event: "delete", at: plus(GRACE_MS) }).to.s, "deleted", "and is the archive the delete reads");
 });
 
 test("box 15 (D13 gap row 12): only the founder or a holder of the close right suspends, resumes, closes or cancels a box", () => {
