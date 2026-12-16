@@ -1,0 +1,163 @@
+{
+  "kind": "partner",
+  "machine": {
+    "from_schema": "partner"
+  },
+  "events": [
+    {
+      "kind": "create",
+      "payload": "partner",
+      "sender": "person"
+    },
+    {
+      "kind": "activate",
+      "payload": "partner",
+      "sender": "person"
+    },
+    {
+      "kind": "retire",
+      "payload": "partner",
+      "sender": "person"
+    },
+    {
+      "kind": "retire-proposed",
+      "payload": "partner",
+      "sender": "person"
+    }
+  ],
+  "invariants": [
+    {
+      "name": "only a person moves it into a state that only a person's event reaches",
+      "tla": "PersonOnly",
+      "predicate": "mayFire in packages/naive/src/platform/graph/machine.ts over the `by` column of partner in packages/naive/src/engine/kinds/blocks.ts; an agent's try is held (the `agent` column). Model: docs/master/models/record-types/Register.tla"
+    },
+    {
+      "name": "the status is one of the kind's states",
+      "tla": "TypeOK",
+      "predicate": "step in packages/naive/src/platform/graph/machine.ts refuses an event with no row from the current state. Model: docs/master/models/record-types/Register.tla"
+    }
+  ],
+  "operations": [
+    {
+      "name": "write",
+      "effect": "write",
+      "failures": [
+        {
+          "failure": "the partner does not match its schema",
+          "error": "SchemaInvalid",
+          "recovery": "fail"
+        },
+        {
+          "failure": "the door refuses the event: no row from the current state, or the actor may not fire it and its column refuses",
+          "error": "Refused",
+          "recovery": "fail"
+        },
+        {
+          "failure": "another write changed the record after this one read it",
+          "error": "VersionConflict",
+          "recovery": "retry"
+        },
+        {
+          "failure": "the store cannot read or write the file",
+          "error": "IoError",
+          "recovery": "retry"
+        }
+      ],
+      "idempotency_key": "the record id and the base version the write read; a second write with the same base fails with VersionConflict",
+      "span": "naive.write partner",
+      "attributes": [
+        "naive.record",
+        "naive.event",
+        "naive.actor",
+        "naive.outcome"
+      ]
+    }
+  ],
+  "services": [
+    {
+      "service": "RecordValidator",
+      "methods": [
+        "validate"
+      ],
+      "test_layer": "RecordValidatorOver(validator)"
+    },
+    {
+      "service": "Gate",
+      "methods": [
+        "evaluate"
+      ],
+      "test_layer": "rulesGate, the default of the Gate reference"
+    },
+    {
+      "service": "Provenance",
+      "methods": [
+        "record"
+      ],
+      "test_layer": "ProvenanceLog over MemoryFs"
+    },
+    {
+      "service": "VentureFs",
+      "methods": [
+        "readText",
+        "writeText",
+        "exists"
+      ],
+      "test_layer": "MemoryFs"
+    }
+  ],
+  "records": [
+    {
+      "type": "partner",
+      "route": "<business>/relationships/partners/*.json",
+      "writer": "12.0",
+      "owner": "12.0",
+      "version": 1,
+      "migration_from": null
+    }
+  ],
+  "derived": [],
+  "fixtures": [
+    {
+      "path": "packages/naive/src/platform/graph/machine-test.ts",
+      "scenario": "docs/master/models/record-types/Register.tla: an agent tries a person's event of partner (\"an act whose column holds is held for an agent, with no refusal\")",
+      "end_state": "held: the status does not move until a person accepts the draft"
+    }
+  ],
+  "model_steps": [],
+  "time": {
+    "clock_reads": [
+      "the stamp time of each event, read through packages/naive/src/platform/clock.ts"
+    ],
+    "ordering_key": "the provenance journal sequence number (reserve in packages/naive/src/platform/graph/timeline.ts)",
+    "concurrent_writes": "the second of two writes on one base fails with VersionConflict, reads the record again and retries"
+  },
+  "terms": [
+    "partner",
+    "record",
+    "status",
+    "person",
+    "agent"
+  ],
+  "scope": {
+    "paths": [
+      "packages/naive/src/records/partner.schema.json",
+      "packages/naive/src/engine/kinds/blocks.ts",
+      "packages/naive/src/engine/generators/partner.ts"
+    ],
+    "non_goals": [
+      "the fold of partner into the relationship kind with a role (C1 R7), not built"
+    ],
+    "prerequisites": []
+  },
+  "open": [],
+  "not_applicable": [
+    {
+      "item": 7,
+      "reason": "the status is stored from events; the kind derives no value"
+    },
+    {
+      "item": 9,
+      "reason": "no model step: an agent only drafts, and a person's act or code's observation moves the status"
+    }
+  ]
+}
