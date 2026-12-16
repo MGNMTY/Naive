@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/B16-plans-verbs-and-requirements/README.md",
+  "anchor": "1f4dd8122cb4ab9e",
+  "owner": "F-master",
+  "text": "A check compares each element with its verb class's row. Every expected instrument the element does not declare is a finding: either a gap Naive should fill itself, or a connector to offer ([A5](../A5-sdks-and-variation-points/README.md), [A3](../A3-the-outside-boundary-roles-system-of-record-capabi/README.md)). The check is not built."
+}
