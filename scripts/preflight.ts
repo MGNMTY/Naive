@@ -365,6 +365,12 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     if (args.includes("--json")) console.log(JSON.stringify(r, null, 2));
     else for (const line of report(r)) console.log(line);
     if (r.state !== "ready" && r.state !== "exempt") process.exitCode = 1;
+    if (args.includes("--claims") && r.state !== "exempt") {
+      const { preflightClaims } = yield* Effect.promise(() => import("./claims.ts"));
+      const failing = yield* preflightClaims(root, arg("--base") ?? "origin/main", arg("--head") ?? "HEAD", r.builds, args.includes("--hold"));
+      for (const line of failing.length ? failing.map((f) => `FAIL  claim: ${f}`) : [`pass  claims: ${args.includes("--hold") ? "the hold label passes" : `${r.builds.join(", ")} held by this change`}`]) console.log(line);
+      if (failing.length) process.exitCode = 1;
+    }
   });
   await runMain(program);
 }

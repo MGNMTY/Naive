@@ -54,6 +54,8 @@ export const steps: Step[] = [
   ["data model and kits", "node", ["packages/naive/src/checks/check-data-model.ts"]],
   ["decision ids are unique", "node", ["packages/naive/src/checks/check-decisions-test.ts"]],
   ["the roadmap state: each item's first unmet gate, read from roadmap.json, the views it covers, the gap table list and the ledger (D12)", "node", ["scripts/roadmap-state-test.ts"]],
+  ["claims, one agent per build: the claim kind's four states, take, release, expiry and the merge check's lines (D11)", "node", ["packages/naive/src/engine/kinds/claim-test.ts"]],
+  ["claims over the ClaimRefs port: a race one push wins, a retried take, the expiry job and failing closed (D11)", "node", ["scripts/claims-test.ts"]],
   ["the preflight: docs-only and dependency pins exempt, every gate read from main at the base, the build record from the head, a merge group read as one (EE-339); gates 4 to 6 read a build's spec (D11)", "node", ["scripts/preflight-test.ts"]],
   ["the pinned TLC runner: an exit status is holds, breaks or cannot run, and each config finds its module (D11 gate 4)", "node", ["scripts/tla-test.ts"]],
   ["the model port and its one adapter: where the reasoning loop asks a model, with a stand-in HTTP client", "node", ["packages/naive/src/core/effect/model-test.ts"]],

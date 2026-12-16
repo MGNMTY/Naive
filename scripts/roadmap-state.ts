@@ -3,7 +3,9 @@
 // (packages/naive/src/engine/kinds/roadmap-item.ts), and its state is the first gate it fails. A phase is done when
 // every item in it is done, and otherwise takes the earliest state among its items.
 //
-//   node scripts/roadmap-state.ts [--ref <ref>] [--json]
+//   node scripts/roadmap-state.ts [--ref <ref>] [--json] [--claims]
+//
+// `--claims` adds who holds which build now (D11, "Claims: one agent per build"), read from GitHub by scripts/claims.ts.
 //
 // It is a script of this repository and not a `naive` command: `naive roadmap` names a business's decision roadmaps
 // (packages/naive/src/engine/roadmaps.ts), and the Naive platform's own plan is not a business's. A view's level is
@@ -15,8 +17,10 @@ import { Effect, Schema } from "effect";
 import { CannotRun, Refused } from "../packages/naive/src/core/effect/errors.ts";
 import { runProcess } from "../packages/naive/src/core/effect/process.ts";
 import { runMain } from "../packages/naive/src/core/effect/run.ts";
+import { nowIso } from "../packages/naive/src/platform/clock.ts";
 import { rollup, roadmapItemState, type RoadmapData, type RoadmapState, type ViewLevel } from "../packages/naive/src/engine/kinds/roadmap-item.ts";
-import type { EdgeKind, Effective, NodeId } from "../packages/naive/src/platform/graph/machine.ts";
+import type { EdgeKind, Effective, Instant, NodeId } from "../packages/naive/src/platform/graph/machine.ts";
+import { ClaimRefsGit, claimReport } from "./claims.ts";
 import { verified, viewFolder } from "./preflight.ts";
 
 export const ROADMAP = "docs/master/roadmap.json";
@@ -187,6 +191,10 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     const phases = yield* roadmapState(root, i >= 0 ? args[i + 1] ?? "HEAD" : "HEAD");
     if (args.includes("--json")) console.log(JSON.stringify(phases, null, 2));
     else for (const line of report(phases)) console.log(line);
+    if (args.includes("--claims")) {
+      console.log("Claims (refs/claims/* on GitHub)");
+      for (const line of yield* claimReport([], nowIso() as Instant).pipe(Effect.provide(ClaimRefsGit(root)))) console.log(`  ${line}`);
+    }
   });
   await runMain(program);
 }
