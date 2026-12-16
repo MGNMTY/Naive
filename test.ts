@@ -302,6 +302,7 @@ export const steps: Step[] = [
   ["design docs: the D11 docs gates (platform word, binding terms, B concepts bound, runtime view, bug paths, model pins) hold, or their findings are listed, and the list only shrinks (EE-346)", "node", ["packages/naive/src/checks/check-design-docs.ts"]],
   ["design docs text gates: each rule breaks on a copy (EE-346)", "node", ["packages/naive/src/checks/check-design-docs-text-test.ts"]],
   ["design docs model gates: each rule breaks on a copy (EE-346)", "node", ["packages/naive/src/checks/check-design-docs-models-test.ts"]],
+  ["build contract gates: each rule breaks on a copy (EE-348)", "node", ["packages/naive/src/checks/kind-contract-test.ts"]],
   ["roadmap-item kind: the state is the first unmet gate (items it follows, then the lowest level of its views), derived and never stored, and an item has no events (D12)", "node", ["packages/naive/src/engine/kinds/roadmap-item-test.ts"]],
   ["build kind: the state is the first unmet gate (views, five-step coverage, decisions), derived and never stored, and a build has no events (EE-339)", "node", ["packages/naive/src/engine/kinds/build-test.ts"]],
   ["route kind: locked beats held beats open, and a route has no events of its own (EE-305)", "node", ["packages/naive/src/engine/kinds/route-test.ts"]],

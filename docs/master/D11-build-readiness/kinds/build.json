@@ -1,0 +1,155 @@
+{
+  "kind": "build",
+  "machine": {
+    "table": {
+      "states": [
+        {
+          "s": "unplanned",
+          "stage": "proposed",
+          "absorbing": false
+        },
+        {
+          "s": "designed",
+          "stage": "open",
+          "absorbing": false
+        },
+        {
+          "s": "passed",
+          "stage": "open",
+          "absorbing": false
+        },
+        {
+          "s": "ready",
+          "stage": "done",
+          "absorbing": false
+        }
+      ],
+      "events": [],
+      "moves": [],
+      "guards": []
+    }
+  },
+  "events": [],
+  "invariants": [
+    {
+      "name": "merged only when ready",
+      "tla": "MergedOnlyWhenReady",
+      "predicate": "buildState in packages/naive/src/engine/kinds/build.ts: ready only when gates 1 to 3 hold"
+    }
+  ],
+  "operations": [
+    {
+      "name": "preflight",
+      "effect": "read",
+      "failures": [
+        {
+          "failure": "git cannot read the base or the head",
+          "error": "CannotRun",
+          "recovery": "fail"
+        },
+        {
+          "failure": "the build is not ready",
+          "error": "Refused",
+          "recovery": "fail"
+        }
+      ],
+      "idempotency_key": null,
+      "span": "preflight",
+      "attributes": [
+        "base",
+        "head",
+        "state"
+      ]
+    }
+  ],
+  "services": [
+    {
+      "service": "VentureFs",
+      "methods": [
+        "readText",
+        "exists",
+        "listEntries"
+      ],
+      "test_layer": "MemoryFs"
+    }
+  ],
+  "records": [
+    {
+      "type": "build",
+      "route": "docs/master/builds/<id>.json",
+      "writer": "8.0",
+      "owner": "8.0",
+      "version": 1,
+      "migration_from": null
+    }
+  ],
+  "derived": [
+    {
+      "value": "state",
+      "formula": "the first gate of [views verified, paths covered, decisions in force] that fails names the state (unplanned, designed, passed); none fail is ready",
+      "examples": [
+        {
+          "inputs": {
+            "views_verified": true,
+            "paths_covered": false,
+            "decisions_in_force": true
+          },
+          "output": "designed"
+        },
+        {
+          "inputs": {
+            "views_verified": true,
+            "paths_covered": true,
+            "decisions_in_force": true
+          },
+          "output": "ready"
+        }
+      ]
+    }
+  ],
+  "fixtures": [
+    {
+      "path": "packages/naive/src/engine/kinds/build-test.ts",
+      "scenario": "Build.tla cached.cfg: a new uncovered path after ready",
+      "end_state": "designed"
+    }
+  ],
+  "model_steps": [],
+  "time": {
+    "clock_reads": [],
+    "ordering_key": "the merge_group commit",
+    "concurrent_writes": "none: the state is derived at one commit and never stored"
+  },
+  "terms": [
+    "build",
+    "five-step entry",
+    "decision",
+    "view"
+  ],
+  "scope": {
+    "paths": [
+      "packages/naive/src/engine/kinds/build.ts",
+      "scripts/preflight.ts"
+    ],
+    "non_goals": [
+      "claims (models/claim)",
+      "gates 4 to 6"
+    ],
+    "prerequisites": []
+  },
+  "open": [],
+  "not_applicable": [
+    {
+      "item": 1,
+      "reason": "a derived kind has no events"
+    },
+    {
+      "item": 2,
+      "reason": "a derived kind has no events"
+    },
+    {
+      "item": 9,
+      "reason": "no model step: every gate is code"
+    }
+  ]
+}

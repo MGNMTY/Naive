@@ -1,6 +1,0 @@
-{
-  "file": "docs/master/D11-build-readiness/README.md",
-  "anchor": "33eda56f3ea2ba80",
-  "owner": "F-master",
-  "text": "Not built (owner F-master): `KindContract`, its loader, the `build-contract` gate in check-design-docs, the README table generator, and the contract files themselves."
-}

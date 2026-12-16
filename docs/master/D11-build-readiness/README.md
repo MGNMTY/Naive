@@ -142,7 +142,20 @@ An empty list is allowed only where the item does not apply, which the check dec
 
 **The build spec reads contracts.** The `spec` part of a build record (gates 4 to 6) names the contracts it realizes instead of restating kinds, bindings and edge cases.
 
-Not built (owner F-master): `KindContract`, its loader, the `build-contract` gate in check-design-docs, the README table generator, and the contract files themselves.
+```mermaid
+flowchart LR
+  C["docs/master/view/kinds/kind.json"] --> D{"KindContract decode"}
+  R["kind registry: machine tables"] --> G["contract gates 1 to 15, machine"]
+  D --> G
+  M["model configs: INVARIANT names"] --> G
+  B["docs/master/builds"] --> G
+  G --> L["design-docs.json, shrink-only"]
+  S["skeleton tool: --new kind view"] --> C
+```
+
+Built: `KindContract` and the rules in [`kind-contract.ts`](../../../packages/naive/src/checks/kind-contract.ts), the loader in `check-design-docs-contracts.ts`, one gate per item (`contract-1` to `contract-15`) and `contract-machine` in check-design-docs, counted per kind in `design-docs.json`, and the skeleton tool (`node packages/naive/src/checks/kind-contract.ts --new <kind> <view folder>`), which writes the kind's machine and an open line for every item. The first contract is the `build` kind's, [`kinds/build.json`](kinds/build.json).
+
+Not built (owner F-master): the README table generator, and the rules that read other sources: an error tag against the code's tagged errors, a predicate's existence, a derived example as a test, a changed record schema's version, a term against the B17 catalog, and gap table rows 8 and 9 of the kind.
 
 ## Rules that were skills (EE-346)
 
