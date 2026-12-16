@@ -1,0 +1,193 @@
+{
+  "kind": "meeting-agenda-item",
+  "machine": {
+    "from_schema": "meeting-agenda-item"
+  },
+  "events": [
+    {
+      "kind": "add",
+      "payload": "BlockPayload of the agenda item (payloadOf in record-kind.ts): its string fields (title, step, owner, result, handed_to) and its id, for an item new to the meeting's agenda",
+      "sender": "person"
+    },
+    {
+      "kind": "do",
+      "payload": "BlockPayload of the agenda item whose status becomes done, with result when the writer gives one",
+      "sender": "person"
+    },
+    {
+      "kind": "skip",
+      "payload": "BlockPayload of the agenda item whose status becomes skipped",
+      "sender": "person"
+    },
+    {
+      "kind": "hand-off",
+      "payload": "BlockPayload of the agenda item whose status becomes handed-off, with handed_to",
+      "sender": "person"
+    },
+    {
+      "kind": "revisit",
+      "payload": "BlockPayload of the agenda item whose status goes back to pending",
+      "sender": "person"
+    }
+  ],
+  "invariants": [
+    {
+      "name": "only a person moves an agenda item",
+      "tla": "OnlyPersonMovesTheMeeting",
+      "predicate": "add, do, skip, hand-off and revisit are by person, agent hold, in the agenda[].status block of packages/naive/src/records/meeting.schema.json; admitParts (record-kind.ts) holds the whole write when any item's move is an agent's"
+    },
+    {
+      "name": "a closed meeting leaves no item pending",
+      "tla": "ClosedLeavesNoPendingItem",
+      "predicate": "the allOf of meeting.schema.json refuses a closed meeting with a pending item, so close needs every item done, skipped or handed-off, and add or revisit is refused once the meeting is closed"
+    }
+  ],
+  "operations": [
+    {
+      "name": "write operations/meeting/<id> (the agenda list)",
+      "effect": "write",
+      "failures": [
+        {
+          "failure": "an item move the table has no row for, such as done to pending",
+          "error": "none: the router answers { ok: false, refused_by: \"meeting\" } naming the item, and writes nothing",
+          "recovery": "fail"
+        },
+        {
+          "failure": "an item with no id",
+          "error": "none: the router answers { ok: false } and writes nothing",
+          "recovery": "fail"
+        },
+        {
+          "failure": "an agent sends an item event",
+          "error": "none: the whole write is held as a draft for a person to accept",
+          "recovery": "request"
+        },
+        {
+          "failure": "the record fails meeting.schema.json, such as a pending item on a closed meeting",
+          "error": "none: the router answers { ok: false } with the schema's errors",
+          "recovery": "fail"
+        },
+        {
+          "failure": "the file cannot be read or written",
+          "error": "IoError",
+          "recovery": "retry"
+        }
+      ],
+      "idempotency_key": "the route operations/meeting/<id> with the item id and the status it sets: an item whose status is unchanged fires no event (admitParts skips from === to)",
+      "span": "naive write operations/meeting/<id>",
+      "attributes": [
+        "naive.route",
+        "naive.action",
+        "naive.venture",
+        "naive.ok",
+        "naive.actor",
+        "naive.via"
+      ]
+    }
+  ],
+  "services": [
+    {
+      "service": "VentureFs",
+      "methods": [
+        "readText",
+        "exists",
+        "writeText"
+      ],
+      "test_layer": "MemoryFs"
+    }
+  ],
+  "records": [
+    {
+      "type": "meeting",
+      "route": "operations/meeting/[id], stored at operations/meetings/<id>.json, the item in agenda[]",
+      "writer": "0",
+      "owner": "0",
+      "version": 1,
+      "migration_from": null
+    }
+  ],
+  "derived": [
+    {
+      "value": "agenda item id",
+      "formula": "slug(item.id ?? item.title) in packages/naive/src/engine/generators/meeting.ts",
+      "examples": [
+        {
+          "inputs": {
+            "title": "Ask telos"
+          },
+          "output": "ask-telos"
+        },
+        {
+          "inputs": {
+            "title": "What ships",
+            "id": "a1"
+          },
+          "output": "a1"
+        }
+      ]
+    },
+    {
+      "value": "item status at call",
+      "formula": "the generator's draft starts each item at pending unless the item gives a status",
+      "examples": [
+        {
+          "inputs": {
+            "title": "Ask telos"
+          },
+          "output": "pending"
+        }
+      ]
+    }
+  ],
+  "fixtures": [
+    {
+      "path": "packages/naive/src/interfaces/tests/record-door-test.ts",
+      "scenario": "MeetingWalk.tla MeetingWalkBugAgentMoves.cfg, for an item: an agent skips an item and adds one; the held-draft cases are added by the sender build",
+      "end_state": "pending, and one item (both writes are held drafts)"
+    },
+    {
+      "path": "packages/naive/src/engine/generators/generators-test.ts",
+      "scenario": "MeetingWalk.tla MeetingWalkBugPendingAtClose.cfg: a closed meeting with a pending item",
+      "end_state": "refused by the schema"
+    },
+    {
+      "path": "packages/naive/src/interfaces/tests/record-door-test.ts",
+      "scenario": "C4 7.1: a person skips an item, works it, and cannot send it back to pending; the held-draft cases are added by the sender build",
+      "end_state": "done"
+    }
+  ],
+  "model_steps": [],
+  "time": {
+    "clock_reads": [],
+    "ordering_key": "the agenda's list order inside one write: admitParts judges each item in turn and the first refusal is the write's",
+    "concurrent_writes": "each item is its own node, judged against the stored item when the write runs, so a move is admitted only from the state it finds; the rest of the record is last write wins, because a meeting write carries no base version (not built, C4 6.4)"
+  },
+  "terms": [
+    "agenda item",
+    "meeting",
+    "hand-off",
+    "held draft",
+    "person"
+  ],
+  "scope": {
+    "paths": [
+      "packages/naive/src/records/meeting.schema.json",
+      "packages/naive/src/engine/kinds/blocks.ts",
+      "packages/naive/src/engine/kinds/record-kind.ts",
+      "packages/naive/src/engine/generators/meeting.ts"
+    ],
+    "non_goals": [
+      "a guard that reads the meeting's status before an item moves (not built, C4 6.4)",
+      "the recommendation a handed-off item gets back",
+      "asks (C5)"
+    ],
+    "prerequisites": []
+  },
+  "open": [],
+  "not_applicable": [
+    {
+      "item": 9,
+      "reason": "no model step: an agent's work on an item is a held draft, and code decides each move by the table"
+    }
+  ]
+}
