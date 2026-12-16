@@ -99,7 +99,7 @@
       "packages/naive/src/engine/kinds/claim-test.ts",
       "scripts/claims-test.ts"
     ],
-    "skeleton": "e472a8511bfa9abf0a8693cf75bf8d92a6464306",
+    "skeleton": "567d343a1c92f26072362d2b500dfdb108950205",
     "frozen": [
       "packages/naive/src/engine/kinds/claim-test.ts",
       "scripts/claims-test.ts"
