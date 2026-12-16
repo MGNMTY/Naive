@@ -1,0 +1,202 @@
+{
+  "kind": "meeting",
+  "machine": {
+    "from_schema": "meeting"
+  },
+  "events": [
+    {
+      "kind": "call",
+      "payload": "BlockPayload of the meeting record (payloadOf in record-kind.ts): its string fields (title, goal, called_by, facilitator, workflow, status) and id, from a write of operations/meeting/<id> with status planned",
+      "sender": "person"
+    },
+    {
+      "kind": "start",
+      "payload": "BlockPayload of the meeting record, from a write that sets status open and carries opened_at",
+      "sender": "person"
+    },
+    {
+      "kind": "close",
+      "payload": "BlockPayload of the meeting record, from a write that sets status closed and carries outcome and closed_at",
+      "sender": "person"
+    },
+    {
+      "kind": "abandon",
+      "payload": "BlockPayload of the meeting record, from a write that sets status abandoned",
+      "sender": "person"
+    }
+  ],
+  "invariants": [
+    {
+      "name": "only a person moves a meeting",
+      "tla": "OnlyPersonMovesTheMeeting",
+      "predicate": "call, start, close and abandon are by person, agent hold, in the transitions block of packages/naive/src/records/meeting.schema.json; recordAdmission (packages/naive/src/engine/kinds/record-kind.ts) holds an agent's write as a draft and leaves the record as stored"
+    },
+    {
+      "name": "only a person proposes a meeting",
+      "tla": "OnlyPersonProposes",
+      "predicate": "the call event is by person: the built call is the first step of C4 6.1's proposed (Meeting.tla); an agent's call is held"
+    },
+    {
+      "name": "a closed meeting leaves no item pending",
+      "tla": "ClosedLeavesNoPendingItem",
+      "predicate": "the allOf of meeting.schema.json: status closed requires outcome and closed_at and no agenda item pending; the router validates every write against it"
+    }
+  ],
+  "operations": [
+    {
+      "name": "write operations/meeting/<id>",
+      "effect": "write",
+      "failures": [
+        {
+          "failure": "a move the table has no row for, such as closed to open",
+          "error": "none: the router answers { ok: false, refused_by: \"meeting\" } and writes nothing",
+          "recovery": "fail"
+        },
+        {
+          "failure": "an agent sends call, start, close or abandon",
+          "error": "none: the write is held as a draft (result.draft true) for a person to accept",
+          "recovery": "request"
+        },
+        {
+          "failure": "the record fails meeting.schema.json, such as closed with a pending item or open with no opened_at",
+          "error": "none: the router answers { ok: false } with the schema's errors and writes nothing",
+          "recovery": "fail"
+        },
+        {
+          "failure": "the business requires a signed act and the write carries none",
+          "error": "none: the router answers { ok: false, rule: \"identity-unsigned\" }",
+          "recovery": "fail"
+        },
+        {
+          "failure": "the file cannot be read or written",
+          "error": "IoError",
+          "recovery": "retry"
+        }
+      ],
+      "idempotency_key": "the route operations/meeting/<id> with the status it sets: a second write of the same status fires no event (recordAdmission passes from === to with no events)",
+      "span": "naive write operations/meeting/<id>",
+      "attributes": [
+        "naive.route",
+        "naive.action",
+        "naive.venture",
+        "naive.ok",
+        "naive.actor",
+        "naive.via"
+      ]
+    }
+  ],
+  "services": [
+    {
+      "service": "VentureFs",
+      "methods": [
+        "readText",
+        "exists",
+        "writeText"
+      ],
+      "test_layer": "MemoryFs"
+    }
+  ],
+  "records": [
+    {
+      "type": "meeting",
+      "route": "operations/meeting/[id], stored at operations/meetings/<id>.json",
+      "writer": "0",
+      "owner": "0",
+      "version": 1,
+      "migration_from": null
+    }
+  ],
+  "derived": [
+    {
+      "value": "meeting id",
+      "formula": "slug(id ?? title) in packages/naive/src/engine/generators/meeting.ts: lower case, runs of other characters to one hyphen, trimmed, at most 60 characters",
+      "examples": [
+        {
+          "inputs": {
+            "title": "Strategy intake"
+          },
+          "output": "strategy-intake"
+        },
+        {
+          "inputs": {
+            "title": "Weekly review",
+            "id": "m1"
+          },
+          "output": "m1"
+        }
+      ]
+    },
+    {
+      "value": "status at call",
+      "formula": "the generator's draft starts every meeting at planned",
+      "examples": [
+        {
+          "inputs": {
+            "title": "Strategy intake"
+          },
+          "output": "planned"
+        }
+      ]
+    }
+  ],
+  "fixtures": [
+    {
+      "path": "packages/naive/src/interfaces/tests/record-door-test.ts",
+      "scenario": "MeetingWalk.tla MeetingWalkBugAgentMoves.cfg: an agent calls a meeting; the held-draft cases are added by the sender build",
+      "end_state": "absent (the call is a held draft)"
+    },
+    {
+      "path": "packages/naive/src/interfaces/tests/record-door-test.ts",
+      "scenario": "Meeting.tla MeetingBugAgentProposes.cfg: an agent's call is held, a person's call passes; the held-draft cases are added by the sender build",
+      "end_state": "planned"
+    },
+    {
+      "path": "packages/naive/src/engine/generators/generators-test.ts",
+      "scenario": "MeetingWalk.tla MeetingWalkBugPendingAtClose.cfg: a closed meeting with a pending item",
+      "end_state": "refused by the schema"
+    },
+    {
+      "path": "packages/naive/src/interfaces/tests/record-door-test.ts",
+      "scenario": "C4 7.1: a person calls and opens a meeting, an agent's close is held, a person closes it, and it never reopens; the held-draft cases are added by the sender build",
+      "end_state": "closed"
+    }
+  ],
+  "model_steps": [],
+  "time": {
+    "clock_reads": [],
+    "ordering_key": "the order the router admits writes of operations/meeting/<id>; recordAdmission judges each against the record as stored",
+    "concurrent_writes": "each write is judged against the stored record when it runs, so a status move is admitted only from the state it finds; fields other than the status are last write wins, because a meeting write carries no base version (not built, C4 6.4)"
+  },
+  "terms": [
+    "meeting",
+    "agenda item",
+    "outcome",
+    "held draft",
+    "program",
+    "person"
+  ],
+  "scope": {
+    "paths": [
+      "packages/naive/src/records/meeting.schema.json",
+      "packages/naive/src/engine/kinds/blocks.ts",
+      "packages/naive/src/engine/kinds/record-kind.ts",
+      "packages/naive/src/engine/generators/meeting.ts"
+    ],
+    "non_goals": [
+      "the scheduling states of C4 6.1 (proposed, booked, held, cancelled)",
+      "the cadence and the derived occurrence",
+      "the solver",
+      "the pre-meeting send (a C5 delivery)",
+      "asks (C5)",
+      "meeting memory (meeting-memory.ts, EE-263)"
+    ],
+    "prerequisites": []
+  },
+  "open": [],
+  "not_applicable": [
+    {
+      "item": 9,
+      "reason": "no model step: an agent's write is a held draft, and code decides each move by the table"
+    }
+  ]
+}
