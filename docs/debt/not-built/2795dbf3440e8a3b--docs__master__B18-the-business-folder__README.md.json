@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/B18-the-business-folder/README.md",
+  "anchor": "2795dbf3440e8a3b",
+  "owner": "F-master",
+  "text": "It also warns, and never fails, when the folder sits in a git repository and a record outside `_private/` holds what looks like a person's contact details: an email address or a phone number. Where a business keeps its people is its own choice (EE-350), but a git repository keeps every committed line in its history, so the warning names the file and says to move the name and contact into `_private/` and keep `_private/` out of git. The patterns are text patterns, not a guarantee; a public business address warns too, and the person may leave it. Import keeps the box's own access rules either way ([B12](../B12-authority-and-threat-model/README.md)). The warning is not built."
+}
