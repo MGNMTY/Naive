@@ -49,6 +49,13 @@ jobs:
               const statuses = await github.paginate(github.rest.repos.listCommitStatusesForRef, { ...context.repo, ref: head, per_page: 100 });
               const runs = (await github.paginate(github.rest.actions.listWorkflowRunsForRepo, { ...context.repo, head_sha: head, per_page: 100 }))
                 .sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at));
+              // The one test check fails when a shard is cancelled; mark a failed run whose jobs only were cancelled.
+              for (const r of runs) {
+                if (r.status !== "completed" || r.conclusion !== "failure") continue;
+                const jobs = await github.paginate(github.rest.actions.listJobsForWorkflowRun, { ...context.repo, run_id: r.id, per_page: 100 });
+                const ends = jobs.map((j) => j.conclusion);
+                r.cancelled_only = ends.includes("cancelled") && !jobs.some((j) => j.conclusion === "failure" && j.name !== "test");
+              }
               const findings = diagnose({
                 number: p.number, draft: p.draft, labels: p.labels.map((l) => l.name), head,
                 pushedAt: Date.parse(commit.commit.committer?.date ?? p.updated_at), autoMerge: p.auto_merge != null,

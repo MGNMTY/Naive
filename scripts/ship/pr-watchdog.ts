@@ -17,7 +17,9 @@ export const HUNG_MS = 90 * 60 * 1000;
 
 export interface CheckRun { readonly name: string; readonly status: string; readonly conclusion: string | null; readonly started_at?: string | null }
 export interface Status { readonly context: string; readonly state: string; readonly updated_at?: string }
-export interface Run { readonly id: number; readonly name: string; readonly status: string; readonly conclusion: string | null; readonly run_attempt?: number }
+export interface Run { readonly id: number; readonly name: string; readonly status: string; readonly conclusion: string | null; readonly run_attempt?: number;
+  /** True when the run failed only because some of its jobs were cancelled: the one `test` check fails when a shard is cancelled. */
+  readonly cancelled_only?: boolean }
 
 /** A run re-run this many times already is not re-run again: a person or the owner looks at why it keeps stopping. */
 export const MAX_ATTEMPTS = 3;
@@ -76,11 +78,13 @@ export function diagnose(pr: PullFacts, now: number): Finding[] {
     })(),
   ];
   const out: Finding[] = [];
-  for (const [check, result, since] of results) {
+  for (const [check, raw, since] of results) {
+    // A red check whose run failed only by cancelled jobs (a cancelled shard) stopped; it did not fail.
+    const run = newest(pr.runs, (r) => r.name, WORKFLOW_OF[check] ?? check);
+    const result: Result = raw === "red" && run?.cancelled_only ? "stopped" : raw;
     if (result === "missing" && now - pr.pushedAt > GRACE_MS) out.push({ kind: "never-started", check });
     if (result === "running" && now - (since ?? pr.pushedAt) > HUNG_MS) out.push({ kind: "hung", check });
     if (result === "stopped") {
-      const run = newest(pr.runs, (r) => r.name, WORKFLOW_OF[check] ?? check);
       const again = run && run.status === "completed" && (run.run_attempt ?? 1) < MAX_ATTEMPTS;
       out.push({ kind: "stopped", check, rerun: again ? run.id : null });
     }

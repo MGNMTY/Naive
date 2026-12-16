@@ -29,6 +29,9 @@ ok("a run already re-run to the cap is not re-run again",
   [JSON.stringify({ kind: "stopped", check: "test", rerun: null })]);
 ok("a verifier with no verdict names its run", kinds({ ...green, statuses: [{ context: "verifier", state: "error" }] }), ["stopped verifier"]);
 ok("a red test is the owner's, not the watchdog's", kinds({ ...green, checks: [{ name: "test", status: "completed", conclusion: "failure" }, green.checks[1]!] }), []);
+ok("a test that failed only by cancelled shards is re-run",
+  diagnose({ ...green, runs: [{ id: 9, name: "test", status: "completed", conclusion: "failure", cancelled_only: true }], checks: [{ name: "test", status: "completed", conclusion: "failure" }, green.checks[1]!] }, now).map((f) => JSON.stringify(f)),
+  [JSON.stringify({ kind: "stopped", check: "test", rerun: 9 })]);
 ok("a FAIL verdict is the owner's", kinds({ ...green, statuses: [{ context: "verifier", state: "failure" }] }), []);
 ok("a check running too long is hung", kinds({ ...green, checks: [{ name: "test", status: "in_progress", conclusion: null, started_at: new Date(now - HUNG_MS - 1).toISOString() }, green.checks[1]!] }), ["hung test"]);
 ok("a check running a short while is quiet", kinds({ ...green, checks: [{ name: "test", status: "in_progress", conclusion: null, started_at: new Date(now - 60000).toISOString() }, green.checks[1]!] }), []);
