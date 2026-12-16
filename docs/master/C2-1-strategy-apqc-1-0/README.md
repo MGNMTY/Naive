@@ -8,8 +8,8 @@ Up: [the master design](../README.md)
 | Layer (MOF) | M1, model |
 | Platform (MDA, relative) | Independent of the Effect platform |
 | Stage (ISO/IEC/IEEE 15288) | design definition, re-derived 2026-12-15 |
-| Verification method | analysis: the review C checker over [strategy.json](strategy.json), with a rule test that breaks each rule (section 12) |
-| Evidence | [strategy.json](strategy.json), [check-result.json](check-result.json); the checker ran outside the repository, and a check for it in the repository is not built (owner F-master) |
+| Verification method | analysis: the review C checker over [strategy.json](strategy.json), with a rule test that breaks each rule (section 12); analysis: the lifecycle models (Document, Goal and Program) in [`models/`](../models/record-types/Acts.tla). TLC finds no error on each design config, and each anyone config breaks AgentNeverMoves (Build contracts) |
+| Evidence | [strategy.json](strategy.json), [check-result.json](check-result.json); the checker ran outside the repository, and a check for it in the repository is not built (owner F-master); [`kinds/`](kinds/), one build contract per kind |
 | Encoded as schema | no |
 | Implemented | no |
 | Sources | APQC PCF 8.0, 1.0 Develop Vision and Strategy, Definitions and Key Measures (K012574); pcf.json on main; views B1, B4, B5, B7, B8, B9, B11, C1, C3, C6, the light-folded C2.1 |
@@ -921,6 +921,59 @@ The 12 questions of the [gap table](../README.md#gap-table).
 | 10 | answered | [section 4](#4-owners-placed-by-t5-and-t8): T8 gives one owner per record type |
 | 11 | open | not built (owner F-master): an initiative stopped part way by 1.3.6; [B15](../B15-programs/README.md) 8.4 rule 8 |
 | 12 | answered | [section 11](#11-person-choices-cards-later): person choices; only a person settles a drafted item |
+
+## Build contracts
+
+Each kind below is generated from its record schema's transitions block, so its machine is the schema's table. Its contract declares the rest a builder needs (D11, EE-348). The writer is the lowest element that writes the record, and the owner is that element or its level 2 parent, never below level 2 (T8).
+
+| Kind | Lifecycle model | Writer | Owner | Contract |
+|---|---|---|---|---|
+| `corporate-transaction` | Program | 1.1.5 | 1.1 | [corporate-transaction.json](kinds/corporate-transaction.json) |
+| `goal` | Goal | 1.2.6 | 1.2 | [goal.json](kinds/goal.json) |
+| `research-synthesis` | Document | 1.1.2.3 | 1.1 | [research-synthesis.json](kinds/research-synthesis.json) |
+
+Every contract gives each event one sender by the same rule:
+
+- A program writes a draft (`create`, `revise`, `submit`) after a model step whose output passed the schema check. The sender is code.
+- Every other act the code opens to `anyone` (`complete`, `pause`, `propose`) is a person's.
+- An event the schema gives to a person stays a person's.
+
+The schemas still open these events to `anyone`, so an agent can fire them itself (not built: narrowing `by: anyone` is one build for every kind, EE-348).
+
+The lifecycle models instance the rules in [`Acts.tla`](../models/record-types/Acts.tla), or write them out where a kind's table is its own. The design config narrows `anyone` as above. The `anyone` config is the code today.
+
+| Model | Design config | Bug config |
+|---|---|---|
+| [Document](../models/record-types/Document.tla) | Document-design.cfg holds | Document-anyone.cfg breaks AgentNeverMoves |
+| [Goal](../models/goal/Goal.tla) | Goal-design.cfg holds | Goal-anyone.cfg breaks AgentNeverMoves |
+| [Program](../models/record-types/Program.tla) | Program-design.cfg holds | Program-anyone.cfg breaks AgentNeverMoves |
+
+Each design config also holds PersonOnly (a state only a person's event reaches was reached by a person), SystemOnly and AbsorbingStays.
+
+## Runtime view: a model drafts a corporate transaction, a person moves it
+
+Trigger: element 1.1.5 needs a `corporate-transaction`. Where: the hosted working copy. Node: `corporate-transaction:<id>` (route foundation/corporate-transactions).
+
+```mermaid
+sequenceDiagram
+  participant R as Workflow run of 1.1.5
+  participant L as Model
+  participant D as Door
+  participant P as Person
+  R->>L: draft corporate-transaction (the generator's questions)
+  L-->>R: answer
+  R->>R: check the answer against the schema
+  R->>D: create (code)
+  D-->>R: corporate-transaction proposed
+  P->>D: activate (a signed act)
+  D-->>P: corporate-transaction active
+```
+
+1. 1.1.5 runs as a workflow run. Its model step answers the corporate transaction generator's questions, and code validates the answer against the corporate-transaction schema. Node `corporate-transaction`: absent to proposed (`create`, code).
+2. A person reads it and acts in the web app. Node `corporate-transaction`: proposed to active (`activate`, person).
+3. Failure, the bug path of Program-anyone.cfg: an agent fires `create` itself, with no schema check and no person. TLC's path is two states long: absent, then proposed with `by = agent`. Under the design (Program-design.cfg) the agent's attempt is held and the node stays absent. The same path breaks Document-anyone.cfg and Goal-anyone.cfg for the other kinds of this view, and their design configs hold (Document-design.cfg and Goal-design.cfg).
+4. A write that fails the schema or is refused ends with nothing appended. A stale base fails with `VersionConflict`, and the writer reads again.
+5. End: the node is active.
 
 ## Folded out of this view
 - The light fold's sections 4, 5, 8, 19.1 to 19.4, 19.6, 19.9 and 19.11 are replaced by sections 1 to 13 here. The level 1 TypeScript sketch goes to D2. The runtime views (mission, first open) and the prereq-lock constraint carry over unchanged except for the owner named (1.1) and the mission route (a section of business-strategy.json).
