@@ -402,6 +402,26 @@
       "paths": ".github/workflows/pr-watchdog.yml",
       "verdict": "add",
       "why": "Applies scripts/ship/pr-watchdog.ts every 15 minutes: re-runs a stopped required check and comments once per head on the rest, which wakes the owning agent. Nothing on main runs on a schedule over every open pull request for this."
+    },
+    {
+      "paths": "LICENSE",
+      "verdict": "keep",
+      "why": "Stays. The build proprietary-license changes its terms from MIT to the Naive Proprietary License, UNLICENSED in manifests (EE-349); nothing is added or deleted."
+    },
+    {
+      "paths": "packages/create-venture/LICENSE",
+      "verdict": "keep",
+      "why": "Stays. The build proprietary-license changes its terms from MIT to the Naive Proprietary License, UNLICENSED in manifests (EE-349); nothing is added or deleted."
+    },
+    {
+      "paths": ".claude-plugin/plugin.json",
+      "verdict": "keep",
+      "why": "Stays. The build proprietary-license changes its terms from MIT to the Naive Proprietary License, UNLICENSED in manifests (EE-349); nothing is added or deleted."
+    },
+    {
+      "paths": "package-lock.json",
+      "verdict": "keep",
+      "why": "Stays. The build proprietary-license changes its terms from MIT to the Naive Proprietary License, UNLICENSED in manifests (EE-349); nothing is added or deleted."
     }
   ]
 }
