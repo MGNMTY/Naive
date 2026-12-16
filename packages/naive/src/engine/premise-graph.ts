@@ -132,7 +132,7 @@ export function graph(dir: string, { includeDrafts = false }: { includeDrafts?: 
     const rec = load(ventureFile(dir, rel)) as DecisionRecord | null;
     if (rec?.id && !OWN_ID.test(rec.id)) g.decisions.push({ ...rec, _rel: rel });
   }
-  // A parent may be any decision decisions.ts resolves: the linter's own, the roots, a foundation statement.
+  // A parent may be any decision decisions.ts resolves: the linter's own, the roots, a strategy statement.
   g.decisionIds = new Set(decisions(dir, nowMs()).decisions.map((d: { id: string }) => d.id));
   const v = (load(ventureFile(dir, "venture.json")) ?? {}) as Partial<Venture>;
   // An older venture.json lists its functions as an array of ids or { id } objects.

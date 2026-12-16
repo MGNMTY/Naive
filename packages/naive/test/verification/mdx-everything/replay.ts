@@ -19,14 +19,14 @@ const fx = (f: string) => join(repo, "packages/naive/src/functions/marketing-and
 const channels = {
   site: { outputs: ["generated/venture-facts.json"], builders: [fx("facts.ts")] },
   artifact: { outputs: ["generated/venture-facts.json", "artifact/index.html"], builders: [fx("facts.ts"), fx("page.ts")] },
-  foundation: { outputs: ["artifact/foundation.html"], builders: [fx("foundation.ts")] },
+  brief: { outputs: ["artifact/brief.html"], builders: [fx("brief.ts")] },
 };
 const tmp = mkdtempSync(join(tmpdir(), "replay-mdx-"));
 const say = (rule: string, verdict: string, what: string) => console.log(`${rule.padEnd(26)} ${verdict.padEnd(5)} ${what}`);
 
 try {
   // R1 on the branch: the same channel through packages/naive/src/functions/marketing-and-sales/marketing/publish-build.ts.
-  for (const c of ["site", "artifact", "foundation"]) {
+  for (const c of ["site", "artifact", "brief"]) {
     const r = build(c, example, { out: join(tmp, "out"), channels });
     say(`NoInternalWords (${c})`, r.ok ? "PASS" : "FAIL", r.ok ? "built; verify found no internal wording and no internal-term match" : r.errors.join("; "));
   }

@@ -2,7 +2,7 @@
 // venture route for P-3). The router reaches these when a route is not in the route table, so the
 // table, generated from the data model, stays as it is.
 //
-//   <package>            a package's own route (validation, foundation, marketing; packages/<name> works
+//   <package>            a package's own route (validation, strategy, marketing; packages/<name> works
 //                        for every package, even one whose name is also a record route such as product).
 //                        read returns its records and their state: progress, what moves now, what waits,
 //                        and the drafts pending in it (its loading state, P-37). check runs its boundary

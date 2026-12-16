@@ -2,7 +2,7 @@
   {
     "rel": "strategy/alignment.json",
     "field": "principles.0.check",
-    "text": "purpose/features/strategic-foundation.feature"
+    "text": "purpose/features/strategy-brief.feature"
   },
   {
     "rel": "strategy/alignment.json",
@@ -12,7 +12,7 @@
   {
     "rel": "strategy/alignment.json",
     "field": "principles.0.statement",
-    "text": "Never present an agent's draft as the founder's decision: a foundation statement is the founder's only once they confirm it"
+    "text": "Never present an agent's draft as the founder's decision: a strategy statement is the founder's only once they confirm it"
   },
   {
     "rel": "strategy/alignment.json",

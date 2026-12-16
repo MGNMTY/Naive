@@ -217,7 +217,7 @@ node packages/naive/src/interfaces/cli/mentura.ts propose --venture <venture> --
 node packages/naive/src/interfaces/cli/mentura.ts decisions/<entry-id> read --venture <venture> --json
 ```
 
-Read `decisions` to see the habit and the entries in one list. That list returns every decision filed at `decisions/*.decision.json`, including decisions the venture already had. It also returns a decision filed under `product/decisions/` and the foundation statements still open. The list is the `decisions` array in the output, not `result`.
+Read `decisions` to see the habit and the entries in one list. That list returns every decision filed at `decisions/*.decision.json`, including decisions the venture already had. It also returns a decision filed under `product/decisions/` and the strategy statements still open. The list is the `decisions` array in the output, not `result`.
 
 ## Checks
 

@@ -1,9 +1,9 @@
 #!/usr/bin/env node
-// Foundation lint: the foundation records held to each other.
+// Strategy lint: the strategy records held to each other.
 //
-//   node packages/naive/src/checks/lint-foundation.ts <venture dir> [--json]
+//   node packages/naive/src/checks/lint-strategy.ts <venture dir> [--json]
 //
-// Rules are fail-open (warn) by default. naive.config.json foundation_lint.rules.<id>.mode
+// Rules are fail-open (warn) by default. naive.config.json strategy_lint.rules.<id>.mode
 // set to "fail-closed" makes that rule's findings fail the run (exit 1).
 // Every record is read through ventureFile. A missing or malformed record is skipped.
 // A mission or vision line rests only on a registered bet: a bet whose used_by names strategy/mission or
@@ -117,7 +117,7 @@ function icpProfiles(dir: string): { status: Loaded["status"], profiles: Profile
 
 function modesOf(dir: string): Record<string, string> {
   const got = loadRecord(dir, ["naive.config.json"]);
-  const block = got.status === "ok" ? got.value.foundation_lint : null;
+  const block = got.status === "ok" ? got.value.strategy_lint : null;
   const rules = isLoose(block) ? block.rules : null;
   const cfg: Loose = isLoose(rules) ? rules : {};
   return Object.fromEntries(RULES.map((r) => {
@@ -189,12 +189,12 @@ export function lint(dir: string) {
   return { ok: !failed, rules, findings };
 }
 
-export { foundationLintCommands } from "../records/routes/commands.ts";
+export { strategyLintCommands } from "../records/routes/commands.ts";
 
 if (import.meta.url === `file://${process.argv[1]}`) {
   const dir = process.argv[2];
   if (!dir || !isVentureDir(dir)) {
-    console.error("usage: node packages/naive/src/checks/lint-foundation.ts <venture dir> [--json]");
+    console.error("usage: node packages/naive/src/checks/lint-strategy.ts <venture dir> [--json]");
     process.exit(2);
   }
   const r = lint(dir);

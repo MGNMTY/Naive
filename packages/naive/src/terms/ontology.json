@@ -1559,11 +1559,11 @@
       ]
     },
     {
-      "noun": "strategic foundation",
+      "noun": "strategy brief",
       "level": "venture",
-      "meaning": "The records a founder keeps in front of them every day until they are muscle memory, answering why, what, who, how, when, where and whether, with brand beside them (packages/naive/src/functions/strategy/strategic-foundation.json). Each foundation statement is an attribute of an existing record; changing one is deliberate (type to confirm) and confirmed statements unlock delegation (EE-051, EE-052)",
+      "meaning": "The records a founder keeps in front of them every day until they are muscle memory, answering why, what, who, how, when, where and whether, with brand beside them (packages/naive/src/functions/strategy/strategy-brief.json). Each strategy statement is an attribute of an existing record; changing one is deliberate (type to confirm) and confirmed statements unlock delegation (EE-051, EE-052; named strategic foundation until EE-352)",
       "standard": "established",
-      "usage": "strategic foundation in strategic planning (mission, vision, values), widened by the Five Ws and How",
+      "usage": "a strategy statement (Collis and Rukstad 2008) kept on one page, widened by the Five Ws and How",
       "status": "new",
       "function": null,
       "handoff_type": false,
@@ -1574,7 +1574,19 @@
     {
       "noun": "guiding statement",
       "level": "venture",
-      "meaning": "Retired for strategic foundation and foundation statement (EE-052)",
+      "meaning": "Retired for strategic foundation and foundation statement (EE-052), which are now strategy brief and strategy statement (EE-352)",
+      "standard": "ours",
+      "status": "retired",
+      "function": null,
+      "handoff_type": false,
+      "broader": [
+        "information artifact"
+      ]
+    },
+    {
+      "noun": "strategic foundation",
+      "level": "venture",
+      "meaning": "Retired for strategy brief, with foundation statement retired for strategy statement (EE-352): the word foundation is retired",
       "standard": "ours",
       "status": "retired",
       "function": null,

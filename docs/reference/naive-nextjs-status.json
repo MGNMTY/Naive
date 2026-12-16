@@ -769,7 +769,7 @@
     "packages/naive/src/router/writes-test.ts"
    ],
    "page": "get-started/routes-and-records",
-   "note": "A package's own route (validation, foundation, or packages/<name> for names that collide with record routes, such as product). read returns records with route, status and moves, plus progress, moves_now, waits, loading, unlocks; view, check and layout also work. Data, folder and raw packages report their items. These routes are resolved outside the generated route table, so ROUTES.md is unchanged."
+   "note": "A package's own route (validation, strategy, or packages/<name> for names that collide with record routes, such as product). read returns records with route, status and moves, plus progress, moves_now, waits, loading, unlocks; view, check and layout also work. Data, folder and raw packages report their items. These routes are resolved outside the generated route table, so ROUTES.md is unchanged."
   },
   {
    "id": "L-7",
@@ -1360,7 +1360,7 @@
     "packages/naive/src/interfaces/tests/caching-test.ts"
    ],
    "page": "get-started/caching",
-   "note": "Computed once per action and shared: routes(), decisions() when no explicit now is passed, the venture state hash, and each command's spawn output. The foundation report is shared as the purpose/foundation command output; foundation.ts itself was not edited."
+   "note": "Computed once per action and shared: routes(), decisions() when no explicit now is passed, the venture state hash, and each command's spawn output. The strategy brief report is shared as the strategy/brief command output; strategy-brief.ts itself was not edited."
   },
   {
    "id": "F-13",
@@ -1827,7 +1827,7 @@
     "packages/naive/src/interfaces/tests/freshness-test.ts"
    ],
    "page": "get-started/revalidating",
-   "note": "Profiles follow cacheLife (stale, revalidate, expire) and add per_phase and live. The defaults are feedback 30d/90d, research 90d/365d, assumption (per phase), foundation (per phase), live, max and none. A venture overrides them under freshness in naive.config.json, by record type or by route prefix, and an undefined profile or a bad duration is refused. mentura phase <phase> with MENTURA_ACTOR=person records the phase change (--as person alone does not make the process a person; it refuses an agent and an unset process, and adds an empty core skeleton when leaving Discovery, as init does), so per-phase records go stale. A phase changed by hand in venture.json counts from the file's mtime, with a warning. 'Now' is an input: --now <iso|+100d> or NAIVE_NOW."
+   "note": "Profiles follow cacheLife (stale, revalidate, expire) and add per_phase and live. The defaults are feedback 30d/90d, research 90d/365d, assumption (per phase), strategy (per phase), live, max and none. A venture overrides them under freshness in naive.config.json, by record type or by route prefix, and an undefined profile or a bad duration is refused. mentura phase <phase> with MENTURA_ACTOR=person records the phase change (--as person alone does not make the process a person; it refuses an agent and an unset process, and adds an empty core skeleton when leaving Discovery, as init does), so per-phase records go stale. A phase changed by hand in venture.json counts from the file's mtime, with a warning. 'Now' is an input: --now <iso|+100d> or NAIVE_NOW."
   },
   {
    "id": "V-3",
@@ -2277,7 +2277,7 @@
     "packages/naive/src/engine/releases-test.ts"
    ],
    "page": "get-started/releases",
-   "note": "Command routes are classified by following their script's relative imports. Code that reads the clock, calls a model, reaches the network or reads _streams makes the route a live hole, and the hole says why. A route that takes input per call is also a hole. Other routes (currently purpose/foundation, system/need-now, system/time-to-ready, system/robots, operations/marketing/public) run at build time through router.call on a shadow copy that holds only the confirmed records, and their answers are frozen in. The detection is a static text scan, not a sandbox: it is conservative but could miss an indirect clock read."
+   "note": "Command routes are classified by following their script's relative imports. Code that reads the clock, calls a model, reaches the network or reads _streams makes the route a live hole, and the hole says why. A route that takes input per call is also a hole. Other routes (currently strategy/brief, system/need-now, system/time-to-ready, system/robots, operations/marketing/public) run at build time through router.call on a shadow copy that holds only the confirmed records, and their answers are frozen in. The detection is a static text scan, not a sandbox: it is conservative but could miss an indirect clock read."
   },
   {
    "id": "H-5",

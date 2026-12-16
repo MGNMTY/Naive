@@ -46,7 +46,7 @@ Run it in the folder the founder works in. When it finishes, say what it created
 
 ## 3. Hand over to setup
 
-Then go straight on with the `naive-setup` skill, inside the new venture. It walks the founder through the foundation and the first decisions, and shows their progress as an artifact.
+Then go straight on with the `naive-setup` skill, inside the new venture. It walks the founder through the strategy and the first decisions, and shows their progress as an artifact.
 
 ## Rules
 

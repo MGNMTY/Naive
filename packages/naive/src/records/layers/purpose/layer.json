@@ -20,7 +20,7 @@
     "experiment-catalog",
     "market-anatomy",
     "industry-anatomy",
-    "strategic-foundation",
+    "strategy-brief",
     "idea-dump",
     "idea-map",
     "idea-graph",
@@ -53,7 +53,7 @@
     "packages/naive/src/checks/check-patterns.ts",
     "packages/naive/src/checks/check-target.ts",
     "packages/naive/src/engine/target.ts",
-    "packages/naive/src/engine/foundation.ts"
+    "packages/naive/src/engine/strategy-brief.ts"
   ],
   "gaps": [
     "ambition-tier still uses the old tiers (hobby, side-project, open-source-tool, venture, enterprise); venture.json uses hobby, survival, lifestyle, managed-growth, aggressive-growth",

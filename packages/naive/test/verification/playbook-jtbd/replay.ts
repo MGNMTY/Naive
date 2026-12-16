@@ -21,8 +21,8 @@ type Answer<T = unknown> = ({ ok: true; result: T; error?: string } | { ok: fals
 type Written = { written: string; draft: boolean; note?: string };
 /** A fixture venture: its id, its folder and the workspace that holds it. */
 type Fixture = { id: string; dir: string; workspace: string };
-/** One question of the purpose/foundation report. */
-type FoundationQuestion = { question: string; statements?: { id: string; status?: string }[] };
+/** One question of the strategy/brief report. */
+type BriefQuestion = { question: string; statements?: { id: string; status?: string }[] };
 
 const repo = fileURLToPath(new URL("../../../../..", import.meta.url));
 const root = mkdtempSync(join(tmpdir(), "jtbd-replay-"));
@@ -111,11 +111,11 @@ function jobsCheck(profiles: IcpProfile[], productJobs: string[]) {
   return failures;
 }
 
-function foundation(dir: string) {
-  return spawnSync("node", [join(repo, "packages/naive/src/engine/foundation.ts"), dir], { encoding: "utf8" });
+function briefForms(dir: string) {
+  return spawnSync("node", [join(repo, "packages/naive/src/engine/strategy-brief.ts"), dir], { encoding: "utf8" });
 }
 
-function icpStatus(report: FoundationQuestion[] | null | undefined) {
+function icpStatus(report: BriefQuestion[] | null | undefined) {
   const who = (report ?? []).find((q) => q.question === "who");
   return who?.statements?.find((s) => s.id === "icp")?.status ?? null;
 }
@@ -126,7 +126,7 @@ const named: [string, string][] = [
   [PROFILE, "write"],
   ["product", "read"],
   ["product/ledger", "read"],
-  ["purpose/foundation", "run"],
+  ["strategy/brief", "run"],
 ];
 
 let routesOk = true;
@@ -181,20 +181,20 @@ report("EveryRouteReal", routesOk, routeNotes.join("; "));
   const pass = jobsCheck([profile([progress])], ["Close the books"]);
   const bad = profile([progress], { venture: v.id, problem_forms: ["not-a-form"] });
   await put(v, PROFILE, bad, "agent");
-  const formsPass = foundation(v.dir);
+  const formsPass = briefForms(v.dir);
   writeFileSync(join(v.dir, `${PROFILE}.json`), JSON.stringify(bad, null, 2) + "\n");
-  const formsFail = foundation(v.dir);
+  const formsFail = briefForms(v.dir);
   const decisive = emptyFail.length > 0 && blankFail.length > 0 && copyWho.length > 0 && copyTrait.length > 0 && copyProduct.length > 0 && pass.length === 0
     && formsPass.status === 0 && formsFail.status !== 0 && /not-a-form/.test(formsFail.stderr + formsFail.stdout);
   report(
     "CheckMatchesJobs",
     decisive,
-    `empty=${emptyFail.join(",") || "pass"}; blank=${blankFail.join(",") || "pass"}; copy-who=${copyWho.join(",") || "pass"}; copy-trait=${copyTrait.join(",") || "pass"}; copy-product=${copyProduct.join(",") || "pass"}; progress=${pass.join(",") || "pass"}; foundation.mjs with a bad form only in a draft exit=${formsPass.status}; bad form live exit=${formsFail.status}`,
+    `empty=${emptyFail.join(",") || "pass"}; blank=${blankFail.join(",") || "pass"}; copy-who=${copyWho.join(",") || "pass"}; copy-trait=${copyTrait.join(",") || "pass"}; copy-product=${copyProduct.join(",") || "pass"}; progress=${pass.join(",") || "pass"}; brief.mjs with a bad form only in a draft exit=${formsPass.status}; bad form live exit=${formsFail.status}`,
   );
 }
 
 // An agent write is a draft. Accepting a failed check would make the copy live, so the playbook does not.
-// Accepting a progress sentence makes it the live record and purpose/foundation says confirmed.
+// Accepting a progress sentence makes it the live record and strategy/brief says confirmed.
 {
   const v = venture("draft");
   await put(v, "strategy/problem", problem());
@@ -210,14 +210,14 @@ report("EveryRouteReal", routesOk, routeNotes.join("; "));
   const draftBody = draftPath ? JSON.parse(readFileSync(join(v.dir, draftPath), "utf8")) : null;
   const liveStillEmpty = Array.isArray(after.result?.jobs) && after.result.jobs.length === 0;
   const draftHasJob = draftBody ? jobsCheck([draftBody], []).length === 0 : false;
-  const before = await (call({ venture: v.id, workspace: v.workspace, route: "purpose/foundation", action: "run", via: "replay" }) as Promise<Answer<FoundationQuestion[]>>);
+  const before = await (call({ venture: v.id, workspace: v.workspace, route: "strategy/brief", action: "run", via: "replay" }) as Promise<Answer<BriefQuestion[]>>);
   const statusBefore = icpStatus(before.result);
   const accepted1 = accept(v, PROFILE);
-  const midRun = await (call({ venture: v.id, workspace: v.workspace, route: "purpose/foundation", action: "run", via: "replay" }) as Promise<Answer<FoundationQuestion[]>>);
+  const midRun = await (call({ venture: v.id, workspace: v.workspace, route: "strategy/brief", action: "run", via: "replay" }) as Promise<Answer<BriefQuestion[]>>);
   const statusMid = icpStatus(midRun.result);
   const accepted2 = accept(v, second);
   const accepted = await read<IcpProfile>(v, PROFILE);
-  const afterRun = await (call({ venture: v.id, workspace: v.workspace, route: "purpose/foundation", action: "run", via: "replay" }) as Promise<Answer<FoundationQuestion[]>>);
+  const afterRun = await (call({ venture: v.id, workspace: v.workspace, route: "strategy/brief", action: "run", via: "replay" }) as Promise<Answer<BriefQuestion[]>>);
   const statusAfter = icpStatus(afterRun.result);
   const liveJob = accepted.result?.jobs?.[0];
   const ok = refused.ok === false && draftWrite.ok && draftWrite.result?.draft === true && secondDraft.result?.draft === true && liveStillEmpty && draftHasJob
@@ -226,7 +226,7 @@ report("EveryRouteReal", routesOk, routeNotes.join("; "));
   report(
     "NotLiveUntilYouAccept",
     ok,
-    `list write refused=${refused.ok === false}; agent draft=${draftWrite.result?.draft}; live jobs before accept=${JSON.stringify(after.result?.jobs)}; purpose/foundation before=${statusBefore}; after one of two accepts=${statusMid}; accept exits=${accepted1.status},${accepted2.status}; pending_draft after=${!!accepted.pending_draft}; purpose/foundation after=${statusAfter}; ${accepted2.stderr?.trim() || ""}`,
+    `list write refused=${refused.ok === false}; agent draft=${draftWrite.result?.draft}; live jobs before accept=${JSON.stringify(after.result?.jobs)}; strategy/brief before=${statusBefore}; after one of two accepts=${statusMid}; accept exits=${accepted1.status},${accepted2.status}; pending_draft after=${!!accepted.pending_draft}; strategy/brief after=${statusAfter}; ${accepted2.stderr?.trim() || ""}`,
   );
 
   const v2 = venture("accept-fail");

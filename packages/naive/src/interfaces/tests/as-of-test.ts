@@ -30,7 +30,7 @@ const ROUTE = "validation/solution";
 // that lock, so a person's meeting and plan settle it here first.
 const settleStrategyLocks = (d: string): void => {
   mkdirSync(join(d, "operations/meetings"), { recursive: true });
-  writeFileSync(join(d, "operations/meetings/strategy-intake.json"), JSON.stringify({ id: "strategy-intake", title: "Strategy intake", goal: "Settle the strategy foundation.", outcome_expected: ["a record"], workflow: "strategy/1.1.1", called_by: "founder", attendees: [{ id: "founder", kind: "person" }], status: "closed", agenda: [{ id: "work", title: "Work", status: "done" }], outcome: { reached: "yes", summary: "Settled." } }, null, 2) + "\n");
+  writeFileSync(join(d, "operations/meetings/strategy-intake.json"), JSON.stringify({ id: "strategy-intake", title: "Strategy intake", goal: "Settle the strategy brief.", outcome_expected: ["a record"], workflow: "strategy/1.1.1", called_by: "founder", attendees: [{ id: "founder", kind: "person" }], status: "closed", agenda: [{ id: "work", title: "Work", status: "done" }], outcome: { reached: "yes", summary: "Settled." } }, null, 2) + "\n");
   mkdirSync(join(d, "strategy/pre-registration"), { recursive: true });
   writeFileSync(join(d, "strategy/pre-registration/first-plan.json"), JSON.stringify({ id: "first-plan", status: "draft",
     thesis: { statement: "Clinics lose bookings to missed calls", falsified_if: "Fewer than half of the clinics asked say so" },

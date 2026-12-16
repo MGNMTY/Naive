@@ -131,7 +131,7 @@ t("a solution written with no target fails closed, and says what is missing", ((
 t("a solution written while the primary profile names no core problem fails closed",
   !pre(nodes, [{ ...PROFILE, core_problem: null }], ["validation/solution.json"]).ok);
 t("with nothing written the same gaps are advice, not a failure", pre([], [PROFILE], []).ok && pre([], [PROFILE], []).missing.some((m) => /has no forms/.test(m)));
-t("a venture with no profile at all is advised, because the profiles are the foundation lint's rule", (() => {
+t("a venture with no profile at all is advised, because the profiles are the strategy lint's rule", (() => {
   const v = pre(nodes, [], ["validation/solution.json"]);
   return v.ok && v.advice.some((a) => /no ICP profile/.test(a));
 })());

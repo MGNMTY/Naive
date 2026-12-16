@@ -70,7 +70,7 @@ const put = (dir: string, rel: string, x: unknown) => { mkdirSync(join(dir, rel,
 // that lock, so a person's meeting and plan settle it here first.
 const settleStrategyLocks = (d: string): void => {
   mkdirSync(join(d, "operations/meetings"), { recursive: true });
-  writeFileSync(join(d, "operations/meetings/strategy-intake.json"), JSON.stringify({ id: "strategy-intake", title: "Strategy intake", goal: "Settle the strategy foundation.", outcome_expected: ["a record"], workflow: "strategy/1.1.1", called_by: "founder", attendees: [{ id: "founder", kind: "person" }], status: "closed", agenda: [{ id: "work", title: "Work", status: "done" }], outcome: { reached: "yes", summary: "Settled." } }, null, 2) + "\n");
+  writeFileSync(join(d, "operations/meetings/strategy-intake.json"), JSON.stringify({ id: "strategy-intake", title: "Strategy intake", goal: "Settle the strategy brief.", outcome_expected: ["a record"], workflow: "strategy/1.1.1", called_by: "founder", attendees: [{ id: "founder", kind: "person" }], status: "closed", agenda: [{ id: "work", title: "Work", status: "done" }], outcome: { reached: "yes", summary: "Settled." } }, null, 2) + "\n");
   mkdirSync(join(d, "strategy/pre-registration"), { recursive: true });
   writeFileSync(join(d, "strategy/pre-registration/first-plan.json"), JSON.stringify({ id: "first-plan", status: "draft",
     thesis: { statement: "Clinics lose bookings to missed calls", falsified_if: "Fewer than half of the clinics asked say so" },
@@ -333,7 +333,7 @@ expect("P-3: the check refuses an unknown package, a kit on a package not in use
 writeFileSync(join(acme, "venture.json"), JSON.stringify(vj, null, 2) + "\n");
 
 // E-5: boundaries.
-// The problem tree and a primary profile naming its core problem exist, so the foundation package's own check
+// The problem tree and a primary profile naming its core problem exist, so the strategy package's own check
 // (check-problems.ts, EE-219) passes and only the broken validation record fails below.
 {
   const pf = join(acme, "strategy/problem.json");
@@ -346,7 +346,7 @@ writeFileSync(join(acme, "validation/solution.json"), JSON.stringify({ venture: 
 const b = await boundaries(acme);
 const vb = b.packages.find((p) => p.package === "validation"), fb = b.packages.find((p) => p.package === "strategy");
 expect("E-5: a failing record in one package is contained there", !b.ok && b.reached === "package" && b.contained?.includes("validation") && vb?.records?.some((r) => r.file === "validation/solution.json" && !r.ok && r.fix?.schema), b);
-expect("E-5: the other packages proceed", b.venture.ok && fb?.ok && b.proceeds.includes("strategy"), { venture: b.venture, foundation: fb });
+expect("E-5: the other packages proceed", b.venture.ok && fb?.ok && b.proceeds.includes("strategy"), { venture: b.venture, strategy: fb });
 const pc = await c<{ package: string; records: Row[] }>("validation", "check");
 expect("E-5: a package's own check runs its boundary", pc.ok === false && pc.result.package === "validation" && pc.result.records.some((r: Row) => !r.ok), pc);
 expect("E-5: a sound package's check passes", (await c("strategy", "check")).ok === true);

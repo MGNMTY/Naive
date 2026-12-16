@@ -1,11 +1,11 @@
-// A stand-in channel builder for the publish build tests: writes artifact/foundation.html under
-// NAIVE_PUBLISH_OUT, the venture's strategic foundation (packages/naive/src/engine/foundation.ts) with each statement's
+// A stand-in channel builder for the publish build tests: writes artifact/brief.html under
+// NAIVE_PUBLISH_OUT, the venture's strategy brief (packages/naive/src/engine/strategy-brief.ts) with each statement's
 // status. A statement's words reach the page only through packages/naive/src/engine/visibility.ts publicValue; every other
 // statement shows as not yet public.
 
 import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
-import { filesOf, foundation } from "../../../../engine/foundation.ts";
+import { filesOf, strategyBrief } from "../../../../engine/strategy-brief.ts";
 import { publicValue } from "../../../../engine/visibility.ts";
 
 const venture = process.env.NAIVE_VENTURE, out = process.env.NAIVE_PUBLISH_OUT;
@@ -25,12 +25,12 @@ function publicOf(s: Statement): string | null {
   return p ? show(p.value) : null;
 }
 
-const questions: { question: string, statements: Statement[] }[] = foundation(dir);
-const page = `<title>Strategic foundation</title>
-<h1>Strategic foundation</h1>
+const questions: { question: string, statements: Statement[] }[] = strategyBrief(dir);
+const page = `<title>Strategy brief</title>
+<h1>Strategy brief</h1>
 ${questions.map((q) => `<section id="${esc(q.question)}"><h2>${esc(q.question)}</h2>
 ${q.statements.map((s) => `<h3>${esc(s.id ?? "")} (${esc(s.status ?? "")})</h3><p>${publicOf(s) ?? "Not yet public."}</p>`).join("\n")}
 </section>`).join("\n")}
 `;
 mkdirSync(join(resolve(out), "artifact"), { recursive: true });
-writeFileSync(join(resolve(out), "artifact/foundation.html"), page);
+writeFileSync(join(resolve(out), "artifact/brief.html"), page);

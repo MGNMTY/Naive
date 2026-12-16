@@ -11,7 +11,7 @@
 \* customers/_streams/ because that glob is first (interface/router.mjs fileFor).
 
 Provided == {
-  "purpose/foundation",
+  "strategy/brief",
   "system/need-now",
   "strategy/problem",
   "strategy/icp",

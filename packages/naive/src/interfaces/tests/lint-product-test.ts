@@ -64,7 +64,7 @@ const rules = (r: { stdout: string }): Set<string> => new Set((json(r)?.findings
   put(dir, "validation/pricing.json", pricing());
   const r = run(dir, "--json");
   expect("a clean venture is silent", r.status === 0 && json(r)?.findings.length === 0 && json(r)?.ok === true, r.stdout + r.stderr);
-  expect("lint does not copy foundation records onto the product", readFileSync(file, "utf8") === before);
+  expect("lint does not copy strategy records onto the product", readFileSync(file, "utf8") === before);
   put(dir, "strategy/icp.json", { venture: "acme", profiles: [{ id: "shop-owners", who: "Owners of small shops", primary: true, jobs: ["A different job"] }] });
   const again = run(dir, "--json");
   expect("changing the ICP job, not the product, makes the feature rule fire", again.status === 0 && [...rules(again)].join() === "feature-no-job", again.stdout);

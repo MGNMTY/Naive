@@ -32,8 +32,8 @@ t("each decision is counted under the function that holds what it decides, by ty
   ok(a.decided >= 1 && a.open >= 2 && a.total === a.decisions.length, JSON.stringify([a.decided, a.open, a.total]));
 });
 
-t("foundation statements belong to the foundation, and a decision record's own type wins", () => {
-  ok(a.decisions.filter((d) => d.kind === "foundation statement").every((d) => d.function === "Strategy"), "statements outside the foundation");
+t("strategy statements belong to the strategy brief, and a decision record's own type wins", () => {
+  ok(a.decisions.filter((d) => d.kind === "strategy statement").every((d) => d.function === "Strategy"), "statements outside the strategy brief");
   ok(a.decisions.find((d) => d.id === "flagship")?.type === "Portfolio", "type override ignored");
 });
 

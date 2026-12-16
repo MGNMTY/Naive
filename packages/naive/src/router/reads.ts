@@ -57,7 +57,7 @@ export function frontmatter(text: unknown): Record<string, string | string[]> | 
 
 /** A record's state from the log and the drafts folder (O-2). */
 export async function stateOf(dir: string, file: string) {
-  const { confirmedIn } = await import("../engine/foundation.ts");
+  const { confirmedIn } = await import("../engine/strategy-brief.ts");
   if (existsSync(join(ventureFile(dir, "_drafts"), `${file.replace(/\//g, "__")}.draft`))) return "draft";
   const es = entries(dir).filter((e: { entity: string }) => e.entity === file);
   if (!es.length) return "unlogged";
