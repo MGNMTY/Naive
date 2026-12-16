@@ -11,8 +11,8 @@ Up: [the master design](../README.md)
 | Stage (ISO/IEC/IEEE 15288) | concept, being considered: agreed in the fold thread 2026-12-16 17:19Z to 17:26Z (messages cmsg_01TRojivaFzywKqAKrsycdv8CunC2P89SaYHzqkG3HqQsF, cmsg_01TRojivaFzywKqAKrsycdv8RiSK8x2mEyUbjsHr8beKTi) |
 | Verification method | analysis: TLA+ model [`models/box-lifecycle`](../models/box-lifecycle/FolderImport.tla), section 8 |
 | Encoded as schema | no |
-| Evidence | none yet |
-| Implemented | no |
+| Evidence | tests [check-folder-test.ts](../../../packages/naive/src/checks/check-folder-test.ts) (each checker rule breaks on a copy; a copy of the relay example passes once it names its conventions) |
+| Implemented | partly: the offline checker (`naive folder check`, [`check-folder.ts`](../../../packages/naive/src/checks/check-folder.ts)), the conventions and acts file formats it reads, and the deletion of `sync-copy` (EE-350). The import, the box kind and the scaffold of the conventions file by `naive new` are not built |
 | Fold pass | new 2026-12-16, verified by Torian 17:29Z (message cmsg_01TRojivaFzywKqAKrsycdv8YRXR6QfBch22SQPSDwbBh4) |
 | Sources | Fold thread, 2026-12-16 17:14Z to 17:26Z |
 
@@ -51,17 +51,19 @@ Nothing in a folder is a fact yet.
 
 ## 4. The offline checker
 
-One command checks a folder against the conventions with no part of the Naive platform and no network: `naive folder check <path>` (not built). It is pure code and decides everything it reports:
+One command checks a folder against the conventions with no part of the Naive platform and no network: `naive folder check <path>` ([`check-folder.ts`](../../../packages/naive/src/checks/check-folder.ts)). It is pure code and decides everything it reports:
 
-- every file sits at a route of a record type the conventions version knows;
-- every record decodes against its type's schema;
-- every reference names a record in the folder;
-- every claimed state is reachable in its kind's machine from the kind's first state;
-- the acts log, when present, replays without a refused move.
+- the conventions file names a conventions version this Naive knows (today only `"1"`: this Naive's data model, routes and node kinds) and the business id;
+- the data model claims every file: a record type's path, or a file it allows beside records;
+- every record decodes against its type's schema, the most specific path winning when two types match;
+- every claimed state is reachable in its kind's machine from the kind's first state, guards left out, because a guard reads what the box holds when the act lands;
+- the acts log, when present, replays through each record's kind without a refused move, in date order, and ends in the state the record claims. A line is `{ "at", "who", "as": "person" | "agent", "event", "record" }`, with `record` the record's path.
+
+That every reference names a record in the folder is not checked (not built). The data model declares 522 references (`refs`), each a field and the record type it names, but not how a value names its target: by the target's `id`, its file name, an item of a list record, or an entry of a catalog the Naive platform ships. Reading every value as a folder record's `id` or file name gave false findings on all five examples.
 
 It prints each finding with its file and line and exits 1 on any. The same rules run again inside import, so the checker is a preview of import, never a second judge.
 
-`naive new` scaffolds an empty folder that passes the checker. The [`start`](../C1-the-venture-and-the-13-functions/kinds/start.json) kind keeps its lifecycle as that scaffold step: it claims an empty folder, writes it and finishes. It describes a folder, not a box.
+`naive new` is to scaffold an empty folder that passes the checker; writing the conventions file is not built. The [`start`](../C1-the-venture-and-the-13-functions/kinds/start.json) kind keeps its lifecycle as that scaffold step: it claims an empty folder, writes it and finishes. It describes a folder, not a box.
 
 ## 5. Upload is the founding act
 
@@ -111,7 +113,6 @@ sequenceDiagram
   P->>F: writes records (any editor, any agent)
   P->>C: naive folder check
   C-->>P: findings, or clean
-  Note over C: not built
   P->>D: upload (signed founding act)
   D->>B: provision
   Note over B: box: none to importing
@@ -156,4 +157,4 @@ Failure paths, one per bug config of the model:
 
 ## 11. Not built
 
-Everything in this view is not built: the conventions file, the acts log format, `naive folder check`, the import route, the deletion of `sync-copy`. Owner F-master until a build record takes each.
+Not built: the reference rule of the checker, the conventions file in `naive new`'s scaffold, the import route and the `box` kind. Owner F-master until a build record takes each.

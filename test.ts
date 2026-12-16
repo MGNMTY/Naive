@@ -295,6 +295,7 @@ export const steps: Step[] = [
   ["element anatomy check: each rule breaks on a copy of the parts and the profiles (EE-302)", "node", ["packages/naive/src/checks/check-anatomy-test.ts"]],
   ["venture graph coverage: every element graph node kind and every schema status field is a node kind or listed with a reason of a fixed class, and the list only shrinks (EE-305)", "node", ["packages/naive/src/checks/check-graph-coverage.ts"]],
   ["venture graph coverage check: each rule breaks on a copy (EE-305)", "node", ["packages/naive/src/checks/check-graph-coverage-test.ts"]],
+  ["business folder check (B18): the conventions, route, state and acts rules each break on a copy, and a copy of the relay example passes once it names its conventions", "node", ["packages/naive/src/checks/check-folder-test.ts"]],
   ["gap tables: every master design view and node kind answers the 12 gap questions, or is listed as missing, and the list only shrinks (EE-341)", "node", ["packages/naive/src/checks/check-gap-table.ts"]],
   ["gap table check: each rule breaks on a copy (EE-341)", "node", ["packages/naive/src/checks/check-gap-table-test.ts"]],
   ["view header: every master design view has the header rows, a Serves row citing an A0 driver, resolving Evidence links and no old section numbers, or is listed, and the list only shrinks (EE-346)", "node", ["packages/naive/src/checks/check-view-header.ts"]],

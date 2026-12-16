@@ -90,11 +90,35 @@ export const folderPaths = Effect.fnUntraced(function* (dir: string): Effect.fn.
   return out.sort();
 });
 
-/** The schema name that governs a logical path, from the data model, or null when no record type claims it. */
-export function schemaForPath(path: string): string | null {
+/**
+ * The record type that claims a logical path. When more than one type's path matches, the most specific path wins,
+ * weighed as `validate.ts`'s recordFiles weighs it: the length of the path with its wildcards taken out.
+ */
+export function recordTypeMatch(path: string): { readonly id: string; readonly schema: string | null } | null {
+  let best: { id: string; schema: string | null; weight: number } | null = null;
   for (const r of readDataModel().records) {
-    if (!r.schema) continue;
-    if (venturePaths(r).some((v) => globRegExp(VENTURE_PREFIX + v).test(`instance/${path}`))) return schemaNameOf(r.schema);
+    for (const v of venturePaths(r)) {
+      if (!globRegExp(VENTURE_PREFIX + v).test(`instance/${path}`)) continue;
+      const weight = v.replace(/\*\*\//g, "").replace(/\*/g, "").length;
+      if (!best || weight > best.weight) best = { id: r.id, schema: r.schema ? schemaNameOf(r.schema) : null, weight };
+    }
   }
-  return null;
+  return best && { id: best.id, schema: best.schema };
 }
+
+/** The schema name that governs a logical path, from the data model, or null when no record type claims it. */
+export const schemaForPath = (path: string): string | null => recordTypeMatch(path)?.schema ?? null;
+
+/** The record type (its data model id) whose paths claim a logical path, or null when none does. */
+export const recordTypeForPath = (path: string): string | null => recordTypeMatch(path)?.id ?? null;
+
+/** The folder's conventions file: the conventions version it was written against, and the business id (B18 section 2). */
+export const CONVENTIONS_FILE = ".naive/conventions.json";
+/** The folder's optional acts log, one act per line (B18 section 2). */
+export const ACTS_FILE = ".naive/acts.jsonl";
+/**
+ * The conventions versions this Naive knows. Version 1 is the data model, routes and node kinds of this Naive, so
+ * a folder written against it is checked against them; a later version is added when they change in a way a folder
+ * written earlier would fail.
+ */
+export const CONVENTIONS_VERSIONS: readonly string[] = ["1"];
