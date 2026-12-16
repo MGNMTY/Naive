@@ -16,7 +16,7 @@ Every rule Naive enforces about itself that the code names, marked by how far it
 | Node kinds on the machine | 516 | 503 | 0 | 3 | 10 | 0 | 0 |
 | Lean theorems on other models | 244 | 244 | 0 | 0 | 0 | 0 | 0 |
 | TLA+ models | 221 | 0 | 221 | 0 | 0 | 0 | 0 |
-| Refusal rules in code | 131 | 0 | 0 | 77 | 54 | 0 | 0 |
+| Refusal rules in code | 132 | 0 | 0 | 78 | 54 | 0 | 0 |
 | Checkers | 90 | 0 | 0 | 90 | 0 | 0 | 0 |
 | Stateful, not on the machine yet | 54 | 0 | 0 | 0 | 0 | 0 | 54 |
 
@@ -1106,6 +1106,7 @@ Every rule Naive enforces about itself that the code names, marked by how far it
 | program-definition | ...#...${kind ? | enforced | packages/naive/src/engine/element-code/index.ts, packages/naive/src/engine/program/program.ts | no test names the rule id |
 | projector-only | ... is written only by the signal projector (writer projection in the data model): to correct what a signal says, emit a superseding signal with ..., and change anything else in the record a person owns beside it | tested | packages/naive/src/engine/gate.ts | 1 test file(s), e.g. packages/naive/src/interfaces/tests/projector-test.ts |
 | promotion | ... is not a temporary role of this venture | enforced | packages/naive/src/engine/agents/workers.ts | no test names the rule id |
+| public-source | ... is longer than ... bytes | tested | packages/naive/src/engine/program/sources.ts | 1 test file(s), e.g. packages/naive/src/engine/element-code/strategy-test.ts |
 | publish | the deploy of ... failed: .... Nothing is live that was not before; fix the host and publish again (--by ...) | tested | packages/naive/src/engine/publish.ts | 7 test file(s), e.g. packages/naive/src/core/hidden-layout-test.ts |
 | read-only | ... is read-only | tested | packages/naive/src/store/connectors/filesystem.ts | 1 test file(s), e.g. packages/naive/src/engine/harness-sandbox-test.ts |
 | reads-known | ... reads ..., which is not a record type in the data model | tested | packages/naive/src/checks/role-program.ts | 1 test file(s), e.g. packages/naive/src/checks/role-program-test.ts |

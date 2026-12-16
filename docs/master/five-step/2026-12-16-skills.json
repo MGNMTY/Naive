@@ -64,6 +64,31 @@
       "why": "install-mentura is the Mentura-era install (D7's naive agent setup replaces it); choosing-artifacts repeats B9, documents.json and the adapter manifests."
     },
     {
+      "paths": "packages/naive/library/packages/*/package.json",
+      "verdict": "merge",
+      "why": "A package whose skill folder is deleted sets skill to null, as the packages without one already do."
+    },
+    {
+      "paths": "packages/naive/src/records/layers/interface/layer.json",
+      "verdict": "merge",
+      "why": "The interface layer stops listing install-mentura and choosing-artifacts."
+    },
+    {
+      "paths": "packages/naive/src/records/artifact.schema.json",
+      "verdict": "merge",
+      "why": "The artifact action's description stops naming the deleted choosing-artifacts map."
+    },
+    {
+      "paths": "packages/naive/src/engine/upgrades-test.ts",
+      "verdict": "merge",
+      "why": "Adapting a harness no longer copies a package skill, so the test asserts the entry file alone."
+    },
+    {
+      "paths": "site/lib/templates/catalog.mjs",
+      "verdict": "merge",
+      "why": "The catalog's special case for install-mentura goes with the skill."
+    },
+    {
       "paths": "packages/naive/src/interfaces/skills/lead/**",
       "verdict": "keep",
       "why": "Kept until their programs exist (B15 section 10, D7); each then shrinks to the prompt text of its steps."

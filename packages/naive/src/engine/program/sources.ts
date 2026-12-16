@@ -6,8 +6,10 @@
 // The page is read by the SourceReader service: over fetch in a real run, from a saved map of pages in a test or a
 // fixtures run. What changes in the record is worked out by `rehash`, which is pure.
 import { createHash } from "node:crypto";
-import { Context, Effect, Layer } from "effect";
+import { lookup } from "node:dns/promises";
+import { Context, Effect, Layer, Stream } from "effect";
 import { FetchHttpClient, HttpClient } from "effect/http";
+import { IoError, Refused } from "../../core/effect/errors.ts";
 
 /** One read of a page: its sha256, or that it could not be read and why. */
 export type PageRead = { readonly ok: true; readonly sha256: string } | { readonly ok: false; readonly why: string };
@@ -22,18 +24,99 @@ export const SourceReader = Context.Service<"naive/SourceReader", SourceReaderSh
 
 export const sha256 = (bytes: Uint8Array | string): string => createHash("sha256").update(bytes).digest("hex");
 
-/** The reader over fetch: a GET whose status is not 2xx, or that fails, reads as not readable. */
+/** The most of a page the reader takes, in bytes. A longer page reads as not readable. */
+export const MAX_PAGE_BYTES = 5 * 1024 * 1024;
+
+const v4 = (host: string): readonly number[] | null => {
+  const m = /^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/.exec(host);
+  return m ? m.slice(1).map(Number) : null;
+};
+
+/**
+ * Why an address is not a public one, or null. Pure. Refuses loopback, private, link-local, carrier-grade NAT,
+ * multicast, reserved and unspecified IPv4 ranges, and IPv6 loopback, unspecified, unique-local, link-local,
+ * multicast and IPv4-mapped forms of those.
+ */
+export const addressProblem = (address: string): string | null => {
+  const a = address.replace(/^\[|\]$/g, "").toLowerCase();
+  const four = v4(a);
+  if (four) {
+    const [p, q] = four as [number, number, number, number];
+    if (p === 0 || p === 10 || p === 127 || p >= 224) return `${a} is not a public address`;
+    if (p === 100 && q >= 64 && q <= 127) return `${a} is not a public address`;
+    if (p === 169 && q === 254) return `${a} is not a public address`;
+    if (p === 172 && q >= 16 && q <= 31) return `${a} is not a public address`;
+    if (p === 192 && q === 168) return `${a} is not a public address`;
+    return null;
+  }
+  if (!a.includes(":")) return null;
+  const mapped = /^::ffff:(\d{1,3}(?:\.\d{1,3}){3})$/.exec(a);
+  if (mapped?.[1]) return addressProblem(mapped[1]);
+  if (a === "::" || a === "::1" || /^f[cd]/.test(a) || /^fe[89ab]/.test(a) || /^ff/.test(a) || a.startsWith("::ffff:")) return `${a} is not a public address`;
+  return null;
+};
+
+/** Why a URL may not be read by the reader, or null. Pure: http(s) only, and no local or private host by name or literal. */
+export const urlProblem = (url: string): string | null => {
+  let u: URL;
+  try { u = new URL(url); } catch { return `${url} is not a URL`; }
+  if (u.protocol !== "http:" && u.protocol !== "https:") return `${url} is not http(s)`;
+  const host = u.hostname.toLowerCase().replace(/\.$/, "");
+  if (host === "localhost" || host.endsWith(".localhost") || host.endsWith(".local") || host.endsWith(".internal")) return `${host} is not a public host`;
+  return addressProblem(host);
+};
+
+/** Every address a host name resolves to, or the host itself when it is an IP literal. */
+const resolve = (host: string): Effect.Effect<readonly string[], IoError> =>
+  v4(host) || host.includes(":")
+    ? Effect.succeed([host])
+    : Effect.tryPromise({
+      try: () => lookup(host, { all: true }).then((rs) => rs.map((r) => r.address)),
+      catch: (cause) => new IoError({ path: host, op: "look up", cause }),
+    });
+
+/** Refuses a request to a non-public URL, checked again on every redirect hop. */
+const publicOnly = Effect.fn("SourceReader.publicOnly")(function* (url: string) {
+  const bad = urlProblem(url);
+  if (bad) return yield* Effect.fail(new Refused({ rule: "public-source", message: bad }));
+  const addresses = yield* resolve(new URL(url).hostname.replace(/^\[|\]$/g, ""));
+  const wrong = addresses.map(addressProblem).find((p) => p !== null);
+  if (wrong) return yield* Effect.fail(new Refused({ rule: "public-source", message: wrong }));
+});
+
+/**
+ * The reader over fetch. It reads public pages only: the URL and every redirect hop (at most 5) must name a public
+ * host, whose addresses are looked up first, and a page longer than MAX_PAGE_BYTES is not read. A GET whose status is
+ * not 2xx, or that fails or is refused, reads as not readable.
+ */
 export const SourceReaderLive: Layer.Layer<"naive/SourceReader"> = Layer.effect(SourceReader, Effect.gen(function* () {
-  const client = (yield* HttpClient.HttpClient).pipe(HttpClient.filterStatusOk);
+  const client = (yield* HttpClient.HttpClient).pipe(
+    HttpClient.transform((response, request) => Effect.andThen(publicOnly(request.url), response)),
+    HttpClient.followRedirects(5),
+    HttpClient.filterStatusOk,
+  );
   const read = Effect.fn("SourceReader.read")(function* (url: string) {
     return yield* client.get(url).pipe(
-      Effect.flatMap((r) => r.arrayBuffer),
-      Effect.map((b): PageRead => ({ ok: true, sha256: sha256(new Uint8Array(b)) })),
+      Effect.flatMap((r) => {
+        const declared = Number(r.headers["content-length"] ?? "0");
+        if (declared > MAX_PAGE_BYTES) return Effect.fail(new Refused({ rule: "public-source", message: `${url} is longer than ${MAX_PAGE_BYTES} bytes` }));
+        const hash = createHash("sha256");
+        let size = 0;
+        return r.stream.pipe(
+          Stream.runForEach((chunk) => {
+            size += chunk.byteLength;
+            if (size > MAX_PAGE_BYTES) return Effect.fail(new Refused({ rule: "public-source", message: `${url} is longer than ${MAX_PAGE_BYTES} bytes` }));
+            hash.update(chunk);
+            return Effect.void;
+          }),
+          Effect.map((): PageRead => ({ ok: true, sha256: hash.digest("hex") })),
+        );
+      }),
       Effect.catch((e) => Effect.succeed<PageRead>({ ok: false, why: e instanceof Error ? e.message : String(e) })),
     );
   });
   return { read };
-})).pipe(Layer.provide(FetchHttpClient.layer));
+})).pipe(Layer.provide(FetchHttpClient.layer), Layer.provide(Layer.succeed(FetchHttpClient.RequestInit, { redirect: "manual" })));
 
 /** A reader over saved pages, by URL: a URL not in the map cannot be read. For tests and fixtures runs. */
 export const SourceReaderFake = (pages: Readonly<Record<string, string>>): Layer.Layer<"naive/SourceReader"> =>
