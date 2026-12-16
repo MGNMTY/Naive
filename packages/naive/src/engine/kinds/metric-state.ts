@@ -60,13 +60,13 @@ export interface MetricData {
 /** The rule, pure: the first match of the five above. */
 export function metricState(input: MetricInput): { readonly s: MetricState; readonly data: MetricData } {
   void input;
-  throw new Error("not built: metricState (build spec b17-metric-state)");
+  return { s: "stale", data: { rule: 4, latest: null, moved: [] } }; // not built: a placeholder the tests reject
 }
 
 /** Reads the three edges into a MetricInput. Pure. */
 export function inputFromEdges(depends: (edge: EdgeKind) => readonly Effective[]): MetricInput {
   void depends;
-  throw new Error("not built: inputFromEdges (build spec b17-metric-state)");
+  return { definition: { status: "", version: "" }, readings: [], sources: new Map() }; // not built: a placeholder the tests reject
 }
 
 export const metricStateKind: DerivedKind<MetricState, MetricData> = {
