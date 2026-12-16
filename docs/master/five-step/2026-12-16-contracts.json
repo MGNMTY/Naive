@@ -1,0 +1,14 @@
+{
+  "id": "2026-12-16-contracts",
+  "date": "2026-12-16",
+  "about": "Five-step lines for the build contract (EE-348, D11 Build contracts). Searched with: rg -l 'contract' packages/naive/src/checks docs/master (no KindContract or kinds/ folder under docs/master exists on main d3602e2).",
+  "lines": [
+    { "paths": "packages/naive/src/checks/kind-contract*.ts", "verdict": "add", "why": "KindContract schema, loader, findings and table generator (D11 Build contracts)." },
+    { "paths": "packages/naive/src/checks/check-design-docs*.ts", "verdict": "merge", "why": "The build-contract gate joins the existing docs gates and their shrink-only list." },
+    { "paths": "packages/naive/src/checks/design-docs.json", "verdict": "merge", "why": "Seeded counts for the build-contract gate; only shrinks." },
+    { "paths": "packages/naive/src/checks/README.md", "verdict": "merge", "why": "Documents the new gate." },
+    { "paths": "docs/master/**/kinds/*.json", "verdict": "add", "why": "One contract per registered kind, seeded from its machine table." },
+    { "paths": "scripts/registries.json", "verdict": "merge", "why": "The contract files are a registry keyed by kind; the manifest names its glob." },
+    { "paths": "scripts/quick-check.ts", "verdict": "merge", "why": "Selects the build-contract gate when a kind or a contract changes." }
+  ]
+}
