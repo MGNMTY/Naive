@@ -14,6 +14,7 @@ import { entries } from "../core/provenance.ts";
 import { CODE_OVER_DOCS, withCodeOverDocs } from "../core/code-over-docs.ts";
 import { apply as addCodeOverDocs } from "./migrations/code-over-docs.ts";
 import { renamed as renameStrategy } from "./migrations/strategy-folder.ts";
+import { renamed as renameCheckpoints } from "./migrations/strategy-names.ts";
 import { cmp, registry, snapshot, updateFramework } from "./upgrades.ts";
 import type { upgrade } from "./upgrades.ts";
 import { rewriteRoute } from "./migrations/kit-to-package.ts";
@@ -67,7 +68,7 @@ expect("kit-to-package rewrites team-plan access to package routes", plan2.roles
 expect("a route glob that spans several packages is escalated, not rewritten", plan2.roles[0].routes.read[0] === "purpose/**" && /purpose\/\*\* spans routes/.test(up.stdout));
 expect("kit-to-package rewrites the where-used parent route", json(join(a, "knowledge/where-used.json")).facts[0].parent.route === "product/alpha-app");
 const rel: Awaited<ReturnType<typeof upgrade>>["release"] = json(join(a, `.release/upgrade-${reg.framework}.json`));
-expect("the release record lists each migration, the packages pinned and the guides", rel.from === "0.1.0" && rel.migrations.map((m) => m.id).join() === "package-layout,kit-to-package,effect-pin,code-over-docs,record-type-renames,strategy-folder,stakeholder-audiences,connection-states,icp-profiles,telos-to-goals,strategy-elements" && rel.guides.length === 6 && rel.packages.length > 5, rel.migrations.map((m) => m.id).join() + " guides " + rel.guides.length);
+expect("the release record lists each migration, the packages pinned and the guides", rel.from === "0.1.0" && rel.migrations.map((m) => m.id).join() === "package-layout,kit-to-package,effect-pin,code-over-docs,record-type-renames,strategy-folder,strategy-names,stakeholder-audiences,connection-states,icp-profiles,telos-to-goals,strategy-elements" && rel.guides.length === 7 && rel.packages.length > 5, rel.migrations.map((m) => m.id).join() + " guides " + rel.guides.length);
 expect("code-over-docs adds the sentence to an AGENTS.md that lacked it", readFileSync(join(a, "AGENTS.md"), "utf8").includes(`- ${CODE_OVER_DOCS}`));
 const log = entries(a);
 expect("each move, rewrite and pin is a provenance line, and the chain holds", log.some((e) => e.activity === "move" && e.entity === "people/team-plan.json") && log.some((e) => e.activity === "write" && e.entity === "people/team-plan.json" && e.agent?.id === "naive-upgrade") && log.some((e) => e.entity === "naive.config.json") && run("packages/naive/src/platform/check-provenance.ts", [a]).status === 0);
@@ -129,6 +130,21 @@ writeFileSync(join(both, "strategy/vision.json"), JSON.stringify({ venture: "bot
 writeFileSync(join(both, "naive.config.json"), JSON.stringify({ naive: { version: "0.6.0" } }, null, 2));
 const bothUp = naive(["upgrade", both]);
 expect("strategy-folder escalates a venture that holds both folders and moves nothing", /strategy\/ already exists, so foundation\/ stayed where it is/.test(bothUp.stdout + bothUp.stderr) && existsSync(join(both, "foundation/mission.json")) && !existsSync(join(both, "strategy/mission.json")), bothUp.stdout + bothUp.stderr);
+
+// strategy-names (EE-352): a venture made before 0.8.0 names foundation lint and the foundation-written checkpoint.
+expect("strategy-names renames a foundation-written checkpoint, and nothing else", JSON.stringify(renameCheckpoints({ checkpoint: "foundation-written", note: "foundation-written", items: [{ checkpoint: "foundation-written" }, { checkpoint: "other" }] })) === '{"checkpoint":"strategy-written","note":"foundation-written","items":[{"checkpoint":"strategy-written"},{"checkpoint":"other"}]}');
+const tau = make("tau");
+writeFileSync(join(tau, "naive.config.json"), JSON.stringify({ naive: { version: "0.7.0" }, foundation_lint: { rules: { "mission-names-icp": { mode: "fail-closed" } } } }, null, 2));
+mkdirSync(join(tau, "validation/feedback"), { recursive: true });
+writeFileSync(join(tau, "validation/feedback/t.json"), JSON.stringify({ id: "t", checkpoint: "foundation-written" }));
+const tUp = naive(["upgrade", tau]);
+const tCfg = json(join(tau, "naive.config.json"));
+expect("strategy-names moves foundation_lint to strategy_lint and renames the checkpoint", tUp.status === 0 && !("foundation_lint" in tCfg) && tCfg.strategy_lint?.rules?.["mission-names-icp"]?.mode === "fail-closed" && json(join(tau, "validation/feedback/t.json")).checkpoint === "strategy-written", tUp.stdout + tUp.stderr + JSON.stringify(tCfg));
+const twin = make("twin");
+writeFileSync(join(twin, "naive.config.json"), JSON.stringify({ naive: { version: "0.7.0" }, foundation_lint: { rules: { a: { mode: "fail-closed" } } }, strategy_lint: { rules: { b: { mode: "fail-open" } } } }, null, 2));
+const twinUp = naive(["upgrade", twin]);
+const twinCfg = json(join(twin, "naive.config.json"));
+expect("strategy-names escalates a config that holds both lint blocks and changes neither", /strategy_lint already exists, so foundation_lint stayed/.test(twinUp.stdout + twinUp.stderr) && twinCfg.foundation_lint?.rules?.a?.mode === "fail-closed" && twinCfg.strategy_lint?.rules?.b?.mode === "fail-open", twinUp.stdout + twinUp.stderr + JSON.stringify(twinCfg));
 
 // U-1 in git: files move with git mv, so history follows them.
 const g = make("gamma");

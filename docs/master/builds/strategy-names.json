@@ -1,0 +1,40 @@
+{
+  "id": "strategy-names",
+  "realizes": [
+    "C2.1"
+  ],
+  "five_step": "2026-12-16-strategy-names",
+  "decisions": [
+    "EE-352"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "EE-352",
+        "case": "a venture made before 0.8.0 sets foundation_lint rule modes in naive.config.json and names the foundation-written checkpoint in its records",
+        "test": "packages/naive/src/engine/upgrades-test.ts"
+      },
+      {
+        "source": "EE-352",
+        "case": "a config holds both foundation_lint and strategy_lint, so a move would overwrite one",
+        "test": "packages/naive/src/engine/upgrades-test.ts"
+      },
+      {
+        "source": "EE-352",
+        "case": "a string foundation-written that is not a checkpoint is left as it is",
+        "test": "packages/naive/src/engine/upgrades-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/engine/upgrades-test.ts"
+    ],
+    "skeleton": "",
+    "frozen": [
+      "packages/naive/src/engine/upgrades-test.ts"
+    ],
+    "agreed_by": "EE-352"
+  }
+}
