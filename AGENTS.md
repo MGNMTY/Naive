@@ -140,6 +140,7 @@ An open build is a draft pull request labelled `open-build` whose branch holds a
 4) Fill only the bodies until the acceptance tests pass.
    Never edit a file the spec lists under `frozen`: gate 6 fails it, and a needed change is a spec amendment a person agrees.
    Never rebase the branch, because its skeleton commit must stay an ancestor; bring main in with `git merge origin/main`.
+   Every commit carries the trailer `Claim: <build> <agent>`.
 5) Check with the acceptance tests, `node scripts/quick-check.ts` and `node scripts/preflight.ts --base origin/main`, which must say `ready`.
 6) Mark the pull request ready, remove the `open-build` label, and own it until it merges, as the rules below say.
 
