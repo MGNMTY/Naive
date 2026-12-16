@@ -213,6 +213,6 @@ It moves with its pin in the same pull request, and `node scripts/vendored.ts` f
   A stack lands from the bottom, one pull request at a time.
 - The ship steward (`.github/workflows/ship-steward.yml`, `.claude/skills/ship-loop/SKILL.md`) merges green, verified pull requests and moves a merged pull request's children to main.
   It does not repair a red run.
-- No path and no author needs a person to merge (pstack, Autopilot-full): the required checks and the independent verifier, which never wrote the code, are the gate for every pull request, workflows and skills included.
+- No path and no author needs a person to merge (EE-347, pstack Autopilot-full): the required checks and the independent verifier, which never wrote the code, are the gate for every pull request, workflows and skills included.
   A pull request labelled `hold` waits for whoever labelled it.
 - When GitHub refuses auto-merge because the pull request is already mergeable, the owner merges it with a squash pinned to the verified head (`sha`), once the three required checks are green.

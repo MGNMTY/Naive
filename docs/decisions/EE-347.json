@@ -1,0 +1,12 @@
+{
+  "id": "EE-347",
+  "date": "2026-12-16",
+  "decision": "No path and no author needs a person to merge. The required checks (test, docs-required, verifier) and the independent verifier, which never wrote the code, are the gate for every pull request, including ones that change .github/, .claude/, scripts/ship/ or a check, following pstack's Autopilot-full playbook (one owner carries each pull request to merge). The ship steward drops STEWARD_PERSON_ONLY and its author rule, counts only the required commit statuses, and still refuses a pull request labelled hold. When GitHub refuses auto-merge because a pull request is already mergeable, its owner squash-merges it pinned to the verified head.",
+  "why": "Torian, 2026-12-16 05:42Z (message cmsg_01TRojivaFzywKqAKrsycdv8PU2gqWRmFRPCa9X4SaeenL): use pstack's merge rules and remove whatever makes some pull requests wait for him. Four green, verified pull requests (588, 598, 607, 661) had waited only on the person-only paths, and no thread had asked him. The rule dated from the ship steward (2026-12-10), to keep the learn job from landing a change to its own judge; the independent verifier now judges every pull request. Open gap: verifier-agent.yml runs on pull_request, so a pull request that edits the verifier runs its own edited copy.",
+  "status": "in-force",
+  "related": ["EE-333", "EE-339"],
+  "affects": [
+    { "kind": "path", "target": ".github/workflows/ship-steward.yml", "root": "repo", "expect": "exists" },
+    { "kind": "path", "target": "AGENTS.md", "root": "repo", "expect": "exists" }
+  ]
+}
