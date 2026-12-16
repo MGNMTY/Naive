@@ -226,7 +226,6 @@
     "plan/plan-agentcommits.cfg": 1,
     "plan/plan-dangling.cfg": 1,
     "plan/plan-twoinforce.cfg": 1,
-    "plugin-setup/connection/Connection.cfg": 1,
     "plugin-setup/document/Document.cfg": 1,
     "plugin-setup/model/ModelAccess.cfg": 1,
     "plugin-setup/path/Roadmap.cfg": 1,
@@ -366,7 +365,6 @@
     "bug": 1,
     "change-request": 1,
     "configuration-item": 1,
-    "connection": 1,
     "continuity-plan": 1,
     "contract": 1,
     "control": 1,
@@ -426,8 +424,7 @@
     "training-plan": 1,
     "venture-data-model": 1,
     "waste-manifest": 1,
-    "work-order": 1,
-    "worker": 1
+    "work-order": 1
   },
   "contract-2": {
     "access-grant": 3,
@@ -443,7 +440,7 @@
     "change-request": 5,
     "channel": 2,
     "configuration-item": 3,
-    "connection": 2,
+    "connection": 1,
     "continuity-plan": 4,
     "contract": 4,
     "control": 3,
@@ -532,7 +529,7 @@
     "venture-data-model": 4,
     "waste-manifest": 4,
     "work-order": 5,
-    "worker": 4,
+    "worker": 3,
     "workflow-run": 1
   },
   "contract-3": {
@@ -546,7 +543,6 @@
     "bug": 1,
     "change-request": 1,
     "configuration-item": 1,
-    "connection": 1,
     "continuity-plan": 1,
     "contract": 1,
     "control": 1,
@@ -608,8 +604,7 @@
     "training-plan": 1,
     "venture-data-model": 1,
     "waste-manifest": 1,
-    "work-order": 1,
-    "worker": 1
+    "work-order": 1
   },
   "contract-4": {
     "access-grant": 1,
@@ -622,7 +617,6 @@
     "bug": 1,
     "change-request": 1,
     "configuration-item": 1,
-    "connection": 1,
     "continuity-plan": 1,
     "contract": 1,
     "control": 1,
@@ -684,8 +678,7 @@
     "training-plan": 1,
     "venture-data-model": 1,
     "waste-manifest": 1,
-    "work-order": 1,
-    "worker": 1
+    "work-order": 1
   },
   "contract-5": {
     "access-grant": 1,
@@ -698,7 +691,6 @@
     "bug": 1,
     "change-request": 1,
     "configuration-item": 1,
-    "connection": 1,
     "continuity-plan": 1,
     "contract": 1,
     "control": 1,
@@ -760,8 +752,7 @@
     "training-plan": 1,
     "venture-data-model": 1,
     "waste-manifest": 1,
-    "work-order": 1,
-    "worker": 1
+    "work-order": 1
   },
   "contract-6": {
     "access-grant": 1,
@@ -774,7 +765,6 @@
     "bug": 1,
     "change-request": 1,
     "configuration-item": 1,
-    "connection": 1,
     "continuity-plan": 1,
     "contract": 1,
     "control": 1,
@@ -837,8 +827,7 @@
     "training-plan": 1,
     "venture-data-model": 1,
     "waste-manifest": 1,
-    "work-order": 1,
-    "worker": 1
+    "work-order": 1
   },
   "contract-7": {
     "access-grant": 1,
@@ -851,7 +840,6 @@
     "bug": 1,
     "change-request": 1,
     "configuration-item": 1,
-    "connection": 1,
     "continuity-plan": 1,
     "contract": 1,
     "control": 1,
@@ -913,8 +901,7 @@
     "training-plan": 1,
     "venture-data-model": 1,
     "waste-manifest": 1,
-    "work-order": 1,
-    "worker": 1
+    "work-order": 1
   },
   "contract-8": {
     "access-grant": 1,
@@ -927,7 +914,6 @@
     "bug": 1,
     "change-request": 1,
     "configuration-item": 1,
-    "connection": 1,
     "continuity-plan": 1,
     "contract": 1,
     "control": 1,
@@ -989,8 +975,7 @@
     "training-plan": 1,
     "venture-data-model": 1,
     "waste-manifest": 1,
-    "work-order": 1,
-    "worker": 1
+    "work-order": 1
   },
   "contract-9": {
     "access-grant": 1,
@@ -1003,7 +988,6 @@
     "bug": 1,
     "change-request": 1,
     "configuration-item": 1,
-    "connection": 1,
     "continuity-plan": 1,
     "contract": 1,
     "control": 1,
@@ -1065,8 +1049,7 @@
     "training-plan": 1,
     "venture-data-model": 1,
     "waste-manifest": 1,
-    "work-order": 1,
-    "worker": 1
+    "work-order": 1
   },
   "contract-10": {
     "access-grant": 1,
@@ -1079,7 +1062,6 @@
     "bug": 1,
     "change-request": 1,
     "configuration-item": 1,
-    "connection": 1,
     "continuity-plan": 1,
     "contract": 1,
     "control": 1,
@@ -1141,8 +1123,7 @@
     "training-plan": 1,
     "venture-data-model": 1,
     "waste-manifest": 1,
-    "work-order": 1,
-    "worker": 1
+    "work-order": 1
   },
   "contract-11": {
     "access-grant": 1,
@@ -1155,7 +1136,6 @@
     "bug": 1,
     "change-request": 1,
     "configuration-item": 1,
-    "connection": 1,
     "continuity-plan": 1,
     "contract": 1,
     "control": 1,
@@ -1218,8 +1198,7 @@
     "training-plan": 1,
     "venture-data-model": 1,
     "waste-manifest": 1,
-    "work-order": 1,
-    "worker": 1
+    "work-order": 1
   },
   "contract-12": {
     "access-grant": 1,
@@ -1232,7 +1211,6 @@
     "bug": 1,
     "change-request": 1,
     "configuration-item": 1,
-    "connection": 1,
     "continuity-plan": 1,
     "contract": 1,
     "control": 1,
@@ -1294,8 +1272,7 @@
     "training-plan": 1,
     "venture-data-model": 1,
     "waste-manifest": 1,
-    "work-order": 1,
-    "worker": 1
+    "work-order": 1
   },
   "contract-13": {
     "access-grant": 1,
@@ -1308,7 +1285,6 @@
     "bug": 1,
     "change-request": 1,
     "configuration-item": 1,
-    "connection": 1,
     "continuity-plan": 1,
     "contract": 1,
     "control": 1,
@@ -1370,8 +1346,7 @@
     "training-plan": 1,
     "venture-data-model": 1,
     "waste-manifest": 1,
-    "work-order": 1,
-    "worker": 1
+    "work-order": 1
   },
   "contract-14": {
     "access-grant": 1,
@@ -1384,7 +1359,6 @@
     "bug": 1,
     "change-request": 1,
     "configuration-item": 1,
-    "connection": 1,
     "continuity-plan": 1,
     "contract": 1,
     "control": 1,
@@ -1446,8 +1420,7 @@
     "training-plan": 1,
     "venture-data-model": 1,
     "waste-manifest": 1,
-    "work-order": 1,
-    "worker": 1
+    "work-order": 1
   },
   "contract-15": {
     "access-grant": 1,
@@ -1522,8 +1495,7 @@
     "training-plan": 1,
     "venture-data-model": 1,
     "waste-manifest": 1,
-    "work-order": 1,
-    "worker": 1
+    "work-order": 1
   },
   "contract-machine": {}
 }

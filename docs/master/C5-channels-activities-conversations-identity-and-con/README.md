@@ -10,7 +10,7 @@ Up: [the master design](../README.md)
 | Platform (MDA, relative) | Independent of the Effect platform |
 | Stage (ISO/IEC/IEEE 15288) | design definition |
 | Verification method | analysis |
-| Evidence | models/channels/Channels.tla (257 states), models/channel-kinds/ (Obligation, HandleLink, Consent) |
+| Evidence | models/channels/Channels.tla (257 states), models/channel-kinds/ (Obligation, HandleLink, Consent), models/plugin-setup/connection/Connection.tla (11 states) |
 | Encoded as schema | no |
 | Implemented | no |
 | Sources | 14 3. Piece 2: the activity (decided); 14 4. Piece 3: the conversation (decided); 14 5. Piece 4: identity linking (decided); 14 6. Piece 5: channel policy per function (decided); 14 7. Frequent questions (decided; lives in Customer service co; 14 8. Piece 6: model check; 14 9. Runtime views; 14 10. Piece 7: connections and the marketplace (decided 12:05-; 14 11. Objects with no node kind yet (graph coverage, proposed ; 14 12. Model check of the three new tables (12:20Z) |
@@ -239,11 +239,41 @@ Failure path: the fetch fails, so the activity stays relayed. Nothing built on i
 
 **The design refuses this by merging conversations whole:** every activity and delivery of c2 moves to c1, and a split reverses it.
 
+### 6.4 A person revokes a connection, and a crash comes between
+
+```mermaid
+sequenceDiagram
+  participant P as Founder
+  box Naive platform
+    participant D as Door
+    participant N as Nango (token vault)
+    participant W as Sweep
+  end
+  box Box
+    participant C as Connection record
+  end
+  P->>D: revoke the Gmail connection (signed)
+  D->>C: status revoked, written first
+  Note over C: connection: connected to revoked
+  D-xN: delete the Nango connection (the process crashes before it)
+  Note over N: a stray Nango connection still holds the token, and nothing calls it
+  W->>C: read the status: revoked
+  W->>N: delete the stray connection
+```
+
+The four bug configs of the connection model each drop one guard (section 7.5). Their shortest paths:
+
+1. BugNangoFirst breaks DeletedOnlyAfterRevoked. A person declares the connection, Nango's hosted auth finishes, and the person connects it. Naive then deletes the Nango connection before the box write, and the process stops there. The box still shows the connection connected, with no token behind it.
+2. BugCallUnchecked breaks UsedOnlyWhenConnected. A person declares the connection and Nango's hosted auth finishes. The bridge calls the system because Nango holds a token, without reading the box, before the person connects it. The same missing guard lets a call use the stray token after a revoke.
+3. BugNangoConnects breaks ConnectOnlyByPerson. Nango's hosted auth finishes and its auth webhook fires connect itself, so no person signed the connect.
+4. BugReconnect breaks RevokedStays. A person connects and then revokes the connection while the stray token is still in Nango, and the connection is connected again.
+
 ## 7. Connections and the marketplace
 
 - Nango sits behind Naive's connection port.
 - The token vault is a Naive platform service. The box keeps only connection records (provider, scopes, status) and Nango's connection id as a pointer.
 - The Effect modules that realize connections are in [D3](../D3-models-and-ai/README.md) and [D5](../D5-other-effect-modules/README.md).
+- Not built (owner F-master): the connection port, Nango behind it, the token vault, the bridge, the probe and the sweep. Today a person writes a connection's status through the router, and that write makes no trace span.
 - Hand work that remains: an OAuth app per branded provider, and Google's verification for Gmail's restricted scopes.
 
 ### 7.1 The connection
@@ -252,12 +282,13 @@ The connection keeps the existing node kind: declared, connected, failing and re
 
 | Event | Source | Who fires it |
 |---|---|---|
+| declare | A person writes the connection record for a capability cluster | Person only, by design. An agent's declaration is to be held as a draft for a person to accept; today the code opens it to anyone (not built) |
 | connect | Nango's hosted auth finishes, and its auth webhook reaches the Naive platform | The person who started the flow, signed by them, never by Nango |
 | fail | Nango reports a failed token refresh, or the Naive platform's probe gets a refused call | The system (an observation) |
 | recover | A successful refresh or probe | The system |
 | revoke | The person, in the box | Person only |
 
-- Revoke is written box-first. The Naive platform then deletes the Nango connection, and a sweep deletes any stray connection a crash left behind. A crash can therefore leave a stray Nango connection, but never a live token the box thinks is gone.
+- Revoke is written box-first. The Naive platform then deletes the Nango connection, and a sweep deletes any stray connection a crash left behind. A crash can therefore leave a stray Nango connection, which nothing calls because the bridge calls only a connected connection. It never leaves a connection that the box shows as connected after its Nango connection is gone ([6.4](#64-a-person-revokes-a-connection-and-a-crash-comes-between)).
 - A revoked connection never returns. The person declares a new one.
 - The Naive platform probes each connection on a schedule, so a quiet failure (for example, a disabled API key) becomes `fail` before a real call meets it. The kind has no timer today: not built.
 - There is one connection per business per system. Functions share it, and each role's permission record narrows what it may reach (EE-311).
@@ -307,6 +338,25 @@ sequenceDiagram
     Note over T: connection: connected to failing
   end
 ```
+
+### 7.5 Model check: the connection
+
+Model: models/plugin-setup/connection/Connection.tla, TLC on tla2tools. It models the box's status, whether Nango holds a token, who signed the connect, the box's status at each worker call, and whether Nango's connection was deleted. It has a Done step, so TLC runs it with the deadlock check on.
+
+The design config, Connection.cfg, holds four invariants with no error, 11 distinct states:
+- UsedOnlyWhenConnected: a worker's call runs only while the connection is connected;
+- ConnectOnlyByPerson: only the person who started the flow connects, never Nango;
+- DeletedOnlyAfterRevoked: Naive deletes Nango's connection only after the box says revoked;
+- RevokedStays: a revoked connection never returns.
+
+| Config | Breaks | Guard it drops |
+|---|---|---|
+| BugNangoFirst | DeletedOnlyAfterRevoked (5 states on the path) | the box write before the Nango delete |
+| BugCallUnchecked | UsedOnlyWhenConnected (4) | the bridge reads the box before a call |
+| BugNangoConnects | ConnectOnlyByPerson (4) | connect is the person's signed act |
+| BugReconnect | RevokedStays (6) | revoked is absorbing |
+
+[6.4](#64-a-person-revokes-a-connection-and-a-crash-comes-between) walks each bug path.
 
 ## 8. Objects with no node kind yet (graph coverage)
 
