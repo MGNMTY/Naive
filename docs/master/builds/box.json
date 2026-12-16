@@ -1,0 +1,7 @@
+{
+  "id": "box",
+  "realizes": ["D13"],
+  "five_step": "2026-12-16-box",
+  "decisions": ["EE-300", "EE-344", "EE-348", "EE-350"],
+  "ordered_by": "cmsg_01TRojivaFzywKqAKrsycdv8SKVsZSVLUK3oPMmMqr34Dv"
+}
