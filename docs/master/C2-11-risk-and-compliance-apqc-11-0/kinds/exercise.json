@@ -1,0 +1,218 @@
+{
+  "kind": "exercise",
+  "machine": {
+    "from_schema": "exercise"
+  },
+  "events": [
+    {
+      "kind": "create",
+      "payload": "exercise",
+      "sender": "code"
+    },
+    {
+      "kind": "approve",
+      "payload": "exercise",
+      "sender": "person"
+    },
+    {
+      "kind": "start",
+      "payload": "exercise",
+      "sender": "person"
+    },
+    {
+      "kind": "finish",
+      "payload": "exercise",
+      "sender": "code"
+    },
+    {
+      "kind": "fail",
+      "payload": "exercise",
+      "sender": "code"
+    },
+    {
+      "kind": "cancel",
+      "payload": "exercise",
+      "sender": "person"
+    }
+  ],
+  "invariants": [
+    {
+      "name": "a state only a person's event reaches was reached by a person",
+      "tla": "PersonOnly",
+      "predicate": "mayFire in packages/naive/src/platform/graph/machine.ts, through eventSpec in packages/naive/src/engine/kinds/record-kind.ts (models/record-types/Run.tla)"
+    },
+    {
+      "name": "a model never moves it",
+      "tla": "AgentNeverMoves",
+      "predicate": "the agent column (hold) of each event in the exercise transitions block; holds once its by-anyone events are narrowed (models/record-types/Run.tla)"
+    },
+    {
+      "name": "a state only code reaches was reached by code",
+      "tla": "SystemOnly",
+      "predicate": "mayFire's system case in packages/naive/src/platform/graph/machine.ts (models/record-types/Run.tla)"
+    }
+  ],
+  "operations": [
+    {
+      "name": "write exercise",
+      "effect": "write",
+      "failures": [
+        {
+          "failure": "the record does not match its schema",
+          "error": "SchemaInvalid",
+          "recovery": "fail"
+        },
+        {
+          "failure": "the actor may not fire the event and its agent column refuses it",
+          "error": "Refused",
+          "recovery": "fail"
+        },
+        {
+          "failure": "the record changed after the writer read it",
+          "error": "VersionConflict",
+          "recovery": "retry"
+        },
+        {
+          "failure": "the file cannot be written",
+          "error": "IoError",
+          "recovery": "retry"
+        }
+      ],
+      "idempotency_key": "legal/exercises/<id>.json with the version the writer read",
+      "span": "door.write",
+      "attributes": [
+        "venture",
+        "route",
+        "id",
+        "event",
+        "actor",
+        "held"
+      ]
+    },
+    {
+      "name": "read exercise",
+      "effect": "read",
+      "failures": [
+        {
+          "failure": "no record at the route",
+          "error": "NotFound",
+          "recovery": "fail"
+        },
+        {
+          "failure": "the bytes are not JSON",
+          "error": "ParseError",
+          "recovery": "fail"
+        }
+      ],
+      "idempotency_key": null,
+      "span": "door.read",
+      "attributes": [
+        "venture",
+        "route",
+        "id",
+        "as_of"
+      ]
+    }
+  ],
+  "services": [
+    {
+      "service": "VentureFs",
+      "methods": [
+        "readText",
+        "writeText",
+        "exists"
+      ],
+      "test_layer": "MemoryFs"
+    },
+    {
+      "service": "RecordValidator",
+      "methods": [
+        "validate"
+      ],
+      "test_layer": "RecordValidatorOver"
+    },
+    {
+      "service": "Gate",
+      "methods": [
+        "evaluate"
+      ],
+      "test_layer": "rulesGate"
+    },
+    {
+      "service": "Provenance",
+      "methods": [
+        "record"
+      ],
+      "test_layer": "ProvenanceLog over MemoryFs"
+    }
+  ],
+  "records": [
+    {
+      "type": "exercise",
+      "route": "legal/exercises/<id>.json",
+      "writer": "11.4.3",
+      "owner": "11.4",
+      "version": 1,
+      "migration_from": null
+    }
+  ],
+  "derived": [
+    {
+      "value": "met RTO",
+      "formula": "elapsed_minutes is at most the plan's rto_hours times 60",
+      "examples": [
+        {
+          "inputs": {
+            "elapsed_minutes": 90,
+            "rto_hours": 2
+          },
+          "output": true
+        },
+        {
+          "inputs": {
+            "elapsed_minutes": 150,
+            "rto_hours": 2
+          },
+          "output": false
+        }
+      ]
+    }
+  ],
+  "fixtures": [
+    {
+      "path": "packages/naive/src/engine/kinds/exercise-test.ts",
+      "scenario": "record-types/Run-anyone.cfg: an agent fires start on a exercise itself",
+      "end_state": "the event is held for a person and the status does not move"
+    }
+  ],
+  "model_steps": [],
+  "time": {
+    "clock_reads": [],
+    "ordering_key": "the event's place on the venture's one timeline",
+    "concurrent_writes": "the door re-reads the record before it writes; when the bytes changed since the base the writer read, nothing is written and the writer reads again and retries (writeRecordInner in packages/naive/src/router/router.ts)"
+  },
+  "terms": [
+    "exercise",
+    "continuity plan",
+    "recovery time objective"
+  ],
+  "scope": {
+    "paths": [
+      "packages/naive/src/records/exercise.schema.json",
+      "packages/naive/src/engine/generators/exercise.ts",
+      "packages/naive/src/engine/kinds/blocks.ts"
+    ],
+    "non_goals": [
+      "touching live data without a person's approval",
+      "narrowing the by-anyone events: one later build for every kind"
+    ],
+    "prerequisites": []
+  },
+  "open": [],
+  "not_applicable": [
+    {
+      "item": 9,
+      "reason": "no model step is designed: an agent's write of this record is held for a person by its agent column, so no model output moves the kind"
+    }
+  ]
+}

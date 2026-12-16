@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/C2-11-risk-and-compliance-apqc-11-0/README.md",
+  "anchor": "95644a50f6bdaa66",
+  "owner": "F-master",
+  "text": "- The tests each contract names as fixtures are not built (owner F-master). The disclosure is the exception: its test covers three of its four bug configs, and the NoFilter case is not built (owner F-master)."
+}
