@@ -117,7 +117,7 @@ The five steps below are how this page was scoped.
 2. Delete. This page does not copy the inventory tables, the eight viewpoints, or the session log in Mentura's note. The log's timestamps, artifact URLs, scratch paths, and the draft architecture JSON that never landed on main stay in that note.
 3. Simplify. Current and target are pictures and lists of links. The conflicts are a list.
 4. Accelerate. The link check reads this file and the decision and design paths it links. It does not walk the other repositories.
-5. Automate. `node scripts/doc-inventory.ts --check-links` fails when a link on this page points at an EE id or a design path that is not in the repository. `node scripts/doc-inventory.ts --check` runs that check first, then the inventory render check.
+5. Automate. `node scripts/doc-inventory.ts --check-links` fails when a link on this page points at an EE id or a design path that is not in the repository.
 
 ## How this page is checked
 
