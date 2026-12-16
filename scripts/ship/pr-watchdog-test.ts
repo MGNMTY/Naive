@@ -17,6 +17,9 @@ const ok = (name: string, got: string[], want: string[]) => { assert.deepEqual(g
 ok("green with auto-merge on is quiet", kinds(green), []);
 ok("a draft is never flagged", kinds({ ...green, draft: true, checks: [] }), []);
 ok("a pull request labelled hold is never flagged", kinds({ ...green, labels: ["hold"], checks: [] }), []);
+ok("green, clean and auto-merge on past the grace is merged", kinds({ ...green, mergeable: "clean" }), ["stuck-auto-merge"]);
+ok("green and clean inside the grace is left to auto-merge", kinds({ ...green, mergeable: "clean", pushedAt: now - GRACE_MS / 2 }), []);
+ok("green but blocked is not merged", kinds({ ...green, mergeable: "blocked" }), []);
 ok("green with auto-merge off is flagged", kinds({ ...green, autoMerge: false }), ["no-auto-merge"]);
 ok("a test that never started is flagged after the grace", kinds({ ...green, checks: green.checks.slice(1) }), ["never-started test"]);
 ok("a missing check inside the grace is quiet", kinds({ ...green, pushedAt: now - GRACE_MS / 2, checks: green.checks.slice(1) }), []);

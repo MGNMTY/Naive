@@ -1,8 +1,10 @@
 # The PR watchdog (EE-347): every 15 minutes, finds the open pull requests that cannot move and why.
 # A required check (test, docs-required, verifier) that stopped (cancelled, or the verifier gave no verdict) is
-# re-run. A required check that never started or hangs, and a green pull request with auto-merge off, get one
+# re-run. A pull request with auto-merge on and every rule met that GitHub has not merged 15 minutes after its push
+# is merged, pinned to that head. A required check that never started or hangs, and a green pull request with auto-merge off, get one
 # comment per head, which wakes the agent that owns the pull request. The rules are scripts/ship/pr-watchdog.ts.
-# A draft and a pull request labelled hold are left alone. The watchdog never pushes, approves or merges.
+# A draft and a pull request labelled hold are left alone. The watchdog never pushes or approves, and it merges only
+# what its owner already set to auto-merge.
 name: pr-watchdog
 
 on:
@@ -15,7 +17,7 @@ concurrency:
   cancel-in-progress: false
 
 permissions:
-  contents: read
+  contents: write
   pull-requests: write
   issues: write
   checks: read
@@ -59,6 +61,7 @@ jobs:
               const findings = diagnose({
                 number: p.number, draft: p.draft, labels: p.labels.map((l) => l.name), head,
                 pushedAt: Date.parse(commit.commit.committer?.date ?? p.updated_at), autoMerge: p.auto_merge != null,
+                mergeable: (await github.rest.pulls.get({ ...context.repo, pull_number: p.number })).data.mergeable_state,
                 checks, statuses, runs,
               }, now);
               if (!findings.length) continue;
@@ -67,6 +70,12 @@ jobs:
                 if (f.kind === "stopped" && f.rerun) {
                   await github.rest.actions.reRunWorkflowFailedJobs({ ...context.repo, run_id: f.rerun });
                   core.notice(`#${p.number}: re-ran ${f.check} (run ${f.rerun})`);
+                  continue;
+                }
+                if (f.kind === "stuck-auto-merge") {
+                  // sha pins the merge to the head every check passed on; a newer push fails it instead.
+                  await github.rest.pulls.merge({ ...context.repo, pull_number: p.number, merge_method: "squash", sha: head });
+                  core.notice(`#${p.number}: merged; auto-merge was on and every rule met, but it had not fired`);
                   continue;
                 }
                 if (comments.some((c) => (c.body ?? "").includes(marker(head, f)))) continue;

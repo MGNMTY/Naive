@@ -32,6 +32,8 @@ export interface PullFacts {
   /** When the head was pushed, in ms. */
   readonly pushedAt: number;
   readonly autoMerge: boolean;
+  /** GitHub's mergeable_state: "clean" when every rule on main is met. */
+  readonly mergeable?: string;
   readonly checks: readonly CheckRun[];
   readonly statuses: readonly Status[];
   readonly runs: readonly Run[];
@@ -41,7 +43,8 @@ export type Finding =
   | { readonly kind: "never-started"; readonly check: string }
   | { readonly kind: "stopped"; readonly check: string; readonly rerun: number | null }
   | { readonly kind: "hung"; readonly check: string }
-  | { readonly kind: "no-auto-merge" };
+  | { readonly kind: "no-auto-merge" }
+  | { readonly kind: "stuck-auto-merge" };
 
 type Result = "missing" | "running" | "green" | "red" | "stopped";
 
@@ -89,7 +92,11 @@ export function diagnose(pr: PullFacts, now: number): Finding[] {
       out.push({ kind: "stopped", check, rerun: again ? run.id : null });
     }
   }
-  if (results.every(([, r]) => r === "green") && !pr.autoMerge) out.push({ kind: "no-auto-merge" });
+  const green = results.every(([, r]) => r === "green");
+  if (green && !pr.autoMerge) out.push({ kind: "no-auto-merge" });
+  // Auto-merge on, every rule met, and still open past the grace: GitHub missed the event. The watchdog merges it,
+  // pinned to this head, which is what auto-merge would have done.
+  if (green && pr.autoMerge && pr.mergeable === "clean" && now - pr.pushedAt > GRACE_MS) out.push({ kind: "stuck-auto-merge" });
   return out;
 }
 
