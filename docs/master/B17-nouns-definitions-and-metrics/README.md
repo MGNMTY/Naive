@@ -12,7 +12,7 @@ Up: [the master design](../README.md)
 | Encoded as schema | no |
 | Evidence | - |
 | Implemented | no |
-| Fold pass | new 2026-12-16 |
+| Fold pass | new 2026-12-16, verified by Torian 03:18Z (message cmsg_01TRojivaFzywKqAKrsycdv8NuSvKqGz5qCp8umEpnvHF8) |
 | Sources | Fold thread, 2026-12-16 02:16Z to 03:10Z |
 
 ## 1. What this view covers
