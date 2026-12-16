@@ -180,3 +180,9 @@ Mentura is hosted Naive (EE-162) and lives in its own repository; Naive never na
 - [`docs/master/MASTER_ARCHITECTURE.md`](./docs/master/MASTER_ARCHITECTURE.md): current and target architecture apart, and the open conflicts.
 - [`packages/naive/src/README.md`](./packages/naive/src/README.md): the code, unit by unit.
 - `docs/decisions/`: the decision log, one `EE-<NNN>.json` per decision. The master design of 2026-12-14 is not yet recorded there as decisions (not built).
+
+## License
+
+Naive is proprietary and all rights are reserved (EE-349).
+The repository is public for viewing only: see [LICENSE](./LICENSE) for what that allows, which is viewing and forking within GitHub and nothing else.
+Earlier versions were published under the MIT License; that license does not cover this version or later ones.
