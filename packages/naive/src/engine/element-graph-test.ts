@@ -116,8 +116,9 @@ expect("every one of the 13 functions is an element node", toJson(shipped).nodes
 // The work is the programs (B4): one workflow node per level 3 process, named <function>/<process id>.
 const programNodes = toJson(shipped).nodes.filter((n) => n.kind === "workflow");
 expect("every program is a workflow node, one per level 3 process", programNodes.length === 363 && programNodes.some((n) => n.id === "strategy/1.1.1"), programNodes.length);
+// 1.1.1.1 writes competitors, and the none-found research synthesis when it finds none (B16 5.2 E1).
 const id111 = elementWork(shipped, "1.1.1.1");
-expect("an element's steps write are the graph's own facts, and a program step names no skill (EE-302, B15)", id111?.routes.join() === "purpose/competitor/[id]" && id111.skills.length === 0 && id111.classes.length === 0, id111);
+expect("an element's steps write are the graph's own facts, and a program step names no skill (EE-302, B15)", id111?.routes.join() === "purpose/competitor/[id],validation/research-syntheses/[id]" && id111.skills.length === 0 && id111.classes.length === 0, id111);
 const id112 = elementWork(shipped, "1.1.1.2");
 expect("a compute task's record type is its activity's route, and an unknown id is none", id112?.routes.includes("industries/[id]") === true && elementWork(shipped, "99.9") === null, id112);
 expect("an input no program writes is unfed, read by the program that needs it", unfed(shipped).find((r) => r.route === "foundation/problem")?.by.some((w) => String(w) === "strategy/1.1.1") === true, unfed(shipped).slice(0, 5));
