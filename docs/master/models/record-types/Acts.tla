@@ -1,6 +1,6 @@
 ---- MODULE Acts ----
-\* Who moves a record of a schema-generated kind. A module that instances this one defines Rows, Absorbing and
-\* Narrowed, and declares the variables status, by and held.
+\* The rules on who moves a record of a schema-generated kind, which every lifecycle model in this folder checks.
+\* A module that instances this one defines Rows, Absorbing and Narrowed, and declares status, by and held.
 \* Narrowed TRUE is the design: a program writes drafts (code, after a model step its check passed) or a person does, and every other
 \* act is a person's. Narrowed FALSE is the code today: `by: anyone` lets an agent fire those events itself.
 EXTENDS Naturals, Sequences
