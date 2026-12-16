@@ -740,13 +740,13 @@ export type AuthorityNotice = {
   updated?: string;
 };
 
-/** One comparison of one of the business's measures with a peer figure, from public sources only: what the business reads, what the peer group reads, which peer group it is, and whether the two are comparable at all. It is appended once and dated, and a figure that is not comparable is marked so rather than adjusted into agreement. At <business>/capabilities/benchmarks/<id>.json (APQC Open Standards Benchmarking (measure, peer group and quartiles)). */
+/** One comparison of one of the business's metrics with a peer figure, from public sources only: what the business reads, what the peer group reads, which peer group it is, and whether the two are comparable at all. It is appended once and dated, and a figure that is not comparable is marked so rather than adjusted into agreement. At <business>/capabilities/benchmarks/<id>.json (APQC Open Standards Benchmarking (measure, peer group and quartiles)). */
 export type BenchmarkComparison = {
   /** The business this record belongs to */
   venture?: string;
   id: string;
-  /** The measure id compared */
-  measure: string;
+  /** The metric id compared */
+  metric: string;
   /**
    * The day the peer figure was read
    * @format date
@@ -7374,90 +7374,6 @@ export type MarketingSitemap = {
   [key: string]: unknown;
 };
 
-/** One reading of one measure at one moment: the figure, the window it covers, the count behind it and where it came from. It is appended once and never edited, so the series is the readings in order and a trend is read across several of them. At <business>/capabilities/measure-readings/<id>.json (ISO/IEC 15939:2017 measurement process; XBRL fact (entity, period and scenario as its context)). */
-export type MeasureReading = {
-  /** The business this record belongs to */
-  venture?: string;
-  id: string;
-  /** The measure id this reading is of */
-  measure: string;
-  /**
-   * The day the reading is for, or the last day of the window it covers
-   * @format date
-   */
-  as_of: string;
-  /**
-   * The first day of the window, when the reading covers one
-   * @format date
-   */
-  period_start?: string;
-  value: number;
-  /** The unit, when it differs from the measure's own */
-  unit?: string;
-  /** How many runs or observations the figure rests on, so a reading on too few is visible */
-  count?: number;
-  /** The XBRL scenario dimension; a reading with none is actual */
-  scenario?: "actual" | "budget" | "forecast";
-  /** Which part the reading is for, when the measure covers several */
-  entity?: string;
-  /** Where the figure came from: a record route, a handoff id or a named export */
-  source?: string;
-  /** What the figure cannot tell, and anything that changed in the business before it moved */
-  note?: string;
-  /**
-   * When it last changed
-   * @format date
-   */
-  updated?: string;
-};
-
-/** One measure the business computes the same way every window: the question it answers, what is measured, how the figure is derived, its unit and frequency, the records it is computed from, and the reading that would make the business do something different. A definition that has to change becomes a new measure dated from the day it takes force, so a break in the series is never read as a trend. At <business>/capabilities/measures/<id>.json (ISO/IEC 15939:2017 measurement information model (information need, entity, attribute, base and derived measure, measurement function, indicator, decision criteria)). */
-export type Measure = {
-  /** The business this record belongs to */
-  venture?: string;
-  id: string;
-  /** Where it stands in the register lifecycle; it starts proposed and moves only along that lifecycle's rows */
-  status?: "proposed" | "active" | "retired";
-  name: string;
-  /** The question a reading of it answers, in one sentence (ISO/IEC 15939 information need) */
-  information_need: string;
-  /** A base measure is counted directly, a derived measure is computed from base measures, an indicator is read against a target */
-  kind: "base" | "derived" | "indicator";
-  /** What is measured: a process id, a function, a product or the business itself */
-  entity?: string;
-  /** The property of that entity the measure quantifies, such as days from trigger to done */
-  attribute: string;
-  /** How a derived measure or an indicator is computed, written so a reader could recompute it from the named sources */
-  measurement_function?: string;
-  /** The unit the figure is in: days, percent, a currency code, a count */
-  unit: string;
-  /** How often it is read, set from how fast it can move and how long the business would take to act */
-  frequency?: "per-run" | "daily" | "weekly" | "monthly" | "quarterly" | "yearly";
-  /** The record routes the figure is computed from, such as capabilities/processes or finance/spend */
-  sources?: string[];
-  target?: {
-    value: number;
-    /** Which way is better */
-    direction: "up" | "down" | "hold";
-  };
-  /** What reading would make the business do something different (ISO/IEC 15939 decision criteria). A measure with none is dropped */
-  decision_criteria?: string;
-  /** The goal it serves, as a goal id or <goal>/<measure> */
-  goal?: string;
-  /** The person or role who answers for the definition and the reading */
-  owner?: string;
-  /**
-   * The day this definition took force; readings before it belong to the measure it replaced
-   * @format date
-   */
-  defined_on?: string;
-  /**
-   * When it last changed
-   * @format date
-   */
-  updated?: string;
-};
-
 /** One meeting (EE-200), at operations/meetings/<id>.json (route operations/meeting/[id]): a goal, the outcome that shows it was reached, who attends (people and agents), an agenda worked in order, the minutes, the outcome and what each attendee takes away. A meeting may walk a function workflow (`workflow`), with one agenda item per step. It follows the practice that a meeting states its purpose and desired outcome before it starts and ends with decisions and owned actions recorded (Lencioni, Death by Meeting, 2004; Rogelberg, The Surprising Science of Meetings, 2019). Status: planned, then open, then closed or abandoned. A closed meeting has its outcome and the time it closed, and no agenda item is still pending. Closed meetings are what agents read as shared memory: an app derives each attendee's memory from them, and nothing copies a meeting into a second record. A meeting spans functions, so the type names none (function null); the gate and the team plan decide who writes it. */
 export type Meeting = {
   /** The file name without .json */
@@ -7556,6 +7472,90 @@ export type Meeting = {
     transcript?: string;
   };
   note?: string;
+};
+
+/** One reading of one metric at one moment: the figure, the window it covers, the count behind it and where it came from. It is appended once and never edited, so the series is the readings in order and a trend is read across several of them. At <business>/capabilities/metric-readings/<id>.json (ISO/IEC 15939:2017 measurement process; XBRL fact (entity, period and scenario as its context)). */
+export type MetricReading = {
+  /** The business this record belongs to */
+  venture?: string;
+  id: string;
+  /** The metric id this reading is of */
+  metric: string;
+  /**
+   * The day the reading is for, or the last day of the window it covers
+   * @format date
+   */
+  as_of: string;
+  /**
+   * The first day of the window, when the reading covers one
+   * @format date
+   */
+  period_start?: string;
+  value: number;
+  /** The unit, when it differs from the metric's own */
+  unit?: string;
+  /** How many runs or observations the figure rests on, so a reading on too few is visible */
+  count?: number;
+  /** The XBRL scenario dimension; a reading with none is actual */
+  scenario?: "actual" | "budget" | "forecast";
+  /** Which part the reading is for, when the metric covers several */
+  entity?: string;
+  /** Where the figure came from: a record route, a handoff id or a named export */
+  source?: string;
+  /** What the figure cannot tell, and anything that changed in the business before it moved */
+  note?: string;
+  /**
+   * When it last changed
+   * @format date
+   */
+  updated?: string;
+};
+
+/** One metric the business computes the same way every window: the question it answers, what is measured, how the figure is derived, its unit and frequency, the records it is computed from, and the reading that would make the business do something different. A definition that has to change becomes a new metric dated from the day it takes force, so a break in the series is never read as a trend. At <business>/capabilities/metrics/<id>.json (ISO/IEC 15939:2017 measurement information model (information need, entity, attribute, base and derived measure, measurement function, indicator, decision criteria)). */
+export type Metric = {
+  /** The business this record belongs to */
+  venture?: string;
+  id: string;
+  /** Where it stands in the register lifecycle; it starts proposed and moves only along that lifecycle's rows */
+  status?: "proposed" | "active" | "retired";
+  name: string;
+  /** The question a reading of it answers, in one sentence (ISO/IEC 15939 information need) */
+  information_need: string;
+  /** A base measure is counted directly, a derived measure is computed from base measures, an indicator is read against a target */
+  kind: "base" | "derived" | "indicator";
+  /** What is measured: a process id, a function, a product or the business itself */
+  entity?: string;
+  /** The property of that entity the metric quantifies, such as days from trigger to done */
+  attribute: string;
+  /** How a derived measure or an indicator is computed, written so a reader could recompute it from the named sources */
+  measurement_function?: string;
+  /** The unit the figure is in: days, percent, a currency code, a count */
+  unit: string;
+  /** How often it is read, set from how fast it can move and how long the business would take to act */
+  frequency?: "per-run" | "daily" | "weekly" | "monthly" | "quarterly" | "yearly";
+  /** The record routes the figure is computed from, such as capabilities/processes or finance/spend */
+  sources?: string[];
+  target?: {
+    value: number;
+    /** Which way is better */
+    direction: "up" | "down" | "hold";
+  };
+  /** What reading would make the business do something different (ISO/IEC 15939 decision criteria). A metric with none is dropped */
+  decision_criteria?: string;
+  /** The goal it serves, as a goal id or <goal>/<measure> */
+  goal?: string;
+  /** The person or role who answers for the definition and the reading */
+  owner?: string;
+  /**
+   * The day this definition took force; readings before it belong to the metric it replaced
+   * @format date
+   */
+  defined_on?: string;
+  /**
+   * When it last changed
+   * @format date
+   */
+  updated?: string;
 };
 
 /** What the business does, for whom, and why, at <business>/foundation/mission.json (EE-283, APQC 1.2.1 Develop mission statement). One statement a person writes and every strategy document cites: the business plan's company description, the one-pager and the strategic plan read it. It is the business's present purpose; where it means to be is the vision (foundation/vision.json). Only a person settles it; an agent may draft it. */
@@ -10040,7 +10040,7 @@ export type ProjectStakeholderRegister = {
   updated?: string;
 };
 
-/** One piece of work with a start, an end and a budget that is not part of the running of the business: a build, a fit-out, a system change, a move or a process change. Its portfolio field says which portfolio or program it sits in, its milestones say where it stands, and its benefits name the measures it is meant to move. Activating one is a person's decision, because it commits money and people. At <business>/capabilities/projects/<id>.json (ISO 21502:2020 project management guidance (sponsor, scope, schedule, cost and benefits); ISO 21504:2022 for the portfolio field). */
+/** One piece of work with a start, an end and a budget that is not part of the running of the business: a build, a fit-out, a system change, a move or a process change. Its portfolio field says which portfolio or program it sits in, its milestones say where it stands, and its benefits name the metrics it is meant to move. Activating one is a person's decision, because it commits money and people. At <business>/capabilities/projects/<id>.json (ISO 21502:2020 project management guidance (sponsor, scope, schedule, cost and benefits); ISO 21504:2022 for the portfolio field). */
 export type Project = {
   /** The business this record belongs to */
   venture?: string;
@@ -10090,11 +10090,11 @@ export type Project = {
     value: number;
     currency: string;
   };
-  /** What the project is meant to move, each against a measure where there is one (ISO 21502 7.3) */
+  /** What the project is meant to move, each against a metric where there is one (ISO 21502 7.3) */
   benefits?: {
     what: string;
-    /** The measure id that would show it */
-    measure?: string;
+    /** The metric id that would show it */
+    metric?: string;
     target?: number;
   }[];
   /** The decision id a person took to start it */
@@ -11251,7 +11251,7 @@ export type Risk = {
   note?: string;
 };
 
-/** One role module (EE-229): a role an agent or a person holds, at packages/naive/src/roles/<id>/role.json in the role library beside the role's SKILL.md, overlaid by a venture's own roles at <venture>/governance/roles/<id>/role.json. A person role (kind person) is never deployed as an agent. The founder is the chief delegator and holds all authority; every other role holds only what is granted to it in governance/delegation.json, and only from the classes it lists as grantable. An agent's work is verified by another role (verified_by), never by itself; only the chief delegator has no verifier. Checked by packages/naive/src/checks/check-roles.ts and packages/naive/src/checks/check-delegation.ts. */
+/** One role module (EE-229): a role an agent or a person holds, at packages/naive/src/roles/<id>/role.json in the role library, overlaid by a venture's own roles at <venture>/governance/roles/<id>/role.json. A person role (kind person) is never deployed as an agent. The founder is the chief delegator and holds all authority; every other role holds only what is granted to it in governance/delegation.json, and only from the classes it lists as grantable. An agent's work is verified by another role (verified_by), never by itself; only the chief delegator has no verifier. Checked by packages/naive/src/checks/check-roles.ts and packages/naive/src/checks/check-delegation.ts. */
 export type Role = {
   /** Matches the role's folder name */
   id: string;
@@ -11289,8 +11289,16 @@ export type Role = {
   verified_by?: string | null;
   /** Further verifiers for some work, such as the founder for spend */
   also_verified_by?: string[];
-  /** Path from the repository root to the skill the role's work draws on; the role's own SKILL.md beside role.json says how to act as the role */
+  /** Optional: path from the repository root to a shared skill the role's work draws on (the lead and research skills). The role's own instructions are rendered from this file (packages/naive/src/roles/render.ts, EE-346); no role keeps its own SKILL.md */
   skill?: string;
+  /** Optional: the role's own holder line, when it differs from the one its kind gets (render.ts HOLDER) */
+  holder?: string;
+  /** Optional: guidance a rule cannot hold yet, rendered into the role's instructions in order (EE-346). An entry with no heading is an opening paragraph; the heading never adds lines to What you never do */
+  guidance?: {
+    heading?: string;
+    /** Markdown, as the role's instructions show it */
+    body: string;
+  }[];
   /** The tools the role needs, beside its skill (EE-311). Each entry names a capability cluster (packages/naive/src/functions/it/capability-clusters.json) or a tool kind (packages/naive/src/functions/it/visibility-rubric.json), never a vendor, a host or a secret: a business's own connection record (it/connections/<id>.json) is what fills a cluster. This is the ceiling: a business says which of its connections the role may use in that role's permission record (it/permissions/<role>.json tooling), and no connection outside a cluster named here is allowed. A role that leaves the field out falls back to its function module's clusters for a <function>-agent, and to its portfolio's clusters as preferred for a lead (toolsOf in packages/naive/src/engine/role-tools.ts). Checked by packages/naive/src/checks/check-roles.ts */
   tools?: {
     /** The kinds of outside tool the role cannot do its work without */

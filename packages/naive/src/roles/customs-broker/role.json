@@ -9,7 +9,6 @@
   "default_tier": "workhorse",
   "lint_suites": [],
   "verified_by": "finance-lead",
-  "skill": "packages/naive/src/roles/customs-broker/SKILL.md",
   "pcf": [
     {
       "id": "9.11",
@@ -81,5 +80,11 @@
       "What tariff classification and duty apply to each product?"
     ]
   },
-  "level": 4
+  "level": 4,
+  "guidance": [
+    {
+      "heading": "never",
+      "body": "- Declare goods to customs. A declaration is a legal commitment a person makes."
+    }
+  ]
 }

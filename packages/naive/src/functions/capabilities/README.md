@@ -21,7 +21,7 @@ A program attaches each one to its element ([the element code README](../../engi
 | Path | Holds |
 |---|---|
 | [function.json](./function.json) | The manifest: purpose, intake, measures, capability clusters |
-| [record-types.json](./record-types.json) | The record types this function defines as data (F-record-types): `measure` (`capabilities/measures/[id]`), `measure-reading` (`capabilities/measure-readings/[id]`), `benchmark-comparison` (`capabilities/benchmarks/[id]`), `knowledge-article` (`capabilities/knowledge-articles/[id]`), `project` (`capabilities/projects/[id]`), `project-stakeholder-register` (`capabilities/stakeholders/[id]`). `node scripts/record-catalog.ts` generates each one's schema, transitions block, data-model entry, route and need-now priors; edit this file, never the generated ones. |
+| [record-types.json](./record-types.json) | The record types this function defines as data (F-record-types): `metric` (`capabilities/metrics/[id]`), `metric-reading` (`capabilities/metric-readings/[id]`), `benchmark-comparison` (`capabilities/benchmarks/[id]`), `knowledge-article` (`capabilities/knowledge-articles/[id]`), `project` (`capabilities/projects/[id]`), `project-stakeholder-register` (`capabilities/stakeholders/[id]`). `node scripts/record-catalog.ts` generates each one's schema, transitions block, data-model entry, route and need-now priors; edit this file, never the generated ones. |
 | [decisions.json](./decisions.json) | The decision matrix |
 | [design-documents.registry.json](./design-documents.registry.json) | A record |
 | [handoff-v2.md](./handoff-v2.md) | Handoff v2: the handoff format |

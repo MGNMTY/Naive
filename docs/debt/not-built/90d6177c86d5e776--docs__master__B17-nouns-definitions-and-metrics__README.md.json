@@ -1,6 +1,0 @@
-{
-  "file": "docs/master/B17-nouns-definitions-and-metrics/README.md",
-  "anchor": "90d6177c86d5e776",
-  "owner": "F-master",
-  "text": "APQC's tables say \"Metric ID\" and \"KPI\". The `measure` record type on main follows ISO/IEC 15939, a software measurement standard; it is renamed `metric`, and its useful fields (information need, decision criteria) stay. The rename is not built."
-}

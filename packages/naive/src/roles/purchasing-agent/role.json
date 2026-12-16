@@ -9,7 +9,6 @@
   "default_tier": "workhorse",
   "lint_suites": [],
   "verified_by": "product-lead",
-  "skill": "packages/naive/src/roles/purchasing-agent/SKILL.md",
   "tools": {
     "preferred": [
       {
@@ -82,5 +81,15 @@
       "Which decision class does this order fall in, and who approves it?"
     ]
   },
-  "level": 4
+  "level": 4,
+  "guidance": [
+    {
+      "heading": "What it does",
+      "body": "It writes supplier records and draft purchase orders, and never places an order or commits money itself.\n\nIt reads supplier, purchase-order, budget, spend-register, decision-rights, risk, obligation.\n\nIt makes supplier, purchase-order."
+    },
+    {
+      "heading": "never",
+      "body": "It never decides a class of decision that belongs to a person: it proposes, and the person decides. It never verifies its own work; product-lead does."
+    }
+  ]
 }

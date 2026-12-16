@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "project.schema.json",
   "title": "Project",
-  "description": "One piece of work with a start, an end and a budget that is not part of the running of the business: a build, a fit-out, a system change, a move or a process change. Its portfolio field says which portfolio or program it sits in, its milestones say where it stands, and its benefits name the measures it is meant to move. Activating one is a person's decision, because it commits money and people. At <business>/capabilities/projects/<id>.json (ISO 21502:2020 project management guidance (sponsor, scope, schedule, cost and benefits); ISO 21504:2022 for the portfolio field).",
+  "description": "One piece of work with a start, an end and a budget that is not part of the running of the business: a build, a fit-out, a system change, a move or a process change. Its portfolio field says which portfolio or program it sits in, its milestones say where it stands, and its benefits name the metrics it is meant to move. Activating one is a person's decision, because it commits money and people. At <business>/capabilities/projects/<id>.json (ISO 21502:2020 project management guidance (sponsor, scope, schedule, cost and benefits); ISO 21504:2022 for the portfolio field).",
   "type": "object",
   "required": [
     "id",
@@ -149,7 +149,7 @@
     },
     "benefits": {
       "type": "array",
-      "description": "What the project is meant to move, each against a measure where there is one (ISO 21502 7.3)",
+      "description": "What the project is meant to move, each against a metric where there is one (ISO 21502 7.3)",
       "items": {
         "type": "object",
         "required": [
@@ -161,10 +161,10 @@
             "type": "string",
             "minLength": 1
           },
-          "measure": {
+          "metric": {
             "type": "string",
             "pattern": "^[a-z0-9-]+$",
-            "description": "The measure id that would show it"
+            "description": "The metric id that would show it"
           },
           "target": {
             "type": "number"

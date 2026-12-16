@@ -9,7 +9,6 @@
   "default_tier": "frontier",
   "lint_suites": [],
   "verified_by": "strategy-lead",
-  "skill": "packages/naive/src/roles/statistician/SKILL.md",
   "pcf": [
     {
       "id": "13.7",
@@ -56,5 +55,11 @@
       "Is the difference real, or inside the noise?"
     ]
   },
-  "level": 5
+  "level": 5,
+  "guidance": [
+    {
+      "heading": "never",
+      "body": "- Set a goal's target. Targets are set by a person."
+    }
+  ]
 }

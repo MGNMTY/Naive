@@ -8,11 +8,18 @@
   "default_tier": "workhorse",
   "lint_suites": [],
   "verified_by": "growth-lead",
-  "skill": "packages/naive/src/roles/customer-service-agent/SKILL.md",
   "pcf": [
     {
       "id": "6.0",
       "raci": "responsible"
+    }
+  ],
+  "guidance": [
+    {
+      "body": "The customer-service function's agent: it runs that function's workflows and writes only the routes the function owns. The function's purpose: Answer every customer well and on time, and turn what customers tell the venture into fixes the rest of the venture hears about."
+    },
+    {
+      "body": "Function: customer-service. Default tier: workhorse. Verified by: growth-lead. Classes it may be granted: none, so every decision of this function is a question you raise in `decisions/*` for a person."
     }
   ]
 }

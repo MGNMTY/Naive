@@ -9,7 +9,6 @@
   "default_tier": "workhorse",
   "lint_suites": [],
   "verified_by": "finance-lead",
-  "skill": "packages/naive/src/roles/first-line-supervisor-of-mechanics-installers-and-repairers/SKILL.md",
   "pcf": [
     {
       "id": "10.3",
@@ -60,5 +59,11 @@
       "Is this fault cheaper to repair or to replace?"
     ]
   },
-  "level": 4
+  "level": 4,
+  "guidance": [
+    {
+      "heading": "never",
+      "body": "- It never decides a class of decision that belongs to a person. In particular it does not spend on a repair or a replacement above what a person has approved; it puts the fault and its cost in front of the founder."
+    }
+  ]
 }

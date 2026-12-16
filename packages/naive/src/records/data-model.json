@@ -2388,7 +2388,7 @@
           "checked_by": "packages/naive/src/checks/check-roles.ts"
         }
       ],
-      "note": "One role module in the role library (EE-229), beside its SKILL.md: a person, agent or either role with its function, portfolio, grantable decision classes, default tier, lint suites, verifier (never itself) and skill, and the APQC PCF elements it answers for with their RACI part and the O*NET occupations it matches (EE-232). A venture's own roles at governance/roles/<id>/role.json overlay it by id, and so do Naive's own roles at agents/<id>/role.json for Naive itself (EE-238); a role in either may extend a library role and leave out what it inherits"
+      "note": "One role module in the role library (EE-229), its instructions rendered from it (EE-346): a person, agent or either role with its function, portfolio, grantable decision classes, default tier, lint suites, verifier (never itself) and skill, and the APQC PCF elements it answers for with their RACI part and the O*NET occupations it matches (EE-232). A venture's own roles at governance/roles/<id>/role.json overlay it by id, and so do Naive's own roles at agents/<id>/role.json for Naive itself (EE-238); a role in either may extend a library role and leave out what it inherits"
     },
     {
       "id": "pillar",
@@ -4995,52 +4995,6 @@
       "note": "One place the venture could work from, read from a public listing: what it is, what it holds, what it costs over a common period including the cost of getting out, and how it scores against the written requirement. Staying remote is one of the options and is costed beside the rest."
     },
     {
-      "id": "measure",
-      "layer": "operations",
-      "function": "capabilities",
-      "level": "venture",
-      "data": "master",
-      "schema": "packages/naive/src/records/measure.schema.json",
-      "generator": "packages/naive/src/engine/generators/measure.ts",
-      "route": "capabilities/measures",
-      "catalog": "packages/naive/src/functions/capabilities/record-types.json",
-      "paths": [
-        "instance/**/capabilities/measures/*.json",
-        "packages/naive/src/records/examples/**/capabilities/measures/*.json"
-      ],
-      "refs": [
-        {
-          "field": "goal",
-          "to": "goal",
-          "checked_by": null
-        }
-      ],
-      "note": "One measure the business computes the same way every window: the question it answers, what is measured, how the figure is derived, its unit and frequency, the records it is computed from, and the reading that would make the business do something different. A definition that has to change becomes a new measure dated from the day it takes force, so a break in the series is never read as a trend."
-    },
-    {
-      "id": "measure-reading",
-      "layer": "operations",
-      "function": "capabilities",
-      "level": "venture",
-      "data": "transactional",
-      "schema": "packages/naive/src/records/measure-reading.schema.json",
-      "generator": "packages/naive/src/engine/generators/measure-reading.ts",
-      "route": "capabilities/measure-readings",
-      "catalog": "packages/naive/src/functions/capabilities/record-types.json",
-      "paths": [
-        "instance/**/capabilities/measure-readings/*.json",
-        "packages/naive/src/records/examples/**/capabilities/measure-readings/*.json"
-      ],
-      "refs": [
-        {
-          "field": "measure",
-          "to": "measure",
-          "checked_by": null
-        }
-      ],
-      "note": "One reading of one measure at one moment: the figure, the window it covers, the count behind it and where it came from. It is appended once and never edited, so the series is the readings in order and a trend is read across several of them."
-    },
-    {
       "id": "benchmark-comparison",
       "layer": "operations",
       "function": "capabilities",
@@ -5056,8 +5010,8 @@
       ],
       "refs": [
         {
-          "field": "measure",
-          "to": "measure",
+          "field": "metric",
+          "to": "metric",
           "checked_by": null
         },
         {
@@ -5071,7 +5025,7 @@
           "checked_by": null
         }
       ],
-      "note": "One comparison of one of the business's measures with a peer figure, from public sources only: what the business reads, what the peer group reads, which peer group it is, and whether the two are comparable at all. It is appended once and dated, and a figure that is not comparable is marked so rather than adjusted into agreement."
+      "note": "One comparison of one of the business's metrics with a peer figure, from public sources only: what the business reads, what the peer group reads, which peer group it is, and whether the two are comparable at all. It is appended once and dated, and a figure that is not comparable is marked so rather than adjusted into agreement."
     },
     {
       "id": "knowledge-article",
@@ -5117,8 +5071,8 @@
       ],
       "refs": [
         {
-          "field": "benefits[].measure",
-          "to": "measure",
+          "field": "benefits[].metric",
+          "to": "metric",
           "checked_by": null
         },
         {
@@ -5127,7 +5081,7 @@
           "checked_by": null
         }
       ],
-      "note": "One piece of work with a start, an end and a budget that is not part of the running of the business: a build, a fit-out, a system change, a move or a process change. Its portfolio field says which portfolio or program it sits in, its milestones say where it stands, and its benefits name the measures it is meant to move. Activating one is a person's decision, because it commits money and people.",
+      "note": "One piece of work with a start, an end and a budget that is not part of the running of the business: a build, a fit-out, a system change, a move or a process change. Its portfolio field says which portfolio or program it sits in, its milestones say where it stands, and its benefits name the metrics it is meant to move. Activating one is a person's decision, because it commits money and people.",
       "decision_class": "spend-money"
     },
     {
@@ -7662,6 +7616,52 @@
         }
       ],
       "note": "One file of instructions agents read in the business (an AGENTS.md, a CLAUDE.md, a SKILL.md or a harness rule file): where it is, whether Naive generates it, who keeps it, and when the instruction steward last checked it against the code. Only a person activates one or retires an active one, so an agent can propose a stale instruction for deletion and never delete one."
+    },
+    {
+      "id": "metric",
+      "layer": "operations",
+      "function": "capabilities",
+      "level": "venture",
+      "data": "master",
+      "schema": "packages/naive/src/records/metric.schema.json",
+      "generator": "packages/naive/src/engine/generators/metric.ts",
+      "route": "capabilities/metrics",
+      "catalog": "packages/naive/src/functions/capabilities/record-types.json",
+      "paths": [
+        "instance/**/capabilities/metrics/*.json",
+        "packages/naive/src/records/examples/**/capabilities/metrics/*.json"
+      ],
+      "refs": [
+        {
+          "field": "goal",
+          "to": "goal",
+          "checked_by": null
+        }
+      ],
+      "note": "One metric the business computes the same way every window: the question it answers, what is measured, how the figure is derived, its unit and frequency, the records it is computed from, and the reading that would make the business do something different. A definition that has to change becomes a new metric dated from the day it takes force, so a break in the series is never read as a trend."
+    },
+    {
+      "id": "metric-reading",
+      "layer": "operations",
+      "function": "capabilities",
+      "level": "venture",
+      "data": "transactional",
+      "schema": "packages/naive/src/records/metric-reading.schema.json",
+      "generator": "packages/naive/src/engine/generators/metric-reading.ts",
+      "route": "capabilities/metric-readings",
+      "catalog": "packages/naive/src/functions/capabilities/record-types.json",
+      "paths": [
+        "instance/**/capabilities/metric-readings/*.json",
+        "packages/naive/src/records/examples/**/capabilities/metric-readings/*.json"
+      ],
+      "refs": [
+        {
+          "field": "metric",
+          "to": "metric",
+          "checked_by": null
+        }
+      ],
+      "note": "One reading of one metric at one moment: the figure, the window it covers, the count behind it and where it came from. It is appended once and never edited, so the series is the readings in order and a trend is read across several of them."
     }
   ],
   "ignore": [
@@ -7744,6 +7744,10 @@
     {
       "path": "docs/debt/not-built/*.json",
       "reason": "One line of a living doc that says a thing is not built, with its hash and the workstream that owns it. The directory is the ledger, read by packages/naive/src/checks/check-not-built.ts, and it may only shrink. One file per line, so two pull requests do not edit one file. Repository tooling, not a record"
+    },
+    {
+      "path": "packages/naive/src/checks/design-docs.json",
+      "reason": "The D11 docs gates' findings per gate and subject when each gate was built, a list that may only shrink, read by packages/naive/src/checks/check-design-docs-baseline.ts (EE-346); repository tooling, not a record"
     },
     {
       "path": "packages/naive/src/checks/gap-table.json",

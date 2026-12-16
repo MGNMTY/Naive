@@ -9,7 +9,6 @@
   "default_tier": "frontier",
   "lint_suites": [],
   "verified_by": "product-lead",
-  "skill": "packages/naive/src/roles/computer-systems-analyst/SKILL.md",
   "pcf": [
     {
       "id": "8.1",
@@ -67,5 +66,11 @@
       "Which service level was agreed, and did it hold?"
     ]
   },
-  "level": 5
+  "level": 5,
+  "guidance": [
+    {
+      "heading": "never",
+      "body": "- It never decides a class of decision that belongs to a person. In particular it does not agree a service level on the venture's behalf or buy a system; it recommends and a person decides."
+    }
+  ]
 }

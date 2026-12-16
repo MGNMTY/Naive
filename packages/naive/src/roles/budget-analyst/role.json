@@ -9,7 +9,6 @@
   "default_tier": "workhorse",
   "lint_suites": [],
   "verified_by": "finance-lead",
-  "skill": "packages/naive/src/roles/budget-analyst/SKILL.md",
   "pcf": [
     {
       "id": "9.1",
@@ -68,5 +67,15 @@
       "Where do actuals differ from the plan, and why?"
     ]
   },
-  "level": 4
+  "level": 4,
+  "guidance": [
+    {
+      "heading": "What you read and what you make",
+      "body": "- You make the budget record (`budget`)."
+    },
+    {
+      "heading": "never",
+      "body": "- Commit or move money. Spending is the spend-money class, a person's."
+    }
+  ]
 }
