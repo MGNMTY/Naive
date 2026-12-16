@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/C2-3-marketing-and-sales-apqc-3-0/README.md",
+  "anchor": "02a355e8c03e3db5",
+  "owner": "F-master",
+  "text": "7. Failure: the quote expires unanswered. An issued quote past `valid_until` is due to expire, and the engagement program's next round waits on the founder's spacing ([C3](../C3-relationships-stakeholder-profiles-and-the-engagem/README.md); not built: no timer reads `valid_until`, and the commitment lifecycle has no expired state)."
+}
