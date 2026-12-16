@@ -7746,6 +7746,10 @@
       "reason": "One line of a living doc that says a thing is not built, with its hash and the workstream that owns it. The directory is the ledger, read by packages/naive/src/checks/check-not-built.ts, and it may only shrink. One file per line, so two pull requests do not edit one file. Repository tooling, not a record"
     },
     {
+      "path": "packages/naive/src/checks/design-docs.json",
+      "reason": "The D11 docs gates' findings per gate and subject when each gate was built, a list that may only shrink, read by packages/naive/src/checks/check-design-docs-baseline.ts (EE-346); repository tooling, not a record"
+    },
+    {
       "path": "packages/naive/src/checks/gap-table.json",
       "reason": "The master design views and node kinds that have no gap table yet, a list that may only shrink, read by packages/naive/src/checks/check-gap-table.ts (EE-341); repository tooling, not a record"
     },

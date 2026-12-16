@@ -1,0 +1,6 @@
+{
+  "id": "design-docs-gates",
+  "realizes": ["D11"],
+  "five_step": "2026-12-16-skills",
+  "decisions": ["EE-346"]
+}
