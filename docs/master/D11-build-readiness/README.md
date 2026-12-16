@@ -165,6 +165,8 @@ stateDiagram-v2
 
 The rules TLC checked, in [`models/claim/Claim.tla`](../models/claim/Claim.tla) with two agents and one build: `NoOverlap` (at most one agent's work for a build merges) and `NeverStolen` (a claim moves to another agent only through release or expiry). `design.cfg` holds both (108 states). `noatomic.cfg`, where agents read the list and then write the claim, breaks `NeverStolen` in 2 steps: both read "free", both claim, the second overwrites the first. `noguard.cfg`, with no check at merge, breaks `NoOverlap` in 7 steps: the first agent's claim expires while it keeps working, the second claims the build, and both pull requests merge. So both halves are needed: the atomic ref stops the race, and the merge check stops the agent whose claim expired.
 
+### Runtime view: two agents want the same build
+
 | # | Who, where | Reads | Writes | Node and state |
 |---|---|---|---|---|
 | 1 | Claude, cloud session | roadmap state | nothing | `claim/b1`: none (free) |
@@ -174,6 +176,8 @@ The rules TLC checked, in [`models/claim/Claim.tla`](../models/claim/Claim.tla) 
 | 5 | Claude | | opens the pull request on its branch | `claim/b1`: building |
 | 6 | Merge queue, preflight | the claim ref | status `preflight` passes (the author holds the claim) | `build/b1`: ready |
 | 7 | GitHub | | squash on main; the claim ref is deleted | `claim/b1`: released |
+
+Failure path (the `noatomic.cfg` bug path): without the create-only push, Claude and Hermes both read b1 as free and both write the claim, so Hermes overwrites Claude (`claim/b1`: claimed by hermes while Claude builds). The design refuses it: the second push is rejected because the ref exists.
 
 Failure path (the `noguard.cfg` bug path): Claude stops pushing for 24 hours, the expiry job deletes the ref (`claim/b1`: expired), and Hermes claims the build. When Claude's pull request reaches the queue, the preflight fails it with "build b1 is claimed by hermes", so only one of the two merges.
 

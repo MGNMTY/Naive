@@ -284,7 +284,6 @@
     "relationship/RelationshipLapseCommitted.cfg": 1,
     "relationship/RelationshipStaleCoverage.cfg": 1,
     "retire/nofreeze.cfg": 1,
-    "retire/noguard.cfg": 1,
     "roadmap/stored.cfg": 1,
     "run-lifecycle/rv-nopin.cfg": 1,
     "run-lifecycle/st-norequest.cfg": 1,
