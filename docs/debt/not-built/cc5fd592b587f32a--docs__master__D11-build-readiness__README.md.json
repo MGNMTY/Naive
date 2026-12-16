@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/D11-build-readiness/README.md",
+  "anchor": "cc5fd592b587f32a",
+  "owner": "F-ship",
+  "text": "- Design and docs edits are not claimable today: a docs-only change is exempt from build records, so two threads can edit one view at once. Claims for views, `refs/claims/view-<id>`, are the follow-up (not built)."
+}

@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/D11-build-readiness/README.md",
+  "anchor": "6a8d279d58fa43bc",
+  "owner": "F-ship",
+  "text": "- Trust: every agent pushes with Torian's one GitHub token, so a claim stops accidents, not an agent that lies. A trailer is text any agent can write, and a ref is a push any agent can make. Real identity needs one GitHub App or token per harness, so authorship tells agents apart (not built)."
+}
