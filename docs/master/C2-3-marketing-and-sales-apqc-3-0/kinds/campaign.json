@@ -1,0 +1,189 @@
+{
+  "kind": "campaign",
+  "machine": {
+    "from_schema": "campaign"
+  },
+  "events": [
+    {
+      "kind": "create",
+      "payload": "campaign",
+      "sender": "code"
+    },
+    {
+      "kind": "activate",
+      "payload": "campaign",
+      "sender": "person"
+    },
+    {
+      "kind": "pause",
+      "payload": "campaign",
+      "sender": "person"
+    },
+    {
+      "kind": "resume",
+      "payload": "campaign",
+      "sender": "person"
+    },
+    {
+      "kind": "complete",
+      "payload": "campaign",
+      "sender": "person"
+    },
+    {
+      "kind": "cancel",
+      "payload": "campaign",
+      "sender": "person"
+    }
+  ],
+  "invariants": [
+    {
+      "name": "a model never moves the record",
+      "tla": "AgentNeverMoves",
+      "predicate": "mayFire in packages/naive/src/platform/graph/machine.ts over the by column of packages/naive/src/records/campaign.schema.json: false for an agent on every event"
+    },
+    {
+      "name": "a person's state is reached by a person",
+      "tla": "PersonOnly",
+      "predicate": "mayFire: an event by person fires only for a person actor; an agent's attempt is held"
+    },
+    {
+      "name": "a code state is reached by code",
+      "tla": "SystemOnly",
+      "predicate": "mayFire: an event by system fires only for that system actor"
+    }
+  ],
+  "operations": [
+    {
+      "name": "draft campaign",
+      "effect": "outside",
+      "failures": [
+        {
+          "failure": "the model cannot be reached or times out",
+          "error": "CannotRun",
+          "recovery": "retry"
+        },
+        {
+          "failure": "the model's answer is not a valid record",
+          "error": "SchemaInvalid",
+          "recovery": "request"
+        }
+      ],
+      "idempotency_key": "the step's Activity id in its workflow run, so a replay never asks twice",
+      "span": "step",
+      "attributes": [
+        "engine",
+        "operation",
+        "record",
+        "run"
+      ]
+    },
+    {
+      "name": "write campaign",
+      "effect": "write",
+      "failures": [
+        {
+          "failure": "the record does not match its schema",
+          "error": "SchemaInvalid",
+          "recovery": "fail"
+        },
+        {
+          "failure": "the event has no row from the record's state, or the actor may not fire it and it is refused",
+          "error": "Refused",
+          "recovery": "fail"
+        },
+        {
+          "failure": "the file changed while the write was checked",
+          "error": "VersionConflict",
+          "recovery": "retry"
+        }
+      ],
+      "idempotency_key": "the act id of the signed act; the door writes an act id once",
+      "span": "door.act",
+      "attributes": [
+        "business",
+        "act",
+        "seq",
+        "record",
+        "event"
+      ]
+    }
+  ],
+  "services": [
+    {
+      "service": "VentureFs",
+      "methods": [
+        "readText",
+        "writeText",
+        "exists"
+      ],
+      "test_layer": "MemoryFs"
+    },
+    {
+      "service": "Model",
+      "methods": [
+        "ask"
+      ],
+      "test_layer": "ModelFake"
+    }
+  ],
+  "records": [
+    {
+      "type": "campaign",
+      "route": "<business>/marketing/campaigns/<id>.json",
+      "writer": "3.3.4",
+      "owner": "3.3",
+      "version": 1,
+      "migration_from": null
+    }
+  ],
+  "derived": [],
+  "fixtures": [
+    {
+      "path": "packages/naive/src/engine/kinds/record-acts-test.ts",
+      "scenario": "Program-anyone.cfg: an agent fires create on a campaign itself, with no program check and no person",
+      "end_state": "absent"
+    }
+  ],
+  "model_steps": [
+    {
+      "step": "draft campaign",
+      "prompt": "the questions of packages/naive/src/engine/generators/campaign.ts (describe), answered from what the person said",
+      "output": "campaign",
+      "check": "catalogGenerator(\"campaign\").draft validates the answer against packages/naive/src/records/campaign.schema.json; code writes it only when valid",
+      "fixture": "packages/naive/src/engine/kinds/record-acts-test.ts: a ModelFake answer for campaign"
+    }
+  ],
+  "time": {
+    "clock_reads": [
+      "starts and ends: complete is due once ends passes; read through packages/naive/src/platform/clock.ts",
+      "updated: stamped from packages/naive/src/platform/clock.ts on every write"
+    ],
+    "ordering_key": "the timeline seq of each act on the record",
+    "concurrent_writes": "two acts on one record are ordered by timeline seq, and the second finds no row from the new state and is refused; two edits of one draft are a VersionConflict, retried after a fresh read; two drafts of one thing are two records with two ids"
+  },
+  "terms": [
+    "campaign",
+    "record type",
+    "node kind",
+    "draft",
+    "act"
+  ],
+  "scope": {
+    "paths": [
+      "packages/naive/src/records/campaign.schema.json",
+      "packages/naive/src/engine/generators/campaign.ts"
+    ],
+    "non_goals": [
+      "narrowing `by: anyone` in the schema: one build for every kind (EE-348)",
+      "the timers the clock reads would start"
+    ],
+    "prerequisites": []
+  },
+  "open": [],
+  "not_applicable": [
+    {
+      "item": 7,
+      "reason": "no field of campaign is computed from its other fields; every field is written"
+    }
+  ]
+}
