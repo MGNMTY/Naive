@@ -325,23 +325,16 @@
     "models/workflow-run": 1,
     "models/workflows-as-effect": 1
   },
-  "contract-1": {
-    "advocacy-position": 1,
-    "board-meeting": 1,
-    "contract": 1,
-    "legal-matter": 1,
-    "partner": 1,
-    "press-release": 1
-  },
+  "contract-1": {},
   "contract-2": {
     "access-grant": 2,
-    "advocacy-position": 4,
+    "advocacy-position": 3,
     "architecture-principle": 2,
     "audit": 3,
     "audit-finding": 4,
     "authority-notice": 4,
     "bill-of-materials": 3,
-    "board-meeting": 4,
+    "board-meeting": 3,
     "bug": 5,
     "campaign": 3,
     "change-request": 4,
@@ -349,7 +342,7 @@
     "configuration-item": 2,
     "connection": 1,
     "continuity-plan": 3,
-    "contract": 4,
+    "contract": 3,
     "control": 2,
     "copy-element": 2,
     "corporate-transaction": 3,
@@ -380,7 +373,7 @@
     "knowledge-article": 3,
     "ledger-account": 2,
     "legal-hold": 3,
-    "legal-matter": 5,
+    "legal-matter": 4,
     "loop-occurrence": 3,
     "lot": 2,
     "loyalty-program": 3,
@@ -391,14 +384,14 @@
     "meeting-agenda-item": 5,
     "metric": 2,
     "org-unit": 2,
-    "partner": 3,
+    "partner": 2,
     "pay-run": 2,
     "payment": 4,
     "permission": 4,
     "permit": 4,
     "policy": 3,
     "policy-exception": 4,
-    "press-release": 4,
+    "press-release": 3,
     "price-list": 3,
     "procurement-plan": 3,
     "production-order": 2,
@@ -437,112 +430,24 @@
     "worker": 3,
     "workflow-run": 1
   },
-  "contract-3": {
-    "advocacy-position": 1,
-    "board-meeting": 1,
-    "contract": 1,
-    "legal-matter": 1,
-    "partner": 1,
-    "press-release": 1
-  },
-  "contract-4": {
-    "advocacy-position": 1,
-    "board-meeting": 1,
-    "contract": 1,
-    "legal-matter": 1,
-    "partner": 1,
-    "press-release": 1
-  },
-  "contract-5": {
-    "advocacy-position": 1,
-    "board-meeting": 1,
-    "contract": 1,
-    "legal-matter": 1,
-    "partner": 1,
-    "press-release": 1
-  },
+  "contract-3": {},
+  "contract-4": {},
+  "contract-5": {},
   "contract-6": {
-    "advocacy-position": 1,
-    "board-meeting": 1,
-    "contract": 1,
-    "legal-matter": 1,
-    "partner": 1,
-    "press-release": 1,
     "recipe": 1
   },
-  "contract-7": {
-    "advocacy-position": 1,
-    "board-meeting": 1,
-    "contract": 1,
-    "legal-matter": 1,
-    "partner": 1,
-    "press-release": 1
-  },
-  "contract-8": {
-    "advocacy-position": 1,
-    "board-meeting": 1,
-    "contract": 1,
-    "legal-matter": 1,
-    "partner": 1,
-    "press-release": 1
-  },
-  "contract-9": {
-    "advocacy-position": 1,
-    "board-meeting": 1,
-    "contract": 1,
-    "legal-matter": 1,
-    "partner": 1,
-    "press-release": 1
-  },
-  "contract-10": {
-    "advocacy-position": 1,
-    "board-meeting": 1,
-    "contract": 1,
-    "legal-matter": 1,
-    "partner": 1,
-    "press-release": 1
-  },
+  "contract-7": {},
+  "contract-8": {},
+  "contract-9": {},
+  "contract-10": {},
   "contract-11": {
-    "advocacy-position": 1,
-    "board-meeting": 1,
-    "contract": 1,
-    "legal-matter": 1,
-    "partner": 1,
-    "press-release": 1,
     "recipe": 1
   },
-  "contract-12": {
-    "advocacy-position": 1,
-    "board-meeting": 1,
-    "contract": 1,
-    "legal-matter": 1,
-    "partner": 1,
-    "press-release": 1
-  },
-  "contract-13": {
-    "advocacy-position": 1,
-    "board-meeting": 1,
-    "contract": 1,
-    "legal-matter": 1,
-    "partner": 1,
-    "press-release": 1
-  },
-  "contract-14": {
-    "advocacy-position": 1,
-    "board-meeting": 1,
-    "contract": 1,
-    "legal-matter": 1,
-    "partner": 1,
-    "press-release": 1
-  },
+  "contract-12": {},
+  "contract-13": {},
+  "contract-14": {},
   "contract-15": {
-    "advocacy-position": 1,
-    "board-meeting": 1,
-    "connection": 1,
-    "contract": 1,
-    "legal-matter": 1,
-    "partner": 1,
-    "press-release": 1
+    "connection": 1
   },
   "contract-machine": {}
 }
