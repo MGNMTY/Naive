@@ -44,7 +44,7 @@
     "acceptance": [
       "scripts/claims-take-test.ts"
     ],
-    "skeleton": "0000000000000000000000000000000000000000",
+    "skeleton": "898f12ab5c7f1557b240be9b3fa3a845ddd65ad3",
     "frozen": [
       "scripts/claims-take-test.ts"
     ],
