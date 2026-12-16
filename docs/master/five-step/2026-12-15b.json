@@ -406,22 +406,22 @@
     {
       "paths": "LICENSE",
       "verdict": "keep",
-      "why": "Stays; its license terms change from MIT to the Naive Proprietary License, UNLICENSED in manifests (EE-349). Nothing is added or deleted."
+      "why": "Stays. The build proprietary-license changes its terms from MIT to the Naive Proprietary License, UNLICENSED in manifests (EE-349); nothing is added or deleted."
     },
     {
       "paths": "packages/create-venture/LICENSE",
       "verdict": "keep",
-      "why": "Stays; its license terms change from MIT to the Naive Proprietary License, UNLICENSED in manifests (EE-349). Nothing is added or deleted."
+      "why": "Stays. The build proprietary-license changes its terms from MIT to the Naive Proprietary License, UNLICENSED in manifests (EE-349); nothing is added or deleted."
     },
     {
       "paths": ".claude-plugin/plugin.json",
       "verdict": "keep",
-      "why": "Stays; its license terms change from MIT to the Naive Proprietary License, UNLICENSED in manifests (EE-349). Nothing is added or deleted."
+      "why": "Stays. The build proprietary-license changes its terms from MIT to the Naive Proprietary License, UNLICENSED in manifests (EE-349); nothing is added or deleted."
     },
     {
       "paths": "package-lock.json",
       "verdict": "keep",
-      "why": "Stays; its license terms change from MIT to the Naive Proprietary License, UNLICENSED in manifests (EE-349). Nothing is added or deleted."
+      "why": "Stays. The build proprietary-license changes its terms from MIT to the Naive Proprietary License, UNLICENSED in manifests (EE-349); nothing is added or deleted."
     }
   ]
 }
