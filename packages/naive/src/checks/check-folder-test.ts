@@ -3,10 +3,10 @@
 //   node packages/naive/src/checks/check-folder-test.ts
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { cpSync, mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { actsProblems, checkFolder, conventionsProblems, reachable, routeProblem, stateProblem, type KindView } from "./check-folder.ts";
+import { actsProblems, checkFolder, checkFolderWithWarnings, contactDetails, conventionsProblems, folderWarnings, reachable, routeProblem, stateProblem, type KindView } from "./check-folder.ts";
 import { runPromise } from "../core/effect/run.ts";
 
 const kind: KindView = {
@@ -56,4 +56,30 @@ test("on a copy of the relay example: it passes once it names its conventions, a
   assert.ok(broken.some((f) => f.file === "decisions/statement-icp.decision.json" && f.rule === "schema"), JSON.stringify(broken));
   writeFileSync(join(dir, "stray.xyz"), "?");
   assert.ok((await runPromise(checkFolder(dir))).some((f) => f.file === "stray.xyz" && f.rule === "route"));
+});
+
+test("contact details: email addresses and phone numbers are found, dates and figures are not", () => {
+  assert.deepEqual(contactDetails({ who: "Ana", reach: ["ana@example.com", "(512) 555-0100"], also: "+442071838750" }), { emails: ["ana@example.com"], phones: ["(512) 555-0100", "+442071838750"] });
+  assert.deepEqual(contactDetails({ at: "2026-12-16", share: "34.7% of 2013 firms", id: "p-07" }), { emails: [], phones: [] });
+});
+test("the personal rule warns only in a git folder, and never on _private/", () => {
+  const files = [{ path: "sales/opportunities/acme.json", content: { contact: "ana@example.com" } }, { path: "_private/people.json", content: { ana: "ana@example.com" } }];
+  assert.deepEqual(folderWarnings({ files, conventions: good, acts: null, inGit: false }), []);
+  const w = folderWarnings({ files, conventions: good, acts: null, inGit: true });
+  assert.equal(w.length, 1);
+  assert.equal(w[0].file, "sales/opportunities/acme.json");
+  assert.match(w[0].why, /1 email address.*move the name and contact into _private\//);
+});
+test("on a copy in a git folder: contact details warn and the check still passes", async () => {
+  const root = mkdtempSync(join(tmpdir(), "folder-git-"));
+  mkdirSync(join(root, ".git"));
+  const dir = join(root, "relay");
+  cpSync("packages/naive/src/records/examples/software/ventures/relay", dir, { recursive: true });
+  mkdirSync(join(dir, ".naive"), { recursive: true });
+  writeFileSync(join(dir, ".naive/conventions.json"), JSON.stringify(good));
+  const before = await runPromise(checkFolderWithWarnings(dir));
+  writeFileSync(join(dir, "venture.json"), JSON.stringify({ ...JSON.parse(readFileSync(join(dir, "venture.json"), "utf8")), note: "call 512-555-0100" }));
+  const after = await runPromise(checkFolderWithWarnings(dir));
+  assert.ok(after.warnings.some((x) => x.file === "venture.json" && /1 phone number/.test(x.why)), JSON.stringify(after.warnings));
+  assert.equal(after.warnings.length, before.warnings.length + 1);
 });
