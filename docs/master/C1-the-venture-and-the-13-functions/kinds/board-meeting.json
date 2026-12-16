@@ -7,7 +7,7 @@
     {
       "kind": "create",
       "payload": "board-meeting",
-      "sender": "person"
+      "sender": "code"
     },
     {
       "kind": "activate",
@@ -37,74 +37,78 @@
   ],
   "invariants": [
     {
-      "name": "only a person moves it into a state that only a person's event reaches",
-      "tla": "PersonOnly",
-      "predicate": "mayFire in packages/naive/src/platform/graph/machine.ts over the `by` column of board-meeting in packages/naive/src/engine/kinds/blocks.ts; an agent's try is held (the `agent` column). Model: docs/master/models/record-types/Program.tla"
+      "name": "a model never moves the record",
+      "tla": "AgentNeverMoves",
+      "predicate": "mayFire in packages/naive/src/platform/graph/machine.ts over the by column of packages/naive/src/records/board-meeting.schema.json: false for an agent on every event"
     },
     {
-      "name": "the status is one of the kind's states",
-      "tla": "TypeOK",
-      "predicate": "step in packages/naive/src/platform/graph/machine.ts refuses an event with no row from the current state. Model: docs/master/models/record-types/Program.tla"
+      "name": "a person's state is reached by a person",
+      "tla": "PersonOnly",
+      "predicate": "mayFire: an event by person fires only for a person actor; an agent's attempt is held"
+    },
+    {
+      "name": "a code state is reached by code",
+      "tla": "SystemOnly",
+      "predicate": "mayFire: an event by system fires only for that system actor"
     }
   ],
   "operations": [
     {
-      "name": "write",
+      "name": "draft board-meeting",
+      "effect": "outside",
+      "failures": [
+        {
+          "failure": "the model cannot be reached or times out",
+          "error": "CannotRun",
+          "recovery": "retry"
+        },
+        {
+          "failure": "the model's answer is not a valid record",
+          "error": "SchemaInvalid",
+          "recovery": "request"
+        }
+      ],
+      "idempotency_key": "the step's Activity id in its workflow run, so a replay never asks twice",
+      "span": "step",
+      "attributes": [
+        "engine",
+        "operation",
+        "record",
+        "run"
+      ]
+    },
+    {
+      "name": "write board-meeting",
       "effect": "write",
       "failures": [
         {
-          "failure": "the board meeting does not match its schema",
+          "failure": "the record does not match its schema",
           "error": "SchemaInvalid",
           "recovery": "fail"
         },
         {
-          "failure": "the door refuses the event: no row from the current state, or the actor may not fire it and its column refuses",
+          "failure": "the event has no row from the record's state, or the actor may not fire it and it is refused",
           "error": "Refused",
           "recovery": "fail"
         },
         {
-          "failure": "another write changed the record after this one read it",
+          "failure": "the file changed while the write was checked",
           "error": "VersionConflict",
-          "recovery": "retry"
-        },
-        {
-          "failure": "the store cannot read or write the file",
-          "error": "IoError",
           "recovery": "retry"
         }
       ],
-      "idempotency_key": "the record id and the base version the write read; a second write with the same base fails with VersionConflict",
-      "span": "naive.write board-meeting",
+      "idempotency_key": "the act id of the signed act; the door writes an act id once",
+      "span": "door.act",
       "attributes": [
-        "naive.record",
-        "naive.event",
-        "naive.actor",
-        "naive.outcome"
+        "business",
+        "act",
+        "seq",
+        "record",
+        "event"
       ]
     }
   ],
   "services": [
-    {
-      "service": "RecordValidator",
-      "methods": [
-        "validate"
-      ],
-      "test_layer": "RecordValidatorOver(validator)"
-    },
-    {
-      "service": "Gate",
-      "methods": [
-        "evaluate"
-      ],
-      "test_layer": "rulesGate, the default of the Gate reference"
-    },
-    {
-      "service": "Provenance",
-      "methods": [
-        "record"
-      ],
-      "test_layer": "ProvenanceLog over MemoryFs"
-    },
     {
       "service": "VentureFs",
       "methods": [
@@ -113,12 +117,19 @@
         "exists"
       ],
       "test_layer": "MemoryFs"
+    },
+    {
+      "service": "Model",
+      "methods": [
+        "ask"
+      ],
+      "test_layer": "ModelFake"
     }
   ],
   "records": [
     {
       "type": "board-meeting",
-      "route": "<business>/relationships/board-meetings/*.json",
+      "route": "<business>/relationships/board-meetings/<id>.json",
       "writer": "0",
       "owner": "0",
       "version": 1,
@@ -128,34 +139,43 @@
   "derived": [],
   "fixtures": [
     {
-      "path": "packages/naive/src/platform/graph/machine-test.ts",
-      "scenario": "docs/master/models/record-types/Program.tla: an agent tries a person's event of board-meeting (\"an act whose column holds is held for an agent, with no refusal\")",
-      "end_state": "held: the status does not move until a person accepts the draft"
+      "path": "packages/naive/src/engine/kinds/record-acts-test.ts",
+      "scenario": "Program-anyone.cfg: an agent fires create on a board-meeting itself, with no program check and no person",
+      "end_state": "absent"
     }
   ],
-  "model_steps": [],
+  "model_steps": [
+    {
+      "step": "draft board-meeting",
+      "prompt": "the questions of packages/naive/src/engine/generators/board-meeting.ts (describe), answered from what the person said",
+      "output": "board-meeting",
+      "check": "catalogGenerator(\"board-meeting\").draft validates the answer against packages/naive/src/records/board-meeting.schema.json; code writes it only when valid",
+      "fixture": "packages/naive/src/engine/kinds/record-acts-test.ts: a ModelFake answer for board-meeting"
+    }
+  ],
   "time": {
     "clock_reads": [
-      "the stamp time of each event, read through packages/naive/src/platform/clock.ts"
+      "updated: stamped from packages/naive/src/platform/clock.ts on every write"
     ],
-    "ordering_key": "the provenance journal sequence number (reserve in packages/naive/src/platform/graph/timeline.ts)",
-    "concurrent_writes": "the second of two writes on one base fails with VersionConflict, reads the record again and retries"
+    "ordering_key": "the timeline seq of each act on the record",
+    "concurrent_writes": "two acts on one record are ordered by timeline seq, and the second finds no row from the new state and is refused; two edits of one draft are a VersionConflict, retried after a fresh read; two drafts of one thing are two records with two ids"
   },
   "terms": [
-    "board meeting",
-    "record",
-    "status",
-    "person",
-    "agent"
+    "board-meeting",
+    "record type",
+    "node kind",
+    "draft",
+    "act"
   ],
   "scope": {
     "paths": [
       "packages/naive/src/records/board-meeting.schema.json",
-      "packages/naive/src/engine/kinds/blocks.ts",
       "packages/naive/src/engine/generators/board-meeting.ts"
     ],
     "non_goals": [
-      "meeting-cadence (C4)"
+      "meeting-cadence (C4)",
+      "narrowing `by: anyone` in the schema: one build for every kind (EE-348)",
+      "the timers the clock reads would start"
     ],
     "prerequisites": []
   },
@@ -163,11 +183,7 @@
   "not_applicable": [
     {
       "item": 7,
-      "reason": "the status is stored from events; the kind derives no value"
-    },
-    {
-      "item": 9,
-      "reason": "no model step: an agent only drafts, and a person's act or code's observation moves the status"
+      "reason": "no field of board-meeting is computed from its other fields; every field is written"
     }
   ]
 }

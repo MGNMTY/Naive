@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/C5-channels-activities-conversations-identity-and-con/README.md",
+  "anchor": "7deb6ce8de83ba56",
+  "owner": "F-master",
+  "text": "| declare | A person writes the connection record for a capability cluster | Person only, by design. An agent's declaration is to be held as a draft for a person to accept; today the code opens it to anyone (not built) |"
+}

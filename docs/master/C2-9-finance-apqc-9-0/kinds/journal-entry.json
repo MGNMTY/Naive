@@ -1,0 +1,258 @@
+{
+  "kind": "journal-entry",
+  "machine": {
+    "from_schema": "journal-entry"
+  },
+  "events": [
+    {
+      "kind": "create",
+      "payload": "journal-entry",
+      "sender": "code"
+    },
+    {
+      "kind": "issue",
+      "payload": "journal-entry",
+      "sender": "person"
+    },
+    {
+      "kind": "settle",
+      "payload": "journal-entry",
+      "sender": "code"
+    },
+    {
+      "kind": "dispute",
+      "payload": "journal-entry",
+      "sender": "person"
+    },
+    {
+      "kind": "void",
+      "payload": "journal-entry",
+      "sender": "person"
+    },
+    {
+      "kind": "void-draft",
+      "payload": "journal-entry",
+      "sender": "code"
+    }
+  ],
+  "invariants": [
+    {
+      "name": "a state only a person's event reaches was reached by a person",
+      "tla": "PersonOnly",
+      "predicate": "mayFire in packages/naive/src/platform/graph/machine.ts, through eventSpec in packages/naive/src/engine/kinds/record-kind.ts (models/record-types/Commitment.tla)"
+    },
+    {
+      "name": "a model never moves it",
+      "tla": "AgentNeverMoves",
+      "predicate": "the agent column (hold) of each event in the journal-entry transitions block; holds once its by-anyone events are narrowed (models/record-types/Commitment.tla)"
+    },
+    {
+      "name": "a state only code reaches was reached by code",
+      "tla": "SystemOnly",
+      "predicate": "mayFire's system case in packages/naive/src/platform/graph/machine.ts (models/record-types/Commitment.tla)"
+    }
+  ],
+  "operations": [
+    {
+      "name": "write journal-entry",
+      "effect": "write",
+      "failures": [
+        {
+          "failure": "the record does not match its schema",
+          "error": "SchemaInvalid",
+          "recovery": "fail"
+        },
+        {
+          "failure": "the actor may not fire the event and its agent column refuses it",
+          "error": "Refused",
+          "recovery": "fail"
+        },
+        {
+          "failure": "the record changed after the writer read it",
+          "error": "VersionConflict",
+          "recovery": "retry"
+        },
+        {
+          "failure": "the file cannot be written",
+          "error": "IoError",
+          "recovery": "retry"
+        }
+      ],
+      "idempotency_key": "finance/journal/<id>.json with the version the writer read",
+      "span": "door.write",
+      "attributes": [
+        "venture",
+        "route",
+        "id",
+        "event",
+        "actor",
+        "held"
+      ]
+    },
+    {
+      "name": "read journal-entry",
+      "effect": "read",
+      "failures": [
+        {
+          "failure": "no record at the route",
+          "error": "NotFound",
+          "recovery": "fail"
+        },
+        {
+          "failure": "the bytes are not JSON",
+          "error": "ParseError",
+          "recovery": "fail"
+        }
+      ],
+      "idempotency_key": null,
+      "span": "door.read",
+      "attributes": [
+        "venture",
+        "route",
+        "id",
+        "as_of"
+      ]
+    },
+    {
+      "name": "sync journal-entry from the accounting rail",
+      "effect": "outside",
+      "failures": [
+        {
+          "failure": "the accounting rail cannot be reached",
+          "error": "CannotRun",
+          "recovery": "retry"
+        },
+        {
+          "failure": "what the accounting rail sends does not match the schema",
+          "error": "SchemaInvalid",
+          "recovery": "park"
+        }
+      ],
+      "idempotency_key": "the id the accounting rail gives the record",
+      "span": "sync.journal-entry",
+      "attributes": [
+        "venture",
+        "connection",
+        "outside_id",
+        "id"
+      ]
+    }
+  ],
+  "services": [
+    {
+      "service": "VentureFs",
+      "methods": [
+        "readText",
+        "writeText",
+        "exists"
+      ],
+      "test_layer": "MemoryFs"
+    },
+    {
+      "service": "RecordValidator",
+      "methods": [
+        "validate"
+      ],
+      "test_layer": "RecordValidatorOver"
+    },
+    {
+      "service": "Gate",
+      "methods": [
+        "evaluate"
+      ],
+      "test_layer": "rulesGate"
+    },
+    {
+      "service": "Provenance",
+      "methods": [
+        "record"
+      ],
+      "test_layer": "ProvenanceLog over MemoryFs"
+    },
+    {
+      "service": "Connection (the one connection port, not built)",
+      "methods": [
+        "pull"
+      ],
+      "test_layer": "a recorded-responses connection (not built)"
+    }
+  ],
+  "records": [
+    {
+      "type": "journal-entry",
+      "route": "finance/journal/<id>.json",
+      "writer": "9.3.2",
+      "owner": "9.3",
+      "version": 1,
+      "migration_from": null
+    }
+  ],
+  "derived": [
+    {
+      "value": "balanced",
+      "formula": "the sum of the debit values equals the sum of the credit values, in one currency",
+      "examples": [
+        {
+          "inputs": {
+            "debits": [
+              100
+            ],
+            "credits": [
+              60,
+              40
+            ]
+          },
+          "output": true
+        },
+        {
+          "inputs": {
+            "debits": [
+              100
+            ],
+            "credits": [
+              50
+            ]
+          },
+          "output": false
+        }
+      ]
+    }
+  ],
+  "fixtures": [
+    {
+      "path": "packages/naive/src/engine/kinds/journal-entry-test.ts",
+      "scenario": "record-types/Commitment-anyone.cfg: an agent fires dispute on a journal-entry itself",
+      "end_state": "the event is held for a person and the status does not move"
+    }
+  ],
+  "model_steps": [],
+  "time": {
+    "clock_reads": [],
+    "ordering_key": "the event's place on the venture's one timeline",
+    "concurrent_writes": "the door re-reads the record before it writes; when the bytes changed since the base the writer read, nothing is written and the writer reads again and retries (writeRecordInner in packages/naive/src/router/router.ts)"
+  },
+  "terms": [
+    "journal entry",
+    "ledger account",
+    "general ledger"
+  ],
+  "scope": {
+    "paths": [
+      "packages/naive/src/records/journal-entry.schema.json",
+      "packages/naive/src/engine/generators/journal-entry.ts",
+      "packages/naive/src/engine/kinds/blocks.ts"
+    ],
+    "non_goals": [
+      "the trial balance: it is read from the entries, never stored",
+      "narrowing the by-anyone events: one later build for every kind"
+    ],
+    "prerequisites": []
+  },
+  "open": [],
+  "not_applicable": [
+    {
+      "item": 9,
+      "reason": "no model step is designed: an agent's write of this record is held for a person by its agent column, so no model output moves the kind"
+    }
+  ]
+}

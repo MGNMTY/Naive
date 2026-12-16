@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/C5-channels-activities-conversations-identity-and-con/README.md",
+  "anchor": "16acb64185fb2512",
+  "owner": "F-master",
+  "text": "- Not built (owner F-master): the connection port, Nango behind it, the token vault, the bridge, the probe and the sweep. Today a person writes a connection's status through the router, and that write makes no trace span."
+}

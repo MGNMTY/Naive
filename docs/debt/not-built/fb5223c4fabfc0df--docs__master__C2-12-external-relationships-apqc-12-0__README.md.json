@@ -1,6 +1,0 @@
-{
-  "file": "docs/master/C2-12-external-relationships-apqc-12-0/README.md",
-  "anchor": "fb5223c4fabfc0df",
-  "owner": "F-master",
-  "text": "- The write. One operation, `write`, goes through the router: `SchemaInvalid` and `Refused` fail, and `VersionConflict` and `IoError` retry. The idempotency key is the record id and the base version the write read. The span `naive.write <kind>` is not built (owner F-master)."
-}

@@ -36,59 +36,64 @@ Function 12 is the port ([A1](../A1-the-box-and-its-zones/README.md), [C3](../C3
 
 ## Build contracts
 
-Each node kind this view owns has a build contract (D11, EE-348). A kind generated from a record schema names its schema as its machine, so the table below adds only what the schema does not say.
+Each kind below is generated from its record schema's transitions block, so its machine is the schema's table. Its contract declares the rest a builder needs (D11, EE-348). The writer is the lowest element that writes the record, and the owner is that element or its level 2 parent, never below level 2 (T8).
 
-| Kind | Lifecycle family | Model | Writer | Owner |
+| Kind | Lifecycle model | Writer | Owner | Contract |
 |---|---|---|---|---|
-| [`contract`](kinds/contract.json) | commitment | [Commitment](../models/record-types/Commitment.tla), [design config](../models/record-types/Commitment.cfg) | 12.4 | 12.4 |
-| [`press-release`](kinds/press-release.json) | commitment | [Commitment](../models/record-types/Commitment.tla), [design config](../models/record-types/Commitment.cfg) | 12.5 | 12.5 |
-| [`partner`](kinds/partner.json) | register | [Register](../models/record-types/Register.tla), [design config](../models/record-types/Register.cfg) | 12.0 | 12.0 |
+| `contract` | Commitment | 12.4 | 12.4 | [contract.json](kinds/contract.json) |
+| `press-release` | Commitment | 12.5 | 12.5 | [press-release.json](kinds/press-release.json) |
+| `partner` | Register | 12.0 | 12.0 | [partner.json](kinds/partner.json) |
+| `advocacy-position` | Document | 12.0 | 12.0 | [advocacy-position.json](kinds/advocacy-position.json) |
 
-Every contract here declares the same shared parts, read from the code:
+Every contract gives each event one sender by the same rule:
 
-- Senders. Every event the code opens to `anyone` is declared as a person's act, because an agent only drafts. Code reports an event that the code gives to the system (`settle` on a commitment). The code still says `anyone` for those events, so gate `contract-2` counts them. The change to the senders is one later build for every generated kind, not built (owner F-master).
-- The write. One operation, `write`, goes through the router: `SchemaInvalid` and `Refused` fail, and `VersionConflict` and `IoError` retry. The idempotency key is the record id and the base version the write read. The span `naive.write <kind>` is not built (owner F-master).
-- Services. `RecordValidator`, `Gate`, `Provenance` and `VentureFs`, each with its test layer.
-- Fixture. The machine's own test holds the agent's try at a person's event, for every kind at once. A fixture per kind is not built (owner F-master).
-- Not applicable. No kind here derives a value (item 7) or runs a model step (item 9).
+- A program writes a draft (`create`, `retire-proposed`, `revise`, `submit`, `void-draft`) after a model step whose output passed the schema check. The sender is code.
+- Every other act the code opens to `anyone` (`dispute`) is a person's.
+- `settle` is code's, as the schemas already say.
+- An event the schema gives to a person stays a person's.
 
-This view also wrote two contracts for kinds C1 places elsewhere (E4): [`legal-matter`](../C2-11-risk-and-compliance-apqc-11-0/kinds/legal-matter.json) belongs to Risk and compliance and [`board-meeting`](../C1-the-venture-and-the-13-functions/kinds/board-meeting.json) to the venture. `advocacy-position` gets its contract once the document family model is on main, not built (owner F-master).
+The schemas still open these events to `anyone`, so an agent can fire them itself (not built: narrowing `by: anyone` is one build for every kind, EE-348).
 
-## Runtime view: an agent drafts a contract, a person moves it
+The lifecycle models instance the rules in [`Acts.tla`](../models/record-types/Acts.tla), or write them out where a kind's table is its own. The design config narrows `anyone` as above. The `anyone` config is the code today.
 
-Trigger: a worker of this function writes a `contract` and then tries `issue`, an event the kind gives to a person. Node: `contract:<id>`.
+| Model | Design config | Bug config |
+|---|---|---|
+| [Commitment](../models/record-types/Commitment.tla) | Commitment-design.cfg holds | Commitment-anyone.cfg breaks AgentNeverMoves |
+| [Document](../models/record-types/Document.tla) | Document-design.cfg holds | Document-anyone.cfg breaks AgentNeverMoves |
+| [Register](../models/record-types/Register.tla) | Register-design.cfg holds | Register-anyone.cfg breaks AgentNeverMoves |
+
+Each design config also holds PersonOnly (a state only a person's event reaches was reached by a person), SystemOnly and AbsorbingStays.
+
+This view also wrote two contracts for kinds C1 places elsewhere (E4): [`legal-matter`](../C2-11-risk-and-compliance-apqc-11-0/kinds/legal-matter.json) belongs to Risk and compliance and [`board-meeting`](../C1-the-venture-and-the-13-functions/kinds/board-meeting.json) to the venture. They use the [Case](../models/record-types/Case.tla) and [Program](../models/record-types/Program.tla) models.
+
+## Runtime view: a model drafts a contract, a person moves it
+
+Trigger: element 12.4 needs a `contract`. Where: the hosted working copy. Node: `contract:<id>` (route relationships/contracts).
 
 ```mermaid
 sequenceDiagram
-  participant A as Agent (a function worker)
-  participant D as Door (router, admit.ts)
-  participant M as Machine (machine.ts step)
-  participant T as Timeline (provenance journal)
+  participant R as Workflow run of 12.4
+  participant L as Model
+  participant D as Door
   participant P as Person
-  A->>D: write contract with event create
-  D->>M: step from absent, actor agent
-  M-->>D: moved to draft
-  D->>T: append create
-  A->>D: event issue on contract:<id> (draft)
-  D->>M: step, actor agent
-  M-->>D: held, the status stays draft
-  D-->>A: held draft, waiting for a person
-  P->>D: accept the draft (a signed act)
-  D->>M: step, actor person
-  M-->>D: moved to issued
-  D->>T: append issue
+  R->>L: draft contract (the generator's questions)
+  L-->>R: answer
+  R->>R: check the answer against the schema
+  R->>D: create (code)
+  D-->>R: contract draft
+  P->>D: issue (a signed act)
+  D-->>P: contract issued
 ```
 
-1. The agent writes the record. The door admits `create` and the node `contract:<id>` is `draft`. Today the code opens `create` to anyone, so the agent moves it. The contract declares a person's act (see Build contracts).
-2. The agent tries `issue`. The machine finds that only a person may fire it and the event's column holds, so the write is a held draft and the node stays `draft`.
-3. A person accepts the draft. The door steps the event as the person's act and the node is `issued`, its end state for this scenario.
-4. Failure path: a schema failure or a refusal ends the write and nothing is appended. A stale base fails with `VersionConflict` and the agent reads again.
-
-Built: the door, the machine step, the hold and the timeline append. Where a held draft waits for the person is the door's concern, outside this view.
+1. 12.4 runs as a workflow run. Its model step answers the contract generator's questions, and code validates the answer against the contract schema. Node `contract`: absent to draft (`create`, code).
+2. A person reads it and acts in the web app. Node `contract`: draft to issued (`issue`, person).
+3. Failure, the bug path of Commitment-anyone.cfg: an agent fires `create` itself, with no schema check and no person. TLC's path is two states long: absent, then draft with `by = agent`. Under the design (Commitment-design.cfg) the agent's attempt is held and the node stays absent. The same path breaks Document-anyone.cfg and Register-anyone.cfg for the other kinds of this view, and their design configs hold (Document-design.cfg and Register-design.cfg).
+4. A write that fails the schema or is refused ends with nothing appended. A stale base fails with `VersionConflict`, and the writer reads again.
+5. End: the node is issued.
 
 ## Folded out of this view
 
-- Old section links (1, 2) now link A1 and C3; R7 and E4 link C1; raise links C2.9.
+- Old section links (1, 2) now link A1 and C3. R7 and E4 link C1. Raise links C2.9.
 - Added the confirmed owner of investor obligations (C4, 04:32Z).
 
 ## To re-derive
@@ -96,4 +101,4 @@ Built: the door, the machine step, the hold and the timeline append. Where a hel
 1. ICOM is not authored: these tables list target outputs only. Under [B2](../B2-the-element-contract-icom/README.md) each level 3 process authors its ICOM first, and levels 1 and 2 are computed from it.
 2. Every `boundary:` row was a handoff under the old R4. Under [C1](../C1-the-venture-and-the-13-functions/README.md) R4 (confirmed 04:32Z) it is a [B8](../B8-inputs-import-fail-request/README.md) request that rises to the lowest common ancestor. Each row must name the record type requested and its owner under T5 and T8 ([B7](../B7-ownership-and-master-records/README.md)).
 3. The relationship kind is written here (lender, analyst, shareholder, bodies, community, press), by Human capital (employee, cofounder) and by Marketing and sales (customers). With one relationship per role, confirm each role's owner under T8, or the kind's owner rises to the venture.
-4. 12.1.3 Shareholders. The shareholder register's producer is a known gap ([C6](../C6-the-stakeholder-list/README.md)); restate it here.
+4. 12.1.3 Shareholders. The shareholder register's producer is a known gap ([C6](../C6-the-stakeholder-list/README.md)). Restate it here.

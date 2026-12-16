@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/C2-9-finance-apqc-9-0/README.md",
+  "anchor": "d9326a1ef74fd867",
+  "owner": "F-master",
+  "text": "- The guards that count approved payments against an invoice, which the NeverOverpaid invariant needs, are not built (owner F-master)."
+}

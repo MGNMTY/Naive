@@ -62,6 +62,11 @@
       "paths": "docs/reference/RULE_MAP.md",
       "verdict": "merge",
       "why": "Regenerated from the code with naive authority --map --md."
+    },
+    {
+      "paths": "doc-claims.lock.json",
+      "verdict": "merge",
+      "why": "A contract PR that pins a claim in a view refreshes its pinned lines (check-docs-claims)."
     }
   ]
 }
