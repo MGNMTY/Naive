@@ -1,0 +1,317 @@
+{
+  "kind": "role",
+  "machine": {
+    "table": {
+      "states": [
+        {
+          "s": "absent",
+          "stage": "absent",
+          "absorbing": false
+        },
+        {
+          "s": "proposed",
+          "stage": "proposed",
+          "absorbing": false
+        },
+        {
+          "s": "temporary",
+          "stage": "open",
+          "absorbing": false
+        },
+        {
+          "s": "durable",
+          "stage": "open",
+          "absorbing": false
+        },
+        {
+          "s": "retired",
+          "stage": "gone",
+          "absorbing": true
+        }
+      ],
+      "events": [
+        {
+          "kind": "propose",
+          "class": "act",
+          "by": {
+            "who": "anyone"
+          },
+          "agent": "hold",
+          "refuse_rule": null,
+          "overridable": false,
+          "why": "a lead or a person proposes a role for one business"
+        },
+        {
+          "kind": "adopt",
+          "class": "act",
+          "by": {
+            "who": "anyone"
+          },
+          "agent": "hold",
+          "refuse_rule": null,
+          "overridable": false,
+          "why": "a lead or a person adopts a role for one business as temporary"
+        },
+        {
+          "kind": "promote",
+          "class": "act",
+          "by": {
+            "who": "person"
+          },
+          "agent": "refuse",
+          "refuse_rule": "door-elsewhere",
+          "overridable": false,
+          "why": "only a person makes a role durable: a lead proposes it with naive workers promotions --propose, and a person accepts it with naive workers promote {id} --by <person>"
+        },
+        {
+          "kind": "retire",
+          "class": "act",
+          "by": {
+            "who": "person"
+          },
+          "agent": "refuse",
+          "refuse_rule": "person-originates",
+          "overridable": false,
+          "why": "only a person retires a role ({id}): a retired role stays retired"
+        },
+        {
+          "kind": "drop",
+          "class": "act",
+          "by": {
+            "who": "person"
+          },
+          "agent": "refuse",
+          "refuse_rule": "person-originates",
+          "overridable": false,
+          "why": "only a person drops a proposed role ({id})"
+        }
+      ],
+      "moves": [
+        {
+          "from": "absent",
+          "on": "propose",
+          "to": "proposed",
+          "when": []
+        },
+        {
+          "from": "absent",
+          "on": "adopt",
+          "to": "temporary",
+          "when": []
+        },
+        {
+          "from": "proposed",
+          "on": "adopt",
+          "to": "temporary",
+          "when": []
+        },
+        {
+          "from": "absent",
+          "on": "promote",
+          "to": "durable",
+          "when": []
+        },
+        {
+          "from": "temporary",
+          "on": "promote",
+          "to": "durable",
+          "when": []
+        },
+        {
+          "from": "temporary",
+          "on": "retire",
+          "to": "retired",
+          "when": []
+        },
+        {
+          "from": "durable",
+          "on": "retire",
+          "to": "retired",
+          "when": []
+        },
+        {
+          "from": "proposed",
+          "on": "drop",
+          "to": "retired",
+          "when": []
+        }
+      ],
+      "guards": []
+    }
+  },
+  "events": [
+    {
+      "kind": "propose",
+      "payload": "role",
+      "sender": "code"
+    },
+    {
+      "kind": "adopt",
+      "payload": "role",
+      "sender": "person"
+    },
+    {
+      "kind": "promote",
+      "payload": "decision",
+      "sender": "person"
+    },
+    {
+      "kind": "retire",
+      "payload": "role",
+      "sender": "person"
+    },
+    {
+      "kind": "drop",
+      "payload": "role",
+      "sender": "person"
+    }
+  ],
+  "invariants": [
+    {
+      "name": "a durable role was promoted by a person or came from the library",
+      "tla": "DurableNeedsPerson",
+      "predicate": "promote is a person's act refused for an agent (door-elsewhere) in packages/naive/src/engine/kinds/role.ts; statusOf reads a record with no status as durable, the library's default"
+    }
+  ],
+  "operations": [
+    {
+      "name": "admit role write",
+      "effect": "write",
+      "failures": [
+        {
+          "failure": "an agent promotes, retires or drops a role",
+          "error": "Refused",
+          "recovery": "request"
+        },
+        {
+          "failure": "the move is not in the table, such as a retired role adopted again",
+          "error": "Refused",
+          "recovery": "fail"
+        },
+        {
+          "failure": "the role record does not match role.schema.json",
+          "error": "SchemaInvalid",
+          "recovery": "fail"
+        },
+        {
+          "failure": "the record changed since it was read",
+          "error": "VersionConflict",
+          "recovery": "retry"
+        }
+      ],
+      "idempotency_key": "the act id",
+      "span": "role.admit",
+      "attributes": [
+        "role",
+        "event",
+        "from",
+        "to"
+      ]
+    },
+    {
+      "name": "load roles",
+      "effect": "read",
+      "failures": [
+        {
+          "failure": "a role file does not parse",
+          "error": "ParseError",
+          "recovery": "fail"
+        }
+      ],
+      "idempotency_key": null,
+      "span": "roles.load",
+      "attributes": [
+        "venture",
+        "roles"
+      ]
+    }
+  ],
+  "services": [
+    {
+      "service": "VentureFs",
+      "methods": [
+        "readText",
+        "exists",
+        "listEntries",
+        "writeText"
+      ],
+      "test_layer": "MemoryFs"
+    }
+  ],
+  "records": [
+    {
+      "type": "role",
+      "route": "governance/roles/<id>/role.json",
+      "writer": "0",
+      "owner": "0",
+      "version": 1,
+      "migration_from": null
+    }
+  ],
+  "derived": [
+    {
+      "value": "status",
+      "formula": "a role record with no status reads as durable (a library role); otherwise its status word",
+      "examples": [
+        {
+          "inputs": {
+            "status": null
+          },
+          "output": "durable"
+        },
+        {
+          "inputs": {
+            "status": "temporary"
+          },
+          "output": "temporary"
+        }
+      ]
+    }
+  ],
+  "fixtures": [
+    {
+      "path": "packages/naive/src/engine/kinds/role-test.ts",
+      "scenario": "AgentPromotes.cfg: a lead agent makes a temporary role durable",
+      "end_state": "refused, temporary"
+    },
+    {
+      "path": "packages/naive/src/engine/kinds/role-test.ts",
+      "scenario": "B14 scenario 6: a lead adopts a role and a person promotes it",
+      "end_state": "durable"
+    }
+  ],
+  "model_steps": [],
+  "time": {
+    "clock_reads": [],
+    "ordering_key": "the door's timeline position of the act",
+    "concurrent_writes": "the door's serialized inbox admits one write to a role record at a time; a retired role has no move out"
+  },
+  "terms": [
+    "role",
+    "role holding",
+    "operator",
+    "digital worker",
+    "lead",
+    "decision"
+  ],
+  "scope": {
+    "paths": [
+      "packages/naive/src/engine/kinds/role.ts",
+      "packages/naive/src/roles/roles.ts",
+      "packages/naive/src/records/role.schema.json"
+    ],
+    "non_goals": [
+      "the holding kind and the worker kind's fold into it (B14 section 10, not built)",
+      "templates and template versions",
+      "a command that retires a role or drops a proposal (not built)"
+    ],
+    "prerequisites": []
+  },
+  "open": [],
+  "not_applicable": [
+    {
+      "item": 9,
+      "reason": "no model step: a lead's proposal is code's draft and every other move is a person's act"
+    }
+  ]
+}
