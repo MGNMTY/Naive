@@ -1,5 +1,5 @@
 {
-  "id": "box-design",
+  "id": "box",
   "realizes": ["D13"],
   "five_step": "2026-12-16-contracts",
   "decisions": ["EE-348"]
