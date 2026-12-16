@@ -1,12 +1,13 @@
 // Runs one level 3 process's program on a business and prints its trace (B15, EE-340).
 //
-//   node scripts/run-program.ts <business dir> <process id> [--subject <id>] [--fixtures <answers.json>] [--answer <wait>=retry|end] [--json]
+//   node scripts/run-program.ts <business dir> <process id> [--subject <id>] [--fixtures <answers.json>] [--answer <wait>=retry|end|confirm:<person>|reject:<person>] [--json]
 //
 // The program is packages/naive/src/functions/<function>/programs/p<process>.ts. Every write goes through the door,
 // so the router is loaded here. With --fixtures the model is a stand-in that replays saved answers by prompt id (the
 // generate and judge tasks' fixtures slot); without it the business's configured model answers. The run lives on the
 // durable engine (D4), so a run that waits on a person prints the wait it is on (end-or-retry/<activity>/<n>) and
 // stays open; a later call with --answer <wait>=retry|end completes that wait and the run carries on from its journal.
+// A person task waits on confirm/<task>/<n>, answered --answer <wait>=confirm:<person> or reject:<person>.
 //
 // A run whose workflow finished records itself in the business's run log under its program key, `<function>/<process>`
 // (B15 section 9): done when every activity is met, failed when a person ended it or it waits on records no activity
@@ -23,7 +24,7 @@ import { ModelFake } from "../packages/naive/src/core/effect/model.ts";
 import { out } from "../packages/naive/src/core/effect/print.ts";
 import { runMain } from "../packages/naive/src/core/effect/run.ts";
 import type { Program } from "../packages/naive/src/engine/program/program.ts";
-import { functionOf, programLayer, runProgram, versionOf, type RunTrace } from "../packages/naive/src/engine/program/run.ts";
+import { functionOf, programLayer, runProgram, versionOf, type RunTrace, type WaitAnswer } from "../packages/naive/src/engine/program/run.ts";
 import { recordRun, type WorkflowRun } from "../packages/naive/src/engine/due.ts";
 import { now } from "../packages/naive/src/platform/clock.ts";
 import "../packages/naive/src/router/router.ts";
@@ -63,8 +64,15 @@ export const runLine = (p: Program, t: RunTrace, at: string): WorkflowRun | null
   return { workflow: `${functionOf(p)}/${p.id}`, at, outcome: done ? "done" : "failed", by: `${functionOf(p)}-agent`, steps: met, program: { version: t.version } };
 };
 
-/** Whether a person's word is one a wait takes. Pure. */
-const isAnswer = (x: string | undefined): x is "retry" | "end" => x === "retry" || x === "end";
+/**
+ * A person's answer as typed: `retry` or `end` at an end-or-retry wait, `confirm:<person>` or `reject:<person>` at a
+ * person task's wait (`confirm/<task>/<n>`). Null when it is neither. Pure.
+ */
+export const answerOf = (wait: string, said: string | undefined): WaitAnswer | null => {
+  if (said === "retry" || said === "end") return { wait, answer: said };
+  const [word, by] = said?.split(":") ?? [];
+  return (word === "confirm" || word === "reject") && by ? { wait, answer: word, by } : null;
+};
 
 /** One trace as lines a person reads. Pure. */
 export const traceText = (t: RunTrace): string => [
@@ -72,14 +80,15 @@ export const traceText = (t: RunTrace): string => [
   ...t.lines.map((l) => l.task
     ? `  ${l.task} ${l.step ?? ""} ${l.op ?? ""}${l.by ? ` (${l.by})` : ""}${l.node ? ` ${l.node}${l.before || l.after ? `: ${l.before ?? "?"} to ${l.after ?? "?"}` : ""}` : ""}. ${l.note}`.replace(/ {2,}/g, " ").replace(/^ /, "  ")
     : `${l.activity} ${l.state}: ${l.note}`),
-  `${t.outcome}: ${t.why}${t.waitsOn ? ` (--answer ${t.waitsOn}=retry|end)` : ""}`,
+  `${t.outcome}: ${t.why}${t.waitsOn ? ` (--answer ${t.waitsOn}=${t.waitsOn.startsWith("confirm/") ? "confirm:<person>|reject:<person>" : "retry|end"})` : ""}`,
+  ...(t.grade === "lower" ? [`graded lower: ${(t.lowered ?? []).join("; ")}`] : []),
 ].join("\n");
 
 const main = Effect.gen(function* () {
   const args = process.argv.slice(2);
   const flag = (name: string) => { const i = args.indexOf(name); return i >= 0 ? args[i + 1] : undefined; };
   const [dir, id] = args.filter((a, i) => !a.startsWith("--") && !(i > 0 && args[i - 1]?.startsWith("--") && args[i - 1] !== "--json"));
-  if (!dir || !id) return yield* new CannotRun({ message: "usage: node scripts/run-program.ts <business dir> <process id> [--subject <id>] [--fixtures <file>] [--answer <wait>=retry|end] [--json]" });
+  if (!dir || !id) return yield* new CannotRun({ message: "usage: node scripts/run-program.ts <business dir> <process id> [--subject <id>] [--fixtures <file>] [--answer <wait>=retry|end|confirm:<person>|reject:<person>] [--json]" });
   const fn = functionOf({ id } as Program);
   // Compiled into the package's dist/ (EE-159) this file is .mjs, and so is every program beside it.
   const ext = import.meta.url.endsWith(".mjs") ? ".mjs" : ".ts";
@@ -95,8 +104,8 @@ const main = Effect.gen(function* () {
   const subject = flag("--subject") ?? "";
   const given = flag("--answer");
   const [wait, said] = given?.split("=") ?? [];
-  const answer = wait && isAnswer(said) ? { wait, answer: said } : undefined;
-  if (given !== undefined && !answer) return yield* new CannotRun({ message: `--answer takes <wait>=retry|end, as a waiting run prints it; got ${given}` });
+  const answer = wait ? answerOf(wait, said) ?? undefined : undefined;
+  if (given !== undefined && !answer) return yield* new CannotRun({ message: `--answer takes <wait>=retry|end, or <wait>=confirm:<person>|reject:<person> at a person task, as a waiting run prints it; got ${given}` });
   const ran = yield* Effect.promise(() => runtime.runPromise(runProgram(p, dir, { subject, ...(answer ? { answer } : {}) }).pipe(
     Effect.catchTag("Refused", (e) => e.rule === "one-run" ? Effect.succeed(e) : Effect.fail(e)))).finally(() => runtime.dispose()));
   if (!("lines" in ran)) {

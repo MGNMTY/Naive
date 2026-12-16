@@ -14,6 +14,7 @@ This function's work is its level 3 programs, one per APQC level 3 process of it
 Each program's activities come from the level 4 elements, each an entry guard and an exit check over the records, and its tasks name who performs them.
 `node scripts/generate-programs.ts` wrote the modules, which are now source; their guards, checks and tasks are holes until a pull request writes them.
 How a program is written, run and read is in [the program README](../../engine/program/README.md).
+[`programs/p1-1-1.ts`](./programs/p1-1-1.ts), 1.1.1 Assess the external environment, is the template the others follow. It handles its own failure modes of B16 5.2 (EE-345): when 1.1.1.1 finds no competitor, task N4 writes the research synthesis `competitors-none-found` with its searches, and a person approves it at task N5, which meets 1.1.1.1 with the run graded lower. [`programs/p1-1-1-test.ts`](./programs/p1-1-1-test.ts) runs those paths.
 
 The function's hand-written code steps, each a body that settles a step by rule or a test that says whether a step is needed, are in [`engine/element-code/strategy.ts`](../../engine/element-code/strategy.ts), and [`engine/element-code/strategy-test.ts`](../../engine/element-code/strategy-test.ts) tests them.
 A program attaches each one to its element ([the element code README](../../engine/element-code/README.md)).

@@ -83,6 +83,41 @@
       },
       "description": "The raw source ids it reads"
     },
+    "searches": {
+      "type": "array",
+      "description": "The searches run to answer the question, each with where it was run, when and how many results bore on it. A desk search that found nothing names its searches here, so a person can judge whether none found is an answer",
+      "items": {
+        "type": "object",
+        "required": [
+          "query",
+          "where",
+          "on"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "query": {
+            "type": "string",
+            "minLength": 1,
+            "description": "What was searched for, in the words used"
+          },
+          "where": {
+            "type": "string",
+            "pattern": "^https?://",
+            "description": "Where it was run: the search engine, directory or registry, as a URL"
+          },
+          "on": {
+            "type": "string",
+            "format": "date",
+            "description": "The date it was run"
+          },
+          "results": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "How many results bore on the question"
+          }
+        }
+      }
+    },
     "findings": {
       "type": "array",
       "minItems": 1,

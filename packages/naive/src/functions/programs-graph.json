@@ -36,6 +36,24 @@
           "activity": "1.1.1.1"
         },
         {
+          "id": "1.1.1.1.N4",
+          "do": "Record the searches when no competitor is found",
+          "engine": "generate",
+          "activity": "1.1.1.1",
+          "writes": [
+            "validation/research-syntheses/[id]"
+          ]
+        },
+        {
+          "id": "1.1.1.1.N5",
+          "do": "Confirm that no competitor exists",
+          "engine": "person",
+          "activity": "1.1.1.1",
+          "writes": [
+            "validation/research-syntheses/[id]"
+          ]
+        },
+        {
           "id": "1.1.1.2.N1",
           "do": "Fill does and does_not",
           "engine": "generate",
