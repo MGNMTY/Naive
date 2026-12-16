@@ -71,7 +71,7 @@ The schemas still open the draft events and `start` and `fulfil` to `anyone`, so
 
 ## 3. The four lifecycles, checked
 
-The models are in [`models/record-types/`](../models/record-types/). Each one is generated from the schemas by one table per lifecycle and instances [`Acts.tla`](../models/record-types/Acts.tla), which holds the rules. The design config narrows `anyone` as section 2 says. The `anyone` config is the code today.
+The models are in [`models/record-types/`](../models/record-types/). Each one holds one lifecycle's table, copied row by row from the transitions blocks of its kinds' schemas, and instances [`Acts.tla`](../models/record-types/Acts.tla), which holds the rules. The design config narrows `anyone` as section 2 says. The `anyone` config is the code today.
 
 | Model | Design config | Bug config |
 |---|---|---|

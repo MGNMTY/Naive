@@ -1,0 +1,741 @@
+{
+  "kind": "sync-copy",
+  "machine": {
+    "table": {
+      "states": [
+        {
+          "s": "unlinked",
+          "stage": "absent",
+          "absorbing": false
+        },
+        {
+          "s": "linked",
+          "stage": "open",
+          "absorbing": false
+        },
+        {
+          "s": "pulling",
+          "stage": "open",
+          "absorbing": false
+        },
+        {
+          "s": "pushing",
+          "stage": "open",
+          "absorbing": false
+        },
+        {
+          "s": "conflicted",
+          "stage": "open",
+          "absorbing": false
+        }
+      ],
+      "events": [
+        {
+          "kind": "link",
+          "class": "act",
+          "by": {
+            "who": "anyone"
+          },
+          "agent": "hold",
+          "refuse_rule": null,
+          "overridable": false,
+          "why": "anyone runs naive sync link; a signed-in member approves the code at the host"
+        },
+        {
+          "kind": "pull-start",
+          "class": "act",
+          "by": {
+            "who": "anyone"
+          },
+          "agent": "hold",
+          "refuse_rule": null,
+          "overridable": false,
+          "why": "anyone runs naive sync pull on a linked copy"
+        },
+        {
+          "kind": "pull-done",
+          "class": "observation",
+          "by": {
+            "who": "system",
+            "id": "sync"
+          },
+          "agent": "refuse",
+          "refuse_rule": "wrong-party",
+          "overridable": false,
+          "why": "the sync client ends a pull once its loop over the store's answer has ended"
+        },
+        {
+          "kind": "pull-failed",
+          "class": "observation",
+          "by": {
+            "who": "system",
+            "id": "sync"
+          },
+          "agent": "refuse",
+          "refuse_rule": "wrong-party",
+          "overridable": false,
+          "why": "the sync client ends a pull that stopped, leaving the point where it was"
+        },
+        {
+          "kind": "push-start",
+          "class": "act",
+          "by": {
+            "who": "anyone"
+          },
+          "agent": "hold",
+          "refuse_rule": null,
+          "overridable": false,
+          "why": "anyone runs naive sync push on a linked copy"
+        },
+        {
+          "kind": "push-accepted",
+          "class": "observation",
+          "by": {
+            "who": "system",
+            "id": "sync"
+          },
+          "agent": "refuse",
+          "refuse_rule": "wrong-party",
+          "overridable": false,
+          "why": "the sync client records a push the host accepted"
+        },
+        {
+          "kind": "push-stale",
+          "class": "observation",
+          "by": {
+            "who": "system",
+            "id": "sync"
+          },
+          "agent": "refuse",
+          "refuse_rule": "wrong-party",
+          "overridable": false,
+          "why": "the sync client records a push the host refused because the store moved"
+        },
+        {
+          "kind": "push-failed",
+          "class": "observation",
+          "by": {
+            "who": "system",
+            "id": "sync"
+          },
+          "agent": "refuse",
+          "refuse_rule": "wrong-party",
+          "overridable": false,
+          "why": "the sync client ends a push that could not finish"
+        },
+        {
+          "kind": "conflicts-settled",
+          "class": "observation",
+          "by": {
+            "who": "system",
+            "id": "sync"
+          },
+          "agent": "refuse",
+          "refuse_rule": "wrong-party",
+          "overridable": false,
+          "why": "the sync client sees that no conflict decision is open"
+        },
+        {
+          "kind": "reset",
+          "class": "act",
+          "by": {
+            "who": "person"
+          },
+          "agent": "refuse",
+          "refuse_rule": "person-originates",
+          "overridable": false,
+          "why": "only a person moves the sync point back, after the host's own point went back"
+        }
+      ],
+      "moves": [
+        {
+          "from": "unlinked",
+          "on": "link",
+          "to": "linked",
+          "when": []
+        },
+        {
+          "from": "linked",
+          "on": "pull-start",
+          "to": "pulling",
+          "when": []
+        },
+        {
+          "from": "conflicted",
+          "on": "pull-start",
+          "to": "pulling",
+          "when": []
+        },
+        {
+          "from": "pulling",
+          "on": "pull-done",
+          "to": "linked",
+          "when": [
+            "point-forward",
+            "position-held",
+            "no-conflicts"
+          ]
+        },
+        {
+          "from": "pulling",
+          "on": "pull-done",
+          "to": "conflicted",
+          "when": [
+            "point-forward",
+            "position-held",
+            "conflicts-open"
+          ]
+        },
+        {
+          "from": "pulling",
+          "on": "pull-failed",
+          "to": "linked",
+          "when": [
+            "point-kept",
+            "no-conflicts"
+          ]
+        },
+        {
+          "from": "pulling",
+          "on": "pull-failed",
+          "to": "conflicted",
+          "when": [
+            "point-kept",
+            "conflicts-open"
+          ]
+        },
+        {
+          "from": "linked",
+          "on": "push-start",
+          "to": "pushing",
+          "when": []
+        },
+        {
+          "from": "conflicted",
+          "on": "push-start",
+          "to": "pushing",
+          "when": []
+        },
+        {
+          "from": "pushing",
+          "on": "push-accepted",
+          "to": "linked",
+          "when": [
+            "no-conflicts"
+          ]
+        },
+        {
+          "from": "pushing",
+          "on": "push-accepted",
+          "to": "conflicted",
+          "when": [
+            "conflicts-open"
+          ]
+        },
+        {
+          "from": "pushing",
+          "on": "push-stale",
+          "to": "pulling",
+          "when": [
+            "retries-left"
+          ]
+        },
+        {
+          "from": "pushing",
+          "on": "push-failed",
+          "to": "linked",
+          "when": [
+            "point-kept",
+            "no-conflicts"
+          ]
+        },
+        {
+          "from": "pushing",
+          "on": "push-failed",
+          "to": "conflicted",
+          "when": [
+            "point-kept",
+            "conflicts-open"
+          ]
+        },
+        {
+          "from": "conflicted",
+          "on": "conflicts-settled",
+          "to": "linked",
+          "when": [
+            "no-conflicts"
+          ]
+        },
+        {
+          "from": "linked",
+          "on": "reset",
+          "to": "same",
+          "when": []
+        },
+        {
+          "from": "conflicted",
+          "on": "reset",
+          "to": "same",
+          "when": []
+        }
+      ],
+      "guards": [
+        "conflicts-open",
+        "no-conflicts",
+        "point-forward",
+        "point-kept",
+        "position-held",
+        "retries-left"
+      ]
+    }
+  },
+  "events": [
+    {
+      "kind": "link",
+      "payload": "SyncCopyEvents.link: {}, fired once the host returned a token for a device code a signed-in member approved there",
+      "sender": "code"
+    },
+    {
+      "kind": "pull-start",
+      "payload": "SyncCopyEvents[\"pull-start\"]: {}, fired when naive sync pull runs on a linked copy",
+      "sender": "code"
+    },
+    {
+      "kind": "pull-done",
+      "payload": "Landing: { before, after, conflicts, held }, the point before, the host's point, the open conflict decisions, and whether the store still holds the copy's rows",
+      "sender": "code"
+    },
+    {
+      "kind": "pull-failed",
+      "payload": "Landing: { before, after, conflicts }, with after equal to before",
+      "sender": "code"
+    },
+    {
+      "kind": "push-start",
+      "payload": "SyncCopyEvents[\"push-start\"]: {}, fired when naive sync push runs on a linked copy, and again after each stale retry",
+      "sender": "code"
+    },
+    {
+      "kind": "push-accepted",
+      "payload": "Landing: { before, after, conflicts }, the host's answer as it came",
+      "sender": "code"
+    },
+    {
+      "kind": "push-stale",
+      "payload": "Landing: { retries }, the retries spent",
+      "sender": "code"
+    },
+    {
+      "kind": "push-failed",
+      "payload": "Landing: { before, after, conflicts }, with after equal to before",
+      "sender": "code"
+    },
+    {
+      "kind": "conflicts-settled",
+      "payload": "Landing: { conflicts }, the open conflict decisions, zero to settle",
+      "sender": "code"
+    },
+    {
+      "kind": "reset",
+      "payload": "SyncCopyEvents.reset: {}, naive sync reset --by <person>",
+      "sender": "person"
+    }
+  ],
+  "invariants": [
+    {
+      "name": "a copy has seen every store write at or below its point",
+      "tla": "SeenUpToPoint",
+      "predicate": "guards point-forward and position-held on pull-done, and reduce keeps the point on push-accepted (packages/naive/src/engine/kinds/sync-copy.ts)"
+    },
+    {
+      "name": "a run line is imported once",
+      "tla": "NoDuplicateRun",
+      "predicate": "importableLines in packages/naive/src/core/log-sync.ts appends only the lines whose origin the copy lacks"
+    }
+  ],
+  "operations": [
+    {
+      "name": "pull",
+      "effect": "outside",
+      "failures": [
+        {
+          "failure": "a hosted run (NAIVE_RUNTIME=hosted)",
+          "error": "HostedRefusal",
+          "recovery": "fail"
+        },
+        {
+          "failure": "the copy is not linked",
+          "error": "Refused",
+          "recovery": "fail"
+        },
+        {
+          "failure": "no sign-in token for the business",
+          "error": "Refused",
+          "recovery": "request"
+        },
+        {
+          "failure": "the host cannot be reached or answers an error status",
+          "error": "Refused",
+          "recovery": "retry"
+        },
+        {
+          "failure": "the store went back: its point is below the copy's, or another row sits at the copy's anchor",
+          "error": "Refused",
+          "recovery": "request"
+        },
+        {
+          "failure": "a record write or a blob read fails part way; the point is kept, so a rerun ends in the same place",
+          "error": "IoError",
+          "recovery": "retry"
+        },
+        {
+          "failure": "a merged record fails its schema, or the gate refuses or holds it",
+          "error": "none: the store's value stands and a decision or a held draft keeps the local one for a person",
+          "recovery": "request"
+        },
+        {
+          "failure": "the guardrail screen quarantines the incoming text",
+          "error": "none: the local copy stands and a decision holds the store's copy for a person",
+          "recovery": "request"
+        }
+      ],
+      "idempotency_key": "the sync point and its anchor: the host sends the changes since the point, and the pull writes only a real difference, so a second pull writes nothing",
+      "span": "sync.pull",
+      "attributes": [
+        "business",
+        "host",
+        "point",
+        "written",
+        "conflicts",
+        "held",
+        "quarantined"
+      ]
+    },
+    {
+      "name": "push",
+      "effect": "outside",
+      "failures": [
+        {
+          "failure": "a hosted run (NAIVE_RUNTIME=hosted)",
+          "error": "HostedRefusal",
+          "recovery": "fail"
+        },
+        {
+          "failure": "the copy is not linked",
+          "error": "Refused",
+          "recovery": "fail"
+        },
+        {
+          "failure": "no sign-in token for the business",
+          "error": "Refused",
+          "recovery": "request"
+        },
+        {
+          "failure": "the store moved (409 stale): the copy pulls, merges and pushes again, at most MAX_RETRIES times",
+          "error": "none while retries are left (push-stale)",
+          "recovery": "retry"
+        },
+        {
+          "failure": "the store moved again after the last retry",
+          "error": "Refused",
+          "recovery": "fail"
+        },
+        {
+          "failure": "the store went back (409 diverged)",
+          "error": "Refused",
+          "recovery": "request"
+        },
+        {
+          "failure": "the host cannot be reached or answers an error status",
+          "error": "Refused",
+          "recovery": "retry"
+        }
+      ],
+      "idempotency_key": "working_copy plus each record's base version: the host writes the batch all or none, so a repeated push is refused stale or finds nothing to send",
+      "span": "sync.push",
+      "attributes": [
+        "business",
+        "host",
+        "point",
+        "pushed",
+        "files",
+        "retries"
+      ]
+    },
+    {
+      "name": "link",
+      "effect": "outside",
+      "failures": [
+        {
+          "failure": "a hosted run (NAIVE_RUNTIME=hosted)",
+          "error": "HostedRefusal",
+          "recovery": "fail"
+        },
+        {
+          "failure": "no host: no --host and no sync.host in naive.config.json",
+          "error": "Refused",
+          "recovery": "fail"
+        },
+        {
+          "failure": "the host refuses a device code or answers no device code",
+          "error": "Refused",
+          "recovery": "retry"
+        },
+        {
+          "failure": "nobody approves the code before it expires",
+          "error": "Refused",
+          "recovery": "retry"
+        },
+        {
+          "failure": "the keychain or the credentials file cannot keep the token",
+          "error": "Refused",
+          "recovery": "fail"
+        }
+      ],
+      "idempotency_key": "(host, business): signing a linked copy in again keeps its state and point and replaces only the token",
+      "span": "sync.link",
+      "attributes": [
+        "business",
+        "host",
+        "working_copy",
+        "stored"
+      ]
+    },
+    {
+      "name": "reset",
+      "effect": "write",
+      "failures": [
+        {
+          "failure": "a hosted run (NAIVE_RUNTIME=hosted)",
+          "error": "HostedRefusal",
+          "recovery": "fail"
+        },
+        {
+          "failure": "no --by naming the person",
+          "error": "Refused",
+          "recovery": "request"
+        },
+        {
+          "failure": "an acting agent runs it (sync-copy-authority)",
+          "error": "Refused",
+          "recovery": "request"
+        },
+        {
+          "failure": "the copy is not linked",
+          "error": "Refused",
+          "recovery": "fail"
+        }
+      ],
+      "idempotency_key": "the cleared point: a second reset leaves the point null and every base as it was",
+      "span": "sync.reset",
+      "attributes": [
+        "business",
+        "was"
+      ]
+    },
+    {
+      "name": "status",
+      "effect": "read",
+      "failures": [
+        {
+          "failure": "a hosted run (NAIVE_RUNTIME=hosted)",
+          "error": "HostedRefusal",
+          "recovery": "fail"
+        },
+        {
+          "failure": "the sync file cannot be read",
+          "error": "IoError",
+          "recovery": "fail"
+        }
+      ],
+      "idempotency_key": null,
+      "span": "sync.status",
+      "attributes": [
+        "business",
+        "host",
+        "state",
+        "point"
+      ]
+    }
+  ],
+  "services": [
+    {
+      "service": "VentureFs",
+      "methods": [
+        "readText",
+        "writeText",
+        "exists",
+        "remove"
+      ],
+      "test_layer": "MemoryFs"
+    },
+    {
+      "service": "Http (the injectable client, Options.http in packages/naive/src/engine/sync.ts)",
+      "methods": [
+        "request"
+      ],
+      "test_layer": "a stand-in business store on node:http in packages/naive/src/engine/sync-test.ts"
+    },
+    {
+      "service": "the sign-in token store (packages/naive/src/platform/sync-credentials.ts)",
+      "methods": [
+        "saveToken",
+        "readToken"
+      ],
+      "test_layer": "Options.token, and NAIVE_CONFIG_HOME under a temporary folder in sync-test.ts"
+    },
+    {
+      "service": "the judge seam behind the guardrail screen (packages/naive/src/engine/screen.ts)",
+      "methods": [
+        "judge"
+      ],
+      "test_layer": "a stand-in judge in packages/naive/src/interfaces/tests/guardrails-test.ts"
+    }
+  ],
+  "records": [],
+  "derived": [
+    {
+      "value": "forward",
+      "formula": "forward(before, after): no after is forward only from no before; no before is always forward; two decimal counts compare as numbers; any other point is the host's own text and counts as forward",
+      "examples": [
+        {
+          "inputs": {
+            "before": "4",
+            "after": "7"
+          },
+          "output": true
+        },
+        {
+          "inputs": {
+            "before": "7",
+            "after": "4"
+          },
+          "output": false
+        },
+        {
+          "inputs": {
+            "before": null,
+            "after": "7"
+          },
+          "output": true
+        }
+      ]
+    },
+    {
+      "value": "phase",
+      "formula": "phaseOf(state, openConflicts): no sync file, or one without a host and a business, is unlinked; else conflicted while a conflict decision is open, else linked",
+      "examples": [
+        {
+          "inputs": {
+            "state": null,
+            "openConflicts": 0
+          },
+          "output": "unlinked"
+        },
+        {
+          "inputs": {
+            "state": {
+              "host": "h",
+              "business": "b",
+              "point": "3"
+            },
+            "openConflicts": 0
+          },
+          "output": "linked"
+        },
+        {
+          "inputs": {
+            "state": {
+              "host": "h",
+              "business": "b",
+              "point": "3"
+            },
+            "openConflicts": 1
+          },
+          "output": "conflicted"
+        }
+      ]
+    }
+  ],
+  "fixtures": [
+    {
+      "path": "packages/naive/src/engine/kinds/sync-copy-test.ts",
+      "scenario": "models/sync/Sync.cfg: an accepted push whose host answers a higher head",
+      "end_state": "linked, point kept at 4"
+    },
+    {
+      "path": "packages/naive/src/engine/sync-test.ts",
+      "scenario": "models/sync/SyncPositionCounter.cfg and D13 9.3: a pull after the store was restored past the copy's head",
+      "end_state": "linked, point kept, nothing written; after a person's reset, point null"
+    },
+    {
+      "path": "packages/naive/src/engine/sync-test.ts",
+      "scenario": "models/sync/SyncPositionAppend.cfg: a second pull of another copy's run line",
+      "end_state": "the line appended once"
+    },
+    {
+      "path": "packages/naive/src/engine/sync-test.ts",
+      "scenario": "409: the second copy's push is refused whole, pulls, merges and is accepted on the retry",
+      "end_state": "conflicted, with the same-field change an open decision"
+    },
+    {
+      "path": "packages/naive/src/engine/kinds/sync-copy-test.ts",
+      "scenario": "a person or an agent fires link, pull-start or push-start; an agent fires reset; the wrong-party refusals are added by the sender build",
+      "end_state": "refused, state and point unchanged"
+    }
+  ],
+  "model_steps": [
+    {
+      "step": "screen the text a pull brings down",
+      "prompt": "screenRequest(redact(chunk), topic) with the questions in packages/naive/src/core/guardrails.questions.json, one request per chunk, sent only with a person's judge consent (screenText in packages/naive/src/engine/screen.ts)",
+      "output": "JudgeAnswer per question: a yes probability",
+      "check": "codeScreen quarantines secret-shaped text before any model call; readScreen quarantines on a yes at or above the yes line; a quarantine writes nothing and files a decision for a person",
+      "fixture": "packages/naive/src/interfaces/tests/guardrails-test.ts, site 3 (a sync pull's incoming text)"
+    }
+  ],
+  "time": {
+    "clock_reads": [
+      "wallClock in newWorkingCopy, once per link, for the copy's random id",
+      "nowMs in link, for the device code's expiry"
+    ],
+    "ordering_key": "the host's sync point, opaque text compared as a number when both points are decimal counts, with the anchor of the row at it",
+    "concurrent_writes": "two copies: the host writes a push all or none against each record's base version, and the loser's 409 sends it to pull and push again at most twice. Two commands on one copy: no lock, which is not built (D13 gap table for sync-copy, row 10)"
+  },
+  "terms": [
+    "working copy",
+    "business store",
+    "sync point",
+    "decision",
+    "gate",
+    "held draft",
+    "box"
+  ],
+  "scope": {
+    "paths": [
+      "packages/naive/src/engine/kinds/sync-copy.ts",
+      "packages/naive/src/engine/sync.ts",
+      "packages/naive/src/core/log-sync.ts",
+      "packages/naive/src/platform/merge.ts",
+      "packages/naive/src/platform/sync-credentials.ts",
+      "packages/naive/src/engine/sync-conflicts.ts"
+    ],
+    "non_goals": [
+      "the host side of sync: a business store's changes and push routes",
+      "a client of the box Durable Object (open, D13 section 9)",
+      "replay of a copy from the timeline",
+      "merging a text record by passage: a text record merges whole"
+    ],
+    "prerequisites": []
+  },
+  "open": [],
+  "not_applicable": [
+    {
+      "item": 6,
+      "reason": "the kind stores no record of its own: .naive/sync.json is a copy's local state and no record type of the data model (EE-178); a pull writes each record through that record's own route as the sync agent, and a conflict is a decision record the decision kind owns"
+    },
+    {
+      "item": 11,
+      "reason": "no record of its own, so no version or migration"
+    }
+  ]
+}
