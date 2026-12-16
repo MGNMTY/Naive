@@ -120,7 +120,7 @@ Failure path (TLC keyinpitr): if the wrapped key sat in a DO, a restore of that 
 |---|---|---|
 | 1 | answered | A box's pin moves one Durable Object at a time, so businesses move at their own pace ([section 1](#1-tenancy-one-durable-object-per-box-pstack-architect)). A platform release never migrates a box without its pin moving ([A1](../A1-the-box-and-its-zones/README.md)). |
 | 2 | answered | The box object holds the timeline, so no stored fact goes stale here. Archives are nightly, and restore verifies the chain ([section 3](#3-backup-and-restore)). |
-| 3 | answered | Provisioning starts from the founder's first signed act at sign-up, with or without a business folder ([section 10](#11-provisioning-from-a-business-folder-and-the-box-kind)). Shared jobs are Singletons woken by Cron Triggers ([section 1](#1-tenancy-one-durable-object-per-box-pstack-architect)). |
+| 3 | answered | Provisioning starts from the founder's first signed act at sign-up, with or without a business folder ([section 11](#11-provisioning-from-a-business-folder-and-the-box-kind)). Shared jobs are Singletons woken by Cron Triggers ([section 1](#1-tenancy-one-durable-object-per-box-pstack-architect)). |
 | 4 | open | A box key deleted by error makes a live box unreadable. Proposal: only the cleanup singleton deletes keys, after the grace period, and the owner's archive carries a second wrapped copy; this is not built. |
 | 5 | answered | Closing has a grace period the person can cancel ([section 4](#4-export-close-and-delete)). |
 | 6 | answered | A box object is named by business id, so a second provisioning request reaches the same object ([section 1](#1-tenancy-one-durable-object-per-box-pstack-architect)). |
