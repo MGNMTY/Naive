@@ -1,0 +1,147 @@
+{
+  "id": "2026-12-16-strategy-folder",
+  "date": "2026-12-16",
+  "about": "Five-step pass for renaming the strategy records' folder and package from foundation to strategy (EE-351). Nothing is deleted: the folder, the package and the example folders move, and every caller follows by codemod.",
+  "lines": [
+    {
+      "paths": "packages/naive/library/packages/foundation/**",
+      "verdict": "merge",
+      "why": "The foundation package is the strategy package: the folder is the package (EE-070), and its records are the strategy function's (C2.1). It moves whole to packages/naive/library/packages/strategy/ under the name strategy (EE-351)."
+    },
+    {
+      "paths": "packages/naive/library/packages/strategy/**",
+      "verdict": "merge",
+      "why": "Where the foundation package moves, renamed strategy (EE-351)."
+    },
+    {
+      "paths": "packages/naive/src/records/examples/**/foundation/**",
+      "verdict": "merge",
+      "why": "The example businesses' foundation/ folders move to strategy/ with the rest (EE-351), so the examples keep validating against the data model."
+    },
+    {
+      "paths": "packages/naive/src/engine/migrations/strategy-folder*.ts",
+      "verdict": "add",
+      "why": "The framework 0.7.0 migration: moves a venture's foundation/ folder to strategy/ and rewrites record values that name the old folder or package (EE-351). Older migrations keep their foundation/ paths, because they run on a venture before it reaches 0.7.0."
+    },
+    {
+      "paths": "packages/naive/src/engine/upgrades.json",
+      "verdict": "keep",
+      "why": "Gains framework version 0.7.0 and its strategy-folder migration (EE-351)."
+    },
+    {
+      "paths": "packages/naive/src/checks/**",
+      "verdict": "keep",
+      "why": "Kept; only the strategy records' folder, routes and package name change from foundation to strategy (EE-351). Done by a codemod: a path segment foundation/ becomes strategy/ and the package id \"foundation\" becomes \"strategy\"."
+    },
+    {
+      "paths": "packages/naive/src/core/**",
+      "verdict": "keep",
+      "why": "Kept; only the strategy records' folder, routes and package name change from foundation to strategy (EE-351). Done by a codemod: a path segment foundation/ becomes strategy/ and the package id \"foundation\" becomes \"strategy\"."
+    },
+    {
+      "paths": "packages/naive/src/engine/**",
+      "verdict": "keep",
+      "why": "Kept; only the strategy records' folder, routes and package name change from foundation to strategy (EE-351). Done by a codemod: a path segment foundation/ becomes strategy/ and the package id \"foundation\" becomes \"strategy\"."
+    },
+    {
+      "paths": "packages/naive/src/functions/**",
+      "verdict": "keep",
+      "why": "Kept; only the strategy records' folder, routes and package name change from foundation to strategy (EE-351). Done by a codemod: a path segment foundation/ becomes strategy/ and the package id \"foundation\" becomes \"strategy\"."
+    },
+    {
+      "paths": "packages/naive/src/interfaces/**",
+      "verdict": "keep",
+      "why": "Kept; only the strategy records' folder, routes and package name change from foundation to strategy (EE-351). Done by a codemod: a path segment foundation/ becomes strategy/ and the package id \"foundation\" becomes \"strategy\"."
+    },
+    {
+      "paths": "packages/naive/src/phases/**",
+      "verdict": "keep",
+      "why": "Kept; only the strategy records' folder, routes and package name change from foundation to strategy (EE-351). Done by a codemod: a path segment foundation/ becomes strategy/ and the package id \"foundation\" becomes \"strategy\"."
+    },
+    {
+      "paths": "packages/naive/src/platform/**",
+      "verdict": "keep",
+      "why": "Kept; only the strategy records' folder, routes and package name change from foundation to strategy (EE-351). Done by a codemod: a path segment foundation/ becomes strategy/ and the package id \"foundation\" becomes \"strategy\"."
+    },
+    {
+      "paths": "packages/naive/src/records/**",
+      "verdict": "keep",
+      "why": "Kept; only the strategy records' folder, routes and package name change from foundation to strategy (EE-351). Done by a codemod: a path segment foundation/ becomes strategy/ and the package id \"foundation\" becomes \"strategy\"."
+    },
+    {
+      "paths": "packages/naive/src/roles/**",
+      "verdict": "keep",
+      "why": "Kept; only the strategy records' folder, routes and package name change from foundation to strategy (EE-351). Done by a codemod: a path segment foundation/ becomes strategy/ and the package id \"foundation\" becomes \"strategy\"."
+    },
+    {
+      "paths": "packages/naive/src/router/**",
+      "verdict": "keep",
+      "why": "Kept; only the strategy records' folder, routes and package name change from foundation to strategy (EE-351). Done by a codemod: a path segment foundation/ becomes strategy/ and the package id \"foundation\" becomes \"strategy\"."
+    },
+    {
+      "paths": "packages/naive/src/store/**",
+      "verdict": "keep",
+      "why": "Kept; only the strategy records' folder, routes and package name change from foundation to strategy (EE-351). Done by a codemod: a path segment foundation/ becomes strategy/ and the package id \"foundation\" becomes \"strategy\"."
+    },
+    {
+      "paths": "packages/naive/src/terms/**",
+      "verdict": "keep",
+      "why": "Kept; only the strategy records' folder, routes and package name change from foundation to strategy (EE-351). Done by a codemod: a path segment foundation/ becomes strategy/ and the package id \"foundation\" becomes \"strategy\"."
+    },
+    {
+      "paths": "packages/naive/template/**",
+      "verdict": "keep",
+      "why": "Kept; only the strategy records' folder, routes and package name change from foundation to strategy (EE-351). Done by a codemod: a path segment foundation/ becomes strategy/ and the package id \"foundation\" becomes \"strategy\"."
+    },
+    {
+      "paths": "packages/naive/test/**",
+      "verdict": "keep",
+      "why": "Kept; only the strategy records' folder, routes and package name change from foundation to strategy (EE-351). Done by a codemod: a path segment foundation/ becomes strategy/ and the package id \"foundation\" becomes \"strategy\"."
+    },
+    {
+      "paths": "packages/naive/library/packages/*/package.json",
+      "verdict": "keep",
+      "why": "Kept; only the strategy records' folder, routes and package name change from foundation to strategy (EE-351). Done by a codemod: a path segment foundation/ becomes strategy/ and the package id \"foundation\" becomes \"strategy\"."
+    },
+    {
+      "paths": "packages/naive/library/packages/catalog.json",
+      "verdict": "keep",
+      "why": "Kept; only the strategy records' folder, routes and package name change from foundation to strategy (EE-351). Done by a codemod: a path segment foundation/ becomes strategy/ and the package id \"foundation\" becomes \"strategy\"."
+    },
+    {
+      "paths": "packages/create-venture/**",
+      "verdict": "keep",
+      "why": "Kept; only the strategy records' folder, routes and package name change from foundation to strategy (EE-351). Done by a codemod: a path segment foundation/ becomes strategy/ and the package id \"foundation\" becomes \"strategy\"."
+    },
+    {
+      "paths": "frameworks/**",
+      "verdict": "keep",
+      "why": "Kept; only the strategy records' folder, routes and package name change from foundation to strategy (EE-351). Done by a codemod: a path segment foundation/ becomes strategy/ and the package id \"foundation\" becomes \"strategy\"."
+    },
+    {
+      "paths": "beta/**",
+      "verdict": "keep",
+      "why": "Kept; only the strategy records' folder, routes and package name change from foundation to strategy (EE-351). Done by a codemod: a path segment foundation/ becomes strategy/ and the package id \"foundation\" becomes \"strategy\"."
+    },
+    {
+      "paths": "site/**",
+      "verdict": "keep",
+      "why": "Kept; only the strategy records' folder, routes and package name change from foundation to strategy (EE-351). Done by a codemod: a path segment foundation/ becomes strategy/ and the package id \"foundation\" becomes \"strategy\"."
+    },
+    {
+      "paths": "scripts/*.ts",
+      "verdict": "keep",
+      "why": "Kept; only the strategy records' folder, routes and package name change from foundation to strategy (EE-351). Done by a codemod: a path segment foundation/ becomes strategy/ and the package id \"foundation\" becomes \"strategy\"."
+    },
+    {
+      "paths": "test.ts",
+      "verdict": "keep",
+      "why": "Kept; only the strategy records' folder, routes and package name change from foundation to strategy (EE-351). Done by a codemod: a path segment foundation/ becomes strategy/ and the package id \"foundation\" becomes \"strategy\"."
+    },
+    {
+      "paths": "shard-seconds.ts",
+      "verdict": "keep",
+      "why": "Kept; only the strategy records' folder, routes and package name change from foundation to strategy (EE-351). Done by a codemod: a path segment foundation/ becomes strategy/ and the package id \"foundation\" becomes \"strategy\"."
+    }
+  ]
+}

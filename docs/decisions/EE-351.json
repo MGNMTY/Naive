@@ -1,0 +1,14 @@
+{
+  "id": "EE-351",
+  "date": "2026-12-16",
+  "decision": "The strategy function's records live in a business folder's strategy/ folder, and the package that holds them is named strategy. Every route and path that began foundation/ begins strategy/ (strategy/mission, strategy/icp/[id], strategy/bets/[id] and the other strategy records), the package route foundation is strategy, and a venture's packages and pins name strategy. The `strategy-folder` migration of framework 0.7.0 moves a venture's foundation/ folder to strategy/ and rewrites every record value that names the old folder or package. The word foundation is retired as a folder, package and route; check-effect-foundation, which is about Effect, keeps its name.",
+  "why": "Torian, 2026-12-16 18:58Z (message cmsg_01TRojivaFzywKqAKrsycdv869zYRDWurrpRi2ybNt9koN, \"agree on all 3\"): agreed the rename while writing the first records of our own business folder. He retired the word foundation on 2026-11-01, and EE-091 had moved these records to identity/ but was never built. strategy/ names the function that owns every record in the folder (C2.1), so this supersedes EE-091, deleted here as of commit 215b8ff9.",
+  "status": "in-force",
+  "supersedes": ["EE-091"],
+  "related": ["EE-070", "EE-283", "EE-350"],
+  "affects": [
+    { "kind": "path", "target": "packages/naive/library/packages/strategy/package.json", "root": "repo", "expect": "exists" },
+    { "kind": "path", "target": "packages/naive/library/packages/foundation/**", "root": "repo", "expect": "absent" },
+    { "kind": "path", "target": "packages/naive/src/engine/migrations/strategy-folder.ts", "root": "repo", "expect": "exists" }
+  ]
+}
