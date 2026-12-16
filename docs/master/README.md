@@ -38,7 +38,7 @@ Platform rule: "platform" always names which one (the Naive platform, the Effect
 | B12 | [Authority and threat model](B12-authority-and-threat-model/README.md) | design definition | analysis | ../models/authority/WorkerReach.tla (revoke.cfg, sync.cfg); `packages/naive/src/engine/agents/reach.ts`; `packages/naive/src/router/orchestration/keys.ts`; 12-07 Worker.tla finding (hosted-worker) | no | no |
 | B14 | [Operators](B14-operators/README.md) | design definition | analysis (Torian verified 14:49Z) | models/operators (Operators.tla, design.cfg passes, 5 bug configs fail) | no | partly |
 | B15 | [Programs: process, activity, task and step](B15-programs/README.md) | design definition | analysis (Torian verified 14:14Z; run lifecycle 14:38Z) | models/activity (Activity.tla, design.cfg passes, noguard.cfg and noreturn.cfg fail), models/run-lifecycle (3 models, design configs pass, 6 bug configs fail) | no | no |
-| B16 | [Plans, verbs and requirements](B16-plans-verbs-and-requirements/README.md) | concept, being considered (Torian 2026-12-16 01:39Z) | analysis | models/plan (Plan.tla and Funds.tla: design configs pass, 5 bug configs fail) | no | no |
+| B16 | [Plans, verbs and requirements](B16-plans-verbs-and-requirements/README.md) | concept, being considered (Torian 2026-12-16 01:39Z) | analysis | models/plan (Plan.tla and Funds.tla: design configs pass, 5 bug configs fail); models/failure-modes-1-1-1 (3 design configs pass, 4 bug configs fail) | no | no |
 
 ## C. Model
 
