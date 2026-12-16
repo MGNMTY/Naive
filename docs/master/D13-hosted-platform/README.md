@@ -8,9 +8,10 @@ Up: [the master design](../README.md)
 | Layer (MOF) | binding |
 | Platform (MDA, relative) | specific to the hosted deployment of the Naive platform |
 | Stage (ISO/IEC/IEEE 15288) | design definition |
-| Verification method | analysis: TLA+ model [`models/box-lifecycle/BoxLifecycleDO.tla`](../models/box-lifecycle/BoxLifecycleDO.tla). TLC finds no error on design.cfg (14 distinct states). deleteall.cfg, keyinpitr.cfg and noexport.cfg each break, with the bug paths in section 6 |
+| Verification method | analysis: TLA+ model [`models/box-lifecycle/BoxLifecycleDO.tla`](../models/box-lifecycle/BoxLifecycleDO.tla). TLC finds no error on design.cfg (14 distinct states). deleteall.cfg, keyinpitr.cfg and noexport.cfg each break, with the bug paths in section 6. The `sync-copy` kind: TLA+ models in [`models/sync`](../models/sync/SyncPosition.tla), section 9.2 |
+| Evidence | [`BoxLifecycleDO.tla`](../models/box-lifecycle/BoxLifecycleDO.tla); [`SyncFixed.tla`](../models/sync/SyncFixed.tla) and [`SyncPosition.tla`](../models/sync/SyncPosition.tla); tests `packages/naive/src/engine/kinds/sync-copy-test.ts` and `packages/naive/src/engine/sync-test.ts` |
 | Encoded as schema | no |
-| Implemented | no. Today a program run uses `SingleRunner` over SQLite, and `durable.engine: postgres` exists in config (D4); the vendored effect 4.2.1 ships `@effect/platform-cloudflare`, marked experimental |
+| Implemented | no. Today a program run uses `SingleRunner` over SQLite, and `durable.engine: postgres` exists in config (D4); the vendored effect 4.2.1 ships `@effect/platform-cloudflare`, marked experimental. The `sync-copy` kind and the `naive sync` client are built, and section 9 says why they contradict this view |
 | Fold pass | new 2026-12-15, verified by Torian 21:16Z (message cmsg_01TRojivaFzywKqAKrsycdv867XMwM6h3gi3NZGiWSpELT); rewritten for Cloudflare and verified 21:42Z (message cmsg_01TRojivaFzywKqAKrsycdv8RRKM7nnsDNkZYdXk7rmR9L) |
 | Sources | Torian 2026-12-15 07:33Z (the box lives only on the Naive platform), 21:03Z (vendors for the commodity edges only: Better Auth now, WorkOS SSO later, Nango for connector tokens), 21:16Z (verified; delete the laptop deployment from A1), 21:37Z (the Naive platform on Cloudflare, Fly plus Neon the fallback, EE-344), 21:42Z (rewrite verified; keys in a store with no restorable history); D4; B12; A1 |
 
@@ -127,6 +128,86 @@ Failure path (TLC keyinpitr): if the wrapped key sat in a DO, a restore of that 
 | 10 | answered | One Durable Object per box, single-threaded, so one box's acts are ordered ([section 1](#1-tenancy-one-durable-object-per-box-pstack-architect)). |
 | 11 | answered | [Section 4](#4-export-close-and-delete) and the model ([section 6](#6-what-tlc-checked)). |
 | 12 | answered | Only the founder, or a holder with the close right ([B14](../B14-operators/README.md)), may close; Naive staff never read or recover a box ([B12](../B12-authority-and-threat-model/README.md)). |
+
+## 9. The `sync-copy` kind: a laptop copy the hosted box contradicts
+
+The [`sync-copy`](../../../packages/naive/src/engine/kinds/sync-copy.ts) kind is the state of a working copy as it syncs with a business store at a host (EE-178). A working copy here is a folder of one business's records on a laptop. The client is `naive sync link`, `pull`, `push`, `reset` and `status`, in [`sync.ts`](../../../packages/naive/src/engine/sync.ts). The kind's build contract is [`kinds/sync-copy.json`](kinds/sync-copy.json).
+
+The kind contradicts this view. The box lives only on the hosted Naive platform (07:33Z), and [B7](../B7-ownership-and-master-records/README.md) and [D5](../D5-other-effect-modules/README.md) dropped the laptop copy and its sync for that reason. The code still holds the client and the kind. A hosted run refuses every sync command (`NAIVE_RUNTIME=hosted`), so the client never runs inside a box. No part of sections 1 to 7 serves the host side. The box Durable Object takes no "changes since a point" call and no all-or-none push. The kind also uses "working copy" for a folder on a laptop, and [A2](../A2-terms/README.md) defines a working copy as an editable document copy inside the box.
+
+- Whether the kind and its client are retired, or kept as a client of the box Durable Object behind a host route in the front Worker, is open. That decision and the route are not built (owner F-master).
+- Not built (owner F-master): the kind's events on the timeline, so a copy's state is read from `.naive/sync.json` and its open conflict decisions on each command; a span for each sync operation, which runs as `Effect.fnUntraced` today; and a lock, so two sync commands on one working copy can run at once.
+
+### 9.1 Who fires each event
+
+By design, the sync client fires every event but one, and a person or an agent who fires one of them is refused as the wrong party.
+
+- **Not built:** the code still opens `link`, `pull-start` and `push-start` to anyone, and the client asks as an agent; narrowing them to the sync client is one build for every kind, owned by the build-contract tracker.
+
+- `link`: the client fires it once the host returns a token for the device code that a signed-in member approved there.
+- `pull-start` and `push-start`: the client fires them when `naive sync pull` or `naive sync push` runs, whoever runs the command. The client checks no authority of its own. Each merged record meets the gate as the sync agent's write, and the host checks the token on every call.
+- `pull-done`, `pull-failed`, `push-accepted`, `push-stale`, `push-failed` and `conflicts-settled`: each observes what already happened at the host or in the open decisions.
+- `reset` is a person's alone. It clears the sync point after the store went back, and an agent's reset is refused (`person-originates`).
+
+Only a person settles a conflict, because a conflict is a decision ([B6](../B6-decisions/README.md)).
+
+### 9.2 What TLC checked
+
+| Config | Result |
+|---|---|
+| `models/sync/SyncFixed.cfg` (an accepted push keeps the point) | holds, 13,600 distinct states |
+| `models/sync/SyncPosition.cfg` (the point is a position and an anchor; run lines are imported by origin) | holds, 2,520,048 distinct states |
+| `models/sync/Sync.cfg` (an accepted push takes the host's head before the push) | `SeenUpToPoint` breaks |
+| `models/sync/SyncPositionCounter.cfg` (the point is a bare counter) | `SeenUpToPoint` breaks |
+| `models/sync/SyncPositionAppend.cfg` (a pull appends every run line the store holds) | `NoDuplicateRun` breaks |
+
+### 9.3 Runtime view: a working copy pulls after its store was restored
+
+Trigger: copy west pulled and pushed, then the store was restored from a backup taken before west's row, and copy east pushed. West runs `naive sync pull`.
+
+```mermaid
+sequenceDiagram
+  box Laptop
+  participant P as person or agent
+  participant C as sync client (west)
+  participant K as sync-copy kind
+  end
+  box Outside
+  participant H as host (business store)
+  end
+  P->>C: naive sync pull
+  C->>K: pull-start (sync client)
+  Note over K: linked to pulling
+  C->>H: changes since the point, with the anchors at the point and at the pushed row
+  H-->>C: head at west's point, another row there
+  Note over C: the store no longer holds west's row: write nothing
+  C-->>P: refused, names naive sync reset
+  P->>C: naive sync reset --by a person
+  C->>K: reset (a person)
+  Note over K: point cleared; the next pull reads the store from the start
+```
+
+1. The pull stops before it writes anything and keeps the point, and the kind's `position-held` guard refuses the same `pull-done`. Fixture: `packages/naive/src/engine/sync-test.ts`, "a store restored past the copy's head".
+2. Failure path: `models/sync/SyncPositionCounter.cfg` breaks `SeenUpToPoint`. With the point as a bare counter, the store's head equals west's point, so west's next pull skips east's write for good.
+3. Failure path: `models/sync/Sync.cfg` breaks `SeenUpToPoint`. An accepted push that takes the host's head before the push as its point skips a write another copy made since the last pull. The kind's `reduce` keeps the point on `push-accepted`, so this path cannot happen (`packages/naive/src/engine/kinds/sync-copy-test.ts`).
+4. Failure path: `models/sync/SyncPositionAppend.cfg` breaks `NoDuplicateRun`. A pull that appends every run line the store holds imports a line twice. The client appends only lines whose origin the copy lacks (`importableLines` in `packages/naive/src/core/log-sync.ts`), and `sync-test.ts` checks that a second pull appends nothing.
+
+## 10. Gap table for the `sync-copy` kind
+
+| # | State | Answer |
+|---|---|---|
+| 1 | answered | The table is code, and the client reads a copy's state from `.naive/sync.json` and its open conflict decisions on each command, so a changed table applies at the next command ([section 9](#9-the-sync-copy-kind-a-laptop-copy-the-hosted-box-contradicts)). |
+| 2 | answered | A store that moved under a push answers 409, and the copy pulls and tries again ([SyncFixed](../models/sync/SyncFixed.tla)). A store that went back holds another row at the copy's point, so the pull stops ([SyncPosition](../models/sync/SyncPosition.tla)). |
+| 3 | answered | A person or an agent runs a `naive sync` command, and the sync client fires the event. It never starts itself, and a hosted run refuses it ([section 9.1](#91-who-fires-each-event)). |
+| 4 | answered | No host, no token or no device code refuses the command. A record the pull cannot handle fails the pull before `pull-done`, so the point stays ([section 9.3](#93-runtime-view-a-working-copy-pulls-after-its-store-was-restored)). |
+| 5 | answered | The device sign-in waits until the host's `expires_in` (900 seconds by default) and then fails. An open conflict decision keeps the copy conflicted, and it can still pull and push ([section 9.1](#91-who-fires-each-event)). |
+| 6 | answered | A pull writes only a real difference, so a second pull writes nothing. A push carries each record's base version, and run lines are imported once each by origin ([SyncPosition](../models/sync/SyncPosition.tla), `NoDuplicateRun`). |
+| 7 | answered | A host point below the copy's, or another row at its anchor, is refused before anything is written. A merged record that fails its schema keeps the store's value and files a decision ([section 9.3](#93-runtime-view-a-working-copy-pulls-after-its-store-was-restored)). |
+| 8 | answered | A stale push retries at most twice (`MAX_RETRIES`). The device sign-in is bounded by the host's `expires_in`. The guardrail judge is asked once per chunk of new text, and only with a person's consent ([section 9.1](#91-who-fires-each-event)). |
+| 9 | answered | An accepted push leaves records, provenance lines, run lines and files at the host, and other copies pull them. The client cannot recall them. The sync state in `.naive/sync.json`, `.env` files, a record marked private or sensitive, and the sign-in token never leave ([section 9](#9-the-sync-copy-kind-a-laptop-copy-the-hosted-box-contradicts)). |
+| 10 | open | Two copies that push at once meet the host's all-or-none write with base versions ([SyncFixed](../models/sync/SyncFixed.tla)). Two sync commands on one working copy take no lock; the lock is not built. |
+| 11 | answered | A pull that stops part way fails before `pull-done` and keeps the point, so a rerun ends in the same place. A push is all or none at the host ([section 9.3](#93-runtime-view-a-working-copy-pulls-after-its-store-was-restored)). |
+| 12 | answered | The sync client fires every event but `reset`, which is a person's alone. Only a person settles a conflict ([section 9.1](#91-who-fires-each-event)). |
 
 ## Folded out of this view
 
