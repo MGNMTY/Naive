@@ -203,6 +203,8 @@
 //   naive obsidian [<venture dir>] --read --from <the mirror's folder> [--dry-run] [--json]
 //                                                   the business as Obsidian notes, one per record, with a Bases
 //                                                   table per record type and per saved view; derived, read-only
+//   naive folder check [<folder>] [--json]         check a business folder against the conventions, offline: its
+//                                                   conventions file, routes, schemas, claimed states and acts log
 //   naive export retrieval [<venture dir>] --out <folder> [--format jsonl|md] [--json]
 //                                                   each record of the folder as one cited document under --out, outside
 //                                                   the venture; a rerun writes the same bytes
@@ -1020,6 +1022,11 @@ else if (cmd === "build" || cmd === "start") {
 } else if (cmd === "new") {
   // A new venture: create-venture's questions and scaffold, so the whole lifecycle starts from this one command.
   process.exit(run("packages/create-venture/index.mjs", rest));
+} else if (cmd === "folder") {
+  // The offline checker for a business folder (B18 section 4): no platform, no network.
+  if (rest[0] !== "check") { console.error("usage: naive folder check [<folder>] [--json]"); process.exit(2); }
+  const args = rest.slice(1);
+  process.exit(run("packages/naive/src/checks/check-folder.ts", args.length && !args[0].startsWith("--") ? args : [here(), ...args]));
 } else if (cmd === "export") {
   if (rest[0] !== "retrieval") { console.error("usage: naive export retrieval [<venture dir>] --out <folder> [--format jsonl|md] [--json]"); process.exit(2); }
   const args = rest.slice(1);

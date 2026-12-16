@@ -1,0 +1,241 @@
+// The offline checker for a business folder (B18 section 4): checks a folder against the conventions with no part of
+// the Naive platform and no network. It is pure code and decides everything it reports.
+//
+//   node packages/naive/src/checks/check-folder.ts <folder> [--json]
+//   naive folder check <folder> [--json]
+//
+// The rules, each a pure function of what the folder holds (`folderProblems`):
+//
+//   conventions   .naive/conventions.json names a conventions version this Naive knows and the business id
+//   route         the data model claims every file: a record type's path, or a file it allows beside records
+//   schema        every record decodes against its record type's schema
+//   state         every state a record claims is reachable in its kind's machine from the kind's first state
+//   acts          the acts log, when present, replays through each record's kind without a refused move, and ends
+//                 where the record says it is
+//
+// Guards are not read: a guard reads what the box holds when the act lands, which a folder does not have, so a
+// claimed state passes when some path of moves reaches it. The import replays the same records through the door,
+// guards and all, so this checker is a preview of import and never a second judge.
+//
+// That every reference names a record of the folder is not checked (not built). The data model declares 522
+// references (`refs`: a field and the record type it names), but not how a value names its target: by the target's
+// `id`, its file name, an item inside a list record, or an entry of a catalog the Naive platform ships rather than the
+// folder. Tried on the examples, reading every value as an `id` or file name of a folder record gives false findings
+// on all five, so the rule waits for that to be declared.
+//
+// It prints each finding with its file and line and exits 1 on any, 2 when it cannot run.
+
+import { Effect } from "effect";
+import { CannotRun } from "../core/effect/errors.ts";
+import { VentureFs } from "../core/effect/fs.ts";
+import { runMain } from "../core/effect/run.ts";
+import { logicalFiles, ventureFile } from "../core/venture-paths.ts";
+import { ACTS_FILE, CONVENTIONS_FILE, CONVENTIONS_VERSIONS, inFolder, readRecord, recordTypeForPath, schemaForPath } from "../engine/folder-files.ts";
+import { KINDS } from "../engine/kinds/index.ts";
+import { pathKind } from "../records/index.ts";
+import { validateValue } from "../records/validate.ts";
+
+export type Rule = "conventions" | "route" | "schema" | "state" | "acts";
+export interface Finding { readonly file: string; readonly line: number | null; readonly rule: Rule; readonly why: string }
+
+/** One file of a folder as the checker sees it: its logical path and its parsed content (undefined when unreadable). */
+export interface FolderFile { readonly path: string; readonly content: unknown }
+
+/** What a folder holds, read once by `readFolder`; every rule below is a pure function of it. */
+export interface Folder {
+  readonly files: readonly FolderFile[];
+  /** The conventions file's content, or undefined when there is none or it is not JSON. */
+  readonly conventions: unknown;
+  /** The acts log's lines as text, or null when the folder has none. */
+  readonly acts: readonly string[] | null;
+}
+
+/** The pieces of a kind the checker reads: the record it is stored in, how a record claims a state, and its rows. */
+export interface KindView {
+  readonly id: string;
+  readonly record: string;
+  readonly parts: boolean;
+  readonly initial: string;
+  readonly read: (record: unknown) => string | null;
+  readonly moves: readonly { readonly from: string; readonly on: string; readonly to: string }[];
+}
+
+/** The registered kinds that are stored in a record, as the checker reads them. */
+export function kindViews(): KindView[] {
+  const out: KindView[] = [];
+  for (const k of KINDS as readonly unknown[]) {
+    const kind = k as { id: string; source: string; stored?: { record: string; parts?: string; read: (r: unknown) => { s: string } | null }; initial?: { s: string }; moves?: readonly { from: string | readonly string[]; on: string; to: string }[] };
+    if (kind.source !== "events" || !kind.stored || !kind.initial || !kind.moves) continue;
+    const stored = kind.stored;
+    out.push({
+      id: kind.id, record: stored.record, parts: stored.parts !== undefined, initial: kind.initial.s,
+      read: (r) => { try { return stored.read(r)?.s ?? null; } catch { return null; } },
+      moves: kind.moves.flatMap((m) => (Array.isArray(m.from) ? m.from : [m.from]).map((f: string) => ({ from: f, on: m.on, to: m.to === "same" ? f : m.to }))),
+    });
+  }
+  return out;
+}
+
+/** Every state a kind reaches from its first state by some path of moves, guards left out. */
+export function reachable(kind: KindView): Set<string> {
+  const seen = new Set([kind.initial]);
+  const todo = [kind.initial];
+  while (todo.length) {
+    const s = todo.pop() as string;
+    for (const m of kind.moves) if (m.from === s && !seen.has(m.to)) { seen.add(m.to); todo.push(m.to); }
+  }
+  return seen;
+}
+
+const isObj = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
+
+/** The conventions rule. */
+export function conventionsProblems(conventions: unknown): Finding[] {
+  const at = (why: string): Finding[] => [{ file: CONVENTIONS_FILE, line: null, rule: "conventions", why }];
+  if (conventions === undefined) return at("there is no conventions file, so nothing says which conventions the folder was written against");
+  if (!isObj(conventions)) return at("the conventions file is not a JSON object");
+  const v = conventions.version;
+  if (typeof v !== "string" || !CONVENTIONS_VERSIONS.includes(v)) return at(`version ${JSON.stringify(v)} is not a conventions version this Naive knows (${CONVENTIONS_VERSIONS.join(", ")})`);
+  if (typeof conventions.business !== "string" || !/^[a-z0-9][a-z0-9-]*$/.test(conventions.business)) return at("business is not a lower-case id");
+  return [];
+}
+
+/**
+ * The route rule for one file: the data model must claim its path. A record no record route writes (`venture.json`,
+ * `AGENTS.md`, a README) stays a record of the folder: `venture.json` is what the founding act writes, and the rest
+ * are kept beside the records and are not uploaded.
+ */
+export function routeProblem(path: string): Finding | null {
+  let kind: string | null;
+  try { kind = pathKind(path); } catch (e) { return { file: path, line: null, rule: "route", why: e instanceof Error ? e.message : String(e) }; }
+  if (kind === null) return { file: path, line: null, rule: "route", why: "no record type and no file of the data model claims this path" };
+  return null;
+}
+
+/** The records of a folder an upload carries: every record a record route writes, and `venture.json`. */
+export const uploaded = (f: FolderFile): boolean => f.path === "venture.json" || inFolder(f.path, f.content as never);
+
+/** The schema rule for one record. */
+export function schemaProblems(path: string, content: unknown): Finding[] {
+  if (content === undefined) return [{ file: path, line: null, rule: "schema", why: "the file is not valid JSON" }];
+  const schema = schemaForPath(path);
+  if (!schema) return [];
+  const r = validateValue(schema, content);
+  if (r.status === 0) return [];
+  if (r.status === 2) return [{ file: path, line: null, rule: "schema", why: `could not check against ${schema}: ${r.stderr.trim()}` }];
+  return r.stdout.trim().split("\n").map((why) => ({ file: path, line: null, rule: "schema" as const, why: `${schema}: ${why}` }));
+}
+
+/** The state rule for one record: what it claims, against what its kind can reach. */
+export function stateProblem(path: string, content: unknown, kinds: readonly KindView[]): Finding | null {
+  const type = recordTypeForPath(path);
+  const kind = kinds.find((k) => k.record === type && !k.parts);
+  if (!kind) return null;
+  const claimed = kind.read(content);
+  if (claimed === null) return null;
+  if (reachable(kind).has(claimed)) return null;
+  return { file: path, line: null, rule: "state", why: `claims ${claimed}, which the ${kind.id} kind never reaches from ${kind.initial}` };
+}
+
+/** One act of the acts log (B18 section 2): who acted, as what, which event, on which record, when. */
+export interface Act { readonly at: string; readonly who: string; readonly as: "person" | "agent"; readonly event: string; readonly record: string }
+
+function parseAct(text: string): Act | string {
+  let v: unknown;
+  try { v = JSON.parse(text); } catch { return "the line is not JSON"; }
+  if (!isObj(v)) return "the line is not a JSON object";
+  for (const k of ["at", "who", "event", "record"] as const) if (typeof v[k] !== "string" || v[k] === "") return `${k} is missing`;
+  if (v.as !== "person" && v.as !== "agent") return "as is neither person nor agent";
+  if (Number.isNaN(Date.parse(v.at as string))) return "at is not a date";
+  return v as unknown as Act;
+}
+
+/** The acts rule: each record's acts replay through its kind from the first state, and end where the record says. */
+export function actsProblems(lines: readonly string[], files: readonly FolderFile[], kinds: readonly KindView[]): Finding[] {
+  const out: Finding[] = [];
+  const at = new Map<string, string>();
+  const byPath = new Map(files.map((f) => [f.path, f.content]));
+  let last = "";
+  lines.forEach((text, i) => {
+    if (!text.trim()) return;
+    const line = i + 1;
+    const act = parseAct(text);
+    if (typeof act === "string") { out.push({ file: ACTS_FILE, line, rule: "acts", why: act }); return; }
+    if (act.at < last) out.push({ file: ACTS_FILE, line, rule: "acts", why: `at ${act.at} is before the line above it; the log is in the order the acts happened` });
+    last = act.at > last ? act.at : last;
+    if (!byPath.has(act.record)) { out.push({ file: ACTS_FILE, line, rule: "acts", why: `${act.record} is no record of the folder` }); return; }
+    const type = recordTypeForPath(act.record);
+    const kind = kinds.find((k) => k.record === type && !k.parts);
+    if (!kind) { out.push({ file: ACTS_FILE, line, rule: "acts", why: `${act.record} has no lifecycle, so it has no events` }); return; }
+    const from = at.get(act.record) ?? kind.initial;
+    const move = kind.moves.find((m) => m.from === from && m.on === act.event);
+    if (!move) { out.push({ file: ACTS_FILE, line, rule: "acts", why: `${kind.id} has no ${act.event} from ${from}, so the act is refused` }); return; }
+    at.set(act.record, move.to);
+  });
+  for (const [path, s] of at) {
+    const type = recordTypeForPath(path);
+    const kind = kinds.find((k) => k.record === type && !k.parts);
+    const claimed = kind?.read(byPath.get(path)) ?? null;
+    if (claimed !== null && claimed !== s) out.push({ file: path, line: null, rule: "acts", why: `the acts log leaves it ${s}, but the record claims ${claimed}` });
+  }
+  return out;
+}
+
+/** Every finding on a folder, in the order the rules run. Pure. */
+export function folderProblems(folder: Folder, kinds: readonly KindView[] = kindViews()): Finding[] {
+  const out: Finding[] = [...conventionsProblems(folder.conventions)];
+  const records: FolderFile[] = [];
+  for (const f of folder.files) {
+    const routed = routeProblem(f.path);
+    if (routed) { out.push(routed); continue; }
+    let kind: string | null = null;
+    try { kind = pathKind(f.path); } catch { kind = null; }
+    if (kind === "record") records.push(f);
+  }
+  for (const f of records) {
+    const schema = schemaProblems(f.path, f.content);
+    out.push(...schema);
+    if (schema.length) continue;
+    const state = stateProblem(f.path, f.content, kinds);
+    if (state) out.push(state);
+  }
+  if (folder.acts) out.push(...actsProblems(folder.acts, records, kinds));
+  return out;
+}
+
+/** The machinery a folder keeps beside its records; the checker reads the conventions and acts files by name. */
+const MACHINERY = /^(\.naive\/|\.git\/|\.git$)/;
+
+/** Reads a folder once, through VentureFs. Fails with CannotRun when the path is no folder. */
+export const readFolder = Effect.fn("readFolder")(function* (dir: string): Effect.fn.Return<Folder, CannotRun, "naive/VentureFs"> {
+  const fs = yield* VentureFs;
+  if (!(yield* fs.isDirectory(dir))) return yield* new CannotRun({ message: `${dir} is no folder` });
+  const paths = logicalFiles(dir).filter((p) => !MACHINERY.test(p)).sort();
+  const files: FolderFile[] = [];
+  for (const path of paths) files.push({ path, content: yield* readRecord(dir, path).pipe(Effect.orElseSucceed(() => undefined)) });
+  const text = (p: string) => fs.readText(ventureFile(dir, p)).pipe(Effect.map((t): string | null => t), Effect.orElseSucceed((): string | null => null));
+  const conventionsText = yield* text(CONVENTIONS_FILE);
+  let conventions: unknown;
+  try { conventions = conventionsText === null ? undefined : JSON.parse(conventionsText); } catch { conventions = null; }
+  const actsText = yield* text(ACTS_FILE);
+  return { files, conventions, acts: actsText === null ? null : actsText.split("\n") };
+});
+
+/** Checks one folder: reads it, then applies every rule. */
+export const checkFolder = Effect.fn("checkFolder")(function* (dir: string): Effect.fn.Return<Finding[], CannotRun, "naive/VentureFs"> {
+  return folderProblems(yield* readFolder(dir));
+});
+
+if (import.meta.url === `file://${process.argv[1]}`) {
+  const argv = process.argv.slice(2);
+  const dir = argv.find((a) => !a.startsWith("--"));
+  if (!dir) { console.error("usage: node packages/naive/src/checks/check-folder.ts <folder> [--json]"); process.exit(2); }
+  await runMain(Effect.map(checkFolder(dir), (found) => {
+    if (argv.includes("--json")) console.log(JSON.stringify({ ok: found.length === 0, findings: found }, null, 2));
+    else {
+      for (const f of found) console.log(`${f.file}${f.line ? `:${f.line}` : ""}: ${f.rule}: ${f.why}`);
+      console.log(found.length ? `${found.length} finding${found.length === 1 ? "" : "s"}` : "ok  the folder passes the conventions");
+    }
+    if (found.length) process.exitCode = 1;
+  }).pipe(Effect.catchTag("CannotRun", (e) => Effect.sync(() => { console.error(e.message); process.exitCode = 2; }))));
+}
