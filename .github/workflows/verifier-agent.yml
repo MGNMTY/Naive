@@ -12,12 +12,17 @@
 # and the verifier reads it through git diff and git show.
 name: verifier-agent
 
+# pull_request stays for one step only: this file can start running on pull_request_target only once it is on main,
+# so the pull request that adds the trigger is verified by its own copy. The next pull request removes pull_request
+# (not built).
 on:
+  pull_request:
+    types: [opened, reopened, ready_for_review, synchronize]
   pull_request_target:
     types: [opened, reopened, ready_for_review, synchronize]
 
 concurrency:
-  group: verifier-agent-${{ github.event.pull_request.number }}
+  group: verifier-agent-${{ github.event_name }}-${{ github.event.pull_request.number }}
   cancel-in-progress: true
 
 jobs:
