@@ -31,7 +31,7 @@
     "acceptance": [
       "packages/naive/src/engine/upgrades-test.ts"
     ],
-    "skeleton": "",
+    "skeleton": "09c3ee9eafb72e689e9ff91a993a363e6bfed142",
     "frozen": [
       "packages/naive/src/engine/upgrades-test.ts"
     ],
