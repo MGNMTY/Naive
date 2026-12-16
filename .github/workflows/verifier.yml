@@ -1,11 +1,14 @@
 # Turns a verifier comment into the commit status the ruleset requires.
 # issue_comment runs the workflow on the default branch only, so this file has to be on main.
 # A comment whose sha is not a prefix of the current head posts nothing.
+# In the merge queue (merge_group) the group job carries the queued pull request's verdict onto the group commit,
+# so a required `verifier` reports there too (D11).
 name: verifier
 
 on:
   issue_comment:
     types: [created]
+  merge_group:
 
 permissions:
   statuses: write
@@ -54,3 +57,29 @@ jobs:
           gh api "repos/${GITHUB_REPOSITORY}/statuses/${head}" \
             -f state="$state" -f context=verifier -f description="$success_word"
           echo "verifier: posted $state on $head ($success_word)"
+
+  # The merge queue's group commit gets the verdict that stands on the queued pull request's head. The group's branch
+  # (gh-readonly-queue/<base>/pr-<number>-<sha>) names the last pull request in the group; the ones before it entered
+  # the queue with their own `verifier` already passing.
+  group:
+    if: github.event_name == 'merge_group'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Carry the pull request's verdict to the group commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+          HEAD_REF: ${{ github.event.merge_group.head_ref }}
+          GROUP_SHA: ${{ github.event.merge_group.head_sha }}
+        run: |
+          set -eu
+          pr=$(printf '%s' "$HEAD_REF" | sed -nE 's#.*/pr-([0-9]+)-[0-9a-fA-F]+$#\1#p')
+          if [ -z "$pr" ]; then
+            gh api "repos/${GITHUB_REPOSITORY}/statuses/${GROUP_SHA}" -f state=failure -f context=verifier -f description="no pull request in $HEAD_REF"
+            exit 0
+          fi
+          head=$(gh api "repos/${GITHUB_REPOSITORY}/pulls/${pr}" --jq .head.sha)
+          state=$(gh api "repos/${GITHUB_REPOSITORY}/commits/${head}/status" --jq '[.statuses[] | select(.context == "verifier")][0].state // ""')
+          if [ "$state" != "success" ]; then state=failure; fi
+          gh api "repos/${GITHUB_REPOSITORY}/statuses/${GROUP_SHA}" \
+            -f state="$state" -f context=verifier -f description="#${pr} at ${head:0:7}"
+          echo "verifier: posted $state on group $GROUP_SHA from #$pr head $head"

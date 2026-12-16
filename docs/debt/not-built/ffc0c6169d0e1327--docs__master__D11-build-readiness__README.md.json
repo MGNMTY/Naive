@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/D11-build-readiness/README.md",
+  "anchor": "ffc0c6169d0e1327",
+  "owner": "F-ship",
+  "text": "- The holder sees its pull request through to merge (Torian 2026-12-16 05:32Z). Merging is what releases the claim, so a failing run or a `FAIL` verdict is the holder's to fix, and the holder comes back on every CI result and verdict instead of stopping once auto-merge is on. Roadmap state is to show a building claim whose checks fail as failing, so a stuck pull request is visible (not built). Work changes hands only when the claim expires after 24 hours with no push, and then the next agent continues the branch through `from`. The verifier stays independent: it never pushes, so the agent that wrote the code is never the one that checks it."
+}
