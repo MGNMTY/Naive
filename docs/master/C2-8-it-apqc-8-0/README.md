@@ -90,6 +90,29 @@ Each design config also holds PersonOnly (a state only a person's event reaches 
 
 Trigger: a customer reports a fault through a channel ([C5](../C5-channels-activities-conversations-identity-and-con/README.md)). Where: the hosted working copy. The code host and the deploy target are outside.
 
+```mermaid
+sequenceDiagram
+    actor F as Founder
+    participant M as Model step
+    participant C as Code
+    participant I as incident (it/incidents)
+    participant CR as change-request (it/changes)
+    participant S as software-release (it/releases)
+    participant D as Deploy runner (outside)
+    M-->>C: 8.7.8 answers from the report
+    C->>I: create (code): absent to open
+    F->>I: start (person): open to in-progress
+    C->>CR: create, submit (code): absent to draft to submitted
+    F->>CR: approve (person): submitted to approved
+    C->>S: create (code): absent to planned
+    F->>S: approve, start (person): planned to approved to running
+    D-->>C: deploy result (not built)
+    C->>S: finish or fail (code): running to completed or failed
+    F->>CR: fulfil (person): approved to fulfilled
+    F->>I: resolve, close (person): in-progress to resolved to closed
+    Note over M,I: Failure (Case-anyone.cfg): the agent fires create itself, absent to open with by = agent. Under the design it is held and the node stays absent.
+```
+
 1. 8.7.8 runs as a workflow run. Its model step answers the incident generator's questions from the report. Code validates the answer against the incident schema. Node `incident` (route it/incidents): absent to open (`create`, code).
 2. The founder takes it. Node `incident`: open to in-progress (`start`, person).
 3. The fix needs a change. 8.6.3 drafts a change request, and code submits it once its fields pass. Node `change-request` (route it/changes): absent to draft (`create`, code), then draft to submitted (`submit`, code). The founder approves it: submitted to approved (`approve`, person).

@@ -49,6 +49,26 @@ Site copy and site documents become activities of 3.3.9 (product marketing mater
 
 Trigger: a prospect asks for a price. Where: the hosted working copy. The prospect and the billing rail are outside.
 
+```mermaid
+sequenceDiagram
+    actor F as Founder
+    participant W as 3.5.3 workflow run
+    participant M as Model step
+    participant C as Code
+    participant Q as quote (sales/quotes)
+    participant O as sales-order (sales/orders)
+    W->>M: quote generator's questions
+    M-->>C: answers
+    C->>C: schema check, line amounts, total
+    C->>Q: create (code): absent to draft
+    F->>Q: issue (person): draft to issued
+    Note over F: sends the quote from own tools, customer accepts outside
+    C->>O: create (code): absent to draft
+    F->>O: issue (person): draft to issued
+    C->>Q: settle (code): issued to settled (not built)
+    Note over M,Q: Failure (Commitment-anyone.cfg): the agent fires create itself, absent to draft with by = agent. Under the design it is held and the node stays absent.
+```
+
 1. The relationship (role customer) is engaged ([C3](../C3-relationships-stakeholder-profiles-and-the-engagem/README.md); not built). The opportunity is open, and the opportunity record is written today.
 2. 3.5.3 runs as a workflow run. Its model step answers the quote generator's questions from the approved price list and the opportunity. Code validates the answer against the quote schema and computes each line amount and the total. Node `quote` (route sales/quotes): absent to draft (`create`, code).
 3. The founder reads the draft and issues it. Node `quote`: draft to issued (`issue`, person). Issuing is a public commitment, so only a person does it ([B6](../B6-decisions/README.md)).
