@@ -16,8 +16,8 @@ Every rule Naive enforces about itself that the code names, marked by how far it
 | Node kinds on the machine | 509 | 496 | 0 | 3 | 10 | 0 | 0 |
 | Lean theorems on other models | 244 | 244 | 0 | 0 | 0 | 0 | 0 |
 | TLA+ models | 248 | 0 | 248 | 0 | 0 | 0 | 0 |
-| Refusal rules in code | 131 | 0 | 0 | 78 | 53 | 0 | 0 |
-| Checkers | 91 | 0 | 0 | 91 | 0 | 0 | 0 |
+| Refusal rules in code | 136 | 0 | 0 | 82 | 54 | 0 | 0 |
+| Checkers | 92 | 0 | 0 | 92 | 0 | 0 | 0 |
 | Stateful, not on the machine yet | 54 | 0 | 0 | 0 | 0 | 0 | 54 |
 
 ## Node kinds on the machine
@@ -1041,6 +1041,7 @@ Every rule Naive enforces about itself that the code names, marked by how far it
 | Id | Rule | Colour | Where | Evidence |
 | --- | --- | --- | --- | --- |
 | access | ... may not write ... (team plan routes) | tested | packages/naive/src/engine/gate.ts | 1 test file(s), e.g. packages/naive/src/interfaces/tests/gate-test.ts |
+| acts | at ... is before the line above it; the log is in the order the acts happened | enforced | packages/naive/src/checks/check-folder.ts | no test names the rule id |
 | adr-cites-decision | ... is an ADR built from no decision record (decisions/<id>.decision.json in built_from) | tested | packages/naive/src/roles/architect/role.ts | 1 test file(s), e.g. packages/naive/src/checks/role-program-test.ts |
 | agent-reach | ... may not write ...: a function agent writes only its reach (decisions, handoffs, requests and the routes of the record types the data model gives ...), which is ...; hand the change to the function that owns ... through a handoff, or a person writes it | tested | packages/naive/src/engine/agents/reach.ts | 5 test file(s), e.g. packages/naive/src/engine/permissions-test.ts |
 | answer-first | Refused with rule answer-first (no sentence beside it in the code). | enforced | packages/naive/src/engine/workflow-run.ts | no test names the rule id |
@@ -1054,6 +1055,7 @@ Every rule Naive enforces about itself that the code names, marked by how far it
 | connection-lifecycle | Refused with rule connection-lifecycle (no sentence beside it in the code). | tested | packages/naive/src/router/router.ts | 1 test file(s), e.g. packages/naive/src/interfaces/tests/connection-door-test.ts |
 | contract-by-person | Refused with rule contract-by-person (no sentence beside it in the code). | tested | packages/naive/src/functions/metamodel/element.ts | 1 test file(s), e.g. packages/naive/src/functions/metamodel/element-test.ts |
 | controls-cell | An element a person performs, or a controls cell that is built or verified, can be activated. | enforced | packages/naive/src/engine/agents/workers.ts | no test names the rule id |
+| conventions | Refused with rule conventions (no sentence beside it in the code). | tested | packages/naive/src/checks/check-folder.ts | 1 test file(s), e.g. packages/naive/src/functions/marketing-and-sales/marketing/copy-test.ts |
 | copy-distance | Refused with rule copy-distance (no sentence beside it in the code). | tested | packages/naive/src/engine/publish-lint.ts | 2 test file(s), e.g. packages/naive/src/engine/publish-lint-judge-test.ts |
 | decision-lifecycle | Refused with rule decision-lifecycle (no sentence beside it in the code). | enforced | packages/naive/src/router/router.ts | no test names the rule id |
 | decision-schema | could not propose ...: ... | enforced | packages/naive/src/engine/gate-calibration.ts | no test names the rule id |
@@ -1135,6 +1137,7 @@ Every rule Naive enforces about itself that the code names, marked by how far it
 | recipe-kind | Refused with rule recipe-kind (no sentence beside it in the code). | tested | packages/naive/src/router/recipes.ts | 1 test file(s), e.g. packages/naive/src/interfaces/tests/recipe-accept-test.ts |
 | record-lifecycle | Refused with rule record-lifecycle (no sentence beside it in the code). | tested | packages/naive/src/router/router.ts | 1 test file(s), e.g. packages/naive/src/interfaces/tests/record-door-test.ts |
 | register-connector | registerConnector(...): name an absolute module path and at least one write mode | enforced | packages/naive/src/store/connectors/index.ts | no test names the rule id |
+| route | no record type and no file of the data model claims this path | tested | packages/naive/src/checks/check-folder.ts | 9 test file(s), e.g. packages/naive/src/checks/check-detectors-test.ts |
 | run-results | ... must hold an array of step results | enforced | packages/naive/src/engine/due.ts | no test names the rule id |
 | run-still-open | run ... of ... is still open, so a rerun would join it rather than start a run of its own | tested | packages/naive/src/engine/workflow-run.ts | 1 test file(s), e.g. packages/naive/src/engine/workflow-rerun-test.ts |
 | rung-above-kind | the catalog has no format ... | enforced | packages/naive/src/engine/render-document.ts | no test names the rule id |
@@ -1142,6 +1145,7 @@ Every rule Naive enforces about itself that the code names, marked by how far it
 | sandbox-install | Fix what the message names and run it again. | enforced | packages/naive/src/interfaces/rules.ts | no test names the rule id |
 | sandbox-install-harness | Refused with rule sandbox-install-harness (no sentence beside it in the code). | tested | packages/naive/src/interfaces/rules.ts | 1 test file(s), e.g. packages/naive/src/interfaces/rules-test.ts |
 | sandbox-install-hidden | on the hidden layout the business folder's harness settings are the rules install's, which acts as the person who opens the folder, so they are not installed for one worker or one element | tested | packages/naive/src/interfaces/rules.ts | 1 test file(s), e.g. packages/naive/src/interfaces/rules-test.ts |
+| schema | the file is not valid JSON | tested | packages/naive/src/checks/check-folder.ts | 9 test file(s), e.g. packages/naive/src/checks/check-folder-test.ts |
 | secrets | carries something shaped like a ...: remove it and rotate it | tested | packages/naive/src/engine/publish-lint.ts | 1 test file(s), e.g. packages/naive/src/engine/publish-lint-test.ts |
 | section-supported | section ...: "..." cites ...${r.field ? | tested | packages/naive/src/checks/artifact-lint.ts | 1 test file(s), e.g. packages/naive/src/checks/artifact-lint-test.ts |
 | seq | ... is not a sequence number | tested | packages/naive/src/core/timeline-port.ts | 2 test file(s), e.g. packages/naive/src/checks/kind-contract-test.ts |
@@ -1150,6 +1154,7 @@ Every rule Naive enforces about itself that the code names, marked by how far it
 | staffing-decision | the specs no longer reach ..., so nothing is activated:\n... | enforced | packages/naive/src/engine/staffing.ts | no test names the rule id |
 | staffing-gate | the staffing plan waits until ... is reached, and these are missing:\n... | tested | packages/naive/src/engine/staffing.ts | 1 test file(s), e.g. packages/naive/src/engine/staffing-test.ts |
 | staffing-scope | the specs name no function a lead holds (...), so there is no one to deploy | enforced | packages/naive/src/engine/staffing.ts | no test names the rule id |
+| state | claims ..., which the ... kind never reaches from ... | tested | packages/naive/src/checks/check-folder.ts | 1 test file(s), e.g. packages/naive/src/engine/anatomy/count-test.ts |
 | step-type-matches-output | Refused with rule step-type-matches-output (no sentence beside it in the code). | tested | packages/naive/src/functions/metamodel/element.ts | 1 test file(s), e.g. packages/naive/src/functions/metamodel/element-test.ts |
 | subject-list | ... is not a path inside this repository | enforced | packages/naive/src/engine/workflow-subject.ts | no test names the rule id |
 | suite-known | ... runs the lint suite ..., which is not a command route | tested | packages/naive/src/checks/role-program.ts | 1 test file(s), e.g. packages/naive/src/checks/role-program-test.ts |
@@ -1211,6 +1216,7 @@ Every rule Naive enforces about itself that the code names, marked by how far it
 | check-execution | Checks a venture's handoffs (operations, EE-038) and evidence records against its decision rights (EE-017). | tested | packages/naive/src/checks/check-execution.ts | checked at rest; tested by packages/naive/src/checks/test.ts |
 | check-experiments | Checks the experiment catalog, packages/naive/src/functions/strategy/experiments.json. | tested | packages/naive/src/checks/check-experiments.ts | checked at rest; tested by packages/naive/src/checks/check-experiments-test.ts |
 | check-faithful-author | Faithful author (EE-193). Judges one write: the process kind, the kind written on the provenance | tested | packages/naive/src/checks/check-faithful-author.ts | checked at rest; tested by packages/naive/src/interfaces/tests/naive-cli-test.ts |
+| check-folder | The offline checker for a business folder (B18 section 4): checks a folder against the conventions with no part of | tested | packages/naive/src/checks/check-folder.ts | checked at rest; tested by packages/naive/src/checks/check-folder-test.ts |
 | check-functions | Checks the 13 function modules (packages/naive/src/functions/<id>/): each one a folder with a manifest and a | tested | packages/naive/src/checks/check-functions.ts | checked at rest; tested by packages/naive/src/checks/check-functions-test.ts |
 | check-gap-table | Checks that every master design view and every registered node kind has a gap table, or is listed without one. | tested | packages/naive/src/checks/check-gap-table.ts | checked at rest; tested by packages/naive/src/checks/check-gap-table-test.ts |
 | check-goals | Checks each venture's goal ledger (EE-210): goals are durable records, so the links between them have to hold. | tested | packages/naive/src/checks/check-goals.ts | checked at rest; tested by packages/naive/src/checks/check-goals-test.ts |
