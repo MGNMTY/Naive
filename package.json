@@ -79,7 +79,7 @@
     "packages/naive/src/terms/ontology-catalog.json",
     "docs/upgrades/",
     "beta/",
-    "docs/design/naive-nextjs-status.json",
+    "docs/reference/naive-nextjs-status.json",
     "packages/naive/lean/Naive/",
     "packages/naive/lean/README.md",
     "!**/*test.mjs",

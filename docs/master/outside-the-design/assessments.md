@@ -382,7 +382,7 @@ Two rows are shared by two functions and are split by role, not by owner: the re
 | Meeting states are planned, open, closed, abandoned: no proposed, booked, rescheduled, cancelled, no-show | same |
 | No meeting obligation or occurrence | not built |
 | No solver, no free/busy read | not built |
-| No outbound send with a durable timer; the fold design's notifier (send-before-log bug) is the nearest | `docs/design/APQC_SCAFFOLD_ON_THE_GRAPH_MACHINE_2026-12-13.md` |
+| No outbound send with a durable timer; the fold design's notifier (send-before-log bug) is the nearest | [`APQC_SCAFFOLD_ON_THE_GRAPH_MACHINE_2026-12-13.md`](https://github.com/tchjhnsn/naive/tree/143cc56/docs/design/APQC_SCAFFOLD_ON_THE_GRAPH_MACHINE_2026-12-13.md) (deleted from main, kept in history) |
 | Meeting memory reads transcripts but proposes no asks | `engine/meeting-memory.ts` |
 
 <!-- from section 5: 8. Where today's code disagrees (MASTER_DESIGN_5_OUR_HARNESS_2026-12-14.md) -->
@@ -395,7 +395,7 @@ Two rows are shared by two functions and are split by role, not by owner: the re
 | No session kind, compaction, steering or cancel | not built |
 | No token or cost record per turn | not built |
 | No harness eval sets | not built |
-| `AGENT_STACK_2026-12-01.md` section 4 still says never a competing harness | `docs/design/AGENT_STACK_2026-12-01.md` |
+| `AGENT_STACK_2026-12-01.md` section 4 still says never a competing harness | [`AGENT_STACK_2026-12-01.md`](https://github.com/tchjhnsn/naive/tree/143cc56/docs/design/AGENT_STACK_2026-12-01.md) (deleted from main, kept in history) |
 
 <!-- from D2 part 6, moved by the 2026-12-15 review of group D -->
 ## D2: what the record-type binding changes in the code (counts measured at naive main c45ceaf)

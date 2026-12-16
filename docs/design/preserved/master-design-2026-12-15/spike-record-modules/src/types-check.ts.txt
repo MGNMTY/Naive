@@ -1,9 +1,0 @@
-import type { Bet } from "./records/bet.ts"
-import type { Experiment } from "./records/experiment.ts"
-const ok: Bet = { id: "a", kind: "selection-rule", statement: "s", rule: { back: "b", do_not_back: "d", observable_test: "t" } }
-// @ts-expect-error a selection rule must carry its rule
-const noRule: Bet = { id: "a", kind: "selection-rule", statement: "s" }
-// @ts-expect-error a selection rule never carries a claim
-const both: Bet = { id: "a", kind: "selection-rule", statement: "s", rule: { back: "b", do_not_back: "d", observable_test: "t" }, claim: {} }
-const holdout: Experiment["kind"] = "holdout"
-export { ok, noRule, both, holdout }

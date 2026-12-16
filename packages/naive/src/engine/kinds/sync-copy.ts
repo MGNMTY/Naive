@@ -32,12 +32,12 @@
 //     copy's last push wrote, as each one's anchor names it. A point that only moves forward is not enough: a store
 //     restored from a backup that then took other writes past the old head has a larger point and different rows.
 //
-// docs/design/models/sync/SyncPosition.tla with SyncPosition.cfg checks that rule (PointRule "position", Holds
+// docs/master/models/sync/SyncPosition.tla with SyncPosition.cfg checks that rule (PointRule "position", Holds
 // guarding Pull and Push, Reset when it fails): SeenUpToPoint holds, and with SyncPositionCounter.cfg, the point as a
 // bare counter, TLC finds the path where a copy's next pull skips another copy's write after a restore. The same
 // model checks the run log (LogRule "origin": NoDuplicateRun; SyncPositionAppend.cfg finds a line imported twice).
 //
-// The reference is docs/design/models/sync/SyncFixed.tla with SyncFixed.cfg, which TLC checks: SeenUpToPoint, a
+// The reference is docs/master/models/sync/SyncFixed.tla with SyncFixed.cfg, which TLC checks: SeenUpToPoint, a
 // copy has seen every store write at or below its point. The model has no states of its own; it has a point per
 // copy and three actions. Pull is pull-start then pull-done, which sets the point to the head; PushAccepted with
 // PointRule "keep" is push-accepted, whose reduce keeps the point; a refused push is push-stale, after which the model's own

@@ -1,5 +1,5 @@
 // Tests the sync-copy kind (EE-178, EE-300, sync-copy.ts) over every state, event and actor, against the checked
-// model docs/design/models/sync/SyncFixed.tla: the sync point moves only at the end of a pull and only forward, an
+// model docs/master/models/sync/SyncFixed.tla: the sync point moves only at the end of a pull and only forward, an
 // accepted push leaves it where the last pull put it whatever point the host answers (SeenUpToPoint), and only a
 // person resets it. The model's shortest bug path, a push that takes the host's head as the point, cannot happen.
 //

@@ -4,7 +4,7 @@ This page is a map. The decision record or the design it links is the source. Th
 
 Read [Current architecture](#current-architecture) for what is on main. Read [Target architecture](#target-architecture) for work that is not on main. Read [Open conflicts](#open-conflicts) for disagreements this page leaves open.
 
-The product names are [EE-098](../decisions/EE-098.json). [Mentura's master-architecture note](https://github.com/tchjhnsn/Mentura/blob/main/docs/memory/claude/master-architecture.md) is the session log from the day that record was written. The same note is in [Mentura3](https://github.com/tchjhnsn/Mentura3/blob/main/docs/mentura/memory/claude/master-architecture.md). The [inventory](../inventory/DOC_AND_DECISION_INVENTORY_2026-12-10.md) says the two copies match. This page keeps the names and leaves the log where it is.
+The product names are [EE-098](../decisions/EE-098.json). [Mentura's master-architecture note](https://github.com/tchjhnsn/Mentura/blob/main/docs/memory/claude/master-architecture.md) is the session log from the day that record was written. The same note is in [Mentura3](https://github.com/tchjhnsn/Mentura3/blob/main/docs/mentura/memory/claude/master-architecture.md). The [inventory](https://github.com/tchjhnsn/naive/blob/143cc56/docs/inventory/DOC_AND_DECISION_INVENTORY_2026-12-10.md) says the two copies match. This page keeps the names and leaves the log where it is.
 
 ## Current architecture
 
@@ -93,20 +93,20 @@ flowchart LR
 
 The venture graph design is [EE-300](../decisions/EE-300.json). The living map says which of its pull requests have landed. This page does not recount them.
 
-The industrial stack is [pull request 395](https://github.com/tchjhnsn/Naive/pull/395). That pull request says it is a design and a plan, and that it adds no decision record. It also says a later change replaces a row of [build or integrate](../design/BUILD_OR_INTEGRATE_2026-11-30.md). The design files in that pull request are not on main, so this page does not link them.
+The industrial stack is [pull request 395](https://github.com/tchjhnsn/Naive/pull/395). That pull request says it is a design and a plan, and that it adds no decision record. It also says a later change replaces a row of [build or integrate](https://github.com/tchjhnsn/naive/tree/143cc56/docs/design/BUILD_OR_INTEGRATE_2026-11-30.md). The design files in that pull request are not on main, so this page does not link them.
 
 Anticipation and auto assembly are [pull request 541](https://github.com/tchjhnsn/Naive/pull/541). That pull request says it adds the missing EE-104 record and a design note. It says the change does not touch package code. EE-104 is not a file on main.
 
 ## Open conflicts
 
-The [inventory](../inventory/DOC_AND_DECISION_INVENTORY_2026-12-10.md) quotes these. This page lists them and does not choose.
+The [inventory](https://github.com/tchjhnsn/naive/blob/143cc56/docs/inventory/DOC_AND_DECISION_INVENTORY_2026-12-10.md) quotes these. This page lists them and does not choose.
 
-- Product boundary. [EE-098](../decisions/EE-098.json) names the products. [EE-307](../decisions/EE-307.json) says Naive owns a workflow runner and replaces an earlier rule that Naive never builds a harness competing with the labs' own. Both records are in force. The quotes are in the inventory under [Product boundary, EE-098 and EE-307](../inventory/DOC_AND_DECISION_INVENTORY_2026-12-10.md#product-boundary-ee-098-and-ee-307).
-- Source of truth. [EE-300](../decisions/EE-300.json) says a stored status is a projection. [EE-115](../decisions/EE-115.json) says `venture.json` is the source of truth for which functions a venture runs. Dogfood's records contract, quoted in the inventory, names the file paths Naive stores. The quotes are under [What is the source of truth](../inventory/DOC_AND_DECISION_INVENTORY_2026-12-10.md#what-is-the-source-of-truth).
-- [EE-264](../decisions/EE-264.json) is one decision in this repository and a different decision in Mentura3. The texts do not share an opening. The quotes are under [EE-264 text differs](../inventory/DOC_AND_DECISION_INVENTORY_2026-12-10.md#ee-264-text-differs).
-- EE-120 exists in Mentura and Mentura3 and has no file in this repository. The quote is under [EE-120 is missing from Naive](../inventory/DOC_AND_DECISION_INVENTORY_2026-12-10.md#ee-120-is-missing-from-naive).
-- EE-104 is cited for renaming precog to anticipation and is not a decision file in the repositories the inventory read. [Pull request 541](https://github.com/tchjhnsn/Naive/pull/541) says it adds that file. The quotes are under [precog, anticipation and Deluminator](../inventory/DOC_AND_DECISION_INVENTORY_2026-12-10.md#precog-anticipation-and-deluminator).
-- [EE-023](../decisions/EE-023.json) text differs across Naive, Mentura and Mentura3. The quotes are under [EE-023 text differs](../inventory/DOC_AND_DECISION_INVENTORY_2026-12-10.md#ee-023-text-differs).
+- Product boundary. [EE-098](../decisions/EE-098.json) names the products. [EE-307](../decisions/EE-307.json) says Naive owns a workflow runner and replaces an earlier rule that Naive never builds a harness competing with the labs' own. Both records are in force. The quotes are in the inventory under [Product boundary, EE-098 and EE-307](https://github.com/tchjhnsn/naive/blob/143cc56/docs/inventory/DOC_AND_DECISION_INVENTORY_2026-12-10.md#product-boundary-ee-098-and-ee-307).
+- Source of truth. [EE-300](../decisions/EE-300.json) says a stored status is a projection. [EE-115](../decisions/EE-115.json) says `venture.json` is the source of truth for which functions a venture runs. Dogfood's records contract, quoted in the inventory, names the file paths Naive stores. The quotes are under [What is the source of truth](https://github.com/tchjhnsn/naive/blob/143cc56/docs/inventory/DOC_AND_DECISION_INVENTORY_2026-12-10.md#what-is-the-source-of-truth).
+- [EE-264](../decisions/EE-264.json) is one decision in this repository and a different decision in Mentura3. The texts do not share an opening. The quotes are under [EE-264 text differs](https://github.com/tchjhnsn/naive/blob/143cc56/docs/inventory/DOC_AND_DECISION_INVENTORY_2026-12-10.md#ee-264-text-differs).
+- EE-120 exists in Mentura and Mentura3 and has no file in this repository. The quote is under [EE-120 is missing from Naive](https://github.com/tchjhnsn/naive/blob/143cc56/docs/inventory/DOC_AND_DECISION_INVENTORY_2026-12-10.md#ee-120-is-missing-from-naive).
+- EE-104 is cited for renaming precog to anticipation and is not a decision file in the repositories the inventory read. [Pull request 541](https://github.com/tchjhnsn/Naive/pull/541) says it adds that file. The quotes are under [precog, anticipation and Deluminator](https://github.com/tchjhnsn/naive/blob/143cc56/docs/inventory/DOC_AND_DECISION_INVENTORY_2026-12-10.md#precog-anticipation-and-deluminator).
+- [EE-023](../decisions/EE-023.json) text differs across Naive, Mentura and Mentura3. The quotes are under [EE-023 text differs](https://github.com/tchjhnsn/naive/blob/143cc56/docs/inventory/DOC_AND_DECISION_INVENTORY_2026-12-10.md#ee-023-text-differs).
 - [CLAUDE.md](../../CLAUDE.md) says a commit has no Co-Authored-By trailer. [AGENTS.md](../../AGENTS.md) says a commit ends with that trailer. The inventory does not quote this pair. This page does not pick a trailer.
 
 ## Scope of this page
@@ -121,4 +121,4 @@ The five steps below are how this page was scoped.
 
 ## How this page is checked
 
-Run `node scripts/doc-inventory.ts --check-links` from the repository root. The command fails if this file is missing. It also fails when an inline link points at a missing `docs/decisions/EE-<digits>.json` file or a missing path under `docs/design/`. A link whose label is an EE id fails the same way when its target is a relative path that is missing. Absolute URLs are not checked. This page uses them for open pull requests and for the other repositories.
+Run `node scripts/doc-inventory.ts --check-links` from the repository root. The command fails if this file is missing. It also fails when an inline link points at a missing `docs/decisions/EE-<digits>.json` file or a missing relative path. A link whose label is an EE id fails the same way when its target is a relative path that is missing. Absolute URLs are not checked. This page uses them for open pull requests and for the other repositories.

@@ -17,7 +17,7 @@ You work on Naive itself, in this repository, never on a venture. Your role is `
 ## What you read and what you make
 
 - You read requirements, decision records, design documents and capabilities.
-- You make architecture decision records (document kind `adr` in `packages/naive/src/functions/documents.json`) and design documents (`docs/design/`). Every design carries a mermaid diagram.
+- You make architecture decision records (document kind `adr` in `packages/naive/src/functions/documents.json`) and design changes as views of the master design (`docs/master/`, one folder and README per view). Every design carries a mermaid diagram.
 - The units import only the units before them (`AGENTS.md`); `node scripts/dependency-rules.ts` checks it.
 
 ## How you research

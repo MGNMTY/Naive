@@ -10441,7 +10441,7 @@ export type PublicationPolicy = {
       delegates?: string[];
       note?: string;
     };
-    /** Where naive publish puts this channel's built bytes, and reads them back from before it calls them live (EE-025; the TLC-checked model docs/design/models/publish/Publish.tla). A folder a server, bucket mount or pages checkout serves, or a URL that takes a PUT and serves a GET. Names an environment variable by name, never a secret. A channel with no deploy target cannot be published. */
+    /** Where naive publish puts this channel's built bytes, and reads them back from before it calls them live (EE-025; the TLC-checked model docs/master/models/publish/Publish.tla). A folder a server, bucket mount or pages checkout serves, or a URL that takes a PUT and serves a GET. Names an environment variable by name, never a secret. A channel with no deploy target cannot be published. */
     deploy?: {
       adapter: "folder";
       /** The folder, relative to the business folder or absolute */
@@ -12019,7 +12019,7 @@ export type SignedAct = {
   sig: string;
 };
 
-/** One public key a person of the business, or a digital worker, signs its acts with (EE-313), at governance/keys/<id>.json (route governance/keys/[id]). The private key never enters the business: its holder keeps it in a key store outside the business folder (packages/naive/src/platform/key-store.ts) or with a host that registers the signer hook. Once a business has an active person key, every act as a person must be signed by an active key the person it names holds, and a worker with an active key must sign its own. Its status follows the signing-key kind in packages/naive/src/engine/kinds/signing-key.ts, model-checked in docs/design/models/identity/SigningKey.tla: proposed, then active once a person activates it signing with an active person key (or, for the first person key, once the delegation root activates their own key signing with it), and revoked for good. The last active person key is never revoked. */
+/** One public key a person of the business, or a digital worker, signs its acts with (EE-313), at governance/keys/<id>.json (route governance/keys/[id]). The private key never enters the business: its holder keeps it in a key store outside the business folder (packages/naive/src/platform/key-store.ts) or with a host that registers the signer hook. Once a business has an active person key, every act as a person must be signed by an active key the person it names holds, and a worker with an active key must sign its own. Its status follows the signing-key kind in packages/naive/src/engine/kinds/signing-key.ts, model-checked in docs/master/models/identity/SigningKey.tla: proposed, then active once a person activates it signing with an active person key (or, for the first person key, once the delegation root activates their own key signing with it), and revoked for good. The last active person key is never revoked. */
 export type SigningKey = {
   /** key- and the first 16 hex characters of the sha256 of the public key's DER bytes, so a record's id is its key's */
   id: string;

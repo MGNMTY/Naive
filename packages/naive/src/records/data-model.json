@@ -1228,7 +1228,7 @@
       "level": "method",
       "schema": "packages/naive/src/records/nextjs-status.schema.json",
       "paths": [
-        "docs/design/naive-nextjs-status.json"
+        "docs/reference/naive-nextjs-status.json"
       ],
       "note": "Whether each concept of the Next.js translation ledger is built, with evidence and the docs page that explains it; checked by packages/naive/src/checks/check-nextjs-status.ts, which writes the What's built page"
     },
@@ -7651,10 +7651,6 @@
   ],
   "ignore": [
     {
-      "path": "docs/archive/**/*.json",
-      "reason": "Archived records kept for their history: EE-229 archived the agent and venture role registers when the role library replaced them. Read by no code, not live records"
-    },
-    {
       "path": "docs/decisions/EE-*.json",
       "reason": "One decision of the schema's log. Readers compose the log from these files and from docs/decisions/log.json, so two pull requests that each add a decision write different files. An entry is not a record of its own"
     },
@@ -7681,14 +7677,6 @@
     {
       "path": "docs/decisions/log.json",
       "reason": "The envelope of the schema's decision log (log, prefix). Readers compose it with the decision files. Not a record itself"
-    },
-    {
-      "path": "docs/design/preserved/**/*.json",
-      "reason": "Copies preserved byte for byte by the ontology program's stage 1 and not reconciled; each has a .preserved.md sidecar naming its source, sha256 and ledger row. Records of off-main sources, not live records"
-    },
-    {
-      "path": "docs/design/term-harvest/claude-2026-11-03/TERM_LIST_2026-11-01.json",
-      "reason": "Preserved byte for byte from preserve/sources-2026-11-03 and not reconciled (ledger N-001); a record of Claude's 340-term list, not a live record. The live seed list is docs/design/term-harvest/TERM_LIST_2026-11-01.json"
     },
     {
       "path": "packages/naive/src/terms/admitted.json",

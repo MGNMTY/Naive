@@ -21,7 +21,7 @@ Three of its files are read as data by Naive's own code. Two are vault-era docum
 | [`pillars/`](./pillars) | Its per-pillar expansions, [`product.md`](./pillars/product.md), [`brand.md`](./pillars/brand.md) and [`business.md`](./pillars/business.md), from the same day. |
 | [`COMPANY_VAULT_DEFINITION_2026-10-25.md`](./COMPANY_VAULT_DEFINITION_2026-10-25.md) | How a company's vault is laid out, 2026-10-25. Also vault-era, and about the vault rather than this repository. |
 
-Roles are not in this folder. Every role, agent or person, is one module in the role library at [`packages/naive/src/roles/`](../../src/roles/README.md) (EE-229), and a venture's own roles at `<venture>/governance/roles/<id>/role.json` overlay it. The role templates, the role registers and the vault-era role files that sat here are archived in `docs/archive/roles-2026-11/`.
+Roles are not in this folder. Every role, agent or person, is one module in the role library at [`packages/naive/src/roles/`](../../src/roles/README.md) (EE-229), and a venture's own roles at `<venture>/governance/roles/<id>/role.json` overlay it. The role templates, the role registers and the vault-era role files that sat here were deleted; git history keeps them (the roles archive at commit 143cc56).
 
 ## The default delegation
 
