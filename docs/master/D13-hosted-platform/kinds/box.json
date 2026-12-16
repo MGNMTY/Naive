@@ -163,7 +163,6 @@
           "on": "found",
           "to": "provisioning",
           "when": [
-            "signed",
             "stamped"
           ]
         },
@@ -198,7 +197,6 @@
           "on": "suspend",
           "to": "suspended",
           "when": [
-            "signed",
             "close-right"
           ]
         },
@@ -207,7 +205,6 @@
           "on": "resume",
           "to": "active",
           "when": [
-            "signed",
             "close-right"
           ]
         },
@@ -216,7 +213,6 @@
           "on": "close",
           "to": "closing",
           "when": [
-            "signed",
             "close-right",
             "stamped"
           ]
@@ -226,7 +222,6 @@
           "on": "close",
           "to": "closing",
           "when": [
-            "signed",
             "close-right",
             "stamped"
           ]
@@ -242,7 +237,6 @@
           "on": "cancel",
           "to": "active",
           "when": [
-            "signed",
             "close-right"
           ]
         },
@@ -260,7 +254,6 @@
         "close-right",
         "final-archive",
         "grace-over",
-        "signed",
         "stamped",
         "with-folder"
       ]
@@ -322,7 +315,7 @@
     {
       "name": "a person's acts are a person's",
       "tla": "PersonActsArePersons",
-      "predicate": "the authority column of found, suspend, resume, close and cancel in packages/naive/src/engine/kinds/box.ts (by person, refused for an agent as person-originates), with the guard signed (not built)"
+      "predicate": "the authority column of found, suspend, resume, close and cancel in packages/naive/src/engine/kinds/box.ts (by person, refused for an agent as person-originates); that the person's act is signed is the door's to judge (not built)"
     },
     {
       "name": "the door reports the import",
