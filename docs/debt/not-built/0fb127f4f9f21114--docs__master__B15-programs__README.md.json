@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/B15-programs/README.md",
+  "anchor": "0fb127f4f9f21114",
+  "owner": "F-master",
+  "text": "Not built (owner F-master): code as the only sender of a workflow run's `start` and of a loop occurrence's `ask`, `start` and `skip`."
+}

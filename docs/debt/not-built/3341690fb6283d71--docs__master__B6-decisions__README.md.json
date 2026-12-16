@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/B6-decisions/README.md",
+  "anchor": "3341690fb6283d71",
+  "owner": "F-master",
+  "text": "Built or not: the decision node kind is built, the router admits every write of a decision record through it, and approve, withdraw and reopen ask the same table. Not built (owner F-master): narrowing the four events the code opens to anyone, so that the decision step alone proposes and amends and only a person defers or resumes; decision events on the timeline, because the record is the source; a ranking that records the facts it was built on, so `DecidedOnCurrentFacts` is checked only in the model; and lifting a requirement into a child decision, so `DepthBounded` is checked only in the model."
+}
