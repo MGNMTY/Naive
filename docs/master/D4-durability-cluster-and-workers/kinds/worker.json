@@ -1,0 +1,574 @@
+{
+  "kind": "worker",
+  "machine": {
+    "table": {
+      "states": [
+        {
+          "s": "absent",
+          "stage": "absent",
+          "absorbing": false
+        },
+        {
+          "s": "proposed",
+          "stage": "proposed",
+          "absorbing": false
+        },
+        {
+          "s": "active",
+          "stage": "open",
+          "absorbing": false
+        },
+        {
+          "s": "suspended",
+          "stage": "open",
+          "absorbing": false
+        },
+        {
+          "s": "ended",
+          "stage": "gone",
+          "absorbing": true
+        }
+      ],
+      "events": [
+        {
+          "kind": "propose",
+          "class": "act",
+          "by": {
+            "who": "anyone"
+          },
+          "agent": "hold",
+          "refuse_rule": null,
+          "overridable": false,
+          "why": "a function agent deploys only itself, a lead or a person any agent role"
+        },
+        {
+          "kind": "activate",
+          "class": "act",
+          "by": {
+            "who": "person"
+          },
+          "agent": "refuse",
+          "refuse_rule": "grants-reach",
+          "overridable": false,
+          "why": "only a person activates a worker"
+        },
+        {
+          "kind": "suspend",
+          "class": "act",
+          "by": {
+            "who": "anyone"
+          },
+          "agent": "hold",
+          "refuse_rule": null,
+          "overridable": false,
+          "why": "its deployer, the worker itself or a person suspends it"
+        },
+        {
+          "kind": "resume",
+          "class": "act",
+          "by": {
+            "who": "person"
+          },
+          "agent": "refuse",
+          "refuse_rule": "grants-reach",
+          "overridable": false,
+          "why": "only a person resumes a worker"
+        },
+        {
+          "kind": "end",
+          "class": "act",
+          "by": {
+            "who": "anyone"
+          },
+          "agent": "hold",
+          "refuse_rule": null,
+          "overridable": false,
+          "why": "its deployer, the worker itself or a person ends it"
+        },
+        {
+          "kind": "expire",
+          "class": "timer",
+          "by": {
+            "who": "system",
+            "id": "clock"
+          },
+          "agent": "refuse",
+          "refuse_rule": "wrong-party",
+          "overridable": false,
+          "why": "a worker expires when business time passes its expires field"
+        }
+      ],
+      "moves": [
+        {
+          "from": "absent",
+          "on": "propose",
+          "to": "proposed",
+          "when": []
+        },
+        {
+          "from": "proposed",
+          "on": "activate",
+          "to": "active",
+          "when": []
+        },
+        {
+          "from": "active",
+          "on": "suspend",
+          "to": "suspended",
+          "when": []
+        },
+        {
+          "from": "suspended",
+          "on": "resume",
+          "to": "active",
+          "when": []
+        },
+        {
+          "from": "proposed",
+          "on": "end",
+          "to": "ended",
+          "when": []
+        },
+        {
+          "from": "active",
+          "on": "end",
+          "to": "ended",
+          "when": []
+        },
+        {
+          "from": "suspended",
+          "on": "end",
+          "to": "ended",
+          "when": []
+        },
+        {
+          "from": "proposed",
+          "on": "expire",
+          "to": "ended",
+          "when": []
+        },
+        {
+          "from": "active",
+          "on": "expire",
+          "to": "ended",
+          "when": []
+        },
+        {
+          "from": "suspended",
+          "on": "expire",
+          "to": "ended",
+          "when": []
+        }
+      ],
+      "guards": []
+    }
+  },
+  "events": [
+    {
+      "kind": "propose",
+      "payload": "WorkerEvents.propose: WorkerData { role, sponsor, writes, expires, deployed_by }, the record deployPlan wrote",
+      "sender": "code"
+    },
+    {
+      "kind": "activate",
+      "payload": "WorkerEvents.activate: { decision }, the decided decision that staffs it, or null",
+      "sender": "person"
+    },
+    {
+      "kind": "suspend",
+      "payload": "WorkerEvents.suspend: {}",
+      "sender": "person"
+    },
+    {
+      "kind": "resume",
+      "payload": "WorkerEvents.resume: {}",
+      "sender": "person"
+    },
+    {
+      "kind": "end",
+      "payload": "WorkerEvents.end: { how: finished | revoked }, finished when the worker ends itself at the end of its run",
+      "sender": "code"
+    },
+    {
+      "kind": "expire",
+      "payload": "WorkerEvents.expire: {}, a timer at the record's expires",
+      "sender": "code"
+    }
+  ],
+  "invariants": [
+    {
+      "name": "a token answers only before the end",
+      "tla": "TokenUnrevokedOnlyBeforeEnd",
+      "predicate": "issueWorkerToken refuses unless workerLive, and move revokes every token and key when the worker ends (packages/naive/src/engine/agents/workers.ts)"
+    },
+    {
+      "name": "every live sandbox is logged",
+      "tla": "EveryLiveSandboxIsLogged",
+      "predicate": "syncSandboxes in packages/naive/src/engine/agents/openshell-bridge.ts: a create that fails after openshell made the sandbox deletes that sandbox"
+    },
+    {
+      "name": "an ended worker leaves no sandbox",
+      "tla": "EndedLeavesNoSandbox",
+      "predicate": "syncSandboxes: resume deletes the stopped sandbox it replaces before it creates the next generation, and end deletes the current one"
+    },
+    {
+      "name": "at most one sandbox runs per worker",
+      "tla": "AtMostOneRunning",
+      "predicate": "syncSandboxes: a create runs only after the stopped generation is deleted"
+    },
+    {
+      "name": "only a person activates",
+      "tla": "OnlyAPersonActivates",
+      "predicate": "worker.events.activate and resume are by person, refuse grants-reach (packages/naive/src/engine/kinds/worker.ts; Lean only_person_activates, only_person_resumes)"
+    },
+    {
+      "name": "ended stays ended",
+      "tla": "EndedStaysEnded",
+      "predicate": "the ended state is absorbing (worker.ts), and workerAdmission refuses any write to an ended worker"
+    },
+    {
+      "name": "no write without reach",
+      "tla": "NoWriteWithoutReach",
+      "predicate": "reachOf gives the writes only while active, and reachRefusal (packages/naive/src/engine/agents/reach.ts) refuses a write outside them or after the expiry"
+    },
+    {
+      "name": "no move is lost",
+      "tla": "NoLostMove",
+      "predicate": "store writes the worker record with the version it read, and a moved record is refused as worker-moved"
+    }
+  ],
+  "operations": [
+    {
+      "name": "deploy",
+      "effect": "write",
+      "failures": [
+        {
+          "failure": "the asker may not deploy that role, or the writes are wider than its bound",
+          "error": "Refused",
+          "recovery": "fail"
+        },
+        {
+          "failure": "the team has no vacant seat of the role",
+          "error": "Refused",
+          "recovery": "request"
+        },
+        {
+          "failure": "the team or the worker moved while it was being seated",
+          "error": "Refused",
+          "recovery": "retry"
+        },
+        {
+          "failure": "the record does not match worker.schema.json",
+          "error": "SchemaInvalid",
+          "recovery": "fail"
+        },
+        {
+          "failure": "the business folder cannot be read or written",
+          "error": "IoError",
+          "recovery": "fail"
+        }
+      ],
+      "idempotency_key": "the worker id (workerId: role and task, made unique against the taken ids) written with base null under .naive/workers.lock, so a second deployment plans a new id or is refused",
+      "span": "deploy",
+      "attributes": [
+        "worker",
+        "role",
+        "deployed_by",
+        "mode",
+        "team"
+      ]
+    },
+    {
+      "name": "move",
+      "effect": "write",
+      "failures": [
+        {
+          "failure": "no worker record of that id",
+          "error": "NotFound",
+          "recovery": "fail"
+        },
+        {
+          "failure": "the table has no row, or the sender may not fire the event",
+          "error": "Refused",
+          "recovery": "fail"
+        },
+        {
+          "failure": "an agent ends a worker it did not deploy and is not",
+          "error": "Refused",
+          "recovery": "request"
+        },
+        {
+          "failure": "the expiry has not passed",
+          "error": "Refused",
+          "recovery": "fail"
+        },
+        {
+          "failure": "the controls cell of the worker's element is not built or verified",
+          "error": "Refused",
+          "recovery": "request"
+        },
+        {
+          "failure": "the worker moved since it was read",
+          "error": "Refused",
+          "recovery": "retry"
+        }
+      ],
+      "idempotency_key": "the worker record's version (blob sha) it read, sent back as the write's base: a move made twice from one read lands once",
+      "span": "move",
+      "attributes": [
+        "worker",
+        "event",
+        "from",
+        "to",
+        "by"
+      ]
+    },
+    {
+      "name": "expireAll",
+      "effect": "write",
+      "failures": [
+        {
+          "failure": "another move changed the worker under the sweep",
+          "error": "Refused",
+          "recovery": "retry"
+        },
+        {
+          "failure": "the business folder cannot be read",
+          "error": "IoError",
+          "recovery": "fail"
+        }
+      ],
+      "idempotency_key": "the worker record's version per worker; an ended worker is skipped, so a second sweep changes nothing",
+      "span": "expireAll",
+      "attributes": [
+        "at",
+        "expired"
+      ]
+    },
+    {
+      "name": "syncSandboxes",
+      "effect": "outside",
+      "failures": [
+        {
+          "failure": "hosted with no agent hook registered",
+          "error": "HostedRefusal",
+          "recovery": "fail"
+        },
+        {
+          "failure": "an openshell command fails",
+          "error": "none: the error is reported for that worker and its action stays pending",
+          "recovery": "retry"
+        },
+        {
+          "failure": "a provenance line's record bytes are missing",
+          "error": "none: that worker is blocked and reported",
+          "recovery": "request"
+        },
+        {
+          "failure": "the sandbox log has a line that does not read",
+          "error": "Refused",
+          "recovery": "fail"
+        }
+      ],
+      "idempotency_key": "the provenance line key of the status move (lineKey: its hash) logged in .naive/sandboxes.jsonl, so an applied move is never applied again",
+      "span": "syncSandboxes",
+      "attributes": [
+        "worker",
+        "action",
+        "generation",
+        "sandbox_id"
+      ]
+    }
+  ],
+  "services": [
+    {
+      "service": "VentureFs",
+      "methods": [
+        "readBytes",
+        "stat",
+        "list",
+        "exists",
+        "readText"
+      ],
+      "test_layer": "MemoryFs, or a temporary business folder"
+    },
+    {
+      "service": "the router write (writeRecordEffect)",
+      "methods": [
+        "write with base and companions"
+      ],
+      "test_layer": "a temporary business folder (packages/naive/src/interfaces/tests/workers-test.ts)"
+    },
+    {
+      "service": "the agent sandbox hook (core/runtime.ts)",
+      "methods": [
+        "create",
+        "stop",
+        "delete"
+      ],
+      "test_layer": "registerHook(\"agent\", ...) with a hook that records its calls (openshell-bridge-test.ts)"
+    },
+    {
+      "service": "the clock (platform/clock.ts)",
+      "methods": [
+        "now"
+      ],
+      "test_layer": "the at field a command passes"
+    }
+  ],
+  "records": [
+    {
+      "type": "worker",
+      "route": "operations/workers/<id>.json",
+      "writer": "7.0",
+      "owner": "7.0",
+      "version": 1,
+      "migration_from": "the specialist records, by packages/naive/src/engine/migrations/specialists-to-workers.ts"
+    }
+  ],
+  "derived": [
+    {
+      "value": "reach",
+      "formula": "reachOf(status, writes): the writes while active, and nothing in any other status",
+      "examples": [
+        {
+          "inputs": {
+            "status": "active",
+            "writes": [
+              "a/*"
+            ]
+          },
+          "output": [
+            "a/*"
+          ]
+        },
+        {
+          "inputs": {
+            "status": "suspended",
+            "writes": [
+              "a/*"
+            ]
+          },
+          "output": []
+        }
+      ]
+    },
+    {
+      "value": "ended_how",
+      "formula": "expire gives expired; else the how the command gave; else finished when the worker ends itself and revoked when someone else ends it",
+      "examples": [
+        {
+          "inputs": {
+            "event": "end",
+            "by": "the worker's own id"
+          },
+          "output": "finished"
+        },
+        {
+          "inputs": {
+            "event": "end",
+            "by": "a person"
+          },
+          "output": "revoked"
+        },
+        {
+          "inputs": {
+            "event": "expire"
+          },
+          "output": "expired"
+        }
+      ]
+    },
+    {
+      "value": "sandbox action",
+      "formula": "sandboxActions(before, after): proposed or suspended to active creates, active to suspended stops, any live status to ended deletes, anything else does nothing",
+      "examples": [
+        {
+          "inputs": {
+            "before": "suspended",
+            "after": "active"
+          },
+          "output": "create"
+        },
+        {
+          "inputs": {
+            "before": "active",
+            "after": "suspended"
+          },
+          "output": "stop"
+        },
+        {
+          "inputs": {
+            "before": "absent",
+            "after": "proposed"
+          },
+          "output": null
+        }
+      ]
+    }
+  ],
+  "fixtures": [
+    {
+      "path": "packages/naive/src/engine/agents/openshell-bridge-test.ts",
+      "scenario": "hosted-worker Worker.cfg: a create fails after openshell made the sandbox",
+      "end_state": "the failed create's sandbox is deleted, and the retry leaves one sandbox, the second"
+    },
+    {
+      "path": "packages/naive/src/engine/agents/openshell-bridge-test.ts",
+      "scenario": "hosted-worker Resume.cfg: suspend, resume, end",
+      "end_state": "ended, with no live sandbox: resume deleted generation 1 and end deleted generation 2"
+    },
+    {
+      "path": "packages/naive/src/interfaces/tests/workers-test.ts",
+      "scenario": "D4 5.3: deployed by its agent, activated and suspended by a person, ended by itself when its run finishes",
+      "end_state": "ended, ended_how finished"
+    },
+    {
+      "path": "packages/naive/src/engine/kinds/worker-test.ts",
+      "scenario": "every status, event and actor: an agent's activate, suspend and resume are refused; the suspend refusal is added by the sender build",
+      "end_state": "the status as it was, with the person's sentence"
+    }
+  ],
+  "model_steps": [],
+  "time": {
+    "clock_reads": [
+      "platform/clock.ts now(): started_at, expires (started_at plus the ttl), activated_at and ended_at",
+      "the expire check in movePlan: expires at or before now",
+      "issueWorkerToken: the worker is live now"
+    ],
+    "ordering_key": "the worker record's version (blob sha) under compare-on-write; the provenance log's order for the sandbox bridge",
+    "concurrent_writes": "two moves of one worker from one read: the second is refused as worker-moved (team-seat/Move.tla, MoveFixed.cfg); deployments run one at a time under .naive/workers.lock, and a seat is taken under the team record's compare (team-seat/Team.tla)"
+  },
+  "terms": [
+    "digital worker",
+    "role",
+    "holding",
+    "operator",
+    "sponsor",
+    "reach",
+    "expiry",
+    "sandbox"
+  ],
+  "scope": {
+    "paths": [
+      "packages/naive/src/engine/kinds/worker.ts",
+      "packages/naive/src/engine/agents/workers.ts",
+      "packages/naive/src/engine/agents/openshell-bridge.ts",
+      "packages/naive/src/engine/agents/reach.ts"
+    ],
+    "non_goals": [
+      "Effect's Worker (a thread pool, section 2)",
+      "the holding that the worker folds into (B14)",
+      "the worker's own run and its model calls (the reasoning-loop kind)",
+      "revoking the outside credential in the suspend act (B12 section 6)"
+    ],
+    "prerequisites": []
+  },
+  "open": [],
+  "not_applicable": [
+    {
+      "item": 9,
+      "reason": "no model step: code and a person send every event; the model calls of a worker's run are the reasoning-loop kind's"
+    }
+  ]
+}
