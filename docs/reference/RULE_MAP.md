@@ -15,7 +15,7 @@ Every rule Naive enforces about itself that the code names, marked by how far it
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Node kinds on the machine | 516 | 503 | 0 | 3 | 10 | 0 | 0 |
 | Lean theorems on other models | 244 | 244 | 0 | 0 | 0 | 0 | 0 |
-| TLA+ models | 224 | 0 | 224 | 0 | 0 | 0 | 0 |
+| TLA+ models | 228 | 0 | 228 | 0 | 0 | 0 | 0 |
 | Refusal rules in code | 132 | 0 | 0 | 78 | 54 | 0 | 0 |
 | Checkers | 91 | 0 | 0 | 91 | 0 | 0 | 0 |
 | Stateful, not on the machine yet | 54 | 0 | 0 | 0 | 0 | 0 | 54 |
@@ -802,6 +802,10 @@ Every rule Naive enforces about itself that the code names, marked by how far it
 | authority.NoWriteWithoutReach | A digital worker's reach has two halves: Invariant NoWriteWithoutReach. | model-checked | docs/master/models/authority/ | TLC checks it in revoke.cfg, sync.cfg; a model of the code, not the code |
 | box-lifecycle.DeletedIsUnreadable | One business's box on the hosted Naive platform on Cloudflare (EE-344). Invariant DeletedIsUnreadable. | model-checked | docs/master/models/box-lifecycle/ | TLC checks it in deleteall.cfg, design.cfg, keyinpitr.cfg, noexport.cfg; a model of the code, not the code |
 | box-lifecycle.ExportBeforeDelete | One business's box on the hosted Naive platform on Cloudflare (EE-344). Invariant ExportBeforeDelete. | model-checked | docs/master/models/box-lifecycle/ | TLC checks it in deleteall.cfg, design.cfg, keyinpitr.cfg, noexport.cfg; a model of the code, not the code |
+| bug.AbsorbingStays | The lifecycle of the `bug` node kind, written from its registered table Invariant AbsorbingStays. | model-checked | docs/master/models/bug/ | TLC checks it in Bug-anyone.cfg, Bug-design.cfg; a model of the code, not the code |
+| bug.AgentNeverMoves | The lifecycle of the `bug` node kind, written from its registered table Invariant AgentNeverMoves. | model-checked | docs/master/models/bug/ | TLC checks it in Bug-anyone.cfg, Bug-design.cfg; a model of the code, not the code |
+| bug.PersonOnly | The lifecycle of the `bug` node kind, written from its registered table Invariant PersonOnly. | model-checked | docs/master/models/bug/ | TLC checks it in Bug-anyone.cfg, Bug-design.cfg; a model of the code, not the code |
+| bug.SystemOnly | The lifecycle of the `bug` node kind, written from its registered table Invariant SystemOnly. | model-checked | docs/master/models/bug/ | TLC checks it in Bug-anyone.cfg, Bug-design.cfg; a model of the code, not the code |
 | build.MergedOnlyWhenReady | A build's readiness on the graph machine: designed, passed, decided, ready. Invariant MergedOnlyWhenReady. | model-checked | docs/master/models/build/ | TLC checks it in cached.cfg, derived.cfg; a model of the code, not the code |
 | build-spec.MergedMeetsSpec | One build's spec, tests and code (D11 gates 4 to 6). Invariant MergedMeetsSpec. | model-checked | docs/master/models/build-spec/ | TLC checks it in BuildSpec.cfg, BuildSpecNoFreeze.cfg, BuildSpecNoVersion.cfg; a model of the code, not the code |
 | channel-kinds.Absorbing | A party's consent to a channel (SMS, WhatsApp, marketing). granted -> withdrawn (absorbing). Invariant Absorbing. | model-checked | docs/master/models/channel-kinds/ | TLC checks it in Obligation.cfg, ObligationBugTimerAfterKeep.cfg; a model of the code, not the code |

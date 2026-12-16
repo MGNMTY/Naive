@@ -9,8 +9,8 @@ Up: [the master design](../README.md)
 | Layer (MOF) | M1, model |
 | Platform (MDA, relative) | Independent of the Effect platform |
 | Stage (ISO/IEC/IEEE 15288) | design definition, written before the metamodel; re-derive |
-| Verification method | none |
-| Evidence | contracts/products-contracts.md |
+| Verification method | analysis: the Bug model in [`models/bug/`](../models/bug/Bug.tla) and the Register model in [`models/record-types/`](../models/record-types/Register.tla). TLC finds no error on Bug-design.cfg and Register-design.cfg, and each anyone config breaks AgentNeverMoves (Build contracts) |
+| Evidence | contracts/products-contracts.md; [`kinds/`](kinds/), one build contract per kind |
 | Encoded as schema | no |
 | Implemented | no |
 | Sources | 8 2. Products |
@@ -43,55 +43,51 @@ Measured at naive main `c45ceaf`; moved to [assessments](../outside-the-design/a
 
 ## Build contracts
 
-Each node kind this view owns has a build contract (D11, EE-348). A kind generated from a record schema names its schema as its machine, so the table below adds only what the schema does not say.
+Each kind below is generated from its record schema's transitions block, so its machine is the schema's table. Its contract declares the rest a builder needs (D11, EE-348). The writer is the lowest element that writes the record, and the owner is that element or its level 2 parent, never below level 2 (T8).
 
-| Kind | Lifecycle family | Model | Model config that holds | Writer | Owner |
-|---|---|---|---|---|---|
-| [`bug`](kinds/bug.json) | bug | [Bug](../models/bug/Bug.tla) | [design config](../models/bug/Bug.cfg) | 2.3.1 | 2.3 |
-| [`ip-asset`](kinds/ip-asset.json) | register | [Register](../models/record-types/Register.tla) | [design config](../models/record-types/Register.cfg) | 2.1.3 | 2.1 |
+| Kind | Lifecycle model | Writer | Owner | Contract |
+|---|---|---|---|---|
+| `bug` | Bug | 2.3.1 | 2.3 | [bug.json](kinds/bug.json) |
+| `ip-asset` | Register | 2.1.3 | 2.1 | [ip-asset.json](kinds/ip-asset.json) |
 
-Every contract here declares the same shared parts, read from the code:
+Every contract gives each event one sender by the same rule:
 
-- Senders. Every event the code opens to `anyone` is declared as a person's act, because an agent only drafts. Code reports an event that the code gives to the system (`settle` on a commitment). The code still says `anyone` for those events, so gate `contract-2` counts them. The change to the senders is one later build for every generated kind, not built (owner F-master).
-- The write. One operation, `write`, goes through the router: `SchemaInvalid` and `Refused` fail, and `VersionConflict` and `IoError` retry. The idempotency key is the record id and the base version the write read. The span `naive.write <kind>` is not built (owner F-master).
-- Services. `RecordValidator`, `Gate`, `Provenance` and `VentureFs`, each with its test layer.
-- Fixture. The machine's own test holds the agent's try at a person's event, for every kind at once. A fixture per kind is not built (owner F-master).
-- Not applicable. No kind here derives a value (item 7) or runs a model step (item 9).
+- A program writes a draft (`create`, `retire-proposed`) after a model step whose output passed the schema check. The sender is code.
+- Every other act the code opens to `anyone` (`file`, `mark-duplicate`, `reopen`, `resolve`, `start`) is a person's.
+- An event the schema gives to a person stays a person's.
+
+The schemas still open these events to `anyone`, so an agent can fire them itself (not built: narrowing `by: anyone` is one build for every kind, EE-348).
+
+The lifecycle models instance the rules in [`Acts.tla`](../models/record-types/Acts.tla), or write them out where a kind's table is its own. The design config narrows `anyone` as above. The `anyone` config is the code today.
+
+| Model | Design config | Bug config |
+|---|---|---|
+| [Bug](../models/bug/Bug.tla) | Bug-design.cfg holds | Bug-anyone.cfg breaks AgentNeverMoves |
+| [Register](../models/record-types/Register.tla) | Register-design.cfg holds | Register-anyone.cfg breaks AgentNeverMoves |
+
+Each design config also holds PersonOnly (a state only a person's event reaches was reached by a person), SystemOnly and AbsorbingStays.
+
 `ip-asset` moved here from C2.12, because C1 E4 gives it to Products. Its writer is 2.1.3 (patents, copyrights and regulatory), which the process table above still lists as record-less. That row is to re-derive under E4.
 
+## Runtime view: a person writes a bug
 
-## Runtime view: an agent drafts a bug, a person moves it
-
-Trigger: a worker of this function writes a `bug` and then tries `drop`, an event the kind gives to a person. Node: `bug:<id>`.
+Trigger: element 2.3.1 needs a `bug`. Where: the hosted working copy. Node: `bug:<id>` (route product/bugs).
 
 ```mermaid
 sequenceDiagram
-  participant A as Agent (a function worker)
-  participant D as Door (router, admit.ts)
-  participant M as Machine (machine.ts step)
-  participant T as Timeline (provenance journal)
   participant P as Person
-  A->>D: write bug with event file
-  D->>M: step from absent, actor agent
-  M-->>D: moved to open
-  D->>T: append file
-  A->>D: event drop on bug:<id> (open)
-  D->>M: step, actor agent
-  M-->>D: held, the status stays open
-  D-->>A: held draft, waiting for a person
-  P->>D: accept the draft (a signed act)
-  D->>M: step, actor person
-  M-->>D: moved to wont-fix
-  D->>T: append drop
+  participant D as Door
+  P->>D: file (a signed act)
+  D-->>P: bug open
+  P->>D: start (a signed act)
+  D-->>P: bug in-progress
 ```
 
-1. The agent writes the record. The door admits `file` and the node `bug:<id>` is `open`. Today the code opens `file` to anyone, so the agent moves it. The contract declares a person's act (see Build contracts).
-2. The agent tries `drop`. The machine finds that only a person may fire it and the event's column holds, so the write is a held draft and the node stays `open`.
-3. A person accepts the draft. The door steps the event as the person's act and the node is `wont-fix`, its end state for this scenario.
-4. Failure path: a schema failure or a refusal ends the write and nothing is appended. A stale base fails with `VersionConflict` and the agent reads again.
-5. The bug the hold prevents: [`BugAgentDrops.cfg`](../models/bug/BugAgentDrops.cfg) lets the door pass an agent's try at a person's event, and `PersonOnly` breaks in 2 steps: an agent files the bug, then drops it as wont-fix, with no person.
-
-Built: the door, the machine step, the hold and the timeline append. Where a held draft waits for the person is the door's concern, outside this view.
+1. A person writes the bug through the door as a signed act. Node `bug`: absent to open (`file`, person).
+2. A person reads it and acts in the web app. Node `bug`: open to in-progress (`start`, person).
+3. Failure, the bug path of Bug-anyone.cfg: an agent fires `file` itself, with no person. TLC's path is two states long: absent, then open with `by = agent`. Under the design (Bug-design.cfg) the agent's attempt is held and the node stays absent. The same path breaks Register-anyone.cfg for the other kinds of this view, and their design configs hold (Register-design.cfg).
+4. A write that fails the schema or is refused ends with nothing appended. A stale base fails with `VersionConflict`, and the writer reads again.
+5. End: the node is in-progress.
 
 ## Folded out of this view
 - The findings table (a measurement, already in the assessments file) is replaced by a link.
