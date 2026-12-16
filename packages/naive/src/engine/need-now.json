@@ -208,6 +208,16 @@
       ],
       "why": "Product roles only matter with more than one product"
     },
+    "request": {
+      "base": {
+        "discovery": 0.5,
+        "validation": 0.7,
+        "beachhead": 0.9,
+        "scale": 0.9,
+        "platform": 0.9
+      },
+      "why": "An element that needs another element's record asks for it, and a finding that names an obligation or a possible infringement is never silent (EE-345)"
+    },
     "handoff": {
       "base": {
         "discovery": 0.3,

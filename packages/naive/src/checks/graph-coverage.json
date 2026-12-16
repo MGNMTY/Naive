@@ -74,6 +74,7 @@
     "schema:publications.schema.json#entries[].deployment.state": "publication",
     "schema:quote.schema.json#status": "quote",
     "schema:recall.schema.json#status": "recall",
+    "schema:request.schema.json#status": "request",
     "schema:requisition.schema.json#status": "requisition",
     "schema:research-synthesis.schema.json#status": "research-synthesis",
     "schema:return-authorisation.schema.json#status": "return-authorisation",

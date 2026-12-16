@@ -4152,6 +4152,21 @@
       "note": "The register of what the venture ships as it is, in public/ (I-23, J-2, J-3, J-4): each file's source, license and credit, facts code reads from its bytes, alt text and who wrote it; remote images as links with a note in raw/; the hosts an agent may fetch from"
     },
     {
+      "id": "request",
+      "layer": "operations",
+      "function": null,
+      "level": "venture",
+      "data": "transactional",
+      "schema": "packages/naive/src/records/request.schema.json",
+      "generator": "packages/naive/src/engine/generators/request.ts",
+      "route": "operations/requests",
+      "paths": [
+        "instance/**/operations/requests/*.json",
+        "packages/naive/src/records/examples/**/operations/requests/*.json"
+      ],
+      "note": "One request from an element for a record type another element owns (B8, EE-345): what it wants, what about, and who raised it. Any element writes one, so its owner is the venture; the owner of the record it wants answers it (not built)"
+    },
+    {
       "id": "bug",
       "layer": "evidence",
       "function": "products",

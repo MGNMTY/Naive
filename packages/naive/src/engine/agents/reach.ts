@@ -1,7 +1,7 @@
 // A function agent's write reach, derived from Naive's own data, and the router's rule over it. function-spec.ts
 // builds its spec's writes from functionWrites here, so the spec and the rule the router applies are one list.
 //
-//   functionWrites("finance")              // ["decisions/*", "operations/handoff/*", "finance/budget/*", ..., "money/*"]
+//   functionWrites("finance")              // ["decisions/*", "operations/handoff/*", "operations/requests/*", "finance/budget/*", ..., "money/*"]
 //   functionOfAgent("finance-agent")       // "finance"; null for a lead, a researcher or any other role
 //   reachRefusal({ role, route, table })   // a refusal naming the agent, the route and its patterns, or null
 //
@@ -75,7 +75,8 @@ export function functionOfAgent(role: string | undefined | null): string | null 
 
 /**
  * The write globs of one function's agent: decisions/* (to raise a question), operations/handoff/* (to hand work to
- * another function, as its workflows do; the handoff claim rules then limit who edits it) plus every concrete write route of a
+ * another function, as its workflows do; the handoff claim rules then limit who edits it), operations/requests/* (to
+ * ask for a record type another function owns, B8, EE-345; only a person answers one) plus every concrete write route of a
  * record type the data model gives this function, [id] as *, minus any route whose files include a team-plan file
  * (PLANS) and any route only the signal projector writes (writer projection, which writerRule refuses to every other
  * actor). The record type's function, not the folder its file sits in, decides. Derived once per process.
@@ -91,7 +92,7 @@ export function functionWrites(fn: string, dir?: string | null): string[] {
   const owned = all.filter((r) => r.actions?.includes("write") && r.files?.length && r.record && mine.has(r.record)
     && r.writer !== "projection" && !r.files.some((f) => PLANS.includes(f)));
   // Deduplicated: a function that owns the handoff record type would otherwise list operations/handoff/* twice.
-  const writes = [...new Set(["decisions/*", "operations/handoff/*", ...[...new Set(owned.map((r) => r.route.replace("[id]", "*")))].sort()])];
+  const writes = [...new Set(["decisions/*", "operations/handoff/*", "operations/requests/*", ...[...new Set(owned.map((r) => r.route.replace("[id]", "*")))].sort()])];
   cache.set(fn, writes);
   return writes;
 }
@@ -279,7 +280,7 @@ export function reachRefusal({ role, route, table, dir, now }: { role?: string |
     const writes = functionWrites(fn, dir);
     if (matches(writes)) return null;
     return { then: "refuse", rule: "agent-reach", source: "function agent", matched: ["agent-reach"], writes,
-      why: `${role} may not write ${route}: a function agent writes only its reach (decisions, handoffs and the routes of the record types the data model gives ${fn}), which is ${writes.join(", ")}; hand the change to the function that owns ${route} through a handoff, or a person writes it` };
+      why: `${role} may not write ${route}: a function agent writes only its reach (decisions, handoffs, requests and the routes of the record types the data model gives ${fn}), which is ${writes.join(", ")}; hand the change to the function that owns ${route} through a handoff, or a person writes it` };
   }
   if (!workerOfAgent(role)) return null;
   const refuse = (why: string, writes: string[] = []) => ({ then: "refuse" as const, rule: "worker-reach", source: "digital worker", matched: ["worker-reach"], writes, why });

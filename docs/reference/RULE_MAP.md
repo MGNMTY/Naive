@@ -13,7 +13,7 @@ Every rule Naive enforces about itself that the code names, marked by how far it
 
 | Source | Rules | proved | model-checked | tested | enforced | checked | not-on-machine |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Node kinds on the machine | 511 | 498 | 0 | 3 | 10 | 0 | 0 |
+| Node kinds on the machine | 516 | 503 | 0 | 3 | 10 | 0 | 0 |
 | Lean theorems on other models | 244 | 244 | 0 | 0 | 0 | 0 | 0 |
 | TLA+ models | 216 | 0 | 216 | 0 | 0 | 0 | 0 |
 | Refusal rules in code | 131 | 0 | 0 | 77 | 54 | 0 | 0 |
@@ -382,6 +382,11 @@ Every rule Naive enforces about itself that the code names, marked by how far it
 | recipe.accept | Only a person fires accept on a recipe: only a person accepts a recipe: an agent never accepts its own work | proved | packages/naive/src/engine/kinds/recipe.ts | Naive/Graph/Machine.lean for every table; Generated/GraphCases.lean checks the code against it |
 | recipe.propose-rollback | Only the system (monitor) fires propose-rollback on a recipe: the forward check files a rollback question for a person and changes nothing else | proved | packages/naive/src/engine/kinds/recipe.ts | Naive/Graph/Machine.lean for every table; Generated/GraphCases.lean checks the code against it |
 | recipe.decide-rollback | Only a person fires decide-rollback on a recipe: only a person answers a rollback question, on its decision record | proved | packages/naive/src/engine/kinds/recipe.ts | Naive/Graph/Machine.lean for every table; Generated/GraphCases.lean checks the code against it |
+| request.approve | Only a person fires approve on a request: only a person grants {id} | proved | packages/naive/src/engine/kinds/request.ts | Naive/Graph/Machine.lean for every table; Generated/GraphCases.lean checks the code against it |
+| request.reject | Only a person fires reject on a request: only a person refuses {id} | proved | packages/naive/src/engine/kinds/request.ts | Naive/Graph/Machine.lean for every table; Generated/GraphCases.lean checks the code against it |
+| request.withdraw | Only a person fires withdraw on a request: only a person takes {id} back | proved | packages/naive/src/engine/kinds/request.ts | Naive/Graph/Machine.lean for every table; Generated/GraphCases.lean checks the code against it |
+| request.rejected | A request that is rejected never leaves it. | proved | packages/naive/src/engine/kinds/request.ts | Naive/Graph/Machine.lean for every table; Generated/GraphCases.lean checks the code against it |
+| request.withdrawn | A request that is withdrawn never leaves it. | proved | packages/naive/src/engine/kinds/request.ts | Naive/Graph/Machine.lean for every table; Generated/GraphCases.lean checks the code against it |
 | requisition.approve | Only a person fires approve on a requisition: Only a person approves {id}, because approving is the business standing behind it. | proved | packages/naive/src/engine/kinds/requisition.ts | Naive/Graph/Machine.lean for every table; Generated/GraphCases.lean checks the code against it |
 | requisition.reject | Only a person fires reject on a requisition: Only a person turns {id} down. | proved | packages/naive/src/engine/kinds/requisition.ts | Naive/Graph/Machine.lean for every table; Generated/GraphCases.lean checks the code against it |
 | requisition.cancel | Only a person fires cancel on a requisition: Only a person cancels {id} once it is past a draft; anyone may drop a draft. | proved | packages/naive/src/engine/kinds/requisition.ts | Naive/Graph/Machine.lean for every table; Generated/GraphCases.lean checks the code against it |
@@ -1012,7 +1017,7 @@ Every rule Naive enforces about itself that the code names, marked by how far it
 | --- | --- | --- | --- | --- |
 | access | ... may not write ... (team plan routes) | tested | packages/naive/src/engine/gate.ts | 1 test file(s), e.g. packages/naive/src/interfaces/tests/gate-test.ts |
 | adr-cites-decision | ... is an ADR built from no decision record (decisions/<id>.decision.json in built_from) | tested | packages/naive/src/roles/architect/role.ts | 1 test file(s), e.g. packages/naive/src/checks/role-program-test.ts |
-| agent-reach | ... may not write ...: a function agent writes only its reach (decisions, handoffs and the routes of the record types the data model gives ...), which is ...; hand the change to the function that owns ... through a handoff, or a person writes it | tested | packages/naive/src/engine/agents/reach.ts | 5 test file(s), e.g. packages/naive/src/engine/permissions-test.ts |
+| agent-reach | ... may not write ...: a function agent writes only its reach (decisions, handoffs, requests and the routes of the record types the data model gives ...), which is ...; hand the change to the function that owns ... through a handoff, or a person writes it | tested | packages/naive/src/engine/agents/reach.ts | 5 test file(s), e.g. packages/naive/src/engine/permissions-test.ts |
 | answer-first | Refused with rule answer-first (no sentence beside it in the code). | enforced | packages/naive/src/engine/workflow-run.ts | no test names the rule id |
 | audience-not-for-kind | no audience .... | tested | packages/naive/src/engine/render-document.ts | 1 test file(s), e.g. packages/naive/src/engine/render-document-test.ts |
 | author-from-process | faithful author refused this line: ... | enforced | packages/naive/src/terms/authorship.ts | no test names the rule id |

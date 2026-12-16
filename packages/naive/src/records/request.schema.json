@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "request.schema.json",
+  "title": "Request",
+  "description": "One request from an element for a record another element owns (B8, EE-345), at <venture>/operations/requests/<id>.json (route operations/requests/[id]). It names only the record type it wants, what it is about and the element that raised it; the owner is the record type's owner in the data model, resolved when the request is read, so no element names another function. Strategy 1.1.1.5 raises one for each regulatory obligation it finds (wants obligation) and 1.1.1.10 one for each possible infringement (wants risk), both owned by Risk and compliance. Anyone asks; only a person answers. The owner's side, which picks a request up and writes the record, is not built.",
+  "type": "object",
+  "required": ["id", "wants", "about", "from", "status"],
+  "additionalProperties": false,
+  "properties": {
+    "venture": { "type": "string", "description": "The business this record belongs to" },
+    "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$", "description": "The file name without .json" },
+    "wants": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$", "description": "The record type asked for, by its id in the data model (obligation, risk)" },
+    "about": { "type": "string", "minLength": 1, "description": "What is asked for, in plain words: the duty and who imposes it, or the right that may be infringed and who holds it" },
+    "from": { "type": "string", "pattern": "^[0-9]+(\\.[0-9]+)*$", "description": "The element that raised it, by its APQC id" },
+    "basis": { "type": "array", "items": { "type": "string", "minLength": 1 }, "description": "The records it was raised from, as type/id" },
+    "raised": { "type": "string", "format": "date", "description": "The date it was raised" },
+    "status": { "enum": ["requested", "approved", "rejected", "withdrawn"], "description": "Where it stands in the request lifecycle; it starts requested and moves only along that lifecycle's rows" }
+  },
+  "transitions": [
+    {
+      "field": "status",
+      "says": "A request is asked for by anyone, and only a person grants, refuses or withdraws it",
+      "extends": "request"
+    }
+  ]
+}

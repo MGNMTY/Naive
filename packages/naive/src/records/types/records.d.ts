@@ -10975,6 +10975,29 @@ export type Reference = {
   }[];
 };
 
+/** One request from an element for a record another element owns (B8, EE-345), at <venture>/operations/requests/<id>.json (route operations/requests/[id]). It names only the record type it wants, what it is about and the element that raised it; the owner is the record type's owner in the data model, resolved when the request is read, so no element names another function. Strategy 1.1.1.5 raises one for each regulatory obligation it finds (wants obligation) and 1.1.1.10 one for each possible infringement (wants risk), both owned by Risk and compliance. Anyone asks; only a person answers. The owner's side, which picks a request up and writes the record, is not built. */
+export type Request = {
+  /** The business this record belongs to */
+  venture?: string;
+  /** The file name without .json */
+  id: string;
+  /** The record type asked for, by its id in the data model (obligation, risk) */
+  wants: string;
+  /** What is asked for, in plain words: the duty and who imposes it, or the right that may be infringed and who holds it */
+  about: string;
+  /** The element that raised it, by its APQC id */
+  from: string;
+  /** The records it was raised from, as type/id */
+  basis?: string[];
+  /**
+   * The date it was raised
+   * @format date
+   */
+  raised?: string;
+  /** Where it stands in the request lifecycle; it starts requested and moves only along that lifecycle's rows */
+  status: "requested" | "approved" | "rejected" | "withdrawn";
+};
+
 /** A canonical requirement, at <venture>/foundation/requirements/<id>.json: something that must hold, derived from goals or their measures, by a phase, constraining named functions and verified by a check, evidence or a person, owned by one named person. A requirement is never removed: deleting one sets status deleted and records who deleted it, when and why, so the deletion can be traced and the requirement added back. Read by validation, premise lint and the decision index; framework-neutral. */
 export type Requirement = {
   id: string;

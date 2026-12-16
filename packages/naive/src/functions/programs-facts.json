@@ -59,7 +59,8 @@
           "title": "Identify political and regulatory factors",
           "tasks": [
             "1.1.1.5.N1",
-            "1.1.1.5.N2"
+            "1.1.1.5.N2",
+            "1.1.1.5.N3"
           ]
         },
         {
@@ -95,7 +96,8 @@
           "title": "Evaluate intellectual property",
           "tasks": [
             "1.1.1.10.N1",
-            "1.1.1.10.N2"
+            "1.1.1.10.N2",
+            "1.1.1.10.N3"
           ]
         }
       ],
@@ -110,6 +112,7 @@
         "industries",
         "industries/[id]",
         "operations/handoff/[id]",
+        "operations/requests",
         "purpose/competitor",
         "purpose/competitor/[id]",
         "validation/research-syntheses"
