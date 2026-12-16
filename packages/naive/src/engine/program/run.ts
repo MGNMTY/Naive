@@ -337,7 +337,6 @@ const bodyOf = (p: Program) => Effect.fn(`program ${p.id}`)(function* (payload: 
     }
   });
 
-  /** Runs one activity's tasks once. Answers the reasons rule tasks gave for failing. */
   /** Reads every page the records of `t.of` cite, once each, and writes back the records whose citations changed (E8). */
   const sources = Effect.fnUntraced(function* (aid: string, tid: string, t: SourcesTask, records: ReadonlyMap<string, readonly Rec[]>) {
     const recs = t.of.flatMap((type) => (records.get(type) ?? []).map((r) => [type, r] as const));
@@ -361,6 +360,7 @@ const bodyOf = (p: Program) => Effect.fn(`program ${p.id}`)(function* (payload: 
     }
   });
 
+  /** Runs one activity's tasks once. Answers the reasons rule tasks gave for failing. */
   const tasksOnce = Effect.fnUntraced(function* (aid: string, a: ProgramActivity, reason: string | null) {
     const ruleFails: string[] = [];
     for (const [tid, t] of Object.entries(a.tasks)) {
