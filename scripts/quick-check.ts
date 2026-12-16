@@ -17,7 +17,7 @@ import { existsSync, readFileSync, statSync } from "node:fs";
 import { availableParallelism } from "node:os";
 import { basename, dirname, join, relative } from "node:path";
 import { cheap, run, steps, type Step } from "../test.ts";
-import { MANIFEST, owed as owedRegistries, type Manifest } from "./check-registries.ts";
+import type { Manifest } from "./check-registries.ts";
 
 const root = join(dirname(new URL(import.meta.url).pathname), "..");
 const args = process.argv.slice(2);
@@ -146,7 +146,9 @@ const added = [...new Set([
 ])].filter((f) => !f.startsWith("repos/"));
 if (added.length) {
   add(["the registry check: every new file is in each registry that must cover it (check-registries.ts)", "node", ["scripts/check-registries.ts", "--base", base]]);
-  const manifest = JSON.parse(readText(MANIFEST)) as Manifest;
+  // Loaded only when the manifest is here: a copy of this script in a test repository has neither.
+  const { MANIFEST, owed: owedRegistries } = isFile("scripts/registries.json") ? await import("./check-registries.ts") : { MANIFEST: "", owed: () => [] };
+  const manifest = (MANIFEST ? JSON.parse(readText(MANIFEST)) : { registries: [] }) as Manifest;
   for (const { registry } of owedRegistries(manifest, added)) {
     const check = registry.check ?? "";
     if (plan.some(({ step }) => step[2][0] === check)) continue;
