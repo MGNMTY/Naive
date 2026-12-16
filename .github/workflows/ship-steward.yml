@@ -15,12 +15,8 @@
 #             that removes the slowest stage, following the skill's "Learn one lesson per run".
 # A red test run is nobody's job here. The steward reports it as the blocker and a person or the thread that owns
 # the PR fixes it.
-# Limits: it acts only on PRs from this repository, and it merges only a PR STEWARD_OWNER opened, so a PR from the
-# learn job (claude[bot]) always waits for a person. It never merges a PR that touches a STEWARD_PERSON_ONLY path
-# (the workflows, the skills that instruct the steward, the ship scripts it is measured on, the docs-claims check
-# and the quick check), counting a renamed file's old path as well as its new one, so moving a guarded file out of
-# its path is guarded too and the optimizer cannot land a change to its own judge, and it never merges a PR labelled
-# hold. A merge made with GITHUB_TOKEN starts no workflow on main, so main is not tested twice. workflow_dispatch is
+# Limits: it acts only on PRs from this repository, and it never merges a PR labelled hold. No path and no author
+# needs a person (pstack): the required checks and the independent verifier are the gate for every PR. A merge made with GITHUB_TOKEN starts no workflow on main, so main is not tested twice. workflow_dispatch is
 # the one event GITHUB_TOKEN may raise that still starts a run, which is what lets the merge job start the suite.
 # Such a run carries no workflow_run.pull_requests, so the merge job falls back to finding the PR by the run's head
 # branch. No job here checks out or runs a PR's own code.
@@ -39,13 +35,6 @@ on:
   workflow_dispatch:
 
 env:
-  # The person. Only a PR this login opened merges without a person.
-  STEWARD_OWNER: "tchjhnsn"
-  # Paths a person merges: the workflows, the skills and rules that instruct the steward, the
-  # ship scripts the learn job is measured on, the docs-claims check, and the quick check that
-  # runs it. The optimizer may propose a change to its own gates, checks, rubric or metrics, and
-  # never land one itself.
-  STEWARD_PERSON_ONLY: ".github/,.claude/,scripts/ship/,packages/naive/src/checks/check-docs-claims.ts,scripts/quick-check.ts"
 
 concurrency:
   group: ship-steward-${{ github.event.workflow_run.head_sha || github.event.issue.number || github.event.pull_request.number || github.event_name }}
@@ -73,8 +62,6 @@ jobs:
       - uses: actions/github-script@v7
         with:
           script: |
-            const owner = process.env.STEWARD_OWNER;
-            const personOnly = process.env.STEWARD_PERSON_ONLY.split(",");
             // This job is itself a check run on the head commit, still in flight while it reads
             // the others, so it has to skip its own. Match the Actions run id in the check run's
             // URL, not the job's name: a check another workflow happens to call merge, retarget
@@ -115,24 +102,17 @@ jobs:
               if (pr.draft) return "draft";
               if (pr.base.ref !== "main") return `base is ${pr.base.ref}`;
               if (pr.head.repo?.full_name !== `${context.repo.owner}/${context.repo.repo}`) return "from another repository";
-              if (pr.user.login !== owner) return `author ${pr.user.login} is not ${owner}, so a person merges this`;
               if (pr.labels.some((l) => l.name === "hold")) return "labelled hold";
               if (pr.mergeable === false) return "conflicts with main";
-              // A rename reports the new path in filename and the old one in previous_filename, so
-              // both paths count. Otherwise moving this workflow, a skill or a guarded check out
-              // of a guarded path would delete it from where it runs on an agent's PASS alone.
-              const files = await github.paginate(github.rest.pulls.listFiles, { ...context.repo, pull_number });
-              const guarded = files.flatMap((f) => [f.filename, f.previous_filename])
-                .find((p) => p && personOnly.some((prefix) => p.startsWith(prefix)));
-              if (guarded) return `changes ${guarded}, which a person merges`;
-
               const sha = pr.head.sha;
               const runs = (await github.paginate(github.rest.checks.listForRef, { ...context.repo, ref: sha }))
                 .filter((r) => !fromThisRun(r));
               const bad = runs.filter((r) => r.status !== "completed" || !["success", "skipped", "neutral"].includes(r.conclusion));
               if (bad.length) return `checks not green: ${bad.map((r) => `${r.name}=${r.conclusion ?? r.status}`).join(", ")}`;
               const { data: status } = await github.rest.repos.getCombinedStatusForRef({ ...context.repo, ref: sha });
-              if (status.statuses.some((s) => s.state !== "success")) return "a commit status is not success";
+              // Only the statuses main's ruleset requires count. A deploy preview (Vercel) is not a gate.
+              const required = status.statuses.filter((s) => ["verifier", "docs-required", "test"].includes(s.context));
+              if (required.some((s) => s.state !== "success")) return "a required commit status is not success";
 
               // A PASS counts only for the commit it names. A commit date would not do it: the
               // author's machine sets that when the commit is made, so a verifier that started on
