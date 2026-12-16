@@ -11,7 +11,7 @@ Up: [the master design](../README.md)
 | Verification method | analysis: TLA+ model [`models/build/Build.tla`](../models/build/Build.tla), TLC (derived.cfg: no error, 156 states; cached.cfg: bug path below); claims: [`models/claim/Claim.tla`](../models/claim/Claim.tla) (design.cfg: no error, 108 states; noatomic.cfg and noguard.cfg: bug paths in the claims section) |
 | Evidence | [`models/build/`](../models/build/Build.tla); tests `packages/naive/src/engine/kinds/build-test.ts`, `scripts/preflight-test.ts` |
 | Encoded as schema | yes: the build record and the five-step entry as Effect Schema in `scripts/preflight.ts` |
-| Implemented | partly: the `build` kind (`packages/naive/src/engine/kinds/build.ts`) and the preflight (`scripts/preflight.ts`) |
+| Implemented | partly: the `build` kind (`packages/naive/src/engine/kinds/build.ts`), the preflight (`scripts/preflight.ts`) and its job (`.github/workflows/preflight.yml`, not yet required) |
 | Sources | Torian 2026-12-15 13:03Z (design on main, then five steps, then decisions, then build), 13:08Z (preflight, encode lessons in structure), 13:11Z (shape B), 13:32Z (merge queue, gate table), 20:56Z (what counts as verified), 2026-12-16 04:23Z and 04:33Z (claims, cap of 3); EE-339, EE-342; skills master-design and master-build |
 | Fold pass | new 2026-12-15, verified by Torian 13:14Z with all three recommendations; rewritten as a gate table per his 13:32Z decision |
 | Placement | This view describes how the Naive platform's own repository is built, which is the IT function's work (APQC 8.0, software engineering). It stays in D until C2.8 is re-derived, then moves there. |
@@ -237,7 +237,7 @@ Failure path: the author pushes a commit that touches `packages/naive/src/engine
 4. The preflight runs in a GitHub merge queue (`merge_group`), and this view is a gate table (13:32Z).
 5. `verified by` counts only with an EE id or a message id that a check resolves, and docs pull requests that change a view's status lines are not exempt (20:56Z, EE-342).
 
-Not built: the preflight job, the merge queue, and `preflight` as a required check.
+Not built: the merge queue and `preflight` as a required check.
 
 Not built: the preflight reading `verified by` citations and resolving them (EE ids against `docs/decisions/`, message ids against a store of the person's messages a check can read), and the end of the exemption for docs pull requests that change a view's status lines (EE-342).
 
