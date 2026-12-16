@@ -37,13 +37,28 @@ What a business may configure is declared in code, never in prose.
 
 - **Fixed or configurable.** Each slot of the element metamodel is either fixed (opinionated) or a variation point. The term comes from software product lines.
 - **What a variation point declares:** its type, its bounds, its default, and the role allowed to change it.
-- **Where they sit.** Variation points sit at levels 5 (task) and 6 (step) only. That was Torian's direction (01:39Z), and even there only parts are configurable. Which parts is open work.
-- **Candidates:**
-  - who performs a task (code, worker or person), within what the verb catalog allows;
-  - prompts, which are data;
-  - thresholds and plan policies (contingency, round limits);
-  - saved views;
-  - connector bindings.
+- **Where they sit.** Variation points sit at levels 5 (task) and 6 (step), as Torian directed (01:39Z). The one exception is the numbers in an activity's exit check, which may only be raised. Even at levels 5 and 6, only the parts in the table below are configurable.
+- **Two principles** (agreed by Torian 2026-12-16 01:48Z, message cmsg_01TRojivaFzywKqAKrsycdv86bEfMr79ceKVaVAKYgzkCv):
+  1. **More scrutiny, never less.** A business may add a review, raise a bar or move work to a person. It may never remove a check, lower a bar or hand a person's step to a worker.
+  2. **Neutral choices are free, within bounds and behind a test.** Wording, model and layout must pass the task's eval set before they go live, and they can be reverted like a recipe.
+- **The variation points:**
+
+  | Part | Level | Configurable | Bounds |
+  |---|---|---|---|
+  | Performer | task | worker to person only | never person to worker, never code to model |
+  | A review after a task | task | add only | a judge (worker) or a person |
+  | Prompt text | task | yes | passes the eval set; versioned and revertible |
+  | Model of a worker task | task | yes | from the allowed list, within the task's budget, passes the eval set |
+  | Budget | task | yes | at most the holding's budget ([B14](../B14-operators/README.md)) |
+  | Person deadline and reminders | task | yes | between a floor and a ceiling; escalation stays with a person |
+  | Cadence of a scheduled task | task | yes | within bounds that the trigger-cycle check allows |
+  | Retries | step | yes | from 0 up to a cap |
+  | Timeout of an outside call | step | yes | within the outside-call deadline rule ([B15 8.6](../B15-programs/README.md#86-every-outside-call-has-a-deadline)) |
+  | Template of a compile step | step | yes | design only; it never changes a fact ([B9](../B9-documents-and-snapshots/README.md)) |
+  | Numbers in an activity's exit check | activity | raise only | the one exception above level 5: a bar may go up, never down |
+  | Reads, writes, schemas, the door, step order, adding or removing steps | all | no | fixed by the step grammar and the contract |
+  | Hold on a send until approved | step | no | always held; who approves comes from role configuration |
+
 - **How a change is made.** A configuration change is an act through the door, so it is audited and can be reverted. It pins to the platform version it was written against. When a variation point changes, its values migrate under the owner-change rule ([B7](../B7-ownership-and-master-records/README.md)).
 
 These are never variation points, because the product's guarantees rest on them:
