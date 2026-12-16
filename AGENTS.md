@@ -192,8 +192,8 @@ It moves with its pin in the same pull request, and `node scripts/vendored.ts` f
   No force-push to a shared branch.
 - Open the pull request ready, which starts the one CI run of the suite.
   Put the docs a change owes in the same pull request.
-- The agent marks the pull request ready, enables auto-merge with `gh pr merge <number> --auto --squash`, and stops.
-  It does not merge by hand and does not wait on CI.
+- The agent marks the pull request ready and enables auto-merge with `gh pr merge <number> --auto --squash`.
+  It does not merge by hand and does not sit waiting on CI, but it owns the pull request until it merges: it comes back on every CI result and verifier verdict and fixes what fails (D11, "Trust and the edges of claims").
 - The ruleset on main requires `test`, `docs-required` and `verifier`.
   `.github/workflows/verifier-agent.yml` runs the independent verifier on every ready head from this repository and posts the `verifier` status; the verifier never pushes or merges.
   `.github/workflows/verifier.yml` turns a trusted comment whose first line is `PASS <sha>`, `PASS+NOTES <sha>` or `FAIL <sha>` for the current head into that status.
