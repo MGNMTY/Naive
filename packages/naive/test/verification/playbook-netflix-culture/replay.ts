@@ -17,7 +17,7 @@ import type { Alignment, DecisionRecord, Founder, Ownership, People, TeamPlan, V
 type Answer<T = unknown> = { ok: boolean, error?: string, result?: T | null, not_found?: unknown };
 /** The records the main path reads, by route. */
 type Reads = {
-  "foundation/problem": Answer<ValidationProblem>, "knowledge/venture-profile": Answer<string>, "foundation/alignment": Answer<Alignment>,
+  "strategy/problem": Answer<ValidationProblem>, "knowledge/venture-profile": Answer<string>, "strategy/alignment": Answer<Alignment>,
   "people/team": Answer<ValidationTeam>, people: Answer<People>, "people/founders": Answer, "people/founders/fixture-founder": Answer<Founder>,
   "governance/decision-rights": Answer, "governance/ownership": Answer<Ownership>, "people/team-plan": Answer<TeamPlan>,
 };
@@ -41,9 +41,9 @@ const pass = (rule: string, replay: string) => {
 };
 
 const STEPS = [
-  ["foundation/problem", "read"],
+  ["strategy/problem", "read"],
   ["knowledge/venture-profile", "read"],
-  ["foundation/alignment", "read"],
+  ["strategy/alignment", "read"],
   ["people/team", "read"],
   ["people", "read"],
   ["people/founders", "read"],
@@ -141,7 +141,7 @@ const noteFor = (cites: string) => `Behaviors:
 Not for: someone who wants the bar to be adequate
 Question: Would I be glad to work with this person again on the next hard week?
 Cites: ${cites}
-Rests on: foundation/problem, people/team
+Rests on: strategy/problem, people/team
 Revised: at the next phase change
 `;
 
@@ -195,10 +195,10 @@ async function setup(workspace: string, id: string, { ownership }: { ownership: 
     audience: "target",
     collected: "2026-10-29",
   };
-  await writePerson(workspace, id, "foundation/problem", {
+  await writePerson(workspace, id, "strategy/problem", {
     venture: id, updated: "2026-10-29", statement: "The fixture problem stays on this record.", segment: "The founder running this fixture", evidence: [],
   });
-  await writePerson(workspace, id, "foundation/alignment", {
+  await writePerson(workspace, id, "strategy/alignment", {
     venture: id, updated: "2026-10-29",
     principles: [{ id: "own-words", statement: "The founder writes the culture doc in their own words.", applies_to: ["team"], source: "Fixture Founder, 2026-10-29", check: "The team-plan note does not paste this statement." }],
   });
@@ -243,14 +243,14 @@ try {
   const id = "culture-fixture";
   const dir = await setup(ws, id, { ownership: false });
   const got: Record<string, Answer> = {};
-  for (const route of ["foundation/problem", "knowledge/venture-profile", "foundation/alignment", "people/team", "people", "people/founders", "people/founders/fixture-founder", "governance/decision-rights", "governance/ownership", "people/team-plan"]) {
+  for (const route of ["strategy/problem", "knowledge/venture-profile", "strategy/alignment", "people/team", "people", "people/founders", "people/founders/fixture-founder", "governance/decision-rights", "governance/ownership", "people/team-plan"]) {
     got[route] = await readRoute(ws, id, route);
   }
   const reads = got as Reads;
   const ahead: string[] = [];
-  if (!reads["foundation/problem"].result?.statement) ahead.push("problem");
+  if (!reads["strategy/problem"].result?.statement) ahead.push("problem");
   if (typeof reads["knowledge/venture-profile"].result !== "string") ahead.push("profile");
-  if (!reads["foundation/alignment"].result?.principles?.length) ahead.push("alignment");
+  if (!reads["strategy/alignment"].result?.principles?.length) ahead.push("alignment");
   if (!gapsOf(reads["people/team"].result).gaps?.includes("customer conversations")) ahead.push("team gaps");
   if (!reads["people"].result?.people?.length) ahead.push("people");
   if (!reads["people/founders/fixture-founder"].result?.name) ahead.push("founder");
@@ -258,8 +258,8 @@ try {
   if (!reads["governance/ownership"].not_found) ahead.push("ownership should be absent");
   if (!reads["people/team-plan"].not_found) ahead.push("team plan should be absent before the write");
   const goodNote = noteFor("alignment:own-words");
-  if (goodNote.includes(must(reads["foundation/problem"].result, "foundation/problem").statement)) ahead.push("note pastes the problem");
-  if (goodNote.includes(must(reads["foundation/alignment"].result, "foundation/alignment").principles[0].statement)) ahead.push("note pastes alignment");
+  if (goodNote.includes(must(reads["strategy/problem"].result, "strategy/problem").statement)) ahead.push("note pastes the problem");
+  if (goodNote.includes(must(reads["strategy/alignment"].result, "strategy/alignment").principles[0].statement)) ahead.push("note pastes alignment");
   if (ahead.length) fail("NoReadAhead", ahead.join("; "));
   else pass("NoReadAhead", "a missing people/team refuses a skill; the main path reads the problem, profile, alignment, team, people, and founder the venture has; decision-rights, ownership, and the team plan are absent; the note cites alignment:own-words and does not paste either statement");
 
@@ -297,19 +297,19 @@ try {
   const proposed = mentura(["propose", "--venture", id, "--input", proposalPath], ws);
   if (proposed.status !== 0) fail("YouAccept", `propose failed: ${proposed.stderr || proposed.stdout}`);
   const openDecision = await readRoute<DecisionRecord>(ws, id, "decisions/team-plan-culture");
-  const pasted = { ...planFor(id, { note: `${goodNote}\n${must(reads["foundation/alignment"].result, "foundation/alignment").principles[0].statement}`, why, recruiting: [{ role: "practice-lead", kind: "hire", brief: "people/briefs/practice-lead.md" }] }) };
+  const pasted = { ...planFor(id, { note: `${goodNote}\n${must(reads["strategy/alignment"].result, "strategy/alignment").principles[0].statement}`, why, recruiting: [{ role: "practice-lead", kind: "hire", brief: "people/briefs/practice-lead.md" }] }) };
   const agentPaste = await call({ venture: id, route: "people/team-plan", action: "write", input: pasted, actor: "agent", workspace: ws, via: "replay" }) as Answer<{ draft?: boolean }>;
   const liveAfterPaste = await readRoute<TeamPlan>(ws, id, "people/team-plan");
-  const held = agentPaste.result?.draft === true && !liveAfterPaste.result?.note?.includes(must(reads["foundation/alignment"].result, "foundation/alignment").principles[0].statement);
+  const held = agentPaste.result?.draft === true && !liveAfterPaste.result?.note?.includes(must(reads["strategy/alignment"].result, "strategy/alignment").principles[0].statement);
   if (!held) fail("YouAccept", `an agent write while team-plan-culture is open was not held as a draft: ${JSON.stringify(agentPaste.result)?.slice(0, 300)}`);
 
   const shared = {
     plan: liveAfterPaste.result,
-    alignment: reads["foundation/alignment"].result,
+    alignment: reads["strategy/alignment"].result,
     team: reads["people/team"].result,
     ownership: null,
     brief: goodBrief,
-    problem: reads["foundation/problem"].result,
+    problem: reads["strategy/problem"].result,
   };
   const before = cultureCheck({ ...shared, decision: openDecision.result });
   const decided = mentura(["decide", "team-plan-culture", "--venture", id, "--by", "Fixture Founder", "--confirm", "team-plan-culture"], ws);
@@ -317,7 +317,7 @@ try {
   const decision = await readRoute<DecisionRecord>(ws, id, "decisions/team-plan-culture");
   const after = cultureCheck({ ...shared, decision: decision.result });
   const pastedReasons = cultureCheck({ ...shared, plan: { ...liveAfterPaste.result, note: `${goodNote}\nThe founder writes the culture doc in their own words.` }, decision: decision.result });
-  const problemReasons = cultureCheck({ ...shared, plan: { ...liveAfterPaste.result, note: `${goodNote}\n${must(reads["foundation/problem"].result, "foundation/problem").statement}` }, decision: decision.result });
+  const problemReasons = cultureCheck({ ...shared, plan: { ...liveAfterPaste.result, note: `${goodNote}\n${must(reads["strategy/problem"].result, "strategy/problem").statement}` }, decision: decision.result });
   const markedReasons = cultureCheck({ ...shared, brief: `${goodBrief}\nkeeper test`, decision: decision.result });
   const figuredReasons = cultureCheck({ ...shared, brief: briefFor("1000", "not recorded"), decision: decision.result });
   if (held && before.length && !after.length && pastedReasons.length && problemReasons.length && markedReasons.length && figuredReasons.length && decision.result?.provenance?.approved_by === "Fixture Founder") {
@@ -340,9 +340,9 @@ try {
   const decision2 = await readRoute<DecisionRecord>(ws, id2, "decisions/team-plan-culture");
   const plan2 = await readRoute<TeamPlan>(ws, id2, "people/team-plan");
   const ownedInputs = {
-    plan: plan2.result, alignment: (await readRoute<Alignment>(ws, id2, "foundation/alignment")).result,
+    plan: plan2.result, alignment: (await readRoute<Alignment>(ws, id2, "strategy/alignment")).result,
     team: (await readRoute<ValidationTeam>(ws, id2, "people/team")).result, ownership: owned.result,
-    problem: (await readRoute<ValidationProblem>(ws, id2, "foundation/problem")).result, decision: decision2.result,
+    problem: (await readRoute<ValidationProblem>(ws, id2, "strategy/problem")).result, decision: decision2.result,
   };
   const cleanPay = cultureCheck({ ...ownedInputs, brief: ownedBrief });
   const copiedPay = cultureCheck({ ...ownedInputs, brief: briefFor("see governance/ownership", "17") });

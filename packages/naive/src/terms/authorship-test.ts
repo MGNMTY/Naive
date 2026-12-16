@@ -104,7 +104,7 @@ try {
     expect("mentura phase leaves the phase put", phaseOf() === "discovery", phaseOf());
     expect("mentura phase writes no person line", logText() === before);
 
-    const criteria = ventureFile(dir, "foundation/exit-criteria/discovery.json");
+    const criteria = ventureFile(dir, "strategy/exit-criteria/discovery.json");
     mkdirSync(dirname(criteria), { recursive: true });
     writeFileSync(criteria, JSON.stringify({ phase: "discovery", criteria: [{ id: "problem", statement: "The problem is real" }] }, null, 2) + "\n");
     const beforeMeet = logText();

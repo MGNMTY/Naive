@@ -9,7 +9,7 @@
       "serves": [
         "first-ten/paying-clients"
       ],
-      "evidence": "foundation/goals/first-ten.json",
+      "evidence": "strategy/goals/first-ten.json",
       "met": {
         "by": "p-maya",
         "at": "2026-04-24T20:00:00Z",

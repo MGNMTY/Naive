@@ -1138,7 +1138,7 @@ Every rule Naive enforces about itself that the code names, marked by how far it
 | recipe-kind | Refused with rule recipe-kind (no sentence beside it in the code). | tested | packages/naive/src/router/recipes.ts | 1 test file(s), e.g. packages/naive/src/interfaces/tests/recipe-accept-test.ts |
 | record-lifecycle | Refused with rule record-lifecycle (no sentence beside it in the code). | tested | packages/naive/src/router/router.ts | 1 test file(s), e.g. packages/naive/src/interfaces/tests/record-door-test.ts |
 | register-connector | registerConnector(...): name an absolute module path and at least one write mode | enforced | packages/naive/src/store/connectors/index.ts | no test names the rule id |
-| route | no record type and no file of the data model claims this path | tested | packages/naive/src/checks/check-folder.ts | 9 test file(s), e.g. packages/naive/src/checks/check-detectors-test.ts |
+| route | no record type and no file of the data model claims this path | tested | packages/naive/src/checks/check-folder.ts | 10 test file(s), e.g. packages/naive/src/checks/check-detectors-test.ts |
 | run-results | ... must hold an array of step results | enforced | packages/naive/src/engine/due.ts | no test names the rule id |
 | run-still-open | run ... of ... is still open, so a rerun would join it rather than start a run of its own | tested | packages/naive/src/engine/workflow-run.ts | 1 test file(s), e.g. packages/naive/src/engine/workflow-rerun-test.ts |
 | rung-above-kind | the catalog has no format ... | enforced | packages/naive/src/engine/render-document.ts | no test names the rule id |

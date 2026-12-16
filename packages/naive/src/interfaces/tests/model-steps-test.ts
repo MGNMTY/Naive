@@ -157,7 +157,7 @@ const v2 = await venture("run-venture");
   const base = { package: "p", step: "s", kind: "noul", for_each: "customers", question: "About {item}?", inputs: ["item"] };
   expect("S-11 handing a whole item to a model is refused", checkStep(base).some((e) => /whole item/.test(e)));
   expect("S-11 handing a whole record or package is refused", checkStep({ ...base, for_each: undefined, inputs: ["customers"], question: "About {customers}?" }).some((e) => /whole record or package/.test(e))
-    && checkStep({ ...base, for_each: undefined, inputs: ["foundation/problem#"], question: "About {foundation/problem#}?" }).some((e) => /whole record/.test(e)));
+    && checkStep({ ...base, for_each: undefined, inputs: ["strategy/problem#"], question: "About {strategy/problem#}?" }).some((e) => /whole record/.test(e)));
   expect("S-11 a field given to the model that the question never points at is refused", checkStep({ ...base, inputs: ["item.notes", "item.name"], question: "About {item.notes}?" }).some((e) => /never points at it/.test(e)));
   const v = await venture("budget-venture", { ada: { notes: "x".repeat(3000) } });
   const { ask, calls } = recorder({ "p/s/bo": { value: true, confidence: 0.9 } });
@@ -276,13 +276,13 @@ const v7 = await venture("kit-venture", { bo: { private_fields: ["notes"] } });
   const kit = { name: "follow-up", package: "customers", boundary: { reads: ["customers", "customers/*"], writes: ["knowledge/judgment/**"], use_model: [
     { step: "call", kind: "noul", for_each: "customers", question: "Do the notes {item.notes} call for a follow-up call?", inputs: ["item.notes"] }] } };
   expect("S-15 a kit's boundary checks: what it reads, writes, and which steps use a model", (await checkKit(kit)).length === 0, (await checkKit(kit)).join("; "));
-  const outside = { ...kit, boundary: { ...kit.boundary, writes: [], use_model: [{ ...kit.boundary.use_model[0], inputs: ["item.notes", "foundation/problem#statement"], question: "Do {item.notes} and {foundation/problem#statement} call for it?" }] } };
+  const outside = { ...kit, boundary: { ...kit.boundary, writes: [], use_model: [{ ...kit.boundary.use_model[0], inputs: ["item.notes", "strategy/problem#statement"], question: "Do {item.notes} and {strategy/problem#statement} call for it?" }] } };
   const errs = await checkKit(outside);
   expect("S-15 a step reading outside the kit's reads, or a model kit not declaring judgments, is refused", errs.some((e) => /outside the kit's reads/.test(e)) && errs.some((e) => /declare knowledge\/judgment/.test(e)), errs.join("; "));
   expect("S-15 a kit without a boundary is refused", (await checkKit({ name: "x", package: "customers" })).some((e) => /declares a boundary/.test(e)));
   const guarded = wrap(kit);
   const refused = await guarded({ venture: "kit-venture", workspace: ws, route: "customers/ada", action: "write", input: { id: "ada" }, actor: "person" });
-  const read = await guarded({ venture: "kit-venture", workspace: ws, route: "foundation/problem", action: "read" });
+  const read = await guarded({ venture: "kit-venture", workspace: ws, route: "strategy/problem", action: "read" });
   expect("S-15 the wrapped call refuses a write and a read outside the boundary", !refused.ok && /declares no write/.test(String(refused.error)) && !read.ok && /declares no read/.test(String(read.error)));
   const { ask } = recorder({ "follow-up/call/ada": { value: false, confidence: 0.9 } });
   const r = await run(v7, stepsOf({ kit }), { ask, call: guarded });

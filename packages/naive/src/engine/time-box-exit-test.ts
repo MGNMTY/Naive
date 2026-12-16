@@ -13,7 +13,7 @@ let failed = 0;
 const expect = (name: string, ok: boolean, detail: unknown = "") => { console.log(`${ok ? "pass" : "FAIL"}  ${name}${ok ? "" : `  ${JSON.stringify(detail).slice(0, 700)}`}`); if (!ok) failed++; };
 
 const now = "2026-06-15T00:00:00.000Z";
-const facts = (over: Partial<ExitFacts> = {}): ExitFacts => ({ known: new Set(["foundation/problem"]), live: new Set<string>(), measures: new Map<string, number | string | null>([["launch/signups", 120], ["launch/churn", null]]), ...over });
+const facts = (over: Partial<ExitFacts> = {}): ExitFacts => ({ known: new Set(["strategy/problem"]), live: new Set<string>(), measures: new Map<string, number | string | null>([["launch/signups", 120], ["launch/churn", null]]), ...over });
 const c = (over: Partial<ExitCriterion>): ExitCriterion => ({ id: "x", statement: "It is true.", judged_by: "person", ...over });
 const one = (over: Partial<ExitCriterion>, f: ExitFacts = facts()) => criterionVerdict(c(over), f);
 
@@ -24,8 +24,8 @@ expect("a person's confirmation meets it and names who and when", confirmed.stat
 expect("a confirmation naming nobody does not count", one({ judged_by: "person", confirmed_by: { person: "  ", at: now } }).state === "unmet");
 
 // A record route.
-expect("a record criterion is unmet while no record is live at its route", one({ judged_by: "record", record: "foundation/problem" }).state === "unmet");
-expect("and met once one is", one({ judged_by: "record", record: "foundation/problem" }, facts({ live: new Set(["foundation/problem"]) })).state === "met");
+expect("a record criterion is unmet while no record is live at its route", one({ judged_by: "record", record: "strategy/problem" }).state === "unmet");
+expect("and met once one is", one({ judged_by: "record", record: "strategy/problem" }, facts({ live: new Set(["strategy/problem"]) })).state === "met");
 const unknown = one({ judged_by: "record", record: "nowhere/at-all" });
 expect("a route this install does not serve is unresolved, so the time box stays open", unknown.state === "unresolved" && /no record route this install serves/.test(unknown.why), unknown);
 
@@ -54,7 +54,7 @@ expect("a time box whose criteria are all met is met, and no longer open", boxSt
 expect("a person's close still wins over a met verdict", boxState({ ...met, status: "closed" }, now, exitVerdict(met, facts())) === "closed");
 
 // What the criteria name.
-expect("only the record routes the route table serves are known", knownRoutes([box({ exit_criteria: [c({ id: "a", judged_by: "record", record: "foundation/problem" }), c({ id: "b", judged_by: "record", record: "nowhere/at-all" })] })]).has("foundation/problem") === true && knownRoutes([box({ exit_criteria: [c({ id: "b", judged_by: "record", record: "nowhere/at-all" })] })]).size === 0);
+expect("only the record routes the route table serves are known", knownRoutes([box({ exit_criteria: [c({ id: "a", judged_by: "record", record: "strategy/problem" }), c({ id: "b", judged_by: "record", record: "nowhere/at-all" })] })]).has("strategy/problem") === true && knownRoutes([box({ exit_criteria: [c({ id: "b", judged_by: "record", record: "nowhere/at-all" })] })]).size === 0);
 const named = namingProblems(box({ exit_criteria: [c({ id: "a", judged_by: "record", record: "nowhere/at-all" }), c({ id: "b", judged_by: "measure", measure: "launch/revenue", threshold: 1 }), c({ id: "c" })] }), facts());
 expect("the naming problems are the unresolved criteria alone", named.map((v) => v.id).join() === "a,b", named);
 expect("a measure's value comes from the goal's result, and a measure with none is null", measuresOf([{ id: "launch", measures: [{ id: "signups", statement: "Sign-ups" }, { id: "churn", statement: "Churn" }], result: { measures: [{ id: "signups", value: 120 }] } }]).get("launch/signups") === 120 && measuresOf([{ id: "launch", measures: [{ id: "churn", statement: "Churn" }] }]).get("launch/churn") === null);
@@ -64,9 +64,9 @@ const dir = mkdtempSync(join(tmpdir(), "naive-time-box-exit-"));
 try {
   const put = (rel: string, body: unknown) => { mkdirSync(join(dir, rel.split("/").slice(0, -1).join("/")), { recursive: true }); writeFileSync(join(dir, rel), JSON.stringify(body, null, 2) + "\n"); };
   writeFileSync(join(dir, "venture.json"), JSON.stringify({ id: "v", name: "V", phase: "discovery", departments: ["marketing-and-sales"] }));
-  put("foundation/goals/launch.json", { venture: "v", id: "launch", statement: "Reach the first hundred", kind: "venture", measures: [{ id: "signups", statement: "Sign-ups" }], result: { measures: [{ id: "signups", value: 120 }] } });
+  put("strategy/goals/launch.json", { venture: "v", id: "launch", statement: "Reach the first hundred", kind: "venture", measures: [{ id: "signups", statement: "Sign-ups" }], result: { measures: [{ id: "signups", value: 120 }] } });
   const criteria = [
-    { id: "problem-written", statement: "The problem record is written.", judged_by: "record" as const, record: "foundation/problem" },
+    { id: "problem-written", statement: "The problem record is written.", judged_by: "record" as const, record: "strategy/problem" },
     { id: "hundred-signups", statement: "A hundred people signed up.", judged_by: "measure" as const, measure: "launch/signups", threshold: 100 },
     { id: "founder-says-so", statement: "The founder says the campaign is done.", judged_by: "person" as const },
   ];
@@ -77,13 +77,13 @@ try {
   expect("the verdict is attached when the time boxes are read", first.exit?.criteria.length === 3 && first.exit?.met === false, first.exit);
   expect("the record criterion is unmet while the record is not there, and the measure is met from the goal's result", first.exit?.criteria[0].state === "unmet" && first.exit?.criteria[1].state === "met", first.exit?.criteria);
   const got = runSync(exitFacts(dir, read()));
-  expect("the facts hold the route it names and the venture's measure with its value", got.known.has("foundation/problem") && !got.live.has("foundation/problem") && got.measures.get("launch/signups") === 120, { known: [...got.known], live: [...got.live], measures: [...got.measures] });
+  expect("the facts hold the route it names and the venture's measure with its value", got.known.has("strategy/problem") && !got.live.has("strategy/problem") && got.measures.get("launch/signups") === 120, { known: [...got.known], live: [...got.live], measures: [...got.measures] });
 
   // The campaign daily review, now the daily trigger of marketing-and-sales 3.3.4, runs only during a campaign, so an open campaign covering marketing-and-sales shows it.
   const covered = () => runSync(dueFor(dir, now)).filter((e) => e.workflow === "marketing-and-sales/3.3.4")[0];
   expect("while the campaign is open it covers the workflow", covered().time_box?.id === "spring" && covered().status !== "not-due", covered());
 
-  put("foundation/problem.json", { venture: "v", problem: "Nobody knows what we sell." });
+  put("strategy/problem.json", { venture: "v", problem: "Nobody knows what we sell." });
   put("operations/time-boxes/spring.json", { id: "spring", kind: "campaign", title: "Spring", goal: "Sell the first hundred", starts: "2026-06-10T00:00:00.000Z", ends: "2026-06-24T00:00:00.000Z", status: "active", functions: ["marketing-and-sales"],
     exit_criteria: [criteria[0], criteria[1], { ...criteria[2], confirmed_by: { person: "Ada", at: "2026-06-14T09:00:00.000Z" } }] });
   const after = read()[0];

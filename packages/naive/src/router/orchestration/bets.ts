@@ -40,7 +40,7 @@ export const AFTER: Readonly<Record<string, Bet["status"]>> = Object.freeze({
 /** How much of the evidence had been seen when a probability was set, in the OSF template's order. */
 export const DATA_SEEN = ["before-data-exists", "before-any-observation", "before-access", "before-analysis", "after-analysis"] as const;
 
-const ROUTE = "foundation/bets";
+const ROUTE = "strategy/bets";
 const route = (id: string) => `${ROUTE}/${id}`;
 const errorOf = (a: { ok: boolean; error?: string }) => a.error ?? "the router refused it";
 /** The venture's id, so the router finds its folder with the folder itself as the workspace. */
@@ -151,7 +151,7 @@ function print(what: string, a: BetAnswer): void {
   if (!a.ok) { console.error(`FAIL  ${a.error}`); for (const e of a.errors ?? []) console.error(`      ${e}`); return; }
   if (what === "show") {
     const list = (a.result ?? []) as Bet[];
-    if (!list.length) { console.log("no bets yet: naive <route> template foundation/bets/[id] gives the shape, and a person registers one"); return; }
+    if (!list.length) { console.log("no bets yet: naive <route> template strategy/bets/[id] gives the shape, and a person registers one"); return; }
     for (const bet of list) {
       console.log(`${bet.id}  ${statusOf(bet)}  [${bet.kind}]${bet.owner ? ` owner ${bet.owner}` : ""}`);
       console.log(`  says       ${bet.statement}`);

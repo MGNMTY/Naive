@@ -117,9 +117,9 @@ assert.ok(!off.candidates.some((c) => c.by === "model") && shared.__seen === und
 // v2: typed catches, matched against records, with conversation provenance and a threshold
 const v2 = mkdtempSync(join(tmpdir(), "naive-diag2-"));
 writeFileSync(join(v2, "venture.json"), JSON.stringify({ timeZone: "America/Chicago" }));
-mkdirSync(join(v2, "foundation/goals"), { recursive: true });
-writeFileSync(join(v2, "foundation/goals/revenue.json"), JSON.stringify({ id: "revenue", statement: "Reach ten paying studios this year", kind: "outcome" }));
-writeFileSync(join(v2, "foundation/constraints.json"), JSON.stringify({ must_not: [{ id: "no-ads", statement: "Never sell advertising against founder data" }] }));
+mkdirSync(join(v2, "strategy/goals"), { recursive: true });
+writeFileSync(join(v2, "strategy/goals/revenue.json"), JSON.stringify({ id: "revenue", statement: "Reach ten paying studios this year", kind: "outcome" }));
+writeFileSync(join(v2, "strategy/constraints.json"), JSON.stringify({ must_not: [{ id: "no-ads", statement: "Never sell advertising against founder data" }] }));
 const tdir = mkdtempSync(join(tmpdir(), "naive-diag2-t-"));
 const line = (o: unknown) => JSON.stringify(o);
 const H = (ts: string, text: string, cwd = v2) => line({ type: "user", timestamp: ts, cwd, message: { role: "user", content: text } });
@@ -255,8 +255,8 @@ const uuid = "e087c27d-08ac-4948-ad1a-b23d923db95e";
   const src = join(v, "k-base/raw/sources/conversations-2026-10-28");
   mkdirSync(src, { recursive: true });
   const old = "we set api_key = fake-kept-too-long today", hash = sha256(old);
-  const record = join(v, "k-base/foundation/goals/launch.json");
-  mkdirSync(join(v, "k-base/foundation/goals"), { recursive: true });
+  const record = join(v, "k-base/strategy/goals/launch.json");
+  mkdirSync(join(v, "k-base/strategy/goals"), { recursive: true });
   writeFileSync(join(src, "messages.jsonl"), JSON.stringify({ file: `p/${uuid}.jsonl`, timestamp: "2026-10-28T09:00:00Z", sha256: hash, text: old }) + "\n");
   writeFileSync(join(src, "catches.jsonl"), JSON.stringify({ kind: "idea", quote: "x", source: { file: "p", timestamp: "t", sha256: hash } }) + "\n");
   writeFileSync(join(src, "text.md"), `## 2026-10-28T09:00:00Z (p/${uuid}.jsonl, sha256 ${hash})\n\n${old}\n`);

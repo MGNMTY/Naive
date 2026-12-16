@@ -66,7 +66,7 @@ expect("an empty slot whose every block disagrees with the target is listed with
 
 // The request: the original parts' values, redacted, and one Choice plus a Noul.
 const secret = original("pricing", "business-model", "Charge 10 dollars, api_key=sk-abcdefghijklmnopqrstuvwxyz123456");
-const originals = originalsOf([teams, secret, adopted("crew-part", "team", "crew"), { id: "goal", slot: { record: "foundation/goals/first" }, origin: { kind: "original" }, accepted_by: "Torian", accepted_at: at }]);
+const originals = originalsOf([teams, secret, adopted("crew-part", "team", "crew"), { id: "goal", slot: { record: "strategy/goals/first" }, origin: { kind: "original" }, accepted_by: "Torian", accepted_at: at }]);
 expect("originals are the accepted original parts with a value, adopted and linked parts left out", originals.map((o) => o.id).join() === "teams,pricing");
 expect("an original part's value is redacted before it is sent", !originals[1].value.includes("sk-abcdefghijklmnopqrstuvwxyz123456"), originals[1]);
 const req = rankRequest(open[0], originals);

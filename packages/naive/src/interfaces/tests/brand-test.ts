@@ -193,7 +193,7 @@ const brand = {
   expect("P-24: the marks become head links with sizes", JSON.stringify(t.result.head) === JSON.stringify([{ rel: "icon", href: "/icon.png", type: "image/png", sizes: "32x32" }, { rel: "apple-touch-icon", href: "/apple-icon.png", type: "image/png", sizes: "180x180" }, { rel: "icon", href: "/favicon.ico", type: "image/x-icon", sizes: "any" }]), t.result.head);
   const at = await R("marketing/brand/resolve", "run", { value: "investors/deck" });
   expect("Y-5: nearer context wins: the item's scope over the package's over the venture", at.ok && at.result.colors.accent === "#ff0000" && at.result.set_by["color.accent"] === "investors/deck" && at.result.colors.ink === "#111111" && at.result.set_by["color.ink"] === "venture", at.result);
-  expect("T-2: the package's font applies to its items; the root's everywhere else", at.result.fonts.body.id === "mono" && at.result.fonts.heading.id === "inter" && resolveBrand(brand, "foundation/problem").fonts.body.id === "inter");
+  expect("T-2: the package's font applies to its items; the root's everywhere else", at.result.fonts.body.id === "mono" && at.result.fonts.heading.id === "inter" && resolveBrand(brand, "strategy/problem").fonts.body.id === "inter");
   expect("Y-5: a scope's tone replaces the venture's under it", at.result.voice.tone[0] === "direct" && resolveBrand(brand, "investorsx").voice.tone[0] === "plain");
   const lay = await R("marketing/sitemap", "layout");
   expect("Y-3: every agent's layout carries the brand voice and fonts", lay.ok && lay.result.brand.voice[0].id === "no-jargon" && lay.result.brand.tone.join() === "plain,warm" && lay.result.brand.fonts.body === "Inter", lay.result.brand);

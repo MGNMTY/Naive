@@ -200,7 +200,7 @@
       }
     },
     "operand": {
-      "description": "A literal (a scalar, or a list of scalars for in and not-in); one field of one venture record read through the router ({ \"read\": \"foundation/icp.json#markets\" }); or the ids of projected records ({ \"ids\": \"competitors\" }). Every fact a predicate reads is cited in the write's derived_from",
+      "description": "A literal (a scalar, or a list of scalars for in and not-in); one field of one venture record read through the router ({ \"read\": \"strategy/icp.json#markets\" }); or the ids of projected records ({ \"ids\": \"competitors\" }). Every fact a predicate reads is cited in the write's derived_from",
       "anyOf": [
         {
           "type": [
@@ -231,7 +231,7 @@
             "read": {
               "type": "string",
               "pattern": "^[a-z0-9][a-z0-9_./-]*\\.json#[A-Za-z0-9_]+(\\.[A-Za-z0-9_]+)*$",
-              "description": "A venture file and one field in it: foundation/icp.json#markets"
+              "description": "A venture file and one field in it: strategy/icp.json#markets"
             }
           }
         },

@@ -29,10 +29,10 @@ for (const k of ["MENTURA_ACTOR_ID", "MENTURA_ACTOR", "MENTURA_SESSION", "MENTUR
 process.env.NAIVE_WORKFLOWS_DIR = new URL("../../test/fixtures/workflows/", import.meta.url).pathname;
 
 // ---- The pure verdicts, on a stand-in log.
-const line = (over: Partial<Entry>): Entry => ({ at: "2026-11-27T10:00:30.000Z", entity: "foundation/problem.json", route: "foundation/problem", activity: "write", agent: { kind: "agent", via: "cli", id: "strategy-agent", session: "run:r1/s" }, sha256: "aa", prev: "", hash: "h1", ...over } as Entry);
+const line = (over: Partial<Entry>): Entry => ({ at: "2026-11-27T10:00:30.000Z", entity: "strategy/problem.json", route: "strategy/problem", activity: "write", agent: { kind: "agent", via: "cli", id: "strategy-agent", session: "run:r1/s" }, sha256: "aa", prev: "", hash: "h1", ...over } as Entry);
 const facts = (lines: Entry[], blobs: string[] = ["aa"]): ProofFacts => ({ byHash: new Map(lines.map((l) => [l.hash as string, l])), blob: (s) => blobs.includes(s), brokenAt: null });
 const run = { run: "r1", by: "strategy-agent", started: "2026-11-27T10:00:00.000Z", at: "2026-11-27T10:05:00.000Z" };
-const step = (over: Partial<Step> = {}): Step => ({ id: "s", do: "Write the problem.", writes: ["foundation/problem"], ...over } as Step);
+const step = (over: Partial<Step> = {}): Step => ({ id: "s", do: "Write the problem.", writes: ["strategy/problem"], ...over } as Step);
 const done = (evidence: string[]) => ({ step: "s", status: "done" as const, session: "run:r1/s", started: run.started, ended: run.at, evidence });
 
 expect("a step whose evidence is a line it wrote, in its window, under its session, to a route it may write, with its bytes kept, is proven",
@@ -62,7 +62,7 @@ const personLine = (over: Partial<Entry> = {}): Entry => line({ agent: { kind: "
 const personKey = (activatedAt: string): SigningKey => ({ id: keyId, holder: { kind: "person", id: "maya" }, alg: "ed25519", public_key: pair.publicKey, status: "active", proposed_at: activatedAt, activated: { by: "bootstrap", person: "maya", at: activatedAt } });
 const stamped = (lines: Entry[], activatedAt: string | null): ProofFacts => ({ ...facts(lines), identity: { business: "v", keys: activatedAt ? [personKey(activatedAt)] : [] } });
 const signedPerson = (): Entry => {
-  const act = actOf({ business: "v", route: "foundation/problem", action: "write", holder: { kind: "person", id: "maya" }, at: "2026-11-27T10:00:30.000Z", nonce: "0123456789abcdef" });
+  const act = actOf({ business: "v", route: "strategy/problem", action: "write", holder: { kind: "person", id: "maya" }, at: "2026-11-27T10:00:30.000Z", nonce: "0123456789abcdef" });
   return personLine({ signature: signAct(act, pair.privateKeyPem, pair.publicKey) as NonNullable<Entry["signature"]> });
 };
 expect("a person's line still proves a step when the business has activated no person key", verifyStep(step(), done(["h1"]), personRun, stamped([personLine()], null)).verdict === "proven");
@@ -128,12 +128,12 @@ writeFileSync(${JSON.stringify(join(ws, "prompt-"))} + step + ".txt", readFileSy
 const say = (r) => writeFileSync(process.env.NAIVE_STEP_RESULT, JSON.stringify(r));
 const write = (route, input) => call({ workspace: ${JSON.stringify(ws)}, venture: "v", route, action: "write", actor: "agent", actor_id: process.env.MENTURA_ACTOR_ID, input });
 if (step === "read-what-exists") {
-  const r = await write("foundation/pre-registration/first", { id: "first", status: "draft", thesis: { statement: "Solo founders pay for a weekly plan", falsified_if: "Fewer than two of ten pay" } });
+  const r = await write("strategy/pre-registration/first", { id: "first", status: "draft", thesis: { statement: "Solo founders pay for a weekly plan", falsified_if: "Fewer than two of ten pay" } });
   if (!r.ok) { console.error(r.error); process.exit(3); }
   say({ status: "done" });
 } else if (step === "summarize") {
   process.env.MENTURA_SESSION = "run:someone-else/summarize";
-  await write("foundation/pre-registration/second", { id: "second", status: "draft", thesis: { statement: "A second thesis", falsified_if: "It fails" } });
+  await write("strategy/pre-registration/second", { id: "second", status: "draft", thesis: { statement: "A second thesis", falsified_if: "It fails" } });
   say({ status: "done" });
 }
 else say({ status: "skipped", why: "the runner should never hand this step to the agent" });
@@ -215,7 +215,7 @@ try {
   const rerun3 = JSON.parse(resumed3.stdout.trim().split("\n").at(-1) ?? "{}") as { run?: string };
   const rwe3 = rerun3.run ? runSync(verifyRuns(dir)).filter((x) => x.run === rerun3.run).at(-1)?.steps.find((s) => s.step === "read-what-exists") : undefined;
   expect("a step whose agent wrote but left no result runs again, told what it already wrote, and is proven",
-    killed3.status !== 0 && Boolean(open3) && resumed3.status === 0 && seen3["read-what-exists"] === 2 && /started before and stopped before it finished/.test(prompt3) && /foundation\/pre-registration/.test(prompt3) && rwe3?.verdict === "proven", { seen3, rwe3, tail: prompt3.slice(-400) });
+    killed3.status !== 0 && Boolean(open3) && resumed3.status === 0 && seen3["read-what-exists"] === 2 && /started before and stopped before it finished/.test(prompt3) && /strategy\/pre-registration/.test(prompt3) && rwe3?.verdict === "proven", { seen3, rwe3, tail: prompt3.slice(-400) });
   const evidenceLines = runSync(entriesEffect(dir)).filter((l) => l.agent?.session === sessionOf("x", "y"));
   expect("no line names a session the runner did not set", evidenceLines.length === 0);
 } finally {

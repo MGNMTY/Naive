@@ -386,7 +386,7 @@
    },
    "reads": [
     "venture",
-    "foundation/telos",
+    "strategy/telos",
     "customers",
     "support/policy",
     "support/cases",
@@ -587,7 +587,7 @@
    "reads": [
     "investor-relations/updates",
     "purpose/money/summary",
-    "foundation/goals",
+    "strategy/goals",
     "decisions/*",
     "investors",
     "governance/ownership"
@@ -690,7 +690,7 @@
    },
    "reads": [
     "venture",
-    "foundation/telos",
+    "strategy/telos",
     "finance/spend",
     "finance/budget",
     "money",
@@ -904,7 +904,7 @@
     "people",
     "people/team-plan",
     "people/founders",
-    "foundation/goals",
+    "strategy/goals",
     "purpose/money/summary"
    ],
    "measures": [
@@ -1104,7 +1104,7 @@
    "reads": [
     "operations/time-box/[id]",
     "sales/opportunities",
-    "foundation/icp",
+    "strategy/icp",
     "governance/publication-policy"
    ],
    "measures": [
@@ -1154,8 +1154,8 @@
    },
    "reads": [
     "venture",
-    "foundation/telos",
-    "foundation/icp",
+    "strategy/telos",
+    "strategy/icp",
     "customers",
     "sales/opportunities",
     "marketing/brand",
@@ -1232,11 +1232,11 @@
     "marketing/sitemap",
     "marketing/message/*",
     "marketing/brand",
-    "foundation/core",
-    "foundation/problem",
-    "foundation/icp",
-    "foundation/telos",
-    "foundation/goals",
+    "strategy/core",
+    "strategy/problem",
+    "strategy/icp",
+    "strategy/telos",
+    "strategy/goals",
     "purpose/competitor",
     "governance/publication-policy",
     "decisions/*"
@@ -1317,8 +1317,8 @@
     "marketing/sitemap",
     "marketing/message/*",
     "purpose/foundation",
-    "foundation/icp",
-    "foundation/problem",
+    "strategy/icp",
+    "strategy/problem",
     "governance/publication-policy",
     "identity/lean-canvas"
    ],
@@ -1374,7 +1374,7 @@
    "reads": [
     "sales/opportunities",
     "customers",
-    "foundation/icp",
+    "strategy/icp",
     "purpose/competitor",
     "governance/publication-policy"
    ],
@@ -1455,9 +1455,9 @@
    },
    "reads": [
     "venture",
-    "foundation/telos",
-    "foundation/icp",
-    "foundation/core",
+    "strategy/telos",
+    "strategy/icp",
+    "strategy/core",
     "product",
     "product/bugs",
     "validation/solution",
@@ -1528,7 +1528,7 @@
     "validation/feedback",
     "validation/product-market-fit",
     "operations/handoff",
-    "foundation/telos"
+    "strategy/telos"
    ],
    "measures": [
     "usage_or_adoption",
@@ -1593,7 +1593,7 @@
    },
    "reads": [
     "venture",
-    "foundation/constraints",
+    "strategy/constraints",
     "governance/ownership",
     "governance/decision-rights",
     "legal/obligations",
@@ -1675,7 +1675,7 @@
    "reads": [
     "legal/risks",
     "legal/obligations",
-    "foundation/telos",
+    "strategy/telos",
     "purpose/money/summary",
     "finance/budget"
    ],
@@ -1783,7 +1783,7 @@
    },
    "reads": [
     "venture",
-    "foundation/telos",
+    "strategy/telos",
     "product",
     "customers",
     "validation/pricing",
@@ -1924,13 +1924,13 @@
    "title": "Register a bet, look for evidence against it, and bring the founder the resolution",
    "trigger": {
     "kind": "event",
-    "route": "foundation/bets"
+    "route": "strategy/bets"
    },
    "reads": [
-    "foundation/bets",
-    "foundation/pre-registration",
-    "foundation/goals",
-    "foundation/requirements",
+    "strategy/bets",
+    "strategy/pre-registration",
+    "strategy/goals",
+    "strategy/requirements",
     "validation/*",
     "evidence",
     "decisions/*"
@@ -1950,7 +1950,7 @@
      "engine": "person",
      "skill": "bet-writing",
      "writes": [
-      "foundation/bets/[id]"
+      "strategy/bets/[id]"
      ],
      "raises": [
       "strategy-or-constitution"
@@ -1970,7 +1970,7 @@
      "do": "Run the registered plan's method as it was written, with a set of queries aimed at evidence against, and record every item screened in or out as evidence on the bet with supports true or false, the source and the date it was read, with the counts found, screened and excluded. Append a deviation to the plan for anything done differently, and state the denominator or say it is unknown.",
      "engine": "generate",
      "writes": [
-      "foundation/bets/[id]"
+      "strategy/bets/[id]"
      ]
     },
     {
@@ -1983,7 +1983,7 @@
      "do": "For each evidence item the screen flagged, append a correcting entry with what the item shows and the entry it corrects in its note, or raise it to the founder as a decision, never editing or removing an entry and never resolving the bet.",
      "engine": "generate",
      "writes": [
-      "foundation/bets/[id]",
+      "strategy/bets/[id]",
       "decisions/*"
      ]
     },
@@ -1992,7 +1992,7 @@
      "do": "Attack each bet rather than defend it: run naive lint premises over the register, write the rival claim beside each bet and the observation that would tell them apart, write a pre-mortem that assumes the bet was wrong and says why, and answer each generated question or raise it as a decision. The agent that ran the search does not run this step, because the builder is not the verifier.",
      "engine": "generate",
      "writes": [
-      "foundation/bets/[id]",
+      "strategy/bets/[id]",
       "decisions/*"
      ],
      "raises": [
@@ -2024,8 +2024,8 @@
    },
    "reads": [
     "decisions/*",
-    "foundation/icp",
-    "foundation/problem",
+    "strategy/icp",
+    "strategy/problem",
     "product",
     "purpose/competitor",
     "purpose/competitor-signals",
@@ -2134,13 +2134,13 @@
    },
    "reads": [
     "venture",
-    "foundation/pre-registration",
-    "foundation/telos",
-    "foundation/problem",
-    "foundation/icp",
-    "foundation/goals",
-    "foundation/constraints",
-    "foundation/exit-criteria",
+    "strategy/pre-registration",
+    "strategy/telos",
+    "strategy/problem",
+    "strategy/icp",
+    "strategy/goals",
+    "strategy/constraints",
+    "strategy/exit-criteria",
     "purpose/competitor"
    ],
    "measures": [
@@ -2158,7 +2158,7 @@
      "engine": "person",
      "skill": "pre-registration",
      "writes": [
-      "foundation/pre-registration/[id]"
+      "strategy/pre-registration/[id]"
      ],
      "raises": [
       "strategy-or-constitution"
@@ -2170,7 +2170,7 @@
      "engine": "person",
      "skill": "telos",
      "writes": [
-      "foundation/goals/[id]"
+      "strategy/goals/[id]"
      ],
      "raises": [
       "strategy-or-constitution"
@@ -2181,8 +2181,8 @@
      "do": "Ask which problem the venture solves and for whom, and draft the problem and one primary customer profile.",
      "engine": "person",
      "writes": [
-      "foundation/problem",
-      "foundation/icp/[id]"
+      "strategy/problem",
+      "strategy/icp/[id]"
      ],
      "raises": [
       "strategy-or-constitution"
@@ -2193,7 +2193,7 @@
      "do": "Ask for the hard limits on money, time and values, and record them as constraints.",
      "engine": "person",
      "writes": [
-      "foundation/constraints"
+      "strategy/constraints"
      ]
     },
     {
@@ -2201,8 +2201,8 @@
      "do": "Ask for this quarter's goal and the state and date that would end the current bet, and draft a goal and an exit criterion.",
      "engine": "person",
      "writes": [
-      "foundation/goals/[id]",
-      "foundation/exit-criteria/[id]"
+      "strategy/goals/[id]",
+      "strategy/exit-criteria/[id]"
      ],
      "raises": [
       "strategy-or-constitution"
@@ -2238,10 +2238,10 @@
    },
    "reads": [
     "venture",
-    "foundation/pre-registration",
-    "foundation/problem",
-    "foundation/icp",
-    "foundation/goals",
+    "strategy/pre-registration",
+    "strategy/problem",
+    "strategy/icp",
+    "strategy/goals",
     "marketing/message/*",
     "validation/*",
     "decisions/*"
@@ -2262,7 +2262,7 @@
      "engine": "generate",
      "skill": "run-experiment",
      "writes": [
-      "foundation/pre-registration/[id]"
+      "strategy/pre-registration/[id]"
      ]
     },
     {
@@ -2271,7 +2271,7 @@
      "engine": "person",
      "skill": "pre-registration",
      "writes": [
-      "foundation/pre-registration/[id]"
+      "strategy/pre-registration/[id]"
      ],
      "raises": [
       "strategy-or-constitution"
@@ -2292,7 +2292,7 @@
      "engine": "generate",
      "skill": "run-experiment",
      "writes": [
-      "foundation/pre-registration/[id]"
+      "strategy/pre-registration/[id]"
      ]
     },
     {
@@ -2323,7 +2323,7 @@
      "engine": "code",
      "skill": "run-experiment",
      "writes": [
-      "foundation/pre-registration/[id]"
+      "strategy/pre-registration/[id]"
      ]
     },
     {
@@ -2332,7 +2332,7 @@
      "engine": "person",
      "skill": "run-experiment",
      "writes": [
-      "foundation/pre-registration/[id]",
+      "strategy/pre-registration/[id]",
       "decisions/*"
      ],
      "raises": [
@@ -2350,9 +2350,9 @@
    },
    "reads": [
     "venture",
-    "foundation/target",
-    "foundation/target/products/[id]",
-    "foundation/target/gap",
+    "strategy/target",
+    "strategy/target/products/[id]",
+    "strategy/target/gap",
     "product",
     "markets",
     "industries",
@@ -2408,9 +2408,9 @@
     "cadence": "monthly"
    },
    "reads": [
-    "foundation/telos",
-    "foundation/goals",
-    "foundation/exit-criteria",
+    "strategy/telos",
+    "strategy/goals",
+    "strategy/exit-criteria",
     "validation/*",
     "purpose/competitor-signals",
     "purpose/money/summary",
@@ -2464,7 +2464,7 @@
      "do": "Propose the next assumption to test and update the goal drafts, raising the order to the strategy lead.",
      "engine": "generate",
      "writes": [
-      "foundation/goals/[id]",
+      "strategy/goals/[id]",
       "decisions/*"
      ],
      "raises": [
@@ -2482,8 +2482,8 @@
    },
    "reads": [
     "venture",
-    "foundation/telos",
-    "foundation/constraints",
+    "strategy/telos",
+    "strategy/constraints",
     "product",
     "finance/spend",
     "supply-chain/suppliers",

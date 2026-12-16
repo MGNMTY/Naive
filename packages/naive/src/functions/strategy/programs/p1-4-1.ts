@@ -32,6 +32,6 @@ export const program = process(e1_4_1, {
     }),
   },
   triggers: [{ kind: "request" }],
-  requires: { meetings: ["strategy/1.1.1"], records: ["foundation/icp", "foundation/problem"] },
+  requires: { meetings: ["strategy/1.1.1"], records: ["strategy/icp", "strategy/problem"] },
   writes: ["decisions/*", "operations/handoff/[id]"],
 });

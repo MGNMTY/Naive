@@ -16,6 +16,6 @@ export const program = process(e12_1_1, {
     }),
   },
   triggers: [{ kind: "schedule", every: "once" }, { kind: "request" }],
-  requires: { meetings: ["strategy/1.1.1"], records: ["foundation/goals", "foundation/problem"] },
+  requires: { meetings: ["strategy/1.1.1"], records: ["strategy/goals", "strategy/problem"] },
   writes: ["decisions/*", "investor-relations/raises/[id]", "investor-relations/updates/[id]", "investors/[id]", "operations/handoff/[id]"],
 });

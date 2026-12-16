@@ -46,7 +46,7 @@ Shape B is chosen. Inside it, only prompt text and rule tables are data. Everyth
 **Process 1.1.1 "Assess the external environment"** (authored ICOM)
 
 - Trigger: a request.
-- Inputs: venture, `foundation/problem`, `foundation/icp`, `validation/interviews`.
+- Inputs: venture, `strategy/problem`, `strategy/icp`, `validation/interviews`.
 - Outputs: `purpose/competitor` (to state reviewed) and `industries` (to state assessed).
 - Mechanism: the Strategy worker. A person only where a value is asked.
 
@@ -65,7 +65,7 @@ Shape B is chosen. Inside it, only prompt text and rule tables are data. Everyth
 
 | Step | Operation and engine | Node: state before to after |
 |---|---|---|
-| s1 | read inputs (code) | `foundation/problem`: unchanged |
+| s1 | read inputs (code) | `strategy/problem`: unchanged |
 | s2 | generate draft (worker, `prompt.identifyCompetitors`) | none; the draft is held in the run |
 | s3 | validate against the competitor schema (code) | none; a failure retries s2 with the error |
 | s4 | write each record (code, through the door) | `purpose/competitor/<id>`: absent to drafted |
@@ -89,7 +89,7 @@ Every write goes through the door. Every step names its node and that node's sta
 export const program = process(e1_1_1, {
   activities: {
     "1.1.1.1": activity({
-      entry: has("foundation/problem", "foundation/icp"),
+      entry: has("strategy/problem", "strategy/icp"),
       exit: every("purpose/competitor", (c) => c.domain && c.offering && c.sources.length > 0),
       tasks: {
         "1.1.1.1.N1": task.worker.generate({ writes: "purpose/competitor", prompt: prompts.identifyCompetitors }),

@@ -48,7 +48,7 @@ const evidence = (id: string, summary: string) => ({
   id,
   kind: "stated",
   summary,
-  source: { path: "foundation/problem.json" },
+  source: { path: "strategy/problem.json" },
   audience: "target",
   collected: "2026-10-29",
 });
@@ -86,7 +86,7 @@ function evaluate(list: Customer[], icpIds: string[], streamExists: boolean, fou
 
 async function snapshot() {
   const customers = await read<Record<string, Customer>>("customers");
-  const icp = await read("foundation/icp");
+  const icp = await read("strategy/icp");
   const stream = await read("purpose/data-stream/conversations");
   const founders = await read("people/founders");
   const list = customers.result ? records(customers.result) : [];
@@ -97,35 +97,35 @@ const fake = await read("sales/pipeline");
 expect("rule routes: a route the router does not have is refused", !fake.ok && /no route/.test(fake.error ?? ""), fake.error ?? "");
 
 const before = await read("customers");
-const icpMissing = await read("foundation/icp");
-const problemMissing = await read("foundation/problem");
+const icpMissing = await read("strategy/icp");
+const problemMissing = await read("strategy/problem");
 const productMissing = await read("product/shop");
-expect("rule reads: foundation/icp is missing until the venture provides it", icpMissing.ok && icpMissing.result === null);
-expect("rule reads: foundation/problem is missing until the venture provides it", problemMissing.ok && problemMissing.result === null);
+expect("rule reads: strategy/icp is missing until the venture provides it", icpMissing.ok && icpMissing.result === null);
+expect("rule reads: strategy/problem is missing until the venture provides it", problemMissing.ok && problemMissing.result === null);
 expect("rule reads: product/shop is missing until the venture provides it", productMissing.ok && productMissing.result === null);
 expect("rule reads: no customer is written while those records are missing", before.ok && before.result === null);
 
 const sources = await read("knowledge/knowledge-sources");
 expect("step 1: knowledge/knowledge-sources can be absent", sources.ok && sources.result === null);
 
-const icpWrite = await write("foundation/icp/shop-owner", { id: "shop-owner", who: "Owners of small shops", primary: true });
-expect("step 2: write foundation/icp/shop-owner", icpWrite.ok, icpWrite.error ?? "");
-const icpListWrite = await write("foundation/icp", { id: "shop-owner", who: "Owners of small shops" });
-expect("rule routes: foundation/icp is a list and refuses a write", !icpListWrite.ok && /no action write/.test(icpListWrite.error ?? ""), icpListWrite.error ?? "");
-const problemWrite = await write("foundation/problem", {
+const icpWrite = await write("strategy/icp/shop-owner", { id: "shop-owner", who: "Owners of small shops", primary: true });
+expect("step 2: write strategy/icp/shop-owner", icpWrite.ok, icpWrite.error ?? "");
+const icpListWrite = await write("strategy/icp", { id: "shop-owner", who: "Owners of small shops" });
+expect("rule routes: strategy/icp is a list and refuses a write", !icpListWrite.ok && /no action write/.test(icpListWrite.error ?? ""), icpListWrite.error ?? "");
+const problemWrite = await write("strategy/problem", {
   venture: "fixture",
   statement: "Weekly admin takes hours they would spend on the work",
   segment: "Owners of small shops",
   evidence: [evidence("fixture-note", "A fixture sentence so the schema accepts the record. Not a market finding.")],
 });
-expect("step 2: write foundation/problem", problemWrite.ok, problemWrite.error ?? "");
+expect("step 2: write strategy/problem", problemWrite.ok, problemWrite.error ?? "");
 const productWrite = await write("product/shop", {
   id: "shop",
   name: "Shop",
   description: "A fixture product so the route can be read.",
 });
 expect("step 2: write product/shop", productWrite.ok, productWrite.error ?? "");
-const icpRead = await read("foundation/icp");
+const icpRead = await read("strategy/icp");
 expect("step 2: the profile id is shop-owner", profiles(icpRead.result)[0] === "shop-owner");
 
 const priceMissing = await read("validation/pricing");
@@ -146,7 +146,7 @@ expect("step 4: write customers/ada-shop at named", named.ok, named.error ?? "")
 
 let got = await snapshot();
 expect("check list-started passes with one record", got["list-started"]);
-expect("check icp-cited passes when the id is on foundation/icp", got["icp-cited"]);
+expect("check icp-cited passes when the id is on strategy/icp", got["icp-cited"]);
 expect("check buying-stage-known passes for named", got["buying-stage-known"]);
 expect("check named-is-only-a-list passes with empty notes", got["named-is-only-a-list"]);
 expect("check playbook-sentence passes", got["playbook-sentence"]);

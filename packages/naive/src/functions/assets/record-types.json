@@ -131,7 +131,7 @@
                 "type": "object", "required": ["value", "currency"], "additionalProperties": false,
                 "properties": { "value": { "type": "number", "minimum": 0 }, "currency": { "type": "string", "pattern": "^[A-Z]{3}$" } }
               },
-              "goal": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "The goal it serves, by id (foundation/goals/<id>)" },
+              "goal": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "The goal it serves, by id (strategy/goals/<id>)" },
               "funding": { "enum": ["cash", "finance", "lease", "used", "rent", "defer"], "description": "How it is paid for. Finance a founder must guarantee is a legal-or-terms decision as well as a spend-money one" },
               "replaces": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "The register item it replaces, by id" }
             }

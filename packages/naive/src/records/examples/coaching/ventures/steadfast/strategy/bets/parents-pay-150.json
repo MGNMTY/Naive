@@ -28,7 +28,7 @@
   ],
   "evidence": [
     {
-      "ref": "foundation/pre-registration/paid-demand",
+      "ref": "strategy/pre-registration/paid-demand",
       "supports": true,
       "note": "13 of 25 said yes and 9 paid a deposit",
       "found": "2026-04-15"
@@ -60,14 +60,14 @@
     "outcome": "happened",
     "observed": 13,
     "evidence": [
-      "foundation/pre-registration/paid-demand"
+      "strategy/pre-registration/paid-demand"
     ],
     "at": "2026-04-15T18:00:00Z",
     "by": "p-maya"
   },
   "intends_to_cause": false,
   "used_by": [
-    "foundation/goals/first-ten",
+    "strategy/goals/first-ten",
     "validation/pricing.json"
   ],
   "owner": "p-maya",

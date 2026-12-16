@@ -23,7 +23,7 @@ let failed = 0;
 const expect = (name: string, ok: boolean, detail: unknown = ""): void => { console.log(`${ok ? "pass" : "FAIL"}  ${name}${ok ? "" : `  ${JSON.stringify(detail).slice(0, 500)}`}`); if (!ok) failed++; };
 const ws = mkdtempSync(join(tmpdir(), "prereg-"));
 const dir = join(ws, "v");
-const ROUTE = "foundation/pre-registration/price";
+const ROUTE = "strategy/pre-registration/price";
 const CHECK = new URL("../../checks/check-pre-registration.ts", import.meta.url).pathname;
 
 /** The draft a founder and the agent arrive at: complete enough to register. */
@@ -42,7 +42,7 @@ const draft = (over: Partial<PreRegistration> = {}): PreRegistration => ({
 
 const write = (input: unknown, o: { person?: boolean; route?: string } = {}) =>
   call({ venture: "v", workspace: ws, route: o.route ?? ROUTE, action: "write", ...(o.person === false ? { actor_id: "strategy-agent" } : { actor: "person" as const }), input });
-const live = (): PreRegistration => JSON.parse(readFileSync(join(dir, "foundation/pre-registration/price.json"), "utf8"));
+const live = (): PreRegistration => JSON.parse(readFileSync(join(dir, "strategy/pre-registration/price.json"), "utf8"));
 const checkRun = () => { const r = spawnSync(process.execPath, [CHECK, dir, "--json"], { encoding: "utf8" }); return { status: r.status, out: r.stdout + r.stderr }; };
 
 try {
@@ -112,7 +112,7 @@ try {
   const held = await draftFromCatalog(dir, "held", { experiment: "customer-interview" });
   expect("an agent's draft from the catalog is held for a person by the gate, as any write of the plan is", held.ok && (held.result as { draft?: boolean }).draft === true, held);
   const fromCatalog = await draftFromCatalog(dir, "interview", { experiment: "customer-interview", by: "Torian" });
-  const plan = (): PreRegistration => JSON.parse(readFileSync(join(dir, "foundation/pre-registration/interview.json"), "utf8"));
+  const plan = (): PreRegistration => JSON.parse(readFileSync(join(dir, "strategy/pre-registration/interview.json"), "utf8"));
   expect("a draft from the catalog is written, naming the experiment it came from, with the template's thesis and assumptions",
     fromCatalog.ok && plan().experiment === "customer-interview" && !!plan().thesis.falsified_if && (plan().assumptions ?? []).length > 0, fromCatalog);
   expect("no measure of it carries a line or a date: the catalog's numbers are examples, and the line is the venture's own",
@@ -134,7 +134,7 @@ try {
     }) ?? ""));
 
   // A real change is a new version that supersedes this one, with a reason.
-  const next = await write(draft({ id: "price-v2", status: "draft", supersedes: "price", supersede_reason: "the buyer was wrong, so the whole plan is new", measures: [{ id: "paid-pilots", statement: "teams that start a paid pilot", threshold: { operator: ">=", value: 2, unit: "teams" }, judged_by: "2027-02-01" }] }), { route: "foundation/pre-registration/price-v2" });
+  const next = await write(draft({ id: "price-v2", status: "draft", supersedes: "price", supersede_reason: "the buyer was wrong, so the whole plan is new", measures: [{ id: "paid-pilots", statement: "teams that start a paid pilot", threshold: { operator: ">=", value: 2, unit: "teams" }, judged_by: "2027-02-01" }] }), { route: "strategy/pre-registration/price-v2" });
   expect("a new version that supersedes the old one, with a reason, is written", next.ok, next);
   const point = await write({ ...live(), status: "superseded", superseded_by: "price-v2" });
   expect("the old one is marked superseded and points at the new one", point.ok && live().status === "superseded", point);
@@ -143,7 +143,7 @@ try {
   const ok = checkRun();
   expect("check-pre-registration passes over the venture", ok.status === 0 && JSON.parse(ok.out).unverifiable.length === 0, ok);
   const rec = live();
-  writeFileSync(join(dir, "foundation/pre-registration/price.json"), JSON.stringify({ ...rec, exclusions: [{ statement: "nothing is excluded" }] }, null, 2) + "\n");
+  writeFileSync(join(dir, "strategy/pre-registration/price.json"), JSON.stringify({ ...rec, exclusions: [{ statement: "nothing is excluded" }] }, null, 2) + "\n");
   const edited = checkRun();
   expect("a hand edit that never went through the router is caught by the check", edited.status === 1 && /exclusions differs/.test(edited.out), edited);
 } finally {

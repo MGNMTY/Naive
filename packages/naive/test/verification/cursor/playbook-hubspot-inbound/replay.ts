@@ -25,8 +25,8 @@ type Meta = { publish?: string | boolean, [key: string]: string | boolean | unde
 
 const NAMED = [
   "marketing/sitemap",
-  "foundation/icp",
-  "foundation/problem",
+  "strategy/icp",
+  "strategy/problem",
   "marketing/design-system/inputs",
   "product",
   "product/[id]",
@@ -111,7 +111,7 @@ const sitemap = {
         need: 1,
         for: ["customers"],
         why: ["sitemap hint, not an ICP id"],
-        source: { record: "validation-problem", file: "foundation/problem.json" },
+        source: { record: "validation-problem", file: "strategy/problem.json" },
         variant: "operations/marketing/content/home/problem.mdx",
       }],
     },
@@ -162,8 +162,8 @@ function writeJson(dir: string, rel: string, value: unknown) {
 function build(dir: string, opt: BuildOpt = {}) {
   writeJson(dir, "venture.json", ventureJson);
   if (opt.sitemap !== false) writeJson(dir, "marketing/sitemap.json", sitemap);
-  if (opt.icp !== false) writeJson(dir, `foundation/icp/${icp.id}.json`, icp);
-  if (opt.problem !== false) writeJson(dir, "foundation/problem.json", problem);
+  if (opt.icp !== false) writeJson(dir, `strategy/icp/${icp.id}.json`, icp);
+  if (opt.problem !== false) writeJson(dir, "strategy/problem.json", problem);
   if (opt.product !== false) writeJson(dir, "product/offer.json", product);
   if (opt.brand !== false) writeJson(dir, "marketing/brand.json", brand);
   if (opt.policy !== false) writeJson(dir, "governance/publication-policy.json", policy);
@@ -171,7 +171,7 @@ function build(dir: string, opt: BuildOpt = {}) {
   const drafts = opt.drafts ?? "good";
   if (drafts === "none") return;
   const home: Front = {
-    variant_of: "foundation/problem.json",
+    variant_of: "strategy/problem.json",
     audience: "shop-owner",
     publish: false,
     page: "/",
@@ -314,8 +314,8 @@ note(
 
 await withVenture({ drafts: "none" }, async (ws, dir) => {
   const sitemapRes = await read(ws, "marketing/sitemap");
-  const icpRes = await read(ws, "foundation/icp");
-  const problemRes = await read(ws, "foundation/problem");
+  const icpRes = await read(ws, "strategy/icp");
+  const problemRes = await read(ws, "strategy/problem");
   const inputs = await run(ws, "marketing/design-system/inputs");
   const list = await read(ws, "product");
   const id = list.ok && list.result ? Object.keys(list.result)[0] : null;
@@ -357,7 +357,7 @@ await withVenture({ sitemap: false, drafts: "none" }, async (ws) => {
 
 await withVenture({ icp: false, drafts: "none" }, async (ws) => {
   const sitemapRes = await read(ws, "marketing/sitemap");
-  const icpRes = await read(ws, "foundation/icp");
+  const icpRes = await read(ws, "strategy/icp");
   note("missing icp", "not found, no invented profile", sitemapRes.ok && sitemapRes.result?.pages?.length === 2 && icpRes.result === null && !!icpRes.not_found, icpRes.not_found?.note ?? "profile was returned");
 });
 
@@ -379,7 +379,7 @@ await failCase("check pages covered", { drafts: "missing-page" }, "fail", async 
 });
 
 await failCase("check known audience", { drafts: "bad-audience" }, "fail", async (ws) => {
-  const audience = checkAudience(await read(ws, "foundation/icp"), await read(ws, "marketing/content"));
+  const audience = checkAudience(await read(ws, "strategy/icp"), await read(ws, "marketing/content"));
   return { ok: !audience.ok && audience.bad.includes("customers"), detail: `bad ${audience.bad.join(", ") || "none"}` };
 });
 

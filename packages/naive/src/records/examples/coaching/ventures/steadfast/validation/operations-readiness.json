@@ -12,7 +12,7 @@
           "summary": "Steadfast Coaching LLC formed in Ohio, with liability insurance and decision rights that keep every decision with Maya",
           "source": {
             "title": "LLC formation and insurance",
-            "path": "foundation/constraints.json"
+            "path": "strategy/constraints.json"
           },
           "audience": "target",
           "collected": "2026-04-02"
@@ -29,7 +29,7 @@
           "summary": "Every one of the 58 active clients completed the health questionnaire before the first session",
           "source": {
             "title": "Intake records",
-            "path": "foundation/requirements/health-intake.json"
+            "path": "strategy/requirements/health-intake.json"
           },
           "audience": "target",
           "sample": {

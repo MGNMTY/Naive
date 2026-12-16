@@ -53,7 +53,7 @@ async function harnessSuite(a: Listed): Promise<Result[]> {
     t("every format in the documents map is yielded by an artifacts entry that uses the same tool (EE-230)", gaps.length === 0, gaps.join("; "));
     t("no entry file is private or outside the venture", a.files.every((f) => !f.path.startsWith("_private/") && !f.path.includes("..") && !f.path.startsWith("/")));
     const { call } = await import("../router/router.ts");
-    const lay = await call({ venture: "adapted", workspace: ws, route: "foundation/problem", action: "layout" });
+    const lay = await call({ venture: "adapted", workspace: ws, route: "strategy/problem", action: "layout" });
     // The layout answer, as this check reads it (packages/naive/src/router/router.ts layout()).
     const layout = lay.result as { chain: { path: string }[], instructions: { private: string } };
     t("the layout an agent gets starts with the venture's AGENTS.md and its instructions", lay.ok && layout.chain[0]?.path === "AGENTS.md" && layout.instructions.private === "_private/", lay.error ?? "");

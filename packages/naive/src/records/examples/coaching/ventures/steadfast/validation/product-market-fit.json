@@ -70,7 +70,7 @@
       "summary": "Monthly churn was 4.2 percent in November across 58 active clients",
       "source": {
         "title": "Client records and churn report, April to November 2026",
-        "path": "foundation/goals/retention.json"
+        "path": "strategy/goals/retention.json"
       },
       "audience": "target",
       "sample": {

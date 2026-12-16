@@ -7,7 +7,7 @@
 //
 //   kinds         classify, noul (judge fit: yes, no or unknown), choice, score, draft. Each call is
 //                 one question about one item (S-2). Only a draft is model-only (S-17)
-//   decompose     a step names the fields its question needs (item.notes, foundation/problem#statement,
+//   decompose     a step names the fields its question needs (item.notes, strategy/problem#statement,
 //                 ada.note) and the model gets those fields and nothing else (S-4); a field path, never a
 //                 whole record or package, inside a context budget (S-11)
 //   batch         every question of a package in one wave goes in one request, and packages are asked in

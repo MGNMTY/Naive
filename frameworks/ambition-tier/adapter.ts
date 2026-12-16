@@ -1,5 +1,5 @@
 // The ambition-tier framework's adapter: an unmigrated venture keeps its tier in venture.json (ambition);
-// a migrated one keeps it as a canonical goal of kind scale (foundation/goals/scale.json).
+// a migrated one keeps it as a canonical goal of kind scale (strategy/goals/scale.json).
 //
 // Pure, both ways. The adapter reads no file: the caller hands it the venture record it already holds
 // (packages/naive/src/engine/canonical.ts), which reads it through ventureFile, so the hidden layout's

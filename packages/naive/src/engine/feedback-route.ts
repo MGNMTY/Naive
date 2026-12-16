@@ -32,7 +32,7 @@ export const ACCEPT = QUESTIONS.line.yes;
 const RULES: [RegExp, string, number][] = [
   [/\b(crash\w*|errors?|broke|broken|bugs?|fails?|failed|exception|stack ?trace|lost (my|the) data)\b/i, "product/bugs", 0.8],
   [/\b(should we|decide|decision|choose between|which option)\b/i, "decisions", 0.7],
-  [/\b(problem|customer|icp|telos|mission|who (it|this) is for)\b/i, "foundation", 0.6],
+  [/\b(problem|customer|icp|telos|mission|who (it|this) is for)\b/i, "strategy", 0.6],
 ];
 
 const textOf = (fb: Feedback) => [fb.text, ...Object.values(fb.answers ?? {})].filter((x) => typeof x === "string").join("\n");

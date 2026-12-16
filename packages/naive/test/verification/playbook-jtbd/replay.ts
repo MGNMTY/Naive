@@ -63,7 +63,7 @@ function problem() {
   };
 }
 
-const PROFILE = "foundation/icp/shop-owners";
+const PROFILE = "strategy/icp/shop-owners";
 
 function profile(jobs: string[] = [], over: Partial<IcpProfile> = {}): IcpProfile {
   return {
@@ -121,8 +121,8 @@ function icpStatus(report: FoundationQuestion[] | null | undefined) {
 }
 
 const named: [string, string][] = [
-  ["foundation/problem", "read"],
-  ["foundation/icp", "read"],
+  ["strategy/problem", "read"],
+  ["strategy/icp", "read"],
   [PROFILE, "write"],
   ["product", "read"],
   ["product/ledger", "read"],
@@ -137,23 +137,23 @@ for (const [route, action] of named) {
   routesOk &&= ok;
   routeNotes.push(`${route} ${action} -> ${hit.r ? `${hit.r.route} [${hit.r.actions.join(", ")}]` : "no route"}`);
 }
-const list = resolve("foundation/icp");
+const list = resolve("strategy/icp");
 const listRefusesWrite = !!list.r && !list.r.actions.includes("write");
 routesOk &&= listRefusesWrite;
-routeNotes.push(`foundation/icp offers write=${!listRefusesWrite}`);
+routeNotes.push(`strategy/icp offers write=${!listRefusesWrite}`);
 report("EveryRouteReal", routesOk, routeNotes.join("; "));
 
 // ReadsAreProvided: a product card that is not in the venture, then one that is.
 {
   const v = venture("reads");
-  await put(v, "foundation/problem", problem());
+  await put(v, "strategy/problem", problem());
   await put(v, PROFILE, profile([]));
   const list = await read<Record<string, Product>>(v, "product");
   const card = await read<Product>(v, "product/ledger");
   const usedField = card.result != null && "job" in (card.result ?? {});
   const absentOk = list.ok && list.result == null && list.not_found && card.ok && card.result == null && card.not_found && !usedField;
-  const problemRead = await read<ValidationProblem>(v, "foundation/problem");
-  const icpRead = await read<Record<string, IcpProfile>>(v, "foundation/icp");
+  const problemRead = await read<ValidationProblem>(v, "strategy/problem");
+  const icpRead = await read<Record<string, IcpProfile>>(v, "strategy/icp");
   const providedOk = problemRead.ok && problemRead.result?.statement && icpRead.ok && Object.keys(icpRead.result ?? {}).join() === "shop-owners";
   const wrote = await put(v, "product/ledger", { id: "ledger", name: "Ledger", description: "Fixture card", job: "Close the books" });
   const present = await read<Product>(v, "product/ledger");
@@ -168,10 +168,10 @@ report("EveryRouteReal", routesOk, routeNotes.join("; "));
 // Check 1 and 2 pass and fail. Check 3 passes and fails. The jobs check is decisive.
 {
   const v = venture("checks");
-  await put(v, "foundation/problem", problem());
+  await put(v, "strategy/problem", problem());
   await put(v, PROFILE, profile([]));
   await put(v, "product/ledger", { id: "ledger", name: "Ledger", description: "Fixture card", job: "Close the books" });
-  const live = Object.values((await read<Record<string, IcpProfile>>(v, "foundation/icp")).result ?? {});
+  const live = Object.values((await read<Record<string, IcpProfile>>(v, "strategy/icp")).result ?? {});
   const emptyFail = jobsCheck(live, ["Close the books"]);
   const blankFail = jobsCheck([profile([""])], []);
   const copyWho = jobsCheck([profile(["Owners of small shops"])], []);
@@ -197,12 +197,12 @@ report("EveryRouteReal", routesOk, routeNotes.join("; "));
 // Accepting a progress sentence makes it the live record and purpose/foundation says confirmed.
 {
   const v = venture("draft");
-  await put(v, "foundation/problem", problem());
+  await put(v, "strategy/problem", problem());
   await put(v, PROFILE, profile([]));
-  const second = "foundation/icp/bookkeepers";
+  const second = "strategy/icp/bookkeepers";
   await put(v, second, profile([], { id: "bookkeepers", who: "Bookkeepers for small shops", short: "Bookkeepers", primary: false }));
   const progress = "When the books are still open at the end of the week, get them closed before Monday.";
-  const refused = await put(v, "foundation/icp", { profiles: [profile([progress])] }, "agent");
+  const refused = await put(v, "strategy/icp", { profiles: [profile([progress])] }, "agent");
   const draftWrite = await put(v, PROFILE, profile([progress]), "agent");
   const secondDraft = await put(v, second, profile([progress], { id: "bookkeepers", who: "Bookkeepers for small shops", short: "Bookkeepers", primary: false }), "agent");
   const after = await read<IcpProfile>(v, PROFILE);
@@ -230,7 +230,7 @@ report("EveryRouteReal", routesOk, routeNotes.join("; "));
   );
 
   const v2 = venture("accept-fail");
-  await put(v2, "foundation/problem", problem());
+  await put(v2, "strategy/problem", problem());
   await put(v2, PROFILE, profile([]));
   const copied = await put(v2, PROFILE, profile(["Owners of small shops"]), "agent");
   const copiedRead = await read<IcpProfile>(v2, PROFILE);

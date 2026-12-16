@@ -68,7 +68,7 @@ for (const root of walk(dir)) {
   const productFiles = [...jsonIn(ventureFile(root, "product")), ...jsonIn(ventureFile(root, "products"))];
   ventures.set(v.id, { ...v, products: productFiles.map((p) => load<Product>(p)), accounts: accountsIn(ventureFile(root, "accounts")).map((a) => load<Account>(a)),
     capabilities: jsonIn(ventureFile(root, "product/capabilities")).map((c) => load<ProductCapability>(c)),
-    goals: jsonIn(ventureFile(root, "foundation/goals")).map((g) => load<Goal>(g)), requirements: jsonIn(ventureFile(root, "foundation/requirements")).map((r) => load<Requirement>(r)),
+    goals: jsonIn(ventureFile(root, "strategy/goals")).map((g) => load<Goal>(g)), requirements: jsonIn(ventureFile(root, "strategy/requirements")).map((r) => load<Requirement>(r)),
     bugs: jsonIn(ventureFile(root, "product/bugs")).map((b) => load<Bug>(b)),
     timeBoxes: jsonIn(ventureFile(root, "operations/time-boxes")).map((t) => load<TimeBox>(t)),
     versions: jsonIn(ventureFile(root, "product/versions")).map((s) => load<VersionScope>(s)),
@@ -130,10 +130,10 @@ for (const v of ventures.values()) {
     for (const ref of c.goals ?? []) {
       const [goal, measure] = ref.split("/");
       const g = goals.get(goal);
-      if (!g) errors.push(`${at}: serves goal ${goal}, which is not in foundation/goals`);
+      if (!g) errors.push(`${at}: serves goal ${goal}, which is not in strategy/goals`);
       else if (measure && !(g.measures ?? []).some((m) => m.id === measure)) errors.push(`${at}: serves ${ref}, but goal ${goal} has no measure ${measure}`);
     }
-    for (const r of c.requirements ?? []) if (!requirements.has(r)) errors.push(`${at}: meets requirement ${r}, which is not in foundation/requirements`);
+    for (const r of c.requirements ?? []) if (!requirements.has(r)) errors.push(`${at}: meets requirement ${r}, which is not in strategy/requirements`);
   }
   // A time box's exit criteria (EE-264) name only what this install and this venture have, and no two share an id.
   // The verdict is the evaluator's (packages/naive/src/engine/time-box-exit.ts), which fails closed on a name it
@@ -159,7 +159,7 @@ for (const v of ventures.values()) {
     if (!ids.has(s.product)) errors.push(`${at}: product ${s.product} is not one of the venture's products`);
     const named = (line: { kind: string, id: string }, where: string): boolean => {
       const held = line.kind === "capability" ? caps.has(line.id) : requirements.has(line.id);
-      if (!held) errors.push(`${at}: ${where} ${line.kind} ${line.id}, which is ${line.kind === "capability" ? "no capability of this venture" : "not in foundation/requirements"}`);
+      if (!held) errors.push(`${at}: ${where} ${line.kind} ${line.id}, which is ${line.kind === "capability" ? "no capability of this venture" : "not in strategy/requirements"}`);
       return held;
     };
     for (const line of s.includes) named(line, "ships");

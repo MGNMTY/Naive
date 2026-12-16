@@ -4156,7 +4156,7 @@
   {
    "item": "4",
    "title": "Mission route",
-   "resolution": "A section (mission) of process group 1.2's master record, business-strategy.json (B7). Route foundation/mission is retired in the design; the schema's path line is a code change (not built)."
+   "resolution": "A section (mission) of process group 1.2's master record, business-strategy.json (B7). Route strategy/mission is retired in the design; the schema's path line is a code change (not built)."
   },
   {
    "item": "5",

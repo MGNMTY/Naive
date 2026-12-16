@@ -170,10 +170,10 @@ const d1 = at();
 expect("a venture in Discovery is at D1, and the phase, its question and its gate come from the phase module",
   d1.phase === "discovery" && d1.name === "Discovery" && d1.step === 1 && d1.of === 5 && d1.gate === "Problem-solution fit" && d1.active.join() === "d1-frame", d1);
 expect("D1's exit is the checkpoint in the way, with every record it still needs",
-  d1.next.length === 1 && d1.next[0].subphase === "d1-frame" && d1.next[0].needs.map((n) => n.ref).join() === "ideas/graph,people/founders,foundation/goals,foundation/pre-registration", d1.next[0]);
+  d1.next.length === 1 && d1.next[0].subphase === "d1-frame" && d1.next[0].needs.map((n) => n.ref).join() === "ideas/graph,people/founders,strategy/goals,strategy/pre-registration", d1.next[0]);
 expect("each unmet record names the workflows that would produce it, and says so when none does",
   d1.next[0].needs.find((n) => n.ref === "ideas/graph")?.produced_by.length === 0
-  && (d1.next[0].needs.find((n) => n.ref === "foundation/pre-registration")?.produced_by ?? []).includes("strategy/1.1.1"), d1.next[0].needs);
+  && (d1.next[0].needs.find((n) => n.ref === "strategy/pre-registration")?.produced_by ?? []).includes("strategy/1.1.1"), d1.next[0].needs);
 expect("nothing is unlocked and the venture is not at its gate", d1.unlocked.length === 0 && !d1.at_gate);
 expect("D2's regions have not started, and neither has the join or the gate",
   ["d2-customer", "d2-problem", "d2-alternatives", "d3-talk", "d4-test-interest", "d5-decide"].every((id) => stateOf(d1, id) === "not-started"), d1.subphases);
@@ -186,8 +186,8 @@ expect("and the subphase is still the active one", at().active.join() === "d1-fr
 // D1's four records, written live.
 write("ideas/graph.json", { venture: "acme", ideas: [{ id: "relay", statement: "Agents cannot tell what is blocked." }] });
 write("people/founders/torian.json", { venture: "acme", id: "torian", name: "Torian" });
-write("foundation/goals/first.json", { venture: "acme", id: "first", goal: "Learn whether the problem is real." });
-write("foundation/pre-registration/first-test.json", { venture: "acme", id: "first-test", measure: "interviews", threshold: "8 of 10 raise it unprompted" });
+write("strategy/goals/first.json", { venture: "acme", id: "first", goal: "Learn whether the problem is real." });
+write("strategy/pre-registration/first-test.json", { venture: "acme", id: "first-test", measure: "interviews", threshold: "8 of 10 raise it unprompted" });
 const d2 = at();
 expect("D1 exiting opens all three of D2's regions at once",
   stateOf(d2, "d1-frame") === "exited" && d2.active.join() === "d2-customer,d2-problem,d2-alternatives", d2.subphases.map((s) => `${s.id} ${s.state}`));
@@ -196,8 +196,8 @@ expect("each open region's exit is in the way, and D3 is still waiting",
 expect("D1's exit unlocked what its module says", d2.unlocked.join() === "strategy-intake,interviews", d2.unlocked);
 
 // A join waiting on one region: two of D2's three regions exit.
-write("foundation/icp/maintainers.json", { venture: "acme", id: "maintainers", name: "Maintainers" });
-write("foundation/problem.json", { venture: "acme", problem: "Nobody can tell what is blocked." });
+write("strategy/icp/maintainers.json", { venture: "acme", id: "maintainers", name: "Maintainers" });
+write("strategy/problem.json", { venture: "acme", problem: "Nobody can tell what is blocked." });
 const twoOfThree = at();
 expect("two regions exited leaves the third running and D3 waiting on it",
   twoOfThree.active.join() === "d2-alternatives" && stateOf(twoOfThree, "d3-talk") === "not-started"

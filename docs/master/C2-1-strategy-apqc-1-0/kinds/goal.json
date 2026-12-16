@@ -103,7 +103,7 @@
   "records": [
     {
       "type": "goal",
-      "route": "<business>/foundation/goals/<id>.json",
+      "route": "<business>/strategy/goals/<id>.json",
       "writer": "1.2.6",
       "owner": "1.2",
       "version": 1,

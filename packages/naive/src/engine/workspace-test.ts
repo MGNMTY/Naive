@@ -10,9 +10,9 @@ const root = mkdtempSync(join(tmpdir(), "naive-ws-"));
 const put = (f: string, o: unknown) => { mkdirSync(join(root, f, ".."), { recursive: true }); writeFileSync(join(root, f), typeof o === "string" ? o : JSON.stringify(o)); };
 put("naive-workspace.json", { schema: "everything-ecosystem", schema_version: "0.5.0", name: "Naive workspace", ventures: ["bees", "boats"], settings: { cross_venture_reads: true, route_threshold: 0.5 } });
 put("bees/venture.json", { id: "bees", name: "Bees" });
-put("bees/foundation/problem.json", { statement: "Beekeepers lose hives to mites every winter and cannot track colony health" });
+put("bees/strategy/problem.json", { statement: "Beekeepers lose hives to mites every winter and cannot track colony health" });
 put("boats/venture.json", { id: "boats", name: "Boats" });
-put("boats/foundation/problem.json", { statement: "Sailors cannot find marina berths or book moorings in the harbor" });
+put("boats/strategy/problem.json", { statement: "Sailors cannot find marina berths or book moorings in the harbor" });
 put("boats/artifacts/deck.json", { published: true, title: "Harbor deck" });
 put("boats/artifacts/draft.json", { published: false });
 put("boats/_private/artifacts/x.json", { published: true });
@@ -31,7 +31,7 @@ t("a bad setting fails the schema", () => {
 t("cross-venture reads: published artifacts only, never records or _private", () => {
   assert.equal(canRead(w, "bees", "boats", "artifacts/deck.json").ok, true);
   assert.equal(canRead(w, "bees", "boats", "artifacts/draft.json").ok, false);
-  assert.equal(canRead(w, "bees", "boats", "foundation/problem.json").ok, false);
+  assert.equal(canRead(w, "bees", "boats", "strategy/problem.json").ok, false);
   assert.equal(canRead(w, "bees", "boats", "_private/artifacts/x.json").ok, false);
   assert.equal(canRead({ ...w, settings: { ...w.settings, cross_venture_reads: false } }, "bees", "boats", "artifacts/deck.json").ok, false);
   const deck = crossRead(w, "bees", "boats", "artifacts/deck.json");
@@ -59,7 +59,7 @@ t("the CLI runs capture and inbox from inside a venture", () => {
   const cli = (...a: string[]) => spawnSync("node", [new URL("../interfaces/cli/naive.ts", import.meta.url).pathname, ...a], { cwd: join(root, "bees"), encoding: "utf8" });
   assert.match(cli("capture", "harbor moorings").stdout, /kept raw\//);
   assert.equal(cli("inbox", "list").status, 0);
-  assert.equal(cli("read", "boats", "foundation/problem.json").status, 1);
+  assert.equal(cli("read", "boats", "strategy/problem.json").status, 1);
   assert.equal(readdirSync(join(root, "raw")).length, 2);
 });
 console.log(`\n${pass} passing`);

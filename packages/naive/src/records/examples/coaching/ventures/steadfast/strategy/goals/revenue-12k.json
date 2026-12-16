@@ -23,7 +23,7 @@
   "owner": "p-maya",
   "sources": [
     "decisions/beachhead-segment",
-    "foundation/telos"
+    "strategy/telos"
   ],
   "updated": "2026-11-30"
 }

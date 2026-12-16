@@ -6,8 +6,8 @@
 // Rules are fail-open (warn) by default. naive.config.json foundation_lint.rules.<id>.mode
 // set to "fail-closed" makes that rule's findings fail the run (exit 1).
 // Every record is read through ventureFile. A missing or malformed record is skipped.
-// A mission or vision line rests only on a registered bet: a bet whose used_by names foundation/mission or
-// foundation/vision (or mission, vision, or either route with a #field) is a finding unless a person registered it
+// A mission or vision line rests only on a registered bet: a bet whose used_by names strategy/mission or
+// strategy/vision (or mission, vision, or either route with a #field) is a finding unless a person registered it
 // and no verdict refuted it (registered, supported or weakened). The bet's used_by is the citation, so the
 // statements themselves carry no field for it.
 
@@ -51,7 +51,7 @@ const STATEMENTS = ["mission", "vision"] as const;
 export function statementOf(entry: unknown): typeof STATEMENTS[number] | null {
   if (typeof entry !== "string") return null;
   const head = entry.trim().split("#")[0].replace(/\.json$/, "");
-  return STATEMENTS.find((s) => head === s || head === `foundation/${s}`) ?? null;
+  return STATEMENTS.find((s) => head === s || head === `strategy/${s}`) ?? null;
 }
 
 // A JSON file at a logical path, or a skip. Never throws. Directories are not records.
@@ -85,15 +85,15 @@ function jsonNames(dir: string, rel: string): string[] {
   return existsSync(folder) && statSync(folder).isDirectory() ? readdirSync(folder).filter((n) => n.endsWith(".json")).sort() : [];
 }
 
-// foundation/icp/<id>.json when that folder holds profiles, else the single ICP record.
+// strategy/icp/<id>.json when that folder holds profiles, else the single ICP record.
 function icpProfiles(dir: string): { status: Loaded["status"], profiles: Profile[] } {
   try {
-    const names = jsonNames(dir, "foundation/icp");
+    const names = jsonNames(dir, "strategy/icp");
     if (names.length) {
       const profiles: Profile[] = [];
       let skipped = false;
       for (const name of names) {
-        const rel = `foundation/icp/${name}`;
+        const rel = `strategy/icp/${name}`;
         const got = loadRecord(dir, [rel]);
         if (got.status !== "ok") { skipped = true; continue; }
         if (Array.isArray(got.value.profiles)) {
@@ -109,7 +109,7 @@ function icpProfiles(dir: string): { status: Loaded["status"], profiles: Profile
   } catch {
     return { status: "skipped", profiles: [] };
   }
-  const got = loadRecord(dir, ["foundation/icp.json", "purpose/icp.json"]);
+  const got = loadRecord(dir, ["strategy/icp.json", "purpose/icp.json"]);
   if (got.status !== "ok") return { status: got.status, profiles: [] };
   if (!Array.isArray(got.value.profiles)) return { status: "skipped", profiles: [] };
   return { status: "ok", profiles: (got.value.profiles as unknown[]).filter(isProfile).map((p) => ({ ...p, file: got.file })) };
@@ -153,7 +153,7 @@ export function lint(dir: string) {
     }
   }
 
-  const alignment = loadRecord(dir, ["foundation/alignment.json", "purpose/alignment.json"]);
+  const alignment = loadRecord(dir, ["strategy/alignment.json", "purpose/alignment.json"]);
   if (alignment.status === "ok" && Array.isArray(alignment.value.principles)) {
     for (const p of alignment.value.principles as unknown[]) {
       if (!isProfile(p) || checkOf(p)) continue;
@@ -162,7 +162,7 @@ export function lint(dir: string) {
     }
   }
 
-  const problem = loadRecord(dir, ["foundation/problem.json", "purpose/validation/problem.json"]);
+  const problem = loadRecord(dir, ["strategy/problem.json", "purpose/validation/problem.json"]);
   if (problem.status === "ok" && Array.isArray(problem.value.forms) && icp.status !== "skipped") {
     const claimed = new Set(profiles.flatMap((p) => (Array.isArray(p.problem_forms) ? p.problem_forms as unknown[] : []).filter((id) => typeof id === "string")));
     for (const form of problem.value.forms as unknown[]) {
@@ -173,9 +173,9 @@ export function lint(dir: string) {
 
   // A bet names the records that rest on it in used_by. A mission or vision line rests only on a bet a person registered.
   let bets: string[] = [];
-  try { bets = jsonNames(dir, "foundation/bets"); } catch { bets = []; }
+  try { bets = jsonNames(dir, "strategy/bets"); } catch { bets = []; }
   for (const name of bets) {
-    const got = loadRecord(dir, [`foundation/bets/${name}`]);
+    const got = loadRecord(dir, [`strategy/bets/${name}`]);
     if (got.status !== "ok") continue;
     const rests = [...new Set((Array.isArray(got.value.used_by) ? got.value.used_by as unknown[] : []).map(statementOf).filter((x) => x !== null))];
     const status = typeof got.value.status === "string" ? got.value.status : "proposed";

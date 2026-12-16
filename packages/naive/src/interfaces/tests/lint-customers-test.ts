@@ -54,7 +54,7 @@ function venture(layout = "flat") {
 
 {
   const v = venture();
-  write(v.dir, "foundation/icp.json", icp);
+  write(v.dir, "strategy/icp.json", icp);
   write(v.dir, "product/desk.json", product);
   write(v.dir, "customers/ada.json", cleanCustomer);
   const r = run(v.dir);
@@ -65,7 +65,7 @@ function venture(layout = "flat") {
 
 {
   const v = venture();
-  write(v.dir, "foundation/icp.json", icp);
+  write(v.dir, "strategy/icp.json", icp);
   write(v.dir, "product/desk.json", product);
   write(v.dir, "customers/bev.json", { id: "bev", name: "Bev", icp: "clinics" });
   const r = run(v.dir);
@@ -82,7 +82,7 @@ function venture(layout = "flat") {
 
 {
   const v = venture();
-  write(v.dir, "foundation/icp.json", icp);
+  write(v.dir, "strategy/icp.json", icp);
   write(v.dir, "product/desk.json", product);
   write(v.dir, "customers/ada.json", { id: "ada", name: "Ada", icp: "shop-owners", promises: [{ product: "desk", text: "same-day delivery" }] });
   const r = run(v.dir);
@@ -94,7 +94,7 @@ function venture(layout = "flat") {
 
 {
   const v = venture();
-  write(v.dir, "foundation/icp.json", icp);
+  write(v.dir, "strategy/icp.json", icp);
   write(v.dir, "product/desk.json", product);
   write(v.dir, "customers/ada.json", cleanCustomer);
   expect("the promise is quiet while the product keeps it", run(v.dir).body?.findings.length === 0);
@@ -123,7 +123,7 @@ function venture(layout = "flat") {
 
 {
   const v = venture();
-  write(v.dir, "foundation/icp.json", icp);
+  write(v.dir, "strategy/icp.json", icp);
   write(v.dir, "product/desk.json", product);
   write(v.dir, "customers/bev.json", { id: "bev", name: "Bev" });
   const open = run(v.dir);
@@ -153,7 +153,7 @@ function venture(layout = "flat") {
 
 {
   const v = venture();
-  write(v.dir, "foundation/icp.json", icp);
+  write(v.dir, "strategy/icp.json", icp);
   write(v.dir, "product/desk.json", product);
   write(v.dir, "customers/ada.json", cleanCustomer);
   write(v.dir, "customers/bad.json", "{");
@@ -165,13 +165,13 @@ function venture(layout = "flat") {
   write(v.dir, "customers/ada.json", { id: "ada", name: "Ada", icp: "shop-owners", promises: [{ product: "../etc/passwd", text: "next-day pickup" }] });
   const escaped = run(v.dir);
   expect("a product key that is not an id is a finding and does not escape the venture", escaped.status === 0 && /not a product id/.test(rulesOf(escaped.body, "promise-not-kept")[0]?.message ?? ""), escaped.stderr);
-  write(v.dir, "foundation/icp.json", "{");
+  write(v.dir, "strategy/icp.json", "{");
   write(v.dir, "customers/ada.json", cleanCustomer);
   const badIcp = run(v.dir);
   expect("an unreadable ICP record does not crash, and the customer matches no profile", badIcp.status === 0 && badIcp.body && rulesOf(badIcp.body, "no-icp-match").length === 1, badIcp.stderr);
-  rmSync(join(v.dir, "foundation/icp.json"));
+  rmSync(join(v.dir, "strategy/icp.json"));
   expect("a missing ICP record does not crash", run(v.dir).status === 0 && rulesOf(run(v.dir).body, "no-icp-match").length === 1);
-  write(v.dir, "foundation/icp.json", icp);
+  write(v.dir, "strategy/icp.json", icp);
   write(v.dir, "naive.config.json", "{");
   const badCfg = run(v.dir);
   expect("an unreadable naive.config.json does not crash and stays fail-open", badCfg.status === 0 && badCfg.body?.ok === true && badCfg.body?.rules.every((x) => x.mode === "fail-open"), badCfg.stderr);
@@ -188,19 +188,19 @@ function venture(layout = "flat") {
   write(v.dir, "purpose/icp.json", icp);
   write(v.dir, "product/desk.json", product);
   write(v.dir, "customers/ada.json", cleanCustomer);
-  expect("purpose/icp.json answers when foundation/icp.json is absent", run(v.dir).body?.findings.length === 0);
-  write(v.dir, "foundation/icp.json", { venture: "shop", profiles: [{ id: "shop-owners", who: "Owners", status: "retired" }] });
+  expect("purpose/icp.json answers when strategy/icp.json is absent", run(v.dir).body?.findings.length === 0);
+  write(v.dir, "strategy/icp.json", { venture: "shop", profiles: [{ id: "shop-owners", who: "Owners", status: "retired" }] });
   expect("a retired profile does not match", rulesOf(run(v.dir).body, "no-icp-match").length === 1);
-  rmSync(join(v.dir, "foundation/icp.json"));
+  rmSync(join(v.dir, "strategy/icp.json"));
   rmSync(join(v.dir, "purpose/icp.json"));
-  write(v.dir, "foundation/icp/shop-owners.json", { id: "shop-owners", who: "Owners of two-to-ten-person shops", primary: true });
-  expect("one file per profile in foundation/icp matches", run(v.dir).body?.findings.length === 0);
+  write(v.dir, "strategy/icp/shop-owners.json", { id: "shop-owners", who: "Owners of two-to-ten-person shops", primary: true });
+  expect("one file per profile in strategy/icp matches", run(v.dir).body?.findings.length === 0);
   v.drop();
 }
 
 {
   const v = venture("structured");
-  write(v.dir, "k-base/foundation/icp.json", icp);
+  write(v.dir, "k-base/strategy/icp.json", icp);
   write(v.dir, "k-base/product/desk.json", product);
   write(v.dir, "k-base/customers/ada.json", cleanCustomer);
   write(v.dir, "customers/ada.json", { id: "ada", name: "Ada", icp: "not-a-profile" });
@@ -234,7 +234,7 @@ function venture(layout = "flat") {
 
 {
   const v = venture();
-  write(v.dir, "foundation/icp.json", icp);
+  write(v.dir, "strategy/icp.json", icp);
   write(v.dir, "product/desk.json", product);
   write(v.dir, "customers/bev.json", { id: "bev", name: "Bev", icp: "clinics" });
   const answered = read<{ findings: Finding[] }>(await call({ venture: "shop", route: "customers/lint", action: "run", workspace: v.root, via: "cli" }));

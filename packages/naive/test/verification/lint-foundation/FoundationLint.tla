@@ -1,5 +1,5 @@
 ---- MODULE FoundationLint ----
-\* One foundation-lint run (schema/lint-foundation.mjs, route foundation/lint).
+\* One foundation-lint run (schema/lint-foundation.mjs, route strategy/lint).
 \* Load reads the venture only through ventureFile. Judge fires a rule on its fixture
 \* and stays silent on a clean venture. A missing or malformed record is skipped.
 \* Finish exits 1 only when a fail-closed rule has a finding. The mode is

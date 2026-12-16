@@ -14,7 +14,7 @@
 //
 // Terms are the terms text on an investor record, the answer of a decision whose id or question
 // says term or terms, and the rights and instruments on governance/ownership. An alignment
-// principle (foundation/alignment.json, or purpose/alignment.json when the foundation file is
+// principle (strategy/alignment.json, or purpose/alignment.json when the foundation file is
 // absent) conflicts when its statement says "never" or "must not" and the terms contain the
 // distinctive words of that clause: every hyphenated word of 10 or more characters, or, when
 // the clause has none, every other word of 12 or more characters. Terms that quote the
@@ -80,7 +80,7 @@ function prose(d: Loose) {
 }
 
 function principlesOf(dir: string): Principle[] {
-  for (const rel of ["foundation/alignment.json", "purpose/alignment.json"]) {
+  for (const rel of ["strategy/alignment.json", "purpose/alignment.json"]) {
     const rec = load(dir, rel);
     if (!record(rec) || !("principles" in rec)) continue;
     const principles = (Array.isArray(rec.principles) ? rec.principles as unknown[] : []).filter((p): p is Principle => record(p) && typeof p.id === "string" && typeof p.statement === "string");
@@ -184,7 +184,7 @@ export function lint(dir: string) {
   }
   for (const src of sources) for (const p of principles) {
     const words = conflictingWords(p.statement, src.text);
-    if (words) add("terms-conflict-alignment", src.file, `terms include ${words}, which alignment principle ${p.id} forbids`, `change the terms, or change principle ${p.id} in foundation/alignment if the founder meant to allow this`);
+    if (words) add("terms-conflict-alignment", src.file, `terms include ${words}, which alignment principle ${p.id} forbids`, `change the terms, or change principle ${p.id} in strategy/alignment if the founder meant to allow this`);
   }
 
   for (const rel of investorPaths(dir)) {

@@ -16,7 +16,7 @@ const AT = "2026-12-15T00:00:00.000Z";
 const element = { id: "1.3.6", level: 3, apqc: { name: "Review execution of strategic initiatives" } };
 const one = programFor(element, {
   activities: {
-    "1.3.6.1": activity({ title: "Review", entry: has("foundation/goals"), exit: every("foundation/goals", "is reviewed", () => null), tasks: { "1.3.6.1.N1": task.hole("Review", "not written") } }),
+    "1.3.6.1": activity({ title: "Review", entry: has("strategy/goals"), exit: every("strategy/goals", "is reviewed", () => null), tasks: { "1.3.6.1.N1": task.hole("Review", "not written") } }),
   },
 });
 const none = programFor(element, { activities: {} });

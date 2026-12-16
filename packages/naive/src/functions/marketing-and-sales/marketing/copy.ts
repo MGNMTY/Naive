@@ -175,7 +175,7 @@ function fieldAt(record: unknown, field: string): unknown {
  * How settled the record at a venture-relative file is: live when the file is there, held when an agent's draft
  * waits for a person, undecided when a decision over it is still open, missing when there is nothing. A field
  * makes it narrower: the record is live only when that field holds something, which is how a view of
- * venture.json (foundation/core, the mission and the tagline) says whether the tagline exists.
+ * venture.json (strategy/core, the mission and the tagline) says whether the tagline exists.
  */
 export const stateOf = Effect.fnUntraced(function* (dir: string, file: string | null, index: readonly DecisionRow[], field?: string) {
   if (!file) return { state: "missing" as State };
@@ -215,8 +215,8 @@ export function nextDecisionId(element: string, rows: readonly DecisionRow[]): s
 
 /**
  * The venture-relative files a reference may name, most likely first, and the field it narrows to: a file as
- * written (foundation/icp.json), a route (foundation/problem), or a record type (validation-problem). A view of
- * the venture record (foundation/core, the mission and the tagline) reads venture.json, where the founder's
+ * written (strategy/icp.json), a route (strategy/problem), or a record type (validation-problem). A view of
+ * the venture record (strategy/core, the mission and the tagline) reads venture.json, where the founder's
  * words live. A record type kept under two layouts has a file for each.
  */
 export function filesOfRef(ref: string): { files: string[]; field?: string } {

@@ -23,12 +23,12 @@
   "adapter": "frameworks/telos/adapter.ts",
   "checks": ["packages/naive/src/checks/check-telos.ts"],
   "maps_to": [
-    { "framework_field": "statement", "canonical_route": "foundation/goals/[id]", "canonical_field": "statement", "note": "goal id telos, kind venture" },
-    { "framework_field": "end_state", "canonical_route": "foundation/goals/[id]", "canonical_field": "end_state" },
-    { "framework_field": "horizon", "canonical_route": "foundation/goals/[id]", "canonical_field": "horizon" },
-    { "framework_field": "measures", "canonical_route": "foundation/goals/[id]", "canonical_field": "measures" },
-    { "framework_field": "owner_outcome.path", "canonical_route": "foundation/goals/[id]", "canonical_field": "value", "note": "goal id owner-outcome, kind owner" },
-    { "framework_field": "owner_outcome.why", "canonical_route": "foundation/goals/[id]", "canonical_field": "why" },
-    { "framework_field": "phases.exit_criteria", "canonical_route": "foundation/exit-criteria/[id]", "canonical_field": "criteria", "note": "one record per phase, id = phase" }
+    { "framework_field": "statement", "canonical_route": "strategy/goals/[id]", "canonical_field": "statement", "note": "goal id telos, kind venture" },
+    { "framework_field": "end_state", "canonical_route": "strategy/goals/[id]", "canonical_field": "end_state" },
+    { "framework_field": "horizon", "canonical_route": "strategy/goals/[id]", "canonical_field": "horizon" },
+    { "framework_field": "measures", "canonical_route": "strategy/goals/[id]", "canonical_field": "measures" },
+    { "framework_field": "owner_outcome.path", "canonical_route": "strategy/goals/[id]", "canonical_field": "value", "note": "goal id owner-outcome, kind owner" },
+    { "framework_field": "owner_outcome.why", "canonical_route": "strategy/goals/[id]", "canonical_field": "why" },
+    { "framework_field": "phases.exit_criteria", "canonical_route": "strategy/exit-criteria/[id]", "canonical_field": "criteria", "note": "one record per phase, id = phase" }
   ]
 }

@@ -67,7 +67,7 @@ expect("a file this repository does not have is a problem", /which this reposito
 const ws = mkdtempSync(join(tmpdir(), "run-experiment-"));
 const dir = join(ws, "relay");
 const harness = join(ws, "harness.ts");
-const planFile = join(dir, "foundation/pre-registration", `${PLAN}.json`);
+const planFile = join(dir, "strategy/pre-registration", `${PLAN}.json`);
 const plan = (): PreRegistration => JSON.parse(readFileSync(planFile, "utf8"));
 const mentura = (...a: string[]) => spawnSync(process.execPath, [join(repo, "packages/naive/src/interfaces/cli/mentura.ts"), ...a], { encoding: "utf8", env: { ...process.env, MENTURA_WORKSPACE: ws, MENTURA_ACTOR_ID: "" } });
 /** The founder accepts what the agent left held, which is how an agent's write of the plan goes live. */
@@ -80,7 +80,7 @@ try {
   writeFileSync(join(dir, "venture.json"), JSON.stringify({ ...venture, departments: ["strategy"] }, null, 2) + "\n");
   // An experiment runs in strategy 1.1.2 (B15 section 9), which waits on the strategy intake (1.1.1) and a live
   // pre-registration. The example has neither, and this run drafts its own plan, so the founder opens that lock.
-  writeFileSync(join(dir, "naive.config.json"), JSON.stringify({ prerequisites: { set_by: { person: "Ada", at: "2026-12-01T09:00:00Z" }, workflows: { "strategy/1.1.2": { off: ["record foundation/pre-registration", "meeting strategy/1.1.1"] } } } }, null, 2) + "\n");
+  writeFileSync(join(dir, "naive.config.json"), JSON.stringify({ prerequisites: { set_by: { person: "Ada", at: "2026-12-01T09:00:00Z" }, workflows: { "strategy/1.1.2": { off: ["record strategy/pre-registration", "meeting strategy/1.1.1"] } } } }, null, 2) + "\n");
 
   // The stand-in agent: one step at a time, through the router, under the session the runner set. It does what the
   // state allows and says why when it does not: no method is run before the founder has registered the plan.
@@ -92,7 +92,7 @@ import { call } from ${JSON.stringify(join(repo, "packages/naive/src/router/rout
 const dir = ${JSON.stringify(dir)};
 const subject = process.env.NAIVE_SUBJECT;
 const plan = subject === ${JSON.stringify(EXPERIMENT)} ? ${JSON.stringify(PLAN)} : "plan-" + subject;
-const planFile = join(dir, "foundation/pre-registration", plan + ".json");
+const planFile = join(dir, "strategy/pre-registration", plan + ".json");
 const step = process.env.NAIVE_STEP;
 const say = (r) => writeFileSync(process.env.NAIVE_STEP_RESULT, JSON.stringify(r));
 const write = (route, input) => call({ workspace: ${JSON.stringify(ws)}, venture: "relay", route, action: "write", actor: "agent", actor_id: process.env.MENTURA_ACTOR_ID, input });
@@ -140,7 +140,7 @@ else if (step === "run-the-method") {
   expect("the agent's draft of the plan is proven from the log and held for the founder",
     one.get("draft-the-plan")?.verdict === "proven" && one.get("draft-the-plan")?.evidence.some((e) => e.held), one.get("draft-the-plan"));
   expect("the plan is drafted from the catalog's template, with no line and no date on any measure",
-    accept("foundation/pre-registration/interest-in-triage").status === 0 && plan().experiment === EXPERIMENT
+    accept("strategy/pre-registration/interest-in-triage").status === 0 && plan().experiment === EXPERIMENT
     && (plan().measures ?? []).every((m) => m.threshold === undefined && m.judged_by === undefined), { measures: existsSync(planFile) ? plan().measures : "no file" });
   expect("the founder's steps are never handed to the agent: they wait on the skipped ledger",
     one.get("ask-the-lines")?.verdict === "skipped" && one.get("bring-the-verdict")?.verdict === "skipped", [one.get("ask-the-lines"), one.get("bring-the-verdict")]);
@@ -157,7 +157,7 @@ else if (step === "run-the-method") {
       threshold: m.id === "interviews-coded" ? { operator: ">=" as const, value: 15, unit: "interviews", set_by: "Ada" } : { operator: ">=" as const, value: 0.6, unit: "share of interviews", set_by: "Ada" },
       judged_by: "2026-12-20" })),
   };
-  const set = await call({ workspace: ws, venture: "relay", route: `foundation/pre-registration/${PLAN}`, action: "write", actor: "person", input: lines });
+  const set = await call({ workspace: ws, venture: "relay", route: `strategy/pre-registration/${PLAN}`, action: "write", actor: "person", input: lines });
   expect("the founder writes a line and a date on every measure", set.ok && (plan().measures ?? []).every((m) => m.threshold?.set_by === "Ada" && m.judged_by === "2026-12-20"), set);
   const registered = await register(dir, PLAN, { by: "Ada" });
   expect("the founder registers the plan, which fixes it", registered.ok && plan().status === "registered" && plan().registered_by === "Ada", registered);
@@ -174,11 +174,11 @@ else if (step === "run-the-method") {
   expect("each measure is recorded, and the agent's write of it is held for the founder",
     two.get("record-the-results")?.verdict === "proven" && two.get("record-the-results")?.evidence.some((e) => e.held), two.get("record-the-results"));
   expect("accepting the results puts them on the plan, each read against the line the founder registered",
-    accept(`foundation/pre-registration/${PLAN}`).status === 0 && (plan().results ?? []).length === 2
+    accept(`strategy/pre-registration/${PLAN}`).status === 0 && (plan().results ?? []).length === 2
     && (plan().results ?? []).every((r) => r.verdict === "pass"), plan().results);
 
   // The verdict and the decision are the founder's.
-  const judged = await call({ workspace: ws, venture: "relay", route: `foundation/pre-registration/${PLAN}`, action: "write", actor: "person",
+  const judged = await call({ workspace: ws, venture: "relay", route: `strategy/pre-registration/${PLAN}`, action: "write", actor: "person",
     input: { ...plan(), status: "judged", verdict: { outcome: "pass", action_taken: "persevere", why: "both measures passed the lines set before the run", at: "2026-12-20T18:00:00.000Z", by: "Ada" } } });
   expect("the founder writes the verdict once, with the action the plan said it would take",
     judged.ok && plan().verdict?.outcome === "pass" && plan().verdict?.action_taken === "persevere" && plan().verdict?.by === "Ada", judged);
@@ -190,10 +190,10 @@ else if (step === "run-the-method") {
 
   // Several experiments at once: another experiment's run is its own, and each subject's latest run stands alone.
   const other = finished(await runWorkflow(dir, "strategy/run-experiment", { ...options, for: "search-trend-analysis" }));
-  const otherPlan = join(dir, "foundation/pre-registration/plan-search-trend-analysis.json");
+  const otherPlan = join(dir, "strategy/pre-registration/plan-search-trend-analysis.json");
   expect("a second experiment runs beside the first, with its own run and its own plan from its own template",
     other.run.for === "search-trend-analysis" && runSync(readRuns(dir)).filter((r) => r.workflow === "strategy/run-experiment").length === 3
-    && accept("foundation/pre-registration/plan-search-trend-analysis").status === 0
+    && accept("strategy/pre-registration/plan-search-trend-analysis").status === 0
     && (JSON.parse(readFileSync(otherPlan, "utf8")) as PreRegistration).experiment === "search-trend-analysis"
     && plan().experiment === EXPERIMENT, { for: other.run.for, runs: runSync(readRuns(dir)).map((r) => [r.workflow, r.for]) });
   // Phase proof reads programs (B15 section 9): these runs are recorded under the old workflow key, which it reads under

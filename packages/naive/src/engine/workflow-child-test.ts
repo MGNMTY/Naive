@@ -42,7 +42,7 @@ expect("a workflow that runs once per subject cannot be called, because nothing 
   /runs once per subject/.test(errorsOf({ "a/one": flow([call("go", "b/two")]), "b/two": flow([{ id: "s", engine: "code" }], { kind: "experiment", from: "x.json", in: "items" }) }).join()));
 expect("a calling step that is not a code step is refused", /is a generate step/.test(errorsOf({ "a/one": flow([call("go", "b/two", { engine: "generate" })]), "b/two": flow([]) }).join()));
 expect("a calling step that writes records of its own is refused, because the child's run line holds the evidence",
-  /records nothing of its own/.test(errorsOf({ "a/one": flow([call("go", "b/two", { writes: ["foundation/goals/[id]"] })]), "b/two": flow([]) }).join()));
+  /records nothing of its own/.test(errorsOf({ "a/one": flow([call("go", "b/two", { writes: ["strategy/goals/[id]"] })]), "b/two": flow([]) }).join()));
 
 // ---- The derived id (OneChildPerStep, and the RunPlusNoKey bug path: a fresh id per attempt starts a second child).
 const ws = mkdtempSync(join(tmpdir(), "workflow-child-"));
@@ -82,7 +82,7 @@ function venture(name: string): string {
   writeFileSync(join(dir, "venture.json"), JSON.stringify({ id: name, name: "V", parent: null, owner: "self", status: "active", layers: {}, phase: "discovery", departments: ["strategy"] }));
   writeFileSync(join(dir, "people", "people.json"), JSON.stringify({ venture: name, mode: "solo", updated: "2026-12-07", people: [{ id: "ada", name: "Ada", role: "founder", hats: ["strategy"] }] }));
   writeFileSync(join(dir, "naive.config.json"), JSON.stringify({
-    prerequisites: { set_by: { person: "ada", at: "2026-12-07" }, workflows: { [CHILD]: { off: ["foundation/pre-registration", "strategy/intake"] } } },
+    prerequisites: { set_by: { person: "ada", at: "2026-12-07" }, workflows: { [CHILD]: { off: ["strategy/pre-registration", "strategy/intake"] } } },
   }));
   return dir;
 }
@@ -97,7 +97,7 @@ const step = process.env.NAIVE_STEP;
 const say = (r) => writeFileSync(process.env.NAIVE_STEP_RESULT, JSON.stringify(r));
 const venture = process.env.NAIVE_CHILD_VENTURE;
 const handoff = step.startsWith("review-with");
-const route = handoff ? "operations/handoff/" + step : "foundation/goals/" + step;
+const route = handoff ? "operations/handoff/" + step : "strategy/goals/" + step;
 const input = handoff
   ? { id: step, title: "Review the initiatives", venture, role: "strategy-agent", brief: "Read the initiatives and say what is missing.", decision_classes: ["strategy-or-constitution"], done_criteria: [{ id: "read", kind: "self-proof", check: "the initiatives were read and what is missing is written down" }], status: "ready", attempts: 0, max_attempts: 1, run_cap: "1h" }
   : { id: step, statement: "Reach ten paying businesses by March", kind: "venture" };

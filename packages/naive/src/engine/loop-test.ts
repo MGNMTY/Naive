@@ -62,10 +62,10 @@ expect("a config check finds a mode outside the three, an unknown function or wo
 const scaffold = (dir: string, departments: readonly string[]) => {
   writeFileSync(join(dir, "venture.json"), JSON.stringify({ id: "v", name: "V", phase: "discovery", departments }));
   const put = (rel: string, body: unknown) => { mkdirSync(join(dir, rel.split("/").slice(0, -1).join("/")), { recursive: true }); writeFileSync(join(dir, rel), JSON.stringify(body, null, 2) + "\n"); };
-  put("foundation/pre-registration/first-test.json", { id: "first-test", status: "draft", thesis: { statement: "Founders run what the loop starts." } });
-  put("foundation/problem.json", { venture: "v", problem: "Nothing says what is blocked." });
-  put("foundation/icp/primary.json", { venture: "v", id: "primary", name: "Solo founder" });
-  put("foundation/goals/telos.json", { venture: "v", id: "telos", goal: "Know what is blocked." });
+  put("strategy/pre-registration/first-test.json", { id: "first-test", status: "draft", thesis: { statement: "Founders run what the loop starts." } });
+  put("strategy/problem.json", { venture: "v", problem: "Nothing says what is blocked." });
+  put("strategy/icp/primary.json", { venture: "v", id: "primary", name: "Solo founder" });
+  put("strategy/goals/telos.json", { venture: "v", id: "telos", goal: "Know what is blocked." });
   put("operations/meetings/founding-strategy.json", { venture: "v", id: "founding-strategy", title: "Founding strategy", goal: "Settle what V is for.",
     outcome_expected: ["a problem record"], workflow: "strategy/1.1.1", called_by: "Ada", attendees: [{ id: "Ada", kind: "person" }], status: "closed",
     opened_at: "2026-06-01T09:00:00Z", closed_at: "2026-06-01T10:00:00Z", agenda: [{ id: "telos", title: "What is V for?", status: "done" }],

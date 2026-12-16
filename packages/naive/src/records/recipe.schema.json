@@ -32,7 +32,7 @@
             "type": "string",
             "pattern": "^[a-z0-9][a-z0-9_./-]*\\.json(#[A-Za-z0-9_]+(\\.[A-Za-z0-9_]+)*)?$"
           },
-          "description": "Named facts, each a venture file and optionally one field in it (foundation/icp.json#markets), read as of asOf and passed in under its name"
+          "description": "Named facts, each a venture file and optionally one field in it (strategy/icp.json#markets), read as of asOf and passed in under its name"
         }
       }
     },

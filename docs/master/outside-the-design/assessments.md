@@ -98,7 +98,7 @@ The Strategy category has 4 process groups, 24 processes, 82 activities and 19 t
 | Inputs with a producer | 129 of 219 process inputs. 90 read a record type no workflow step writes: telos (read by 11 processes), validation-plan (10), go-to-market and product-market-fit validation (8 each), lead-plan (8) and 21 others. |
 | Inputs with an owner | 191 of 219. 28 read record types with no owning function (lead-plan, time-box, department, delegation, element-owners, evidence and others), which the T5 decision of today now requires to be owned. |
 | Inputs that cross a boundary | 45 of 219 read another function's records (team plan, market anatomy, exit, product capability, sitemap). Under section 1 each is a boundary arrow through the venture, none declared today. |
-| Prose that writes with no declared write | 29 steps. Example: 1.2.1 `formulate-mission` says "write it into the telos statement as a draft for them to accept" and declares no write; the mission record (`foundation/mission`) it should write is never named. |
+| Prose that writes with no declared write | 29 steps. Example: 1.2.1 `formulate-mission` says "write it into the telos statement as a draft for them to accept" and declares no write; the mission record (`strategy/mission`) it should write is never named. |
 | Lifecycles | Of the nine home record types checked, only goal carries a `transitions` block (mission, vision, values, value-proposition, market-analysis, business-model, swot and strategic-initiative have none; venture, icp, validation-problem and competitor not checked), so a mission or a vision has no state on the graph machine (accepted by whom, stale when). |
 | Workflows outside the PCF | 6 (intake, strategy-review, competitor-review, bet-review, run-experiment, second-door) name no APQC process, so no element owns their outputs. |
 
@@ -107,7 +107,7 @@ The root cause is one pattern: a step whose engine is `person` (the founder says
 <!-- from section 7: 3. Delete and simplify (MASTER_DESIGN_7_STRATEGY_CONTRACTS_2026-12-14.md) -->
 ## 3. Delete and simplify
 
-- Delete the telos as an input. Since the telos is the goal of kind venture, the 11 reads of `foundation/telos` become reads of that goal, and the telos stays a rendered view.
+- Delete the telos as an input. Since the telos is the goal of kind venture, the 11 reads of `strategy/telos` become reads of that goal, and the telos stays a rendered view.
 - A person's step declares its writes like any other step. The engine says who acts; `writes` says what is produced. This one rule closes most of the 29 prose writes.
 - The six workflows outside the PCF each get an element: intake and second-door are the venture level's start (level 0), strategy-review sits under 1.3.6, competitor-review under 1.1.1, bet-review and run-experiment under 1.2.2 (evaluating strategic options), each to be confirmed by the membership test (record type plus writes edge) once it is declared.
 

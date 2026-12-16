@@ -56,9 +56,9 @@ import type { Goal, Requirement } from "../records/types/records.d.ts";
 import { now } from "../platform/clock.ts";
 
 /** Where a venture's goals live, as a logical path. */
-export const GOALS = "foundation/goals";
+export const GOALS = "strategy/goals";
 /** Where a venture's requirements live, as a logical path. Requirements derive from goals. */
-export const REQUIREMENTS = "foundation/requirements";
+export const REQUIREMENTS = "strategy/requirements";
 
 export type GoalStatus = NonNullable<Goal["status"]>;
 /** Every status, in lifecycle order. */
@@ -161,7 +161,7 @@ export const readRequirements = (dir: string): Effect.Effect<{ rec: Requirement,
 
 /**
  * The goals waiting as held drafts (the gate's _drafts/, packages/naive/src/engine/gate-drafts.ts). A list read of
- * foundation/goals shows only live records, so a reader is told "no goals yet" while an agent's drafts wait; `naive
+ * strategy/goals shows only live records, so a reader is told "no goals yet" while an agent's drafts wait; `naive
  * goals list` shows these too, marked as drafts. Only variant a is read: the others are the same goal's alternatives.
  */
 export const readDraftGoals = Effect.fn("readDraftGoals")(function* (dir: string): Effect.fn.Return<GoalRecord[], NaiveError, "naive/VentureFs"> {

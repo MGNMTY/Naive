@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "values.schema.json",
   "title": "Values",
-  "description": "What the business holds to and what it will not do, at <business>/foundation/values.json (EE-283). Each value names what it means and the behaviours that show it; will_not is the one home of what the business must never do, which constraints.must_not and venture.json core.must_not each held before. The strategic plan and the business plan's company description read it. How the business's agents and products must behave stays in alignment.json (governance). Only a person settles it.",
+  "description": "What the business holds to and what it will not do, at <business>/strategy/values.json (EE-283). Each value names what it means and the behaviours that show it; will_not is the one home of what the business must never do, which constraints.must_not and venture.json core.must_not each held before. The strategic plan and the business plan's company description read it. How the business's agents and products must behave stays in alignment.json (governance). Only a person settles it.",
   "type": "object",
   "required": [
     "values"

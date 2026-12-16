@@ -55,7 +55,7 @@
           "id": { "type": "string", "pattern": "^[a-z0-9-]+$" },
           "purpose": { "type": "string" },
           "tokens": { "type": "array", "items": { "type": "string" } },
-          "reads": { "type": "array", "items": { "type": "string" }, "description": "Records whose content the component shows, such as foundation/problem" }
+          "reads": { "type": "array", "items": { "type": "string" }, "description": "Records whose content the component shows, such as strategy/problem" }
         }
       }
     },

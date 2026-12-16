@@ -10,7 +10,7 @@
         "agents"
       ],
       "source": "Maya, 2026-03-01 (raw/dump.md)",
-      "check": "foundation/requirements/three-hours.json"
+      "check": "strategy/requirements/three-hours.json"
     },
     {
       "id": "no-reset",

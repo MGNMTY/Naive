@@ -202,7 +202,7 @@ export function setAt(body: Obj, field: string, value: unknown): Obj {
   return out;
 }
 
-/** The route of one view of the venture record (foundation/core, foundation/industry): the route a field of
+/** The route of one view of the venture record (strategy/core, strategy/industry): the route a field of
  *  venture.json is written through, since the business's own record takes no write of its own. */
 const viewRoute = (record: string): string | null =>
   (routes() as { route: string; kind: string; record?: string; view_of?: string; actions: string[] }[])

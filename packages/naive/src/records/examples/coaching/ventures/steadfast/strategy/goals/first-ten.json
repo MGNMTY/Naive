@@ -25,7 +25,7 @@
         "id": "paying-clients",
         "value": 11,
         "evidence": [
-          "foundation/pre-registration/paid-demand.json"
+          "strategy/pre-registration/paid-demand.json"
         ]
       }
     ],
@@ -34,7 +34,7 @@
   },
   "owner": "p-maya",
   "sources": [
-    "foundation/pre-registration/paid-demand"
+    "strategy/pre-registration/paid-demand"
   ],
   "updated": "2026-04-24"
 }

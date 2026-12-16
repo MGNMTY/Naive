@@ -35,9 +35,9 @@ try {
   const v = join(tmp, "v");
   const w = (rel: string, x: unknown) => { mkdirSync(join(v, rel, ".."), { recursive: true }); writeFileSync(join(v, rel), typeof x === "string" ? x : JSON.stringify(x, null, 2)); };
   w("venture.json", { id: "v", name: "V", phase: "discovery", core: { promise: "We help founders know which decision matters most this week and why." } });
-  w("foundation/problem.json", { statement: "Founders cannot tell which decision matters most this week, so they stall after building." });
-  w("foundation/problem.visibility.json", { fields: { statement: { visibility: "variant" } } });
-  const mdx = (meta: string, body: string) => w("operations/marketing/content/problem.mdx", `---\nvariant_of: foundation/problem.json#statement\naudience: founder\n${meta}\n---\n${body}\n`);
+  w("strategy/problem.json", { statement: "Founders cannot tell which decision matters most this week, so they stall after building." });
+  w("strategy/problem.visibility.json", { fields: { statement: { visibility: "variant" } } });
+  const mdx = (meta: string, body: string) => w("operations/marketing/content/problem.mdx", `---\nvariant_of: strategy/problem.json#statement\naudience: founder\n${meta}\n---\n${body}\n`);
 
   mdx("publish: false", "Choosing what to do next is the hard part.");
   say("GateAcceptsHonestVariant", check(v).errors.length ? "FAIL" : "PASS", `check-public on a record#field draft: ${check(v).errors.length} blocked (main blocks it: "variant_of ... does not exist")`);

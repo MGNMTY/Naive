@@ -5,7 +5,7 @@
       "id": "corporate-transaction",
       "title": "Corporate transaction",
       "description": "One deal that changes who owns what: buying or selling a business or a line of it, taking investment, merging, or changing the entity itself. It holds the shape of the deal, what diligence found, what the close is conditioned on and the dates it was signed and closed.",
-      "folder": "foundation/corporate-transactions",
+      "folder": "strategy/corporate-transactions",
       "data": "transactional",
       "lifecycle": "program",
       "standard": "ABA Model Stock Purchase Agreement; ABA Model Asset Purchase Agreement",

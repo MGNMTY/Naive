@@ -2,7 +2,7 @@
 import { cli } from "./generate.ts";
 import { strategyGenerator } from "./strategy-record.ts";
 
-const gen = strategyGenerator("mission", () => "foundation/mission", { fields: ["statement"], says: "a mission needs its statement" });
+const gen = strategyGenerator("mission", () => "strategy/mission", { fields: ["statement"], says: "a mission needs its statement" });
 export const { record, describe, draft } = gen;
 
 if (import.meta.url === `file://${process.argv[1]}`) process.exitCode = await cli(gen);

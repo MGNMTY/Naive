@@ -48,32 +48,32 @@ const v0 = load(join(dir, "venture.json"));
 if (!v0.ambition) { v0.ambition = "aggressive-growth"; writeFileSync(join(dir, "venture.json"), JSON.stringify(v0, null, 2)); }
 const ctx = migrate(dir);
 expect("migration escalates nothing", ctx.escalated.length === 0, ctx.escalated.join("; "));
-expect("migration writes the venture goal, the owner goal and the scale goal", ["telos", "owner-outcome", "scale"].every((g) => existsSync(join(dir, `foundation/goals/${g}.json`))));
-expect("migration writes one exit-criteria record per telos phase", ["validation", "beachhead"].every((p) => load(join(dir, `foundation/exit-criteria/${p}.json`)).phase === p));
+expect("migration writes the venture goal, the owner goal and the scale goal", ["telos", "owner-outcome", "scale"].every((g) => existsSync(join(dir, `strategy/goals/${g}.json`))));
+expect("migration writes one exit-criteria record per telos phase", ["validation", "beachhead"].every((p) => load(join(dir, `strategy/exit-criteria/${p}.json`)).phase === p));
 expect("the old telos is archived, never deleted", !existsSync(join(dir, "purpose/telos.json")) && existsSync(join(dir, "_private/archive/telos.json")));
-expect("ambition leaves venture.json and becomes a goal of kind scale", load(join(dir, "venture.json")).ambition === undefined && load(join(dir, "foundation/goals/scale.json")).value === v0.ambition && scale(dir) === v0.ambition);
+expect("ambition leaves venture.json and becomes a goal of kind scale", load(join(dir, "venture.json")).ambition === undefined && load(join(dir, "strategy/goals/scale.json")).value === v0.ambition && scale(dir) === v0.ambition);
 const view = telosView(dir);
 const strip = (t: Record<string, unknown> | null): string => { if (!t) throw new TypeError("no telos to compare"); return JSON.stringify({ statement: t.statement, end_state: t.end_state, horizon: t.horizon, measures: t.measures, owner_outcome: t.owner_outcome, phases: t.phases }); };
 expect("round trip: the telos view rendered from canonical records matches the telos it came from", strip(view) === strip(telosBefore), `${strip(view)}\n${strip(telosBefore)}`);
 expect("a second run finds nothing left to migrate", (() => { const c = migrate(dir); return c.writes.length === 0 && c.escalated.length === 0; })());
 const clash = copy("clash");
-mkdirSync(join(clash, "foundation/goals"), { recursive: true });
-writeFileSync(join(clash, "foundation/goals/telos.json"), "{}");
-expect("a canonical record already there is escalated, never overwritten", migrate(clash).escalated.length === 1 && existsSync(join(clash, "purpose/telos.json")) && readFileSync(join(clash, "foundation/goals/telos.json"), "utf8") === "{}");
+mkdirSync(join(clash, "strategy/goals"), { recursive: true });
+writeFileSync(join(clash, "strategy/goals/telos.json"), "{}");
+expect("a canonical record already there is escalated, never overwritten", migrate(clash).escalated.length === 1 && existsSync(join(clash, "purpose/telos.json")) && readFileSync(join(clash, "strategy/goals/telos.json"), "utf8") === "{}");
 
 // The lifecycle reads canonical exit criteria.
 const l1 = lifecycle(dir);
-expect("migrated: the lifecycle reads foundation/exit-criteria", l1.source === "canonical" && l1.file === "foundation/exit-criteria/validation.json" && l1.exit_criteria.length === 2 && !l1.ready);
-expect("migrated: a person meets a canonical criterion", meet(dir, "retention", { by: person, evidence: "cohort" }).ok && load(join(dir, "foundation/exit-criteria/validation.json")).criteria[0].met?.by === "maya");
+expect("migrated: the lifecycle reads strategy/exit-criteria", l1.source === "canonical" && l1.file === "strategy/exit-criteria/validation.json" && l1.exit_criteria.length === 2 && !l1.ready);
+expect("migrated: a person meets a canonical criterion", meet(dir, "retention", { by: person, evidence: "cohort" }).ok && load(join(dir, "strategy/exit-criteria/validation.json")).criteria[0].met?.by === "maya");
 meet(dir, "time-saved", { by: person });
 closeIntake(dir);
 expect("migrated: with every canonical criterion met and the phase's work proven, the gate is ready", lifecycle(dir).ready, lifecycle(dir).blocking.join("; "));
 expect("exitCriteria for a phase with none is empty, not the archived telos", exitCriteria(dir, "scale").criteria.length === 0);
 
 // The telos route still reads, as a view.
-const r = read<{ statement: string }, { view?: { framework: string } }>(await call({ venture: "tandem", route: "foundation/telos", action: "read", workspace: join(tmp, "migrated") }));
-expect("the foundation/telos route reads after migration, rendered from canonical records", r.ok && r.result?.statement === telosBefore.statement && r.view?.framework === "telos", JSON.stringify(r).slice(0, 300));
-const g = read<{ kind: string }>(await call({ venture: "tandem", route: "foundation/goals/telos", action: "read", workspace: join(tmp, "migrated") }));
+const r = read<{ statement: string }, { view?: { framework: string } }>(await call({ venture: "tandem", route: "strategy/telos", action: "read", workspace: join(tmp, "migrated") }));
+expect("the strategy/telos route reads after migration, rendered from canonical records", r.ok && r.result?.statement === telosBefore.statement && r.view?.framework === "telos", JSON.stringify(r).slice(0, 300));
+const g = read<{ kind: string }>(await call({ venture: "tandem", route: "strategy/goals/telos", action: "read", workspace: join(tmp, "migrated") }));
 expect("canonical goals are routes", g.ok && g.result?.kind === "venture", JSON.stringify(g).slice(0, 300));
 
 // check-frameworks.
@@ -83,10 +83,10 @@ mkdirSync(join(bad, "packages/naive/src/engine"), { recursive: true });
 cpSync(join(repo, "frameworks"), join(bad, "frameworks"), { recursive: true });
 for (const p of ["packages/naive/src/checks/check-telos.ts"]) { mkdirSync(join(bad, p, ".."), { recursive: true }); cpSync(join(repo, p), join(bad, p)); }
 const fw = load(join(bad, "frameworks/telos/framework.json"));
-fw.maps_to.push({ framework_field: "statement", canonical_route: "foundation/telos", canonical_field: "statement" });
+fw.maps_to.push({ framework_field: "statement", canonical_route: "strategy/telos", canonical_field: "statement" });
 writeFileSync(join(bad, "frameworks/telos/framework.json"), JSON.stringify(fw));
-expect("check-frameworks catches a maps_to onto a non-canonical route", check(bad).errors.some((e) => /foundation\/telos, which is not a canonical route/.test(e)), check(bad).errors.join("\n"));
-writeFileSync(join(bad, "packages/naive/src/engine/core.mjs"), 'const a = v.ambition;\nconst t = "foundation/telos.json";\n');
+expect("check-frameworks catches a maps_to onto a non-canonical route", check(bad).errors.some((e) => /strategy\/telos, which is not a canonical route/.test(e)), check(bad).errors.join("\n"));
+writeFileSync(join(bad, "packages/naive/src/engine/core.mjs"), 'const a = v.ambition;\nconst t = "strategy/telos.json";\n');
 expect("check-frameworks catches core code reading framework-only fields", check(bad).errors.filter((e) => e.startsWith("packages/naive/src/engine/core.mjs")).length === 2, check(bad).errors.join("\n"));
 
 rmSync(tmp, { recursive: true, force: true });
