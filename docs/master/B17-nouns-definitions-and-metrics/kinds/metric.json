@@ -1,0 +1,266 @@
+{
+  "kind": "metric",
+  "machine": {
+    "from_schema": "metric"
+  },
+  "events": [
+    {
+      "kind": "create",
+      "payload": "metric",
+      "sender": "person"
+    },
+    {
+      "kind": "activate",
+      "payload": "metric",
+      "sender": "person"
+    },
+    {
+      "kind": "retire",
+      "payload": "metric",
+      "sender": "person"
+    },
+    {
+      "kind": "retire-proposed",
+      "payload": "metric",
+      "sender": "person"
+    }
+  ],
+  "invariants": [
+    {
+      "name": "one request per breach",
+      "tla": "OneRequest",
+      "predicate": "not built: the breach request rule raises a request only when the metric is in breach and none is open"
+    },
+    {
+      "name": "a breach is read from fresh readings under the current definition",
+      "tla": "BreachIsFresh",
+      "predicate": "not built: the derived metric state is breach only when the latest reading is not stale, its count is at least the minimum count, and it was computed under the metric's current definition"
+    },
+    {
+      "name": "an unacknowledged breach keeps its request",
+      "tla": "BreachNotLost",
+      "predicate": "not built: while the derived state is breach and no person acknowledged it, one request to the owning element is open"
+    }
+  ],
+  "operations": [
+    {
+      "name": "compute reading",
+      "effect": "write",
+      "failures": [
+        {
+          "failure": "a source record the formula names is missing",
+          "error": "NotFound",
+          "recovery": "request"
+        },
+        {
+          "failure": "a source record changed while the reading was computed",
+          "error": "VersionConflict",
+          "recovery": "retry"
+        },
+        {
+          "failure": "the definition changed since the inputs were read",
+          "error": "VersionConflict",
+          "recovery": "retry"
+        },
+        {
+          "failure": "a source record does not decode",
+          "error": "SchemaInvalid",
+          "recovery": "park"
+        }
+      ],
+      "idempotency_key": "the metric id, its definition version and the versions of every input record",
+      "span": "metric.reading",
+      "attributes": [
+        "metric",
+        "definition_version",
+        "input_versions",
+        "count",
+        "state"
+      ]
+    },
+    {
+      "name": "raise breach request",
+      "effect": "write",
+      "failures": [
+        {
+          "failure": "the owning element has no person holder",
+          "error": "NotFound",
+          "recovery": "request"
+        }
+      ],
+      "idempotency_key": "the metric id and the reading that first showed the breach",
+      "span": "metric.breach-request",
+      "attributes": [
+        "metric",
+        "owner",
+        "reading"
+      ]
+    },
+    {
+      "name": "derive state",
+      "effect": "read",
+      "failures": [
+        {
+          "failure": "the latest reading does not decode",
+          "error": "SchemaInvalid",
+          "recovery": "fail"
+        }
+      ],
+      "idempotency_key": null,
+      "span": "metric.state",
+      "attributes": [
+        "metric",
+        "state"
+      ]
+    }
+  ],
+  "services": [
+    {
+      "service": "VentureFs",
+      "methods": [
+        "readText",
+        "exists",
+        "listEntries"
+      ],
+      "test_layer": "MemoryFs"
+    }
+  ],
+  "records": [
+    {
+      "type": "metric",
+      "route": "capabilities/metrics/<id>.json",
+      "writer": "13.0",
+      "owner": "13.0",
+      "version": 1,
+      "migration_from": null
+    },
+    {
+      "type": "metric-reading",
+      "route": "capabilities/metric-readings/<id>.json",
+      "writer": "13.0",
+      "owner": "13.0",
+      "version": 1,
+      "migration_from": null
+    }
+  ],
+  "derived": [
+    {
+      "value": "state",
+      "formula": "no readings gives nodata; fewer than the minimum count gives insufficient; a changed source or a definition newer than the reading's gives stale; else the band of the latest value against the target gives breach, warning or within",
+      "examples": [
+        {
+          "inputs": {
+            "count": 0
+          },
+          "output": "nodata"
+        },
+        {
+          "inputs": {
+            "count": 1,
+            "min_count": 2
+          },
+          "output": "insufficient"
+        },
+        {
+          "inputs": {
+            "count": 3,
+            "min_count": 2,
+            "source_changed": true,
+            "band": "breach"
+          },
+          "output": "stale"
+        },
+        {
+          "inputs": {
+            "count": 3,
+            "min_count": 2,
+            "definition_version": 2,
+            "reading_version": 1,
+            "band": "within"
+          },
+          "output": "stale"
+        },
+        {
+          "inputs": {
+            "count": 3,
+            "min_count": 2,
+            "source_changed": false,
+            "definition_version": 1,
+            "reading_version": 1,
+            "band": "breach"
+          },
+          "output": "breach"
+        }
+      ]
+    },
+    {
+      "value": "reading",
+      "formula": "the metric's measurement function over its source records in the window, with the count of records behind it",
+      "examples": [
+        {
+          "inputs": {
+            "function": "count of resolved cases",
+            "records": 3
+          },
+          "output": {
+            "value": 3,
+            "count": 3
+          }
+        }
+      ]
+    }
+  ],
+  "fixtures": [
+    {
+      "path": "packages/naive/src/engine/metric/metric-state-test.ts",
+      "scenario": "MetricBreachStored.cfg: two readings, breach, a source changes, the stored state still says breach",
+      "end_state": "stale"
+    },
+    {
+      "path": "packages/naive/src/engine/metric/metric-state-test.ts",
+      "scenario": "MetricBreachEveryReading.cfg: breach, recompute, a second request",
+      "end_state": "one request open"
+    },
+    {
+      "path": "packages/naive/src/engine/metric/metric-state-test.ts",
+      "scenario": "B17 runtime view: a source changes, the reading breaches, the owner acknowledges",
+      "end_state": "breach, request closed, no new request"
+    }
+  ],
+  "model_steps": [],
+  "time": {
+    "clock_reads": [
+      "the as_of day of a reading, read through packages/naive/src/platform/clock.ts"
+    ],
+    "ordering_key": "the door's timeline position of the reading",
+    "concurrent_writes": "two recomputes of one metric are serialized by the door, and readings are appended in order (gap question 10)"
+  },
+  "terms": [
+    "metric",
+    "metric reading",
+    "measure",
+    "KPI",
+    "goal",
+    "request"
+  ],
+  "scope": {
+    "paths": [
+      "packages/naive/src/records/metric.schema.json",
+      "packages/naive/src/records/metric-reading.schema.json",
+      "packages/naive/src/engine/metric/"
+    ],
+    "non_goals": [
+      "template metrics per element and roll-up (B17 section 6, not built)",
+      "the escalation of an unanswered breach request (gap question 5)",
+      "choosing a KPI or setting a target, which only a person does on the goal record"
+    ],
+    "prerequisites": []
+  },
+  "open": [],
+  "not_applicable": [
+    {
+      "item": 9,
+      "reason": "no model step: code computes every reading and every state, and only a person defines a metric"
+    }
+  ]
+}
