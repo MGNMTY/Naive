@@ -89,6 +89,21 @@
       "why": "The catalog's special case for install-mentura goes with the skill."
     },
     {
+      "paths": "packages/naive/src/interfaces/adapters.ts",
+      "verdict": "merge",
+      "why": "The harness adapter suite copies package skills only when an open package has one; none does after the deletion."
+    },
+    {
+      "paths": "packages/naive/src/interfaces/test.ts",
+      "verdict": "merge",
+      "why": "The layout and failed-check answers carry a package's skills list, which is now empty."
+    },
+    {
+      "paths": "packages/naive/src/router/writes-test.ts",
+      "verdict": "merge",
+      "why": "A failed write answers with the package's schema and its skills list, which is now empty."
+    },
+    {
       "paths": "packages/naive/src/interfaces/skills/lead/**",
       "verdict": "keep",
       "why": "Kept until their programs exist (B15 section 10, D7); each then shrinks to the prompt text of its steps."
