@@ -1,11 +1,11 @@
-// The claim kind and its pure rules (D11, "Claims: one agent per build"). Build spec d11-claims, tests 1 to 9,
+// The claim kind and its pure rules (D11, "Claims: one agent per build"). Build spec d11-claims, tests 1 to 10,
 // written before the bodies. Tests 6 and 7 replay the TLC bug paths in docs/master/models/claim/ on plain values.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import type { EdgeKind, Effective, Instant, NodeId } from "../../platform/graph/machine.ts";
 import {
-  CAP, REGISTERED, STATES, TTL_MS, claimGate, claimKind, claimLines, claimState, factsFromEdges, mayRelease, refuseTake,
-  type Claim, type ClaimFacts, type LiveClaim, type OtherClaim,
+  CAP, REGISTERED, STATES, TTL_MS, claimGate, claimTrailer, claimKind, claimLines, claimState, factsFromEdges, mayRelease, refuseTake,
+  type Claim, type ClaimFacts, type CommitClaims, type GateInput, type LiveClaim, type OtherClaim,
 } from "./claim.ts";
 
 const T0 = "2026-12-16T00:00:00.000Z";
@@ -15,6 +15,9 @@ const claim = (build: string, agent: string, over: Partial<Claim> = {}): Claim =
 const facts = (over: Partial<ClaimFacts> = {}): ClaimFacts => ({ claim: claim("b1", "claude:s1"), last_push: null, pull: "none", ...over });
 const live = (build: string, agent: string, state: "claimed" | "building" = "claimed"): LiveClaim => ({ claim: claim(build, agent), state });
 const noShared = () => false;
+const signed = (build: string, agent: string): CommitClaims[] => [{ sha: "c1", claims: [`${build} ${agent}`] }];
+const gate = (over: Partial<GateInput> & Pick<GateInput, "builds" | "paths">): GateInput =>
+  ({ mine: new Set(), hold: false, commits: signed("b1", "claude:s1"), ...over });
 
 test("claim 1: the four states, first match wins", () => {
   assert.equal(claimState(facts(), at(1000)).s, "claimed");
@@ -34,13 +37,16 @@ test("claim 2: expiry counts from the last push GitHub saw, or from claimed_at w
   assert.equal(claimState(facts({ claim: null }), at(0)).data.expires_at, null);
 });
 test("claim 3: take is refused when the build is taken, the agent holds the cap, or the build is not ready", () => {
-  assert.equal(refuseTake("b1", "claude:s1", [], "ready"), null);
-  assert.deepEqual(refuseTake("b1", "hermes:r1", [live("b1", "claude:s1")], "ready"), { reason: "taken", by: "claude:s1" });
+  assert.equal(refuseTake("b1", "claude:s1", "claude/b1", [], "ready"), null);
+  assert.deepEqual(refuseTake("b1", "hermes:r1", "hermes/b1", [live("b1", "claude:s1")], "ready"), { reason: "taken", by: "claude:s1" });
   const three = ["a", "b", "c"].map((b) => live(b, "claude:s1"));
   assert.equal(three.length, CAP);
-  assert.deepEqual(refuseTake("d", "claude:s1", three, "ready"), { reason: "cap", held: ["a", "b", "c"] });
-  assert.equal(refuseTake("d", "hermes:r1", three, "ready"), null, "the cap is per agent");
-  assert.deepEqual(refuseTake("b1", "claude:s1", [], "designed"), { reason: "not-ready", state: "designed" });
+  assert.deepEqual(refuseTake("d", "claude:s1", "claude/d", three, "ready"), { reason: "cap", held: ["a", "b", "c"] });
+  assert.equal(refuseTake("d", "hermes:r1", "hermes/d", three, "ready"), null, "the cap is per agent");
+  assert.deepEqual(refuseTake("b1", "claude:s1", "claude/b1", [], "designed"), { reason: "not-ready", state: "designed" });
+  assert.equal(refuseTake("b1", "claude:s1", "claude/b1", [live("b1", "claude:s1")], "ready"), null, "a retried take of one's own claim is not refused");
+  assert.deepEqual(refuseTake("b1", "claude:s1", "claude/other", [live("b1", "claude:s1")], "ready"), { reason: "taken", by: "claude:s1" },
+    "the same agent on another branch is a second claim, refused");
 });
 test("claim 4: release by the holder or a person any time, by the expiry job only once expired, never by another agent", () => {
   const c = claim("b1", "claude:s1");
@@ -52,24 +58,24 @@ test("claim 4: release by the holder or a person any time, by the expiry job onl
 });
 test("claim 5: the gate passes the holder's change and the hold label", () => {
   const claims = new Map([["b1", live("b1", "claude:s1", "building")]]);
-  assert.deepEqual(claimGate({ builds: ["b1"], paths: ["scripts/a.ts"], mine: new Set(["b1"]), hold: false }, claims, [], noShared), []);
-  assert.deepEqual(claimGate({ builds: ["b9"], paths: ["scripts/a.ts"], mine: new Set(), hold: true }, claims, [], noShared), []);
+  assert.deepEqual(claimGate(gate({ builds: ["b1"], paths: ["scripts/a.ts"], mine: new Set(["b1"]) }), claims, [], noShared), []);
+  assert.deepEqual(claimGate(gate({ builds: ["b9"], paths: ["scripts/a.ts"], hold: true, commits: [] }), claims, [], noShared), []);
 });
 test("claim 6: the noguard.cfg bug path: Claude's claim expired, Hermes claimed b1, Claude's change fails the gate", () => {
   // Claim; Expire; OpenPR(claude); TakeClaim(hermes); Merge(hermes) ... the guard stops Claude's Merge.
   const claims = new Map([["b1", live("b1", "hermes:r1", "building")]]);
-  const fail = claimGate({ builds: ["b1"], paths: ["scripts/a.ts"], mine: new Set(), hold: false }, claims, [], noShared);
+  const fail = claimGate(gate({ builds: ["b1"], paths: ["scripts/a.ts"] }), claims, [], noShared);
   assert.deepEqual(fail, ["build b1 is claimed by hermes:r1"]);
-  const none = claimGate({ builds: ["b2"], paths: ["scripts/a.ts"], mine: new Set(), hold: false }, claims, [], noShared);
+  const none = claimGate(gate({ builds: ["b2"], paths: ["scripts/a.ts"], commits: signed("b2", "claude:s1") }), claims, [], noShared);
   assert.deepEqual(none, ["build b2 is not claimed"]);
   const expired = new Map([["b1", { claim: claim("b1", "claude:s1"), state: "expired" as const }]]);
-  assert.deepEqual(claimGate({ builds: ["b1"], paths: ["scripts/a.ts"], mine: new Set(["b1"]), hold: false }, expired, [], noShared),
+  assert.deepEqual(claimGate(gate({ builds: ["b1"], paths: ["scripts/a.ts"], mine: new Set(["b1"]) }), expired, [], noShared),
     ["build b1: the claim by claude:s1 expired"]);
 });
 test("claim 7: a path another live claim's branch changes fails the gate, docs and shared paths do not", () => {
   const claims = new Map([["b1", live("b1", "claude:s1", "building")]]);
   const others: OtherClaim[] = [{ ...live("b2", "hermes:r1", "building"), paths: ["scripts/a.ts", "docs/master/README.md", "gen.json"] }];
-  const r = claimGate({ builds: ["b1"], paths: ["scripts/a.ts", "docs/master/README.md", "gen.json"], mine: new Set(["b1"]), hold: false },
+  const r = claimGate(gate({ builds: ["b1"], paths: ["scripts/a.ts", "docs/master/README.md", "gen.json"], mine: new Set(["b1"]) }),
     claims, others, (p) => p === "gen.json");
   assert.deepEqual(r, ["path scripts/a.ts is also changed by build b2, claimed by hermes:r1"]);
 });
@@ -91,4 +97,15 @@ test("claim 9: the roadmap lines name build, agent, state and until when", () =>
   const c = claim("b1", "claude:s1");
   const r = claimState(facts({ claim: c }), at(1000));
   assert.deepEqual(claimLines([{ claim: c, state: r.s, data: r.data }]), [`b1  claimed by claude:s1 until ${at(TTL_MS)}`]);
+});
+test("claim 10: every commit carries a Claim trailer that matches the claim; a missing or wrong one fails", () => {
+  const c = claim("b1", "claude:s1");
+  assert.equal(claimTrailer(c), "Claim: b1 claude:s1");
+  const claims = new Map([["b1", { claim: c, state: "building" as const }]]);
+  const base = { builds: ["b1"], paths: ["scripts/a.ts"], mine: new Set(["b1"]) };
+  assert.deepEqual(claimGate(gate({ ...base, commits: [{ sha: "c1", claims: ["b1 claude:s1"] }, { sha: "c2", claims: ["b1 claude:s1"] }] }), claims, [], noShared), []);
+  assert.deepEqual(claimGate(gate({ ...base, commits: [{ sha: "c1", claims: ["b1 claude:s1"] }, { sha: "c2", claims: [] }] }), claims, [], noShared),
+    ["commit c2 has no Claim trailer"]);
+  assert.deepEqual(claimGate(gate({ ...base, commits: [{ sha: "c1", claims: ["b1 hermes:r1"] }] }), claims, [], noShared),
+    ["commit c1 says Claim: b1 hermes:r1, but b1 is claimed by claude:s1"]);
 });

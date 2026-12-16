@@ -20,7 +20,7 @@
 import { Context, Data, Effect, Layer } from "effect";
 import { CannotRun, Refused } from "../packages/naive/src/core/effect/errors.ts";
 import type { Instant } from "../packages/naive/src/platform/graph/machine.ts";
-import type { Claim, PullState, Releaser } from "../packages/naive/src/engine/kinds/claim.ts";
+import type { Claim, CommitClaims, PullState, Releaser } from "../packages/naive/src/engine/kinds/claim.ts";
 
 /** The ref exists: another agent holds the build. */
 export class ClaimTaken extends Data.TaggedError("ClaimTaken")<{ build: string; by: string; message: string }> {}
@@ -43,6 +43,8 @@ export type ClaimRefsShape = {
   readonly changed: (branch: string) => Effect.Effect<readonly string[], CannotRun>;
   /** Whether a commit is on a branch. */
   readonly contains: (branch: string, sha: string) => Effect.Effect<boolean, CannotRun>;
+  /** The commits from main to `head`, each with its `Claim:` trailer values (`git log --format` with %(trailers)). */
+  readonly commits: (head: string) => Effect.Effect<readonly CommitClaims[], CannotRun>;
 };
 
 /** The claim refs service. Yield it inside Effect.gen: `const refs = yield* ClaimRefs`. */
@@ -52,12 +54,21 @@ export const ClaimRefs = Context.Service<"naive/ClaimRefs", ClaimRefsShape>("nai
 export interface MemoryClaims {
   readonly claims?: readonly ClaimRead[];
   readonly branches?: Readonly<Record<string, { readonly paths: readonly string[]; readonly commits: readonly string[] }>>;
+  /** The commits from main to each head, with their trailers. */
+  readonly history?: Readonly<Record<string, readonly CommitClaims[]>>;
+  /** GitHub cannot be read: every call fails with CannotRun, so a caller must fail closed (gap row 4). */
+  readonly down?: boolean;
 }
 
 /** Claim refs in memory, for tests. `create` checks and sets in one synchronous step, as git's create-only push does. */
 export const ClaimRefsMemory = (start: MemoryClaims = {}): Layer.Layer<"naive/ClaimRefs"> => {
   const refs = new Map((start.claims ?? []).map((c) => [c.claim.build, c] as const));
   const branches = start.branches ?? {};
+  const history = start.history ?? {};
+  if (start.down) {
+    const down = Effect.fail(new CannotRun({ message: "GitHub cannot be read" }));
+    return Layer.succeed(ClaimRefs, { list: () => down, create: () => down, remove: () => down, changed: () => down, contains: () => down, commits: () => down });
+  }
   return Layer.succeed(ClaimRefs, {
     list: () => Effect.sync(() => [...refs.values()]),
     create: (claim) => Effect.suspend(() => {
@@ -69,6 +80,7 @@ export const ClaimRefsMemory = (start: MemoryClaims = {}): Layer.Layer<"naive/Cl
     remove: (build) => Effect.sync(() => { refs.delete(build); }),
     changed: (branch) => Effect.succeed(branches[branch]?.paths ?? []),
     contains: (branch, sha) => Effect.succeed(branches[branch]?.commits.includes(sha) ?? false),
+    commits: (head) => Effect.succeed(history[head] ?? []),
   });
 };
 
@@ -80,7 +92,8 @@ export const ClaimRefsGit = (root: string): Layer.Layer<"naive/ClaimRefs"> => {
 
 /**
  * Takes a build's claim for `agent` on `branch` at `on`. `ready` is the build's readiness state from the preflight's
- * rule. Refused (rule `claim`) by refuseTake; ClaimTaken when another agent's push won the race.
+ * rule. Refused (rule `claim`) by refuseTake; ClaimTaken when another agent's push won the race. Taking again what the
+ * same agent already holds on the same branch answers that claim, so a retried take never fails on itself.
  */
 export const takeClaim = Effect.fn("claims.take")(function* (
   build: string, agent: string, branch: string, ready: string, on: Instant,
@@ -105,7 +118,9 @@ export const expireClaims = Effect.fn("claims.expire")(function* (on: Instant): 
 
 /**
  * The preflight's claim check for one change: the builds its records name, the paths it touches, its head commit and
- * whether it carries `hold`. Answers claimGate's failing lines, empty when it passes.
+ * whether it carries `hold`. It reads the change's commits and their `Claim:` trailers through the port. Answers
+ * claimGate's failing lines, empty when it passes; when GitHub cannot be read it fails with CannotRun and the
+ * preflight fails, never passes.
  */
 export const claimCheck = Effect.fn("claims.check")(function* (
   builds: readonly string[], paths: readonly string[], head: string, hold: boolean, on: Instant,

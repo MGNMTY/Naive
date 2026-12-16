@@ -77,7 +77,11 @@ export interface LiveClaim {
   readonly state: ClaimState;
 }
 
-/** Why a take is refused. `taken` is checked here for a clear message; the create-only push is what makes it safe. */
+/**
+ * Why a take is refused. `taken` is checked here for a clear message; the create-only push is what makes it safe.
+ * The same agent taking the same build on the same branch again is not refused: a take retried after a lost answer
+ * must not fail on its own claim (gap row 6).
+ */
 export type TakeRefusal =
   | { readonly reason: "taken"; readonly by: string }
   | { readonly reason: "cap"; readonly held: readonly string[] }
@@ -87,8 +91,8 @@ export type TakeRefusal =
  * Whether `agent` may take `build`, pure. `live` is every live claim, `ready` the build's readiness state from the
  * preflight's rule (only `ready` may be claimed). Null when the take may go ahead.
  */
-export function refuseTake(build: string, agent: string, live: readonly LiveClaim[], ready: string): TakeRefusal | null {
-  void build; void agent; void live; void ready;
+export function refuseTake(build: string, agent: string, branch: string, live: readonly LiveClaim[], ready: string): TakeRefusal | null {
+  void build; void agent; void branch; void live; void ready;
   return { reason: "not-ready", state: "not built" }; // not built
 }
 
@@ -115,7 +119,18 @@ export interface GateInput {
   readonly mine: ReadonlySet<string>;
   /** The pull request carries the `hold` label, which a person sets: the check passes. */
   readonly hold: boolean;
+  /** Each commit of the change with the values of its `Claim:` trailers (`<build> <agent>`). */
+  readonly commits: readonly CommitClaims[];
 }
+
+/** One commit and its `Claim:` trailer values, e.g. `Claim: b1 claude:s1` gives `["b1 claude:s1"]`. */
+export interface CommitClaims {
+  readonly sha: string;
+  readonly claims: readonly string[];
+}
+
+/** The trailer a commit of a claimed build carries, so git history names the agent that built it. Pure. */
+export const claimTrailer = (claim: Claim): string => `Claim: ${claim.build} ${claim.agent}`;
 
 /** Another live claim, with the paths its branch changes against main. */
 export interface OtherClaim extends LiveClaim {
@@ -124,9 +139,12 @@ export interface OtherClaim extends LiveClaim {
 
 /**
  * The preflight's claim check, pure: the lines that fail it, empty when it passes. A change fails when a build it
- * names has no live claim, is held by a claim whose branch does not contain the change, has expired, or when it
- * touches a path that another live claim's branch also changes. Docs paths and `shared` paths (generated files every
- * build regenerates) never count as overlap.
+ * names has no live claim, is held by a claim whose branch does not contain the change, has expired, when a commit
+ * has no `Claim:` trailer or one that does not match the claim (`claimTrailer`), or when it touches a path that
+ * another live claim's branch also changes. Docs paths and `shared` paths (generated files every build regenerates)
+ * never count as overlap. The trailer is a second check, for mistakes, read only for builds in `mine`: the proof is
+ * the commit on the claim's branch, because a trailer is text any agent can write. One line per failure, in the order
+ * builds, then trailers, then paths.
  */
 export function claimGate(input: GateInput, claims: ReadonlyMap<string, LiveClaim>, others: readonly OtherClaim[],
   shared: (path: string) => boolean): string[] {

@@ -1,4 +1,4 @@
-// Claims, the program around the pure rules (D11). Build spec d11-claims, tests 10 to 15, written before the bodies.
+// Claims, the program around the pure rules (D11). Build spec d11-claims, tests 11 to 19, written before the bodies.
 // Every test runs over ClaimRefsMemory; the git implementation is checked by hand against a scratch remote (spec 6).
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -17,7 +17,7 @@ const run = <A, E>(start: MemoryClaims, program: Effect.Effect<A, E, "naive/Clai
   Effect.runPromiseExit(program.pipe(Effect.provide(ClaimRefsMemory(start))));
 const refs = Effect.gen(function* () { return yield* (yield* ClaimRefs).list(); });
 
-test("claims 10: take writes claim.json with the agent, harness, branch and time", async () => {
+test("claims 11: take writes claim.json with the agent, harness, branch and time", async () => {
   const exit = await run({}, Effect.gen(function* () {
     const c = yield* takeClaim("b1", "claude:s1", "claude/b1", "ready", at(0));
     return { c, all: yield* refs };
@@ -26,7 +26,7 @@ test("claims 10: take writes claim.json with the agent, harness, branch and time
   assert.deepEqual(exit.value.c, claim("b1", "claude:s1", "claude/b1"));
   assert.equal(exit.value.all.length, 1);
 });
-test("claims 11: the noatomic.cfg bug path: Claude and Hermes both take b1 at once, one wins and nothing is overwritten", async () => {
+test("claims 12: the noatomic.cfg bug path: Claude and Hermes both take b1 at once, one wins and nothing is overwritten", async () => {
   const exit = await run({}, Effect.gen(function* () {
     const both = yield* Effect.all([
       Effect.result(takeClaim("b1", "claude:s1", "claude/b1", "ready", at(0))),
@@ -43,7 +43,7 @@ test("claims 11: the noatomic.cfg bug path: Claude and Hermes both take b1 at on
   assert.ok(lost && Result.isFailure(lost));
   assert.ok(["ClaimTaken", "Refused"].includes(lost.failure._tag));
 });
-test("claims 12: take is refused over the cap and for a build that is not ready, and writes nothing", async () => {
+test("claims 13: take is refused over the cap and for a build that is not ready, and writes nothing", async () => {
   const three = ["a", "b", "c"].map((b) => read(claim(b, "claude:s1")));
   const cap = await run({ claims: three }, Effect.gen(function* () {
     const e = yield* Effect.flip(takeClaim("d", "claude:s1", "claude/d", "ready", at(0)));
@@ -56,7 +56,7 @@ test("claims 12: take is refused over the cap and for a build that is not ready,
   assert.ok(Exit.isSuccess(notReady));
   assert.equal(notReady.value._tag, "Refused");
 });
-test("claims 13: release by the holder works, by another agent is refused, and the claim stays", async () => {
+test("claims 15: release by the holder works, by another agent is refused, and the claim stays", async () => {
   const start = { claims: [read(claim("b1", "claude:s1"))] };
   const other = await run(start, Effect.gen(function* () {
     const e = yield* Effect.flip(releaseClaim("b1", { kind: "agent", agent: "hermes:r1" }, at(0)));
@@ -72,7 +72,7 @@ test("claims 13: release by the holder works, by another agent is refused, and t
   assert.ok(Exit.isSuccess(own));
   assert.equal(own.value.length, 0);
 });
-test("claims 14: the expiry job deletes only claims with no push for 24 hours, and never a merged one", async () => {
+test("claims 16: the expiry job deletes only claims with no push for 24 hours, and never a merged one", async () => {
   const start = {
     claims: [
       read(claim("old", "claude:s1")),
@@ -88,13 +88,14 @@ test("claims 14: the expiry job deletes only claims with no push for 24 hours, a
   assert.deepEqual(exit.value.gone, ["old"]);
   assert.deepEqual(exit.value.left, ["merged", "pushed"]);
 });
-test("claims 15: the preflight check reads the head commit against the claim's branch, and the other branches' paths", async () => {
+test("claims 17: the preflight check reads the head commit against the claim's branch, and the other branches' paths", async () => {
   const start: MemoryClaims = {
     claims: [read(claim("b1", "claude:s1"), { pull: "open" }), read(claim("b2", "hermes:r1"), { pull: "open" })],
     branches: {
       "claude/b1": { paths: ["scripts/a.ts"], commits: ["c1"] },
       "hermes/b2": { paths: ["scripts/a.ts", "docs/reference/RULE_MAP.md"], commits: ["h1"] },
     },
+    history: { c1: [{ sha: "c1", claims: ["b1 claude:s1"] }], h1: [{ sha: "h1", claims: ["b2 hermes:r1"] }] },
   };
   const mine = await run(start, claimCheck(["b1"], ["scripts/b.ts", "docs/reference/RULE_MAP.md"], "c1", false, at(1000)));
   assert.ok(Exit.isSuccess(mine));
@@ -106,6 +107,24 @@ test("claims 15: the preflight check reads the head commit against the claim's b
   assert.ok(Exit.isSuccess(stray));
   assert.deepEqual(stray.value, ["build b1 is claimed by claude:s1"]);
 });
-test("claims 16: claim is a registered kind, so graph coverage counts it", () => {
+test("claims 14: a take retried after a lost answer returns the agent's own claim, and still writes one ref", async () => {
+  const exit = await run({}, Effect.gen(function* () {
+    const first = yield* takeClaim("b1", "claude:s1", "claude/b1", "ready", at(0));
+    const again = yield* takeClaim("b1", "claude:s1", "claude/b1", "ready", at(5000));
+    return { first, again, all: yield* refs };
+  }));
+  assert.ok(Exit.isSuccess(exit));
+  assert.deepEqual(exit.value.again, exit.value.first, "the claim keeps its first claimed_at");
+  assert.equal(exit.value.all.length, 1);
+});
+test("claims 18: when GitHub cannot be read, take and the merge check fail with CannotRun, never pass", async () => {
+  const take = await run({ down: true }, Effect.flip(takeClaim("b1", "claude:s1", "claude/b1", "ready", at(0))));
+  assert.ok(Exit.isSuccess(take));
+  assert.equal(take.value._tag, "CannotRun");
+  const check = await run({ down: true }, Effect.flip(claimCheck(["b1"], ["scripts/a.ts"], "c1", false, at(0))));
+  assert.ok(Exit.isSuccess(check));
+  assert.equal(check.value._tag, "CannotRun");
+});
+test("claims 19: claim is a registered kind, so graph coverage counts it", () => {
   assert.ok(KINDS.some((k) => k.id === "claim"));
 });
