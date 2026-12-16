@@ -1,0 +1,262 @@
+{
+  "kind": "quote",
+  "machine": {
+    "from_schema": "quote"
+  },
+  "events": [
+    {
+      "kind": "create",
+      "payload": "quote",
+      "sender": "code"
+    },
+    {
+      "kind": "issue",
+      "payload": "quote",
+      "sender": "person"
+    },
+    {
+      "kind": "settle",
+      "payload": "quote",
+      "sender": "code"
+    },
+    {
+      "kind": "dispute",
+      "payload": "quote",
+      "sender": "person"
+    },
+    {
+      "kind": "void",
+      "payload": "quote",
+      "sender": "person"
+    },
+    {
+      "kind": "void-draft",
+      "payload": "quote",
+      "sender": "code"
+    }
+  ],
+  "invariants": [
+    {
+      "name": "a model never moves the record",
+      "tla": "AgentNeverMoves",
+      "predicate": "mayFire in packages/naive/src/platform/graph/machine.ts over the by column of packages/naive/src/records/quote.schema.json: false for an agent on every event"
+    },
+    {
+      "name": "a person's state is reached by a person",
+      "tla": "PersonOnly",
+      "predicate": "mayFire: an event by person fires only for a person actor; an agent's attempt is held"
+    },
+    {
+      "name": "a code state is reached by code",
+      "tla": "SystemOnly",
+      "predicate": "mayFire: an event by system fires only for that system actor"
+    }
+  ],
+  "operations": [
+    {
+      "name": "draft quote",
+      "effect": "outside",
+      "failures": [
+        {
+          "failure": "the model cannot be reached or times out",
+          "error": "CannotRun",
+          "recovery": "retry"
+        },
+        {
+          "failure": "the model's answer is not a valid record",
+          "error": "SchemaInvalid",
+          "recovery": "request"
+        }
+      ],
+      "idempotency_key": "the step's Activity id in its workflow run, so a replay never asks twice",
+      "span": "step",
+      "attributes": [
+        "engine",
+        "operation",
+        "record",
+        "run"
+      ]
+    },
+    {
+      "name": "write quote",
+      "effect": "write",
+      "failures": [
+        {
+          "failure": "the record does not match its schema",
+          "error": "SchemaInvalid",
+          "recovery": "fail"
+        },
+        {
+          "failure": "the event has no row from the record's state, or the actor may not fire it and it is refused",
+          "error": "Refused",
+          "recovery": "fail"
+        },
+        {
+          "failure": "the file changed while the write was checked",
+          "error": "VersionConflict",
+          "recovery": "retry"
+        }
+      ],
+      "idempotency_key": "the act id of the signed act; the door writes an act id once",
+      "span": "door.act",
+      "attributes": [
+        "business",
+        "act",
+        "seq",
+        "record",
+        "event"
+      ]
+    }
+  ],
+  "services": [
+    {
+      "service": "VentureFs",
+      "methods": [
+        "readText",
+        "writeText",
+        "exists"
+      ],
+      "test_layer": "MemoryFs"
+    },
+    {
+      "service": "Model",
+      "methods": [
+        "ask"
+      ],
+      "test_layer": "ModelFake"
+    }
+  ],
+  "records": [
+    {
+      "type": "quote",
+      "route": "<business>/sales/quotes/<id>.json",
+      "writer": "3.5.3",
+      "owner": "3.5",
+      "version": 1,
+      "migration_from": null
+    }
+  ],
+  "derived": [
+    {
+      "value": "quantity times unit_price.value, per line, in the line's currency",
+      "formula": "lines[i].amount.value = lines[i].quantity * lines[i].unit_price.value; amount.currency = unit_price.currency",
+      "examples": [
+        {
+          "inputs": {
+            "quantity": 3,
+            "unit_price": {
+              "value": 40,
+              "currency": "USD"
+            }
+          },
+          "output": {
+            "value": 120,
+            "currency": "USD"
+          }
+        },
+        {
+          "inputs": {
+            "quantity": 0,
+            "unit_price": {
+              "value": 40,
+              "currency": "USD"
+            }
+          },
+          "output": {
+            "value": 0,
+            "currency": "USD"
+          }
+        }
+      ]
+    },
+    {
+      "value": "total",
+      "formula": "total.value = the sum of lines[].amount.value; when the lines are in two currencies there is no total, and the draft goes back to its writer",
+      "examples": [
+        {
+          "inputs": {
+            "amounts": [
+              {
+                "value": 120,
+                "currency": "USD"
+              },
+              {
+                "value": 30,
+                "currency": "USD"
+              }
+            ]
+          },
+          "output": {
+            "value": 150,
+            "currency": "USD"
+          }
+        },
+        {
+          "inputs": {
+            "amounts": [
+              {
+                "value": 120,
+                "currency": "USD"
+              },
+              {
+                "value": 30,
+                "currency": "EUR"
+              }
+            ]
+          },
+          "output": "no total: the lines are in two currencies"
+        }
+      ]
+    }
+  ],
+  "fixtures": [
+    {
+      "path": "packages/naive/src/engine/kinds/record-acts-test.ts",
+      "scenario": "Commitment-anyone.cfg: an agent fires create on a quote itself, with no program check and no person",
+      "end_state": "absent"
+    },
+    {
+      "path": "packages/naive/src/engine/kinds/record-acts-test.ts",
+      "scenario": "C2.3 runtime view: a quote becomes an order",
+      "end_state": "settled"
+    }
+  ],
+  "model_steps": [
+    {
+      "step": "draft quote",
+      "prompt": "the questions of packages/naive/src/engine/generators/quote.ts (describe), answered from what the person said",
+      "output": "quote",
+      "check": "catalogGenerator(\"quote\").draft validates the answer against packages/naive/src/records/quote.schema.json; code writes it only when valid",
+      "fixture": "packages/naive/src/engine/kinds/record-acts-test.ts: a ModelFake answer for quote"
+    }
+  ],
+  "time": {
+    "clock_reads": [
+      "issue_date: stamped by the business clock when a person issues it; read through packages/naive/src/platform/clock.ts",
+      "valid_until: an issued quote past it is due to expire; read through packages/naive/src/platform/clock.ts",
+      "updated: stamped from packages/naive/src/platform/clock.ts on every write"
+    ],
+    "ordering_key": "the timeline seq of each act on the record",
+    "concurrent_writes": "two acts on one record are ordered by timeline seq, and the second finds no row from the new state and is refused; two edits of one draft are a VersionConflict, retried after a fresh read; two drafts of one thing are two records with two ids"
+  },
+  "terms": [
+    "quote",
+    "record type",
+    "node kind",
+    "draft",
+    "act"
+  ],
+  "scope": {
+    "paths": [
+      "packages/naive/src/records/quote.schema.json",
+      "packages/naive/src/engine/generators/quote.ts"
+    ],
+    "non_goals": [
+      "narrowing `by: anyone` in the schema: one build for every kind (EE-348)",
+      "the timers the clock reads would start"
+    ],
+    "prerequisites": []
+  },
+  "open": [],
+  "not_applicable": []
+}
