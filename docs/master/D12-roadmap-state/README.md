@@ -102,7 +102,7 @@ sequenceDiagram
   end
 ```
 
-End state: item 2 shows `waiting` until item 1 is `done`, however far item 2's own view moves. The test "Roadmap.tla stored.cfg, step by step" in [`roadmap-item-test.ts`](../../../packages/naive/src/engine/kinds/roadmap-item-test.ts) replays this path against the code.
+End state: item 2 shows `waiting` until item 1 is `done`, however far item 2's own view moves. Because the state is derived on every read, the test "waiting comes first, and names the items it waits on" in [`roadmap-item-test.ts`](../../../packages/naive/src/engine/kinds/roadmap-item-test.ts) checks this end state: an item that follows an unfinished item reads `waiting` whatever its own view says.
 
 ## Gap table
 
