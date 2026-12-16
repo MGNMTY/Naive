@@ -1,0 +1,430 @@
+{
+  "kind": "reasoning-loop",
+  "machine": {
+    "table": {
+      "states": [
+        {
+          "s": "asking",
+          "stage": "open",
+          "absorbing": false
+        },
+        {
+          "s": "calling",
+          "stage": "open",
+          "absorbing": false
+        },
+        {
+          "s": "feeding",
+          "stage": "open",
+          "absorbing": false
+        },
+        {
+          "s": "done",
+          "stage": "done",
+          "absorbing": true
+        },
+        {
+          "s": "out-of-budget",
+          "stage": "gone",
+          "absorbing": true
+        },
+        {
+          "s": "stopped",
+          "stage": "gone",
+          "absorbing": true
+        }
+      ],
+      "events": [
+        {
+          "kind": "call-tool",
+          "class": "reaction",
+          "by": {
+            "who": "system",
+            "id": "runner"
+          },
+          "agent": "refuse",
+          "refuse_rule": "wrong-party",
+          "overridable": false,
+          "why": "the model's reply called a tool, which the program takes to the router"
+        },
+        {
+          "kind": "router-answers",
+          "class": "reaction",
+          "by": {
+            "who": "system",
+            "id": "runner"
+          },
+          "agent": "refuse",
+          "refuse_rule": "wrong-party",
+          "overridable": false,
+          "why": "the router wrote, held, read, refused or failed the call"
+        },
+        {
+          "kind": "feed",
+          "class": "reaction",
+          "by": {
+            "who": "system",
+            "id": "runner"
+          },
+          "agent": "refuse",
+          "refuse_rule": "wrong-party",
+          "overridable": false,
+          "why": "the router's answer goes back to the model as its next input"
+        },
+        {
+          "kind": "answer",
+          "class": "reaction",
+          "by": {
+            "who": "system",
+            "id": "runner"
+          },
+          "agent": "refuse",
+          "refuse_rule": "wrong-party",
+          "overridable": false,
+          "why": "the model gave a final output, which is read against the step's output schema"
+        },
+        {
+          "kind": "budget-out",
+          "class": "reaction",
+          "by": {
+            "who": "system",
+            "id": "runner"
+          },
+          "agent": "refuse",
+          "refuse_rule": "wrong-party",
+          "overridable": false,
+          "why": "the step's call budget is spent, which fails the step"
+        },
+        {
+          "kind": "stop",
+          "class": "act",
+          "by": {
+            "who": "person"
+          },
+          "agent": "refuse",
+          "refuse_rule": "person-originates",
+          "overridable": false,
+          "why": "only a person stops a loop; a held stop would leave it running"
+        }
+      ],
+      "moves": [
+        {
+          "from": "asking",
+          "on": "call-tool",
+          "to": "calling",
+          "when": [
+            "within-budget"
+          ]
+        },
+        {
+          "from": "calling",
+          "on": "router-answers",
+          "to": "feeding",
+          "when": [
+            "says-what-happened"
+          ]
+        },
+        {
+          "from": "feeding",
+          "on": "feed",
+          "to": "asking",
+          "when": [
+            "carries-the-answer"
+          ]
+        },
+        {
+          "from": "asking",
+          "on": "answer",
+          "to": "done",
+          "when": [
+            "within-budget",
+            "nothing-pending",
+            "output-valid"
+          ]
+        },
+        {
+          "from": "asking",
+          "on": "answer",
+          "to": "same",
+          "when": [
+            "within-budget"
+          ]
+        },
+        {
+          "from": "asking",
+          "on": "budget-out",
+          "to": "out-of-budget",
+          "when": [
+            "budget-spent",
+            "nothing-pending"
+          ]
+        },
+        {
+          "from": "asking",
+          "on": "stop",
+          "to": "stopped",
+          "when": [
+            "names-who"
+          ]
+        },
+        {
+          "from": "calling",
+          "on": "stop",
+          "to": "stopped",
+          "when": [
+            "names-who"
+          ]
+        },
+        {
+          "from": "feeding",
+          "on": "stop",
+          "to": "stopped",
+          "when": [
+            "names-who"
+          ]
+        }
+      ],
+      "guards": [
+        "budget-spent",
+        "carries-the-answer",
+        "names-who",
+        "nothing-pending",
+        "output-valid",
+        "says-what-happened",
+        "within-budget"
+      ]
+    }
+  },
+  "events": [
+    {
+      "kind": "call-tool",
+      "payload": "LoopEvents[\"call-tool\"]: { tool, route }, the tool the model's reply named",
+      "sender": "code"
+    },
+    {
+      "kind": "router-answers",
+      "payload": "LoopEvents[\"router-answers\"]: { outcome: ToolOutcome, why? }, the router's answer to the call",
+      "sender": "code"
+    },
+    {
+      "kind": "feed",
+      "payload": "LoopEvents.feed: { outcome: ToolOutcome }, the same outcome told to the model",
+      "sender": "code"
+    },
+    {
+      "kind": "answer",
+      "payload": "LoopEvents.answer: { valid, why? }, the final output read against the step's output schema by checkOutput",
+      "sender": "code"
+    },
+    {
+      "kind": "budget-out",
+      "payload": "LoopEvents[\"budget-out\"]: { why? }",
+      "sender": "code"
+    },
+    {
+      "kind": "stop",
+      "payload": "LoopEvents.stop: { by }, the person who stopped the loop",
+      "sender": "person"
+    }
+  ],
+  "invariants": [
+    {
+      "name": "done means valid",
+      "tla": "DoneMeansValid",
+      "predicate": "reasoningLoopKind guard output-valid on answer -> done (packages/naive/src/engine/kinds/reasoning-loop.ts)"
+    },
+    {
+      "name": "within budget",
+      "tla": "WithinBudget",
+      "predicate": "guards within-budget on call-tool and answer, and budget-spent on budget-out"
+    },
+    {
+      "name": "every refusal is seen",
+      "tla": "EveryRefusalIsSeen",
+      "predicate": "guard carries-the-answer on feed: the fed outcome equals data.pending"
+    },
+    {
+      "name": "no call after end",
+      "tla": "NoCallAfterEnd",
+      "predicate": "guard nothing-pending on answer -> done and on budget-out"
+    }
+  ],
+  "operations": [
+    {
+      "name": "reasoningLoop",
+      "effect": "outside",
+      "failures": [
+        {
+          "failure": "no router is registered behind the router port",
+          "error": "CannotRun",
+          "recovery": "fail"
+        },
+        {
+          "failure": "the model cannot be reached or its reply does not read",
+          "error": "CannotRun",
+          "recovery": "fail"
+        },
+        {
+          "failure": "the router call itself fails",
+          "error": "none: caught and fed back to the model as refused",
+          "recovery": "retry"
+        },
+        {
+          "failure": "the final output does not pass the step's output schema",
+          "error": "none: answer with valid false, the model is told why",
+          "recovery": "retry"
+        },
+        {
+          "failure": "the call budget is spent",
+          "error": "none: the loop ends out-of-budget and the step fails",
+          "recovery": "fail"
+        }
+      ],
+      "idempotency_key": "the router act id: one per tool call, under the session run:<run>/<step> (sessionFor)",
+      "span": "reasoningLoop",
+      "attributes": [
+        "run",
+        "step",
+        "role",
+        "budget",
+        "calls",
+        "state"
+      ]
+    }
+  ],
+  "services": [
+    {
+      "service": "Model",
+      "methods": [
+        "ask"
+      ],
+      "test_layer": "ModelFake"
+    },
+    {
+      "service": "router port (theRouter, core/effect/router-port.ts)",
+      "methods": [
+        "call"
+      ],
+      "test_layer": "LoopInput.call, a function the test passes in"
+    }
+  ],
+  "records": [],
+  "derived": [
+    {
+      "value": "tool outcome",
+      "formula": "outcomeFor(action, answer): not ok -> refused; a result with draft true -> held; a write action -> written; else read",
+      "examples": [
+        {
+          "inputs": {
+            "action": "write",
+            "answer": {
+              "ok": true,
+              "result": {
+                "draft": true
+              }
+            }
+          },
+          "output": "held"
+        },
+        {
+          "inputs": {
+            "action": "read",
+            "answer": {
+              "ok": true
+            }
+          },
+          "output": "read"
+        },
+        {
+          "inputs": {
+            "action": "write",
+            "answer": {
+              "ok": false,
+              "error": "no"
+            }
+          },
+          "output": "refused"
+        }
+      ]
+    },
+    {
+      "value": "session",
+      "formula": "sessionFor(run, step) = run:<run>/<step>",
+      "examples": [
+        {
+          "inputs": {
+            "run": "r1",
+            "step": "identify-competitors"
+          },
+          "output": "run:r1/identify-competitors"
+        }
+      ]
+    }
+  ],
+  "fixtures": [
+    {
+      "path": "packages/naive/src/engine/kinds/reasoning-loop-test.ts",
+      "scenario": "Reason.tla ReasonDrop.cfg: feed carries a different outcome than the router gave",
+      "end_state": "feeding (feed refused by carries-the-answer)"
+    },
+    {
+      "path": "packages/naive/src/engine/agents/loop-test.ts",
+      "scenario": "D3 2b generate step: the model calls a route, the router holds the write, the model answers with a valid output",
+      "end_state": "done"
+    },
+    {
+      "path": "packages/naive/src/engine/kinds/reasoning-loop-test.ts",
+      "scenario": "budget spent with no valid output",
+      "end_state": "out-of-budget"
+    }
+  ],
+  "model_steps": [
+    {
+      "step": "generate",
+      "prompt": "LoopInput.prompt (the step's prompt) plus opening(input): the step, its tools and its output schema",
+      "output": "the step's output schema (LoopInput.output, default StepOutput)",
+      "check": "checkOutput decodes the unfenced text against the schema; the answer event is valid only when it decodes",
+      "fixture": "packages/naive/src/engine/agents/loop-test.ts (ModelFake replies)"
+    }
+  ],
+  "time": {
+    "clock_reads": [],
+    "ordering_key": "the loop's own event order in one fiber; one reply carries one tool call",
+    "concurrent_writes": "one loop per step session run:<run>/<step>; its writes go through the router, which handles one business's acts one at a time (D4)"
+  },
+  "terms": [
+    "reasoning loop",
+    "step",
+    "router",
+    "route",
+    "budget",
+    "output schema",
+    "held draft"
+  ],
+  "scope": {
+    "paths": [
+      "packages/naive/src/engine/kinds/reasoning-loop.ts",
+      "packages/naive/src/engine/agents/loop.ts",
+      "packages/naive/src/core/effect/model.ts"
+    ],
+    "non_goals": [
+      "streaming tokens",
+      "transcript compaction",
+      "parallel tool calls in one reply",
+      "sub-agents",
+      "the outside harness direction (D3 2a)"
+    ],
+    "prerequisites": []
+  },
+  "open": [],
+  "not_applicable": [
+    {
+      "item": 6,
+      "reason": "a loop stores no record of its own: every write is a tool call through the router as the step's role, owned by that route's record type"
+    },
+    {
+      "item": 11,
+      "reason": "no record of its own, so no version or migration"
+    }
+  ]
+}
