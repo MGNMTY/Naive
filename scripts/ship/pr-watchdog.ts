@@ -1,7 +1,8 @@
 // The PR watchdog's rules (EE-347): which open pull request has a required check that never started, stopped, or
-// hangs, and which is green and verified with nobody's auto-merge on. Pure, so a test can break each rule on a copy.
-// .github/workflows/pr-watchdog.yml reads GitHub, calls `diagnose`, re-runs what `rerun` names and comments the rest
-// once per head on the pull request, where the agent that owns it is woken.
+// hangs or went red, which is green and verified with nobody's auto-merge on, and what each pull request waits on.
+// Pure, so a test can break each rule on a copy. .github/workflows/pr-watchdog.yml reads GitHub, calls `diagnose`,
+// re-runs what `rerun` names, comments the rest once per head on the pull request, where the agent that owns it is
+// woken, and keeps one `waiting: <who>` label per pull request from `waitingOn`.
 
 /** The three checks main's ruleset requires: two check runs and one commit status. */
 export const REQUIRED_CHECKS = ["test", "docs-required"] as const;
@@ -43,6 +44,8 @@ export type Finding =
   | { readonly kind: "never-started"; readonly check: string }
   | { readonly kind: "stopped"; readonly check: string; readonly rerun: number | null }
   | { readonly kind: "hung"; readonly check: string }
+  /** A red check or a FAIL verdict: the owner's to fix. The comment tells an owner that gets no PR events, such as a local model. */
+  | { readonly kind: "red"; readonly check: string; readonly failing: readonly string[] }
   | { readonly kind: "no-auto-merge" }
   | { readonly kind: "stuck-auto-merge" };
 
@@ -67,10 +70,9 @@ const fromStatus = (s: Status | undefined): Result => {
 /** The newest result per name: GitHub lists the newest check run and status first. */
 const newest = <T>(xs: readonly T[], key: (x: T) => string, name: string): T | undefined => xs.find((x) => key(x) === name);
 
-/** What is wrong with one pull request now. A red check or a FAIL is the owner's, never a finding here. */
-export function diagnose(pr: PullFacts, now: number): Finding[] {
-  if (pr.draft || pr.labels.includes("hold")) return [];
-  const results: [string, Result, number | null][] = [
+/** Each required result on the head, with when it started; a red whose run failed only by cancelled jobs counts as stopped. */
+function required(pr: PullFacts): [string, Result, number | null, Run | undefined][] {
+  const raw: [string, Result, number | null][] = [
     ...REQUIRED_CHECKS.map((name): [string, Result, number | null] => {
       const c = newest(pr.checks, (x) => x.name, name);
       return [name, fromCheck(c), c?.started_at ? Date.parse(c.started_at) : null];
@@ -80,11 +82,22 @@ export function diagnose(pr: PullFacts, now: number): Finding[] {
       return [REQUIRED_STATUS, fromStatus(s), s?.updated_at ? Date.parse(s.updated_at) : null];
     })(),
   ];
+  return raw.map(([check, r, since]) => {
+    const run = newest(pr.runs, (x) => x.name, WORKFLOW_OF[check] ?? check);
+    return [check, r === "red" && run?.cancelled_only ? "stopped" : r, since, run];
+  });
+}
+
+/** What is wrong with one pull request now. A red check or a FAIL is the owner's to fix; the watchdog only tells them. */
+export function diagnose(pr: PullFacts, now: number): Finding[] {
+  if (pr.draft || pr.labels.includes("hold")) return [];
+  const results = required(pr);
   const out: Finding[] = [];
-  for (const [check, raw, since] of results) {
-    // A red check whose run failed only by cancelled jobs (a cancelled shard) stopped; it did not fail.
-    const run = newest(pr.runs, (r) => r.name, WORKFLOW_OF[check] ?? check);
-    const result: Result = raw === "red" && run?.cancelled_only ? "stopped" : raw;
+  for (const [check, result, since, run] of results) {
+    if (result === "red") {
+      const failing = pr.checks.filter((c) => c.status === "completed" && c.conclusion === "failure" && c.name !== check).map((c) => c.name);
+      out.push({ kind: "red", check, failing: [...new Set(failing)].sort() });
+    }
     if (result === "missing" && now - pr.pushedAt > GRACE_MS) out.push({ kind: "never-started", check });
     if (result === "running" && now - (since ?? pr.pushedAt) > HUNG_MS) out.push({ kind: "hung", check });
     if (result === "stopped") {
@@ -100,6 +113,25 @@ export function diagnose(pr: PullFacts, now: number): Finding[] {
   return out;
 }
 
+/** Who a pull request waits on: the labels the watchdog keeps, one at a time. */
+export const WAITING = ["waiting: ci", "waiting: verifier", "waiting: author", "waiting: merge"] as const;
+export type Waiting = (typeof WAITING)[number];
+
+/**
+ * Who the pull request waits on now, or null for a draft or a hold (the watchdog takes its label off).
+ * author: a red check, a FAIL verdict, a conflict with main, or green with auto-merge off.
+ * ci: test or docs-required has not passed yet. verifier: both passed and the verdict has not come.
+ * merge: every required result is green and auto-merge is on.
+ */
+export function waitingOn(pr: PullFacts): Waiting | null {
+  if (pr.draft || pr.labels.includes("hold")) return null;
+  const results = required(pr);
+  if (pr.mergeable === "dirty" || results.some(([, r]) => r === "red")) return "waiting: author";
+  if (results.some(([c, r]) => c !== REQUIRED_STATUS && r !== "green")) return "waiting: ci";
+  if (results.some(([, r]) => r !== "green")) return "waiting: verifier";
+  return pr.autoMerge ? "waiting: merge" : "waiting: author";
+}
+
 /** The hidden marker that keeps one comment per head, finding and check. */
 export const marker = (head: string, f: Finding): string =>
   `<!-- pr-watchdog ${head} ${f.kind}${"check" in f ? ` ${f.check}` : ""} -->`;
@@ -107,7 +139,11 @@ export const marker = (head: string, f: Finding): string =>
 /** The comment for a finding the watchdog cannot fix by re-running. */
 export function message(head: string, f: Finding): string {
   const short = head.slice(0, 7);
-  const text = f.kind === "never-started"
+  const text = f.kind === "red"
+    ? f.check === REQUIRED_STATUS
+      ? `The verifier gave FAIL on head \`${short}\`. Read its comment, fix the findings and push; the verifier runs again on the new head.`
+      : `The required check \`${f.check}\` is red on head \`${short}\`${f.failing.length ? `: ${f.failing.map((x) => `\`${x}\``).join(", ")} failed` : ""}. Read the failing job's log, fix it and push.`
+    : f.kind === "never-started"
     ? `The required check \`${f.check}\` never started on head \`${short}\`. Push the head again or re-trigger it; auto-merge waits for it.`
     : f.kind === "hung"
       ? `The required check \`${f.check}\` has run on head \`${short}\` for over ${HUNG_MS / 60000} minutes. Cancel and re-run it.`

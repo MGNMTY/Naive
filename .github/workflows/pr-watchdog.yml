@@ -2,8 +2,11 @@
 # A required check (test, docs-required, verifier) that stopped (cancelled, or the verifier gave no verdict) is
 # re-run. A pull request with auto-merge on and every rule met that GitHub has not merged 15 minutes after its push
 # is merged, pinned to that head. A required check that never started or hangs, and a green pull request with auto-merge off, get one
-# comment per head, which wakes the agent that owns the pull request. The rules are scripts/ship/pr-watchdog.ts.
-# A draft and a pull request labelled hold are left alone. The watchdog never pushes or approves, and it merges only
+# comment per head, which wakes the agent that owns the pull request. A red required check or a FAIL verdict gets one
+# comment per head naming the failing jobs, so an owner that gets no PR events (a local model) sees it on its next look.
+# Every open pull request carries one label saying who it waits on: waiting: ci, waiting: verifier, waiting: author
+# or waiting: merge. The rules are scripts/ship/pr-watchdog.ts.
+# A draft and a pull request labelled hold are left alone, and lose any waiting label. The watchdog never pushes or approves, and it merges only
 # what its owner already set to auto-merge.
 name: pr-watchdog
 
@@ -39,7 +42,7 @@ jobs:
           RULES: ${{ github.workspace }}/scripts/ship/pr-watchdog.ts
         with:
           script: |
-            const { diagnose, marker, message } = await import(require("node:url").pathToFileURL(process.env.RULES).href);
+            const { diagnose, marker, message, waitingOn, WAITING } = await import(require("node:url").pathToFileURL(process.env.RULES).href);
             const now = Date.now();
             const pulls = await github.paginate(github.rest.pulls.list, { ...context.repo, state: "open", per_page: 100 });
             for (const p of pulls) {
@@ -58,12 +61,19 @@ jobs:
                 const ends = jobs.map((j) => j.conclusion);
                 r.cancelled_only = ends.includes("cancelled") && !jobs.some((j) => j.conclusion === "failure" && j.name !== "test");
               }
-              const findings = diagnose({
-                number: p.number, draft: p.draft, labels: p.labels.map((l) => l.name), head,
+              const labels = p.labels.map((l) => l.name);
+              const facts = {
+                number: p.number, draft: p.draft, labels, head,
                 pushedAt: Date.parse(commit.commit.committer?.date ?? p.updated_at), autoMerge: p.auto_merge != null,
                 mergeable: (await github.rest.pulls.get({ ...context.repo, pull_number: p.number })).data.mergeable_state,
                 checks, statuses, runs,
-              }, now);
+              };
+              // One waiting label at a time: take off the stale ones, add the current one (GitHub creates it on first use).
+              const want = waitingOn(facts);
+              for (const l of labels.filter((l) => WAITING.includes(l) && l !== want))
+                await github.rest.issues.removeLabel({ ...context.repo, issue_number: p.number, name: l });
+              if (want && !labels.includes(want)) await github.rest.issues.addLabels({ ...context.repo, issue_number: p.number, labels: [want] });
+              const findings = diagnose(facts, now);
               if (!findings.length) continue;
               const comments = await github.paginate(github.rest.issues.listComments, { ...context.repo, issue_number: p.number, per_page: 100 });
               for (const f of findings) {
