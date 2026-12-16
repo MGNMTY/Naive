@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/D4-durability-cluster-and-workers/README.md",
+  "anchor": "2b4835844a0732ac",
+  "owner": "L4",
+  "text": "- **Not built:** the door does not judge who asked for an end. An agent's own write of an ended worker record passes, and only `movePlan` holds an agent to a worker it deployed or itself."
+}
