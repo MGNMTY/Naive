@@ -1,0 +1,409 @@
+{
+  "kind": "idea-slot",
+  "machine": {
+    "table": {
+      "states": [
+        {
+          "s": "empty",
+          "stage": "absent",
+          "absorbing": false
+        },
+        {
+          "s": "unconfirmed",
+          "stage": "proposed",
+          "absorbing": false
+        },
+        {
+          "s": "confirmed",
+          "stage": "done",
+          "absorbing": false
+        }
+      ],
+      "events": [
+        {
+          "kind": "read",
+          "class": "act",
+          "by": {
+            "who": "anyone"
+          },
+          "agent": "hold",
+          "refuse_rule": null,
+          "overridable": false,
+          "why": "anyone may write down a reading of what the person said, which waits for the person to confirm it"
+        },
+        {
+          "kind": "set",
+          "class": "act",
+          "by": {
+            "who": "person"
+          },
+          "agent": "refuse",
+          "refuse_rule": "person-originates",
+          "overridable": false,
+          "why": "only a person states a slot's value as theirs, which confirms it"
+        },
+        {
+          "kind": "confirm",
+          "class": "act",
+          "by": {
+            "who": "person"
+          },
+          "agent": "refuse",
+          "refuse_rule": "person-originates",
+          "overridable": false,
+          "why": "only a person confirms a slot: the model or agent that read it never does (EE-058, EE-279)"
+        },
+        {
+          "kind": "clear",
+          "class": "act",
+          "by": {
+            "who": "person"
+          },
+          "agent": "refuse",
+          "refuse_rule": "person-originates",
+          "overridable": false,
+          "why": "only a person clears a slot of their idea"
+        }
+      ],
+      "moves": [
+        {
+          "from": "empty",
+          "on": "read",
+          "to": "unconfirmed",
+          "when": [
+            "quoted",
+            "sure-enough"
+          ]
+        },
+        {
+          "from": "unconfirmed",
+          "on": "read",
+          "to": "same",
+          "when": [
+            "quoted",
+            "sure-enough"
+          ]
+        },
+        {
+          "from": "empty",
+          "on": "set",
+          "to": "confirmed",
+          "when": []
+        },
+        {
+          "from": "unconfirmed",
+          "on": "set",
+          "to": "confirmed",
+          "when": []
+        },
+        {
+          "from": "confirmed",
+          "on": "set",
+          "to": "confirmed",
+          "when": []
+        },
+        {
+          "from": "unconfirmed",
+          "on": "confirm",
+          "to": "confirmed",
+          "when": []
+        },
+        {
+          "from": "confirmed",
+          "on": "confirm",
+          "to": "same",
+          "when": []
+        },
+        {
+          "from": "unconfirmed",
+          "on": "clear",
+          "to": "empty",
+          "when": []
+        },
+        {
+          "from": "confirmed",
+          "on": "clear",
+          "to": "empty",
+          "when": []
+        },
+        {
+          "from": "empty",
+          "on": "clear",
+          "to": "same",
+          "when": []
+        }
+      ],
+      "guards": [
+        "quoted",
+        "sure-enough"
+      ]
+    }
+  },
+  "events": [
+    {
+      "kind": "read",
+      "payload": "idea slot reading: the slot's value, its source (inferred or person), its confidence from 0 to 1, and the person's words it was read from",
+      "sender": "code"
+    },
+    {
+      "kind": "set",
+      "payload": "idea slot value the person states, with the words they said it in when they give them",
+      "sender": "person"
+    },
+    {
+      "kind": "confirm",
+      "payload": "idea slot confirmation: who confirmed the reading and when",
+      "sender": "person"
+    },
+    {
+      "kind": "clear",
+      "payload": "idea slot removal: the slot is left out of the profile",
+      "sender": "person"
+    }
+  ],
+  "invariants": [
+    {
+      "name": "a confirmed slot was confirmed by the person",
+      "tla": "ConfirmedByPerson",
+      "predicate": "ideaSlot.events set, confirm and clear are a person's with agent refuse (person-originates) in packages/naive/src/engine/kinds/idea-slot.ts; actOnSlot in packages/naive/src/engine/idea.ts refuses a person who is not the idea's owner"
+    },
+    {
+      "name": "a reading never overwrites what the person confirmed",
+      "tla": "PersonSayStands",
+      "predicate": "ideaSlot.moves has no read row from confirmed in idea-slot.ts, and transition answers CONFIRMED_STANDS"
+    },
+    {
+      "name": "an inferred reading quotes the person's words",
+      "tla": "InferredQuotesWords",
+      "predicate": "the quoted guard in idea-slot.ts"
+    },
+    {
+      "name": "an inferred reading below the no line is not kept",
+      "tla": "KeptReadingSureEnough",
+      "predicate": "the sure-enough guard and LINES.no in idea-slot.ts"
+    }
+  ],
+  "operations": [
+    {
+      "name": "read an idea's profile",
+      "effect": "read",
+      "failures": [
+        {
+          "failure": "the idea is not in the workspace",
+          "error": "NotFound",
+          "recovery": "fail"
+        },
+        {
+          "failure": "the idea's path is outside the workspace",
+          "error": "Refused",
+          "recovery": "fail"
+        }
+      ],
+      "idempotency_key": null,
+      "span": "locateIdea",
+      "attributes": [
+        "idea",
+        "profile",
+        "owner",
+        "exists"
+      ]
+    },
+    {
+      "name": "act on one slot",
+      "effect": "write",
+      "failures": [
+        {
+          "failure": "the slot is not one of the ten, or the act names no person (--by)",
+          "error": "Refused",
+          "recovery": "fail"
+        },
+        {
+          "failure": "the person is not the idea's owner",
+          "error": "Refused",
+          "recovery": "fail"
+        },
+        {
+          "failure": "the idea-slot table refuses the act (person-originates, a guard, or no row)",
+          "error": "Refused",
+          "recovery": "fail"
+        },
+        {
+          "failure": "the new profile fails idea-profile.schema.json",
+          "error": "SchemaInvalid",
+          "recovery": "fail"
+        }
+      ],
+      "idempotency_key": "idea id, slot and event: a confirm of a confirmed slot and a clear of an empty slot are same-state rows and write nothing",
+      "span": "actOnSlot",
+      "attributes": [
+        "idea",
+        "slot",
+        "event",
+        "from",
+        "to",
+        "by",
+        "provenance"
+      ]
+    },
+    {
+      "name": "listen: the judge reads the closed-answer slots",
+      "effect": "outside",
+      "failures": [
+        {
+          "failure": "no words were given",
+          "error": "Refused",
+          "recovery": "fail"
+        },
+        {
+          "failure": "no judge, or the person did not send their words (--send)",
+          "error": "CannotRun",
+          "recovery": "fail"
+        },
+        {
+          "failure": "the judge failed",
+          "error": "CannotRun",
+          "recovery": "fail"
+        },
+        {
+          "failure": "the table refuses one reading (unsure, or the slot is confirmed)",
+          "error": "Refused",
+          "recovery": "request"
+        }
+      ],
+      "idempotency_key": "idea id, slot and the reading: listening again to the same words writes the same reading, and the slot stays unconfirmed",
+      "span": "listen",
+      "attributes": [
+        "idea",
+        "model",
+        "slot",
+        "wrote",
+        "confidence"
+      ]
+    }
+  ],
+  "services": [
+    {
+      "service": "VentureFs",
+      "methods": [
+        "exists",
+        "readText",
+        "writeText",
+        "stat",
+        "readBytes"
+      ],
+      "test_layer": "MemoryFs"
+    }
+  ],
+  "records": [
+    {
+      "type": "idea-profile",
+      "route": "people/<person-id>/ideas/<id>.profile.json in the workspace, beside the idea",
+      "writer": "1.0",
+      "owner": "1.0",
+      "version": 1,
+      "migration_from": null
+    }
+  ],
+  "derived": [
+    {
+      "value": "slot state",
+      "formula": "slotStatus: a slot the profile leaves out is empty, a slot with confirmed true is confirmed, and any other slot holds a reading and is unconfirmed",
+      "examples": [
+        {
+          "inputs": {
+            "slot": null
+          },
+          "output": "empty"
+        },
+        {
+          "inputs": {
+            "slot": {
+              "value": "retail",
+              "source": "inferred",
+              "confidence": 0.8,
+              "words": "a corner shop"
+            }
+          },
+          "output": "unconfirmed"
+        },
+        {
+          "inputs": {
+            "slot": {
+              "value": "retail",
+              "source": "person",
+              "confidence": 1,
+              "confirmed": true,
+              "confirmed_by": "p-0a0a0a0a"
+            }
+          },
+          "output": "confirmed"
+        }
+      ]
+    }
+  ],
+  "fixtures": [
+    {
+      "path": "packages/naive/src/engine/kinds/idea-slot-test.ts",
+      "scenario": "IdeaSlot.tla agentconfirms.cfg: an agent confirms a reading",
+      "end_state": "unconfirmed (the agent is refused, person-originates)"
+    },
+    {
+      "path": "packages/naive/src/engine/kinds/idea-slot-test.ts",
+      "scenario": "IdeaSlot.tla overwrite.cfg: a reading lands over a confirmed slot",
+      "end_state": "confirmed (no read row from confirmed)"
+    },
+    {
+      "path": "packages/naive/src/engine/kinds/idea-slot-test.ts",
+      "scenario": "IdeaSlot.tla unquoted.cfg: an inferred reading with no words",
+      "end_state": "empty (the quoted guard refuses it)"
+    },
+    {
+      "path": "packages/naive/src/engine/kinds/idea-slot-test.ts",
+      "scenario": "IdeaSlot.tla unsure.cfg: an inferred reading below the no line",
+      "end_state": "empty (the sure-enough guard refuses it)"
+    },
+    {
+      "path": "packages/naive/src/engine/idea-test.ts",
+      "scenario": "listen writes the sure readings as unconfirmed, in the judge's name, and leaves the rest",
+      "end_state": "unconfirmed for each sure reading, empty for the rest"
+    }
+  ],
+  "model_steps": [
+    {
+      "step": "read the closed-answer slots out of the person's words",
+      "prompt": "the idea-slots questions beside packages/naive/src/engine/idea.ts: a Choice over the industry sectors, a Choice of customer type, a Choice of ambition tier and a Noul that the business works online, over the person's own words",
+      "output": "idea slot reading",
+      "check": "readingsOf keeps no none answer and nothing below the no line; the read row's quoted and sure-enough guards; the profile is checked against idea-profile.schema.json before it is written",
+      "fixture": "packages/naive/src/engine/idea-slots.questions.json"
+    }
+  ],
+  "time": {
+    "clock_reads": [
+      "now in packages/naive/src/platform/clock.ts, for the profile's updated and a slot's confirmed_at"
+    ],
+    "ordering_key": "the provenance line of the workspace's provenance.jsonl that wrote the profile",
+    "concurrent_writes": "two acts on one profile read the same bytes and the second write wins whole; not built (owner F-master): a check that the profile did not change since it was read"
+  },
+  "terms": [
+    "idea",
+    "idea profile",
+    "slot",
+    "reading",
+    "confirmation",
+    "judge"
+  ],
+  "scope": {
+    "paths": [
+      "packages/naive/src/engine/kinds/idea-slot.ts",
+      "packages/naive/src/engine/idea.ts"
+    ],
+    "non_goals": [
+      "the door admitting a profile write (the router serves no workspace-level record)",
+      "logging slot events on the timeline (the profile's bytes are the source)",
+      "seeding a business's records from the slots (naive capture resolve)"
+    ],
+    "prerequisites": []
+  },
+  "open": [],
+  "not_applicable": []
+}

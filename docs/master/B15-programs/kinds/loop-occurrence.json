@@ -1,0 +1,349 @@
+{
+  "kind": "loop-occurrence",
+  "machine": {
+    "table": {
+      "states": [
+        {
+          "s": "due",
+          "stage": "open",
+          "absorbing": false
+        },
+        {
+          "s": "asked",
+          "stage": "open",
+          "absorbing": false
+        },
+        {
+          "s": "started",
+          "stage": "done",
+          "absorbing": false
+        },
+        {
+          "s": "failed",
+          "stage": "done",
+          "absorbing": true
+        },
+        {
+          "s": "skipped",
+          "stage": "done",
+          "absorbing": true
+        }
+      ],
+      "events": [
+        {
+          "kind": "ask",
+          "class": "act",
+          "by": {
+            "who": "anyone"
+          },
+          "agent": "hold",
+          "refuse_rule": null,
+          "overridable": false,
+          "why": "the loop files one question per due occurrence, start it now or skip it"
+        },
+        {
+          "kind": "start",
+          "class": "act",
+          "by": {
+            "who": "anyone"
+          },
+          "agent": "hold",
+          "refuse_rule": null,
+          "overridable": false,
+          "why": "the loop starts the workflow as its function agent"
+        },
+        {
+          "kind": "skip",
+          "class": "act",
+          "by": {
+            "who": "anyone"
+          },
+          "agent": "hold",
+          "refuse_rule": null,
+          "overridable": false,
+          "why": "the loop records a person's skip, which settles the occurrence"
+        },
+        {
+          "kind": "run-failed",
+          "class": "reaction",
+          "by": {
+            "who": "system",
+            "id": "evidence"
+          },
+          "agent": "refuse",
+          "refuse_rule": "wrong-party",
+          "overridable": false,
+          "why": "the run log says the run the loop started failed"
+        }
+      ],
+      "moves": [
+        {
+          "from": "due",
+          "on": "ask",
+          "to": "asked",
+          "when": [
+            "asks"
+          ]
+        },
+        {
+          "from": "asked",
+          "on": "start",
+          "to": "started",
+          "when": [
+            "answered-start"
+          ]
+        },
+        {
+          "from": "due",
+          "on": "start",
+          "to": "started",
+          "when": [
+            "auto",
+            "not-answered-skip"
+          ]
+        },
+        {
+          "from": "asked",
+          "on": "start",
+          "to": "started",
+          "when": [
+            "auto",
+            "not-answered-skip"
+          ]
+        },
+        {
+          "from": "asked",
+          "on": "skip",
+          "to": "skipped",
+          "when": [
+            "answered-skip",
+            "after-last-run"
+          ]
+        },
+        {
+          "from": "started",
+          "on": "run-failed",
+          "to": "failed",
+          "when": []
+        }
+      ],
+      "guards": [
+        "after-last-run",
+        "answered-skip",
+        "answered-start",
+        "asks",
+        "auto",
+        "not-answered-skip"
+      ]
+    }
+  },
+  "events": [
+    {
+      "kind": "ask",
+      "payload": "decision",
+      "sender": "code"
+    },
+    {
+      "kind": "start",
+      "payload": "decision",
+      "sender": "code"
+    },
+    {
+      "kind": "skip",
+      "payload": "decision",
+      "sender": "code"
+    },
+    {
+      "kind": "run-failed",
+      "payload": "workflow-run",
+      "sender": "code"
+    }
+  ],
+  "invariants": [
+    {
+      "name": "each answer acts once",
+      "tla": "EachAnswerActsOnce",
+      "predicate": "started, failed and skipped have no start or skip row in packages/naive/src/engine/kinds/loop-occurrence.ts, and askId keys a new run as a new occurrence"
+    },
+    {
+      "name": "no started occurrence is lost",
+      "tla": "NoneLost",
+      "predicate": "the loop's journal .naive/loop-watch.json, recovered at the next tick in packages/naive/src/engine/loop.ts"
+    },
+    {
+      "name": "no workflow runs twice for one occurrence",
+      "tla": "NoDoubleRun",
+      "predicate": "the tick retries only a start that did not run (exit 3) in packages/naive/src/engine/loop.ts"
+    },
+    {
+      "name": "tries are bounded",
+      "tla": "BoundedTries",
+      "predicate": "at most Attempts tries inside one tick, then the tick records the run failed"
+    }
+  ],
+  "operations": [
+    {
+      "name": "tick",
+      "effect": "write",
+      "failures": [
+        {
+          "failure": "the harness did not start the workflow (exit 3)",
+          "error": "CannotRun",
+          "recovery": "retry"
+        },
+        {
+          "failure": "the started run failed",
+          "error": "CannotRun",
+          "recovery": "request"
+        },
+        {
+          "failure": "the question for the occurrence cannot be filed",
+          "error": "IoError",
+          "recovery": "park"
+        }
+      ],
+      "idempotency_key": "askId: the workflow and the full time of the run that last settled or failed",
+      "span": "loop.tick",
+      "attributes": [
+        "workflow",
+        "occurrence",
+        "mode",
+        "event",
+        "state"
+      ]
+    },
+    {
+      "name": "read occurrence",
+      "effect": "read",
+      "failures": [
+        {
+          "failure": "a run line does not parse",
+          "error": "ParseError",
+          "recovery": "fail"
+        }
+      ],
+      "idempotency_key": null,
+      "span": "loop.occurrence",
+      "attributes": [
+        "occurrence",
+        "state"
+      ]
+    }
+  ],
+  "services": [
+    {
+      "service": "VentureFs",
+      "methods": [
+        "readText",
+        "writeText",
+        "append",
+        "listEntries"
+      ],
+      "test_layer": "MemoryFs"
+    },
+    {
+      "service": "NaiveProcess",
+      "methods": [
+        "run"
+      ],
+      "test_layer": "a fake process layer in loop-occurrence-test.ts"
+    }
+  ],
+  "records": [],
+  "derived": [
+    {
+      "value": "state",
+      "formula": "occurrenceState reads the question's status and answer and the run log's lines for the occurrence: no question is due; an open question is asked; a start answer with a run line is started, failed when that run failed; a skip answer after the last run is skipped",
+      "examples": [
+        {
+          "inputs": {
+            "question": null,
+            "runs": []
+          },
+          "output": "due"
+        },
+        {
+          "inputs": {
+            "question": {
+              "status": "open"
+            },
+            "runs": []
+          },
+          "output": "asked"
+        },
+        {
+          "inputs": {
+            "question": {
+              "status": "decided",
+              "answer": "start"
+            },
+            "runs": [
+              {
+                "outcome": "failed"
+              }
+            ]
+          },
+          "output": "failed"
+        }
+      ]
+    }
+  ],
+  "fixtures": [
+    {
+      "path": "packages/naive/src/engine/kinds/loop-occurrence-test.ts",
+      "scenario": "Loop.cfg: a coarse key lets one answer start two runs",
+      "end_state": "the second start refused: no row from started"
+    },
+    {
+      "path": "packages/naive/src/engine/kinds/loop-occurrence-test.ts",
+      "scenario": "LoopNoJournal.cfg: a crash between the start and the run's end",
+      "end_state": "recovered from the journal at the next tick"
+    },
+    {
+      "path": "packages/naive/src/engine/kinds/loop-occurrence-test.ts",
+      "scenario": "LoopRetryAnyFailure.cfg: a failed run retried",
+      "end_state": "failed, asked again under a new key"
+    }
+  ],
+  "model_steps": [],
+  "time": {
+    "clock_reads": [
+      "the tick's time and the last run's time, read through packages/naive/src/platform/clock.ts"
+    ],
+    "ordering_key": "askId, the full time of the run that last settled or failed",
+    "concurrent_writes": "one tick at a time per business; a second start or skip under the same answer is refused by the table at the next tick"
+  },
+  "terms": [
+    "loop",
+    "occurrence",
+    "workflow run",
+    "decision",
+    "mode"
+  ],
+  "scope": {
+    "paths": [
+      "packages/naive/src/engine/kinds/loop-occurrence.ts",
+      "packages/naive/src/engine/loop.ts"
+    ],
+    "non_goals": [
+      "mode changes, which stay a person's setting in naive.config.json",
+      "stored occurrences and replay from the timeline (not built)"
+    ],
+    "prerequisites": []
+  },
+  "open": [],
+  "not_applicable": [
+    {
+      "item": 6,
+      "reason": "an occurrence has no record of its own: its question is a decision record and its runs are workflow-run lines"
+    },
+    {
+      "item": 11,
+      "reason": "no record of its own, so no record version"
+    },
+    {
+      "item": 9,
+      "reason": "no model step: the tick decides by the mode and a person's answer"
+    }
+  ]
+}
