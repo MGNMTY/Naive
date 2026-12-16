@@ -1,13 +1,13 @@
 // The registry check (D11, EE-346): a new file that a registry must cover is in that registry. scripts/registries.json
 // names every registry that lists files, the globs of the files it must cover, and how a file counts as listed.
 //
-//   node scripts/check-registries.ts [--base <ref>] [--all] [--json]
+//   node scripts/check-registries.ts [--base <ref>] [--all] [--json] [--owed]
 //
 // The new files are those git adds or renames between the base (origin/main by default) and the working tree,
 // untracked files included. For a `path` or `stem` registry this check decides: one of the registry's files must name
 // the new file in quotes, by its repository path or by its file name without the extension. An `own-check` registry is
 // keyed by something other than a path, or is generated, so its own checker decides, and this check only names it as
-// owed; scripts/quick-check.ts runs the owed checkers. `--all` reads every tracked file instead of the new ones, an
+// owed; `--owed` prints only those checkers, one per line, and scripts/quick-check.ts runs them. `--all` reads every tracked file instead of the new ones, an
 // audit of what the registries miss today; it fails on nothing.
 //
 // What it does not prove: that an entry says the right thing about the file, only that the file is there.
@@ -138,6 +138,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const all = args.includes("--all");
   const program = Effect.gen(function* () {
     const r = yield* checkRegistries(root, i >= 0 ? args[i + 1] : "origin/main", all);
+    if (args.includes("--owed")) { for (const c of new Set(r.owed.map((o) => o.check))) console.log(c); return; }
     if (args.includes("--json")) console.log(JSON.stringify(r, null, 2));
     else for (const line of report(r, all)) console.log(line);
     if (r.problems.length || (!all && r.unlisted.length)) process.exitCode = 1;
