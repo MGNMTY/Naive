@@ -242,6 +242,10 @@ A public pull request is the public audience: evidence in it is cut to public fi
 
 Built: `visibleTo`, `mayKnow` and `confidentialityOf` in `visibility.ts`, and `check-audience.ts`. Not built: outside services as audiences with a clearance set by a person, the model port and `McpClient` refusing what a service is not cleared for, and read-path filtering at the door for snapshots, streams, tool replies and traces.
 
+## 9a. Supply chain and secrets (EE-346)
+
+A dependency audit runs on every change to a lockfile, and a secrets scan on every pull request; the OWASP Top 10 is the checklist the verifier's security axis reads ([D11](../D11-build-readiness/README.md)). Not built (owner F-master).
+
 ## 10. Gap table
 
 The 12 questions of the [gap table](../README.md#gap-table), for this view: the door's admission of acts, the actors who may act, and the threats to both.

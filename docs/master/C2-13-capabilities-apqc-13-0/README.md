@@ -47,6 +47,10 @@ Today's catch-all is measured in the [assessments](../outside-the-design/assessm
 | 13.9.1 to 13.9.3 Environment, health and safety | measure; boundary: `risk`, `obligation`, `hazardous-substance` |
 | 13.10.1, 13.10.2 Sustainability | measure, measure-reading |
 
+### 9.1 Improvement (EE-346)
+
+How the business improves its own processes (13.4.4 Sustain improvement) is a `project` of subtype `improvement` with a statechart: proposed, applied, measured, kept or reverted. It names one metric that code reads (for Naive's own engineering, the cycle times the ship steward measures). A change measured twice with no move in its metric is reverted by a guard, and a change that made any metric worse is reverted at once. The self-improve and ship-loop ledgers become these records. Not built (owner F-master): the subtype, its kind and the migration of the two ledgers.
+
 ## Folded out of this view
 
 - The measurement line moved to the assessments; section 6's rename is cited by its decision time.

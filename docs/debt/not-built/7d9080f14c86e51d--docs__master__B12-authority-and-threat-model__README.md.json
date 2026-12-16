@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/B12-authority-and-threat-model/README.md",
+  "anchor": "7d9080f14c86e51d",
+  "owner": "F-master",
+  "text": "A dependency audit runs on every change to a lockfile, and a secrets scan on every pull request; the OWASP Top 10 is the checklist the verifier's security axis reads ([D11](../D11-build-readiness/README.md)). Not built (owner F-master)."
+}

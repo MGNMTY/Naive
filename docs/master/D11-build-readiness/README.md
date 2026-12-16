@@ -110,6 +110,30 @@ sequenceDiagram
 
 Gates 4 to 6, the `spec` part of the build record and the frozen-file check are not built.
 
+## Rules that were skills (EE-346)
+
+The master-build and master-design skills held rules a check can hold. Agreed by Torian 2026-12-16 03:41Z (message cmsg_01TRojivaFzywKqAKrsycdv8ECsHE439HGnFRzR7RaP3E5). Each check below keeps a shrink-only exceptions list, like `gap-table.json`, so it fails on day one only for what is new.
+
+**Build record fields.** `ordered_by` names the person's message that ordered the build, resolved by a check as `verified by` is (EE-342); a build without one stays `unplanned`. Each five-step line carries `evidence`: the search command or the file and line that shows what exists, so "not found by this search" is written down and never "none".
+
+**Docs gates**, on every pull request that changes `docs/master/`:
+
+| Check | Fails on |
+|---|---|
+| view header | a missing header row, a Serves row that cites no A0 driver id, an Evidence link that does not resolve, a reference to an old section number |
+| platform word | a bare "platform" in `docs/master/` or a README, not qualified as the Naive platform, the Effect platform or a named tool's |
+| binding terms | an Effect module name, a file path or TypeScript in a B or C view |
+| B concepts bound | a B17 noun a B view defines that no D view binds and D1's gap list does not name |
+| runtime view | a view whose gap table names a kind and that has neither a Runtime view section nor a one-line "no run" reason (a schema, a catalog or a pure function, with its worked example) |
+| bug paths | a bug config under `docs/master/models/` that no runtime view scenario names |
+| model pins | a model action whose pinned code lines changed and were not confirmed (the doc-pins mechanism of `check-docs-claims`) |
+
+**The registry manifest.** One file names every registry that lists files (`direct-writes.json`, the EE-095 bypass guard, `naive check`'s not-a-venture list, `test.ts` steps, `RULE_MAP.md`, `data-model.json`, `layers.json`, graph coverage, the not-built ledger, `doc-claims.lock.json`) and the glob each must cover. A check fails a new file that a registry's glob covers and that registry does not list, and quick-check selects it whenever a file is added.
+
+**Review and supply chain.** The verifier's rubric is data: five axes (correctness, readability, architecture, security, performance), each finding with a severity label. A dependency audit runs on every pull request that changes a lockfile. A commit check fails a commit not authored by tchjhnsn or without the agent's co-author trailer.
+
+Not built (owner F-master): every check in this section, the two build record fields, the registry manifest, the rubric data and the dependency audit.
+
 ## Where it runs: the merge queue
 
 The preflight runs on `pull_request`, so the author sees the state early, and on `merge_group`, which is the run that counts. In a merge queue GitHub builds a temporary commit of main plus the queued pull requests and runs the required checks on it, so the check sees the changed paths and main exactly as they will merge. A group can hold several pull requests: the check reads every build record the group adds or changes, and a code path needs a line in the five-step entry of one of them.

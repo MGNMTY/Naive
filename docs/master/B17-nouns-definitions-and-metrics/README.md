@@ -151,6 +151,14 @@ The metric catalog, the derived state, the breach request, template metrics and 
 
 Agreed 2026-12-16 03:05Z and 03:10Z (messages cmsg_01TRojivaFzywKqAKrsycdv8GXRdZsz2g64qUM3DZ9LuWh, cmsg_01TRojivaFzywKqAKrsycdv8X88C8yZe3Jfqf2C1ZJ2BiJ).
 
+## 6a. Rigidity and false friends (EE-346)
+
+1. Every noun declares `rigid`: whether an instance can stop being one and stay the same thing. A rigid noun is an identity or a function; a noun that is not rigid is a phase or a role, and is written as a state or a role of a rigid noun, never as its own record class.
+2. The catalog keeps a false-friends list: a word another standard or platform uses for a different thing, with what it means there and the canonical noun here. The first entries are the Effect platform's `Activity` (Naive's step, level 6, not Naive's activity, level 4) and `Worker` (a thread, not a digital worker).
+3. Every program carries three template metrics, rate, errors and duration (RED), declared once here and read by [D9](../D9-observability/README.md).
+
+Not built (owner F-master): the `rigid` field, the false-friends list and its check over B and C views, and the RED template metrics.
+
 ## 7. What TLC checked
 
 | Model and config | Result |

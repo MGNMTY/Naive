@@ -79,6 +79,8 @@ Harnesses load every installed skill's name and description into context and pic
 
 This matches the sandbox rule (each level is a boundary, arrows go only to the parent): a harness enters at the function and descends through the program.
 
+Starting a business is the `start` kind's program (EE-346). Its questions and their order are data served over MCP, as setup's already are, and the box is created on the Naive platform, never as a local folder. The entry skill only says when to reach for it. Each harness entry also ships deny rules for `.env*` files and secrets. Not built (owner F-master): the start questions over MCP, the hosted create, and the deny rules.
+
 ## 5. Sources
 
 Coding agents: code.claude.com/docs (mcp, plugins, headless, llm-gateway, hooks, sub-agents, sandboxing); learn.chatgpt.com/docs (extend/mcp, build-skills, hooks, config-advanced, subagents, plugins, non-interactive-mode, agents-md); docs.grok.com/build (mcp, hooks, skills, rules, subagents, plugins, permissions, sandbox, headless); geminicli.com/docs; opencode.ai/docs; docs.devin.ai; code.visualstudio.com/docs/agents; docs.github.com Copilot CLI.

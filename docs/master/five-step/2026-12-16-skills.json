@@ -1,0 +1,18 @@
+{
+  "id": "2026-12-16-skills",
+  "date": "2026-12-16",
+  "about": "Five-step pass over every SKILL.md in the repository (EE-346). Rule: a skill keeps only prompt text for one step; what a check, a node kind, a program or catalog data holds leaves the skill. Delete by default. Git history at ec05b6e keeps every deleted file.",
+  "lines": [
+    { "paths": "packages/naive/src/roles/*/SKILL.md", "verdict": "delete", "why": "Each repeats its role.json (answers for, reads, makes, verified by, tier, level) and nothing checks the two agree; the brief renders the role from role.json instead (A3)." },
+    { "paths": "agents/*/SKILL.md", "verdict": "delete", "why": "Naive's own roles: the same facts as agents/*/role.json, rendered the same way." },
+    { "paths": "packages/naive/src/roles/*/role.json, agents/*/role.json", "verdict": "merge", "why": "The skill field that pointed at the deleted file goes; role.json is the one source." },
+    { "paths": "packages/naive/src/engine/agents/**, packages/naive/src/roles/**, packages/naive/src/checks/check-roles*.ts, packages/naive/src/checks/role-check.ts", "verdict": "merge", "why": "The brief and the function spec read the role's SKILL.md; they render the role section from role.json instead, and the dead read of function skills/ folders goes." },
+    { "paths": "packages/naive/library/packages/*/skill/**, packages/naive/library/packages/*/skills/**", "verdict": "delete", "why": "October per-package skills under retired function names; their route tables, gates, checks and artifact tables duplicate routes.ts, the gate, naive check and documents.json." },
+    { "paths": "packages/naive/src/interfaces/skills/install-mentura/**, packages/naive/src/interfaces/skills/choosing-artifacts/**", "verdict": "delete", "why": "install-mentura is the Mentura-era install (D7's naive agent setup replaces it); choosing-artifacts repeats B9, documents.json and the adapter manifests." },
+    { "paths": "packages/naive/src/interfaces/skills/{lead,research,writing-documents,naive-create,naive-setup}/**", "verdict": "keep", "why": "Kept until their programs exist (B15 section 10, D7); each then shrinks to the prompt text of its steps." },
+    { "paths": "scripts/registries.json, scripts/check-registries.ts, scripts/check-registries-test.ts", "verdict": "add", "why": "The registry manifest and its check (D11, rules that were skills)." },
+    { "paths": "packages/naive/src/checks/check-view-header*.ts, packages/naive/src/checks/check-design-docs*.ts, packages/naive/src/checks/design-docs.json", "verdict": "add", "why": "The docs gates of D11 and their shrink-only exceptions list." },
+    { "paths": "packages/naive/src/checks/check-not-built.ts, packages/naive/src/checks/rule-map.ts, docs/reference/RULE_MAP.md, test.ts, scripts/quick-check.ts, packages/naive/src/terms/bypass-guard-test.ts, packages/naive/src/interfaces/tests/naive-cli-test.ts, packages/naive/src/records/data-model.json, docs/debt/not-built/**", "verdict": "keep", "why": "Registries a new check joins, in the same pull request." },
+    { "paths": ".claude/skills/**", "verdict": "keep", "why": "A person merges changes there (steward person-only paths); the ledgers move into improvement records when C2-13's subtype is built, in a pull request Torian merges." }
+  ]
+}
