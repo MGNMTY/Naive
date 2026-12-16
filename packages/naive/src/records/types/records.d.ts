@@ -11086,6 +11086,20 @@ export type ResearchSynthesis = {
   interviews?: string[];
   /** The raw source ids it reads */
   sources?: string[];
+  /** The searches run to answer the question, each with where it was run, when and how many results bore on it. A desk search that found nothing names its searches here, so a person can judge whether none found is an answer */
+  searches?: {
+    /** What was searched for, in the words used */
+    query: string;
+    /** Where it was run: the search engine, directory or registry, as a URL */
+    where: string;
+    /**
+     * The date it was run
+     * @format date
+     */
+    on: string;
+    /** How many results bore on the question */
+    results?: number;
+  }[];
   findings: {
     id: string;
     /** One finding, written so it could be wrong */

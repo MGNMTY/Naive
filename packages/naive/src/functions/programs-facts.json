@@ -26,7 +26,9 @@
           "tasks": [
             "1.1.1.1.N1",
             "1.1.1.1.N2",
-            "1.1.1.1.N3"
+            "1.1.1.1.N3",
+            "1.1.1.1.N4",
+            "1.1.1.1.N5"
           ]
         },
         {
@@ -109,7 +111,8 @@
         "industries/[id]",
         "operations/handoff/[id]",
         "purpose/competitor",
-        "purpose/competitor/[id]"
+        "purpose/competitor/[id]",
+        "validation/research-syntheses"
       ]
     },
     {

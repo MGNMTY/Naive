@@ -11,8 +11,8 @@ import { e1_1_1 } from "../pcf/p1-1-1.ts";
 import { CODE_STEPS } from "../../../engine/element-code/strategy.ts";
 import { codeStep } from "../../../engine/element-code/index.ts";
 import {
-  activity, allOf, asWhen, both, every, has, judged, met, process, task, unchecked, unwritten,
-  type Check, type Rec,
+  activity, allOf, anyOf, asWhen, both, every, has, judged, met, process, task, unchecked, unwritten,
+  type Check, type Facts, type Rec,
 } from "../../../engine/program/program.ts";
 
 /** The prompts this program sends, beside the tasks that send them (B15 rule 8). */
@@ -20,6 +20,14 @@ export const prompts = {
   identifyCompetitors: {
     id: "identifyCompetitors",
     text: "Read the problem record and each customer profile, then list every company that serves the same customer with an offering that could replace the venture's. Write one competitor record each, of kind competitor, with its domain, offering, who it is for, its published price and every public source with the date you read it.",
+  },
+  noneFound: {
+    id: "noneFound",
+    text: "Read the problem record and each customer profile. If you found no company that serves this customer with an offering that could replace the venture's, answer with one research synthesis of id competitors-none-found and status in-review, since a person reviews it next: the question you set out to answer, every search you ran with where you ran it, the date and how many results bore on the question, one finding with confidence low, the conclusion and what the searches cannot rule out in limitations. If you found any such company, answer with an empty array.",
+  },
+  confirmNoneFound: {
+    id: "confirmNoneFound",
+    text: "No competitor was found for this customer. Read the searches in the research synthesis and confirm that none exists, or reject it if you know of one.",
   },
   claimsCited: {
     id: "claimsCited",
@@ -55,6 +63,10 @@ const text = (v: unknown): boolean => typeof v === "string" && v.trim().length >
 const list = (v: unknown): boolean => Array.isArray(v) && v.length > 0;
 const isAlternative = (r: Rec): boolean => r.value.kind === "alternative";
 
+/** The research synthesis 1.1.1.1 writes when it finds no competitor (B16 5.2, E1). */
+export const NONE_FOUND = "competitors-none-found";
+const competitorsOf = (f: Facts): readonly Rec[] => (f.records.get("purpose/competitor") ?? []).filter((r) => !isAlternative(r));
+
 /** What is missing from one competitor record of kind competitor, or null. Alternatives are 1.1.1.3's. */
 const competitorProblem = (r: Rec): string | null => {
   if (isAlternative(r)) return null;
@@ -62,6 +74,36 @@ const competitorProblem = (r: Rec): string | null => {
   const sources = Array.isArray(r.value.sources) ? r.value.sources as { read?: unknown }[] : [];
   if (!sources.length || sources.some((s) => !text(s.read))) missing.push("a source with the date it was read");
   return missing.length ? `missing ${missing.join(", ")}` : null;
+};
+
+/** Competitors found: at least one record of kind competitor, each complete and every one judged cited. */
+const competitorsFound: Check = (() => {
+  const each = allOf(
+    every("purpose/competitor", "names its domain, offering, who it is for, and a source with the date it was read", competitorProblem),
+    judged("1.1.1.1.N2", "cited"),
+  );
+  return {
+    says: `at least one competitor, ${each.says}`,
+    reads: each.reads,
+    check: (f) => competitorsOf(f).length ? each.check(f) : { ok: false, why: "no record of kind competitor was found" },
+  };
+})();
+
+/**
+ * None found (E1): no record of kind competitor, and the none-found research synthesis names at least one search and is
+ * approved by a person. It passes graded lower: a true "none" is an answer, but a weaker one than a competitor read.
+ */
+const noneFound: Check = {
+  says: "none found, with its searches, approved by a person",
+  reads: ["purpose/competitor", "validation/research-syntheses"],
+  check: (f) => {
+    if (competitorsOf(f).length) return { ok: false, why: "competitor records exist, so none found does not apply" };
+    const s = (f.records.get("validation/research-syntheses") ?? []).find((r) => r.id === NONE_FOUND);
+    if (!s) return { ok: false, why: `no research synthesis ${NONE_FOUND} records the searches` };
+    if (!list(s.value.searches)) return { ok: false, why: `${NONE_FOUND} names no search` };
+    if (s.value.status !== "approved") return { ok: false, why: `${NONE_FOUND} is not approved by a person` };
+    return { ok: true, why: `no competitor found in ${(s.value.searches as unknown[]).length} searches, approved by a person`, lowers: "no competitor was found; a person confirmed the searches" };
+  },
 };
 
 /** The check that every named industry cell is known or estimated, dated, and carries its source. */
@@ -112,21 +154,21 @@ export const program = process(e1_1_1, {
     "1.1.1.1": activity({
       title: "Identify competitors",
       entry: has("foundation/problem", "foundation/icp"),
-      exit: allOf(
-        every("purpose/competitor", "names its domain, offering, who it is for, and a source with the date it was read", competitorProblem),
-        judged("1.1.1.1.N2", "cited"),
-      ),
+      exit: anyOf(competitorsFound, noneFound),
       tasks: {
         "1.1.1.1.N1": task.worker.generate({ title: "Draft competitor records", reads: ["foundation/problem", "foundation/icp"], writes: "purpose/competitor", schema: "competitor.schema.json", prompt: prompts.identifyCompetitors }),
         "1.1.1.1.N2": task.worker.judge({ title: "Check every claim cites a source", judges: "purpose/competitor", question: prompts.claimsCited, answers: ["cited", "uncited"] }),
         "1.1.1.1.N3": task.hole("Learn the venture's strategy", "intake carried from strategy/intake; tasks not written yet"),
+        "1.1.1.1.N4": task.worker.generate({ title: "Record the searches when no competitor is found", reads: ["foundation/problem", "foundation/icp"], writes: "validation/research-syntheses", schema: "research-synthesis.schema.json", prompt: prompts.noneFound }),
+        "1.1.1.1.N5": task.person({ title: "Confirm that no competitor exists", reads: ["validation/research-syntheses"], writes: "validation/research-syntheses", asks: prompts.confirmNoneFound, confirm: { status: "approved" }, only: (r, f) => r.id === NONE_FOUND && competitorsOf(f).length === 0 }),
       },
     }),
     "1.1.1.2": activity({
       title: "Analyze and evaluate competition",
       entry: met("1.1.1.1"),
       exit: allOf(
-        every("purpose/competitor", "says what it does and does not do", (r) => isAlternative(r) || (list(r.value.does) && list(r.value.does_not)) ? null : "does or does_not is empty"),
+        // Least 0: its entry is 1.1.1.1 met, which is either competitors read or none found approved (E1).
+        every("purpose/competitor", "says what it does and does not do", (r) => isAlternative(r) || (list(r.value.does) && list(r.value.does_not)) ? null : "does or does_not is empty", 0),
         cells("rivalry"),
       ),
       tasks: {

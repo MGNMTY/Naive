@@ -1,0 +1,6 @@
+{
+  "file": "packages/naive/src/engine/program/README.md",
+  "anchor": "525ee6cd018dcd28",
+  "owner": "F-workflows",
+  "text": "- A person's retry, end, confirm or reject completes the wait directly; it is not first appended to the timeline as a signed act through the Business entity (D4 section 1), which is not built."
+}

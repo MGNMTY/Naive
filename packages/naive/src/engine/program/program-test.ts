@@ -3,7 +3,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
-  activity, activityState, allOf, both, every, has, holesOf, judged, mergeOwned, met, performerOf, process, stepsOf, task, taskId, typesOf,
+  activity, activityState, allOf, anyOf, both, every, has, holesOf, judged, mergeOwned, met, performerOf, process, stepsOf, task, taskId, typesOf,
   unchecked, unwritten, type Facts, type Rec,
 } from "./program.ts";
 
@@ -26,7 +26,7 @@ test("each task kind expands to its fixed steps, and every write names its node 
   const fetched = task.worker.generate({ title: "t", reads: ["a"], writes: "b", schema: "s", prompt: { id: "p", text: "x" }, fetches: ["web"] });
   assert.deepEqual(stepsOf(fetched).map((s) => s.op), ["read", "fetch", "generate", "validate", "write"]);
   assert.deepEqual(stepsOf(task.worker.judge({ title: "j", judges: "b", question: { id: "q", text: "?" }, answers: ["y", "n"] })).map((s) => s.op), ["read", "judge", "write"]);
-  assert.deepEqual(stepsOf(task.person({ title: "p", reads: ["b"], writes: "b", asks: { id: "a", text: "?" } })).map((s) => `${s.op}:${s.by}`), ["read:code", "ask:person", "write:code"]);
+  assert.deepEqual(stepsOf(task.person({ title: "p", reads: ["b"], writes: "b", asks: { id: "a", text: "?" }, confirm: { status: "approved" } })).map((s) => `${s.op}:${s.by}`), ["read:code", "ask:person", "write:code"]);
   assert.deepEqual(stepsOf(task.send({ title: "s", reads: ["b"], sends: "email" })).map((s) => s.op), ["compile", "hold", "send"]);
   assert.deepEqual(stepsOf(task.hole("h", "why")), []);
 });
@@ -34,7 +34,7 @@ test("each task kind expands to its fixed steps, and every write names its node 
 test("the performer is fixed by the kind: a worker writes words or answers, code computes, a person decides", () => {
   assert.equal(performerOf(task.worker.judge({ title: "j", judges: "b", question: { id: "q", text: "?" }, answers: ["y"] })), "worker");
   assert.equal(performerOf(task.code.compute({ title: "c", reads: [], writes: "b", compute: () => [] })), "code");
-  assert.equal(performerOf(task.person({ title: "p", reads: [], writes: "b", asks: { id: "a", text: "?" } })), "person");
+  assert.equal(performerOf(task.person({ title: "p", reads: [], writes: "b", asks: { id: "a", text: "?" }, confirm: {} })), "person");
   assert.equal(performerOf(task.hole("h", "why")), null);
 });
 
@@ -83,4 +83,14 @@ test("a task that owns fields takes only those from the draft, so it never overw
 test("a test cannot settle a task and a body cannot guard an activity", () => {
   const run = () => { throw new Error("not run"); };
   assert.throws(() => task.code.rule("r", { element: "1.1.1.1", from: "f", step: "s", kind: "test", run }), /guards an activity/);
+});
+
+test("anyOf passes on the first check that passes, carrying what it lowers; allOf carries lowers through; none passing names every failure", () => {
+  const fail = { says: "a", reads: [], check: () => ({ ok: false, why: "no a" }) };
+  const weak = { says: "b", reads: [], check: () => ({ ok: true, why: "b holds", lowers: "only b" }) };
+  const strong = { says: "c", reads: [], check: () => ({ ok: true, why: "c holds" }) };
+  assert.deepEqual(anyOf(fail, weak, strong).check(facts({})), { ok: true, why: "b holds", lowers: "only b" });
+  assert.deepEqual(anyOf(strong, weak).check(facts({})), { ok: true, why: "c holds" });
+  assert.deepEqual(anyOf(fail, fail).check(facts({})), { ok: false, why: "no a; or no a" });
+  assert.equal(allOf(strong, weak).check(facts({})).lowers, "only b");
 });
