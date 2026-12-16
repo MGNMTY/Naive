@@ -484,7 +484,7 @@ try {
     /expired before it was approved/.test(expired) && /naive sync link/.test(expired) && polls > 1, { expired, polls });
 
   // --- a push never moves the point past a write this copy has not pulled ---------------------------------------
-  // The shortest bug path TLC found in the sync model (docs/design/models/sync/):
+  // The shortest bug path TLC found in the sync model (docs/master/models/sync/):
   // one copy pushes record x; another copy, which never pulled since, pushes record y. Its push is
   // accepted, because y's base still matches, and the host answers the head read before the push. If the client
   // took that as its sync point, its next pull would ask for changes after x's write and never see x.

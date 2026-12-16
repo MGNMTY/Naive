@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Checks docs/design/naive-nextjs-status.json against the code: every concept row appears once with one
+// Checks docs/reference/naive-nextjs-status.json against the code: every concept row appears once with one
 // status from the list, and a built or partial row cites files that exist (or,
 // in evidence_elsewhere, files in an app's repository, which are not checked here) and names a docs page. Naive's own site has no docs
 // pages since 2026-12-04, so node test.ts runs this without --docs. Given --docs <dir>, a folder of docs pages, each named page must
@@ -18,7 +18,7 @@ import { join, resolve } from "node:path";
 import type { NextjsStatus } from "../records/types/records.d.ts";
 
 const repo = new URL("../../../..", import.meta.url).pathname;
-const STATUS = "docs/design/naive-nextjs-status.json";
+const STATUS = "docs/reference/naive-nextjs-status.json";
 const di = process.argv.indexOf("--docs");
 const DOCS = di >= 0 ? resolve(process.argv[di + 1]) : null;
 const PAGE = DOCS && join(DOCS, "get-started/whats-built.mdx");

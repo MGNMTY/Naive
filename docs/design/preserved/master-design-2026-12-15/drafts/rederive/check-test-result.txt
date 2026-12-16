@@ -1,7 +1,0 @@
-baseline pass
-caught | 1.2.8 also writes the stakeholder profile (04:43Z conflict) | ['R2 stakeholder-profile: T8 gives 1.0, declared 1.1']
-caught | 1.1.5 loses its trigger | ['R1 1.1.5: missing trigger']
-caught | telos request removed | ['R3 1.1.4: telos has 0 producers and no request or need']
-caught | an L3 declared as owner | ['R2 vision: T8 gives 1.1, declared 1.1.4']
-caught | 1.2 forgets to name 1.2.8 | ["R5 1.2: names [] extra, ['1.2.8'] missing"]
-caught | amendment without a membership-test status | ['R6 1.2.1.4: amendment without membership-test status']

@@ -1,4 +1,4 @@
-// Offline sync between a working copy and a business store (EE-178, modelled in docs/design/models/sync/).
+// Offline sync between a working copy and a business store (EE-178, modelled in docs/master/models/sync/).
 // A working copy is a folder of a business's records as files; a business store is the same business kept by a
 // host. A founder who worked for days with no network runs `naive sync pull` and `naive sync push`, and the two
 // copies come back together with nothing lost.
@@ -31,7 +31,7 @@
 // The HTTP client is injectable (the `http` option), so a test drives the whole flow against a stand-in server
 // and nothing here reaches the network on its own.
 //
-// The sync point is a position, not a bare counter (docs/design/models/sync/SyncPosition.tla, which TLC checks): a
+// The sync point is a position, not a bare counter (docs/master/models/sync/SyncPosition.tla, which TLC checks): a
 // pull keeps the anchor of the row at its point, a push keeps the position and anchor of the last row it wrote, and
 // both ask the host whether it still holds those rows. A store restored from a backup that then took new writes past
 // the old head holds a different row at the copy's point, so the pull stops before it writes anything (and a push is
@@ -793,7 +793,7 @@ export const push = Effect.fnUntraced(function* (dir: string, o: Options = {}): 
       }
       // The point the kind leaves is the one this copy writes. The host's point is its head before this push, which
       // may sit above a write another copy pushed since this copy's last pull; taking it would make the next pull
-      // skip that write for good (the shortest bug path of the sync model, docs/design/models/sync/).
+      // skip that write for good (the shortest bug path of the sync model, docs/master/models/sync/).
       // The kind is told the host's answer as it came, and its reduce keeps the point. The next pull brings this
       // push's own records back, and they merge to nothing.
       const kept = yield* ask({ s: "pushing", point: linked.point }, "push-accepted", "sync", { before: linked.point, after: reply.point, conflicts: open });

@@ -1,5 +1,5 @@
 // Syncing an append-only log between working copies of one business (F-sync, 2026-12-08,
-// checked by docs/design/models/sync/SyncPosition.tla, NoDuplicateRun).
+// checked by docs/master/models/sync/SyncPosition.tla, NoDuplicateRun).
 //
 // A record merges field by field; a log line never merges, it is appended once and never changed. Each working copy's
 // log is a hash chain of its own, so a line from another copy cannot be appended as it is: its prev names a line this
