@@ -1,0 +1,353 @@
+{
+  "kind": "signing-key",
+  "machine": {
+    "table": {
+      "states": [
+        {
+          "s": "absent",
+          "stage": "absent",
+          "absorbing": false
+        },
+        {
+          "s": "proposed",
+          "stage": "proposed",
+          "absorbing": false
+        },
+        {
+          "s": "active",
+          "stage": "done",
+          "absorbing": false
+        },
+        {
+          "s": "expired",
+          "stage": "gone",
+          "absorbing": true
+        },
+        {
+          "s": "revoked",
+          "stage": "gone",
+          "absorbing": true
+        }
+      ],
+      "events": [
+        {
+          "kind": "propose",
+          "class": "act",
+          "by": {
+            "who": "anyone"
+          },
+          "agent": "hold",
+          "refuse_rule": null,
+          "overridable": false,
+          "why": "anyone may propose a signing key for a holder; activating it is a person's signed act"
+        },
+        {
+          "kind": "activate",
+          "class": "act",
+          "by": {
+            "who": "person"
+          },
+          "agent": "refuse",
+          "refuse_rule": "grants-reach",
+          "overridable": false,
+          "why": "only a person activates signing key {id}, signing with an active key they hold (naive keys activate {id} --by <person>)"
+        },
+        {
+          "kind": "revoke",
+          "class": "act",
+          "by": {
+            "who": "person"
+          },
+          "agent": "refuse",
+          "refuse_rule": "grants-reach",
+          "overridable": false,
+          "why": "only a person revokes signing key {id}, and a revoked key stays revoked: make a new one (naive keys new)"
+        },
+        {
+          "kind": "expire",
+          "class": "timer",
+          "by": {
+            "who": "system",
+            "id": "clock"
+          },
+          "agent": "refuse",
+          "refuse_rule": "wrong-party",
+          "overridable": false,
+          "why": "a signing key expires when business time passes its expires field (naive keys sweep)"
+        }
+      ],
+      "moves": [
+        {
+          "from": "absent",
+          "on": "propose",
+          "to": "proposed",
+          "when": []
+        },
+        {
+          "from": "proposed",
+          "on": "activate",
+          "to": "active",
+          "when": [
+            "vouched"
+          ]
+        },
+        {
+          "from": "proposed",
+          "on": "revoke",
+          "to": "revoked",
+          "when": []
+        },
+        {
+          "from": "proposed",
+          "on": "expire",
+          "to": "expired",
+          "when": [
+            "due"
+          ]
+        },
+        {
+          "from": "active",
+          "on": "revoke",
+          "to": "revoked",
+          "when": [
+            "keep-last"
+          ]
+        },
+        {
+          "from": "active",
+          "on": "expire",
+          "to": "expired",
+          "when": [
+            "due",
+            "keep-last"
+          ]
+        }
+      ],
+      "guards": [
+        "due",
+        "keep-last",
+        "vouched"
+      ]
+    }
+  },
+  "events": [
+    {
+      "kind": "propose",
+      "payload": "signing-key",
+      "sender": "person"
+    },
+    {
+      "kind": "activate",
+      "payload": "signed-act",
+      "sender": "person"
+    },
+    {
+      "kind": "revoke",
+      "payload": "signing-key",
+      "sender": "person"
+    },
+    {
+      "kind": "expire",
+      "payload": "signing-key",
+      "sender": "code"
+    }
+  ],
+  "invariants": [
+    {
+      "name": "only the root person bootstraps the first key",
+      "tla": "BootstrapOnlyByRoot",
+      "predicate": "the vouched guard in packages/naive/src/engine/kinds/signing-key.ts"
+    },
+    {
+      "name": "a key is activated by a person",
+      "tla": "ActivatedByAPerson",
+      "predicate": "personAct on activate in packages/naive/src/engine/kinds/signing-key.ts: an agent is refused (grants-reach)"
+    },
+    {
+      "name": "an expired or revoked key never reopens",
+      "tla": "NeverReopens",
+      "predicate": "expired and revoked are absorbing states of signingKey; the keep-last guard and the identity lock in router.ts"
+    },
+    {
+      "name": "an act is signed by its holder's key",
+      "tla": "ActsSignedByHolder",
+      "predicate": "keptSignatureErrors in packages/naive/src/core/identity.ts"
+    }
+  ],
+  "operations": [
+    {
+      "name": "admit key write",
+      "effect": "write",
+      "failures": [
+        {
+          "failure": "the activation is not signed by an active key the person holds",
+          "error": "Refused",
+          "recovery": "fail"
+        },
+        {
+          "failure": "the write would revoke or expire the last active person key",
+          "error": "Refused",
+          "recovery": "fail"
+        },
+        {
+          "failure": "another key write holds the identity lock",
+          "error": "VersionConflict",
+          "recovery": "retry"
+        },
+        {
+          "failure": "a key record does not parse",
+          "error": "ParseError",
+          "recovery": "park"
+        }
+      ],
+      "idempotency_key": "the act id",
+      "span": "signing-key.admit",
+      "attributes": [
+        "key",
+        "holder",
+        "event",
+        "from",
+        "to"
+      ]
+    },
+    {
+      "name": "sweep expiry",
+      "effect": "write",
+      "failures": [
+        {
+          "failure": "the key is the last active person key",
+          "error": "Refused",
+          "recovery": "park"
+        }
+      ],
+      "idempotency_key": "the key id and its expires time",
+      "span": "signing-key.expire",
+      "attributes": [
+        "key",
+        "expires"
+      ]
+    },
+    {
+      "name": "read identity",
+      "effect": "read",
+      "failures": [
+        {
+          "failure": "the keys folder cannot be read",
+          "error": "IoError",
+          "recovery": "fail"
+        }
+      ],
+      "idempotency_key": null,
+      "span": "identity.read",
+      "attributes": [
+        "business",
+        "keys"
+      ]
+    }
+  ],
+  "services": [
+    {
+      "service": "VentureFs",
+      "methods": [
+        "readText",
+        "exists",
+        "listEntries",
+        "writeText"
+      ],
+      "test_layer": "MemoryFs"
+    }
+  ],
+  "records": [
+    {
+      "type": "signing-key",
+      "route": "governance/keys/<id>.json",
+      "writer": "0",
+      "owner": "0",
+      "version": 1,
+      "migration_from": null
+    }
+  ],
+  "derived": [
+    {
+      "value": "active person keys",
+      "formula": "the keys whose status is active and whose holder is a person; a person's signature counts only with one of them",
+      "examples": [
+        {
+          "inputs": {
+            "keys": [
+              {
+                "id": "k1",
+                "holder_kind": "person",
+                "status": "active"
+              },
+              {
+                "id": "k2",
+                "holder_kind": "person",
+                "status": "revoked"
+              },
+              {
+                "id": "k3",
+                "holder_kind": "worker",
+                "status": "active"
+              }
+            ]
+          },
+          "output": [
+            "k1"
+          ]
+        }
+      ]
+    }
+  ],
+  "fixtures": [
+    {
+      "path": "packages/naive/src/engine/kinds/signing-key-test.ts",
+      "scenario": "NoKeepLast.cfg: revoke the last active person key",
+      "end_state": "refused, key stays active"
+    },
+    {
+      "path": "packages/naive/src/engine/kinds/signing-key-test.ts",
+      "scenario": "NoRootGuard.cfg: a person who is not the root activates the first key",
+      "end_state": "refused, key stays proposed"
+    },
+    {
+      "path": "packages/naive/src/engine/kinds/signing-key-test.ts",
+      "scenario": "NoLock.cfg: two revokes read the keys at once",
+      "end_state": "one revoke admitted, the other refused on its re-read"
+    }
+  ],
+  "model_steps": [],
+  "time": {
+    "clock_reads": [
+      "the business time compared with a key's expires field, read through packages/naive/src/platform/clock.ts"
+    ],
+    "ordering_key": "the door's timeline position of the act, taken under .naive/identity.lock",
+    "concurrent_writes": "the router re-reads the keys under .naive/identity.lock before it admits a key write, so two revokes never both pass on what each read"
+  },
+  "terms": [
+    "signing key",
+    "signed act",
+    "delegation root",
+    "person",
+    "digital worker",
+    "passkey"
+  ],
+  "scope": {
+    "paths": [
+      "packages/naive/src/engine/kinds/signing-key.ts",
+      "packages/naive/src/core/identity.ts",
+      "packages/naive/src/records/signing-key.schema.json"
+    ],
+    "non_goals": [
+      "passkeys, session keys, step-up and recovery (B12 section 8, not built)"
+    ],
+    "prerequisites": []
+  },
+  "open": [],
+  "not_applicable": [
+    {
+      "item": 9,
+      "reason": "no model step: every move is a signed act or the clock"
+    }
+  ]
+}

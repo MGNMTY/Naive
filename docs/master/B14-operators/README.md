@@ -20,7 +20,7 @@ Standards: ISO/IEC/IEEE 15288 and 12207 (operator), ArchiMate 3.2 (active struct
 
 ## 1. What operators are
 
-An **operator** is whoever performs the business's operations: a person or a digital worker, acting through a role. ISO/IEC/IEEE 15288 defines an operator as an "individual or organization that performs the operations of a system" (wording as the NIST glossary quotes it; the clause in the current edition is to verify). Here the system is the business, and the definition is widened to include a digital worker.
+An **operator** is whoever performs the business's operations: a person or a digital worker, acting through a role. ISO/IEC/IEEE 15288 defines an operator as an "individual or organization that performs the operations of a system" (wording as the NIST glossary quotes it. The clause in the current edition is to verify). Here the system is the business, and the definition is widened to include a digital worker.
 
 **Operators** is the category that holds them, and it is a third axis beside APQC's two categories:
 
@@ -49,7 +49,7 @@ A bare "operator" in the master design, the READMEs and user-facing text means o
 
 ## 3. Three layers
 
-A fact about this business goes in the box; a rule for every business goes on the Naive platform (decided 2026-12-14 10:21Z).
+A fact about this business goes in the box. A rule for every business goes on the Naive platform (decided 2026-12-14 10:21Z).
 
 | Layer | What | Where | Changed by |
 |---|---|---|---|
@@ -99,8 +99,8 @@ stateDiagram-v2
 6. **A holding narrows its role's configuration, and narrows with it.** Narrowing a role configuration narrows every holding of that role in the same act (bug path 2).
 7. **Delegation never widens.** A holder may delegate part of a holding, never more than it holds, and the delegate's holding names its sponsor.
 8. **Suspending or ending a holding carries to its delegates in the same act** (bug path 1).
-9. **A holding is pinned to the template version it was appointed under.** A new template version on the Naive platform reaches a holding only when a person adopts it. A version stays loaded while any live holding is pinned to it, the same rule as program versions ([B15](../B15-programs/README.md) section 8.1; bug path 5).
-10. **A run's budget never exceeds its worker holding's budget.** The holding's budget is the ceiling; each run spends from what is left of it ([B11](../B11-outcomes-and-cost-metering/README.md) meters the spend).
+9. **A holding is pinned to the template version it was appointed under.** A new template version on the Naive platform reaches a holding only when a person adopts it. A version stays loaded while any live holding is pinned to it, the same rule as program versions ([B15](../B15-programs/README.md) section 8.1. Bug path 5).
+10. **A run's budget never exceeds its worker holding's budget.** The holding's budget is the ceiling. Each run spends from what is left of it ([B11](../B11-outcomes-and-cost-metering/README.md) meters the spend).
 11. **The door reads only the box.** Account status on the Naive platform reaches the box only as an act, and the platform's permission cache is never read by the door ([B12](../B12-authority-and-threat-model/README.md) section 3).
 12. **A role's configuration or a holding's limits may require step-up** for a kind of decision or above an amount, including a decision made through a connector such as a payment: the door then admits that act only with a fresh passkey assertion with user verification, not the holder's session key alone. Off unless a person sets it (EE-342, [B12](../B12-authority-and-threat-model/README.md#8-keys-enrolment-verification-and-recovery) section 8). Ending or suspending a holding revokes the holder's session keys in the same act. Not built: step-up in role configuration and holding limits.
 
@@ -124,13 +124,13 @@ Until then, everything in that role's scope goes to the CEO (rule 5).
 1. **Decision classes.** Every step whose operation is `decide` ([B4](../B4-output-types-and-derivation/README.md), [B6](../B6-decisions/README.md)) is one decision class. Decision is not an output type, so the classes come from decide steps.
 2. **Accountability points.** Level 0 and each of the 13 functions get one accountable template.
 3. **Split or merge by rule.** Separation of duties, coupling (decisions that feed each other stay together) and load.
-4. **Configuration.** A template's decision rights are the decision classes in its scope; its default limits are the controls on those elements; what it may delegate to workers is everything in scope that is not person-only.
+4. **Configuration.** A template's decision rights are the decision classes in its scope. Its default limits are the controls on those elements. What it may delegate to workers is everything in scope that is not person-only.
 
-Analogs (O*NET, ESCO, APQC's role mapping, real org charts) check the derivation and never source it; a disagreement becomes a question for a person. The derived templates wait until the 13 function passes are done (Torian, 12:08Z), because the decision classes are complete only then.
+Analogs (O*NET, ESCO, APQC's role mapping, real org charts) check the derivation and never source it. A disagreement becomes a question for a person. The derived templates wait until the 13 function passes are done (Torian, 12:08Z), because the decision classes are complete only then.
 
 ## 7. Model check
 
-[`models/operators/Operators.tla`](../models/operators/Operators.tla): the founder holds CEO from the start; a detector may find a need for a CFO; code proposes P and the founder appoints; P may delegate part of the holding to worker W. The CFO role configuration has a ceiling of limits, the CFO template has versions on the Naive platform, and one decision is addressed to a role. The door reads only the actor's own holding, so the rules hold only if the structure keeps holdings true.
+[`models/operators/Operators.tla`](../models/operators/Operators.tla): the founder holds CEO from the start. A detector may find a need for a CFO. Code proposes P and the founder appoints; P may delegate part of the holding to worker W. The CFO role configuration has a ceiling of limits, the CFO template has versions on the Naive platform, and one decision is addressed to a role. The door reads only the actor's own holding, so the rules hold only if the structure keeps holdings true.
 
 Rules: `Authorized` (every admitted payment was within the role ceiling, the holding and, for a delegate, its live sponsor's holding), `DecidedByHolder`, `PersonDecides`, `HoldingWithinRole`, `DelegationCovered`, `PinnedLoaded`, and no deadlock.
 
@@ -145,13 +145,13 @@ Rules: `Authorized` (every admitted payment was within the role ceiling, the hol
 
 Bug paths:
 
-1. noCascade: a need is found; code proposes P; the founder appoints P; P delegates to a worker; P's holding is suspended but the worker keeps acting; a payment by the worker is admitted.
-2. noNarrow: P is appointed; the business narrows the CFO role's limits; P pays above the new ceiling and the door admits it.
-3. cachedRoute: P is appointed; a decision is raised to the CFO role and routed to P; P is suspended; P decides.
-4. roleOnly: P is appointed and delegates to a worker; a decision is raised to the CFO role; the worker decides.
-5. noPinGuard: P is appointed under template v1; the Naive platform publishes v2; it retires v1 while P's holding is still pinned to it.
+1. noCascade: a need is found. Code proposes P. The founder appoints P; P delegates to a worker; P's holding is suspended but the worker keeps acting. A payment by the worker is admitted.
+2. noNarrow: P is appointed. The business narrows the CFO role's limits; P pays above the new ceiling and the door admits it.
+3. cachedRoute: P is appointed. A decision is raised to the CFO role and routed to P; P is suspended; P decides.
+4. roleOnly: P is appointed and delegates to a worker. A decision is raised to the CFO role. The worker decides.
+5. noPinGuard: P is appointed under template v1. The Naive platform publishes v2. It retires v1 while P's holding is still pinned to it.
 
-The design chart, drawn from chart.cfg (one amount, 356 states, so it fits the chart budget; design.cfg checks two amounts):
+The design chart, drawn from chart.cfg (one amount, 356 states, so it fits the chart budget. Design.cfg checks two amounts):
 
 ```mermaid
 stateDiagram-v2
@@ -211,7 +211,7 @@ Every step runs on the hosted Naive platform unless it says otherwise (2026-12-1
 
 ### Scenario 1. First run: a solo founder starts a business
 
-Trigger: the founder creates the business. Actors: the founder, the door. End state: one operator, the founder as CEO; every decision goes to them.
+Trigger: the founder creates the business. Actors: the founder, the door. End state: one operator, the founder as CEO. Every decision goes to them.
 
 1. The founder signs the create act on their device. The door admits it. Venture: absent to created.
 2. In the same act, the founder's holding of the CEO role: absent to held, pinned to the current CEO template version.
@@ -275,9 +275,9 @@ Trigger: the schedule on a worker holding (a weekly cash report the CFO delegate
 
 1. Each turn, the runtime reads the worker holding and its sponsor's holding from the box. Worker holding: held, read only.
 2. At start, the run's budget is set no higher than what is left of the holding's budget (rule 10).
-3. A model step calls the model port with the holding's adapter (outside; the business's own key through the gateway, or ours by choice; the spend is metered). The model's answer is a proposal and never picks the next step.
+3. A model step calls the model port with the holding's adapter (outside. The business's own key through the gateway, or ours by choice. The spend is metered). The model's answer is a proposal and never picks the next step.
 4. The worker's write goes to the door, which checks the worker's own holding: held, unexpired, within limits. A person-only act is held at the gate for a person.
-5. Failure: the sponsor's holding is suspended mid-run. Rule 8 suspends the worker holding in the same act, and the worker's outside credential is revoked in that act ([B12](../B12-authority-and-threat-model/README.md) section 6). The next write is refused and the run parks; nothing it wrote before is undone.
+5. Failure: the sponsor's holding is suspended mid-run. Rule 8 suspends the worker holding in the same act, and the worker's outside credential is revoked in that act ([B12](../B12-authority-and-threat-model/README.md) section 6). The next write is refused and the run parks. Nothing it wrote before is undone.
 
 ```mermaid
 sequenceDiagram
@@ -303,11 +303,19 @@ sequenceDiagram
 
 ### Scenario 4. The TLC bug path, refused: a worker outlives its sponsor
 
-Bug path 1 without rule 8: P is appointed CFO, delegates payments to a worker, and is suspended; the worker pays and the door admits it, because the worker's own holding still reads held. With rule 8, the act that suspends P also moves the worker holding from held to suspended, so the payment is refused with a typed error.
+Bug path 1 without rule 8: P is appointed CFO, delegates payments to a worker, and is suspended. The worker pays and the door admits it, because the worker's own holding still reads held. With rule 8, the act that suspends P also moves the worker holding from held to suspended, so the payment is refused with a typed error.
 
 ### Scenario 5. A solo founder approves a payment they also record
 
 Trigger: the founder, as CEO, approves a payment, and as the only person also records it. Separation of duties cannot hold. The door admits the act, records the conflict on the timeline and applies the business's compensating control: the act takes effect after the set delay, and a worker reviewer flags anything unusual for the founder. The worker never decides. When a second person joins, the separation conflict detector proposes splitting the duty.
+
+### Scenario 6. A lead agent tries to make a role durable (the AgentPromotes bug path)
+
+Trigger: the IT lead adopted a bookkeeping role as temporary and now tries to make it durable. The role kind refuses the agent's promote, because only a person makes a role durable (`DurableNeedsPerson`). The lead proposes the promotion instead, and a person accepts the promote-role decision. Node: role, temporary to durable. Without the refusal (`AgentPromotes.cfg` of [`Role.tla`](../models/plugin-setup/role/Role.tla)), a role becomes durable with no person, in one step after adoption. The role's build contract is [the role contract](kinds/role.json) (D11, EE-348).
+
+The design gives `propose` to code (a detector or a lead's draft) and `adopt` to a person. The code opens both to anyone, so an agent's adopt is held for a person.
+
+Not built (owner F-master): `propose` sent only by code and `adopt` only by a person, for the role kind.
 
 ### Objects with no node kind yet
 
@@ -334,7 +342,7 @@ The 12 questions of the [gap table](../README.md#gap-table), for the holding kin
 
 ## 10. Binding and what is left
 
-No binding is written here. The build needs, in D views: the holding kind and its door check ([D1](../D1-the-levels-in-effect/README.md), [D2](../D2-element-and-record-type-modules-in-effect/README.md)); the agent runtime reading holdings ([D3](../D3-models-and-ai/README.md), [D4](../D4-durability-cluster-and-workers/README.md)); decision addressing and the climb in the door ([D4](../D4-durability-cluster-and-workers/README.md)).
+No binding is written here. The build needs, in D views: the holding kind and its door check ([D1](../D1-the-levels-in-effect/README.md), [D2](../D2-element-and-record-type-modules-in-effect/README.md)). The agent runtime reading holdings ([D3](../D3-models-and-ai/README.md), [D4](../D4-durability-cluster-and-workers/README.md)). Decision addressing and the climb in the door ([D4](../D4-durability-cluster-and-workers/README.md)).
 
 Not built: the holding kind and the worker kind's fold into it; the person pointer kind; decisions addressed to a role, resolved at decide time, and the climb to the CEO; the carry to delegates; template versions and pinning; run budgets bounded by holding budgets; the four need detectors and operator proposals; compensating controls; template derivation; "operator" as an ontology noun with a retired pattern for the other senses, and "operator console" renamed there.
 
