@@ -1,0 +1,6 @@
+{
+  "file": "packages/naive/src/interfaces/skills/lead/SKILL.md",
+  "anchor": "9286f21ec96d1ddb",
+  "owner": "F-roles",
+  "text": "| A lead skill of its own per lead, beyond this one | each lead's role.json names its portfolio and what it weighs, rendered into its instructions (`node packages/naive/src/roles/roles.ts show finance-lead`, EE-346), and points here; the questions one lead asks that another does not, a growth lead's against a finance lead's, are not built, so every lead works from this file |"
+}

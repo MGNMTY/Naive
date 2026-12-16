@@ -10,9 +10,10 @@
 import { e1_1_1 } from "../pcf/p1-1-1.ts";
 import { CODE_STEPS } from "../../../engine/element-code/strategy.ts";
 import { codeStep } from "../../../engine/element-code/index.ts";
+import { citationProblem } from "../../../engine/program/sources.ts";
 import {
-  activity, allOf, asWhen, both, every, has, judged, met, process, task, unchecked, unwritten,
-  type Check, type Rec,
+  activity, allOf, anyOf, asWhen, both, every, has, judged, met, process, task, unchecked, unwritten,
+  type Check, type Facts, type Rec,
 } from "../../../engine/program/program.ts";
 
 /** The prompts this program sends, beside the tasks that send them (B15 rule 8). */
@@ -20,6 +21,14 @@ export const prompts = {
   identifyCompetitors: {
     id: "identifyCompetitors",
     text: "Read the problem record and each customer profile, then list every company that serves the same customer with an offering that could replace the venture's. Write one competitor record each, of kind competitor, with its domain, offering, who it is for, its published price and every public source with the date you read it.",
+  },
+  noneFound: {
+    id: "noneFound",
+    text: "Read the problem record and each customer profile. If you found no company that serves this customer with an offering that could replace the venture's, answer with one research synthesis of id competitors-none-found and status in-review, since a person reviews it next: the question you set out to answer, every search you ran with where you ran it, the date and how many results bore on the question, one finding with confidence low, the conclusion and what the searches cannot rule out in limitations. If you found any such company, answer with an empty array.",
+  },
+  confirmNoneFound: {
+    id: "confirmNoneFound",
+    text: "No competitor was found for this customer. Read the searches in the research synthesis and confirm that none exists, or reject it if you know of one.",
   },
   claimsCited: {
     id: "claimsCited",
@@ -41,6 +50,14 @@ export const prompts = {
     id: "regulation",
     text: "List the laws, licences, filings and standards that bear on selling this offering to this customer in this place. Answer with the industry record, every field kept, and its regulation cell written as none, light, licensed or heavy with the date and the source behind it. Name in the cell's note anything that reads as an obligation the venture has not met.",
   },
+  raiseObligations: {
+    id: "raiseObligations",
+    text: "Read each industry record's regulation cell. For each law, licence, filing or standard it names that the venture has not yet met, write one request of status requested, wants obligation, from 1.1.1.5, about naming the duty and who imposes it in plain words, and basis the industry record as industries/<id>. If the cell names none, answer with an empty array. Do not judge whether the venture complies: name the duty and leave that to risk and compliance.",
+  },
+  namesObligation: {
+    id: "namesObligation",
+    text: "Does this industry record's regulation cell, its note included, name a law, licence, filing or standard that the venture has not yet met?",
+  },
   technologies: {
     id: "technologies",
     text: "List the technologies that could build this offering more cheaply, replace it outright or become a dependency. Answer with the industry record, every field kept, and its clockspeed and threat_of_substitutes cells written with the status, the date and the evidence behind each.",
@@ -49,11 +66,23 @@ export const prompts = {
     id: "intellectualProperty",
     text: "List the patents, marks and licences the venture holds or would infringe and the ones competitors hold. Answer with the industry record, every field kept, and its threat_of_entrants cell written from how far that keeps a new entrant out, with the date and the source. Do not judge infringement: name it in the cell's note.",
   },
+  raiseInfringements: {
+    id: "raiseInfringements",
+    text: "Read each industry record's threat_of_entrants cell. For each patent, mark or licence its note says the venture might infringe, write one request of status requested, wants risk, from 1.1.1.10, about naming the right, who holds it and what of the venture's might touch it, and basis the industry record as industries/<id>. If the note names none, answer with an empty array. Do not judge infringement.",
+  },
+  namesInfringement: {
+    id: "namesInfringement",
+    text: "Does this industry record's threat_of_entrants cell, its note included, name a patent, mark or licence the venture might infringe?",
+  },
 } as const;
 
 const text = (v: unknown): boolean => typeof v === "string" && v.trim().length > 0;
 const list = (v: unknown): boolean => Array.isArray(v) && v.length > 0;
 const isAlternative = (r: Rec): boolean => r.value.kind === "alternative";
+
+/** The research synthesis 1.1.1.1 writes when it finds no competitor (B16 5.2, E1). */
+export const NONE_FOUND = "competitors-none-found";
+const competitorsOf = (f: Facts): readonly Rec[] => (f.records.get("purpose/competitor") ?? []).filter((r) => !isAlternative(r));
 
 /** What is missing from one competitor record of kind competitor, or null. Alternatives are 1.1.1.3's. */
 const competitorProblem = (r: Rec): string | null => {
@@ -61,17 +90,68 @@ const competitorProblem = (r: Rec): string | null => {
   const missing = ["domain", "offering", "for"].filter((f) => !text(r.value[f]));
   const sources = Array.isArray(r.value.sources) ? r.value.sources as { read?: unknown }[] : [];
   if (!sources.length || sources.some((s) => !text(s.read))) missing.push("a source with the date it was read");
-  return missing.length ? `missing ${missing.join(", ")}` : null;
+  if (missing.length) return `missing ${missing.join(", ")}`;
+  return citationProblem(r.value);
 };
 
+/** Competitors found: at least one record of kind competitor, each complete and every one judged cited. */
+const competitorsFound: Check = (() => {
+  const each = allOf(
+    every("purpose/competitor", "names its domain, offering, who it is for, and a source with the date it was read, each page read and hashed and unchanged since", competitorProblem),
+    judged("1.1.1.1.N2", "cited"),
+  );
+  return {
+    says: `at least one competitor, ${each.says}`,
+    reads: each.reads,
+    check: (f) => competitorsOf(f).length ? each.check(f) : { ok: false, why: "no record of kind competitor was found" },
+  };
+})();
+
+/**
+ * None found (E1): no record of kind competitor, and the none-found research synthesis names at least one search and is
+ * approved by a person. It passes graded lower: a true "none" is an answer, but a weaker one than a competitor read.
+ */
+const noneFound: Check = {
+  says: "none found, with its searches, approved by a person",
+  reads: ["purpose/competitor", "validation/research-syntheses"],
+  check: (f) => {
+    if (competitorsOf(f).length) return { ok: false, why: "competitor records exist, so none found does not apply" };
+    const s = (f.records.get("validation/research-syntheses") ?? []).find((r) => r.id === NONE_FOUND);
+    if (!s) return { ok: false, why: `no research synthesis ${NONE_FOUND} records the searches` };
+    if (!list(s.value.searches)) return { ok: false, why: `${NONE_FOUND} names no search` };
+    if (s.value.status !== "approved") return { ok: false, why: `${NONE_FOUND} is not approved by a person` };
+    return { ok: true, why: `no competitor found in ${(s.value.searches as unknown[]).length} searches, approved by a person`, lowers: "no competitor was found; a person confirmed the searches" };
+  },
+};
+
+/**
+ * A named finding is never silent (E5, E7): wherever the judge task answered yes for a record, a request this activity
+ * raised for the owner's record type must exist. The model only answers whether the cell names one; code decides.
+ */
+const requested = (judge: string, from: string, wants: string, what: string): Check => ({
+  says: `every industry the judge says names ${what} has a request for ${wants} from ${from}`,
+  reads: ["operations/requests"],
+  check: (f) => {
+    const named = [...(f.verdicts.get(judge) ?? [])].filter(([, a]) => a === "yes").map(([id]) => id);
+    const ours = (f.records.get("operations/requests") ?? []).filter((r) => r.value.from === from && r.value.wants === wants);
+    const silent = named.filter((id) => !ours.some((r) => Array.isArray(r.value.basis) ? (r.value.basis as unknown[]).includes(`industries/${id}`) : false));
+    return silent.length
+      ? { ok: false, why: `${silent.join(", ")} name${silent.length === 1 ? "s" : ""} ${what} and no request for ${wants} from ${from} has it as its basis` }
+      : { ok: true, why: named.length ? `${ours.length} request${ours.length === 1 ? "" : "s"} for ${wants} cover the ${named.length} industr${named.length === 1 ? "y" : "ies"} naming ${what}` : `no industry names ${what}` };
+  },
+});
+
 /** The check that every named industry cell is known or estimated, dated, and carries its source. */
-const cells = (...names: readonly string[]): Check => every("industries", `has ${names.join(", ")} known or estimated, dated and sourced`, (r) => {
+const cells = (...names: readonly string[]): Check => every("industries", `has ${names.join(", ")} known or estimated, dated and sourced, each cited page read and hashed and unchanged since`, (r) => {
   const c = (r.value.cells ?? {}) as Record<string, { status?: unknown; valid_from?: unknown; note?: unknown; evidence?: unknown } | undefined>;
   const off = names.filter((n) => {
     const cell = c[n];
     return !cell || (cell.status !== "known" && cell.status !== "estimated") || !text(cell.valid_from) || (!text(cell.note) && !list(cell.evidence));
   });
-  return off.length ? `${off.join(", ")} not known or estimated with a date and a source` : null;
+  if (off.length) return `${off.join(", ")} not known or estimated with a date and a source`;
+  // E8: a cell whose cited page is unread, or changed since it was read, is stale until it is drafted again.
+  const stale = names.flatMap((n) => { const why = citationProblem(c[n]); return why ? [`${n}: ${why}`] : []; });
+  return stale.length ? stale.join("; ") : null;
 });
 
 /**
@@ -112,21 +192,22 @@ export const program = process(e1_1_1, {
     "1.1.1.1": activity({
       title: "Identify competitors",
       entry: has("foundation/problem", "foundation/icp"),
-      exit: allOf(
-        every("purpose/competitor", "names its domain, offering, who it is for, and a source with the date it was read", competitorProblem),
-        judged("1.1.1.1.N2", "cited"),
-      ),
+      exit: anyOf(competitorsFound, noneFound),
       tasks: {
         "1.1.1.1.N1": task.worker.generate({ title: "Draft competitor records", reads: ["foundation/problem", "foundation/icp"], writes: "purpose/competitor", schema: "competitor.schema.json", prompt: prompts.identifyCompetitors }),
+        "1.1.1.1.N6": task.code.sources({ title: "Read and hash the pages each competitor cites", of: ["purpose/competitor"] }),
         "1.1.1.1.N2": task.worker.judge({ title: "Check every claim cites a source", judges: "purpose/competitor", question: prompts.claimsCited, answers: ["cited", "uncited"] }),
         "1.1.1.1.N3": task.hole("Learn the venture's strategy", "intake carried from strategy/intake; tasks not written yet"),
+        "1.1.1.1.N4": task.worker.generate({ title: "Record the searches when no competitor is found", reads: ["foundation/problem", "foundation/icp"], writes: "validation/research-syntheses", schema: "research-synthesis.schema.json", prompt: prompts.noneFound }),
+        "1.1.1.1.N5": task.person({ title: "Confirm that no competitor exists", reads: ["validation/research-syntheses"], writes: "validation/research-syntheses", asks: prompts.confirmNoneFound, confirm: { status: "approved" }, only: (r, f) => r.id === NONE_FOUND && competitorsOf(f).length === 0 }),
       },
     }),
     "1.1.1.2": activity({
       title: "Analyze and evaluate competition",
       entry: met("1.1.1.1"),
       exit: allOf(
-        every("purpose/competitor", "says what it does and does not do", (r) => isAlternative(r) || (list(r.value.does) && list(r.value.does_not)) ? null : "does or does_not is empty"),
+        // Least 0: its entry is 1.1.1.1 met, which is either competitors read or none found approved (E1).
+        every("purpose/competitor", "says what it does and does not do", (r) => isAlternative(r) || (list(r.value.does) && list(r.value.does_not)) ? null : "does or does_not is empty", 0),
         cells("rivalry"),
       ),
       tasks: {
@@ -149,6 +230,7 @@ export const program = process(e1_1_1, {
       exit: cells("buyer_power", "capital_intensity", "time_to_revenue_days"),
       tasks: {
         "1.1.1.4.N1": task.worker.generate({ title: "Draft the economic cells", reads: ["foundation/icp", "industries"], writes: "industries", schema: "industry-anatomy.schema.json", owns: ["cells.buyer_power", "cells.capital_intensity", "cells.time_to_revenue_days"], prompt: prompts.economicTrends }),
+        "1.1.1.4.N2": task.code.sources({ title: "Read and hash the pages the economic cells cite", of: ["industries"] }),
       },
     }),
     "1.1.1.5": activity({
@@ -157,10 +239,14 @@ export const program = process(e1_1_1, {
       exit: allOf(
         every("industries", "has a regulation cell of none, light, licensed or heavy", (r) => ["none", "light", "licensed", "heavy"].includes(String((r.value.cells as Record<string, { value?: unknown }> | undefined)?.regulation?.value)) ? null : "regulation is not none, light, licensed or heavy"),
         cells("regulation"),
+        judged("1.1.1.5.N3", "yes", "no"),
+        requested("1.1.1.5.N3", "1.1.1.5", "obligation", "an obligation"),
       ),
       tasks: {
         "1.1.1.5.N1": task.worker.generate({ title: "Draft the regulation cell", reads: ["foundation/icp", "industries"], writes: "industries", schema: "industry-anatomy.schema.json", owns: ["cells.regulation"], prompt: prompts.regulation }),
-        "1.1.1.5.N2": task.hole("Raise each obligation as a request to risk and compliance", "requests by type through the door (B8) are not built"),
+        "1.1.1.5.N4": task.code.sources({ title: "Read and hash the pages the regulation cell cites", of: ["industries"] }),
+        "1.1.1.5.N2": task.worker.generate({ title: "Raise each obligation as a request to risk and compliance", reads: ["industries"], writes: "operations/requests", schema: "request.schema.json", prompt: prompts.raiseObligations }),
+        "1.1.1.5.N3": task.worker.judge({ title: "Does the regulation cell name an unmet obligation?", judges: "industries", question: prompts.namesObligation, answers: ["yes", "no"] }),
       },
     }),
     "1.1.1.6": activity({
@@ -185,6 +271,7 @@ export const program = process(e1_1_1, {
       exit: cells("clockspeed", "threat_of_substitutes"),
       tasks: {
         "1.1.1.8.N1": task.worker.generate({ title: "Draft the technology cells", reads: ["purpose/competitor", "industries"], writes: "industries", schema: "industry-anatomy.schema.json", owns: ["cells.clockspeed", "cells.threat_of_substitutes"], prompt: prompts.technologies }),
+        "1.1.1.8.N2": task.code.sources({ title: "Read and hash the pages the technology cells cite", of: ["industries"] }),
       },
     }),
     "1.1.1.9": activity({
@@ -196,10 +283,16 @@ export const program = process(e1_1_1, {
     "1.1.1.10": activity({
       title: "Evaluate intellectual property",
       entry: both(has("industries"), met("1.1.1.1")),
-      exit: cells("threat_of_entrants"),
+      exit: allOf(
+        cells("threat_of_entrants"),
+        judged("1.1.1.10.N3", "yes", "no"),
+        requested("1.1.1.10.N3", "1.1.1.10", "risk", "a possible infringement"),
+      ),
       tasks: {
         "1.1.1.10.N1": task.worker.generate({ title: "Draft the entrants cell", reads: ["purpose/competitor", "industries"], writes: "industries", schema: "industry-anatomy.schema.json", owns: ["cells.threat_of_entrants"], prompt: prompts.intellectualProperty }),
-        "1.1.1.10.N2": task.hole("Hand anything that reads as infringement to risk and compliance", "requests by type through the door (B8) are not built"),
+        "1.1.1.10.N4": task.code.sources({ title: "Read and hash the pages the entrants cell cites", of: ["industries"] }),
+        "1.1.1.10.N2": task.worker.generate({ title: "Hand anything that reads as infringement to risk and compliance", reads: ["industries"], writes: "operations/requests", schema: "request.schema.json", prompt: prompts.raiseInfringements }),
+        "1.1.1.10.N3": task.worker.judge({ title: "Does the entrants cell name a possible infringement?", judges: "industries", question: prompts.namesInfringement, answers: ["yes", "no"] }),
       },
     }),
   },

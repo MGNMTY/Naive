@@ -386,7 +386,7 @@ const fw = spawnSync("node", [join(copy, "packages/naive/src/interfaces/cli/ment
 expect("E-8: a broken data model answers with recovery steps, not a stack trace", fw.status === 1 && /the framework is broken: packages\/naive\/src\/records\/data-model\.json/.test(fw.stderr) && /Recovery:/.test(fw.stderr) && /check-data-model/.test(fw.stderr), fw.stderr.slice(0, 400));
 rmSync(copy, { recursive: true, force: true });
 const fix = await c<Written>("foundation/problem", "write", { input: { statement: 5 }, actor: "person" });
-expect("P-15: a write that fails answers with the package's skill and schema", !fix.ok && fix.fix?.schema && fix.fix.skills.length, fix.fix);
+expect("P-15: a write that fails answers with the package's schema and its skills, if any", !fix.ok && fix.fix?.schema && Array.isArray(fix.fix.skills), fix.fix);
 
 rmSync(ws, { recursive: true, force: true });
 console.log(failed ? `\n${failed} failing` : "\nall passing");

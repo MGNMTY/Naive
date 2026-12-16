@@ -1,17 +1,13 @@
 // Tests parallel step groups (packages/naive/src/engine/workflow-group.ts): how a workflow's steps read as blocks,
-// which steps each step waits for, what check-functions.ts refuses, and the shipped pilot's own group. Then the
-// runner over a group: the steps run at once, their results come back in step order, and a group step that fails
-// stops the run after the group.
+// which steps each step waits for, and what check-functions.ts refuses. Then the runner over a group: the steps run
+// at once, their results come back in step order, and a group step that fails stops the run after the group.
 //
 //   node packages/naive/src/engine/workflow-group-test.ts
 
 import { Deferred, Effect } from "effect";
-import { readFileSync } from "node:fs";
-import { fileURLToPath } from "node:url";
 import { MemoryFs } from "../core/effect/fs.ts";
 import { blocksOf, groupProblems, joinsOf, type Step } from "./workflow-group.ts";
 import { code, consider, generate, group, person, workflow } from "./workflow-module.ts";
-import type { FunctionWorkflow } from "../records/types/records.d.ts";
 
 let failed = 0;
 const expect = (name: string, ok: boolean, detail: unknown = ""): void => { console.log(`${ok ? "pass" : "FAIL"}  ${name}${ok ? "" : `  ${JSON.stringify(detail).slice(0, 900)}`}`); if (!ok) failed++; };
@@ -40,7 +36,7 @@ expect("a person's step in a group is refused, because a person's step waits for
   /step q is a person's and sits in group g/.test(groupProblems(withPerson).join(" ")), groupProblems(withPerson));
 expect("a workflow with no group at all has nothing to refuse", groupProblems(plain).length === 0);
 
-// ---- The builder and the shipped pilot.
+// ---- The builder.
 const m = workflow({
   id: "w", function: "strategy", title: "T", goal: "G", measures: ["learning"], trigger: { kind: "request" }, done_criteria: [],
   steps: [
@@ -53,10 +49,6 @@ expect("the group builder stamps its id on every step of the group and leaves th
   m.definition.steps.map((s) => `${s.id}:${s.group ?? "-"}`).join() === "a:-,p:g,q:g,c:-", m.definition.steps);
 expect("a step in a group keeps its own fields, and a step to consider keeps its consider after the group id",
   JSON.stringify(Object.keys(m.definition.steps[2] as object)) === JSON.stringify(["id", "do", "engine", "group", "consider"]), Object.keys(m.definition.steps[2] as object));
-const pilot = JSON.parse(readFileSync(fileURLToPath(new URL("../functions/strategy/workflows/competitor-review.json", import.meta.url)), "utf8")) as FunctionWorkflow;
-expect("the shipped competitor review reads the two research steps as one group, joined before check-sources",
-  shape(pilot.steps).startsWith("-:name-the-decision who-else-serves-them:identify-competitors+identify-alternatives -:check-sources")
-  && JSON.stringify(joinsOf(pilot.steps).get("check-sources")) === JSON.stringify(["identify-competitors", "identify-alternatives"]), shape(pilot.steps));
 
 // ---- The runner over a group: at once, in step order, and a failure stops the run after the group.
 /** Runs blocks the way the runner does: a group's steps at once, every other step on its own. */

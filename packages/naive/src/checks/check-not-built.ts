@@ -9,11 +9,8 @@
 //   node packages/naive/src/checks/check-not-built.ts --fix      delete the files whose line is gone, and nothing else
 //
 // The living docs are every README.md, AGENTS.md and SKILL.md in the repository, less the vendored reference
-// (repos/), the archive (docs/archive/) and the folders in SKIP_DIR. A folder whose name starts with a dot is left
-// out too, so the harness's own skills and any other checkout under .claude/worktrees/ are not read. A dated design
-// under docs/design/ is a record of what was true when it was written and not a living doc (Torian, 2026-12-08).
-// Those files are not named README.md, AGENTS.md or SKILL.md, so the walk does not read them.
-// The index at docs/design/README.md is a living doc and is read like any other README.
+// (repos/), an archive (docs/archive/) and the folders in SKIP_DIR. A folder whose name starts with a dot is left
+// out too, so the harness's own skills and any other checkout under .claude/worktrees/ are not read.
 //
 // What counts as an item, one per line:
 //   says            the line says `not built`, outside a fenced block and outside a code span, so a doc that names
@@ -89,8 +86,8 @@ export function sameEntries(a: readonly Entry[], b: readonly Entry[]): boolean {
 /** The owners, one line each. Every owner the ledger names is a row of its table. */
 export const OWNERS = "docs/debt/README.md";
 
-/** The living docs: the documentation that must be true now. */
-const DOC = /(^|\/)(README|AGENTS|SKILL)\.md$/;
+/** The living docs: the documentation that must be true now, and each role's role.json, whose guidance is its instructions (EE-346). */
+const DOC = /(^|\/)(README|AGENTS|SKILL)\.md$|(^|\/)(roles|agents)\/[a-z0-9-]+\/role\.json$/;
 /** Folders the walk does not enter, beside every folder whose name starts with a dot. */
 const SKIP_DIR = /^(node_modules|dist|repos|\.open-next|coverage)$/;
 /** Paths the walk does not read: the archive, which is history and not documentation of what stands. */

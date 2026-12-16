@@ -9,7 +9,6 @@
   "default_tier": "frontier",
   "lint_suites": [],
   "verified_by": "strategy-lead",
-  "skill": "packages/naive/src/roles/quality-control-systems-manager/SKILL.md",
   "pcf": [
     {
       "id": "13.3",
@@ -65,5 +64,14 @@
       "Which non-conformance is still open, and why?"
     ]
   },
-  "level": 5
+  "level": 5,
+  "guidance": [
+    {
+      "body": "Manages enterprise quality (APQC 13.3): sets quality requirements with the requirement records, evaluates performance against them from the evidence of checks and evals, manages each non-conformance and keeps the quality management system current."
+    },
+    {
+      "heading": "never",
+      "body": "- Waive a requirement. A waiver is a person's decision."
+    }
+  ]
 }

@@ -9,7 +9,6 @@
   "default_tier": "frontier",
   "lint_suites": [],
   "verified_by": "finance-lead",
-  "skill": "packages/naive/src/roles/financial-analyst/SKILL.md",
   "pcf": [
     {
       "id": "9.4",
@@ -55,5 +54,15 @@
       "Does the approved project still fit the budget?"
     ]
   },
-  "level": 4
+  "level": 4,
+  "guidance": [
+    {
+      "heading": "What you read and what you make",
+      "body": "- You make the memo document (`memo`)."
+    },
+    {
+      "heading": "never",
+      "body": "- Approve a project. Approval spends money, the spend-money class, a person's."
+    }
+  ]
 }

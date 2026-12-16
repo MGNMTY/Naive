@@ -7,7 +7,7 @@
 // A capability is something a venture may do: build the website, publish it, take a booking, send outreach, take
 // payments. Which checkpoint opens one is the subphase's own `unlocks` in packages/naive/src/phases/<id>/phase.json,
 // the one source, read here through positionOf (packages/naive/src/engine/position.ts). What a capability covers is
-// the registry, packages/naive/src/engine/capabilities.json: its routes, the function workflows it opens, and
+// the registry, packages/naive/src/engine/capabilities.json: its routes, the programs it opens (`<function>/<process>`), and
 // anything it requires beyond its checkpoint, in the shape the EE-217 prerequisites lock reads, so that the offer
 // statement site-publish and outreach need is judged by the lock's own code and not by a rule of its own.
 //
@@ -63,7 +63,7 @@ export const patternRoutes = (pattern: string): string[] => routes().filter((r) 
 export const covering = (route: string, table?: string, m = registry()): Capability[] =>
   m.capabilities.filter((c) => (c.routes ?? []).some((p) => patternRe(p).test(route) || (table !== undefined && patternRe(p).test(table))));
 
-/** The capabilities that cover a function workflow, `<function>/<workflow>`. */
+/** The capabilities that cover a program, `<function>/<process>` (the registry field is still named `workflows`). */
 export const coveringWorkflow = (workflow: string, m = registry()): Capability[] =>
   m.capabilities.filter((c) => (c.workflows ?? []).includes(workflow));
 

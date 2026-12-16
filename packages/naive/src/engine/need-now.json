@@ -208,6 +208,16 @@
       ],
       "why": "Product roles only matter with more than one product"
     },
+    "request": {
+      "base": {
+        "discovery": 0.5,
+        "validation": 0.7,
+        "beachhead": 0.9,
+        "scale": 0.9,
+        "platform": 0.9
+      },
+      "why": "An element that needs another element's record asks for it, and a finding that names an obligation or a possible infringement is never silent (EE-345)"
+    },
     "handoff": {
       "base": {
         "discovery": 0.3,
@@ -1835,7 +1845,7 @@
       },
       "why": "Space is the hardest commitment to undo after people, so the options have to sit side by side with the cost of leaving each one before anyone is in a room with a landlord"
     },
-    "measure": {
+    "metric": {
       "base": {
         "discovery": 0,
         "validation": 0.2,
@@ -1843,9 +1853,9 @@
         "scale": 0.8,
         "platform": 0.8
       },
-      "why": "Once work repeats, the business needs one written definition per measure so two readings can be compared at all"
+      "why": "Once work repeats, the business needs one written definition per metric so two readings can be compared at all"
     },
-    "measure-reading": {
+    "metric-reading": {
       "base": {
         "discovery": 0,
         "validation": 0.1,
@@ -1853,7 +1863,7 @@
         "scale": 0.8,
         "platform": 0.8
       },
-      "why": "A measure is worth keeping only if its readings are kept, because one figure says nothing and a series says whether the work is getting better"
+      "why": "A metric is worth keeping only if its readings are kept, because one figure says nothing and a series says whether the work is getting better"
     },
     "benchmark-comparison": {
       "base": {

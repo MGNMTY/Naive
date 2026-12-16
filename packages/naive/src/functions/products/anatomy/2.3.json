@@ -6,8 +6,8 @@
   "outcome": "The thing being built has its specifications on record, a prototype that answers the open risks, and every problem testing found either fixed or recorded as a bug with a severity.",
   "practices": [
     {
-      "name": "Design and prototype workflow",
-      "ref": "packages/naive/src/functions/products/workflows/2-3-1-design-and-prototype-products-and-services.json",
+      "name": "Design and prototype program",
+      "ref": "packages/naive/src/functions/products/programs/p2-3-1.ts",
       "note": "Build only the small thing that answers an open risk, test it in house and with people, and record each quality problem found."
     }
   ],

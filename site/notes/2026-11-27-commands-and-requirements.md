@@ -21,4 +21,4 @@
 
 - 10 uses of `mentura <command>` inside quoted program output. The program still prints those words, and a page that quotes output has to match it. Changing the hints the program prints is a code change, not a docs change.
 - 7 uses where `naive` and `mentura` differ, so the page stays true only with `mentura`: `naive phase` runs the lifecycle and does not ask for `--as person`, `naive migrate` without `--from` fails, `naive upgrade --venture` takes a folder and not an id, and two sentences in the CLI reference whose point is that the `mentura` alias still works. Found by the independent check of this change.
-- `get-started/whats-built.mdx`, which is generated from `docs/design/naive-nextjs-status.json`.
+- `get-started/whats-built.mdx`, which is generated from `docs/reference/naive-nextjs-status.json`.

@@ -1511,27 +1511,6 @@ def marketing_plan : Table := {
     { src := "draft", event := "retire", to := some "retired", guards := [] }
   ]
 }
-/-- The measure kind's table, as describe in machine.ts gives it. -/
-def measure : Table := {
-  states := [
-    { name := "absent", stage := .absent, absorbing := false },
-    { name := "proposed", stage := .proposed, absorbing := false },
-    { name := "active", stage := .done, absorbing := false },
-    { name := "retired", stage := .gone, absorbing := true }
-  ],
-  events := [
-    { kind := "create", cls := .act, fire := .anyone, agent := .hold, overridable := false },
-    { kind := "activate", cls := .act, fire := .person, agent := .hold, overridable := false },
-    { kind := "retire", cls := .act, fire := .person, agent := .hold, overridable := false },
-    { kind := "retire-proposed", cls := .act, fire := .anyone, agent := .hold, overridable := false }
-  ],
-  moves := [
-    { src := "absent", event := "create", to := some "proposed", guards := [] },
-    { src := "proposed", event := "activate", to := some "active", guards := [] },
-    { src := "active", event := "retire", to := some "retired", guards := [] },
-    { src := "proposed", event := "retire-proposed", to := some "retired", guards := [] }
-  ]
-}
 /-- The meeting kind's table, as describe in machine.ts gives it. -/
 def meeting : Table := {
   states := [
@@ -1581,6 +1560,27 @@ def meeting_agenda_item : Table := {
     { src := "skipped", event := "hand-off", to := some "handed-off", guards := [] },
     { src := "skipped", event := "revisit", to := some "pending", guards := [] },
     { src := "handed-off", event := "revisit", to := some "pending", guards := [] }
+  ]
+}
+/-- The metric kind's table, as describe in machine.ts gives it. -/
+def metric : Table := {
+  states := [
+    { name := "absent", stage := .absent, absorbing := false },
+    { name := "proposed", stage := .proposed, absorbing := false },
+    { name := "active", stage := .done, absorbing := false },
+    { name := "retired", stage := .gone, absorbing := true }
+  ],
+  events := [
+    { kind := "create", cls := .act, fire := .anyone, agent := .hold, overridable := false },
+    { kind := "activate", cls := .act, fire := .person, agent := .hold, overridable := false },
+    { kind := "retire", cls := .act, fire := .person, agent := .hold, overridable := false },
+    { kind := "retire-proposed", cls := .act, fire := .anyone, agent := .hold, overridable := false }
+  ],
+  moves := [
+    { src := "absent", event := "create", to := some "proposed", guards := [] },
+    { src := "proposed", event := "activate", to := some "active", guards := [] },
+    { src := "active", event := "retire", to := some "retired", guards := [] },
+    { src := "proposed", event := "retire-proposed", to := some "retired", guards := [] }
   ]
 }
 /-- The org-unit kind's table, as describe in machine.ts gives it. -/
@@ -2176,6 +2176,28 @@ def recipe : Table := {
     { src := "held", event := "propose-rollback", to := none, guards := ["has-live", "no-rollback-open"] },
     { src := "rollback-proposed", event := "decide-rollback", to := some "live", guards := ["answers-the-open"] },
     { src := "held", event := "decide-rollback", to := none, guards := ["answers-the-open"] }
+  ]
+}
+/-- The request kind's table, as describe in machine.ts gives it. -/
+def request : Table := {
+  states := [
+    { name := "absent", stage := .absent, absorbing := false },
+    { name := "requested", stage := .proposed, absorbing := false },
+    { name := "approved", stage := .done, absorbing := false },
+    { name := "rejected", stage := .gone, absorbing := true },
+    { name := "withdrawn", stage := .gone, absorbing := true }
+  ],
+  events := [
+    { kind := "request", cls := .act, fire := .anyone, agent := .hold, overridable := false },
+    { kind := "approve", cls := .act, fire := .person, agent := .hold, overridable := false },
+    { kind := "reject", cls := .act, fire := .person, agent := .hold, overridable := false },
+    { kind := "withdraw", cls := .act, fire := .person, agent := .hold, overridable := false }
+  ],
+  moves := [
+    { src := "absent", event := "request", to := some "requested", guards := [] },
+    { src := "requested", event := "approve", to := some "approved", guards := [] },
+    { src := "requested", event := "reject", to := some "rejected", guards := [] },
+    { src := "requested", event := "withdraw", to := some "withdrawn", guards := [] }
   ]
 }
 /-- The requisition kind's table, as describe in machine.ts gives it. -/

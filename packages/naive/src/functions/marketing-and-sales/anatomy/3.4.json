@@ -6,8 +6,8 @@
   "outcome": "The venture has one forecast for the period, built from its own closed and open opportunities, with the assumption behind each number and what would make it wrong.",
   "practices": [
     {
-      "name": "Sales forecast workflow",
-      "ref": "packages/naive/src/functions/marketing-and-sales/workflows/3-4-1-develop-sales-forecast.json",
+      "name": "Sales forecast program",
+      "ref": "packages/naive/src/functions/marketing-and-sales/programs/p3-4-1.ts",
       "note": "Forecast from the weighted open pipeline and from the historic close rate, show both, and treat a gap between them as the finding."
     }
   ],

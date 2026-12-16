@@ -4,95 +4,32 @@ Up: [functions](../README.md)
 
 ## What this is
 
-In the box this module is one function node of the 13, the root of the APQC elements beneath it (process group, process and activity) and the home of the workflows that perform them and the records they write.
+In the box this module is one function node of the 13, the root of the APQC elements beneath it (process group, process and activity) and the home of the programs that perform them and the records they write.
 
 The strategy function (APQC 1.0, Develop Vision and Strategy). Its governance side is strategic decisions and the link to the telos; its operations side is planning cadence, market research. This module holds the templates and frameworks Naive ships for it (EE-118 step 7). A function exists even when it ships nothing yet (EE-115), so the folder is here either way.
 
 ## Where things are
 
-Every workflow listed below has a TypeScript module beside its JSON, `workflows/<id>.ts`, which is the source the JSON is
-generated from (`node scripts/workflow-json.ts`, [`../../engine/workflow-module.ts`](../../engine/workflow-module.ts)). `node scripts/workflow-module.ts` wrote the ones
-that were JSON alone, and a step with no code body and no test goes to its engine as before.
+This function's work is its level 3 programs, one per APQC level 3 process of its category, in [`programs/`](./programs/) (B15, EE-340).
+Each program's activities come from the level 4 elements, each an entry guard and an exit check over the records, and its tasks name who performs them.
+`node scripts/generate-programs.ts` wrote the modules, which are now source; their guards, checks and tasks are holes until a pull request writes them.
+How a program is written, run and read is in [the program README](../../engine/program/README.md).
+[`programs/p1-1-1.ts`](./programs/p1-1-1.ts), 1.1.1 Assess the external environment, is the template the others follow. It handles its own failure modes of B16 5.2 (EE-345): when 1.1.1.1 finds no competitor, task N4 writes the research synthesis `competitors-none-found` with its searches, and a person approves it at task N5, which meets 1.1.1.1 with the run graded lower. When the judge task of 1.1.1.5 says the regulation cell names an obligation, or that of 1.1.1.10 says the entrants cell names a possible infringement, the activity is not met until a request for `obligation` or `risk` from it exists (tasks N2 raise them, N3 judge). Every page a competitor or an industry cell cites is read and hashed by a sources task after the task that drafts it, and a page that changed or can no longer be read leaves the claim unmet until it is drafted again. [`programs/p1-1-1-test.ts`](./programs/p1-1-1-test.ts) runs those paths.
 
-This function has 8 code steps, of which 3 carry a body, all three in the competitor review. The other 5 keep their
-engine: `assess-new-technologies` and `analyze-demographics` are research in public sources, which no record holds;
-`read-the-baseline` is half a rule and half a judgment about what evidence could show an unknown part; and
-`record-the-results` and `show-the-gap` each write a record, which a body cannot do, because a body settles its
-step as nothing to record before the step reaches its engine. The two steps of `run-experiment` also need to know
-which experiment the run is about, and a step's context carries only the business, the workflow, the run and the
-step, never the run's subject. 12 of the 46 steps to consider carry a test in code, over the bets, the product
-cards and nested ventures, the idea graph, the open handoffs, the functions the venture runs, its people and what
-has been heard since the last finished run. The other 34 keep a sentence, most of them because the `when` turns on
-what the founder means to do or on reading meaning out of what was heard. They are tested by
-`node packages/naive/src/functions/strategy/workflows/strategy-code-test.ts` and, for the competitor review,
-`node packages/naive/src/functions/strategy/workflows/competitor-review-test.ts`.
+The function's hand-written code steps, each a body that settles a step by rule or a test that says whether a step is needed, are in [`engine/element-code/strategy.ts`](../../engine/element-code/strategy.ts), and [`engine/element-code/strategy-test.ts`](../../engine/element-code/strategy-test.ts) tests them.
+A program attaches each one to its element ([the element code README](../../engine/element-code/README.md)).
 
 | Path | Holds |
 |---|---|
 | [function.json](./function.json) | The manifest: purpose, intake, measures, capability clusters |
 | [record-types.json](./record-types.json) | The record types this function defines as data (F-record-types): `corporate-transaction` (`foundation/corporate-transactions/[id]`), `research-synthesis` (`validation/research-syntheses/[id]`). `node scripts/record-catalog.ts` generates each one's schema, transitions block, data-model entry, route and need-now priors; edit this file, never the generated ones. |
-| [engine/element-code/strategy.ts](../../engine/element-code/strategy.ts) | The facts more than one strategy workflow turns on, read in one place: the lines the venture runs (its product cards and the ventures nested under it) and its idea graph |
 | [decisions.json](./decisions.json) | The decision matrix |
-| [workflows/bet-review.json](./workflows/bet-review.json) | Workflow: register a bet, look for evidence against it, and bring the founder the resolution (EE-221). It waits on a `foundation/pre-registration` record (EE-217), because the plan that tests a bet comes before the search. Its steps read the register, write each claim in the fixed form for its kind, draft or name the pre-registration that tests it, run the registered method with queries aimed at evidence against, attack the premises with `naive lint premises` and a rival beside each bet (and the agent that ran the search does not run that step), bring the founder the registered claim unchanged with the evidence for and against, and, once bets have resolved, score the odds, which is the step to consider. Only the founder registers, puts odds on or resolves a bet |
-| [workflows/competitor-review.json](./workflows/competitor-review.json) | Workflow: review competitors and the customer's alternatives. It waits on a live problem record and ICP (EE-217). Its steps name APQC activities 1.1.1.1, 1.1.1.2 and 1.1.1.3, four are steps to consider (EE-181), and two run side by side as the group `who-else-serves-them` |
-| [workflows/competitor-review.ts](./workflows/competitor-review.ts) | The competitor review as a TypeScript module, the first written so and the one whose steps carry rules in code ([`workflow-module.ts`](../../engine/workflow-module.ts)): the JSON beside it is generated from it by `node scripts/workflow-json.ts` and is not edited by hand. Naming the open decisions the review serves, checking that every competitor on public sources cites a source dated no later than today (which stops the run when one does not) and counting won and lost sales are code steps the runner settles by rule; whether to predict a competitor's next move and whether to count sales are tests in code, not sentences. Identifying competitors is generate, and trying the product is a person's step. Reading the public web and reading the venture's own interviews do not wait on each other, so they are the parallel step group `who-else-serves-them`, with the source check as the join: they run side by side and the check starts only when both have settled ([`workflow-group.ts`](../../engine/workflow-group.ts)). Tested by `node packages/naive/src/functions/strategy/workflows/competitor-review-test.ts` |
-| [workflows/intake.json](./workflows/intake.json) | Workflow: learn the venture's strategy. It is the root of the shipped prerequisite chain and waits on nothing (EE-217), so the first lock can always be opened. Its second step drafts a pre-registration (`foundation/pre-registration/[id]`), before the mission and the vision (EE-220); its telos step drafts the venture goal telos (`foundation/goals/[id]`), which starts in Discovery; the limits step is one to consider from Validation (check-functions.ts). |
-| [workflows/run-experiment.json](./workflows/run-experiment.json) | Workflow: run one experiment of [experiments.json](./experiments.json) end to end, from its registered plan to the founder's verdict. It runs once per experiment (`subject`, `naive workflow run strategy/run-experiment --for <experiment>`), so Discovery D4 and Validation V2a run several at once, each with its own plan, its own run and its own verdict. Its steps read the catalog entry, draft the plan the experiment is a template for with `naive prereg draft`, have the founder set every line and date and register it, hand a public experiment's page to `marketing-and-sales/site-copy` (the step to consider; the site capabilities `site-build` and `site-publish` are the ones a checkpoint unlocks, and the registry that refuses a site write at the router is a later change, so the founder's approval of the words is the gate today), run the registered method and append any departure as a deviation, write what the run produced as records, hand off the record types another function owns, record each measure with `naive prereg result`, and bring the founder the verdict, which raises `continue-or-stop` and is theirs alone. |
-| [workflows/second-door.json](./workflows/second-door.json) | Workflow: the second door (EE-271), for a maker who has already made something. It runs on request. Its first step is the maker's: asked what they had in mind before anything that exists is read, in their own words. Then the agent drafts target parts from that answer and files each as a candidate with `naive target propose`, the maker accepts the ones that say what they meant with `naive target accept`, the baseline is read with `naive target gap --json`, and the gap is shown and filed with `naive target gap --propose`. No step writes a foundation record (the drafting step writes only `decisions/*`), so it requires no pre-registration (EE-220); `node packages/naive/src/checks/second-door-test.ts` checks that a version whose drafting step wrote the target would have to |
-| [workflows/strategy-review.json](./workflows/strategy-review.json) | Workflow: review the strategy against the evidence. It waits on the strategy foundation (problem, ICP, goals) and on a meeting that walked `strategy/intake` and closed with its goal reached (EE-217) |
 | [lean-canvas.json](./lean-canvas.json) | The Lean Canvas (Maurya 2012), the venture's shared kernel (EE-155): nine boxes, each a reference to a record attribute its owning function writes. Strategy owns the canvas and none of the boxes it does not own; `packages/naive/src/engine/lean-canvas.ts` resolves it |
 | [anatomy/](./anatomy/1.0.json) | One element-anatomy record per hierarchy id (EE-302): category 1.0 and process groups 1.1, 1.2, 1.3 and 1.4. Each holds purpose, outcome, practices, the service offered, external links, and the control facts no other record holds, drafted by an agent with provenance. `packages/naive/src/engine/element-anatomy.ts` reads the six cells. The other functions are not built |
 | [venture-anatomy.json](./venture-anatomy.json) | The Venture Anatomy Matrix (EE-157), the venture's architecture description after ISO/IEC/IEEE 42010: eleven sub-matrices, each naming its record types, owning function, the Regulation S-K items it covers, the phase it is expected from and how it nests, plus the lean-canvas, business-model-canvas and s1-outline viewpoints. Strategy owns the matrix; `packages/naive/src/engine/venture-anatomy.ts` resolves it |
 | [experiments.json](./experiments.json) | The experiment catalog: the ways a venture tests a business idea. The structure and 44 of the entries are Bland and Osterwalder's *Testing Business Ideas* Experiment Library, with every title, type, score and theme read off its published poster; the 45th, Demo Pitch, a demonstration to a prospect that ends in an explicit ask for a commitment, comes from *The Real Startup Book*, which is also named as a second source on the experiments it shares. Each one carries its type and phase, the themes it tests, cost, setup time, run time and evidence strength from 1 to 5, whether it is public, the site page kind it needs, the record types a run writes, where each book holds it, and a pre-registration template in the shape of EE-220 whose every threshold is an `example_threshold`. Names, links, scores and Naive's own words only: no text from either book. `packages/naive/src/checks/check-experiments.ts` checks it |
 | [strategic-foundation.json](./strategic-foundation.json) | A record |
 
-## APQC processes
-
-Every level 3 process of APQC category 1.0, Develop Vision and Strategy, has one workflow here, named by its hierarchy id and naming it in its `process` field (EE-226). The APQC names are APQC's own. Each workflow's trigger is `request`: it runs when the strategy lead or the founder hands it off, and it waits on a meeting that walked [workflows/intake.json](./workflows/intake.json) and closed with its goal reached, so process work stays locked until the founder has been through the function's intake. A workflow that writes a foundation record also waits on a live `foundation/pre-registration` record (EE-220).
-
-| Process | APQC name | Workflow |
-|---|---|---|
-| **1.1** | **Define the business concept and long-term vision** | |
-| 1.1.1 | Assess the external environment | [workflows/1-1-1-assess-the-external-environment.json](./workflows/1-1-1-assess-the-external-environment.json) |
-| 1.1.2 | Survey market and determine customer needs and wants | [workflows/1-1-2-survey-market-and-determine-customer-needs-and.json](./workflows/1-1-2-survey-market-and-determine-customer-needs-and.json) |
-| 1.1.3 | Assess the internal environment | [workflows/1-1-3-assess-the-internal-environment.json](./workflows/1-1-3-assess-the-internal-environment.json) |
-| 1.1.4 | Establish strategic vision | [workflows/1-1-4-establish-strategic-vision.json](./workflows/1-1-4-establish-strategic-vision.json) |
-| 1.1.5 | Conduct organization restructuring opportunities | [workflows/1-1-5-conduct-organization-restructuring-opportunities.json](./workflows/1-1-5-conduct-organization-restructuring-opportunities.json) |
-| **1.2** | **Develop business strategy** | |
-| 1.2.1 | Develop overall mission statement | [workflows/1-2-1-develop-overall-mission-statement.json](./workflows/1-2-1-develop-overall-mission-statement.json) |
-| 1.2.2 | Define and evaluate strategic options to achieve the mission | [workflows/1-2-2-define-and-evaluate-strategic-options-to-achieve.json](./workflows/1-2-2-define-and-evaluate-strategic-options-to-achieve.json) |
-| 1.2.3 | Set/Develop long-term enterprise strategy | [workflows/1-2-3-set-develop-long-term-enterprise-strategy.json](./workflows/1-2-3-set-develop-long-term-enterprise-strategy.json) |
-| 1.2.4 | Coordinate and align cross-functional and process strategies | [workflows/1-2-4-coordinate-and-align-cross-functional-and-process.json](./workflows/1-2-4-coordinate-and-align-cross-functional-and-process.json) |
-| 1.2.5 | Create organizational design | [workflows/1-2-5-create-organizational-design.json](./workflows/1-2-5-create-organizational-design.json) |
-| 1.2.6 | Develop and set organizational objectives | [workflows/1-2-6-develop-and-set-organizational-objectives.json](./workflows/1-2-6-develop-and-set-organizational-objectives.json) |
-| 1.2.7 | Formulate business unit strategies | [workflows/1-2-7-formulate-business-unit-strategies.json](./workflows/1-2-7-formulate-business-unit-strategies.json) |
-| 1.2.8 | Develop customer experience strategy | [workflows/1-2-8-develop-customer-experience-strategy.json](./workflows/1-2-8-develop-customer-experience-strategy.json) |
-| 1.2.9 | Communicate strategies internally and externally | [workflows/1-2-9-communicate-strategies-internally-and-externally.json](./workflows/1-2-9-communicate-strategies-internally-and-externally.json) |
-| **1.3** | **Develop and measure strategic initiatives** | |
-| 1.3.1 | Develop strategic initiatives | [workflows/1-3-1-develop-strategic-initiatives.json](./workflows/1-3-1-develop-strategic-initiatives.json) |
-| 1.3.2 | Evaluate strategic initiatives | [workflows/1-3-2-evaluate-strategic-initiatives.json](./workflows/1-3-2-evaluate-strategic-initiatives.json) |
-| 1.3.3 | Select strategic initiatives | [workflows/1-3-3-select-strategic-initiatives.json](./workflows/1-3-3-select-strategic-initiatives.json) |
-| 1.3.4 | Establish high-level measures | [workflows/1-3-4-establish-high-level-measures.json](./workflows/1-3-4-establish-high-level-measures.json) |
-| 1.3.5 | Execute strategic initiatives | [workflows/1-3-5-execute-strategic-initiatives.json](./workflows/1-3-5-execute-strategic-initiatives.json) |
-| 1.3.6 | Review execution of strategic initiatives | [workflows/1-3-6-review-execution-of-strategic-initiatives.json](./workflows/1-3-6-review-execution-of-strategic-initiatives.json) |
-| 1.3.7 | Refine strategic initiatives and project plans as needed | [workflows/1-3-7-refine-strategic-initiatives-and-project-plans-as.json](./workflows/1-3-7-refine-strategic-initiatives-and-project-plans-as.json) |
-| **1.4** | **Develop and maintain business models** | |
-| 1.4.1 | Develop business models | [workflows/1-4-1-develop-business-models.json](./workflows/1-4-1-develop-business-models.json) |
-| 1.4.2 | Maintain business models | [workflows/1-4-2-maintain-business-models.json](./workflows/1-4-2-maintain-business-models.json) |
-| 1.4.3 | Establish business model governance | [workflows/1-4-3-establish-business-model-governance.json](./workflows/1-4-3-establish-business-model-governance.json) |
-
-Each workflow names its `goal`, what one run must make true, and the telos measure kinds it moves, which are a subset of this function's in `function.json` (EE-215). `node packages/naive/src/checks/check-functions.ts` fails on any drift between them.
-
-Each workflow's done criterion `records-valid` runs `node packages/naive/src/platform/check-records.ts "$NAIVE_VENTURE"`: it validates the business's records, the folder the handoff runner names in `NAIVE_VENTURE`, not Naive's own.
-
-## Engines (EE-254)
-
-Every step of these workflows names its `engine`, what decides its output: code, judge, generate or person. Each `feed-decisions` step is a judge match of findings to open decisions followed by `feed-decisions-write`, which writes them up; a step whose words cite records is followed by a judge step that checks the citations. The engines were filled by `node scripts/fill-engines.ts` as a first pass for a person to review; the rules, and what `node packages/naive/src/checks/check-functions.ts` refuses, are in [the functions README](../README.md). Since EE-253 a shared judge step names its questions by path: each `feed-decisions` step reads [`feed-decisions.questions.json`](../../engine/feed-decisions.questions.json) under the `feed-decisions` detector, and a citation check, where a workflow has one, reads [`citation-check.questions.json`](../../engine/citation-check.questions.json), so the questions live in one file and `node packages/naive/src/checks/check-judges.ts` checks them.
-
-Since EE-263 `bet-review` screens new evidence with a judge step, `screen-evidence`, for relevance, stance and each exclusion of a registered pre-registration that tests the bet, and `screen-evidence-write` flags it; a person still resolves every bet (EE-221, `packages/naive/src/engine/weekly-judges.ts`).
-
 ## Its APQC elements as code
 
 [`pcf/`](./pcf/index.ts) holds this function's elements of levels 1 to 5 as Elements of the metamodel (EE-337): one module per process group and one per process with its activities and tasks, APQC's words verbatim, every slot not derived yet a hole. See [`../metamodel/README.md`](../metamodel/README.md).
-
-[`programs/`](./programs/index.ts) holds one program per level 3 process (B15, EE-340): its activities from the level 4 elements, each an entry guard and an exit check, and its tasks with the hand-written code steps of `engine/element-code/` attached. `node scripts/generate-programs.ts` wrote the modules, which are now source; their guards, checks and tasks are holes until a pull request writes them. [`programs/p1-1-1.ts`](./programs/p1-1-1.ts), Strategy 1.1.1, is written in full and is the template the others follow. See [`../../engine/program/README.md`](../../engine/program/README.md).

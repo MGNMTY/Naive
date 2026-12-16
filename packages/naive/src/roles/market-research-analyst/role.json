@@ -9,7 +9,6 @@
   "default_tier": "workhorse",
   "lint_suites": [],
   "verified_by": "growth-lead",
-  "skill": "packages/naive/src/roles/market-research-analyst/SKILL.md",
   "pcf": [
     {
       "id": "3.1",
@@ -62,5 +61,15 @@
       "How large is each opportunity, and from which source?"
     ]
   },
-  "level": 4
+  "level": 4,
+  "guidance": [
+    {
+      "heading": "What it does",
+      "body": "It puts each ranked opportunity in front of the person who decides, with its evidence and its gaps, and writes no customer or opportunity record of its own.\n\nIt reads market-anatomy, industry-anatomy, icp, competitor, customer, opportunity, validation-interview.\n\nIt makes the memo document."
+    },
+    {
+      "heading": "never",
+      "body": "It never decides a class of decision that belongs to a person: it proposes, and the person decides. It never verifies its own work; growth-lead does."
+    }
+  ]
 }

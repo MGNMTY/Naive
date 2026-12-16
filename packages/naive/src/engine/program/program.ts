@@ -50,8 +50,11 @@ export type Facts = {
 
 /** An entry guard: pure, over facts, with the sentence it stands for and the record types it reads. */
 export type Guard = { readonly says: string; readonly reads: readonly string[]; readonly holds: (_f: Facts) => boolean };
-/** What an exit check answers. */
-export type Verdict = { readonly ok: boolean; readonly why: string };
+/**
+ * What an exit check answers. `lowers`, on a passing verdict, says the activity is met on a weaker footing (none found,
+ * an optional input missing), which grades the run lower (B16 section 5).
+ */
+export type Verdict = { readonly ok: boolean; readonly why: string; readonly lowers?: string };
 /** An exit check: pure, over facts, with the sentence it stands for and the record types it reads. */
 export type Check = { readonly says: string; readonly reads: readonly string[]; readonly check: (_f: Facts) => Verdict };
 
@@ -93,15 +96,37 @@ export const every = (type: string, says: string, problem: (_r: Rec) => string |
   },
 });
 
-/** The check that passes when the judge task gave the passing answer for every record it judged, and judged one at least. */
-export const judged = (task: string, pass: string): Check => ({
-  says: `${task} answered ${pass} for every record it judged`,
+/**
+ * The check that passes when the judge task gave a passing answer for every record it judged, and judged one at least.
+ * With several passing answers (`yes`, `no`) it only asks that every record got an answer, for a check that reads the
+ * answers themselves.
+ */
+export const judged = (task: string, ...pass: readonly [string, ...string[]]): Check => ({
+  says: `${task} answered ${pass.join(" or ")} for every record it judged`,
   reads: [],
   check: (f) => {
     const v = f.verdicts.get(task);
     if (!v || v.size === 0) return { ok: false, why: `${task} has judged nothing in this run` };
-    const off = [...v].filter(([, a]) => a !== pass).map(([id, a]) => `${id} is ${a}`);
-    return off.length ? { ok: false, why: `${task}: ${off.join(", ")}` } : { ok: true, why: `${task} answered ${pass} for all ${v.size}` };
+    const off = [...v].filter(([, a]) => !pass.includes(a)).map(([id, a]) => `${id} is ${a}`);
+    return off.length ? { ok: false, why: `${task}: ${off.join(", ")}` } : { ok: true, why: `${task} answered ${pass.join(" or ")} for all ${v.size}` };
+  },
+});
+
+/**
+ * The check that passes when one of the given checks passes, tried in order: the first that passes answers, with its
+ * reason and anything it lowers. When none passes, the reason names every failure.
+ */
+export const anyOf = (...checks: readonly Check[]): Check => ({
+  says: checks.map((c) => c.says).join(", or "),
+  reads: [...new Set(checks.flatMap((c) => c.reads))],
+  check: (f) => {
+    const vs: Verdict[] = [];
+    for (const c of checks) {
+      const v = c.check(f);
+      if (v.ok) return v;
+      vs.push(v);
+    }
+    return { ok: false, why: vs.map((v) => v.why).join("; or ") };
   },
 });
 
@@ -112,7 +137,8 @@ export const allOf = (...checks: readonly Check[]): Check => ({
   check: (f) => {
     const vs = checks.map((c) => c.check(f));
     const bad = vs.find((v) => !v.ok);
-    return bad ?? { ok: true, why: vs.map((v) => v.why).join("; ") };
+    const lowers = vs.flatMap((v) => v.lowers ? [v.lowers] : []);
+    return bad ?? { ok: true, why: vs.map((v) => v.why).join("; "), ...(lowers.length ? { lowers: lowers.join("; ") } : {}) };
   },
 });
 
@@ -162,18 +188,30 @@ export type ComputeTask = {
 };
 /** A task one of the hand-written code steps settles (engine/element-code): it reads records and writes nothing. */
 export type RuleTask = { readonly kind: "rule"; readonly title: string; readonly code: CodeStep & { readonly kind: "body"; readonly run: CodeBody } };
-/** A task a person settles: read the draft, ask the person through the door, write as confirmed. */
+/**
+ * A task a person settles: read the drafts, ask the person, write as confirmed. The person answers confirm or reject for
+ * the drafts of `writes` that `only` picks from the facts (all of them when unset), and a confirm writes the fields of `confirm` into
+ * each, through the door as that person. With nothing to confirm the task asks no one.
+ */
 export type PersonTask = {
   readonly kind: "person"; readonly title: string; readonly reads: readonly string[]; readonly writes: string; readonly asks: Prompt;
+  readonly confirm: Readonly<Record<string, unknown>>;
+  readonly only?: (_r: Rec, _f: Facts) => boolean;
   /** How long the person has before the reminder and then the delegate (run lifecycle, seam 5), as an ISO 8601 duration. Not enforced yet. */
   readonly deadline?: string;
 };
+/**
+ * A task code settles by reading what records cite (B16 5.2 E8): read the records of `of`, fetch every page they cite,
+ * hash it, and write back each record whose citations changed. A first read keeps the page's sha256 and `fetched`; a
+ * read that differs or fails writes `changed`. See engine/program/sources.ts.
+ */
+export type SourcesTask = { readonly kind: "sources"; readonly title: string; readonly of: readonly string[] };
 /** A task that sends outside: compile, hold until approved, send. */
 export type SendTask = { readonly kind: "send"; readonly title: string; readonly reads: readonly string[]; readonly sends: string };
 /** A task nobody has written yet, with why. A check counts it until it is zero. */
 export type HoleTask = { readonly kind: "hole"; readonly title: string; readonly reason: string };
 
-export type Task = GenerateTask | JudgeTask | ComputeTask | RuleTask | PersonTask | SendTask | HoleTask;
+export type Task = GenerateTask | JudgeTask | ComputeTask | RuleTask | SourcesTask | PersonTask | SendTask | HoleTask;
 
 /** The performer each task kind has. A hole has none yet. */
 export const performerOf = (t: Task): Performer | null =>
@@ -190,6 +228,7 @@ export const task = {
   },
   code: {
     compute: (t: Omit<ComputeTask, "kind">): ComputeTask => ({ kind: "compute", ...t }),
+    sources: (t: Omit<SourcesTask, "kind">): SourcesTask => ({ kind: "sources", ...t }),
     rule: (title: string, code: CodeStep): RuleTask => {
       if (code.kind !== "body") throw new Refused({ rule: "program-definition", message: `${code.from}#${code.step} is a test, so it guards an activity and settles no task` });
       return { kind: "rule", title, code };
@@ -235,6 +274,8 @@ export const stepsOf = (t: Task): readonly Step[] => {
       return [step(1, "read", "code", t.reads.join(", ") || null, "unchanged", "unchanged"), step(2, "compute", "code"), step(3, "write", "code", t.writes, "absent", "computed")];
     case "rule":
       return [step(1, "read", "code", null, "unchanged", "unchanged"), step(2, "compute", "code"), step(3, "write", "code", "the rule's verdict", "absent", "held in the run")];
+    case "sources":
+      return [step(1, "read", "code", t.of.join(", "), "drafted", "drafted"), step(2, "fetch", "code", "the cited pages", null, "original"), step(3, "compute", "code"), step(4, "write", "code", t.of.join(", "), "drafted", "drafted")];
     case "person":
       return [step(1, "read", "code", t.reads.join(", ") || null, "drafted", "drafted"), step(2, "ask", "person"), step(3, "write", "code", t.writes, "drafted", "confirmed")];
     case "send":
@@ -343,7 +384,7 @@ export const activityState = (a: Activity, f: Facts, id: string, seen: { readonl
 /** Every record type a program reads or writes, for the runner to read before each activity. */
 export const typesOf = (p: Program): readonly string[] => [...new Set(Object.values(p.activities).flatMap((a) => [
   ...a.entry.reads, ...a.exit.reads,
-  ...Object.values(a.tasks).flatMap((t) => t.kind === "generate" || t.kind === "compute" || t.kind === "person" ? [...t.reads, t.writes] : t.kind === "judge" ? [t.judges] : t.kind === "send" ? t.reads : []),
+  ...Object.values(a.tasks).flatMap((t) => t.kind === "generate" || t.kind === "compute" || t.kind === "person" ? [...t.reads, t.writes] : t.kind === "judge" ? [t.judges] : t.kind === "sources" ? t.of : t.kind === "send" ? t.reads : []),
 ]))].toSorted();
 
 /** Where a program is still open. Every kind is counted until it is zero (B15 rule 2). */

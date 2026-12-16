@@ -6,8 +6,8 @@
   "outcome": "Each product has, for every channel and segment it sells through, one measure with its current number, a target and a date, and every number in the plan cites a record or is marked an assumption.",
   "practices": [
     {
-      "name": "Measures workflow",
-      "ref": "packages/naive/src/functions/marketing-and-sales/workflows/3-3-1-establish-goals-objectives-and-measures-for.json",
+      "name": "Measures program",
+      "ref": "packages/naive/src/functions/marketing-and-sales/programs/p3-3-1.ts",
       "note": "Start from the live goals, propose one measure per product, channel and segment pair, and ask the founder for each target."
     }
   ],

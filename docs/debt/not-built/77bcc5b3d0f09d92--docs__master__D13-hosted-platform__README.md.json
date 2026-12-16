@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/D13-hosted-platform/README.md",
+  "anchor": "77bcc5b3d0f09d92",
+  "owner": "F-master",
+  "text": "A new Naive platform version reaches boxes in stages: a canary set first, then the rest, each box keeping its pin until its runs drain (B1's retire guard). A version whose probes or error rate fail is rolled back by moving the pins back. Not built (owner F-master)."
+}

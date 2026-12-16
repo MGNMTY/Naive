@@ -10,7 +10,7 @@
 //
 // What a box unlocks comes from Naive's data, never from a model:
 //   gate      the phase gate whose exit evidence names the box's record type (phase.json gate.evidence)
-//   workflow  each function workflow that reads the box's route (functions/<id>/workflows/*.json reads)
+//   program   each program that reads the box's route (functions/programs-graph.json reads)
 //   record    each record type whose refs point at the box's record type (data-model.json refs)
 // Exit 1 when the canvas names a record type the data model lacks, or two boxes share an id. Exit 2 on a bad call.
 
@@ -18,14 +18,15 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { filesOf, statement } from "./foundation.ts";
 import { readDataModel, venturePaths } from "../records/index.ts";
-import type { DataModel, FunctionWorkflow, LeanCanvas, PhaseModule, Venture } from "../records/types/records.d.ts";
+import type { DataModel, LeanCanvas, PhaseModule, Venture } from "../records/types/records.d.ts";
+import type { GraphWorkflow } from "./element-graph.ts";
 import { isVentureDir, ventureFile } from "../core/venture-paths.ts";
 
 const repo = new URL("../../../..", import.meta.url).pathname;
 const load = (f: string): unknown => JSON.parse(readFileSync(f, "utf8"));
 
 type Box = LeanCanvas["boxes"][number];
-export type Unlock = { kind: "gate"; phase: string; gate: string; next: string | null } | { kind: "workflow"; function: string; workflow: string; title: string } | { kind: "record"; record: string; field: string };
+export type Unlock = { kind: "gate"; phase: string; gate: string; next: string | null } | { kind: "program"; program: string; title: string } | { kind: "record"; record: string; field: string };
 
 /** The canvas definition. */
 export const CANVAS = load(join(repo, "packages/naive/src/functions/strategy/lean-canvas.json")) as LeanCanvas;
@@ -51,22 +52,23 @@ export function routesOf(type: string): string[] {
   return [...new Set(venturePaths(r).map((g: string) => g.replace(/\/\*\.json$/, "").replace(/\.json$/, "").replace(/\*\.[a-z.]+$/, "").replace(/\/$/, "")))].filter(Boolean);
 }
 
-/** Every function workflow with what it reads. */
-function workflows(): { function: string; workflow: string; title: string; reads: string[] }[] {
-  const root = join(repo, "packages/naive/src/functions");
-  return readdirSync(root, { withFileTypes: true }).filter((e) => e.isDirectory() && existsSync(join(root, e.name, "workflows"))).flatMap((e) =>
-    readdirSync(join(root, e.name, "workflows")).filter((f) => f.endsWith(".json")).map((f) => load(join(root, e.name, "workflows", f)) as FunctionWorkflow)
-      .map((w) => ({ function: e.name, workflow: String(w.id), title: String(w.title ?? w.id), reads: Array.isArray(w.reads) ? w.reads.map(String) : [] })));
+/** A program and the routes it reads, `foundation/icp` for a read of `foundation/icp/[id]`. */
+export type ProgramReads = { program: string; title: string; reads: string[] };
+
+/** Every program with what it reads, from the program graph `node scripts/generate-programs.ts` writes. */
+function programs(): ProgramReads[] {
+  const graph = load(join(repo, "packages/naive/src/functions/programs-graph.json")) as { workflows: GraphWorkflow[] };
+  return graph.workflows.map((w) => ({ program: `${w.function}/${w.id}`, title: w.title, reads: (w.reads ?? []).map((r) => r.replace(/\/\[id\]$/, "")) }));
 }
 
 /**
- * What filling a box unlocks, from the phase gates, the function workflows and the data model's refs. Pure over its inputs.
+ * What filling a box unlocks, from the phase gates, the programs and the data model's refs. Pure over its inputs.
  */
-export function unlocksOf(box: Box, data: { phases: PhaseModule[]; workflows: ReturnType<typeof workflows>; model: { records: { id: string; refs?: { field: string; to: string }[] }[] } }): Unlock[] {
+export function unlocksOf(box: Box, data: { phases: PhaseModule[]; programs: readonly ProgramReads[]; model: { records: { id: string; refs?: { field: string; to: string }[] }[] } }): Unlock[] {
   const out: Unlock[] = [];
   data.phases.forEach((p, i) => { if (gateRecords(p).includes(box.record)) out.push({ kind: "gate", phase: p.id, gate: p.gate.name, next: data.phases[i + 1]?.id ?? null }); });
   const routes = routesOf(box.record);
-  for (const w of data.workflows) if (w.reads.some((r) => routes.includes(r))) out.push({ kind: "workflow", function: w.function, workflow: w.workflow, title: w.title });
+  for (const p of data.programs) if (p.reads.some((r) => routes.includes(r))) out.push({ kind: "program", program: p.program, title: p.title });
   for (const r of data.model.records) for (const ref of r.refs ?? []) if (ref.to === box.record && r.id !== box.record) out.push({ kind: "record", record: r.id, field: ref.field });
   return out;
 }
@@ -92,7 +94,7 @@ export function leanCanvas(dir: string) {
   const all = phases();
   const at = all.findIndex((p) => p.id === venture.phase);
   const gateNow = gateRecords(all[at]), gateNext = gateRecords(all[at + 1]);
-  const data = { phases: all, workflows: workflows(), model: MODEL };
+  const data = { phases: all, programs: programs(), model: MODEL };
   const boxes = CANVAS.boxes.map((b) => {
     const s = statement(dir, { id: b.id, record: b.record, attribute: b.attribute });
     const owner = MODEL.records.find((r) => r.id === b.record)?.function ?? "venture";
@@ -195,7 +197,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     const box = canvasBox(dir, id);
     if (!box) { console.error(`no box ${id}; the canvas has ${CANVAS.boxes.map((b) => b.id).join(", ")}`); process.exit(2); }
     if (process.argv.includes("--json")) console.log(JSON.stringify(box, null, 2));
-    else console.log(`${box.label} (${box.owner}, ${box.status})\n  ${box.ask}\n  reads ${box.record}${box.attribute === "." ? "" : `.${box.attribute}`} at ${box.refs.join(", ")}\n${box.unlocks.map((u) => `  unlocks ${u.kind === "gate" ? `the ${u.phase} gate (${u.gate})` : u.kind === "workflow" ? `${u.function} workflow ${u.workflow}` : `${u.record} (${u.field})`}`).join("\n")}`);
+    else console.log(`${box.label} (${box.owner}, ${box.status})\n  ${box.ask}\n  reads ${box.record}${box.attribute === "." ? "" : `.${box.attribute}`} at ${box.refs.join(", ")}\n${box.unlocks.map((u) => `  unlocks ${u.kind === "gate" ? `the ${u.phase} gate (${u.gate})` : u.kind === "program" ? `program ${u.program}` : `${u.record} (${u.field})`}`).join("\n")}`);
   } else {
     const c = leanCanvas(dir);
     if (process.argv.includes("--markdown")) process.stdout.write(canvasMarkdown(c));

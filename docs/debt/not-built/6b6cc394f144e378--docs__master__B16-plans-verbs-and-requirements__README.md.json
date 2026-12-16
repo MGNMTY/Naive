@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/B16-plans-verbs-and-requirements/README.md",
+  "anchor": "6b6cc394f144e378",
+  "owner": "F-master",
+  "text": "| 9 | open | A connector send that follows a commit (for example to a product tool) is held until the commit is signed; the outbound sync rule for plans is not built. |"
+}

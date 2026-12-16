@@ -1,6 +1,0 @@
-{
-  "file": "docs/master/B15-programs/README.md",
-  "anchor": "d41db775873a568b",
-  "owner": "F-workflows",
-  "text": "Status: design definition, 2026-12-15. Not built. It replaces the last readers of `functions/*/workflows/`, so the 814 old files can be deleted (row D2) and nothing goes empty in the meantime (Torian's choice on the delete order)."
-}

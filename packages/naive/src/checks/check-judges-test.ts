@@ -1,4 +1,4 @@
-// Tests packages/naive/src/checks/check-judges.ts: the shipped question files and judge steps pass, and a copy broken
+// Tests packages/naive/src/checks/check-judges.ts: the shipped question files pass, and a copy broken
 // on each rule fails with that rule's message. Also tests the option-order helpers in
 // packages/naive/src/core/judge-questions.ts against stand-in judges.
 //
@@ -20,9 +20,9 @@ const run = (root?: string) => spawnSync(process.execPath, [CHECK, ...(root ? ["
 
 // The shipped files pass.
 const shipped = run();
-ok("the shipped question files and judge steps pass", shipped.status === 0, shipped.stdout + shipped.stderr);
+ok("the shipped question files pass", shipped.status === 0, shipped.stdout + shipped.stderr);
 
-// A copy holding what the check reads: every question file and the module it names, the default detectors, the workflows.
+// A copy holding what the check reads: every question file and the module it names, and the default detectors.
 const files = (dir: string): string[] => readdirSync(dir).flatMap((n) => { const p = join(dir, n); return n === "node_modules" ? [] : statSync(p).isDirectory() ? files(p) : [p]; });
 const src = join(repo, "packages/naive/src");
 const questionFiles = files(src).filter((p) => p.endsWith(".questions.json")).map((p) => p.slice(repo.length));
@@ -31,20 +31,14 @@ function copy(): string {
   const put = (rel: string) => { mkdirSync(dirname(join(d, rel)), { recursive: true }); cpSync(join(repo, rel), join(d, rel)); };
   for (const q of questionFiles) { put(q); const m = JSON.parse(readFileSync(join(repo, q), "utf8")).module; if (m) put(m); }
   cpSync(join(repo, "packages/naive/template/governance/detectors"), join(d, "packages/naive/template/governance/detectors"), { recursive: true });
-  for (const fn of readdirSync(join(src, "functions"))) {
-    const w = join(src, "functions", fn, "workflows");
-    try { if (statSync(w).isDirectory()) cpSync(w, join(d, "packages/naive/src/functions", fn, "workflows"), { recursive: true }); } catch { /* a folder with no workflows */ }
-  }
   return d;
 }
-/** A question file and a workflow as the cases edit them. */
+/** A question file as the cases edit it. */
 type Q = { site: string; module?: string; detector: string; line: { yes: number; no?: number; reason?: string }; state?: unknown; fills: Record<string, string>; questions: Record<string, { criteria: Record<string, string> | string[] }> };
-type W = { steps: { judge?: { questions: unknown; detector: string } }[] };
 const edit = <T>(d: string, rel: string, f: (j: T) => void) => { const p = join(d, rel); const j = JSON.parse(readFileSync(p, "utf8")) as T; f(j); writeFileSync(p, JSON.stringify(j, null, 2)); };
 const VT = "packages/naive/src/engine/venture-type.questions.json";
 const FR = "packages/naive/src/engine/feedback-route.questions.json";
 const CT = "packages/naive/src/engine/case-triage.questions.json";
-const WF = "packages/naive/src/functions/customer-service/workflows/case-triage.json";
 
 const clean = copy();
 const base = run(clean);
@@ -72,10 +66,6 @@ const cases: [string, (d: string) => void, RegExp][] = [
   ["a placeholder fills does not list fails", (d) => edit<Q>(d, VT, (j) => { delete j.fills.examples; }), /question type uses the placeholder \{examples\}, which fills does not list/],
   ["an open choice whose options fill is not listed fails", (d) => edit<Q>(d, CT, (j) => { delete j.fills.reasons; }), /question reason takes its options from \{reasons\}, which fills does not list/],
   ["a fill no question uses fails", (d) => edit<Q>(d, VT, (j) => { j.fills.unused = "nothing"; }), /fills lists \{unused\}, which no question uses/],
-  ["a step whose questions path is no question file fails", (d) => edit<W>(d, WF, (j) => { j.steps[0].judge!.questions = "packages/naive/src/engine/nowhere.questions.json"; }), /step classify names its questions as packages\/naive\/src\/engine\/nowhere\.questions\.json, which is not a question file/],
-  ["a step whose detector is not its question file's fails", (d) => edit<W>(d, WF, (j) => { j.steps[0].judge!.detector = "feed-decisions"; }), /step classify names the detector feed-decisions, but its question file packages\/naive\/src\/engine\/case-triage\.questions\.json names case-triage/],
-  ["a step whose detector Naive does not ship fails", (d) => edit<W>(d, WF, (j) => { j.steps[4].judge = { questions: [{ id: "q", type: "Noul", criteria: "Is it a defect?" }], detector: "customer-service-route" }; }), /step route names the detector customer-service-route, which is not one of Naive's default detectors/],
-  ["an inline Choice whose options differ only in spacing fails", (d) => edit<W>(d, WF, (j) => { j.steps[4].judge = { questions: [{ id: "q", type: "Choice", options: ["buying interest", "buying  interest"], criteria: "Which?" }], detector: "case-triage" }; }), /asks question q with the options buying interest and buying {2}interest/],
 ];
 for (const [name, breakIt, expect] of cases) {
   const d = copy();

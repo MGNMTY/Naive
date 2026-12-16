@@ -4567,77 +4567,6 @@ export const BLOCKS: readonly ResolvedBlock[] = [
     ]
   },
   {
-    "kind": "measure",
-    "record": "measure",
-    "schema": "measure.schema.json",
-    "field": "status",
-    "list": null,
-    "at": "status",
-    "part_id": null,
-    "says": "Measure follows the register lifecycle",
-    "fallback": "proposed",
-    "states": {
-      "proposed": {
-        "stage": "proposed"
-      },
-      "active": {
-        "stage": "done"
-      },
-      "retired": {
-        "stage": "gone",
-        "absorbing": true
-      }
-    },
-    "events": {
-      "create": {
-        "class": "act",
-        "by": "anyone",
-        "agent": "hold",
-        "why": "anyone writes {id} first as proposed"
-      },
-      "activate": {
-        "class": "act",
-        "by": "person",
-        "agent": "hold",
-        "why": "Only a person puts {id} in force."
-      },
-      "retire": {
-        "class": "act",
-        "by": "person",
-        "agent": "hold",
-        "why": "Only a person retires {id}, because retiring takes it out of force."
-      },
-      "retire-proposed": {
-        "class": "act",
-        "by": "anyone",
-        "agent": "hold",
-        "why": "Only a person retires {id}, because retiring takes it out of force."
-      }
-    },
-    "moves": [
-      {
-        "from": "absent",
-        "on": "create",
-        "to": "proposed"
-      },
-      {
-        "from": "proposed",
-        "on": "activate",
-        "to": "active"
-      },
-      {
-        "from": "active",
-        "on": "retire",
-        "to": "retired"
-      },
-      {
-        "from": "proposed",
-        "on": "retire-proposed",
-        "to": "retired"
-      }
-    ]
-  },
-  {
     "kind": "meeting",
     "record": "meeting",
     "schema": "meeting.schema.json",
@@ -4799,6 +4728,77 @@ export const BLOCKS: readonly ResolvedBlock[] = [
         ],
         "on": "revisit",
         "to": "pending"
+      }
+    ]
+  },
+  {
+    "kind": "metric",
+    "record": "metric",
+    "schema": "metric.schema.json",
+    "field": "status",
+    "list": null,
+    "at": "status",
+    "part_id": null,
+    "says": "Metric follows the register lifecycle",
+    "fallback": "proposed",
+    "states": {
+      "proposed": {
+        "stage": "proposed"
+      },
+      "active": {
+        "stage": "done"
+      },
+      "retired": {
+        "stage": "gone",
+        "absorbing": true
+      }
+    },
+    "events": {
+      "create": {
+        "class": "act",
+        "by": "anyone",
+        "agent": "hold",
+        "why": "anyone writes {id} first as proposed"
+      },
+      "activate": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "Only a person puts {id} in force."
+      },
+      "retire": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "Only a person retires {id}, because retiring takes it out of force."
+      },
+      "retire-proposed": {
+        "class": "act",
+        "by": "anyone",
+        "agent": "hold",
+        "why": "Only a person retires {id}, because retiring takes it out of force."
+      }
+    },
+    "moves": [
+      {
+        "from": "absent",
+        "on": "create",
+        "to": "proposed"
+      },
+      {
+        "from": "proposed",
+        "on": "activate",
+        "to": "active"
+      },
+      {
+        "from": "active",
+        "on": "retire",
+        "to": "retired"
+      },
+      {
+        "from": "proposed",
+        "on": "retire-proposed",
+        "to": "retired"
       }
     ]
   },
@@ -6412,6 +6412,85 @@ export const BLOCKS: readonly ResolvedBlock[] = [
       },
       {
         "from": "in-progress",
+        "on": "withdraw",
+        "to": "withdrawn"
+      }
+    ]
+  },
+  {
+    "kind": "request",
+    "record": "request",
+    "schema": "request.schema.json",
+    "field": "status",
+    "list": null,
+    "at": "status",
+    "part_id": null,
+    "says": "A request is asked for by anyone, and only a person grants, refuses or withdraws it",
+    "fallback": null,
+    "states": {
+      "requested": {
+        "stage": "proposed",
+        "says": "Asked for, and nobody has answered"
+      },
+      "approved": {
+        "stage": "done",
+        "says": "Granted"
+      },
+      "rejected": {
+        "stage": "gone",
+        "absorbing": true,
+        "says": "Refused; asking again is a new request"
+      },
+      "withdrawn": {
+        "stage": "gone",
+        "absorbing": true,
+        "says": "Taken back by whoever asked"
+      }
+    },
+    "events": {
+      "request": {
+        "class": "act",
+        "by": "anyone",
+        "agent": "hold",
+        "why": "anyone asks for {id}"
+      },
+      "approve": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "only a person grants {id}"
+      },
+      "reject": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "only a person refuses {id}"
+      },
+      "withdraw": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "only a person takes {id} back"
+      }
+    },
+    "moves": [
+      {
+        "from": "absent",
+        "on": "request",
+        "to": "requested"
+      },
+      {
+        "from": "requested",
+        "on": "approve",
+        "to": "approved"
+      },
+      {
+        "from": "requested",
+        "on": "reject",
+        "to": "rejected"
+      },
+      {
+        "from": "requested",
         "on": "withdraw",
         "to": "withdrawn"
       }

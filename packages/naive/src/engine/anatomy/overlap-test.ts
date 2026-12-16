@@ -42,6 +42,12 @@ const shared = classify([
 ], types, categoryOf);
 t("a record type with no function stays open", shared.open.length === 1 && shared.open[0].decision === "overlap-decision-record" && shared.open[0].functions.join() === "service-delivery,strategy" && shared.kept.length === 0);
 
+const requested = classify([
+  claim("request", "1.1.1.5", "strategy"),
+  claim("request", "9.1", "finance"),
+], [...types, { id: "request", function: null, route: "operations/requests" }], categoryOf);
+t("a record type every function agent may write (a request, EE-345) is the venture's, element 0, and no overlap", requested.open.length === 0 && requested.kept[0]?.element === "0" && requested.kept[0]?.function === "venture");
+
 const alone = classify([claim("goal", "1.0", "strategy")], types, categoryOf);
 t("one element is not an overlap", alone.kept.length === 0 && alone.open.length === 0);
 

@@ -19,6 +19,8 @@ import { rerunWorkflow, runWorkflow } from "./workflow-run.ts";
 let failed = 0;
 const expect = (name: string, ok: boolean, detail: unknown = ""): void => { console.log(`${ok ? "pass" : "FAIL"}  ${name}${ok ? "" : `  ${JSON.stringify(detail).slice(0, 900)}`}`); if (!ok) failed++; };
 for (const k of ["MENTURA_ACTOR_ID", "MENTURA_ACTOR", "MENTURA_SESSION", "NAIVE_AGENT_CMD"]) Reflect.deleteProperty(process.env, k);
+// The shipped workflows are gone (row D2), so the runner reads frozen copies (packages/naive/test/fixtures/workflows).
+process.env.NAIVE_WORKFLOWS_DIR = new URL("../../test/fixtures/workflows/", import.meta.url).pathname;
 
 // ---- Which steps a rerun carries (packages/naive/src/engine/run-proof.ts).
 const steps = ["a", "b", "c", "d"].map((id) => ({ id, do: "Do.", engine: "code" }) as Step);

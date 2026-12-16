@@ -5,5 +5,10 @@
   "description": "Runs one or more functions without founding the venture: an early employee or executive",
   "person_kind": "operator",
   "founder": false,
-  "owns_when_solo": false
+  "owns_when_solo": false,
+  "guidance": [
+    {
+      "body": "Runs one or more functions without founding the venture: an early employee or executive."
+    }
+  ]
 }

@@ -7,12 +7,12 @@
   "practices": [
     {
       "name": "Develop sustainability capability",
-      "ref": "packages/naive/src/functions/capabilities/workflows/13-10-1-develop-sustainability-capability.json",
-      "note": "The workflow starts from who asks the venture for what, and the founder states the goals."
+      "ref": "packages/naive/src/functions/capabilities/programs/p13-10-1.ts",
+      "note": "The program starts from who asks the venture for what, and the founder states the goals."
     },
     {
       "name": "Manage sustainability capability",
-      "ref": "packages/naive/src/functions/capabilities/workflows/13-10-2-manage-sustainability-capability.json",
+      "ref": "packages/naive/src/functions/capabilities/programs/p13-10-2.ts",
       "note": "Measures are computed from records already held, and a gap is shown as a gap."
     }
   ],

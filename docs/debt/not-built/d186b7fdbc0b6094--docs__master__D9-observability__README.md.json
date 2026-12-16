@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/D9-observability/README.md",
+  "anchor": "d186b7fdbc0b6094",
+  "owner": "F-master",
+  "text": "Every program and route reports the RED template metrics [B17](../B17-nouns-definitions-and-metrics/README.md) declares (rate, errors, duration), and each budget in a program raises an alert before it is spent. Not built (owner F-master)."
+}

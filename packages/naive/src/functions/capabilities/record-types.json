@@ -2,10 +2,10 @@
   "function": "capabilities",
   "types": [
     {
-      "id": "measure",
-      "title": "Measure",
-      "description": "One measure the business computes the same way every window: the question it answers, what is measured, how the figure is derived, its unit and frequency, the records it is computed from, and the reading that would make the business do something different. A definition that has to change becomes a new measure dated from the day it takes force, so a break in the series is never read as a trend.",
-      "folder": "capabilities/measures",
+      "id": "metric",
+      "title": "Metric",
+      "description": "One metric the business computes the same way every window: the question it answers, what is measured, how the figure is derived, its unit and frequency, the records it is computed from, and the reading that would make the business do something different. A definition that has to change becomes a new metric dated from the day it takes force, so a break in the series is never read as a trend.",
+      "folder": "capabilities/metrics",
       "data": "master",
       "lifecycle": "register",
       "standard": "ISO/IEC 15939:2017 measurement information model (information need, entity, attribute, base and derived measure, measurement function, indicator, decision criteria)",
@@ -15,7 +15,7 @@
         "information_need": { "type": "string", "minLength": 1, "description": "The question a reading of it answers, in one sentence (ISO/IEC 15939 information need)" },
         "kind": { "enum": ["base", "derived", "indicator"], "description": "A base measure is counted directly, a derived measure is computed from base measures, an indicator is read against a target" },
         "entity": { "type": "string", "description": "What is measured: a process id, a function, a product or the business itself" },
-        "attribute": { "type": "string", "minLength": 1, "description": "The property of that entity the measure quantifies, such as days from trigger to done" },
+        "attribute": { "type": "string", "minLength": 1, "description": "The property of that entity the metric quantifies, such as days from trigger to done" },
         "measurement_function": { "type": "string", "description": "How a derived measure or an indicator is computed, written so a reader could recompute it from the named sources" },
         "unit": { "type": "string", "minLength": 1, "description": "The unit the figure is in: days, percent, a currency code, a count" },
         "frequency": { "enum": ["per-run", "daily", "weekly", "monthly", "quarterly", "yearly"], "description": "How often it is read, set from how fast it can move and how long the business would take to act" },
@@ -27,51 +27,51 @@
             "direction": { "enum": ["up", "down", "hold"], "description": "Which way is better" }
           }
         },
-        "decision_criteria": { "type": "string", "description": "What reading would make the business do something different (ISO/IEC 15939 decision criteria). A measure with none is dropped" },
+        "decision_criteria": { "type": "string", "description": "What reading would make the business do something different (ISO/IEC 15939 decision criteria). A metric with none is dropped" },
         "goal": { "type": "string", "description": "The goal it serves, as a goal id or <goal>/<measure>" },
         "owner": { "type": "string", "description": "The person or role who answers for the definition and the reading" },
-        "defined_on": { "type": "string", "format": "date", "description": "The day this definition took force; readings before it belong to the measure it replaced" }
+        "defined_on": { "type": "string", "format": "date", "description": "The day this definition took force; readings before it belong to the metric it replaced" }
       },
       "refs": [{ "field": "goal", "to": "goal" }],
       "need_now": { "discovery": 0.0, "validation": 0.2, "beachhead": 0.5, "scale": 0.8, "platform": 0.8 },
-      "why": "Once work repeats, the business needs one written definition per measure so two readings can be compared at all"
+      "why": "Once work repeats, the business needs one written definition per metric so two readings can be compared at all"
     },
     {
-      "id": "measure-reading",
-      "title": "Measure reading",
-      "description": "One reading of one measure at one moment: the figure, the window it covers, the count behind it and where it came from. It is appended once and never edited, so the series is the readings in order and a trend is read across several of them.",
-      "folder": "capabilities/measure-readings",
+      "id": "metric-reading",
+      "title": "Metric reading",
+      "description": "One reading of one metric at one moment: the figure, the window it covers, the count behind it and where it came from. It is appended once and never edited, so the series is the readings in order and a trend is read across several of them.",
+      "folder": "capabilities/metric-readings",
       "data": "transactional",
       "lifecycle": null,
       "standard": "ISO/IEC 15939:2017 measurement process; XBRL fact (entity, period and scenario as its context)",
-      "required": ["measure", "as_of", "value"],
+      "required": ["metric", "as_of", "value"],
       "properties": {
-        "measure": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "The measure id this reading is of" },
+        "metric": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "The metric id this reading is of" },
         "as_of": { "type": "string", "format": "date", "description": "The day the reading is for, or the last day of the window it covers" },
         "period_start": { "type": "string", "format": "date", "description": "The first day of the window, when the reading covers one" },
         "value": { "type": "number" },
-        "unit": { "type": "string", "description": "The unit, when it differs from the measure's own" },
+        "unit": { "type": "string", "description": "The unit, when it differs from the metric's own" },
         "count": { "type": "integer", "minimum": 0, "description": "How many runs or observations the figure rests on, so a reading on too few is visible" },
         "scenario": { "enum": ["actual", "budget", "forecast"], "description": "The XBRL scenario dimension; a reading with none is actual" },
-        "entity": { "type": "string", "description": "Which part the reading is for, when the measure covers several" },
+        "entity": { "type": "string", "description": "Which part the reading is for, when the metric covers several" },
         "source": { "type": "string", "description": "Where the figure came from: a record route, a handoff id or a named export" },
         "note": { "type": "string", "description": "What the figure cannot tell, and anything that changed in the business before it moved" }
       },
-      "refs": [{ "field": "measure", "to": "measure" }],
+      "refs": [{ "field": "metric", "to": "metric" }],
       "need_now": { "discovery": 0.0, "validation": 0.1, "beachhead": 0.4, "scale": 0.8, "platform": 0.8 },
-      "why": "A measure is worth keeping only if its readings are kept, because one figure says nothing and a series says whether the work is getting better"
+      "why": "A metric is worth keeping only if its readings are kept, because one figure says nothing and a series says whether the work is getting better"
     },
     {
       "id": "benchmark-comparison",
       "title": "Benchmark comparison",
-      "description": "One comparison of one of the business's measures with a peer figure, from public sources only: what the business reads, what the peer group reads, which peer group it is, and whether the two are comparable at all. It is appended once and dated, and a figure that is not comparable is marked so rather than adjusted into agreement.",
+      "description": "One comparison of one of the business's metrics with a peer figure, from public sources only: what the business reads, what the peer group reads, which peer group it is, and whether the two are comparable at all. It is appended once and dated, and a figure that is not comparable is marked so rather than adjusted into agreement.",
       "folder": "capabilities/benchmarks",
       "data": "transactional",
       "lifecycle": null,
       "standard": "APQC Open Standards Benchmarking (measure, peer group and quartiles)",
-      "required": ["measure", "as_of", "our_value"],
+      "required": ["metric", "as_of", "our_value"],
       "properties": {
-        "measure": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "The measure id compared" },
+        "metric": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "The metric id compared" },
         "as_of": { "type": "string", "format": "date", "description": "The day the peer figure was read" },
         "our_value": { "type": "number", "description": "The business's own reading at that date" },
         "unit": { "type": "string", "description": "The unit both sides are in; a comparison in two units is not a comparison" },
@@ -93,7 +93,7 @@
         "note": { "type": "string", "description": "What the gap would be worth in hours or money a month, and what closing it would take" }
       },
       "refs": [
-        { "field": "measure", "to": "measure" },
+        { "field": "metric", "to": "metric" },
         { "field": "source", "to": "reference" },
         { "field": "peer_group.industry", "to": "naics" }
       ],
@@ -134,7 +134,7 @@
     {
       "id": "project",
       "title": "Project",
-      "description": "One piece of work with a start, an end and a budget that is not part of the running of the business: a build, a fit-out, a system change, a move or a process change. Its portfolio field says which portfolio or program it sits in, its milestones say where it stands, and its benefits name the measures it is meant to move. Activating one is a person's decision, because it commits money and people.",
+      "description": "One piece of work with a start, an end and a budget that is not part of the running of the business: a build, a fit-out, a system change, a move or a process change. Its portfolio field says which portfolio or program it sits in, its milestones say where it stands, and its benefits name the metrics it is meant to move. Activating one is a person's decision, because it commits money and people.",
       "folder": "capabilities/projects",
       "data": "master",
       "lifecycle": "program",
@@ -173,12 +173,12 @@
         },
         "benefits": {
           "type": "array",
-          "description": "What the project is meant to move, each against a measure where there is one (ISO 21502 7.3)",
+          "description": "What the project is meant to move, each against a metric where there is one (ISO 21502 7.3)",
           "items": {
             "type": "object", "required": ["what"], "additionalProperties": false,
             "properties": {
               "what": { "type": "string", "minLength": 1 },
-              "measure": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "The measure id that would show it" },
+              "metric": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "The metric id that would show it" },
               "target": { "type": "number" }
             }
           }
@@ -186,7 +186,7 @@
         "decision": { "type": "string", "description": "The decision id a person took to start it" }
       },
       "refs": [
-        { "field": "benefits[].measure", "to": "measure" },
+        { "field": "benefits[].metric", "to": "metric" },
         { "field": "decision", "to": "decision-record" }
       ],
       "decision_class": "spend-money",

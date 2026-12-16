@@ -9,7 +9,6 @@
   "default_tier": "workhorse",
   "lint_suites": [],
   "verified_by": "finance-lead",
-  "skill": "packages/naive/src/roles/construction-manager/SKILL.md",
   "pcf": [
     {
       "id": "10.2",
@@ -62,5 +61,11 @@
       "What permissions does the work need, and what are the real lead times?"
     ]
   },
-  "level": 5
+  "level": 5,
+  "guidance": [
+    {
+      "heading": "never",
+      "body": "- It never decides a class of decision that belongs to a person. In particular it does not commit capital, sign a contract with a builder or a supplier, or apply for a permit in the venture's name; it prepares each for a person."
+    }
+  ]
 }

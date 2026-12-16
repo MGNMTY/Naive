@@ -477,7 +477,7 @@ Not built: version pinning and the breaking-change check, `basedOn` and derived 
 
 ## 9. The engine reads the programs as data (due, loop, prerequisites, skipped, phase proof, briefs)
 
-Status: design definition, 2026-12-15. Not built. It replaces the last readers of `functions/*/workflows/`, so the 814 old files can be deleted (row D2) and nothing goes empty in the meantime (Torian's choice on the delete order).
+Status: built, 2026-12-15 (#615, #618, #623, then row D2 deleted the 814 old workflow files). These readers read the programs, so nothing went empty when the files went (Torian's choice on the delete order). The old observed runner keeps its tests on frozen copies in `packages/naive/test/fixtures/workflows/`.
 
 ### 9.1 Shape (pstack architect)
 
@@ -522,6 +522,16 @@ sequenceDiagram
 - **Failure path:** a run whose exit check keeps failing ends at a person's wait (the DurableRun onewait path, D4 section 3). A tick that finds the run open joins it. It never starts a second one, because the run is keyed by process and subject and a process holds its claim.
 - **End state:** due shows the program as done for its period, or as failed with why.
 - **Not built:** a program whose activities are still holes runs and ends waiting on "the activity is written". It still shows in due and still starts, but until each function's tasks are filled (row B6) a run does less than the old workflow's prose steps asked an agent to do.
+
+## 10. Loops that were skills (EE-346)
+
+Two loops were written as skills an agent follows. Each becomes a program, and its skill shrinks to the prompt text of its generate and judge steps, kept beside those steps.
+
+1. **The lead's review.** A lead plan is a node kind, `lead-plan` (draft, active, review due), and its cadence is a schedule trigger slot. The program reads each bound measure against its target in code, asks a judge step to name the gap, has a generate step draft one handoff per function, and holds each for the role that verifies it. A bet must name the measures it serves (schema), and a check refuses a measure bound by two lead plans.
+2. **The researcher's loop.** A program on the `recipe` kind: it reads the plan, the log and the training feedback in code, asks a generate step for one change, writes it with its base, and stops on the plan's budget, the program's stop rule or a person. The research methods are worked in their fixed order by the program, not by the prompt.
+3. **Routing cases.** Each prompt's evaluation set (section 8.4, gap 6) includes routing cases: the inputs for which this step, and no other, should be the one that runs.
+
+Not built (owner F-master): the `lead-plan` kind and its program, the research program, and the routing cases.
 
 ## Folded out of this view
 

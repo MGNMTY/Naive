@@ -89,7 +89,7 @@ sequenceDiagram
 
 Failure path (from `NoLock.cfg`): if the owner started before the limit was decided, it would write a budget with no approved limit. The prerequisites lock refuses that start, and the request stays waiting, which shows in the stream.
 
-Built or not: the router, the prerequisites lock, decision cards and the run event stream are built. `element()`, `importRef`, `importRecord`, `RecordMissing`, the request node kind and the requirement cycle check are not built.
+Built or not: the router, the prerequisites lock, decision cards and the run event stream are built. The request record type, `operations/requests/[id]` with its node kind on the shared request lifecycle, is built (EE-345), and Strategy 1.1.1.5 and 1.1.1.10 raise requests with it; every function agent may write one. `element()`, `importRef`, `importRecord`, `RecordMissing`, the owner's side of a request (resolving its owner and the owner's run picking it up) and the requirement cycle check are not built.
 
 ## When the owner or the contract changes under an open request
 
@@ -123,6 +123,25 @@ The 12 questions are in [the master design's gap table](../README.md#gap-table).
 | 10 | answered | One request per missing record ([bullet 4](#inputs-import-a-record-fail-request-decided-1311z-to-1316z), `OneRequest`); one owner per record type (T5), so two owners never race to produce it. |
 | 11 | answered | [Waits and endings](#waits-and-endings) rule 2, [B15 8.7](../B15-programs/README.md#87-one-retire-act-for-everything-that-ends), model [Retire](../models/retire/Retire.tla) |
 | 12 | answered | [Bullet 4](#inputs-import-a-record-fail-request-decided-1311z-to-1316z) (the door resolves the owner from T5 and T8, no element names another function); bullet 6 (a person-only record is the person's, never an agent's); bullet 9 (the handling is code). |
+
+## Gap table for the `request` kind
+
+The request record type ([`request.schema.json`](../../../packages/naive/src/records/request.schema.json), EE-345) is a node kind on the shared request lifecycle ([`lifecycles.json`](../../../packages/naive/src/records/lifecycles.json)): requested, then approved, rejected or withdrawn.
+
+| # | State | Answer |
+|---|---|---|
+| 1 | answered | A request names only the record type it wants, and its owner is read from the data model when the request is read, so an owner change needs no rewrite ([When the owner or the contract changes](#when-the-owner-or-the-contract-changes-under-an-open-request)) |
+| 2 | answered | The raising activity judges its cell again on every run, and its exit check reads the requests afresh ([B16 5.2](../B16-plans-verbs-and-requirements/README.md#52-worked-example-111-assess-the-external-environment), model [ObligationRequest](../models/failure-modes-1-1-1/ObligationRequest.tla)) |
+| 3 | answered | A worker task of the activity whose judge found a named obligation or infringement raises it; nothing raises a request by itself ([B16 5.2](../B16-plans-verbs-and-requirements/README.md#52-worked-example-111-assess-the-external-environment)) |
+| 4 | answered | A request with no owner for its record type escalates into a need ([bullet 4](#inputs-import-a-record-fail-request-decided-1311z-to-1316z), [B5](../B5-needs-amendments-and-the-membership-test/README.md)) |
+| 5 | answered | Only a person answers a request, so it is a person wait ([Waits and endings](#waits-and-endings) rule 1, [B15 8.5](../B15-programs/README.md#85-every-wait-on-a-person-is-a-person-step)) |
+| 6 | answered | A request's id is its file name, so the same request raised twice is one record written twice; model [ImportRequest](../models/import-request/ImportRequest.tla) (`OneRequest`) |
+| 7 | answered | A worker writes the words and a person approves or rejects them, so a wrong request is refused by the person who answers it (the shared request lifecycle in [`lifecycles.json`](../../../packages/naive/src/records/lifecycles.json)) |
+| 8 | answered | It is raised inside a run, under the run's tries ([B16 5.1](../B16-plans-verbs-and-requirements/README.md#51-template-failure-modes-every-element-inherits) T4) and budget (T5) |
+| 9 | not applicable | A request record stays in the box; how a request reaches someone outside is this view's row 9 |
+| 10 | answered | One record per id, and the door orders writes to one record ([bullet 4](#inputs-import-a-record-fail-request-decided-1311z-to-1316z), `OneRequest`) |
+| 11 | answered | A person withdraws it, an absorbing state ([Waits and endings](#waits-and-endings) rule 2, model [Retire](../models/retire/Retire.tla)) |
+| 12 | answered | Anyone asks, including any function's agent (EE-345); only a person approves, rejects or withdraws ([`lifecycles.json`](../../../packages/naive/src/records/lifecycles.json)) |
 
 ## Folded out of this view
 - Torian's yes 2026-12-15 13:45Z (pstack review choices 1 and 2): an import outside the level 1 contract is a static error; a request names only the record type and the door resolves the owner, which replaces the climb parent by parent.

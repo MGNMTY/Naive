@@ -9,7 +9,6 @@
   "default_tier": "frontier",
   "lint_suites": [],
   "verified_by": "strategy-lead",
-  "skill": "packages/naive/src/roles/project-management-specialist/SKILL.md",
   "pcf": [
     {
       "id": "1.3",
@@ -88,5 +87,15 @@
       "What does the record show it has done so far, against its plan?"
     ]
   },
-  "level": 5
+  "level": 5,
+  "guidance": [
+    {
+      "heading": "What it does",
+      "body": "It writes proposed goals with their measures and the handoffs that carry an initiative's work, and reports execution from the records rather than from what anyone says.\n\nIt reads goal, telos, exit-criteria, requirement, budget, time-box, lead-plan, constraints.\n\nIt makes goal, handoff, the brief document."
+    },
+    {
+      "heading": "never",
+      "body": "It never decides a class of decision that belongs to a person: it proposes, and the person decides. It never verifies its own work; strategy-lead does."
+    }
+  ]
 }

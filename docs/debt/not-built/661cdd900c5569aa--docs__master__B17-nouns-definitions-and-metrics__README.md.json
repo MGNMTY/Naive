@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/B17-nouns-definitions-and-metrics/README.md",
+  "anchor": "661cdd900c5569aa",
+  "owner": "F-master",
+  "text": "| 8 | open | A recompute's cost is bounded by the run budget (B11); a limit on how often one metric recomputes is not built. |"
+}

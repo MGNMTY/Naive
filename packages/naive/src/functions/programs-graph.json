@@ -24,6 +24,12 @@
           ]
         },
         {
+          "id": "1.1.1.1.N6",
+          "do": "Read and hash the pages each competitor cites",
+          "engine": "code",
+          "activity": "1.1.1.1"
+        },
+        {
           "id": "1.1.1.1.N2",
           "do": "Check every claim cites a source",
           "engine": "judge",
@@ -34,6 +40,24 @@
           "do": "not written: intake carried from strategy/intake; tasks not written yet",
           "engine": "code",
           "activity": "1.1.1.1"
+        },
+        {
+          "id": "1.1.1.1.N4",
+          "do": "Record the searches when no competitor is found",
+          "engine": "generate",
+          "activity": "1.1.1.1",
+          "writes": [
+            "validation/research-syntheses/[id]"
+          ]
+        },
+        {
+          "id": "1.1.1.1.N5",
+          "do": "Confirm that no competitor exists",
+          "engine": "person",
+          "activity": "1.1.1.1",
+          "writes": [
+            "validation/research-syntheses/[id]"
+          ]
         },
         {
           "id": "1.1.1.2.N1",
@@ -81,6 +105,12 @@
           ]
         },
         {
+          "id": "1.1.1.4.N2",
+          "do": "Read and hash the pages the economic cells cite",
+          "engine": "code",
+          "activity": "1.1.1.4"
+        },
+        {
           "id": "1.1.1.5.N1",
           "do": "Draft the regulation cell",
           "engine": "generate",
@@ -90,9 +120,24 @@
           ]
         },
         {
-          "id": "1.1.1.5.N2",
-          "do": "not written: requests by type through the door (B8) are not built",
+          "id": "1.1.1.5.N4",
+          "do": "Read and hash the pages the regulation cell cites",
           "engine": "code",
+          "activity": "1.1.1.5"
+        },
+        {
+          "id": "1.1.1.5.N2",
+          "do": "Raise each obligation as a request to risk and compliance",
+          "engine": "generate",
+          "activity": "1.1.1.5",
+          "writes": [
+            "operations/requests/[id]"
+          ]
+        },
+        {
+          "id": "1.1.1.5.N3",
+          "do": "Does the regulation cell name an unmet obligation?",
+          "engine": "judge",
           "activity": "1.1.1.5"
         },
         {
@@ -117,6 +162,12 @@
           ]
         },
         {
+          "id": "1.1.1.8.N2",
+          "do": "Read and hash the pages the technology cells cite",
+          "engine": "code",
+          "activity": "1.1.1.8"
+        },
+        {
           "id": "1.1.1.9.N1",
           "do": "not written: no record type holds a count of the customer; B7 names one",
           "engine": "code",
@@ -132,9 +183,24 @@
           ]
         },
         {
-          "id": "1.1.1.10.N2",
-          "do": "not written: requests by type through the door (B8) are not built",
+          "id": "1.1.1.10.N4",
+          "do": "Read and hash the pages the entrants cell cites",
           "engine": "code",
+          "activity": "1.1.1.10"
+        },
+        {
+          "id": "1.1.1.10.N2",
+          "do": "Hand anything that reads as infringement to risk and compliance",
+          "engine": "generate",
+          "activity": "1.1.1.10",
+          "writes": [
+            "operations/requests/[id]"
+          ]
+        },
+        {
+          "id": "1.1.1.10.N3",
+          "do": "Does the entrants cell name a possible infringement?",
+          "engine": "judge",
           "activity": "1.1.1.10"
         }
       ]

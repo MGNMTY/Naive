@@ -17,6 +17,8 @@ import { runEventsSse } from "../run-events-sse.ts";
 
 let failed = 0;
 const expect = (name: string, ok: boolean, detail: unknown = ""): void => { console.log(`${ok ? "pass" : "FAIL"}  ${name}${ok ? "" : `  ${JSON.stringify(detail).slice(0, 700)}`}`); if (!ok) failed++; };
+// The shipped workflows are gone (row D2), so the runner reads frozen copies (packages/naive/test/fixtures/workflows).
+process.env.NAIVE_WORKFLOWS_DIR = new URL("../../../test/fixtures/workflows/", import.meta.url).pathname;
 
 /** The frames of an SSE body, each with its id, its event name and its data. Pure. */
 const frames = (text: string): { id: number | null; event: string; data: Record<string, unknown> }[] =>

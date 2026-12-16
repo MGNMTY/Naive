@@ -329,7 +329,7 @@ expect("Mentura is listed as the platform adapter beside the harness adapters", 
 const h = make("harnessed");
 naive(["upgrade", h]);
 const ad = mentura(["adapt", "claude-code", "--venture", "harnessed"]);
-expect("mentura adapt writes Claude Code's entry file and copies the open packages' skills", ad.status === 0 && readFileSync(join(h, "CLAUDE.md"), "utf8") === `${CODE_OVER_DOCS}\n\n@AGENTS.md\n` && existsSync(join(h, ".claude/skills/validation-function/SKILL.md")), ad.stdout + ad.stderr);
+expect("mentura adapt writes Claude Code's entry file", ad.status === 0 && readFileSync(join(h, "CLAUDE.md"), "utf8") === `${CODE_OVER_DOCS}\n\n@AGENTS.md\n`, ad.stdout + ad.stderr);
 expect("adapting the platform adapter into a venture is refused", mentura(["adapt", "mentura", "--venture", "harnessed"], withPlatform).status === 1);
 expect("without NAIVE_PLATFORM_ADAPTER only the harness adapters are listed", JSON.parse(mentura(["adapters", "--json"]).stdout).every((l: { kind: string }) => l.kind === "harness"));
 for (const name of ["claude-code", "codex", "cursor"]) {

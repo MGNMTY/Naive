@@ -1228,7 +1228,7 @@
       "level": "method",
       "schema": "packages/naive/src/records/nextjs-status.schema.json",
       "paths": [
-        "docs/design/naive-nextjs-status.json"
+        "docs/reference/naive-nextjs-status.json"
       ],
       "note": "Whether each concept of the Next.js translation ledger is built, with evidence and the docs page that explains it; checked by packages/naive/src/checks/check-nextjs-status.ts, which writes the What's built page"
     },
@@ -2388,7 +2388,7 @@
           "checked_by": "packages/naive/src/checks/check-roles.ts"
         }
       ],
-      "note": "One role module in the role library (EE-229), beside its SKILL.md: a person, agent or either role with its function, portfolio, grantable decision classes, default tier, lint suites, verifier (never itself) and skill, and the APQC PCF elements it answers for with their RACI part and the O*NET occupations it matches (EE-232). A venture's own roles at governance/roles/<id>/role.json overlay it by id, and so do Naive's own roles at agents/<id>/role.json for Naive itself (EE-238); a role in either may extend a library role and leave out what it inherits"
+      "note": "One role module in the role library (EE-229), its instructions rendered from it (EE-346): a person, agent or either role with its function, portfolio, grantable decision classes, default tier, lint suites, verifier (never itself) and skill, and the APQC PCF elements it answers for with their RACI part and the O*NET occupations it matches (EE-232). A venture's own roles at governance/roles/<id>/role.json overlay it by id, and so do Naive's own roles at agents/<id>/role.json for Naive itself (EE-238); a role in either may extend a library role and leave out what it inherits"
     },
     {
       "id": "pillar",
@@ -3923,16 +3923,9 @@
       "schema": "packages/naive/src/records/function-workflow.schema.json",
       "generator": "packages/naive/src/engine/generators/function-workflow.ts",
       "paths": [
-        "packages/naive/src/functions/*/workflows/*.json"
+        "packages/naive/test/fixtures/workflows/*/workflows/*.json"
       ],
-      "refs": [
-        {
-          "field": "steps[].raises",
-          "to": "function-decisions",
-          "checked_by": "packages/naive/src/checks/check-functions.ts"
-        }
-      ],
-      "note": "One recurring piece of a function's work: trigger, steps, the routes each writes, the decision classes it raises, and done criteria in the handoff's form"
+      "note": "Frozen copies kept only to test the observed runner (no function ships a workflow now; programs replace them). One recurring piece of a function's work: trigger, steps, the routes each writes, the decision classes it raises, and done criteria in the handoff's form"
     },
     {
       "id": "signing-key",
@@ -4157,6 +4150,21 @@
         }
       ],
       "note": "The register of what the venture ships as it is, in public/ (I-23, J-2, J-3, J-4): each file's source, license and credit, facts code reads from its bytes, alt text and who wrote it; remote images as links with a note in raw/; the hosts an agent may fetch from"
+    },
+    {
+      "id": "request",
+      "layer": "operations",
+      "function": null,
+      "level": "venture",
+      "data": "transactional",
+      "schema": "packages/naive/src/records/request.schema.json",
+      "generator": "packages/naive/src/engine/generators/request.ts",
+      "route": "operations/requests",
+      "paths": [
+        "instance/**/operations/requests/*.json",
+        "packages/naive/src/records/examples/**/operations/requests/*.json"
+      ],
+      "note": "One request from an element for a record type another element owns (B8, EE-345): what it wants, what about, and who raised it. Any element writes one, so its owner is the venture; the owner of the record it wants answers it (not built)"
     },
     {
       "id": "bug",
@@ -4987,52 +4995,6 @@
       "note": "One place the venture could work from, read from a public listing: what it is, what it holds, what it costs over a common period including the cost of getting out, and how it scores against the written requirement. Staying remote is one of the options and is costed beside the rest."
     },
     {
-      "id": "measure",
-      "layer": "operations",
-      "function": "capabilities",
-      "level": "venture",
-      "data": "master",
-      "schema": "packages/naive/src/records/measure.schema.json",
-      "generator": "packages/naive/src/engine/generators/measure.ts",
-      "route": "capabilities/measures",
-      "catalog": "packages/naive/src/functions/capabilities/record-types.json",
-      "paths": [
-        "instance/**/capabilities/measures/*.json",
-        "packages/naive/src/records/examples/**/capabilities/measures/*.json"
-      ],
-      "refs": [
-        {
-          "field": "goal",
-          "to": "goal",
-          "checked_by": null
-        }
-      ],
-      "note": "One measure the business computes the same way every window: the question it answers, what is measured, how the figure is derived, its unit and frequency, the records it is computed from, and the reading that would make the business do something different. A definition that has to change becomes a new measure dated from the day it takes force, so a break in the series is never read as a trend."
-    },
-    {
-      "id": "measure-reading",
-      "layer": "operations",
-      "function": "capabilities",
-      "level": "venture",
-      "data": "transactional",
-      "schema": "packages/naive/src/records/measure-reading.schema.json",
-      "generator": "packages/naive/src/engine/generators/measure-reading.ts",
-      "route": "capabilities/measure-readings",
-      "catalog": "packages/naive/src/functions/capabilities/record-types.json",
-      "paths": [
-        "instance/**/capabilities/measure-readings/*.json",
-        "packages/naive/src/records/examples/**/capabilities/measure-readings/*.json"
-      ],
-      "refs": [
-        {
-          "field": "measure",
-          "to": "measure",
-          "checked_by": null
-        }
-      ],
-      "note": "One reading of one measure at one moment: the figure, the window it covers, the count behind it and where it came from. It is appended once and never edited, so the series is the readings in order and a trend is read across several of them."
-    },
-    {
       "id": "benchmark-comparison",
       "layer": "operations",
       "function": "capabilities",
@@ -5048,8 +5010,8 @@
       ],
       "refs": [
         {
-          "field": "measure",
-          "to": "measure",
+          "field": "metric",
+          "to": "metric",
           "checked_by": null
         },
         {
@@ -5063,7 +5025,7 @@
           "checked_by": null
         }
       ],
-      "note": "One comparison of one of the business's measures with a peer figure, from public sources only: what the business reads, what the peer group reads, which peer group it is, and whether the two are comparable at all. It is appended once and dated, and a figure that is not comparable is marked so rather than adjusted into agreement."
+      "note": "One comparison of one of the business's metrics with a peer figure, from public sources only: what the business reads, what the peer group reads, which peer group it is, and whether the two are comparable at all. It is appended once and dated, and a figure that is not comparable is marked so rather than adjusted into agreement."
     },
     {
       "id": "knowledge-article",
@@ -5109,8 +5071,8 @@
       ],
       "refs": [
         {
-          "field": "benefits[].measure",
-          "to": "measure",
+          "field": "benefits[].metric",
+          "to": "metric",
           "checked_by": null
         },
         {
@@ -5119,7 +5081,7 @@
           "checked_by": null
         }
       ],
-      "note": "One piece of work with a start, an end and a budget that is not part of the running of the business: a build, a fit-out, a system change, a move or a process change. Its portfolio field says which portfolio or program it sits in, its milestones say where it stands, and its benefits name the measures it is meant to move. Activating one is a person's decision, because it commits money and people.",
+      "note": "One piece of work with a start, an end and a budget that is not part of the running of the business: a build, a fit-out, a system change, a move or a process change. Its portfolio field says which portfolio or program it sits in, its milestones say where it stands, and its benefits name the metrics it is meant to move. Activating one is a person's decision, because it commits money and people.",
       "decision_class": "spend-money"
     },
     {
@@ -7654,13 +7616,55 @@
         }
       ],
       "note": "One file of instructions agents read in the business (an AGENTS.md, a CLAUDE.md, a SKILL.md or a harness rule file): where it is, whether Naive generates it, who keeps it, and when the instruction steward last checked it against the code. Only a person activates one or retires an active one, so an agent can propose a stale instruction for deletion and never delete one."
+    },
+    {
+      "id": "metric",
+      "layer": "operations",
+      "function": "capabilities",
+      "level": "venture",
+      "data": "master",
+      "schema": "packages/naive/src/records/metric.schema.json",
+      "generator": "packages/naive/src/engine/generators/metric.ts",
+      "route": "capabilities/metrics",
+      "catalog": "packages/naive/src/functions/capabilities/record-types.json",
+      "paths": [
+        "instance/**/capabilities/metrics/*.json",
+        "packages/naive/src/records/examples/**/capabilities/metrics/*.json"
+      ],
+      "refs": [
+        {
+          "field": "goal",
+          "to": "goal",
+          "checked_by": null
+        }
+      ],
+      "note": "One metric the business computes the same way every window: the question it answers, what is measured, how the figure is derived, its unit and frequency, the records it is computed from, and the reading that would make the business do something different. A definition that has to change becomes a new metric dated from the day it takes force, so a break in the series is never read as a trend."
+    },
+    {
+      "id": "metric-reading",
+      "layer": "operations",
+      "function": "capabilities",
+      "level": "venture",
+      "data": "transactional",
+      "schema": "packages/naive/src/records/metric-reading.schema.json",
+      "generator": "packages/naive/src/engine/generators/metric-reading.ts",
+      "route": "capabilities/metric-readings",
+      "catalog": "packages/naive/src/functions/capabilities/record-types.json",
+      "paths": [
+        "instance/**/capabilities/metric-readings/*.json",
+        "packages/naive/src/records/examples/**/capabilities/metric-readings/*.json"
+      ],
+      "refs": [
+        {
+          "field": "metric",
+          "to": "metric",
+          "checked_by": null
+        }
+      ],
+      "note": "One reading of one metric at one moment: the figure, the window it covers, the count behind it and where it came from. It is appended once and never edited, so the series is the readings in order and a trend is read across several of them."
     }
   ],
   "ignore": [
-    {
-      "path": "docs/archive/**/*.json",
-      "reason": "Archived records kept for their history: EE-229 archived the agent and venture role registers when the role library replaced them. Read by no code, not live records"
-    },
     {
       "path": "docs/decisions/EE-*.json",
       "reason": "One decision of the schema's log. Readers compose the log from these files and from docs/decisions/log.json, so two pull requests that each add a decision write different files. An entry is not a record of its own"
@@ -7674,6 +7678,10 @@
       "reason": "A five-step entry of this repository (EE-339, D11). scripts/preflight.ts decodes it with its Effect Schema; it is a file of Naive's own repository, not a venture's record"
     },
     {
+      "path": "docs/master/roadmap.json",
+      "reason": "The roadmap of Naive's own repository (D12): phases and items that scripts/roadmap-state.ts decodes with its Effect Schema and derives roadmap-item states from. A file of this repository, not a venture's record"
+    },
+    {
       "path": "docs/master/C1-the-venture-and-the-13-functions/*.json",
       "reason": "The level 0 derivation table of master design view C1 (venture.json): design data of Naive's own repository that the view's README explains, not a venture's record"
     },
@@ -7684,14 +7692,6 @@
     {
       "path": "docs/decisions/log.json",
       "reason": "The envelope of the schema's decision log (log, prefix). Readers compose it with the decision files. Not a record itself"
-    },
-    {
-      "path": "docs/design/preserved/**/*.json",
-      "reason": "Copies preserved byte for byte by the ontology program's stage 1 and not reconciled; each has a .preserved.md sidecar naming its source, sha256 and ledger row. Records of off-main sources, not live records"
-    },
-    {
-      "path": "docs/design/term-harvest/claude-2026-11-03/TERM_LIST_2026-11-01.json",
-      "reason": "Preserved byte for byte from preserve/sources-2026-11-03 and not reconciled (ledger N-001); a record of Claude's 340-term list, not a live record. The live seed list is docs/design/term-harvest/TERM_LIST_2026-11-01.json"
     },
     {
       "path": "packages/naive/src/terms/admitted.json",
@@ -7734,12 +7734,20 @@
       "reason": "APQC's PCF 8.0 definitions verbatim under each hierarchy id, taken from the PDFs beside it, read by scripts/generate-pcf-elements.ts and packages/naive/src/checks/check-pcf-elements.ts (EE-337); reference text, not a record"
     },
     {
+      "path": "packages/naive/src/functions/pcf-definitions/metrics.json",
+      "reason": "APQC's PCF 8.0 key metrics verbatim (metric id, name) under the element APQC lists each with, taken from the PDFs beside it (B17); reference data, not a record"
+    },
+    {
       "path": "packages/naive/src/checks/effect-foundation.json",
       "reason": "The counts of code outside Effect per source file, a baseline that may only shrink, read by packages/naive/src/checks/check-effect-foundation.ts (EE-125); repository tooling, not a record"
     },
     {
       "path": "docs/debt/not-built/*.json",
       "reason": "One line of a living doc that says a thing is not built, with its hash and the workstream that owns it. The directory is the ledger, read by packages/naive/src/checks/check-not-built.ts, and it may only shrink. One file per line, so two pull requests do not edit one file. Repository tooling, not a record"
+    },
+    {
+      "path": "packages/naive/src/checks/design-docs.json",
+      "reason": "The D11 docs gates' findings per gate and subject when each gate was built, a list that may only shrink, read by packages/naive/src/checks/check-design-docs-baseline.ts (EE-346); repository tooling, not a record"
     },
     {
       "path": "packages/naive/src/checks/gap-table.json",

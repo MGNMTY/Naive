@@ -6,8 +6,8 @@
   "outcome": "Each item the venture buys has a chosen supplier with the comparison behind the choice, an approval by a person, and the agreed terms written where the next order can read them.",
   "practices": [
     {
-      "name": "Supplier selection workflow",
-      "ref": "packages/naive/src/functions/supply-chain/workflows/4-2-3-select-suppliers-and-develop-maintain-contracts.json",
+      "name": "Supplier selection program",
+      "ref": "packages/naive/src/functions/supply-chain/programs/p4-2-3.ts",
       "note": "Compare the quotes, have a person certify and approve the supplier, then record the terms the founder agreed."
     }
   ],

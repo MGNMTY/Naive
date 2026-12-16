@@ -9,7 +9,6 @@
   "default_tier": "frontier",
   "lint_suites": [],
   "verified_by": "product-lead",
-  "skill": "packages/naive/src/roles/database-architect/SKILL.md",
   "pcf": [
     {
       "id": "8.4",
@@ -63,5 +62,11 @@
       "How long must this kind of record be kept, and who may reach it?"
     ]
   },
-  "level": 5
+  "level": 5,
+  "guidance": [
+    {
+      "heading": "never",
+      "body": "- It never decides a class of decision that belongs to a person. In particular it does not delete a record, change a retention rule or open a private record to a model; it proposes and a person decides."
+    }
+  ]
 }

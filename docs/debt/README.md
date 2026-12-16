@@ -16,7 +16,7 @@ JavaScript, and this one.
 ## How it is checked
 
 `node packages/naive/src/checks/check-not-built.ts` reads every living doc (every README.md, AGENTS.md and SKILL.md
-outside `repos/`, `docs/archive/` and the dotted folders), finds every such line, and fails on one that this ledger
+outside `repos/` and the dotted folders, and each role's `role.json`, whose guidance is its instructions), finds every such line, and fails on one that this ledger
 does not hold, on an entry whose line is gone, on an entry whose anchor is not the hash of its text, and on an owner
 no row below names. It reads the directory, one file per line. `--report` prints the count per owner, `--fix` deletes
 the files whose line is gone and adds nothing.
@@ -29,9 +29,7 @@ The ledger only shrinks by itself. Three ways an entry leaves:
 - Torian decides not to build it, and the line says so in its own words, naming his decision; the entry then leaves
   with the line.
 
-A change that writes a new such line adds its entry by hand, with the owner that will build it. A dated design under
-`docs/design/` is a record of what was true when it was written, not a living doc, so nothing there is counted
-(Torian, 2026-12-08).
+A change that writes a new such line adds its entry by hand, with the owner that will build it.
 
 ## The owners
 

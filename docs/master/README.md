@@ -18,6 +18,7 @@ Platform rule: "platform" always names which one (the Naive platform, the Effect
 | A2 | [Terms](A2-terms/README.md) | architecture definition | inspection (Torian, 02:06Z card) | - | no | no |
 | A3 | [The outside: boundary roles, system of record, capability manifest](A3-the-outside-boundary-roles-system-of-record-capabi/README.md) | architecture definition | analysis | models/system-of-record | no | no |
 | A4 | [How people reach the box: channels and harnesses](A4-how-people-reach-the-box-channels-and-harnesses/README.md) | architecture definition | none | - | no | no |
+| A5 | [SDKs, variation points and connectors by industry](A5-sdks-and-variation-points/README.md) | concept, being considered (Torian 2026-12-16 01:39Z) | none | - | no | no |
 
 ## B. Metamodel
 
@@ -37,6 +38,8 @@ Platform rule: "platform" always names which one (the Naive platform, the Effect
 | B12 | [Authority and threat model](B12-authority-and-threat-model/README.md) | design definition | analysis | ../models/authority/WorkerReach.tla (revoke.cfg, sync.cfg); `packages/naive/src/engine/agents/reach.ts`; `packages/naive/src/router/orchestration/keys.ts`; 12-07 Worker.tla finding (hosted-worker) | no | no |
 | B14 | [Operators](B14-operators/README.md) | design definition | analysis (Torian verified 14:49Z) | models/operators (Operators.tla, design.cfg passes, 5 bug configs fail) | no | partly |
 | B15 | [Programs: process, activity, task and step](B15-programs/README.md) | design definition | analysis (Torian verified 14:14Z; run lifecycle 14:38Z) | models/activity (Activity.tla, design.cfg passes, noguard.cfg and noreturn.cfg fail), models/run-lifecycle (3 models, design configs pass, 6 bug configs fail) | no | no |
+| B16 | [Plans, verbs and requirements](B16-plans-verbs-and-requirements/README.md) | concept, being considered (Torian 2026-12-16 01:39Z) | analysis | models/plan (Plan.tla and Funds.tla: design configs pass, 5 bug configs fail); models/failure-modes-1-1-1 (3 design configs pass, 4 bug configs fail) | no | no |
+| B17 | [Nouns, definitions and metrics](B17-nouns-definitions-and-metrics/README.md) | concept, being considered (Torian 2026-12-16 03:10Z; verified 03:18Z) | analysis | models/customer-interactions (design holds, 2 bug configs fail); models/metric (design holds, 2 bug configs fail) | no | no |
 
 ## C. Model
 
@@ -78,7 +81,8 @@ Each D view names its platform in its header: the Effect platform (D1 to D6, D9)
 | D9 | [Observability](D9-observability/README.md) | design definition | analysis | none yet | no | no |
 | D10 | [The web app](D10-the-web-app/README.md) | design definition | analysis | models/webapp (LiveView.tla, cursor.cfg passes, head.cfg fails) | no | no |
 | D11 | [Build readiness (the preflight)](D11-build-readiness/README.md) | design definition | analysis (Torian verified 13:14Z; gate table and merge queue decided 13:32Z, EE-339) | models/build (Build.tla, derived.cfg passes, cached.cfg fails) | yes | partly |
-| D13 | [The hosted Naive platform](D13-hosted-platform/README.md) | design definition | analysis (Torian verified 21:16Z) | models/box-lifecycle (BoxLifecycle.tla, design.cfg passes, noshred.cfg and noexport.cfg fail) | no | no |
+| D12 | [Roadmap state](D12-roadmap-state/README.md) | design definition | analysis (Torian verified 21:46Z) | models/roadmap (Roadmap.tla, derived.cfg passes, stored.cfg fails) | yes | partly |
+| D13 | [The hosted Naive platform](D13-hosted-platform/README.md) | design definition | analysis (Torian verified 21:16Z, Cloudflare rewrite 21:42Z) | models/box-lifecycle (BoxLifecycleDO.tla, design.cfg passes, deleteall.cfg, keyinpitr.cfg and noexport.cfg fail) | no | no |
 
 ## Gap table
 

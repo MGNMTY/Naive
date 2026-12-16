@@ -139,11 +139,6 @@
       "why": "The element check B1 built; B3 adds one line printing the element and element-slot nodes per state."
     },
     {
-      "paths": "packages/naive/lean/**/*",
-      "verdict": "keep",
-      "why": "The same files as packages/naive/lean/**, which matches one folder deep only (globRegExp reads a trailing ** as one segment), so the generated Lean under lean/Naive/Generated/ was not covered."
-    },
-    {
       "paths": ".github/workflows/test.yml",
       "verdict": "keep",
       "why": "One of the three required checks; it stays as it is and gains a merge_group trigger, so it reports on the merge queue's group commit (D11; Torian 2026-12-15 14:52Z: required preflight together with the merge queue)."
@@ -392,6 +387,11 @@
       "paths": "package.json",
       "verdict": "keep",
       "why": "Kept, with one line to add in the build for B15 section 9: that build makes the loop start a due program through scripts/run-program.ts in its own process, so it adds that script to the package's files list. Today the list does not name it and nothing on main needs it."
+    },
+    {
+      "paths": "scripts/roadmap-state*.ts",
+      "verdict": "add",
+      "why": "D12's roadmap state, a script of this repository beside scripts/preflight.ts. Nothing on main derives where the roadmap stands: `naive roadmap` and packages/naive/src/engine/roadmaps.ts and check-roadmap.ts are a business's decision roadmaps, a different thing, and keep their name."
     }
   ]
 }

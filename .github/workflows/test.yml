@@ -136,7 +136,6 @@ jobs:
           node scripts/docs-suite-test.ts
           npm ci --ignore-scripts
           node scripts/decisions.ts --check
-          node scripts/design-index.ts --check
           node packages/naive/src/checks/check-not-built.ts
           node scripts/md-reflow.ts --check AGENTS.md
           if [ "${{ github.event_name }}" = "pull_request" ]; then

@@ -14,4 +14,5 @@ Fixtures and data the tests read: the verification cases for the lints and playb
 |---|---|
 | [`benchmarks/`](./benchmarks) | Golden decision benchmarks, Jev against a reasoning model. |
 | [`evals/`](./evals) | The eval definitions the harness runs. |
+| [`fixtures/workflows/`](./fixtures/workflows/README.md) | Frozen copies of old function workflows, read only by the observed runner's tests. |
 | [`verification/`](./verification) | One folder of cases per lint and playbook. |

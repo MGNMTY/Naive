@@ -204,7 +204,7 @@ try {
     && /deployed as strategy-agent by strategy-agent, sponsored by Ana, for one task: Record what each competitor charges\./.test(brief.how)
     && JSON.stringify(brief.spec.writes) === JSON.stringify(["purpose/competitor/*"]), brief instanceof Error ? brief.message : brief.how);
   expect("a worker's brief declares the scope level it acts at, the venture it was deployed in (EE-264)", !(brief instanceof Error) && brief.scope.level === "project" && brief.scope.name === "venture", brief instanceof Error ? brief.message : brief.scope);
-  expect("the brief carries its role's instructions", !(brief instanceof Error) && /name: strategy-agent/.test(brief.instructions?.text ?? ""));
+  expect("the brief carries its role's instructions", !(brief instanceof Error) && brief.instructions?.path === "packages/naive/src/roles/strategy-agent/role.json" && /^# /.test(brief.instructions.text));
 
   const ended = runSync(move(dir, live.id, { event: "end", by: live.id, how: "finished" }));
   expect("ending it writes ended with when, by whom and how", ended.status === "ended" && ended.ended_how === "finished" && typeof ended.ended_at === "string");

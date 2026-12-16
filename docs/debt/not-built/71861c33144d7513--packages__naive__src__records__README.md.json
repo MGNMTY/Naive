@@ -1,0 +1,6 @@
+{
+  "file": "packages/naive/src/records/README.md",
+  "anchor": "71861c33144d7513",
+  "owner": "F-master",
+  "text": "- Requests (B8, EE-345). `request.schema.json` is one request from an element for a record type another element owns, at `operations/requests/<id>.json` (route `operations/requests/[id]`), function null at the venture level, since any function's agent may raise one. It names the record type it `wants`, what it is `about`, the element it is `from` and its `basis`; its `transitions` block extends the shared request lifecycle, so only a person approves, rejects or withdraws it. Strategy 1.1.1.5 raises one for each obligation (wants `obligation`) and 1.1.1.10 one for each possible infringement (wants `risk`). The owner's side, which picks a request up, is not built."
+}

@@ -12,7 +12,7 @@
 //      and counted as tested when a test of that kind names the field.
 //   2. The Lean theorems outside the graph machine (packages/naive/lean/Naive/*.lean). Proved on a model. A model with
 //      generated cases (Elements, Subphases) is checked against the TypeScript; the rest are linked by name only.
-//   3. The TLA+ models (docs/design/models/<model>/): each invariant a configuration checks. Model-checked, on a model
+//   3. The TLA+ models (docs/master/models/<model>/): each invariant a configuration checks. Model-checked, on a model
 //      of the code as built; a second configuration of the same model is the fix that made it hold.
 //   4. The refusal rules the code names (`rule: "<id>"` in packages/naive/src, tests left out). Tested when a test
 //      file names the rule id, else enforced with no test that names it. That colour means unconfirmed, not untested.
@@ -53,7 +53,7 @@ const SRC = join(ROOT, "packages/naive/src");
 const LEAN = join(ROOT, "packages/naive/lean/Naive");
 export const PAGE = "docs/reference/RULE_MAP.md";
 const OUT = join(ROOT, PAGE);
-const MODELS = join(ROOT, "docs/design/models");
+const MODELS = join(ROOT, "docs/master/models");
 const COVERAGE = join(SRC, "checks/graph-coverage.json");
 const rel = (p: string): string => relative(ROOT, p);
 
@@ -245,7 +245,7 @@ export function tlaRules(corpus: Corpus): Rule[] {
     for (const [name, cs] of [...checks.entries()].sort(([a], [b]) => a.localeCompare(b))) {
       out.push({
         source: "tla", id: `${model.model}.${name}`, rule: `${model.about ? `${model.about} ` : ""}Invariant ${name}.`, colour: "model-checked",
-        where: `docs/design/models/${model.model}/`, evidence: `TLC checks it in ${cs.join(", ")}; a model of the code, not the code`,
+        where: `docs/master/models/${model.model}/`, evidence: `TLC checks it in ${cs.join(", ")}; a model of the code, not the code`,
       });
     }
   }

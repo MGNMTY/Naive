@@ -2,7 +2,7 @@
   "id": "step-criteria",
   "title": "Pass a step's criterion",
   "description": "A judge step whose question is still the placeholder Noul, its own sentence as the criterion, is held to this line until a person writes its real questions and gives it its own detector.",
-  "call_site": "packages/naive/src/functions/*/workflows/*.json, judge steps with the placeholder Noul meets",
+  "call_site": "packages/naive/src/engine/step-judge.ts, judge steps of the observed runner with the placeholder Noul meets",
   "tier": "low",
   "question": {
     "verb": "pass",

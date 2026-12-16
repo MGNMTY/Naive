@@ -7,7 +7,7 @@
   "practices": [
     {
       "name": "Weekly contact review",
-      "ref": "packages/naive/src/functions/customer-service/workflows/weekly-contact-review.json",
+      "ref": "packages/naive/src/functions/customer-service/programs/p6-5-1.ts",
       "note": "Contact reasons, response times and repeat contacts are counted from the cases each week."
     }
   ],

@@ -1,6 +1,6 @@
-// The hand-written code steps of capabilities' old workflows, kept for the element programs (plan row B4). They are
-// not yet called by any element: the workflow modules under packages/naive/src/functions/capabilities/workflows/
-// import them from here until those modules are deleted.
+// The hand-written code steps of capabilities's old workflows, kept for the element programs (plan row B4). No element
+// calls them yet. Each was a body or a test of a step in a workflow module that plan row D2 deleted, and
+// CODE_STEPS at the end names the element and the old step each one served (capabilities-test.ts tests them).
 //
 // Each is a test a step to consider is settled with. How many active processes carry a check, how many people the
 // venture records, whether a process has gone stale and how many functions the venture runs are rules over its

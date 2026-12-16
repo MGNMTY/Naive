@@ -9,7 +9,6 @@
   "default_tier": "frontier",
   "lint_suites": [],
   "verified_by": "finance-lead",
-  "skill": "packages/naive/src/roles/auditor/SKILL.md",
   "pcf": [
     {
       "id": "9.8",
@@ -56,5 +55,11 @@
       "Which control failed a test this period, and what did it let through?"
     ]
   },
-  "level": 4
+  "level": 4,
+  "guidance": [
+    {
+      "heading": "never",
+      "body": "- Loosen a control. Loosening is a person's decision."
+    }
+  ]
 }

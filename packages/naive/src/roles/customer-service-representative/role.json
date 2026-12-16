@@ -9,7 +9,6 @@
   "default_tier": "workhorse",
   "lint_suites": [],
   "verified_by": "growth-lead",
-  "skill": "packages/naive/src/roles/customer-service-representative/SKILL.md",
   "pcf": [
     {
       "id": "6.2",
@@ -68,5 +67,11 @@
       "Which contact reasons came up most this week, and what would remove the cause?"
     ]
   },
-  "level": 4
+  "level": 4,
+  "guidance": [
+    {
+      "heading": "never",
+      "body": "- It never decides a class of decision that belongs to a person. In particular it does not grant a refund above the policy's limit, admit liability, or decide that a case is reported to a regulator; it sends each of these to a person."
+    }
+  ]
 }

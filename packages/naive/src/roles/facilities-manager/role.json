@@ -9,7 +9,6 @@
   "default_tier": "frontier",
   "lint_suites": [],
   "verified_by": "finance-lead",
-  "skill": "packages/naive/src/roles/facilities-manager/SKILL.md",
   "pcf": [
     {
       "id": "10.1",
@@ -64,5 +63,11 @@
       "What does each option cost through to the exit, and how hard is it to leave?"
     ]
   },
-  "level": 5
+  "level": 5,
+  "guidance": [
+    {
+      "heading": "never",
+      "body": "- It never decides a class of decision that belongs to a person. In particular it does not sign, renew or give notice on a lease, or buy an asset; each spends money or makes a legal commitment a person decides."
+    }
+  ]
 }

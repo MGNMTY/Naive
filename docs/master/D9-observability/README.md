@@ -64,6 +64,10 @@ Spans come from `Effect.fn("name")` and `Effect.withSpan`, which Naive code alre
 
 Everything in this view: the span naming per level, the seq and run attributes, the metrics list, the redaction rules and the OTLP layer.
 
+## 7. Metrics template (EE-346)
+
+Every program and route reports the RED template metrics [B17](../B17-nouns-definitions-and-metrics/README.md) declares (rate, errors, duration), and each budget in a program raises an alert before it is spent. Not built (owner F-master).
+
 ## Gap table
 
 The 12 questions of the [gap table](../README.md#gap-table) for this view.

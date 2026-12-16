@@ -274,10 +274,6 @@ One row is one event of one kind. `by` is who may fire it. `agent` is what an ac
 | marketing-plan | approve | person | hold |  | Only a person approves {id}, because approving is the business standing behind it. |
 | marketing-plan | supersede | person | hold |  | Only a person replaces an approved {id} with a newer one. |
 | marketing-plan | retire | person | hold |  | Only a person retires {id}, because retiring takes it out of force. |
-| measure | create | anyone | hold |  | anyone writes {id} first as proposed |
-| measure | activate | person | hold |  | Only a person puts {id} in force. |
-| measure | retire | person | hold |  | Only a person retires {id}, because retiring takes it out of force. |
-| measure | retire-proposed | anyone | hold |  | Only a person retires {id}, because retiring takes it out of force. |
 | meeting | call | anyone | hold |  | anyone calls a meeting with its goal and agenda |
 | meeting | start | anyone | hold |  | anyone opens a called meeting and the agenda is worked |
 | meeting | close | person | hold |  | only a person ends a meeting with its outcome |
@@ -287,6 +283,10 @@ One row is one event of one kind. `by` is who may fire it. `agent` is what an ac
 | meeting-agenda-item | skip | anyone | hold |  | the item is passed over for now |
 | meeting-agenda-item | hand-off | anyone | hold |  | the item is given to someone to recommend or finish |
 | meeting-agenda-item | revisit | anyone | hold |  | the meeting loops back to an item it passed over or handed off |
+| metric | create | anyone | hold |  | anyone writes {id} first as proposed |
+| metric | activate | person | hold |  | Only a person puts {id} in force. |
+| metric | retire | person | hold |  | Only a person retires {id}, because retiring takes it out of force. |
+| metric | retire-proposed | anyone | hold |  | Only a person retires {id}, because retiring takes it out of force. |
 | org-unit | create | anyone | hold |  | anyone writes {id} first as proposed |
 | org-unit | activate | person | hold |  | Only a person puts {id} in force. |
 | org-unit | retire | person | hold |  | Only a person retires {id}, because retiring takes it out of force. |
@@ -385,6 +385,10 @@ One row is one event of one kind. `by` is who may fire it. `agent` is what an ac
 | recall | reopen | anyone | hold |  | Anyone reopens {id} when the resolution did not hold. |
 | recall | close | person | hold |  | Only a person closes {id}, confirming the resolution. |
 | recall | withdraw | person | hold |  | Only a person withdraws {id}. |
+| request | request | anyone | hold |  | anyone asks for {id} |
+| request | approve | person | hold |  | only a person grants {id} |
+| request | reject | person | hold |  | only a person refuses {id} |
+| request | withdraw | person | hold |  | only a person takes {id} back |
 | requisition | create | anyone | hold |  | anyone writes {id} first as draft |
 | requisition | submit | anyone | hold |  | Anyone puts {id} forward for a person to look at. |
 | requisition | approve | person | hold |  | Only a person approves {id}, because approving is the business standing behind it. |

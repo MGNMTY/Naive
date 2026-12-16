@@ -1,4 +1,4 @@
-// Tests a person's step in the observed runner (EE-227, docs/design/models/workflow-run/WorkflowWait.tla): with
+// Tests a person's step in the observed runner (EE-227, docs/master/models/workflow-run/WorkflowWait.tla): with
 // --wait the run files one decision for the step, suspends on a DurableDeferred of the same key, and carries on from
 // that step once a person has answered, running no finished step again.
 //
@@ -6,7 +6,7 @@
 // one decision per run and step, the answer-first read, the wake through the deferred and the proof a person's own
 // records give their step), one restarted across processes (decided while the process was down), and one on the
 // sqlite engine, where a completed wait point outlives the process. Last, two runs of one workflow and subject at
-// once (docs/design/models/workflow-run/WorkflowRun.tla, Concurrent.cfg and ConcurrentClaimed.cfg): the second
+// once (docs/master/models/workflow-run/WorkflowRun.tla, Concurrent.cfg and ConcurrentClaimed.cfg): the second
 // process is refused with exit 5 while the first holds the run's claim, and a claim whose process died is taken.
 //
 //   node packages/naive/src/engine/workflow-wait-test.ts
@@ -31,8 +31,8 @@ const repo = new URL("../../../../", import.meta.url).pathname;
 // The router is reached by path, as the other engine tests reach it, so engine does not import router.
 const { call } = (await import(join(repo, "packages/naive/src/router/router.ts"))) as { call: (req: Record<string, unknown>) => Promise<{ ok: boolean }> };
 const RUNNER = join(repo, "packages/naive/src/engine/workflow-run.ts");
-const INTAKE = JSON.parse(readFileSync(join(repo, "packages/naive/src/functions/strategy/workflows/intake.json"), "utf8")) as { steps: Step[] };
-/** The person's steps of the shipped strategy intake, in order, and the first one the run stops at. */
+const INTAKE = JSON.parse(readFileSync(join(repo, "packages/naive/test/fixtures/workflows/strategy/workflows/intake.json"), "utf8")) as { steps: Step[] };
+/** The person's steps of the frozen strategy intake, in order, and the first one the run stops at. */
 const PERSON = INTAKE.steps.filter((s) => s.engine === "person").map((s) => s.id);
 const FIRST = PERSON[0];
 let failed = 0;
@@ -40,6 +40,8 @@ const expect = (name: string, ok: boolean, detail: unknown = ""): void => { cons
 /** A refused resume as a person reads it: the one line the CLI prints for that tagged error (core/effect/run.ts). */
 const refusal = (e: unknown): string => (e instanceof Error && "_tag" in e ? describe(e as NaiveError) : String(e));
 for (const k of ["MENTURA_ACTOR_ID", "MENTURA_ACTOR", "MENTURA_SESSION", "MENTURA_MODEL", "NAIVE_AGENT_CMD", "NAIVE_DURABLE_KILL"]) Reflect.deleteProperty(process.env, k);
+// The shipped workflows are gone (row D2), so the runner reads frozen copies (packages/naive/test/fixtures/workflows).
+process.env.NAIVE_WORKFLOWS_DIR = new URL("../../test/fixtures/workflows/", import.meta.url).pathname;
 
 // ---- The pure rules.
 const flowOf = (steps: Step[]): DueWorkflow => ({ id: "intake", function: "strategy", title: "Intake", trigger: { kind: "request" }, steps } as DueWorkflow);

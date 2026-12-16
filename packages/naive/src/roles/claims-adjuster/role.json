@@ -9,7 +9,6 @@
   "default_tier": "workhorse",
   "lint_suites": [],
   "verified_by": "growth-lead",
-  "skill": "packages/naive/src/roles/claims-adjuster/SKILL.md",
   "pcf": [
     {
       "id": "6.3",
@@ -61,5 +60,11 @@
       "Which supplier supplied the failed part, and what does the purchase order say they owe?"
     ]
   },
-  "level": 4
+  "level": 4,
+  "guidance": [
+    {
+      "heading": "never",
+      "body": "- It never decides a class of decision that belongs to a person. In particular it does not approve a claim outside the warranty's terms or settle with a supplier; it prepares both for a person."
+    }
+  ]
 }

@@ -1,6 +1,6 @@
 // A connection as a node kind (EE-310, EE-300): the lifecycle of one outside system a business connected, on the one
 // machine every node kind runs (packages/naive/src/platform/graph/machine.ts). The table is the statechart TLC
-// checked in docs/design/models/plugin-setup/connection/Connection.tla, whose one rule is UsedOnlyWhenConnected: a
+// checked in docs/master/models/plugin-setup/connection/Connection.tla, whose one rule is UsedOnlyWhenConnected: a
 // worker reaches a tool only while its connection is connected, which packages/naive/src/engine/runtime-policy.ts
 // enforces by naming no other state in a sandbox policy.
 //

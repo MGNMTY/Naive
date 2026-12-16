@@ -1,6 +1,6 @@
-// The hand-written code steps of customer-service's old workflows, kept for the element programs (plan row B4). They
-// are the code bodies and step tests the workflow modules under packages/naive/src/functions/customer-service/
-// workflows/ ran, and the rules those read the business with. No element calls them yet.
+// The hand-written code steps of customer-service's old workflows, kept for the element programs (plan row B4). No element
+// calls them yet. Each was a body or a test of a step in a workflow module that plan row D2 deleted, and
+// CODE_STEPS at the end names the element and the old step each one served (customer-service-test.ts tests them).
 //
 // The rules first: the helpers a code body or a step's test reads the business with, and the three rules every one
 // of them keeps.

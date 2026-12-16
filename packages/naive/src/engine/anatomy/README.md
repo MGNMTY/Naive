@@ -92,7 +92,7 @@ One accountable element and one writer per record type. Other elements are consu
 
 [`overlap.ts`](./overlap.ts) reads the element graph. A record type is an overlap when steps attached to more than one element write it. Attachment is the graph's own: the step's activity, its ancestors, and the function's category. The graph stays the only reader of workflows, roles and record types.
 
-The data model settles an overlap when `function` names one of the functions whose steps write the record type, and that function's category is one of the attached elements. That category is the accountable element. A null `function` settles nothing. The `writer` field says who may perform the write. It does not name the element.
+The data model settles an overlap when `function` names one of the functions whose steps write the record type, and that function's category is one of the attached elements. That category is the accountable element. A null `function` settles nothing, except for a record type under a route every function agent may write (`SHARED_WRITES` in [`../../platform/access.ts`](../../platform/access.ts): decisions, handoffs and requests, B8, EE-345). That type belongs to the venture, element `0`, so steps of several elements writing it is no overlap. The `writer` field says who may perform the write. It does not name the element.
 
 The source map settles a record type the data model does not. Resolution is the source-of-truth rule (EE-042). One matching rule wins, a tie settles nothing, and the owner must be one of the writing functions. An owner is a function id, a `<function>-agent` role, or a role whose accountable elements are that one function.
 

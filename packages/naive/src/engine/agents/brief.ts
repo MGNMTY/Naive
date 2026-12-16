@@ -32,7 +32,7 @@ import { WORKERS, functionOfAgent, memoryRoute, readWorker, workerOfAgent, worke
 import { rightsOf, toolingOf, type Rights } from "../permissions.ts";
 import { readConnections, toolFills, toolGaps, toolReach, toolsOf, type ConnectionFacts, type DeclaredTools, type Need, type ToolsSource } from "../role-tools.ts";
 import { readTeam } from "./teams.ts";
-import { loadRoles } from "../../roles/roles.ts";
+import { loadRoles, roleInstructions } from "../../roles/roles.ts";
 import { nowIso } from "../../platform/clock.ts";
 
 /** A file the brief carries: its path from the Naive root and its whole text. */
@@ -84,7 +84,7 @@ export interface AgentBrief {
   readonly scope: BriefScope,
   /** The spec with every machine path made relative to the Naive root. */
   readonly spec: Record<string, unknown>,
-  /** function agent: its role's SKILL.md (role.json skill). */
+  /** function agent and worker: its role's instructions, rendered from the role's role.json (EE-346). */
   readonly instructions?: BriefFile | null,
   /** function agent: the function's programs, one per level 3 process, by key (`<function>/<process>`) and title (B15 section 9). */
   readonly programs?: readonly { readonly key: string, readonly title: string }[],
@@ -213,6 +213,7 @@ export function agentBrief(role: string, dir: string | null): AgentBrief | Error
     declared: toolsOf(worker?.role ?? role, dir),
     connections: readConnections(dir),
     graph: worker?.element ? shippedGraph() : Effect.succeed(null),
+    instructions: rightsRole ? roleInstructions(rightsRole, dir ?? undefined) : Effect.succeed(null),
   }));
   const toolRead = { declared: read.declared, connections: read.connections, configured: read.tooling.connections };
   if (fn && isFunctionAgent) {
@@ -222,7 +223,7 @@ export function agentBrief(role: string, dir: string | null): AgentBrief | Error
     return {
       kind: "function-agent", role: s.role, scope,
       spec: { ...s, module: rel(s.module), instructions: s.instructions ? rel(s.instructions) : null, decisions: s.decisions ? rel(s.decisions) : null },
-      instructions: text(s.instructions), programs: s.programs, decisions: json(s.decisions, "decisions"), rights: read.rights, tools,
+      instructions: read.instructions, programs: s.programs, decisions: json(s.decisions, "decisions"), rights: read.rights, tools,
       ...(assigned ? { assignments: assigned.activities } : {}),
       env: { MENTURA_ACTOR_ID: s.role }, team_plan_entry: teamPlanEntry(s, phase), ...staffing(s.role),
       how: `Act as ${s.role}: follow instructions, read foundation/telos and foundation/goals first and name which goal the run serves, run the program you are handed (programs, by key and title; node scripts/run-program.ts <business> <process> runs one, activity by activity, and records it), and stop only when each activity's exit check passes, raise a question in decisions/* when your decision rights say escalate and bring a recommendation to the approver when they say recommend-approve (rights, which are this business's permission configuration for you when it keeps one and the framework's default otherwise), and write only the routes in spec.writes. Ask the person what only they can know; when no one answers, record the gap as an assumption on the record and never write a guess as a fact. Cite the record behind every claim. Skill paths under /function/ are relative to spec.module.${assigned?.activities.length ? " Some of your activities have a rule, from the venture's own assignments or by default from the activity's kind: follow the rule of each entry in assignments." : ""}${toolText(s.role, tools)}`,
@@ -242,7 +243,7 @@ export function agentBrief(role: string, dir: string | null): AgentBrief | Error
     const element = rec.element ? { id: rec.element, skills: facts?.skills ?? [], classes: facts?.classes ?? [] } : null;
     const named = new Set(element ? element.skills : (rec.skills ?? []));
     const skills = p ? p.skills.filter((s) => named.has(s.name)).map((s) => text(join(p.module, `${s.path.replace("/function/", "")}SKILL.md`))).filter((f): f is BriefFile => !!f) : [];
-    const instructions = functionOfAgent(rec.role) && p ? text(p.instructions) : text(r?.skill ? naivePath(r.skill) : null);
+    const instructions = read.instructions;
     const task = rec.task?.trim();
     // Its team (EE-277): the one the record names, read fresh. Its memory: its own file, never another worker's.
     const t = rec.team && dir ? readTeam(dir, rec.team) : null;

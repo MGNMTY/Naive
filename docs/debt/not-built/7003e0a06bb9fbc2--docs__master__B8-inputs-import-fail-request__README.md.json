@@ -1,6 +1,0 @@
-{
-  "file": "docs/master/B8-inputs-import-fail-request/README.md",
-  "anchor": "7003e0a06bb9fbc2",
-  "owner": "F-master",
-  "text": "Built or not: the router, the prerequisites lock, decision cards and the run event stream are built. `element()`, `importRef`, `importRecord`, `RecordMissing`, the request node kind and the requirement cycle check are not built."
-}

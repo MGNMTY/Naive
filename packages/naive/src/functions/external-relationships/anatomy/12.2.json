@@ -7,12 +7,12 @@
   "practices": [
     {
       "name": "Manage government relations",
-      "ref": "packages/naive/src/functions/external-relationships/workflows/12-2-1-manage-government-relations.json",
-      "note": "The workflow finds who regulates the venture and what each decision costs, and the founder makes every approach."
+      "ref": "packages/naive/src/functions/external-relationships/programs/p12-2-1.ts",
+      "note": "The program finds who regulates the venture and what each decision costs, and the founder makes every approach."
     },
     {
       "name": "Manage relations with trade or industry groups",
-      "ref": "packages/naive/src/functions/external-relationships/workflows/12-2-3-manage-relations-with-trade-or-industry-groups.json",
+      "ref": "packages/naive/src/functions/external-relationships/programs/p12-2-3.ts",
       "note": "Each membership is judged on what it returns before the founder renews it."
     }
   ],

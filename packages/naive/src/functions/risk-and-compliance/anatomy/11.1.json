@@ -7,7 +7,7 @@
   "practices": [
     {
       "name": "Quarterly risk review",
-      "ref": "packages/naive/src/functions/risk-and-compliance/workflows/quarterly-risk-review.json",
+      "ref": "packages/naive/src/functions/risk-and-compliance/programs/p11-1-2.ts",
       "note": "The register is re-scored and ranked by expected loss each quarter, and the top risks get treatments proposed with their cost."
     }
   ],

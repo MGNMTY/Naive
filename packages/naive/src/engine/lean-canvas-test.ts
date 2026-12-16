@@ -1,6 +1,6 @@
 // Tests for the Lean Canvas as the venture's shared kernel (EE-155): nine boxes, each owned by the function of the
 // record type it references; a roadmap that puts the current gate's evidence first; unlocks from the gates, the
-// workflows and the data model; a box that reads its record without copying it; and each box at its own route.
+// programs and the data model; a box that reads its record without copying it; and each box at its own route.
 
 import { spawnSync } from "node:child_process";
 import { mkdtempSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
@@ -40,8 +40,10 @@ expect("the roadmap puts the current gate, then the next gate, then canvas order
 // ---- Unlocks ----
 const segments = c.boxes.find((b) => b.id === "customer-segments");
 const kinds = new Set((segments?.unlocks ?? []).map((u) => u.kind));
-expect("filling customer segments unlocks the discovery gate, workflows and the records that reference it", kinds.has("gate") && kinds.has("workflow") && kinds.has("record"), segments?.unlocks);
-const lone = unlocksOf({ id: "q", label: "Q", ask: "?", record: "r", attribute: "." }, { phases: [], workflows: [], model: { records: [{ id: "s", refs: [{ field: "r_id", to: "r" }] }] } });
+expect("filling customer segments unlocks the discovery gate, the programs that read it and the records that reference it", kinds.has("gate") && kinds.has("program") && kinds.has("record"), segments?.unlocks);
+const reader = unlocksOf({ id: "q", label: "Q", ask: "?", record: "icp", attribute: "." }, { phases: [], programs: [{ program: "strategy/1.1.1", title: "T", reads: ["foundation/icp"] }, { program: "finance/9.1.1", title: "F", reads: ["finance/budget"] }], model: { records: [] } });
+expect("a program that reads the box's route is an unlock, and one that reads another route is not", JSON.stringify(reader) === JSON.stringify([{ kind: "program", program: "strategy/1.1.1", title: "T" }]), reader);
+const lone = unlocksOf({ id: "q", label: "Q", ask: "?", record: "r", attribute: "." }, { phases: [], programs: [], model: { records: [{ id: "s", refs: [{ field: "r_id", to: "r" }] }] } });
 expect("a record whose refs point at the box's record is an unlock", lone.length === 1 && lone[0].kind === "record", lone);
 
 // ---- Reading, not copying ----

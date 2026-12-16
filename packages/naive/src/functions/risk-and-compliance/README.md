@@ -4,72 +4,26 @@ Up: [functions](../README.md)
 
 ## What this is
 
-In the box this module is one function node of the 13, the root of the APQC elements beneath it (process group, process and activity) and the home of the workflows that perform them and the records they write.
+In the box this module is one function node of the 13, the root of the APQC elements beneath it (process group, process and activity) and the home of the programs that perform them and the records they write.
 
 The legal, risk and compliance function (APQC 11.0, Manage Enterprise Risk, Compliance, Remediation, and Resiliency). Its governance side is policies, the risk register, contract approval; its operations side is filings, contract work, privacy requests. This module holds the templates and frameworks Naive ships for it (EE-118 step 7). A function exists even when it ships nothing yet (EE-115), so the folder is here either way.
 
 ## Where things are
 
-Every workflow listed below has a TypeScript module beside its JSON, `workflows/<id>.ts`, which is the source the JSON is
-generated from (`node scripts/workflow-json.ts`, [`../../engine/workflow-module.ts`](../../engine/workflow-module.ts)). `node scripts/workflow-module.ts` wrote the ones
-that were JSON alone, and a step with no code body and no test goes to its engine as before.
+This function's work is its level 3 programs, one per APQC level 3 process of its category, in [`programs/`](./programs/) (B15, EE-340).
+Each program's activities come from the level 4 elements, each an entry guard and an exit check over the records, and its tasks name who performs them.
+`node scripts/generate-programs.ts` wrote the modules, which are now source; their guards, checks and tasks are holes until a pull request writes them.
+How a program is written, run and read is in [the program README](../../engine/program/README.md).
 
-This function has 9 code steps, of which 2 carry a body: `find-due` in the weekly compliance check, which raises every
-obligation past its alert date, most urgent first, and `follow-the-risk-process` in
-[11.1.2](./workflows/11-1-2-oversee-and-coordinate-enterprise-risk-management.ts), which checks that every risk of the
-register carries a likelihood range, an impact range, an owner and a review date. The other 7 each write a record
-(`legal/risks/[id]`, `operations/handoff/[id]`, `legal/obligations/[id]`), and a body settles its step as nothing to
-record before the step reaches its engine, so a body there would drop the write: those steps keep their engine until a
-code body can write through the router, which is not built. 8 of the 14 steps to consider carry a test in code, over
-the business's phase, its functions, its risk register, its obligations and whether anyone is owed a report; the other
-6 keep a sentence a person or the agent reads, because each asks something no record holds. The bodies and the tests
-are tested by `node packages/naive/src/functions/risk-and-compliance/workflows/risk-and-compliance-code-test.ts`. The code itself is in
-[`engine/element-code/risk-and-compliance.ts`](../../engine/element-code/risk-and-compliance.ts), kept for the element programs.
+The function's hand-written code steps, each a body that settles a step by rule or a test that says whether a step is needed, are in [`engine/element-code/risk-and-compliance.ts`](../../engine/element-code/risk-and-compliance.ts), and [`engine/element-code/risk-and-compliance-test.ts`](../../engine/element-code/risk-and-compliance-test.ts) tests them.
+A program attaches each one to its element ([the element code README](../../engine/element-code/README.md)).
 
 | Path | Holds |
 |---|---|
-| [function.json](./function.json) | The function's manifest: purpose, intake workflow, measures and capability clusters |
+| [function.json](./function.json) | The function's manifest: purpose, intake, measures and capability clusters |
 | [record-types.json](./record-types.json) | The record types this function defines as data (F-record-types): `policy` (`legal/policies/[id]`), `policy-exception` (`legal/policy-exceptions/[id]`), `control` (`legal/controls/[id]`), `control-test` (`legal/control-tests/[id]`), `audit` (`legal/audits/[id]`), `audit-finding` (`legal/audit-findings/[id]`), `corrective-action` (`legal/corrective-actions/[id]`), `continuity-plan` (`legal/continuity-plans/[id]`), `exercise` (`legal/exercises/[id]`), `legal-hold` (`legal/legal-holds/[id]`), `filing` (`legal/filings/[id]`), `authority-notice` (`legal/authority-notices/[id]`). `node scripts/record-catalog.ts` generates each one's schema, transitions block, data-model entry, route and need-now priors; edit this file, never the generated ones. |
 | [decisions.json](./decisions.json) | The decision matrix. It has no `security-tightening` row: the connections (`it/connections/[id]`) are the IT function's to write and this function only reads them, so a control to tighten goes to the IT agent as a handoff naming the control and the duty or risk behind it, and IT decides it ([functions/it/decisions.json](../it/decisions.json)) |
-| [workflows/intake.json](./workflows/intake.json) | Workflow: learn the venture's legal duties and risks. Its steps for records need-now suggests only after Discovery, or never, are steps to consider that name the phase they start in (check-functions.ts). Its summarize step writes decisions, so the decision it raises is the evidence the run proof reads. |
-| [workflows/weekly-compliance-check.json](./workflows/weekly-compliance-check.json) | Workflow: check the compliance calendar each week |
-| [workflows/quarterly-risk-review.json](./workflows/quarterly-risk-review.json) | Workflow: review the risk register each quarter |
-
-## APQC processes
-
-Every level 3 process of APQC category 11.0 has one workflow, named by its hierarchy id and naming that id in its `process` field (EE-226). These workflows are triggered on request and are locked until a meeting has walked [workflows/intake.json](./workflows/intake.json), so process work never starts before the founder has been asked. The three hand-written workflows above keep their own triggers.
-
-| Process | APQC name | Workflow |
-|---|---|---|
-| 11.1.1 | Establish the enterprise risk framework and policies | [workflows/11-1-1-establish-the-enterprise-risk-framework-and.json](./workflows/11-1-1-establish-the-enterprise-risk-framework-and.json) |
-| 11.1.2 | Oversee and coordinate enterprise risk management activities | [workflows/11-1-2-oversee-and-coordinate-enterprise-risk-management.json](./workflows/11-1-2-oversee-and-coordinate-enterprise-risk-management.json) |
-| 11.1.3 | Manage business unit and function risk | [workflows/11-1-3-manage-business-unit-and-function-risk.json](./workflows/11-1-3-manage-business-unit-and-function-risk.json) |
-| 11.2.1 | Establish compliance framework and policies | [workflows/11-2-1-establish-compliance-framework-and-policies.json](./workflows/11-2-1-establish-compliance-framework-and-policies.json) |
-| 11.2.2 | Manage regulatory compliance | [workflows/11-2-2-manage-regulatory-compliance.json](./workflows/11-2-2-manage-regulatory-compliance.json) |
-| 11.3.1 | Create remediation plans | [workflows/11-3-1-create-remediation-plans.json](./workflows/11-3-1-create-remediation-plans.json) |
-| 11.3.2 | Contact and confer with experts | [workflows/11-3-2-contact-and-confer-with-experts.json](./workflows/11-3-2-contact-and-confer-with-experts.json) |
-| 11.3.3 | Identify/dedicate resources | [workflows/11-3-3-identify-dedicate-resources.json](./workflows/11-3-3-identify-dedicate-resources.json) |
-| 11.3.4 | Investigate legal aspects | [workflows/11-3-4-investigate-legal-aspects.json](./workflows/11-3-4-investigate-legal-aspects.json) |
-| 11.3.5 | Investigate damage cause | [workflows/11-3-5-investigate-damage-cause.json](./workflows/11-3-5-investigate-damage-cause.json) |
-| 11.3.6 | Amend or create policy | [workflows/11-3-6-amend-or-create-policy.json](./workflows/11-3-6-amend-or-create-policy.json) |
-| 11.4.1 | Develop the business resilience strategy | [workflows/11-4-1-develop-the-business-resilience-strategy.json](./workflows/11-4-1-develop-the-business-resilience-strategy.json) |
-| 11.4.2 | Perform continuous business operations planning | [workflows/11-4-2-perform-continuous-business-operations-planning.json](./workflows/11-4-2-perform-continuous-business-operations-planning.json) |
-| 11.4.3 | Test continuous business operations | [workflows/11-4-3-test-continuous-business-operations.json](./workflows/11-4-3-test-continuous-business-operations.json) |
-| 11.4.4 | Maintain continuous business operations | [workflows/11-4-4-maintain-continuous-business-operations.json](./workflows/11-4-4-maintain-continuous-business-operations.json) |
-| 11.4.5 | Share knowledge of specific risks across other parts of the organization | [workflows/11-4-5-share-knowledge-of-specific-risks-across-other.json](./workflows/11-4-5-share-knowledge-of-specific-risks-across-other.json) |
-
-Each workflow names its `goal`, what one run must make true, and the telos measure kinds it moves, which are a subset of this function's in `function.json` (EE-215). `node packages/naive/src/checks/check-functions.ts` fails on any drift between them.
-
-Each workflow's done criterion `records-valid` runs `node packages/naive/src/platform/check-records.ts "$NAIVE_VENTURE"`: it validates the business's records, the folder the handoff runner names in `NAIVE_VENTURE`, not Naive's own.
-
-## Engines (EE-254)
-
-Every step of these workflows names its `engine`, what decides its output: code, judge, generate or person. Each `feed-decisions` step is a judge match of findings to open decisions followed by `feed-decisions-write`, which writes them up; a step whose words cite records is followed by a judge step that checks the citations. The engines were filled by `node scripts/fill-engines.ts` as a first pass for a person to review; the rules, and what `node packages/naive/src/checks/check-functions.ts` refuses, are in [the functions README](../README.md). Since EE-253 a shared judge step names its questions by path: each `feed-decisions` step reads [`feed-decisions.questions.json`](../../engine/feed-decisions.questions.json) under the `feed-decisions` detector, and a citation check, where a workflow has one, reads [`citation-check.questions.json`](../../engine/citation-check.questions.json), so the questions live in one file and `node packages/naive/src/checks/check-judges.ts` checks them.
-
-Since EE-263 `weekly-compliance-check` asks a judge step, `catch-new`, which duties each new lease or grant creates, and `catch-new-write` is a person's; every due date is code (`packages/naive/src/engine/weekly-judges.ts`).
 
 ## Its APQC elements as code
 
 [`pcf/`](./pcf/index.ts) holds this function's elements of levels 1 to 5 as Elements of the metamodel (EE-337): one module per process group and one per process with its activities and tasks, APQC's words verbatim, every slot not derived yet a hole. See [`../metamodel/README.md`](../metamodel/README.md).
-
-[`programs/`](./programs/index.ts) holds one program per level 3 process (B15, EE-340): its activities from the level 4 elements, each an entry guard and an exit check, and its tasks with the hand-written code steps of `engine/element-code/` attached. `node scripts/generate-programs.ts` wrote the modules, which are now source; their guards, checks and tasks are holes until a pull request writes them. See [`../../engine/program/README.md`](../../engine/program/README.md).
