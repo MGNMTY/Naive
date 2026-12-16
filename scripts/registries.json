@@ -3,10 +3,10 @@
   "registries": [
     {
       "id": "test-steps",
-      "says": "Every test file is a step of node test.ts, so CI runs it.",
+      "says": "Every test file is a step of node test.ts, so CI runs it. engine/generators/control-test.ts is the generator of the control-test record type, not a test.",
       "in": ["test.ts"],
       "covers": ["**/*-test.ts", "**/*-test.mjs"],
-      "except": ["site/**", "repos/**", "**/fixtures/**", "packages/create-venture/template/**", "packages/naive/template/**"],
+      "except": ["site/**", "repos/**", "**/fixtures/**", "packages/create-venture/template/**", "packages/naive/template/**", "packages/naive/src/engine/generators/control-test.ts"],
       "listed": "path"
     },
     {
