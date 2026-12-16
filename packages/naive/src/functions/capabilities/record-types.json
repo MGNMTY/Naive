@@ -30,7 +30,16 @@
         "decision_criteria": { "type": "string", "description": "What reading would make the business do something different (ISO/IEC 15939 decision criteria). A metric with none is dropped" },
         "goal": { "type": "string", "description": "The goal it serves, as a goal id or <goal>/<measure>" },
         "owner": { "type": "string", "description": "The person or role who answers for the definition and the reading" },
-        "defined_on": { "type": "string", "format": "date", "description": "The day this definition took force; readings before it belong to the metric it replaced" }
+        "defined_on": { "type": "string", "format": "date", "description": "The day this definition took force; readings before it belong to the metric it replaced. It is the definition version a reading names" },
+        "min_count": { "type": "integer", "minimum": 1, "description": "How many readings under this definition the state needs before it reads a band; fewer reads insufficient. One when absent" },
+        "bands": {
+          "type": "object", "additionalProperties": false,
+          "description": "Where a reading turns warning and breach, read with target.direction (up: below is worse, down: above is worse). Only a person sets them",
+          "properties": {
+            "warning": { "type": "number" },
+            "breach": { "type": "number" }
+          }
+        }
       },
       "refs": [{ "field": "goal", "to": "goal" }],
       "need_now": { "discovery": 0.0, "validation": 0.2, "beachhead": 0.5, "scale": 0.8, "platform": 0.8 },
@@ -55,7 +64,19 @@
         "scenario": { "enum": ["actual", "budget", "forecast"], "description": "The XBRL scenario dimension; a reading with none is actual" },
         "entity": { "type": "string", "description": "Which part the reading is for, when the metric covers several" },
         "source": { "type": "string", "description": "Where the figure came from: a record route, a handoff id or a named export" },
-        "note": { "type": "string", "description": "What the figure cannot tell, and anything that changed in the business before it moved" }
+        "note": { "type": "string", "description": "What the figure cannot tell, and anything that changed in the business before it moved" },
+        "definition_version": { "type": "string", "format": "date", "description": "The metric's defined_on when the reading was computed; a reading under another version is not compared. Written by code" },
+        "inputs": {
+          "type": "array",
+          "description": "Each source record the figure was computed from and the version it was read at. Written by code; a source that has moved since makes the metric stale",
+          "items": {
+            "type": "object", "required": ["route", "version"], "additionalProperties": false,
+            "properties": {
+              "route": { "type": "string", "minLength": 1 },
+              "version": { "type": "string", "minLength": 1 }
+            }
+          }
+        }
       },
       "refs": [{ "field": "metric", "to": "metric" }],
       "need_now": { "discovery": 0.0, "validation": 0.1, "beachhead": 0.4, "scale": 0.8, "platform": 0.8 },

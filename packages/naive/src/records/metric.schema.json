@@ -119,7 +119,25 @@
     "defined_on": {
       "type": "string",
       "format": "date",
-      "description": "The day this definition took force; readings before it belong to the metric it replaced"
+      "description": "The day this definition took force; readings before it belong to the metric it replaced. It is the definition version a reading names"
+    },
+    "min_count": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "How many readings under this definition the state needs before it reads a band; fewer reads insufficient. One when absent"
+    },
+    "bands": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Where a reading turns warning and breach, read with target.direction (up: below is worse, down: above is worse). Only a person sets them",
+      "properties": {
+        "warning": {
+          "type": "number"
+        },
+        "breach": {
+          "type": "number"
+        }
+      }
     },
     "updated": {
       "type": "string",
