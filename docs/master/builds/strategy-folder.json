@@ -1,0 +1,41 @@
+{
+  "id": "strategy-folder",
+  "realizes": [
+    "B18",
+    "C2.1"
+  ],
+  "five_step": "2026-12-16-strategy-folder",
+  "decisions": [
+    "EE-351"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "EE-351",
+        "case": "a venture made before 0.7.0 keeps its strategy records in foundation/ and names the folder and the package in its records and pins",
+        "test": "packages/naive/src/engine/upgrades-test.ts"
+      },
+      {
+        "source": "EE-351",
+        "case": "a venture holds records in both foundation/ and strategy/, so a move would overwrite one",
+        "test": "packages/naive/src/engine/upgrades-test.ts"
+      },
+      {
+        "source": "EE-351",
+        "case": "a string that only contains the word foundation, or names a folder below another, is left as it is",
+        "test": "packages/naive/src/engine/upgrades-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/engine/upgrades-test.ts"
+    ],
+    "skeleton": "",
+    "frozen": [
+      "packages/naive/src/engine/upgrades-test.ts"
+    ],
+    "agreed_by": "EE-351"
+  }
+}
