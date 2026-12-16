@@ -1,0 +1,494 @@
+{
+  "kind": "publication",
+  "machine": {
+    "table": {
+      "states": [
+        {
+          "s": "unpublished",
+          "stage": "absent",
+          "absorbing": false
+        },
+        {
+          "s": "requested",
+          "stage": "proposed",
+          "absorbing": false
+        },
+        {
+          "s": "deploying",
+          "stage": "open",
+          "absorbing": false
+        },
+        {
+          "s": "live",
+          "stage": "done",
+          "absorbing": false
+        },
+        {
+          "s": "stale",
+          "stage": "open",
+          "absorbing": false
+        },
+        {
+          "s": "failed",
+          "stage": "open",
+          "absorbing": false
+        }
+      ],
+      "events": [
+        {
+          "kind": "request",
+          "class": "act",
+          "by": {
+            "who": "person"
+          },
+          "agent": "refuse",
+          "refuse_rule": "person-originates",
+          "overridable": false,
+          "why": "publishing is a public commitment made under the business's name: a person asks for it and decides it (naive publish <channel> --by <person>)"
+        },
+        {
+          "kind": "deploy",
+          "class": "act",
+          "by": {
+            "who": "system",
+            "id": "release"
+          },
+          "agent": "refuse",
+          "refuse_rule": "wrong-party",
+          "overridable": false,
+          "why": "the publisher deploys exactly the bytes a person decided, and nothing else"
+        },
+        {
+          "kind": "verified",
+          "class": "observation",
+          "by": {
+            "who": "system",
+            "id": "evidence"
+          },
+          "agent": "refuse",
+          "refuse_rule": "wrong-party",
+          "overridable": false,
+          "why": "only the check that read the host's bytes back says a publication is live"
+        },
+        {
+          "kind": "verify-failed",
+          "class": "observation",
+          "by": {
+            "who": "system",
+            "id": "evidence"
+          },
+          "agent": "refuse",
+          "refuse_rule": "wrong-party",
+          "overridable": false,
+          "why": "only the check that read the host's bytes back says a deploy failed"
+        },
+        {
+          "kind": "rebuilt",
+          "class": "reaction",
+          "by": {
+            "who": "system",
+            "id": "projector"
+          },
+          "agent": "refuse",
+          "refuse_rule": "wrong-party",
+          "overridable": false,
+          "why": "the artifact was rebuilt from changed records, so what is live is out of date and a request in flight names old bytes"
+        },
+        {
+          "kind": "rollback",
+          "class": "act",
+          "by": {
+            "who": "person"
+          },
+          "agent": "refuse",
+          "refuse_rule": "person-originates",
+          "overridable": false,
+          "why": "publishing is a public commitment made under the business's name: a person asks for it and decides it (naive publish <channel> --by <person>); a rollback puts the previous version back under the same check"
+        },
+        {
+          "kind": "dropped",
+          "class": "reaction",
+          "by": {
+            "who": "system",
+            "id": "release"
+          },
+          "agent": "refuse",
+          "refuse_rule": "wrong-party",
+          "overridable": false,
+          "why": "the request's decision was refused, so nothing deploys and the channel stays as it was"
+        }
+      ],
+      "moves": [
+        {
+          "from": "unpublished",
+          "on": "request",
+          "to": "requested",
+          "when": [
+            "new-bytes"
+          ]
+        },
+        {
+          "from": "stale",
+          "on": "request",
+          "to": "requested",
+          "when": [
+            "new-bytes"
+          ]
+        },
+        {
+          "from": "failed",
+          "on": "request",
+          "to": "requested",
+          "when": [
+            "new-bytes"
+          ]
+        },
+        {
+          "from": "live",
+          "on": "request",
+          "to": "requested",
+          "when": [
+            "new-bytes"
+          ]
+        },
+        {
+          "from": "requested",
+          "on": "deploy",
+          "to": "deploying",
+          "when": [
+            "decided"
+          ]
+        },
+        {
+          "from": "deploying",
+          "on": "verified",
+          "to": "live",
+          "when": [
+            "serves-target"
+          ]
+        },
+        {
+          "from": "deploying",
+          "on": "verify-failed",
+          "to": "failed",
+          "when": []
+        },
+        {
+          "from": "live",
+          "on": "rebuilt",
+          "to": "stale",
+          "when": []
+        },
+        {
+          "from": "requested",
+          "on": "rebuilt",
+          "to": "stale",
+          "when": [
+            "was-live"
+          ]
+        },
+        {
+          "from": "requested",
+          "on": "rebuilt",
+          "to": "unpublished",
+          "when": []
+        },
+        {
+          "from": "live",
+          "on": "rollback",
+          "to": "requested",
+          "when": [
+            "has-previous"
+          ]
+        },
+        {
+          "from": "stale",
+          "on": "rollback",
+          "to": "requested",
+          "when": [
+            "has-previous"
+          ]
+        },
+        {
+          "from": "failed",
+          "on": "rollback",
+          "to": "requested",
+          "when": [
+            "has-previous"
+          ]
+        },
+        {
+          "from": "requested",
+          "on": "dropped",
+          "to": "unpublished",
+          "when": []
+        }
+      ],
+      "guards": [
+        "decided",
+        "has-previous",
+        "new-bytes",
+        "serves-target",
+        "was-live"
+      ]
+    }
+  },
+  "events": [
+    {
+      "kind": "request",
+      "payload": "publish decision record decisions/publications.<channel>-<stamp>.decision.json: class public-commitment, the channel, the artifact and the sha256 of the bytes asked for",
+      "sender": "person"
+    },
+    {
+      "kind": "deploy",
+      "payload": "publications manifest entry: deployment.state deploying and deployment.target, the decided sha256",
+      "sender": "code"
+    },
+    {
+      "kind": "verified",
+      "payload": "publications manifest entry: deployment.served, the sha256 the check read back from the host, equal to the target",
+      "sender": "code"
+    },
+    {
+      "kind": "verify-failed",
+      "payload": "publications manifest entry: deployment.served, the sha256 read back (or null), not the target",
+      "sender": "code"
+    },
+    {
+      "kind": "rebuilt",
+      "payload": "artifact record: the channel's artifact rebuilt from changed records, with its new sha256",
+      "sender": "code"
+    },
+    {
+      "kind": "rollback",
+      "payload": "publish decision record: a two-way door that puts the version last verified live back, with its sha256",
+      "sender": "person"
+    },
+    {
+      "kind": "dropped",
+      "payload": "publish decision record: the request's decision refused, so nothing deploys",
+      "sender": "code"
+    }
+  ],
+  "invariants": [
+    {
+      "name": "nothing goes live without a person's decision for exactly those bytes",
+      "tla": "LiveWasDecided",
+      "predicate": "the decided guard on deploy in packages/naive/src/engine/kinds/publication.ts, read from the decision record for the target sha (decidedFor in engine/publish.ts)"
+    },
+    {
+      "name": "what the manifest calls live is what the host serves",
+      "tla": "LiveIsServed",
+      "predicate": "verified is the evidence reader's alone and has the serves-target guard; there is no move from deploying to live but verified (publication.ts)"
+    }
+  ],
+  "operations": [
+    {
+      "name": "request a publication",
+      "effect": "write",
+      "failures": [
+        {
+          "failure": "an agent acts, the person may not approve this door, or the bytes asked for are live already",
+          "error": "Refused",
+          "recovery": "fail"
+        },
+        {
+          "failure": "the capability for the channel is not open (PublishLock)",
+          "error": "Refused",
+          "recovery": "request"
+        },
+        {
+          "failure": "the publish lint finds an error in the words",
+          "error": "Refused",
+          "recovery": "request"
+        }
+      ],
+      "idempotency_key": "channel and the target sha256: a request for the bytes already live is refused by new-bytes",
+      "span": "publish",
+      "attributes": [
+        "channel",
+        "artifact",
+        "target",
+        "by",
+        "door",
+        "exposure",
+        "from",
+        "to"
+      ]
+    },
+    {
+      "name": "deploy and read back",
+      "effect": "outside",
+      "failures": [
+        {
+          "failure": "the host cannot be reached, or a hosted run refuses the deploy: Deployer fails with DeployFailed, and publish marks the entry failed and refuses",
+          "error": "DeployFailed",
+          "recovery": "request"
+        },
+        {
+          "failure": "the host serves other bytes, or nothing, after the deploy: verify-failed, the entry is failed",
+          "error": "Refused",
+          "recovery": "request"
+        }
+      ],
+      "idempotency_key": "channel and the target sha256: deploying the same bytes again leaves the host serving them",
+      "span": "Deployer.deploy",
+      "attributes": [
+        "channel",
+        "target",
+        "served",
+        "location",
+        "from",
+        "to"
+      ]
+    },
+    {
+      "name": "roll back",
+      "effect": "write",
+      "failures": [
+        {
+          "failure": "no version was verified live before this one",
+          "error": "Refused",
+          "recovery": "fail"
+        },
+        {
+          "failure": "the host cannot be reached",
+          "error": "DeployFailed",
+          "recovery": "request"
+        }
+      ],
+      "idempotency_key": "channel and the sha256 rolled back to",
+      "span": "publish.rollback",
+      "attributes": [
+        "channel",
+        "target",
+        "served",
+        "by",
+        "from",
+        "to"
+      ]
+    }
+  ],
+  "services": [
+    {
+      "service": "VentureFs",
+      "methods": [
+        "readText",
+        "writeText"
+      ],
+      "test_layer": "NodeFs over a temporary business folder (publish-test.ts)"
+    },
+    {
+      "service": "Deployer",
+      "methods": [
+        "deploy",
+        "served"
+      ],
+      "test_layer": "Layer.succeed(Deployer, ...), a host that fails quietly, in publish-test.ts"
+    },
+    {
+      "service": "PublishLock",
+      "methods": [
+        "the lock function (dir, capability)"
+      ],
+      "test_layer": "Layer.succeed(PublishLock, () => null), an open lock, in publish-test.ts"
+    }
+  ],
+  "records": [
+    {
+      "type": "publications",
+      "route": "governance/publications.json",
+      "writer": "3.0",
+      "owner": "3.0",
+      "version": 1,
+      "migration_from": null
+    }
+  ],
+  "derived": [
+    {
+      "value": "publication state from a manifest entry",
+      "formula": "the entry's deployment.state when it is one of the kind's six words; an entry from before the kind with a live sha256 is live",
+      "examples": [
+        {
+          "inputs": {
+            "deployment": {
+              "state": "deploying"
+            }
+          },
+          "output": "deploying"
+        },
+        {
+          "inputs": {
+            "deployment": {
+              "state": "shipped"
+            }
+          },
+          "output": null
+        },
+        {
+          "inputs": {
+            "sha256": "ab12"
+          },
+          "output": "live"
+        }
+      ]
+    }
+  ],
+  "fixtures": [
+    {
+      "path": "packages/naive/src/engine/kinds/publication-test.ts",
+      "scenario": "Publish.tla PublishNoVerify.cfg, LiveIsServed: verified fired while the host does not serve the target",
+      "end_state": "deploying (serves-target refuses verified)"
+    },
+    {
+      "path": "packages/naive/src/engine/publish-test.ts",
+      "scenario": "Publish.tla PublishNoVerify.cfg, end to end: a host that fails quietly",
+      "end_state": "failed, never live; the publish is refused with the host serving nothing"
+    },
+    {
+      "path": "packages/naive/src/engine/kinds/publication-test.ts",
+      "scenario": "B9 runtime view, the site goes from records to a live page: request, decide, deploy, verify",
+      "end_state": "live"
+    }
+  ],
+  "model_steps": [
+    {
+      "step": "judge the claims in the words to publish",
+      "prompt": "the claim Noul of publish-claims.questions.json, one per sentence of the page, through the judge seam, only when a person set the judge's send consent",
+      "output": "claim judgment per sentence: claim or not, and whether its record sources support it",
+      "check": "the citation check reads the cited records; the lint rule level in code turns a judgment into a finding, and an error refuses the request",
+      "fixture": "packages/naive/src/engine/publish-lint-judge-test.ts"
+    }
+  ],
+  "time": {
+    "clock_reads": [
+      "the decision record's stamp and id",
+      "deployment.at and verified_at on the manifest entry"
+    ],
+    "ordering_key": "the target sha256 and the manifest's list of earlier versions",
+    "concurrent_writes": "not decided: two publishes of one channel at once both write governance/publications.json and nothing serializes them (not built, owner F-master)"
+  },
+  "terms": [
+    "publication",
+    "channel",
+    "public-commitment decision",
+    "artifact",
+    "deploy",
+    "rollback"
+  ],
+  "scope": {
+    "paths": [
+      "packages/naive/src/engine/kinds/publication.ts",
+      "packages/naive/src/engine/publish.ts",
+      "packages/naive/src/engine/deploy.ts"
+    ],
+    "non_goals": [
+      "a snapshot sent to one party, which is a disclosure (B4 rule 2)",
+      "the publish lint's own rules",
+      "a deploy host hook for a hosted run (not built)"
+    ],
+    "prerequisites": []
+  },
+  "open": [],
+  "not_applicable": []
+}
