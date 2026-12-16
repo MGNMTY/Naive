@@ -2671,29 +2671,6 @@ export type DecisionRecord = {
     file: string;
     field: string;
   }[];
-  /** A conflict offline sync found (EE-174): the same field of one record changed to different values in a working copy and in the business store. Merging the decided version writes the chosen value at the path: answer store, local, or a person's own value as JSON. Built by packages/naive/src/engine/sync-conflicts.ts */
-  sync_conflict?: {
-    /** The venture-relative record file */
-    file: string;
-    /** The path from the record's root: object keys, and [id=<id>] for an item of an array merged by id. Empty for the whole record */
-    path: string[];
-    /** The value both sides started from; absent when the field was new */
-    base?: unknown;
-    /** The working copy's value; absent when it removed the field */
-    local?: unknown;
-    /** The business store's value; absent when it removed the field. The record keeps it until a person decides */
-    store?: unknown;
-    /** Who wrote the local value */
-    local_by?: string;
-    /** Who wrote the store value */
-    store_by?: string;
-    /** The id of the working copy the local value came from */
-    working_copy?: string;
-    /**
-     * @format date-time
-     */
-    found_at?: string;
-  };
   /** The version a merge applied to applies_to, and who merged it. Approving and merging are separate steps, and merging may be delegated */
   merged?: {
     version: number;
@@ -7749,11 +7726,6 @@ export type NaiveConfig = {
   /** Durable work (EE-161, Effect runtime plan phase 11). engine memory (the default) keeps no state across processes; sqlite runs each handoff as an Effect workflow stored in .naive/durable.sqlite, so a run that dies resumes without rerunning a finished done-criterion; postgres runs the same engine on the client the host's sql hook provides, and is refused without one. */
   durable?: {
     engine?: "memory" | "sqlite" | "postgres";
-  };
-  /** Offline sync with a business store (EE-178). host is the address naive sync link signs in to when --host is not passed; Naive ships no host of its own, so there is no default. No token lives here: it goes to the operating system's keychain, and the working copy's own sync state to .naive/sync.json. */
-  sync?: {
-    /** The host's base URL, such as https://example.test */
-    host?: string;
   };
   /** Traces in the venture's files (EE-121): true writes one span per step of an agent run to traces/<session>.jsonl, hash-chained and linked from provenance. content keeps inputs and outputs too, redacted; off by default because a trace is internal. Off by default. */
   traces?: boolean | {

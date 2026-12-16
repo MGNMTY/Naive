@@ -1,6 +1,0 @@
-{
-  "file": "docs/master/A3-the-outside-boundary-roles-system-of-record-capabi/README.md",
-  "anchor": "0af1b89974486f68",
-  "owner": "F-master",
-  "text": "Built today: the source-of-truth matrix and `check-sources` (resolve.ts), sync merge and conflict decisions (EE-178), `naive migrate` (agent rewrites a project as records). Not built: the manifest, the four-test rule, the system-of-record kind, the import route, the freeze, entity resolution by embeddings."
-}

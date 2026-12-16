@@ -65,7 +65,7 @@ It prints each finding with its file and line and exits 1 on any. The same rules
 
 ## 5. Upload is the founding act
 
-The founding person uploads the folder. [D13 section 11](../D13-hosted-platform/README.md#11-provisioning-from-a-business-folder-and-the-box-kind) says how the Naive platform provisions the box and replays the folder. In short:
+The founding person uploads the folder. [D13 section 10](../D13-hosted-platform/README.md#10-provisioning-from-a-business-folder-and-the-box-kind) says how the Naive platform provisions the box and replays the folder. In short:
 
 - the box is born at the upload, which is the founding person's first signed act;
 - the replay either takes every record or founds nothing;
@@ -75,7 +75,7 @@ The founding person uploads the folder. [D13 section 11](../D13-hosted-platform/
 
 By the default-delete rule of 2026-12-15:
 
-- `sync-copy` and the `naive sync` client are deleted. The one-way folder replaces the laptop working copy, which [D13 section 9](../D13-hosted-platform/README.md#9-the-sync-copy-kind-a-laptop-copy-to-be-deleted) found contradicts the hosted box.
+- The `sync-copy` kind and the offline sync client were deleted (EE-350). The one-way folder replaces the laptop working copy, which [D13 section 9](../D13-hosted-platform/README.md#9-the-laptop-working-copy-deleted) found contradicts the hosted box.
 - `check-ventures` shrinks to the offline checker's rules. What does not serve section 4 is deleted.
 - `create-venture`, `init-venture` and the template stay as the scaffold for `naive new`, cut to the B7 layout.
 

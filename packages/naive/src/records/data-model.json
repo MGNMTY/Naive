@@ -8016,11 +8016,6 @@
       "reason": "Published frameworks built from the venture's folder (packages/naive/src/engine/user-frameworks.ts)"
     },
     {
-      "path": "instance/**/.naive/sync.json",
-      "kind": "derived",
-      "reason": "One working copy's own sync state (packages/naive/src/engine/sync.ts): the host, the business, this copy's id, the sync point and the base version of each record. Local to this copy, never sent to a host, and rebuilt by a full pull if it is lost"
-    },
-    {
       "path": "instance/**/.naive/decision-index-history.jsonl",
       "kind": "log",
       "reason": "Rank history of the decision index, one line per re-score"

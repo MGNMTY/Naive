@@ -14,12 +14,12 @@ import { entries } from "../../core/provenance.ts";
 import { readBlob } from "../../core/blobs.ts";
 import { scopeOf } from "../../core/scope.ts";
 import { BUSINESS, HIDDEN, HIDDEN_CONFIG, HISTORY, RECORDS, RULES, layoutOf, logical, logicalFiles, physical, storeIgnore, ventureFile } from "../../core/venture-paths.ts";
-import { syncable, syncablePaths as syncablePathsEffect } from "../../engine/sync.ts";
+import { folderPaths as folderPathsEffect, inFolder } from "../../engine/folder-files.ts";
 import { runSync } from "../../core/effect/run.ts";
 import { call } from "../../router/router.ts";
 import { readConfig, writeConfig } from "../../engine/naive-config.ts";
 import { routes } from "../../records/routes/routes.ts";
-const syncablePaths = (dir: string): string[] => runSync(syncablePathsEffect(dir));
+const folderPaths = (dir: string): string[] => runSync(folderPathsEffect(dir));
 
 const repo = new URL("../../../../..", import.meta.url).pathname;
 let failed = 0;
@@ -109,12 +109,12 @@ for (const c of ["check-ventures", "check-people", "check-goals", "check-departm
   expect(`${c} sees the business on the hidden layout`, /\b1 venture/.test(r.stdout + r.stderr), (r.stdout + r.stderr).trim().split("\n")[0]);
 }
 
-// Sync: records keep their logical paths, so the filter is the one it always was, and nothing of the store travels.
-const paths = syncablePaths(fresh);
-expect("sync lists the records by their logical path, not by where the store keeps them",
+// The folder's records keep their logical paths, so the filter is the one it always was, and no machinery counts.
+const paths = folderPaths(fresh);
+expect("the folder lists its records by their logical path, not by where the store keeps them",
   paths.includes("validation/solution.json") && paths.every((p) => !p.startsWith(".naive/")), paths.join(", "));
-expect("the store's own internals never travel", !syncable(".naive/sync.json") && !syncable(".naive/blobs/ab/abc") && !syncable("provenance.jsonl"));
-expect("a record is syncable on this layout exactly as it is on any other", syncable("foundation/problem.json") && syncable("naive.config.json"));
+expect("the folder's own machinery is never one of its records", !inFolder(".naive/sync.json") && !inFolder(".naive/blobs/ab/abc") && !inFolder("provenance.jsonl"));
+expect("a record is in the folder on this layout exactly as it is on any other", inFolder("foundation/problem.json") && inFolder("naive.config.json"));
 
 // ---------------------------------------------------------------------------------------------------------------
 // naive upgrade --layout hidden, from the flat and the structured layouts.
@@ -126,7 +126,7 @@ const dir = join(ws, "example/ventures/acme-labs");
 // puts governance/, and this file is in the sync list before and after the move.
 mkdirSync(ventureFile(dir, "governance"), { recursive: true });
 writeFileSync(ventureFile(dir, "governance/delegation.json"), JSON.stringify({ register: "delegation", root: "self", grants: [] }, null, 2) + "\n");
-const before = { lines: entries(dir).length, syncable: syncablePaths(dir), files: logicalFiles(dir).sort() };
+const before = { lines: entries(dir).length, records: folderPaths(dir), files: logicalFiles(dir).sort() };
 writeFileSync(ventureFile(dir, "naive.config.json"), JSON.stringify({ checks: { off: [] } }, null, 2) + "\n");
 
 const check = naive("upgrade", dir, "--layout", "hidden", "--check");
@@ -161,9 +161,9 @@ expect("every file the move left reads back as the logical path it came from",
 expect("every logical path the venture had is still a logical path of it",
   before.files.filter((f) => f !== "naive.config.json").every((f) => logicalFiles(dir).includes(f)),
   before.files.filter((f) => !logicalFiles(dir).includes(f)).slice(0, 5).join(", "));
-expect("sync lists the same records before and after the move",
-  syncablePaths(dir).filter((p) => p !== "naive.config.json").join(",") === before.syncable.join(","),
-  `before ${before.syncable.length}, after ${syncablePaths(dir).length}`);
+expect("the folder lists the same records before and after the move",
+  folderPaths(dir).filter((p) => p !== "naive.config.json").join(",") === before.records.join(","),
+  `before ${before.records.length}, after ${folderPaths(dir).length}`);
 expect("the provenance log keeps its chain and records the move",
   entries(dir).length === before.lines + 1 && /hidden layout/.test(String(entries(dir).at(-1)?.note)), String(entries(dir).at(-1)?.note));
 const chain = spawnSync(process.execPath, [join(repo, "packages/naive/src/platform/check-provenance.ts"), dir], { encoding: "utf8" });

@@ -204,7 +204,7 @@
 //                                                   the business as Obsidian notes, one per record, with a Bases
 //                                                   table per record type and per saved view; derived, read-only
 //   naive export retrieval [<venture dir>] --out <folder> [--format jsonl|md] [--json]
-//                                                   each syncable record as one cited document under --out, outside
+//                                                   each record of the folder as one cited document under --out, outside
 //                                                   the venture; a rerun writes the same bytes
 //   naive languages [criteria | score <file.json>] [--json]
 //   naive openapi
@@ -285,15 +285,6 @@
 //   naive recipes estimate <pattern> --candidate <file> [--json]
 //                                                   inverse propensity estimate of a candidate recipe against the live one
 //                                                   from the logged receptions and the outcomes people recorded
-//   naive sync link <business> [--host <url>]      sign this working copy in to a business store with a device code,
-//                                                   and keep the token in the operating system's keychain
-//   naive sync pull [--json]                        what the store changed since the sync point, merged field by
-//                                                   field into the files; same-field conflicts become decisions
-//   naive sync push [--json]                        what this working copy changed, each record with its base
-//                                                   version; a store that moved is pulled, merged and tried again.
-//                                                   On the hidden layout the business folder's pages are read back
-//                                                   first, so the push carries a person's page edits
-//   naive sync status [--json]                      where this working copy stands, with no network
 //   naive copy gaps [--page <id>] [--json]        what each page shows, the record that holds it, or what is missing
 //                                                   and which upstream record a draft would come from (EE-216)
 //   naive copy draft [--element <id>] [--propose] [--print]
@@ -387,7 +378,7 @@ function here() {
 const readsFolders = (dir: string): boolean => layoutOf(dir) === "hidden" && existsSync(join(dir, MARKER));
 
 // A person's edits to the pages, as writes through the router in their name (packages/naive/src/interfaces/
-// folders-read.ts). It runs before naive watch and before naive sync push, which the business folder's design asks
+// folders-read.ts). It runs before naive watch, which the business folder's design asks
 // for: an edit must be a recorded write before anything else reads the records. A failure is reported and does not
 // stop the command that follows, because the read-back is a step of it and not its purpose.
 function readBackPages(dir: string, dryRun: boolean): void {
@@ -978,16 +969,6 @@ else if (cmd === "build" || cmd === "start") {
   if (args[0] === "search") process.exit(run("packages/naive/src/router/orchestration/recipe-search.ts", [here(), ...args.slice(1)]));
   if (args[0] === "outcome" || args[0] === "estimate") process.exit(run("packages/naive/src/engine/recipes/probe-outcomes.ts", [here(), ...args]));
   process.exit(run("packages/naive/src/engine/recipes/cli.ts", [here(), ...args]));
-} else if (cmd === "sync") {
-  // Offline sync with the business store (EE-178, packages/naive/src/engine/sync.ts). Refused in hosted mode.
-  const args = rest.filter((a, i) => !(a === "--venture" || rest[i - 1] === "--venture"));
-  const [what = "status", ...more] = args;
-  if (!["link", "pull", "push", "reset", "status"].includes(what)) { console.error("usage: naive sync link <business> [--host <url>] | pull | push | reset --by <person> | status [--json] [--venture <dir>]"); process.exit(2); }
-  const dir = here();
-  // A push sends what this working copy changed, and an edit to a page is one of them, so the pages are read back
-  // into the records first and the push carries the records.
-  if (what === "push" && readsFolders(dir)) readBackPages(dir, false);
-  process.exit(run("packages/naive/src/engine/sync.ts", [dir, what, ...more]));
 } else if (cmd === "lint") {
   const [what, ...args] = rest.filter((a, i) => !(a === "--venture" || rest[i - 1] === "--venture"));
   if (what === "premises") process.exit(run("packages/naive/src/checks/premise-lint.ts", [here(), ...args]));
