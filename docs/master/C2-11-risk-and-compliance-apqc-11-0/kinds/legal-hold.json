@@ -1,0 +1,209 @@
+{
+  "kind": "legal-hold",
+  "machine": {
+    "from_schema": "legal-hold"
+  },
+  "events": [
+    {
+      "kind": "create",
+      "payload": "legal-hold",
+      "sender": "code"
+    },
+    {
+      "kind": "activate",
+      "payload": "legal-hold",
+      "sender": "person"
+    },
+    {
+      "kind": "pause",
+      "payload": "legal-hold",
+      "sender": "person"
+    },
+    {
+      "kind": "resume",
+      "payload": "legal-hold",
+      "sender": "person"
+    },
+    {
+      "kind": "complete",
+      "payload": "legal-hold",
+      "sender": "person"
+    },
+    {
+      "kind": "cancel",
+      "payload": "legal-hold",
+      "sender": "person"
+    }
+  ],
+  "invariants": [
+    {
+      "name": "a state only a person's event reaches was reached by a person",
+      "tla": "PersonOnly",
+      "predicate": "mayFire in packages/naive/src/platform/graph/machine.ts, through eventSpec in packages/naive/src/engine/kinds/record-kind.ts (models/record-types/Program.tla)"
+    },
+    {
+      "name": "a model never moves it",
+      "tla": "AgentNeverMoves",
+      "predicate": "the agent column (hold) of each event in the legal-hold transitions block; holds once its by-anyone events are narrowed (models/record-types/Program.tla)"
+    }
+  ],
+  "operations": [
+    {
+      "name": "write legal-hold",
+      "effect": "write",
+      "failures": [
+        {
+          "failure": "the record does not match its schema",
+          "error": "SchemaInvalid",
+          "recovery": "fail"
+        },
+        {
+          "failure": "the actor may not fire the event and its agent column refuses it",
+          "error": "Refused",
+          "recovery": "fail"
+        },
+        {
+          "failure": "the record changed after the writer read it",
+          "error": "VersionConflict",
+          "recovery": "retry"
+        },
+        {
+          "failure": "the file cannot be written",
+          "error": "IoError",
+          "recovery": "retry"
+        }
+      ],
+      "idempotency_key": "legal/legal-holds/<id>.json with the version the writer read",
+      "span": "door.write",
+      "attributes": [
+        "venture",
+        "route",
+        "id",
+        "event",
+        "actor",
+        "held"
+      ]
+    },
+    {
+      "name": "read legal-hold",
+      "effect": "read",
+      "failures": [
+        {
+          "failure": "no record at the route",
+          "error": "NotFound",
+          "recovery": "fail"
+        },
+        {
+          "failure": "the bytes are not JSON",
+          "error": "ParseError",
+          "recovery": "fail"
+        }
+      ],
+      "idempotency_key": null,
+      "span": "door.read",
+      "attributes": [
+        "venture",
+        "route",
+        "id",
+        "as_of"
+      ]
+    }
+  ],
+  "services": [
+    {
+      "service": "VentureFs",
+      "methods": [
+        "readText",
+        "writeText",
+        "exists"
+      ],
+      "test_layer": "MemoryFs"
+    },
+    {
+      "service": "RecordValidator",
+      "methods": [
+        "validate"
+      ],
+      "test_layer": "RecordValidatorOver"
+    },
+    {
+      "service": "Gate",
+      "methods": [
+        "evaluate"
+      ],
+      "test_layer": "rulesGate"
+    },
+    {
+      "service": "Provenance",
+      "methods": [
+        "record"
+      ],
+      "test_layer": "ProvenanceLog over MemoryFs"
+    }
+  ],
+  "records": [
+    {
+      "type": "legal-hold",
+      "route": "legal/legal-holds/<id>.json",
+      "writer": "11.3.4",
+      "owner": "11.3",
+      "version": 1,
+      "migration_from": null
+    }
+  ],
+  "derived": [
+    {
+      "value": "in force",
+      "formula": "issued_on is on or before today and there is no released_on",
+      "examples": [
+        {
+          "inputs": {
+            "issued_on": "2026-12-01",
+            "released_on": null,
+            "today": "2026-12-16"
+          },
+          "output": true
+        }
+      ]
+    }
+  ],
+  "fixtures": [
+    {
+      "path": "packages/naive/src/engine/kinds/legal-hold-test.ts",
+      "scenario": "record-types/Program-anyone.cfg: an agent fires pause on a legal-hold itself",
+      "end_state": "the event is held for a person and the status does not move"
+    }
+  ],
+  "model_steps": [],
+  "time": {
+    "clock_reads": [
+      "nowIso() in packages/naive/src/platform/clock.ts, for in force"
+    ],
+    "ordering_key": "the event's place on the venture's one timeline",
+    "concurrent_writes": "the door re-reads the record before it writes; when the bytes changed since the base the writer read, nothing is written and the writer reads again and retries (writeRecordInner in packages/naive/src/router/router.ts)"
+  },
+  "terms": [
+    "legal hold",
+    "legal matter"
+  ],
+  "scope": {
+    "paths": [
+      "packages/naive/src/records/legal-hold.schema.json",
+      "packages/naive/src/engine/generators/legal-hold.ts",
+      "packages/naive/src/engine/kinds/blocks.ts"
+    ],
+    "non_goals": [
+      "the legal matter: C2.12 owns it, and 11.3.4 requests it (B8)",
+      "suspending deletions in outside systems",
+      "narrowing the by-anyone events: one later build for every kind"
+    ],
+    "prerequisites": []
+  },
+  "open": [],
+  "not_applicable": [
+    {
+      "item": 9,
+      "reason": "no model step is designed: an agent's write of this record is held for a person by its agent column, so no model output moves the kind"
+    }
+  ]
+}

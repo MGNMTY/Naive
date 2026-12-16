@@ -1,0 +1,244 @@
+{
+  "kind": "expense-claim",
+  "machine": {
+    "from_schema": "expense-claim"
+  },
+  "events": [
+    {
+      "kind": "create",
+      "payload": "expense-claim",
+      "sender": "code"
+    },
+    {
+      "kind": "submit",
+      "payload": "expense-claim",
+      "sender": "code"
+    },
+    {
+      "kind": "approve",
+      "payload": "expense-claim",
+      "sender": "person"
+    },
+    {
+      "kind": "reject",
+      "payload": "expense-claim",
+      "sender": "person"
+    },
+    {
+      "kind": "fulfil",
+      "payload": "expense-claim",
+      "sender": "person"
+    },
+    {
+      "kind": "cancel",
+      "payload": "expense-claim",
+      "sender": "person"
+    },
+    {
+      "kind": "cancel-draft",
+      "payload": "expense-claim",
+      "sender": "code"
+    }
+  ],
+  "invariants": [
+    {
+      "name": "a state only a person's event reaches was reached by a person",
+      "tla": "PersonOnly",
+      "predicate": "mayFire in packages/naive/src/platform/graph/machine.ts, through eventSpec in packages/naive/src/engine/kinds/record-kind.ts (models/record-types/Request.tla)"
+    },
+    {
+      "name": "a model never moves it",
+      "tla": "AgentNeverMoves",
+      "predicate": "the agent column (hold) of each event in the expense-claim transitions block; holds once its by-anyone events are narrowed (models/record-types/Request.tla)"
+    }
+  ],
+  "operations": [
+    {
+      "name": "write expense-claim",
+      "effect": "write",
+      "failures": [
+        {
+          "failure": "the record does not match its schema",
+          "error": "SchemaInvalid",
+          "recovery": "fail"
+        },
+        {
+          "failure": "the actor may not fire the event and its agent column refuses it",
+          "error": "Refused",
+          "recovery": "fail"
+        },
+        {
+          "failure": "the record changed after the writer read it",
+          "error": "VersionConflict",
+          "recovery": "retry"
+        },
+        {
+          "failure": "the file cannot be written",
+          "error": "IoError",
+          "recovery": "retry"
+        }
+      ],
+      "idempotency_key": "finance/expenses/<id>.json with the version the writer read",
+      "span": "door.write",
+      "attributes": [
+        "venture",
+        "route",
+        "id",
+        "event",
+        "actor",
+        "held"
+      ]
+    },
+    {
+      "name": "read expense-claim",
+      "effect": "read",
+      "failures": [
+        {
+          "failure": "no record at the route",
+          "error": "NotFound",
+          "recovery": "fail"
+        },
+        {
+          "failure": "the bytes are not JSON",
+          "error": "ParseError",
+          "recovery": "fail"
+        }
+      ],
+      "idempotency_key": null,
+      "span": "door.read",
+      "attributes": [
+        "venture",
+        "route",
+        "id",
+        "as_of"
+      ]
+    },
+    {
+      "name": "sync expense-claim from the expense rail",
+      "effect": "outside",
+      "failures": [
+        {
+          "failure": "the expense rail cannot be reached",
+          "error": "CannotRun",
+          "recovery": "retry"
+        },
+        {
+          "failure": "what the expense rail sends does not match the schema",
+          "error": "SchemaInvalid",
+          "recovery": "park"
+        }
+      ],
+      "idempotency_key": "the id the expense rail gives the record",
+      "span": "sync.expense-claim",
+      "attributes": [
+        "venture",
+        "connection",
+        "outside_id",
+        "id"
+      ]
+    }
+  ],
+  "services": [
+    {
+      "service": "VentureFs",
+      "methods": [
+        "readText",
+        "writeText",
+        "exists"
+      ],
+      "test_layer": "MemoryFs"
+    },
+    {
+      "service": "RecordValidator",
+      "methods": [
+        "validate"
+      ],
+      "test_layer": "RecordValidatorOver"
+    },
+    {
+      "service": "Gate",
+      "methods": [
+        "evaluate"
+      ],
+      "test_layer": "rulesGate"
+    },
+    {
+      "service": "Provenance",
+      "methods": [
+        "record"
+      ],
+      "test_layer": "ProvenanceLog over MemoryFs"
+    },
+    {
+      "service": "Connection (the one connection port, not built)",
+      "methods": [
+        "pull"
+      ],
+      "test_layer": "a recorded-responses connection (not built)"
+    }
+  ],
+  "records": [
+    {
+      "type": "expense-claim",
+      "route": "finance/expenses/<id>.json",
+      "writer": "9.6.2",
+      "owner": "9.6",
+      "version": 1,
+      "migration_from": null
+    }
+  ],
+  "derived": [
+    {
+      "value": "total",
+      "formula": "the sum of the line amounts, in the claim's currency",
+      "examples": [
+        {
+          "inputs": {
+            "lines": [
+              12.5,
+              40
+            ]
+          },
+          "output": 52.5
+        }
+      ]
+    }
+  ],
+  "fixtures": [
+    {
+      "path": "packages/naive/src/engine/kinds/expense-claim-test.ts",
+      "scenario": "record-types/Request-anyone.cfg: an agent fires fulfil on a expense-claim itself",
+      "end_state": "the event is held for a person and the status does not move"
+    }
+  ],
+  "model_steps": [],
+  "time": {
+    "clock_reads": [],
+    "ordering_key": "the event's place on the venture's one timeline",
+    "concurrent_writes": "the door re-reads the record before it writes; when the bytes changed since the base the writer read, nothing is written and the writer reads again and retries (writeRecordInner in packages/naive/src/router/router.ts)"
+  },
+  "terms": [
+    "expense claim",
+    "money account",
+    "person"
+  ],
+  "scope": {
+    "paths": [
+      "packages/naive/src/records/expense-claim.schema.json",
+      "packages/naive/src/engine/generators/expense-claim.ts",
+      "packages/naive/src/engine/kinds/blocks.ts"
+    ],
+    "non_goals": [
+      "card numbers: the claim names a money account id only",
+      "narrowing the by-anyone events: one later build for every kind"
+    ],
+    "prerequisites": []
+  },
+  "open": [],
+  "not_applicable": [
+    {
+      "item": 9,
+      "reason": "no model step is designed: an agent's write of this record is held for a person by its agent column, so no model output moves the kind"
+    }
+  ]
+}

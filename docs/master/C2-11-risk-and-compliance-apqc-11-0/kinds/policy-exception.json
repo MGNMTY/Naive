@@ -1,0 +1,219 @@
+{
+  "kind": "policy-exception",
+  "machine": {
+    "from_schema": "policy-exception"
+  },
+  "events": [
+    {
+      "kind": "create",
+      "payload": "policy-exception",
+      "sender": "code"
+    },
+    {
+      "kind": "submit",
+      "payload": "policy-exception",
+      "sender": "code"
+    },
+    {
+      "kind": "approve",
+      "payload": "policy-exception",
+      "sender": "person"
+    },
+    {
+      "kind": "reject",
+      "payload": "policy-exception",
+      "sender": "person"
+    },
+    {
+      "kind": "fulfil",
+      "payload": "policy-exception",
+      "sender": "person"
+    },
+    {
+      "kind": "cancel",
+      "payload": "policy-exception",
+      "sender": "person"
+    },
+    {
+      "kind": "cancel-draft",
+      "payload": "policy-exception",
+      "sender": "code"
+    }
+  ],
+  "invariants": [
+    {
+      "name": "a state only a person's event reaches was reached by a person",
+      "tla": "PersonOnly",
+      "predicate": "mayFire in packages/naive/src/platform/graph/machine.ts, through eventSpec in packages/naive/src/engine/kinds/record-kind.ts (models/record-types/Request.tla)"
+    },
+    {
+      "name": "a model never moves it",
+      "tla": "AgentNeverMoves",
+      "predicate": "the agent column (hold) of each event in the policy-exception transitions block; holds once its by-anyone events are narrowed (models/record-types/Request.tla)"
+    }
+  ],
+  "operations": [
+    {
+      "name": "write policy-exception",
+      "effect": "write",
+      "failures": [
+        {
+          "failure": "the record does not match its schema",
+          "error": "SchemaInvalid",
+          "recovery": "fail"
+        },
+        {
+          "failure": "the actor may not fire the event and its agent column refuses it",
+          "error": "Refused",
+          "recovery": "fail"
+        },
+        {
+          "failure": "the record changed after the writer read it",
+          "error": "VersionConflict",
+          "recovery": "retry"
+        },
+        {
+          "failure": "the file cannot be written",
+          "error": "IoError",
+          "recovery": "retry"
+        }
+      ],
+      "idempotency_key": "legal/policy-exceptions/<id>.json with the version the writer read",
+      "span": "door.write",
+      "attributes": [
+        "venture",
+        "route",
+        "id",
+        "event",
+        "actor",
+        "held"
+      ]
+    },
+    {
+      "name": "read policy-exception",
+      "effect": "read",
+      "failures": [
+        {
+          "failure": "no record at the route",
+          "error": "NotFound",
+          "recovery": "fail"
+        },
+        {
+          "failure": "the bytes are not JSON",
+          "error": "ParseError",
+          "recovery": "fail"
+        }
+      ],
+      "idempotency_key": null,
+      "span": "door.read",
+      "attributes": [
+        "venture",
+        "route",
+        "id",
+        "as_of"
+      ]
+    }
+  ],
+  "services": [
+    {
+      "service": "VentureFs",
+      "methods": [
+        "readText",
+        "writeText",
+        "exists"
+      ],
+      "test_layer": "MemoryFs"
+    },
+    {
+      "service": "RecordValidator",
+      "methods": [
+        "validate"
+      ],
+      "test_layer": "RecordValidatorOver"
+    },
+    {
+      "service": "Gate",
+      "methods": [
+        "evaluate"
+      ],
+      "test_layer": "rulesGate"
+    },
+    {
+      "service": "Provenance",
+      "methods": [
+        "record"
+      ],
+      "test_layer": "ProvenanceLog over MemoryFs"
+    }
+  ],
+  "records": [
+    {
+      "type": "policy-exception",
+      "route": "legal/policy-exceptions/<id>.json",
+      "writer": "11.3.6",
+      "owner": "11.3",
+      "version": 1,
+      "migration_from": null
+    }
+  ],
+  "derived": [
+    {
+      "value": "lapsed",
+      "formula": "expires is before today",
+      "examples": [
+        {
+          "inputs": {
+            "expires": "2026-12-01",
+            "today": "2026-12-16"
+          },
+          "output": true
+        },
+        {
+          "inputs": {
+            "expires": "2027-01-01",
+            "today": "2026-12-16"
+          },
+          "output": false
+        }
+      ]
+    }
+  ],
+  "fixtures": [
+    {
+      "path": "packages/naive/src/engine/kinds/policy-exception-test.ts",
+      "scenario": "record-types/Request-anyone.cfg: an agent fires fulfil on a policy-exception itself",
+      "end_state": "the event is held for a person and the status does not move"
+    }
+  ],
+  "model_steps": [],
+  "time": {
+    "clock_reads": [
+      "nowIso() in packages/naive/src/platform/clock.ts, for lapsed"
+    ],
+    "ordering_key": "the event's place on the venture's one timeline",
+    "concurrent_writes": "the door re-reads the record before it writes; when the bytes changed since the base the writer read, nothing is written and the writer reads again and retries (writeRecordInner in packages/naive/src/router/router.ts)"
+  },
+  "terms": [
+    "policy exception",
+    "policy",
+    "control"
+  ],
+  "scope": {
+    "paths": [
+      "packages/naive/src/records/policy-exception.schema.json",
+      "packages/naive/src/engine/generators/policy-exception.ts",
+      "packages/naive/src/engine/kinds/blocks.ts"
+    ],
+    "non_goals": [
+      "narrowing the by-anyone events: one later build for every kind"
+    ],
+    "prerequisites": []
+  },
+  "open": [],
+  "not_applicable": [
+    {
+      "item": 9,
+      "reason": "no model step is designed: an agent's write of this record is held for a person by its agent column, so no model output moves the kind"
+    }
+  ]
+}
