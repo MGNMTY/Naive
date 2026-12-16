@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/C2-3-marketing-and-sales-apqc-3-0/README.md",
+  "anchor": "7bd6dac6a39f4819",
+  "owner": "F-master",
+  "text": "The schemas still open the draft events and `pause`, `complete` and `dispute` to `anyone`, so an agent can fire them itself (not built: narrowing `by: anyone` is one build for every kind, EE-348)."
+}
