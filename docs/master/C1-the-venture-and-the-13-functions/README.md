@@ -53,7 +53,7 @@ R10 **One table set, checked together.** The 13 function tables and the venture 
 Two kinds carry level 0 on the graph today. Their build contracts are [the phase contract](kinds/phase.json) and [the start contract](kinds/start.json) (D11, EE-348).
 
 - **phase.** The business's lifecycle phase: one of the five phases in order, from discovery to the last (B1), held in the venture record. A person advances through the gate of the phase being left, or recycles to an earlier phase with a reason and a decided recycle decision. Every move checks that the phase the person read is the phase the business is in now.
-- **start.** The claim a run takes on a business folder before it writes the business into it: unclaimed, writing, done, undone, stale or filled. Only one run can take the lock, and the folder is read again once the lock is taken.
+- **start.** The claim a run of `naive new` takes on a folder before it scaffolds an empty business folder there ([B18](../B18-the-business-folder/README.md)): unclaimed, writing, done, undone, stale or filled. Only one run can take the lock, and the folder is read again once the lock is taken. The start makes a folder, not a box: a box exists only on the hosted Naive platform, from the founding act ([D13 section 11](../D13-hosted-platform/README.md#11-provisioning-from-a-business-folder-and-the-box-kind)).
 
 | Model and config | What it allows | Result (TLC, 2026-12-16) |
 |---|---|---|
