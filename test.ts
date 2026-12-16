@@ -56,6 +56,7 @@ export const steps: Step[] = [
   ["the roadmap state: each item's first unmet gate, read from roadmap.json, the views it covers, the gap table list and the ledger (D12)", "node", ["scripts/roadmap-state-test.ts"]],
   ["claims, one agent per build: the claim kind's four states, take, release, expiry and the merge check's lines (D11)", "node", ["packages/naive/src/engine/kinds/claim-test.ts"]],
   ["claims over the ClaimRefs port: a race one push wins, a retried take, the expiry job and failing closed (D11)", "node", ["scripts/claims-test.ts"]],
+  ["claims: a skeleton whose only failing nodes are its acceptance tests is open to claim (D11)", "node", ["scripts/claims-take-test.ts"]],
   ["the preflight: docs-only and dependency pins exempt, every gate read from main at the base, the build record from the head, a merge group read as one (EE-339); gates 4 to 6 read a build's spec (D11)", "node", ["scripts/preflight-test.ts"]],
   ["the preflight: a build whose only non-docs files are generated reference docs needs no build spec (D11)", "node", ["scripts/preflight-generated-test.ts"]],
   ["the pinned TLC runner: an exit status is holds, breaks or cannot run, and each config finds its module (D11 gate 4)", "node", ["scripts/tla-test.ts"]],

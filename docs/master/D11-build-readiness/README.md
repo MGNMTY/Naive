@@ -194,7 +194,7 @@ The ref points at a commit whose one file, `claim.json`, names the build, the ag
 
 Where it is enforced:
 
-1. Before work: the claim command pushes the ref, and fails when the ref exists, the agent already holds 3, or the build's state is not `ready`. Roadmap state shows each build free, claimed (by whom, until when) or done.
+1. Before work: the claim command pushes the ref, and fails when the ref exists, the agent already holds 3, or the build is not open: its state is not `ready`, or `encoded` with only its acceptance tests failing, which is what a skeleton is until its builder fills the bodies. Roadmap state shows each build free, claimed (by whom, until when) or done.
 2. At merge: the preflight fails a pull request whose build record names a build that its author does not hold, and one that touches a path owned by a build another agent holds. This catches an agent that skipped step 1 or whose claim expired under it. Every commit is authored by Torian, so "holds" is proved by commit, not by name: the pull request's head commit must be on the claim's branch. Every commit also carries a trailer `Claim: <build> <agent>`, which the preflight checks against `claim.json` as a second check for mistakes (Torian 2026-12-16 05:16Z), and which keeps in git history which agent built what. If GitHub cannot be read, taking a claim and the merge check both fail; neither passes.
 3. The ruleset forbids force-pushing `refs/claims/*`. Only the holder, the expiry job or a person deletes a claim.
 

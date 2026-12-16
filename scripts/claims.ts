@@ -8,7 +8,8 @@
 //   node scripts/claims.ts list [<build> ...]          every claim, and each build named: free or claimed
 //   node scripts/claims.ts expire                     the expiry job: deletes every expired claim
 //
-// `take` reads the build's state the way the preflight does: the build record on <branch>, against origin/main. So
+// `take` reads the build's state the way the preflight does: the build record on <branch>, against origin/main, and a
+// skeleton whose only failing nodes are its acceptance tests counts as ready (`claimable`). So
 // the branch carries `docs/master/builds/<build>.json` (start it from the build's skeleton) before the take. Every
 // command reaches GitHub through the `origin` remote, git and `gh api`; when GitHub cannot be read it fails (exit 2).
 //
@@ -337,6 +338,16 @@ export const preflightClaims = Effect.fn("preflight.claim")(function* (root: str
 /** A build id that is also a safe ref name. */
 const BUILD_ID = /^[a-z0-9][a-z0-9._-]*$/;
 /** An agent: `<harness>:<session or run>`. */
+/**
+ * The state `take` measures a build by, from the preflight's readiness. A skeleton's acceptance tests fail until the
+ * builder fills the bodies, so a build that is `encoded` only because its `test/` nodes fail is open to claim, as one
+ * that is `ready` is. Any other failing node keeps the preflight's state. Pure.
+ */
+export function claimable(r: { readonly state: string; readonly failing: readonly string[] }): string {
+  const onlyTests = r.failing.length > 0 && r.failing.every((f) => f.startsWith("test/"));
+  return r.state === "encoded" && onlyTests ? "ready" : r.state;
+}
+
 const AGENT = /^[a-z0-9][a-z0-9_-]*:[^\s:]+$/;
 
 if (import.meta.url === `file://${process.argv[1]}`) {
@@ -360,7 +371,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
       const resolves = (ref: string) => proc.run({ feature: "claims", command: "git", args: ["rev-parse", "--verify", "--quiet", ref], cwd: root }).pipe(Effect.map((r) => r.status === 0));
       const head = (yield* resolves(branch)) ? branch : (yield* resolves(`origin/${branch}`)) ? `origin/${branch}` : null;
       const r = head ? yield* preflight(root, "origin/main", head) : null;
-      const ready = !r ? `unplanned (no branch ${branch} here or on origin)` : r.builds.includes(build) ? r.state : `unplanned (no docs/master/builds/${build}.json on ${branch})`;
+      const ready = !r ? `unplanned (no branch ${branch} here or on origin)` : r.builds.includes(build) ? claimable(r) : `unplanned (no docs/master/builds/${build}.json on ${branch})`;
       const c = yield* takeClaim(build, agent, branch, ready, on, flag("--from")).pipe(
         Effect.catchTag("ClaimTaken", (e) => Effect.fail(new Refused({ rule: "claim", message: e.message }))));
       console.log(`claimed ${c.build} for ${c.agent} on ${c.branch} at ${c.claimed_at}`);
