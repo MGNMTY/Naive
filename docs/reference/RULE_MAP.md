@@ -15,7 +15,7 @@ Every rule Naive enforces about itself that the code names, marked by how far it
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Node kinds on the machine | 516 | 503 | 0 | 3 | 10 | 0 | 0 |
 | Lean theorems on other models | 244 | 244 | 0 | 0 | 0 | 0 | 0 |
-| TLA+ models | 246 | 0 | 246 | 0 | 0 | 0 | 0 |
+| TLA+ models | 250 | 0 | 250 | 0 | 0 | 0 | 0 |
 | Refusal rules in code | 132 | 0 | 0 | 78 | 54 | 0 | 0 |
 | Checkers | 91 | 0 | 0 | 91 | 0 | 0 | 0 |
 | Stateful, not on the machine yet | 54 | 0 | 0 | 0 | 0 | 0 | 54 |
@@ -800,8 +800,12 @@ Every rule Naive enforces about itself that the code names, marked by how far it
 | activity.UnmetCanRetry | Two activities of one process run. A2 reads what A1's task writes. Invariant UnmetCanRetry. | model-checked | docs/master/models/activity/ | TLC checks it in design.cfg, noguard.cfg, noreturn.cfg; a model of the code, not the code |
 | authority.NoOutsideReachWithoutReach | A digital worker's reach has two halves: Invariant NoOutsideReachWithoutReach. | model-checked | docs/master/models/authority/ | TLC checks it in revoke.cfg, sync.cfg; a model of the code, not the code |
 | authority.NoWriteWithoutReach | A digital worker's reach has two halves: Invariant NoWriteWithoutReach. | model-checked | docs/master/models/authority/ | TLC checks it in revoke.cfg, sync.cfg; a model of the code, not the code |
+| box-lifecycle.ApprovedIsSigned | One business's box on the hosted Naive platform on Cloudflare (EE-344). Invariant ApprovedIsSigned. | model-checked | docs/master/models/box-lifecycle/ | TLC checks it in FolderImport-design.cfg, FolderImport-nocheck.cfg, FolderImport-nosign.cfg, FolderImport-twoway.cfg; a model of the code, not the code |
 | box-lifecycle.DeletedIsUnreadable | One business's box on the hosted Naive platform on Cloudflare (EE-344). Invariant DeletedIsUnreadable. | model-checked | docs/master/models/box-lifecycle/ | TLC checks it in deleteall.cfg, design.cfg, keyinpitr.cfg, noexport.cfg; a model of the code, not the code |
 | box-lifecycle.ExportBeforeDelete | One business's box on the hosted Naive platform on Cloudflare (EE-344). Invariant ExportBeforeDelete. | model-checked | docs/master/models/box-lifecycle/ | TLC checks it in deleteall.cfg, design.cfg, keyinpitr.cfg, noexport.cfg; a model of the code, not the code |
+| box-lifecycle.NoIllegalState | One business's box on the hosted Naive platform on Cloudflare (EE-344). Invariant NoIllegalState. | model-checked | docs/master/models/box-lifecycle/ | TLC checks it in FolderImport-design.cfg, FolderImport-nocheck.cfg, FolderImport-nosign.cfg, FolderImport-twoway.cfg; a model of the code, not the code |
+| box-lifecycle.NoLostBoxWrite | One business's box on the hosted Naive platform on Cloudflare (EE-344). Invariant NoLostBoxWrite. | model-checked | docs/master/models/box-lifecycle/ | TLC checks it in FolderImport-design.cfg, FolderImport-nocheck.cfg, FolderImport-nosign.cfg, FolderImport-twoway.cfg; a model of the code, not the code |
+| box-lifecycle.NoRecordWithoutBox | One business's box on the hosted Naive platform on Cloudflare (EE-344). Invariant NoRecordWithoutBox. | model-checked | docs/master/models/box-lifecycle/ | TLC checks it in FolderImport-design.cfg, FolderImport-nocheck.cfg, FolderImport-nosign.cfg, FolderImport-twoway.cfg; a model of the code, not the code |
 | bug.AbsorbingStays | The lifecycle of the `bug` node kind, written from its registered table Invariant AbsorbingStays. | model-checked | docs/master/models/bug/ | TLC checks it in Bug-anyone.cfg, Bug-design.cfg; a model of the code, not the code |
 | bug.AgentNeverMoves | The lifecycle of the `bug` node kind, written from its registered table Invariant AgentNeverMoves. | model-checked | docs/master/models/bug/ | TLC checks it in Bug-anyone.cfg, Bug-design.cfg; a model of the code, not the code |
 | bug.PersonOnly | The lifecycle of the `bug` node kind, written from its registered table Invariant PersonOnly. | model-checked | docs/master/models/bug/ | TLC checks it in Bug-anyone.cfg, Bug-design.cfg; a model of the code, not the code |
