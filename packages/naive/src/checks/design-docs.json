@@ -222,9 +222,7 @@
     "keys/OpenEnrol.cfg": 1,
     "keys/Stale.cfg": 1,
     "loop/Loop.cfg": 1,
-    "loop/LoopExact.cfg": 1,
     "loop/LoopNoJournal.cfg": 1,
-    "loop/LoopRetryAnyFailure.cfg": 1,
     "meetings/MeetingBugAgentProposes.cfg": 1,
     "meetings/MeetingBugSilentMiss.cfg": 1,
     "meetings/MeetingSend.cfg": 1,
@@ -332,16 +330,9 @@
     "webapp/head.cfg": 1,
     "wiring/memory.cfg": 1,
     "workflow-run/Concurrent.cfg": 1,
-    "workflow-run/ConcurrentClaimed.cfg": 1,
-    "workflow-run/ConcurrentClaimedCrash.cfg": 1,
     "workflow-run/ConcurrentDurable.cfg": 1,
-    "workflow-run/ConcurrentDurableClaimed.cfg": 1,
     "workflow-run/WorkflowRun.cfg": 1,
-    "workflow-run/WorkflowRunFixed.cfg": 1,
-    "workflow-run/WorkflowWait.cfg": 1,
-    "workflow-run/WorkflowWaitDurable.cfg": 1,
     "workflow-run/WorkflowWaitNoAnswerFirst.cfg": 1,
-    "workflow-run/WorkflowWaitSkip.cfg": 1,
     "workflows-as-effect/Reason.cfg": 1,
     "workflows-as-effect/ReasonDrop.cfg": 1,
     "workflows-as-effect/Run.cfg": 1,
@@ -457,7 +448,6 @@
     "ledger-account": 1,
     "legal-hold": 1,
     "legal-matter": 1,
-    "loop-occurrence": 1,
     "lot": 1,
     "loyalty-program": 1,
     "maintenance-plan": 1,
@@ -486,7 +476,6 @@
     "quote": 1,
     "reasoning-loop": 1,
     "recall": 1,
-    "recipe": 1,
     "request": 1,
     "requisition": 1,
     "research-synthesis": 1,
@@ -514,8 +503,7 @@
     "venture-data-model": 1,
     "waste-manifest": 1,
     "work-order": 1,
-    "worker": 1,
-    "workflow-run": 1
+    "worker": 1
   },
   "contract-2": {
     "access-grant": 3,
@@ -566,7 +554,7 @@
     "ledger-account": 3,
     "legal-hold": 4,
     "legal-matter": 5,
-    "loop-occurrence": 4,
+    "loop-occurrence": 3,
     "lot": 3,
     "loyalty-program": 4,
     "maintenance-plan": 4,
@@ -595,7 +583,6 @@
     "quote": 4,
     "reasoning-loop": 1,
     "recall": 5,
-    "recipe": 1,
     "request": 2,
     "requisition": 5,
     "research-synthesis": 4,
@@ -624,7 +611,7 @@
     "waste-manifest": 4,
     "work-order": 5,
     "worker": 4,
-    "workflow-run": 2
+    "workflow-run": 1
   },
   "contract-3": {
     "access-grant": 1,
@@ -676,7 +663,6 @@
     "ledger-account": 1,
     "legal-hold": 1,
     "legal-matter": 1,
-    "loop-occurrence": 1,
     "lot": 1,
     "loyalty-program": 1,
     "maintenance-plan": 1,
@@ -705,7 +691,6 @@
     "quote": 1,
     "reasoning-loop": 1,
     "recall": 1,
-    "recipe": 1,
     "request": 1,
     "requisition": 1,
     "research-synthesis": 1,
@@ -735,8 +720,7 @@
     "venture-data-model": 1,
     "waste-manifest": 1,
     "work-order": 1,
-    "worker": 1,
-    "workflow-run": 1
+    "worker": 1
   },
   "contract-4": {
     "access-grant": 1,
@@ -788,7 +772,6 @@
     "ledger-account": 1,
     "legal-hold": 1,
     "legal-matter": 1,
-    "loop-occurrence": 1,
     "lot": 1,
     "loyalty-program": 1,
     "maintenance-plan": 1,
@@ -817,7 +800,6 @@
     "quote": 1,
     "reasoning-loop": 1,
     "recall": 1,
-    "recipe": 1,
     "request": 1,
     "requisition": 1,
     "research-synthesis": 1,
@@ -847,8 +829,7 @@
     "venture-data-model": 1,
     "waste-manifest": 1,
     "work-order": 1,
-    "worker": 1,
-    "workflow-run": 1
+    "worker": 1
   },
   "contract-5": {
     "access-grant": 1,
@@ -900,7 +881,6 @@
     "ledger-account": 1,
     "legal-hold": 1,
     "legal-matter": 1,
-    "loop-occurrence": 1,
     "lot": 1,
     "loyalty-program": 1,
     "maintenance-plan": 1,
@@ -929,7 +909,6 @@
     "quote": 1,
     "reasoning-loop": 1,
     "recall": 1,
-    "recipe": 1,
     "request": 1,
     "requisition": 1,
     "research-synthesis": 1,
@@ -959,8 +938,7 @@
     "venture-data-model": 1,
     "waste-manifest": 1,
     "work-order": 1,
-    "worker": 1,
-    "workflow-run": 1
+    "worker": 1
   },
   "contract-6": {
     "access-grant": 1,
@@ -1012,7 +990,6 @@
     "ledger-account": 1,
     "legal-hold": 1,
     "legal-matter": 1,
-    "loop-occurrence": 1,
     "lot": 1,
     "loyalty-program": 1,
     "maintenance-plan": 1,
@@ -1071,8 +1048,7 @@
     "venture-data-model": 1,
     "waste-manifest": 1,
     "work-order": 1,
-    "worker": 1,
-    "workflow-run": 1
+    "worker": 1
   },
   "contract-7": {
     "access-grant": 1,
@@ -1124,7 +1100,6 @@
     "ledger-account": 1,
     "legal-hold": 1,
     "legal-matter": 1,
-    "loop-occurrence": 1,
     "lot": 1,
     "loyalty-program": 1,
     "maintenance-plan": 1,
@@ -1153,7 +1128,6 @@
     "quote": 1,
     "reasoning-loop": 1,
     "recall": 1,
-    "recipe": 1,
     "request": 1,
     "requisition": 1,
     "research-synthesis": 1,
@@ -1183,8 +1157,7 @@
     "venture-data-model": 1,
     "waste-manifest": 1,
     "work-order": 1,
-    "worker": 1,
-    "workflow-run": 1
+    "worker": 1
   },
   "contract-8": {
     "access-grant": 1,
@@ -1236,7 +1209,6 @@
     "ledger-account": 1,
     "legal-hold": 1,
     "legal-matter": 1,
-    "loop-occurrence": 1,
     "lot": 1,
     "loyalty-program": 1,
     "maintenance-plan": 1,
@@ -1265,7 +1237,6 @@
     "quote": 1,
     "reasoning-loop": 1,
     "recall": 1,
-    "recipe": 1,
     "request": 1,
     "requisition": 1,
     "research-synthesis": 1,
@@ -1295,8 +1266,7 @@
     "venture-data-model": 1,
     "waste-manifest": 1,
     "work-order": 1,
-    "worker": 1,
-    "workflow-run": 1
+    "worker": 1
   },
   "contract-9": {
     "access-grant": 1,
@@ -1348,7 +1318,6 @@
     "ledger-account": 1,
     "legal-hold": 1,
     "legal-matter": 1,
-    "loop-occurrence": 1,
     "lot": 1,
     "loyalty-program": 1,
     "maintenance-plan": 1,
@@ -1377,7 +1346,6 @@
     "quote": 1,
     "reasoning-loop": 1,
     "recall": 1,
-    "recipe": 1,
     "request": 1,
     "requisition": 1,
     "research-synthesis": 1,
@@ -1407,8 +1375,7 @@
     "venture-data-model": 1,
     "waste-manifest": 1,
     "work-order": 1,
-    "worker": 1,
-    "workflow-run": 1
+    "worker": 1
   },
   "contract-10": {
     "access-grant": 1,
@@ -1460,7 +1427,6 @@
     "ledger-account": 1,
     "legal-hold": 1,
     "legal-matter": 1,
-    "loop-occurrence": 1,
     "lot": 1,
     "loyalty-program": 1,
     "maintenance-plan": 1,
@@ -1489,7 +1455,6 @@
     "quote": 1,
     "reasoning-loop": 1,
     "recall": 1,
-    "recipe": 1,
     "request": 1,
     "requisition": 1,
     "research-synthesis": 1,
@@ -1519,8 +1484,7 @@
     "venture-data-model": 1,
     "waste-manifest": 1,
     "work-order": 1,
-    "worker": 1,
-    "workflow-run": 1
+    "worker": 1
   },
   "contract-11": {
     "access-grant": 1,
@@ -1572,7 +1536,6 @@
     "ledger-account": 1,
     "legal-hold": 1,
     "legal-matter": 1,
-    "loop-occurrence": 1,
     "lot": 1,
     "loyalty-program": 1,
     "maintenance-plan": 1,
@@ -1631,8 +1594,7 @@
     "venture-data-model": 1,
     "waste-manifest": 1,
     "work-order": 1,
-    "worker": 1,
-    "workflow-run": 1
+    "worker": 1
   },
   "contract-12": {
     "access-grant": 1,
@@ -1684,7 +1646,6 @@
     "ledger-account": 1,
     "legal-hold": 1,
     "legal-matter": 1,
-    "loop-occurrence": 1,
     "lot": 1,
     "loyalty-program": 1,
     "maintenance-plan": 1,
@@ -1713,7 +1674,6 @@
     "quote": 1,
     "reasoning-loop": 1,
     "recall": 1,
-    "recipe": 1,
     "request": 1,
     "requisition": 1,
     "research-synthesis": 1,
@@ -1743,8 +1703,7 @@
     "venture-data-model": 1,
     "waste-manifest": 1,
     "work-order": 1,
-    "worker": 1,
-    "workflow-run": 1
+    "worker": 1
   },
   "contract-13": {
     "access-grant": 1,
@@ -1796,7 +1755,6 @@
     "ledger-account": 1,
     "legal-hold": 1,
     "legal-matter": 1,
-    "loop-occurrence": 1,
     "lot": 1,
     "loyalty-program": 1,
     "maintenance-plan": 1,
@@ -1825,7 +1783,6 @@
     "quote": 1,
     "reasoning-loop": 1,
     "recall": 1,
-    "recipe": 1,
     "request": 1,
     "requisition": 1,
     "research-synthesis": 1,
@@ -1855,8 +1812,7 @@
     "venture-data-model": 1,
     "waste-manifest": 1,
     "work-order": 1,
-    "worker": 1,
-    "workflow-run": 1
+    "worker": 1
   },
   "contract-14": {
     "access-grant": 1,
@@ -1908,7 +1864,6 @@
     "ledger-account": 1,
     "legal-hold": 1,
     "legal-matter": 1,
-    "loop-occurrence": 1,
     "lot": 1,
     "loyalty-program": 1,
     "maintenance-plan": 1,
@@ -1937,7 +1892,6 @@
     "quote": 1,
     "reasoning-loop": 1,
     "recall": 1,
-    "recipe": 1,
     "request": 1,
     "requisition": 1,
     "research-synthesis": 1,
@@ -1967,8 +1921,7 @@
     "venture-data-model": 1,
     "waste-manifest": 1,
     "work-order": 1,
-    "worker": 1,
-    "workflow-run": 1
+    "worker": 1
   },
   "contract-15": {
     "access-grant": 1,
@@ -2020,7 +1973,6 @@
     "ledger-account": 1,
     "legal-hold": 1,
     "legal-matter": 1,
-    "loop-occurrence": 1,
     "lot": 1,
     "loyalty-program": 1,
     "maintenance-plan": 1,
@@ -2049,7 +2001,6 @@
     "quote": 1,
     "reasoning-loop": 1,
     "recall": 1,
-    "recipe": 1,
     "request": 1,
     "requisition": 1,
     "research-synthesis": 1,
@@ -2079,8 +2030,7 @@
     "venture-data-model": 1,
     "waste-manifest": 1,
     "work-order": 1,
-    "worker": 1,
-    "workflow-run": 1
+    "worker": 1
   },
   "contract-machine": {}
 }
