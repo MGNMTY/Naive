@@ -1,3 +1,5 @@
 [
+{"doc":"docs/master/models/bug/README.md","claim":"823ff19b60a4","target":"packages/naive/src/platform/graph/machine.ts","lines":[300,307],"sha256":"eb9d9fb351244bea2116b4ea9d1f58e340b37534c202097c9c2dd7fa1d0aaaa6","confirmed":{"by":"tchjhnsn","at":"2026-12-16T07:47:15Z","commit":"cf6756da"}},
+{"doc":"docs/master/models/bug/README.md","claim":"2726dc606623","target":"packages/naive/src/platform/graph/machine.ts","lines":[346,346],"sha256":"999a79e1f22952383c819264815f31310471d8c7693deda8792e4bdeda9e8fc7","confirmed":{"by":"tchjhnsn","at":"2026-12-16T07:47:15Z","commit":"cf6756da"}},
 {"doc":"docs/master/models/claim/README.md","claim":"34ec00fd710d","target":"scripts/preflight.ts","lines":[94,111],"sha256":"82902041536b2773a6d9da2dfbbea8b87f0dd87a01bf619cfe086176db90d8b6","confirmed":{"by":"claude","at":"2026-12-16T04:41:33Z","commit":"f8e9ca4e"}}
 ]
