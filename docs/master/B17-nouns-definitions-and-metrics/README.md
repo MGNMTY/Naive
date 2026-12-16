@@ -10,7 +10,7 @@ Up: [the master design](../README.md)
 | Stage (ISO/IEC/IEEE 15288) | concept, being considered: agreed in the fold thread 2026-12-16 02:16Z to 03:10Z; each section names the message that agreed it |
 | Verification method | analysis: TLA+ models [`models/customer-interactions`](../models/customer-interactions/CustomerInteractions.tla) and [`models/metric`](../models/metric/MetricBreach.tla), section 7 |
 | Encoded as schema | no |
-| Evidence | - |
+| Evidence | APQC's key metrics as data: [`metrics.json`](../../../packages/naive/src/functions/pcf-definitions/metrics.json) |
 | Implemented | no |
 | Fold pass | new 2026-12-16, verified by Torian 03:18Z (message cmsg_01TRojivaFzywKqAKrsycdv8NuSvKqGz5qCp8umEpnvHF8) |
 | Sources | Fold thread, 2026-12-16 02:16Z to 03:10Z |
@@ -145,9 +145,9 @@ APQC's tables say "Metric ID" and "KPI". The `measure` record type on main follo
 - **Goodhart's law.** Every KPI is paired with a guard metric (handle time with repeat contacts).
 - **Leading and lagging links** ("training hours drive first-contact resolution") are hypotheses: a `bet` with evidence, tested by the readings.
 
-**APQC's key metrics.** APQC's PDFs in `packages/naive/src/functions/pcf-definitions/` list 238 key metrics with APQC metric ids, each under the element APQC lists it with. By category: 9.0 has 101, 7.0 38, 4.0 27, 8.0 22, 2.0 13, 6.0 13, 3.0 12, 13.0 9, 11.0 2 and 10.0 1; 1.0, 5.0 and 12.0 list none. APQC sometimes lists a metric under an element it does not name (2.1.1 lists the cost of 2.2's ideas); the data keeps APQC's placement. A first name parse sorts them as cost effectiveness 91, staff productivity 63, cycle time 37, process efficiency 34 and quality 13; the classes follow APQC's benchmarking families.
+**APQC's key metrics.** [`metrics.json`](../../../packages/naive/src/functions/pcf-definitions/metrics.json) holds the 238 key metrics APQC's PDFs list with APQC metric ids, each under the element APQC lists it with. By category: 9.0 has 101, 7.0 38, 4.0 27, 8.0 22, 2.0 13, 6.0 13, 3.0 12, 13.0 9, 11.0 2 and 10.0 1; 1.0, 5.0 and 12.0 list none. APQC sometimes lists a metric under an element it does not name (2.1.1 lists the cost of 2.2's ideas); the data keeps APQC's placement. A first name parse sorts them as cost effectiveness 91, staff productivity 63, cycle time 37, process efficiency 34 and quality 13; the classes follow APQC's benchmarking families.
 
-The key metrics as a data file beside the definitions, the metric catalog, the derived state, the breach request, template metrics and roll-up are not built.
+The metric catalog, the derived state, the breach request, template metrics and roll-up are not built.
 
 Agreed 2026-12-16 03:05Z and 03:10Z (messages cmsg_01TRojivaFzywKqAKrsycdv8GXRdZsz2g64qUM3DZ9LuWh, cmsg_01TRojivaFzywKqAKrsycdv8X88C8yZe3Jfqf2C1ZJ2BiJ).
 
