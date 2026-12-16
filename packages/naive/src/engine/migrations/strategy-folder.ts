@@ -2,7 +2,8 @@
 // strategy/, and the package that holds them is named strategy.
 //
 //   1. Every file under foundation/ moves to the same place under strategy/, and the empty foundation/ goes. A
-//      venture that already holds records in strategy/ is escalated and left as it is, so no record is overwritten.
+//      venture that already holds records in strategy/ is escalated and left wholly as it is (no move, no rewrite,
+//      no pin change), so no record is overwritten and no reference points at a record that did not move.
 //   2. Every JSON record that names the old folder or package is rewritten: a string that is "foundation" becomes
 //      "strategy", and a string that begins "foundation/" begins "strategy/" (routes, paths, citations, the
 //      venture record's packages and layer locations). An object key "foundation" is renamed the same way.
@@ -50,11 +51,13 @@ const skipped = (rel: string): boolean =>
 export function apply(dir: string, ctx: Ctx) {
   const files = logicalFiles(dir);
   const moving = files.filter((f) => f.startsWith(`${OLD}/`));
-  if (moving.length && files.some((f) => f.startsWith(`${NEW}/`))) ctx.escalate(`${NEW}/ already exists, so ${OLD}/ stayed where it is; move its records into ${NEW}/ yourself and upgrade again`);
-  else {
-    for (const f of moving) ctx.mv(f, renamedString(f));
-    ctx.removeEmpty(OLD);
+  if (moving.length && files.some((f) => f.startsWith(`${NEW}/`))) {
+    // Nothing is rewritten either: a reference renamed now would point at a record that did not move.
+    ctx.escalate(`${NEW}/ already exists, so ${OLD}/ stayed where it is; move its records into ${NEW}/ yourself and upgrade again`);
+    return;
   }
+  for (const f of moving) ctx.mv(f, renamedString(f));
+  ctx.removeEmpty(OLD);
   for (const rel of logicalFiles(dir).filter((f) => f.endsWith(".json") && !skipped(f))) {
     const text = ctx.read(rel);
     if (text === null || !text.includes(OLD)) continue;
