@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/D4-durability-cluster-and-workers/README.md",
+  "anchor": "068fbda308ae37fb",
+  "owner": "F-master",
+  "text": "- **Not built:** the code still opens propose, suspend and end to anyone; narrowing them to the senders above is one build for every kind, owned by the build-contract tracker."
+}

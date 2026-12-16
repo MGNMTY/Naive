@@ -1,14 +1,20 @@
 ---
-title: "Connection (a tool an agent requires or prefers)"
+title: "Connection (one outside system a business connected)"
 ---
 stateDiagram-v2
-  s0: Declared by the agent, not filled
-  s1: Connected
-  s2: Failing
-  s3: Revoked
+  s0: Not declared
+  s1: Declared, not filled
+  s2: Declared, Nango holds a token
+  s3: Connected
+  s4: Failing
+  s5: Revoked, stray Nango connection
+  s6: Revoked
   [*] --> s0
-  s0 --> s1: a person connects a tool for it
-  s1 --> s2: calls to it fail
-  s1 --> s3: a person revokes it
-  s2 --> s1: calls succeed again
-  s2 --> s3: a person revokes it
+  s0 --> s1: a person declares it
+  s1 --> s2: Nango's hosted auth finishes
+  s2 --> s3: the person connects it, signed
+  s3 --> s4: a refresh or probe fails
+  s3 --> s5: a person revokes it in the box
+  s4 --> s3: a refresh or probe succeeds
+  s4 --> s5: a person revokes it in the box
+  s5 --> s6: Naive deletes it in Nango, or the sweep does
