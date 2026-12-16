@@ -206,7 +206,7 @@
     {
       "paths": ".claude/skills/**",
       "verdict": "keep",
-      "why": "A person merges changes there (steward person-only paths); the ledgers move into improvement records when C2-13's subtype is built, in a pull request Torian merges."
+      "why": "The ledgers move into improvement records when C2-13's subtype is built."
     },
     {
       "paths": "packages/naive/src/records/role.schema.json",

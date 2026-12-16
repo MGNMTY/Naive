@@ -204,7 +204,7 @@ It moves with its pin in the same pull request, and `node scripts/vendored.ts` f
 - Open the pull request ready, which starts the one CI run of the suite.
   Put the docs a change owes in the same pull request.
 - The agent marks the pull request ready and enables auto-merge with `gh pr merge <number> --auto --squash`.
-  It does not merge by hand and does not sit waiting on CI, but it owns the pull request until it merges: it comes back on every CI result and verifier verdict and fixes what fails (D11, "Trust and the edges of claims").
+  It does not merge by hand (one exception below) and does not sit waiting on CI, but it owns the pull request until it merges: it comes back on every CI result and verifier verdict and fixes what fails (D11, "Trust and the edges of claims").
 - The ruleset on main requires `test`, `docs-required` and `verifier`.
   `.github/workflows/verifier-agent.yml` runs the independent verifier on every ready head from this repository and posts the `verifier` status; the verifier never pushes or merges.
   `.github/workflows/verifier.yml` turns a trusted comment whose first line is `PASS <sha>`, `PASS+NOTES <sha>` or `FAIL <sha>` for the current head into that status.
@@ -215,4 +215,6 @@ It moves with its pin in the same pull request, and `node scripts/vendored.ts` f
   A stack lands from the bottom, one pull request at a time.
 - The ship steward (`.github/workflows/ship-steward.yml`, `.claude/skills/ship-loop/SKILL.md`) merges green, verified pull requests and moves a merged pull request's children to main.
   It does not repair a red run.
-- A person merges a pull request that touches `.github/`, `.claude/`, `scripts/ship/`, `packages/naive/src/checks/check-docs-claims.ts` or `scripts/quick-check.ts` (a renamed file's old path counts), and one labelled `hold`.
+- No path and no author needs a person to merge (EE-347, pstack Autopilot-full): the required checks and the independent verifier, which never wrote the code, are the gate for every pull request, workflows and skills included.
+  A pull request labelled `hold` waits for whoever labelled it.
+- When GitHub refuses auto-merge because the pull request is already mergeable, the owner merges it with a squash pinned to the verified head (`sha`), once the three required checks are green.
