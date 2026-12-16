@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/D13-hosted-platform/README.md",
+  "anchor": "94ef42d1d1705c80",
+  "owner": "F-master",
+  "text": "- Whether the kind and its client are retired, or kept as a client of the box Durable Object behind a host route in the front Worker, is open. That decision and the route are not built (owner F-master)."
+}
