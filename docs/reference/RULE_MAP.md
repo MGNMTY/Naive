@@ -15,7 +15,7 @@ Every rule Naive enforces about itself that the code names, marked by how far it
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Node kinds on the machine | 516 | 503 | 0 | 3 | 10 | 0 | 0 |
 | Lean theorems on other models | 244 | 244 | 0 | 0 | 0 | 0 | 0 |
-| TLA+ models | 228 | 0 | 228 | 0 | 0 | 0 | 0 |
+| TLA+ models | 232 | 0 | 232 | 0 | 0 | 0 | 0 |
 | Refusal rules in code | 132 | 0 | 0 | 78 | 54 | 0 | 0 |
 | Checkers | 91 | 0 | 0 | 91 | 0 | 0 | 0 |
 | Stateful, not on the machine yet | 54 | 0 | 0 | 0 | 0 | 0 | 54 |
@@ -876,6 +876,10 @@ Every rule Naive enforces about itself that the code names, marked by how far it
 | hosted-worker.EndedLeavesNoSandbox | A hosted digital worker: its status, its worker token, and the sandbox the bridge Invariant EndedLeavesNoSandbox. | model-checked | docs/master/models/hosted-worker/ | TLC checks it in Fixed.cfg, Resume.cfg, Worker.cfg; a model of the code, not the code |
 | hosted-worker.EveryLiveSandboxIsLogged | A hosted digital worker: its status, its worker token, and the sandbox the bridge Invariant EveryLiveSandboxIsLogged. | model-checked | docs/master/models/hosted-worker/ | TLC checks it in Fixed.cfg, Resume.cfg, Worker.cfg; a model of the code, not the code |
 | hosted-worker.TokenUnrevokedOnlyBeforeEnd | A hosted digital worker: its status, its worker token, and the sandbox the bridge Invariant TokenUnrevokedOnlyBeforeEnd. | model-checked | docs/master/models/hosted-worker/ | TLC checks it in Fixed.cfg, Resume.cfg, Worker.cfg; a model of the code, not the code |
+| idea-slot.ConfirmedByPerson | The slots of one idea profile (EE-279): empty, unconfirmed, confirmed. Invariant ConfirmedByPerson. | model-checked | docs/master/models/idea-slot/ | TLC checks it in agentconfirms.cfg, chart.cfg, design.cfg, overwrite.cfg, unquoted.cfg, unsure.cfg; a model of the code, not the code |
+| idea-slot.InferredQuotesWords | The slots of one idea profile (EE-279): empty, unconfirmed, confirmed. Invariant InferredQuotesWords. | model-checked | docs/master/models/idea-slot/ | TLC checks it in agentconfirms.cfg, chart.cfg, design.cfg, overwrite.cfg, unquoted.cfg, unsure.cfg; a model of the code, not the code |
+| idea-slot.KeptReadingSureEnough | The slots of one idea profile (EE-279): empty, unconfirmed, confirmed. Invariant KeptReadingSureEnough. | model-checked | docs/master/models/idea-slot/ | TLC checks it in agentconfirms.cfg, chart.cfg, design.cfg, overwrite.cfg, unquoted.cfg, unsure.cfg; a model of the code, not the code |
+| idea-slot.PersonSayStands | The slots of one idea profile (EE-279): empty, unconfirmed, confirmed. Invariant PersonSayStands. | model-checked | docs/master/models/idea-slot/ | TLC checks it in agentconfirms.cfg, chart.cfg, design.cfg, overwrite.cfg, unquoted.cfg, unsure.cfg; a model of the code, not the code |
 | identity.ActivatedByAPerson | Signed identity in Naive: the signing key as a node kind, and the acts it signs. Invariant ActivatedByAPerson. | model-checked | docs/master/models/identity/ | TLC checks it in NoKeepLast.cfg, NoLock.cfg, NoRootGuard.cfg, SigningKey.cfg; a model of the code, not the code |
 | identity.ActsSignedByHolder | Signed identity in Naive: the signing key as a node kind, and the acts it signs. Invariant ActsSignedByHolder. | model-checked | docs/master/models/identity/ | TLC checks it in NoKeepLast.cfg, NoLock.cfg, NoRootGuard.cfg, SigningKey.cfg; a model of the code, not the code |
 | identity.BootstrapOnlyByRoot | Signed identity in Naive: the signing key as a node kind, and the acts it signs. Invariant BootstrapOnlyByRoot. | model-checked | docs/master/models/identity/ | TLC checks it in NoKeepLast.cfg, NoLock.cfg, NoRootGuard.cfg, SigningKey.cfg; a model of the code, not the code |
