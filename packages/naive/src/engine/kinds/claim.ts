@@ -39,6 +39,8 @@ export const Claim = Schema.Struct({
   harness: Schema.String,
   branch: Schema.String,
   claimed_at: Schema.String,
+  /** The branch of an expired claim this one continues, when the agent picks up half-finished work. */
+  from: Schema.optional(Schema.String),
 });
 export type Claim = typeof Claim.Type;
 
@@ -85,14 +87,18 @@ export interface LiveClaim {
 export type TakeRefusal =
   | { readonly reason: "taken"; readonly by: string }
   | { readonly reason: "cap"; readonly held: readonly string[] }
-  | { readonly reason: "not-ready"; readonly state: string };
+  | { readonly reason: "not-ready"; readonly state: string }
+  | { readonly reason: "stacked"; readonly on: string; readonly by: string };
 
 /**
- * Whether `agent` may take `build`, pure. `live` is every live claim, `ready` the build's readiness state from the
- * preflight's rule (only `ready` may be claimed). Null when the take may go ahead.
+ * Whether `agent` may take `build` on `branch`, pure. `live` is every live claim, `ready` the build's readiness state
+ * from the preflight's rule (only `ready` may be claimed), and `follows` the builds this one comes after that have not
+ * merged: when another agent holds one of them, the take is `stacked` (a stack belongs to one agent). Checked in the
+ * order taken, cap, stacked, not-ready. Null when the take may go ahead.
  */
-export function refuseTake(build: string, agent: string, branch: string, live: readonly LiveClaim[], ready: string): TakeRefusal | null {
-  void build; void agent; void branch; void live; void ready;
+export function refuseTake(build: string, agent: string, branch: string, live: readonly LiveClaim[], ready: string,
+  follows: readonly string[] = []): TakeRefusal | null {
+  void build; void agent; void branch; void live; void ready; void follows;
   return { reason: "not-ready", state: "not built" }; // not built
 }
 

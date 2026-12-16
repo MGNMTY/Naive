@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/D11-build-readiness/README.md",
+  "anchor": "5b87933a68eee8b3",
+  "owner": "F-ship",
+  "text": "Not built: the `claim` node kind, `naive claim`, the claims column in roadmap state, the preflight's claim check, the ruleset on `refs/claims/*` and the expiry job."
+}

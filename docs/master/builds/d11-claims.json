@@ -83,6 +83,16 @@
         "source": "gap row 4",
         "case": "GitHub unreadable: take and the merge check fail closed",
         "test": "scripts/claims-test.ts"
+      },
+      {
+        "source": "D11 trust and the edges",
+        "case": "a stack belongs to one agent: a build following another agent's live claim is refused",
+        "test": "packages/naive/src/engine/kinds/claim-test.ts"
+      },
+      {
+        "source": "D11 trust and the edges",
+        "case": "claim.json may name the expired branch it continues (from)",
+        "test": "packages/naive/src/engine/kinds/claim-test.ts"
       }
     ],
     "acceptance": [
@@ -94,6 +104,6 @@
       "packages/naive/src/engine/kinds/claim-test.ts",
       "scripts/claims-test.ts"
     ],
-    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8CMTyKLaST61N3YqPRJzJ64"
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv88NFfFsTHjsWz6DQStyndR9"
   }
 }

@@ -1,4 +1,4 @@
-// The claim kind and its pure rules (D11, "Claims: one agent per build"). Build spec d11-claims, tests 1 to 10,
+// The claim kind and its pure rules (D11, "Claims: one agent per build"). Build spec d11-claims, tests 1 to 12,
 // written before the bodies. Tests 6 and 7 replay the TLC bug paths in docs/master/models/claim/ on plain values.
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -108,4 +108,15 @@ test("claim 10: every commit carries a Claim trailer that matches the claim; a m
     ["commit c2 has no Claim trailer"]);
   assert.deepEqual(claimGate(gate({ ...base, commits: [{ sha: "c1", claims: ["b1 hermes:r1"] }] }), claims, [], noShared),
     ["commit c1 says Claim: b1 hermes:r1, but b1 is claimed by claude:s1"]);
+});
+test("claim 11: a stack belongs to one agent: a build that follows another agent's live claim is refused", () => {
+  const b1 = [live("b1", "claude:s1", "building")];
+  assert.deepEqual(refuseTake("b2", "hermes:r1", "hermes/b2", b1, "ready", ["b1"]), { reason: "stacked", on: "b1", by: "claude:s1" });
+  assert.equal(refuseTake("b2", "claude:s1", "claude/b2", b1, "ready", ["b1"]), null, "the holder of b1 may stack b2");
+  assert.equal(refuseTake("b2", "hermes:r1", "hermes/b2", [], "ready", ["b1"]), null, "an unclaimed earlier build does not hold the stack");
+});
+test("claim 12: claim.json may name the expired branch it continues", () => {
+  const c: Claim = { ...claim("b1", "hermes:r1"), from: "claude/b1" };
+  assert.equal(c.from, "claude/b1");
+  assert.equal(claimState(facts({ claim: c }), at(1000)).s, "claimed");
 });

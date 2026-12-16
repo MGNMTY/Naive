@@ -140,7 +140,7 @@ Not built (owner F-master): the two build record fields, the registry manifest, 
 
 Torian 2026-12-16 04:23Z and 04:33Z: agents in different harnesses (Claude Code, Hermes, Grok, a local model) must never build the same thing. Before an agent writes code for a build, it holds that build's claim. The claim lives on GitHub, the one place every harness shares, as one git ref per build: `refs/claims/<build id>`. Git creates a ref only when it does not exist, so when two agents race, one push wins and the other is rejected. The unit is one build id, which already names the build's paths.
 
-The ref points at a commit whose one file, `claim.json`, names the build, the agent (`<harness>:<session or run>`), the harness, the branch and when it was claimed. When it expires is derived, never stored: 24 hours after the last push GitHub saw on the claim's branch (a stored expiry goes stale on the next push). An agent holds at most 3 claims at once, so one agent cannot lock up the roadmap.
+The ref points at a commit whose one file, `claim.json`, names the build, the agent (`<harness>:<session or run>`), the harness, the branch, when it was claimed, and when it expires: 24 hours after the last push to the claim's branch. An agent holds at most 3 claims at once, so one agent cannot lock up the roadmap.
 
 Where it is enforced:
 
@@ -183,7 +183,7 @@ Failure path (the `noguard.cfg` bug path): Claude stops pushing for 24 hours, th
 
 Answers to the gap questions: a claim never made fails at merge; a build split across agents is split into two builds first; a person's own pull request needs the claim too, or the `hold` label; expiry reads the last push time from GitHub, never an agent's clock; only the holder, the expiry job or a person may release.
 
-Not built: the `claim` node kind, the claim command (`scripts/claims.ts`), the claims column in roadmap state, the preflight's claim check, the ruleset on `refs/claims/*` and the expiry job.
+Not built: the `claim` node kind, `naive claim`, the claims column in roadmap state, the preflight's claim check, the ruleset on `refs/claims/*` and the expiry job.
 
 ## Where it runs: the merge queue
 
