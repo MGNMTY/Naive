@@ -1,14 +1,14 @@
 {
   "id": "EE-349",
   "date": "2026-12-16",
-  "decision": "Naive is proprietary, all rights reserved, and its repository stays public for viewing only. LICENSE and packages/create-venture/LICENSE are to replace the MIT License with the Naive Proprietary License: viewing and forking within GitHub only, as GitHub Terms of Service require; no copying, running, hosting, modifying, reimplementing, redistributing, model training or competing use without written permission; no right in the names; contributions licensed to the owner; third-party material (repos/, APQC content, npm dependencies) under its own terms. Every package manifest is to say UNLICENSED. Not built until the license files change in the build that cites this decision (docs/master/builds/proprietary-license.json).",
+  "decision": "Naive is proprietary, all rights reserved, and its repository stays public for viewing only. LICENSE and packages/create-venture/LICENSE replace the MIT License with the Naive Proprietary License: viewing and forking within GitHub only, as GitHub Terms of Service require; no copying, running, hosting, modifying, reimplementing, redistributing, model training or competing use without written permission; no right in the names; contributions licensed to the owner; third-party material (repos/, APQC content, npm dependencies) under its own terms. Every package manifest says UNLICENSED.",
   "why": "Torian, 2026-12-16 17:35Z: he does not want anyone forking, cloning or using Naive, and the repository was public under MIT, which allowed all of it. 17:37Z: the repository must stay public because private CI costs money, so he asked for the best protection a public repository can have. A license cannot stop viewing or forking on GitHub (GitHub's Terms of Service grant both for public repositories); it can withhold every other right. Message cmsg_01TRojivaFzywKqAKrsycdv8WfwuYBSKAhk7ZjDavin8tT.",
   "status": "in-force",
   "related": [],
   "affects": [
     {
       "kind": "path",
-      "target": "docs/decisions/EE-349.json",
+      "target": "LICENSE",
       "root": "repo",
       "expect": "exists"
     }
