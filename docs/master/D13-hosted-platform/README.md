@@ -63,6 +63,10 @@ Fallback (EE-344): Fly.io runners plus one Neon Postgres per box. The Effect pro
 - A box near 10 GB keeps blobs in R2 already; if records alone approach the cap, the box's storage splits by function (one DO per function under the box); that split is not built and not designed.
 - An idle box costs storage only. An active box pays for requests and CPU while its acts and runs execute, plus model spend metered per run ([B11](../B11-outcomes-and-cost-metering/README.md)). Prices at 10, 100 and 1,000 boxes come from the Cloudflare spike; a cost table here is not built.
 
+## 5a. Staged rollout and rollback (EE-346)
+
+A new Naive platform version reaches boxes in stages: a canary set first, then the rest, each box keeping its pin until its runs drain (B1's retire guard). A version whose probes or error rate fail is rolled back by moving the pins back. Not built (owner F-master).
+
 ## 6. What TLC checked
 
 [`BoxLifecycleDO.tla`](../models/box-lifecycle/BoxLifecycleDO.tla), with restore from PITR and 30-day age-out as actions.
