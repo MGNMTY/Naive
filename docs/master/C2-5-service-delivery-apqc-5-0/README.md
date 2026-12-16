@@ -75,15 +75,18 @@ sequenceDiagram
   R->>R: check the answer against the schema
   R->>D: create (code)
   D-->>R: service-level draft
-  P->>D: retire (a signed act)
-  D-->>P: service-level retired
+  R->>D: submit (code)
+  D-->>R: service-level in-review
+  P->>D: approve (a signed act)
+  D-->>P: service-level approved
 ```
 
 1. 5.0 runs as a workflow run. Its model step answers the service level generator's questions, and code validates the answer against the service-level schema. Node `service-level`: absent to draft (`create`, code).
-2. A person reads it and acts in the web app. Node `service-level`: draft to retired (`retire`, person).
-3. Failure, the bug path of Document-anyone.cfg: an agent fires `create` itself, with no schema check and no person. TLC's path is two states long: absent, then draft with `by = agent`. Under the design (Document-design.cfg) the agent's attempt is held and the node stays absent.
-4. A write that fails the schema or is refused ends with nothing appended. A stale base fails with `VersionConflict`, and the writer reads again.
-5. End: the node is retired.
+2. Code checks the draft and moves it on. Node `service-level`: draft to in-review (`submit`, code).
+3. A person reads it and acts in the web app. Node `service-level`: in-review to approved (`approve`, person).
+4. Failure, the bug path of Document-anyone.cfg: an agent fires `create` itself, with no schema check and no person. TLC's path is two states long: absent, then draft with `by = agent`. Under the design (Document-design.cfg) the agent's attempt is held and the node stays absent.
+5. A write that fails the schema or is refused ends with nothing appended. A stale base fails with `VersionConflict`, and the writer reads again.
+6. End: the node is approved.
 
 ## Folded out of this view
 - Section 6 reference replaced by the decision time; E1 linked to C1.
