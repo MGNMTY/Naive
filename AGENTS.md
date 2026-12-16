@@ -129,18 +129,19 @@ pstack is the plugin `pstack@cursor-plugins`, from the `pstack/` folder of the G
 
 ## Pick up a build
 
-Parts of the master design wait as open builds. Nobody assigns them: an agent takes one and claims it in its own name.
+Parts of the master design wait as open builds.
+Nobody assigns them: an agent takes one and claims it in its own name.
 An open build is a draft pull request labelled `open-build` whose branch holds a build record with a frozen `spec` (`docs/master/builds/<build>.json`), a skeleton commit (types, signatures, empty bodies) and acceptance tests that fail until the bodies are written (D11, "Build specs: gates 4 to 6").
 
-1. Find one: `gh api 'repos/tchjhnsn/naive/issues?labels=open-build&state=open'`, then `node scripts/claims.ts list <build>` to see that it is free.
-2. Check out its branch and claim it: `node scripts/claims.ts take <build> --agent <harness>:<session or run> --branch <branch>`.
-   It is refused when another agent holds the build, when you already hold 3, or when the build is not open.
-3. Read the pull request body, the spec, the kind contracts it names (`docs/master/<view>/kinds/<kind>.json`) and the vendored Effect files it cites, then work as pstack's worker role.
-4. Fill only the bodies until the acceptance tests pass.
+1) Find one: `gh api 'repos/tchjhnsn/naive/issues?labels=open-build&state=open'`, then `node scripts/claims.ts list <build>` to see that it is free.
+2) Check out its branch and claim it: `node scripts/claims.ts take <build> --agent <harness>:<session or run> --branch <branch>`.
+   It is refused when another agent holds the build, when you already hold 3, or when the build is not ready to claim (`not-ready`).
+3) Read the pull request body, the spec, the kind contracts it names (`docs/master/<view>/kinds/<kind>.json`) and the vendored Effect files it cites, then work as pstack's worker role.
+4) Fill only the bodies until the acceptance tests pass.
    Never edit a file the spec lists under `frozen`: gate 6 fails it, and a needed change is a spec amendment a person agrees.
    Never rebase the branch, because its skeleton commit must stay an ancestor; bring main in with `git merge origin/main`.
-5. Check with the acceptance tests, `node scripts/quick-check.ts` and `node scripts/preflight.ts --base origin/main`, which must say `ready`.
-6. Mark the pull request ready, remove the `open-build` label, and own it until it merges, as the rules below say.
+5) Check with the acceptance tests, `node scripts/quick-check.ts` and `node scripts/preflight.ts --base origin/main`, which must say `ready`.
+6) Mark the pull request ready, remove the `open-build` label, and own it until it merges, as the rules below say.
 
 ## Effect is the foundation
 
