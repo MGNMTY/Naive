@@ -46,10 +46,10 @@ const gates = (fs: { gate: string; message: string }[]) => fs.map((f) => f.gate)
 test("a full contract has one finding: the code still opens an event to anyone", () => {
   const out = contractFindings([at(full())], world());
   assert.deepEqual(gates(out), ["contract-2"]);
-  assert.match(out[0]!.message, /touch is open to anyone in the code/);
+  assert.match(out[0]!.message, /event touch of kind thing is open to anyone in the code/);
 });
 test("a registered kind with no contract, or two, fails item 14", () => {
-  assert.deepEqual(gates(contractFindings([], world())), ["contract-14"]);
+  assert.ok(gates(contractFindings([], world())).includes("contract-14"));
   assert.ok(gates(contractFindings([at(full()), at(full(), "B2-the-element-contract-icom")], world())).includes("contract-14"));
 });
 test("a declared machine that differs from the registered one fails contract-machine", () => {
@@ -102,4 +102,11 @@ test("levels and invariant names", () => {
   assert.equal(levelOf("1.1"), 2);
   assert.equal(levelOf("1.1.1"), 3);
   assert.deepEqual(invariantsOf("INIT Init\nINVARIANT A\nINVARIANTS B\n  C \\* note\nNEXT Next\n"), ["A", "B", "C"]);
+});
+test("writing a skeleton never raises a count: a missing contract counts every item it leaves open, and anyone counts from the code", async () => {
+  const { countsOf } = await import("./check-design-docs-baseline.ts");
+  const before = countsOf(contractFindings([], world()));
+  const after = countsOf(contractFindings([at(skeletonOf({ id: "thing" as never, table }, null))], world()));
+  for (const [gate, subjects] of Object.entries(after)) for (const [s, n] of Object.entries(subjects)) assert.ok(n <= (before[gate]?.[s] ?? 0), `${gate} ${s}: ${n} after, ${before[gate]?.[s] ?? 0} before`);
+  assert.equal(before["contract-2"]!["thing"], 2, "one for the item, one for the anyone event");
 });

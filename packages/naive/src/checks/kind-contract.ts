@@ -6,7 +6,9 @@
 // skeleton a new contract starts from. check-design-docs-contracts.ts reads the files and runs the rules; the
 // findings join the other D11 docs gates and their shrink-only list, design-docs.json. One gate per item,
 // `contract-<n>`, plus `contract-machine` for a declared machine that differs from the built one. The subject is
-// the kind id.
+// the kind id. A kind with no contract counts under every item its skeleton would leave open, and an event the
+// code opens to `anyone` counts under contract-2 whether or not a contract exists, so writing or filling a contract
+// only ever lowers a count: no pull request raises design-docs.json by hand.
 //
 //   node packages/naive/src/checks/kind-contract.ts --new <kind> <view folder>   write a skeleton contract
 //
@@ -140,9 +142,15 @@ export function contractFindings(located: readonly Located[], world: World): Fin
     if (!l.contract) { add("contract-14", l.file, `${l.file}: does not decode as a KindContract: ${l.problem}`); continue; }
     byKind.set(l.contract.kind, [...(byKind.get(l.contract.kind) ?? []), l]);
   }
-  for (const id of world.kinds.keys()) {
+  for (const [id, k] of world.kinds) {
     const ls = byKind.get(id) ?? [];
-    if (ls.length === 0) add("contract-14", id, `kind ${id} is registered and has no contract in docs/master/<view>/kinds/${id}.json`);
+    // What the code says, whether or not a contract exists, so writing a contract never moves these counts.
+    for (const e of k.table.events) if (e.by.who === "anyone") add("contract-2", id, `event ${e.kind} of kind ${id} is open to anyone in the code`);
+    if (ls.length === 0) {
+      add("contract-14", id, `kind ${id} is registered and has no contract in docs/master/<view>/kinds/${id}.json`);
+      // A missing contract counts as every item its skeleton would leave open, so the skeleton moves no count up.
+      for (const o of skeletonOf(k, null).open) add(`contract-${o.item}`, id, `kind ${id}: item ${o.item} (${ITEMS[o.item as Item]}) is not declared: no contract`);
+    }
     if (ls.length > 1) add("contract-14", id, `kind ${id} has ${ls.length} contracts: ${ls.map((l) => l.file).join(", ")}`);
   }
   const writers = new Map<string, Set<string>>();
@@ -182,8 +190,8 @@ export function contractFindings(located: readonly Located[], world: World): Fin
       for (const e of declared) if (!inTable.has(e)) add("contract-1", id, `${file}: event ${e} is not in the machine`);
       if (registered) for (const e of registered.table.events) {
         const d = c.events.find((x) => x.kind === e.kind);
-        if (e.by.who === "anyone") add("contract-2", id, `${file}: event ${e.kind} is open to anyone in the code; the contract says ${d?.sender ?? "nothing"}`);
-        else if (d && e.by.who === "person" && d.sender !== "person") add("contract-2", id, `${file}: event ${e.kind} is a person's in the code and ${d.sender}'s in the contract`);
+        if (e.by.who === "anyone") continue;
+        if (d && e.by.who === "person" && d.sender !== "person") add("contract-2", id, `${file}: event ${e.kind} is a person's in the code and ${d.sender}'s in the contract`);
         else if (d && e.by.who === "system" && d.sender !== "code") add("contract-2", id, `${file}: event ${e.kind} is code's in the code and ${d.sender}'s in the contract`);
       }
     }
