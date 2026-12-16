@@ -9,7 +9,6 @@
   "default_tier": "frontier",
   "lint_suites": [],
   "verified_by": "strategy-lead",
-  "skill": "packages/naive/src/roles/industrial-engineer/SKILL.md",
   "pcf": [
     {
       "id": "13.1",
@@ -67,5 +66,15 @@
       "Where does a process lose time or fail most often?"
     ]
   },
-  "level": 5
+  "level": 5,
+  "guidance": [
+    {
+      "heading": "What you read and what you make",
+      "body": "- You make the process record (`process`)."
+    },
+    {
+      "heading": "never",
+      "body": "- Change who owns a process. Ownership is set by a person."
+    }
+  ]
 }

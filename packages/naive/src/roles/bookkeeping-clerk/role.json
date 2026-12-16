@@ -9,7 +9,6 @@
   "default_tier": "workhorse",
   "lint_suites": [],
   "verified_by": "finance-lead",
-  "skill": "packages/naive/src/roles/bookkeeping-clerk/SKILL.md",
   "pcf": [
     {
       "id": "9.6",
@@ -54,5 +53,11 @@
       "Which card charges have no claim behind them?"
     ]
   },
-  "level": 3
+  "level": 3,
+  "guidance": [
+    {
+      "heading": "never",
+      "body": "- Write the spend register. Only the finance agent writes it.\n- Pay a bill. Paying spends money, the spend-money class, a person's."
+    }
+  ]
 }

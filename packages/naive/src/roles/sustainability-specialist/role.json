@@ -9,7 +9,6 @@
   "default_tier": "workhorse",
   "lint_suites": [],
   "verified_by": "strategy-lead",
-  "skill": "packages/naive/src/roles/sustainability-specialist/SKILL.md",
   "pcf": [
     {
       "id": "13.10",
@@ -51,5 +50,11 @@
       "Which sustainability claim could the venture not support?"
     ]
   },
-  "level": 4
+  "level": 4,
+  "guidance": [
+    {
+      "heading": "never",
+      "body": "- Publish a sustainability claim. Publishing is public-commitment, a person's."
+    }
+  ]
 }

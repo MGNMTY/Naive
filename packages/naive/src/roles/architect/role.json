@@ -19,7 +19,6 @@
   "default_tier": "frontier",
   "lint_suites": [],
   "verified_by": "founder",
-  "skill": "packages/naive/src/roles/architect/SKILL.md",
   "pcf": [
     {
       "id": "2.0",
@@ -40,6 +39,24 @@
   "artifacts": [
     {
       "document_kind": "adr"
+    }
+  ],
+  "guidance": [
+    {
+      "heading": "What it decides",
+      "body": "- ADRs inside decided strategy\n- repository, data stores, runtimes, formats\n- build handoffs and done-criteria\n- accepting work in classes marked for review\n- operating procedures (e.g. database branch procedure)"
+    },
+    {
+      "heading": "What it researches",
+      "body": "Technology evaluation, vendor and library docs, prior art."
+    },
+    {
+      "heading": "What it reviews",
+      "body": "Fit to intent, only for marked decision classes."
+    },
+    {
+      "heading": "Where it escalates",
+      "body": "Ecosystem chief-of-staff.\n\nSplit out a Tech Lead when several Builders run in parallel."
     }
   ]
 }

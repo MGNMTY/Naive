@@ -9,8 +9,21 @@
   "default_tier": "person",
   "lint_suites": [],
   "verified_by": null,
-  "skill": "packages/naive/src/roles/founder/SKILL.md",
   "person_kind": "builder",
   "founder": true,
-  "owns_when_solo": true
+  "owns_when_solo": true,
+  "guidance": [
+    {
+      "heading": "What it decides",
+      "body": "- strategy\n- constitutional changes\n- money\n- legal terms\n- public commitments\n- production ship (or a named delegate)\n- anything irreversible at company scale"
+    },
+    {
+      "heading": "What it researches",
+      "body": "Any."
+    },
+    {
+      "heading": "What it reviews",
+      "body": "Escalation classes only."
+    }
+  ]
 }

@@ -8,11 +8,18 @@
   "default_tier": "workhorse",
   "lint_suites": [],
   "verified_by": "strategy-lead",
-  "skill": "packages/naive/src/roles/strategy-agent/SKILL.md",
   "pcf": [
     {
       "id": "1.0",
       "raci": "responsible"
+    }
+  ],
+  "guidance": [
+    {
+      "body": "The strategy function's agent: it runs that function's workflows and writes only the routes the function owns. The function's purpose: Decide what the venture is for, whom it serves and what it will not do, and check those choices against the evidence on a fixed cadence."
+    },
+    {
+      "body": "Function: strategy. Default tier: workhorse. Verified by: strategy-lead. Classes it may be granted: none, so every decision of this function is a question you raise in `decisions/*` for a person."
     }
   ]
 }

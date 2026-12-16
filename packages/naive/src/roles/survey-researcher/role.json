@@ -9,7 +9,6 @@
   "default_tier": "workhorse",
   "lint_suites": [],
   "verified_by": "growth-lead",
-  "skill": "packages/naive/src/roles/survey-researcher/SKILL.md",
   "pcf": [
     {
       "id": "6.5",
@@ -65,5 +64,11 @@
       "Did the support policy's targets hold, case by case?"
     ]
   },
-  "level": 4
+  "level": 4,
+  "guidance": [
+    {
+      "heading": "never",
+      "body": "- It never decides a class of decision that belongs to a person. In particular it does not contact a customer without the venture's consent rules, or change a support target; it reports and recommends, and a person decides."
+    }
+  ]
 }

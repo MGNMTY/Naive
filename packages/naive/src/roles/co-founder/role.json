@@ -5,5 +5,10 @@
   "description": "One of two or more founders; owns the functions the team assigns",
   "person_kind": "builder",
   "founder": true,
-  "owns_when_solo": true
+  "owns_when_solo": true,
+  "guidance": [
+    {
+      "body": "One of two or more founders; owns the functions the team assigns."
+    }
+  ]
 }

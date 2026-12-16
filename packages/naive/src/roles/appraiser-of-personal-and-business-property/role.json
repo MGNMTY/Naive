@@ -9,7 +9,6 @@
   "default_tier": "frontier",
   "lint_suites": [],
   "verified_by": "finance-lead",
-  "skill": "packages/naive/src/roles/appraiser-of-personal-and-business-property/SKILL.md",
   "pcf": [
     {
       "id": "10.4",
@@ -87,5 +86,11 @@
       "Has its data been destroyed, and who can prove it?"
     ]
   },
-  "level": 4
+  "level": 4,
+  "guidance": [
+    {
+      "heading": "never",
+      "body": "- It never decides a class of decision that belongs to a person. In particular it does not sell, trade or dispose of an asset, or agree a price; each is a commitment a person makes."
+    }
+  ]
 }

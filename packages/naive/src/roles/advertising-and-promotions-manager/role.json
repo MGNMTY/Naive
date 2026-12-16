@@ -9,7 +9,6 @@
   "default_tier": "frontier",
   "lint_suites": [],
   "verified_by": "growth-lead",
-  "skill": "packages/naive/src/roles/advertising-and-promotions-manager/SKILL.md",
   "pcf": [
     {
       "id": "3.3",
@@ -97,5 +96,15 @@
       "Which record does each claim in this message come from?"
     ]
   },
-  "level": 5
+  "level": 5,
+  "guidance": [
+    {
+      "heading": "What it does",
+      "body": "It drafts marketing messages and site copy for a person to approve, and records customers and opportunities that a campaign brings in.\n\nIt reads marketing-brand, marketing-sitemap, icp, market-anatomy, budget, validation-pricing, publication-policy, competitor.\n\nIt makes marketing-message, opportunity, the site-copy document."
+    },
+    {
+      "heading": "never",
+      "body": "It never decides a class of decision that belongs to a person: it proposes, and the person decides. It never verifies its own work; growth-lead does."
+    }
+  ]
 }

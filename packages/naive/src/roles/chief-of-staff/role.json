@@ -21,11 +21,28 @@
   "default_tier": "frontier",
   "lint_suites": [],
   "verified_by": "founder",
-  "skill": "packages/naive/src/roles/chief-of-staff/SKILL.md",
   "pcf": [
     {
       "id": "13.0",
       "raci": "responsible"
+    }
+  ],
+  "guidance": [
+    {
+      "heading": "What it decides",
+      "body": "- intake and first-principles restatement\n- routing to roles\n- priorities within approved strategy\n- what to defer and to whom\n- register upkeep"
+    },
+    {
+      "heading": "What it researches",
+      "body": "Rediscovery across ledgers and registers; light research to frame an idea."
+    },
+    {
+      "heading": "What it reviews",
+      "body": "None; it routes."
+    },
+    {
+      "heading": "Where it escalates",
+      "body": "Next level's chief-of-staff, then founder.\n\nOne position per level: umbrella (the founder's only interface) and one per ecosystem (the decision-level rule)."
     }
   ]
 }

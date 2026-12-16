@@ -9,7 +9,6 @@
   "default_tier": "frontier",
   "lint_suites": [],
   "verified_by": "growth-lead",
-  "skill": "packages/naive/src/roles/regulatory-affairs-specialist/SKILL.md",
   "pcf": [
     {
       "id": "6.4",
@@ -70,5 +69,11 @@
       "How many of the affected customers has the recall reached so far?"
     ]
   },
-  "level": 5
+  "level": 5,
+  "guidance": [
+    {
+      "heading": "never",
+      "body": "- It never decides a class of decision that belongs to a person. In particular it does not start or end a recall, publish a recall notice, or file a report with a regulator; each is a public commitment a person makes."
+    }
+  ]
 }

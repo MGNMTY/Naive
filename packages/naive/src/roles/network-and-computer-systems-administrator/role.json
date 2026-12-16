@@ -9,7 +9,6 @@
   "default_tier": "workhorse",
   "lint_suites": [],
   "verified_by": "product-lead",
-  "skill": "packages/naive/src/roles/network-and-computer-systems-administrator/SKILL.md",
   "pcf": [
     {
       "id": "8.7",
@@ -78,5 +77,11 @@
       "Which renewals fall due in the next 30 days?"
     ]
   },
-  "level": 4
+  "level": 4,
+  "guidance": [
+    {
+      "heading": "never",
+      "body": "- It never decides a class of decision that belongs to a person. In particular it does not renew, cancel or buy a service, or claim authority over a record field the source map gives another source; it flags and a person decides."
+    }
+  ]
 }
