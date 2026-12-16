@@ -1,0 +1,467 @@
+{
+  "kind": "phase",
+  "machine": {
+    "table": {
+      "states": [
+        {
+          "s": "discovery",
+          "stage": "open",
+          "absorbing": false
+        },
+        {
+          "s": "validation",
+          "stage": "open",
+          "absorbing": false
+        },
+        {
+          "s": "beachhead",
+          "stage": "open",
+          "absorbing": false
+        },
+        {
+          "s": "scale",
+          "stage": "open",
+          "absorbing": false
+        },
+        {
+          "s": "platform",
+          "stage": "open",
+          "absorbing": false
+        }
+      ],
+      "events": [
+        {
+          "kind": "advance",
+          "class": "act",
+          "by": {
+            "who": "person"
+          },
+          "agent": "refuse",
+          "refuse_rule": "person-originates",
+          "overridable": false,
+          "why": "a phase change is a person's decision; an agent can suggest it, never make it"
+        },
+        {
+          "kind": "recycle",
+          "class": "act",
+          "by": {
+            "who": "person"
+          },
+          "agent": "refuse",
+          "refuse_rule": "person-originates",
+          "overridable": false,
+          "why": "moving a business back a phase is a person's decision; an agent can suggest it, never make it"
+        }
+      ],
+      "moves": [
+        {
+          "from": "discovery",
+          "on": "advance",
+          "to": "validation",
+          "when": [
+            "fresh",
+            "to-validation",
+            "gate"
+          ]
+        },
+        {
+          "from": "discovery",
+          "on": "advance",
+          "to": "beachhead",
+          "when": [
+            "fresh",
+            "to-beachhead",
+            "skip"
+          ]
+        },
+        {
+          "from": "discovery",
+          "on": "advance",
+          "to": "scale",
+          "when": [
+            "fresh",
+            "to-scale",
+            "skip"
+          ]
+        },
+        {
+          "from": "discovery",
+          "on": "advance",
+          "to": "platform",
+          "when": [
+            "fresh",
+            "to-platform",
+            "skip"
+          ]
+        },
+        {
+          "from": "validation",
+          "on": "recycle",
+          "to": "discovery",
+          "when": [
+            "fresh",
+            "to-discovery",
+            "reason",
+            "named",
+            "items",
+            "decided"
+          ]
+        },
+        {
+          "from": "validation",
+          "on": "advance",
+          "to": "beachhead",
+          "when": [
+            "fresh",
+            "to-beachhead",
+            "gate"
+          ]
+        },
+        {
+          "from": "validation",
+          "on": "advance",
+          "to": "scale",
+          "when": [
+            "fresh",
+            "to-scale",
+            "skip"
+          ]
+        },
+        {
+          "from": "validation",
+          "on": "advance",
+          "to": "platform",
+          "when": [
+            "fresh",
+            "to-platform",
+            "skip"
+          ]
+        },
+        {
+          "from": "beachhead",
+          "on": "recycle",
+          "to": "discovery",
+          "when": [
+            "fresh",
+            "to-discovery",
+            "reason",
+            "named",
+            "items",
+            "decided"
+          ]
+        },
+        {
+          "from": "beachhead",
+          "on": "recycle",
+          "to": "validation",
+          "when": [
+            "fresh",
+            "to-validation",
+            "reason",
+            "named",
+            "items",
+            "decided"
+          ]
+        },
+        {
+          "from": "beachhead",
+          "on": "advance",
+          "to": "scale",
+          "when": [
+            "fresh",
+            "to-scale",
+            "gate"
+          ]
+        },
+        {
+          "from": "beachhead",
+          "on": "advance",
+          "to": "platform",
+          "when": [
+            "fresh",
+            "to-platform",
+            "skip"
+          ]
+        },
+        {
+          "from": "scale",
+          "on": "recycle",
+          "to": "discovery",
+          "when": [
+            "fresh",
+            "to-discovery",
+            "reason",
+            "named",
+            "items",
+            "decided"
+          ]
+        },
+        {
+          "from": "scale",
+          "on": "recycle",
+          "to": "validation",
+          "when": [
+            "fresh",
+            "to-validation",
+            "reason",
+            "named",
+            "items",
+            "decided"
+          ]
+        },
+        {
+          "from": "scale",
+          "on": "recycle",
+          "to": "beachhead",
+          "when": [
+            "fresh",
+            "to-beachhead",
+            "reason",
+            "named",
+            "items",
+            "decided"
+          ]
+        },
+        {
+          "from": "scale",
+          "on": "advance",
+          "to": "platform",
+          "when": [
+            "fresh",
+            "to-platform",
+            "gate"
+          ]
+        },
+        {
+          "from": "platform",
+          "on": "recycle",
+          "to": "discovery",
+          "when": [
+            "fresh",
+            "to-discovery",
+            "reason",
+            "named",
+            "items",
+            "decided"
+          ]
+        },
+        {
+          "from": "platform",
+          "on": "recycle",
+          "to": "validation",
+          "when": [
+            "fresh",
+            "to-validation",
+            "reason",
+            "named",
+            "items",
+            "decided"
+          ]
+        },
+        {
+          "from": "platform",
+          "on": "recycle",
+          "to": "beachhead",
+          "when": [
+            "fresh",
+            "to-beachhead",
+            "reason",
+            "named",
+            "items",
+            "decided"
+          ]
+        },
+        {
+          "from": "platform",
+          "on": "recycle",
+          "to": "scale",
+          "when": [
+            "fresh",
+            "to-scale",
+            "reason",
+            "named",
+            "items",
+            "decided"
+          ]
+        }
+      ],
+      "guards": [
+        "decided",
+        "fresh",
+        "gate",
+        "items",
+        "named",
+        "reason",
+        "skip",
+        "to-beachhead",
+        "to-discovery",
+        "to-platform",
+        "to-scale",
+        "to-validation"
+      ]
+    }
+  },
+  "events": [
+    {
+      "kind": "advance",
+      "payload": "venture",
+      "sender": "person"
+    },
+    {
+      "kind": "recycle",
+      "payload": "decision",
+      "sender": "person"
+    }
+  ],
+  "invariants": [
+    {
+      "name": "a phase change moves from the phase the person read",
+      "tla": "OneStepMoves",
+      "predicate": "the fresh guard on every row in packages/naive/src/engine/kinds/phase.ts, asked under .naive/phase.lock in packages/naive/src/engine/freshness.ts changePhase()"
+    },
+    {
+      "name": "a backward move is decided",
+      "tla": "BackMovesDecided",
+      "predicate": "the reason, named, items and decided guards on recycle"
+    }
+  ],
+  "operations": [
+    {
+      "name": "change phase",
+      "effect": "write",
+      "failures": [
+        {
+          "failure": "the phase the person read is no longer the business's phase",
+          "error": "VersionConflict",
+          "recovery": "request"
+        },
+        {
+          "failure": "the gate of the phase being left has not passed and no person overrode it",
+          "error": "Refused",
+          "recovery": "request"
+        },
+        {
+          "failure": "a recycle has no reason, no named person or no decided recycle decision",
+          "error": "Refused",
+          "recovery": "request"
+        },
+        {
+          "failure": "an agent advances or recycles",
+          "error": "Refused",
+          "recovery": "request"
+        }
+      ],
+      "idempotency_key": "the business, the phase read and the phase aimed at",
+      "span": "phase.change",
+      "attributes": [
+        "from",
+        "to",
+        "event",
+        "gate",
+        "decision"
+      ]
+    },
+    {
+      "name": "read phase",
+      "effect": "read",
+      "failures": [
+        {
+          "failure": "venture.json has no known phase",
+          "error": "SchemaInvalid",
+          "recovery": "fail"
+        }
+      ],
+      "idempotency_key": null,
+      "span": "phase.read",
+      "attributes": [
+        "phase"
+      ]
+    }
+  ],
+  "services": [
+    {
+      "service": "VentureFs",
+      "methods": [
+        "readText",
+        "writeText",
+        "createExclusive"
+      ],
+      "test_layer": "MemoryFs"
+    }
+  ],
+  "records": [
+    {
+      "type": "venture",
+      "route": "venture.json",
+      "writer": "0",
+      "owner": "0",
+      "version": 1,
+      "migration_from": null
+    }
+  ],
+  "derived": [
+    {
+      "value": "position",
+      "formula": "where the business stands inside its phase, worked out on every read from the phase's exit criteria, proof and gaps (naive position); never stored",
+      "examples": [
+        {
+          "inputs": {
+            "phase": "discovery",
+            "criteria_met": 2,
+            "criteria": 5
+          },
+          "output": {
+            "phase": "discovery",
+            "met": "2 of 5"
+          }
+        }
+      ]
+    }
+  ],
+  "fixtures": [
+    {
+      "path": "packages/naive/src/engine/kinds/phase-test.ts",
+      "scenario": "Phase.cfg: two people change the phase from the same read",
+      "end_state": "the first lands, the second refused by fresh"
+    },
+    {
+      "path": "packages/naive/src/engine/kinds/phase-test.ts",
+      "scenario": "C1 runtime view 3a: the founder advances from discovery",
+      "end_state": "validation"
+    }
+  ],
+  "model_steps": [],
+  "time": {
+    "clock_reads": [
+      "the gate's dates, read through packages/naive/src/platform/clock.ts"
+    ],
+    "ordering_key": "the write order under .naive/phase.lock",
+    "concurrent_writes": "the compare of the phase read and the write are one step under .naive/phase.lock (PhaseLock.cfg)"
+  },
+  "terms": [
+    "phase",
+    "gate",
+    "recycle",
+    "venture",
+    "decision"
+  ],
+  "scope": {
+    "paths": [
+      "packages/naive/src/engine/kinds/phase.ts",
+      "packages/naive/src/engine/lifecycle.ts",
+      "packages/naive/src/engine/freshness.ts"
+    ],
+    "non_goals": [
+      "stored intents for venture.json (not built)",
+      "the subphases and checkpoints of each phase"
+    ],
+    "prerequisites": []
+  },
+  "open": [],
+  "not_applicable": [
+    {
+      "item": 9,
+      "reason": "no model step: a gate verdict is code or a person's override"
+    }
+  ]
+}
