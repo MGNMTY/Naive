@@ -22,19 +22,19 @@ What spans functions: the rules every function's contract follows, the target ac
 
 ## 2. Rules for every function's contract
 
-1. **R1 One owner** per record type (T5). The owner is the lowest common ancestor of the record type's writers, never below level 2 (T8; [B3](../B3-theorems-t1-to-t8/README.md), [B7](../B7-ownership-and-master-records/README.md); confirmed by Torian 04:18Z).
+1. **R1 One owner** per record type (T5). The owner is the lowest common ancestor of the record type's writers, never below level 2 (T8; [B3](../B3-theorems-t1-to-t8/README.md), [B7](../B7-ownership-and-master-records/README.md). Confirmed by Torian 04:18Z).
 2. **R2 Person steps declare their writes** like any step (decided).
 3. **R3 The first producer is unblocked:** every record type has at least one declared writer whose prerequisites the venture can meet from nothing, so declaring writes never locks a route behind itself (TLC checked, `models/prereq-lock/`).
-4. **R4 Boundary processes:** a process whose work produces another function's record does not write it. It raises the request of [B8](../B8-inputs-import-fail-request/README.md), which rises to the lowest common ancestor ([B10](../B10-wiring-hand-off-and-resource-lifetime/README.md)); the owning function writes the record. "Handoff" is not a concept of its own (confirmed by Torian 04:32Z).
-5. **R5 Bind every owned type:** every record type a function owns gets a producing process; catch-all outputs are replaced by the precise record type that exists for them; none is deleted, and a business switches off processes it does not run (decided for Finance and Marketing).
+4. **R4 Boundary processes:** a process whose work produces another function's record does not write it. It raises the request of [B8](../B8-inputs-import-fail-request/README.md), which rises to the lowest common ancestor ([B10](../B10-wiring-hand-off-and-resource-lifetime/README.md)). The owning function writes the record. "Handoff" is not a concept of its own (confirmed by Torian 04:32Z).
+5. **R5 Bind every owned type:** every record type a function owns gets a producing process. Catch-all outputs are replaced by the precise record type that exists for them. None is deleted, and a business switches off processes it does not run (decided for Finance and Marketing).
 6. **R6 Summaries are derived**, computed on read, never written (decided for money-summary). They are Computed outputs ([B4](../B4-output-types-and-derivation/README.md)).
 7. **R7 One record per concept:** where two record types name one thing, keep the one APQC names and steps write, retire the other with a migration (decided: opportunity stays, deal goes).
 8. **R8 Mirrors of rails are synced, not original:** a record whose custody is a rail's (payments, payroll, tax, ledger) has system of record external or synced ([A3](../A3-the-outside-boundary-roles-system-of-record-capabi/README.md), [C2.9](../C2-9-finance-apqc-9-0/README.md)).
-9. **R9 New activities pass the membership test** (record type plus writes edge) before they are added; the test is the last gate of the need procedure ([B5](../B5-needs-amendments-and-the-membership-test/README.md)); values under 1.2.1 is the first.
+9. **R9 New activities pass the membership test** (record type plus writes edge) before they are added. The test is the last gate of the need procedure ([B5](../B5-needs-amendments-and-the-membership-test/README.md)). Values under 1.2.1 is the first.
 
 ## 3. Level 0: the venture
 
-The venture is level 0, the box itself. It has no APQC element. Only person acts and the door write at level 0; the derived records are computed there on read. Its table is [venture.json](venture.json).
+The venture is level 0, the box itself. It has no APQC element. Only person acts and the door write at level 0. The derived records are computed there on read. Its table is [venture.json](venture.json).
 
 | Act at level 0 | Trigger | By | Writes |
 |---|---|---|---|
@@ -47,6 +47,60 @@ Owned at level 0 by T8, because writers sit in two or more functions: relationsh
 Computed at level 0: activity-summary, the stakeholder list ([C6](../C6-the-stakeholder-list/README.md)), and `contracts`, the union of each function's contract class.
 
 R10 **One table set, checked together.** The 13 function tables and the venture table are checked as one: a record type has one function and one kind everywhere, an owner equal to T8 over every writer in every table, and every read has a writer, a computing element, a request or a need somewhere. A count of producers is computed, never typed into a table.
+
+### 3a. Level 0's node kinds: the phase and the start
+
+Two kinds carry level 0 on the graph today. Their build contracts are [the phase contract](kinds/phase.json) and [the start contract](kinds/start.json) (D11, EE-348).
+
+- **phase.** The business's lifecycle phase: one of the five phases in order, from discovery to the last (B1), held in the venture record. A person advances through the gate of the phase being left, or recycles to an earlier phase with a reason and a decided recycle decision. Every move checks that the phase the person read is the phase the business is in now.
+- **start.** The claim a run takes on a business folder before it writes the business into it: unclaimed, writing, done, undone, stale or filled. Only one run can take the lock, and the folder is read again once the lock is taken.
+
+| Model and config | What it allows | Result (TLC, 2026-12-16) |
+|---|---|---|
+| [`Phase.tla`](../models/phase/Phase.tla) `PhaseLock` | the compare and the write are one step under a lock | holds, 1,604 distinct states |
+| `Phase` | two people change the phase from the same read | `OneStepMoves` breaks |
+| [`Start.tla`](../models/start/Start.tla) `StartFixed`, `StartStale` | a claim, a re-check, and a takeover only of an empty stale folder | hold |
+| `Start`, `StartRace` | no claim | `NoHalfBusiness` and `OneRunPerFolder` break |
+| `StartClaimOnly` | a claim with no re-check | `OnlyOneWriterEver` breaks |
+| `StartStuck` | every lock counts as live, so a dead run blocks the folder | `NeverStuck` breaks |
+| `StartTakeLive` | a takeover that never asks whether the claimant lives | `OneRunPerFolder` breaks |
+| `StartTakeBlind` | a takeover that removes a lock another taker just made | `OneRunPerFolder` breaks |
+| `StartTakeNorecheck` | a takeover that does not read the folder again | `NeverTouchesStale` breaks |
+
+#### Runtime view: two people change the phase at once (the Phase bug path)
+
+Trigger: two founders each run a phase change while the business is in discovery. Actors: two people outside, the door.
+
+1. Founder A advances to validation. The door takes the phase lock, finds discovery as A read it, and admits the move. Node: phase, discovery to validation.
+2. Founder B advances to validation from the same read. The door finds validation, not discovery, and refuses the move with the phase it found.
+3. Failure path (`Phase`): with no lock, both compares pass and both moves land, so the business moves two phases on one read.
+4. The start has the same shape: two runs of `naive new` on one folder. The lock lets one run write and refuses the other (`StartRace` without it), and the re-check refuses a folder that filled after the check (`StartClaimOnly` without it).
+
+```mermaid
+sequenceDiagram
+  box Outside
+    participant A as Founder A (person)
+    participant B as Founder B (person)
+  end
+  box Hosted
+    participant D as Door
+    participant P as phase node
+  end
+  A->>D: advance, read discovery (signed act)
+  Note over P: discovery to validation
+  B->>D: advance, read discovery (signed act)
+  D-->>B: refused: the phase is validation now
+  alt Phase (no lock)
+    B->>D: advance, read discovery
+    Note over P: second move lands: OneStepMoves breaks
+  end
+```
+
+End state: one phase change per read, decided by a person.
+
+C1 gives intake to the founder. The code opens the start's `claim` to anyone who runs `naive new`.
+
+Not built (owner F-master): the founder as the only sender of the start's `claim`.
 
 ## 4. Edge cases, settled
 
@@ -85,7 +139,7 @@ The 12 questions of the [gap table](../README.md#gap-table).
 ## Folded out of this view (pstack review of group C, 2026-12-15, to verify)
 - Section 3, the target across nine functions, is removed: all 13 are re-derived, and a target is a plan.
 - New section 3: level 0, the venture, with its own table. Before, 51 requests went to venture types that no table wrote.
-- R10 added: the tables are checked together; each per-function check had passed while the tables contradicted each other.
+- R10 added: the tables are checked together. Each per-function check had passed while the tables contradicted each other.
 - E1: the `handoff` record type is deleted (R4 had already dropped the concept).
-- E5's recommendation is removed; the gap is a need when a business raises it.
+- E5's recommendation is removed. The gap is a need when a business raises it.
 - Header: verification method and evidence now name the TLC model for R3 and the cross-function check.
