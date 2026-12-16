@@ -15,7 +15,7 @@ Every rule Naive enforces about itself that the code names, marked by how far it
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Node kinds on the machine | 516 | 503 | 0 | 3 | 10 | 0 | 0 |
 | Lean theorems on other models | 244 | 244 | 0 | 0 | 0 | 0 | 0 |
-| TLA+ models | 228 | 0 | 228 | 0 | 0 | 0 | 0 |
+| TLA+ models | 232 | 0 | 232 | 0 | 0 | 0 | 0 |
 | Refusal rules in code | 132 | 0 | 0 | 78 | 54 | 0 | 0 |
 | Checkers | 91 | 0 | 0 | 91 | 0 | 0 | 0 |
 | Stateful, not on the machine yet | 54 | 0 | 0 | 0 | 0 | 0 | 54 |
@@ -985,6 +985,10 @@ Every rule Naive enforces about itself that the code names, marked by how far it
 | system-of-record.OneWriterInNaive | One record type moving its system of record from an outside tool into Naive. Invariant OneWriterInNaive. | model-checked | docs/master/models/system-of-record/ | TLC checks it in SorAgentMoves.cfg, SorNoDrain.cfg, SorNoFreeze.cfg, SystemOfRecord.cfg; a model of the code, not the code |
 | system-of-record.OnlyPersonMoves | One record type moving its system of record from an outside tool into Naive. Invariant OnlyPersonMoves. | model-checked | docs/master/models/system-of-record/ | TLC checks it in SorAgentMoves.cfg, SorNoDrain.cfg, SorNoFreeze.cfg, SystemOfRecord.cfg; a model of the code, not the code |
 | system-of-record.RetiredStays | One record type moving its system of record from an outside tool into Naive. Invariant RetiredStays. | model-checked | docs/master/models/system-of-record/ | TLC checks it in SorAgentMoves.cfg, SorNoDrain.cfg, SorNoFreeze.cfg, SystemOfRecord.cfg; a model of the code, not the code |
+| target-gap.AcceptedByPerson | One part of a target architecture (EE-266) and the gap between it and its baseline (EE-269), as the two node Invariant AcceptedByPerson. | model-checked | docs/master/models/target-gap/ | TLC checks it in tg-agentaccepts.cfg, tg-agentdecides.cfg, tg-design.cfg, tg-noreason.cfg; a model of the code, not the code |
+| target-gap.DecidedByPerson | One part of a target architecture (EE-266) and the gap between it and its baseline (EE-269), as the two node Invariant DecidedByPerson. | model-checked | docs/master/models/target-gap/ | TLC checks it in tg-agentaccepts.cfg, tg-agentdecides.cfg, tg-design.cfg, tg-noreason.cfg; a model of the code, not the code |
+| target-gap.GapOnAcceptedPart | One part of a target architecture (EE-266) and the gap between it and its baseline (EE-269), as the two node Invariant GapOnAcceptedPart. | model-checked | docs/master/models/target-gap/ | TLC checks it in tg-agentaccepts.cfg, tg-agentdecides.cfg, tg-design.cfg, tg-noreason.cfg; a model of the code, not the code |
+| target-gap.TargetChangedHasReason | One part of a target architecture (EE-266) and the gap between it and its baseline (EE-269), as the two node Invariant TargetChangedHasReason. | model-checked | docs/master/models/target-gap/ | TLC checks it in tg-agentaccepts.cfg, tg-agentdecides.cfg, tg-design.cfg, tg-noreason.cfg; a model of the code, not the code |
 | team-seat.EndedStays | Two moves of one worker at once (EE-235), as `move` in packages/naive/src/engine/agents/workers.ts runs them. Invariant EndedStays. | model-checked | docs/master/models/team-seat/ | TLC checks it in MoveBug.cfg, MoveFixed.cfg; a model of the code, not the code |
 | team-seat.MadeFromRead | Two moves of one worker at once (EE-235), as `move` in packages/naive/src/engine/agents/workers.ts runs them. Invariant MadeFromRead. | model-checked | docs/master/models/team-seat/ | TLC checks it in MoveBug.cfg, MoveFixed.cfg; a model of the code, not the code |
 | team-seat.NoLostMove | Two moves of one worker at once (EE-235), as `move` in packages/naive/src/engine/agents/workers.ts runs them. Invariant NoLostMove. | model-checked | docs/master/models/team-seat/ | TLC checks it in MoveBug.cfg, MoveFixed.cfg; a model of the code, not the code |
