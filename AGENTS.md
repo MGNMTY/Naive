@@ -208,6 +208,7 @@ It moves with its pin in the same pull request, and `node scripts/vendored.ts` f
 - The ruleset on main requires `test`, `docs-required` and `verifier`.
   `.github/workflows/verifier-agent.yml` runs the independent verifier on every ready head from this repository and posts the `verifier` status; the verifier never pushes or merges.
   It runs main's copy of itself (`pull_request_target`) and reads the pull request as a ref, so a pull request that edits the verifier is judged by the one on main.
+  Its old `pull_request` trigger, which runs the pull request's own copy, still runs beside it until the next pull request removes it (not built).
   `.github/workflows/verifier.yml` turns a trusted comment whose first line is `PASS <sha>`, `PASS+NOTES <sha>` or `FAIL <sha>` for the current head into that status.
   The author never comments PASS on their own pull request.
 - `.github/workflows/preflight.yml` runs `node scripts/preflight.ts` on every pull request and merge group (EE-339, [D11](./docs/master/D11-build-readiness/README.md)).

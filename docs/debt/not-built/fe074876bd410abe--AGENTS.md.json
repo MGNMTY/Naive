@@ -1,0 +1,6 @@
+{
+  "file": "AGENTS.md",
+  "anchor": "fe074876bd410abe",
+  "owner": "F-ship",
+  "text": "Its old `pull_request` trigger, which runs the pull request's own copy, still runs beside it until the next pull request removes it (not built)."
+}
