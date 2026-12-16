@@ -68,13 +68,28 @@
         "source": "Claim design.cfg",
         "case": "NoOverlap and NeverStolen hold over the pure rules",
         "test": "packages/naive/src/engine/kinds/claim-test.ts"
+      },
+      {
+        "source": "Torian 05:16Z",
+        "case": "every commit carries a Claim trailer matching the claim; a missing or wrong one fails",
+        "test": "packages/naive/src/engine/kinds/claim-test.ts"
+      },
+      {
+        "source": "gap row 6",
+        "case": "a take retried after a lost answer returns the agent's own claim",
+        "test": "scripts/claims-test.ts"
+      },
+      {
+        "source": "gap row 4",
+        "case": "GitHub unreadable: take and the merge check fail closed",
+        "test": "scripts/claims-test.ts"
       }
     ],
     "acceptance": [
       "packages/naive/src/engine/kinds/claim-test.ts",
       "scripts/claims-test.ts"
     ],
-    "skeleton": "95c1589f9ecd6ae836c9a14b25f5954353a5c0b0",
+    "skeleton": "e472a8511bfa9abf0a8693cf75bf8d92a6464306",
     "frozen": [
       "packages/naive/src/engine/kinds/claim-test.ts",
       "scripts/claims-test.ts"
