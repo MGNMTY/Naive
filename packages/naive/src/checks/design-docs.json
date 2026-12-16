@@ -331,11 +331,7 @@
     "contract": 1,
     "legal-matter": 1,
     "partner": 1,
-    "press-release": 1,
-    "recall": 1,
-    "return-authorisation": 1,
-    "support-case": 1,
-    "survey": 1
+    "press-release": 1
   },
   "contract-2": {
     "access-grant": 2,
@@ -410,11 +406,11 @@
     "project-stakeholder-register": 2,
     "property-option": 2,
     "quote": 3,
-    "recall": 5,
+    "recall": 4,
     "request": 1,
     "requisition": 4,
     "research-synthesis": 3,
-    "return-authorisation": 5,
+    "return-authorisation": 4,
     "risk": 4,
     "role": 2,
     "sales-order": 3,
@@ -428,8 +424,8 @@
     "skill": 2,
     "software-release": 2,
     "start": 1,
-    "support-case": 7,
-    "survey": 4,
+    "support-case": 6,
+    "survey": 3,
     "sync-copy": 3,
     "target-part": 1,
     "tax-registration": 2,
@@ -447,11 +443,7 @@
     "contract": 1,
     "legal-matter": 1,
     "partner": 1,
-    "press-release": 1,
-    "recall": 1,
-    "return-authorisation": 1,
-    "support-case": 1,
-    "survey": 1
+    "press-release": 1
   },
   "contract-4": {
     "advocacy-position": 1,
@@ -459,11 +451,7 @@
     "contract": 1,
     "legal-matter": 1,
     "partner": 1,
-    "press-release": 1,
-    "recall": 1,
-    "return-authorisation": 1,
-    "support-case": 1,
-    "survey": 1
+    "press-release": 1
   },
   "contract-5": {
     "advocacy-position": 1,
@@ -471,11 +459,7 @@
     "contract": 1,
     "legal-matter": 1,
     "partner": 1,
-    "press-release": 1,
-    "recall": 1,
-    "return-authorisation": 1,
-    "support-case": 1,
-    "survey": 1
+    "press-release": 1
   },
   "contract-6": {
     "advocacy-position": 1,
@@ -484,11 +468,7 @@
     "legal-matter": 1,
     "partner": 1,
     "press-release": 1,
-    "recall": 1,
-    "recipe": 1,
-    "return-authorisation": 1,
-    "support-case": 1,
-    "survey": 1
+    "recipe": 1
   },
   "contract-7": {
     "advocacy-position": 1,
@@ -496,11 +476,7 @@
     "contract": 1,
     "legal-matter": 1,
     "partner": 1,
-    "press-release": 1,
-    "recall": 1,
-    "return-authorisation": 1,
-    "support-case": 1,
-    "survey": 1
+    "press-release": 1
   },
   "contract-8": {
     "advocacy-position": 1,
@@ -508,11 +484,7 @@
     "contract": 1,
     "legal-matter": 1,
     "partner": 1,
-    "press-release": 1,
-    "recall": 1,
-    "return-authorisation": 1,
-    "support-case": 1,
-    "survey": 1
+    "press-release": 1
   },
   "contract-9": {
     "advocacy-position": 1,
@@ -520,11 +492,7 @@
     "contract": 1,
     "legal-matter": 1,
     "partner": 1,
-    "press-release": 1,
-    "recall": 1,
-    "return-authorisation": 1,
-    "support-case": 1,
-    "survey": 1
+    "press-release": 1
   },
   "contract-10": {
     "advocacy-position": 1,
@@ -532,11 +500,7 @@
     "contract": 1,
     "legal-matter": 1,
     "partner": 1,
-    "press-release": 1,
-    "recall": 1,
-    "return-authorisation": 1,
-    "support-case": 1,
-    "survey": 1
+    "press-release": 1
   },
   "contract-11": {
     "advocacy-position": 1,
@@ -545,11 +509,7 @@
     "legal-matter": 1,
     "partner": 1,
     "press-release": 1,
-    "recall": 1,
-    "recipe": 1,
-    "return-authorisation": 1,
-    "support-case": 1,
-    "survey": 1
+    "recipe": 1
   },
   "contract-12": {
     "advocacy-position": 1,
@@ -557,11 +517,7 @@
     "contract": 1,
     "legal-matter": 1,
     "partner": 1,
-    "press-release": 1,
-    "recall": 1,
-    "return-authorisation": 1,
-    "support-case": 1,
-    "survey": 1
+    "press-release": 1
   },
   "contract-13": {
     "advocacy-position": 1,
@@ -569,11 +525,7 @@
     "contract": 1,
     "legal-matter": 1,
     "partner": 1,
-    "press-release": 1,
-    "recall": 1,
-    "return-authorisation": 1,
-    "support-case": 1,
-    "survey": 1
+    "press-release": 1
   },
   "contract-14": {
     "advocacy-position": 1,
@@ -581,11 +533,7 @@
     "contract": 1,
     "legal-matter": 1,
     "partner": 1,
-    "press-release": 1,
-    "recall": 1,
-    "return-authorisation": 1,
-    "support-case": 1,
-    "survey": 1
+    "press-release": 1
   },
   "contract-15": {
     "advocacy-position": 1,
@@ -594,11 +542,7 @@
     "contract": 1,
     "legal-matter": 1,
     "partner": 1,
-    "press-release": 1,
-    "recall": 1,
-    "return-authorisation": 1,
-    "support-case": 1,
-    "survey": 1
+    "press-release": 1
   },
   "contract-machine": {}
 }
