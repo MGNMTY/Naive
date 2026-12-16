@@ -45,8 +45,9 @@ jobs:
             const { diagnose, marker, message, waitingOn, WAITING } = await import(require("node:url").pathToFileURL(process.env.RULES).href);
             const now = Date.now();
             const pulls = await github.paginate(github.rest.pulls.list, { ...context.repo, state: "open", per_page: 100 });
-            for (const p of pulls) {
-              if (p.head.repo?.full_name !== `${context.repo.owner}/${context.repo.repo}`) continue;
+            // One pull request's failure (a refused label or merge) is logged and never stops the others.
+            for (const p of pulls) try { await (async () => {
+              if (p.head.repo?.full_name !== `${context.repo.owner}/${context.repo.repo}`) return;
               const head = p.head.sha;
               const { data: commit } = await github.rest.repos.getCommit({ ...context.repo, ref: head });
               const checks = (await github.paginate(github.rest.checks.listForRef, { ...context.repo, ref: head, per_page: 100 }))
@@ -74,7 +75,7 @@ jobs:
                 await github.rest.issues.removeLabel({ ...context.repo, issue_number: p.number, name: l });
               if (want && !labels.includes(want)) await github.rest.issues.addLabels({ ...context.repo, issue_number: p.number, labels: [want] });
               const findings = diagnose(facts, now);
-              if (!findings.length) continue;
+              if (!findings.length) return;
               const comments = await github.paginate(github.rest.issues.listComments, { ...context.repo, issue_number: p.number, per_page: 100 });
               for (const f of findings) {
                 if (f.kind === "stopped" && f.rerun) {
@@ -92,4 +93,4 @@ jobs:
                 await github.rest.issues.createComment({ ...context.repo, issue_number: p.number, body: message(head, f) });
                 core.notice(`#${p.number}: ${f.kind}${f.check ? ` ${f.check}` : ""}`);
               }
-            }
+            })(); } catch (e) { core.warning(`#${p.number}: ${e.message}`); }

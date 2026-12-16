@@ -37,6 +37,7 @@ ok("the red notice names the failing job", [String(message(redTest.head, diagnos
 ok("a test that failed only by cancelled shards is re-run",
   diagnose({ ...green, runs: [{ id: 9, name: "test", status: "completed", conclusion: "failure", cancelled_only: true }], checks: [{ name: "test", status: "completed", conclusion: "failure" }, green.checks[1]!] }, now).map((f) => JSON.stringify(f)),
   [JSON.stringify({ kind: "stopped", check: "test", rerun: 9 })]);
+ok("a red docs-required names no unrelated jobs", diagnose({ ...redTest, checks: [green.checks[0]!, { name: "docs-required", status: "completed", conclusion: "failure" }, { name: "test shard 3", status: "completed", conclusion: "failure" }] }, now).map((f) => JSON.stringify(f)), [JSON.stringify({ kind: "red", check: "docs-required", failing: [] })]);
 ok("a FAIL verdict tells the owner", kinds({ ...green, statuses: [{ context: "verifier", state: "failure" }] }), ["red verifier"]);
 ok("a check running too long is hung", kinds({ ...green, checks: [{ name: "test", status: "in_progress", conclusion: null, started_at: new Date(now - HUNG_MS - 1).toISOString() }, green.checks[1]!] }), ["hung test"]);
 ok("a check running a short while is quiet", kinds({ ...green, checks: [{ name: "test", status: "in_progress", conclusion: null, started_at: new Date(now - 60000).toISOString() }, green.checks[1]!] }), []);

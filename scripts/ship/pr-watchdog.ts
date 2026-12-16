@@ -95,7 +95,8 @@ export function diagnose(pr: PullFacts, now: number): Finding[] {
   const out: Finding[] = [];
   for (const [check, result, since, run] of results) {
     if (result === "red") {
-      const failing = pr.checks.filter((c) => c.status === "completed" && c.conclusion === "failure" && c.name !== check).map((c) => c.name);
+      // Only the test check has jobs of its own (the shards) worth naming; for the others the check itself is the job.
+      const failing = check !== "test" ? [] : pr.checks.filter((c) => c.status === "completed" && c.conclusion === "failure" && c.name.startsWith("test ")).map((c) => c.name);
       out.push({ kind: "red", check, failing: [...new Set(failing)].sort() });
     }
     if (result === "missing" && now - pr.pushedAt > GRACE_MS) out.push({ kind: "never-started", check });
