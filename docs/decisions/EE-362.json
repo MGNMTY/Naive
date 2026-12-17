@@ -1,0 +1,23 @@
+{
+  "id": "EE-362",
+  "date": "2026-12-17",
+  "decision": "Naive uses Nango for connector tokens: the Naive platform holds each connection's tokens in Nango, behind the one connection port, and a box holds only connection records, never a credential. A system manifest's actions are generated from Nango's catalog (A3). Slot: connector tokens (aspect authority, ArchiMate layer technology) in the product profile.",
+  "why": "Torian approved Nango in the fold thread on 2026-12-14 (channels and connectors) and named it again among the vendors for the commodity edges on 2026-12-15 21:03Z (D13, Sources). Backfilled, not re-decided: Torian asked on 2026-12-17 05:04Z (cmsg_01TRojivaFzywKqAKrsycdv8Vxua8U5jYKLAKA1K5bDvTh) that every vendor we already rely on with no EE record get one before the aspects registry is written, because a reference profile is compiled from decisions.",
+  "status": "in-force",
+  "related": [
+    "EE-344"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/master/D13-hosted-platform/README.md",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "A box record or connection record that holds a credential, or a connector that runs an OAuth flow or stores a token outside the one connection port and Nango.",
+    "owner": "F-master"
+  }
+}
