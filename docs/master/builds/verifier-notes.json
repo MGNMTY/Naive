@@ -1,0 +1,32 @@
+{
+  "id": "verifier-notes",
+  "realizes": [
+    "D11"
+  ],
+  "five_step": "2026-12-17-gaps-first",
+  "decisions": [
+    "EE-333"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [
+      "repos/effect/packages/effect/src/Effect.ts"
+    ],
+    "edge_cases": [
+      {
+        "source": "EE-333",
+        "case": "a PASS+NOTES verdict files its notes as an issue owned by the author, so they outlive the merge",
+        "test": "packages/daedalus/scripts/ship/verifier-notes-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/daedalus/scripts/ship/verifier-notes-test.ts"
+    ],
+    "skeleton": "cc1889dcb85e6c99bf734ebfb5773e3daea76585",
+    "frozen": [
+      "packages/daedalus/scripts/ship/verifier-notes-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8AivtoPc8uQfgwBMpstEAu4"
+  }
+}
