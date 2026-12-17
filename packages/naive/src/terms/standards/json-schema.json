@@ -13,7 +13,10 @@
     "nouns": [
       "schema"
     ],
-    "record_types": []
+    "record_types": [],
+    "views": [
+      "B18-the-business-folder"
+    ]
   },
   "gaps": [],
   "note": "Added on 2026-12-08 when nouns' standards became catalog ids, from the citation in ontology.json and the url of reference json-schema-2020-12. Nobody has yet read the standard at its url and confirmed this record against it."

@@ -17,7 +17,8 @@
       "signing-key"
     ],
     "views": [
-      "B15-programs"
+      "B15-programs",
+      "B18-the-business-folder"
     ]
   },
   "gaps": [],
