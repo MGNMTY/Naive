@@ -194,7 +194,7 @@ stateDiagram-v2
   deleted --> [*]
 ```
 
-The kind's build contract is [`kinds/box.json`](kinds/box.json), for the planned build [`box`](../builds/box.json), whose spec, skeleton and frozen tests arrive in draft pull request #729.
+The kind's build contract is [`kinds/box.json`](kinds/box.json), for the planned build [`box`](../builds/box.json).
 
 #### What TLC checked for the kind
 
