@@ -23,13 +23,13 @@ Every document is a rendered view, with a layout, a template and loading states.
 
 | | Master document | Key document |
 |---|---|---|
-| Where | one per process group (level 2) | declared by a function at level 1, any number |
+| Where | one per process group (level 2) | declared by a function at level 1, or by the view that owns the node kind it is bound to (EE-380), any number |
 | Title | the head noun of the level 2 name ("1.1 Define the business concept and long-term vision" gives "Business concept and long-term vision") | its own (business plan, pitch deck, SWOT, board update) |
 | Sections | one per level 3 process; a level 4 activity is a subsection only when it produces a record; tasks and steps never show | its own outline |
 | Reads | its process group's own records, including its master record ([B7](../B7-ownership-and-master-records/README.md)) | records from anywhere, compiled |
 | Purpose | the state of that process group | an instrument activities use (a mechanism in ICOM), for one or more audiences |
 
-A key document is a compiled output ([B4](../B4-output-types-and-derivation/README.md)). It cites records and adds no facts. It obeys the boundary rule of [B1](../B1-levels-0-to-6/README.md), so it reads only what its function receives at level 1. A business plan in Strategy makes Strategy declare Finance's budget and Products' roadmap as inputs. Its audiences come from the audience catalog, and a key document may have several, such as the co-founders, the team and investors. One key document may serve activities in several functions.
+A view that owns a node kind may declare a document kind bound to it, as the Decisions view declares the disputed-question article and the FAQ entry for a decision (EE-380); its artifact is owned by that view's owning element. A key document is a compiled output ([B4](../B4-output-types-and-derivation/README.md)). It cites records and adds no facts. It obeys the boundary rule of [B1](../B1-levels-0-to-6/README.md), so it reads only what its function receives at level 1. A business plan in Strategy makes Strategy declare Finance's budget and Products' roadmap as inputs. Its audiences come from the audience catalog, and a key document may have several, such as the co-founders, the team and investors. One key document may serve activities in several functions.
 
 A section whose record is missing renders its RecordMissing chain ([B8](../B8-inputs-import-fail-request/README.md)): what is blocked, who owns it, what it would take. Master documents and key documents are views beside the web app's other views, such as a CRM board, a table and a calendar.
 
@@ -361,6 +361,56 @@ Rules R1 and R3 of the gap triage of 2026-12-15, applied to this view with its l
 2. A proposal outlives its working copy as its own decision until the owner answers or the proposer withdraws it ([B15 8.7](../B15-programs/README.md#87-one-retire-act-for-everything-that-ends), model [Retire](../models/retire/Retire.tla)). A discarded working copy is abandoned. A revoked wording permission keeps existing edits marked and refuses new ones.
 3. When a bound record changes under a passage the person edited, the working copy shows the drift and offers an update. It never rewrites an edited passage on its own.
 
+## Interfaces
+
+The black-box view of this view, under Daedalus's standard for a complete architecture ([Interfaces](../daedalus/interfaces/README.md), EE-376, EE-379). Provided faces are derived from the kind contracts [document](./kinds/document.json) (version 8ded0b95656f), [publication](./kinds/publication.json) (53ba0f1a1344) and [copy-element](./kinds/copy-element.json) (fe1ba8eb7757). Required faces and the requests filed against this view are below. Each row is realized by the same aspect's row in [Design](#design).
+
+| Aspect | Provided | Required |
+|---|---|---|
+| Purpose | not declared | the audience of each document (authority view, prose) |
+| Function | master documents per process group and key documents, each declared by a function or by the view that owns its bound kind (EE-380) | records from anywhere, compiled; the output types view's `Compiled` and disclosures (off graph) |
+| Authority | anyone drafts a rung (an agent's draft is held); a person approves, publishes, requests a publication and rolls back | the Decisions view's `decision`: a publication needs a decided public-commitment decision; the visibility ladder and the door's read filter (authority view, off graph) |
+| Behavior | rungs missing, drafted, approved, stale, published; publications unpublished, requested, deploying, live, stale, failed; copy elements missing, held, undecided, decided, withdrawn, live | the Decisions view's `decide`, `withdraw` and `reopen` (a copy element moves on them) |
+| Structure | artifact records, the publications manifest, marketing message records | the ownership view's `route`; the master record (ownership view prose, off graph) |
+| Derivation | rung state, unmet section requirements, publication state, copy element state, whether the copy gate is shut | the sha256 of each bound record |
+| Effects | render a rung; deploy and read back (fails `DeployFailed`); roll back; merge chosen words | `VentureFs`, `NaiveProcess`, `Deployer`, `PublishLock` |
+| Observation | spans `document.render`, `publish`, `Deployer.deploy`, `publish.rollback`, `copy-element.*` | the timeline and the clock |
+| Rules | `LadderHolds`, `PublishedNeedsDecision`, `LiveWasDecided`, `LiveIsServed`, `AdviceWorks`, `RecordTrue` | none |
+
+
+Uses, each pinned to the hash of the member it names (the `interface.json` file that will hold them is not built, so they are listed here until it is):
+
+- `B6:decision.event.decide` pinned `830101ff9479` (behavior): a copy element moves on a decision's decide.
+- `B6:decision.event.withdraw` pinned `830101ff9479` (behavior): a copy element moves on a decision's withdraw.
+- `B6:decision.event.reopen` pinned `830101ff9479` (behavior): a copy element moves on a decision's reopen.
+- `B6:decision` pinned `830101ff9479` (authority): a publication needs a decided public-commitment decision.
+
+Off the graph, on the shrink-only list:
+
+- B12, the audience of each document, the visibility ladder and the door's read filter (authority): authority view prose.
+- B4, Compiled and disclosures (function): output types view, no kind.
+- B7, the route and the master record (structure): ownership view prose.
+
+Requests filed against this view:
+
+- R1, raised by the argument graph design in the Decisions view: a disputed-question article and an FAQ entry per decision. Status approved, answered by cmsg_01TRojivaFzywKqAKrsycdv8D1DxYKk3Jfth6fetho3b6U: a view may declare a document kind bound to one of its own node kinds (EE-380).
+- R4, raised by the argument graph design in the Decisions view: may a published FAQ show a model-drafted argument. Status approved, answered by cmsg_01TRojivaFzywKqAKrsycdv8QA13MwTkQ1CmNPDEzAJH6t: covered by LiveWasDecided: the public-commitment decision covers exactly the published bytes, no new interface (EE-381).
+
+## Design
+
+The white-box view: how each face above is met, taken from the same kind contracts.
+
+| Aspect | How it is met |
+|---|---|
+| Purpose | not declared: no record holds a purpose for this view yet |
+| Function | the two kinds of document in [Two kinds of document, one kind of view](#two-kinds-of-document-one-kind-of-view), rendered from records |
+| Authority | the door refuses `publish` and `rollback` unless a person originates them, and every system event from the wrong party |
+| Behavior | the move tables: document 7 moves, publication 14, copy element 21 |
+| Structure | artifact owned by the function that declares the document kind (level 1), or by the view that owns the bound kind; the publications manifest and marketing messages owned by Marketing and sales |
+| Derivation | rung state (5 worked examples), unmet section requirements (2), publication state (3), element state (6), whether the copy gate is shut (2) |
+| Effects | a refused publish raises a request; `DeployFailed` raises a request; an `IoError` retries; `VentureFs`, `NaiveProcess` run, `Deployer` deploy and served, `PublishLock` |
+| Observation | ordering by the sha256 of each bound record against `built_from`, the target sha256 and the manifest's earlier versions, and the order copy elements are read |
+
 ## Gap table
 
 The 12 questions are in [the master design's gap table](../README.md#gap-table).
@@ -381,6 +431,7 @@ The 12 questions are in [the master design's gap table](../README.md#gap-table).
 | 12 | answered | ["Three permissions per bound passage"](#three-permissions-per-bound-passage) (design, wording, record; a lock covers wording, never presence); grants never exceed the grantor's and every chain reaches the founder (EE-308); the owner decides a proposal. |
 
 ## Folded out of this view
+- 2026-12-17: added the Interfaces and Design sections (EE-376, EE-379); a key document may be declared by the view that owns its bound node kind as well as by a function (EE-380).
 - Torian's yes 2026-12-15 13:45Z (pstack review renames): the editable design copy is a "working copy". "Snapshot" now means only the frozen copy that leaves the box ([B4](../B4-output-types-and-derivation/README.md) rule 2). The model file keeps its name.
 - pstack review 2026-12-15: the runtime view writes the mission at strategy/business-strategy#mission ("foundation" was retired); the chart gains accept, decline and refile; the open questions were dropped.
 - "React view in the web app (Next.js and shadcn)" now reads "rendered view", with the React and Next.js realization noted as binding, so the metamodel names no web framework.
