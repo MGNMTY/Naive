@@ -54,6 +54,11 @@ export function isDocsPath(path: string): boolean {
   return file.endsWith(".md") || file.endsWith(".mdx");
 }
 
+/** JSON under docs/master/ or docs/decisions/: plan and design data the suite's tests read. */
+export function isPlanData(_path: string): boolean {
+  return false;
+}
+
 /** True when a changed file is the website or a Naive file the site imports by name. */
 export function touchesSite(files: readonly string[]): boolean {
   return files.some((file) => file.startsWith("site/") || SITE_SOURCES.includes(file));

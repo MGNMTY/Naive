@@ -6,7 +6,8 @@
   "standing": true,
   "builds": [
     "preflight-shrink",
-    "step8-plan"
+    "step8-plan",
+    "ci-plan-data"
   ],
-  "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8Gmh8xpf389V4tcWJQH7ZUr"
+  "agreed_by": "EE-339"
 }
