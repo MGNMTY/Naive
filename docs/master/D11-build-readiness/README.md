@@ -282,6 +282,20 @@ Every agent loads far more than it writes. On main at 4f08c8f0, AGENTS.md was 22
 2. **Size budgets that only shrink (EE-416).** AGENTS.md may hold 12 KB (a map only; facts move to the READMEs), a view's README 32 KB, a skill or other work instruction 8 KB. Today's oversized files are a registered baseline with their sizes, a listed file may only get smaller, and a new file must fit. An oversized view is split by section, along the 13-section shape. Not built: the size budget check and its baseline.
 3. **A token line on every builder pull request (EE-417).** A pull request with a `Claim:` trailer, or from an outside builder, carries one body line, `Tokens: in=<n> out=<n> model=<model> agent=<agent id>`. A CI step writes it to the job summary and a ledger; a missing line is a warning for the first week, then a failure. The ratio of tokens read to tokens written per build is the measure each rule above should move. Not built: the token line step and its ledger.
 
+```mermaid
+flowchart LR
+  R[Build record] --> P[Context pack: derived, stored nowhere]
+  V[Realized views: black and white box] --> P
+  K[Kind contracts and cited Effect exports] --> P
+  A[AGENTS.md builder sections] --> P
+  P -->|over budget or missing entry| X[Claim refused]
+  P -->|within budget| B[Builder reads the pack only]
+  S[Size budgets: shrink-only baseline] -.-> V
+  S -.-> A
+  B --> PR[Pull request with a Tokens line]
+  PR --> L[Token ledger: tokens read per token written]
+```
+
 ## Where it runs: the merge queue
 
 The preflight runs on `pull_request`, so the author sees the state early, and on `merge_group`, which is the run that counts. In a merge queue GitHub builds a temporary commit of main plus the queued pull requests and runs the required checks on it, so the check sees the changed paths and main exactly as they will merge. A group can hold several pull requests: the check reads every build record the group adds or changes, and a code path needs a line in the five-step entry of one of them.

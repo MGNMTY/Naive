@@ -5,8 +5,7 @@
   "why": "Nothing measured what a build cost to read, so no change to context could show it helped. Agents loaded far more than they wrote: AGENTS.md alone was about 6,000 tokens for every agent, and a builder read whole view READMEs to find the few sections its build needs. Torian agreed on 2026-12-17 23:06Z (message cmsg_01TRojivaFzywKqAKrsycdv8MPmucAruBfAZ8tXkib1Rwd) and asked that it be encoded in structure.",
   "status": "in-force",
   "related": [
-    "EE-409",
-    "EE-413"
+    "EE-409"
   ],
   "affects": [
     {
