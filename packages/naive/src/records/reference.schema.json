@@ -87,7 +87,8 @@
             "type": "array",
             "items": {
               "type": "string",
-              "pattern": "^(noun|phase|gate|rule|field):[a-z0-9-_.]+$"
+              "pattern": "^((noun|phase|gate|rule|field):[a-z0-9-_.]+|view:[A-Za-z0-9][A-Za-z0-9./-]*)$",
+                "description": "What the source informs: a noun, phase, gate, rule or field, or a view of the master design as view:<folder under docs/master>"
             }
           },
           "stance": {
