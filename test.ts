@@ -95,6 +95,8 @@ export const steps: Step[] = [
   ["deletions: every delete line of a five-step entry a build cites matches no file, or is listed in a list that only shrinks (D11, EE-361)", "node", daedalus.deletions.argv],
   ["daedalus citations: C1 to C4 break on an in-memory tree, the detector skips links and dates, and --fix only lowers (EE-403)", "node", ["packages/daedalus/src/citations-test.ts"]],
   ["citations: every ref link in docs/master names a record that names the view, every record's views link it, and unlinked citations stay in a list that only shrinks (EE-403)", "node", ["packages/daedalus/src/citations.ts"]],
+  ["daedalus standards coverage: K1 to K4 break on an in-memory tree, and --fix only lowers (EE-403)", "node", ["packages/daedalus/src/standard/coverage-test.ts"]],
+  ["standards coverage: every element of each standard index is homed or listed in a list that only shrinks, and no record drops coverage unproven before a person signs off (EE-403)", "node", ["packages/daedalus/src/standard/coverage.ts"]],
   ["daedalus root list: listed folders are outside the graph, a stray root file fails, and the list only shrinks (EE-354)", "node", ["packages/daedalus/src/root-test.ts"]],
   ["placement: every module folder realizes a view on main from its zone's folder, or is listed, and the list only shrinks (EE-354)", "node", daedalus.placement.argv],
   ["claims over the ClaimRefs port: a race one push wins, a retried take, the expiry job and failing closed (D11)", "node", ["scripts/claims-test.ts"]],
