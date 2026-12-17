@@ -19,16 +19,21 @@ export const RootList = Schema.Struct({
 export type RootList = typeof RootList.Type;
 
 /** True when a folder is, or sits below, a folder the list keeps outside the graph. Pure. */
-export function outsideGraph(_folder: string, _list: RootList): boolean {
-  return false;
+export function outsideGraph(folder: string, list: RootList): boolean {
+  return list.folders.some((f) => folder === f || folder.startsWith(`${f}/`));
 }
 
 /** The root files the list does not name, and the listed folders and files that are gone. Pure. */
-export function rootErrors(_files: readonly string[], _list: RootList): string[] {
-  return [];
+export function rootErrors(files: readonly string[], list: RootList): string[] {
+  const atRoot = new Set(files.filter((f) => !f.includes("/")));
+  const folders = new Set(files.filter((f) => f.includes("/")).map((f) => f.split("/")[0]!));
+  const out = [...atRoot].filter((f) => !list.files.includes(f)).map((f) => `${f}: a root file ${ROOT_LIST} does not name; move it into a zone (the list may only shrink)`);
+  for (const f of list.files) if (!atRoot.has(f)) out.push(`${f}: listed in ${ROOT_LIST} but gone; take it off the list`);
+  for (const f of list.folders) if (!folders.has(f)) out.push(`${f}/: listed in ${ROOT_LIST} but gone; take it off the list`);
+  return out.sort();
 }
 
 /** The folders and files `head` adds to `base`: the list may only shrink, so any is a failure. Pure. */
-export function rootAdded(_base: RootList, _head: RootList): string[] {
-  return [];
+export function rootAdded(base: RootList, head: RootList): string[] {
+  return [...head.folders.filter((f) => !base.folders.includes(f)), ...head.files.filter((f) => !base.files.includes(f))];
 }

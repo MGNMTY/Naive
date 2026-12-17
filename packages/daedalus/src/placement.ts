@@ -15,7 +15,7 @@ import { join, posix } from "node:path";
 import { Effect, Result, Schema } from "effect";
 import { MANIFEST, ModuleManifest, ZONE_ROOT } from "./manifest.ts";
 import { moduleState, type ModuleFacts, type ModuleState } from "./kinds.ts";
-import type { RootList } from "./root.ts";
+import { outsideGraph, ROOT_LIST, RootList, rootErrors } from "./root.ts";
 import { CannotRun } from "../../naive/src/core/effect/errors.ts";
 import { readJson, VentureFs, writeJson } from "../../naive/src/core/effect/fs.ts";
 import { runProcess } from "../../naive/src/core/effect/process.ts";
@@ -78,7 +78,7 @@ export interface Listed {
 }
 
 /** Every module folder of a file list: a folder with a README.md or a module.json, and every top-level folder, less the folders the root list keeps outside the graph. Pure. */
-export function moduleFolders(files: readonly string[], _root?: RootList): string[] {
+export function moduleFolders(files: readonly string[], root?: RootList): string[] {
   const out = new Set<string>();
   for (const f of files) {
     const dir = posix.dirname(f);
@@ -87,7 +87,7 @@ export function moduleFolders(files: readonly string[], _root?: RootList): strin
     const name = posix.basename(f);
     if (name === README || name === MANIFEST) out.add(dir);
   }
-  return [...out].sort();
+  return [...out].filter((m) => root === undefined || !outsideGraph(m, root)).sort();
 }
 
 /** Each module's facts and state. Pure. */
@@ -158,11 +158,15 @@ export const readRepository = Effect.fn("daedalus.readRepository")(function* (ro
   return { files, manifests, views };
 });
 
-/** The check at `root`: every placement and the errors against the list. */
+/** The check at `root`: every placement and the errors against the list and the root's fixed list. A checkout with no root list (one that predates it) gets no root rule. */
 export const checkPlacement = Effect.fn("daedalus.checkPlacement")(function* (root: string): Effect.fn.Return<{ readonly placements: readonly Placement[]; readonly listed: Listed; readonly errors: readonly string[] }, CannotRun, "naive/VentureFs" | "naive/NaiveProcess"> {
-  const placements = place(yield* readRepository(root));
+  const repo = yield* readRepository(root);
+  const fs = yield* VentureFs;
+  const text = yield* fs.readText(join(root, ROOT_LIST)).pipe(Effect.option);
+  const rootList = text._tag === "None" ? undefined : yield* Schema.decodeUnknownEffect(Schema.fromJsonString(RootList))(text.value).pipe(Effect.mapError((e) => new CannotRun({ message: `${ROOT_LIST}: ${e.message}`, cause: e })));
+  const placements = place(repo, rootList);
   const listed = (yield* readJson(join(root, LIST)).pipe(Effect.mapError(cannot(LIST)))) as Listed;
-  return { placements, listed, errors: compare(placements, listed) };
+  return { placements, listed, errors: [...(rootList ? rootErrors(repo.files, rootList) : []), ...compare(placements, listed)] };
 });
 
 if (import.meta.url === `file://${process.argv[1]}`) {
