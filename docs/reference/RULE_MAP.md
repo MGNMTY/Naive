@@ -15,7 +15,7 @@ Every rule Naive enforces about itself that the code names, marked by how far it
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Node kinds on the machine | 515 | 502 | 0 | 3 | 10 | 0 | 0 |
 | Lean theorems on other models | 248 | 248 | 0 | 0 | 0 | 0 | 0 |
-| TLA+ models | 288 | 0 | 288 | 0 | 0 | 0 | 0 |
+| TLA+ models | 293 | 0 | 293 | 0 | 0 | 0 | 0 |
 | Refusal rules in code | 137 | 0 | 0 | 83 | 54 | 0 | 0 |
 | Checkers | 89 | 0 | 0 | 89 | 0 | 0 | 0 |
 | Stateful, not on the machine yet | 54 | 0 | 0 | 0 | 0 | 0 | 54 |
@@ -958,6 +958,11 @@ Every rule Naive enforces about itself that the code names, marked by how far it
 | need.NoDuplicateElement | Lifecycle of a need (section 22). Two needs for the same record type Invariant NoDuplicateElement. | model-checked | docs/master/models/need/ | TLC checks it in dropResearch.cfg, fresh.cfg, stale.cfg; a model of the code, not the code |
 | need.NoEarlyProposal | Lifecycle of a need (section 22). Two needs for the same record type Invariant NoEarlyProposal. | model-checked | docs/master/models/need/ | TLC checks it in dropResearch.cfg, fresh.cfg, stale.cfg; a model of the code, not the code |
 | need.ResearchNeverDropped | Lifecycle of a need (section 22). Two needs for the same record type Invariant ResearchNeverDropped. | model-checked | docs/master/models/need/ | TLC checks it in dropResearch.cfg, fresh.cfg, stale.cfg; a model of the code, not the code |
+| noun.AdmittedPassedEngine | The noun node kind of the Nouns view. State is derived from facts, never stored. Invariant AdmittedPassedEngine. | model-checked | docs/master/models/noun/ | TLC checks it in agentadmits.cfg, design.cfg, noengine.cfg, norepoint.cfg, reopencited.cfg, retirekeepsuses.cfg, todaygate.cfg; a model of the code, not the code |
+| noun.CodeUsesAdmitted | The noun node kind of the Nouns view. State is derived from facts, never stored. Invariant CodeUsesAdmitted. | model-checked | docs/master/models/noun/ | TLC checks it in agentadmits.cfg, design.cfg, noengine.cfg, norepoint.cfg, reopencited.cfg, retirekeepsuses.cfg, todaygate.cfg; a model of the code, not the code |
+| noun.DesignUsesLive | The noun node kind of the Nouns view. State is derived from facts, never stored. Invariant DesignUsesLive. | model-checked | docs/master/models/noun/ | TLC checks it in agentadmits.cfg, design.cfg, noengine.cfg, norepoint.cfg, reopencited.cfg, retirekeepsuses.cfg, todaygate.cfg; a model of the code, not the code |
+| noun.OnlyPersonAdmits | The noun node kind of the Nouns view. State is derived from facts, never stored. Invariant OnlyPersonAdmits. | model-checked | docs/master/models/noun/ | TLC checks it in agentadmits.cfg, design.cfg, noengine.cfg, norepoint.cfg, reopencited.cfg, retirekeepsuses.cfg, todaygate.cfg; a model of the code, not the code |
+| noun.ReplacementLive | The noun node kind of the Nouns view. State is derived from facts, never stored. Invariant ReplacementLive. | model-checked | docs/master/models/noun/ | TLC checks it in agentadmits.cfg, design.cfg, noengine.cfg, norepoint.cfg, reopencited.cfg, retirekeepsuses.cfg, todaygate.cfg; a model of the code, not the code |
 | operators.Authorized | What is true at the moment of an act, whatever the door read. Invariant Authorized. | model-checked | docs/master/models/operators/ | TLC checks it in cachedRoute.cfg, chart.cfg, design.cfg, noCascade.cfg, noNarrow.cfg, noPinGuard.cfg, roleOnly.cfg; a model of the code, not the code |
 | operators.DecidedByHolder | What is true at the moment of an act, whatever the door read. Invariant DecidedByHolder. | model-checked | docs/master/models/operators/ | TLC checks it in cachedRoute.cfg, chart.cfg, design.cfg, noCascade.cfg, noNarrow.cfg, noPinGuard.cfg, roleOnly.cfg; a model of the code, not the code |
 | operators.DelegationCovered | What is true at the moment of an act, whatever the door read. Invariant DelegationCovered. | model-checked | docs/master/models/operators/ | TLC checks it in cachedRoute.cfg, chart.cfg, design.cfg, noCascade.cfg, noNarrow.cfg, noPinGuard.cfg, roleOnly.cfg; a model of the code, not the code |
