@@ -9,5 +9,9 @@
     "EE-026",
     "EE-029",
     "EE-030"
-  ]
+  ],
+  "enforcer": {
+    "kind": "check",
+    "target": "packages/naive/src/platform/check-provenance.ts"
+  }
 }

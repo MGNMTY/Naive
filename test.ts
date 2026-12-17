@@ -53,6 +53,8 @@ export const steps: Step[] = [
   ["integrations and interfaces", "node", ["packages/naive/src/checks/check-integrations.ts"]],
   ["data model and kits", "node", ["packages/naive/src/checks/check-data-model.ts"]],
   ["decision ids are unique", "node", ["packages/naive/src/checks/check-decisions-test.ts"]],
+  ["decision enforcers: every in-force decision names the check, test, gate or bug path that fails when the repository disagrees with it, or is listed in decision-enforcers.json, which only shrinks (EE-357)", "node", ["packages/naive/src/checks/check-decisions.ts"]],
+  ["decision enforcer gate: each rule breaks on a copy (EE-357)", "node", ["packages/naive/src/checks/check-decisions-enforcer-test.ts"]],
   ["the roadmap state: each item's first unmet gate, read from the item files, the views it covers, the gap table list and the ledger (D12)", "node", ["scripts/roadmap-state-test.ts"]],
   ["the roadmap plan (EE-360): every bug path of docs/master/models/roadmap-plan against the code, a seeded bad input per plan check, and the night of 2026-12-17 replayed with today's plan", "node", ["scripts/roadmap-state-plan-test.ts"]],
   ["docs/reference/ROADMAP.md matches the plan in docs/master/roadmap/ (regenerate with node scripts/roadmap-state.ts --plan-chart)", "node", ["scripts/roadmap-state.ts", "--plan-chart", "--check"]],

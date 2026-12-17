@@ -2789,6 +2789,17 @@ export type Decision = {
       /** path: exists or absent; term: defined or retired; record: exists or absent; decision: superseded or narrowed. Each names an end state, so an entry fails until the decision is built */
       expect: "exists" | "absent" | "defined" | "retired" | "superseded" | "narrowed";
     }[];
+    /** What fails when the repository disagrees with this decision (EE-357). check or test: a repository path that test.ts or a workflow runs. gate: a workflow file under .github/workflows/. bug-path: a TLC config under docs/master/models/ whose bug path the decision forbids. needs-judgment: no rule can settle it, so it gives one change that would break it and the owner (a workstream in docs/debt/README.md) who watches for it. check-decisions.ts requires one on every in-force decision of Naive's own log, except those listed in decision-enforcers.json, a list that only shrinks. */
+    enforcer?: {
+      kind: "check" | "test" | "gate" | "bug-path";
+      target: string;
+    } | {
+      kind: "needs-judgment";
+      /** One change that would break the decision and that no check catches */
+      breaks: string;
+      /** An owner id from docs/debt/README.md */
+      owner: string;
+    };
   }[];
 };
 
