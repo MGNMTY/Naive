@@ -26,7 +26,7 @@ An element is described by three element views (EE-377):
 - the **black-box view**: what it provides and requires, per aspect (part 1);
 - the **white-box view**: how it meets each face, per aspect (part 2).
 
-Its relationships are realization (white box to black box), `uses` with its pin (an ISO/IEC/IEEE 42010 correspondence), allocation (a function assigned to the structure that performs it, placed, not designed yet), and the SysML trace kinds satisfy, verify, refine and derive as named edges (placed, not designed yet). Every element's description has a variability section (placed, not designed yet).
+Its relationships are realization (white box to black box), `uses` with its pin (an ISO/IEC/IEEE 42010 correspondence), allocation (a function assigned to the structure that performs it, placed, not designed yet), and the [SysML](ref:sysml-v2) trace kinds satisfy, verify, refine and derive as named edges (placed, not designed yet). Every element's description has a variability section (placed, not designed yet).
 
 Gray box is not a view (EE-378). It is a property of the `verify` trace edge, with the values black-box, white-box and gray-box, so a check can count how much of each contract is proven from outside. A consumer that needs gray-box access shows the black-box face is incomplete, and that member is promoted into the contract.
 

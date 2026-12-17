@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/B6-decisions/README.md",
+  "anchor": "38c7da1c4eabfd08",
+  "owner": "F-master",
+  "text": "Trigger: a need opens a decision in an aspect slot (a payments rail, a telemetry backend). The slot, its factors and the vendor facts live in [Daedalus, aspects and the registry](../daedalus/aspects-and-registry/README.md) (EE-394 to EE-397); the decision is this view's decision node. Everything runs in the Naive platform. Not built: the registry, the scorer and the slot records."
+}

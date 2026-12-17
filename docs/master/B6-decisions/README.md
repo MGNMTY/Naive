@@ -228,7 +228,7 @@ Built or not: the decision node kind is built, the router admits every write of 
 
 Decisions keeps its rationale as a graph of arguments. ISO/IEC/IEEE 42010 asks every architecture description to record its rationale, and this part is how Naive records it for every decision, ours and a business's.
 
-The stored form is IBIS (Kunz and Rittel, 1970): an issue, its positions and the arguments about them. In Decisions the issue is the decision, and the positions are its options. Only the argument is new. The written form is the scholastic disputed question: the question, the objections, the authority cited against them (sed contra), the determination (respondeo) and a reply to each objection. The written form is a rendered document. It is never stored.
+The stored form is IBIS ([Kunz and Rittel, 1970](ref:kunz-rittel-1970-ibis)): an issue, its positions and the arguments about them. In Decisions the issue is the decision, and the positions are its options. Only the argument is new. The written form is the scholastic disputed question: the question, the objections, the authority cited against them (sed contra), the determination (respondeo) and a reply to each objection. The written form is a rendered document. It is never stored.
 
 ### 6.1 The eight aspects
 
@@ -279,10 +279,10 @@ The build contract is [argument](kinds/argument.json).
 4. **Decide on current rationale.** Deciding is refused while an argument the decision reads is stale. Model rule `DecidedOnCurrentRationale`. This is the rationale's version of `DecidedOnCurrentFacts`.
 5. **Decide under the current schema.** When the argument schema changes, a migration moves each argument to the new version, and deciding reads only migrated arguments. Model rule `DecidedUnderCurrentSchema`.
 6. **Depth.** An argument that raises a question of its own opens a child decision, under the same depth limit as lifting a requirement (part 1.3). Model rule `DepthBounded`.
-7. **Withdraw and merge.** Withdrawing a decision removes its links and keeps its arguments, because another decision may link them. Merging a duplicate decision moves its links to the survivor. Merges follow entity resolution: code finds candidates and scores them, and a person confirms (Fellegi and Sunter, 1969). Model rule `NoDeadLink`.
+7. **Withdraw and merge.** Withdrawing a decision removes its links and keeps its arguments, because another decision may link them. Merging a duplicate decision moves its links to the survivor. Merges follow entity resolution: code finds candidates and scores them, and a person confirms ([Fellegi and Sunter, 1969](ref:fellegi-sunter-1969-record-linkage)). Model rule `NoDeadLink`.
 8. **Budget.** Drafted objections per decision are bounded by the run's budget (the Programs view, part 8.4, rule 7) and by a cap per decision. The cap is not built.
 9. **Visibility.** Each argument has its own rung on the visibility ladder. A rendered document shows only the arguments whose rung reaches its audience.
-10. **Principles.** An argument linked often can be promoted to a principle, a catalog record that arguments cite by id. Code scores the candidate by minimum description length (Rissanen, 1978): promote when citing the principle makes the whole map shorter than repeating it. A person promotes. Not built.
+10. **Principles.** An argument linked often can be promoted to a principle, a catalog record that arguments cite by id. Code scores the candidate by minimum description length ([Rissanen, 1978](ref:rissanen-1978-mdl)): promote when citing the principle makes the whole map shorter than repeating it. A person promotes. Not built.
 11. **Where it lives.** A decision about Naive's own code base keeps its arguments in the repository, beside its decision record. A business's decision keeps them in its box. Both are the same kind.
 12. **No backfill.** Existing decisions get no arguments written after the fact. Arguments are added when a decision is reopened.
 
@@ -426,6 +426,25 @@ Each request is owned by the view or design item named. Part 6 waits on it and d
 | R2 | The writing kind (a design item after step 8) | A `discusses` edge that may target a decision or an argument, and the list of writing that discusses a decision. "faq" is dropped as an authored writing kind: an FAQ is always rendered from decisions (Torian, card 2026-12-17 07:55Z). |
 | R3 | Agent experience (a design item after step 8) | A measure of whether agents link an existing argument instead of writing a duplicate, and whether they reopen an objection that already has a reply (premise P4 of the gap hunt). |
 
+## 7. Runtime view: a recommendation in an aspect slot
+
+Trigger: a need opens a decision in an aspect slot (a payments rail, a telemetry backend). The slot, its factors and the vendor facts live in [Daedalus, aspects and the registry](../daedalus/aspects-and-registry/README.md) (EE-394 to EE-397); the decision is this view's decision node. Everything runs in the Naive platform. Not built: the registry, the scorer and the slot records.
+
+```mermaid
+sequenceDiagram
+  participant P as Person
+  participant D as Decision node (open)
+  participant C as Code (scorer)
+  participant R as Registry (vendor facts)
+  D->>R: read the slot, its factors and the facts, each fresh or stale on read
+  D->>C: rank the options from the answers and the fresh facts
+  C-->>D: recommended, built_on the fact and answer versions
+  P->>D: decide (decided)
+  D-->>P: a pick below the top asks what decided it
+```
+
+The design configs [models/recommendation/design.cfg](../models/recommendation/design.cfg) and [models/vendor-fact/design.cfg](../models/vendor-fact/design.cfg) hold. Failure paths: recommendation/stale.cfg breaks when the decide step trusts a ranking older than an answer or fact; recommendation/nowhy.cfg breaks when a pick below the top raises no question; recommendation/agent.cfg breaks when an agent's decide lands; vendor-fact/storedflag.cfg breaks when a stored fresh flag lets a ranking rest on a fact past its max age. End state: the decision is decided by a person on a ranking built from current answers and facts within their max age.
+
 ## Waits and endings
 
 Rules R1 and R3 of the gap triage of 2026-12-15, applied to this view with its local fixes.
@@ -517,10 +536,10 @@ The 12 questions are in [the master design's gap table](../README.md#gap-table).
 ## References
 
 - Kunz, W. and Rittel, H. W. J. (1970). Issues as elements of information systems. Working Paper 131, Institute of Urban and Regional Development, University of California, Berkeley. The source of IBIS: issue, position, argument.
-- Thomas Aquinas, Summa Theologiae (1265 to 1274). Each article has the form of a disputed question: objections, sed contra, respondeo, replies.
+- Thomas Aquinas, [Summa Theologiae](ref:aquinas-summa-theologiae) (1265 to 1274). Each article has the form of a disputed question: objections, sed contra, respondeo, replies.
 - ISO/IEC/IEEE 42010:2022, Software, systems and enterprise: architecture description. It requires architecture rationale.
-- Toulmin, S. (1958). The Uses of Argument. Cambridge University Press. Claim, grounds, warrant and rebuttal, the near standard for one argument's parts.
-- Chesñevar, C. et al. (2006). Towards an argument interchange format. The Knowledge Engineering Review 21(4). The Argument Interchange Format (AIF), the exchange format if arguments ever leave the box as data.
+- [Toulmin](ref:toulmin-1958-uses-of-argument), S. (1958). The Uses of Argument. Cambridge University Press. Claim, grounds, warrant and rebuttal, the near standard for one argument's parts.
+- Chesñevar, C. et al. (2006). Towards an argument interchange format. The Knowledge Engineering Review 21(4). The [Argument Interchange Format](ref:chesnevar-2006-argument-interchange-format) (AIF), the exchange format if arguments ever leave the box as data.
 - Rissanen, J. (1978). Modeling by shortest data description. Automatica 14(5). Minimum description length, the test for promoting a principle.
 - Fellegi, I. P. and Sunter, A. B. (1969). A theory for record linkage. Journal of the American Statistical Association 64(328). Entity resolution, the steps for merging duplicate decisions.
 - Prior art found in the gap hunt, for parity: Compendium (an IBIS tool), Argdown, Kialo, and MADR (Markdown Architectural Decision Records).
