@@ -339,7 +339,7 @@ export const steps: Step[] = [
   ["stack rules break on copies that violate them", "node", ["scripts/stack-rules-test.ts"]],
   ["the stack register (every name a tracked package.json or pin file holds is in scripts/stack-register.json at the version it pins, and each entry names a view that exists or none, EE-355)", "node", ["scripts/check-stack-register.ts"]],
   ["the stack register check breaks on copies that violate it", "node", ["scripts/check-stack-register-test.ts"]],
-  ["vendored repositories match their pins (repos/effect is the installed effect version)", "node", ["packages/daedalus/scripts/vendored.ts"]],
+  ["vendored repositories match their pins (tools/repos/effect is the installed effect version)", "node", ["packages/daedalus/scripts/vendored.ts"]],
   ["vendored check breaks on copies", "node", ["packages/daedalus/scripts/vendored-test.ts"]],
   ["quick-check: a new checker, lint or gate runs every test that lists the checkers, and a new helper beside them does not", "node", ["scripts/quick-check-test.ts"]],
   ["pr-watchdog: a required check that never started, stopped or hangs, and a green pull request with auto-merge off, are found; drafts, hold and red checks are not", "node", ["scripts/ship/pr-watchdog-test.ts"]],

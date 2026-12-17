@@ -163,7 +163,7 @@ Moving the hand-written model port and MCP server onto Effect's `effect/ai` modu
 | [`company/`](./company/README.md) | Our own business: [`agents/`](./company/agents/README.md), Naive's own roles, which work on this repository (EE-238), and our settings for the tools the product ships |
 | `docs/` | `decisions/` (the `EE-NNN` log), [`master/`](./docs/master/README.md) (the master design, its models and the architecture), `reference/` (generated from the code) and [`debt/`](./docs/debt/README.md) |
 | `scripts/` | The build, the quick check, the layer and dependency rules and the importers |
-| `repos/` | Vendored source of the libraries Naive depends on, read-only and not shipped |
+| `tools/` | Vendored source of the libraries Naive depends on, read-only and not shipped |
 | `company/site/` | Naive's marketing site, its own npm project |
 
 ## What kind of thing it is

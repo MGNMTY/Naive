@@ -7,5 +7,5 @@
   "include": [
     "**/*.ts"
   ],
-  "exclude": ["node_modules", ".naive", "**/fixtures/**", "repos", "company/site", "dist", ".dist-*"]
+  "exclude": ["node_modules", ".naive", "**/fixtures/**", "tools/repos", "company/site", "dist", ".dist-*"]
 }

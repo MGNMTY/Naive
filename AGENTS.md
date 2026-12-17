@@ -82,7 +82,7 @@ The units in `packages/naive/src/` import only the units before them: `core`, `r
 | `docs/debt/` | [The not-built ledger and its owners](./docs/debt/README.md) |
 | `scripts/` | The quick check, the layer, stack and dependency rules, the stack register (`stack-register.json`, every technology Naive uses with its version and view, held to every package.json by `check-stack-register.ts`, EE-355) |
 | `packages/daedalus/scripts/` | [The build kit's own command-line tools](./packages/daedalus/README.md) (EE-359, EE-361): the build that writes `dist/`, the pinned TLC runner, the vendored-pin check, the reflow, the `.mjs` to `.ts` conversion and the shard seconds |
-| `repos/` | Vendored source, read-only reference (below) |
+| `tools/` | [The tools zone: the vendored source we build against](./tools/README.md) |
 
 ## Layers the checks enforce
 
@@ -162,7 +162,7 @@ Every new or changed file that reads or writes files, can fail, runs work at onc
   Never a function whose whole body is `return Effect.gen(...)`.
 - Pure functions stay plain, and a checker's rules are pure so a test can break each one on a copy.
 - Read business time only through `packages/naive/src/platform/clock.ts`.
-- The reference is the vendored source: `repos/effect/LLMS.md` first, then `repos/effect/packages/effect/src` and its tests.
+- The reference is the vendored source: `tools/repos/effect/LLMS.md` first, then `tools/repos/effect/packages/effect/src` and its tests.
   Never the website or a memory of Effect 3.
 - `node packages/naive/src/checks/check-effect-foundation.ts` counts the patterns that run outside Effect per file.
   `packages/naive/src/checks/effect-foundation.json` is the baseline and may only shrink; `--fix` lowers it and never raises it.
@@ -179,7 +179,7 @@ Every new or changed file that reads or writes files, can fail, runs work at onc
 
 ## Vendored repositories
 
-`repos/effect` is Effect at the exact pinned version (`effect@4.2.1`), with `@effect/platform-node-shared`.
+`tools/repos/effect` is Effect at the exact pinned version (`effect@4.2.1`), with `@effect/platform-node-shared`.
 Read it; never edit it unless asked and never import from it.
 It moves with its pin in the same pull request, and `node packages/daedalus/scripts/vendored.ts` fails when they differ.
 

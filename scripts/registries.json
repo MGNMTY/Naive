@@ -6,7 +6,7 @@
       "says": "Every test file is a step of node test.ts, so CI runs it. engine/generators/control-test.ts is the generator of the control-test record type, not a test.",
       "in": ["test.ts"],
       "covers": ["**/*-test.ts", "**/*-test.mjs"],
-      "except": ["company/site/**", "repos/**", "**/fixtures/**", "packages/create-venture/template/**", "packages/naive/template/**", "packages/naive/src/engine/generators/control-test.ts"],
+      "except": ["company/site/**", "tools/repos/**", "**/fixtures/**", "packages/create-venture/template/**", "packages/naive/template/**", "packages/naive/src/engine/generators/control-test.ts"],
       "listed": "path"
     },
     {
@@ -52,7 +52,7 @@
       "says": "Every JSON file in the repository is a record type of data-model.json or one of its ignore entries.",
       "in": ["packages/naive/src/records/data-model.json"],
       "covers": ["**/*.json"],
-      "except": ["repos/**", "company/site/**", "node_modules/**"],
+      "except": ["tools/repos/**", "company/site/**", "node_modules/**"],
       "listed": "own-check",
       "check": "packages/naive/src/checks/check-data-model.ts"
     },
@@ -70,7 +70,7 @@
       "says": "RULE_MAP.md is regenerated from every kind, Lean theorem, TLA+ model, refusal and checker.",
       "in": ["docs/reference/RULE_MAP.md"],
       "covers": ["packages/naive/src/engine/kinds/*.ts", "packages/naive/src/checks/check-*.ts", "packages/naive/src/platform/check-*.ts", "packages/naive/lean/**/*.lean", "**/*.tla"],
-      "except": ["repos/**", "**/*-test.ts"],
+      "except": ["tools/repos/**", "**/*-test.ts"],
       "listed": "own-check",
       "check": "packages/naive/src/checks/rule-map.ts"
     },
@@ -79,7 +79,7 @@
       "says": "Every not-built line of a README, AGENTS.md or SKILL.md has an owned entry in docs/debt/not-built/.",
       "in": ["docs/debt/not-built"],
       "covers": ["**/README.md", "**/AGENTS.md", "**/SKILL.md"],
-      "except": ["repos/**", "node_modules/**"],
+      "except": ["tools/repos/**", "node_modules/**"],
       "listed": "own-check",
       "check": "packages/naive/src/checks/check-not-built.ts"
     },
@@ -88,7 +88,7 @@
       "says": "Every claim a doc pins to source lines is in doc-claims.lock.json and still matches.",
       "in": ["doc-claims.lock.json"],
       "covers": ["**/*.md"],
-      "except": ["repos/**", "node_modules/**"],
+      "except": ["tools/repos/**", "node_modules/**"],
       "listed": "own-check",
       "check": "packages/naive/src/checks/check-docs-claims.ts"
     }

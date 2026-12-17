@@ -30,7 +30,7 @@ type Read = IoError | NotFound | ParseError;
 
 /** Folders of the apps that depend on Naive; none of them is in this repository. */
 export const APP_FOLDERS = ["platform", "console"];
-// repos/ is vendored reference source (AGENTS.md, Vendored repositories), never imported by Naive; dist/ is the compiled copy (EE-159).
+// tools/repos/ is vendored reference source (AGENTS.md, Vendored repositories), never imported by Naive; dist/ is the compiled copy (EE-159).
 const SKIP = /^(\.git|node_modules|\.next|_pagefind|out|generated|preserved|repos|dist)$/;
 const CODE = /\.(mjs|cjs|js|jsx|ts|tsx|mts|cts)$/;
 
