@@ -16,7 +16,7 @@
 //   says            the line says `not built`, outside a fenced block and outside a code span, so a doc that names
 //                   the phrase as a phrase writes it in backticks and is not an item.
 //   under-heading   the line is a bullet under a heading whose text is `Not built`, which is where a README keeps its
-//                   gaps (docs/readme-template.md), and such a bullet rarely repeats the phrase.
+//                   gaps (packages/daedalus/readme-template.md), and such a bullet rarely repeats the phrase.
 // A heading is never an item, and a line inside a fenced block is never one. A living doc whose fences do not close
 // is a finding of its own, because an unclosed fence hides every line after it from this check.
 //
