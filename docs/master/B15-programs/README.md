@@ -8,8 +8,8 @@ Up: [the master design](../README.md)
 | Layer (MOF) | M2, metamodel |
 | Platform (MDA, relative) | Independent of the Effect platform, except the code shape in section 4, which binds to it ([D1](../D1-the-levels-in-effect/README.md)) |
 | Stage (ISO/IEC/IEEE 15288) | design definition |
-| Verification method | analysis: TLA+ models [`models/activity/Activity.tla`](../models/activity/Activity.tla) (design.cfg: no error, 131 distinct states; noguard.cfg and noreturn.cfg: bug paths in section 5) and [`models/run-lifecycle/`](../models/run-lifecycle/RunVersion.tla) (three models, each design config holds and each bug config breaks, section 8), [`models/person-wait/`](../models/person-wait/PersonWait.tla) and [`models/retire/`](../models/retire/Retire.tla) (sections 8.5 and 8.7, same pattern) |
-| Evidence | [`models/activity/`](../models/activity/Activity.tla), [`models/run-lifecycle/`](../models/run-lifecycle/RunVersion.tla), [`models/person-wait/`](../models/person-wait/PersonWait.tla), [`models/retire/`](../models/retire/Retire.tla) |
+| Verification method | analysis: TLA+ models [`models/activity/Activity.tla`](../models/activity/Activity.tla) (design.cfg: no error, 131 distinct states; noguard.cfg and noreturn.cfg: bug paths in section 5) and [`models/run-lifecycle/`](../models/run-lifecycle/RunVersion.tla), [`models/staleness/`](../models/staleness/Staleness.tla) and [`models/trigger-cycle/`](../models/trigger-cycle/TriggerCycle.tla) (one run lifecycle model in each, each design config holds and each bug config breaks, section 8), [`models/person-wait/`](../models/person-wait/PersonWait.tla) and [`models/retire/`](../models/retire/Retire.tla) (sections 8.5 and 8.7, same pattern) |
+| Evidence | [`models/activity/`](../models/activity/Activity.tla), [`models/run-lifecycle/`](../models/run-lifecycle/RunVersion.tla), [`models/staleness/`](../models/staleness/Staleness.tla), [`models/trigger-cycle/`](../models/trigger-cycle/TriggerCycle.tla), [`models/person-wait/`](../models/person-wait/PersonWait.tla), [`models/retire/`](../models/retire/Retire.tla) |
 | Encoded as schema | no |
 | Implemented | partly: [`engine/program/`](../../../packages/naive/src/engine/program/README.md), the 363 modules in `functions/*/programs/` and `check-programs` (B4) |
 | Sources | Torian 2026-12-15 13:53Z (work on how each element's program is written), 14:00Z (every process has activities, every activity tasks, every task steps), 14:03Z (activity = definition and checker; recommendations taken), 14:11Z (connections: an activity defines, steps execute), 14:14Z (verified), 14:30Z (run lifecycle gaps, yes), 14:38Z (run lifecycle verified); gap triage rules R1 to R3 of 2026-12-15, applied as settled by 8.1, 8.4 and EE-338 |
@@ -230,7 +230,7 @@ Model [`RunVersion.tla`](../models/run-lifecycle/RunVersion.tla). Invariant: a l
 3. When an input is written, each output that read it raises one re-run request by type through the door ([B8](../B8-inputs-import-fail-request/README.md)). A request already open absorbs the next change.
 4. A person-confirmed output that goes stale is never rewritten by code. The re-run drafts a new version beside it, and the person confirms it or keeps the old one.
 
-Model [`Staleness.tla`](../models/run-lifecycle/Staleness.tla). Invariants: current means fresh. Stale has an open request.
+Model [`Staleness.tla`](../models/staleness/Staleness.tla). Invariants: current means fresh. Stale has an open request.
 
 | Config | Result |
 |---|---|
@@ -243,7 +243,7 @@ Model [`Staleness.tla`](../models/run-lifecycle/Staleness.tla). Invariants: curr
 1. A program starts only from one of three typed triggers declared in its level 3 module: a request (another element asks through the door), a schedule (a clock slot) or a record state (a record reaches a named state).
 2. Record-state triggers form a graph over processes. A build check computes it from the modules and fails on a cycle. A loop meant to repeat (a monthly review) passes through a schedule trigger or a person step, which the check counts as a break.
 
-Model [`TriggerCycle.tla`](../models/run-lifecycle/TriggerCycle.tla). Invariant: runs from one outside event stay under a bound.
+Model [`TriggerCycle.tla`](../models/trigger-cycle/TriggerCycle.tla). Invariant: runs from one outside event stay under a bound.
 
 | Config | Result |
 |---|---|
@@ -461,8 +461,8 @@ End state: the founder's answer lands on the program it was asked under, new run
 | # | State | Answer |
 |---|---|---|
 | 1 | answered | [8.1](#81-a-run-is-pinned-to-the-program-version-it-started-on), model [RunVersion](../models/run-lifecycle/RunVersion.tla) |
-| 2 | answered | [8.2](#82-an-output-records-the-input-versions-it-was-computed-from), model [Staleness](../models/run-lifecycle/Staleness.tla) |
-| 3 | answered | [8.3](#83-triggers-are-typed-and-a-static-check-refuses-trigger-cycles), model [TriggerCycle](../models/run-lifecycle/TriggerCycle.tla) |
+| 2 | answered | [8.2](#82-an-output-records-the-input-versions-it-was-computed-from), model [Staleness](../models/staleness/Staleness.tla) |
+| 3 | answered | [8.3](#83-triggers-are-typed-and-a-static-check-refuses-trigger-cycles), model [TriggerCycle](../models/trigger-cycle/TriggerCycle.tla) |
 | 4 | answered | [8.4](#84-the-other-rules) rule 4, and the entry guard ([section 5](#5-the-activity-as-a-node-kind-derived-like-the-route), model [Activity](../models/activity/Activity.tla)) |
 | 5 | answered | [8.5](#85-every-wait-on-a-person-is-a-person-step), model [PersonWait](../models/person-wait/PersonWait.tla) |
 | 6 | answered | [8.4](#84-the-other-rules), smaller rules (the idempotency key) |
