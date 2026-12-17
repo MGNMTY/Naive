@@ -1,0 +1,57 @@
+{
+  "id": "realizes-edge",
+  "realizes": [
+    "D14",
+    "C2.8"
+  ],
+  "five_step": "2026-12-17-build-method",
+  "decisions": [
+    "EE-354",
+    "EE-300"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [
+      {
+        "kind": "realizes",
+        "model": "docs/master/models/realizes",
+        "design_cfg": "design.cfg",
+        "bug_cfgs": [
+          "goneonly.cfg",
+          "autolink.cfg"
+        ]
+      }
+    ],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "D14",
+        "case": "the view moves past the module's pin, and the module goes stale with the view as its root",
+        "test": "packages/naive/src/platform/graph/realizes-test.ts"
+      },
+      {
+        "source": "C2.8",
+        "case": "a view deleted from main reads as a node nothing knows, and the module is orphaned (goneonly, 1 step)",
+        "test": "packages/naive/src/platform/graph/realizes-test.ts"
+      },
+      {
+        "source": "D14",
+        "case": "the edge is declared only, so only a build moves its pin (autolink, 2 steps)",
+        "test": "packages/naive/src/platform/graph/realizes-test.ts"
+      },
+      {
+        "source": "C2.8",
+        "case": "a build lands against the moved view and declares the new pin, and the module is sound again",
+        "test": "packages/naive/src/platform/graph/realizes-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/platform/graph/realizes-test.ts"
+    ],
+    "skeleton": "55ad62c593d3dbb149a0dc1b325e5b2a65afffbb",
+    "frozen": [
+      "packages/naive/src/platform/graph/realizes-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8FReZhmubYZPQXuaxUhLXcd"
+  }
+}

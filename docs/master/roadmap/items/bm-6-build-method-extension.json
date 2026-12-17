@@ -7,5 +7,8 @@
     "bm-4-view-sections",
     "bm-5-extension-sdk"
   ],
-  "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8946GX7ZBHRc8tS65DV9qhr"
+  "builds": [
+    "realizes-edge"
+  ],
+  "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8FReZhmubYZPQXuaxUhLXcd"
 }
