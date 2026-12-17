@@ -904,7 +904,7 @@
         {
           "field": "icp",
           "to": "icp",
-          "checked_by": "packages/naive/src/checks/check-validation-study.ts"
+          "checked_by": null
         },
         {
           "field": "problems.problem",
@@ -914,12 +914,12 @@
         {
           "field": "transcript.source",
           "to": "raw-source",
-          "checked_by": "packages/naive/src/checks/check-validation-study.ts"
+          "checked_by": null
         },
         {
           "field": "follow_up.evidence",
           "to": "evidence",
-          "checked_by": "packages/naive/src/checks/check-validation-study.ts"
+          "checked_by": null
         }
       ],
       "note": "One problem interview in the validation study: an anonymised person, consent, the transcript's raw source, bottlenecks, current solutions, the chosen problem, a prediction with Naive and without, and the follow-up that checks it. Names stay in _private."
@@ -935,14 +935,7 @@
         "instance/**/validation/feedback/*.json",
         "packages/naive/src/records/examples/**/validation/feedback/*.json"
       ],
-      "refs": [
-        {
-          "field": "capability",
-          "to": "beta-capabilities",
-          "checked_by": "packages/naive/src/checks/check-validation-study.ts"
-        }
-      ],
-      "note": "A beta tester's answers at one checkpoint, with where the feedback was routed and how (Jev or the fallback). The beta gate unlocks the next capability once it exists (packages/naive/src/interfaces/beta-gate.ts)."
+      "note": "A tester's answers at one checkpoint, with where the feedback was routed and how (Jev or the fallback, packages/naive/src/engine/feedback-route.ts)."
     },
     {
       "id": "validation-solution",
@@ -4183,7 +4176,7 @@
         {
           "field": "fixed_in",
           "to": "(release)",
-          "checked_by": "packages/naive/src/checks/check-validation-study.ts"
+          "checked_by": null
         },
         {
           "field": "capability",
@@ -4204,7 +4197,7 @@
       "paths": [
         "instance/**/.naive/telemetry.jsonl"
       ],
-      "note": "Opt-in usage events shared by the plugin beta and Mentura: which capability ran, when, how long, how it ended; no record contents, no _private paths, the venture id hashed with a per-venture salt (packages/naive/src/engine/telemetry.ts). Not routed: the router never routes .naive/, so events stay off MCP and the API."
+      "note": "Opt-in usage events shared by the plugin and Mentura: which capability ran, when, how long, how it ended; no record contents, no _private paths, the venture id hashed with a per-venture salt (packages/naive/src/engine/telemetry.ts). Not routed: the router never routes .naive/, so events stay off MCP and the API."
     },
     {
       "id": "lint-finding",
@@ -4254,17 +4247,6 @@
         }
       ],
       "note": "The questions one judge site asks, beside the code that asks them or named by workflow steps (EE-253): the site, its detector, the line in force with a reason when it is not Typesafe's default, whether the state may leave the machine and what is kept out of it, the placeholders the code fills, and the questions in the judge protocol (judge-question.schema.json). Loaded by packages/naive/src/core/judge-questions.ts and checked by packages/naive/src/checks/check-judges.ts"
-    },
-    {
-      "id": "beta-capabilities",
-      "layer": "interface",
-      "function": null,
-      "level": "method",
-      "schema": "packages/naive/src/records/beta-capabilities.schema.json",
-      "paths": [
-        "beta/capabilities.json"
-      ],
-      "note": "The plugin beta's capabilities in unlock order, each with its checkpoint feedback form (packages/naive/src/interfaces/beta-gate.ts)."
     },
     {
       "id": "decision-roadmap",
@@ -8088,11 +8070,6 @@
       "path": "instance/**/.naive/triggers.json",
       "kind": "record",
       "reason": "The trigger cursor and every run's state; not rebuildable, so kept whole"
-    },
-    {
-      "path": "instance/**/.naive/beta.json",
-      "kind": "record",
-      "reason": "The plugin beta's unlock state per tester (packages/naive/src/interfaces/beta-gate.ts)"
     },
     {
       "path": "instance/**/.naive/adapters.json",

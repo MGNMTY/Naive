@@ -214,7 +214,6 @@
     "packages/naive/src/interfaces/adapters.ts": { "fs-sync": 17, "throw-error": 2, "async-fn": 2, "spawn-sync": 4 },
     "packages/naive/src/interfaces/api/openapi.ts": { "fs-sync": 1 },
     "packages/naive/src/interfaces/api/server.ts": { "async-fn": 3 },
-    "packages/naive/src/interfaces/beta-gate.ts": { "fs-sync": 8, "async-fn": 1 },
     "packages/naive/src/interfaces/cli/freshness.ts": { "throw-error": 1, "async-fn": 1 },
     "packages/naive/src/interfaces/cli/mentura.ts": { "fs-sync": 16, "async-fn": 1, "spawn-sync": 7 },
     "packages/naive/src/interfaces/cli/naive.ts": { "fs-sync": 23, "async-fn": 4, "spawn-sync": 6 },

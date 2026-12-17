@@ -10,7 +10,6 @@
   },
   "paths": {
     "agents": "business",
-    "beta": "business",
     "frameworks": "business",
     "schema": "knowledge",
     "site": "business",

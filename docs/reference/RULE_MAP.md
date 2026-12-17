@@ -17,7 +17,7 @@ Every rule Naive enforces about itself that the code names, marked by how far it
 | Lean theorems on other models | 248 | 248 | 0 | 0 | 0 | 0 | 0 |
 | TLA+ models | 270 | 0 | 270 | 0 | 0 | 0 | 0 |
 | Refusal rules in code | 137 | 0 | 0 | 83 | 54 | 0 | 0 |
-| Checkers | 93 | 0 | 0 | 93 | 0 | 0 | 0 |
+| Checkers | 92 | 0 | 0 | 92 | 0 | 0 | 0 |
 | Stateful, not on the machine yet | 54 | 0 | 0 | 0 | 0 | 0 | 54 |
 
 ## Node kinds on the machine
@@ -1288,7 +1288,6 @@ Every rule Naive enforces about itself that the code names, marked by how far it
 | check-telos | Checks each venture's telos (EE-023): start with the end. The telos is the venture goal in | tested | packages/naive/src/checks/check-telos.ts | checked at rest; tested by packages/naive/src/checks/test.ts |
 | check-tools | Checks the tool catalog, packages/naive/src/functions/tools.json (venture console spec, 2026-11-24, phase 3). | tested | packages/naive/src/checks/check-tools.ts | checked at rest; tested by packages/naive/src/checks/check-tools-test.ts |
 | check-types | Type-checks the code with tsc (EE-087). tsconfig.json checks every file (allowJs and checkJs), | tested | packages/naive/src/checks/check-types.ts | checked at rest; tested by packages/naive/src/checks/check-types-test.ts |
-| check-validation-study | Checks the validation study's records across files: each interview's ICP profile exists and its consent | tested | packages/naive/src/checks/check-validation-study.ts | checked at rest; tested by packages/naive/src/interfaces/tests/hidden-layout-test.ts |
 | check-validation | Grades each venture's validation records (purpose/validation/*.json, EE-026) from their cited | tested | packages/naive/src/checks/check-validation.ts | checked at rest; tested by packages/naive/src/checks/test.ts |
 | check-venture-mode | Whether a venture record is observed or a person is running it (EE-193). | tested | packages/naive/src/checks/check-venture-mode.ts | checked at rest; tested by packages/naive/src/engine/venture-mode-test.ts |
 | check-ventures | Checks the rules across a workspace's ventures that one venture.json alone cannot | tested | packages/naive/src/checks/check-ventures.ts | checked at rest; tested by packages/naive/src/checks/parties-test.ts |

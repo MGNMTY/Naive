@@ -43,7 +43,6 @@ const symbolic: Entry = { kind: "symbolic" };
 const plain = (reason: string): Entry => ({ kind: "not-symbolic", reason });
 
 export const REGISTRY: Registry = {
-  "packages/naive/src/interfaces/beta-gate.ts": plain("unlocks beta capabilities in order from feedback records; it decides access, not a term"),
   "packages/naive/src/engine/phase-gate.ts": plain("gate strength (EE-156): grades each gate item's evidence by GRADE arithmetic, counts consenting interviews, compares levels with a policy's minimums and checks required fields are filled; it decides no term"),
   "packages/naive/src/engine/phase-gate-test.ts": plain("tests the gate strength ladders, policies and lifecycle enforcement on temp ventures"),
   "packages/naive/src/engine/spec-gates.ts": plain("SAD's 0A to 1B gate questions (EE-236): checks that named record fields are filled, listed values are present, counts meet a minimum and open decisions touch no listed path; it compares fields and decides no term"),
@@ -195,7 +194,6 @@ export const REGISTRY: Registry = {
   "packages/naive/src/checks/check-telos.ts": plain("every exit criterion traces to a known measure"),
   "packages/naive/src/checks/check-types-test.ts": plain("proves the type gate catches what it must"),
   "packages/naive/src/checks/check-types.ts": plain("runs tsc over the code"),
-  "packages/naive/src/checks/check-validation-study.ts": plain("interviews, feedback and bugs reference records that exist"),
   "packages/naive/src/checks/check-validation.ts": plain("grades evidence by GRADE arithmetic"),
   "packages/naive/src/checks/check-venture-mode.ts": symbolic,
   "packages/naive/src/checks/check-ventures.ts": plain("venture ids, parents and links resolve, and no venture is its own ancestor"),
