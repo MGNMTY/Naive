@@ -309,6 +309,11 @@
       "why": "The durable-run record gains the version the run was opened under, which a resume builds its payload and its wait tokens from, and the runner refuses a replay under another version before anything replays (B15 8.1, build b1-run-pin). The record file and its claim stay; one field and one reader join."
     },
     {
+      "paths": "packages/daedalus/src/checks/**",
+      "verdict": "keep",
+      "why": "The checks that read the master design moved here in the daedalus restructure, and with them the shrink-only design-docs baseline that build b1-run-pin's lowered model-pins line rides (B15 8.1's model folders each have their README)."
+    },
+    {
       "paths": "packages/naive/src/functions/programs.ts",
       "verdict": "add",
       "why": "The generated list of every function's programs (B4), written by scripts/generate-programs.ts and read by check-programs."
