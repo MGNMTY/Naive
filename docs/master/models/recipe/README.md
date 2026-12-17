@@ -216,7 +216,7 @@ End state: one open question names the live recipe, or the person has answered i
 ## Built
 
 The route ([`router/recipes.ts`](../../../../packages/naive/src/router/recipes.ts)), the kind and its test ([`kinds/recipe-test.ts`](../../../../packages/naive/src/engine/kinds/recipe-test.ts)), the evaluator ([`eval-set.ts`](../../../../packages/naive/src/engine/recipes/eval-set.ts)), the sandbox, the decision door, and the pull rendering through the live recipe ([`render.ts`](../../../../packages/naive/src/engine/recipes/render.ts)).
-`node scripts/graph-lean.ts` writes the kind's table and every case of its `step` into the Lean tables, so the kind gets the theorems of [`Machine.lean`](../../../../packages/naive/lean/Naive/Graph/Machine.lean) by being registered.
+`node packages/daedalus/scripts/graph-lean.ts` writes the kind's table and every case of its `step` into the Lean tables, so the kind gets the theorems of [`Machine.lean`](../../../../packages/naive/lean/Naive/Graph/Machine.lean) by being registered.
 
 ## Not built
 

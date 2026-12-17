@@ -166,7 +166,7 @@ Every new or changed file that reads or writes files, can fail, runs work at onc
   Never the website or a memory of Effect 3.
 - `node packages/daedalus/src/checks/check-effect-foundation.ts` counts the patterns that run outside Effect per file.
   `packages/daedalus/src/checks/effect-foundation.json` is the baseline and may only shrink; `--fix` lowers it and never raises it.
-  `scripts/effect-codemods/` moves a unit onto Effect ([README](./scripts/effect-codemods/README.md)).
+  `packages/daedalus/scripts/effect-codemods/` moves a unit onto Effect ([README](./packages/daedalus/scripts/effect-codemods/README.md)).
 
 ## TypeScript
 

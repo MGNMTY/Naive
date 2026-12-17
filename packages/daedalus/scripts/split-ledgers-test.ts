@@ -1,18 +1,18 @@
-// Proves scripts/split-ledgers.ts on fixture folders: a branch's combined ledger becomes one file per item, the
+// Proves packages/daedalus/scripts/split-ledgers.ts on fixture folders: a branch's combined ledger becomes one file per item, the
 // composed entries equal the branch ledger, a base entry the branch removed is deleted, and a decisions.json
 // whose entries already have files is removed with its bytes matching the composer.
 //
-//   node scripts/split-ledgers-test.ts
+//   node packages/daedalus/scripts/split-ledgers-test.ts
 
 import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { entryId, ledgerBytes, type Entry } from "../packages/daedalus/src/checks/check-not-built.ts";
-import { formatDecisionLog } from "../packages/naive/src/engine/decision-log.ts";
+import { entryId, ledgerBytes, type Entry } from "../src/checks/check-not-built.ts";
+import { formatDecisionLog } from "../../naive/src/engine/decision-log.ts";
 
-const repo = new URL("..", import.meta.url).pathname;
-const SCRIPT = join(repo, "scripts/split-ledgers.ts");
+const repo = new URL("../../..", import.meta.url).pathname;
+const SCRIPT = join(repo, "packages/daedalus/scripts/split-ledgers.ts");
 let failed = 0;
 const t = (name: string, ok: boolean, detail: unknown = ""): void => { console.log(`${ok ? "ok  " : "FAIL"}  ${name}${ok ? "" : `  ${JSON.stringify(detail).slice(0, 500)}`}`); if (!ok) failed++; };
 const tmp = mkdtempSync(join(tmpdir(), "split-ledgers-"));

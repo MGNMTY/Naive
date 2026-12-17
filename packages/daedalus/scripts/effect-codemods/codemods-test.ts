@@ -1,11 +1,11 @@
-// Tests the Effect codemods on the fixtures beside them (scripts/effect-codemods/fixtures/).
+// Tests the Effect codemods on the fixtures beside them (packages/daedalus/scripts/effect-codemods/fixtures/).
 //
 // Each case names a codemod, a repository path to pretend the fixture sits at (the codemods write relative imports
 // from it), the expected text and the refusals it must report. A case whose expected file is the input unchanged is
 // one the codemod must refuse. Every case is run twice, because a codemod that is not idempotent would rewrite its
 // own output.
 //
-//   node scripts/effect-codemods/codemods-test.ts
+//   node packages/daedalus/scripts/effect-codemods/codemods-test.ts
 
 import assert from "node:assert/strict";
 import { readFileSync, writeFileSync } from "node:fs";
@@ -132,7 +132,7 @@ test("edits that overlap are reported and never applied", () => {
 test("an import path is written the way Naive writes it, relative and with the .ts kept", () => {
   assert.equal(importPath("packages/naive/src/terms/admit.ts", "packages/naive/src/core/effect/fs.ts"), "../core/effect/fs.ts");
   assert.equal(importPath("packages/naive/src/terms/admit.ts", "packages/naive/src/terms/engine.ts"), "./engine.ts");
-  assert.equal(importPath("scripts/effect-codemods/run.ts", "packages/naive/src/core/effect/fs.ts"), "../../packages/naive/src/core/effect/fs.ts");
+  assert.equal(importPath("packages/daedalus/scripts/effect-codemods/run.ts", "packages/naive/src/core/effect/fs.ts"), "../../../naive/src/core/effect/fs.ts");
 });
 
 test("the driver runs the five codemods in the order a conversion needs, and holds the files another thread owns", () => {

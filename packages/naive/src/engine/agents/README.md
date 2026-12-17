@@ -185,7 +185,7 @@ Not built: streaming tokens, compaction of the transcript, parallel tool calls i
 ## Run and test
 
 - `node packages/naive/src/engine/agents/loop-test.ts` tests the loop against a stand-in model and a stand-in router, with no network: the pure halves, each of the five rules, the invariants of `Reason.tla` and the hook. It also runs a generate step of the frozen strategy intake (`packages/naive/test/fixtures/workflows/`) through the observed runner to the loop.
-- `node packages/naive/src/engine/agents/agents-test.ts`, `node packages/naive/src/engine/agents/assignments-test.ts`, `node packages/naive/src/engine/kinds/worker-test.ts`, `node packages/naive/src/engine/agents/teams-test.ts`, `node packages/naive/src/interfaces/tests/worker-teams-test.ts` and `node packages/naive/src/interfaces/tests/workers-test.ts`; `node scripts/graph-lean.ts --check` checks the generated Lean tables and cases. `node test.ts` runs them all. The MCP tools are tested in [`mcp-agent-brief-test.ts`](../../interfaces/tests/mcp-agent-brief-test.ts).
+- `node packages/naive/src/engine/agents/agents-test.ts`, `node packages/naive/src/engine/agents/assignments-test.ts`, `node packages/naive/src/engine/kinds/worker-test.ts`, `node packages/naive/src/engine/agents/teams-test.ts`, `node packages/naive/src/interfaces/tests/worker-teams-test.ts` and `node packages/naive/src/interfaces/tests/workers-test.ts`; `node packages/daedalus/scripts/graph-lean.ts --check` checks the generated Lean tables and cases. `node test.ts` runs them all. The MCP tools are tested in [`mcp-agent-brief-test.ts`](../../interfaces/tests/mcp-agent-brief-test.ts).
 
 ## Time
 

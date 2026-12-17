@@ -9,10 +9,10 @@ thousand places that are not Effect yet, and a person moving them one at a time 
 what to write instead of each pattern; these codemods write it.
 
 ```
-node scripts/effect-codemods/run.ts --unit packages/naive/src/terms
-node scripts/effect-codemods/run.ts --unit packages/naive/src/roles --pattern fs-sync --dry-run
-node scripts/effect-codemods/run.ts --unit packages/naive/src/terms --unit packages/naive/src/checks/check-nouns.ts
-node scripts/effect-codemods/run.ts --list
+node packages/daedalus/scripts/effect-codemods/run.ts --unit packages/naive/src/terms
+node packages/daedalus/scripts/effect-codemods/run.ts --unit packages/naive/src/roles --pattern fs-sync --dry-run
+node packages/daedalus/scripts/effect-codemods/run.ts --unit packages/naive/src/terms --unit packages/naive/src/checks/check-nouns.ts
+node packages/daedalus/scripts/effect-codemods/run.ts --list
 ```
 
 | Flag | What it does |
@@ -108,7 +108,7 @@ remove that is always recursive and never complains about a path that is gone.
 | `fs-sync.ts`, `console.ts`, `throw-error.ts`, `async-fn.ts`, `run-effect.ts` | One codemod each |
 | `run.ts` | The driver: the unit, the order, `OWNED_ELSEWHERE`, and lowering the ratchet |
 | `fixtures/` | One `.input.txt` and `.expected.txt` per case; `--write` records a new expectation |
-| `codemods-test.ts` | `node scripts/effect-codemods/codemods-test.ts` |
+| `codemods-test.ts` | `node packages/daedalus/scripts/effect-codemods/codemods-test.ts` |
 
 The codemods run in the order a conversion needs, and each reads what the one before wrote: `async-fn` first,
 because a function that is both async and reads a file has to stop being async before it can yield; then `fs-sync`,

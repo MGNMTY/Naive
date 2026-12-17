@@ -14,7 +14,7 @@
 // caller, which is the fs-sync and async-fn codemods' work and not a second copy of it here.
 
 import ts from "typescript";
-import { isEntry } from "../../packages/daedalus/src/checks/check-effect-foundation.ts";
+import { isEntry } from "../../src/checks/check-effect-foundation.ts";
 import { applyEdits, type Codemod, type Edit, EMPTY, enclosingFn, identifierCalls, inEffect, lineOf, type Named, namedFunctions, nodes, parse, isTest, type Refusal } from "./ast.ts";
 
 const RUNNERS = new Set(["runSync", "runPromise", "runFork", "runSyncExit", "runPromiseExit"]);
