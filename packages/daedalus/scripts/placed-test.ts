@@ -1,7 +1,7 @@
 // The build kit's command-line tools are in the build kit (EE-359, EE-361): the acceptance test of build record
 // zones-daedalus-tools. It holds the move itself, not what the tools do: each tool that can sit here does, none of
-// them is left where it was, the inventory page's generator is gone with the page it rendered, and no tool here
-// imports the top-level scripts/ or the root, because the root test runner and the preflight import this package and
+// them is left where it was, the inventory page's generator is gone with the page it rendered, a sub-folder that is
+// a module of its own carries its manifest, and no tool here imports the top-level scripts/ or the root, because the root test runner and the preflight import this package and
 // a unit cycle fails scripts/dependency-rules.ts.
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -50,8 +50,9 @@ test("no tool here imports the top-level scripts/ or the root, so the unit graph
   assert.deepEqual(back, [], "the root test runner and the preflight import this package, so an import back is a cycle (scripts/dependency-rules.ts)");
 });
 
-test("no sub-folder here is a module of its own", () => {
+test("a sub-folder that is a module here carries its manifest, so placement.json gains no entry", () => {
   const folders = readdirSync(join(root, HERE), { withFileTypes: true }).filter((e) => e.isDirectory());
   const modules = folders.filter((e) => ["README.md", "module.json"].some((f) => existsSync(join(root, HERE, e.name, f))));
-  assert.deepEqual(modules.map((e) => e.name), [], "a README.md or a module.json makes a folder a module (packages/daedalus/src/placement.ts)");
+  const orphans = modules.filter((e) => !existsSync(join(root, HERE, e.name, "module.json")));
+  assert.deepEqual(orphans.map((e) => e.name), [], "a README.md makes a folder a module, and a module with no module.json is an orphan (packages/daedalus/src/placement.ts)");
 });

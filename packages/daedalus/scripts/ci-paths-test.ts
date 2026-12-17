@@ -1,0 +1,75 @@
+// The CI path gate: docs-only skips the suite, and the site job starts only for the website and the
+// files it imports.
+//
+//   node packages/daedalus/scripts/ci-paths-test.ts
+
+import { spawnSync } from "node:child_process";
+import { existsSync } from "node:fs";
+import { join } from "node:path";
+import { readFileSync } from "node:fs";
+import { DOCS_LABEL_BOT, LEAN_PATHS, SITE_SOURCES, gateFor, isDocsPath, touchesSite } from "./ci-paths.ts";
+
+const repo = new URL("../../..", import.meta.url).pathname;
+let failed = 0;
+const t = (name: string, ok: boolean, detail: unknown = ""): void => {
+  console.log(`${ok ? "ok  " : "FAIL"}  ${name}${ok ? "" : `  ${JSON.stringify(detail).slice(0, 400)}`}`);
+  if (!ok) failed++;
+};
+
+t("a source file is not docs", !isDocsPath("packages/naive/src/engine/loop.ts"));
+t("a workflow is not docs", !isDocsPath(".github/workflows/test.yml"));
+t("a decision record is docs", isDocsPath("docs/decisions/EE-300.json"));
+t("the debt ledger is docs", isDocsPath("docs/debt/not-built/abc.json"));
+t("a view of the master design is docs", isDocsPath("docs/master/D11-build-readiness/README.md"));
+t("a readme is docs", isDocsPath("packages/naive/src/engine/README.md"));
+t("the generated routes page is not docs", !isDocsPath("docs/reference/ROUTES.md"));
+t("the site is not docs", !isDocsPath("company/site/content/marketing/index.mdx"));
+
+const docsOnlyFiles = [
+  "docs/master/D11-build-readiness/README.md",
+  "docs/debt/not-built/abc.json",
+  "packages/naive/src/engine/README.md",
+];
+t("a docs-only change skips the suite", gateFor(docsOnlyFiles, [], "").docsOnly);
+t("a docs-only change does not build the site", !gateFor(docsOnlyFiles, [], "").site);
+t("run-ci forces the suite", !gateFor(docsOnlyFiles, ["run-ci"], "").docsOnly);
+t("a person's docs-only label skips the suite", gateFor(["packages/naive/src/engine/loop.ts"], ["docs-only"], "tchjhnsn").docsOnly);
+t("the bot's docs-only label does not hide a code change", !gateFor(["packages/naive/src/engine/loop.ts"], ["docs-only"], DOCS_LABEL_BOT).docsOnly);
+t("the bot label is removed once code lands", gateFor(["packages/naive/src/engine/loop.ts"], ["docs-only"], DOCS_LABEL_BOT).label === "code");
+t("an all-docs change is labeled docs-only", gateFor(["README.md"], [], "").label === "docs-only");
+t("a code change is labeled code", gateFor(["packages/naive/src/engine/loop.ts"], [], "").label === "code");
+t("run-ci on docs is labeled code", gateFor(["README.md"], ["run-ci"], "").label === "code");
+t("a person's docs-only label keeps that label", gateFor(["packages/naive/src/engine/loop.ts"], ["docs-only"], "tchjhnsn").label === "docs-only");
+t("an empty change runs the suite", !gateFor([], [], "").docsOnly);
+t("an empty change is labeled code", gateFor([], [], "").label === "code");
+
+t("the classifier's own test is docs, because the docs job runs it", isDocsPath("packages/daedalus/scripts/ci-paths-test.ts"));
+t("the classifier script is not docs", !isDocsPath("packages/daedalus/scripts/ci-paths.ts"));
+t("a script the suite also runs is not docs", !isDocsPath("scripts/decisions.ts"));
+const architecture = ["AGENTS.md", "docs/master/README.md", "packages/daedalus/scripts/ci-paths-test.ts"];
+t("the architecture map and the classifier's test skip the suite", gateFor(architecture, [], "").docsOnly);
+t("that pull request is labeled docs-only", gateFor(architecture, [], "").label === "docs-only");
+t("a package file beside the classifier's test runs the suite", !gateFor([...architecture, "packages/naive/src/engine/loop.ts"], [], "").docsOnly);
+
+t("the site tree starts the site job", touchesSite(["company/site/app/page.tsx"]));
+t("a file the site imports starts the site job", touchesSite(["packages/naive/src/engine/visibility.ts"]));
+t("an unrelated source file does not start the site job", !touchesSite(["packages/naive/src/engine/loop.ts", "test.ts"]));
+for (const file of SITE_SOURCES) t(`${file} is a real file`, existsSync(join(repo, file)));
+
+const workflow = readFileSync(join(repo, ".github/workflows/lean.yml"), "utf8");
+const paths = [...workflow.matchAll(/"([^"]+)"/g)].map((match) => match[1]).filter((path) => path.includes("/") || path.startsWith("."));
+const leanListed = paths.filter((path) => path.startsWith("packages/naive/lean") || path.endsWith("lean.yml") || path.includes("terms"));
+t("lean.yml names the lean paths and nothing under terms", JSON.stringify(leanListed.sort()) === JSON.stringify([...LEAN_PATHS].sort()), leanListed);
+
+const run = spawnSync(process.execPath, ["packages/daedalus/scripts/ci-paths.ts", "gate", "--labels", "", "--actor", "", "--", "README.md"], { cwd: repo, encoding: "utf8" });
+t("the gate command prints docs_only", run.status === 0 && run.stdout.includes("docs_only=true") && run.stdout.includes("label=docs-only") && run.stdout.includes("site=false"), run.stdout);
+const testWorkflow = readFileSync(join(repo, ".github/workflows/test.yml"), "utf8");
+t("the docs job runs the classifier's test", testWorkflow.includes("node packages/daedalus/scripts/ci-paths-test.ts"));
+t("the classify job calls the classifier at its path in the build kit", testWorkflow.includes("node packages/daedalus/scripts/ci-paths.ts gate"));
+t("classify applies docs-only or code", testWorkflow.includes("want=docs-only") && testWorkflow.includes("drop=docs-only") && testWorkflow.includes('--add-label "$want"') && testWorkflow.includes('--remove-label "$drop"'));
+
+if (failed > 0) {
+  console.error(`${failed} failed`);
+  process.exit(1);
+}
+console.log("pass  ci paths");
