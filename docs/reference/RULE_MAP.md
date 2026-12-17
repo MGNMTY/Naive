@@ -17,7 +17,7 @@ Every rule Naive enforces about itself that the code names, marked by how far it
 | Lean theorems on other models | 244 | 244 | 0 | 0 | 0 | 0 | 0 |
 | TLA+ models | 257 | 0 | 257 | 0 | 0 | 0 | 0 |
 | Refusal rules in code | 137 | 0 | 0 | 83 | 54 | 0 | 0 |
-| Checkers | 92 | 0 | 0 | 92 | 0 | 0 | 0 |
+| Checkers | 93 | 0 | 0 | 93 | 0 | 0 | 0 |
 | Stateful, not on the machine yet | 54 | 0 | 0 | 0 | 0 | 0 | 54 |
 
 ## Node kinds on the machine
@@ -1276,6 +1276,7 @@ Every rule Naive enforces about itself that the code names, marked by how far it
 | check-venture-mode | Whether a venture record is observed or a person is running it (EE-193). | tested | packages/naive/src/checks/check-venture-mode.ts | checked at rest; tested by packages/naive/src/engine/venture-mode-test.ts |
 | check-ventures | Checks the rules across a workspace's ventures that one venture.json alone cannot | tested | packages/naive/src/checks/check-ventures.ts | checked at rest; tested by packages/naive/src/checks/parties-test.ts |
 | check-view-header | Checks that every master design view opens with a whole header table whose Serves row cites an A0 driver, whose Evidence links resolve, and that no view cites the pre-restructure section numbers. | tested | packages/naive/src/checks/check-view-header.ts | checked at rest; tested by packages/naive/src/checks/check-view-header-test.ts |
+| check-view-sections | Checks that every master design view has the 13 sections of C2.8 section 10.2, each with text under it, or is listed as missing them. | tested | packages/naive/src/checks/check-view-sections.ts | checked at rest; tested by packages/naive/src/checks/check-view-sections-test.ts |
 | check-visibility-rubric | Checks the visibility rubric, packages/naive/src/functions/it/visibility-rubric.json (EE-222), and ranks its worked | tested | packages/naive/src/checks/check-visibility-rubric.ts | checked at rest; tested by packages/naive/src/checks/check-visibility-rubric-test.ts |
 | check-visibility | The publish check for field visibility: every fact a public page uses must come through the gate. | tested | packages/naive/src/checks/check-visibility.ts | checked at rest; tested by packages/naive/src/checks/check-visibility-rubric-test.ts |
 | check-direct-writes | Code outside the router writes a venture's records through one writer (the direct-writes design of 2026-11-27, | tested | packages/naive/src/platform/check-direct-writes.ts | checked at rest; tested by packages/naive/src/platform/check-direct-writes-test.ts |
