@@ -1222,17 +1222,6 @@
       "note": "The impact map of a merged decision version: per function, the records that depend on what changed, which were marked stale, and the follow-up decisions proposed (packages/naive/src/engine/impact.ts)"
     },
     {
-      "id": "nextjs-status",
-      "layer": "knowledge",
-      "function": null,
-      "level": "method",
-      "schema": "packages/naive/src/records/nextjs-status.schema.json",
-      "paths": [
-        "docs/reference/naive-nextjs-status.json"
-      ],
-      "note": "Whether each concept of the Next.js translation ledger is built, with evidence and the docs page that explains it; checked by packages/naive/src/checks/check-nextjs-status.ts, which writes the What's built page"
-    },
-    {
       "id": "design-document",
       "layer": "knowledge",
       "function": null,
