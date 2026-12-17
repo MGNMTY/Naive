@@ -49,7 +49,7 @@
     "acceptance": [
       "scripts/check-stack-register-test.ts"
     ],
-    "skeleton": "",
+    "skeleton": "40e8be1c5c0d21691bf59a693a917ca3ff9779f9",
     "frozen": [
       "scripts/check-stack-register-test.ts"
     ],
