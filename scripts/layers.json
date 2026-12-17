@@ -30,7 +30,6 @@
   },
   "paths": {
     "agents": "D",
-    "beta": "C",
     "frameworks": "B",
     "site": "C",
     "packages/create-venture": "C",

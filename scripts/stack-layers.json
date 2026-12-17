@@ -10,7 +10,6 @@
   },
   "paths": {
     "agents": "business",
-    "beta": "business",
     "frameworks": "business",
     "site": "business",
     "packages/create-venture": "business",

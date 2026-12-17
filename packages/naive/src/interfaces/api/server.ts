@@ -6,8 +6,8 @@
 // `Authorization: Bearer <token>`: the API acts as the worker the token was issued to, a token that no longer answers
 // is a 401, and an x-mentura-actor naming anyone else is a 401. With no token the caller's x-mentura-actor is taken
 // as it stands, unless the API was started with --require-token, which makes every venture endpoint ask for one. It is the record store's (layer A), so it
-// registers no harness's route lock: the plugin beta's gate (packages/naive/src/interfaces/beta-gate.ts) holds on the
-// CLI and the MCP server, and on this API only in a process where one of them registered it.
+// registers no harness's route lock: the capability registry's lock (packages/naive/src/engine/capabilities.ts) holds
+// on the CLI and the MCP server, and on this API only in a process where one of them registered it.
 //
 //   node packages/naive/src/interfaces/api/server.ts [--port 4330] [--require-token]
 //
@@ -285,7 +285,7 @@ export async function route(method: string | undefined, url: string | undefined,
   return [status(r), r];
 }
 
-/** Serves route() over HTTP on 127.0.0.1. A harness that wants route locks (the beta gate) registers them before calling this. */
+/** Serves route() over HTTP on 127.0.0.1. A harness that wants route locks registers them before calling this. */
 export function listen(port = 4330, opts: ApiOptions = {}) {
   return createServer((req, res) => {
     let raw = "";
