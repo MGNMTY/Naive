@@ -134,6 +134,11 @@ for (const [folder, scripts] of dataChecks) {
   for (const step of steps) if (scripts.includes(step[2][0]) && step[2].length === 1) add(step);
 }
 
+// The design docs gates read every view and model folder under docs/master and name none of them, so a new model's
+// configs or a view's runtime view would not select them (CI caught a new model no view named on 2026-12-17).
+const designDocs = "packages/naive/src/checks/check-design-docs.ts";
+if (changed.some((f) => under(f, "docs/master"))) for (const step of steps) if (step[2][0] === designDocs) add(step);
+
 // The docs claims check, when a Markdown file changed.
 if (changed.some((f) => /\.mdx?$/.test(f))) add(["docs claim only what is built (check-docs-claims.ts)", "node", ["packages/naive/src/checks/check-docs-claims.ts"]]);
 

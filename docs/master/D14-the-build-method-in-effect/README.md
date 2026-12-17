@@ -95,6 +95,31 @@ sequenceDiagram
 - **Failure: no pin** (spec-life/nopin.cfg breaks in 3 steps). The view changes after the spec was agreed, and the build merges against the old view. So preflight compares the pin with the view's version on main.
 - **End state:** once built, the code and its README are the source of truth.
 
+## Runtime view: a view changes under a built module
+
+The model is [models/realizes](../models/realizes/README.md). TLC holds `Truthful` and `NoFalseAlarm` on realizes/design.cfg in 18 distinct states. Each step reads the module node through its one `realizes` edge to the view node, by the `realizes` row of `EDGE_RULES`.
+
+```mermaid
+sequenceDiagram
+  participant A as Agent
+  participant R as Repository (main)
+  participant G as Architecture graph
+  participant B as Build
+  A->>R: merge a pull request that edits the view
+  R->>G: read main at the merge commit
+  Note over G: view: new version; module: stale (note), the view its root
+  B->>R: a build lands against the new view and declares the new pin
+  R->>G: read main again
+  Note over G: module: sound
+  A->>R: merge a pull request that deletes the view
+  R->>G: read main: the view is not read, so it is a node nothing knows (stage absent)
+  Note over G: module: orphaned (impaired)
+```
+
+- **Failure: orphaned only on gone** (realizes/goneonly.cfg breaks in 1 step). The view is deleted from main, reads as absent, and the module stays sound. So the row orphans on absent as well as gone.
+- **Failure: the edge re-pins itself** (realizes/autolink.cfg breaks in 2 steps). The view is edited, the pin follows it, and the module reads sound while its code was built against the old view. So the edge is declared only.
+- **End state:** a module the edge leaves sound realizes a view that is on main, at the version it was built against.
+
 The extension's own runtime view and its two bug configs are in [A5 section 7](../A5-sdks-and-variation-points/README.md#7-runtime-view-a-software-business-switches-on-the-build-method).
 
 ## Order of work

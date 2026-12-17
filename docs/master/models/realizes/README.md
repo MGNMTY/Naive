@@ -2,7 +2,7 @@
 
 Up: [the master design](../../README.md)
 
-The model of the `realizes` edge ([D14](../../D14-the-build-method-in-effect/README.md), EE-354): a module realizes the view that declares it, and its edge pins the version of the view it was built against. The rule it checks is the `realizes` row of [`EDGE_RULES` in propagate.ts](../../../../packages/naive/src/platform/graph/propagate.ts), and [`Realizes.lean`](../../../../packages/naive/lean/Naive/Graph/Realizes.lean) proves the same row.
+The model of the `realizes` edge ([D14](../../D14-the-build-method-in-effect/README.md), EE-354): a module realizes the view that declares it, and its edge pins the version of the view it was built against. The rule it checks is [the `realizes` row of `EDGE_RULES` in propagate.ts](../../../../packages/naive/src/platform/graph/propagate.ts#L121-L124), and [`Realizes.lean`](../../../../packages/naive/lean/Naive/Graph/Realizes.lean) proves the same row.
 
 | Config | Result |
 |---|---|
