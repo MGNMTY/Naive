@@ -1,0 +1,18 @@
+{
+  "id": "iso-iec-ieee-24748-1",
+  "name": "Systems and software engineering: Life cycle management, Part 1: Guidelines for life cycle management",
+  "issuer": "ISO/IEC JTC 1/SC 7 and IEEE",
+  "identifier": "ISO/IEC/IEEE 24748-1:2024",
+  "version": "2024",
+  "url": "https://www.iso.org/standard/84709.html",
+  "status": "considered",
+  "checked": null,
+  "copyright": "restricted",
+  "uses": "Guidance for applying 15288 and 12207, including life cycle models and stages, and how to tailor the processes.",
+  "used_by": {
+    "nouns": [],
+    "record_types": []
+  },
+  "gaps": [],
+  "note": "Added 2026-12-17 from the fold thread's gap hunt. No view on main cites it yet. The issuer's site refused an automated check on 2026-12-17 (HTTP 403), so nobody has yet confirmed this record against the text. ISO text is restricted: cite clause numbers and paraphrase."
+}

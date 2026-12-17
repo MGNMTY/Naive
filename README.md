@@ -10,8 +10,8 @@ Private for now (G-035).
 
 ## The box
 
-The whole business is one box, the context diagram of IDEF0 (A-0).
-"A venture in a box" is the one place this page uses the word box for the whole product; everywhere else a box is a box on an IDEF0 diagram, and the thing inside it is an element.
+A box is a digital twin of one organization that also serves as its system of record, kept by event sourcing (EE-383). On the hosted Naive platform each box is a tenant.
+Drawn in IDEF0, the whole business is the A-0 IDEF0 box, the context diagram. A box on any IDEF0 diagram is always written "IDEF0 box", and the thing inside it is an element.
 
 ```mermaid
 flowchart LR

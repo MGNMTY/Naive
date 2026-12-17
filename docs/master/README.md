@@ -14,6 +14,10 @@ The decision log in `docs/decisions/` is the source for every architecture decis
 
 Three records in force frame every view. [EE-301](../decisions/EE-301.json) is the descriptor, a venture in a box, with the seven points every description of it opens with. [EE-300](../decisions/EE-300.json) is the one graph of stateful nodes driven by one event stream, in which a stored status is only a projection the router writes. [EE-307](../decisions/EE-307.json) says what Naive itself owns: a harness for business workflows, with the labs' harnesses as adapters through MCP and plugins. It is the later record on that boundary.
 
+## Daedalus
+
+Daedalus, the build kit, holds the standard every view here conforms to. Its own part of the master design is [daedalus/](daedalus/README.md) (EE-392, EE-371).
+
 ## A. Context
 
 | View | Title | Stage (15288) | Verification | Evidence | Encoded | Implemented |

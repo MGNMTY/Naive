@@ -1,0 +1,24 @@
+{
+  "id": "EE-393",
+  "date": "2026-12-17",
+  "decision": "The type of a question selects the method that answers it. A selection question (which standard, vendor or option) gets a standards survey. A question about what is missing gets a gap hunt. A scholastic disputation runs only when two or more positions survive the survey, and every disputation begins by checking that the question really is contested. The build method program's router makes this choice in code; a model only classifies the question into a type.",
+  "why": "Torian approved the convention on 2026-12-17 09:04Z (cmsg_01TRojivaFzywKqAKrsycdv81jgbCMAYuFh3NGD8Nrxv6S), after the box disputation showed a disputation spent on a question a survey settles. Code decides and a model only answers, so the router owns the choice.",
+  "status": "in-force",
+  "related": [
+    "EE-369",
+    "EE-392"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/master/daedalus/build-method-program/README.md",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "A run that starts a disputation on a question no survey has left contested, or a router step where a model picks the method instead of only classifying the question.",
+    "owner": "F-master"
+  }
+}

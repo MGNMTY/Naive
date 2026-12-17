@@ -22,7 +22,9 @@ Say once, in a form code can check, what Naive is: one venture as a box, the Nai
 
 ## 2. The box, the Naive platform, harnesses and the outside
 
-**The box** is one business, and all of it is data:
+**A box** is a digital twin of one organization that also serves as its system of record, kept by event sourcing (EE-383). On the hosted Naive platform a box is a tenant: one isolated business among many.
+
+The box is one business, and all of it is data:
 - its records (knowledge);
 - its timeline of every act;
 - its institution as data: roles, delegation, decision rights, permission records, thresholds, keys and connections;
@@ -120,6 +122,46 @@ Test: if swapping something for another vendor changes nothing inside except a c
 - A business that leaves takes its graph as data: records, timeline and its Naive platform version pin. Any Naive platform deployment at that version replays the same nodes in the same states. A box with no Naive platform running it is a complete, signed history that nothing is running.
 - Facts that belong to no customer live in **Naive's own box**. Examples are harness and system capability manifests, provider actions and the platform versions that exist. They are moved by the same machine and kinds, and owned by Naive's IT function. Other businesses read them as Naive's published records. There is one machine and one kind of graph, and no second graph for the Naive platform. (confirmed by Torian 04:43Z)
 
+### 2.5 One box per organization (EE-389)
+
+A box holds one organization: one door, one timeline and one key set.
+One box never writes into another.
+What travels between boxes is a message: an act in one box that the other box admits as an observation ([B12 section 3](../B12-authority-and-threat-model/README.md#3-what-the-door-checks)).
+
+- A subsidiary has its own box, and the parent's box holds an ownership relationship to it.
+- Consolidated books are a derivation across boxes that a person with roles in each box can read, and they are never stored.
+- A founder's home view across several boxes lives in the person's account, outside every box.
+- A joint venture with its own authority is its own organization, so it gets its own box. Looser collaboration stays in each partner's box, linked by an engagement ([C3](../C3-relationships-stakeholder-profiles-and-the-engagem/README.md)).
+- A venture before incorporation is already an organization; incorporation adds a pointer to the legal company and does not change the box.
+
+Messages between boxes are not built, and they need a model of two doors before any build.
+
+#### Runtime view: a parent company reads its subsidiary's books
+
+1. The subsidiary's finance owner signs an act in the subsidiary's box that sends its monthly close to the parent (node: the close record's route in the subsidiary's box, state written).
+2. The parent's door admits the message as an observation that cites the subsidiary's act (node: the observation's route in the parent's box, state written).
+3. A person with roles in both boxes opens the consolidated view, which is computed from both boxes on read and stored in neither.
+
+```mermaid
+sequenceDiagram
+  participant S as Subsidiary box
+  participant D as Parent's door (Naive platform)
+  participant P as Parent box
+  participant V as Person's consolidated view (outside both boxes)
+  S->>D: message: the signed monthly close
+  alt the sender is not a box the parent has a relationship with
+    D-->>S: refused, nothing appended
+  else known sender
+    D->>P: admit an observation citing the subsidiary's act
+  end
+  V->>S: read with the person's roles
+  V->>P: read with the person's roles
+```
+
+Authority: each box's facts are decided only by people acting in that box.
+Failure path: a message from a box the parent has no relationship with is refused and nothing is appended.
+End state: each box keeps its own line, the parent holds the subsidiary's close as an observation, and the consolidated figure exists only when someone reads it.
+
 ## 3. Runtime view: an investor's question reaches Finance and the answer goes back out
 
 Trigger: the founder closes a first meeting with an investor. Actors: the founder and the investor (outside), the External relationships module, the door (Naive platform) and the venture's timeline, the Finance module, the judge. Everything runs on the hosted Naive platform, which holds the box.
@@ -160,12 +202,55 @@ sequenceDiagram
 
 Authority: only the founder accepts takeaways, decides to send and commits. Credentials: the outbound channel is the founder's connection; no key enters a record. Failure path: a follow-up that states a number no record holds is sent back as an open decision and nothing goes out (citation check, built). End state: the question has an answer owned by Finance, the follow-up cites it, and the relationship records the step.
 
+## 4. One line per box (EE-385)
+
+A box keeps one line of history, and nothing merges into it.
+Drafts and what-if scenarios run in a sandbox: a copy of the box that no outside party sees and that nothing in the box reads.
+A result from a sandbox reaches the box only as a new act that a person signs at the box's door, under the box's keys and rules as they are at that moment.
+A sandbox branch is never merged, because its acts were signed under keys and rules that may have changed, and a merge would put lines in the box that the box's door never admitted.
+Held drafts already stay off the line until a person accepts them ([`heldDraft`](../../../packages/naive/src/router/gate-hooks.ts)).
+A sandbox copy of a whole box is not built.
+
+The model is [box-branches](../models/box-branches/README.md).
+
+### 4.1 Runtime view: a scenario becomes an act
+
+1. A founder opens a sandbox of the box (node: the box, state active; the sandbox is a copy, not a node of the box).
+2. The founder and an agent try a pricing change in the sandbox; its acts land on the sandbox's own line.
+3. The founder signs the chosen change as a new act at the box's door (node: the pricing record's route, state open).
+4. The door checks the signer's key and the rules as they are now, and admits the act to the box's one line (route state: written).
+5. The sandbox is closed; nothing in it is copied into the box.
+
+```mermaid
+sequenceDiagram
+  participant F as Founder (outside)
+  participant S as Sandbox copy
+  participant D as Door (Naive platform)
+  participant B as Box timeline
+  F->>S: try a scenario (acts on the sandbox line)
+  F->>D: sign the chosen result as a new act
+  alt key revoked or rule changed
+    D-->>F: refused, nothing appended
+  else key live and rules pass
+    D->>B: admit one line
+  end
+  Note over S: closed, never merged
+```
+
+Authority: only a person signs the act that carries a result into the box.
+With the guard in place, [Branches-design.cfg](../models/box-branches/Branches-design.cfg) holds.
+Failure path: [Branches-merge.cfg](../models/box-branches/Branches-merge.cfg) lets a sandbox branch merge, and TLC breaks `EveryActPassedTheBoxDoor` in 2 steps: an act signed in the sandbox lands in the box without the box's door ever seeing it.
+With a revoked key, the door refuses the replay and appends nothing.
+End state: the box has one line, every line passed its door, and the sandbox holds only what was tried.
+
 ## Folded out of this view
 - The first diagram of section 1 part 3 (router and modules drawn inside the venture) is dropped: amendment 3.2 moved the router (door) and all code to the Naive platform; the 3.2 diagram is the current one.
 - Amendment 3.2's list "Changes this makes to the rest of this section" is applied here (zones in 2.1, door, no code in the box) and dropped.
 - "Each record type has exactly one writing module (the one-writer rule)" is replaced by T5 and T8 as confirmed (one owner per record type, the lowest common ancestor of its writers, never below level 2; any step of the owner may write).
 - The level list is replaced by a link to [B1](../B1-levels-0-to-6/README.md).
 - Amendment 3.1 part 3 said procedure (Effect workflows) is inside the box; 3.2 superseded it. The wording now says procedure is Naive platform code; Effect names live in [D1](../D1-the-levels-in-effect/README.md).
+- Torian's card 2026-12-17 09:17Z (EE-385): one line per box, sandboxes never merge; added as section 4.
+- Torian's card 2026-12-17 09:17Z (EE-389): one box per organization; added as section 2.5.
 - Every "platform" now names the Naive platform (option B, 03:46Z).
 - Runtime view: the router and timeline are split into the door (Naive platform) and the timeline (box); the "handoff" is the B8 request rising to the lowest common ancestor (R4, confirmed 04:32Z).
 - Section 1 part 11 (open questions) is dropped: all three were decided; the "element" and "box" terms move to [A2](../A2-terms/README.md), the step as level 6 is in [B1](../B1-levels-0-to-6/README.md), relationships are [C3](../C3-relationships-stakeholder-profiles-and-the-engagem/README.md).
