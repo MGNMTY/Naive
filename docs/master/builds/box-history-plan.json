@@ -1,0 +1,39 @@
+{
+  "id": "box-history-plan",
+  "realizes": [
+    "D13"
+  ],
+  "five_step": "2026-12-17-build-method",
+  "decisions": [
+    "EE-344"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [
+      {
+        "kind": "box",
+        "model": "docs/master/models/box-history",
+        "design_cfg": "Checkpoints-design.cfg",
+        "bug_cfgs": [
+          "Checkpoints-noreceipt.cfg",
+          "Checkpoints-inside.cfg"
+        ]
+      },
+      {
+        "kind": "box",
+        "model": "docs/master/models/box-history",
+        "design_cfg": "Bitemporal-design.cfg",
+        "bug_cfgs": [
+          "Bitemporal-inplace.cfg",
+          "Bitemporal-callertime.cfg"
+        ]
+      }
+    ],
+    "effect": [],
+    "edge_cases": [],
+    "acceptance": [],
+    "skeleton": "433474d5680b0c42a16ec9cd98b4e00598f790cc",
+    "frozen": [],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8QUCr9TjGDcConV6Djhq72J"
+  }
+}
