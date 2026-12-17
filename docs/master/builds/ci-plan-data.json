@@ -31,7 +31,7 @@
     "acceptance": [
       "scripts/ci-plan-data-test.ts"
     ],
-    "skeleton": "",
+    "skeleton": "79a01ffb5058472362b9e579d899a8e72354e1b6",
     "frozen": [
       "scripts/ci-plan-data-test.ts"
     ],
