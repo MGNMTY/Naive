@@ -62,8 +62,8 @@ only. It is not open source, and no license is granted except as written here.
    Some files are other people's work under their own terms, and this license
    does not cover them:
 
-   - repos/: vendored source of other projects, under each project's own
-     license file in that folder;
+   - tools/repos/: vendored source of other projects, under each project's
+     own license file in that folder;
    - packages/naive/src/functions/pcf-definitions/ and other APQC Process
      Classification Framework content: copyright APQC, under APQC's terms;
    - dependencies installed by npm: under each package's own license.

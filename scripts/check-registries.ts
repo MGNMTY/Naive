@@ -94,7 +94,7 @@ export const newFiles = Effect.fn("check-registries.newFiles")(function* (root: 
     ...yield* git(root, ["diff", "--name-only", "--diff-filter=AR", "HEAD"]),
     ...yield* git(root, ["ls-files", "--others", "--exclude-standard"]),
   ];
-  return [...new Set(files)].filter((f) => !f.startsWith("repos/")).sort();
+  return [...new Set(files)].filter((f) => !f.startsWith("tools/repos/")).sort();
 });
 
 /** Reads the manifest, the registries and the new files, and finds what is missing. */

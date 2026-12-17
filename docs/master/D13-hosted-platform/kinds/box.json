@@ -450,7 +450,7 @@
       "methods": [
         "now: the instant the door stamps on found and close, and the cleanup singleton's delete"
       ],
-      "test_layer": "TestClock (repos/effect/packages/effect/src/testing/TestClock.ts)"
+      "test_layer": "TestClock (tools/repos/effect/packages/effect/src/testing/TestClock.ts)"
     }
   ],
   "records": [],

@@ -1,4 +1,4 @@
-// Vendored repositories: repos/<name> holds a library's own source, added with `git subtree --squash` at the
+// Vendored repositories: tools/repos/<name> holds a library's own source, added with `git subtree --squash` at the
 // tag of the version Naive installs, for agents to read as reference (AGENTS.md, Vendored repositories).
 // This check fails when a vendored copy's version differs from the pin in the root package.json, so agents
 // never learn an API from a newer or older release than the one Naive runs.
@@ -10,9 +10,9 @@ import { fileURLToPath } from "node:url";
 
 /** Each vendored repository: its folder, the package.json inside it that carries the version, and the dependency it mirrors. */
 export const VENDORED = [
-  { dir: "repos/effect", manifest: "packages/effect/package.json", dependency: "effect" },
+  { dir: "tools/repos/effect", manifest: "packages/effect/package.json", dependency: "effect" },
   // The Node child-process spawner, the one platform package Naive installs: the same monorepo at the same tag.
-  { dir: "repos/effect", manifest: "packages/platform/node-shared/package.json", dependency: "@effect/platform-node-shared" },
+  { dir: "tools/repos/effect", manifest: "packages/platform/node-shared/package.json", dependency: "@effect/platform-node-shared" },
 ];
 
 type Manifest = { version?: unknown; dependencies?: Record<string, unknown>; devDependencies?: Record<string, unknown>; peerDependencies?: Record<string, unknown> };

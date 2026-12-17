@@ -41,7 +41,7 @@ const changed = [...new Set([
   ...committed,
   ...(git("diff", "--name-only", "HEAD") ?? []),
   ...untracked,
-])].filter((f) => !f.startsWith("repos/")).sort();
+])].filter((f) => !f.startsWith("tools/repos/")).sort();
 
 if (!changed.length) { console.log(`quick check: nothing differs from ${base}`); process.exit(0); }
 
@@ -164,7 +164,7 @@ const added = [
   ...(git("diff", "--name-only", "--diff-filter=AR", `${base}...HEAD`) ?? []),
   ...(git("diff", "--name-only", "--diff-filter=AR", "HEAD") ?? []),
   ...untracked,
-].filter((f) => !f.startsWith("repos/"));
+].filter((f) => !f.startsWith("tools/repos/"));
 if (added.length && isFile(registryCheck)) {
   add(["the registry check: every new file is in each registry that must cover it (check-registries.ts)", "node", [registryCheck, "--base", base]]);
   const owedCheckers = output("node", [registryCheck, "--base", base, "--owed"]).stdout?.split("\n").filter(Boolean) ?? [];

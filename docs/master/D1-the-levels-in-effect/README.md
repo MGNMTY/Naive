@@ -20,7 +20,7 @@ Up: [the master design](../README.md)
 
 ## How each level runs in Effect (agreed 03:00Z)
 
-Reference: the vendored Effect 4.2.1 (`repos/effect/packages/effect/src/workflow/`, `Graph.ts`, `Effect.ts`).
+Reference: the vendored Effect 4.2.1 (`tools/repos/effect/packages/effect/src/workflow/`, `Graph.ts`, `Effect.ts`).
 
 **Naming trap.** Effect's `Activity` is one memoized side effect with an idempotency key. That is our level 6 step, not our level 4 activity. Code keeps the two names apart.
 

@@ -20,7 +20,7 @@ Up: [the master design](../README.md)
 
 A build is any pull request that changes code. Before it may merge, the master-build gates must hold: the views it realizes are on main and verified, a five-step entry covers every code path it touches, and every decision it cites is in force. The build is a node kind on the one machine, `build`. Its state is derived from records on every read and is never stored. The preflight is the check that asks the machine for the state of a pull request's build, at the commit it is about to merge.
 
-Two kinds of pull request are not builds and are exempt: docs-only (the classification `scripts/ci-paths.ts` already makes) and dependency pins (every changed file is a `package.json`, `package-lock.json` or a file under `repos/`). One docs-only pull request is not exempt: one that changes a view's status lines (the header rows Stage, Verification method, Evidence, Implemented or Fold pass). The preflight checks its `verified by` citations, so an agent cannot mark a view verified on its own (EE-342). Plan data (JSON under `docs/master/` or `docs/decisions/`) is docs for the preflight, but CI runs the suite on it, because the roadmap and preflight tests read it (`isPlanData` in `scripts/ci-paths.ts`).
+Two kinds of pull request are not builds and are exempt: docs-only (the classification `scripts/ci-paths.ts` already makes) and dependency pins (every changed file is a `package.json`, `package-lock.json` or a file under `tools/repos/`). One docs-only pull request is not exempt: one that changes a view's status lines (the header rows Stage, Verification method, Evidence, Implemented or Fold pass). The preflight checks its `verified by` citations, so an agent cannot mark a view verified on its own (EE-342). Plan data (JSON under `docs/master/` or `docs/decisions/`) is docs for the preflight, but CI runs the suite on it, because the roadmap and preflight tests read it (`isPlanData` in `scripts/ci-paths.ts`).
 
 ## The records it reads
 
@@ -52,7 +52,7 @@ A build is written by a model, often a local one, so it gets a closed spec it ca
 **The build spec** is a `spec` part of the build record (`docs/master/builds/<id>.json`). It declares:
 
 1. **Node kinds:** each kind the build touches, its states and transitions, and the view's TLA+ model and configs they come from.
-2. **Effect binding:** each Effect module relied on, by its path in the vendored `repos/effect`, plus the services, layers and tagged errors (from the D views).
+2. **Effect binding:** each Effect module relied on, by its path in the vendored `tools/repos/effect`, plus the services, layers and tagged errors (from the D views).
 3. **Edge cases:** every gap table row of the views it realizes, the template failure modes that apply ([B16 section 5.1](../B16-plans-verbs-and-requirements/README.md#51-template-failure-modes-every-element-inherits)), and every bug config of their models.
 4. **Acceptance:** one named test per item above; a bug config becomes a replayed trace test.
 5. **Skeleton commit:** the commit holding the Effect Schema types, the signatures with empty bodies, and the failing tests.

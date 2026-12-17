@@ -4,7 +4,7 @@
 //
 // The work is Effect's own: a command is `effect/process`'s ChildProcess, and the Node layer is
 // `@effect/platform-node-shared`'s NodeChildProcessSpawner, both pinned at the version `effect` is pinned at
-// (repos/effect holds the source of both). This module is the Naive-facing face of them: one `run` that takes
+// (tools/repos/effect holds the source of both). This module is the Naive-facing face of them: one `run` that takes
 // a program, its arguments and the few options Naive's callers use, and answers with the exit status and the
 // output, the shape spawnSync gave, so a caller reads `status`, `stdout` and `stderr` as it did before.
 //

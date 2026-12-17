@@ -71,7 +71,7 @@
   ],
   "services": [
     {"service": "NaiveProcess (packages/naive/src/core/effect/process.ts)", "methods": ["run: git push, git ls-remote and gh api against GitHub"], "test_layer": "ProcessFake"},
-    {"service": "Clock (naiveClock in packages/naive/src/platform/clock-effect.ts, over repos/effect/packages/effect/src/Clock.ts)", "methods": ["currentTimeMillis"], "test_layer": "TestClock (repos/effect/packages/effect/src/testing/TestClock.ts)"}
+    {"service": "Clock (naiveClock in packages/naive/src/platform/clock-effect.ts, over tools/repos/effect/packages/effect/src/Clock.ts)", "methods": ["currentTimeMillis"], "test_layer": "TestClock (tools/repos/effect/packages/effect/src/testing/TestClock.ts)"}
   ],
   "records": [
     {"type": "claim", "route": "refs/claims/<build id>: claim.json on the commit the ref points at", "writer": "8.0", "owner": "8.0", "version": 1, "migration_from": null}

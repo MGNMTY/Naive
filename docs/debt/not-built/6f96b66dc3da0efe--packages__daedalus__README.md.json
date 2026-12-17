@@ -1,6 +1,0 @@
-{
-  "file": "packages/daedalus/README.md",
-  "anchor": "6f96b66dc3da0efe",
-  "owner": "F-master",
-  "text": "- The vendored tree under `repos/effect` holds READMEs, so its folders are listed as orphans. Step 8 decides how a vendored tree is marked."
-}
