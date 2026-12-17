@@ -1,0 +1,11 @@
+{
+  "id": "ai-publication-design",
+  "realizes": [
+    "B9"
+  ],
+  "five_step": "2026-12-17-build-method",
+  "decisions": [
+    "EE-348",
+    "EE-387"
+  ]
+}
