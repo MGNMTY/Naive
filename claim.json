@@ -1,0 +1,7 @@
+{
+  "build": "b17-metric-state",
+  "agent": "hermes:2026-12-17-1",
+  "harness": "hermes",
+  "branch": "claude/skeleton-metric-state",
+  "claimed_at": "2026-12-17T10:33:21.698Z"
+}
