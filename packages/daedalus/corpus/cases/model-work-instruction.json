@@ -1,0 +1,49 @@
+[
+  {
+    "id": "model-work-instruction-design",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "work-instruction",
+      "cfg": "WorkInstruction-design.cfg"
+    },
+    "args": [
+      "docs/master/models/work-instruction",
+      "WorkInstruction-design.cfg"
+    ],
+    "about": "work-instruction/WorkInstruction-design.cfg holds, as its README says.",
+    "expect": "pass"
+  },
+  {
+    "id": "model-work-instruction-nopin",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "work-instruction",
+      "cfg": "WorkInstruction-nopin.cfg"
+    },
+    "args": [
+      "docs/master/models/work-instruction",
+      "WorkInstruction-nopin.cfg"
+    ],
+    "about": "work-instruction/WorkInstruction-nopin.cfg breaks OneTextPerRun, as its README says.",
+    "expect": "fail",
+    "says": "breaks OneTextPerRun"
+  },
+  {
+    "id": "model-work-instruction-agentapproves",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "work-instruction",
+      "cfg": "WorkInstruction-agentapproves.cfg"
+    },
+    "args": [
+      "docs/master/models/work-instruction",
+      "WorkInstruction-agentapproves.cfg"
+    ],
+    "about": "work-instruction/WorkInstruction-agentapproves.cfg breaks OnlyAPersonApproves, as its README says.",
+    "expect": "fail",
+    "says": "breaks OnlyAPersonApproves"
+  }
+]

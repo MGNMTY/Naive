@@ -13,7 +13,7 @@ Up: [the master design](../README.md)
 | Encoded as schema | no |
 | Implemented | partly: [`engine/program/`](../../../packages/naive/src/engine/program/README.md), the 363 modules in `functions/*/programs/` and `check-programs` (B4) |
 | Sources | Torian 2026-12-15 13:53Z (work on how each element's program is written), 14:00Z (every process has activities, every activity tasks, every task steps), 14:03Z (activity = definition and checker; recommendations taken), 14:11Z (connections: an activity defines, steps execute), 14:14Z (verified), 14:30Z (run lifecycle gaps, yes), 14:38Z (run lifecycle verified); gap triage rules R1 to R3 of 2026-12-15, applied as settled by 8.1, 8.4 and EE-338 |
-| Fold pass | new 2026-12-15, verified by Torian 14:14Z |
+| Fold pass | new 2026-12-15, verified by Torian 14:14Z; rewritten to the 13 sections of a complete view 2026-12-17 (EE-406), with work instructions (part 11, EE-413) and agent packs (part 12, EE-414), not yet verified |
 
 ## What it is
 
@@ -29,6 +29,100 @@ How an element's program is written, shown on Strategy 1.1.1 "Assess the externa
 8. Prompts live in the program module beside their step.
 
 Built (B4): the program constructors, the step grammar, the runner, the generator and the check of one program per process. Not built: the activity node kind, and of the checks in section 4 the pure exit check, the closed judge answers and the person-step placement, which hold today only by the constructors' types.
+
+## Stakeholders and concerns
+
+This view says how an element's work is written and run: the program of a level 3 process, its activities, tasks and steps, the runs of it over time, and the work instruction that controls each step. Every view that names work done in a business cites it.
+
+| Stakeholder | Concern |
+|---|---|
+| Founder and the people of a business | Work done in the business's name follows instructions a person put in force; nothing waits on them forever, and nothing a model writes decides what happens next. |
+| Role holders who answer person steps | Which tasks their role performs, and that a person step sits only where a value, a decision or a commitment is written. |
+| Actors who perform tasks (digital workers, Claude threads, Hermes, any harness) | One work instruction per step they take, compiled into their harness as an agent pack, and the tools their role's reach allows, no more. |
+| Builders of Naive | The program constructors, the step grammar and the checks that say what a program may hold; the builder work instructions (claim only complete specs, never design in a build, shrink-only baselines). |
+| Authors of every other view | One run kind, one trigger rule, one person-wait rule and one retire act to cite. |
+| Auditors | Every run pinned to a program version, every output naming the input versions it read, and every work instruction in force by a person's act. |
+
+## Context
+
+The entity of interest is an element's program and its runs. Its neighbours:
+
+| Neighbour | Where it sits | What passes |
+|---|---|---|
+| The element contract (the levels view) | Inside the box, the modules zone | The element's slots in; the program's reads and writes must equal them. |
+| The door (the authority view) | The Naive platform | Every write, every person's answer and every approval enters as an act. |
+| People | Outside | Answers to person steps, approvals of sends and of work instructions, the end of a run. |
+| Actors and models | Outside, each actor bound to a role | Drafts and verdicts inside one generate or judge step; never a decision. |
+| Harnesses | Outside, at the boundary | Receive an agent pack compiled from the graph (part 12); carry the actor's drafts back through the door. |
+| Connectors | Naive platform services | Fetched originals in at a fetch step; approved sends out at a send step (part 7). |
+| The loop and due | The Naive platform's engine | Start a run when a typed trigger fires (parts 8.3 and 9). |
+| The durable engine | The Naive platform's runtime | Journals each run, so a run resumes under the version it started on (part 8.1). |
+
+```mermaid
+flowchart LR
+  subgraph Outside
+    P[People]
+    A[Actors: workers, Claude threads, Hermes]
+    H[Harnesses]
+    M[Models]
+  end
+  subgraph Platform[Naive platform]
+    L[Loop and due]
+    E[Durable engine]
+    D[Door]
+    C[Connection port]
+    K[Pack compiler]
+  end
+  subgraph Box
+    EL[Element contract]
+    PR[Program: activities, tasks, steps]
+    WI[Work instructions]
+    R[workflow-run nodes]
+  end
+  L -- typed trigger --> E
+  E -- runs --> PR
+  PR -- reads slots --> EL
+  WI -- controls each step --> PR
+  PR -- generate, judge --> M
+  PR -- fetch, send --> C
+  PR -- writes, asks --> D
+  P -- answers, approves --> D
+  D --> R
+  K -- reads roles, instructions, tools --> Box
+  K -- agent pack --> H
+  A --> H
+  H -- drafts --> D
+```
+
+## Black box
+
+What this view provides to the views written against it, and what it requires, one row per aspect. The required members are declared as `uses` edges in [interface.json](interface.json).
+
+| Aspect | Provided | Required |
+|---|---|---|
+| Purpose | Every run serves one element's outputs and stops at its budget; a program holds no goals of its own. | None: goals and weights are the Decisions view's records, read by the steps that rank. |
+| Function | One program per level 3 process: activities as definitions with entry guards and exit checks, tasks with one performer each, steps from a fixed grammar (parts 1 to 4); a work instruction as the control on each step (part 11). | The element's contract and slots: `B1:element`. |
+| Authority | Who performs each task, by rule: code, a worker or a person; a person step wherever a value, a decision or a commitment is written; only a person puts a work instruction in force (part 11). | Every answer and write is admitted at the door: `B12:permission`. Performers are roles: `B14:role`. A decision is written by the deciding element: `B6:decision`. |
+| Behavior | The lifecycles of the `workflow-run`, `loop-occurrence` and `recipe` kinds (part 8.11), the activity's derived states (part 5), and the work instruction's (part 11). | A worker's lifecycle: `D4:worker`. A held draft is a route's held state: `B7:route`. |
+| Structure | The tree process, activity, task, step, numbered parent.N1 below APQC; prompts and rule tables kept as data beside their steps (parts 2 and 4). | The element tree: `B1:element`. |
+| Derivation | The activity's state, an output's freshness and a run's program version are worked out on read (parts 5, 8.1 and 8.2); an agent pack is compiled from the graph and stored nowhere (part 12). | None. |
+| Effects | Runs are durable Effect workflows, keyed by process and subject; only a fetch or a send step touches the outside, and a send holds until a person approves (parts 3, 7 and 8.4). | Connection records: `C5:connection`. A missing input fails as a request to its owner: `B8:request`. |
+| Observation | Each run's trace: every step with its node and that node's state before and after, the program version and the work instruction versions it read (parts 2 and 11). | None: the timeline that holds the acts is the store's. |
+
+## White box
+
+How the program meets each face, one row per aspect, then the parts that say it at length. Each row names its binding.
+
+| Aspect | How |
+|---|---|
+| Purpose | Part 8.4 rule 7: a step that would pass the run's budget stops before calling, and the run waits for a person. Binding: none: budgets are the outcomes and cost metering view's, and no budget record type exists yet. |
+| Function | Parts 1 to 4: shape B, one generated module per process; the step grammar; the constructors. Part 11: work instructions. Binding: [program.ts](../../../packages/naive/src/engine/program/program.ts). |
+| Authority | What it is, rule 4: one performer per task by rule; part 3: a person step asks through a durable deferred and the answer is a signed act; part 11 rule 2. Binding: [the workflow-run contract](kinds/workflow-run.json). |
+| Behavior | Parts 5, 8 and 8.11: the activity statechart and the run's kinds, each with its model. Binding: [the workflow-run contract](kinds/workflow-run.json), [the loop-occurrence contract](kinds/loop-occurrence.json) and [the recipe contract](kinds/recipe.json). |
+| Structure | Parts 2 and 4: the four levels of 1.1.1 and the code shape. Binding: [program.ts](../../../packages/naive/src/engine/program/program.ts). |
+| Derivation | Part 8.1 (the version is a hash of the element and every prompt), part 8.2 (freshness from the input versions), part 12 (packs compiled with the vendored [Skill.ts](../../../tools/repos/effect/packages/effect/src/ai/Skill.ts)). Binding: [run.ts](../../../packages/naive/src/engine/program/run.ts). |
+| Effects | Parts 7, 8.4 and 9: durable runs, fetch and send steps, the idempotency key. Binding: the vendored [Workflow.ts](../../../tools/repos/effect/packages/effect/src/workflow/Workflow.ts). |
+| Observation | Part 8.4 rule 6 and part 11 rule 4: the run's trace and the instruction versions it read. Binding: [run.ts](../../../packages/naive/src/engine/program/run.ts). |
 
 ## 1. Two shapes (pstack architect)
 
@@ -604,6 +698,174 @@ Two loops were written as skills an agent follows. Each becomes a program, and i
 3. **Routing cases.** Each prompt's evaluation set (section 8.4, gap 6) includes routing cases: the inputs for which this step, and no other, should be the one that runs.
 
 Not built (owner F-master): the `lead-plan` kind and its program, the research program, and the routing cases.
+
+## 11. Work instructions (EE-413)
+
+A work instruction is the documented "how" of one step: documented information in the sense of [ISO 9001](ref:iso-9001) clause 7.5, drawn as the control arrow on the step in [IDEF0](ref:idef0). It belongs to the Function aspect, as a control of the step's contract, beside the authored controls of the element above it. It is not a mechanism (who performs) and not authority (who may act): it never grants reach, and it never decides what happens next.
+
+Four sorts exist, all one kind:
+
+1. The prompt or question of a generate or judge step (today's prompts, kept beside their step).
+2. The ask of a person step: what the person is shown and asked to sign.
+3. A rule table a code step reads.
+4. A builder work instruction: how an actor working on Naive itself must work, such as "claim only complete specs".
+
+"Skill" is only the name of one software binding: a work instruction compiled into an Agent Skill file for a harness (part 12).
+
+### 11.1 Rules
+
+1. **A configuration item.** Each work instruction has an id, a version (the hash of its text) and a status: drafted, in force, superseded or retired, retired by the one retire act ([8.7](#87-one-retire-act-for-everything-that-ends)). This is configuration management in the sense of [ISO 10007](ref:iso-10007).
+2. **Only a person puts a version in force.** A model may draft the words. Today the merge of the pull request that changes a prompt is that act; the approval act on the graph is not built.
+3. **A run pins the version.** A run reads the version in force when it starts, and every step of that run reads the pinned text. Today this holds through the program version, which hashes every prompt ([8.1](#81-a-run-is-pinned-to-the-program-version-it-started-on)).
+4. **Each step declares what it uses.** A step names the work instructions it reads as `uses` edges, and a run records the versions it read in its trace. An instruction no step uses is an orphan; a coverage check counts orphans against a baseline that only shrinks. Not built: the `uses` edges per step and the orphan check.
+5. **Builder work instructions are enforced in structure.** Naive's own builders are actors holding builder roles in Naive's own box (EE-411), and their work instructions sit in AGENTS.md today. Three are checked by code, not only written:
+   - Claim only complete specs: `claims.ts take` refuses a build whose spec misses part of a view's shape or a kind contract (gate 9).
+   - Never design in a build: on an open build, the claim check fails a change after the skeleton to a kind contract, a model, a view or a decision (gate 10).
+   - Shrink-only baselines: a new check that starts on a repository already breaking its rule ships a baseline of today's violations that may only shrink, registered with the check that decides it and the files a fix may touch; the preflight fails a baseline that grows or is not registered (EE-409). Work that only lowers a baseline is shrink work and needs no build record.
+
+### 11.2 Model
+
+[WorkInstruction.tla](../models/work-instruction/README.md): one instruction, two versions, two runs. WorkInstruction-design holds (240 distinct states). WorkInstruction-nopin breaks `OneTextPerRun` in 6 steps: a run started on version 1 reads version 2 at its next step. WorkInstruction-agentapproves breaks `OnlyAPersonApproves` in 2 steps: a model drafts a version and puts it in force.
+
+### 11.3 Runtime view: a person changes a work instruction while a run is mid-way
+
+The founder rewrites the prompt of 1.1.1.1 N1 ("identify competitors") while a run of 1.1.1 waits on the founder at a person step of activity 1.1.1.2.
+
+```mermaid
+sequenceDiagram
+  participant F as Founder
+  participant D as Door
+  participant WI as work instruction 1.1.1.1.N1
+  participant R as workflow-run strategy/1.1.1
+  participant E as Durable engine
+  F->>D: approve version 2 of the prompt (signed act)
+  D->>WI: version 1 in force to superseded; version 2 drafted to in force
+  Note over R: waiting on a person, pinned to the program version that holds version 1
+  F->>D: answer the person step
+  D->>E: resume run (answer admitted)
+  E->>R: waiting to running, replayed under the pinned version
+  R->>R: the next step that sends the prompt reads version 1 (the trace names it)
+  R-->>F: run done; the next run starts on version 2
+```
+
+- **Actors and where each step runs:** the founder outside; the door, the engine and the run on the Naive platform; the work instruction node in the box.
+- **Reads and writes:** the approval writes the work instruction node (drafted to in force, and the old version in force to superseded); the run's trace records version 1.
+- **Person decisions:** putting version 2 in force, and answering the step.
+- **Failure path (the WorkInstruction-nopin bug path):** with no pin, the resumed run's next step reads version 2, so one run's outputs follow two instructions and its trace cannot say which. The pin, through the program version today, refuses that.
+- **Second failure path (the WorkInstruction-agentapproves bug path):** a worker drafts version 2 and puts it in force itself, so a model decided what every later run does. Approval is an act only a person's key can sign at the door, so the worker's attempt is refused and version 2 stays drafted until the founder approves it.
+- **End state:** the run is done under version 1; version 2 is in force for every run that starts after it.
+
+## 12. Agent packs (EE-414)
+
+An agent pack is what one harness needs to act for the roles its actors hold, compiled from the graph. Two shapes were weighed (pstack architect):
+
+| | A. Hand-written per harness | B. Compiled per harness from the graph (chosen) |
+|---|---|---|
+| What is written | agents and skills in each harness's folder, by hand | nothing by hand: roles, work instructions and tools on the graph |
+| Drift | each copy drifts from the design and from the others | none: a pack is derived, and its version is the hash of what it read |
+| Reach | whatever the file says | the role's reach, read at compile time and checked again at the door |
+
+Shape B maps the graph onto a harness in three lines:
+
+- **Roles become agents.** One agent definition per role an actor of that harness holds (EE-411).
+- **Work instructions become skills.** Each work instruction a role's steps use is written as an Agent Skill with the vendored [Skill.ts](../../../tools/repos/effect/packages/effect/src/ai/Skill.ts) (`make`, then `toFiles` for its SKILL.md).
+- **Tools come from one Effect Toolkit served over MCP.** The tools are declared once as one Effect toolkit ([Toolkit.ts](../../../tools/repos/effect/packages/effect/src/ai/Toolkit.ts)) and served by the vendored [McpServer.ts](../../../tools/repos/effect/packages/effect/src/ai/McpServer.ts), which can also serve the skills.
+
+Rules:
+
+1. A pack holds no rule that is not on the graph. A hand edit to an installed pack is overwritten at the next compile.
+2. A pack is a compiled output, never stored twice: its version is the hash of the roles, instructions and tools it read, and an installed pack whose version differs from a fresh compile is stale ([8.2](#82-an-output-records-the-input-versions-it-was-computed-from)).
+3. A pack never widens reach. The tools it lists are the role's reach, and the door still checks every act (the authority view, part 5.2).
+4. A skill in a pack is the text of a work instruction. A model that reads it still only drafts.
+5. The hosted Naive platform is the runtime: it serves the toolkit, and a harness adapter stays thin.
+
+Not built: the pack compiler, the agent per role, and the toolkit served over MCP. Naive's own agents and skills stay as they are until a five-step pass derives them from the graph (Torian 2026-12-17 21:53Z).
+
+## Relationships
+
+| View | Relationship |
+|---|---|
+| The levels view | A program realizes its element's contract; its reads and writes equal the element's slots. |
+| The element contract view | The inputs, controls, outputs and mechanisms a program is generated from; a work instruction is one of the controls. |
+| The authority view | Every write, answer and approval is an act at the door; a pack's tools are a role's reach. |
+| The operators view | Every performer is a role, and an actor holds it. |
+| The decisions view | A person step that decides writes a decision record owned by the deciding element. |
+| The inputs and requests view | A missing input and a stale output raise requests by type. |
+| The ownership view | A held draft is a route in its held state. |
+| The outcomes and cost metering view | A run's budget (not built). |
+| The workers view and the connections view | A worker performs generate and judge steps; fetch and send steps use a connection. |
+| The build kit (Daedalus) | The builder work instructions in part 11.1 rule 5 are checked by its claims and preflight tools. |
+
+## Models
+
+| Model | What it checks | Result |
+|---|---|---|
+| [activity](../models/activity/Activity.tla) | Entry guards and the return on an unmet exit check (part 5) | design holds; noguard and noreturn break |
+| [run-lifecycle](../models/run-lifecycle/RunVersion.tla) | A run pinned to its program version (part 8.1) | rv-design holds; rv-nopin and rv-noguard break |
+| [staleness](../models/staleness/Staleness.tla) | Freshness from input versions (part 8.2) | st-design holds; st-noversions and st-norequest break |
+| [trigger-cycle](../models/trigger-cycle/TriggerCycle.tla) | No trigger cycle installs (part 8.3) | tc-design and tc-acyclic hold; tc-nocheck breaks |
+| [person-wait](../models/person-wait/PersonWait.tla) | Every wait on a person has a deadline (part 8.5) | as part 8.5 says |
+| [retire](../models/retire/Retire.tla) | One retire act (part 8.7) | as part 8.7 says |
+| [workflow-run](../models/workflow-run/WorkflowRun.tla), [loop](../models/loop/Loop.tla), [recipe](../models/recipe/Recipe.tla) | The run's kinds (part 8.11) | as part 8.11 says |
+| [work-instruction](../models/work-instruction/README.md) | Only a person puts an instruction in force; one text per run (part 11) | design holds; nopin and agentapproves break |
+
+## Quality
+
+| Quality | Target | Measured by |
+|---|---|---|
+| Replay safety | A run resumes under the program and instruction versions it started on. | RunVersion and WorkInstruction hold; `versionOf` in run.ts (built). |
+| Responsiveness to people | No run waits on a person without a deadline and a delegate. | PersonWait holds; the person wait is not built. |
+| Completeness | Every process has activities, every activity tasks, every task steps. | `check-programs` against its baseline, which only shrinks (built). |
+| Correctness of model steps | A prompt or model change never lowers a step's score unnoticed. | Recorded fixtures and evaluation sets (not built). |
+| Control of instructions | Every instruction in force was put there by a person, and none is an orphan. | WorkInstruction holds; the orphan check is not built. |
+
+## Standards
+
+- [ISO/IEC/IEEE 42010:2022](ref:iso-iec-ieee-42010): this is a metamodel view of the master design.
+- [APQC PCF](ref:apqc-pcf): processes, activities and tasks keep APQC's numbers and wording; ours are numbered parent.N1.
+- [IDEF0](ref:idef0): the contract a program is generated from, and the control arrow a work instruction is.
+- [ISO 9001](ref:iso-9001) clause 7.5 (documented information) and [ISO 10007](ref:iso-10007) (configuration management): the work instruction (part 11).
+- [TLA+](ref:tla-plus): every lifecycle here is model-checked; [arc42](ref:arc42) section 6: the runtime views.
+- The Agent Skills specification and the Model Context Protocol (part 12) are not in the standards catalog yet (open work).
+
+## Decisions
+
+| Decision | What it says | Enforcer |
+|---|---|---|
+| EE-217 | A program's prerequisites (meetings walked, records live). | `prerequisites.ts` (built) |
+| EE-338 | The D group's durable runs, including the deadline raced by a durable clock. | bug paths in part 8 |
+| EE-346 | Loops that were skills become programs (part 10). | not built |
+| EE-348 | Each kind's build contract, here workflow-run, loop-occurrence and recipe. | `check-design-docs.ts` contract gates |
+| EE-409 | Shrink-only baselines are registered, and shrink work needs no build record. | the preflight's registry meta-check |
+| EE-413 | Work instructions: the control on a step, a configuration item a person puts in force, pinned per run. | bug paths `WorkInstruction-nopin.cfg`, `WorkInstruction-agentapproves.cfg` |
+| EE-414 | Agent packs compiled per harness from the graph. | not built |
+
+## Gap table
+
+The 12 questions of the [gap table](../README.md#gap-table), for this view: an element's program, its runs and its work instructions. The `workflow-run` kind's own table is [part 8.10](#810-gap-table-for-the-workflow-run-kind).
+
+| # | State | Answer |
+|---|---|---|
+| 1 | answered | [8.1](#81-a-run-is-pinned-to-the-program-version-it-started-on) and [11.1](#111-rules) rule 3: a run keeps its program and instruction versions; model [WorkInstruction](../models/work-instruction/README.md) |
+| 2 | answered | [8.2](#82-an-output-records-the-input-versions-it-was-computed-from) for outputs, [part 12](#12-agent-packs-ee-414) rule 2 for installed packs |
+| 3 | answered | [8.3](#83-triggers-are-typed-and-a-static-check-refuses-trigger-cycles): three typed triggers and the trigger-cycle check |
+| 4 | answered | [8.4](#84-the-other-rules) rule 4 and the entry guard ([part 5](#5-the-activity-as-a-node-kind-derived-like-the-route)) |
+| 5 | answered | [8.5](#85-every-wait-on-a-person-is-a-person-step), model [PersonWait](../models/person-wait/PersonWait.tla) |
+| 6 | answered | [8.4](#84-the-other-rules), smaller rules: one run per process and subject |
+| 7 | answered | [part 5](#5-the-activity-as-a-node-kind-derived-like-the-route): an unmet exit check returns to the tasks; [8.4](#84-the-other-rules) rule 6: fixtures and evaluation sets |
+| 8 | answered | [8.4](#84-the-other-rules) rule 7: a budget per run |
+| 9 | answered | [part 3](#3-the-step-grammar-one-pattern-per-task-kind): a send holds until a person approves; [part 12](#12-agent-packs-ee-414) rule 3: a pack carries words and tool names, never records |
+| 10 | answered | [8.11](#811-the-runs-node-kinds-and-their-models): one claim per run (the Concurrent bug path) |
+| 11 | answered | [8.4](#84-the-other-rules) rule 8 and [8.7](#87-one-retire-act-for-everything-that-ends), model [Retire](../models/retire/Retire.tla) |
+| 12 | answered | [What it is](#what-it-is) rule 4 and [11.1](#111-rules) rule 2: one performer by rule, and only a person puts an instruction in force |
+
+## Open work
+
+- The activity node kind and the exit-check, judge-answer and person-step checks of part 4. Not built; owner F-master.
+- The work instruction as its own node kind, its approval act, the `uses` edges per step and the orphan check (part 11). Not built; owner F-master.
+- The agent pack compiler, the agent per role and the toolkit served over MCP (part 12). Not built; owner F-master.
+- The run lifecycle rules listed under part 8.10, and the lead-plan, research and routing-case work of part 10.
+- The Agent Skills specification and the Model Context Protocol are not in the standards catalog yet.
 
 ## Folded out of this view
 

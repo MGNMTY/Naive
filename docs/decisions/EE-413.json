@@ -1,0 +1,30 @@
+{
+  "id": "EE-413",
+  "date": "2026-12-17",
+  "decision": "A work instruction is the documented how of one step (ISO 9001 clause 7.5), the control on the step in IDEF0, in the Function aspect: a prompt or question, a person step's ask, a rule table, or a builder work instruction. It is a configuration item (ISO 10007) with an id, a version that is the hash of its text and a status (drafted, in force, superseded, retired). A model may draft its words; only a person puts a version in force. A run pins the version in force when it starts and every step reads the pinned text. Each step declares the instructions it uses, and a check counts orphans on a shrink-only baseline. \"Skill\" names only the software binding (an Agent Skill file). Builder work instructions are enforced in structure: claim only complete specs, never design in a build, and every check that starts on existing violations ships a registered shrink-only baseline (EE-409).",
+  "why": "Prompts, skills and AGENTS.md rules were three names for one thing with no home in the metamodel, no version a run could pin and no rule saying who may change them. Torian agreed on 2026-12-17 18:42Z (message cmsg_01TRojivaFzywKqAKrsycdv8D4qwrZ89k6EsGRMX15MbP9) and asked at 18:46Z that the shrink-only rule be written as a work instruction and encoded in structure (message cmsg_01TRojivaFzywKqAKrsycdv82PambRKhaGuJx5CjsY4XYh).",
+  "status": "in-force",
+  "related": [
+    "EE-409",
+    "EE-411"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/master/B15-programs/README.md",
+      "root": "repo",
+      "expect": "exists"
+    },
+    {
+      "kind": "path",
+      "target": "docs/master/models/work-instruction/WorkInstruction.tla",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "A step whose prompt or ask changes for a run already started, a work instruction put in force by a model, or a builder rule written only in prose with no check that decides it.",
+    "owner": "F-master"
+  }
+}

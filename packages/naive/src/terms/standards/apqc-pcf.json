@@ -19,6 +19,9 @@
     ],
     "record_types": [
       "pcf"
+    ],
+    "views": [
+      "B15-programs"
     ]
   },
   "gaps": [],
