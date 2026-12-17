@@ -125,7 +125,7 @@ const dataChecks: [string, string[]][] = [
   ["packages/naive/src/functions", ["packages/naive/src/checks/check-functions.ts", "packages/naive/src/checks/check-data-model.ts"]],
   ["packages/naive/src/terms", ["packages/naive/src/checks/check-nouns.ts", "packages/naive/src/terms/standards-test.ts", "packages/naive/src/terms/catalog-test.ts"]],
   ["packages/naive/src/roles", ["packages/naive/src/checks/check-roles.ts"]],
-  ["agents", ["packages/naive/src/checks/check-roles.ts"]],
+  ["company/agents", ["packages/naive/src/checks/check-roles.ts"]],
   ["packages/naive/src/phases", ["packages/naive/src/checks/check-phases.ts"]],
   ["docs/decisions", ["packages/naive/src/checks/check-decisions-test.ts", "packages/naive/src/checks/check-decisions.ts"]],
 ];

@@ -2341,7 +2341,7 @@
       "schema": "packages/naive/src/records/role.schema.json",
       "paths": [
         "packages/naive/src/roles/*/role.json",
-        "agents/*/role.json"
+        "company/agents/*/role.json"
       ],
       "refs": [
         {
@@ -2370,7 +2370,7 @@
           "checked_by": "packages/naive/src/checks/check-roles.ts"
         }
       ],
-      "note": "One role module in the role library (EE-229), its instructions rendered from it (EE-346): a person, agent or either role with its function, portfolio, grantable decision classes, default tier, lint suites, verifier (never itself) and skill, and the APQC PCF elements it answers for with their RACI part and the O*NET occupations it matches (EE-232). A venture's own roles at governance/roles/<id>/role.json overlay it by id, and so do Naive's own roles at agents/<id>/role.json for Naive itself (EE-238); a role in either may extend a library role and leave out what it inherits"
+      "note": "One role module in the role library (EE-229), its instructions rendered from it (EE-346): a person, agent or either role with its function, portfolio, grantable decision classes, default tier, lint suites, verifier (never itself) and skill, and the APQC PCF elements it answers for with their RACI part and the O*NET occupations it matches (EE-232). A venture's own roles at governance/roles/<id>/role.json overlay it by id, and so do Naive's own roles at company/agents/<id>/role.json for Naive itself (EE-238); a role in either may extend a library role and leave out what it inherits"
     },
     {
       "id": "pillar",
@@ -7831,6 +7831,18 @@
     {
       "path": "packages/daedalus/src/deletions.json",
       "reason": "The five-step delete lines still to be carried out, a list that may only shrink, decoded by packages/daedalus/src/deletions.ts (D11, EE-361); repository tooling, not a record"
+    },
+    {
+      "path": "packages/daedalus/src/citations.json",
+      "reason": "The citations in docs/master found with no ref link to a catalog record, a list that may only shrink, read by packages/daedalus/src/citations.ts (EE-403); repository tooling, not a record"
+    },
+    {
+      "path": "packages/daedalus/src/standard/coverage.json",
+      "reason": "The elements of a standard index with no home yet, a list that may only shrink, read by packages/daedalus/src/standard/coverage.ts (EE-403); repository tooling, not a record"
+    },
+    {
+      "path": "packages/daedalus/src/standard/coverage/*.json",
+      "reason": "One index per standard Daedalus covers: its elements with our own definitions, homes, free sources and whether the text was checked, read by packages/daedalus/src/standard/coverage.ts (EE-403); repository tooling, not a record"
     },
     {
       "path": "packages/daedalus/src/root.json",

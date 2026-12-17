@@ -1,0 +1,23 @@
+{
+  "id": "EE-396",
+  "date": "2026-12-17",
+  "decision": "The stack register is the technology-layer slice of our aspect profiles and is generated from our slot decisions instead of edited by hand. Its rows that name no decision move onto one backfill decision marked 'inherited, not re-decided'.",
+  "why": "Torian 2026-12-17 04:39Z on a card in the aspects thread chose 'generate it, backfill 26 rows'; verified the view at 08:34Z (cmsg_01TRojivaFzywKqAKrsycdv8YKZcgUNFrbbwVwSLjWmAzg).",
+  "status": "in-force",
+  "related": [
+    "EE-355"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/master/daedalus/aspects-and-registry/README.md",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "A hand edit to scripts/stack-register.json once it is generated, or a register row with no decision outside the backfill decision.",
+    "owner": "F-master"
+  }
+}

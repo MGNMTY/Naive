@@ -1,0 +1,28 @@
+{
+  "id": "EE-397",
+  "date": "2026-12-17",
+  "decision": "Our recommended vendors per aspect are published as reference profiles: a sourced set of choices per aspect slot for a stated set of answers (TOGAF's reference architecture), compiled from one real system's decisions and never edited by hand. A founder may start from the closest profile, matched by code, and a person still decides each slot; a profile's choice is evidence, never a weight or a default. The registry starts narrow, with our two profiles (product and daedalus) and the slots they use, and grows a slot when a founder needs it. Each registry choice is a slot decision: code ranks from answers and fresh sourced facts, a person decides, and a pick below the top asks what decided it.",
+  "why": "Torian 2026-12-17 05:04Z (cmsg_01TRojivaFzywKqAKrsycdv8Vxua8U5jYKLAKA1K5bDvTh) agreed reference profiles, narrow scope and backfill first; verified the view at 08:34Z (cmsg_01TRojivaFzywKqAKrsycdv8YKZcgUNFrbbwVwSLjWmAzg).",
+  "status": "in-force",
+  "related": [
+    "EE-362",
+    "EE-363",
+    "EE-364",
+    "EE-365",
+    "EE-366",
+    "EE-367"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/master/daedalus/aspects-and-registry/README.md",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "A reference profile edited by hand, a pre-filled choice that lands as a decided slot without a person, or a registry slot that neither of our two profiles nor a founder's need uses.",
+    "owner": "F-master"
+  }
+}

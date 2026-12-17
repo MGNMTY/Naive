@@ -7,7 +7,7 @@ This is the plan: the items, their phases and what each comes after. Their state
 ```mermaid
 flowchart TD
   subgraph phase0["0. Clear the ground"]
-    aspects_registry["Aspects and the registry of vendors and standards (B19), with reference profiles"]
+    aspects_registry["Aspects and the registry of vendors and standards, with reference profiles"]
     bm_1_design_on_main["Build method 1: the design on main (A5, C2.8 section 10, D14)"]
     bm_2_five_step_and_decisions["Build method 2: five-step lines and decisions EE-353 to EE-358"]
     bm_3_enforcement["Build method 3: the decision-enforcer gate, the standards catalog check and the stack register"]

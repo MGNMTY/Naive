@@ -2,7 +2,7 @@
 
 Up: [Daedalus](../README.md)
 
-Naive holds APQC's framework to one rule: every element has exactly one home, and a check fails on a gap ([EE-337](../../../decisions/EE-337.json)). Daedalus holds its own standards to the same rule. This view says which standards, what one element record holds, how the index is built without the paid texts, the element's lifecycle, and the two checks. Decided by Torian on 2026-12-17 ([EE-403](../../../decisions/EE-403.json)).
+Naive holds APQC's framework to one rule: every element has exactly one home, and a check fails on a gap ([EE-337](../../../decisions/EE-337.json)). Daedalus holds its own standards to the same rule. This view says which standards, what one element record holds, how the index is built without the paid texts, the element's lifecycle, and the two checks. Settled on 2026-12-17 ([EE-403](../../../decisions/EE-403.json)): Torian agreed to treat Daedalus's standards as Naive treats APQC's framework and not to buy the texts yet; the backbone, tailored conformance and citation by id were settled on the thread's recommendation while he was away, and wait for his review.
 
 | Field | Value |
 |---|---|
@@ -13,7 +13,7 @@ Naive holds APQC's framework to one rule: every element has exactly one home, an
 | Verification method | analysis: [model/Coverage.tla](./model/Coverage.tla), TLC 1.7.4 |
 | Evidence | [model](./model/Coverage.tla), [chart](./model/chart.mmd) |
 | Encoded as schema | no |
-| Implemented | partly: catalog records and the cited-references test are built; the coverage index, its check and the citation check are not built |
+| Implemented | partly: catalog records, the cited-references test, the citation check, the 15288 process index and the coverage check are built; the 42010 concept index and the element-coverage node kind are not built |
 | Sources | Daedalus standards design, 2026-12-17 |
 
 ## Stakeholders and concerns
@@ -63,7 +63,7 @@ Torian is not buying the texts until the company has capital (2026-12-17 10:17Z)
 ## Partition
 
 - The catalog record of each standard stays in Naive's standards catalog, [`packages/naive/src/terms/standards/`](../../../../packages/naive/src/terms/standards/README.md). It is the one identity of the standard.
-- The coverage index lives in Daedalus, at `packages/daedalus/src/standard/coverage/<standard>.json` (not built), because Daedalus owns the standard for a complete architecture ([EE-392](../../../decisions/EE-392.json)). Each index file names its catalog record's id.
+- The coverage index lives in Daedalus, at [`packages/daedalus/src/standard/coverage/<standard>.json`](../../../../packages/daedalus/src/standard/coverage/iso-iec-ieee-15288.json), because Daedalus owns the standard for a complete architecture ([EE-392](../../../decisions/EE-392.json)). Each index file names its catalog record's id.
 - Single sources (papers, books, laws) stay reference records in `packages/naive/src/records/layers/knowledge/references/references.json`.
 
 ## Interfaces
@@ -102,7 +102,7 @@ sequenceDiagram
   actor Agent as Agent (a design thread)
   participant View as docs/master/<view>/README.md
   participant Rec as references.json (knowledge layer)
-  participant Check as check-citations.ts (CI and quick-check)
+  participant Check as citations.ts (node test.ts)
   actor Torian
   Agent->>View: writes "Gallai (1967)" with no ref link
   Agent->>Check: quick-check runs
@@ -139,25 +139,31 @@ ISO/IEC/IEEE 15288:2023 (backbone and its tailoring annex), ISO/IEC/IEEE 42010:2
 
 ## The checks
 
-### The coverage check (not built)
+### The coverage check
 
-`check-standard-coverage.ts`, modeled on `check-pcf-elements.ts`:
+[`coverage.ts`](../../../../packages/daedalus/src/standard/coverage.ts), modeled on `check-pcf-elements.ts` and run by `node test.ts` (`node packages/daedalus/src/standard/coverage.ts [--root <dir>] [--complete] [--json] [--fix]`):
 
-- K1 an element id is unique and its parent exists;
-- K2 every element has a home or a reason from the fixed classes;
-- K3 a home names a view folder or Daedalus element that exists;
-- K4 a standard's record drops "coverage unproven" only when every element says `text: checked` and a person signed it off.
+- K1 an element id is unique and its parent (the id less its last number) is in the index;
+- K2 every element has a home, a not-applicable reason from the fixed classes (`out-of-scope`, `outside-party`, `merged`), or a line in the baseline;
+- K3 a home names a view folder that exists, and the index names a catalog record;
+- K4 a standard's record drops "Coverage unproven" only when every element says `checked` and the index carries a person's `signed_off`.
 
-`--complete` fails on an element with no home. Today's gaps go in `standard-coverage.json`, a baseline that only shrinks. The check runs on the free-source index now and tightens as texts are read: nothing in it changes.
+`--complete` fails on every element with no home, whatever the baseline says. Today's gaps are in [`coverage.json`](../../../../packages/daedalus/src/standard/coverage.json), a baseline that only shrinks, and `--fix` lowers it. The check runs on the free-source index now and tightens as texts are read: nothing in it changes.
 
-### The citation check (not built)
+### The 15288 index today
 
-`check-citations.ts`, run by `node test.ts` and quick-check:
+[`iso-iec-ieee-15288.json`](../../../../packages/daedalus/src/standard/coverage/iso-iec-ieee-15288.json) holds clause 6, its four groups and its 30 processes (35 elements). The ids and titles come from the publisher's free preview of the 2023 contents and agree with a second source, except two titles the second source gives in their 2015 wording (human resource management, system architecture definition), which are marked `single-source`. 26 elements have a home: 22 in a view and 4 set aside (the agreement group and its two processes are out of scope; human resource management is done by an outside party). Nine processes have no home yet: risk management, configuration management, information management, measurement, system analysis, validation, operation, maintenance and disposal. Every element says `not-held`, so the 15288 record keeps "Coverage unproven".
 
-- C1 every `ref:` link in `docs/master/**/*.md` and `packages/daedalus/**/*.md` resolves to a standard or reference record;
-- C2 that record names the citing view;
-- C3 a record that names a view is linked from that view;
-- C4 a citation the detector finds with no link fails unless it is in `citations.json`, which only shrinks. The detector extends `check-adopted.ts`'s patterns from sentences that adopt to every sentence, and adds `Author (year)`.
+### The citation check
+
+[`citations.ts`](../../../../packages/daedalus/src/citations.ts), run by `node test.ts` (`node packages/daedalus/src/citations.ts [--root <dir>] [--json] [--fix]`). A view is the nearest folder under `docs/master` that holds a README.md, and the check reads every `.md` file under `docs/master`, outside fenced blocks and code spans:
+
+- C1 every `ref:` link resolves to a standard record or a reference record;
+- C2 that record names the citing view (`used_by.views` for a standard, `view:<folder>` in `informs` for a reference);
+- C3 a record that names a view is linked from that view, and the view exists;
+- C4 a citation the detector finds with no link fails unless it is in [`citations.json`](../../../../packages/daedalus/src/citations.json), which only shrinks; a listed one no longer found is stale, and `--fix` lowers the list. The detector uses `check-adopted.ts`'s patterns (ISO, IEC and IEEE numbers, WCAG, OWASP, RFC) in every sentence, and adds author-year citations such as `Simon (1962)` and `Kunz and Rittel, 1970`.
+
+The views link all 42 record-view pairs the catalog names today. The list starts at 147 unlinked citations, most of them the 42010 and 15288 names in view headers.
 
 [`cited-references-test.ts`](../../../../packages/naive/src/terms/standards/cited-references-test.ts) already checks C2 and the view's existence for the 56 references cited on 2026-12-17.
 
@@ -167,6 +173,5 @@ Not applicable: this view adds no node kind yet. The `element-coverage` kind get
 
 ## Open work
 
-- Build the citation check and link the views' existing citations: roadmap item `daedalus-standards-coverage`.
-- Build the 15288 process index from free sources and the coverage check: the same item.
+- Give the nine unhomed 15288 processes a home or a reason, and index 42010:2022's concepts: roadmap item `daedalus-standards-coverage`.
 - Buy the core texts (15288, 42010, 15289, 12207, 29148, 42020): roadmap item `standard-texts`, which waits on capital.

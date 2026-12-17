@@ -1,0 +1,28 @@
+{
+  "id": "EE-395",
+  "date": "2026-12-17",
+  "decision": "Vendors are Naive platform data, in the registry of standards and vendors, and code names none. This narrows EE-222: its rubric keeps its point, and recommendations name vendors only in vendor records, decisions, frames and generated files. A lint fails on a vendor id in code outside packages/naive/src/interfaces/ (not built).",
+  "why": "Torian 2026-12-17 04:38Z on a card in the aspects thread chose 'yes, data only, lint on code'; verified the view at 08:34Z (cmsg_01TRojivaFzywKqAKrsycdv8YKZcgUNFrbbwVwSLjWmAzg).",
+  "status": "in-force",
+  "related": [
+    "EE-222"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/master/daedalus/aspects-and-registry/README.md",
+      "root": "repo",
+      "expect": "exists"
+    },
+    {
+      "kind": "decision",
+      "target": "EE-222",
+      "expect": "narrowed"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "A vendor id in code outside packages/naive/src/interfaces/; the vendor lint (not built) will fail it.",
+    "owner": "F-master"
+  }
+}

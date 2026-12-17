@@ -1,0 +1,42 @@
+{
+  "id": "zones-move-agents",
+  "realizes": [
+    "D14",
+    "C2.8",
+    "B14"
+  ],
+  "five_step": "2026-12-17-zones",
+  "decisions": [
+    "EE-354",
+    "EE-361"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "D14",
+        "case": "the zones entry's merge line agents/** is carried out: the folder sits at company/agents, the company zone, and no file matches agents/**",
+        "test": "packages/daedalus/src/placement.ts"
+      },
+      {
+        "source": "D14",
+        "case": "the moved folder is a module with a manifest, so it is no orphan and placement.json loses the agents entry without gaining one",
+        "test": "packages/daedalus/src/placement.ts"
+      },
+      {
+        "source": "B14",
+        "case": "Naive's own roles still load and still pass their check from company/agents, with every caller reading the new path",
+        "test": "packages/naive/src/checks/check-roles-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/daedalus/src/placement.ts",
+      "packages/naive/src/checks/check-roles-test.ts"
+    ],
+    "skeleton": "ca8e782389bcd132f29eacbd28659ec9a6f1624d",
+    "frozen": [],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv81BvQamfrs1M54v6kbT6vxi"
+  }
+}

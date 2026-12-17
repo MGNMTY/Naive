@@ -27,7 +27,7 @@ Up: [the master design](../README.md)
 | business | the word users see | decided earlier |
 | venture | level 0, the versioned model of one enterprise | decided 02:06Z |
 | element | any of levels 1 to 6 ([B1](../B1-levels-0-to-6/README.md)) | decided 2026-12-14 |
-| box | a digital twin of one organization that also serves as its system of record, kept by event sourcing. On the hosted Naive platform a box is a tenant ([A1](../A1-the-box-and-its-zones/README.md)). A box on an IDEF0 diagram is always written "IDEF0 box"; a business's A-0 IDEF0 box is its venture | decided by Torian 2026-12-17 08:54Z (EE-383); replaces the 2026-12-14 meaning "a box on an IDEF0 diagram" |
+| box | a digital twin of one organization that also serves as its system of record, kept by [event sourcing](ref:fowler-2005-event-sourcing). On the hosted Naive platform a box is a tenant ([A1](../A1-the-box-and-its-zones/README.md)). A box on an IDEF0 diagram is always written "IDEF0 box"; a business's A-0 IDEF0 box is its venture | decided by Torian 2026-12-17 08:54Z (EE-383); replaces the 2026-12-14 meaning "a box on an IDEF0 diagram" |
 | digital twin of an organization | a live software model of an organization, kept in step with it, used to see and change how it runs | Gartner, "digital twin of an organization" (DTO) |
 | system of record | the authoritative source for a set of facts; other copies defer to it | common usage in enterprise architecture |
 | event sourcing | every change to state is stored as an event in an append-only log, and current state is derived by replaying that log | Martin Fowler, "Event Sourcing" (2005) |
@@ -37,7 +37,7 @@ Up: [the master design](../README.md)
 | mechanism | whatever performs the work (IDEF0); outside the box | IEEE 1320.1; decided 2026-12-14 |
 | operator | whoever performs the business's operations: a person or a digital worker, acting through a role ([B14](../B14-operators/README.md)). Never a deployment's on-call staff or a channel provider | ISO/IEC/IEEE 15288; decided 2026-12-15 14:49Z |
 | operators | the cross-cutting category of actors: roles, holdings, person pointers, digital workers; not a function | decided 2026-12-15 11:50Z |
-| holding | one person or worker holds one role in one business, with limits, a sponsor when delegated, and a pinned template version ([B14](../B14-operators/README.md)) | ArchiMate 3.2 assignment; decided 2026-12-15 14:49Z |
+| holding | one person or worker holds one role in one business, with limits, a sponsor when delegated, and a pinned template version ([B14](../B14-operators/README.md)) | [ArchiMate](ref:archimate) 3.2 assignment; decided 2026-12-15 14:49Z |
 | door | the one admission point of a box on the Naive platform: every act and write enters through it, and it runs the checks in order ([B12](../B12-authority-and-threat-model/README.md)). It also resolves the owner of a requested record type ([B8](../B8-inputs-import-fail-request/README.md)) | decided 2026-12-15 13:45Z |
 | router | the part of the door that sends an admitted act to the node it moves | decided 2026-12-15 13:45Z |
 | gate | the part of the door that holds a draft until a person or a rule accepts it | decided 2026-12-15 13:45Z |

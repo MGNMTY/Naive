@@ -1,0 +1,28 @@
+{
+  "id": "EE-405",
+  "date": "2026-12-17",
+  "decision": "Daedalus's standard describes an entity of interest, the ISO/IEC/IEEE 42010:2022 term, and Daedalus is an architecture description framework in that standard's terms. (1) One entity of interest has one architecture description, holding exactly these parts: purpose; stakeholders and their concerns; viewpoints, which each entity picks from for its own concerns; views; relationships (part-of, realizes, uses, allocation, and the trace kinds satisfy, verify, refine, derive); decisions with their rationale; the plan, which is what is desired minus what is actual; and configuration items. (2) Context, black box and white box are three sides of every view, not three ISO/IEC/IEEE 42010 views: a view answers all three or says which side is not applicable and why, and also carries its evidence, its state (designed, verified, realized, done) and its gaps with open work. (3) Every configuration item has exactly one authoritative source; any second copy is derived, generated or a cache and says which. This is the duty ISO/IEC/IEEE 15288's configuration management and information management processes carry and EIA-649 states as principles. The configuration item record and its check are not built. (4) Bindings are kept out of the general metamodel and apart from each other: the software binding realizes elements as folders with git as the one event stream, the words encoded and built, and the viewpoints context, metamodel, model and binding to a named runtime; the physical binding realizes them as part numbers with change orders as the event stream and the words manufactured and inspected.",
+  "why": "Torian delegated the open metamodel questions to this thread's recommendations on 2026-12-17 10:26Z (cmsg_01TRojivaFzywKqAKrsycdv8HWBZRdX23zried9ewaHnLa) and asked it to continue until they resolve. EE-392 made Daedalus a general framework conforming to ISO/IEC/IEEE 42010 but did not say what the general metamodel holds, so each view invented its own shape. Naming the entity of interest keeps the standard true of a business, a building and a machine, not only of software. Making context, black box and white box sides rather than views stops a reader assembling one element from three places, and matches EE-377, which already described them as three element views of one element. One authoritative source per configuration item is the rule the docs already follow. Decided on delegation and flagged for Torian's review.",
+  "status": "in-force",
+  "related": [
+    "EE-371",
+    "EE-372",
+    "EE-376",
+    "EE-377",
+    "EE-392",
+    "EE-403"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/master/daedalus/architecture-standard/README.md",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "A Daedalus or Naive view that treats context, black box or white box as a view of its own, an architecture description part that is not one of the eight named here, a configuration item with two authoritative sources, or a binding fact written into the general standard. The configuration item check replaces this judgment when built.",
+    "owner": "F-master"
+  }
+}
