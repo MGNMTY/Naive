@@ -1,0 +1,27 @@
+{
+  "id": "spec-drift",
+  "realizes": ["D11"],
+  "five_step": "2026-12-17-gaps-first",
+  "decisions": ["EE-339"],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [
+      "repos/effect/packages/effect/src/Effect.ts"
+    ],
+    "edge_cases": [
+      { "source": "D11", "case": "a spec's inputs are its model folders and the contract of each kind it names", "test": "packages/daedalus/scripts/preflight-drift-test.ts" },
+      { "source": "D11", "case": "a contract or model main changed after the skeleton fails a re-cut-needed node naming the build and the path", "test": "packages/daedalus/scripts/preflight-drift-test.ts" },
+      { "source": "D11", "case": "a build that needs a re-cut is not claimable, and take says re-cut needed", "test": "packages/daedalus/scripts/preflight-drift-test.ts" },
+      { "source": "D11", "case": "a change main made to another file is not drift", "test": "packages/daedalus/scripts/preflight-drift-test.ts" }
+    ],
+    "acceptance": [
+      "packages/daedalus/scripts/preflight-drift-test.ts"
+    ],
+    "skeleton": "SKELETON",
+    "frozen": [
+      "packages/daedalus/scripts/preflight-drift-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8AivtoPc8uQfgwBMpstEAu4"
+  }
+}

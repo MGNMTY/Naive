@@ -157,6 +157,8 @@ export interface SpecEvidence {
   readonly tests: ReadonlyMap<string, { readonly failedAtSkeleton: boolean; readonly passesAtHead: boolean }>;
   /** Paths matching the spec's frozen globs that the builder edited: changed since the skeleton and by this change. */
   readonly frozenChanged: readonly string[];
+  /** The spec's inputs (model files, kind contracts) that main changed after the skeleton: the build needs a re-cut. */
+  readonly drifted?: readonly string[];
 }
 
 export interface Readiness {
@@ -221,6 +223,20 @@ export function specNodes(builds: readonly BuildRecord[], evidence: ReadonlyMap<
   }
   return out;
 }
+
+/**
+ * The paths a spec was cut against, pure: each kind's model folder and the kind's contract, `docs/master/<view>/kinds/<kind>.json`,
+ * found among `files`, the base's tracked paths. A change to any of them on main after the skeleton makes the frozen
+ * tests stale, so the build needs a re-cut (gaps-first item 3).
+ */
+export function specInputs(spec: BuildSpec, files: readonly string[]): string[] {
+  return [];
+}
+
+/** The spec inputs whose content at `base` differs from the skeleton's: a model file or contract main changed since. */
+export const drifted = Effect.fn("preflight.drifted")(function* (root: string, skeleton: string, base: string, inputs: readonly string[]) {
+  return [] as string[];
+});
 
 /** The ids the head's `no-spec-builds.json` adds to the base's: the list may only shrink, so any is a failure. Pure. */
 export function noSpecAdded(base: readonly string[], head: readonly string[]): string[] {

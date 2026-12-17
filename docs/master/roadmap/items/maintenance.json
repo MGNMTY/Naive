@@ -11,7 +11,8 @@
     "gate6-frozen-merge",
     "view-shape",
     "shrink-only-baselines",
-    "view-bindings"
+    "view-bindings",
+    "spec-drift"
   ],
-  "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8JkD6LDw9v19ZAybDSZ4Mdd"
+  "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8AivtoPc8uQfgwBMpstEAu4"
 }
