@@ -75,7 +75,7 @@ The units in `packages/naive/src/` import only the units before them: `core`, `r
 | `packages/naive/template/` | [The template a new business starts from](./packages/naive/template/README.md) |
 | `packages/naive/test/` | [Replayable verification fixtures](./packages/naive/test/README.md) |
 | `docs/decisions/` | The decision log, one `EE-<NNN>.json` per decision |
-| `docs/master/` | [The master design: 54 views under ISO/IEC/IEEE 42010, each with its status](./docs/master/README.md) |
+| `docs/master/` | [The master design: 55 views under ISO/IEC/IEEE 42010, each with its status](./docs/master/README.md) |
 | `docs/master/MASTER_ARCHITECTURE.md` | Current and target architecture, and the open conflicts |
 | `docs/debt/` | [The not-built ledger and its owners](./docs/debt/README.md) |
 | `scripts/` | The build, the quick check, the layer, stack and dependency rules, the importers |
