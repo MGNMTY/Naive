@@ -44,7 +44,7 @@ The units in `packages/naive/src/` import only the units before them: `core`, `r
 | `packages/naive/src/roles/` | [The role library](./packages/naive/src/roles/README.md) |
 | `packages/naive/src/terms/` | [The EE-095 term engine and the ontology](./packages/naive/src/terms/README.md) |
 | `packages/naive/src/checks/` | [The checkers and lints](./packages/naive/src/checks/README.md) |
-| `frameworks/` | [The built-in frameworks for thinking](./frameworks/README.md) |
+| `packages/naive/frameworks/` | [The built-in frameworks for thinking](./packages/naive/frameworks/README.md) |
 | `packages/naive/library/` | [Venture packages and pattern catalogs](./packages/naive/library/README.md) |
 | `packages/naive/lean/` | [The Lean proofs](./packages/naive/lean/README.md) |
 
