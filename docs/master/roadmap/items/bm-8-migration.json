@@ -19,7 +19,10 @@
     "zones-delete-master-architecture",
     "zones-delete-view-data",
     "zones-delete-nextjs-status",
-    "zones-delete-evals"
+    "zones-delete-evals",
+    "zones-move-frameworks",
+    "zones-move-upgrades",
+    "zones-move-importers"
   ],
   "scope": "Deletions first, then one wave per zone (packages/, company/, tools/), each lowering packages/daedalus/src/placement.json; finished when it is empty. Moves every generated page in docs/reference, docs/reference/ROADMAP.md included, from committed files to generation on demand.",
   "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8Gmh8xpf389V4tcWJQH7ZUr"

@@ -22,7 +22,9 @@ Say once, in a form code can check, what Naive is: one venture as a box, the Nai
 
 ## 2. The box, the Naive platform, harnesses and the outside
 
-**The box** is one business, and all of it is data:
+**A box** is a digital twin of one organization that also serves as its system of record, kept by event sourcing (EE-383). On the hosted Naive platform a box is a tenant: one isolated business among many.
+
+The box is one business, and all of it is data:
 - its records (knowledge);
 - its timeline of every act;
 - its institution as data: roles, delegation, decision rights, permission records, thresholds, keys and connections;
