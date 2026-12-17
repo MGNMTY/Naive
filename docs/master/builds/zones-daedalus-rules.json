@@ -1,0 +1,51 @@
+{
+  "id": "zones-daedalus-rules",
+  "realizes": [
+    "D14",
+    "C2.8",
+    "D11"
+  ],
+  "five_step": "2026-12-17-zones",
+  "decisions": [
+    "EE-359",
+    "EE-361"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "D14",
+        "case": "the zones entry's merge lines scripts/*-rules*, scripts/*layers.json, scripts/*registr* and scripts/*stack-register* are carried out: the layer, stack, dependency, registry and stack-register checks sit in packages/daedalus/scripts with the lists they read, and none of them is left in the top-level scripts/",
+        "test": "packages/daedalus/scripts/rules-placed-test.ts"
+      },
+      {
+        "source": "D14",
+        "case": "every path a moved file names is the path that file now has: no file in packages/daedalus/scripts still names a moved file under the top-level scripts/",
+        "test": "packages/daedalus/scripts/rules-placed-test.ts"
+      },
+      {
+        "source": "D11",
+        "case": "the registry manifest still finds the layer registry's map and its own checker after the move",
+        "test": "packages/daedalus/scripts/rules-placed-test.ts"
+      },
+      {
+        "source": "D14",
+        "case": "a package's scripts folder is a unit of its own in the dependency rules, as the top-level scripts/ is, so the build kit's tools may read the build kit's own checks without closing a cycle through the product's engine, which imports the kit's extension definition (EE-353)",
+        "test": "packages/daedalus/scripts/dependency-rules-test.ts"
+      },
+      {
+        "source": "C2.8",
+        "case": "the move adds no module: packages/daedalus/scripts holds no README.md and no module.json of its own, so placement.json gains no entry",
+        "test": "packages/daedalus/scripts/placed-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/daedalus/scripts/rules-placed-test.ts"
+    ],
+    "skeleton": "",
+    "frozen": [],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv81BvQamfrs1M54v6kbT6vxi"
+  }
+}
