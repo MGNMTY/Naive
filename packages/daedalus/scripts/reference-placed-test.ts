@@ -8,7 +8,7 @@
 //
 // It holds the change itself and not what the generators say: no page is tracked, the folder is ignored, nothing but
 // the plan's own history names a page, the suite runs each generator instead of comparing a committed copy, and each
-// generator still renders its page.
+// generator still renders its page. The folder keeps one tracked file, its own .gitignore, which ignores the rest.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
@@ -33,7 +33,7 @@ const git = (...args: string[]) => spawnSync("git", args, { cwd: root, encoding:
 const lines = (text: string): string[] => text.split("\n").filter(Boolean);
 
 test("no generated reference page is committed", () => {
-  const tracked = lines(git("ls-files", "--", DIR).stdout);
+  const tracked = lines(git("ls-files", "--", `${DIR}/*.md`).stdout);
   assert.deepEqual(tracked, [], "a generated page is still in git; delete it and let the generator write it");
 });
 

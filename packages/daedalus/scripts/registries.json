@@ -67,8 +67,8 @@
     },
     {
       "id": "rule-map",
-      "says": "RULE_MAP.md is regenerated from every kind, Lean theorem, TLA+ model, refusal and checker.",
-      "in": ["docs/reference/RULE_MAP.md"],
+      "says": "The rule map is rendered from every kind, Lean theorem, TLA+ model, refusal and checker (naive authority --map --md). It is generated on demand, never committed (EE-361).",
+      "in": ["packages/naive/src/checks/rule-map.ts"],
       "covers": ["packages/naive/src/engine/kinds/*.ts", "packages/naive/src/checks/check-*.ts", "packages/naive/src/platform/check-*.ts", "packages/naive/lean/**/*.lean", "**/*.tla"],
       "except": ["tools/repos/**", "**/*-test.ts"],
       "listed": "own-check",

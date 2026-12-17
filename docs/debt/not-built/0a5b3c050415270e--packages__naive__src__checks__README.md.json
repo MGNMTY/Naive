@@ -1,0 +1,6 @@
+{
+  "file": "packages/naive/src/checks/README.md",
+  "anchor": "0a5b3c050415270e",
+  "owner": "F-standards",
+  "text": "| [`rule-map.ts`](./rule-map.ts) | The rule map behind `naive authority --map`: every rule Naive states, from the registered kinds' tables, the Lean theorems, the TLA+ models' configs in `docs/master/models/`, the router's refusal rules, the checkers and the `not-built` exceptions in [`graph-coverage.json`](./graph-coverage.json), each coloured proved, model-checked, tested, enforced, checked or not on the machine. `--md` renders the rule map as a page, on demand and never committed (EE-361), and `--check` renders it to a temporary file and names it, so the suite proves the map still renders. A rule written only in prose is not found (not built). A Lean theorem outside the generated cases is linked to the code by name only (not built). |"
+}

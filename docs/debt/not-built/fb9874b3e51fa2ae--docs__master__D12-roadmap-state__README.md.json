@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/D12-roadmap-state/README.md",
+  "anchor": "fb9874b3e51fa2ae",
+  "owner": "F-master",
+  "text": "| Implemented | partly: the `roadmap-item` kind, the plan in `docs/master/roadmap/`, and `packages/daedalus/scripts/roadmap-state.ts` with its plan check in the preflight workflow and its plan chart; a phase as a node on the machine is not built |"
+}

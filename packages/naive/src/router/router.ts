@@ -1092,7 +1092,7 @@ function robots(dir: string) {
   return { note: "a role without routes may reach every route; gates still apply", roles: (load(plan) as TeamPlan).roles.map((r) => ({ role: r.id, occupant: r.occupant, read: (r.routes?.read ?? ["**"]).join(", "), write: (r.routes?.write ?? (r.routes ? [] : ["**"])).join(", ") || "none" })) };
 }
 
-/** The route table as Markdown, for docs/reference/ROUTES.md. */
+/** The route table as Markdown: the page docs/reference/ROUTES.md, rendered on demand and never committed (EE-361). */
 export function routesMd() {
   const rows = routes().map((r: RouteEntry) => `| \`${r.route}\` | ${r.kind}${r.collection ? ` (${r.collection})` : ""} | ${r.actions.join(", ")} | ${r.kind === "record" ? `\`${(r.files ?? []).join("`, `")}\`` : r.script ? `\`${r.script}\`` : "router"} | ${r.decision_class ?? ""} | ${r.groups.join(" ")} | ${r.note.replace(/\|/g, "/")} |`);
   const gs = groups().map((g) => `| \`${g.group}\` | ${g.question} | ${g.routes.length ? g.routes.map((x: string) => `\`${x}\``).join(", ") : "none"} |`);

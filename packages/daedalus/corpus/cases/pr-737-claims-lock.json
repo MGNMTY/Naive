@@ -6,15 +6,11 @@
       "_tag": "pr",
       "number": 737
     },
-    "about": "A design change that pins a model's claims in doc-claims.lock.json and regenerates a reference doc writes no code, so it needs no build spec.",
+    "about": "A design change that pins a model's claims in doc-claims.lock.json writes no code, so it needs no build spec.",
     "edits": [
       {
         "write": "docs/master/models/canary-case/README.md",
         "text": "# canary-case\n\nA model folder written by the canary corpus.\n"
-      },
-      {
-        "write": "docs/reference/canary-case.md",
-        "text": "# canary case\n"
       },
       {
         "replace": "doc-claims.lock.json",
@@ -40,10 +36,6 @@
       {
         "write": "docs/master/models/canary-case/README.md",
         "text": "# canary-case\n\nA model folder written by the canary corpus.\n"
-      },
-      {
-        "write": "docs/reference/canary-case.md",
-        "text": "# canary case\n"
       },
       {
         "replace": "doc-claims.lock.json",

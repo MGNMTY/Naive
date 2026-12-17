@@ -81,7 +81,6 @@
     "packages/naive/src/engine/agents/workers.ts": { "fs-sync": 1, "run-effect": 13, "console": 7 },
     "packages/naive/src/engine/assess-problem.ts": { "fs-sync": 3 },
     "packages/naive/src/engine/assets.ts": { "fs-sync": 8 },
-    "packages/naive/src/engine/authority.ts": { "fs-sync": 1 },
     "packages/naive/src/engine/bdd.ts": { "fs-sync": 2, "async-fn": 1 },
     "packages/naive/src/engine/borrowed-parts.ts": { "async-fn": 1 },
     "packages/naive/src/engine/brand-lint.ts": { "fs-sync": 3 },
