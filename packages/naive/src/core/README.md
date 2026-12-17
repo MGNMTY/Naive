@@ -43,7 +43,7 @@ The first code package of the monorepo rebuild. It holds the modules every layer
 | [`crash-seam.ts`](./crash-seam.ts) | A test seam for crash-and-resume tests of durable work (EE-161): `crashSeam(name)` kills the process once when `NAIVE_DURABLE_KILL=<step name prefix>:<marker file>` names a matching step, right after the step ran and before its result is kept. Unset, it does nothing. The step bridge in `effect/durable.ts` and the trigger runner call it. Imports only `node:fs`, so the trigger runner can call it without loading Effect. |
 | [`effect/`](./effect/README.md) | Naive's base for code written with Effect (EE-125): the tagged errors, `VentureFs` (the file system as a service, with an in-memory one for tests), the venture runtime (`ventureRuntime` and `VentureLayer`, EE-161), the `Model` port and its OpenAI-compatible adapter, the router port the engine reaches the router through, and the runners that let existing code call an Effect (`runSync`, `runPromise`, `runMain`, and `runVenture` for a command that runs on its own business's runtime). Imports only `effect` and Node built-ins. |
 
-The old path `schema/venture-paths.mjs` re-exports `venture-paths.ts` for one release, for an installed create-venture that imports it by path.
+The old re-export of this file from the repository's schema folder is gone (EE-361); an installed create-venture keeps the release it pinned.
 
 ## Run and test
 
