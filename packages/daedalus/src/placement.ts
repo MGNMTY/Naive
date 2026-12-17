@@ -7,7 +7,9 @@
 //   node packages/daedalus/src/placement.ts [--root <dir>] [--json] [--fix]
 //
 // A module is a folder that holds a README.md or a module.json, and every top-level folder is one. The repository root
-// is the graph itself, not a module. Every other folder is part of the nearest module above it.
+// is the graph itself, not a module. Every other folder is part of the nearest module above it. A module whose
+// manifest says `vendored` is another project's source, so every folder below it is part of it whatever that tree
+// holds: one manifest covers a vendored copy, and none is written inside it.
 // --root names the repository to check (default: the working folder), so a released kit can check another checkout.
 // --fix lowers placement.json to what is still failing; it never adds a line.
 
@@ -77,8 +79,18 @@ export interface Listed {
   readonly failing: Readonly<Record<string, "orphan" | "misplaced">>;
 }
 
-/** Every module folder of a file list: a folder with a README.md or a module.json, and every top-level folder, less the folders the root list keeps outside the graph. Pure. */
-export function moduleFolders(files: readonly string[], root?: RootList): string[] {
+/** The modules whose manifest marks them vendored, each owning every folder below it. Pure. */
+export function vendoredRoots(manifests: ReadonlyMap<string, Manifest>): string[] {
+  return [...manifests].filter(([, m]) => m.kind === "ok" && m.value.vendored === true).map(([path]) => path).sort();
+}
+
+/** True when a folder sits below a vendored module, so it is part of that module and no module of its own. Pure. */
+export function insideVendored(folder: string, vendored: readonly string[]): boolean {
+  return vendored.some((v) => folder.startsWith(`${v}/`));
+}
+
+/** Every module folder of a file list: a folder with a README.md or a module.json, and every top-level folder, less the folders the root list keeps outside the graph and the folders a vendored module owns. Pure. */
+export function moduleFolders(files: readonly string[], root?: RootList, vendored: readonly string[] = []): string[] {
   const out = new Set<string>();
   for (const f of files) {
     const dir = posix.dirname(f);
@@ -87,12 +99,13 @@ export function moduleFolders(files: readonly string[], root?: RootList): string
     const name = posix.basename(f);
     if (name === README || name === MANIFEST) out.add(dir);
   }
-  return [...out].filter((m) => root === undefined || !outsideGraph(m, root)).sort();
+  return [...out].filter((m) => (root === undefined || !outsideGraph(m, root)) && !insideVendored(m, vendored)).sort();
 }
 
 /** Each module's facts and state. Pure. */
 export function place(repo: Repository, root?: RootList): Placement[] {
-  return moduleFolders(repo.files, root).map((path) => {
+  const vendored = vendoredRoots(repo.manifests);
+  return moduleFolders(repo.files, root, vendored).map((path) => {
     const manifest = repo.manifests.get(path) ?? NONE;
     const inside = repo.files.filter((f) => f.startsWith(`${path}/`));
     const code = inside.some((f) => f !== `${path}/${README}` && f !== `${path}/${MANIFEST}`);
