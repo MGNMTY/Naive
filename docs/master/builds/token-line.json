@@ -28,7 +28,7 @@
     "acceptance": [
       "packages/daedalus/scripts/token-line-test.ts"
     ],
-    "skeleton": "c7f11e8b6037fc148090a2507c154c89d90d339b",
+    "skeleton": "90ac319b895f0feb8268fcad97bef8fba6ff6f66",
     "frozen": [
       "packages/daedalus/scripts/token-line-test.ts"
     ],
