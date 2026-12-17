@@ -172,7 +172,7 @@ Failure path (TLC keyinpitr): if the wrapped key sat in a DO, a restore of that 
 | 10 | answered | One Durable Object per box, single-threaded, so one box's acts are ordered ([section 1](#1-tenancy-one-durable-object-per-box-pstack-architect)). |
 | 11 | answered | [Section 4](#4-export-close-and-delete) and the model ([section 6](#6-what-tlc-checked)). |
 | 12 | answered | Only the founder, or a holder with the close right ([B14](../B14-operators/README.md)), may close; Naive staff never read or recover a box ([B12](../B12-authority-and-threat-model/README.md)). |
-| 13 | open | The Naive platform's own timeline, where `box` nodes live, is not covered by [section 11](#11-how-a-box-keeps-its-history-ee-384). Proposal (EE-400): the same envelope, Merkle log and receipts, so a founder's `found` and `close` carry receipts, and the actor of a box event is an opaque person id whose name stays inside the box under that person's key; this is not built. |
+| 13 | open | The Naive platform's own timeline, where `box` nodes live, is not covered by [section 11](#11-how-a-box-keeps-its-history-ee-384). Proposal (EE-398): the same envelope, Merkle log and receipts, so a founder's `found` and `close` carry receipts, and the actor of a box event is an opaque person id whose name stays inside the box under that person's key; this is not built. |
 
 ## 9. The laptop working copy: deleted
 
@@ -270,7 +270,7 @@ Failure path (`Box-oldexport.cfg` breaks when an earlier export counts): the fou
 
 ### 10.2 The import
 
-The import follows the box conventions of 2026-12-17 (EE-400): the founder's signed manifest is the one act, nothing is appended until every record has passed, and each record enters as an observation that cites the act ([B12 section 3.1](../B12-authority-and-threat-model/README.md#31-three-entry-classes-ee-387)).
+The import follows the box conventions of 2026-12-17 (EE-398): the founder's signed manifest is the one act, nothing is appended until every record has passed, and each record enters as an observation that cites the act ([B12 section 3.1](../B12-authority-and-threat-model/README.md#31-three-entry-classes-ee-387)).
 
 1. The founding person uploads the folder with the `found` act. The box goes to provisioning, then importing.
 2. The door reads `.naive/conventions.json`. An older conventions version is read through upcasters, as old timeline lines are ([B1](../B1-levels-0-to-6/README.md), EE-391); the folder is never rewritten, and an unknown version is refused.
