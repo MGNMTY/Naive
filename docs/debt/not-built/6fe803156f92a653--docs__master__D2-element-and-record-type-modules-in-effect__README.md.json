@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/D2-element-and-record-type-modules-in-effect/README.md",
+  "anchor": "6fe803156f92a653",
+  "owner": "F-master",
+  "text": "Not built (owner F-master): record types taken from the record type modules in place of `record-types.ts`, a `Ref<T>` for each reference field with the door refusing a dangling one, and a workflow's reads derived from its imports where a derivation exists."
+}

@@ -24,6 +24,7 @@ Each record type has one owner, and any step of the owner may write it (T5, deci
 
 - The only folder is the function. Inside it, each process group (level 2) is a view, its master document ([B9](../B9-documents-and-snapshots/README.md)), and has one master record behind it. The master record is a single JSON file.
 - Folders and files are named, never numbered. The name is the head-noun title of the process group, also used as the master document's title. APQC ids stay inside the modules.
+- Names are unique within a function (decided 12-14 15:15Z). The check that enforces it is not built (owner F-master).
 - Each top-level key of a master record is a section, such as mission, values or vision. The section, not the file, is the unit that has state. Each section has its own lifecycle, owner check, gate hold, hash, lock and history line.
 - Where a record type lives follows its `data` category, already declared on every record type (EE-184, the master data management terms; "golden record" is MDM's name for a master record reconciled from two or more sources):
   - master (a lasting fact, one current version, edited): a section of the master record.

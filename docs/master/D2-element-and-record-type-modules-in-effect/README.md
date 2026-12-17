@@ -96,6 +96,8 @@ declare const compile: <K extends CompileKind, T>(rule: K) => (items: readonly R
 
 Re-derivation on write is `effect/reactivity` within one process, and a timeline event across processes ([D5](../D5-other-effect-modules/README.md)).
 
+Not built (owner F-master): record types taken from the record type modules in place of `record-types.ts`, a `Ref<T>` for each reference field with the door refusing a dangling one, and a workflow's reads derived from its imports where a derivation exists.
+
 ## Importing a record (moved from B8, 04:18Z)
 
 The import is an Effect, and its key is typed by the element's declared `inputs`: a program can import only a record its declaration lists, and a check fails a declared input the program never reads (Torian, 2026-12-15 13:45Z, EE-338). When the record is missing it fails with a tagged error:
@@ -194,7 +196,7 @@ The 12 questions of the [gap table](../README.md#gap-table) for this view (the e
 - 2026-12-15 gap rules (R6, R7, R8) and local fixes: `importRecord` returns `Versioned<T>` and `store` takes `basedOn`; the input's `required` flag and the typed `trigger` slot; the T1 to T8 check table; request dedupe by record type and owning element; the budget check in the step builders; derived imports in the one cycle check.
 - 2026-12-15 review (EE-338): `importRecord` is typed by the declared `inputs`, so the declaration is the one owner of what an element reads. `RecordMissing.ready` is removed: it repeated `missing` being empty.
 - 2026-12-15 review: part 2 "The element module" (one module per element, `element({... children })`, path `functions/finance/9.2/9.2.1.ts`) replaced by the element declaration as main has it (EE-336, EE-337): data, one file per process, `parent` edges, slots with holes and proposals. The 1.2 `element({...})` sketch with `children`, `owns` and `wiring` removed for the same reason.
-- 2026-12-15 review: part 6 "What this binding changes in the code" (counts measured at c45ceaf) moved to [assessments](../outside-the-design/assessments.md), because a view holds no measurements. Parts renumbered 1 to 3.
+- 2026-12-15 review: part 6 "What this binding changes in the code" (counts measured at c45ceaf) was dropped, because a view holds no measurements; its code changes not already in this view are its not-built line in the record-type modules part. Parts renumbered 1 to 3.
 - Added the "Binds" line and the 06:32Z rule (no runtime agent-written modules).
 - "owns its folder" and the comment "folder strategy/business-strategy/" replaced by the process group's master record (section 20, [B7](../B7-ownership-and-master-records/README.md)).
 - The stakeholder-profile writer in the pilot conflicts with C3's owner (confirmed 04:32Z); marked confirmed by Torian 04:43Z, settled in the C2.1 re-derivation.

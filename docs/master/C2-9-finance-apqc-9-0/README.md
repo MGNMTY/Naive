@@ -19,7 +19,7 @@ Up: [the master design](../README.md)
 
 ## 1. Finance
 
-The findings and the delete-and-simplify notes for Finance are in the [assessments](../outside-the-design/assessments.md). Their conclusion is a rule here. The four catch-all records are not outputs. `money-summary` is a derived view ([B4](../B4-output-types-and-derivation/README.md)). Most Finance records mirror an outside rail, so their system of record is `external` or `synced`, never `naive` ([A3](../A3-the-outside-boundary-roles-system-of-record-capabi/README.md)). Naive never moves money.
+The four catch-all records are not outputs. `money-summary` is a derived view ([B4](../B4-output-types-and-derivation/README.md)). Most Finance records mirror an outside rail, so their system of record is `external` or `synced`, never `naive` ([A3](../A3-the-outside-boundary-roles-system-of-record-capabi/README.md)). Naive never moves money.
 
 ### 1.3 The contract each process group should have
 
