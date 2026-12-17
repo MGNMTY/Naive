@@ -234,7 +234,7 @@ It moves with its pin in the same pull request, and `node packages/daedalus/scri
   Put the docs a change owes in the same pull request.
 - The agent marks the pull request ready and enables auto-merge with `gh pr merge <number> --auto --squash`.
   It does not merge by hand (one exception below) and does not sit waiting on CI, but it owns the pull request until it merges: it comes back on every CI result and verifier verdict and fixes what fails (D11, "Trust and the edges of claims").
-- The ruleset on main requires `test`, `docs-required` and `verifier`.
+- The ruleset on main requires `test`, `docs-required`, `verifier` and `preflight`; a pull request never merges with any of them red.
   `.github/workflows/verifier-agent.yml` runs the independent verifier on every ready head from this repository and posts the `verifier` status; the verifier never pushes or merges.
   `.github/workflows/verifier.yml` turns a trusted comment whose first line is `PASS <sha>`, `PASS+NOTES <sha>` or `FAIL <sha>` for the current head into that status.
   The author never comments PASS on their own pull request.
