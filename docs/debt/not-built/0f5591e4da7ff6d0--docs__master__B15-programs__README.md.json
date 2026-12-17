@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/B15-programs/README.md",
+  "anchor": "0f5591e4da7ff6d0",
+  "owner": "F-master",
+  "text": "| Responsiveness to people | No run waits on a person without a deadline and a delegate. | PersonWait holds; the person wait is not built. |"
+}

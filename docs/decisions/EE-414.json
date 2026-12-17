@@ -1,0 +1,24 @@
+{
+  "id": "EE-414",
+  "date": "2026-12-17",
+  "decision": "Agent packs are compiled per harness from the graph, never written by hand: each role an actor of that harness holds becomes an agent, each work instruction its steps use becomes an Agent Skill (Effect's Skill module), and its tools come from one Effect toolkit served over MCP by the hosted Naive platform, which is the runtime. A pack's version is the hash of what it read, an installed pack that differs is stale, and a pack never widens a role's reach: the door checks every act. Naive's own agents and skills stay as they are until a five-step pass derives them.",
+  "why": "Agents and skills were hand-written per harness, so each copy drifted from the design and from the others, and nothing tied a harness's tools to a role's reach. Torian agreed on 2026-12-17 21:53Z (message cmsg_01TRojivaFzywKqAKrsycdv8D9FUDBcQusg7mK8aZhAuNN).",
+  "status": "in-force",
+  "related": [
+    "EE-411",
+    "EE-413"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/master/B15-programs/README.md",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "An agent or skill for a harness written by hand instead of compiled from the graph, or a pack whose tools are wider than the role's reach.",
+    "owner": "F-master"
+  }
+}

@@ -19,7 +19,8 @@
     "verifier-notes",
     "claim-gates",
     "box-messages-plan",
-    "work-list"
+    "work-list",
+    "work-instruction-plan"
   ],
   "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8XD8zaegzYMi9A9ZmzudZAf"
 }

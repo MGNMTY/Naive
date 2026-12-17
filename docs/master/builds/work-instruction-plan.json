@@ -1,0 +1,21 @@
+{
+  "id": "work-instruction-plan",
+  "realizes": [
+    "B15"
+  ],
+  "five_step": "2026-12-17-build-method",
+  "decisions": [
+    "EE-413",
+    "EE-414"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [],
+    "acceptance": [],
+    "skeleton": "",
+    "frozen": [],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8D4qwrZ89k6EsGRMX15MbP9"
+  }
+}
