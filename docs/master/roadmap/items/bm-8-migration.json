@@ -9,5 +9,6 @@
     "person": "Torian",
     "for": "the repository transfer to the company's GitHub organization"
   },
-  "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8946GX7ZBHRc8tS65DV9qhr"
+  "scope": "Moves every generated page in docs/reference, docs/reference/ROADMAP.md included, from committed files to generation on demand.",
+  "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv88CuniPtyShC12nCjo3KWYT"
 }

@@ -184,11 +184,13 @@ export function problems(r: Roadmap): string[] {
       else if (before.standing) out.push(`${i.id} comes after the standing item ${a}, so it could never start`);
     }
     if (i.standing && i.after.length > 0) out.push(`the standing item ${i.id} comes after other items`);
-    const own = [...list(i.views), ...list(i.designs), ...list(i.decisions), ...list(i.builds)];
-    if (i.milestone && own.length > 0) out.push(`the milestone ${i.id} lists views, decisions or builds of its own`);
+    const own = [...list(i.views), ...list(i.designs), ...list(i.decisions), ...list(i.builds), ...(i.accepts ? [i.accepts.output] : [])];
+    if (i.milestone && own.length > 0) out.push(`the milestone ${i.id} lists views, decisions, builds or an output to accept of its own`);
     if (i.milestone && i.after.length === 0) out.push(`the milestone ${i.id} comes after nothing`);
     const answer = i.waits_on?.answered_by;
     if (answer !== undefined && !wellFormedAgreement(answer)) out.push(`${i.id} is answered by ${JSON.stringify(answer)}, which names no person's message or EE id`);
+    const accepted = i.accepts?.answered_by;
+    if (accepted !== undefined && !wellFormedAgreement(accepted)) out.push(`${i.id} is accepted by ${JSON.stringify(accepted)}, which names no person's message or EE id`);
     for (const b of list(i.builds)) {
       const other = owner.get(b);
       if (other !== undefined && other !== i.id) out.push(`build ${b} is listed by ${other} and ${i.id}`);
@@ -213,6 +215,7 @@ function requiresOf(i: Item, f: Facts): Effective[] {
   for (const v of list(i.designs)) out.push(node(`design/${v}`, f.views.get(v)?.verified === true));
   for (const d of list(i.decisions)) out.push(node(`decision/${d}`, f.decisions.get(d) === "in-force"));
   for (const b of list(i.builds)) out.push(node(`build/${b}`, f.builds.has(b)));
+  if (i.accepts) out.push(node(`acceptance/${i.accepts.person}`, i.accepts.answered_by !== undefined));
   return out;
 }
 
@@ -245,6 +248,7 @@ function intent(i: Item, before: ReadonlySet<string>): string {
     phase: i.phase, title: i.title, after: [...before].sort(), views: sorted(i.views), designs: sorted(i.designs),
     decisions: sorted(i.decisions), milestone: i.milestone === true, standing: i.standing === true,
     waits_on: i.waits_on ? { person: i.waits_on.person, for: i.waits_on.for } : null,
+    accepts: i.accepts ? { person: i.accepts.person, output: i.accepts.output } : null, scope: i.scope ?? null,
   });
 }
 
