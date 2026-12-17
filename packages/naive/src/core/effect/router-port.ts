@@ -1,6 +1,6 @@
 // The router as a port (EE-125, and the layer rule in AGENTS.md: to fix a wrong-way import, the lower layer offers a
 // port and the higher layer registers with it). A program in the engine may not import the router, because the router
-// imports the engine and the two would be a cycle (`node scripts/dependency-rules.ts`). Naive's own reasoning loop
+// imports the engine and the two would be a cycle (`node packages/daedalus/scripts/dependency-rules.ts`). Naive's own reasoning loop
 // (packages/naive/src/engine/agents/loop.ts) must still call every tool through the router, so every write it makes
 // meets the gate and provenance. So the router registers itself here when it loads, and the loop asks for it.
 //

@@ -12,7 +12,7 @@
 //   renderCase(type, types, c)             a signal type's worked case, rendered by the type's own projections
 //
 // This folder is private: only its own modules and the signal engine beside it (engine/signals.ts, build item 5,
-// not built) may import it. scripts/dependency-rules.ts enforces that.
+// not built) may import it. packages/daedalus/scripts/dependency-rules.ts enforces that.
 import { canonicalJson, signalId } from "../../core/signal-id.ts";
 import type { Listener, ListenerPredicate, Signal, SignalRating, SignalType, SignalTypeCase, SignalTypeFold, SignalTypeProjection } from "../../records/types/records.d.ts";
 

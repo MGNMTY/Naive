@@ -1,5 +1,5 @@
 {
-  "says": "Every registry that lists files, the files it must cover, and how a file counts as listed (D11, EE-346). scripts/check-registries.ts reads it. A file is new when git adds or renames it against the base. `listed` is how the check decides: `path` (one of the `in` files names the file's repository path in quotes), `stem` (one of them names its file name without the extension in quotes), or `own-check` (the registry is keyed by something other than a path, or is generated, so its own checker, a step of test.ts named by `check`, decides). scripts/quick-check.ts runs check-registries whenever a file is added, and the own-check step of every registry whose globs cover an added file.",
+  "says": "Every registry that lists files, the files it must cover, and how a file counts as listed (D11, EE-346). packages/daedalus/scripts/check-registries.ts reads it. A file is new when git adds or renames it against the base. `listed` is how the check decides: `path` (one of the `in` files names the file's repository path in quotes), `stem` (one of them names its file name without the extension in quotes), or `own-check` (the registry is keyed by something other than a path, or is generated, so its own checker, a step of test.ts named by `check`, decides). scripts/quick-check.ts runs check-registries whenever a file is added, and the own-check step of every registry whose globs cover an added file.",
   "registries": [
     {
       "id": "test-steps",
@@ -42,10 +42,10 @@
     {
       "id": "layers",
       "says": "Every source file has a layer in layers.json, through its own path or a folder above it.",
-      "in": ["scripts/layers.json"],
+      "in": ["packages/daedalus/scripts/layers.json"],
       "covers": ["packages/**/*.ts", "packages/**/*.mjs", "company/agents/**", "packages/naive/frameworks/**"],
       "listed": "own-check",
-      "check": "scripts/layer-rules.ts"
+      "check": "packages/daedalus/scripts/layer-rules.ts"
     },
     {
       "id": "data-model",

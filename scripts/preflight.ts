@@ -62,9 +62,9 @@ export const SHRINK_ONLY: ReadonlySet<string> = new Set([
   "packages/naive/src/engine/known-leaks.json",
   "packages/naive/src/functions/metamodel/holes.json",
   "packages/naive/src/platform/direct-writes.json",
-  "scripts/dependency-rules.json",
-  "scripts/layer-rules.json",
-  "scripts/stack-rules.json",
+  "packages/daedalus/scripts/dependency-rules.json",
+  "packages/daedalus/scripts/layer-rules.json",
+  "packages/daedalus/scripts/stack-rules.json",
   "company/site/known-leaks.json",
 ]);
 

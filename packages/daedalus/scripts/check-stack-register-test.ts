@@ -1,14 +1,14 @@
 // The stack register check (EE-355, C2.8 section 10.2): each rule fails on a copy that breaks it, and a register that
 // agrees with its manifests and pin files passes.
 //
-//   node scripts/check-stack-register-test.ts
+//   node packages/daedalus/scripts/check-stack-register-test.ts
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { Effect, Exit, Layer } from "effect";
-import { MemoryFs } from "../packages/naive/src/core/effect/fs.ts";
-import { NaiveProcess, fakeProcess } from "../packages/naive/src/core/effect/process.ts";
-import { checkStackRegister, report, type Result } from "./check-stack-register.ts";
+import { MemoryFs } from "../../naive/src/core/effect/fs.ts";
+import { NaiveProcess, fakeProcess } from "../../naive/src/core/effect/process.ts";
+import { REGISTER, checkStackRegister, report, type Result } from "./check-stack-register.ts";
 
 type Json = Record<string, unknown>;
 const entry = (name: string, kind: string, version: string, view = "none", standard: string | null = null) =>
@@ -52,7 +52,7 @@ const run = (change: Change = () => {}) => {
   change(f);
   const files: Record<string, string> = {
     ...f.files,
-    "/r/scripts/stack-register.json": JSON.stringify(f.register),
+    [`/r/${REGISTER}`]: JSON.stringify(f.register),
     "/r/package.json": JSON.stringify(f.root),
     "/r/site/package.json": JSON.stringify(f.site),
   };

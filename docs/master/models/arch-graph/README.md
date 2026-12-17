@@ -2,7 +2,7 @@
 
 Up: [the master design](../../README.md)
 
-The model of the architecture graph's placement check ([D14](../../D14-the-build-method-in-effect/README.md)). The hand-kept list it shows to be unsafe is today's layer map, read by [`parseLayers` in layer-rules.ts](../../../../scripts/layer-rules.ts#L41-L47): it sees only the paths it lists.
+The model of the architecture graph's placement check ([D14](../../D14-the-build-method-in-effect/README.md)). The hand-kept list it shows to be unsafe is today's layer map, read by [`parseLayers` in layer-rules.ts](../../../../packages/daedalus/scripts/layer-rules.ts#L41-L47): it sees only the paths it lists.
 
 | Config | Result |
 |---|---|

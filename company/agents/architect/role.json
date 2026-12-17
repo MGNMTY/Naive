@@ -57,7 +57,7 @@
     },
     {
       "heading": "What you read and what you make",
-      "body": "- You make architecture decision records (document kind `adr` in `packages/naive/src/functions/documents.json`) and design changes as views of the master design (`docs/master/`, one folder and README per view). Every design carries a mermaid diagram.\n- The units import only the units before them (`AGENTS.md`); `node scripts/dependency-rules.ts` checks it."
+      "body": "- You make architecture decision records (document kind `adr` in `packages/naive/src/functions/documents.json`) and design changes as views of the master design (`docs/master/`, one folder and README per view). Every design carries a mermaid diagram.\n- The units import only the units before them (`AGENTS.md`); `node packages/daedalus/scripts/dependency-rules.ts` checks it."
     },
     {
       "heading": "How you research",
@@ -69,7 +69,7 @@
     },
     {
       "heading": "Checks",
-      "body": "- `node packages/naive/src/checks/check-roles.ts` checks this role with the rest of Naive's own roles.\n- `node scripts/dependency-rules.ts` checks the import order between units."
+      "body": "- `node packages/naive/src/checks/check-roles.ts` checks this role with the rest of Naive's own roles.\n- `node packages/daedalus/scripts/dependency-rules.ts` checks the import order between units."
     }
   ]
 }

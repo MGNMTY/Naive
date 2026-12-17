@@ -1,6 +1,6 @@
 // Each layer rule fails on a copy that breaks it, and the repository passes as it is.
 //
-//   node scripts/layer-rules-test.ts
+//   node packages/daedalus/scripts/layer-rules-test.ts
 
 import assert from "node:assert/strict";
 import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
@@ -8,9 +8,9 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { check, parseLayers, scan, type Known } from "./layer-rules.ts";
 
-const root = new URL("..", import.meta.url).pathname;
-const map = parseLayers(readFileSync(join(root, "scripts/layers.json"), "utf8"));
-const known = JSON.parse(readFileSync(join(root, "scripts/layer-rules.json"), "utf8")) as Known;
+const root = new URL("../../..", import.meta.url).pathname;
+const map = parseLayers(readFileSync(join(root, "packages/daedalus/scripts/layers.json"), "utf8"));
+const known = JSON.parse(readFileSync(join(root, "packages/daedalus/scripts/layer-rules.json"), "utf8")) as Known;
 const none: Known = { edges: [] };
 let passed = 0;
 const test = (name: string, fn: () => void): void => {
@@ -19,7 +19,7 @@ const test = (name: string, fn: () => void): void => {
   console.log(`ok ${name}`);
 };
 
-/** A small repository on disk at real paths, labelled by the real scripts/layers.json. Files are passed to scan()
+/** A small repository on disk at real paths, labelled by the real packages/daedalus/scripts/layers.json. Files are passed to scan()
  *  directly, so no git is needed. Every key of the map is tracked here, so only the file under test can fail. */
 function findings(files: Record<string, string>, listed: Known = none): string[] {
   const dir = mkdtempSync(join(tmpdir(), "layer-rules-"));
@@ -41,7 +41,7 @@ test("the repository passes as it is", () => {
 
 test("direction: an added import from A to B fails, naming the file", () => {
   assert.deepEqual(findings({ [`${S}/store/x.ts`]: `import { g } from "../engine/goals.ts";`, [`${S}/engine/goals.ts`]: "export const g = 1;" }), [
-    `direction: ${S}/store/x.ts (A) imports ${S}/engine/goals.ts (B), but layer A may import only A (scripts/layers.json)`,
+    `direction: ${S}/store/x.ts (A) imports ${S}/engine/goals.ts (B), but layer A may import only A (packages/daedalus/scripts/layers.json)`,
   ]);
 });
 
@@ -58,7 +58,7 @@ test("direction: imports down or within a layer pass, and C and D import any lay
 
 test("direction: a file label overrides its folder's, both ways", () => {
   const found = findings({ [`${S}/engine/folder-files.ts`]: `import "./goals.ts";`, [`${S}/engine/goals.ts`]: `import "./folder-files.ts";` });
-  assert.deepEqual(found, [`direction: ${S}/engine/folder-files.ts (A) imports ${S}/engine/goals.ts (B), but layer A may import only A (scripts/layers.json)`]);
+  assert.deepEqual(found, [`direction: ${S}/engine/folder-files.ts (A) imports ${S}/engine/goals.ts (B), but layer A may import only A (packages/daedalus/scripts/layers.json)`]);
 });
 
 test("direction: a type-only import is not an edge, and a test or excluded file is not checked", () => {
@@ -78,20 +78,20 @@ test("direction: a listed wrong-way import passes", () => {
 
 test("shrink: a listed import that is gone must leave the list", () => {
   assert.deepEqual(findings({ [`${S}/store/x.ts`]: "export {};" }, { edges: [`${S}/store/x.ts -> ${S}/engine/goals.ts`] }), [
-    `shrink: scripts/layer-rules.json lists ${S}/store/x.ts -> ${S}/engine/goals.ts, which is gone or no longer goes the wrong way; remove it (the list may only shrink)`,
+    `shrink: packages/daedalus/scripts/layer-rules.json lists ${S}/store/x.ts -> ${S}/engine/goals.ts, which is gone or no longer goes the wrong way; remove it (the list may only shrink)`,
   ]);
 });
 
 test("labelled: a source file with no layer fails, and a data file with none passes", () => {
   assert.deepEqual(findings({ "newunit/x.ts": "export {};", "newunit/notes.md": "" }), [
-    "labelled: newunit/x.ts has no layer; add it, or a folder above it, to paths in scripts/layers.json",
+    "labelled: newunit/x.ts has no layer; add it, or a folder above it, to paths in packages/daedalus/scripts/layers.json",
   ]);
 });
 
 test("labelled: a path in the map that is no tracked file or folder fails", () => {
   const dir = mkdtempSync(join(tmpdir(), "layer-rules-"));
   const found = check(scan(dir, map, []), map, none).map((f) => f.detail);
-  assert.ok(found.includes("scripts/layers.json names packages/naive/src/engine/folder-files.ts, which is no tracked file or folder; remove it"), JSON.stringify(found));
+  assert.ok(found.includes("packages/daedalus/scripts/layers.json names packages/naive/src/engine/folder-files.ts, which is no tracked file or folder; remove it"), JSON.stringify(found));
   assert.equal(found.length, Object.keys(map.paths).length + Object.keys(map.excluded).length);
 });
 

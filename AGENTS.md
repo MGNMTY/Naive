@@ -31,7 +31,7 @@ A box on an IDEF0 diagram is always written "IDEF0 box".
 ## Where things are
 
 Find the zone, then open the README.
-The units in `packages/naive/src/` import only the units before them: `core`, `records`, `phases`, `terms` and `store`, `platform`, `engine`, `functions`, `checks`, `roles`, `router`, then `interfaces` (`node scripts/dependency-rules.ts --graph` prints the graph).
+The units in `packages/naive/src/` import only the units before them: `core`, `records`, `phases`, `terms` and `store`, `platform`, `engine`, `functions`, `checks`, `roles`, `router`, then `interfaces` (`node packages/daedalus/scripts/dependency-rules.ts --graph` prints the graph).
 
 ### Level 0 and zone 1: the business and its modules
 
@@ -80,8 +80,8 @@ The units in `packages/naive/src/` import only the units before them: `core`, `r
 | `docs/decisions/` | The decision log, one `EE-<NNN>.json` per decision |
 | `docs/master/` | [The master design: 55 views under ISO/IEC/IEEE 42010, each with its status](./docs/master/README.md) |
 | `docs/debt/` | [The not-built ledger and its owners](./docs/debt/README.md) |
-| `scripts/` | The quick check, the layer, stack and dependency rules, the stack register (`stack-register.json`, every technology Naive uses with its version and view, held to every package.json by `check-stack-register.ts`, EE-355) |
-| `packages/daedalus/scripts/` | [The build kit's own command-line tools](./packages/daedalus/README.md) (EE-359, EE-361): the build that writes `dist/`, the pinned TLC runner, the vendored-pin check, the reflow, the `.mjs` to `.ts` conversion and the shard seconds |
+| `scripts/` | The quick check, the preflight and the claims |
+| `packages/daedalus/scripts/` | [The build kit's own command-line tools](./packages/daedalus/README.md) (EE-359, EE-361): the build that writes `dist/`, the pinned TLC runner, the vendored-pin check, the reflow, the `.mjs` to `.ts` conversion, the shard seconds, the layer, stack and dependency rules with the lists they read, the registry check (`registries.json`, D11, EE-346) and the stack register (`stack-register.json`, every technology Naive uses with its version and view, held to every package.json by `check-stack-register.ts`, EE-355) |
 | `tools/` | [The tools zone: the vendored source we build against](./tools/README.md) |
 
 ## Layers the checks enforce
@@ -89,17 +89,17 @@ The units in `packages/naive/src/` import only the units before them: `core`, `r
 The zones are the design's map.
 The checks still enforce three older schemes, and none of them names a zone yet (not built).
 
-- **A to D.** `scripts/layers.json` gives every source file a layer: A the record store, B the framework, C the harnesses and doors, D the agents.
-  A imports only A, B imports A and B. `node scripts/layer-rules.ts` fails on a wrong-way import not listed in `scripts/layer-rules.json`.
+- **A to D.** `packages/daedalus/scripts/layers.json` gives every source file a layer: A the record store, B the framework, C the harnesses and doors, D the agents.
+  A imports only A, B imports A and B. `node packages/daedalus/scripts/layer-rules.ts` fails on a wrong-way import not listed in `packages/daedalus/scripts/layer-rules.json`.
   Never add a line to that list.
-  When a change removes a listed import, it removes the line in the same pull request, and when a file moves its line in `scripts/layers.json` moves with it.
+  When a change removes a listed import, it removes the line in the same pull request, and when a file moves its line in `packages/daedalus/scripts/layers.json` moves with it.
   A new folder of code needs a line there.
   To fix a wrong-way import, move the code, or turn the call around: the lower layer offers a hook or a port and the higher layer registers with it.
-- **Stack layers.** `scripts/stack-layers.json` tags every file `business`, `model`, `harness`, `runtime`, `knowledge` or `tools`.
-  `node scripts/stack-rules.ts` fails on a model, harness or runtime file outside `packages/naive/src/interfaces/` that `scripts/stack-rules.json` does not list.
+- **Stack layers.** `packages/daedalus/scripts/stack-layers.json` tags every file `business`, `model`, `harness`, `runtime`, `knowledge` or `tools`.
+  `node packages/daedalus/scripts/stack-rules.ts` fails on a model, harness or runtime file outside `packages/naive/src/interfaces/` that `packages/daedalus/scripts/stack-rules.json` does not list.
   That list may only shrink.
-- **Units.** `node scripts/dependency-rules.ts` fails on a new import cycle between units and on two versions of one dependency.
-  Today's cycles are in `scripts/dependency-rules.json`, and the list may only shrink.
+- **Units.** `node packages/daedalus/scripts/dependency-rules.ts` fails on a new import cycle between units and on two versions of one dependency.
+  Today's cycles are in `packages/daedalus/scripts/dependency-rules.json`, and the list may only shrink.
 - `packages/naive/src/records/layers/` still sorts record types by the method's old layers; that is a filing scheme, not the architecture.
 
 ## Build and test

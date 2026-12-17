@@ -141,7 +141,7 @@ if (changed.some((f) => under(f, "docs/master"))) for (const step of steps) if (
 
 // The stack register check reads every tracked package.json and names none of them: a manifest or a Lean pin that
 // changed runs it. The register and packages/daedalus/scripts/tla.ts it names by path, so the step selection above finds those.
-const stackRegister = "scripts/check-stack-register.ts";
+const stackRegister = "packages/daedalus/scripts/check-stack-register.ts";
 if (changed.some((f) => /(^|\/)(package\.json|lean-toolchain|lakefile\.toml)$/.test(f))) {
   for (const step of steps) if (step[2][0] === stackRegister) add(step);
 }
@@ -156,10 +156,10 @@ if (changed.some((f) => under(f, "docs/master", "packages/naive/src/terms/standa
 // The docs claims check, when a Markdown file changed.
 if (changed.some((f) => /\.mdx?$/.test(f))) add(["docs claim only what is built (check-docs-claims.ts)", "node", ["packages/daedalus/src/checks/check-docs-claims.ts"]]);
 
-// A file added or renamed: the registry check (scripts/registries.json, D11), and the own checker of each registry that
+// A file added or renamed: the registry check (packages/daedalus/scripts/registries.json, D11), and the own checker of each registry that
 // must cover it, since those checkers name no new file and the step selection above cannot find them. The check prints
 // those checkers with --owed; it runs as its own process so this script imports nothing beyond test.ts.
-const registryCheck = "scripts/check-registries.ts";
+const registryCheck = "packages/daedalus/scripts/check-registries.ts";
 const added = [
   ...(git("diff", "--name-only", "--diff-filter=AR", `${base}...HEAD`) ?? []),
   ...(git("diff", "--name-only", "--diff-filter=AR", "HEAD") ?? []),

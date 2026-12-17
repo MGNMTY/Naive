@@ -9,8 +9,8 @@ sentence (AGENTS.md, Docs). Every one of those sentences is debt, so every one o
 
 The program behind it is the debt program of 2026-12-08, which clears every ledger Naive keeps: the Effect
 foundation (`packages/daedalus/src/checks/effect-foundation.json`), graph coverage
-(`packages/naive/src/checks/graph-coverage.json`), the layer and stack rules (`scripts/layer-rules.json`,
-`scripts/stack-rules.json`), direct writes (`packages/naive/src/platform/direct-writes.json`), the files still in
+(`packages/naive/src/checks/graph-coverage.json`), the layer and stack rules (`packages/daedalus/scripts/layer-rules.json`,
+`packages/daedalus/scripts/stack-rules.json`), direct writes (`packages/naive/src/platform/direct-writes.json`), the files still in
 JavaScript, and this one.
 
 ## How it is checked
@@ -41,9 +41,9 @@ owns the work re-routes what is not its own, and the owner of an entry may chang
 | `V1` | The record transitions block and the generic record kind: every stored status becomes a node kind on the venture graph's machine, and the gaps in today's kinds (timers, `stored.intents`, commands, guards) |
 | `V3` | The Effect codemods and the units that follow them: code that reads files, fails, runs at once or needs a service becomes an Effect program (EE-125) |
 | `V5` | Propagation over edges, one replay over every object, the checkpoint cache, and reading the business as of a date |
-| `L3` | Layers: code that sits in the wrong layer, and the wrong-way imports `scripts/layer-rules.json` lists |
+| `L3` | Layers: code that sits in the wrong layer, and the wrong-way imports `packages/daedalus/scripts/layer-rules.json` lists |
 | `L4` | Writes and reads that skip the router or the gate, and the rules the gate does not enforce yet |
-| `L5` | The harness, model and runtime files that still sit outside `packages/naive/src/interfaces/` (`scripts/stack-rules.json`) |
+| `L5` | The harness, model and runtime files that still sit outside `packages/naive/src/interfaces/` (`packages/daedalus/scripts/stack-rules.json`) |
 | `F-record-types` | The record types and routes the 13 functions' skills say do not exist: a board meeting, an invoice, a project, a recall, a separation, a service level agreement, a release and many more |
 | `F-routes` | Routes nothing serves for records that do exist, and the reads and writes a surface still cannot reach |
 | `F-anatomy` | The element anatomy (EE-302) for the twelve functions after strategy, and the practice and control nodes |

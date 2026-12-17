@@ -1,24 +1,25 @@
 // The monorepo's dependency rules (plan: the monorepo rebuild, PR 2).
 //
-//   node scripts/dependency-rules.ts            check, exit 1 on a broken rule
-//   node scripts/dependency-rules.ts --graph    print the import graph between units
+//   node packages/daedalus/scripts/dependency-rules.ts            check, exit 1 on a broken rule
+//   node packages/daedalus/scripts/dependency-rules.ts --graph    print the import graph between units
 //
 // Five rules:
 //
-//   acyclic       Units import each other without cycles. A unit is a folder of packages/naive/src, another folder
-//                 of packages/naive, another package under packages/, or else a tracked top-level folder. Today's cycles are listed in
-//                 scripts/dependency-rules.json as known, so the check passes now and fails on any new cycle, on a
+//   acyclic       Units import each other without cycles. A unit is a folder of a package's src, a package's own
+//                 scripts folder, another folder of packages/naive, another package under packages/, or else a
+//                 tracked top-level folder. Today's cycles are listed in
+//                 packages/daedalus/scripts/dependency-rules.json as known, so the check passes now and fails on any new cycle, on a
 //                 known cycle that grew, and on a known cycle that is gone but still listed (so the list only shrinks).
 //   one version   Every package.json of the workspace (the root and each workspace in its `workspaces`, where a
 //                 trailing `/*` names every folder under it with a package.json) asks for a shared dependency by the
 //                 same version, across dependencies, devDependencies, peerDependencies and optionalDependencies.
-//   leaf          A folder listed under `leaves` in scripts/dependency-rules.json imports nothing in the repository
+//   leaf          A folder listed under `leaves` in packages/daedalus/scripts/dependency-rules.json imports nothing in the repository
 //                 outside itself. packages/naive/src/records, the record types' resolver, is one: every unit reads the record
 //                 types through it, so it must sit below them all.
-//   imports only  A folder listed under `imports_only` in scripts/dependency-rules.json imports nothing in the
+//   imports only  A folder listed under `imports_only` in packages/daedalus/scripts/dependency-rules.json imports nothing in the
 //                 repository outside itself and the units it names. packages/naive/src/platform, the record store
 //                 (layer A), is one: it imports only core, records and store.
-//   private       A folder listed under `private` in scripts/dependency-rules.json is imported only by its own files and
+//   private       A folder listed under `private` in packages/daedalus/scripts/dependency-rules.json is imported only by its own files and
 //                 by its front door, the module of the same name beside it (packages/naive/src/engine/signals.ts for
 //                 packages/naive/src/engine/signals). packages/naive/src/engine/signals, the pure signal render, is one:
 //                 only the signal engine calls it.
@@ -53,14 +54,18 @@ export function tracked(root: string): string[] {
 }
 
 /** The unit a repository path belongs to: a folder of a package's src (packages/naive/src/engine,
- *  packages/daedalus/src/checks), another folder of packages/naive (packages/naive/lean), another package
- *  (packages/create-venture), else its top-level folder, or "(root)" for a file at the root. A package's src folders
- *  are units of their own because a package can hold parts that sit at different heights: the product's engine bundles
- *  the build kit's extension definition (EE-353), and the build kit's checks read the product's node kinds. */
+ *  packages/daedalus/src/checks), a package's own scripts folder (packages/daedalus/scripts), another folder of
+ *  packages/naive (packages/naive/lean), another package (packages/create-venture), else its top-level folder, or
+ *  "(root)" for a file at the root. A package's src folders are units of their own because a package can hold parts
+ *  that sit at different heights: the product's engine bundles the build kit's extension definition (EE-353), and the
+ *  build kit's checks read the product's node kinds. A package's scripts folder is a unit of its own for the same
+ *  reason the top-level scripts/ is one: it holds command-line tools that run on this repository and read whatever
+ *  they judge, so nothing in the package depends on them. */
 export function unitOf(path: string): string {
   const parts = path.split("/");
   if (parts.length === 1) return "(root)";
   if (parts[0] === "packages" && parts[2] === "src" && parts.length > 4) return parts.slice(0, 4).join("/");
+  if (parts[0] === "packages" && parts[2] === "scripts" && parts.length > 3) return parts.slice(0, 3).join("/");
   if (parts[0] === "packages" && parts[1] === "naive" && parts.length > 3) return parts.slice(0, 3).join("/");
   if (parts[0] === "packages" && parts.length > 2) return parts.slice(0, 2).join("/");
   return parts[0];
@@ -136,7 +141,7 @@ export function checkCycles(found: readonly (readonly string[])[], rules: Rules)
     const grown = found.some((c) => k.every((u) => c.includes(u)));
     out.push({ rule: "acyclic", detail: grown
       ? `known cycle ${key(k)} grew; remove the import that joined it (the list may only shrink)`
-      : `known cycle ${key(k)} is gone or smaller; update scripts/dependency-rules.json to what --graph shows` });
+      : `known cycle ${key(k)} is gone or smaller; update packages/daedalus/scripts/dependency-rules.json to what --graph shows` });
   }
   return out;
 }
@@ -147,7 +152,7 @@ function checkBound(root: string, folder: string, bound: Bound, rule: "leaf" | "
   const out: Finding[] = [];
   const within = (p: string, f: string) => p === f || p.startsWith(`${f}/`);
   const code = files.filter((f) => within(f, folder) && CODE.test(f) && existsSync(join(root, f)));
-  if (!code.length) out.push({ rule, detail: `${folder} holds no code; remove it from ${list} in scripts/dependency-rules.json` });
+  if (!code.length) out.push({ rule, detail: `${folder} holds no code; remove it from ${list} in packages/daedalus/scripts/dependency-rules.json` });
   for (const file of code) {
     for (const m of specifiers(readFileSync(join(root, file), "utf8"))) {
       const target = normalize(join(dirname(file), m[1]));
@@ -180,7 +185,7 @@ export function checkPrivate(root: string, folders: Readonly<Record<string, stri
   const out: Finding[] = [];
   for (const folder of Object.keys(folders).sort()) {
     const inside = (p: string) => p.startsWith(`${folder}/`);
-    if (!files.some((f) => inside(f) && CODE.test(f) && existsSync(join(root, f)))) out.push({ rule: "private", detail: `${folder} holds no code; remove it from private in scripts/dependency-rules.json` });
+    if (!files.some((f) => inside(f) && CODE.test(f) && existsSync(join(root, f)))) out.push({ rule: "private", detail: `${folder} holds no code; remove it from private in packages/daedalus/scripts/dependency-rules.json` });
     const doors = new Set(frontDoors(folder));
     for (const file of files) {
       if (!CODE.test(file) || file.includes("node_modules/") || inside(file) || doors.has(file) || !existsSync(join(root, file))) continue;
@@ -240,12 +245,12 @@ export function checkVersions(root: string): Finding[] {
 }
 
 export function check(root: string): Finding[] {
-  const rules = JSON.parse(readFileSync(join(root, "scripts/dependency-rules.json"), "utf8")) as Rules;
+  const rules = JSON.parse(readFileSync(join(root, "packages/daedalus/scripts/dependency-rules.json"), "utf8")) as Rules;
   return [...checkCycles(cycles(graph(root)), rules), ...checkLeaves(root, rules.leaves ?? {}), ...checkImportsOnly(root, rules.imports_only ?? {}), ...checkPrivate(root, rules.private ?? {}), ...checkVersions(root)];
 }
 
 if (process.argv[1] && relative(process.argv[1], fileURLToPath(import.meta.url)) === "") {
-  const root = fileURLToPath(new URL("..", import.meta.url));
+  const root = fileURLToPath(new URL("../../..", import.meta.url));
   if (process.argv.includes("--graph")) {
     const g = graph(root);
     for (const [from, edges] of [...g].sort((a, b) => a[0].localeCompare(b[0]))) {

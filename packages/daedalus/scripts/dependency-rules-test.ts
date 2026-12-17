@@ -1,6 +1,6 @@
 // Each dependency rule fails on a copy that breaks it.
 //
-//   node scripts/dependency-rules-test.ts
+//   node packages/daedalus/scripts/dependency-rules-test.ts
 
 import assert from "node:assert/strict";
 import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
@@ -8,7 +8,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { check, checkCycles, checkImportsOnly, checkLeaves, checkPrivate, checkVersions, cycles, graph } from "./dependency-rules.ts";
 
-const root = new URL("..", import.meta.url).pathname;
+const root = new URL("../../..", import.meta.url).pathname;
 let passed = 0;
 const test = (name: string, fn: () => void): void => {
   fn();
@@ -41,6 +41,18 @@ test("imports between units are edges, imports inside a unit and npm packages ar
   const g = graph(r.dir, r.paths);
   assert.deepEqual([...g.get("a")!], [["b", 2]]);
   assert.deepEqual([...g.get("b")!], [["c", 1]]);
+  assert.deepEqual(cycles(g), []);
+});
+
+test("a package's scripts folder is a unit of its own, so a tool there may read the package without a cycle", () => {
+  const r = repo({
+    "packages/kit/scripts/check.ts": `import { v } from "../src/checks/view.ts";`,
+    "packages/kit/src/checks/view.ts": `import "../../../app/src/engine/kind.ts";\nexport const v = 1;`,
+    "packages/app/src/engine/kind.ts": `import "../../../kit/src/extension.ts";`,
+    "packages/kit/src/extension.ts": "export {};",
+  });
+  const g = graph(r.dir, r.paths);
+  assert.deepEqual([...g.get("packages/kit/scripts")!], [["packages/kit/src/checks", 1]]);
   assert.deepEqual(cycles(g), []);
 });
 
@@ -104,7 +116,7 @@ test("imports only: a bounded folder that imports a unit it does not name fails,
 });
 
 test("imports only: the repository's platform imports only core, records and store; one with no code must leave the list", () => {
-  const rules = JSON.parse(readFileSync(join(root, "scripts/dependency-rules.json"), "utf8"));
+  const rules = JSON.parse(readFileSync(join(root, "packages/daedalus/scripts/dependency-rules.json"), "utf8"));
   assert.deepEqual(Object.keys(rules.imports_only), ["packages/naive/src/platform"]);
   assert.deepEqual(checkImportsOnly(root, rules.imports_only), []);
   assert.match(checkImportsOnly(root, { "packages/gone": { units: [], why: "x" } })[0].detail, /packages\/gone holds no code; remove it from imports_only/);
