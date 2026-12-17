@@ -426,6 +426,25 @@ Each request is owned by the view or design item named. Part 6 waits on it and d
 | R2 | The writing kind (a design item after step 8) | A `discusses` edge that may target a decision or an argument, and the list of writing that discusses a decision. "faq" is dropped as an authored writing kind: an FAQ is always rendered from decisions (Torian, card 2026-12-17 07:55Z). |
 | R3 | Agent experience (a design item after step 8) | A measure of whether agents link an existing argument instead of writing a duplicate, and whether they reopen an objection that already has a reply (premise P4 of the gap hunt). |
 
+## 7. Runtime view: a recommendation in an aspect slot
+
+Trigger: a need opens a decision in an aspect slot (a payments rail, a telemetry backend). The slot, its factors and the vendor facts live in [Daedalus, aspects and the registry](../daedalus/aspects-and-registry/README.md) (EE-394 to EE-397); the decision is this view's decision node. Everything runs in the Naive platform. Not built: the registry, the scorer and the slot records.
+
+```mermaid
+sequenceDiagram
+  participant P as Person
+  participant D as Decision node (open)
+  participant C as Code (scorer)
+  participant R as Registry (vendor facts)
+  D->>R: read the slot, its factors and the facts, each fresh or stale on read
+  D->>C: rank the options from the answers and the fresh facts
+  C-->>D: recommended, built_on the fact and answer versions
+  P->>D: decide (decided)
+  D-->>P: a pick below the top asks what decided it
+```
+
+The design configs [models/recommendation/design.cfg](../models/recommendation/design.cfg) and [models/vendor-fact/design.cfg](../models/vendor-fact/design.cfg) hold. Failure paths: recommendation/stale.cfg breaks when the decide step trusts a ranking older than an answer or fact; recommendation/nowhy.cfg breaks when a pick below the top raises no question; recommendation/agent.cfg breaks when an agent's decide lands; vendor-fact/storedflag.cfg breaks when a stored fresh flag lets a ranking rest on a fact past its max age. End state: the decision is decided by a person on a ranking built from current answers and facts within their max age.
+
 ## Waits and endings
 
 Rules R1 and R3 of the gap triage of 2026-12-15, applied to this view with its local fixes.
