@@ -14,7 +14,7 @@ Up: [the master design](../README.md)
 | Encoded as schema | no |
 | Implemented | no |
 | Sources | 11 5. IT (category 8) |
-| Fold pass | light fold 2026-12-15, verified by Torian 04:52Z; re-derivation pending |
+| Fold pass | light fold 2026-12-15, verified by Torian 04:52Z; section 10 verified by Torian 2026-12-17 02:34Z (message cmsg_01TRojivaFzywKqAKrsycdv8AvQgnYGU8DSq4wtrTtNjuR); re-derivation pending |
 
 ## 5. IT (category 8)
 
