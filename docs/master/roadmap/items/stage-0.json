@@ -33,5 +33,8 @@
     "A3",
     "A4"
   ],
-  "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8GQLVqRkGsGzojpLU9cQjrm"
+  "builds": [
+    "box-conventions-plan"
+  ],
+  "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8RwEBc3LWsCWMWTBPzsBv4j"
 }
