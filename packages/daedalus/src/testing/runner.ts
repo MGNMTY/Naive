@@ -5,10 +5,10 @@
 // through VentureFs, processes through NaiveProcess (EE-125).
 import { Effect, Schema } from "effect";
 import { dirname, join } from "node:path";
+import { pathToFileURL } from "node:url";
 import { CannotRun } from "../../../naive/src/core/effect/errors.ts";
 import { VentureFs } from "../../../naive/src/core/effect/fs.ts";
 import { runProcess } from "../../../naive/src/core/effect/process.ts";
-import { moduleFor, tlaJar } from "../../../../scripts/tla.ts";
 import { argvOf, Case, CheckEntry, judge, readExit, readTlc, type Edit, type Observed, type Outcome } from "./case.ts";
 import { Baseline, type Tree } from "./coverage.ts";
 
@@ -87,9 +87,19 @@ const commitAll = Effect.fnUntraced(function* (dir: string, edits: readonly Edit
   return yield* git(dir, ["rev-parse", "HEAD"]);
 });
 
+/** The pinned TLC runner of the checkout under test. It is that checkout's own script, so a released kit runs each
+ * repository's pinned jar, and the kit's build never bundles a script of the repository. */
+type Tla = typeof import("../../../../scripts/tla.ts");
+const tlaOf = (root: string) =>
+  Effect.tryPromise({
+    try: (): Promise<Tla> => import(pathToFileURL(join(root, "scripts/tla.ts")).href),
+    catch: (e) => new CannotRun({ message: `cannot load ${root}/scripts/tla.ts: ${String(e)}` }),
+  });
+
 /** Runs TLC on one config of one model, as written, and reads which rule broke. */
-const tlc = Effect.fnUntraced(function* (folder: string, cfg: string): Effect.fn.Return<Observed, CannotRun, "naive/VentureFs" | "naive/NaiveProcess"> {
+const tlc = Effect.fnUntraced(function* (root: string, folder: string, cfg: string): Effect.fn.Return<Observed, CannotRun, "naive/VentureFs" | "naive/NaiveProcess"> {
   const fs = yield* VentureFs;
+  const { moduleFor, tlaJar } = yield* tlaOf(root);
   const module = moduleFor(yield* fs.list(folder).pipe(Effect.mapError(cannot(`cannot list ${folder}`))), cfg);
   if (module === undefined) return yield* new CannotRun({ message: `no one .tla module in ${folder} for ${cfg}` });
   const jar = yield* tlaJar().pipe(Effect.mapError((e) => new CannotRun({ message: e.message })));
@@ -106,7 +116,7 @@ const observe = Effect.fnUntraced(function* (dir: string, entry: CheckEntry, c: 
   if (entry.run._tag === "tlc") {
     const [model, cfg] = c.args ?? [];
     if (model === undefined || cfg === undefined) return yield* new CannotRun({ message: `${c.id}: a TLC case's args are the model folder and the config` });
-    return yield* tlc(join(dir, model), cfg);
+    return yield* tlc(dir, join(dir, model), cfg);
   }
   const [command, ...args] = argvOf(entry.run.argv, c, commits);
   if (command === undefined) return yield* new CannotRun({ message: `${entry.id} has no command` });
