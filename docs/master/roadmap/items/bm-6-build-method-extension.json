@@ -16,7 +16,8 @@
   "builds": [
     "daedalus",
     "realizes-edge",
-    "daedalus-testing"
+    "daedalus-testing",
+    "daedalus-release-pin"
   ],
-  "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8FReZhmubYZPQXuaxUhLXcd"
+  "agreed_by": "EE-359"
 }
