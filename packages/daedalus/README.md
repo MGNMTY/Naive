@@ -20,12 +20,14 @@ A module is a folder with a README.md or a `module.json`, and every top-level fo
 | [`src/graph.ts`](./src/graph.ts) | The architecture graph: an Effect `Graph` of the views and modules on the machine's node ids (`daedalus:view/D14`, `daedalus:module/packages/daedalus`), with `contains` and `realizes` edges (EE-188) |
 | [`src/plan.ts`](./src/plan.ts) | `plan` lists every module whose state is short of `built`, with failing modules first. `scaffold` makes a module's README.md and `module.json` in its zone's folder. Running it twice changes nothing, and it refuses a path outside the zone's folder |
 | [`src/extension.ts`](./src/extension.ts) | `DAEDALUS`, the one `Extension.make` definition: its four kinds, its check and its two programs, all named `daedalus:<id>`. It realizes APQC 8.5.2 to 8.5.4 |
+| [`src/testing/`](./src/testing/README.md) | The testing phase (EE-359): the canary corpus runner, the scheduled health run and the release pin. Its cases live in [`corpus/`](./corpus/) |
 | [`src/kinds-test.ts`](./src/kinds-test.ts), [`src/placement-test.ts`](./src/placement-test.ts) | The acceptance tests of build record [`daedalus`](../../docs/master/builds/daedalus.json) |
 
 ## Run and test
 
 - `node packages/daedalus/src/placement.ts [--root <dir>] [--json] [--fix]` prints `placement: <n> modules (<counts by state>)` and exits 1 on a new or stale line. `--root` names the repository to check, so a released kit can check another checkout. `--fix` lowers the list and never adds a line.
 - `node packages/daedalus/src/plan.ts [--root <dir>] [--json]` prints every module whose state is short of `built` and what to do about it.
+- `node packages/daedalus/src/testing/cli.ts canary` runs every case of the corpus on this checkout; [`src/testing/README.md`](./src/testing/README.md) has the health run.
 - `node packages/daedalus/src/kinds-test.ts` and `node packages/daedalus/src/placement-test.ts`. `node test.ts` runs both, and the placement check on this repository.
 
 ## How it connects

@@ -8,7 +8,7 @@ Up: [the master design](../README.md)
 | Layer (MOF) | binding |
 | Platform (MDA, relative) | specific to the Effect platform, with the build method's reads of a repository through the GitHub connector |
 | Stage (ISO/IEC/IEEE 15288) | design definition |
-| Verification method | analysis: TLA+ models [`models/arch-graph/ArchGraph.tla`](../models/arch-graph/ArchGraph.tla), [`models/spec-life/SpecLife.tla`](../models/spec-life/SpecLife.tla), [`models/extension/Extension.tla`](../models/extension/Extension.tla) and [`models/realizes/Realizes.tla`](../models/realizes/Realizes.tla). Each design config holds and each bug config breaks, as the Runtime views say |
+| Verification method | analysis: TLA+ models [`models/arch-graph/ArchGraph.tla`](../models/arch-graph/ArchGraph.tla), [`models/spec-life/SpecLife.tla`](../models/spec-life/SpecLife.tla), [`models/extension/Extension.tla`](../models/extension/Extension.tla) [`models/realizes/Realizes.tla`](../models/realizes/Realizes.tla) and [`models/health-run/HealthRun.tla`](../models/health-run/HealthRun.tla). Each design config holds and each bug config breaks, as the Runtime views say |
 | Evidence | the four model folders' READMEs |
 | Encoded as schema | no |
 | Implemented | partly: the extension SDK's definition, install kind and enabled gate (EE-353), the `realizes` edge (EE-354), and the daedalus package with its extension, the architecture graph, the four derived kinds, `module.json`, the tree walk, `plan`, `scaffold` and the placement check |
@@ -119,6 +119,41 @@ sequenceDiagram
 - **Failure: orphaned only on gone** (realizes/goneonly.cfg breaks in 1 step). The view is deleted from main, reads as absent, and the module stays sound. So the row orphans on absent as well as gone.
 - **Failure: the edge re-pins itself** (realizes/autolink.cfg breaks in 2 steps). The view is edited, the pin follows it, and the module reads sound while its code was built against the old view. So the edge is declared only.
 - **End state:** a module the edge leaves sound realizes a view that is on main, at the version it was built against.
+
+## Runtime view: the health run proves every check still fires
+
+The model is [models/health-run](../models/health-run/README.md). TLC holds `TypeOK`, `NoFalseHealth` and `OneIssue` on health-run/design.cfg in 230 distinct states. The run is the build kit's [testing phase](../../../packages/daedalus/src/testing/README.md), run from the released kit pinned in [`company/daedalus.json`](../../../company/daedalus.json), never from the branch under test.
+
+```mermaid
+sequenceDiagram
+  participant S as Schedule (GitHub Actions)
+  participant K as Released kit (tag daedalus-v<version>)
+  participant M as Main checkout
+  participant C as Each check
+  participant I as Issues (label daedalus-health)
+  participant P as Person
+  S->>K: nightly, by hand, or the push that crosses each 20th merge (due)
+  K->>M: load the corpus and the tree
+  loop every case of every check
+    K->>C: run on main (known-good) and on a worktree with the case's edits (known-bad)
+    C-->>K: exit status and output
+    Note over C: check: ok, silent, false-alarm, wrong-finding or cannot-run (judge)
+  end
+  K->>I: read open daedalus-health issues
+  alt a check did not fire and has no open issue
+    K->>I: open one issue naming the check
+  else it did not fire and its issue is open
+    K->>I: comment on that issue
+  else it fired and its issue is open
+    K->>I: close it
+  end
+  P->>M: a pull request fixes the check; the next run closes its issue
+```
+
+- **Failure: no known-good case** (health-run/nobaseline.cfg breaks in 4 steps). A check fails on main and on its known-bad case, and the run counts it as firing. So every check entry has a known-good case, and coverage fails without one.
+- **Failure: a crash counts as firing** (health-run/crashcounts.cfg breaks in 4 steps). A check exits non-zero on its known-bad case without the finding. So a known-bad case names the finding it must print (`says`).
+- **Failure: no dedupe** (health-run/nodedupe.cfg breaks in 8 steps). A check stays silent for two runs and gets a second issue. So a run comments on the open issue.
+- **End state:** every check on main has fired on its seeded bad input in the last run, or has one open issue that names it.
 
 The extension's own runtime view and its two bug configs are in [A5 section 7](../A5-sdks-and-variation-points/README.md#7-runtime-view-a-software-business-switches-on-the-build-method).
 

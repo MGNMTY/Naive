@@ -1,0 +1,71 @@
+{
+  "id": "daedalus-testing",
+  "realizes": [
+    "D14"
+  ],
+  "five_step": "2026-12-17-build-method",
+  "decisions": [
+    "EE-359",
+    "EE-354",
+    "EE-353"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [
+      {
+        "kind": "daedalus:health-run",
+        "model": "docs/master/models/health-run",
+        "design_cfg": "design.cfg",
+        "bug_cfgs": [
+          "nobaseline.cfg",
+          "crashcounts.cfg",
+          "nodedupe.cfg"
+        ]
+      }
+    ],
+    "effect": [
+      "repos/effect/packages/effect/src/Effect.ts",
+      "repos/effect/packages/effect/src/Schema.ts"
+    ],
+    "edge_cases": [
+      {
+        "source": "D14",
+        "case": "a check that fails on main and on its known-bad case is not counted as firing: every check entry needs a known-good case (health-run nobaseline.cfg, 4 steps)",
+        "test": "packages/daedalus/src/testing/testing-test.ts"
+      },
+      {
+        "source": "D14",
+        "case": "a check that crashes on its known-bad case is not counted as firing: a known-bad case must print the finding it names (health-run crashcounts.cfg, 4 steps)",
+        "test": "packages/daedalus/src/testing/testing-test.ts"
+      },
+      {
+        "source": "D14",
+        "case": "a check that stays silent for two runs keeps one issue, commented on, and the first run after a fix closes it (health-run nodedupe.cfg, 8 steps)",
+        "test": "packages/daedalus/src/testing/testing-test.ts"
+      },
+      {
+        "source": "D14",
+        "case": "every check file and model in the tree is in the corpus or the shrink-only baseline, and a covered or gone baseline line must go",
+        "test": "packages/daedalus/src/testing/testing-test.ts"
+      },
+      {
+        "source": "D14",
+        "case": "a health run is due nightly, by hand, and on the push that crosses each 20th merge to main",
+        "test": "packages/daedalus/src/testing/testing-test.ts"
+      },
+      {
+        "source": "D14",
+        "case": "known-good past pull requests pass and known-bad ones and the models' bug configs fail with their finding, on this checkout",
+        "test": "packages/daedalus/src/testing/cli.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/daedalus/src/testing/testing-test.ts"
+    ],
+    "skeleton": "e4000433c641e2ccc73b746ac9742b0e6a1e1fa0",
+    "frozen": [
+      "packages/daedalus/src/testing/testing-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8FReZhmubYZPQXuaxUhLXcd"
+  }
+}

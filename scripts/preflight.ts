@@ -118,7 +118,9 @@ export const FiveStepEntry = Schema.Struct({
   date: Schema.String,
   about: Schema.optional(Schema.String),
   lines: Schema.Array(Schema.Struct({
-    paths: Schema.String,
+    // Preflight matches a line's paths as one glob (globRegExp), so a comma, a space or a brace list matched no file
+    // and the line was accepted silently (#740, #741; the canary corpus's pr-741 case).
+    paths: Schema.String.check(Schema.isPattern(/^[^,\s{}]+$/, { message: "a five-step line holds one glob per line: no comma, space or brace list (EE-359)" })),
     verdict: Schema.Literals(["keep", "merge", "delete", "add"]),
     why: Schema.String,
   })),
