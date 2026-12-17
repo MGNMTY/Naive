@@ -55,7 +55,7 @@
     "packages/naive/src/router/package-routes.ts -> packages/naive/src/router/orchestration/venture-package.ts",
     "packages/naive/src/router/raw-source.ts -> packages/naive/src/terms/sources.ts",
     "packages/naive/src/router/reads.ts -> packages/naive/src/engine/strategy-brief.ts",
-    "packages/naive/src/router/router.ts -> frameworks/telos/adapter.ts",
+    "packages/naive/src/router/router.ts -> packages/naive/frameworks/telos/adapter.ts",
     "packages/naive/src/router/router.ts -> packages/naive/src/engine/agents/workers.ts",
     "packages/naive/src/router/router.ts -> packages/naive/src/engine/brand.ts",
     "packages/naive/src/router/router.ts -> packages/naive/src/engine/canonical.ts",
