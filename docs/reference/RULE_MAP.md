@@ -15,7 +15,7 @@ Every rule Naive enforces about itself that the code names, marked by how far it
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Node kinds on the machine | 515 | 502 | 0 | 3 | 10 | 0 | 0 |
 | Lean theorems on other models | 248 | 248 | 0 | 0 | 0 | 0 | 0 |
-| TLA+ models | 270 | 0 | 270 | 0 | 0 | 0 | 0 |
+| TLA+ models | 271 | 0 | 271 | 0 | 0 | 0 | 0 |
 | Refusal rules in code | 137 | 0 | 0 | 83 | 54 | 0 | 0 |
 | Checkers | 91 | 0 | 0 | 91 | 0 | 0 | 0 |
 | Stateful, not on the machine yet | 54 | 0 | 0 | 0 | 0 | 0 | 54 |
@@ -913,6 +913,7 @@ Every rule Naive enforces about itself that the code names, marked by how far it
 | import-request.PersonOnlyPerson | "a" is a person-only record (values); "chain": c needs b needs a. Invariant PersonOnlyPerson. | model-checked | docs/master/models/import-request/ | TLC checks it in AgentProducesPersonRecord.cfg, Cycle.cfg, Design.cfg; a model of the code, not the code |
 | import-request.ProducedWhenReady | "a" is a person-only record (values); "chain": c needs b needs a. Invariant ProducedWhenReady. | model-checked | docs/master/models/import-request/ | TLC checks it in Cycle.cfg, Design.cfg, NoLock.cfg; a model of the code, not the code |
 | import-request.RequestsMet | "a" is a person-only record (values); "chain": c needs b needs a. Invariant RequestsMet. | model-checked | docs/master/models/import-request/ | TLC checks it in Cycle.cfg, Design.cfg; a model of the code, not the code |
+| inherit.PinIsReleased | Naive inherits the complete-architecture standard from a pinned Daedalus release. Invariant PinIsReleased. | model-checked | docs/master/models/inherit/ | TLC checks it in design.cfg, grow.cfg, latest.cfg, nogate.cfg; a model of the code, not the code |
 | keys.EveryKeySigned | A person's keys and their recovery (EE-342, Q1 and Q4). Invariant EveryKeySigned. | model-checked | docs/master/models/keys/ | TLC checks it in Design.cfg, NoWait.cfg, OneKey.cfg, OpenEnrol.cfg; a model of the code, not the code |
 | keys.NoActAfterRevoke | A person's keys and their recovery (EE-342, Q1 and Q4). Invariant NoActAfterRevoke. | model-checked | docs/master/models/keys/ | TLC checks it in Revoke.cfg, Stale.cfg; a model of the code, not the code |
 | keys.NoLockout | A person's keys and their recovery (EE-342, Q1 and Q4). Invariant NoLockout. | model-checked | docs/master/models/keys/ | TLC checks it in Design.cfg, NoWait.cfg, OneKey.cfg, OpenEnrol.cfg; a model of the code, not the code |
