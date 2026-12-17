@@ -2,7 +2,7 @@
 
 Up: [the master design](../../README.md)
 
-The model behind importing a business folder into a box under the box conventions ([D13 section 10.2](../../D13-hosted-platform/README.md#102-the-import), EE-398). The founder signs the folder's manifest as one act. The door checks every record in a dry run before it appends any line. Each record then enters as an observation that cites the act, and a record that names a person is encrypted under that person's own key. The import of claims, person-only states and the one-way re-upload stay in [`FolderImport.tla`](../box-lifecycle/FolderImport.tla), which this model refines.
+The model behind importing a business folder into a box under the box conventions ([D13 section 10.2](../../D13-hosted-platform/README.md#102-the-import), EE-400). The founder signs the folder's manifest as one act. The door checks every record in a dry run before it appends any line. Each record then enters as an observation that cites the act, and a record that names a person is encrypted under that person's own key. The import of claims, person-only states and the one-way re-upload stay in [`FolderImport.tla`](../box-lifecycle/FolderImport.tla), which this model refines.
 
 ## ImportLedger.tla: a refused import founds nothing, and every receipt still holds
 

@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/D13-hosted-platform/README.md",
+  "anchor": "147a37e904f62013",
+  "owner": "F-master",
+  "text": "| 13 | open | The Naive platform's own timeline, where `box` nodes live, is not covered by [section 11](#11-how-a-box-keeps-its-history-ee-384). Proposal (EE-400): the same envelope, Merkle log and receipts, so a founder's `found` and `close` carry receipts, and the actor of a box event is an opaque person id whose name stays inside the box under that person's key; this is not built. |"
+}
