@@ -1,0 +1,25 @@
+{
+  "id": "EE-355",
+  "date": "2026-12-17",
+  "decision": "A complete architecture, view and build spec is defined by one standard (C2.8 section 10.2). arc42 is adopted: its twelve sections map onto the master design's views, and what it has that the views lacked (a stack register, the partition, cross-cutting concepts and quality per view) is added. A stack register lists every technology the code uses with its version and the view that chose it, and is checked against every package.json. Every view has the same 13 sections (header; stakeholders and concerns; design; partition; interfaces; records and kinds; runtime view; models; quality; standards; decisions with their enforcers; gap table; open work with owners), held by a check with a shrink-only baseline. A build spec is drawn from its view and pins the view's version (view_version); the merge commit of a build deletes its spec, and a spec whose view moved past its pin is stale. ISO/IEC 25010 is adopted as the quality model: each D view states its measures, with defaults per stack line. Enforced by: the stack register check (order of work step 3), the 13-section view check (step 4), and the spec gates in the build-method extension (step 6); docs/master/models/spec-life (latecleanup.cfg and nopin.cfg break) is the bug path the spec gates must refuse.",
+  "why": "Torian, 2026-12-17, on decision cards in the fold thread (cmsg_01TRojivaFzywKqAKrsycdv8TL4r1cnL1CUtK4pfdMUJYk) between 00:17Z and 01:25Z, then his go to put the design on main at 01:30Z (cmsg_01TRojivaFzywKqAKrsycdv854QSCEYbW9iFK9jhr58EFE) and to write these decisions at 02:13Z (cmsg_01TRojivaFzywKqAKrsycdv8GWPv4V9jBq8oUbgPBk1pyt). Cards at 00:56Z to 01:20Z chose: adopt arc42; a stack register plus its check; 13 fixed view sections with a shrink-only baseline; delete the spec in the merge and pin it to its view's version; adopt ISO/IEC 25010. Torian at 00:58Z asked how one standard handles different technologies and products: by the stack register and per-stack defaults for the 25010 measures.",
+  "status": "in-force",
+  "related": [
+    "EE-339",
+    "EE-354"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/master/C2-8-it-apqc-8-0/README.md",
+      "root": "repo",
+      "expect": "exists"
+    },
+    {
+      "kind": "path",
+      "target": "docs/master/models/spec-life/SpecLife.tla",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ]
+}

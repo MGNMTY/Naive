@@ -1,0 +1,10 @@
+{
+  "id": "EE-358",
+  "date": "2026-12-17",
+  "decision": "The monorepo's code name is Daedalus. It is internal and means nothing to customers; Naive stays an internal product name and is not the company name. The company name is not chosen yet. The GitHub organization's handle follows the company name. Moving the repository into that organization, renaming it to Daedalus, moving hosting to Cloudflare and splitting the root into the three zones of EE-354 happen together as one migration, after the architecture graph is built (order of work step 8). Enforced by: needs judgment until the migration; a change that breaks it is a rename or a folder move to the zones made on its own, outside that migration. The migration's build carries the placement check (EE-354) as its gate.",
+  "why": "Torian, 2026-12-16 23:38Z: a repository named the same as the product confused him (agents/ looked like a shipped package) and he saw the use of a code name; 23:46Z he offered Daedalus and Magnanimity; 23:51Z agreed Daedalus as the code name; 23:52Z agreed to finish the plan before the org move and Cloudflare migration.",
+  "status": "in-force",
+  "related": [
+    "EE-354"
+  ]
+}
