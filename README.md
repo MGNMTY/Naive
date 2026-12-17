@@ -177,7 +177,7 @@ Mentura is hosted Naive (EE-162) and lives in its own repository; Naive never na
 ## Where to go next
 
 - [`AGENTS.md`](./AGENTS.md): the map an agent reads first, with the rules.
-- [`docs/master/MASTER_ARCHITECTURE.md`](./docs/master/MASTER_ARCHITECTURE.md): current and target architecture apart, and the open conflicts.
+- [`docs/master/README.md`](./docs/master/README.md): the master design, its 55 views and the status of each.
 - [`packages/naive/src/README.md`](./packages/naive/src/README.md): the code, unit by unit.
 - `docs/decisions/`: the decision log, one `EE-<NNN>.json` per decision. The master design of 2026-12-14 is not yet recorded there as decisions (not built).
 
