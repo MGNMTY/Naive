@@ -15,7 +15,7 @@ Every rule Naive enforces about itself that the code names, marked by how far it
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Node kinds on the machine | 515 | 502 | 0 | 3 | 10 | 0 | 0 |
 | Lean theorems on other models | 248 | 248 | 0 | 0 | 0 | 0 | 0 |
-| TLA+ models | 270 | 0 | 270 | 0 | 0 | 0 | 0 |
+| TLA+ models | 276 | 0 | 276 | 0 | 0 | 0 | 0 |
 | Refusal rules in code | 137 | 0 | 0 | 83 | 54 | 0 | 0 |
 | Checkers | 89 | 0 | 0 | 89 | 0 | 0 | 0 |
 | Stateful, not on the machine yet | 54 | 0 | 0 | 0 | 0 | 0 | 54 |
@@ -802,6 +802,12 @@ Every rule Naive enforces about itself that the code names, marked by how far it
 | activity.NeverOpenWithoutInputs | Two activities of one process run. A2 reads what A1's task writes. Invariant NeverOpenWithoutInputs. | model-checked | docs/master/models/activity/ | TLC checks it in design.cfg, noguard.cfg, noreturn.cfg; a model of the code, not the code |
 | activity.UnmetCanRetry | Two activities of one process run. A2 reads what A1's task writes. Invariant UnmetCanRetry. | model-checked | docs/master/models/activity/ | TLC checks it in design.cfg, noguard.cfg, noreturn.cfg; a model of the code, not the code |
 | arch-graph.Truthful | The architecture graph: desired state (what the master design declares) vs actual state (folders on main). Invariant Truthful. | model-checked | docs/master/models/arch-graph/ | TLC checks it in design.cfg, registry.cfg; a model of the code, not the code |
+| argument.DecidedOnCurrentRationale | The argument graph as the rationale layer of Decisions (design, 2026-12-17). Invariant DecidedOnCurrentRationale. | model-checked | docs/master/models/argument/ | TLC checks it in autolink.cfg, cited.cfg, depth.cfg, design.cfg, never.cfg, unanswered.cfg, version.cfg, withdrawn.cfg; a model of the code, not the code |
+| argument.DecidedUnderCurrentSchema | The argument graph as the rationale layer of Decisions (design, 2026-12-17). Invariant DecidedUnderCurrentSchema. | model-checked | docs/master/models/argument/ | TLC checks it in autolink.cfg, cited.cfg, depth.cfg, design.cfg, never.cfg, unanswered.cfg, version.cfg, withdrawn.cfg; a model of the code, not the code |
+| argument.DepthBounded | The argument graph as the rationale layer of Decisions (design, 2026-12-17). Invariant DepthBounded. | model-checked | docs/master/models/argument/ | TLC checks it in autolink.cfg, cited.cfg, depth.cfg, design.cfg, never.cfg, unanswered.cfg, version.cfg, withdrawn.cfg; a model of the code, not the code |
+| argument.NoDeadLink | The argument graph as the rationale layer of Decisions (design, 2026-12-17). Invariant NoDeadLink. | model-checked | docs/master/models/argument/ | TLC checks it in autolink.cfg, cited.cfg, depth.cfg, design.cfg, never.cfg, unanswered.cfg, version.cfg, withdrawn.cfg; a model of the code, not the code |
+| argument.ObjectionsAnswered | The argument graph as the rationale layer of Decisions (design, 2026-12-17). Invariant ObjectionsAnswered. | model-checked | docs/master/models/argument/ | TLC checks it in autolink.cfg, cited.cfg, depth.cfg, design.cfg, never.cfg, unanswered.cfg, version.cfg, withdrawn.cfg; a model of the code, not the code |
+| argument.WaitBounded | The argument graph as the rationale layer of Decisions (design, 2026-12-17). Invariant WaitBounded. | model-checked | docs/master/models/argument/ | TLC checks it in autolink.cfg, cited.cfg, depth.cfg, design.cfg, never.cfg, unanswered.cfg, version.cfg, withdrawn.cfg; a model of the code, not the code |
 | authority.NoOutsideReachWithoutReach | A digital worker's reach has two halves: Invariant NoOutsideReachWithoutReach. | model-checked | docs/master/models/authority/ | TLC checks it in revoke.cfg, sync.cfg; a model of the code, not the code |
 | authority.NoWriteWithoutReach | A digital worker's reach has two halves: Invariant NoWriteWithoutReach. | model-checked | docs/master/models/authority/ | TLC checks it in revoke.cfg, sync.cfg; a model of the code, not the code |
 | box-lifecycle.ApprovedIsSigned | One business's box on the hosted Naive platform on Cloudflare (EE-344). Invariant ApprovedIsSigned. | model-checked | docs/master/models/box-lifecycle/ | TLC checks it in FolderImport-design.cfg, FolderImport-nocheck.cfg, FolderImport-nosign.cfg, FolderImport-twoway.cfg; a model of the code, not the code |

@@ -23,6 +23,7 @@ flowchart TD
     roadmap_state["The roadmap's state is derived"]
   end
   subgraph phase1["1. The metamodel in code"]
+    argument_graph["The argument graph: rationale for every decision (the Decisions view, part 6)"]
     b1_levels["B1: each element owns its program"]
     b2_contract["B2: the element contract and the structural proof"]
     b3_theorems["B3: the theorems T1 to T8 as checks"]
@@ -63,6 +64,7 @@ flowchart TD
   subgraph phase6["6. Release stage 2: outside founders"]
     outside_founders["The plugin through existing harnesses, for outside founders"]
   end
+  bm_8_migration --> argument_graph
   bm_8_migration --> aspects_registry
   strategy --> assets
   b1_levels --> b2_contract
