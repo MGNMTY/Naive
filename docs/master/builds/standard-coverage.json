@@ -53,7 +53,7 @@
     "acceptance": [
       "packages/daedalus/src/standard/coverage-test.ts"
     ],
-    "skeleton": "",
+    "skeleton": "28d7764a2e45f1024f3cd4c8e81efe093a38745b",
     "frozen": [
       "packages/daedalus/src/standard/coverage-test.ts"
     ],

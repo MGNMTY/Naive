@@ -1,6 +1,0 @@
-{
-  "file": "docs/master/daedalus/standards-coverage/README.md",
-  "anchor": "0ee191969815d846",
-  "owner": "F-standards",
-  "text": "- The coverage index lives in Daedalus, at `packages/daedalus/src/standard/coverage/<standard>.json` (not built), because Daedalus owns the standard for a complete architecture ([EE-392](../../../decisions/EE-392.json)). Each index file names its catalog record's id."
-}

@@ -7837,6 +7837,14 @@
       "reason": "The citations in docs/master found with no ref link to a catalog record, a list that may only shrink, read by packages/daedalus/src/citations.ts (EE-403); repository tooling, not a record"
     },
     {
+      "path": "packages/daedalus/src/standard/coverage.json",
+      "reason": "The elements of a standard index with no home yet, a list that may only shrink, read by packages/daedalus/src/standard/coverage.ts (EE-403); repository tooling, not a record"
+    },
+    {
+      "path": "packages/daedalus/src/standard/coverage/*.json",
+      "reason": "One index per standard Daedalus covers: its elements with our own definitions, homes, free sources and whether the text was checked, read by packages/daedalus/src/standard/coverage.ts (EE-403); repository tooling, not a record"
+    },
+    {
       "path": "packages/daedalus/src/root.json",
       "reason": "The root's fixed list of folders and files outside the three zones, which may only shrink, decoded by packages/daedalus/src/root.ts and read by the placement check and preflight (EE-354, EE-361); repository tooling, not a record"
     },
