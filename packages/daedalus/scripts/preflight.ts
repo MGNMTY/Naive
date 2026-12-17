@@ -232,10 +232,9 @@ export function noSpecAdded(base: readonly string[], head: readonly string[]): s
  * The state of the builds in one change, pure. A merge group can carry several pull requests, so the builds are read
  * as one: every view and decision any of them names, and every code path covered by a line of any of their entries.
  */
-export function readiness(changed: readonly string[], builds: readonly BuildRecord[], main: Main, evidence: ReadonlyMap<string, SpecEvidence> = new Map(), shrunk: ReadonlySet<string> = new Set(), confined: ReadonlySet<string> = new Set()): Readiness {
+export function readiness(changed: readonly string[], builds: readonly BuildRecord[], main: Main, evidence: ReadonlyMap<string, SpecEvidence> = new Map(), shrunk: ReadonlySet<string> = new Set()): Readiness {
+  const kind = kindOf(changed);
   const ids = builds.map((b) => b.id);
-  const work = builds.length === 0 && isShrinkWork(changed, shrunk, BASELINES, confined, (f) => isDocsPath(f) || generated(f), globRegExp);
-  const kind: Kind = work ? "shrink-work" : kindOf(changed);
   if (kind !== "build") return { kind, builds: ids, state: "exempt", gate: null, failing: [] };
   const requires: Effective[] = [node("build-record", builds.length > 0)];
   const views = [...new Set(builds.flatMap((b) => b.realizes))];
@@ -430,7 +429,13 @@ export const preflight = Effect.fn("preflight")(function* (root: string, base: s
   // Evidence is gathered on the real disk (temporary worktrees, the TLC jar's cache), so it gets the node file system.
   const evidence = new Map<string, SpecEvidence>();
   if (kindOf(changed) === "build") for (const b of builds) if (b.spec !== undefined) evidence.set(b.id, yield* gatherEvidence(root, base, head, b.id, b.spec).pipe(Effect.provide(NodeFs)));
-  return readiness(changed, builds, { views, fiveStep, decisions, noSpec }, evidence, yield* shrunkLists(root, base, head, changed), yield* confinedFixes(root, base, head, changed));
+  const shrunk = yield* shrunkLists(root, base, head, changed);
+  // Shrink work (EE-409): it lowers a baseline and touches only docs, generated files and the baseline's declared fix
+  // targets within their fields, so it writes no code and needs no build record.
+  if (builds.length === 0 && isShrinkWork(changed, shrunk, BASELINES, yield* confinedFixes(root, base, head, changed), (f) => isDocsPath(f) || generated(f), globRegExp)) {
+    return { kind: "shrink-work", builds: [], state: "exempt", gate: null, failing: [] } satisfies Readiness;
+  }
+  return readiness(changed, builds, { views, fiveStep, decisions, noSpec }, evidence, shrunk);
 });
 
 /** What the check prints. */
