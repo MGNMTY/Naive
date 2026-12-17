@@ -16,6 +16,7 @@ import Naive.Graph.Cache
 import Naive.Graph.Causes
 import Naive.Graph.Machine
 import Naive.Graph.Propagate
+import Naive.Graph.Realizes
 import Naive.IdeaSlots
 import Naive.Labels
 import Naive.Layer

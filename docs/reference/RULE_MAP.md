@@ -15,7 +15,7 @@ Every rule Naive enforces about itself that the code names, marked by how far it
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Node kinds on the machine | 515 | 502 | 0 | 3 | 10 | 0 | 0 |
 | Lean theorems on other models | 244 | 244 | 0 | 0 | 0 | 0 | 0 |
-| TLA+ models | 266 | 0 | 266 | 0 | 0 | 0 | 0 |
+| TLA+ models | 268 | 0 | 268 | 0 | 0 | 0 | 0 |
 | Refusal rules in code | 137 | 0 | 0 | 83 | 54 | 0 | 0 |
 | Checkers | 93 | 0 | 0 | 93 | 0 | 0 | 0 |
 | Stateful, not on the machine yet | 54 | 0 | 0 | 0 | 0 | 0 | 54 |
@@ -955,6 +955,8 @@ Every rule Naive enforces about itself that the code names, marked by how far it
 | prereq-lock.NoDeadlock | The prerequisite lock (EE-217) with declared writes (section 7). Invariant NoDeadlock. | model-checked | docs/master/models/prereq-lock/ | TLC checks it in PrereqLock.cfg, PrereqLockOnlyProcess.cfg; a model of the code, not the code |
 | publish.LiveIsServed | One channel of one business: a built artifact goes live on a host only through a person's Invariant LiveIsServed. | model-checked | docs/master/models/publish/ | TLC checks it in Publish.cfg, PublishNoVerify.cfg; a model of the code, not the code |
 | publish.LiveWasDecided | One channel of one business: a built artifact goes live on a host only through a person's Invariant LiveWasDecided. | model-checked | docs/master/models/publish/ | TLC checks it in Publish.cfg, PublishNoVerify.cfg; a model of the code, not the code |
+| realizes.NoFalseAlarm | The `realizes` edge (D14, EE-354): a module realizes the view that declares it. The module was built against Invariant NoFalseAlarm. | model-checked | docs/master/models/realizes/ | TLC checks it in autolink.cfg, design.cfg, goneonly.cfg; a model of the code, not the code |
+| realizes.Truthful | The `realizes` edge (D14, EE-354): a module realizes the view that declares it. The module was built against Invariant Truthful. | model-checked | docs/master/models/realizes/ | TLC checks it in autolink.cfg, design.cfg, goneonly.cfg; a model of the code, not the code |
 | recipe.BudgetsHold | One recipe (one route pattern) on recipes/<pattern> (packages/naive/src/router/recipes.ts): its live file, the Invariant BudgetsHold. | model-checked | docs/master/models/recipe/ | TLC checks it in Chart.cfg, Recipe.cfg, ShippedGate.cfg, ShippedMask.cfg, ShippedRollback.cfg; a model of the code, not the code |
 | recipe.FailedHoldoutNeedsOverride | One recipe (one route pattern) on recipes/<pattern> (packages/naive/src/router/recipes.ts): its live file, the Invariant FailedHoldoutNeedsOverride. | model-checked | docs/master/models/recipe/ | TLC checks it in Chart.cfg, Recipe.cfg, ShippedGate.cfg, ShippedMask.cfg, ShippedRollback.cfg; a model of the code, not the code |
 | recipe.HeldIsNotLive | One recipe (one route pattern) on recipes/<pattern> (packages/naive/src/router/recipes.ts): its live file, the Invariant HeldIsNotLive. | model-checked | docs/master/models/recipe/ | TLC checks it in Chart.cfg, Recipe.cfg, ShippedGate.cfg, ShippedMask.cfg, ShippedRollback.cfg; a model of the code, not the code |
