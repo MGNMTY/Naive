@@ -107,6 +107,7 @@ export const steps: Step[] = [
   ["the preflight: a build that only shrinks shrink-only lists needs no build spec (D11)", "node", ["packages/daedalus/scripts/preflight-shrink-test.ts"]],
   ["shrink-only baselines: one registry with each check and fix target, none unregistered or grown, and shrink work needs no build record (EE-409)", "node", ["packages/daedalus/scripts/preflight-baselines-test.ts"]],
   ["the preflight: gate 6 counts a frozen file as the builder's edit only when the head differs from the skeleton and from main (D11)", "node", ["packages/daedalus/scripts/preflight-frozen-test.ts"]],
+  ["the work list: only checkable builds, ordered by how many views depend on what they realize (Torian 2026-12-17 18:35Z)", "node", ["packages/daedalus/scripts/claims-rank-test.ts"]],
   ["claim gates: a build is claimable only with a complete spec, and a builder's pull request never changes design files (Torian 2026-12-17 18:35Z)", "node", ["packages/daedalus/scripts/claims-spec-test.ts"]],
   ["verifier notes: a PASS+NOTES verdict is filed as an issue owned by the author, so notes outlive the merge (gaps-first item 8)", "node", ["packages/daedalus/scripts/ship/verifier-notes-test.ts"]],
   ["claims hardening: the preflight workflow checks claims on open-build pull requests, and a scheduled job expires stale claims (gaps-first item 6)", "node", ["packages/daedalus/scripts/claims-ci-test.ts"]],
