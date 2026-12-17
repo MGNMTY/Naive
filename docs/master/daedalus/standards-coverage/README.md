@@ -2,7 +2,7 @@
 
 Up: [Daedalus](../README.md)
 
-Naive holds APQC's framework to one rule: every element has exactly one home, and a check fails on a gap ([EE-337](../../../decisions/EE-337.json)). Daedalus holds its own standards to the same rule. This view says which standards, what one element record holds, how the index is built without the paid texts, the element's lifecycle, and the two checks. Decided by Torian on 2026-12-17 ([EE-394](../../../decisions/EE-394.json)).
+Naive holds APQC's framework to one rule: every element has exactly one home, and a check fails on a gap ([EE-337](../../../decisions/EE-337.json)). Daedalus holds its own standards to the same rule. This view says which standards, what one element record holds, how the index is built without the paid texts, the element's lifecycle, and the two checks. Decided by Torian on 2026-12-17 ([EE-403](../../../decisions/EE-403.json)).
 
 | Field | Value |
 |---|---|
@@ -134,7 +134,7 @@ ISO/IEC/IEEE 15288:2023 (backbone and its tailoring annex), ISO/IEC/IEEE 42010:2
 
 ## Decisions
 
-- [EE-394](../../../decisions/EE-394.json): the backbone, the index, tailored conformance, citation by id, and the purchase waiting on capital.
+- [EE-403](../../../decisions/EE-403.json): the backbone, the index, tailored conformance, citation by id, and the purchase waiting on capital.
 - [EE-337](../../../decisions/EE-337.json): the same rule for APQC's framework, which this view follows.
 
 ## The checks

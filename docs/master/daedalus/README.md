@@ -45,7 +45,7 @@ The prose of each Daedalus view lives in a folder here. The encoded standard (th
 | Aspects and the vendor registry | added by the aspects-registry docs pull request (not on main yet) | described in its draft |
 | Interfaces: black-box and white-box views, the contract, its check | [interfaces](interfaces/README.md) | described; the check not built |
 | Physical realization ports | [physical-realization-ports](physical-realization-ports/README.md) | described, agreed 2026-12-17 08:28Z |
-| Standards coverage: the index of the standards Daedalus rests on, and the citation check | [standards-coverage](standards-coverage/README.md) | described ([EE-394](../../decisions/EE-394.json)); catalog records built |
+| Standards coverage: the index of the standards Daedalus rests on, and the citation check | [standards-coverage](standards-coverage/README.md) | described ([EE-403](../../decisions/EE-403.json)); catalog records built |
 
 The extension SDK stays in Naive's platform ([SDKs and variation points, section 6](../A5-sdks-and-variation-points/README.md#6-the-extension-sdk)). Daedalus is offered through it and cites it.
 
