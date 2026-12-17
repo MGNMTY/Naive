@@ -32,7 +32,7 @@ Up: [the master design](../README.md)
 | `occurred_at`, `received_at` | source time and door time (bitemporal) |
 | `signature` | when it is a person's act |
 
-**Grades (decided, W3C PROV):**
+**Grades (decided, [W3C PROV](ref:prov-o)):**
 - **original** means Naive fetched the bytes through its own connection and stored them by hash;
 - **relayed** means a harness passed it on, which counts as that harness's claim, like an agent's draft;
 - **stated** means a person signed it.

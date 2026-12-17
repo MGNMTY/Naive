@@ -328,14 +328,14 @@ Not built: the `box` kind, the `found` act with a folder, the import route (owne
 
 ## 11. How a box keeps its history (EE-384)
 
-A box is kept by event sourcing (EE-383), so its timeline is the box. Git is not the timeline. Git keeps the history of the Naive platform's code, and a box pins one version of that code. Each part of the timeline follows an outside standard. The table says which one, and what is built today.
+A box is kept by [event sourcing](ref:fowler-2005-event-sourcing) (EE-383), so its timeline is the box. Git is not the timeline. Git keeps the history of the Naive platform's code, and a box pins one version of that code. Each part of the timeline follows an outside standard. The table says which one, and what is built today.
 
 | Part | Standard | Built today |
 |---|---|---|
-| Envelope of each line | CloudEvents 1.0: `id`, `source` (the box), `type` (the event kind), `subject` (the node), `time` (record time), plus our extension attributes for sequence, chain, actor and signature | no. Lines are our own JSON |
-| Provenance | W3C PROV: a record is an Entity, an act or run is an Activity, a person or worker is an Agent. An export maps each line to PROV-JSON | no. Lines carry agent and activity fields that map to PROV, with no PROV export |
-| Tamper evidence | a Merkle log in the style of RFC 9162, with signed checkpoints held outside the box and a signed receipt returned to the actor at admission | no. Each journal is a hash chain, and nothing leaves the box |
-| Time | bitemporal, after SQL:2011: record time, set by the door, and valid time, stated by the actor. A correction is a new line. An as-of read takes both times | in part. A line has `at` and `effective`, and as-of reads use record time only |
+| Envelope of each line | [CloudEvents](ref:cloudevents) 1.0: `id`, `source` (the box), `type` (the event kind), `subject` (the node), `time` (record time), plus our extension attributes for sequence, chain, actor and signature | no. Lines are our own JSON |
+| Provenance | [W3C PROV](ref:prov-o): a record is an Entity, an act or run is an Activity, a person or worker is an Agent. An export maps each line to PROV-JSON | no. Lines carry agent and activity fields that map to PROV, with no PROV export |
+| Tamper evidence | a Merkle log in the style of [RFC 9162](ref:rfc-9162), with signed checkpoints held outside the box and a signed receipt returned to the actor at admission | no. Each journal is a hash chain, and nothing leaves the box |
+| Time | bitemporal, after [SQL:2011](ref:iso-iec-9075-2): record time, set by the door, and valid time, stated by the actor. A correction is a new line. An as-of read takes both times | in part. A line has `at` and `effective`, and as-of reads use record time only |
 | Store | one Durable Object per box, its SQLite the system of record ([section 1](#1-tenancy-one-durable-object-per-box-pstack-architect), EE-344) | no |
 | Export | the signed archive and the business folder ([section 4](#4-export-close-and-delete)) | no |
 

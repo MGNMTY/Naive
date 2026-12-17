@@ -1,0 +1,34 @@
+{
+  "id": "citations-check",
+  "realizes": [
+    "C2.8"
+  ],
+  "five_step": "2026-12-17-standards",
+  "decisions": [
+    "EE-403"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [
+      "repos/effect/packages/effect/src/Effect.ts"
+    ],
+    "edge_cases": [
+      { "source": "C2.8", "case": "a file's view is the nearest folder under docs/master with a README.md", "test": "packages/daedalus/src/citations-test.ts" },
+      { "source": "C2.8", "case": "the detector finds author-year citations and standard numbers, and skips ref link text and dates", "test": "packages/daedalus/src/citations-test.ts" },
+      { "source": "C2.8", "case": "C1 a ref link to no record fails", "test": "packages/daedalus/src/citations-test.ts" },
+      { "source": "C2.8", "case": "C2 a ref link to a record that does not name the view fails", "test": "packages/daedalus/src/citations-test.ts" },
+      { "source": "C2.8", "case": "C3 a record naming a view that does not link it, or a view that does not exist, fails", "test": "packages/daedalus/src/citations-test.ts" },
+      { "source": "C2.8", "case": "C4 an unlinked citation fails unless listed, and a listed one no longer found is stale", "test": "packages/daedalus/src/citations-test.ts" },
+      { "source": "C2.8", "case": "--fix lowers the baseline and never adds", "test": "packages/daedalus/src/citations-test.ts" }
+    ],
+    "acceptance": [
+      "packages/daedalus/src/citations-test.ts"
+    ],
+    "skeleton": "fe0adb0a7177db94a5adbb7ddaf8f97977d2fd7c",
+    "frozen": [
+      "packages/daedalus/src/citations-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8HWBZRdX23zried9ewaHnLa"
+  }
+}
