@@ -1,0 +1,28 @@
+[
+  {
+    "id": "docs-claims-hold-on-main",
+    "check": "daedalus:docs-claims",
+    "source": {
+      "_tag": "seed"
+    },
+    "about": "Every claim the docs on main make holds.",
+    "expect": "pass"
+  },
+  {
+    "id": "docs-claims-dead-link",
+    "check": "daedalus:docs-claims",
+    "source": {
+      "_tag": "seed"
+    },
+    "about": "A README linking a file that does not exist.",
+    "edits": [
+      {
+        "replace": "packages/daedalus/src/testing/README.md",
+        "from": "\n## What this is",
+        "to": "\nSee [the gone script](./no-such-script.ts).\n\n## What this is"
+      }
+    ],
+    "expect": "fail",
+    "says": "the link points at nothing"
+  }
+]
