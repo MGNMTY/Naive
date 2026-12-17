@@ -8,7 +8,7 @@ The decide guards it checks extend the decision kind's [decide move](../../../..
 
 | Config | Rule | Result |
 |---|---|---|
-| design.cfg | all six | holds, 169,376 distinct states, no deadlock |
+| design.cfg | all six | holds, 1,128,096 distinct states, no deadlock |
 | version.cfg | `DecidedUnderCurrentSchema` | breaks in 6 steps |
 | cited.cfg | `DecidedOnCurrentRationale` | breaks in 6 steps |
 | autolink.cfg | `DecidedOnCurrentRationale` | breaks in 7 steps |
@@ -16,5 +16,6 @@ The decide guards it checks extend the decision kind's [decide move](../../../..
 | never.cfg | `WaitBounded` | breaks in 2 steps |
 | withdrawn.cfg | `NoDeadLink` | breaks in 4 steps |
 | unanswered.cfg | `ObjectionsAnswered` | breaks in 3 steps |
+| frame.cfg | `ObjectionsAnswered` | breaks in 3 steps: an objection to the question itself is left unanswered |
 
 Run with `node scripts/tla.ts docs/master/models/argument <cfg>`, or with pstack's statechart skill and `view.mjs` for the charts. Checked with TLC 1.7.4 on 2026-12-17.
