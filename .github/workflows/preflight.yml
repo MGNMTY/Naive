@@ -47,6 +47,7 @@ jobs:
       - name: Check the build's claim
         if: github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'open-build')
         env:
+          GH_TOKEN: ${{ github.token }}
           BASE: ${{ github.event.pull_request.base.sha }}
           HEAD: ${{ github.event.pull_request.head.sha }}
           HOLD: ${{ contains(github.event.pull_request.labels.*.name, 'hold') && '--hold' || '' }}
