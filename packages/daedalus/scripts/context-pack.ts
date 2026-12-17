@@ -50,37 +50,143 @@ export interface PackSources {
 
 /** The text of the level 2 or 3 section titled `heading` (after an optional number), to the next heading of its level or above, outside fences; null when none. Pure. */
 export function sectionOf(markdown: string, heading: string): string | null {
-  return null;
+  const lines = markdown.split("\n");
+  let fenced = false, start = -1, level = 0;
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i]!;
+    if (/^\s*(```|~~~)/.test(line)) { fenced = !fenced; continue; }
+    if (fenced) continue;
+    const m = /^(#{1,6})\s+(.*?)\s*$/.exec(line);
+    if (!m) continue;
+    const depth = m[1]!.length;
+    if (start >= 0 && depth <= level) return lines.slice(start, i).join("\n");
+    if (start < 0 && (depth === 2 || depth === 3) && titled(m[2]!, heading)) { start = i; level = depth; }
+  }
+  return start >= 0 ? lines.slice(start).join("\n") : null;
 }
+
+/** The heading text a section's heading line carries, after an optional number such as "4.", "5.2" or "a.". Pure. */
+const titleOf = (line: string): string => line.replace(/^#{1,6}\s+/, "").replace(/^(?:\d+(?:\.\d+)*\.?|[a-z]\.)\s+/i, "").trim();
+
+/** True when a heading's text is `heading`, in any case, alone or followed by ":" or " (". Pure. */
+const titled = (text: string, heading: string): boolean => {
+  const t = titleOf(text).toLowerCase(), h = heading.toLowerCase();
+  return t === h || t.startsWith(`${h}:`) || t.startsWith(`${h} (`);
+};
 
 /** GitHub's anchor for a heading. Pure. */
 export function slug(heading: string): string {
-  return "";
+  return heading.trim().toLowerCase().replace(/[^\p{L}\p{N}\s_-]/gu, "").replace(/\s/g, "-");
 }
 
 /** Tokens, estimated as bytes over four, rounded up. Pure. */
 export function tokensOf(text: string): number {
-  return -1;
+  return Math.ceil(Buffer.byteLength(text, "utf8") / 4);
 }
 
 /** Where a spec's vendored Effect citation lives in the repository, and the export it names, if any. Pure. */
 export function effectPath(cited: string): { readonly path: string; readonly anchor: string | null } {
-  return { path: "", anchor: null };
+  const [file, anchor] = cited.split("#", 2) as [string, string | undefined];
+  return { path: file.startsWith("repos/") ? `tools/${file}` : file, anchor: anchor ?? null };
+}
+
+/** One export of a TypeScript file with the doc comment above it, up to the next top-level statement; the value's definition before a namespace or type of the same name; null when the file has none by that name. Pure. */
+export function exportOf(source: string, name: string): string | null {
+  const lines = source.split("\n");
+  const find = (kinds: string) => lines.findIndex((l) => new RegExp(`^export\\s+(?:declare\\s+)?(?:${kinds})\\s+${name}\\b`).test(l));
+  const value = find("const|let|function\\*?|class");
+  const at = value >= 0 ? value : find("interface|type|namespace");
+  if (at < 0) return null;
+  let start = at;
+  while (start > 0 && /^(\/\*\*|\s+\*)/.test(lines[start - 1]!)) start--;
+  let end = at + 1;
+  while (end < lines.length && !/^[^\s})\]]/.test(lines[end]!)) end++;
+  return lines.slice(start, end).join("\n");
 }
 
 /** A build's context pack. Pure. */
 export function contextPack(record: PackRecord, skeletonFiles: readonly string[], sources: PackSources): Pack {
-  return { entries: [], missing: ["not built"], tokens: 0 };
+  const entries: PackEntry[] = [], missing: string[] = [], seen = new Set<string>();
+  const add = (path: string, anchor: string | null, text: string) => {
+    const key = anchor ? `${path}#${anchor}` : path;
+    if (seen.has(key)) return;
+    seen.add(key);
+    entries.push({ path, anchor, bytes: Buffer.byteLength(text, "utf8") });
+  };
+  const file = (path: string, why: string) => {
+    const text = sources.read(path);
+    if (text === undefined) missing.push(`${why} ${path} does not exist`);
+    else add(path, null, text);
+  };
+  const section = (path: string, heading: string, why: string) => {
+    const text = sources.read(path);
+    const found = text === undefined ? null : sectionOf(text, heading);
+    if (found === null) missing.push(`${why}: no "${heading}" section in ${path}`);
+    else add(path, slug(found.split("\n", 1)[0]!.replace(/^#{1,6}\s+/, "")), found);
+  };
+  file(`docs/master/builds/${record.id}.json`, "the build record");
+  const spec = record.spec;
+  for (const t of [...(spec?.frozen ?? []), ...(spec?.acceptance ?? [])]) file(t, "a test");
+  for (const f of skeletonFiles) file(f, "a skeleton file");
+  for (const v of record.realizes) {
+    const folder = sources.folders.get(v);
+    if (!folder) { missing.push(`view ${v} is not a view folder under docs/master`); continue; }
+    for (const h of VIEW_SECTIONS) section(`${folder}/README.md`, h, `view ${v}`);
+  }
+  for (const k of spec?.kinds ?? []) {
+    const path = sources.contracts.get(k.kind);
+    if (!path) missing.push(`kind ${k.kind} has no contract`);
+    else file(path, `the ${k.kind} contract`);
+  }
+  for (const cited of spec?.effect ?? []) {
+    const { path, anchor } = effectPath(cited);
+    const text = sources.read(path);
+    if (text === undefined) { missing.push(`the cited Effect file ${cited} does not exist`); continue; }
+    if (anchor === null) { add(path, null, text); continue; }
+    const found = exportOf(text, anchor);
+    if (found === null) missing.push(`the cited Effect file ${path} has no export #${anchor}`);
+    else add(path, anchor, found);
+  }
+  for (const h of AGENT_SECTIONS) section("AGENTS.md", h, "AGENTS.md");
+  return { entries, missing, tokens: Math.ceil(entries.reduce((n, e) => n + e.bytes, 0) / 4) };
 }
 
 /** Why a pack keeps its build from being claimed: missing entries, or a size over BUDGET. Pure. */
 export function packGaps(pack: Pack): string[] {
-  return ["not built"];
+  const out = pack.missing.map((m) => `the context pack does not resolve: ${m}`);
+  if (pack.tokens > BUDGET) out.push(`the context pack holds ${pack.tokens} tokens, over its budget of ${BUDGET}; cite narrower sections or exports, or split the build`);
+  return out;
 }
 
 /** The pack of one build on this checkout (the entry point's work). */
 export const buildPack = Effect.fn("context-pack")(function* (root: string, build: string): Effect.fn.Return<Pack, CannotRun, "naive/VentureFs" | "naive/NaiveProcess"> {
-  return yield* Effect.fail(new CannotRun({ message: `context pack for ${build} in ${root}: not built` }));
+  const fs = yield* VentureFs, proc = yield* NaiveProcess;
+  const readOr = (path: string) => fs.readText(join(root, path)).pipe(Effect.option, Effect.map((o) => o._tag === "Some" ? o.value : undefined));
+  const recordText = yield* readOr(`docs/master/builds/${build}.json`);
+  if (recordText === undefined) return yield* Effect.fail(new CannotRun({ message: `no build record docs/master/builds/${build}.json` }));
+  const record = JSON.parse(recordText) as PackRecord & { readonly spec?: { readonly skeleton?: string } };
+  const skeleton = record.spec?.skeleton ?? "";
+  const shown = skeleton ? yield* proc.run({ feature: "context-pack", command: "git", args: ["show", "--name-only", "--format=", skeleton], cwd: root }) : null;
+  const skeletonFiles = shown && shown.status === 0 ? shown.stdout.split("\n").map((l) => l.trim()).filter((l) => l && !l.startsWith("docs/master/builds/")) : [];
+  const folders = new Map<string, string>();
+  for (const e of yield* fs.listEntries(join(root, "docs/master")).pipe(Effect.mapError((e) => new CannotRun({ message: String(e) })))) {
+    const m = e.isDirectory ? /^([A-D]\d+(?:-\d+)?)-/.exec(e.name) : null;
+    if (m) folders.set(m[1]!.replace("-", "."), `docs/master/${e.name}`);
+  }
+  const contracts = new Map<string, string>();
+  for (const f of yield* fs.listTree(join(root, "docs/master")).pipe(Effect.mapError((e) => new CannotRun({ message: String(e) })))) {
+    const m = /^([^/]+)\/kinds\/([^/]+)\.json$/.exec(f);
+    if (m) contracts.set(m[2]!, `docs/master/${f}`);
+  }
+  const wanted = new Set<string>([`docs/master/builds/${build}.json`, "AGENTS.md", ...skeletonFiles,
+    ...(record.spec?.frozen ?? []), ...(record.spec?.acceptance ?? []), ...[...folders.values()].map((f) => `${f}/README.md`),
+    ...[...contracts.values()], ...(record.spec?.effect ?? []).map((c) => effectPath(c).path)]);
+  const texts = new Map<string, string>();
+  for (const path of wanted) {
+    const text = yield* readOr(path);
+    if (text !== undefined) texts.set(path, text);
+  }
+  return contextPack(record, skeletonFiles, { read: (p) => texts.get(p), folders, contracts });
 });
 
 if (import.meta.url === `file://${process.argv[1]}`) {
@@ -88,6 +194,9 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   await runMain(Effect.gen(function* () {
     if (!build || build.startsWith("--")) return yield* Effect.fail(new CannotRun({ message: "usage: context-pack.ts <build> [--json]" }));
     const pack = yield* buildPack(process.cwd(), build);
-    console.log(JSON.stringify(pack));
+    if (process.argv.includes("--json")) { console.log(JSON.stringify(pack, null, 2)); return; }
+    console.log(`context pack for ${build}: ${pack.tokens} tokens of ${BUDGET} (${pack.entries.length} entries)`);
+    for (const e of pack.entries) console.log(`  ${e.anchor ? `${e.path}#${e.anchor}` : e.path}  ${Math.ceil(e.bytes / 4)} tokens`);
+    for (const g of packGaps(pack)) console.log(`  gap: ${g}`);
   }));
 }
