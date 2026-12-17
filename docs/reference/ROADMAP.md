@@ -14,10 +14,11 @@ flowchart TD
     bm_5_extension_sdk["Build method 5: the extension SDK"]
     bm_6_build_method_extension["Build method 6: the build-method extension (Daedalus)"]
     bm_7_codebase_audit["Build method 7: the codebase audit"]
-    bm_8_migration["Build method 8: one migration (the org, Cloudflare and the three zones)"]
+    bm_8_migration["Build method 8: the three zones (the audit's deletions and moves)"]
     bm_9_contracts_and_specs["Build method 9: interface contracts, dispatch tiers, the mutation gate and specs for every build"]
     maintenance["Maintenance: bug fixes, and builds other items drop"]
     preflight["Preflight guards every build"]
+    repo_transfer["The repository moves to the MGNMTY organization, keeping the name naive"]
     roadmap_state["The roadmap's state is derived"]
   end
   subgraph phase1["1. The metamodel in code"]
