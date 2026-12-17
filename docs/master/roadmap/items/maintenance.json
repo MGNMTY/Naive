@@ -14,7 +14,8 @@
     "view-bindings",
     "spec-drift",
     "decision-ids",
-    "builder-queue"
+    "builder-queue",
+    "claims-ci"
   ],
   "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8AivtoPc8uQfgwBMpstEAu4"
 }

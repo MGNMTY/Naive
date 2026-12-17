@@ -1,0 +1,29 @@
+# The claim expiry job (D11, gaps-first item 6): a claim whose holder has not pushed for a day expires, and this job
+# deletes its ref so the build is free again without a person. Each delete is leased on the commit it just read, so a
+# claim taken in between is left alone (packages/daedalus/scripts/claims.ts).
+name: claims-expiry
+
+on:
+  schedule:
+    - cron: "17 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  expire:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22.19"
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - name: Delete expired claims
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node packages/daedalus/scripts/claims.ts expire
