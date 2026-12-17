@@ -1,4 +1,4 @@
-// it 8.5.4 "Execute IT service/solution creation and testing". Written by scripts/generate-programs.ts from the element tree (B15, EE-340).
+// it 8.5.4 "Execute IT service/solution creation and testing". Written by packages/naive/importers/generate-programs.ts from the element tree (B15, EE-340).
 // Once written this file is source: fill its holes by pull request, as Strategy 1.1.1 does.
 
 import { e8_5_4 } from "../pcf/p8-5-4.ts";

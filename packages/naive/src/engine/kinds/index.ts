@@ -4,7 +4,7 @@
 //
 // Two sorts of kind sit in it. A hand-written kind is a module beside this one, for a lifecycle whose guards read
 // records. A generated kind comes from a record schema's `transitions` block, resolved into blocks.ts by
-// `node scripts/record-kinds.ts` and turned into a kind here by `kindFrom`; adding one of those is a data-only
+// `node packages/naive/importers/record-kinds.ts` and turned into a kind here by `kindFrom`; adding one of those is a data-only
 // change to a schema, never a line here (packages/naive/src/engine/kinds/README.md).
 
 import type { RegisteredKind } from "../../platform/graph/machine.ts";

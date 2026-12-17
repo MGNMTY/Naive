@@ -1,0 +1,39 @@
+{
+  "id": "zones-move-importers",
+  "realizes": [
+    "D14",
+    "C2.8",
+    "B1",
+    "B14",
+    "B15",
+    "D2"
+  ],
+  "five_step": "2026-12-17-zones",
+  "decisions": [
+    "EE-354",
+    "EE-361"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "D14",
+        "case": "the zones entry's merge lines scripts/import-*.ts, scripts/generate-*.ts, scripts/pcf-roles.ts, scripts/record-*.ts, scripts/reference-methods*.ts and scripts/run-program*.ts are carried out: no importer or generator is left in scripts/ and every one is in packages/naive/importers/",
+        "test": "packages/naive/importers/placed-test.ts"
+      },
+      {
+        "source": "C2.8",
+        "case": "the new module is not an orphan: packages/naive/importers/module.json names the views it realizes and the product zone beside its README, so placement.json gains no entry",
+        "test": "packages/naive/importers/placed-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/importers/placed-test.ts"
+    ],
+    "skeleton": "b5342ff88942b523c1613485924f3bca5ebb94c6",
+    "frozen": [],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv81BvQamfrs1M54v6kbT6vxi"
+  }
+}

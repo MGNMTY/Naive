@@ -1,4 +1,4 @@
-// Record generator for work order (ISO 55000:2024 asset management; ISO 14224:2016 maintenance record and failure data; EN 13306 maintenance types), generated from packages/naive/src/functions/assets/record-types.json by scripts/record-catalog.ts.
+// Record generator for work order (ISO 55000:2024 asset management; ISO 14224:2016 maintenance record and failure data; EN 13306 maintenance types), generated from packages/naive/src/functions/assets/record-types.json by packages/naive/importers/record-catalog.ts.
 import { cli } from "./generate.ts";
 import { catalogGenerator } from "./catalog-record.ts";
 

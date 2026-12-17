@@ -1,4 +1,4 @@
-// Record generator for price list (UBL 2.3 Catalogue (CatalogueLine, RequiredItemLocationQuantity, Price, ValidityPeriod, AllowanceCharge)), generated from packages/naive/src/functions/marketing-and-sales/record-types.json by scripts/record-catalog.ts.
+// Record generator for price list (UBL 2.3 Catalogue (CatalogueLine, RequiredItemLocationQuantity, Price, ValidityPeriod, AllowanceCharge)), generated from packages/naive/src/functions/marketing-and-sales/record-types.json by packages/naive/importers/record-catalog.ts.
 import { cli } from "./generate.ts";
 import { catalogGenerator } from "./catalog-record.ts";
 

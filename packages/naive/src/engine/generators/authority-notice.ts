@@ -1,4 +1,4 @@
-// Record generator for authority notice (Standard Business Reporting; ISO 37301:2021 clause 9.1.2), generated from packages/naive/src/functions/risk-and-compliance/record-types.json by scripts/record-catalog.ts.
+// Record generator for authority notice (Standard Business Reporting; ISO 37301:2021 clause 9.1.2), generated from packages/naive/src/functions/risk-and-compliance/record-types.json by packages/naive/importers/record-catalog.ts.
 import { cli } from "./generate.ts";
 import { catalogGenerator } from "./catalog-record.ts";
 

@@ -11,7 +11,7 @@
 //
 // The shape of a block is `$defs.block` of packages/naive/src/records/lifecycle-catalog.schema.json and the shared
 // lifecycles it extends are packages/naive/src/records/lifecycles.json. The generator that reads every schema and
-// writes the resolved blocks is scripts/record-kinds.ts; this file does no I/O, so it holds no catalog of its own.
+// writes the resolved blocks is packages/naive/importers/record-kinds.ts; this file does no I/O, so it holds no catalog of its own.
 //
 // Two rules of the decoder are worth saying out loud. A record written for the first time may claim a state several
 // hops from `absent`, because a business writes down a bug that is already fixed; each hop is admitted on its own,

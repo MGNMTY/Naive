@@ -155,7 +155,7 @@ sequenceDiagram
 - **Person decisions:** retry or end, once per wait.
 - **Failure path:** TLC's onewait path. Each wait has its own name, so the second wait asks again.
 - **End state:** the run is closed, and the competitor record stays drafted.
-- **Not built:** Maya's answer completes the wait directly; it is not first appended to the timeline as a signed act by the Business entity (section 1), and the CLI, MCP and HTTP doors do not take an answer yet (`scripts/run-program.ts --answer` does).
+- **Not built:** Maya's answer completes the wait directly; it is not first appended to the timeline as a signed act by the Business entity (section 1), and the CLI, MCP and HTTP doors do not take an answer yet (`packages/naive/importers/run-program.ts --answer` does).
 
 ## 4. Versions across a deploy (R5)
 

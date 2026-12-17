@@ -1,4 +1,4 @@
-// Record generator for it service (ISO/IEC 20000-1:2018 8.2.4 service catalogue management), generated from packages/naive/src/functions/it/record-types.json by scripts/record-catalog.ts.
+// Record generator for it service (ISO/IEC 20000-1:2018 8.2.4 service catalogue management), generated from packages/naive/src/functions/it/record-types.json by packages/naive/importers/record-catalog.ts.
 import { cli } from "./generate.ts";
 import { catalogGenerator } from "./catalog-record.ts";
 

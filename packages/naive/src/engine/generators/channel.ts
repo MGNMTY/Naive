@@ -1,4 +1,4 @@
-// Record generator for channel (Schema.org ServiceChannel; the bullseye framework for testing channels few at a time), generated from packages/naive/src/functions/marketing-and-sales/record-types.json by scripts/record-catalog.ts.
+// Record generator for channel (Schema.org ServiceChannel; the bullseye framework for testing channels few at a time), generated from packages/naive/src/functions/marketing-and-sales/record-types.json by packages/naive/importers/record-catalog.ts.
 import { cli } from "./generate.ts";
 import { catalogGenerator } from "./catalog-record.ts";
 

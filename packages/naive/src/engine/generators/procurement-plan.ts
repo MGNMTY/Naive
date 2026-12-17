@@ -1,4 +1,4 @@
-// Record generator for procurement plan (CIPS category management; sales and operations planning), generated from packages/naive/src/functions/supply-chain/record-types.json by scripts/record-catalog.ts.
+// Record generator for procurement plan (CIPS category management; sales and operations planning), generated from packages/naive/src/functions/supply-chain/record-types.json by packages/naive/importers/record-catalog.ts.
 import { cli } from "./generate.ts";
 import { catalogGenerator } from "./catalog-record.ts";
 

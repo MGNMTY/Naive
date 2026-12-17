@@ -12,7 +12,7 @@ The legal, risk and compliance function (APQC 11.0, Manage Enterprise Risk, Comp
 
 This function's work is its level 3 programs, one per APQC level 3 process of its category, in [`programs/`](./programs/) (B15, EE-340).
 Each program's activities come from the level 4 elements, each an entry guard and an exit check over the records, and its tasks name who performs them.
-`node scripts/generate-programs.ts` wrote the modules, which are now source; their guards, checks and tasks are holes until a pull request writes them.
+`node packages/naive/importers/generate-programs.ts` wrote the modules, which are now source; their guards, checks and tasks are holes until a pull request writes them.
 How a program is written, run and read is in [the program README](../../engine/program/README.md).
 
 The function's hand-written code steps, each a body that settles a step by rule or a test that says whether a step is needed, are in [`engine/element-code/risk-and-compliance.ts`](../../engine/element-code/risk-and-compliance.ts), and [`engine/element-code/risk-and-compliance-test.ts`](../../engine/element-code/risk-and-compliance-test.ts) tests them.
@@ -21,7 +21,7 @@ A program attaches each one to its element ([the element code README](../../engi
 | Path | Holds |
 |---|---|
 | [function.json](./function.json) | The function's manifest: purpose, intake, measures and capability clusters |
-| [record-types.json](./record-types.json) | The record types this function defines as data (F-record-types): `policy` (`legal/policies/[id]`), `policy-exception` (`legal/policy-exceptions/[id]`), `control` (`legal/controls/[id]`), `control-test` (`legal/control-tests/[id]`), `audit` (`legal/audits/[id]`), `audit-finding` (`legal/audit-findings/[id]`), `corrective-action` (`legal/corrective-actions/[id]`), `continuity-plan` (`legal/continuity-plans/[id]`), `exercise` (`legal/exercises/[id]`), `legal-hold` (`legal/legal-holds/[id]`), `filing` (`legal/filings/[id]`), `authority-notice` (`legal/authority-notices/[id]`). `node scripts/record-catalog.ts` generates each one's schema, transitions block, data-model entry, route and need-now priors; edit this file, never the generated ones. |
+| [record-types.json](./record-types.json) | The record types this function defines as data (F-record-types): `policy` (`legal/policies/[id]`), `policy-exception` (`legal/policy-exceptions/[id]`), `control` (`legal/controls/[id]`), `control-test` (`legal/control-tests/[id]`), `audit` (`legal/audits/[id]`), `audit-finding` (`legal/audit-findings/[id]`), `corrective-action` (`legal/corrective-actions/[id]`), `continuity-plan` (`legal/continuity-plans/[id]`), `exercise` (`legal/exercises/[id]`), `legal-hold` (`legal/legal-holds/[id]`), `filing` (`legal/filings/[id]`), `authority-notice` (`legal/authority-notices/[id]`). `node packages/naive/importers/record-catalog.ts` generates each one's schema, transitions block, data-model entry, route and need-now priors; edit this file, never the generated ones. |
 | [decisions.json](./decisions.json) | The decision matrix. It has no `security-tightening` row: the connections (`it/connections/[id]`) are the IT function's to write and this function only reads them, so a control to tighten goes to the IT agent as a handoff naming the control and the duty or risk behind it, and IT decides it ([functions/it/decisions.json](../it/decisions.json)) |
 
 ## Its APQC elements as code
