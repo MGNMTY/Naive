@@ -368,8 +368,8 @@ export function report(phases: readonly PhaseState[]): string[] {
 
 /** Where the records come from: a file's text, or none when it is missing, and a folder's file names. */
 export interface Reader {
-  readonly read: (path: string) => Effect.Effect<string | undefined, CannotRun>;
-  readonly list: (dir: string) => Effect.Effect<readonly string[], CannotRun>;
+  readonly read: (path: string) => Effect.Effect<string | undefined, CannotRun | Refused, "naive/NaiveProcess">;
+  readonly list: (dir: string) => Effect.Effect<readonly string[], CannotRun | Refused, "naive/NaiveProcess">;
 }
 
 const git = Effect.fn("roadmap-state.git")(function* (root: string, args: readonly string[]) {
