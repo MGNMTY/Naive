@@ -29,6 +29,8 @@
     {"paths": "packages/naive/src/records/data-model.json", "verdict": "keep", "why": "Names the new JSON files (decision-enforcers.json, stack-register.json) so check-data-model knows them."},
     {"paths": "scripts/layers.json", "verdict": "keep", "why": "Gives each new source file its layer."},
     {"paths": "scripts/stack-layers.json", "verdict": "keep", "why": "Gives each new source file its stack layer."},
-    {"paths": "scripts/registries.json", "verdict": "keep", "why": "Registers a new check or test where check-registries asks for it."}
+    {"paths": "scripts/registries.json", "verdict": "keep", "why": "Registers a new check or test where check-registries asks for it."},
+    {"paths": "packages/naive/src/terms/bypass-guard-test.ts", "verdict": "keep", "why": "The EE-095 bypass guard's REGISTRY, which every new checker joins (check-registries.ts)."},
+    {"paths": "packages/naive/src/interfaces/tests/naive-cli-test.ts", "verdict": "keep", "why": "The CLI test's notVenture set, which every new checker of Naive's own files joins (check-registries.ts)."}
   ]
 }
