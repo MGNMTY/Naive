@@ -627,6 +627,7 @@ export const cheap: Step[] = [
   ["the importers and generators are in the product zone: none is left in scripts/, every one is in packages/naive/importers/, and the module names its views and its zone (EE-354, EE-361)", "node", ["packages/naive/importers/placed-test.ts"]],
   ["the build kit's command-line tools are in the build kit: none is left where it was, every one is in packages/daedalus/scripts/, the inventory page's generator is gone, none of them imports scripts/ or the root, and no sub-folder there is a module of its own (EE-359, EE-361)", "node", ["packages/daedalus/scripts/placed-test.ts"]],
   ["the repo-facing checks are in the build kit: every check that judges this repository is in packages/daedalus/src/checks/ with its baseline, none is left in packages/naive/src/checks/, and a check the product runs stays in the product (EE-353, EE-359, EE-361)", "node", ["packages/daedalus/src/checks/placed-test.ts"]]
+  ["the CI path classifier and the ship tooling are in the build kit: the classifier and its two tests are in packages/daedalus/scripts/, the ship tooling is there as its own module with a manifest, and the dead docs/design check is gone (EE-359, EE-361)", "node", ["packages/daedalus/scripts/gates-placed-test.ts"]],
 ];
 
 // The first two write the same repo files (company/site/generated/venture-facts.json, company/site/artifact). The third touched .naive in the venture.

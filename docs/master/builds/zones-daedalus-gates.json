@@ -1,0 +1,52 @@
+{
+  "id": "zones-daedalus-gates",
+  "realizes": [
+    "D14",
+    "C2.8",
+    "D11"
+  ],
+  "five_step": "2026-12-17-zones",
+  "decisions": [
+    "EE-359",
+    "EE-361"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "D14",
+        "case": "the zones entry's merge line scripts/ci-paths.ts is carried out: the CI path classifier and the two tests that read it are in packages/daedalus/scripts/ and none of them is left in the top-level scripts/",
+        "test": "packages/daedalus/scripts/gates-placed-test.ts"
+      },
+      {
+        "source": "D14",
+        "case": "the entry's scripts/ship/** line is carried out: the ship tooling is in packages/daedalus/scripts/ship/ and nothing is left behind",
+        "test": "packages/daedalus/scripts/gates-placed-test.ts"
+      },
+      {
+        "source": "D14",
+        "case": "the entry's scripts/docs-suite*.ts line is carried out and its dead docs/design branches go with it: docs/design/ was deleted in wave 1, so the design check and the classifier helpers only it used (isDesignDoc, designReport, citedPaths, commandNames) are deleted rather than carried over, and the docs job stops running a check that can only print that it found no design doc",
+        "test": "packages/daedalus/scripts/gates-placed-test.ts"
+      },
+      {
+        "source": "C2.8",
+        "case": "the ship tooling keeps its own README, so it is a module of its own and carries a module.json naming D11 in the product zone: packages/daedalus/src/placement.json loses its scripts/ship entry and gains no entry for the new folder",
+        "test": "packages/daedalus/src/placement.ts"
+      },
+      {
+        "source": "D14",
+        "case": "nothing moved into the build kit imports the top-level scripts/ or the root: the preflight and the root test runner import this package, so an import back would be a unit cycle. The entry's preflight, claims, roadmap-state and quick-check lines wait on that and are named in the pull request",
+        "test": "packages/daedalus/scripts/gates-placed-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/daedalus/scripts/gates-placed-test.ts",
+      "packages/daedalus/src/placement.ts"
+    ],
+    "skeleton": "",
+    "frozen": [],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv81BvQamfrs1M54v6kbT6vxi"
+  }
+}
