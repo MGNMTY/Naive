@@ -1,5 +1,5 @@
-// Checks the views' required faces: each view's interface.json, and the links between views that no `uses` edge
-// declares yet. It is the view-interface check (EE-379, docs/master/daedalus/interfaces/README.md part 5), built as a
+// Checks the uses edges between master design views, declared in each view's interface.json, against their links.
+// It reads the views' required faces and the README links between views that no `uses` edge declares yet. It is the view-interface check (EE-379, docs/master/daedalus/interfaces/README.md part 5), built as a
 // walking skeleton (EE-407): rules 1, 3, 4 and 5 now; pins compared with member hashes (rule 2), the off-graph rule
 // list (rule 6) and realization of every black-box entry (rule 7) are not built.
 //
