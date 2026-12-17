@@ -20,8 +20,7 @@
     }
   ],
   "enforcer": {
-    "kind": "needs-judgment",
-    "breaks": "A view that names a standard or paper with no ref link to its catalog record, or a standard record that drops coverage unproven before a person has checked the text. The citation and coverage checks replace this judgment when built.",
-    "owner": "F-standards"
+    "kind": "check",
+    "target": "packages/daedalus/src/citations.ts"
   }
 }

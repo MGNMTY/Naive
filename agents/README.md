@@ -46,7 +46,7 @@ flowchart LR
   PM -- "product-capability" --> RM
   RM -- "release record" --> TW["technical-writer"]
   PM -- "product-capability" --> TW
-  TW -- "docs-page, release-note,<br/>changelog-entry (made_by)" --> SITE["site/"]
+  TW -- "docs-page, release-note,<br/>changelog-entry (made_by)" --> SITE["company/site/"]
   IS["instruction-steward<br/>memoryless, reads the code"] -- "proposed deletions,<br/>decision-record" --> F["founder decides"]
   IS -- "checked_at, stale" --> IF["instruction-file<br/>it/instruction-files"]
   IS -. "keeps true" .-> INS["AGENTS.md, CLAUDE.md, SKILL.md"]
