@@ -30,7 +30,7 @@
     "acceptance": [
       "packages/daedalus/src/checks/placed-test.ts"
     ],
-    "skeleton": "",
+    "skeleton": "db4f2f612f11d322a878cd8517ee408949e6a905",
     "frozen": [],
     "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv81BvQamfrs1M54v6kbT6vxi"
   }
