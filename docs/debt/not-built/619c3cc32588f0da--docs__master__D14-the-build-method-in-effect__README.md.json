@@ -1,6 +1,0 @@
-{
-  "file": "docs/master/D14-the-build-method-in-effect/README.md",
-  "anchor": "619c3cc32588f0da",
-  "owner": "F-master",
-  "text": "The extension SDK's three rows are built (EE-353): the extension definition, the install lifecycle and the door's enabled gate. The `realizes` edge is built (EE-354). The rest is not built."
-}

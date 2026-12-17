@@ -7,8 +7,15 @@
     "bm-4-view-sections",
     "bm-5-extension-sdk"
   ],
+  "views": [
+    "D14"
+  ],
+  "decisions": [
+    "EE-359"
+  ],
   "builds": [
+    "daedalus",
     "realizes-edge"
   ],
-  "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8FReZhmubYZPQXuaxUhLXcd"
+  "agreed_by": "EE-359"
 }

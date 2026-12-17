@@ -14,7 +14,7 @@ Every rule Naive enforces about itself that the code names, marked by how far it
 | Source | Rules | proved | model-checked | tested | enforced | checked | not-on-machine |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Node kinds on the machine | 515 | 502 | 0 | 3 | 10 | 0 | 0 |
-| Lean theorems on other models | 244 | 244 | 0 | 0 | 0 | 0 | 0 |
+| Lean theorems on other models | 248 | 248 | 0 | 0 | 0 | 0 | 0 |
 | TLA+ models | 268 | 0 | 268 | 0 | 0 | 0 | 0 |
 | Refusal rules in code | 137 | 0 | 0 | 83 | 54 | 0 | 0 |
 | Checkers | 93 | 0 | 0 | 93 | 0 | 0 | 0 |
@@ -544,6 +544,10 @@ Every rule Naive enforces about itself that the code names, marked by how far it
 
 | Id | Rule | Colour | Where | Evidence |
 | --- | --- | --- | --- | --- |
+| ArchGraph.truthful | The placement check fails exactly on an orphan or a misplaced module, for every input. | proved | packages/naive/lean/Naive/ArchGraph.lean | proved on a model; linked to the code by name only |
+| ArchGraph.undeclared_fails | A module no live view declares, with a folder, is an orphan. | proved | packages/naive/lean/Naive/ArchGraph.lean | proved on a model; linked to the code by name only |
+| ArchGraph.away_fails | A declared module with a folder outside its zone's folder is misplaced. | proved | packages/naive/lean/Naive/ArchGraph.lean | proved on a model; linked to the code by name only |
+| ArchGraph.fail_wins | A failing last run makes a check failing, whatever else holds. | proved | packages/naive/lean/Naive/ArchGraph.lean | proved on a model; linked to the code by name only |
 | Authorship.unconfirmed_not_author | Contention settled for all facts: unconfirmed facts never make an author (P7). | proved | packages/naive/lean/Naive/Authorship.lean | proved on a model; linked to the code by name only |
 | Authorship.subject_not_author | Contention settled for all facts: a subject copied in as the author is not the author (A3). | proved | packages/naive/lean/Naive/Authorship.lean | proved on a model; linked to the code by name only |
 | Authorship.claim_not_author | A command's claim of person or agent is not the process that wrote the record (A4). | proved | packages/naive/lean/Naive/Authorship.lean | proved on a model; linked to the code by name only |

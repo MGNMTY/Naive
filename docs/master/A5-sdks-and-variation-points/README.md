@@ -125,7 +125,7 @@ sequenceDiagram
 
 ## 6. The extension SDK
 
-Specified 2026-12-17. Torian decided the four choices below on cards between 00:17Z and 00:18Z. Built 2026-12-17 (EE-353): `Extension.make`, rules E1 to E4, the `extension-install` kind and the door's enabled gate, in [`platform/extensions/`](../../../packages/naive/src/platform/extensions/README.md). No extension is bundled yet.
+Specified 2026-12-17. Torian decided the four choices below on cards between 00:17Z and 00:18Z. Built 2026-12-17 (EE-353): `Extension.make`, rules E1 to E4, the `extension-install` kind and the door's enabled gate, in [`platform/extensions/`](../../../packages/naive/src/platform/extensions/README.md). Daedalus, the build-method extension, is the one bundled extension ([`packages/daedalus`](../../../packages/daedalus/README.md)).
 
 An extension is reviewed, versioned code that adds capabilities to the Naive platform, which a business switches on for its own box. Its first user is the build-method extension ([C2.8](../C2-8-it-apqc-8-0/README.md#10-the-build-method-extension), [D14](../D14-the-build-method-in-effect/README.md)).
 
