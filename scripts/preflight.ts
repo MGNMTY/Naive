@@ -8,7 +8,7 @@
 // A workflow job is to run it on pull_request and merge_group with the event's base and head (D11 lists it as not
 // built). The changed paths are `git diff base...head`. Two kinds of change are not builds and pass at once:
 // docs-only (scripts/ci-paths.ts's isDocsPath for every file) and dependency pins (every file a package.json,
-// package-lock.json or under repos/).
+// package-lock.json or under tools/repos/).
 //
 // Gates 4 to 6 read a build's spec (D11, "Build specs: gates 4 to 6"): for each build record with a `spec`, TLC on every
 // model config (scripts/tla.ts), the skeleton's ancestry and the spec's hash at it, each acceptance test in a temporary
@@ -136,7 +136,7 @@ export type Kind = "docs-only" | "dependency-pin" | "build";
 /** Which kind of change these files are. An empty change is a build, so it is never waved through. */
 export function kindOf(files: readonly string[]): Kind {
   if (files.length > 0 && files.every(isDocsPath)) return "docs-only";
-  const pin = (f: string) => f === "package-lock.json" || f === "package.json" || f.endsWith("/package.json") || f.startsWith("repos/");
+  const pin = (f: string) => f === "package-lock.json" || f === "package.json" || f.endsWith("/package.json") || f.startsWith("tools/repos/");
   if (files.length > 0 && files.every(pin)) return "dependency-pin";
   return "build";
 }

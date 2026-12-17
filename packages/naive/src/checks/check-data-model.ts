@@ -56,8 +56,8 @@ const files = (dir: string): string[] => readdirSync(join(root, dir), { withFile
 // copy outside git, as the tests use, is walked instead.
 const tracked = spawnSync("git", ["ls-files", "--cached", "--others", "--exclude-standard"], { cwd: root, encoding: "utf8" });
 const trackedFiles = tracked.status === 0 && tracked.stdout.trim() && !process.env.EE_ROOT ? tracked.stdout.trim().split("\n").filter((f) => existsSync(join(root, f))) : files(".").map((f) => relative(".", f));
-// repos/ is vendored reference source (AGENTS.md, Vendored repositories), not Naive's files.
-const all = trackedFiles.filter((f) => !f.startsWith("repos/"));
+// tools/repos/ is vendored reference source (AGENTS.md, Vendored repositories), not Naive's files.
+const all = trackedFiles.filter((f) => !f.startsWith("tools/repos/"));
 const matches = (g: string) => all.filter((f) => globRegExp(g).test(f));
 
 // Record types.

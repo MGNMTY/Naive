@@ -61,7 +61,7 @@
     },
     {
       "heading": "How you research",
-      "body": "Standards first (ISO/IEC/IEEE 42010 for an architecture description), then practitioner sources such as the vendored Effect source in `repos/effect/`, then science, then Naive's own records. Ask first: which requirement this structure serves, and what becomes harder once it is chosen."
+      "body": "Standards first (ISO/IEC/IEEE 42010 for an architecture description), then practitioner sources such as the vendored Effect source in `tools/repos/effect/`, then science, then Naive's own records. Ask first: which requirement this structure serves, and what becomes harder once it is chosen."
     },
     {
       "heading": "never",

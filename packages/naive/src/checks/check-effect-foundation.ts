@@ -10,7 +10,7 @@
 //
 // What it reads: every .ts, .mjs and .cjs file under the folders in SCOPE (packages/naive/src, packages/naive/frameworks, scripts).
 // Tests, step definitions, fixtures, examples, declaration files, node_modules and dist are left out, and so is
-// repos/, the vendored reference, which is outside the scope. Each file is parsed with TypeScript, so a pattern inside
+// tools/repos/, the vendored reference, which is outside the scope. Each file is parsed with TypeScript, so a pattern inside
 // a string or a comment is not counted.
 //
 // The seven patterns, each counted per file (PATTERNS):
@@ -21,7 +21,7 @@
 //   spawn-sync   spawnSync, execSync or execFileSync: a process is started through the host's hooks.
 //   console      console.log, .error or .warn away from an entry point: only the edge prints.
 //   gen-wrapper  a function whose whole body is `return Effect.gen(...)`: that is `Effect.fn` or `Effect.fnUntraced`
-//                (repos/effect/LLMS.md: "Avoid functions that only wrap and return Effect.gen").
+//                (tools/repos/effect/LLMS.md: "Avoid functions that only wrap and return Effect.gen").
 //
 // An entry point is where a program begins, so running an effect and printing there is the design and not a finding:
 // the paths in ENTRY_POINTS, and a module's own `if (import.meta.url === ...)` block, which is its command line. The
