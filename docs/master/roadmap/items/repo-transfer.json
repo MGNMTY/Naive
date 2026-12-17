@@ -1,0 +1,11 @@
+{
+  "id": "repo-transfer",
+  "phase": 0,
+  "title": "The repository moves to the MGNMTY organization, keeping the name naive",
+  "after": [],
+  "accepts": {
+    "person": "Torian",
+    "output": "the repository transferred to github.com/MGNMTY in GitHub settings"
+  },
+  "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8Gmh8xpf389V4tcWJQH7ZUr"
+}
