@@ -22,4 +22,4 @@ The previous Daedalus release checks Daedalus's own design and code, as Rust bui
 
 - Daedalus names the build kit only. It no longer names the monorepo ([EE-359](../../../decisions/EE-359.json) narrowed [EE-358](../../../decisions/EE-358.json)).
 - The monorepo has no code name yet ([EE-361](../../../decisions/EE-361.json)).
-- Daedalus is not called "information engineering", because that term already names James Martin's database method ([EE-392](../../../decisions/EE-392.json)).
+- Daedalus is not called "[information engineering](ref:martin-1989-information-engineering)", because that term already names James Martin's database method ([EE-392](../../../decisions/EE-392.json)).

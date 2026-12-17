@@ -15,6 +15,10 @@
     ],
     "record_types": [
       "venture-anatomy"
+    ],
+    "views": [
+      "daedalus/architecture-standard",
+      "daedalus/aspects-and-registry"
     ]
   },
   "gaps": [],

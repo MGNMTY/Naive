@@ -1,12 +1,9 @@
 {
   "id": "aspects-registry",
   "phase": 0,
-  "title": "Aspects and the registry of vendors and standards (B19), with reference profiles",
+  "title": "Aspects and the registry of vendors and standards, with reference profiles",
   "after": [
     "bm-8-migration"
-  ],
-  "designs": [
-    "B19"
   ],
   "decisions": [
     "EE-362",
@@ -14,11 +11,16 @@
     "EE-364",
     "EE-365",
     "EE-366",
-    "EE-367"
+    "EE-367",
+    "EE-394",
+    "EE-395",
+    "EE-396",
+    "EE-397"
   ],
   "builds": [
-    "aspects-registry-plan"
+    "aspects-registry-plan",
+    "aspects-registry-docs"
   ],
-  "scope": "In order: the six backfilled vendor decisions; the aspects rewrite and the five catalog records (ArchiMate adopted, Gero FBS, SCXML, OpenTelemetry and OMG BMM mapped) plus the term engine for aspect; the view B19 on main; the five-step pass over the language and visibility rubrics and the stack register; then the builds (the B6 scorer fold, the registry records, the profile-row kind, reference profiles and the coverage check). Narrow at first: only our two reference profiles (product and daedalus) and the slots they use.",
-  "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8Vxua8U5jYKLAKA1K5bDvTh"
+  "scope": "In order: the six backfilled vendor decisions; the aspects rewrite and the five catalog records (ArchiMate adopted, Gero FBS, SCXML, OpenTelemetry and OMG BMM mapped) plus the term engine for aspect; the aspects and registry part of Daedalus on main (docs/master/daedalus/aspects-and-registry/); the five-step pass over the language and visibility rubrics and the stack register; then the builds (the Decisions view scorer fold, the registry records, the profile-row kind, reference profiles and the coverage check). Narrow at first: only our two reference profiles (product and daedalus) and the slots they use.",
+  "agreed_by": "EE-394"
 }
