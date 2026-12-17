@@ -59,6 +59,48 @@ Fallback (EE-344): Fly.io runners plus one Neon Postgres per box. The Effect pro
 - Why encryption in the application: `deleteAll()` leaves 30 days of PITR history that anyone with account access could restore. So record and blob payloads are encrypted under the box's data key before they reach SQLite or R2, and deleting the key makes every copy unreadable at once. The key store must not keep restorable history itself, or a restore brings the key back (TLC config keyinpitr).
 - Effect's workflow journal serializes activity results itself. For shredding to cover run DOs, payloads that carry business data must be encrypted before they enter the journal (an encrypting Schema at the activity boundary). That encrypting Schema is not built, and it is a candidate contribution to Effect.
 
+### 4.1 Erasing one person's data (EE-386)
+
+A box's timeline is append-only and its signed checkpoints leave the box (section 11), so a person's data is never erased by removing or rewriting a line.
+Every payload that carries a person's data is encrypted under that person's own data key, wrapped by the box key.
+Erasure is a signed act: it deletes the person's key and appends a tombstone line that names the person and the act, and holds none of the data.
+The owner's signed archive never holds a person's live key, so deleting the key makes the archive's copy unreadable too.
+Each record type declares how long it must be kept, so a request that meets a legal duty to keep a record is answered with that duty, not by erasing.
+Per-person data keys, the tombstone line and the retention declaration are not built.
+
+The model is [box-erasure](../models/box-erasure/README.md).
+
+#### Runtime view: a person asks to be erased
+
+1. A former customer asks the business to erase their data; the request reaches the box as a message (node: the person's relationship record, state active).
+2. The owner of Risk and Compliance checks each record type that names the person against its retention declaration and signs the erasure act at the door (node: the erasure request's route, state open).
+3. The door admits the act; the Naive platform deletes the person's data key from the key store.
+4. The door appends a tombstone line to the timeline (route state: written); every earlier line about the person stays in place, unreadable.
+5. The next checkpoint covers the tombstone, and every earlier checkpoint still verifies.
+
+```mermaid
+sequenceDiagram
+  participant P as Person (outside)
+  participant O as Owner (outside)
+  participant D as Door (Naive platform)
+  participant K as Key store (Naive platform)
+  participant T as Box timeline
+  P->>O: please erase my data
+  O->>D: signed erasure act
+  alt a record type must still be kept
+    D-->>O: refused for that type, with the duty that keeps it
+  else nothing must be kept
+    D->>K: delete the person's data key
+    D->>T: append a tombstone line
+  end
+  Note over T: earlier lines stay, unreadable; checkpoints verify
+```
+
+Authority: only a person signs an erasure; the Naive platform never erases on its own.
+With every guard in place, [Erasure-design.cfg](../models/box-erasure/Erasure-design.cfg) holds.
+Failure paths: [Erasure-plain.cfg](../models/box-erasure/Erasure-plain.cfg) writes personal data in plain text and the data stays readable after erasure; [Erasure-rewrite.cfg](../models/box-erasure/Erasure-rewrite.cfg) drops the person's lines and a published checkpoint stops verifying; [Erasure-archkeys.cfg](../models/box-erasure/Erasure-archkeys.cfg) lets the archive copy live keys and the archive still reads the data.
+End state: no copy of the box can read the person's data, the timeline still verifies, and the tombstone records who erased it and when.
+
 ## 5. Limits and cost
 
 - Per DO: 10 GB storage (Workers Paid), 8 MB per row or value, 30 s CPU per request by default (configurable to 5 min), about 1,000 requests per second soft. A model call is waiting, not CPU.
