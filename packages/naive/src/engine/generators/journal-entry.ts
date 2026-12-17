@@ -1,4 +1,4 @@
-// Record generator for journal entry (XBRL GL (entry header, entry detail, account, amount, sign, document reference)), generated from packages/naive/src/functions/finance/record-types.json by scripts/record-catalog.ts.
+// Record generator for journal entry (XBRL GL (entry header, entry detail, account, amount, sign, document reference)), generated from packages/naive/src/functions/finance/record-types.json by packages/naive/importers/record-catalog.ts.
 import { cli } from "./generate.ts";
 import { catalogGenerator } from "./catalog-record.ts";
 

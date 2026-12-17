@@ -69,7 +69,7 @@ test("scope: the living docs, less the vendored reference, the archive and the d
   for (const file of [
     "docs/design/SCAFFOLD_1_1_1_2026-12-12.md", "docs/readme-template.md", "repos/effect/README.md",
     "docs/archive/roles-2026-11/README.md", ".claude/skills/ship-loop/SKILL.md", "node_modules/x/README.md",
-    "site/node_modules/y/README.md", "packages/naive/src/engine/notes.md",
+    "company/site/node_modules/y/README.md", "packages/naive/src/engine/notes.md",
   ]) assert.ok(!inScope(file), file);
 });
 

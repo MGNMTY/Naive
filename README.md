@@ -89,7 +89,7 @@ Business time comes from one clock, [`platform/clock.ts`](./packages/naive/src/p
 
 How much of that stands on main today:
 
-- **112 node kinds are registered** in [`engine/kinds/index.ts`](./packages/naive/src/engine/kinds/index.ts): 25 written by hand (among them the build, the claim, the decision, the worker, the role, the gap, the target part, the document rung, the connection, the extension install, the permission, the phase, the workflow run and the reasoning loop) and 87 generated from the `transitions` blocks of the record schemas by `node scripts/record-kinds.ts`.
+- **112 node kinds are registered** in [`engine/kinds/index.ts`](./packages/naive/src/engine/kinds/index.ts): 25 written by hand (among them the build, the claim, the decision, the worker, the role, the gap, the target part, the document rung, the connection, the extension install, the permission, the phase, the workflow run and the reasoning loop) and 87 generated from the `transitions` blocks of the record schemas by `node packages/naive/importers/record-kinds.ts`.
 - **99 of 184 stateful things are on the graph.** The other 85 are listed in [`checks/graph-coverage.json`](./packages/naive/src/checks/graph-coverage.json) with a reason, 54 of them not built, and the list may only shrink (`node packages/naive/src/checks/check-graph-coverage.ts`).
 - Lean proves the machine for every table ([`packages/naive/lean/Naive/Graph/Machine.lean`](./packages/naive/lean/README.md)), and `node scripts/graph-lean.ts` writes each registered table and its cases for `lake build` to check.
 - Propagation over edges and the checkpoint cache are built ([`propagate.ts`](./packages/naive/src/platform/graph/propagate.ts), [`checkpoints.ts`](./packages/naive/src/platform/graph/checkpoints.ts)). Nothing yet reads a business and emits its edges, so a read is handed them: not built.
@@ -158,13 +158,13 @@ Moving the hand-written model port and MCP server onto Effect's `effect/ai` modu
 
 | Path | Holds |
 |---|---|
-| [`packages/naive/`](./packages/naive/README.md) | The framework: [`src/`](./packages/naive/src/README.md) (the code in units), [`frameworks/`](./packages/naive/frameworks/README.md), [`lean/`](./packages/naive/lean/README.md), [`library/`](./packages/naive/library/README.md), [`template/`](./packages/naive/template/README.md) and [`test/`](./packages/naive/test/README.md) |
+| [`packages/naive/`](./packages/naive/README.md) | The framework: [`src/`](./packages/naive/src/README.md) (the code in units), [`frameworks/`](./packages/naive/frameworks/README.md), [`lean/`](./packages/naive/lean/README.md), [`library/`](./packages/naive/library/README.md), [`template/`](./packages/naive/template/README.md), [`test/`](./packages/naive/test/README.md) and [`upgrades/`](./packages/naive/upgrades/) (one guide per framework version) |
 | [`packages/create-venture/`](./packages/create-venture/README.md) | The generator, `npx create-venture` |
 | [`agents/`](./agents/README.md) | Naive's own roles, which work on this repository (EE-238) |
-| `docs/` | `decisions/` (the `EE-NNN` log), [`master/`](./docs/master/README.md) (the master design, its models and the architecture), `reference/` (generated from the code), `upgrades/` and [`debt/`](./docs/debt/README.md) |
+| `docs/` | `decisions/` (the `EE-NNN` log), [`master/`](./docs/master/README.md) (the master design, its models and the architecture), `reference/` (generated from the code) and [`debt/`](./docs/debt/README.md) |
 | `scripts/` | The build, the quick check, the layer and dependency rules and the importers |
 | `repos/` | Vendored source of the libraries Naive depends on, read-only and not shipped |
-| `site/` | Naive's marketing site, its own npm project |
+| `company/site/` | Naive's marketing site, its own npm project |
 
 ## What kind of thing it is
 

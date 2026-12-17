@@ -1,4 +1,4 @@
-// Record generator for forecast (XBRL scenario dimension (actual, budget, forecast) over the reporting periods), generated from packages/naive/src/functions/finance/record-types.json by scripts/record-catalog.ts.
+// Record generator for forecast (XBRL scenario dimension (actual, budget, forecast) over the reporting periods), generated from packages/naive/src/functions/finance/record-types.json by packages/naive/importers/record-catalog.ts.
 import { cli } from "./generate.ts";
 import { catalogGenerator } from "./catalog-record.ts";
 

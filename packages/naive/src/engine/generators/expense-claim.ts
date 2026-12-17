@@ -1,4 +1,4 @@
-// Record generator for expense claim (UBL 2.3 expense report fields (IssueDate, lines with Item and Price, TaxTotal, LegalMonetaryTotal)), generated from packages/naive/src/functions/finance/record-types.json by scripts/record-catalog.ts.
+// Record generator for expense claim (UBL 2.3 expense report fields (IssueDate, lines with Item and Price, TaxTotal, LegalMonetaryTotal)), generated from packages/naive/src/functions/finance/record-types.json by packages/naive/importers/record-catalog.ts.
 import { cli } from "./generate.ts";
 import { catalogGenerator } from "./catalog-record.ts";
 

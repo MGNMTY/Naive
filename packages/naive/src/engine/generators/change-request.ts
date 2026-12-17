@@ -1,4 +1,4 @@
-// Record generator for change request (ISO/IEC 20000-1:2018 8.5.1 change management; ITIL 4 change enablement), generated from packages/naive/src/functions/it/record-types.json by scripts/record-catalog.ts.
+// Record generator for change request (ISO/IEC 20000-1:2018 8.5.1 change management; ITIL 4 change enablement), generated from packages/naive/src/functions/it/record-types.json by packages/naive/importers/record-catalog.ts.
 import { cli } from "./generate.ts";
 import { catalogGenerator } from "./catalog-record.ts";
 

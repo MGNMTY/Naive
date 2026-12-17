@@ -13,7 +13,7 @@
 //            last recorded write: neither counts.
 //   runs     the latest finished run of each program the phase lists (a key `<function>/<process>`, B15 section 9)
 //            must check out, so a run whose claims do not holds the phase until it is run again or a person overrides.
-//            A run scripts/run-program.ts recorded (it carries `program`) finished on the durable engine with every
+//            A run packages/naive/importers/run-program.ts recorded (it carries `program`) finished on the durable engine with every
 //            activity's exit check passed, so it verifies. A run a person recorded by hand under the program's key is
 //            checked by run-proof.ts against the program's activities, each allowed the program's writes.
 //   once     each program the phase lists that runs once (the old intakes), of a function the venture lists, must
@@ -91,7 +91,7 @@ export const asWorkflow = (p: ProgramFact): DueWorkflow => ({ id: p.process, fun
   steps: p.activities.map((a) => ({ id: a.id, do: a.title, engine: "generate" as const, writes: [...p.writes] })) });
 
 /**
- * One finished run of a program, checked. A run scripts/run-program.ts recorded finished on the durable engine with
+ * One finished run of a program, checked. A run packages/naive/importers/run-program.ts recorded finished on the durable engine with
  * every activity met, each exit check passed, so it verifies; any other is checked by run-proof.ts. Pure.
  */
 export function programCheck(run: WorkflowRun, p: ProgramFact, facts: ProofFacts): RunCheck {
@@ -146,7 +146,7 @@ export const phaseProof = Effect.fn("phaseProof")(function* (dir: string, phaseI
       const verified = check?.verdict === "verified";
       // A run whose claims do not check out blocks whatever else holds: it is a false record of work until rerun.
       const ok = check ? verified : !intake || met;
-      const again = `node scripts/run-program.ts <business> ${program.process}${subject ? ` --subject ${subject}` : ""}`;
+      const again = `node packages/naive/importers/run-program.ts <business> ${program.process}${subject ? ` --subject ${subject}` : ""}`;
       const before = oldKey && !check ? ` Its run under ${oldKey} was recorded before the programs and cannot be checked.` : "";
       const why = check && !verified
         ? `its latest run (${check.run}) does not verify: ${check.problems.slice(0, 3).join("; ")}${check.problems.length > 3 ? "; and more" : ""}. Run it again with ${again}`

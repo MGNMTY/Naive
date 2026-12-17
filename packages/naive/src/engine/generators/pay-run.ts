@@ -1,4 +1,4 @@
-// Record generator for pay run (HR Open Standards PayrollInstruction (pay period, pay date, earnings, deductions, employer contributions, net pay)), generated from packages/naive/src/functions/finance/record-types.json by scripts/record-catalog.ts.
+// Record generator for pay run (HR Open Standards PayrollInstruction (pay period, pay date, earnings, deductions, employer contributions, net pay)), generated from packages/naive/src/functions/finance/record-types.json by packages/naive/importers/record-catalog.ts.
 import { cli } from "./generate.ts";
 import { catalogGenerator } from "./catalog-record.ts";
 

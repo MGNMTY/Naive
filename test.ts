@@ -8,6 +8,12 @@
 //
 // Steps run in parallel, one worker per core (TEST_WORKERS overrides), and report in the order listed here.
 // The cheap checks run first; under CI a failure there stops the run. Steps in `exclusive` run alone, last.
+//
+// The three Daedalus checks that judge this tree come from the release company/daedalus.json pins, never from the
+// branch under test (EE-371). DAEDALUS_KIT names a checkout of that release's tag, which .github/workflows/test.yml
+// adds as a worktree; packages/daedalus/src/testing/kit.ts turns the pin and that path into each step's arguments and
+// says where it came from. With no checkout, as on a laptop, each check runs from the branch and the run says so.
+// DAEDALUS_BRANCH_CANARY=true runs the branch's own canary beside the release's, on a change to the kit itself.
 
 import { spawn } from "node:child_process";
 import { readFileSync } from "node:fs";
@@ -17,8 +23,28 @@ export { SHARD_SECONDS };
 import { availableParallelism } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { branchCanaryRuns, kitRun, type KitRun } from "./packages/daedalus/src/testing/kit.ts";
 
 const root = new URL(".", import.meta.url).pathname;
+
+/** The version company/daedalus.json pins (packages/daedalus/src/testing/release.ts), or null when it pins none. */
+const pinnedVersion = (): string | null => {
+  try {
+    const version = (JSON.parse(readFileSync(join(root, "company/daedalus.json"), "utf8")) as { version?: unknown }).version;
+    return typeof version === "string" ? version : null;
+  } catch {
+    return null;
+  }
+};
+
+const kit = process.env["DAEDALUS_KIT"] ? process.env["DAEDALUS_KIT"] : null;
+const pin = pinnedVersion();
+/** Where each Daedalus check runs from on this run, and the arguments that run it. */
+export const daedalus: Readonly<Record<"placement" | "deletions" | "canary", KitRun>> = {
+  placement: kitRun("placement", kit, pin, root),
+  deletions: kitRun("deletions", kit, pin, root),
+  canary: kitRun("canary", kit, pin, root),
+};
 
 /** A step: its name, the command and its arguments, and, for a generated file, whether the output matches the committed copy. */
 export type Step = [name: string, cmd: string, args: string[], matches?: (stdout: string) => boolean];
@@ -33,13 +59,13 @@ export const steps: Step[] = [
   ["check-pcf-elements: each rule fails on a broken copy (a missing, doubled or unknown element, reworded APQC words, a value outside the metamodel, a broken output-type rule, holes past the baseline)", "node", ["packages/naive/src/checks/check-pcf-elements-test.ts"]],
   ["programs: one program per level 3 process, activities and tasks match the element tree or are numbered parent.N, every code step attached once or waiting, holes never past the baseline (check-programs.ts)", "node", ["packages/naive/src/checks/check-programs.ts"]],
   ["check-programs: each rule fails on a broken copy (a missing or doubled program, an activity or task off the tree, a code step attached nowhere, twice or while waiting, holes past the baseline)", "node", ["packages/naive/src/checks/check-programs-test.ts"]],
-  ["programs are generated: every level 3 process has its module, and the 13 indexes and functions/programs.ts are as the generator writes them", "node", ["scripts/generate-programs.ts", "--check"]],
+  ["programs are generated: every level 3 process has its module, and the 13 indexes and functions/programs.ts are as the generator writes them", "node", ["packages/naive/importers/generate-programs.ts", "--check"]],
   ["program metamodel: the step grammar per task kind, guards and exit checks, the activity's derived state, holes and owned-field merges", "node", ["packages/naive/src/engine/program/program-test.ts"]],
   ["program sources: the reader takes public http(s) pages only, refuses every local, private, link-local and metadata address by name or literal, and refuses a local URL before any request", "node", ["packages/naive/src/engine/program/sources-test.ts"]],
   ["program runner: no activity opens before its inputs, an unmet activity goes back with the reason, a refused draft is asked for again, used-up tries wait on a person who ends the run, every write through the door", "node", ["packages/naive/src/engine/program/run-test.ts"]],
   ["Strategy 1.1.1's failure modes (B16 5.2, EE-345): no competitor found waits on a person, whose approval meets 1.1.1.1 graded lower, and a rejection leaves it unmet; an obligation or a possible infringement the judge names is unmet until a request for obligation or risk covers it; a cited page is hashed when first read, and one that changed or is gone leaves the claim unmet until it is drafted again", "node", ["packages/naive/src/functions/strategy/programs/p1-1-1-test.ts"]],
-  ["run-program records a finished run under its program key: done with the activities met, failed when ended, waiting on records or with no activity written, nothing while a person is waited on; two real runs on a copy of the coaching example read back by due (B15 section 9)", "node", ["scripts/run-program-test.ts"]],
-  ["element modules: every group and process module exists and the indexes match the generator (scripts/generate-pcf-elements.ts --check)", "node", ["scripts/generate-pcf-elements.ts", "--check"]],
+  ["run-program records a finished run under its program key: done with the activities met, failed when ended, waiting on records or with no activity written, nothing while a person is waited on; two real runs on a copy of the coaching example read back by due (B15 section 9)", "node", ["packages/naive/importers/run-program-test.ts"]],
+  ["element modules: every group and process module exists and the indexes match the generator (packages/naive/importers/generate-pcf-elements.ts --check)", "node", ["packages/naive/importers/generate-pcf-elements.ts", "--check"]],
   ["RecordValidator and record views: every example record decodes, a broken one fails with the validator lines, an unknown schema cannot run, another registry", "node", ["packages/naive/src/records/record-validator-test.ts"]],
   ["checker tests (with cases that must fail)", "node", ["packages/naive/src/checks/test.ts"]],
   ["ventures: examples", "node", ["packages/naive/src/checks/check-ventures.ts", "packages/naive/src/records/examples/workspace"]],
@@ -66,9 +92,11 @@ export const steps: Step[] = [
   ["daedalus kinds: the module rule is the arch-graph model's State and Truthful on every input, and the view, check and standard rules each state (EE-354)", "node", ["packages/daedalus/src/kinds-test.ts"]],
   ["daedalus placement: the registry.cfg bug path, zones, the shrink-only list, the graph, plan, scaffold and the extension (EE-354)", "node", ["packages/daedalus/src/placement-test.ts"]],
   ["daedalus deletions: an undone five-step delete line fails unless listed, a done listed line is stale, and an entry no build cites is not read (D11)", "node", ["packages/daedalus/src/deletions-test.ts"]],
-  ["deletions: every delete line of a five-step entry a build cites matches no file, or is listed in a list that only shrinks (D11, EE-361)", "node", ["packages/daedalus/src/deletions.ts"]],
+  ["deletions: every delete line of a five-step entry a build cites matches no file, or is listed in a list that only shrinks (D11, EE-361)", "node", daedalus.deletions.argv],
+  ["daedalus citations: C1 to C4 break on an in-memory tree, the detector skips links and dates, and --fix only lowers (EE-403)", "node", ["packages/daedalus/src/citations-test.ts"]],
+  ["citations: every ref link in docs/master names a record that names the view, every record's views link it, and unlinked citations stay in a list that only shrinks (EE-403)", "node", ["packages/daedalus/src/citations.ts"]],
   ["daedalus root list: listed folders are outside the graph, a stray root file fails, and the list only shrinks (EE-354)", "node", ["packages/daedalus/src/root-test.ts"]],
-  ["placement: every module folder realizes a view on main from its zone's folder, or is listed, and the list only shrinks (EE-354)", "node", ["packages/daedalus/src/placement.ts"]],
+  ["placement: every module folder realizes a view on main from its zone's folder, or is listed, and the list only shrinks (EE-354)", "node", daedalus.placement.argv],
   ["claims over the ClaimRefs port: a race one push wins, a retried take, the expiry job and failing closed (D11)", "node", ["scripts/claims-test.ts"]],
   ["claims: a skeleton whose only failing nodes are its acceptance tests is open to claim (D11)", "node", ["scripts/claims-take-test.ts"]],
   ["the preflight: docs-only and dependency pins exempt, every gate read from main at the base, the build record from the head, a merge group read as one (EE-339); gates 4 to 6 read a build's spec (D11)", "node", ["scripts/preflight-test.ts"]],
@@ -78,7 +106,8 @@ export const steps: Step[] = [
   ["the pinned TLC runner: an exit status is holds, breaks or cannot run, and each config finds its module (D11 gate 4)", "node", ["scripts/tla-test.ts"]],
   ["the build kit's release pin names a released version, no newer than the package (EE-359)", "node", ["packages/daedalus/src/testing/release-pin-test.ts"]],
   ["the build kit's testing phase: a case is judged by its verdict and the finding it must print, TLC's output reads as the rule it broke, the corpus covers every check and model or lists it in a shrink-only baseline, a health run is due nightly or on the 20th merge, and one issue per check that did not fire (EE-359, HealthRun.tla)", "node", ["packages/daedalus/src/testing/testing-test.ts"]],
-  ["the build kit's canary: every case of packages/daedalus/corpus reaches its verdict on this checkout, known-good past pull requests pass, known-bad ones and the models' bug configs fail with the finding they name (EE-359)", "node", ["packages/daedalus/src/testing/cli.ts", "canary"]],
+  ["the build kit's canary: every case of packages/daedalus/corpus reaches its verdict on this checkout, known-good past pull requests pass, known-bad ones and the models' bug configs fail with the finding they name (EE-359)", "node", daedalus.canary.argv],
+  ["the build kit's pin: which Daedalus check a pull request runs from the released kit and which from the branch under test, with no checkout, no release pinned, a pin older than the check and a pin that holds it (EE-371, Inherit.tla)", "node", ["packages/daedalus/src/testing/kit-test.ts"]],
   ["the model port and its one adapter: where the reasoning loop asks a model, with a stand-in HTTP client", "node", ["packages/naive/src/core/effect/model-test.ts"]],
   ["the one field path grammar: what the parser takes and refuses, what a path reads, and a list never crossed by a field step (EE-300)", "node", ["packages/naive/src/core/field-path-test.ts"]],
   ["log sync between working copies: the host re-chains a copy's lines, a pull imports another copy's lines once, an edited block is refused", "node", ["packages/naive/src/core/log-sync-test.ts"]],
@@ -154,6 +183,7 @@ export const steps: Step[] = [
   ["legal lint: a public claim with no source, an agreement with no counterparty", "node", ["packages/naive/src/interfaces/tests/lint-legal-test.ts"]],
   ["strategy lint: mission, ICP jobs, alignment checks, problem forms", "node", ["packages/naive/src/interfaces/tests/lint-strategy-test.ts"]],
   ["upgrades: migrations, pins, early adoption, canary, staged agent upgrades", "node", ["packages/naive/src/engine/upgrades-test.ts"]],
+  ["the version guides sit in the product zone: packages/naive/upgrades/ holds one per version, the registry names them there and naive upgrade reads them (U-6, EE-361)", "node", ["packages/naive/src/engine/upgrade-guides-test.ts"]],
   ["strategy-elements migration: the telos, exit criteria, constraints and core fields folded into the strategy records (EE-283)", "node", ["packages/naive/src/engine/migrations/strategy-elements-test.ts"]],
   ["src layout: naive upgrade --layout src and init-venture --layout src (EE-118 step 8)", "node", ["packages/naive/src/engine/src-layout-test.ts"]],
   ["the hidden layout's path mapping: where each logical path sits under .naive/, every mapping reads back, the reserved names are free", "node", ["packages/naive/src/core/hidden-layout-test.ts"]],
@@ -274,12 +304,12 @@ export const steps: Step[] = [
   ["frames: instance", "node", ["packages/naive/src/engine/frames.ts", "check"]],
   ["decision roadmaps and lifecycle playbooks (no cycles, known frames, a decider per step, one-way doors the founder's; installs propose open; gate evidence from the playbook)", "node", ["packages/naive/src/engine/roadmap-test.ts"]],
   ["roadmaps: instance", "node", ["packages/naive/src/engine/check-roadmap.ts"]],
-  ["the site's marketing pages carry no internal text (Naive's terms and the frozen gate list in site/gate)", "node", ["packages/naive/src/engine/check-leaks.ts", "site/content/marketing", "--venture", "site/gate"]],
-  ["the site's marketing pages carry no internal text", "node", ["packages/naive/src/engine/check-leaks.ts", "site/content/marketing"]],
+  ["the site's marketing pages carry no internal text (Naive's terms and the frozen gate list in company/site/gate)", "node", ["packages/naive/src/engine/check-leaks.ts", "company/site/content/marketing", "--venture", "company/site/gate"]],
+  ["the site's marketing pages carry no internal text", "node", ["packages/naive/src/engine/check-leaks.ts", "company/site/content/marketing"]],
   ["roles: the role library (every role file valid against role.schema.json, its id its folder, every verifier a known role and never itself, ids and aliases unique, no person role with an agent tier, every library role.ts a valid program) (EE-229, EE-237)", "node", ["packages/naive/src/checks/check-roles.ts"]],
   ["roles: every PCF element of levels 1 to 3 has a responsible or accountable role (EE-232)", "node", ["packages/naive/src/checks/check-roles.ts", "--complete", "--level", "3"]],
   ["roles check broken on copies of the role library and on a venture's own roles (EE-229)", "node", ["packages/naive/src/checks/check-roles-test.ts"]],
-  ["pcf-roles: packages/naive/src/functions/pcf-roles.json is what the role library's pcf fields generate, so the link between roles and PCF elements is held both ways (regenerate with node scripts/pcf-roles.ts) (EE-232)", "node", ["scripts/pcf-roles.ts", "--check"]],
+  ["pcf-roles: packages/naive/src/functions/pcf-roles.json is what the role library's pcf fields generate, so the link between roles and PCF elements is held both ways (regenerate with node packages/naive/importers/pcf-roles.ts) (EE-232)", "node", ["packages/naive/importers/pcf-roles.ts", "--check"]],
   ["pcf-roles generator: links turned around, sorted, stale and unknown elements refused, on copies of the library (EE-232)", "node", ["packages/naive/src/engine/generators/pcf-roles-test.ts"]],
   ["role tools: the ceiling a role declares (its own tools, else its function module's clusters, else its portfolio's as preferred), the catalog's required-or-preferred split, which connections fill each entry, and the cap on a business's configuration (EE-311)", "node", ["packages/naive/src/engine/role-tools-test.ts"]],
   ["role programs: the default checks from role.json, the architect's and product and design lead's role.ts over an in-memory VentureFs, findings logged with lint role, and naive role check (EE-237)", "node", ["packages/naive/src/checks/role-program-test.ts"]],
@@ -313,10 +343,10 @@ export const steps: Step[] = [
   ["md-reflow: one sentence per line over bullets, tables, headings and code, the guarded splits left alone, joining the lines back gives the input bytes, and --check and --same refuse what they should", "node", ["scripts/md-reflow-test.ts"]],
   ["to-ts: references to a converted module are rewritten, others left", "node", ["scripts/to-ts-test.ts"]],
   ["effect-codemods: a node:fs call becomes a VentureFs call and its callers become Effects across files, a print becomes out or a log, a throw becomes a tagged error with the error set widened, an async function becomes an Effect.fn, a run away from an entry point is listed, a refusal holds back the files that call it, a test gains a runSync instead, and a second run changes nothing", "node", ["scripts/effect-codemods/codemods-test.ts"]],
-  ["reference-methods: every reference names the research method that found it, filled from its id or kind after kind, a rerun writes nothing, and a reference no rule places fails (EE-233)", "node", ["scripts/reference-methods-test.ts"]],
-  ["record-kinds: a record schema's transitions block is held to its published shape, merges with the shared lifecycle it extends, becomes a kind the machine accepts, and the door passes, holds or refuses a write by the table alone (EE-300, EE-305)", "node", ["scripts/record-kinds-test.ts"]],
-  ["import-pcf: APQC's PCF hierarchy is written to pcf.json sorted and one element per line, the same hierarchy always gives the same bytes, and the committed file is its output (EE-165)", "node", ["scripts/import-pcf-test.ts"]],
-  ["import-onet: an O*NET release becomes a compact reference of occupations, work activities and their links, sorted, a rerun writes the same bytes, and a release it cannot use is refused (EE-232)", "node", ["scripts/import-onet-test.ts"]],
+  ["reference-methods: every reference names the research method that found it, filled from its id or kind after kind, a rerun writes nothing, and a reference no rule places fails (EE-233)", "node", ["packages/naive/importers/reference-methods-test.ts"]],
+  ["record-kinds: a record schema's transitions block is held to its published shape, merges with the shared lifecycle it extends, becomes a kind the machine accepts, and the door passes, holds or refuses a write by the table alone (EE-300, EE-305)", "node", ["packages/naive/importers/record-kinds-test.ts"]],
+  ["import-pcf: APQC's PCF hierarchy is written to pcf.json sorted and one element per line, the same hierarchy always gives the same bytes, and the committed file is its output (EE-165)", "node", ["packages/naive/importers/import-pcf-test.ts"]],
+  ["import-onet: an O*NET release becomes a compact reference of occupations, work activities and their links, sorted, a rerun writes the same bytes, and a release it cannot use is refused (EE-232)", "node", ["packages/naive/importers/import-onet-test.ts"]],
   ["element anatomy: every part sits in a listed group, every group has a part, rule ids are derived from their part, levels and lone performer, and every part, level and performer is covered by exactly one rule (EE-302)", "node", ["packages/naive/src/checks/check-anatomy.ts"]],
   ["element anatomy check: each rule breaks on a copy of the parts and the profiles (EE-302)", "node", ["packages/naive/src/checks/check-anatomy-test.ts"]],
   ["venture graph coverage: every element graph node kind and every schema status field is a node kind or listed with a reason of a fixed class, and the list only shrinks (EE-305)", "node", ["packages/naive/src/checks/check-graph-coverage.ts"]],
@@ -355,15 +385,15 @@ export const steps: Step[] = [
   ["element anatomy per function: frameworkCells builds each element's cells, a level 4 cell cites the inherited rule, and rollUp keeps a parent incomplete while a child is (EE-302)", "node", ["packages/naive/src/engine/anatomy/function-cells-test.ts"]],
   ["element anatomy business layer: a switched-off part is not applicable and cites departments or the decision, and naive anatomy count on the coaching example matches a fixture (EE-302)", "node", ["packages/naive/src/engine/anatomy/business-test.ts"]],
   ["NAICS check: the Census NAICS 2022 list as data keeps a reference source, unique codes, levels that agree with the codes and every parent, with each ranged sector (31-33, 44-45, 48-49) the parent of the subsectors under it (EE-278)", "node", ["packages/naive/src/checks/check-naics-test.ts"]],
-  ["import-naics: the Census 2-6 digit codes workbook, read as published, is written to naics.json sorted and one code per line with its level, the same workbook always gives the same bytes, a workbook it cannot use is refused, and the committed file is its output (EE-278)", "node", ["scripts/import-naics-test.ts"]],
+  ["import-naics: the Census 2-6 digit codes workbook, read as published, is written to naics.json sorted and one code per line with its level, the same workbook always gives the same bytes, a workbook it cannot use is refused, and the committed file is its output (EE-278)", "node", ["packages/naive/importers/import-naics-test.ts"]],
   ["NAICS hierarchy: a code's level, parent, ancestors nearest first and children, ranged sectors included, on a small file and the committed one (EE-278)", "node", ["packages/naive/src/engine/naics-test.ts"]],
   ["the element slot kind: absent, proposed, declared and verified on the one machine, a proposal never over a choice, only a person declaring, clearing or confirming, a proof verifying only a declared value below level 1, and a failed proof never taking back a person's confirmation (EE-302, B1)", "node", ["packages/naive/src/engine/kinds/element-slot-test.ts"]],
   ["the element kind: derived from its slot nodes, the weakest slot wins, and it refuses every event (B1, D2)", "node", ["packages/naive/src/engine/kinds/element-test.ts"]],
   ["the idea slot kind: empty, unconfirmed and confirmed on the one machine, a reading anyone's and kept only when it quotes the person's words at or above the no line, only a person setting, confirming or clearing a slot, and a reading never overwriting a confirmed slot (EE-279, EE-300)", "node", ["packages/naive/src/engine/kinds/idea-slot-test.ts"]],
   ["the idea slot engine: readiness to start, the next question, each act through the idea slot table and the schema to the workspace's provenance, only the idea's own person confirming, and naive idea listen reading the closed-answer slots through the judge seam and failing closed without a judge or --send (EE-278, EE-279)", "node", ["packages/naive/src/engine/idea-test.ts"]],
   ["activity proposals: a rule picks rated cross-industry activities whose scores meet every condition, under the functions the venture lists; propose files one open decision per rule and function once, a decided one is left alone, and a venture's own lines in naive.config.json turn a rule off or replace its lines and an activity for a NAICS industry applies to a venture in it and merging a decided answer writes who performs each activity (EE-169 to EE-172)", "node", ["packages/naive/src/engine/activity-proposals-test.ts"]],
-  ["import-scinet: SciNet's tasks become activities with their statement, source and scores, a rerun writes the same bytes, and other activities are kept (EE-167)", "node", ["scripts/import-scinet-test.ts"]],
-  ["import-spdx: an SPDX License List release becomes the identifiers alone, sorted and one per line, a rerun writes the same bytes, and a folder it cannot use is refused (EE-264)", "node", ["scripts/import-spdx-test.ts"]],
+  ["import-scinet: SciNet's tasks become activities with their statement, source and scores, a rerun writes the same bytes, and other activities are kept (EE-167)", "node", ["packages/naive/importers/import-scinet-test.ts"]],
+  ["import-spdx: an SPDX License List release becomes the identifiers alone, sorted and one per line, a rerun writes the same bytes, and a folder it cannot use is refused (EE-264)", "node", ["packages/naive/importers/import-spdx-test.ts"]],
   ["SPDX license expressions: every shape the grammar allows parses and names its identifiers, every shape it does not is refused with one reason, and the committed release holds the common licences (EE-264)", "node", ["packages/naive/src/engine/spdx-test.ts"]],
   ["authorship: examples", "node", ["packages/naive/src/checks/check-authorship.ts", "packages/naive/src/records/examples/software"]],
   ["authorship check: a licence that is no SPDX expression, a deprecated identifier, a role outside CRediT, a person the venture does not have, a role Naive does not know and a contributor credited twice; broken on venture folders made in the test (EE-264)", "node", ["packages/naive/src/checks/check-authorship-test.ts"]],
@@ -561,6 +591,12 @@ export const steps: Step[] = [
   ["shard balance: the long steps land on different shards, and the slowest shard's planned minutes are under round-robin", "node", ["scripts/shard-balance-test.ts"]]
 ];
 
+// The branch's own canary, beside the release's, when the change touches the kit, so a kit change is tested before it
+// is released (EE-371). It is the branch judging itself, so it never replaces the release's run.
+if (branchCanaryRuns(daedalus.canary, process.env["DAEDALUS_BRANCH_CANARY"] === "true")) {
+  steps.push(["the branch's own canary: the kit under test runs its own corpus on this checkout, because this change touches packages/daedalus (EE-371)", "node", ["packages/daedalus/src/testing/cli.ts", "canary", "--root", root]]);
+}
+
 // Generated files: the committed copy must equal a fresh render.
 const rendered = (path: string, marker: string) => (md: string) => {
   const doc = readFileSync(join(root, path), "utf8");
@@ -577,16 +613,17 @@ export const cheap: Step[] = [
   ["docs/reference/ROUTES.md matches the kits (regenerate with node packages/naive/src/router/router.ts --md)", "node", ["packages/naive/src/router/router.ts", "--md"], rendered("docs/reference/ROUTES.md", "## Routes")],
   ["the decision files in docs/decisions/ compose the log, and docs/decisions/decisions.json is not committed (node scripts/decisions.ts --check)", "node", ["scripts/decisions.ts", "--check"]],
   ["packages/naive/lean/Naive/Generated/ElementCases.lean matches packages/naive/src/engine/element-state.ts (regenerate with node packages/naive/src/engine/element-cases.ts; lake build checks the Lean model against it, EE-190)", "node", ["packages/naive/src/engine/element-cases.ts", "--check"]],
-  ["packages/naive/src/engine/kinds/blocks.ts and packages/naive/src/checks/graph-coverage.json match the transitions blocks of the record schemas (regenerate with node scripts/record-kinds.ts, EE-300, EE-305)", "node", ["scripts/record-kinds.ts", "--check"]],
+  ["packages/naive/src/engine/kinds/blocks.ts and packages/naive/src/checks/graph-coverage.json match the transitions blocks of the record schemas (regenerate with node packages/naive/importers/record-kinds.ts, EE-300, EE-305)", "node", ["packages/naive/importers/record-kinds.ts", "--check"]],
   ["packages/naive/lean/Naive/Generated/GraphTables.lean and GraphCases.lean match the node kinds in packages/naive/src/platform/graph/ and packages/naive/src/engine/kinds/ (regenerate with node scripts/graph-lean.ts; lake build checks the Lean model against them, EE-300)", "node", ["scripts/graph-lean.ts", "--check"]],
   ["docs/reference/RULE_MAP.md matches every rule Naive states, coloured by how it is checked (regenerate with naive authority --map --md)", "node", ["packages/naive/src/checks/rule-map.ts", "--check"]],
   ["docs/reference/AUTHORITY.md matches the shipped kinds (regenerate with node packages/naive/src/engine/authority.ts --md; naive authority prints the same rows, EE-300)", "node", ["packages/naive/src/engine/authority.ts", "--check"]],
   ["packages/naive/lean/Naive/Generated/SubphaseCases.lean matches packages/naive/src/engine/position.ts and the phase modules (regenerate with node packages/naive/src/engine/subphase-cases.ts; lake build checks the Lean model against it)", "node", ["packages/naive/src/engine/subphase-cases.ts", "--check"]],
   ["packages/naive/lean/Naive/Generated/Ontology.lean matches packages/naive/src/terms/ontology.json (regenerate with node packages/naive/src/terms/gen-concepts.ts)", "node", ["packages/naive/src/terms/gen-concepts.ts", "--check"]],
-  ["AGENTS.md holds one sentence per line, so two changes to different sentences of one bullet do not conflict (reflow with node scripts/md-reflow.ts AGENTS.md)", "node", ["scripts/md-reflow.ts", "--check", "AGENTS.md"]]
+  ["AGENTS.md holds one sentence per line, so two changes to different sentences of one bullet do not conflict (reflow with node scripts/md-reflow.ts AGENTS.md)", "node", ["scripts/md-reflow.ts", "--check", "AGENTS.md"]],
+  ["the importers and generators are in the product zone: none is left in scripts/, every one is in packages/naive/importers/, and the module names its views and its zone (EE-354, EE-361)", "node", ["packages/naive/importers/placed-test.ts"]]
 ];
 
-// The first two write the same repo files (site/generated/venture-facts.json, site/artifact). The third touched .naive in the venture.
+// The first two write the same repo files (company/site/generated/venture-facts.json, company/site/artifact). The third touched .naive in the venture.
 export const exclusive = new Set([
   "publishing gate: field visibility, leak canaries, internal terms",
   "leak canaries: every internal record seeded, facts and both artifacts built through the publish build, only known leaks"
@@ -687,6 +724,9 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const { assigned } = planShards(open, shards, preload);
   const mine = open.filter((_, i) => assigned[i] === shard - 1);
   console.log(`${workers} workers${shards > 1 ? `, shard ${shard} of ${shards}, ${mine.length} steps` : ""}`);
+  for (const r of [daedalus.placement, daedalus.deletions, daedalus.canary]) {
+    console.log(`daedalus ${r.check}: from the ${r.from}${r.why === "" ? ` kit at ${kit}` : ` (${r.why})`}`);
+  }
   await runAll(shard === 1 ? cheap : build, workers);
   if (failed && process.env.CI) {
     console.log(`\n${failed} failing (cheap checks; the remaining steps did not run)`);

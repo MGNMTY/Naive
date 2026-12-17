@@ -9,7 +9,7 @@ The build kit's testing phase (EE-359). A broken build tool silently defects eve
 - A **check entry** names a check the kit reaches. The existing checks are reached through [`corpus/checks.json`](../../corpus/checks.json), never copied, until roadmap step 8 moves them into the kit.
 - A **case** is one input to one check and the verdict it must reach: a past pull request kept as known-good or known-bad, a model's config, or a seed. A known-bad case names the finding the check must print (`says`), so a crash that exits non-zero does not count as firing.
 - **Coverage** is derived from the tree on every run: each entry has a known-good and a known-bad case, and every `check-*.ts` file and every model is in the corpus or in [`corpus/baseline.json`](../../corpus/baseline.json), which may only shrink.
-- **Last release only**: CI runs the released kit pinned in [`company/daedalus.json`](../../../../company/daedalus.json), never the branch under test. A release is the tag `daedalus-v<version>`.
+- **Last release only**: CI runs the released kit pinned in [`company/daedalus.json`](../../../../company/daedalus.json), never the branch under test. A release is the tag `daedalus-v<version>`. [`kit.ts`](./kit.ts) names, per check, the first release that may judge a repository with it; an older pin runs that check from the branch and the run says why.
 
 ## Where things are
 
@@ -21,6 +21,7 @@ The build kit's testing phase (EE-359). A broken build tool silently defects eve
 | [`runner.ts`](./runner.ts) | Effect programs: `loadCorpus`, `readTree`, `applyEdit`, `runCase`, `runCorpus` |
 | [`github.ts`](./github.ts) | The health run's issues, through `gh api` |
 | [`release.ts`](./release.ts) | The pin's schema and `tagOf` |
+| [`kit.ts`](./kit.ts) | Which check runs from the released kit and which from the branch under test (EE-371): the three checks, the first release that may judge a repository with each, and the argv for one run. Pure |
 | [`cli.ts`](./cli.ts) | The entry point: `canary`, `health`, `due` |
 | [`../../corpus/`](../../corpus/checks.json) | The check entries, the cases (one file per pull request, model or seed) and the baseline |
 
@@ -30,11 +31,12 @@ The build kit's testing phase (EE-359). A broken build tool silently defects eve
 - `node packages/daedalus/src/testing/cli.ts health --root <dir> --repo <owner/name> --run <url>`: the same, then opens, comments on or closes one `daedalus-health` issue per check.
 - `node packages/daedalus/src/testing/cli.ts due --event <schedule|workflow_dispatch|push> [--before <n> --after <n>]`: prints `due=true` or `due=false`.
 - `node packages/daedalus/src/testing/release-pin-test.ts` holds the pin to a released version, no newer than the package.
+- `node packages/daedalus/src/testing/kit-test.ts` tests which check runs from the released kit and which from the branch; `node test.ts` runs it.
 - `node packages/daedalus/src/testing/testing-test.ts` tests the pure rules and the edits; `node test.ts` runs it.
 
 Each case with edits runs in its own git worktree under `.git/daedalus/`, so the checkout under test is never written. Node does not strip types under `node_modules`, so the worktrees live under `.git`, where node still finds the checkout's `node_modules`.
 
 ## How it connects
 
-- Run by: [`test.ts`](../../../../test.ts) (the canary), [`daedalus-health.yml`](../../../../.github/workflows/daedalus-health.yml) (nightly and every 20 merges, from the released kit), [`daedalus-release.yml`](../../../../.github/workflows/daedalus-release.yml) (cuts the tag).
+- Run by: [`test.ts`](../../../../test.ts) (the canary and the three checks of a pull request, from the kit [`test.yml`](../../../../.github/workflows/test.yml) checks out at the pinned tag), [`daedalus-health.yml`](../../../../.github/workflows/daedalus-health.yml) (nightly and every 20 merges, from the released kit), [`daedalus-release.yml`](../../../../.github/workflows/daedalus-release.yml) (cuts the tag).
 - Calls: the checks in [`corpus/checks.json`](../../corpus/checks.json), TLC through [`scripts/tla.ts`](../../../../scripts/tla.ts)'s pinned jar, and `git` and `gh` through `NaiveProcess`.

@@ -1,4 +1,4 @@
-// Record generator for product recall (ISO 10393:2013 consumer product recall), generated from packages/naive/src/functions/customer-service/record-types.json by scripts/record-catalog.ts.
+// Record generator for product recall (ISO 10393:2013 consumer product recall), generated from packages/naive/src/functions/customer-service/record-types.json by packages/naive/importers/record-catalog.ts.
 import { cli } from "./generate.ts";
 import { catalogGenerator } from "./catalog-record.ts";
 

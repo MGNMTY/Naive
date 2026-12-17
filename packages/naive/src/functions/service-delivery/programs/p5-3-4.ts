@@ -1,4 +1,4 @@
-// service-delivery 5.3.4 "Assure service delivery system service". Written by scripts/generate-programs.ts from the element tree (B15, EE-340).
+// service-delivery 5.3.4 "Assure service delivery system service". Written by packages/naive/importers/generate-programs.ts from the element tree (B15, EE-340).
 // Once written this file is source: fill its holes by pull request, as Strategy 1.1.1 does.
 
 import { e5_3_4 } from "../pcf/p5-3-4.ts";

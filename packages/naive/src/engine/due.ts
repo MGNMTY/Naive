@@ -89,7 +89,7 @@ export type WorkflowRun = {
   /** For a run a person reran from a step (`naive workflow rerun`): the run it reran and the step it ran from. */
   rerun?: { from: string; step: string };
   /**
-   * Set on a run scripts/run-program.ts recorded: the program version it ran (B15 section 8.1). Its outcome is the
+   * Set on a run packages/naive/importers/run-program.ts recorded: the program version it ran (B15 section 8.1). Its outcome is the
    * durable engine's, so a done line means every activity's exit check passed.
    */
   program?: { version: string };

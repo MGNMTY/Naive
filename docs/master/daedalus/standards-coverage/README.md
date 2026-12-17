@@ -2,7 +2,7 @@
 
 Up: [Daedalus](../README.md)
 
-Naive holds APQC's framework to one rule: every element has exactly one home, and a check fails on a gap ([EE-337](../../../decisions/EE-337.json)). Daedalus holds its own standards to the same rule. This view says which standards, what one element record holds, how the index is built without the paid texts, the element's lifecycle, and the two checks. Decided by Torian on 2026-12-17 ([EE-403](../../../decisions/EE-403.json)).
+Naive holds APQC's framework to one rule: every element has exactly one home, and a check fails on a gap ([EE-337](../../../decisions/EE-337.json)). Daedalus holds its own standards to the same rule. This view says which standards, what one element record holds, how the index is built without the paid texts, the element's lifecycle, and the two checks. Settled on 2026-12-17 ([EE-403](../../../decisions/EE-403.json)): Torian agreed to treat Daedalus's standards as Naive treats APQC's framework and not to buy the texts yet; the backbone, tailored conformance and citation by id were settled on the thread's recommendation while he was away, and wait for his review.
 
 | Field | Value |
 |---|---|
@@ -13,7 +13,7 @@ Naive holds APQC's framework to one rule: every element has exactly one home, an
 | Verification method | analysis: [model/Coverage.tla](./model/Coverage.tla), TLC 1.7.4 |
 | Evidence | [model](./model/Coverage.tla), [chart](./model/chart.mmd) |
 | Encoded as schema | no |
-| Implemented | partly: catalog records and the cited-references test are built; the coverage index, its check and the citation check are not built |
+| Implemented | partly: catalog records, the cited-references test and the citation check are built; the coverage index and its check are not built |
 | Sources | Daedalus standards design, 2026-12-17 |
 
 ## Stakeholders and concerns
@@ -102,7 +102,7 @@ sequenceDiagram
   actor Agent as Agent (a design thread)
   participant View as docs/master/<view>/README.md
   participant Rec as references.json (knowledge layer)
-  participant Check as check-citations.ts (CI and quick-check)
+  participant Check as citations.ts (node test.ts)
   actor Torian
   Agent->>View: writes "Gallai (1967)" with no ref link
   Agent->>Check: quick-check runs
@@ -150,14 +150,16 @@ ISO/IEC/IEEE 15288:2023 (backbone and its tailoring annex), ISO/IEC/IEEE 42010:2
 
 `--complete` fails on an element with no home. Today's gaps go in `standard-coverage.json`, a baseline that only shrinks. The check runs on the free-source index now and tightens as texts are read: nothing in it changes.
 
-### The citation check (not built)
+### The citation check
 
-`check-citations.ts`, run by `node test.ts` and quick-check:
+[`citations.ts`](../../../../packages/daedalus/src/citations.ts), run by `node test.ts` (`node packages/daedalus/src/citations.ts [--root <dir>] [--json] [--fix]`). A view is the nearest folder under `docs/master` that holds a README.md, and the check reads every `.md` file under `docs/master`, outside fenced blocks and code spans:
 
-- C1 every `ref:` link in `docs/master/**/*.md` and `packages/daedalus/**/*.md` resolves to a standard or reference record;
-- C2 that record names the citing view;
-- C3 a record that names a view is linked from that view;
-- C4 a citation the detector finds with no link fails unless it is in `citations.json`, which only shrinks. The detector extends `check-adopted.ts`'s patterns from sentences that adopt to every sentence, and adds `Author (year)`.
+- C1 every `ref:` link resolves to a standard record or a reference record;
+- C2 that record names the citing view (`used_by.views` for a standard, `view:<folder>` in `informs` for a reference);
+- C3 a record that names a view is linked from that view, and the view exists;
+- C4 a citation the detector finds with no link fails unless it is in [`citations.json`](../../../../packages/daedalus/src/citations.json), which only shrinks; a listed one no longer found is stale, and `--fix` lowers the list. The detector uses `check-adopted.ts`'s patterns (ISO, IEC and IEEE numbers, WCAG, OWASP, RFC) in every sentence, and adds author-year citations such as `Simon (1962)` and `Kunz and Rittel, 1970`.
+
+The views link all 42 record-view pairs the catalog names today. The list starts at 147 unlinked citations, most of them the 42010 and 15288 names in view headers.
 
 [`cited-references-test.ts`](../../../../packages/naive/src/terms/standards/cited-references-test.ts) already checks C2 and the view's existence for the 56 references cited on 2026-12-17.
 
@@ -167,6 +169,5 @@ Not applicable: this view adds no node kind yet. The `element-coverage` kind get
 
 ## Open work
 
-- Build the citation check and link the views' existing citations: roadmap item `daedalus-standards-coverage`.
 - Build the 15288 process index from free sources and the coverage check: the same item.
 - Buy the core texts (15288, 42010, 15289, 12207, 29148, 42020): roadmap item `standard-texts`, which waits on capital.

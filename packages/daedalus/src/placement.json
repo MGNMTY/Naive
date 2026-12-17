@@ -207,12 +207,6 @@
     "repos/effect/packages/vitest": "orphan",
     "scripts": "orphan",
     "scripts/effect-codemods": "orphan",
-    "scripts/ship": "orphan",
-    "site": "orphan",
-    "site/pr-review": "orphan",
-    "site/verification/site-nav": "orphan",
-    "site/verification/site-nextra": "orphan",
-    "site/verification/site-templates": "orphan",
-    "site/waitlist": "orphan"
+    "scripts/ship": "orphan"
   }
 }

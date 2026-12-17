@@ -12,7 +12,7 @@ The strategy function (APQC 1.0, Develop Vision and Strategy). Its governance si
 
 This function's work is its level 3 programs, one per APQC level 3 process of its category, in [`programs/`](./programs/) (B15, EE-340).
 Each program's activities come from the level 4 elements, each an entry guard and an exit check over the records, and its tasks name who performs them.
-`node scripts/generate-programs.ts` wrote the modules, which are now source; their guards, checks and tasks are holes until a pull request writes them.
+`node packages/naive/importers/generate-programs.ts` wrote the modules, which are now source; their guards, checks and tasks are holes until a pull request writes them.
 How a program is written, run and read is in [the program README](../../engine/program/README.md).
 [`programs/p1-1-1.ts`](./programs/p1-1-1.ts), 1.1.1 Assess the external environment, is the template the others follow. It handles its own failure modes of B16 5.2 (EE-345): when 1.1.1.1 finds no competitor, task N4 writes the research synthesis `competitors-none-found` with its searches, and a person approves it at task N5, which meets 1.1.1.1 with the run graded lower. When the judge task of 1.1.1.5 says the regulation cell names an obligation, or that of 1.1.1.10 says the entrants cell names a possible infringement, the activity is not met until a request for `obligation` or `risk` from it exists (tasks N2 raise them, N3 judge). Every page a competitor or an industry cell cites is read and hashed by a sources task after the task that drafts it, and a page that changed or can no longer be read leaves the claim unmet until it is drafted again. [`programs/p1-1-1-test.ts`](./programs/p1-1-1-test.ts) runs those paths.
 
@@ -22,7 +22,7 @@ A program attaches each one to its element ([the element code README](../../engi
 | Path | Holds |
 |---|---|
 | [function.json](./function.json) | The manifest: purpose, intake, measures, capability clusters |
-| [record-types.json](./record-types.json) | The record types this function defines as data (F-record-types): `corporate-transaction` (`strategy/corporate-transactions/[id]`), `research-synthesis` (`validation/research-syntheses/[id]`). `node scripts/record-catalog.ts` generates each one's schema, transitions block, data-model entry, route and need-now priors; edit this file, never the generated ones. |
+| [record-types.json](./record-types.json) | The record types this function defines as data (F-record-types): `corporate-transaction` (`strategy/corporate-transactions/[id]`), `research-synthesis` (`validation/research-syntheses/[id]`). `node packages/naive/importers/record-catalog.ts` generates each one's schema, transitions block, data-model entry, route and need-now priors; edit this file, never the generated ones. |
 | [decisions.json](./decisions.json) | The decision matrix |
 | [lean-canvas.json](./lean-canvas.json) | The Lean Canvas (Maurya 2012), the venture's shared kernel (EE-155): nine boxes, each a reference to a record attribute its owning function writes. Strategy owns the canvas and none of the boxes it does not own; `packages/naive/src/engine/lean-canvas.ts` resolves it |
 | [anatomy/](./anatomy/1.0.json) | One element-anatomy record per hierarchy id (EE-302): category 1.0 and process groups 1.1, 1.2, 1.3 and 1.4. Each holds purpose, outcome, practices, the service offered, external links, and the control facts no other record holds, drafted by an agent with provenance. `packages/naive/src/engine/element-anatomy.ts` reads the six cells. The other functions are not built |

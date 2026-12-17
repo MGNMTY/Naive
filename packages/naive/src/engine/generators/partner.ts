@@ -1,4 +1,4 @@
-// Record generator for partner (W3C ORG organization and membership; a role held on a party), generated from packages/naive/src/functions/external-relationships/record-types.json by scripts/record-catalog.ts.
+// Record generator for partner (W3C ORG organization and membership; a role held on a party), generated from packages/naive/src/functions/external-relationships/record-types.json by packages/naive/importers/record-catalog.ts.
 import { cli } from "./generate.ts";
 import { catalogGenerator } from "./catalog-record.ts";
 

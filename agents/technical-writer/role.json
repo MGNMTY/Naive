@@ -70,7 +70,7 @@
     },
     {
       "heading": "What you read and what you make",
-      "body": "- You make the three site page kinds in `packages/naive/src/functions/documents.json`: `docs-page`, `release-note` and `changelog-entry`. Each names you in `made_by`, and `node packages/naive/src/checks/check-roles.ts` fails when any other role names one.\n- A docs page reads a capability's summary, status and requirements and the decisions behind it. How to use the capability and what changed when are holes until a record holds them. Write a hole as a hole, never as a guess.\n- The brand fields a kind names in `style` style it. The words follow the brand's voice.\n- The site is `site/`; read `site/AGENTS.md` before you change a page. Going live is a public commitment, and only the founder approves one."
+      "body": "- You make the three site page kinds in `packages/naive/src/functions/documents.json`: `docs-page`, `release-note` and `changelog-entry`. Each names you in `made_by`, and `node packages/naive/src/checks/check-roles.ts` fails when any other role names one.\n- A docs page reads a capability's summary, status and requirements and the decisions behind it. How to use the capability and what changed when are holes until a record holds them. Write a hole as a hole, never as a guess.\n- The brand fields a kind names in `style` style it. The words follow the brand's voice.\n- The site is `company/site/`; read `company/site/AGENTS.md` before you change a page. Going live is a public commitment, and only the founder approves one."
     },
     {
       "heading": "How you research",

@@ -14,7 +14,7 @@
 // workflow, then time box, then function, then venture, then manual. A workflow the venture's phase does not list as
 // active is left alone unless a mode is set for that workflow by name or by a time box that covers it.
 //
-// No mode goes past the gate. Starting a program runs it in its own process through scripts/run-program.ts (B15
+// No mode goes past the gate. Starting a program runs it in its own process through packages/naive/importers/run-program.ts (B15
 // section 9.2), on the durable engine, as its function agent: every write goes through the door under the run's
 // session, and the run records itself in the run log when its workflow finishes, done when every activity is met and
 // failed when a person ended it or it waits on records. A run that waits on a person records nothing, stays open and
@@ -117,7 +117,7 @@ export type Starter = ((dir: string, step: LoopStep) => number) & { records?: bo
 export const LOCK = ".naive/loop.lock";
 /**
  * The runner's exit code when the run is already under way: another process holds its claim, or it waits on a person
- * (scripts/run-program.ts). Nothing is recorded for it.
+ * (packages/naive/importers/run-program.ts). Nothing is recorded for it.
  */
 export const ELSEWHERE = 5;
 export const ASKER = "loop";
@@ -272,7 +272,7 @@ export const planFor = Effect.fnUntraced(function* (dir: string, now: string, ca
 });
 
 /**
- * Starts the program as its function agent through scripts/run-program.ts (B15 section 9.2), in its own process, which
+ * Starts the program as its function agent through packages/naive/importers/run-program.ts (B15 section 9.2), in its own process, which
  * records the run itself when its workflow finishes. Exit 0 when the run is done, 1 when it ended or waits on records
  * (recorded failed), 3 when it did not start, and 5 when it is already under way: it waits on a person, or another
  * process holds its claim. Nothing is recorded for that one: the run stays open and records itself when it finishes.
@@ -281,7 +281,7 @@ export const planFor = Effect.fnUntraced(function* (dir: string, now: string, ca
  */
 export const startAgent: Starter = Object.assign((dir: string, step: LoopStep) => {
   const process_ = step.workflow.split("/")[1] ?? "";
-  const p = spawnSync(process.execPath, [fileURLToPath(new URL("../../../../scripts/run-program.ts", import.meta.url)), dir, process_], { stdio: ["ignore", "inherit", "inherit"] });
+  const p = spawnSync(process.execPath, [fileURLToPath(new URL("../../importers/run-program.ts", import.meta.url)), dir, process_], { stdio: ["ignore", "inherit", "inherit"] });
   return p.error ? DID_NOT_START : p.status ?? DID_NOT_START;
 }, { records: true });
 

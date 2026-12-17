@@ -15,11 +15,13 @@ The code is in [`src/`](./src/README.md), in units that import in one direction.
 | Path | Holds |
 |---|---|
 | [`frameworks/`](./frameworks/README.md) | The built-in frameworks for thinking: the telos and the ambition tiers over the canonical records. |
+| [`importers/`](./importers/README.md) | The commands that bring outside reference data in and write what is derived from it (EE-354, EE-361). |
 | [`lean/`](./lean/README.md) | The Lean proofs the term engine cites (EE-095). |
 | [`library/`](./library/README.md) | The venture packages a venture can adopt (EE-070, EE-071). |
 | [`src/`](./src/README.md) | The code, in units ordered by the dependency rules. |
 | [`template/`](./template/README.md) | The files a new venture starts from: governance defaults, `src/<function>/` and `public/`. |
 | [`test/`](./test/README.md) | Verification fixtures, benchmarks and evals the tests read. |
+| [`upgrades/`](./upgrades/) | One upgrade guide per framework version, named by [`src/engine/upgrades.json`](./src/engine/upgrades.json) and printed by `naive upgrade --guide` (EE-076). |
 
 ## Run and test
 

@@ -1,4 +1,4 @@
-// Record generator for skill (ESCO v1 skill pillar (preferredLabel, skillType, reuseLevel); O*NET content model elements), generated from packages/naive/src/functions/human-capital/record-types.json by scripts/record-catalog.ts.
+// Record generator for skill (ESCO v1 skill pillar (preferredLabel, skillType, reuseLevel); O*NET content model elements), generated from packages/naive/src/functions/human-capital/record-types.json by packages/naive/importers/record-catalog.ts.
 import { cli } from "./generate.ts";
 import { catalogGenerator } from "./catalog-record.ts";
 

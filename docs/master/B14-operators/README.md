@@ -16,7 +16,7 @@ Up: [the master design](../README.md)
 | Fold pass | new 2026-12-15, verified by Torian 14:49Z |
 | Drivers ([A0](../A0-architecture-drivers/README.md)) | FD3 (signed acts, one door; only a person decides), FD6 (decisions), FD1 (one graph) |
 
-Standards: ISO/IEC/IEEE 15288 and 12207 (operator), ArchiMate 3.2 (active structure: business actor, business role, assignment), IDEF0 (mechanism), NIST INCITS 359 role-based access control, COSO internal control (separation of duties, compensating controls), RACI.
+Standards: ISO/IEC/IEEE 15288 and [12207](ref:iso-iec-ieee-12207) (operator), [ArchiMate](ref:archimate) 3.2 (active structure: business actor, business role, assignment), IDEF0 (mechanism), NIST INCITS 359 role-based access control, COSO internal control (separation of duties, compensating controls), RACI.
 
 ## 1. What operators are
 

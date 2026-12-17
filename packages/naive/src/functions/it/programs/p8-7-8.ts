@@ -1,4 +1,4 @@
-// it 8.7.8 "Operate IT user support". Written by scripts/generate-programs.ts from the element tree (B15, EE-340).
+// it 8.7.8 "Operate IT user support". Written by packages/naive/importers/generate-programs.ts from the element tree (B15, EE-340).
 // Once written this file is source: fill its holes by pull request, as Strategy 1.1.1 does.
 
 import { e8_7_8 } from "../pcf/p8-7-8.ts";

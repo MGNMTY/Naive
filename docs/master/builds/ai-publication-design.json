@@ -1,0 +1,32 @@
+{
+  "id": "ai-publication-design",
+  "realizes": [
+    "B9"
+  ],
+  "five_step": "2026-12-17-build-method",
+  "decisions": [
+    "EE-348",
+    "EE-387"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [
+      {
+        "kind": "publication",
+        "model": "docs/master/models/ai-share",
+        "design_cfg": "AiShare.cfg",
+        "bug_cfgs": [
+          "AiShareNoRecheck.cfg",
+          "AiShareNoRecheckCap.cfg",
+          "AiShareSamePerson.cfg"
+        ]
+      }
+    ],
+    "effect": [],
+    "edge_cases": [],
+    "acceptance": [],
+    "skeleton": "570c055d192b2d71bfd768380a0c7529dca9e25f",
+    "frozen": [],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8HWBZRdX23zried9ewaHnLa"
+  }
+}

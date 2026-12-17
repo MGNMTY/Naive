@@ -349,6 +349,140 @@ End state: `publication/website` is live, the host serves the decided bytes, and
 
 Failure paths. [DocumentNoLadder.cfg](../models/plugin-setup/document/DocumentNoLadder.cfg) breaks `LadderHolds`: the live page is drafted while the reading copy is missing. The design refuses that path, because the draft's ladder guard fails until the rung below is approved, for a person too. [PublishNoVerify.cfg](../models/publish/PublishNoVerify.cfg) breaks `LiveIsServed`: the deploy returns, nothing reads the host back, and the manifest says live while the host does not serve the decided bytes. The design refuses that path, because only the read-back check moves a publication to live, and only when the host serves the decided bytes.
 
+## AI publication controls
+
+Each business decides how much of what it publishes an agent may write, and code counts it exactly (EE-400).
+The controls run only on a `publication`. Internal documents, working copies and disclosures to one party have no limit.
+
+### The AI share
+
+The AI share of a publication is derived from the timeline for exactly the bytes a person asks to publish. It is never stored. The decision record cites the bytes' sha256 and the policy version, so the share can be computed again.
+Each character of the visible text gets one origin from the entry that wrote it (the three entry classes, [B12](../B12-authority-and-threat-model/README.md) section 3.1):
+
+1. **Agent.** Text a draft wrote. Accepting a draft never changes who wrote it: acceptance is review, not writing.
+2. **Person.** Text a person typed in an act from the business's own client.
+3. **Outside.** Text a person pasted or uploaded, text in an act a harness relayed (origin grade relayed, [C5](../C5-channels-activities-conversations-identity-and-con/README.md)), and text in an observation. The door cannot see who wrote it (EE-401).
+4. **Template.** Text the document's template adds, a label included. It is outside the share.
+
+When a person edits a field, the words they keep keep their author, and the words they insert take the act's origin. The diff runs by word, so a rewritten sentence does not leave scattered letters attributed to the agent, and a run of four or more words that a person moves keeps its author. A character is a Unicode grapheme cluster of the visible text after NFC normalization, so an accented letter or an emoji counts once. The share is agent characters over agent, person and outside characters.
+
+### The policy
+
+The publication policy (`publication-policy.schema.json`, EE-025) is the control. Each channel rule may carry four fields:
+
+| Field | Meaning | Default |
+|---|---|---|
+| `ai.cap` | the most agent characters one publication on this channel may carry; a request above it is refused | none |
+| `ai.second_above` | above this many agent characters, the public-commitment decision needs two distinct persons from the rule's approvers | none |
+| `ai.label` | `none`, `document` (one line naming the AI share) or `passage` (each agent passage marked); the label is template text inside the decided bytes | `none` |
+| `ai.detector` | the outside service or local model that scores outside text, with its clearance ([B12](../B12-authority-and-threat-model/README.md) section 9) | absent |
+
+A new business has no AI fields, so it has no cap, and the AI share still shows on every publish card.
+Only a person changes the policy, by an act.
+
+### Rules
+
+- **Code enforces at publish.** The share is checked at the `request` and again at the `deploy`. A deploy whose policy or bytes changed since the request goes back to requested for a new decision. This is the copy gate's pattern (`RecordTrue`): check twice.
+- **The detector never decides.** It scores only outside text, as a judge step through the model port ([D3](../D3-models-and-ai/README.md)). Its score is on the publish card and in the trace, and no guard reads it, so no policy can route on it.
+- **Approvers are a set.** The same person deciding twice counts once.
+- **A person's voice needs that person (EE-401).** When a channel rule's `role` names a person and an agent wrote any of the text, that person is one of the deciders. AI never speaks for a human.
+
+### Model check
+
+[AiShare.tla](../models/ai-share/AiShare.tla), checked on TLC 1.7.4 with two persons, up to two agent characters and three versions of the bytes and of the policy.
+
+| Config | Result |
+|---|---|
+| [AiShare.cfg](../models/ai-share/AiShare.cfg) | holds, 16,640 distinct states |
+| [AiShareNoRecount.cfg](../models/ai-share/AiShareNoRecount.cfg) (no drop when the bytes change) | holds, 33,656 distinct states: the deploy recheck alone guards both rules, and dropping a request on new bytes is `LiveWasDecided`'s job |
+| [AiShareNoRecheck.cfg](../models/ai-share/AiShareNoRecheck.cfg) (no deploy recheck) | `EnoughApprovers` breaks in 5 steps |
+| [AiShareNoRecheckCap.cfg](../models/ai-share/AiShareNoRecheckCap.cfg) (no deploy recheck) | `LiveWithinCap` breaks in 6 steps |
+| [AiShareSamePerson.cfg](../models/ai-share/AiShareSamePerson.cfg) (approvals counted as a number) | `EnoughApprovers` breaks in 6 steps |
+| [AiShareChart.cfg](../models/ai-share/AiShareChart.cfg) (one byte and policy version) | holds, 496 states; draws the chart below |
+
+`LiveWithinCap`: nothing live has more agent characters than the cap in force when it deployed. `EnoughApprovers`: above the second-approver line, two distinct persons decided the live bytes.
+
+```mermaid
+stateDiagram-v2
+  s0: Unpublished
+  s1: Requested, waiting on approvers
+  s2: Decided, deploying
+  s3: Live
+  s4: Live, records moved
+  [*] --> s0
+  s0 --> s1: a person asks to publish these bytes [within the cap]
+  s1 --> s0: an agent's draft is accepted into a bound record
+  s1 --> s2: a person decides the public-commitment decision
+  s2 --> s0: an agent's draft is accepted into a bound record
+  s2 --> s3: the publisher deploys and reads back
+  s2 --> s1: the policy or bytes changed since the request, decide again
+  s3 --> s1: a person asks to publish these bytes [within the cap]
+  s1 --> s4: an agent's draft is accepted into a bound record
+  s2 --> s4: an agent's draft is accepted into a bound record
+  s4 --> s1: a person asks to publish these bytes [within the cap]
+```
+
+### Runtime view: a blog post an agent mostly wrote
+
+Trigger: the marketing agent drafts a 3,000-character post for the blog channel. The blog rule says `ai.cap` 2,500, `ai.second_above` 1,500, `ai.label` `document`, and a detector cleared for the public audience. People: the founder and a co-founder.
+
+```mermaid
+sequenceDiagram
+  box Outside
+    participant F as Founder
+    participant C as Co-founder
+    participant X as Detector service
+    participant H as Host
+  end
+  box Naive platform
+    participant D as Door
+    participant S as AI share (code)
+  end
+  box Graph
+    participant P as publication/blog
+    participant Q as decision publications.blog-stamp
+  end
+  Note over D: the agent's draft enters as a draft entry, 3,000 agent characters
+  F->>D: act: rewrites 600 characters, pastes a 300-character quote
+  F->>P: request these bytes
+  P->>S: AI share of the sha256 under policy v4
+  S-->>P: agent 2,400, person 600, outside 300, share 0.73
+  S->>X: the 300 outside characters only
+  X-->>S: score 0.8, shown and never read by a guard
+  Note over P: within the cap and above 1,500, so two approvers. unpublished to requested
+  F->>Q: decide
+  C->>Q: decide
+  Note over Q: two distinct persons, decided
+  P->>P: deploy recheck: same bytes, policy v4, two deciders
+  Note over P: requested to deploying
+  P->>H: deploy the decided bytes with the label line
+  H-->>P: read back the decided bytes
+  Note over P: deploying to live
+  alt no deploy recheck (AiShareNoRecheckCap.cfg)
+    F->>D: signs policy v5 with ai.cap 2,000 while deploying
+    Note over P: deploying to live with 2,400 agent characters, over the cap
+  end
+  alt approvals counted as a number (AiShareSamePerson.cfg)
+    F->>Q: decide again
+    Note over P: the same person counts as two approvers
+  end
+```
+
+End state: `publication/blog` is live. The decision cites the sha256 and policy v4. The trace holds two `publication.ai-share` spans, one per check. The label line was inside the decided bytes.
+
+Failure paths. [AiShareNoRecheckCap.cfg](../models/ai-share/AiShareNoRecheckCap.cfg) breaks `LiveWithinCap`: the founder signs a cap of 2,000 while the post deploys, and the post goes live over it. The design refuses that path, because the deploy recheck finds policy v5, sends the publication back to requested, and the new request is refused as over the cap. [AiShareNoRecheck.cfg](../models/ai-share/AiShareNoRecheck.cfg) breaks `EnoughApprovers` the same way with a second-approver line. [AiShareSamePerson.cfg](../models/ai-share/AiShareSamePerson.cfg) breaks `EnoughApprovers` when one person decides twice. The design refuses that path, because the deciders are a set.
+
+### The EU labelling rule
+
+Article 50(4) of Regulation (EU) 2024/1689 makes a deployer disclose AI-generated text published to inform the public on matters of public interest, except where the text "has undergone a process of human review or editorial control" and a natural or legal person holds editorial responsibility. Deep fakes are disclosed in every case. Article 50(2) puts machine-readable marking on the provider of the generating model. Every publication here has a person's decision on its exact bytes and a business that holds editorial responsibility, so a text label is the business's choice, and `ai.label` may use the Commission's EU icon. Images, audio and video are out of scope: if a publication ever carries agent-generated media, code must label a deep fake, not the policy.
+
+### Requests and what is built
+
+Requests filed by this section: AP1 to the Decisions view ([B6](../B6-decisions/README.md), a decision decided by N distinct persons) and AP2 to the web app view ([D10](../D10-the-web-app/README.md), each inserted run carries its input origin, typed, pasted or uploaded).
+
+The AI policy fields, the AI share, the request guard, the deploy recheck, the publish card's share line and the detector step are not built.
+The publication policy has no node kind, so which version is in force and which is superseded is not built as a statechart; until it is, a policy version is the latest person's act on the record.
+
 ## Design tools
 
 The outside design tools a document can be exported to or edited in are in [D8](../D8-outside-design-tools/README.md).
@@ -367,15 +501,15 @@ The black-box view of this view, under Daedalus's standard for a complete archit
 
 | Aspect | Provided | Required |
 |---|---|---|
-| Purpose | not declared | the audience of each document (authority view, prose) |
+| Purpose | the AI share of every publication, shown on every publish card ([AI publication controls](#ai-publication-controls), EE-400) | the audience of each document (authority view, prose); the publication policy's AI fields (venture control, off graph) |
 | Function | master documents per process group and key documents, each declared by a function or by the view that owns its bound kind (EE-380) | records from anywhere, compiled; the output types view's `Compiled` and disclosures (off graph) |
-| Authority | anyone drafts a rung (an agent's draft is held); a person approves, publishes, requests a publication and rolls back | the Decisions view's `decision`: a publication needs a decided public-commitment decision; the visibility ladder and the door's read filter (authority view, off graph) |
+| Authority | anyone drafts a rung (an agent's draft is held); a person approves, publishes, requests a publication and rolls back; above a policy's second-approver line two distinct persons decide (EE-400) | the Decisions view's `decision`: a publication needs a decided public-commitment decision, decided by N distinct persons (request AP1); the authority view's entry classes (EE-387); the visibility ladder and the door's read filter (authority view, off graph) |
 | Behavior | rungs missing, drafted, approved, stale, published; publications unpublished, requested, deploying, live, stale, failed; copy elements missing, held, undecided, decided, withdrawn, live | the Decisions view's `decide`, `withdraw` and `reopen` (a copy element moves on them) |
 | Structure | artifact records, the publications manifest, marketing message records | the ownership view's `route`; the master record (ownership view prose, off graph) |
-| Derivation | rung state, unmet section requirements, publication state, copy element state, whether the copy gate is shut | the sha256 of each bound record |
+| Derivation | rung state, unmet section requirements, publication state, copy element state, whether the copy gate is shut; the AI share and its clearance (not built) | the sha256 of each bound record; the input origin of each inserted run (request AP2 to the web app view) |
 | Effects | render a rung; deploy and read back (fails `DeployFailed`); roll back; merge chosen words | `VentureFs`, `NaiveProcess`, `Deployer`, `PublishLock` |
 | Observation | spans `document.render`, `publish`, `Deployer.deploy`, `publish.rollback`, `copy-element.*` | the timeline and the clock |
-| Rules | `LadderHolds`, `PublishedNeedsDecision`, `LiveWasDecided`, `LiveIsServed`, `AdviceWorks`, `RecordTrue` | none |
+| Rules | `LadderHolds`, `PublishedNeedsDecision`, `LiveWasDecided`, `LiveIsServed`, `AdviceWorks`, `RecordTrue`, `LiveWithinCap`, `EnoughApprovers` | none |
 
 
 Uses, each pinned to the hash of the member it names (the `interface.json` file that will hold them is not built, so they are listed here until it is):
@@ -396,13 +530,15 @@ Requests filed against this view:
 - R1, raised by the argument graph design in the Decisions view: a disputed-question article and an FAQ entry per decision. Status approved, answered by cmsg_01TRojivaFzywKqAKrsycdv8D1DxYKk3Jfth6fetho3b6U: a view may declare a document kind bound to one of its own node kinds (EE-380).
 - R4, raised by the argument graph design in the Decisions view: may a published FAQ show a model-drafted argument. Status approved, answered by cmsg_01TRojivaFzywKqAKrsycdv8QA13MwTkQ1CmNPDEzAJH6t: covered by LiveWasDecided: the public-commitment decision covers exactly the published bytes, no new interface (EE-381).
 
+Requests raised by this view and still open: AP1 to the Decisions view and AP2 to the web app view ([AI publication controls](#ai-publication-controls)).
+
 ## Design
 
 The white-box view: how each face above is met, taken from the same kind contracts.
 
 | Aspect | How it is met |
 |---|---|
-| Purpose | not declared: no record holds a purpose for this view yet |
+| Purpose | the publication policy's AI fields, signed by a person; the AI share derived from the timeline's entry classes ([AI publication controls](#ai-publication-controls)) |
 | Function | the two kinds of document in [Two kinds of document, one kind of view](#two-kinds-of-document-one-kind-of-view), rendered from records |
 | Authority | the door refuses `publish` and `rollback` unless a person originates them, and every system event from the wrong party |
 | Behavior | the move tables: document 7 moves, publication 14, copy element 21 |
@@ -431,6 +567,7 @@ The 12 questions are in [the master design's gap table](../README.md#gap-table).
 | 12 | answered | ["Three permissions per bound passage"](#three-permissions-per-bound-passage) (design, wording, record; a lock covers wording, never presence); grants never exceed the grantor's and every chain reaches the founder (EE-308); the owner decides a proposal. |
 
 ## Folded out of this view
+- Torian's ask of 2026-12-17 09:22Z and his 10:26Z instruction to take recommendations (EE-400, EE-401): AI publication controls added as their own section.
 - 2026-12-17: added the Interfaces and Design sections (EE-376, EE-379); a key document may be declared by the view that owns its bound node kind as well as by a function (EE-380).
 - Torian's yes 2026-12-15 13:45Z (pstack review renames): the editable design copy is a "working copy". "Snapshot" now means only the frozen copy that leaves the box ([B4](../B4-output-types-and-derivation/README.md) rule 2). The model file keeps its name.
 - pstack review 2026-12-15: the runtime view writes the mission at strategy/business-strategy#mission ("foundation" was retired); the chart gains accept, decline and refile; the open questions were dropped.

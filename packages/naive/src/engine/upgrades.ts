@@ -11,7 +11,7 @@
 //        Mentura kit (agent-upgrade, in the app); this module is the part that decides.
 //   U-5  channels: stable, or canary for experimental packages; a later phase's package can be adopted
 //        early, by name.
-//   U-6  each framework version has a guide bundled in docs/upgrades/, printed from the installed copy.
+//   U-6  each framework version has a guide bundled in packages/naive/upgrades/, printed from the installed copy.
 //
 // Code decides here: no model is called. The registry is packages/naive/src/engine/upgrades.json (NAIVE_UPGRADES points
 // at another one, for tests).

@@ -1,4 +1,4 @@
-// Every program of supply-chain, one per level 3 process. Written by scripts/generate-programs.ts on every run; do not edit.
+// Every program of supply-chain, one per level 3 process. Written by packages/naive/importers/generate-programs.ts on every run; do not edit.
 
 import type { Program } from "../../../engine/program/program.ts";
 import { program as p4_1_1 } from "./p4-1-1.ts";

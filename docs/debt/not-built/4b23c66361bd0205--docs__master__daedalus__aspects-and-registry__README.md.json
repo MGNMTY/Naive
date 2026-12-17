@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/daedalus/aspects-and-registry/README.md",
+  "anchor": "4b23c66361bd0205",
+  "owner": "F-master",
+  "text": "| Implemented | partly: the six vendor decisions EE-362 to EE-367 are on main. The aspect records, the catalog records, the registry records, reference profiles, the profile-row kind, the coverage check and the vendor lint are not built |"
+}

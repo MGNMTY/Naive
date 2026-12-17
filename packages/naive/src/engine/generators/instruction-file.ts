@@ -1,4 +1,4 @@
-// Record generator for instruction file (AGENTS.md convention (agents.md); ISO/IEC/IEEE 26514:2022 information for users), generated from packages/naive/src/functions/it/record-types.json by scripts/record-catalog.ts.
+// Record generator for instruction file (AGENTS.md convention (agents.md); ISO/IEC/IEEE 26514:2022 information for users), generated from packages/naive/src/functions/it/record-types.json by packages/naive/importers/record-catalog.ts.
 import { cli } from "./generate.ts";
 import { catalogGenerator } from "./catalog-record.ts";
 

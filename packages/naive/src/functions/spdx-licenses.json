@@ -2,7 +2,7 @@
   "license_list_version": "3.27.0",
   "released": "2025-07-01",
   "source": "spdx-license-list",
-  "note": "The identifiers of one SPDX License List release (EE-264): every license identifier, the ones SPDX marks deprecated, and every license exception identifier. It holds no license text, name or URL. packages/naive/src/engine/spdx.ts parses a product's or an artifact's license expression against it, and packages/naive/src/checks/check-authorship.ts fails an identifier that is not here. Written by scripts/import-spdx.ts.",
+  "note": "The identifiers of one SPDX License List release (EE-264): every license identifier, the ones SPDX marks deprecated, and every license exception identifier. It holds no license text, name or URL. packages/naive/src/engine/spdx.ts parses a product's or an artifact's license expression against it, and packages/naive/src/checks/check-authorship.ts fails an identifier that is not here. Written by packages/naive/importers/import-spdx.ts.",
   "licenses": [
     "0BSD",
     "3D-Slicer-1.0",

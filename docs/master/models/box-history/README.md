@@ -6,7 +6,7 @@ The models behind how a box keeps its history ([D13 section 11](../../D13-hosted
 
 ## Checkpoints.tla: signed checkpoints catch a rewritten timeline
 
-The timeline is a Merkle log in the style of RFC 9162. A signed checkpoint states its size and its root. An audit accepts the log only when every checkpoint held outside the box is a prefix of the log, which is what a consistency proof shows. The operator can always try to rewrite a line. `PassMeansUntampered` says a passing audit means no line covered by a checkpoint was changed.
+The timeline is a Merkle log in the style of [RFC 9162](ref:rfc-9162). A signed checkpoint states its size and its root. An audit accepts the log only when every checkpoint held outside the box is a prefix of the log, which is what a consistency proof shows. The operator can always try to rewrite a line. `PassMeansUntampered` says a passing audit means no line covered by a checkpoint was changed.
 
 | Config | Guard left out | Result |
 |---|---|---|

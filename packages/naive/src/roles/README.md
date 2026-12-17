@@ -89,7 +89,7 @@ flowchart LR
 - `node packages/naive/src/checks/check-roles.ts [venture dir] [--json]` checks the library and, with a venture, its overlay, or with none Naive's own roles under `agents/`: every file validates, its id matches its folder, `verified_by` and each `also_verified_by` name a known role and never the role itself, ids and aliases are unique, a person role grants no agent tier, each library `role.ts` exports a valid program whose id is its role's, and no venture role has a `role.ts`.
 - It also checks the links to APQC's framework and O*NET (EE-232): each `pcf[].id` is a hierarchy id in [`pcf.json`](../functions/pcf.json), named once per role; at most one role is accountable for an element, across the library and a venture's overlay; an accountable role is in the element's function or is a lead whose portfolio covers it; and each `onet[].code` is an occupation in [`onet.json`](../functions/onet.json) with the same title.
 - `node packages/naive/src/checks/check-roles.ts [venture dir] --complete [--level <n>]` also fails on each element of levels 1 to `--level` (2 by default) under a function the business runs (all 13, or the venture's `venture.json` departments) that no role is responsible or accountable for, and suggests three O*NET occupations for it by word overlap ([`onet-match.ts`](../engine/onet-match.ts)). A suggestion is a lead for a person, never a match.
-- `node scripts/pcf-roles.ts` writes [`pcf-roles.json`](../functions/pcf-roles.json), the element side of the links, from every role's `pcf` field; `node scripts/pcf-roles.ts --check` fails when it is stale.
+- `node packages/naive/importers/pcf-roles.ts` writes [`pcf-roles.json`](../functions/pcf-roles.json), the element side of the links, from every role's `pcf` field; `node packages/naive/importers/pcf-roles.ts --check` fails when it is stale.
 - `naive role check <role> [--venture <dir>] [--json]` and `naive role check --all` run programs (`node packages/naive/src/checks/role-check.ts <role> [<venture dir>] [--json]`), append every finding to `.naive/lint-findings.jsonl` with lint `role`, and exit 1 on any error. With no venture only the checks that need none run and nothing is logged. `node packages/naive/src/checks/role-program-test.ts` tests the programs over an in-memory `VentureFs`.
 - `node packages/naive/src/checks/check-roles-test.ts` breaks each rule on a copy of the library, and `node packages/naive/src/engine/generators/pcf-roles-test.ts` tests the element side. `node test.ts` runs them, the stale check included, and `naive check` runs the check on a venture.
 - `node packages/naive/src/checks/check-delegation.ts [venture dir]` checks what delegation needs from the roles: a verifier for every role that is not a person's, grantable classes, and leads' portfolios covering the 13 functions once each.
@@ -100,11 +100,11 @@ A role names the PCF elements it answers for and the O*NET occupations it matche
 
 ```mermaid
 flowchart LR
-  RJ["roles/&lt;id&gt;/role.json<br/>pcf: id and RACI<br/>onet: code, basis, by"] -- "scripts/pcf-roles.ts" --> PR["functions/pcf-roles.json<br/>each element, its roles"]
+  RJ["roles/&lt;id&gt;/role.json<br/>pcf: id and RACI<br/>onet: code, basis, by"] -- "packages/naive/importers/pcf-roles.ts" --> PR["functions/pcf-roles.json<br/>each element, its roles"]
   PR -. "--check fails when stale" .-> RJ
   RJ -- "pcf ids looked up" --> PCF["functions/pcf.json<br/>APQC PCF 8.0"]
   RJ -- "onet codes looked up" --> ON["functions/onet.json<br/>O*NET 31.0 occupations and DWAs"]
-  IM["scripts/import-onet.ts<br/>an O*NET text release"] --> ON
+  IM["packages/naive/importers/import-onet.ts<br/>an O*NET text release"] --> ON
   CR["check-roles.ts --complete"] -- "elements with no responsible<br/>or accountable role" --> GAP["gaps"]
   ON -- "word overlap, onet-match.ts" --> GAP
   GAP -- "suggested occupations,<br/>a person names the role" --> RJ

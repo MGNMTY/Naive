@@ -1,4 +1,4 @@
-// capabilities 13.7.3 "Evaluate performance". Written by scripts/generate-programs.ts from the element tree (B15, EE-340).
+// capabilities 13.7.3 "Evaluate performance". Written by packages/naive/importers/generate-programs.ts from the element tree (B15, EE-340).
 // Once written this file is source: fill its holes by pull request, as Strategy 1.1.1 does.
 
 import { e13_7_3 } from "../pcf/p13-7-3.ts";

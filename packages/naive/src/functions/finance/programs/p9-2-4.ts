@@ -1,4 +1,4 @@
-// finance 9.2.4 "Manage and process collections". Written by scripts/generate-programs.ts from the element tree (B15, EE-340).
+// finance 9.2.4 "Manage and process collections". Written by packages/naive/importers/generate-programs.ts from the element tree (B15, EE-340).
 // Once written this file is source: fill its holes by pull request, as Strategy 1.1.1 does.
 
 import { e9_2_4 } from "../pcf/p9-2-4.ts";

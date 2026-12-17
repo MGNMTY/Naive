@@ -1,4 +1,4 @@
-// Record generator for market study (ISO 20252:2019 market, opinion and social research (objectives, methodology, fieldwork, reporting, limitations)), generated from packages/naive/src/functions/marketing-and-sales/record-types.json by scripts/record-catalog.ts.
+// Record generator for market study (ISO 20252:2019 market, opinion and social research (objectives, methodology, fieldwork, reporting, limitations)), generated from packages/naive/src/functions/marketing-and-sales/record-types.json by packages/naive/importers/record-catalog.ts.
 import { cli } from "./generate.ts";
 import { catalogGenerator } from "./catalog-record.ts";
 

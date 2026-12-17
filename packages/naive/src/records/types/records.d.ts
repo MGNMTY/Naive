@@ -2187,7 +2187,7 @@ export type DataModel = {
     schema: string | null;
     /** The route its records are served at, when it is not the layer and id: a catalog record type's folder (packages/naive/src/records/record-catalog.ts) */
     route?: string;
-    /** The function catalog this entry is generated from by scripts/record-catalog.ts; such an entry is never edited by hand */
+    /** The function catalog this entry is generated from by packages/naive/importers/record-catalog.ts; such an entry is never edited by hand */
     catalog?: string;
     /** EE-099: the record generator beside the schema; it describes what to ask and drafts one record that passes the schema, and stores nothing itself */
     generator?: string;
@@ -7590,7 +7590,7 @@ export type MoneySummary = {
   note?: string;
 };
 
-/** The North American Industry Classification System as the US Census Bureau publishes it, at packages/naive/src/functions/naics.json (EE-278): every code of one NAICS version, levels 2 to 6, with its title verbatim from Census, and nothing more (no descriptions, examples or cross-references). A code's level is its number of digits: 2 sector, 3 subsector, 4 industry group, 5 NAICS industry, 6 national industry. Three sectors are published as a range of two-digit codes, 31-33 (Manufacturing), 44-45 (Retail Trade) and 48-49 (Transportation and Warehousing): each is one level 2 entry whose code is the range, the two-digit codes inside it are not codes of their own, and a three-digit code whose first two digits fall inside a range (311, 325, 336) has the range as its parent. Every other code's parent is its code less the last digit. packages/naive/src/engine/naics.ts gives a code's parent, ancestors and children. NAICS is a work of the US government and in the public domain. Written by scripts/import-naics.ts and checked across codes by packages/naive/src/checks/check-naics.ts. */
+/** The North American Industry Classification System as the US Census Bureau publishes it, at packages/naive/src/functions/naics.json (EE-278): every code of one NAICS version, levels 2 to 6, with its title verbatim from Census, and nothing more (no descriptions, examples or cross-references). A code's level is its number of digits: 2 sector, 3 subsector, 4 industry group, 5 NAICS industry, 6 national industry. Three sectors are published as a range of two-digit codes, 31-33 (Manufacturing), 44-45 (Retail Trade) and 48-49 (Transportation and Warehousing): each is one level 2 entry whose code is the range, the two-digit codes inside it are not codes of their own, and a three-digit code whose first two digits fall inside a range (311, 325, 336) has the range as its parent. Every other code's parent is its code less the last digit. packages/naive/src/engine/naics.ts gives a code's parent, ancestors and children. NAICS is a work of the US government and in the public domain. Written by packages/naive/importers/import-naics.ts and checked across codes by packages/naive/src/checks/check-naics.ts. */
 export type Naics = {
   /** The NAICS version, the year Census names it by, such as 2022. */
   version: string;
@@ -8085,7 +8085,7 @@ export type Obligation = {
   note?: string;
 };
 
-/** A compact O*NET reference at packages/naive/src/functions/onet.json (EE-232): every occupation of one O*NET database release by its O*NET-SOC code and title, the detailed work activities (DWAs) of that release, and for each occupation the DWAs its task statements link to. It is what Naive needs to suggest occupations for a PCF element no role answers for, and nothing more: no descriptions, task statements, ratings or other O*NET content. O*NET is licensed under CC BY 4.0, so the file carries the attribution O*NET asks for. Written by scripts/import-onet.ts; an empty reference (no occupations and no DWAs) is valid and means no release was imported. */
+/** A compact O*NET reference at packages/naive/src/functions/onet.json (EE-232): every occupation of one O*NET database release by its O*NET-SOC code and title, the detailed work activities (DWAs) of that release, and for each occupation the DWAs its task statements link to. It is what Naive needs to suggest occupations for a PCF element no role answers for, and nothing more: no descriptions, task statements, ratings or other O*NET content. O*NET is licensed under CC BY 4.0, so the file carries the attribution O*NET asks for. Written by packages/naive/importers/import-onet.ts; an empty reference (no occupations and no DWAs) is valid and means no release was imported. */
 export type Onet = {
   /** The O*NET database release, such as 31.0. */
   release: string;
@@ -8972,7 +8972,7 @@ export type PcfRoles = {
   }[];
 };
 
-/** APQC's Process Classification Framework at packages/naive/src/functions/pcf.json (EE-165): one version and edition of the PCF, levels 1 to 5, as APQC publishes it, with the attribution APQC's licence requires. Each element has a hierarchy id (1.0 for a category, 1.1 for a process group, 1.1.1 for a process, then activities and tasks), its name verbatim from APQC and its five-digit element id. Hierarchy ids can change between PCF versions and element ids do not. Element ids are not unique within a version: APQC files a few elements at two hierarchy ids, so nothing here requires them to be. The elements are written by scripts/import-pcf.ts and checked across elements by packages/naive/src/checks/check-pcf.ts. */
+/** APQC's Process Classification Framework at packages/naive/src/functions/pcf.json (EE-165): one version and edition of the PCF, levels 1 to 5, as APQC publishes it, with the attribution APQC's licence requires. Each element has a hierarchy id (1.0 for a category, 1.1 for a process group, 1.1.1 for a process, then activities and tasks), its name verbatim from APQC and its five-digit element id. Hierarchy ids can change between PCF versions and element ids do not. Element ids are not unique within a version: APQC files a few elements at two hierarchy ids, so nothing here requires them to be. The elements are written by packages/naive/importers/import-pcf.ts and checked across elements by packages/naive/src/checks/check-pcf.ts. */
 export type Pcf = {
   /** The PCF version, such as 8.0. */
   version: string;
@@ -10847,7 +10847,7 @@ export type Recipe = {
 /** A number, a short string (a rating floor such as B2), a boolean, or a short list of them */
 export type RecipeKnob = number | boolean | string | (number | boolean | string)[];
 
-/** The record types one function module owns as data, at packages/naive/src/functions/<function>/record-types.json (F-record-types). scripts/record-catalog.ts writes every file a listed type needs from it: its schema with its lifecycle, its data-model entry and route, its need-now priors, its place in the owning package and a record generator. */
+/** The record types one function module owns as data, at packages/naive/src/functions/<function>/record-types.json (F-record-types). packages/naive/importers/record-catalog.ts writes every file a listed type needs from it: its schema with its lifecycle, its data-model entry and route, its need-now priors, its place in the owning package and a record generator. */
 export type RecordTypeCatalog = {
   /** The owning function (a departments.json id), or shared for a type no function owns */
   function: string;
@@ -12236,7 +12236,7 @@ export type SoftwareRelease = {
   updated?: string;
 };
 
-/** The identifiers of one release of the SPDX License List, at packages/naive/src/functions/spdx-licenses.json (EE-264): every license identifier, every license exception identifier (the right side of WITH), and the ones SPDX marks deprecated. It is what Naive needs to tell a licence a work is offered under from a typo, and nothing more: no license text, no license name, no URL and no other SPDX metadata. Written by scripts/import-spdx.ts from the JSON files SPDX publishes; an empty release (no licenses and no exceptions) is valid and means none was imported. */
+/** The identifiers of one release of the SPDX License List, at packages/naive/src/functions/spdx-licenses.json (EE-264): every license identifier, every license exception identifier (the right side of WITH), and the ones SPDX marks deprecated. It is what Naive needs to tell a licence a work is offered under from a typo, and nothing more: no license text, no license name, no URL and no other SPDX metadata. Written by packages/naive/importers/import-spdx.ts from the JSON files SPDX publishes; an empty release (no licenses and no exceptions) is valid and means none was imported. */
 export type SpdxLicenses = {
   /** The SPDX License List release the identifiers come from, such as 3.27.0. */
   license_list_version: string;
@@ -13534,7 +13534,7 @@ export type Trigger = {
   note?: string;
 };
 
-/** Naive's versions, the migrations between them, and each package's version and channel (packages/naive/src/engine/upgrades.json, EE-076). naive upgrade reads it from the installed copy. A migration rewrites a venture's records when the framework or one package changes, like a Next.js codemod; a version's guide is bundled in docs/upgrades/. */
+/** Naive's versions, the migrations between them, and each package's version and channel (packages/naive/src/engine/upgrades.json, EE-076). naive upgrade reads it from the installed copy. A migration rewrites a venture's records when the framework or one package changes, like a Next.js codemod; a version's guide is bundled in packages/naive/upgrades/. */
 export type UpgradeRegistry = {
   /** The installed framework version */
   framework: string;

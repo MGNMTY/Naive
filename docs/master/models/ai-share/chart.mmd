@@ -1,0 +1,20 @@
+---
+title: "A publication under the AI publication policy"
+---
+stateDiagram-v2
+  s0: Unpublished
+  s1: Requested, waiting on approvers
+  s2: Decided, deploying
+  s3: Live
+  s4: Live, records moved
+  [*] --> s0
+  s0 --> s1: a person asks to publish these bytes [within the cap]
+  s1 --> s0: an agent's draft is accepted into a bound record
+  s1 --> s2: a person decides the public-commitment decision
+  s2 --> s0: an agent's draft is accepted into a bound record
+  s2 --> s3: the publisher deploys and reads back
+  s2 --> s1: the policy or bytes changed since the request: decide again
+  s3 --> s1: a person asks to publish these bytes [within the cap]
+  s1 --> s4: an agent's draft is accepted into a bound record
+  s2 --> s4: an agent's draft is accepted into a bound record
+  s4 --> s1: a person asks to publish these bytes [within the cap]

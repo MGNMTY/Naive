@@ -1,7 +1,7 @@
 // Record generator for the O*NET reference (EE-232), packages/naive/src/functions/onet.json. Its occupations and work
 // activities are O*NET's, so the generator never adds one by hand: draft takes one release's occupations (code and
 // title), its detailed work activities (element id and title) and, for each occupation, the activities its task
-// statements link to, as scripts/import-onet.ts reads them from O*NET's own files. It writes the attribution O*NET's
+// statements link to, as packages/naive/importers/import-onet.ts reads them from O*NET's own files. It writes the attribution O*NET's
 // CC BY 4.0 licence asks for, naming the release, sorts everything, and refuses an occupation that links an activity
 // the release does not have. format writes one activity and one occupation per line, so the same release always gives
 // the same bytes.
@@ -17,7 +17,7 @@ export type OnetDwa = Onet["dwas"][number];
 /** The attribution O*NET asks for in a modified copy of its database, for one release. */
 export const attribution = (release: string): string =>
   `This file includes information from the O*NET ${release} Database by the U.S. Department of Labor, Employment and Training Administration (USDOL/ETA). Used under the CC BY 4.0 license. O*NET® is a trademark of USDOL/ETA. Naive has modified all or some of this information. USDOL/ETA has not approved, endorsed, or tested these modifications.`;
-export const NOTE = "A compact O*NET reference (EE-232): each occupation's O*NET-SOC code and title, the release's detailed work activities, and the activities each occupation's task statements link to, and none of O*NET's descriptions, task statements or ratings. packages/naive/src/checks/check-roles.ts --complete reads it to suggest occupations for a PCF element no role answers for, by word overlap between the element's names and each occupation's title and activities; a suggestion is a lead for a person, never a match. Written by scripts/import-onet.ts. Keep the attribution with every copy of this file and anything derived from it.";
+export const NOTE = "A compact O*NET reference (EE-232): each occupation's O*NET-SOC code and title, the release's detailed work activities, and the activities each occupation's task statements link to, and none of O*NET's descriptions, task statements or ratings. packages/naive/src/checks/check-roles.ts --complete reads it to suggest occupations for a PCF element no role answers for, by word overlap between the element's names and each occupation's title and activities; a suggestion is a lead for a person, never a match. Written by packages/naive/importers/import-onet.ts. Keep the attribution with every copy of this file and anything derived from it.";
 
 export const describe = () => ({ record, ask: [{ field: "release", required: true, type: "string", says: "The O*NET database release, such as 31.0" }, ...questions(schemaOf(record).properties.occupations.items, "occupations[]."), ...questions(schemaOf(record).properties.dwas.items, "dwas[].")],
   derived: { attribution: "O*NET's attribution for a modified copy, naming the release", order: "activities by element id, occupations by code, each occupation's activities by element id" } });

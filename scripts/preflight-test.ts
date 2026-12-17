@@ -13,7 +13,7 @@ const code = "packages/naive/src/engine/kinds/build.ts";
 
 test("docs-only and dependency pins are exempt; an empty change and anything else is a build", () => {
   assert.equal(kindOf(["docs/master/D11-build-readiness/README.md", "docs/decisions/EE-339.json"]), "docs-only");
-  assert.equal(kindOf(["package.json", "package-lock.json", "site/package.json", "repos/effect/LLMS.md"]), "dependency-pin");
+  assert.equal(kindOf(["package.json", "package-lock.json", "company/site/package.json", "repos/effect/LLMS.md"]), "dependency-pin");
   assert.equal(kindOf(["package.json", "scripts/preflight.ts"]), "build");
   assert.equal(kindOf([]), "build");
   assert.equal(readiness(["README.md"], [], main).state, "exempt");

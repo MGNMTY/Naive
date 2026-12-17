@@ -1,7 +1,0 @@
-{
-  "site_owner": "technical-writer",
-  "note": "One role owns every word on the site and is the owner of every page. Each section lists the roles that send it notes for their part (site/notes/). The longest matching key wins.",
-  "contributors": {
-    "marketing": ["marketing-lead"]
-  }
-}

@@ -1,4 +1,4 @@
-// risk-and-compliance 11.2.2 "Manage regulatory compliance". Written by scripts/generate-programs.ts from the element tree (B15, EE-340).
+// risk-and-compliance 11.2.2 "Manage regulatory compliance". Written by packages/naive/importers/generate-programs.ts from the element tree (B15, EE-340).
 // Once written this file is source: fill its holes by pull request, as Strategy 1.1.1 does.
 
 import { e11_2_2 } from "../pcf/p11-2-2.ts";

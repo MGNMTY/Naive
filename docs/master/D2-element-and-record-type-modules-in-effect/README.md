@@ -22,7 +22,7 @@ Rule (12-14 06:32Z): no runtime agent-written modules. Ad hoc questions are save
 
 ## 1. The element declaration
 
-Every element of levels 0 to 5 is a value of the `Element` schema ([`functions/metamodel/element.ts`](../../../packages/naive/src/functions/metamodel/element.ts), EE-336). The declarations are data, not programs. Each function's `pcf/` folder holds one file per process group and one per process, and each process file holds the process with its activities and tasks ([`functions/strategy/pcf/p1-2-1.ts`](../../../packages/naive/src/functions/strategy/pcf/p1-2-1.ts)). `scripts/generate-pcf-elements.ts` wrote the files once from APQC's PCF (EE-337). From then on each file is source, and its holes are filled by pull request.
+Every element of levels 0 to 5 is a value of the `Element` schema ([`functions/metamodel/element.ts`](../../../packages/naive/src/functions/metamodel/element.ts), EE-336). The declarations are data, not programs. Each function's `pcf/` folder holds one file per process group and one per process, and each process file holds the process with its activities and tasks ([`functions/strategy/pcf/p1-2-1.ts`](../../../packages/naive/src/functions/strategy/pcf/p1-2-1.ts)). `packages/naive/importers/generate-pcf-elements.ts` wrote the files once from APQC's PCF (EE-337). From then on each file is source, and its holes are filled by pull request.
 
 - The tree has one owner of each edge: a child names its `parent`. No element lists its children.
 - APQC's name and definition stay verbatim in `apqc`, as notes that never decide anything.

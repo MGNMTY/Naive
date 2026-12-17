@@ -1,4 +1,4 @@
-// Record generator for shift schedule (ISO 8601-1:2019 time intervals; IANA time zone names), generated from packages/naive/src/functions/human-capital/record-types.json by scripts/record-catalog.ts.
+// Record generator for shift schedule (ISO 8601-1:2019 time intervals; IANA time zone names), generated from packages/naive/src/functions/human-capital/record-types.json by packages/naive/importers/record-catalog.ts.
 import { cli } from "./generate.ts";
 import { catalogGenerator } from "./catalog-record.ts";
 

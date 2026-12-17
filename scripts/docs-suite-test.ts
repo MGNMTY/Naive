@@ -25,7 +25,7 @@ t("the debt ledger is docs", isDocsPath("docs/debt/not-built/abc.json"));
 t("a design doc is docs", isDocsPath("docs/design/SCAFFOLD_1_1_1_2026-12-12.md"));
 t("a readme is docs", isDocsPath("packages/naive/src/engine/README.md"));
 t("the generated routes page is not docs", !isDocsPath("docs/reference/ROUTES.md"));
-t("the site is not docs", !isDocsPath("site/content/marketing/index.mdx"));
+t("the site is not docs", !isDocsPath("company/site/content/marketing/index.mdx"));
 
 const designOnly = [
   "docs/design/SCAFFOLD_1_1_1_2026-12-12.md",
@@ -56,7 +56,7 @@ t("the architecture map and the inventory script skip the suite", gateFor(archit
 t("that pull request is labeled docs-only", gateFor(architecture, [], "").label === "docs-only");
 t("a package file beside the inventory script runs the suite", !gateFor([...architecture, "packages/naive/src/engine/loop.ts"], [], "").docsOnly);
 
-t("the site tree starts the site job", touchesSite(["site/app/page.tsx"]));
+t("the site tree starts the site job", touchesSite(["company/site/app/page.tsx"]));
 t("a file the site imports starts the site job", touchesSite(["packages/naive/src/engine/visibility.ts"]));
 t("an unrelated source file does not start the site job", !touchesSite(["packages/naive/src/engine/loop.ts", "test.ts"]));
 for (const file of SITE_SOURCES) t(`${file} is a real file`, existsSync(join(repo, file)));

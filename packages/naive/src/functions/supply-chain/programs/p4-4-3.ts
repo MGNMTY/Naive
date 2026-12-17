@@ -1,4 +1,4 @@
-// supply-chain 4.4.3 "Operate warehousing". Written by scripts/generate-programs.ts from the element tree (B15, EE-340).
+// supply-chain 4.4.3 "Operate warehousing". Written by packages/naive/importers/generate-programs.ts from the element tree (B15, EE-340).
 // Once written this file is source: fill its holes by pull request, as Strategy 1.1.1 does.
 
 import { e4_4_3 } from "../pcf/p4-4-3.ts";

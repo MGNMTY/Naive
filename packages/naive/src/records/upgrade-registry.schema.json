@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "upgrade-registry.schema.json",
   "title": "Upgrade registry",
-  "description": "Naive's versions, the migrations between them, and each package's version and channel (packages/naive/src/engine/upgrades.json, EE-076). naive upgrade reads it from the installed copy. A migration rewrites a venture's records when the framework or one package changes, like a Next.js codemod; a version's guide is bundled in docs/upgrades/.",
+  "description": "Naive's versions, the migrations between them, and each package's version and channel (packages/naive/src/engine/upgrades.json, EE-076). naive upgrade reads it from the installed copy. A migration rewrites a venture's records when the framework or one package changes, like a Next.js codemod; a version's guide is bundled in packages/naive/upgrades/.",
   "type": "object",
   "required": ["framework", "versions", "migrations", "packages"],
   "additionalProperties": false,

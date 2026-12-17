@@ -1,4 +1,4 @@
-// Record generator for corporate transaction (ABA Model Stock Purchase Agreement; ABA Model Asset Purchase Agreement), generated from packages/naive/src/functions/strategy/record-types.json by scripts/record-catalog.ts.
+// Record generator for corporate transaction (ABA Model Stock Purchase Agreement; ABA Model Asset Purchase Agreement), generated from packages/naive/src/functions/strategy/record-types.json by packages/naive/importers/record-catalog.ts.
 import { cli } from "./generate.ts";
 import { catalogGenerator } from "./catalog-record.ts";
 

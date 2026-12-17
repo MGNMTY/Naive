@@ -1,4 +1,4 @@
-// marketing-and-sales 3.4.1 "Develop sales forecast". Written by scripts/generate-programs.ts from the element tree (B15, EE-340).
+// marketing-and-sales 3.4.1 "Develop sales forecast". Written by packages/naive/importers/generate-programs.ts from the element tree (B15, EE-340).
 // Once written this file is source: fill its holes by pull request, as Strategy 1.1.1 does.
 
 import { e3_4_1 } from "../pcf/p3-4-1.ts";

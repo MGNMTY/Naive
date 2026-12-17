@@ -1359,7 +1359,7 @@
           "checked_by": "packages/naive/src/checks/check-pcf.ts"
         }
       ],
-      "note": "APQC's Process Classification Framework 8.0, cross-industry, levels 1 to 5 (EE-165): each element's hierarchy id, name verbatim from APQC and element id, with the attribution APQC's licence requires. Written by scripts/import-pcf.ts"
+      "note": "APQC's Process Classification Framework 8.0, cross-industry, levels 1 to 5 (EE-165): each element's hierarchy id, name verbatim from APQC and element id, with the attribution APQC's licence requires. Written by packages/naive/importers/import-pcf.ts"
     },
     {
       "id": "onet",
@@ -1378,7 +1378,7 @@
           "checked_by": "packages/naive/src/checks/check-roles.ts"
         }
       ],
-      "note": "A compact O*NET reference (EE-232): one release's occupations by code and title, its detailed work activities and each occupation's activity links, with the attribution O*NET's CC BY 4.0 licence asks for. Written by scripts/import-onet.ts; check-roles.ts --complete reads it to suggest occupations for a PCF element no role answers for"
+      "note": "A compact O*NET reference (EE-232): one release's occupations by code and title, its detailed work activities and each occupation's activity links, with the attribution O*NET's CC BY 4.0 licence asks for. Written by packages/naive/importers/import-onet.ts; check-roles.ts --complete reads it to suggest occupations for a PCF element no role answers for"
     },
     {
       "id": "naics",
@@ -1397,7 +1397,7 @@
           "checked_by": "packages/naive/src/checks/check-naics.ts"
         }
       ],
-      "note": "NAICS 2022 as the US Census Bureau publishes it, levels 2 to 6 (EE-278): each code and its title verbatim from Census, with the three ranged sectors (31-33, 44-45, 48-49) as one code each. Written by scripts/import-naics.ts from the Census file as published and checked by check-naics.ts"
+      "note": "NAICS 2022 as the US Census Bureau publishes it, levels 2 to 6 (EE-278): each code and its title verbatim from Census, with the three ranged sectors (31-33, 44-45, 48-49) as one code each. Written by packages/naive/importers/import-naics.ts from the Census file as published and checked by check-naics.ts"
     },
     {
       "id": "spdx-licenses",
@@ -1416,7 +1416,7 @@
           "checked_by": "packages/naive/src/checks/check-authorship.ts"
         }
       ],
-      "note": "The identifiers of one SPDX License List release (EE-264): the license identifiers, the deprecated ones and the license exception identifiers, and no license text. Written by scripts/import-spdx.ts; packages/naive/src/engine/spdx.ts parses a product's or an artifact's license expression against it"
+      "note": "The identifiers of one SPDX License List release (EE-264): the license identifiers, the deprecated ones and the license exception identifiers, and no license text. Written by packages/naive/importers/import-spdx.ts; packages/naive/src/engine/spdx.ts parses a product's or an artifact's license expression against it"
     },
     {
       "id": "pcf-roles",
@@ -1890,7 +1890,7 @@
       "paths": [
         "packages/naive/src/functions/*/record-types.json"
       ],
-      "note": "The record types one function module owns as data (F-record-types); scripts/record-catalog.ts generates each type's schema, data-model entry, route, need-now priors, package entry and generator from it",
+      "note": "The record types one function module owns as data (F-record-types); packages/naive/importers/record-catalog.ts generates each type's schema, data-model entry, route, need-now priors, package entry and generator from it",
       "generator": "packages/naive/src/engine/generators/record-type-catalog.ts"
     },
     {
@@ -7698,7 +7698,7 @@
     },
     {
       "path": "packages/naive/src/functions/metamodel/proposals.json",
-      "reason": "Slot proposals for every APQC element from the evidence of 2026-12-15, each naming its source, read by scripts/generate-pcf-elements.ts (EE-337); evidence, not a record"
+      "reason": "Slot proposals for every APQC element from the evidence of 2026-12-15, each naming its source, read by packages/naive/importers/generate-pcf-elements.ts (EE-337); evidence, not a record"
     },
     {
       "path": "packages/naive/src/functions/metamodel/holes.json",
@@ -7706,7 +7706,7 @@
     },
     {
       "path": "packages/naive/src/functions/pcf-definitions/definitions.json",
-      "reason": "APQC's PCF 8.0 definitions verbatim under each hierarchy id, taken from the PDFs beside it, read by scripts/generate-pcf-elements.ts and packages/naive/src/checks/check-pcf-elements.ts (EE-337); reference text, not a record"
+      "reason": "APQC's PCF 8.0 definitions verbatim under each hierarchy id, taken from the PDFs beside it, read by packages/naive/importers/generate-pcf-elements.ts and packages/naive/src/checks/check-pcf-elements.ts (EE-337); reference text, not a record"
     },
     {
       "path": "packages/naive/src/functions/pcf-definitions/metrics.json",
@@ -7769,7 +7769,7 @@
       "reason": "The files tagged model, harness or runtime that sit outside packages/naive/src/interfaces/, each with its reason, a list that may only shrink, read by scripts/stack-rules.ts; repository tooling, not a record"
     },
     {
-      "path": "site/package.json",
+      "path": "company/site/package.json",
       "reason": "The site's npm manifest (EE-034); not a record"
     },
     {
@@ -7793,15 +7793,15 @@
       "reason": "the hash of the lines each pinned doc claim cites, written and read by packages/naive/src/checks/check-docs-claims.ts (doc-pins.ts); repository tooling, not a record"
     },
     {
-      "path": "site/tsconfig.json",
+      "path": "company/site/tsconfig.json",
       "reason": "TypeScript config for the Nextra site (EE-088); not a record"
     },
     {
-      "path": "site/brand/tokens.json",
+      "path": "company/site/brand/tokens.json",
       "reason": "W3C design tokens for the site theme (EE-080); not a venture record"
     },
     {
-      "path": "site/content/marketing/meta.json",
+      "path": "company/site/content/marketing/meta.json",
       "reason": "Sidebar order for marketing pages (EE-088); not a record"
     },
     {
@@ -7831,6 +7831,10 @@
     {
       "path": "packages/daedalus/src/deletions.json",
       "reason": "The five-step delete lines still to be carried out, a list that may only shrink, decoded by packages/daedalus/src/deletions.ts (D11, EE-361); repository tooling, not a record"
+    },
+    {
+      "path": "packages/daedalus/src/citations.json",
+      "reason": "The citations in docs/master found with no ref link to a catalog record, a list that may only shrink, read by packages/daedalus/src/citations.ts (EE-403); repository tooling, not a record"
     },
     {
       "path": "packages/daedalus/src/root.json",
@@ -7870,15 +7874,15 @@
     },
     {
       "path": "packages/naive/src/functions/strategy/programs/fixtures/p1-1-1.json",
-      "reason": "EE-340: saved model answers for the 1.1.1 program, read by scripts/run-program.ts --fixtures; a fixture, not a record"
+      "reason": "EE-340: saved model answers for the 1.1.1 program, read by packages/naive/importers/run-program.ts --fixtures; a fixture, not a record"
     },
     {
       "path": "packages/naive/src/functions/programs-graph.json",
-      "reason": "EE-340: every program as the element graph reads it, written by scripts/generate-programs.ts and read by packages/naive/src/engine/element-graph.ts; generated data, not a record"
+      "reason": "EE-340: every program as the element graph reads it, written by packages/naive/importers/generate-programs.ts and read by packages/naive/src/engine/element-graph.ts; generated data, not a record"
     },
     {
       "path": "packages/naive/src/functions/programs-facts.json",
-      "reason": "EE-340: every program's key, triggers, prerequisites, activities and writes, and the old workflow keys under the program each became, written by scripts/generate-programs.ts and read by due, the loop, prerequisites, skipped, phase proof and the function agents' briefs (B15 section 9); generated data, not a record"
+      "reason": "EE-340: every program's key, triggers, prerequisites, activities and writes, and the old workflow keys under the program each became, written by packages/naive/importers/generate-programs.ts and read by due, the loop, prerequisites, skipped, phase proof and the function agents' briefs (B15 section 9); generated data, not a record"
     },
     {
       "path": "packages/naive/src/engine/fixtures/effects-workflows.json",
@@ -7925,8 +7929,8 @@
       "reason": "A handoff package whose founder facts fail a term-engine check, read by packages/naive/src/terms/ontology-gate-test.ts; a fixture, not a record"
     },
     {
-      "path": "site/**/*.json",
-      "reason": "The site's own configuration, lockfile, frozen facts and gate lists (site/AGENTS.md); the site is an app in this repository, not records"
+      "path": "company/site/**/*.json",
+      "reason": "The site's own configuration, lockfile, frozen facts and gate lists (company/site/AGENTS.md); the site is an app in this repository, not records"
     },
     {
       "path": "naive.data-model.json",

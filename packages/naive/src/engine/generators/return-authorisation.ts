@@ -1,4 +1,4 @@
-// Record generator for return authorisation (UBL 2.3 ReceiptAdvice; return merchandise authorisation), generated from packages/naive/src/functions/customer-service/record-types.json by scripts/record-catalog.ts.
+// Record generator for return authorisation (UBL 2.3 ReceiptAdvice; return merchandise authorisation), generated from packages/naive/src/functions/customer-service/record-types.json by packages/naive/importers/record-catalog.ts.
 import { cli } from "./generate.ts";
 import { catalogGenerator } from "./catalog-record.ts";
 

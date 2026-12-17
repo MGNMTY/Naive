@@ -55,7 +55,7 @@ export function routesOf(type: string): string[] {
 /** A program and the routes it reads, `strategy/icp` for a read of `strategy/icp/[id]`. */
 export type ProgramReads = { program: string; title: string; reads: string[] };
 
-/** Every program with what it reads, from the program graph `node scripts/generate-programs.ts` writes. */
+/** Every program with what it reads, from the program graph `node packages/naive/importers/generate-programs.ts` writes. */
 function programs(): ProgramReads[] {
   const graph = load(join(repo, "packages/naive/src/functions/programs-graph.json")) as { workflows: GraphWorkflow[] };
   return graph.workflows.map((w) => ({ program: `${w.function}/${w.id}`, title: w.title, reads: (w.reads ?? []).map((r) => r.replace(/\/\[id\]$/, "")) }));

@@ -21,7 +21,8 @@ const git = (...args: string[]) => sh("git", "-c", "user.name=t", "-c", "user.em
 const put = (path: string, text = "export {};\n") => { mkdirSync(join(dir, dirname(path)), { recursive: true }); writeFileSync(join(dir, path), text); };
 
 const scripts = [...new Set([...cheap, ...steps].flatMap((s) => s[2]).filter((a) => /\.(ts|mjs)$/.test(a) && existsSync(join(root, a))))];
-for (const f of ["scripts/quick-check.ts", "test.ts", "shard-seconds.ts", ...scripts]) cpSync(join(root, f), join(dir, f), { recursive: true });
+// test.ts imports shard-seconds.ts and the build kit's pin module, which are no step's script, so the copy needs them by name.
+for (const f of ["scripts/quick-check.ts", "test.ts", "shard-seconds.ts", "packages/daedalus/src/testing/kit.ts", ...scripts]) cpSync(join(root, f), join(dir, f), { recursive: true });
 git("init", "-q", "-b", "main");
 git("add", "-A");
 git("commit", "-q", "-m", "base");

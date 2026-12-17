@@ -1,4 +1,4 @@
-// service-delivery 5.2.1 "Manage service delivery resource demand". Written by scripts/generate-programs.ts from the element tree (B15, EE-340).
+// service-delivery 5.2.1 "Manage service delivery resource demand". Written by packages/naive/importers/generate-programs.ts from the element tree (B15, EE-340).
 // Once written this file is source: fill its holes by pull request, as Strategy 1.1.1 does.
 
 import { e5_2_1 } from "../pcf/p5-2-1.ts";

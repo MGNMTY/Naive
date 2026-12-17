@@ -8,13 +8,13 @@ The rule is ports and adapters: one port per role we do not own, and one adapter
 
 | Role | Port, defined by | Example adapters (registry data, never code) |
 |---|---|---|
-| Design and CAD | ISO 10303 STEP, for product data | Siemens NX, PTC Creo, Dassault CATIA |
-| Requirements exchange | ReqIF (OMG) | IBM DOORS, Jama Connect, Polarion |
-| System model | SysML v2 API and Services (OMG) | any SysML v2 tool |
-| Simulation | FMI, the Functional Mock-up Interface, for co-simulation (Modelica Association) | Ansys, Dymola, Simulink |
-| Plan and realize (factory, MES) | ISA-95, published as IEC 62264 | Siemens Opcenter, Rockwell FactoryTalk |
-| Machine and plant data | OPC UA (IEC 62541) | any OPC UA server |
-| Digital twin and asset | Asset Administration Shell (IDTA) | any AAS server |
+| Design and CAD | [ISO 10303](ref:iso-10303) STEP, for product data | Siemens NX, PTC Creo, Dassault CATIA |
+| Requirements exchange | [ReqIF](ref:reqif) (OMG) | IBM DOORS, Jama Connect, Polarion |
+| System model | [SysML v2](ref:sysml-v2) API and Services (OMG) | any SysML v2 tool |
+| Simulation | [FMI](ref:fmi), the Functional Mock-up Interface, for co-simulation (Modelica Association) | Ansys, Dymola, Simulink |
+| Plan and realize (factory, MES) | ISA-95, published as [IEC 62264](ref:iec-62264) | Siemens Opcenter, Rockwell FactoryTalk |
+| Machine and plant data | OPC UA ([IEC 62541](ref:iec-62541)) | any OPC UA server |
+| Digital twin and asset | [Asset Administration Shell](ref:iec-63278-1) (IDTA) | any AAS server |
 | Tracking and change control | PLM change orders: the engineering change order is the event, as a merge is for git | Siemens Teamcenter, PTC Windchill, Dassault 3DEXPERIENCE |
 
 ```mermaid

@@ -1,4 +1,4 @@
-// Record generator for inventory item (GS1 General Specifications (GTIN); UBL 2.3 Item), generated from packages/naive/src/functions/supply-chain/record-types.json by scripts/record-catalog.ts.
+// Record generator for inventory item (GS1 General Specifications (GTIN); UBL 2.3 Item), generated from packages/naive/src/functions/supply-chain/record-types.json by packages/naive/importers/record-catalog.ts.
 import { cli } from "./generate.ts";
 import { catalogGenerator } from "./catalog-record.ts";
 

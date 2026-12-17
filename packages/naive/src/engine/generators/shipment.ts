@@ -1,4 +1,4 @@
-// Record generator for shipment (UBL 2.3 Despatch Advice; GS1 EPCIS 2.0 shipping and receiving events), generated from packages/naive/src/functions/supply-chain/record-types.json by scripts/record-catalog.ts.
+// Record generator for shipment (UBL 2.3 Despatch Advice; GS1 EPCIS 2.0 shipping and receiving events), generated from packages/naive/src/functions/supply-chain/record-types.json by packages/naive/importers/record-catalog.ts.
 import { cli } from "./generate.ts";
 import { catalogGenerator } from "./catalog-record.ts";
 

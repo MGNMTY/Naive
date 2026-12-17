@@ -1,0 +1,35 @@
+{
+  "id": "zones-move-upgrades",
+  "realizes": [
+    "D14",
+    "C2.8"
+  ],
+  "five_step": "2026-12-17-zones",
+  "decisions": [
+    "EE-354",
+    "EE-361"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "D14",
+        "case": "the zones entry's merge line docs/upgrades/** is carried out: the per-release guides sit in packages/naive/upgrades/, docs/upgrades/ is gone, and naive upgrade still reads each version's guide through packages/naive/src/engine/upgrades.json (U-6)",
+        "test": "packages/naive/src/engine/upgrade-guides-test.ts"
+      },
+      {
+        "source": "D14",
+        "case": "the move adds no module: packages/naive/upgrades/ holds guide data with no README.md and no module.json, so it is part of packages/naive and placement.json gains no entry",
+        "test": "packages/daedalus/src/placement.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/engine/upgrade-guides-test.ts"
+    ],
+    "skeleton": "5212b22fed0b84615add744848a81c8c22f3ee6d",
+    "frozen": [],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv81BvQamfrs1M54v6kbT6vxi"
+  }
+}

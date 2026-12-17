@@ -1,6 +1,0 @@
-{
-  "file": "docs/master/D14-the-build-method-in-effect/README.md",
-  "anchor": "4e4019e9981c1872",
-  "owner": "F-master",
-  "text": "The design config, design.cfg, holds in 95 states. Failure path, from latest.cfg: if Naive's CI checked against Daedalus's newest code, the merge of the rule would turn Naive's main red with no Naive change. Today's per-pull-request CI does exactly that, because `test.ts` runs the Daedalus checks from the branch under test (not built: roadmap item `daedalus-ci-pin`). nogate.cfg breaks when the upgrade is checked at the old pin, and grow.cfg breaks when any pull request may add to a list. End state: Naive is pinned to the new release, main is green at its pin, and the list may only shrink from here."
-}
