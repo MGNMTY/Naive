@@ -12,7 +12,7 @@
 //
 // Gates 4 to 6 read a build's spec (D11, "Build specs: gates 4 to 6"): for each build record with a `spec`, TLC on every
 // model config (scripts/tla.ts), the skeleton's ancestry and the spec's hash at it, each acceptance test in a temporary
-// worktree at the skeleton and at the head, and the frozen paths changed since the skeleton. A build with no spec
+// worktree at the skeleton and at the head, and the frozen paths the builder edited. A build with no spec
 // passes them only when main's no-spec-builds.json lists it, and that list may only shrink.
 //
 // What it does not prove: that a five-step line's verdict is right, or that a build realizes the views it names.
@@ -173,7 +173,7 @@ export interface SpecEvidence {
   readonly specHashAtSkeleton: string | null;
   /** By acceptance test file: it failed at the skeleton, and it passes at the head. */
   readonly tests: ReadonlyMap<string, { readonly failedAtSkeleton: boolean; readonly passesAtHead: boolean }>;
-  /** Paths matching the spec's frozen globs that changed between the skeleton and the head. */
+  /** Paths matching the spec's frozen globs that the builder edited: changed since the skeleton and by this change. */
   readonly frozenChanged: readonly string[];
 }
 
@@ -311,19 +311,33 @@ export const testAt = Effect.fn("preflight.testAt")(function* (root: string, com
   return yield* run.pipe(Effect.ensuring(Effect.ignore(git(root, ["worktree", "remove", "--force", tree])).pipe(Effect.andThen(Effect.ignore(fs.remove(dir))))));
 });
 
-/** The paths matching any frozen glob that changed between the skeleton commit and the head. */
-export const frozenChanged = Effect.fn("preflight.frozenChanged")(function* (root: string, skeleton: string, head: string, frozen: readonly string[]) {
+/**
+ * The frozen paths the builder edited, pure: those whose content at the head differs from the skeleton's and from what
+ * main holds. `sinceSkeleton` is `git diff --name-only <skeleton> <head>` and `own` the change's own paths
+ * (`git diff --name-only <base>...<head>`), which leave out a file the head holds exactly as main does. So a change
+ * main made to a frozen file, merged in or inherited as AGENTS.md requires, is not the builder's edit, and the same
+ * file edited on top of main's change still is.
+ */
+export function builderEdited(sinceSkeleton: readonly string[], own: readonly string[], frozen: readonly string[]): string[] {
   const globs = frozen.map(globRegExp);
-  return lines(yield* git(root, ["diff", "--name-only", skeleton, head])).filter((f) => globs.some((re) => re.test(f)));
+  const ours = new Set(own);
+  return sinceSkeleton.filter((f) => ours.has(f) && globs.some((re) => re.test(f)));
+}
+
+/** The frozen paths the builder edited, from the diff since the skeleton and the change's own diff against main. */
+export const frozenChanged = Effect.fn("preflight.frozenChanged")(function* (root: string, skeleton: string, base: string, head: string, frozen: readonly string[]) {
+  const sinceSkeleton = lines(yield* git(root, ["diff", "--name-only", skeleton, head]));
+  const own = lines(yield* git(root, ["diff", "--name-only", `${base}...${head}`]));
+  return builderEdited(sinceSkeleton, own, frozen);
 });
 
 /**
  * Gathers one build's spec evidence: TLC on each config, the skeleton's ancestry and the spec's hash at it, each
- * acceptance test at both ends, and the frozen paths. A config or test that cannot run is left out, so its node fails
- * (gate 4 never passes by default). With the skeleton not an ancestor of the head, nothing after it is read, and every
- * frozen path counts as changed.
+ * acceptance test at both ends, and the frozen paths the builder edited. A config or test that cannot run is left out,
+ * so its node fails (gate 4 never passes by default). With the skeleton not an ancestor of the head, nothing after it
+ * is read, and every frozen path counts as edited.
  */
-export const gatherEvidence = Effect.fn("preflight.gatherEvidence")(function* (root: string, head: string, id: string, spec: BuildSpec) {
+export const gatherEvidence = Effect.fn("preflight.gatherEvidence")(function* (root: string, base: string, head: string, id: string, spec: BuildSpec) {
   const unread = (what: string) => (e: CannotRun | Refused) => Effect.logWarning(`preflight: ${id}: ${what}: ${e.message}`).pipe(Effect.as(undefined));
   const models = new Map<string, ModelRun>();
   for (const k of spec.kinds) {
@@ -345,7 +359,7 @@ export const gatherEvidence = Effect.fn("preflight.gatherEvidence")(function* (r
   }
   return {
     models, skeletonAncestor, specHashAtSkeleton: thenSpec === undefined ? null : specHash(thenSpec), tests,
-    frozenChanged: yield* frozenChanged(root, spec.skeleton, head, spec.frozen),
+    frozenChanged: yield* frozenChanged(root, spec.skeleton, base, head, spec.frozen),
   } satisfies SpecEvidence;
 });
 
@@ -417,7 +431,7 @@ export const preflight = Effect.fn("preflight")(function* (root: string, base: s
   const noSpec = new Set(baseNoSpec ?? builds.map((b) => b.id));
   // Evidence is gathered on the real disk (temporary worktrees, the TLC jar's cache), so it gets the node file system.
   const evidence = new Map<string, SpecEvidence>();
-  if (kindOf(changed) === "build") for (const b of builds) if (b.spec !== undefined) evidence.set(b.id, yield* gatherEvidence(root, head, b.id, b.spec).pipe(Effect.provide(NodeFs)));
+  if (kindOf(changed) === "build") for (const b of builds) if (b.spec !== undefined) evidence.set(b.id, yield* gatherEvidence(root, base, head, b.id, b.spec).pipe(Effect.provide(NodeFs)));
   return readiness(changed, builds, { views, fiveStep, decisions, noSpec }, evidence, yield* shrunkLists(root, base, head, changed));
 });
 
