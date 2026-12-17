@@ -1,0 +1,14 @@
+{
+  "id": "box-import-plan",
+  "realizes": [
+    "D13"
+  ],
+  "five_step": "2026-12-17-build-method",
+  "decisions": [
+    "EE-344",
+    "EE-350",
+    "EE-386",
+    "EE-387",
+    "EE-391"
+  ]
+}

@@ -172,6 +172,7 @@ Failure path (TLC keyinpitr): if the wrapped key sat in a DO, a restore of that 
 | 10 | answered | One Durable Object per box, single-threaded, so one box's acts are ordered ([section 1](#1-tenancy-one-durable-object-per-box-pstack-architect)). |
 | 11 | answered | [Section 4](#4-export-close-and-delete) and the model ([section 6](#6-what-tlc-checked)). |
 | 12 | answered | Only the founder, or a holder with the close right ([B14](../B14-operators/README.md)), may close; Naive staff never read or recover a box ([B12](../B12-authority-and-threat-model/README.md)). |
+| 13 | open | The Naive platform's own timeline, where `box` nodes live, is not covered by [section 11](#11-how-a-box-keeps-its-history-ee-384). Proposal (EE-398): the same envelope, Merkle log and receipts, so a founder's `found` and `close` carry receipts, and the actor of a box event is an opaque person id whose name stays inside the box under that person's key; this is not built. |
 
 ## 9. The laptop working copy: deleted
 
@@ -269,12 +270,21 @@ Failure path (`Box-oldexport.cfg` breaks when an earlier export counts): the fou
 
 ### 10.2 The import
 
+The import follows the box conventions of 2026-12-17 (EE-398): the founder's signed manifest is the one act, nothing is appended until every record has passed, and each record enters as an observation that cites the act ([B12 section 3.1](../B12-authority-and-threat-model/README.md#31-three-entry-classes-ee-387)).
+
 1. The founding person uploads the folder with the `found` act. The box goes to provisioning, then importing.
-2. The door reads `.naive/conventions.json`, migrates from that conventions version or refuses an unknown one.
-3. It replays the acts log in order when there is one, else each record in route order. Each record goes through its kind's machine. A state the kind cannot reach refuses the whole import (`import-refused`).
-4. A person-only state enters as a proposal. The person signs each one inside the box.
-5. On success the box is active. Every replayed act carries origin grade **stated** ([A2](../A2-terms/README.md)), with the folder's date as a stated date and the upload as the recorded date.
-6. A later upload of the same folder is a fresh replay against the active box. Where the box has changed since, it is refused and the differences are shown; the person carries over what they want as new acts.
+2. The door reads `.naive/conventions.json`. An older conventions version is read through upcasters, as old timeline lines are ([B1](../B1-levels-0-to-6/README.md), EE-391); the folder is never rewritten, and an unknown version is refused.
+3. The client shows the folder's manifest, every file with its sha256, and the founder signs it as one act.
+4. The door checks every record in a dry run, in the acts log's order when there is one, else in route order, through its kind's machine, and appends nothing. A state the kind cannot reach refuses the whole import (`import-refused`): the box's Durable Object and its key are deleted, and no receipt was ever handed out.
+5. When every record passes, the door appends the manifest act and then each record as an observation that cites it, with origin grade **stated** ([A2](../A2-terms/README.md)). Its valid time is the date the folder states for it and its record time is the admission (section 11). A record that names a person is encrypted under that person's own key, made at the import ([section 4.1](#41-erasing-one-persons-data-ee-386), EE-386). The door returns one signed receipt, a checkpoint covering every line of the import, with the import report.
+6. A person-only state enters as a proposal. The person signs each one inside the box.
+7. A derived record type is skipped and listed in the report. A mirrored record type ([B7 section 7](../B7-ownership-and-master-records/README.md#7-of-record-or-mirrored-ee-390)) enters as a stated observation marked unconfirmed; the connector's first fetch confirms it, or raises a reconciliation item when the two differ.
+8. On success the box is active.
+9. A later upload of the same folder never merges into the box (EE-385). Its manifest is compared with the box, the differences are shown, and the person carries over what they want as new acts.
+
+The model is [box-import](../models/box-import/README.md). With every guard in place, `ImportLedger-design.cfg` holds. Failure path: `ImportLedger-appendfirst.cfg` appends a good record and hands out its receipt before the next record is refused, so the refusal must either take back a line someone holds a receipt for or keep a line of an import that founded nothing; the dry run of step 4 refuses before anything is appended (`box/acme`: absent).
+
+The manifest act, the dry run, the import receipt and the unconfirmed mark on a mirrored record are not built.
 
 Not built: the `box` kind, the `found` act with a folder, the import route (owner F-master).
 
