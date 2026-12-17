@@ -37,7 +37,7 @@ The ontology has seven top categories, each mapped to a BFO class: information a
 | [`makers.ts`](./makers.ts) | Open maker, named maker and org link (EE-193). `judgeMaker`, `judgeOrg`, `makerFacts`, `orgFacts` and `reportingCycle` read facts, not labels. The theorems are in [`../../lean/Naive/Org.lean`](../../lean/Naive/Org.lean). |
 | [`ontology-catalog.json`](./ontology-catalog.json) | The catalog of ontologies, one scope per function (N-050). |
 | [`standards/`](./standards/README.md) | The catalog of outside standards, one record per standard: status, users and gaps (EE-150). |
-| [`standards-test.ts`](./standards-test.ts) | Checks the catalog of standards: ids, the nouns and record types named, and status (EE-150). |
+| [`standards-test.ts`](./standards-test.ts) | Checks the catalog of standards: ids, the nouns, record types and views named, and status (EE-150). A standard a view names in `used_by.views` has a user. |
 | [`ontology-gate-test.ts`](./ontology-gate-test.ts) | Behavior of the membership gate. |
 | [`ontology-gate.ts`](./ontology-gate.ts) | The membership gate (the first gate of the handoff pipeline). |
 | [`ontology-metamodel-test.ts`](./ontology-metamodel-test.ts) | Behavior of the ontology metamodel (N-048). |
