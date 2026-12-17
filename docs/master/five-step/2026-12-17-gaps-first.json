@@ -32,6 +32,41 @@
       "paths": "test.ts",
       "verdict": "keep",
       "why": "The root test runner lists each new test of these gaps, one line per test, so CI runs them."
+    },
+    {
+      "paths": "packages/daedalus/src/checks/check-view-*.ts",
+      "verdict": "keep",
+      "why": "The view checks gain the gaps-first rules: check-view-interfaces.ts holds the uses edges between views and the requests filed in a target's interface.json (EE-379), and check-view-sections.ts asks every white-box aspect row for a binding it resolves. Their tests sit beside them."
+    },
+    {
+      "paths": "packages/daedalus/src/checks/*.json",
+      "verdict": "keep",
+      "why": "The checks' lists: view-links.json seeds the README links between views with no uses edge yet (shrink-only), and view-sections.json and gap-table.json shrink as views are completed."
+    },
+    {
+      "paths": "packages/daedalus/src/checks/placed-test.ts",
+      "verdict": "keep",
+      "why": "Places each new check file in the build kit's module."
+    },
+    {
+      "paths": "packages/naive/src/interfaces/tests/naive-cli-test.ts",
+      "verdict": "keep",
+      "why": "Each new check joins the list of checks that are not venture commands."
+    },
+    {
+      "paths": "packages/naive/src/terms/bypass-guard-test.ts",
+      "verdict": "keep",
+      "why": "Each new check and test joins the bypass guard's registry."
+    },
+    {
+      "paths": "packages/naive/src/records/data-model.json",
+      "verdict": "keep",
+      "why": "Each new JSON list a check reads gets its data-model files line."
+    },
+    {
+      "paths": "docs/reference/RULE_MAP.md",
+      "verdict": "keep",
+      "why": "Regenerated (naive authority --map --md) when a gaps-first check adds rules."
     }
   ]
 }
