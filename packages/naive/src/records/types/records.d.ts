@@ -8049,26 +8049,6 @@ export type NaiveConfigRule = {
   note?: string;
 };
 
-/** Whether each concept of the Next.js translation ledger is built, and the docs page that explains it. Checked by packages/naive/src/checks/check-nextjs-status.ts. */
-export type NextjsStatus = {
-  about: string;
-  /**
-   * @format date
-   */
-  checked: string;
-  rows: {
-    id: string;
-    chapter: string;
-    status: "built" | "partial" | "not built" | "n/a";
-    /** Files in this repository that show the concept working */
-    evidence?: string[];
-    /** Files in everything-ecosystem (the Mentura platform, the docs site) that show the concept working; not checked here */
-    evidence_elsewhere?: string[];
-    page?: string;
-    note?: string;
-  }[];
-};
-
 /** One entry of the venture's obligations register, its compliance calendar (ISO 37301:2021 clause 4.5, compliance obligations; APQC 11.2.2.2, identify applicable requirements), at legal/obligations/<id>.json (route legal/obligations/[id]): one duty the venture must meet by a date, such as a franchise tax, an annual report, a Form D, an 83(b) election, a licence renewal or a contract's notice date, with who imposes it, who owns it and what proves it was met. The agent prepares; a person files, signs and pays. The risk-and-compliance function owns it, and only the risk-and-compliance agent (role risk-and-compliance-agent) or a person writes it (writer function in packages/naive/src/records/data-model.json). */
 export type Obligation = {
   /** The obligation's id, the file name without .json */

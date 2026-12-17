@@ -1215,17 +1215,6 @@
       "note": "The impact map of a merged decision version: per function, the records that depend on what changed, which were marked stale, and the follow-up decisions proposed (packages/naive/src/engine/impact.ts)"
     },
     {
-      "id": "nextjs-status",
-      "layer": "knowledge",
-      "function": null,
-      "level": "method",
-      "schema": "packages/naive/src/records/nextjs-status.schema.json",
-      "paths": [
-        "docs/reference/naive-nextjs-status.json"
-      ],
-      "note": "Whether each concept of the Next.js translation ledger is built, with evidence and the docs page that explains it; checked by packages/naive/src/checks/check-nextjs-status.ts, which writes the What's built page"
-    },
-    {
       "id": "design-document",
       "layer": "knowledge",
       "function": null,
@@ -7676,14 +7665,6 @@
       "reason": "One roadmap item of Naive's own repository (D12, EE-360): what it comes after and what shows it is finished, decoded by scripts/roadmap-state.ts with its Effect Schema; its state is derived, never stored. A file of this repository, not a venture's record"
     },
     {
-      "path": "docs/master/C1-the-venture-and-the-13-functions/*.json",
-      "reason": "The level 0 derivation table of master design view C1 (venture.json): design data of Naive's own repository that the view's README explains, not a venture's record"
-    },
-    {
-      "path": "docs/master/C2-1-strategy-apqc-1-0/*.json",
-      "reason": "The Strategy derivation table of master design view C2.1 (strategy.json) and its check result (check-result.json): design data of Naive's own repository, not a venture's record"
-    },
-    {
       "path": "docs/decisions/log.json",
       "reason": "The envelope of the schema's decision log (log, prefix). Readers compose it with the decision files. Not a record itself"
     },
@@ -7950,18 +7931,6 @@
     {
       "path": "naive.data-model.json",
       "reason": "An app's own record types and ignore entries, merged into this data model by packages/naive/src/records when the file sits at the root of the repository being checked; not a record"
-    },
-    {
-      "path": "packages/naive/founder-templates/**/*.json",
-      "reason": "A founder template (EE-198): placeholders, ranges and labelled examples, never a real company's values. Not a venture record"
-    },
-    {
-      "path": "packages/naive/exemplars/**/*.json",
-      "reason": "A public synthetic exemplar (EE-198), generated from public inputs and labelled synthetic. Gold exemplars are not in this repository. Not a venture record"
-    },
-    {
-      "path": "packages/naive/evals/**/*.json",
-      "reason": "An eval file (EE-198): a canary and items, some held out. Not a venture record"
     }
   ],
   "files": [
