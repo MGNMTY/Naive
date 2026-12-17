@@ -1,15 +1,15 @@
 {
   "id": "bm-8-migration",
   "phase": 0,
-  "title": "Build method 8: one migration (the org, Cloudflare and the three zones)",
+  "title": "Build method 8: the three zones (the audit's deletions and moves)",
   "after": [
     "bm-6-build-method-extension",
     "bm-7-codebase-audit"
   ],
-  "waits_on": {
-    "person": "Torian",
-    "for": "the repository transfer to the company's GitHub organization"
-  },
-  "scope": "Moves every generated page in docs/reference, docs/reference/ROADMAP.md included, from committed files to generation on demand.",
-  "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv88CuniPtyShC12nCjo3KWYT"
+  "decisions": [
+    "EE-354",
+    "EE-361"
+  ],
+  "scope": "Deletions first, then one wave per zone (packages/, company/, tools/), each lowering packages/daedalus/src/placement.json; finished when it is empty. Moves every generated page in docs/reference, docs/reference/ROADMAP.md included, from committed files to generation on demand.",
+  "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8Gmh8xpf389V4tcWJQH7ZUr"
 }
