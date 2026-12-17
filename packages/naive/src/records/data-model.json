@@ -7790,6 +7790,10 @@
       "reason": "Every registry that lists files, the globs it must cover and how a file counts as listed (D11, EE-346), read by scripts/check-registries.ts and scripts/quick-check.ts; repository tooling, not a record"
     },
     {
+      "path": "scripts/stack-register.json",
+      "reason": "Every language, runtime, library and tool Naive uses, with its version, purpose, view, standard, status and decision (EE-355, C2.8 section 10.2), read by scripts/check-stack-register.ts; repository tooling, not a record"
+    },
+    {
       "path": "scripts/stack-layers.json",
       "reason": "The stack layer of every source file (business, model, harness, runtime, knowledge, tools), read by scripts/stack-rules.ts; repository tooling, not a record"
     },

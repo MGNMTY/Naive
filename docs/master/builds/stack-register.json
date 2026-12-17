@@ -1,0 +1,58 @@
+{
+  "id": "stack-register",
+  "realizes": [
+    "C2.8"
+  ],
+  "five_step": "2026-12-17-build-method",
+  "decisions": [
+    "EE-355"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [
+      "repos/effect/packages/effect/src/Effect.ts",
+      "repos/effect/packages/effect/src/Schema.ts"
+    ],
+    "edge_cases": [
+      {
+        "source": "C2.8",
+        "case": "a dependency a tracked manifest names in dependencies, devDependencies, peerDependencies, optionalDependencies or engines fails until the register names it",
+        "test": "scripts/check-stack-register-test.ts"
+      },
+      {
+        "source": "C2.8",
+        "case": "two manifests that pin one dependency differently each match the register, and the one that differs fails",
+        "test": "scripts/check-stack-register-test.ts"
+      },
+      {
+        "source": "C2.8",
+        "case": "a register entry no manifest or pin file names is stale",
+        "test": "scripts/check-stack-register-test.ts"
+      },
+      {
+        "source": "C2.8",
+        "case": "a language, runtime or library pinned outside package.json (lean-toolchain, lakefile.toml, the tla2tools jar) is checked against its pin file",
+        "test": "scripts/check-stack-register-test.ts"
+      },
+      {
+        "source": "C2.8",
+        "case": "an entry's view is a docs/master view id or none, and its standard is null or a standards catalog id",
+        "test": "scripts/check-stack-register-test.ts"
+      },
+      {
+        "source": "C2.8",
+        "case": "a vendored manifest under repos/ and a package of this repository named by another need no entry",
+        "test": "scripts/check-stack-register-test.ts"
+      }
+    ],
+    "acceptance": [
+      "scripts/check-stack-register-test.ts"
+    ],
+    "skeleton": "40e8be1c5c0d21691bf59a693a917ca3ff9779f9",
+    "frozen": [
+      "scripts/check-stack-register-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8946GX7ZBHRc8tS65DV9qhr"
+  }
+}
