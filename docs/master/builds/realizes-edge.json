@@ -48,7 +48,7 @@
     "acceptance": [
       "packages/naive/src/platform/graph/realizes-test.ts"
     ],
-    "skeleton": "",
+    "skeleton": "55ad62c593d3dbb149a0dc1b325e5b2a65afffbb",
     "frozen": [
       "packages/naive/src/platform/graph/realizes-test.ts"
     ],
