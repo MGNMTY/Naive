@@ -19,10 +19,6 @@ Up: [the master design](../README.md)
 <!-- from section 8: 2. Products (MASTER_DESIGN_8_FINANCE_AND_PRODUCTS_CONTRACTS_2026-12-14.md) -->
 ## 2. Products
 
-### 2.1 Findings
-
-Measured at naive main `c45ceaf`; moved to [assessments](../outside-the-design/assessments.md) (section 8, 2.1 Findings).
-
 ### 2.2 The contract each process should have
 
 | Process | Output today | Output it should declare |

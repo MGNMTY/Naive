@@ -111,5 +111,5 @@ The 12 questions of the [gap table](../README.md#gap-table) for this view.
 - 2026-12-15 gap rules (R6) and local fix: what starts a probe run (release and nightly), and setup that replaces its own entries.
 - 2026-12-15 review: parts renumbered 1 to 5 (they were 1, 5, 6, 7, 9). Part 4 said "Proposal" though the level was decided at 12:45Z. The two renames are marked "to verify", because the sources say unconfirmed items are marked and none was.
 - Added the "Binds" line and the go-to-market decision (plugin now, 12-14 04:10Z).
-- Probes linked to D3's conformance suite; the renames found (section 15 s8) are in the assessments.
+- Probes linked to D3's conformance suite; the renames found (section 15 s8) were a dated assessment and are not kept.
 - No superseded text found.

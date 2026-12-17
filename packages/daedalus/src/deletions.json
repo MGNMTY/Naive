@@ -6,7 +6,6 @@
       "packages/naive/src/interfaces/beta-gate*.ts",
       "packages/naive/src/checks/check-validation-study*.ts",
       "docs/master/MASTER_ARCHITECTURE.md",
-      "docs/master/outside-the-design/**",
       "docs/reference/naive-nextjs-status.json",
       "packages/naive/src/checks/check-nextjs-status*.ts",
       "packages/naive/evals/**",

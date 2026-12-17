@@ -18,7 +18,7 @@ Up: [the master design](../README.md)
 
 ## 1. What this view holds
 
-What spans functions: the rules every function's contract follows, the target across functions, and the edge cases between functions. Each function's own contract is its C2 view. The per-function measurement of 2026-12-14 (naive main `c45ceaf`: 150 of 363 processes with no own output, 673 of 2,531 inputs with no producer) is an assessment, not design, and moves to [assessments](../outside-the-design/assessments.md).
+What spans functions: the rules every function's contract follows, the target across functions, and the edge cases between functions. Each function's own contract is its C2 view. The per-function measurement of 2026-12-14 (naive main `c45ceaf`: 150 of 363 processes with no own output, 673 of 2,531 inputs with no producer) is an assessment, not design, and is not kept.
 
 ## 2. Rules for every function's contract
 
