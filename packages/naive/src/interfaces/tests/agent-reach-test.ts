@@ -43,7 +43,7 @@ try {
   const made = spawnSync(process.execPath, [join(repo, "packages/naive/src/engine/init-venture.ts"), join(ws, "ventures/lab"), "lab", "--type", "software-startup"], { encoding: "utf8", env });
   if (made.status !== 0) throw new Error(made.stderr || made.stdout);
   const dir = join(ws, "ventures/lab");
-  // The customer routes are written by programs that wait on the strategy foundation and on a meeting that walked
+  // The customer routes are written by programs that wait on the strategy brief and on a meeting that walked
   // marketing-and-sales 3.1.1, the old sales intake (EE-217, B15 section 9), so the venture gets its ICP and that
   // meeting and nothing here is blocked on its prerequisites; packages/naive/src/engine/prerequisites-test.ts tests
   // that lock itself. Reach is what this file tests.

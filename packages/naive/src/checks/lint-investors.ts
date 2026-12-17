@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Investors lint: the investors function's decisions and records, held to what it inherits
-// from foundation alignment and to its own records.
+// from strategy alignment and to its own records.
 //
 //   node packages/naive/src/checks/lint-investors.ts <venture dir> [--json]
 //
@@ -14,7 +14,7 @@
 //
 // Terms are the terms text on an investor record, the answer of a decision whose id or question
 // says term or terms, and the rights and instruments on governance/ownership. An alignment
-// principle (strategy/alignment.json, or purpose/alignment.json when the foundation file is
+// principle (strategy/alignment.json, or purpose/alignment.json when the strategy file is
 // absent) conflicts when its statement says "never" or "must not" and the terms contain the
 // distinctive words of that clause: every hyphenated word of 10 or more characters, or, when
 // the clause has none, every other word of 12 or more characters. Terms that quote the

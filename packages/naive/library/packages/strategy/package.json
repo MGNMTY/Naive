@@ -53,15 +53,15 @@
     "packages/naive/src/checks/check-goals.ts",
     "packages/naive/src/records/validate.ts",
     "packages/naive/src/checks/check-validation.ts",
-    "packages/naive/src/engine/foundation.ts",
-    "packages/naive/src/checks/lint-foundation.ts",
+    "packages/naive/src/engine/strategy-brief.ts",
+    "packages/naive/src/checks/lint-strategy.ts",
     "packages/naive/src/engine/check-frameworks.ts"
   ],
   "skill": null,
   "use_model": [],
   "use_cache": [
     {
-      "route": "purpose/foundation",
+      "route": "strategy/brief",
       "level": "record",
       "life": "hours"
     }

@@ -45,7 +45,7 @@
     },
     "statement": {
       "type": "string",
-      "description": "The strategic-foundation statement this decision settles (packages/naive/src/functions/strategy/strategic-foundation.json), if any. It then stands in for that statement in the matrix and is part of the foundation."
+      "description": "The strategy-brief statement this decision settles (packages/naive/src/functions/strategy/strategy-brief.json), if any. It then stands in for that statement in the matrix and is part of the strategy brief."
     },
     "layer": {
       "enum": [
@@ -97,7 +97,7 @@
         "string",
         "null"
       ],
-      "description": "The decision this one depends on. Defaults to foundation for a foundation record, else venture."
+      "description": "The decision this one depends on. Defaults to strategy for a strategy record, else venture."
     },
     "boundary": {
       "enum": [
@@ -106,7 +106,7 @@
         "inherit"
       ],
       "default": "inherit",
-      "description": "fail-closed: while this decision is open, decisions under it wait and agents only draft. fail-open: work under it goes on. inherit: the parent's boundary. The venture root and the foundation fail closed; a product fails open (EE-054)."
+      "description": "fail-closed: while this decision is open, decisions under it wait and agents only draft. fail-open: work under it goes on. inherit: the parent's boundary. The venture root and the strategy brief fail closed; a product fails open (EE-054)."
     },
     "needed_in": {
       "enum": [
@@ -404,7 +404,7 @@
                 "agent",
                 "framework"
               ],
-              "description": "framework: Naive asked the question itself, as a convention (the product foundation); a person still answers it"
+              "description": "framework: Naive asked the question itself, as a convention (the product strategy); a person still answers it"
             },
             "id": {
               "type": "string",

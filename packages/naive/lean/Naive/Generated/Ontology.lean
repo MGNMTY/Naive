@@ -467,12 +467,16 @@ def «slot» : Concept Placement := ⟨[
 def «routeAlias» : Concept Placement := ⟨[
   ("level interface", fun f => Decidable.decide (f.level = Level.«interface»))]⟩
 
-/-- [D] strategic foundation (new). The records a founder keeps in front of them every day until they are muscle memory, answering why, what, who, how, when, where and whether, with brand beside them (packages/naive/src/functions/strategy/strategic-foundation.json). Each foundation statement is an attribute of an existing record; changing one is deliberate (type to confirm) and confirmed statements unlock delegation (EE-051, EE-052). Standard: established. Fields: broader ["information artifact"]; handoff_type false; usage "strategic foundation in strategic planning (mission, vision, values), widened by the Five Ws and How". -/
-def «strategicFoundation» : Concept Placement := ⟨[
+/-- [D] strategy brief (new). The records a founder keeps in front of them every day until they are muscle memory, answering why, what, who, how, when, where and whether, with brand beside them (packages/naive/src/functions/strategy/strategy-brief.json). Each strategy statement is an attribute of an existing record; changing one is deliberate (type to confirm) and confirmed statements unlock delegation (EE-051, EE-052; named strategic foundation until EE-352). Standard: established. Fields: broader ["information artifact"]; handoff_type false; usage "a strategy statement (Collis and Rukstad 2008) kept on one page, widened by the Five Ws and How". -/
+def «strategyBrief» : Concept Placement := ⟨[
   ("level venture", fun f => Decidable.decide (f.level = Level.«venture»))]⟩
 
-/-- [D] guiding statement (retired). Retired for strategic foundation and foundation statement (EE-052). Standard: ours. Fields: broader ["information artifact"]; handoff_type false. -/
+/-- [D] guiding statement (retired). Retired for strategic foundation and foundation statement (EE-052), which are now strategy brief and strategy statement (EE-352). Standard: ours. Fields: broader ["information artifact"]; handoff_type false. -/
 def «guidingStatement» : Concept Placement := ⟨[
+  ("level venture", fun f => Decidable.decide (f.level = Level.«venture»))]⟩
+
+/-- [D] strategic foundation (retired). Retired for strategy brief, with foundation statement retired for strategy statement (EE-352): the word foundation is retired. Standard: ours. Fields: broader ["information artifact"]; handoff_type false. -/
+def «strategicFoundation» : Concept Placement := ⟨[
   ("level venture", fun f => Decidable.decide (f.level = Level.«venture»))]⟩
 
 /-- [D] strategy (proposed). The function that sets the venture's direction: vision, and the choices that follow from it. A solo founder holds it with the others. Standard: apqc-pcf. Fields: broader ["function"]; capabilities ["founder appointment"]; handoff_type false; usage "APQC PCF 8.0 1.0 element 10002 Develop Vision and Strategy". -/

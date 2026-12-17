@@ -28,8 +28,8 @@ const ctx = { venture: "kettle", workspace: ws };
 // ls: folders end in a slash; a file says whether it holds a record.
 const top = await ls(ctx, "/");
 ok("ls / lists folders", top.some((f) => f.path === "/decisions/" && f.is_dir) && top.some((f) => f.path === "/strategy/" && f.is_dir));
-const foundation = await ls(ctx, "/strategy");
-ok("ls /foundation lists record files and whether each exists", foundation.some((f) => f.path === "/strategy/core" && !f.is_dir && f.exists === true) && foundation.some((f) => f.path === "/strategy/problem" && f.exists === false));
+const brief = await ls(ctx, "/strategy");
+ok("ls /strategy lists record files and whether each exists", brief.some((f) => f.path === "/strategy/core" && !f.is_dir && f.exists === true) && brief.some((f) => f.path === "/strategy/problem" && f.exists === false));
 const decisions = await ls(ctx, "/decisions");
 ok("ls of a collection lists its items", decisions.some((f) => f.path === "/decisions/venture.team" && !f.is_dir));
 

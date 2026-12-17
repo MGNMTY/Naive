@@ -1,0 +1,19 @@
+{
+  "id": "EE-357",
+  "date": "2026-12-17",
+  "decision": "Every decision names its enforcer. pstack's principle encode lessons in structure is applied to Naive's own decisions and made mandatory: an in-force decision names the check, gate, test or model bug path that fails when the repository disagrees with it, or says it needs judgment and gives one example of a change that would break it, with an owner in the not-built ledger. A decision requires its check on the graph (EE-354). The rule is run once over the backlog of in-force decisions, and adopted standards are recorded in the standards catalog (packages/naive/src/terms/standards/) with checked set once someone has read the standard. Enforced by: the decision-enforcer gate, a check over docs/decisions/ with a shrink-only baseline of decisions that name no enforcer yet, made true by order of work step 3. Until that build lands, each new decision states its enforcer in its text, as EE-353 to EE-358 do.",
+  "why": "Torian, 2026-12-16 23:15Z: decisions get made but are not enforced, so consider how we actually enforce what we design; 23:19Z he asked to use the encode-lessons skill for it, and at 23:21Z agreed to frame it as that principle applied to itself and made mandatory, run once over the backlog. 23:06Z: be explicit about every standard adopted and record adoption in the repo. The audit that day found 217 in-force decisions, 47 with no affects and 516 of 573 affects that only check a path exists.",
+  "status": "in-force",
+  "related": [
+    "EE-354",
+    "EE-356"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "packages/naive/src/checks/check-decisions.ts",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ]
+}

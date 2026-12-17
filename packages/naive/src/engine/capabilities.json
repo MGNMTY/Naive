@@ -9,7 +9,7 @@
       "what": "Work the strategy intake past its first steps: the telos, the limits and the strategy review.",
       "routes": [],
       "workflows": ["strategy/1.1.1", "strategy/1.3.6"],
-      "note": "No route of its own: the EE-217 prerequisites lock already holds these programs' foundation writes. strategy/1.3.6 requires the pre-registration the D1 checkpoint also asks for (EE-220), and strategy/1.1.1 writes it in its own run, so a second lock on the same routes would say the same thing twice."
+      "note": "No route of its own: the EE-217 prerequisites lock already holds these programs' strategy writes. strategy/1.3.6 requires the pre-registration the D1 checkpoint also asks for (EE-220), and strategy/1.1.1 writes it in its own run, so a second lock on the same routes would say the same thing twice."
     },
     {
       "id": "interviews",

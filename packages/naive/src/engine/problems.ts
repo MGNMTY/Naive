@@ -300,7 +300,7 @@ export interface Prerequisite {
   readonly ok: boolean;
   /** What the rule itself asks for. A covered record already written while this is not empty is a failure. */
   readonly missing: readonly string[];
-  /** Gaps another rule owns: the ICP profiles themselves, which the foundation lint and the phase gate ask for. */
+  /** Gaps another rule owns: the ICP profiles themselves, which the strategy lint and the phase gate ask for. */
   readonly advice: readonly string[];
   /** The files already written that the rule covers. */
   readonly written: readonly { readonly record: string; readonly file: string }[];
@@ -311,7 +311,7 @@ export interface Prerequisite {
  * No solution, offer or public content until the venture has a target problem and the primary profile has a core
  * problem (EE-219). Pure over its inputs. ok is false only when something the rule covers is already written: a
  * venture that has written none of them is told what is missing without failing. A venture with no ICP profile at
- * all is advised, not failed, because the profiles are what the foundation lint and the phase gate ask for; this
+ * all is advised, not failed, because the profiles are what the strategy lint and the phase gate ask for; this
  * rule holds the venture to the problem it says it is solving.
  */
 export function prerequisite(i: Pick<Inputs, "nodes" | "profiles" | "waiting" | "definition" | "file">): Prerequisite {

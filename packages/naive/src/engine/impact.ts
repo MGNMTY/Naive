@@ -38,7 +38,7 @@ const stamp = () => now().toISOString().replace(/\.\d+Z$/, "Z");
 
 /** Every venture function, in the order the impact map lists them. */
 export const FUNCTIONS: string[] = ["strategy", "validation", "product", "marketing", "finance", "people", "customers", "investors", "money", "operations"];
-// A record type's function: its core package, with legal records under foundation, relationships under
+// A record type's function: its core package, with legal records under strategy, relationships under
 // customers, and the money and fund records named here.
 const EXTRA: Record<string, string | undefined> = { account: "customers", deal: "investors", "fund-thesis": "investors", "fund-terms": "investors", "money-summary": "money", venture: "strategy", "venture-profile": "strategy", founder: "people", people: "people" };
 const PKG: Record<string, string | undefined> = { legal: "strategy", relationships: "customers" };

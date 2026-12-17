@@ -28,7 +28,7 @@ RealRoutes == {
   "strategy/icp/[id]",
   "product",
   "product/[id]",
-  "purpose/foundation"
+  "strategy/brief"
 }
 
 Init ==
@@ -87,12 +87,12 @@ WriteEmpty ==
   /\ jobs' = "none" /\ phase' = "drafted" /\ seat' = "agent" /\ route' = "strategy/icp/[id]"
   /\ UNCHANGED <<problem, icp, product, check>>
 
-\* The checks. They read the draft of strategy/icp/[id] and run purpose/foundation.
+\* The checks. They read the draft of strategy/icp/[id] and run strategy/brief.
 RunCheck ==
   /\ phase = "drafted"
   /\ phase' = "checked"
   /\ check' = IF jobs = "progress" THEN "pass" ELSE "fail"
-  /\ route' = "purpose/foundation"
+  /\ route' = "strategy/brief"
   /\ UNCHANGED <<problem, icp, product, jobs, seat>>
 
 \* The founder accepts the draft, only after the checks passed.
@@ -116,7 +116,7 @@ BadRead ==
 
 BadCheck ==
   /\ Probe /\ phase = "drafted" /\ jobs # "progress"
-  /\ phase' = "checked" /\ check' = "pass" /\ route' = "purpose/foundation"
+  /\ phase' = "checked" /\ check' = "pass" /\ route' = "strategy/brief"
   /\ UNCHANGED <<problem, icp, product, jobs, seat>>
 
 AcceptFail ==

@@ -1,6 +1,6 @@
-// Where a venture holds its telos. This stays out of canonical.ts: foundation.ts imports that module, and the
+// Where a venture holds its telos. This stays out of canonical.ts: strategy-brief.ts imports that module, and the
 // release builder follows relative imports to decide whether a command reads the clock (H-4). VentureFs carries
-// Date.now in its memory filesystem, so an import of it from canonical.ts would make purpose/foundation a live hole.
+// Date.now in its memory filesystem, so an import of it from canonical.ts would make strategy/brief a live hole.
 
 import { Effect } from "effect";
 import { VentureFs, readJson } from "../core/effect/fs.ts";

@@ -21,7 +21,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { customerNeeds, factsOf, MATRIX, needs, typesOf, weights } from "./presence.ts";
 import type { JevAnswers } from "./presence.ts";
 import { isVentureDir, ventureFile } from "../../../../core/venture-paths.ts";
-import { filesOf, icpProfiles } from "../../../../engine/foundation.ts";
+import { filesOf, icpProfiles } from "../../../../engine/strategy-brief.ts";
 import { writeRecord, programWriter } from "../../../../store/record-write.ts";
 import type { IcpProfile, MarketingSitemap, Product, Venture } from "../../../../records/types/records.d.ts";
 import { now as clockNow } from "../../../../platform/clock.ts";

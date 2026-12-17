@@ -9,7 +9,7 @@
 export const SITE_SOURCES: readonly string[] = [
   "packages/naive/src/core/effect/run.ts",
   "packages/naive/src/engine/check-leaks.ts",
-  "packages/naive/src/engine/foundation.ts",
+  "packages/naive/src/engine/strategy-brief.ts",
   "packages/naive/src/engine/visibility.ts",
   "packages/naive/src/functions/departments.json",
   "packages/naive/src/functions/marketing-and-sales/marketing/copy.ts",

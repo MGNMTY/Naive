@@ -137,7 +137,7 @@ export function feedCall(a: Readonly<Record<string, JudgeAnswer>>, line: Line): 
 
 /**
  * The open decisions a finding may bear on: decision records (decisions/*), which the write step attaches evidence to,
- * not the foundation statements or the root, highest ranked first, at most what one Choice holds beside none.
+ * not the strategy statements or the root, highest ranked first, at most what one Choice holds beside none.
  */
 export function openDecisions(dir: string): { id: string; question: string; answer: string | null }[] {
   return decisions(dir).decisions

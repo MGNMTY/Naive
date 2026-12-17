@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Product alignment lint: product cards held to the foundation they inherit.
+// Product alignment lint: product cards held to the strategy brief they inherit.
 //
 //   node packages/naive/src/checks/lint-product.ts <venture dir> [--json]
 //
@@ -19,7 +19,7 @@ type Loose = { readonly [key: string]: unknown };
 const isLoose = (v: unknown): v is Loose => !!v && typeof v === "object" && !Array.isArray(v);
 /** One lint finding. */
 export type Finding = { rule: string, mode: string, file: string, message: string, suggestion: string };
-/** A foundation input by key: an ICP profile's jobs (icp:<id>) or a pricing record (pricing:<product id>). */
+/** A strategy input by key: an ICP profile's jobs (icp:<id>) or a pricing record (pricing:<product id>). */
 export type Input = { route: string, jobs?: string[], file?: string };
 
 const load = (f: string): unknown => { try { return JSON.parse(readFileSync(f, "utf8")); } catch { return null; } };

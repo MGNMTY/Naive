@@ -9,7 +9,7 @@
 // Need-now suggestions, failing checks and forecasts are not gathered yet.
 //
 // Like React's error boundaries, a boundary holds for everything under it: the venture root and
-// the foundation fail closed (a product-only workspace, venture.json kind "product", fails open),
+// the strategy brief fail closed (a product-only workspace, venture.json kind "product", fails open),
 // a product fails open, and any other decision inherits its parent's boundary unless it sets one.
 // Under an open fail-closed decision, children wait and agents only draft (Suspense). A decision
 // made before its parent last changed is stale and shown to the owner again (revalidation). Like
@@ -31,7 +31,7 @@ import { spawnSync } from "node:child_process";
 import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { isAbsolute, join, relative } from "node:path";
-import { FRAME, foundation, type StatementReport } from "./foundation.ts";
+import { FRAME, strategyBrief, type StatementReport } from "./strategy-brief.ts";
 import { actingAgent, agentFromEnv, type Entry as Line } from "../core/provenance.ts";
 import { canonical, glob as routeFileGlob, routes, type RecordRoute } from "../records/routes/routes.ts";
 // Caching hook (F-12): the decision list is computed once per router action (packages/naive/src/engine/caching.ts).
@@ -50,10 +50,10 @@ import { isNaiveError } from "../core/effect/errors.ts";
 import { applyTargetPatch } from "./target-parts.ts";
 import { roleAdmission } from "./kinds/role.ts";
 import { actorOf } from "../platform/graph/admit.ts";
-import type { DataModel, DecisionRecord, DecisionRecordReason, DecisionRights, Delegation, People, StrategicFoundation, Venture } from "../records/types/records.d.ts";
+import type { DataModel, DecisionRecord, DecisionRecordReason, DecisionRights, Delegation, People, StrategyBrief, Venture } from "../records/types/records.d.ts";
 import { now as clockNow, nowMs } from "../platform/clock.ts";
 
-/** Where a decision in the matrix comes from: a root, a decision record, an unconfirmed foundation statement or an agent's draft. */
+/** Where a decision in the matrix comes from: a root, a decision record, an unconfirmed strategy statement or an agent's draft. */
 export type DecisionSource = "root" | "file" | "strategy" | "draft";
 /** What a decision decides: a record type, a venture-relative file, or both. */
 export type Decides = { record: string | null; path?: string };
@@ -68,7 +68,7 @@ type Entry = Omit<DecisionRecord, "layer" | "decides" | "boundary" | "parent"> &
   part_of?: "strategy";
   statement_status?: string;
 };
-/** One foundation statement as foundation.ts reports it, with its status. */
+/** One strategy statement as strategy-brief.ts reports it, with its status. */
 /** A delegation grant. */
 type Grant = Delegation["grants"][number];
 /** A person in people/people.json. */
@@ -171,7 +171,7 @@ const load = (f: string) => loaded(f).value;
 const MODEL: DataModel = readDataModel();
 export const PHASES = ["discovery", "validation", "beachhead", "scale", "platform"];
 const glob = (g: string) => new RegExp("^" + g.replace(/[.+^${}()|[\]\\]/g, "\\$&").replace(/\*\*\//g, "\0").replace(/\*/g, "[^/]*").replace(/\0/g, "(?:[^/]+/)*") + "$");
-const FOUNDATION_RECORDS = new Set<string | null | undefined>((FRAME as StrategicFoundation).questions.flatMap((q) => q.statements).map((s) => s.record).filter(Boolean));
+const BRIEF_RECORDS = new Set<string | null | undefined>((FRAME as StrategyBrief).questions.flatMap((q) => q.statements).map((s) => s.record).filter(Boolean));
 
 /** The record type a venture-relative file belongs to. */
 export function recordOf(file: string): string | null {
@@ -206,7 +206,7 @@ function decisionsAt(dir: string, now = Date.parse(process.env.DECISIONS_NOW ?? 
   const venture: Venture = load(ventureFile(dir, "venture.json"));
   const phase = PHASES.indexOf(venture.phase);
   const productOnly = venture.kind === "product";
-  const report: { statements: StatementReport[] }[] = foundation(dir);
+  const report: { statements: StatementReport[] }[] = strategyBrief(dir);
   const statements = report.flatMap((q) => q.statements);
   const settled = statements.filter((s) => s.status !== "planned").every((s) => s.status === "confirmed");
   const errors: string[] = [];
@@ -214,7 +214,7 @@ function decisionsAt(dir: string, now = Date.parse(process.env.DECISIONS_NOW ?? 
 
   const list: Entry[] = [
     { id: "venture", question: `Build ${venture.name} as a venture`, source: "root", layer: "governance", parent: null, boundary: productOnly ? "fail-open" : "fail-closed", status: "decided", decided_at: null },
-    { id: "strategy", question: `Settle the strategic foundation (${statements.filter((s) => !["confirmed", "planned"].includes(s.status)).length} statements open)`, source: "root", layer: "purpose", parent: "venture", boundary: productOnly ? "fail-open" : "fail-closed",
+    { id: "strategy", question: `Settle the strategy brief (${statements.filter((s) => !["confirmed", "planned"].includes(s.status)).length} statements open)`, source: "root", layer: "purpose", parent: "venture", boundary: productOnly ? "fail-open" : "fail-closed",
       status: settled ? "decided" : "open", decided_at: null, needed_in: venture.phase },
   ];
   for (const f of decisionFiles(dir)) {
@@ -233,8 +233,8 @@ function decisionsAt(dir: string, now = Date.parse(process.env.DECISIONS_NOW ?? 
     if (d.duplicate_of !== undefined && d.status !== "withdrawn") errors.push(`${f}: duplicate_of ${d.duplicate_of}, but it is ${d.status}; a duplicate is withdrawn`);
     if (d.duplicate_of === d.id) errors.push(`${f}: is a duplicate of itself`);
     const boundary: Entry["boundary"] = d.boundary && d.boundary !== "inherit" ? d.boundary : record === "product" ? "fail-open" : "inherit";
-    // A decision that settles a foundation statement is part of the foundation, not under it. One
-    // about a foundation record waits on that record's open statement, set below, not the whole foundation.
+    // A decision that settles a strategy statement is part of the strategy brief, not under it. One
+    // about a strategy record waits on that record's open statement, set below, not the whole foundation.
     const parent = d.parent ?? (d.statement ? "venture" : null);
     list.push({ ...d, file: f, source: "file", decides: { record, path }, layer, boundary, parent, ...(d.statement ? { part_of: "strategy" } : {}) });
   }
@@ -245,13 +245,13 @@ function decisionsAt(dir: string, now = Date.parse(process.env.DECISIONS_NOW ?? 
   for (const d of list) if (d.provenance?.phase && PHASES.indexOf(d.provenance.phase) > reached) errors.push(`${d.file}: approved in ${d.provenance.phase}, a phase the venture has not reached`);
   const covered = new Set(list.map((d) => d.statement).filter(Boolean));
   // The roll-up counts only the statements still open after decision records stand in for some.
-  list[1].question = `Settle the strategic foundation (${statements.filter((s) => !["confirmed", "planned"].includes(s.status) && !s.derived_from && !list.some((d) => d.statement === s.id && d.status === "decided")).length} statements open)`;
-  // A foundation statement no person has confirmed is a decision the founder still owes. It is
-  // part of the foundation rather than under it, so the foundation does not hold it.
+  list[1].question = `Settle the strategy brief (${statements.filter((s) => !["confirmed", "planned"].includes(s.status) && !s.derived_from && !list.some((d) => d.statement === s.id && d.status === "decided")).length} statements open)`;
+  // A strategy statement no person has confirmed is a decision the founder still owes. It is
+  // part of the strategy brief rather than under it, so the strategy brief does not hold it.
   for (const s of statements.filter((x) => !["confirmed", "planned"].includes(x.status) && !x.derived_from && !covered.has(x.id))) {
     const question = ({ missing: `Write the ${s.id} statement`, draft: `Accept the agent's draft of the ${s.id} statement`, agent: `Confirm the ${s.id} statement${s.agent_wrote ? " an agent wrote" : ""}` } as Record<string, string>)[s.status] ?? `Confirm the ${s.id} statement (${s.status})`;
-    list.push({ id: `foundation-${s.id}`, question, source: "strategy", statement_status: s.status, layer: MODEL.records.find((r) => r.id === s.record)?.layer ?? "purpose",
-      // Only a planned statement comes back without a record (foundation.ts statement()), and planned ones are skipped above.
+    list.push({ id: `strategy-${s.id}`, question, source: "strategy", statement_status: s.status, layer: MODEL.records.find((r) => r.id === s.record)?.layer ?? "purpose",
+      // Only a planned statement comes back without a record (strategy-brief.ts statement()), and planned ones are skipped above.
       decides: { record: s.record ?? null, ...(s.path ? { path: s.path } : {}) }, parent: "venture", part_of: "strategy", boundary: "inherit", status: "open", needed_in: venture.phase });
   }
   const statementFor = (record: string | null | undefined) => list.find((x) => x.part_of === "strategy" && x.status === "open" && x.decides?.record === record);
@@ -260,21 +260,21 @@ function decisionsAt(dir: string, now = Date.parse(process.env.DECISIONS_NOW ?? 
   for (const d of drafts) {
     const path = d.replace(/\.draft$/, "").replace(/__/g, "/");
     const record = recordOf(path);
-    // A draft of a foundation record is settled through its statement, which says to accept it. A statement names
+    // A draft of a strategy record is settled through its statement, which says to accept it. A statement names
     // one draft, so a collection with several drafts (two ICP profiles) has its statement accept the first, and every
-    // other draft gets its own accept decision, part of the foundation like the statement.
+    // other draft gets its own accept decision, part of the strategy brief like the statement.
     const s = statementFor(record);
-    if (s?.statement_status === "draft" && !s.decides?.path) { s.decides = { record, path }; s.question = `Accept the agent's draft of ${path} (the ${s.id.replace(/^foundation-/, "")} statement)`; continue; }
+    if (s?.statement_status === "draft" && !s.decides?.path) { s.decides = { record, path }; s.question = `Accept the agent's draft of ${path} (the ${s.id.replace(/^strategy-/, "")} statement)`; continue; }
     if (list.some((x) => x.decides?.path === path && (x.statement_status === "draft" || x.source === "draft"))) continue;
     // Never under its own open statement: accepting the draft is what settles the statement, so waiting on it would
     // hold the draft forever.
     list.push({ id: `draft-${path.replace(/[^a-z0-9]+/g, "-").replace(/-json$/, "")}`, question: `Accept the agent's draft of ${path}`, source: "draft",
       layer: MODEL.records.find((r) => r.id === record)?.layer ?? path.split("/")[0], decides: { record, path }, parent: "venture",
-      ...(FOUNDATION_RECORDS.has(record) ? { part_of: "strategy" } : {}), boundary: "inherit", status: "open", needed_in: venture.phase });
+      ...(BRIEF_RECORDS.has(record) ? { part_of: "strategy" } : {}), boundary: "inherit", status: "open", needed_in: venture.phase });
   }
-  // A decision about a foundation record waits on that record's open statement only, so one open
-  // statement does not hold every decision about the foundation.
-  for (const d of list) if (d.parent === null && d.source === "file") d.parent = (FOUNDATION_RECORDS.has(d.decides?.record) ? statementFor(d.decides?.record)?.id : null) ?? "venture";
+  // A decision about a strategy record waits on that record's open statement only, so one open
+  // statement does not hold every decision about the strategy brief.
+  for (const d of list) if (d.parent === null && d.source === "file") d.parent = (BRIEF_RECORDS.has(d.decides?.record) ? statementFor(d.decides?.record)?.id : null) ?? "venture";
 
   const byId = new Map<string, Entry>();
   for (const d of list) { if (byId.has(d.id)) errors.push(`decision ${d.id}: duplicate id`); else byId.set(d.id, d); }
@@ -349,13 +349,13 @@ export function actionFor(d: { id: string; question: string; source: DecisionSou
   if (d.source === "file") return { kind: "decide", confirm: d.id, command: `mentura decide ${d.id} ${v} --by <your name> [--answer "<your words>"]` };
   const route = routeOf(d.decides?.path, d.decides?.record);
   if (d.source === "draft" || d.statement_status === "draft") return { kind: "accept", route, confirm: route, command: `mentura accept ${route} ${v}` };
-  if (d.source === "strategy" && d.statement_status === "agent") { const id = d.id.replace(/^foundation-/, ""); return { kind: "confirm", statement: id, confirm: id, command: `mentura confirm ${id} ${v}` }; }
+  if (d.source === "strategy" && d.statement_status === "agent") { const id = d.id.replace(/^strategy-/, ""); return { kind: "confirm", statement: id, confirm: id, command: `mentura confirm ${id} ${v}` }; }
   if (d.source === "strategy") return { kind: "write", route, command: `write ${route}${route ? "" : ` (${d.decides?.record})`} yourself, or ask an agent to draft it` };
   return { kind: "settle", command: d.question };
 }
 
 /** A decision's own weight, before anything that waits on it (EE-057): a deadline, a stale parent, what
- *  it unlocks, whether it settles the foundation, a draft ready to approve, outcomes to test. Scored for
+ *  it unlocks, whether it settles the strategy brief, a draft ready to approve, outcomes to test. Scored for
  *  every open decision, so a gate can carry the weight of what it holds (packages/naive/src/engine/docket.ts). */
 export function ownScore(d: Scorable, phase: string, now = nowMs()): { score: number; why: string[]; why_cites?: WhyCite[] } {
   const why: string[] = [];
@@ -371,7 +371,7 @@ export function ownScore(d: Scorable, phase: string, now = nowMs()): { score: nu
   // An open fail-closed decision stops the work behind it until a person decides it (naive#72).
   if (d.status === "open" && d.boundary === "fail-closed") { s += 15; why.push("fails closed: the work behind it waits"); }
   // A one-way door is a person's alone and hard to undo, so it ranks above any placeholder the framework
-  // raises (a foundation statement that fails closed scores 35 in Discovery).
+  // raises (a strategy statement that fails closed scores 35 in Discovery).
   if (d.status === "open" && d.one_way) { s += 40; why.push("a one-way door: only you decide it, and it is hard to undo"); }
   // A why entry may carry cites (the refs a reason supplies); why stays a list of strings, and
   // why_cites pairs each cited entry with its refs (backward compatible).
@@ -380,7 +380,7 @@ export function ownScore(d: Scorable, phase: string, now = nowMs()): { score: nu
   else if (d.render === "stale") s += 30;
   for (const c of d.reasons_changed ?? []) { const w = `the reason you decided ${d.id} changed: ${c.ref}`; why.push(w); cites.push({ why: w, cites: [c.ref] }); }
   if (d.unlocks?.length) { s += 10 * d.unlocks.length; why.push(`unlocks ${d.unlocks.join("; ")}`); }
-  if (d.part_of === "strategy") { s += phase === "discovery" ? 20 : 10; why.push("settles the strategic foundation"); }
+  if (d.part_of === "strategy") { s += phase === "discovery" ? 20 : 10; why.push("settles the strategy brief"); }
   if (d.awaiting) { s += 8; why.push("an agent has drafted it: approving takes a minute"); }
   if (d.outcomes?.total) { s += 3 * d.outcomes.total; why.push(`${d.outcomes.total} expected outcome${d.outcomes.total > 1 ? "s" : ""} to test`); }
   // Cited reasons carry no weight of their own yet; they say what the decision rests on.

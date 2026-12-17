@@ -190,7 +190,7 @@ export const foundCounts = Effect.fnUntraced(function* (root: string): Effect.fn
 });
 
 /** Every finding, pure, so the test can break each rule on a copy. */
-export function foundationErrors(found: Found, baseline: Baseline): string[] {
+export function briefErrors(found: Found, baseline: Baseline): string[] {
   const out: string[] = [];
   const says = (id: PatternId): string => PATTERNS.find((p) => p.id === id)?.says ?? id;
   for (const [file, counts] of Object.entries(found)) {
@@ -267,7 +267,7 @@ export const readBaseline = Effect.fnUntraced(function* (root: string): Effect.f
 export const checkEffectFoundation = Effect.fnUntraced(function* (root: string): Effect.fn.Return<{ found: Found; baseline: Baseline; errors: string[] }, CannotRun, "naive/VentureFs"> {
   const baseline = yield* readBaseline(root);
   const found = yield* foundCounts(root);
-  return { found, baseline, errors: foundationErrors(found, baseline) };
+  return { found, baseline, errors: briefErrors(found, baseline) };
 });
 
 if (import.meta.url === `file://${process.argv[1]}`) {

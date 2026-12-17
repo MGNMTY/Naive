@@ -40,6 +40,10 @@ export const FIVE_STEP = "docs/master/five-step";
 export const NO_SPEC = "docs/master/no-spec-builds.json";
 /** Generated reference docs: not docs to the docs-only rule (a check regenerates them), but not code a builder writes. */
 const REFERENCE = "docs/reference/";
+/** The docs claims lock: only `check-docs-claims --fix-pins` writes it, beside a doc that pins a claim, so no builder writes it either. */
+const CLAIMS_LOCK = "doc-claims.lock.json";
+/** True for a file a check writes rather than a builder: a reference doc or the docs claims lock. Pure. */
+const generated = (f: string): boolean => f.startsWith(REFERENCE) || f === CLAIMS_LOCK;
 
 /**
  * A build's spec (D11, "Build specs: gates 4 to 6"): what a builder, often a local model, builds against and may not
@@ -213,9 +217,10 @@ export function readiness(changed: readonly string[], builds: readonly BuildReco
   const patterns = entries.flatMap((e) => main.fiveStep.get(e)?.lines ?? []).map((l) => globRegExp(l.paths));
   const contains = changed.filter((f) => !isDocsPath(f)).map((f) => node(`path/${f}`, patterns.some((re) => re.test(f))));
   const cites = [...new Set(builds.flatMap((b) => b.decisions))].map((d) => node(`decision/${d}`, main.decisions.get(d) === "in-force"));
-  // A build spec frames code a builder writes. A change whose only non-docs files are generated reference docs (the
-  // rule map regenerated beside a new model) adds none, so gates 4 to 6 do not read it; gates 1 to 3 still do.
-  const writesCode = changed.some((f) => !isDocsPath(f) && !f.startsWith(REFERENCE));
+  // A build spec frames code a builder writes. A change whose only non-docs files are generated (the rule map
+  // regenerated and the claims lock pinned beside a new model) adds none, so gates 4 to 6 do not read it; gates 1 to 3
+  // still do.
+  const writesCode = changed.some((f) => !isDocsPath(f) && !generated(f));
   requires.push(...specNodes(builds, evidence, writesCode ? main.noSpec : new Set(ids)));
   const edges: Partial<Record<EdgeKind, Effective[]>> = { requires, contains, cites };
   const r = buildState((e) => edges[e] ?? []);

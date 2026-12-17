@@ -12,7 +12,7 @@ import { fileURLToPath } from "node:url";
 import { memo } from "../../core/action-scope.ts";
 import { isVentureDir, ventureFile } from "../../core/venture-paths.ts";
 import {
-  BRAND_ROUTES, brandCommands, cacheRoutes, customersLintCommands, financeCommands, foundationLintCommands,
+  BRAND_ROUTES, brandCommands, cacheRoutes, customersLintCommands, financeCommands, strategyLintCommands,
   investorsLintCommands, legalCommands, moneyCommands, peopleLintCommands, productCommands, validationCommands,
 } from "./commands.ts";
 import { readDataModel, venturePaths } from "../index.ts";
@@ -248,7 +248,7 @@ function buildRoutes(): Route[] {
     cmd("documents/audiences", "packages/naive/src/engine/audiences.ts", "The audience catalog (EE-303): who a document is written for, each audience with what it needs, the most a document for it may show and the document kinds written for it. Reads only", { actions: ["read", "run", "view", "layout"] }),
     cmd("strategy/goal-tree", "packages/naive/src/engine/goals.ts", "The goal tree (EE-210): every goal under the goal it serves, with its status, owner, due date and measures, goals waiting as held drafts marked as drafts. Reads only; only a person moves a goal on", { args: ["list"], actions: ["read", "run", "view", "layout"] }),
     cmd("strategy/goal-history/[id]", "packages/naive/src/engine/goals.ts", "Every version of one goal, oldest first, from the provenance log and the blob store (EE-210): when, by whom, the activity and the status it had. Reads only", { args: ["history"], actions: ["read", "run", "view", "layout"] }),
-    cmd("purpose/foundation", "packages/naive/src/engine/foundation.ts", "The venture's strategic foundation by the Five Ws and How plus whether, each confirmed, drafted by an agent, waiting as a draft, or missing (EE-051)"),
+    cmd("strategy/brief", "packages/naive/src/engine/strategy-brief.ts", "The venture's strategy brief by the Five Ws and How plus whether, each confirmed, drafted by an agent, waiting as a draft, or missing (EE-051)"),
     cmd("governance/payouts", "packages/naive/src/engine/payouts.ts", "Who gets what at a sale value, from the cap table (EE-022); input value, else the scenarios in exit.json", { needs: ["governance/ownership.json"], venture_arg: "id" }),
     cmd("system/overview", null, "The venture at a glance: telos, validation, need-now, time to ready, team and recent provenance, rendered as parallel slots", { internal: "overview" }),
     cmd("system/robots", null, "Which roles may read and write which routes, from the team plan", { internal: "robots" }),
@@ -290,7 +290,7 @@ function buildRoutes(): Route[] {
   out.push(...financeCommands(cmd)); // Finance lint: spend, price below cost, metric targets (packages/naive/src/checks/lint-finance.ts).
   out.push(...legalCommands(cmd)); // Legal lint hook: public claims and agreements (packages/naive/src/checks/lint-legal.ts).
   out.push(...peopleLintCommands(cmd)); // People lint: role, hire and decision alignment (packages/naive/src/checks/lint-people.ts).
-  out.push(...foundationLintCommands(cmd)); // Foundation lint: mission, ICP jobs, alignment checks, problem forms (packages/naive/src/checks/lint-foundation.ts).
+  out.push(...strategyLintCommands(cmd)); // Strategy lint: mission, ICP jobs, alignment checks, problem forms (packages/naive/src/checks/lint-strategy.ts).
   return out.sort((a, b) => a.route.localeCompare(b.route));
 }
 

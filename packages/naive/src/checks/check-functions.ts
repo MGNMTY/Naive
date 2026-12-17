@@ -18,7 +18,7 @@
 // Across the modules, from packages/naive/src/functions/programs-facts.json as this install ships it (the programs as the
 // engine reads them, which --root does not change):
 //   - every entry of a program's `requires` resolves: a record route, a program some module has, and no decision,
-//     since a venture's decision ids are its own (EE-217); a program that writes a foundation record requires the
+//     since a venture's decision ids are its own (EE-217); a program that writes a strategy record requires the
 //     pre-registration or writes it itself (EE-220); and no cycle between the programs' requires;
 //   - the maker start's loosening (packages/naive/src/engine/scaffold/defaults.json) names only its own functions'
 //     programs and only entries they ship (EE-274).

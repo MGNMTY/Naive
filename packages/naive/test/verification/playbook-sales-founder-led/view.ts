@@ -1,14 +1,14 @@
 export const title = "Founder-led sales: one customer through the pipeline";
 
 /** The TLA+ state this view reads: one field per variable it names. */
-type Vars = { deal: string; foundationRead: boolean; notes: boolean; price: string; sourcesRead: boolean; stopped: boolean; stream: boolean; verdict: string };
+type Vars = { deal: string; briefRead: boolean; notes: boolean; price: string; sourcesRead: boolean; stopped: boolean; stream: boolean; verdict: string };
 
 const label = (v: Vars) => {
-  if (v.stopped && v.verdict === "none") return "Stopped: the foundation records are missing";
+  if (v.stopped && v.verdict === "none") return "Stopped: the strategy records are missing";
   if (v.verdict === "pass") return "Checks passed";
   if (v.verdict === "fail") return "Checks failed";
   if (v.deal === "none" && !v.sourcesRead) return "Not started";
-  if (v.deal === "none" && !v.foundationRead) return "You read where customer records live";
+  if (v.deal === "none" && !v.briefRead) return "You read where customer records live";
   if (v.deal === "none" && v.price === "unread") return "You know who you sell to";
   if (v.deal === "none") return "You have read the price, or found none";
   if (v.deal === "named" && v.notes) return "On the list, with notes and no log";
@@ -45,7 +45,7 @@ export const colors = {
 
 const words: Record<string, string | null> = {
   ReadSources: "you read where customer records live",
-  ReadFoundation: "you read who you sell to",
+  ReadBrief: "you read who you sell to",
   ReadPrice: "you read the price, or find that there is none",
   NameCustomer: "you name someone who matches the profile",
   OpenStream: "you open the conversation log",

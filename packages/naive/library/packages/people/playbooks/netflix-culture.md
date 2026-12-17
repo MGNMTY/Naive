@@ -82,7 +82,7 @@ Keys, and where the text stays:
 
 Routes: `strategy/problem` read, `knowledge/venture-profile` read.
 
-Read `strategy/problem`. Read `knowledge/venture-profile`. The profile route is read only. If both reads come back with no record, stop. Write the problem with the foundation function, then come back. The culture doc is about this venture's work. It does not invent a purpose.
+Read `strategy/problem`. Read `knowledge/venture-profile`. The profile route is read only. If both reads come back with no record, stop. Write the problem with the strategy function, then come back. The culture doc is about this venture's work. It does not invent a purpose.
 
 If the profile is missing and the problem is there, continue from the problem. Do not paste the problem statement into the team plan. You will name the route in `Rests on`.
 

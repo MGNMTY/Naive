@@ -195,7 +195,7 @@ const investor = (extra: Record<string, unknown>) => ({ id: "north", name: "Nort
   put(legacy, "investors/north.json", investor({ terms: "The round gives North a full-ratchet anti-dilution right." }));
   expect("purpose/alignment.json is read when strategy/alignment.json is absent", lint(legacy).findings.some((f) => f.rule === "terms-conflict-alignment"));
   put(legacy, "strategy/alignment.json", { venture: "acme", principles: [{ id: "plain", statement: "Always tell the founder the truth.", source: "founder" }] });
-  expect("foundation alignment wins when both files exist", !lint(legacy).findings.some((f) => f.rule === "terms-conflict-alignment"));
+  expect("strategy alignment wins when both files exist", !lint(legacy).findings.some((f) => f.rule === "terms-conflict-alignment"));
 }
 
 // ---- Inputs come through ventureFile: a structured venture, and nothing under _private or _drafts.

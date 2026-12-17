@@ -3,7 +3,7 @@
 // Each view names the few fields it owns, and a write through it touches nothing else.
 //
 // One table says it all (VIEWS): the view's record type, each key it takes, the field of venture.json that key
-// holds, and the foundation statement that key answers, if any. The router reads a view with `viewOf`, writes one
+// holds, and the strategy statement that key answers, if any. The router reads a view with `viewOf`, writes one
 // with `withView` and names the statements a write confirms with `statementsIn`; the read-back of a rendered
 // document finds the view that owns a field with `ventureViewFor`, so a section bound to venture.json is written
 // through its owning route instead of being reported as not written.
@@ -11,7 +11,7 @@
 /** venture.json as a view reads it: top-level fields, and the sections that hold the rest. */
 export type VentureFields = { [field: string]: unknown };
 
-/** One key of a view: the field of venture.json it holds, and the foundation statement it answers. */
+/** One key of a view: the field of venture.json it holds, and the strategy statement it answers. */
 type ViewField = { field: string; statement: string | null };
 
 /** Every view of the venture record, by its record type. One field belongs to one view. */
@@ -66,7 +66,7 @@ export function withView(view: string, venture: VentureFields, input: Record<str
   return out;
 }
 
-/** The foundation statements a write through this view confirms. */
+/** The strategy statements a write through this view confirms. */
 export const statementsIn = (view: string, input: Record<string, unknown>): string[] =>
   Object.keys(input).map((k) => fieldsOf(view)[k]?.statement).filter((s): s is string => !!s);
 

@@ -2,7 +2,7 @@
 
 The model is one customer record moving through the buying stages in `packages/naive/library/packages/customers/playbooks/sales-founder-led.md`. The earlier TLC run did not find a broken rule. The chart is `out/chart.mmd` and `out/chart.png`.
 
-The chart hides a step that stays in one label. That covers you stopping once the foundation records are missing or the checks already have a result, the two answers of the price read (a price is on file, or none), and whether `knowledge/knowledge-sources` names another source. Those answers share a label. Both check results are drawn: Checks passed and Checks failed.
+The chart hides a step that stays in one label. That covers you stopping once the strategy records are missing or the checks already have a result, the two answers of the price read (a price is on file, or none), and whether `knowledge/knowledge-sources` names another source. Those answers share a label. Both check results are drawn: Checks passed and Checks failed.
 
 ## Regenerate
 
@@ -41,7 +41,7 @@ The earlier TLC run reported 158 distinct states, 250 steps and depth 11, with n
 | Rule | What it says | TLC | Replay |
 |---|---|---|---|
 | RoutesAreReal | Every step reads or writes a route `node packages/naive/src/router/router.ts` lists | PASS | PASS. The playbook's pipeline route, which the route table does not have, is refused (`no route sales/pipeline`). Each route named in the playbook was read or written on the fixture: `knowledge/knowledge-sources`, `strategy/icp`, `strategy/icp/shop-owner`, `strategy/problem`, `product/shop`, `validation/pricing`, `people/founders`, `people/founders/ada`, `customers`, `customers/ada-shop`, `purpose/data-stream/conversations`. |
-| NoPhantomRead | A step does not use a record the venture did not provide, or an earlier step did not write. An icp id requires the foundation records. A pointer requires an external source. Notes are not written before the customer exists. The price record is not copied onto the customer. | PASS | PASS. Before any of those records existed, reads of `strategy/icp`, `strategy/problem`, and `product/shop` returned `result: null`, and `customers` was still empty. `validation/pricing` was absent while the customer notes already said 40 USD. After a price record of 49 USD was written, the customer notes still said 40 and did not say 49. |
+| NoPhantomRead | A step does not use a record the venture did not provide, or an earlier step did not write. An icp id requires the strategy records. A pointer requires an external source. Notes are not written before the customer exists. The price record is not copied onto the customer. | PASS | PASS. Before any of those records existed, reads of `strategy/icp`, `strategy/problem`, and `product/shop` returned `result: null`, and `customers` was still empty. `validation/pricing` was absent while the customer notes already said 40 USD. After a price record of 49 USD was written, the customer notes still said 40 and did not say 49. |
 | ChecksAreReal | The check result is pass exactly when every check holds, and both pass and fail are reachable | PASS. The chart has Checks passed and Checks failed. | PASS. `node packages/naive/test/verification/playbook-sales-founder-led/replay.ts` prints PASS for each check failing on a bad record and passing on a repaired one. The goal in the model is one paying customer, because the model has one customer. The playbook's first-ten check is ten. The replay writes ten `paying` records before that check passes, and it fails at zero and at one. |
 
 ## What the model leaves out

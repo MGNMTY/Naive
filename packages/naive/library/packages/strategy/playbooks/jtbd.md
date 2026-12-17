@@ -34,7 +34,7 @@ Strategyn describes a job as "the task, goal, or objective a customer is trying 
 
 Do the steps in order. Read and write through the router (`node packages/naive/src/interfaces/cli/mentura.ts <route> <action> --venture <id>`). A missing record comes back as missing. Leave it missing. Do not fill a profile, a form, or a job from memory.
 
-The venture provides `strategy/problem` and `strategy/icp` when the foundation package is in use (`packages/naive/library/packages/strategy/package.json` lists both as required). A product card is optional. Read `product/<id>` only after `product` shows that the card is there.
+The venture provides `strategy/problem` and `strategy/icp` when the strategy package is in use (`packages/naive/library/packages/strategy/package.json` lists both as required). A product card is optional. Read `product/<id>` only after `product` shows that the card is there.
 
 | Step | What you do | Route | Action |
 | --- | --- | --- | --- |
@@ -43,7 +43,7 @@ The venture provides `strategy/problem` and `strategy/icp` when the foundation p
 | 3 | See whether a product card exists | `product` | read |
 | 4 | If a card exists, read the need it claims to meet | `product/<id>` | read |
 | 5 | Write `jobs` on each profile, and keep every other field | `strategy/icp/<id>` | write |
-| 6 | See whether the jobs are yours yet | `purpose/foundation` | run |
+| 6 | See whether the jobs are yours yet | `strategy/brief` | run |
 | 7 | Accept each draft, after the checks pass | `strategy/icp/<id>` | write, as a person (`mentura accept`) |
 
 ### 1. Read the problem
@@ -58,7 +58,7 @@ If the read is `not_found`, stop. The circumstance for a job has to be a form th
 
 Route: `strategy/icp`, action `read`.
 
-The result maps each profile `id` to its record. Keep each whole record, because step 5 sends it back with every field it has, not only `id`, `who`, `short`, `traits`, `problem_forms`, and `jobs`. Do not add a profile. Do not drop one. Do not change which profile is `primary`. `packages/naive/src/engine/foundation.ts` fails when more than one profile exists and the number of primary profiles is not one.
+The result maps each profile `id` to its record. Keep each whole record, because step 5 sends it back with every field it has, not only `id`, `who`, `short`, `traits`, `problem_forms`, and `jobs`. Do not add a profile. Do not drop one. Do not change which profile is `primary`. `packages/naive/src/engine/strategy-brief.ts` fails when more than one profile exists and the number of primary profiles is not one.
 
 If the read is `not_found`, stop.
 
@@ -101,7 +101,7 @@ The record's decision class is `strategy-or-constitution` (`docs/reference/ROUTE
 
 ### 6. See whether the jobs are yours
 
-Route: `purpose/foundation`, action `run`.
+Route: `strategy/brief`, action `run`.
 
 Read the `who` question. The statement `icp` is `draft` while any profile's draft is waiting, `agent` if an agent wrote the live record and no person has accepted it, and `confirmed` after a person accepts. `missing` means step 2 had nothing to read.
 
@@ -113,7 +113,7 @@ After checks 1 to 3 pass on the drafts, the founder accepts each one:
 
 `node packages/naive/src/interfaces/cli/mentura.ts accept strategy/icp/<profile id> --venture <venture id> --confirm strategy/icp/<profile id>`
 
-That writes `strategy/icp/<profile id>` as a person. The typed confirmation is required because the record holds a foundation statement (`packages/naive/src/interfaces/cli/mentura.ts`). Then run step 6 again. Check 4 passes when `icp` is `confirmed` and no profile has a `pending_draft`.
+That writes `strategy/icp/<profile id>` as a person. The typed confirmation is required because the record holds a strategy statement (`packages/naive/src/interfaces/cli/mentura.ts`). Then run step 6 again. Check 4 passes when `icp` is `confirmed` and no profile has a `pending_draft`.
 
 ## Checks
 
@@ -126,7 +126,7 @@ Read `strategy/icp`, and use a profile's draft in place of its live record while
 - Pass: every profile has such a list.
 - Fail: any profile has no `jobs`, an empty list, or a blank string.
 
-`packages/naive/src/engine/foundation.ts` does not check `jobs`. An empty list still leaves the `who` statement filled, because that statement is the profiles themselves. This check is the one that sees the empty list.
+`packages/naive/src/engine/strategy-brief.ts` does not check `jobs`. An empty list still leaves the `who` statement filled, because that statement is the profiles themselves. This check is the one that sees the empty list.
 
 ### 2. A job is not a copy of who they are, or of the product's claim
 
@@ -140,12 +140,12 @@ This is an exact comparison. It catches a paste. It does not judge tone. You sti
 
 ### 3. Problem forms still resolve
 
-On a draft, compare by hand. `node packages/naive/src/engine/foundation.ts` reads live records only, so it does not see a draft.
+On a draft, compare by hand. `node packages/naive/src/engine/strategy-brief.ts` reads live records only, so it does not see a draft.
 
 - Pass: every id in the draft's `problem_forms` is a form `id` on `strategy/problem`.
 - Fail: an id is not on that record.
 
-On the live profiles after accept, run `node packages/naive/src/engine/foundation.ts <venture dir>`.
+On the live profiles after accept, run `node packages/naive/src/engine/strategy-brief.ts <venture dir>`.
 
 - Pass: exit 0.
 - Fail: exit 1, with a line that a profile names a problem form the problem record lacks.
@@ -154,7 +154,7 @@ The template does not add form ids. This fails when a write put a new id in `pro
 
 ### 4. You accepted the draft
 
-Read `strategy/icp/<id>` for each profile and run `purpose/foundation`.
+Read `strategy/icp/<id>` for each profile and run `strategy/brief`.
 
 - Fail while any `pending_draft` is set, or while the `icp` statement is `draft`, `agent`, or `missing`.
 - Pass when no `pending_draft` is set and the `icp` statement is `confirmed`.
