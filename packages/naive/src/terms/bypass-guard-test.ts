@@ -335,8 +335,9 @@ function wiring(root: string, file: string, theorems: Set<string>): Wiring | nul
   return theorem ? { via: "lean", theorem } : null;
 }
 
-// The units that held schema/ before EE-118 step 5, the folder this guard scanned, and platform, where some of their files moved.
-const UNITS = ["platform", "engine", "checks", "terms", "records"].map((u) => `packages/naive/src/${u}`);
+// The units that held schema/ before EE-118 step 5, the folder this guard scanned, platform, where some of their files
+// moved, and the build kit's checks, where the repo-facing ones moved (EE-359).
+const UNITS = ["platform", "engine", "checks", "terms", "records"].map((u) => `packages/naive/src/${u}`).concat("packages/daedalus/src/checks");
 
 function discover(root: string): string[] {
   return UNITS.flatMap((unit) => {
