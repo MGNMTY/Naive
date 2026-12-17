@@ -111,9 +111,7 @@
     "B16": 1,
     "B17": 1
   },
-  "runtime-view": {
-    "D2": 1
-  },
+  "runtime-view": {},
   "bug-paths": {
     "activity/noguard.cfg": 1,
     "activity/noreturn.cfg": 1,

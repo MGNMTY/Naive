@@ -14,7 +14,8 @@
     "views": [
       "A2-terms",
       "B12-authority-and-threat-model",
-      "B14-operators"
+      "B14-operators",
+      "B2-the-element-contract-icom"
     ]
   },
   "gaps": [

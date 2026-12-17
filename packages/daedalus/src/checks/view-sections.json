@@ -140,13 +140,14 @@
       "decisions",
       "open-work"
     ],
-    "B2": [
+    "B2": [,
+    "B18": [
       "stakeholders",
       "context",
       "black-box",
       "white-box",
       "relationships",
-      "runtime",
+      "runtime",,
       "models",
       "quality",
       "standards",
@@ -509,19 +510,6 @@
       "black-box",
       "white-box",
       "relationships",
-      "models",
-      "quality",
-      "standards",
-      "decisions",
-      "open-work"
-    ],
-    "D2": [
-      "stakeholders",
-      "context",
-      "black-box",
-      "white-box",
-      "relationships",
-      "runtime",
       "models",
       "quality",
       "standards",
