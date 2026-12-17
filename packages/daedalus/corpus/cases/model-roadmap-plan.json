@@ -122,9 +122,9 @@
       "docs/master/models/roadmap-plan",
       "vacuous-done.cfg"
     ],
-    "about": "roadmap-plan/vacuous-done.cfg leaves a guard out, and DoneMeansBuilt breaks, as its README says.",
+    "about": "roadmap-plan/vacuous-done.cfg leaves a guard out, and DoneMeansShown breaks, as its README says.",
     "expect": "fail",
-    "says": "breaks DoneMeansBuilt"
+    "says": "breaks DoneMeansShown"
   },
   {
     "id": "model-roadmap-plan-uncited",
@@ -141,5 +141,21 @@
     "about": "roadmap-plan/uncited.cfg leaves a guard out, and AllCited breaks, as its README says.",
     "expect": "fail",
     "says": "breaks AllCited"
+  },
+  {
+    "id": "model-roadmap-plan-accept-unanswered",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "roadmap-plan",
+      "cfg": "accept-unanswered.cfg"
+    },
+    "args": [
+      "docs/master/models/roadmap-plan",
+      "accept-unanswered.cfg"
+    ],
+    "about": "roadmap-plan/accept-unanswered.cfg counts an acceptance still asked as given, and DoneMeansShown breaks, as its README says.",
+    "expect": "fail",
+    "says": "breaks DoneMeansShown"
   }
 ]
