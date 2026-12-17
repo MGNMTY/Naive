@@ -3,7 +3,7 @@
 // here and not in the top-level scripts/, the ship tooling is here as its own module with a manifest, so
 // packages/daedalus/src/placement.json loses its scripts/ship entry and gains none, and the dead docs/design check is
 // gone with the folder it read. Nothing here imports the top-level scripts/ or the root: the preflight and the root
-// test runner import this package, so an import back is a unit cycle (scripts/dependency-rules.ts).
+// test runner import this package, so an import back is a unit cycle (packages/daedalus/scripts/dependency-rules.ts).
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
