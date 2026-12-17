@@ -1,0 +1,12 @@
+{
+  "id": "marketing-and-sales",
+  "phase": 2,
+  "title": "Marketing and sales",
+  "after": [
+    "strategy"
+  ],
+  "views": [
+    "C2.3"
+  ],
+  "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8GQLVqRkGsGzojpLU9cQjrm"
+}
