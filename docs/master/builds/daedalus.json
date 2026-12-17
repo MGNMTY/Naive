@@ -69,7 +69,7 @@
       "packages/daedalus/src/kinds-test.ts",
       "packages/daedalus/src/placement-test.ts"
     ],
-    "skeleton": "000a636040745c7f69ac9bbae5553674305c899f",
+    "skeleton": "f44f18f1c3b332db2e7d5662b8831f302ff1cd95",
     "frozen": [
       "packages/daedalus/src/kinds-test.ts",
       "packages/daedalus/src/placement-test.ts"
