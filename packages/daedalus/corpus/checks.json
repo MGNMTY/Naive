@@ -47,5 +47,17 @@
     "run": {
       "_tag": "tlc"
     }
+  },
+  {
+    "id": "daedalus:view-interfaces",
+    "file": "packages/daedalus/src/checks/check-view-interfaces.ts",
+    "about": "Each view's interface.json uses only published kinds or live requests, and every README link between views has an edge or a line in the shrink-only view-links.json (EE-379).",
+    "run": {
+      "_tag": "command",
+      "argv": [
+        "node",
+        "packages/daedalus/src/checks/check-view-interfaces.ts"
+      ]
+    }
   }
 ]
