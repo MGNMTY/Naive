@@ -14,6 +14,9 @@
     "record_types": [
       "role",
       "worker"
+    ],
+    "views": [
+      "daedalus/aspects-and-registry"
     ]
   },
   "gaps": [
