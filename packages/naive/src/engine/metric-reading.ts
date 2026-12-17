@@ -10,8 +10,14 @@
 //
 // Not built: this is the skeleton of build spec b17-metric-state; every body below is the builder's.
 
-import { Data, Effect } from "effect";
-import type { CannotRun, IoError, NotFound, ParseError, Refused } from "../core/effect/errors.ts";
+import { Data, Effect, Predicate } from "effect";
+import { createHash } from "node:crypto";
+import { basename, join } from "node:path";
+import { CannotRun, NotFound, ParseError, Refused } from "../core/effect/errors.ts";
+import type { IoError, NaiveError } from "../core/effect/errors.ts";
+import { VentureFs, type VentureFsShape } from "../core/effect/fs.ts";
+import { NO_ROUTER, theRouter, type RouterAnswer, type RouterArgs } from "../core/effect/router-port.ts";
+import { localDate, now, zoneOf } from "../platform/clock.ts";
 
 /** A source record the metric names is not there. Nothing is written. */
 export class SourceMissing extends Data.TaggedError("SourceMissing")<{ metric: string; route: string; message: string }> {}
@@ -26,6 +32,42 @@ export interface SourceRecord {
 /** The figure and how many runs or observations it rests on. Pure arithmetic, never a model. */
 export type Figure = (sources: readonly SourceRecord[]) => { readonly value: number; readonly count: number };
 
+/** One source record the figure sees: the file's bytes, read, parsed and hashed beside its route. */
+interface SourceFile { readonly route: string; readonly bytes: Buffer; readonly record: unknown; readonly version: string }
+
+/** One field of a record, plain: record bytes are `unknown` at this boundary. */
+const field = (raw: unknown, name: string): unknown => (Predicate.isObject(raw) ? raw[name] : undefined);
+
+const versionOf = (bytes: Buffer): string => createHash("sha256").update(bytes).digest("hex");
+
+/**
+ * The files behind one source route: every record file of the folder the route names, or the one file it names.
+ * Empty when neither is there, which is the caller's SourceMissing. The folder's direct children only.
+ */
+const recordFiles = Effect.fnUntraced(function* (fs: VentureFsShape, dir: string, route: string): Effect.fn.Return<{ path: string; isRoot: boolean }[], IoError, "naive/VentureFs"> {
+  const full = join(dir, ...splitRoute(route));
+  if (yield* fs.isDirectory(full)) {
+    const entries = yield* fs.listEntries(full);
+    return entries.filter((e) => !e.isDirectory && e.name.endsWith(".json")).map((e) => ({ path: join(full, e.name), isRoot: false }));
+  }
+  if (yield* fs.exists(full)) return [{ path: full, isRoot: true }];
+  return [];
+});
+
+/** A source route is a slash path; join the segments. */
+const splitRoute = (route: string): readonly string[] => route.split("/").filter((part) => part !== "");
+
+/** Reads and parses one record file, with the bytes that give it its version. */
+const readRecordFile = Effect.fnUntraced(function* (fs: VentureFsShape, path: string): Effect.fn.Return<{ bytes: Buffer; record: unknown }, IoError | NotFound | ParseError, "naive/VentureFs"> {
+  const bytes = yield* fs.readBytes(path);
+  let record: unknown;
+  try { record = JSON.parse(bytes.toString("utf8")); } catch (cause) { return yield* new ParseError({ path, cause }); }
+  return { bytes, record };
+});
+
+/** The door as a program below the router sees it: the RouterCall's own services come from the runtime that registered it. */
+type DoorCall = (args: RouterArgs) => Effect.Effect<RouterAnswer, NaiveError>;
+
 /**
  * Reads `capabilities/metrics/<metric>.json` and each of its `sources` in `dir`, computes the figure, and writes one
  * `capabilities/metric-readings/<metric>-<as_of>` record through the door (actor code, via program) with `as_of` from
@@ -35,6 +77,45 @@ export type Figure = (sources: readonly SourceRecord[]) => { readonly value: num
 export const computeReading = Effect.fn("metric/computeReading")(function* (
   dir: string, metric: string, figure: Figure,
 ): Effect.fn.Return<string, SourceMissing | Refused | CannotRun | IoError | NotFound | ParseError, "naive/VentureFs"> {
-  void dir; void metric; void figure;
-  return yield* Effect.die("not built: computeReading (build spec b17-metric-state)");
+  const fs = yield* VentureFs;
+  const metricPath = join(dir, "capabilities", "metrics", `${metric}.json`);
+  const metricBytes = yield* fs.readBytes(metricPath);
+  let metricRaw: unknown;
+  try { metricRaw = JSON.parse(metricBytes.toString("utf8")); } catch (cause) { return yield* new ParseError({ path: metricPath, cause }); }
+  const definedOn = Predicate.isString(field(metricRaw, "defined_on")) ? (field(metricRaw, "defined_on") as string) : null;
+  const routes = Array.isArray(field(metricRaw, "sources"))
+    ? (field(metricRaw, "sources") as ReadonlyArray<unknown>).filter(Predicate.isString)
+    : null;
+  if (!definedOn || routes === null) {
+    return yield* new ParseError({ path: metricPath, cause: `a metric record names defined_on and sources as strings; ${metric} does not` });
+  }
+
+  const files: SourceFile[] = [];
+  const inputs: { route: string; version: string }[] = [];
+  for (const route of routes) {
+    const paths = yield* recordFiles(fs, dir, route);
+    if (paths.length === 0) {
+      return yield* new SourceMissing({ metric, route, message: `the source record ${route} that ${metric} computes from is not in ${dir}` });
+    }
+    for (const { path, isRoot } of paths) {
+      const { bytes, record } = yield* readRecordFile(fs, path);
+      const version = versionOf(bytes);
+      const at = isRoot ? route : `${route}/${basename(path, ".json")}`;
+      files.push({ route: at, bytes, record, version });
+      inputs.push({ route: at, version });
+    }
+  }
+  const figureOut = figure(files.map(({ route, record, version }) => ({ route, record, version })));
+  const asOf = localDate(now(), zoneOf(dir));
+  const id = `${metric}-${asOf}`;
+  const reading = { metric, as_of: asOf, value: figureOut.value, count: figureOut.count, definition_version: definedOn, inputs };
+  const door = theRouter() as DoorCall | null;
+  if (!door) return yield* new CannotRun({ message: NO_ROUTER });
+  const args: RouterArgs = { venture: dir, route: `capabilities/metric-readings/${id}`, action: "write", input: reading, actor: "code", via: "program" };
+  const answer: RouterAnswer = yield* door(args).pipe(
+    // The door's failure is a refusal seen from here, whatever tag it carries at the router (T7: Refused, no state change).
+    Effect.catch((error: NaiveError) => Effect.fail(new Refused({ rule: "door", message: `${error._tag}: ${error.message}` }))),
+  );
+  if (!answer.ok) return yield* new Refused({ rule: "door", message: answer.error ?? "the door refused the reading" });
+  return id;
 });

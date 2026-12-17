@@ -21,6 +21,7 @@
 
 import type { DerivedKind, EdgeKind, Effective, KindId, RegisteredKind } from "../../platform/graph/machine.ts";
 import { describe } from "../../platform/graph/machine.ts";
+import { Predicate } from "effect";
 
 export const STATES = ["nodata", "insufficient", "stale", "within", "warning", "breach", "superseded"] as const;
 export type MetricState = typeof STATES[number];
@@ -57,16 +58,75 @@ export interface MetricData {
   readonly moved: readonly string[];
 }
 
+/** One field of a record the edges carry. Record data is `unknown` at this boundary. */
+const field = (raw: unknown, name: string): unknown => (Predicate.isObject(raw) ? raw[name] : undefined);
+const text = (x: unknown): string => (Predicate.isString(x) ? x : "");
+const number = (x: unknown): number | undefined => (Predicate.isNumber(x) ? x : undefined);
+
+/** The direction a reader gets when the record does not name one: lower is worse. */
+const directionOf = (x: unknown): "up" | "down" | "hold" => (x === "down" || x === "hold" ? x : "up");
+
+const bandsOf = (x: unknown): { readonly warning?: number; readonly breach?: number } => {
+  const warning = number(field(x, "warning"));
+  const breach = number(field(x, "breach"));
+  return { ...(warning === undefined ? {} : { warning }), ...(breach === undefined ? {} : { breach }) };
+};
+
+/** The band of one value, in the direction the target reads (B17 section 6). Pure. */
+const bandOf = (value: number, definition: MetricDefinition): MetricState => {
+  const warning = definition.bands?.warning ?? null;
+  const breach = definition.bands?.breach ?? null;
+  switch (definition.direction) {
+    case "down":
+      return breach !== null && value > breach ? "breach" : warning !== null && value > warning ? "warning" : "within";
+    case "hold": {
+      const delta = Math.abs(value - (definition.target ?? 0));
+      return breach !== null && delta >= breach ? "breach" : warning !== null && delta >= warning ? "warning" : "within";
+    }
+    default:
+      return breach !== null && value < breach ? "breach" : warning !== null && value < warning ? "warning" : "within";
+  }
+};
+
+/** One reading the edges carry, as the rule reads it. */
+const readingOf = (raw: unknown): MetricReadingIn => ({
+  as_of: text(field(raw, "as_of")),
+  value: number(field(raw, "value")) ?? 0,
+  definition_version: text(field(raw, "definition_version")),
+  inputs: (Array.isArray(field(raw, "inputs")) ? (field(raw, "inputs") as ReadonlyArray<unknown>) : [])
+    .map((one) => ({ route: text(field(one, "route")), version: text(field(one, "version")) }))
+    .filter((one) => one.route !== ""),
+});
+
 /** The rule, pure: the first match of the five above. */
 export function metricState(input: MetricInput): { readonly s: MetricState; readonly data: MetricData } {
-  void input;
-  return { s: "stale", data: { rule: 4, latest: null, moved: [] } }; // not built: a placeholder the tests reject
+  if (input.definition.status === "superseded") return { s: "superseded", data: { rule: 1, latest: null, moved: [] } };
+  const mine = input.readings.filter((r) => r.definition_version === input.definition.version);
+  if (mine.length === 0) return { s: "nodata", data: { rule: 2, latest: null, moved: [] } };
+  const minCount = input.definition.min_count ?? 1;
+  if (mine.length < minCount) return { s: "insufficient", data: { rule: 3, latest: null, moved: [] } };
+  const latest = mine.reduce((a, b) => (b.as_of >= a.as_of ? b : a));
+  const moved = latest.inputs.filter((i) => input.sources.get(i.route) !== i.version).map((i) => i.route);
+  if (moved.length > 0) return { s: "stale", data: { rule: 4, latest, moved } };
+  return { s: bandOf(latest.value, input.definition), data: { rule: 5, latest, moved: [] } };
 }
 
 /** Reads the three edges into a MetricInput. Pure. */
 export function inputFromEdges(depends: (edge: EdgeKind) => readonly Effective[]): MetricInput {
-  void depends;
-  return { definition: { status: "", version: "" }, readings: [], sources: new Map() }; // not built: a placeholder the tests reject
+  const d = depends("derives")[0] ?? null;
+  const raw = d === null ? undefined : d.own.data;
+  const target = field(raw, "target");
+  const definition: MetricDefinition = {
+    status: text(field(raw, "status")),
+    version: text(field(raw, "defined_on")),
+    min_count: number(field(raw, "min_count")),
+    direction: directionOf(field(target, "direction")),
+    target: number(field(target, "value")),
+    bands: bandsOf(field(raw, "bands")),
+  };
+  const readings = depends("feeds").map((node) => readingOf(node.own.data));
+  const sources = new Map(depends("requires").map((node) => [node.id, text(field(node.own.data, "version"))]));
+  return { definition, readings, sources };
 }
 
 export const metricStateKind: DerivedKind<MetricState, MetricData> = {

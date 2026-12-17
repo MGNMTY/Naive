@@ -1,0 +1,203 @@
+{
+  "kind": "metric-state",
+  "machine": {
+    "table": {
+      "states": [
+        {
+          "s": "nodata",
+          "stage": "proposed",
+          "absorbing": false
+        },
+        {
+          "s": "insufficient",
+          "stage": "proposed",
+          "absorbing": false
+        },
+        {
+          "s": "stale",
+          "stage": "open",
+          "absorbing": false
+        },
+        {
+          "s": "within",
+          "stage": "open",
+          "absorbing": false
+        },
+        {
+          "s": "warning",
+          "stage": "open",
+          "absorbing": false
+        },
+        {
+          "s": "breach",
+          "stage": "open",
+          "absorbing": false
+        },
+        {
+          "s": "superseded",
+          "stage": "done",
+          "absorbing": false
+        }
+      ],
+      "events": [],
+      "moves": [],
+      "guards": []
+    }
+  },
+  "events": [],
+  "invariants": [
+    {
+      "name": "one request per breach",
+      "tla": "OneRequest",
+      "predicate": "the state a read sees does not depend on when it ran: the breach is there again on the next read while it lasts, so the request a breach opens is opened by the reading that first breached, not by a later read (MetricBreach.tla)"
+    },
+    {
+      "name": "a breach is read from fresh readings under the current definition",
+      "tla": "BreachIsFresh",
+      "predicate": "the state is breach only when the latest reading under the current definition is not stale, its count is at least the minimum count, and its definition version is the current one; otherwise the state reads stale, never a stored breach (MetricBreach.tla)"
+    },
+    {
+      "name": "an unacknowledged breach keeps its request",
+      "tla": "BreachNotLost",
+      "predicate": "while the derived state is breach and no person acknowledged it, the request the first breaching reading raised stays open, because a recompute that still reads breach reuses it (MetricBreach.tla)"
+    }
+  ],
+  "operations": [
+    {
+      "name": "derive state",
+      "effect": "read",
+      "failures": [
+        {
+          "failure": "the latest reading does not decode",
+          "error": "SchemaInvalid",
+          "recovery": "fail"
+        }
+      ],
+      "idempotency_key": null,
+      "span": "metric.state",
+      "attributes": [
+        "metric",
+        "state"
+      ]
+    }
+  ],
+  "services": [
+    {
+      "service": "VentureFs",
+      "methods": [
+        "readText",
+        "exists",
+        "listEntries"
+      ],
+      "test_layer": "MemoryFs"
+    }
+  ],
+  "records": [
+    {
+      "type": "metric-reading",
+      "route": "capabilities/metric-readings/<id>.json",
+      "writer": "13.0",
+      "owner": "13.0",
+      "version": 1,
+      "migration_from": null
+    }
+  ],
+  "derived": [
+    {
+      "value": "state",
+      "formula": "first match wins: a superseded definition reads superseded; no reading under the current definition version reads nodata; fewer readings under it than the minimum count reads insufficient; a source under a new version than the latest reading's, or a definition newer than the reading's, reads stale; else the band of the latest value, in the target's direction, reads breach, warning or within",
+      "examples": [
+        {
+          "inputs": {
+            "readings_under_definition": 0
+          },
+          "output": "nodata"
+        },
+        {
+          "inputs": {
+            "readings_under_definition": 1,
+            "min_count": 2
+          },
+          "output": "insufficient"
+        },
+        {
+          "inputs": {
+            "readings_under_definition": 1,
+            "source_version_now": "bbb",
+            "reading_source_version": "aaa"
+          },
+          "output": "stale"
+        },
+        {
+          "inputs": {
+            "readings_under_definition": 1,
+            "value": 50,
+            "direction": "up",
+            "breach": 60
+          },
+          "output": "breach"
+        }
+      ]
+    }
+  ],
+  "fixtures": [
+    {
+      "path": "packages/naive/src/engine/kinds/metric-state-test.ts",
+      "scenario": "MetricBreachStored.cfg: two readings, breach, a source changes, the stored state still says breach",
+      "end_state": "stale"
+    },
+    {
+      "path": "packages/naive/src/engine/metric-reading-test.ts",
+      "scenario": "a metric with two source records computes one reading, and a missing source writes nothing",
+      "end_state": "one reading written; nothing written"
+    }
+  ],
+  "model_steps": [],
+  "time": {
+    "clock_reads": [
+      "the as_of day of a reading, read through packages/naive/src/platform/clock.ts"
+    ],
+    "ordering_key": "the door's timeline position of the reading",
+    "concurrent_writes": "two recomputes of one metric go through the door one at a time, and readings append in order (B17 gap question 10)"
+  },
+  "terms": [
+    "metric",
+    "metric reading",
+    "measure",
+    "KPI",
+    "state",
+    "request"
+  ],
+  "scope": {
+    "paths": [
+      "packages/naive/src/engine/kinds/metric-state.ts",
+      "packages/naive/src/engine/kinds/metric-state-test.ts",
+      "packages/naive/src/engine/metric-reading.ts",
+      "packages/naive/src/engine/metric-reading-test.ts",
+      "docs/master/builds/b17-metric-state.json",
+      "docs/master/models/metric",
+      "docs/master/B17-nouns-definitions-and-metrics/kinds/metric-state.json"
+    ],
+    "non_goals": [
+      "the breach request a breach raises to the owning element (B17 section 6, needs B8's request kind, not built)",
+      "template metrics per element and roll-up (B17 section 6, not built)",
+      "the escalation of an unanswered breach request (B17 gap question 5, not built)"
+    ],
+    "prerequisites": []
+  },
+  "open": [],
+  "not_applicable": [
+    {
+      "item": 1,
+      "reason": "a derived kind has no events"
+    },
+    {
+      "item": 2,
+      "reason": "a derived kind has no events"
+    },
+    {
+      "item": 9,
+      "reason": "no model step: code computes every reading and derives every state, and only a person defines a metric"
+    }
+  ]
+}
