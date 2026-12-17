@@ -186,6 +186,7 @@
           "on": "step-start",
           "to": "same",
           "when": [
+            "pinned-version",
             "group-joined"
           ]
         },
@@ -194,6 +195,7 @@
           "on": "step-start",
           "to": "same",
           "when": [
+            "pinned-version",
             "group-joined"
           ]
         },
@@ -201,43 +203,56 @@
           "from": "running",
           "on": "step-done",
           "to": "same",
-          "when": []
+          "when": [
+            "pinned-version"
+          ]
         },
         {
           "from": "waiting",
           "on": "step-done",
           "to": "same",
-          "when": []
+          "when": [
+            "pinned-version"
+          ]
         },
         {
           "from": "running",
           "on": "await-person",
           "to": "waiting",
-          "when": []
+          "when": [
+            "pinned-version"
+          ]
         },
         {
           "from": "waiting",
           "on": "await-person",
           "to": "waiting",
-          "when": []
+          "when": [
+            "pinned-version"
+          ]
         },
         {
           "from": "running",
           "on": "step-fail",
           "to": "failed",
-          "when": []
+          "when": [
+            "pinned-version"
+          ]
         },
         {
           "from": "waiting",
           "on": "step-fail",
           "to": "failed",
-          "when": []
+          "when": [
+            "pinned-version"
+          ]
         },
         {
           "from": "running",
           "on": "child-started",
           "to": "same",
           "when": [
+            "pinned-version",
             "one-child-per-step"
           ]
         },
@@ -246,6 +261,7 @@
           "on": "child-started",
           "to": "same",
           "when": [
+            "pinned-version",
             "one-child-per-step"
           ]
         },
@@ -254,6 +270,7 @@
           "on": "child-ended",
           "to": "same",
           "when": [
+            "pinned-version",
             "child-running"
           ]
         },
@@ -262,6 +279,7 @@
           "on": "child-ended",
           "to": "same",
           "when": [
+            "pinned-version",
             "child-running"
           ]
         },
@@ -270,6 +288,7 @@
           "on": "answer",
           "to": "running",
           "when": [
+            "pinned-version",
             "answers-the-last"
           ]
         },
@@ -278,6 +297,7 @@
           "on": "answer",
           "to": "same",
           "when": [
+            "pinned-version",
             "answers-one-waiting"
           ]
         },
@@ -286,6 +306,7 @@
           "on": "finish",
           "to": "finished",
           "when": [
+            "pinned-version",
             "every-step-settled",
             "children-finished"
           ]
@@ -317,6 +338,7 @@
         "group-joined",
         "has-reason",
         "one-child-per-step",
+        "pinned-version",
         "prerequisites-met"
       ]
     }

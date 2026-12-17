@@ -166,8 +166,8 @@ const v2 = process(e1_1_1, { maxTries: 1, activities: { "1.1.1.1": activity({ ..
 } }) } });
 const pinnedDir = () => {
   const dir = mkdtempSync(`${tmpdir()}/naive-run-pin-`);
-  mkdirSync(`${dir}/foundation`, { recursive: true });
-  writeFileSync(`${dir}/foundation/problem.json`, problem);
+  mkdirSync(`${dir}/strategy`, { recursive: true });
+  writeFileSync(`${dir}/strategy/problem.json`, problem);
   useRouter((args) => Effect.sync(() => {
     mkdirSync(`${dir}/competitors`, { recursive: true });
     writeFileSync(`${dir}/competitors/${args.route.split("/").at(-1)}.json`, JSON.stringify(args.input));
