@@ -45,7 +45,7 @@ const base = () => ({
 type Fixture = ReturnType<typeof base>;
 type Change = (_fixture: Fixture) => void;
 
-const tracked = "README.md\npackage.json\ntools/repos/effect/package.json\nscripts/tla.ts\nsite/package.json\n";
+const tracked = "README.md\npackage.json\ntools/repos/effect/package.json\npackages/daedalus/scripts/tla.ts\nsite/package.json\n";
 
 const run = (change: Change = () => {}) => {
   const f = base();
