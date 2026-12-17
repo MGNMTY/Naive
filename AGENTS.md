@@ -240,6 +240,7 @@ It moves with its pin in the same pull request, and `node packages/daedalus/scri
   `.github/workflows/verifier-agent.yml` runs the independent verifier on every ready head from this repository and posts the `verifier` status; the verifier never pushes or merges.
   `.github/workflows/verifier.yml` turns a trusted comment whose first line is `PASS <sha>`, `PASS+NOTES <sha>` or `FAIL <sha>` for the current head into that status.
   The author never comments PASS on their own pull request.
+  `.github/workflows/verifier-notes.yml` files a PASS+NOTES verdict from the verifier agent as an issue labelled `verifier-notes` and assigned to the author, who owns each note until it is fixed or answered.
 - `.github/workflows/preflight.yml` runs `node packages/daedalus/scripts/preflight.ts` on every pull request and merge group (EE-339, [D11](./docs/master/D11-build-readiness/README.md)).
   A pull request that changes code carries `docs/master/builds/<id>.json` naming the views it realizes, its five-step entry and its decisions, and those are on main first.
 - A verdict covers one head; a later head keeps it only when its `git patch-id` matches (EE-333).
