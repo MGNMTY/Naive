@@ -40,7 +40,7 @@ const TODO: Readonly<Record<Placement["state"], string>> = {
   built: "nothing",
 };
 
-/** The README a scaffolded module starts from: docs/readme-template.md, its sections left for the builder. */
+/** The README a scaffolded module starts from: packages/daedalus/readme-template.md, its sections left for the builder. */
 const readme = (path: string, m: ModuleManifest): string => [
   `# ${path.split("/").at(-1)}`, "",
   "Up: [the folder above](../README.md)", "",
