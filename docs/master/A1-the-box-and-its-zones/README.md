@@ -60,18 +60,18 @@ What the box provides to the views written against it, and what it requires from
 
 ## 5. White box
 
-How the box meets each face, one row per aspect, then the parts that say it at length.
+How the box meets each face, one row per aspect, then the parts that say it at length. Each row names its binding.
 
 | Aspect | How |
 |---|---|
-| Purpose | Part 5.1: the business owns its box and can export it whole. |
-| Function | Part 5.4: whatever performs the work is a mechanism outside the box; the box holds only the contracts that name it. |
-| Authority | Part 5.1: the door's mechanism is Naive platform code, its policy is box data read on every act. Part 5.3: a person enters only as a pointer, a channel and a role, and acts only by a signed act. |
-| Behavior | Part 5.7: drafts and scenarios run in a sandbox, and a result reaches the box only as a new act signed at its door; model [box-branches](../models/box-branches/README.md). |
-| Structure | Part 5.2 (zones), part 5.6 (one box per organization). Partition: modules are Naive platform code, the store's content is the box, outside is outside. Records and kinds: the box is one `box` node ([D13 part 10.1](../D13-hosted-platform/README.md#101-the-box-kind)); its records are owned per T5 and T8. |
-| Derivation | Part 5.5: the machine holds no business's data, and the graph's state is a replay. |
-| Effects | Part 5.1: the Naive platform's services (storage, clock, durable runs, model port, keys) hold and run the box; none lives in it. |
-| Observation | Part 5.1: a box at rest has no door, so its timeline is hash-chained and its acts signed ([D13 part 11](../D13-hosted-platform/README.md#11-how-a-box-keeps-its-history-ee-384)). |
+| Purpose | Part 5.1: the business owns its box and can export it whole. Binding: the export in [the Hosted Naive platform view, part 4](../D13-hosted-platform/README.md#4-export-close-and-delete). |
+| Function | Part 5.4: whatever performs the work is a mechanism outside the box; the box holds only the contracts that name it. Binding: each element's contract, `B1:element`. |
+| Authority | Part 5.1: the door's mechanism is Naive platform code, its policy is box data read on every act. Part 5.3: a person enters only as a pointer, a channel and a role, and acts only by a signed act. Binding: the door, `packages/naive/src/router/router.ts`, and the policy, `B12:permission`. |
+| Behavior | Part 5.7: drafts and scenarios run in a sandbox, and a result reaches the box only as a new act signed at its door. Binding: the model [box-branches](../models/box-branches/README.md) and the box's lifecycle, `D13:box`. |
+| Structure | Part 5.2 (zones), part 5.6 (one box per organization). Partition: modules are Naive platform code, the store's content is the box, outside is outside. Records and kinds: the box is one `box` node; its records are owned per T5 and T8. Binding: `D13:box`. |
+| Derivation | Part 5.5: the machine holds no business's data, and the graph's state is a replay. Binding: `packages/naive/src/platform/graph/machine.ts`. |
+| Effects | none: a box at rest runs nothing; the Naive platform's services (storage, clock, durable runs, model port, keys) hold and run it, and none lives in it (part 5.1). |
+| Observation | Part 5.1: a box at rest has no door, so its timeline is hash-chained and its acts signed. Binding: `packages/naive/src/platform/graph/timeline.ts` and the model [box-history](../models/box-history/README.md). |
 
 ### 5.1 The box, the Naive platform, harnesses and the outside
 
