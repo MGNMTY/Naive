@@ -1,0 +1,35 @@
+{
+  "id": "box-import-plan",
+  "realizes": [
+    "D13"
+  ],
+  "five_step": "2026-12-17-build-method",
+  "decisions": [
+    "EE-344",
+    "EE-350",
+    "EE-386",
+    "EE-387",
+    "EE-391"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [
+      {
+        "kind": "box",
+        "model": "docs/master/models/box-import",
+        "design_cfg": "ImportLedger-design.cfg",
+        "bug_cfgs": [
+          "ImportLedger-appendfirst.cfg",
+          "ImportLedger-nomanifest.cfg",
+          "ImportLedger-boxkey.cfg"
+        ]
+      }
+    ],
+    "effect": [],
+    "edge_cases": [],
+    "acceptance": [],
+    "skeleton": "aab81a49f4ce1bb71c75e7aef2fe266894507125",
+    "frozen": [],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8HWBZRdX23zried9ewaHnLa"
+  }
+}

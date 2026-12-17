@@ -47,10 +47,35 @@ The catalog of outside standards the Everything Ecosystem uses, maps to, has con
 | [`mda.json`](./mda.json) | Model Driven Architecture, adopted: the word `platform` as a relative term in every view's header, always named (the Naive platform, the Effect platform). |
 | [`idef0.json`](./idef0.json) | IDEF0, adopted: the box and the ICOM arrows of every element's contract. |
 | [`tla-plus.json`](./tla-plus.json) | TLA+, adopted: the language of the models under docs/master/models. |
+| [`iso-iec-ieee-12207.json`](./iso-iec-ieee-12207.json) | ISO/IEC/IEEE 12207, mapped: the software life cycle processes; the Operators view names it beside 15288. |
+| [`iso-iec-ieee-15289.json`](./iso-iec-ieee-15289.json) | ISO/IEC/IEEE 15289, considered: which information items each life cycle process produces. |
+| [`iso-iec-ieee-24748-1.json`](./iso-iec-ieee-24748-1.json) | ISO/IEC/IEEE 24748-1, considered: guidance and tailoring for 15288 and 12207. |
+| [`iso-iec-ieee-24765.json`](./iso-iec-ieee-24765.json) | ISO/IEC/IEEE 24765 (SEVOCAB), considered: the systems and software vocabulary term checks would read. |
+| [`iso-iec-ieee-42020.json`](./iso-iec-ieee-42020.json) | ISO/IEC/IEEE 42020, considered: architecture processes. |
+| [`iso-iec-ieee-42030.json`](./iso-iec-ieee-42030.json) | ISO/IEC/IEEE 42030, considered: architecture evaluation. |
+| [`archimate.json`](./archimate.json) | ArchiMate 3.2, adopted: its aspects, with our four as an extension, and its assignment relationship. |
+| [`kerml.json`](./kerml.json) | KerML, considered: the kernel language beneath SysML v2. |
+| [`iso-9001.json`](./iso-9001.json) | ISO 9001, considered: a physical system's quality slot. |
+| [`iec-60300-1.json`](./iec-60300-1.json) | IEC 60300-1, considered: dependability for a physical system's quality slot. |
+| [`eia-649.json`](./eia-649.json) | SAE EIA-649C, considered: configuration management. |
+| [`iso-10007.json`](./iso-10007.json) | ISO 10007, considered: configuration management guidelines. |
+| [`iso-19650-1.json`](./iso-19650-1.json) | ISO 19650-1, considered: the common data environment for built assets. |
+| [`iso-15926.json`](./iso-15926.json) | ISO 15926, considered: life cycle data for process plants. |
+| [`oslc-core.json`](./oslc-core.json) | OSLC Core 3.0, considered: linked data between life cycle tools. |
+| [`iso-10303.json`](./iso-10303.json) | ISO 10303 STEP, considered: the design and CAD port. |
+| [`reqif.json`](./reqif.json) | ReqIF, considered: the requirements exchange port. |
+| [`fmi.json`](./fmi.json) | FMI 3.0, considered: the simulation port. |
+| [`iec-62264.json`](./iec-62264.json) | IEC 62264 (ISA-95), considered: the plan and realize port. |
+| [`iec-62541.json`](./iec-62541.json) | IEC 62541 (OPC UA), considered: the machine data port. |
+| [`iec-63278-1.json`](./iec-63278-1.json) | IEC 63278-1 (Asset Administration Shell), considered: the digital twin and asset port. |
+| [`rfc-9162.json`](./rfc-9162.json) | RFC 9162, considered: the Merkle log shape for box history. |
+| [`iso-iec-9075-2.json`](./iso-iec-9075-2.json) | ISO/IEC 9075-2 (SQL:2011), considered: bitemporal box history. |
+| [`iso-16290.json`](./iso-16290.json) | ISO 16290, considered: technology readiness levels. |
 | [`check-adopted.ts`](./check-adopted.ts) | The check that refuses a standard the master design adopts when no adopted record here matches it (EE-356, EE-357). |
 | [`check-adopted-test.ts`](./check-adopted-test.ts) | Breaks each of its rules on an in-memory tree. |
+| [`cited-references-test.ts`](./cited-references-test.ts) | Checks that every standard and source the master design cited on 2026-12-17 has a record naming the views that cite it. |
 
-The nineteen records from APQC to the DOM Standard were added on 2026-12-08 from the citations nouns already carried, each with the url of the reference that cites it where one exists. The six after them were added on 2026-12-17 because the master design adopts them (EE-355, EE-356), and ISO/IEC/IEEE 42010 moved from mapped to adopted. None is confirmed at its url yet (`checked` is null), and each note says so.
+The nineteen records from APQC to the DOM Standard were added on 2026-12-08 from the citations nouns already carried, each with the url of the reference that cites it where one exists. The six after them were added on 2026-12-17 because the master design adopts them (EE-355, EE-356), and ISO/IEC/IEEE 42010 moved from mapped to adopted. None is confirmed at its url yet (`checked` is null), and each note says so. The 24 records after them were added on 2026-12-17 for the standards the master design and the Daedalus drafts cite. A record names the views that cite it in `used_by.views`. Each ISO and IEC note says coverage is unproven, because we hold no copy of the text: buying it waits until the company has capital (Torian, 2026-12-17). Single sources cited the same night, such as Gallai, Simon and IBIS, are reference records in [`knowledge/references/references.json`](../../records/layers/knowledge/references/references.json), each naming its views as `view:<folder>` in `informs`.
 
 ## Run and test
 
@@ -68,6 +93,6 @@ The nineteen records from APQC to the DOM Standard were added on 2026-12-08 from
 
 ## Not built
 
-- Three published standards that nouns' usage names are not in this catalog, because no reference gives their url and the issuer's site refused an automated check: ISO/IEC 9075-2 SQL:2011 (as-of view), NATO STANAG 2511 (Admiralty rating) and PMI's Standard for Portfolio Management (lead, portfolio, lead plan). Those nouns say `established` until the records are written: not built.
+- Two published standards that nouns' usage names are not in this catalog, because no reference gives their url and the issuer's site refused an automated check: NATO STANAG 2511 (Admiralty rating) and PMI's Standard for Portfolio Management (lead, portfolio, lead plan). Those nouns say `established` until the records are written, and so does the as-of view noun, though ISO/IEC 9075-2 now has a record: not built.
 - The noun seam still says `established`, though ISO/IEC/IEEE 15288 now has a record: moving it onto the record, with its scope's import in the ontology catalog, is not built.
-- A reference that cites a standard this catalog does not hold, such as SPDX, CRediT, ITIL 4 or ISO/IEC/IEEE 12207, names none, and reference iso-iec-25010-2023 does not yet name its record here. Adding those standards and that link is not built.
+- A reference that cites a standard this catalog does not hold, such as SPDX, CRediT or ITIL 4, names none, and reference iso-iec-25010-2023 does not yet name its record here. Adding those standards and that link is not built.
