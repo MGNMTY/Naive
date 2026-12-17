@@ -327,7 +327,7 @@ export const claimReport = Effect.fn("claims.list")(function* (builds: readonly 
 });
 
 /** One open build for the queue: its pull request, its build ids, and the pull request's title. */
-export interface QueuedBuild { readonly pr: number; readonly title: string; readonly builds: readonly string[] }
+export interface QueuedBuild { readonly pr: number; readonly title: string; readonly builds: readonly string[]; readonly pack?: number }
 /** One shrink-only list for the queue: its path, how many entries it still holds, and the check that decides each. */
 export interface QueuedList { readonly path: string; readonly entries: number; readonly check: string | null }
 
@@ -354,7 +354,7 @@ export function queueLines(builds: readonly QueuedBuild[], claims: readonly stri
   const out = ["Open builds (take one with: claims.ts take <build> --agent <harness>:<run> --branch <branch>):"];
   if (!builds.length) out.push("  none");
   for (const b of builds) {
-    out.push(`  #${b.pr} ${b.title}${b.builds.length ? "" : ": no build record on its branch yet"}`);
+    out.push(`  #${b.pr} ${b.title}${b.builds.length ? "" : ": no build record on its branch yet"}${b.pack === undefined ? "" : ` (context pack ${b.pack} tokens)`}`);
     for (const id of b.builds) for (const line of claims.filter((l) => l.split(/\s+/)[0] === id)) out.push(`    ${line}`);
   }
   const left = lists.filter((l) => l.entries > 0);
@@ -483,14 +483,17 @@ if (import.meta.url === `file://${process.argv[1]}`) {
         const files = (yield* gh(["api", `repos/${repo}/pulls/${o.pr}/files?per_page=100`, "--jq", ".[].filename"])).split("\n");
         const ids = files.flatMap((f) => { const m = /^docs\/master\/builds\/(.+)\.json$/.exec(f.trim()); return m ? [m[1]!] : []; });
         const realizes: string[] = [];
-        let checkable = ids.length > 0;
+        let checkable = ids.length > 0, pack = 0;
+        yield* proc.run({ feature: "claims", command: "git", args: ["fetch", "-q", "origin", pull.ref], cwd: root });
         for (const id of ids) {
           const raw = yield* gh(["api", `repos/${repo}/contents/docs/master/builds/${id}.json?ref=${encodeURIComponent(pull.ref)}`, "--jq", ".content"]);
           const record = yield* Schema.decodeUnknownEffect(BuildRecord)(JSON.parse(Buffer.from(raw.trim(), "base64").toString("utf8"))).pipe(Effect.mapError((e) => new CannotRun({ message: `${id}: ${String(e)}` })));
           realizes.push(...record.realizes);
           checkable &&= checkableBuild(record);
+          const { buildPack } = yield* Effect.promise(() => import("./context-pack.ts"));
+          pack += (yield* buildPack(root, id, `origin/${pull.ref}`).pipe(Effect.orElseSucceed(() => ({ tokens: 0 })))).tokens;
         }
-        if (checkable) found.push({ ...o, builds: ids, realizes }); else judgment.push(o.pr);
+        if (checkable) found.push({ ...o, builds: ids, realizes, pack }); else judgment.push(o.pr);
       }
       const { checkViewInterfaces } = yield* Effect.promise(() => import("../src/checks/check-view-interfaces.ts"));
       const builds: QueuedBuild[] = orderByRank(found, rankViews((yield* checkViewInterfaces()).edges));
@@ -532,6 +535,9 @@ if (import.meta.url === `file://${process.argv[1]}`) {
         const listed = yield* proc.run({ feature: "claims", command: "git", args: ["ls-tree", "-r", "--name-only", "origin/main", "docs/master/"], cwd: root });
         const contracts = new Set(lines(listed.stdout).flatMap((f) => { const m = /\/kinds\/([^/]+)\.json$/.exec(f); return m ? [m[1]!] : []; }));
         const gaps = specGaps(record, missing, contracts);
+        // EE-415: a builder reads only its context pack, so a pack that misses an entry or passes its budget blocks the claim.
+        const { buildPack, packGaps } = yield* Effect.promise(() => import("./context-pack.ts"));
+        gaps.push(...packGaps(yield* buildPack(root, build, head ?? undefined)));
         if (gaps.length) ready = `spec incomplete: ${gaps.join("; ")}`;
       }
       const c = yield* takeClaim(build, agent, branch, ready, on, flag("--from")).pipe(

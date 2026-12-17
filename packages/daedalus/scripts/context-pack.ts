@@ -4,7 +4,7 @@
 // files it cites (one export when the citation carries `#<export>`), and the AGENTS.md sections a builder needs. Its size
 // is bytes over 4, in tokens. A build whose pack misses an entry or passes BUDGET is not claimable (`packGaps`).
 //
-//   node packages/daedalus/scripts/context-pack.ts <build> [--json]
+//   node packages/daedalus/scripts/context-pack.ts <build> [--ref <git ref>] [--json]
 //
 // It cannot judge whether the pack is enough to build from; the frozen tests and the spec-complete gate do that.
 import { Effect } from "effect";
@@ -22,6 +22,10 @@ export const VIEW_SECTIONS: readonly string[] = ["Black box", "White box"];
 
 /** The AGENTS.md sections every builder reads. */
 export const AGENT_SECTIONS: readonly string[] = ["Pick up a build", "Effect is the foundation", "Commits", "Pull requests and the verifier"];
+
+/** Files a skeleton touches only to register its build (the test list, the roadmap, generated locks): never read. Pure. */
+export const isGlue = (path: string): boolean =>
+  path === "test.ts" || path.startsWith("docs/master/roadmap/") || path === "doc-claims.lock.json" || path.startsWith("docs/reference/");
 
 /** One thing to read: a file, or one section or export of it. */
 export interface PackEntry { readonly path: string; readonly anchor: string | null; readonly bytes: number }
@@ -127,7 +131,7 @@ export function contextPack(record: PackRecord, skeletonFiles: readonly string[]
   file(`docs/master/builds/${record.id}.json`, "the build record");
   const spec = record.spec;
   for (const t of [...(spec?.frozen ?? []), ...(spec?.acceptance ?? [])]) file(t, "a test");
-  for (const f of skeletonFiles) file(f, "a skeleton file");
+  for (const f of skeletonFiles) if (!isGlue(f)) file(f, "a skeleton file");
   for (const v of record.realizes) {
     const folder = sources.folders.get(v);
     if (!folder) { missing.push(`view ${v} is not a view folder under docs/master`); continue; }
@@ -158,32 +162,42 @@ export function packGaps(pack: Pack): string[] {
   return out;
 }
 
-/** The pack of one build on this checkout (the entry point's work). */
-export const buildPack = Effect.fn("context-pack")(function* (root: string, build: string): Effect.fn.Return<Pack, CannotRun, "naive/VentureFs" | "naive/NaiveProcess"> {
+/**
+ * The pack of one build, read from the working tree, or from a git ref (such as `origin/<branch>`, already fetched) when
+ * `ref` is given: the builder queue reads each open build on its own branch.
+ */
+export const buildPack = Effect.fn("context-pack")(function* (root: string, build: string, ref?: string): Effect.fn.Return<Pack, CannotRun, "naive/VentureFs" | "naive/NaiveProcess"> {
   const fs = yield* VentureFs, proc = yield* NaiveProcess;
-  const readOr = (path: string) => fs.readText(join(root, path)).pipe(Effect.option, Effect.map((o) => o._tag === "Some" ? o.value : undefined));
+  const git = (args: readonly string[]) => proc.run({ feature: "context-pack", command: "git", args, cwd: root }).pipe(
+    Effect.mapError((e) => new CannotRun({ message: `git ${args.join(" ")}: ${e.message}` })));
+  const readOr = (path: string): Effect.Effect<string | undefined, CannotRun> => ref
+    ? git(["show", `${ref}:${path}`]).pipe(Effect.map((r) => (r.status === 0 ? r.stdout : undefined)))
+    : fs.readText(join(root, path)).pipe(Effect.option, Effect.map((o) => (o._tag === "Some" ? o.value : undefined)));
   const recordText = yield* readOr(`docs/master/builds/${build}.json`);
-  if (recordText === undefined) return yield* Effect.fail(new CannotRun({ message: `no build record docs/master/builds/${build}.json` }));
+  if (recordText === undefined) return yield* Effect.fail(new CannotRun({ message: `no build record docs/master/builds/${build}.json${ref ? ` on ${ref}` : ""}` }));
   const record = JSON.parse(recordText) as PackRecord & { readonly spec?: { readonly skeleton?: string } };
   const skeleton = record.spec?.skeleton ?? "";
-  const shown = skeleton ? yield* proc.run({ feature: "context-pack", command: "git", args: ["show", "--name-only", "--format=", skeleton], cwd: root }) : null;
+  const shown = skeleton ? yield* git(["show", "--name-only", "--format=", skeleton]) : null;
   const skeletonFiles = shown && shown.status === 0 ? shown.stdout.split("\n").map((l) => l.trim()).filter((l) => l && !l.startsWith("docs/master/builds/")) : [];
-  const folders = new Map<string, string>();
-  for (const e of yield* fs.listEntries(join(root, "docs/master")).pipe(Effect.mapError((e) => new CannotRun({ message: String(e) })))) {
-    const m = e.isDirectory ? /^([A-D]\d+(?:-\d+)?)-/.exec(e.name) : null;
-    if (m) folders.set(m[1]!.replace("-", "."), `docs/master/${e.name}`);
+  const tree = ref
+    ? (yield* git(["ls-tree", "-r", "--name-only", ref, "docs/master"])).stdout.split("\n").filter(Boolean).map((f) => f.slice("docs/master/".length))
+    : yield* fs.listTree(join(root, "docs/master")).pipe(Effect.mapError((e) => new CannotRun({ message: String(e) })));
+  const folders = new Map<string, string>(), contracts = new Map<string, string>();
+  for (const f of tree) {
+    const view = /^([A-D]\d+(?:-\d+)?)-[^/]*\/README\.md$/.exec(f);
+    if (view) folders.set(view[1]!.replace("-", "."), `docs/master/${f.slice(0, -"/README.md".length)}`);
+    const kind = /^[^/]+\/kinds\/([^/]+)\.json$/.exec(f);
+    if (kind) contracts.set(kind[1]!, `docs/master/${f}`);
   }
-  const contracts = new Map<string, string>();
-  for (const f of yield* fs.listTree(join(root, "docs/master")).pipe(Effect.mapError((e) => new CannotRun({ message: String(e) })))) {
-    const m = /^([^/]+)\/kinds\/([^/]+)\.json$/.exec(f);
-    if (m) contracts.set(m[2]!, `docs/master/${f}`);
-  }
-  const wanted = new Set<string>([`docs/master/builds/${build}.json`, "AGENTS.md", ...skeletonFiles,
-    ...(record.spec?.frozen ?? []), ...(record.spec?.acceptance ?? []), ...[...folders.values()].map((f) => `${f}/README.md`),
-    ...[...contracts.values()], ...(record.spec?.effect ?? []).map((c) => effectPath(c).path)]);
+  const spec = record.spec;
+  const wanted = new Set<string>([`docs/master/builds/${build}.json`, "AGENTS.md", ...skeletonFiles, ...(spec?.frozen ?? []), ...(spec?.acceptance ?? []),
+    ...record.realizes.flatMap((v) => { const f = folders.get(v); return f ? [`${f}/README.md`] : []; }),
+    ...(spec?.kinds ?? []).flatMap((k) => { const c = contracts.get(k.kind); return c ? [c] : []; }),
+    ...(spec?.effect ?? []).map((c) => effectPath(c).path)]);
   const texts = new Map<string, string>();
   for (const path of wanted) {
-    const text = yield* readOr(path);
+    // Vendored Effect source is the same on every branch: read it from the working tree.
+    const text = path.startsWith("tools/") ? yield* fs.readText(join(root, path)).pipe(Effect.option, Effect.map((o) => (o._tag === "Some" ? o.value : undefined))) : yield* readOr(path);
     if (text !== undefined) texts.set(path, text);
   }
   return contextPack(record, skeletonFiles, { read: (p) => texts.get(p), folders, contracts });
@@ -192,8 +206,9 @@ export const buildPack = Effect.fn("context-pack")(function* (root: string, buil
 if (import.meta.url === `file://${process.argv[1]}`) {
   const build = process.argv[2];
   await runMain(Effect.gen(function* () {
-    if (!build || build.startsWith("--")) return yield* Effect.fail(new CannotRun({ message: "usage: context-pack.ts <build> [--json]" }));
-    const pack = yield* buildPack(process.cwd(), build);
+    if (!build || build.startsWith("--")) return yield* Effect.fail(new CannotRun({ message: "usage: context-pack.ts <build> [--ref <git ref>] [--json]" }));
+    const at = process.argv.indexOf("--ref");
+    const pack = yield* buildPack(process.cwd(), build, at > 0 ? process.argv[at + 1] : undefined);
     if (process.argv.includes("--json")) { console.log(JSON.stringify(pack, null, 2)); return; }
     console.log(`context pack for ${build}: ${pack.tokens} tokens of ${BUDGET} (${pack.entries.length} entries)`);
     for (const e of pack.entries) console.log(`  ${e.anchor ? `${e.path}#${e.anchor}` : e.path}  ${Math.ceil(e.bytes / 4)} tokens`);
