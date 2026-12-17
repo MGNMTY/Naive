@@ -1,0 +1,36 @@
+{
+  "id": "zones-delete-evals",
+  "realizes": [
+    "D14",
+    "C2.8"
+  ],
+  "five_step": "2026-12-17-zones",
+  "decisions": [
+    "EE-354",
+    "EE-361"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "D14",
+        "case": "the zones entry's delete lines packages/naive/evals/**, packages/naive/exemplars/** and packages/naive/founder-templates/** are carried out: no file matches them, and deletions.json no longer lists them",
+        "test": "packages/daedalus/src/deletions.ts"
+      },
+      {
+        "source": "D14",
+        "case": "the evals, exemplars and founder-templates modules are gone, so placement.json no longer lists them and the placement check passes",
+        "test": "packages/daedalus/src/placement.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/daedalus/src/deletions.ts",
+      "packages/daedalus/src/placement.ts"
+    ],
+    "skeleton": "10dbf622ff63fbbd00c64180651c8b3eae6ee233",
+    "frozen": [],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv81BvQamfrs1M54v6kbT6vxi"
+  }
+}

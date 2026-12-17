@@ -16,7 +16,6 @@
     "packages/naive/src/checks/check-departments.ts": { "console": 3 },
     "packages/naive/src/checks/check-detectors.ts": { "run-effect": 2, "console": 11 },
     "packages/naive/src/checks/check-docs-claims.ts": { "fs-sync": 20, "spawn-sync": 1, "console": 11 },
-    "packages/naive/src/checks/check-evals.ts": { "fs-sync": 7, "console": 2 },
     "packages/naive/src/checks/check-execution.ts": { "fs-sync": 5, "console": 3 },
     "packages/naive/src/checks/check-governance.ts": { "fs-sync": 4, "console": 4 },
     "packages/naive/src/checks/check-integrations.ts": { "console": 2 },

@@ -370,7 +370,6 @@ export const SHARD_SECONDS = {
     "term engine: bad tests rejected, relations total, freezing notices change": 29.5,
     "data labels: a generated record under a venture passes nothing, an accepted observed record is not gold, a sourced record with a method is estimated": 0.5,
     "eval terms: a held-out id in an exemplar does not pass, and a label an agent set does not pass": 0.4,
-    "eval files: a held-out id in an exemplar fails, a missing canary fails, a Dogfood path fails, and an agent-set label fails": 7.2,
     "raw source write: text.md with the record, naive check passes, a second write, a duplicate text and a linkedin.com url are refused": 43.7,
     "every glossary term admitted: valid test, cross-run, Lean theorems named (regenerate with node packages/naive/src/terms/admit.ts)": 57.6,
     "no symbolic check bypasses EE-095: each check and gate is registered, and a symbolic one reaches the engine, admit or a Lean theorem": 1,

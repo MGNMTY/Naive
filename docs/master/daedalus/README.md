@@ -2,7 +2,7 @@
 
 Up: [the master design](../README.md)
 
-Daedalus is the build kit, one package, [`packages/daedalus`](../../../packages/daedalus/README.md). It is two things ([EE-370](../../decisions/EE-370.json), narrowing [EE-359](../../decisions/EE-359.json)):
+Daedalus is the build kit, one package, [`packages/daedalus`](../../../packages/daedalus/README.md). It is two things ([EE-383](../../decisions/EE-383.json), narrowing [EE-359](../../decisions/EE-359.json)):
 
 1. A general architecture framework that conforms to ISO/IEC/IEEE 42010. It holds the standard for a complete architecture: the eight aspects, the element views, the relationships, what every view and build spec contains, and how each part is made good.
 2. A build kit with bindings. It holds every repository to that standard: the architecture graph, the checks, the gates and the build method. Effect and TypeScript are the first binding.

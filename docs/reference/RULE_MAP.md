@@ -15,9 +15,9 @@ Every rule Naive enforces about itself that the code names, marked by how far it
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Node kinds on the machine | 515 | 502 | 0 | 3 | 10 | 0 | 0 |
 | Lean theorems on other models | 248 | 248 | 0 | 0 | 0 | 0 | 0 |
-| TLA+ models | 271 | 0 | 271 | 0 | 0 | 0 | 0 |
+| TLA+ models | 277 | 0 | 277 | 0 | 0 | 0 | 0 |
 | Refusal rules in code | 137 | 0 | 0 | 83 | 54 | 0 | 0 |
-| Checkers | 91 | 0 | 0 | 91 | 0 | 0 | 0 |
+| Checkers | 89 | 0 | 0 | 89 | 0 | 0 | 0 |
 | Stateful, not on the machine yet | 54 | 0 | 0 | 0 | 0 | 0 | 54 |
 
 ## Node kinds on the machine
@@ -802,6 +802,12 @@ Every rule Naive enforces about itself that the code names, marked by how far it
 | activity.NeverOpenWithoutInputs | Two activities of one process run. A2 reads what A1's task writes. Invariant NeverOpenWithoutInputs. | model-checked | docs/master/models/activity/ | TLC checks it in design.cfg, noguard.cfg, noreturn.cfg; a model of the code, not the code |
 | activity.UnmetCanRetry | Two activities of one process run. A2 reads what A1's task writes. Invariant UnmetCanRetry. | model-checked | docs/master/models/activity/ | TLC checks it in design.cfg, noguard.cfg, noreturn.cfg; a model of the code, not the code |
 | arch-graph.Truthful | The architecture graph: desired state (what the master design declares) vs actual state (folders on main). Invariant Truthful. | model-checked | docs/master/models/arch-graph/ | TLC checks it in design.cfg, registry.cfg; a model of the code, not the code |
+| argument.DecidedOnCurrentRationale | The argument graph as the rationale layer of Decisions (design, 2026-12-17). Invariant DecidedOnCurrentRationale. | model-checked | docs/master/models/argument/ | TLC checks it in autolink.cfg, cited.cfg, depth.cfg, design.cfg, never.cfg, unanswered.cfg, version.cfg, withdrawn.cfg; a model of the code, not the code |
+| argument.DecidedUnderCurrentSchema | The argument graph as the rationale layer of Decisions (design, 2026-12-17). Invariant DecidedUnderCurrentSchema. | model-checked | docs/master/models/argument/ | TLC checks it in autolink.cfg, cited.cfg, depth.cfg, design.cfg, never.cfg, unanswered.cfg, version.cfg, withdrawn.cfg; a model of the code, not the code |
+| argument.DepthBounded | The argument graph as the rationale layer of Decisions (design, 2026-12-17). Invariant DepthBounded. | model-checked | docs/master/models/argument/ | TLC checks it in autolink.cfg, cited.cfg, depth.cfg, design.cfg, never.cfg, unanswered.cfg, version.cfg, withdrawn.cfg; a model of the code, not the code |
+| argument.NoDeadLink | The argument graph as the rationale layer of Decisions (design, 2026-12-17). Invariant NoDeadLink. | model-checked | docs/master/models/argument/ | TLC checks it in autolink.cfg, cited.cfg, depth.cfg, design.cfg, never.cfg, unanswered.cfg, version.cfg, withdrawn.cfg; a model of the code, not the code |
+| argument.ObjectionsAnswered | The argument graph as the rationale layer of Decisions (design, 2026-12-17). Invariant ObjectionsAnswered. | model-checked | docs/master/models/argument/ | TLC checks it in autolink.cfg, cited.cfg, depth.cfg, design.cfg, never.cfg, unanswered.cfg, version.cfg, withdrawn.cfg; a model of the code, not the code |
+| argument.WaitBounded | The argument graph as the rationale layer of Decisions (design, 2026-12-17). Invariant WaitBounded. | model-checked | docs/master/models/argument/ | TLC checks it in autolink.cfg, cited.cfg, depth.cfg, design.cfg, never.cfg, unanswered.cfg, version.cfg, withdrawn.cfg; a model of the code, not the code |
 | authority.NoOutsideReachWithoutReach | A digital worker's reach has two halves: Invariant NoOutsideReachWithoutReach. | model-checked | docs/master/models/authority/ | TLC checks it in revoke.cfg, sync.cfg; a model of the code, not the code |
 | authority.NoWriteWithoutReach | A digital worker's reach has two halves: Invariant NoWriteWithoutReach. | model-checked | docs/master/models/authority/ | TLC checks it in revoke.cfg, sync.cfg; a model of the code, not the code |
 | box-lifecycle.ApprovedIsSigned | One business's box on the hosted Naive platform on Cloudflare (EE-344). Invariant ApprovedIsSigned. | model-checked | docs/master/models/box-lifecycle/ | TLC checks it in FolderImport-design.cfg, FolderImport-nocheck.cfg, FolderImport-nosign.cfg, FolderImport-twoway.cfg; a model of the code, not the code |
@@ -1224,7 +1230,6 @@ Every rule Naive enforces about itself that the code names, marked by how far it
 | check-bets | Checks a venture's bets (EE-221). | tested | packages/naive/src/checks/check-bets.ts | checked at rest; tested by packages/naive/src/interfaces/tests/bets-test.ts |
 | check-boundary | The boundary between Naive and the apps that use it (EE-041, EE-118). Naive is the framework: it | tested | packages/naive/src/checks/check-boundary.ts | checked at rest; tested by packages/naive/src/checks/test.ts |
 | check-brand | Checks each venture's brand (packages/naive/src/engine/brand.ts): colors, licensed and self-hosted typefaces (T-1), | tested | packages/naive/src/checks/check-brand.ts | checked at rest; tested by packages/naive/src/interfaces/tests/brand-test.ts |
-| check-canary | The canary on an eval file (EE-198). One fixed string per file, compared by equality. | tested | packages/naive/src/checks/check-canary.ts | checked at rest; tested by packages/naive/src/interfaces/tests/naive-cli-test.ts |
 | check-capabilities | Checks the capability registry (packages/naive/src/engine/capabilities.json) | tested | packages/naive/src/checks/check-capabilities.ts | checked at rest; tested by packages/naive/src/checks/check-capabilities-test.ts |
 | check-citations | Judges every APQC citation in departments.json and ontology.json (EE-199). | tested | packages/naive/src/checks/check-citations.ts | checked at rest; tested by packages/naive/src/checks/check-citations-test.ts |
 | check-clock | Business time comes from one clock (EE-281, packages/naive/src/platform/clock.ts). Code reads `now()`, `nowMs()` or | tested | packages/naive/src/checks/check-clock.ts | checked at rest; tested by packages/naive/src/checks/check-clock-test.ts |
@@ -1246,7 +1251,6 @@ Every rule Naive enforces about itself that the code names, marked by how far it
 | check-documents | Checks the document catalog, packages/naive/src/functions/documents.json (EE-218), and a venture's own rendered | tested | packages/naive/src/checks/check-documents.ts | checked at rest; tested by packages/naive/src/checks/check-documents-test.ts |
 | check-effect-foundation | Effect is the foundation (EE-125): code that reads or writes files, can fail, runs work at once, calls a process or | tested | packages/naive/src/checks/check-effect-foundation.ts | checked at rest; tested by packages/naive/src/checks/check-effect-foundation-test.ts |
 | check-element-anatomy | Checks the element anatomy records (EE-302): one file per element at | tested | packages/naive/src/checks/check-element-anatomy.ts | checked at rest; tested by packages/naive/src/checks/check-element-anatomy-test.ts |
-| check-evals | Templates, synthetic exemplars and eval files (EE-198). | tested | packages/naive/src/checks/check-evals.ts | checked at rest; tested by packages/naive/src/checks/check-evals-test.ts |
 | check-execution | Checks a venture's handoffs (operations, EE-038) and evidence records against its decision rights (EE-017). | tested | packages/naive/src/checks/check-execution.ts | checked at rest; tested by packages/naive/src/checks/test.ts |
 | check-experiments | Checks the experiment catalog, packages/naive/src/functions/strategy/experiments.json. | tested | packages/naive/src/checks/check-experiments.ts | checked at rest; tested by packages/naive/src/checks/check-experiments-test.ts |
 | check-faithful-author | Faithful author (EE-193). Judges one write: the process kind, the kind written on the provenance | tested | packages/naive/src/checks/check-faithful-author.ts | checked at rest; tested by packages/naive/src/interfaces/tests/naive-cli-test.ts |

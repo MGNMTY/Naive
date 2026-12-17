@@ -60,7 +60,7 @@ owns the work re-routes what is not its own, and the owner of an entry may chang
 | `F-sandbox-mcp` | Installing the harness sandbox settings, and the MCP rules and network rules a sandbox policy does not carry |
 | `F-workspace-packages` | The npm workspace packages, and the ledgers the timeline does not yet hold as one file each |
 | `F-strategy-remap` | Remapping the strategy document kinds onto the element registry (EE-283), with the migration it needs |
-| `F-templates` | The venture template, the founder templates, the examples and the fixtures a check looks for and does not find |
+| `F-templates` | The venture template, the examples and the fixtures a check looks for and does not find |
 | `F-standards` | Standards and terms: a noun's standard as an id, the ontology catalog's imports, references that name the standard they cite, and the house prose style |
 | `F-config` | The venture and workspace configuration: settings that flow down a scope level (EE-264) and the environment overrides the config service does not read |
 | `F-onboarding` | The idea generator (EE-279): the slot engine, the idea commands it names and the seeding of a business's records when an idea resolves |

@@ -19,7 +19,7 @@ Up: [the master design](../README.md)
 
 ## What it is
 
-Daedalus now has its own part of the master design, [docs/master/daedalus](../daedalus/README.md) (EE-370, EE-371). This view moves there in roadmap item `daedalus-part`.
+Daedalus now has its own part of the master design, [docs/master/daedalus](../daedalus/README.md) (EE-383, EE-371). This view moves there in roadmap item `daedalus-part`.
 
 The build method ships as one package, the build kit, code name Daedalus (EE-359): one package named daedalus in the product zone, the extension businesses enable and the package every one of our repositories pins.
 
