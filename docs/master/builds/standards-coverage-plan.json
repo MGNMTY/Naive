@@ -1,0 +1,6 @@
+{
+  "id": "standards-coverage-plan",
+  "realizes": ["D12"],
+  "five_step": "2026-12-17-roadmap",
+  "decisions": ["EE-360"]
+}
