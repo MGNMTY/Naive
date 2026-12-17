@@ -45,6 +45,46 @@ const CLAIMS_LOCK = "doc-claims.lock.json";
 /** True for a file a check writes rather than a builder: a reference doc or the docs claims lock. Pure. */
 const generated = (f: string): boolean => f.startsWith(REFERENCE) || f === CLAIMS_LOCK;
 
+/** The lists that may only shrink, each held by its own check. A change that only shrinks them clears debt. */
+export const SHRINK_ONLY: ReadonlySet<string> = new Set([
+  NO_SPEC,
+  "packages/naive/src/checks/decision-enforcers.json",
+  "packages/naive/src/checks/design-docs.json",
+  "packages/naive/src/checks/effect-foundation.json",
+  "packages/naive/src/checks/gap-table.json",
+  "packages/naive/src/checks/graph-coverage.json",
+  "packages/naive/src/checks/programs.json",
+  "packages/naive/src/checks/view-sections.json",
+  "packages/naive/src/engine/known-leaks.json",
+  "packages/naive/src/functions/metamodel/holes.json",
+  "packages/naive/src/platform/direct-writes.json",
+  "scripts/dependency-rules.json",
+  "scripts/layer-rules.json",
+  "scripts/stack-rules.json",
+  "site/known-leaks.json",
+]);
+
+/** True when `head` is `base` with entries or keys removed or numbers lowered, and nothing added or reworded. Pure. */
+export function shrinks(base: unknown, head: unknown): boolean {
+  if (typeof base === "number" && typeof head === "number") return head <= base;
+  if (Array.isArray(base) || Array.isArray(head)) {
+    if (!Array.isArray(base) || !Array.isArray(head) || head.length > base.length) return false;
+    // Each head entry shrinks a distinct base entry, matched in order (lists keep their order when entries go).
+    let i = 0;
+    for (const h of head) {
+      while (i < base.length && !shrinks(base[i], h)) i++;
+      if (i === base.length) return false;
+      i++;
+    }
+    return true;
+  }
+  if (base !== null && head !== null && typeof base === "object" && typeof head === "object") {
+    const b = base as Record<string, unknown>;
+    return Object.entries(head as Record<string, unknown>).every(([k, v]) => Object.hasOwn(b, k) && shrinks(b[k], v));
+  }
+  return base === head;
+}
+
 /**
  * A build's spec (D11, "Build specs: gates 4 to 6"): what a builder, often a local model, builds against and may not
  * change. `skeleton` and `agreed_by` are not part of its hash; everything else is, so an amendment after the skeleton
@@ -204,7 +244,7 @@ export function noSpecAdded(base: readonly string[], head: readonly string[]): s
  * The state of the builds in one change, pure. A merge group can carry several pull requests, so the builds are read
  * as one: every view and decision any of them names, and every code path covered by a line of any of their entries.
  */
-export function readiness(changed: readonly string[], builds: readonly BuildRecord[], main: Main, evidence: ReadonlyMap<string, SpecEvidence> = new Map()): Readiness {
+export function readiness(changed: readonly string[], builds: readonly BuildRecord[], main: Main, evidence: ReadonlyMap<string, SpecEvidence> = new Map(), shrunk: ReadonlySet<string> = new Set()): Readiness {
   const kind = kindOf(changed);
   const ids = builds.map((b) => b.id);
   if (kind !== "build") return { kind, builds: ids, state: "exempt", gate: null, failing: [] };
@@ -218,9 +258,9 @@ export function readiness(changed: readonly string[], builds: readonly BuildReco
   const contains = changed.filter((f) => !isDocsPath(f)).map((f) => node(`path/${f}`, patterns.some((re) => re.test(f))));
   const cites = [...new Set(builds.flatMap((b) => b.decisions))].map((d) => node(`decision/${d}`, main.decisions.get(d) === "in-force"));
   // A build spec frames code a builder writes. A change whose only non-docs files are generated (the rule map
-  // regenerated and the claims lock pinned beside a new model) adds none, so gates 4 to 6 do not read it; gates 1 to 3
-  // still do.
-  const writesCode = changed.some((f) => !isDocsPath(f) && !generated(f));
+  // regenerated and the claims lock pinned beside a new model) or shrink shrink-only lists adds none, so gates 4 to 6
+  // do not read it; gates 1 to 3 still do.
+  const writesCode = changed.some((f) => !isDocsPath(f) && !generated(f) && !shrunk.has(f));
   requires.push(...specNodes(builds, evidence, writesCode ? main.noSpec : new Set(ids)));
   const edges: Partial<Record<EdgeKind, Effective[]>> = { requires, contains, cites };
   const r = buildState((e) => edges[e] ?? []);
@@ -310,6 +350,19 @@ const noSpecAt = Effect.fn("preflight.noSpecAt")(function* (root: string, ref: s
   return (yield* decode(Schema.Struct({ about: Schema.String, builds: Schema.Array(Schema.String) }), `${NO_SPEC} at ${ref}`, text.value)).builds;
 });
 
+/** The shrink-only lists this change shrinks and does not grow: present at both ends, valid JSON, and `shrinks`. */
+const shrunkLists = Effect.fn("preflight.shrunkLists")(function* (root: string, base: string, head: string, changed: readonly string[]) {
+  const out = new Set<string>();
+  for (const f of changed.filter((p) => SHRINK_ONLY.has(p))) {
+    const before = yield* show(root, base, f).pipe(Effect.option);
+    const after = yield* show(root, head, f).pipe(Effect.option);
+    if (before._tag === "None" || after._tag === "None") continue;
+    const parsed = yield* Effect.try({ try: () => [JSON.parse(before.value), JSON.parse(after.value)] as const, catch: () => undefined }).pipe(Effect.option);
+    if (parsed._tag === "Some" && shrinks(parsed.value[0], parsed.value[1])) out.add(f);
+  }
+  return out;
+});
+
 /** Reads the change and main, and derives the readiness. */
 export const preflight = Effect.fn("preflight")(function* (root: string, base: string, head: string) {
   const changed = lines(yield* git(root, ["diff", "--name-only", `${base}...${head}`]));
@@ -352,7 +405,7 @@ export const preflight = Effect.fn("preflight")(function* (root: string, base: s
   // Evidence is gathered on the real disk (temporary worktrees, the TLC jar's cache), so it gets the node file system.
   const evidence = new Map<string, SpecEvidence>();
   if (kindOf(changed) === "build") for (const b of builds) if (b.spec !== undefined) evidence.set(b.id, yield* gatherEvidence(root, head, b.id, b.spec).pipe(Effect.provide(NodeFs)));
-  return readiness(changed, builds, { views, fiveStep, decisions, noSpec }, evidence);
+  return readiness(changed, builds, { views, fiveStep, decisions, noSpec }, evidence, yield* shrunkLists(root, base, head, changed));
 });
 
 /** What the check prints. */

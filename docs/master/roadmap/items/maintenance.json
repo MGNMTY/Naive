@@ -4,5 +4,8 @@
   "title": "Maintenance: bug fixes, and builds other items drop",
   "after": [],
   "standing": true,
-  "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8QuaQVSaU1Mh4S79gR2dgaN"
+  "builds": [
+    "preflight-shrink"
+  ],
+  "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8NdYfTR2J7jfvbLRZVHp1MJ"
 }
