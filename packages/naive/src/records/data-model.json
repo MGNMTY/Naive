@@ -7694,14 +7694,6 @@
       "reason": "One roadmap item of Naive's own repository (D12, EE-360): what it comes after and what shows it is finished, decoded by scripts/roadmap-state.ts with its Effect Schema; its state is derived, never stored. A file of this repository, not a venture's record"
     },
     {
-      "path": "docs/master/C1-the-venture-and-the-13-functions/*.json",
-      "reason": "The level 0 derivation table of master design view C1 (venture.json): design data of Naive's own repository that the view's README explains, not a venture's record"
-    },
-    {
-      "path": "docs/master/C2-1-strategy-apqc-1-0/*.json",
-      "reason": "The Strategy derivation table of master design view C2.1 (strategy.json) and its check result (check-result.json): design data of Naive's own repository, not a venture's record"
-    },
-    {
       "path": "docs/decisions/log.json",
       "reason": "The envelope of the schema's decision log (log, prefix). Readers compose it with the decision files. Not a record itself"
     },
