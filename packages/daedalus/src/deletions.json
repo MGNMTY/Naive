@@ -6,7 +6,6 @@
       "packages/naive/src/interfaces/beta-gate*.ts",
       "packages/naive/src/checks/check-validation-study*.ts",
       "schema/**",
-      "docs/master/MASTER_ARCHITECTURE.md",
       "docs/master/outside-the-design/**",
       "docs/master/C1-the-venture-and-the-13-functions/venture.json",
       "docs/master/C2-1-strategy-apqc-1-0/*.json",
