@@ -305,7 +305,7 @@ Built or not: programs record a version (`versionOf` in [`run.ts`](../../../pack
 
 ### Upcasters: a version move never rewrites a line (EE-391)
 
-A migration never rewrites a timeline line, because each line is hashed into the chain and signed checkpoints of it have left the box ([the hosted Naive platform view](../D13-hosted-platform/README.md)).
+A migration never rewrites a timeline line, because each line is hashed into the line before it ([`chainLine`](../../packages/naive/src/core/run-chain.ts)), so a rewrite breaks every later hash and any checkpoint already taken.
 Each event type is versioned, and each line keeps the version it was written at.
 The Naive platform reads an old version through upcasters: pure functions, each from version v to v + 1, shipped in the pull request that changes the event type.
 A person's move of a box's pin is refused while any version in the box has no upcaster chain to the new version.
