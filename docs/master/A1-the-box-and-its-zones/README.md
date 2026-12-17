@@ -202,12 +202,54 @@ sequenceDiagram
 
 Authority: only the founder accepts takeaways, decides to send and commits. Credentials: the outbound channel is the founder's connection; no key enters a record. Failure path: a follow-up that states a number no record holds is sent back as an open decision and nothing goes out (citation check, built). End state: the question has an answer owned by Finance, the follow-up cites it, and the relationship records the step.
 
+## 4. One line per box (EE-385)
+
+A box keeps one line of history, and nothing merges into it.
+Drafts and what-if scenarios run in a sandbox: a copy of the box that no outside party sees and that nothing in the box reads.
+A result from a sandbox reaches the box only as a new act that a person signs at the box's door, under the box's keys and rules as they are at that moment.
+A sandbox branch is never merged, because its acts were signed under keys and rules that may have changed, and a merge would put lines in the box that the box's door never admitted.
+Held drafts already stay off the line until a person accepts them ([`heldDraft`](../../../packages/naive/src/router/gate-hooks.ts)).
+A sandbox copy of a whole box is not built.
+
+The model is [box-branches](../models/box-branches/README.md).
+
+### 4.1 Runtime view: a scenario becomes an act
+
+1. A founder opens a sandbox of the box (node: the box, state active; the sandbox is a copy, not a node of the box).
+2. The founder and an agent try a pricing change in the sandbox; its acts land on the sandbox's own line.
+3. The founder signs the chosen change as a new act at the box's door (node: the pricing record's route, state open).
+4. The door checks the signer's key and the rules as they are now, and admits the act to the box's one line (route state: written).
+5. The sandbox is closed; nothing in it is copied into the box.
+
+```mermaid
+sequenceDiagram
+  participant F as Founder (outside)
+  participant S as Sandbox copy
+  participant D as Door (Naive platform)
+  participant B as Box timeline
+  F->>S: try a scenario (acts on the sandbox line)
+  F->>D: sign the chosen result as a new act
+  alt key revoked or rule changed
+    D-->>F: refused, nothing appended
+  else key live and rules pass
+    D->>B: admit one line
+  end
+  Note over S: closed, never merged
+```
+
+Authority: only a person signs the act that carries a result into the box.
+With the guard in place, [Branches-design.cfg](../models/box-branches/Branches-design.cfg) holds.
+Failure path: [Branches-merge.cfg](../models/box-branches/Branches-merge.cfg) lets a sandbox branch merge, and TLC breaks `EveryActPassedTheBoxDoor` in 2 steps: an act signed in the sandbox lands in the box without the box's door ever seeing it.
+With a revoked key, the door refuses the replay and appends nothing.
+End state: the box has one line, every line passed its door, and the sandbox holds only what was tried.
+
 ## Folded out of this view
 - The first diagram of section 1 part 3 (router and modules drawn inside the venture) is dropped: amendment 3.2 moved the router (door) and all code to the Naive platform; the 3.2 diagram is the current one.
 - Amendment 3.2's list "Changes this makes to the rest of this section" is applied here (zones in 2.1, door, no code in the box) and dropped.
 - "Each record type has exactly one writing module (the one-writer rule)" is replaced by T5 and T8 as confirmed (one owner per record type, the lowest common ancestor of its writers, never below level 2; any step of the owner may write).
 - The level list is replaced by a link to [B1](../B1-levels-0-to-6/README.md).
 - Amendment 3.1 part 3 said procedure (Effect workflows) is inside the box; 3.2 superseded it. The wording now says procedure is Naive platform code; Effect names live in [D1](../D1-the-levels-in-effect/README.md).
+- Torian's card 2026-12-17 09:17Z (EE-385): one line per box, sandboxes never merge; added as section 4.
 - Torian's card 2026-12-17 09:17Z (EE-389): one box per organization; added as section 2.5.
 - Every "platform" now names the Naive platform (option B, 03:46Z).
 - Runtime view: the router and timeline are split into the door (Naive platform) and the timeline (box); the "handoff" is the B8 request rising to the lowest common ancestor (R4, confirmed 04:32Z).

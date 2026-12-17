@@ -290,15 +290,7 @@ The build contract is [argument](kinds/argument.json).
 
 Part 6 provides the `argument` kind ([argument.json](kinds/argument.json)) and two document kinds that Decisions declares, bound to the `decision` kind: the disputed-question article (one per decision) and the FAQ entry (one per decided decision, listed per audience). A view may declare a document kind bound to one of its own node kinds (Torian, 2026-12-17 08:33Z).
 
-Part 6 connects to other views only through what they publish. Where a needed interface is not published, part 6.8 records a request to the view that owns it, and part 6 does not design it.
-
-| View | Published interface | How part 6 uses it |
-|---|---|---|
-| Documents | the `document` kind ([document.json](../B9-documents-and-snapshots/kinds/document.json)): rungs missing, drafted, approved, stale and published; `draft` by anyone, `approve` by a person, `publish` by a person; `bound-record-changed` from the system; an artifact records each bound record with its sha256 | The disputed-question article and the FAQ entry are rungs of document kinds that bind the decision and its arguments. A moved argument or link fires `bound-record-changed`, so the rung goes stale. Decisions declares both kinds (R1, answered). |
-| Documents | the `publication` kind ([publication.json](../B9-documents-and-snapshots/kinds/publication.json)): `request` by a person, with a public-commitment decision record | A public FAQ leaves the box only through a publication. Its rule `LiveWasDecided` means a person's decision covers exactly the published bytes, so an argument a model drafted ships only inside bytes a person decided. Part 6 adds nothing to it. |
-| Authority and threat model | section 9: every audience, outside services included, sits on the visibility ladder, and every read path is filtered at the door | Each argument carries its own rung (part 6.3 rule 9). A document or an agent reads only the arguments its rung allows. |
-| Programs | part 8.4 rule 7 (the run budget), part 8.5 (every wait on a person is a person step), part 8.7 (one retire act) | Drafting is bounded by the run budget. A held draft and a waiting determination are person waits. A withdrawn decision ends through the retire act. |
-| The term engine | the ontology's admission pipeline: a noun enters with status proposed, and a person admits it | The six nouns at the end of this draft enter as proposed. |
+Part 6 connects to other views only through what they publish. Its uses, each pinned to the hash of the member it names, and the rules it relies on off the graph are listed once, in [Interfaces](#interfaces). Where a needed interface is not published, part 6.8 records a request to the view that owns it, and part 6 does not design it.
 
 ### 6.5 Model check: the argument graph
 
@@ -427,7 +419,7 @@ The rows answer the twelve gap questions (EE-341) for the planned `argument` kin
 
 ### 6.8 Interface requests
 
-Each request is owned by the view or design item named. Part 6 waits on it and does not design it. When the interface contracts standard lands, each request becomes a `uses` edge pinned to the target's members, filed in the target's interface.
+Each request is owned by the view or design item named. Part 6 waits on it and does not design it. When a request is answered, it becomes a use pinned to the target's member, listed in [Interfaces](#interfaces) until `interface.json` is built.
 
 | # | Needs interface from | What |
 |---|---|---|
@@ -463,7 +455,7 @@ Rules R1 and R3 of the gap triage of 2026-12-15, applied to this view with its l
 
 ## Interfaces
 
-The black-box view of this view, under Daedalus's standard for a complete architecture ([Interfaces](../daedalus/interfaces/README.md), EE-376, EE-379). Provided faces are derived from the kind contract [decision](./kinds/decision.json) (version 830101ff9479, the hash of its published members). Required faces are declared below. Each row is realized by the same aspect's row in [Design](#design).
+The black-box view of this view, under Daedalus's standard for a complete architecture ([Interfaces](../daedalus/interfaces/README.md), EE-376, EE-379). Provided faces are derived from the kind contracts [decision](./kinds/decision.json) (version 830101ff9479, the hash of its published members) and [argument](./kinds/argument.json) (version 7b39d5175c3e, part 6). Required faces are declared below. Each row is realized by the same aspect's row in [Design](#design).
 
 | Aspect | Provided | Required |
 |---|---|---|
@@ -477,7 +469,7 @@ The black-box view of this view, under Daedalus's standard for a complete archit
 | Observation | spans `decision.admit`, `decision.act`, `decision.queue` | the timeline and the clock |
 | Rules | `OnlyPersonDecides`, `ByPerson`, `DecidedOnCurrentFacts` (not built), `DepthBounded` (not built) | the level 6 communicate step (levels view prose, off graph) |
 
-A view may declare a document kind bound to one of its own node kinds (EE-380), so this view will declare the disputed-question article and the FAQ entry when the argument graph design lands. A published FAQ needs no approval per argument: the person's public-commitment decision covers exactly the published bytes (EE-381).
+A view may declare a document kind bound to one of its own node kinds (EE-380), so this view declares the disputed-question article and the FAQ entry (part 6.4, EE-370). A published FAQ needs no approval per argument: the person's public-commitment decision covers exactly the published bytes (EE-381).
 
 Uses, each pinned to the hash of the member it names (the `interface.json` file that will hold them is not built, so they are listed here until it is):
 
@@ -485,6 +477,8 @@ Uses, each pinned to the hash of the member it names (the `interface.json` file 
 - `B14:role` pinned `d5c96868fc64` (authority): the decider resolves to a person holder at decide time.
 - `B12:permission` pinned `eb46197cc769` (authority): decision rights.
 - `B15:workflow-run` pinned `bbe9ddd42da8` (behavior): a decision waiting on a person is a person step.
+- `B9:document` pinned `8ded0b95656f` (derivation): the disputed-question article and the FAQ entry are rungs of document kinds bound to a decision and its arguments; a moved argument or link fires `bound-record-changed`, so the rung goes stale (part 6).
+- `B9:publication` pinned `53ba0f1a1344` (authority): a public FAQ leaves the box only through a publication, whose rule `LiveWasDecided` covers exactly the published bytes, so a model-drafted argument ships only inside bytes a person decided (part 6, EE-381).
 
 Off the graph, on the shrink-only list:
 
@@ -493,6 +487,11 @@ Off the graph, on the shrink-only list:
 - B15, the run budget and the retire act (behavior): programs view prose.
 - B4, Compiled<"ranking"> (derivation): output types view, no kind.
 - B1, the level 6 communicate step (rules): levels view prose.
+- B12, section 9, the visibility ladder (authority): each argument carries its own rung, and every read path is filtered at the door (part 6.3 rule 9).
+- B15, parts 8.4 rule 7, 8.5 and 8.7 (behavior): drafting is bounded by the run budget, a held draft and a waiting determination are person waits, and a withdrawn decision ends through the retire act (part 6).
+- The term engine's admission pipeline (structure): part 6's six nouns enter as proposed, and a person admits them.
+
+Requests raised by part 6 and still open: R2 and R3 (part 6.8).
 
 ## Design
 
