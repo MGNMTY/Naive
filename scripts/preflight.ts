@@ -30,6 +30,7 @@ import { buildState, type BuildState } from "../packages/naive/src/engine/kinds/
 import type { EdgeKind, Effective, NodeId } from "../packages/naive/src/platform/graph/machine.ts";
 import { globRegExp } from "../packages/naive/src/records/index.ts";
 import { tlc } from "./tla.ts";
+import { rootAdded, ROOT_LIST, RootList } from "../packages/daedalus/src/root.ts";
 
 /** Where a build record lives in the change. */
 export const BUILDS = "docs/master/builds";
@@ -48,6 +49,7 @@ const generated = (f: string): boolean => f.startsWith(REFERENCE) || f === CLAIM
 /** The lists that may only shrink, each held by its own check. A change that only shrinks them clears debt. */
 export const SHRINK_ONLY: ReadonlySet<string> = new Set([
   NO_SPEC,
+  ROOT_LIST,
   "packages/naive/src/checks/decision-enforcers.json",
   "packages/naive/src/checks/design-docs.json",
   "packages/naive/src/checks/effect-foundation.json",
@@ -402,6 +404,13 @@ export const preflight = Effect.fn("preflight")(function* (root: string, base: s
     if (headNoSpec === undefined) return yield* new Refused({ rule: "preflight", message: `${NO_SPEC} may only shrink, and this change removes it` });
     const added = noSpecAdded(baseNoSpec, headNoSpec);
     if (added.length > 0) return yield* new Refused({ rule: "preflight", message: `${NO_SPEC} may only shrink, and this change adds ${added.join(", ")}` });
+  }
+  // The root's fixed list may only shrink (EE-354): a new root folder or file is a decision, never an edit.
+  const baseRoot = yield* show(root, base, ROOT_LIST).pipe(Effect.option);
+  const headRoot = yield* show(root, head, ROOT_LIST).pipe(Effect.option);
+  if (baseRoot._tag === "Some" && headRoot._tag === "Some") {
+    const added = rootAdded(yield* decode(RootList, `${ROOT_LIST} at ${base}`, baseRoot.value), yield* decode(RootList, `${ROOT_LIST} at ${head}`, headRoot.value));
+    if (added.length > 0) return yield* new Refused({ rule: "preflight", message: `${ROOT_LIST} may only shrink, and this change adds ${added.join(", ")}` });
   }
   const noSpec = new Set(baseNoSpec ?? builds.map((b) => b.id));
   // Evidence is gathered on the real disk (temporary worktrees, the TLC jar's cache), so it gets the node file system.
