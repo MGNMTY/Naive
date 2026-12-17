@@ -117,12 +117,15 @@ export function moduleFacts(depends: (edge: EdgeKind) => readonly Effective[]): 
   };
 }
 
-/** The facts the one cited record node carries. Pure. */
-export function recordFacts<F>(depends: (edge: EdgeKind) => readonly Effective[]): F {
-  const [record, ...more] = depends("cites");
-  if (record === undefined || more.length > 0) throw new Error(`a derived kind cites one record, not ${more.length + (record ? 1 : 0)}`);
-  return record.own.data as F;
+/** The facts the one cited record node carries, or `none` (nothing known) when it cites no record or more than one. Pure. */
+export function recordFacts<F>(depends: (edge: EdgeKind) => readonly Effective[], none: F): F {
+  const cited = depends("cites");
+  return cited.length === 1 ? (cited[0]!.own.data as F) : none;
 }
+
+const NO_VIEW: ViewFacts = { onMain: false, verified: false, implemented: "no", openNotBuilt: 0 };
+const NO_CHECK: CheckFacts = { registered: false, required: false, lastRun: null };
+const NO_STANDARD: StandardFacts = { adopted: false, checked: null };
 
 const kindId = (name: string): KindId => qualify(EXTENSION, name) as KindId;
 
@@ -145,7 +148,7 @@ export const view: DerivedKind<ViewState, ViewFacts> = {
   states: { undesigned: { stage: "proposed" }, designed: { stage: "proposed" }, verified: { stage: "open" }, built: { stage: "open" }, done: { stage: "done" } },
   reads: ["cites"],
   after: [],
-  derive: (depends) => { const f = recordFacts<ViewFacts>(depends); return { s: viewState(f), data: f }; },
+  derive: (depends) => { const f = recordFacts(depends, NO_VIEW); return { s: viewState(f), data: f }; },
 };
 
 export const check: DerivedKind<CheckState, CheckFacts> = {
@@ -154,7 +157,7 @@ export const check: DerivedKind<CheckState, CheckFacts> = {
   states: { written: { stage: "proposed" }, registered: { stage: "open" }, required: { stage: "done" }, failing: { stage: "open" } },
   reads: ["cites"],
   after: [],
-  derive: (depends) => { const f = recordFacts<CheckFacts>(depends); return { s: checkState(f), data: f }; },
+  derive: (depends) => { const f = recordFacts(depends, NO_CHECK); return { s: checkState(f), data: f }; },
 };
 
 export const standard: DerivedKind<StandardState, StandardFacts> = {
@@ -163,7 +166,7 @@ export const standard: DerivedKind<StandardState, StandardFacts> = {
   states: { recorded: { stage: "proposed" }, checked: { stage: "done" }, unchecked: { stage: "open" } },
   reads: ["cites"],
   after: [],
-  derive: (depends) => { const f = recordFacts<StandardFacts>(depends); return { s: standardState(f), data: f }; },
+  derive: (depends) => { const f = recordFacts(depends, NO_STANDARD); return { s: standardState(f), data: f }; },
 };
 
 /** The four kinds, in the order the machine derives them. */
