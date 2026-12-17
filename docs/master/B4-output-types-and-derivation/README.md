@@ -53,7 +53,7 @@ Why the PCF wording isn't enough: it is prose, not typed. "Map" in APQC text bec
 | 06:22Z | Little read access. A record that needs another record's facts derives them: as soon as a source is written, everything derived from it sees the new value. | Torian |
 | 06:29Z | All code is ours. A business supplies only data (JSON records). A record type is one module of our code. Documents and reports are rendered output. | Torian |
 | 06:32Z | No modules written at runtime by agents. An ad hoc question is a saved view; a new derivation is a pull request to Naive. | Torian (option 1) |
-| 07:18Z | The module is canonical and JSON Schema is generated from it (for Naive on the Effect platform: an Effect Schema module, [D2](../D2-element-and-record-type-modules-in-effect/README.md)). This reverses the 12-07 audit line "JSON Schema stays canonical". The trial (old section 13 section 4, now in outside-the-design/assessments) found no gaps, so no type keeps a hand-written schema. | Torian ("go") |
+| 07:18Z | The module is canonical and JSON Schema is generated from it (for Naive on the Effect platform: an Effect Schema module, [D2](../D2-element-and-record-type-modules-in-effect/README.md)). This reverses the 12-07 audit line "JSON Schema stays canonical". The trial (old section 13 section 4, [D2](../D2-element-and-record-type-modules-in-effect/README.md) evidence) found no gaps, so no type keeps a hand-written schema. | Torian ("go") |
 
 ## The model
 
@@ -173,5 +173,5 @@ A crash between a source write and a read loses nothing: the write is on the tim
 - "its Effect Schema" and `Schema.toJsonSchemaDocument`, Ajv, `validate.ts` move to D2; this view says only that the module is canonical and JSON Schema is generated (the 07:18Z flip). The runtime view's "(Effect Schema)" label is dropped for the same reason.
 - The `import x from "record:<route>"` mechanism moves to D2 (confirmed by Torian 04:18Z); this view keeps "the import is the edge".
 - The E2 and E3 row of section 13's decisions moves with T8's applications to [C1](../C1-the-venture-and-the-13-functions/README.md) ([B3](../B3-theorems-t1-to-t8/README.md) notes it).
-- Section 13 section 7 (no open questions; "the fold build F0 to F9 and this build both wait for a build go") is a plan, not design: dropped here, kept in outside-the-design/plans.
+- Section 13 section 7 (no open questions; "the fold build F0 to F9 and this build both wait for a build go") is a plan, not design: dropped.
 - Section 1's types sketch moved to [B2](../B2-the-element-contract-icom/README.md).
