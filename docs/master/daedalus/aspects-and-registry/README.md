@@ -5,8 +5,8 @@ Up: [the master design](../../README.md)
 | Field | Value |
 |---|---|
 | Viewpoint (ISO/IEC/IEEE 42010) | Architecture framework (the standard Daedalus holds and Naive inherits) |
-| Layer (MOF) | metamodel (M2) for the aspects and the registry; the registry's records are platform data (M1) |
-| Platform (MDA, relative) | independent of any platform. Effect is one vendor choice in the effects aspect |
+| Layer (MOF) | metamodel (M2) for the aspects and the registry; the registry's records are Naive platform data (M1) |
+| Platform (MDA, relative) | independent of any MDA platform. Effect is one vendor choice in the effects aspect |
 | Stage (ISO/IEC/IEEE 15288) | design definition |
 | Verification method | analysis: TLA+ models [`vendor-fact`](../../models/vendor-fact/VendorFact.tla) and [`recommendation`](../../models/recommendation/Recommendation.tla). Each design config holds and each bug config breaks, as their READMEs ([vendor-fact](../../models/vendor-fact/README.md), [recommendation](../../models/recommendation/README.md)) say |
 | Evidence | the model README; the arena and architect records in the project folder naive-design/aspects-registry |
@@ -53,7 +53,7 @@ This wording replaces the project's "state machines plus Effect" rule once the p
 
 ### The registry
 
-One registry of standards and vendors, filed by aspect and ArchiMate layer. Each choice is made in an **aspect slot** by a decision: code ranks the options from a person's answers and from sourced vendor facts, a person decides, and a surprising pick becomes a missing question. Vendors are platform data, and code names none (Torian, card, 04:38Z).
+One registry of standards and vendors, filed by aspect and ArchiMate layer. Each choice is made in an **aspect slot** by a decision: code ranks the options from a person's answers and from sourced vendor facts, a person decides, and a surprising pick becomes a missing question. Vendors are Naive platform data, and code names none (Torian, card, 04:38Z).
 
 From answers to a ranking:
 1. **Scope.** A system's elements pick the slots they need. A slot with no decision is a coverage miss.
@@ -118,7 +118,7 @@ Vendors of physical engineering tools (Siemens, PTC, Dassault, Ansys and others)
 |---|---|---|
 | The eight aspects and the core rule | Daedalus (the architecture standard) | this view; the encoded aspect list in `packages/daedalus/src/standard/` (not built) |
 | Catalog records for standards | Naive's standards catalog | `packages/naive/src/terms/standards/` |
-| Slots, factors, questions, fact kinds, vendors | the registry, platform data shipped with Naive | `packages/naive/library/` (not built) |
+| Slots, factors, questions, fact kinds, vendors | the registry, Naive platform data shipped with Naive | `packages/naive/library/` (not built) |
 | Our slot decisions | the company | `docs/decisions/` (EE records with a `chooses` list, not built) |
 | A business's answers, slot decisions and local vendor facts | the business's box | written through the router |
 | Reference profiles, coverage, fact state | derived | compiled on read, never stored |
@@ -164,7 +164,7 @@ sequenceDiagram
   participant P as Founder (person)
   participant D as Decision node (slot: payments rail)
   participant C as Code (scorer)
-  participant R as Registry (platform data)
+  participant R as Registry (Naive platform data)
   P->>D: need raised: payments rail (state open)
   D->>R: read slot, factors, questions, vendor facts
   D->>C: which questions can flip the top?
@@ -231,7 +231,7 @@ ArchiMate (adopted, with our four aspects as an extension), TOGAF (building bloc
 | Id | Decision | Enforcer |
 |---|---|---|
 | EE-394 | The eight aspects, ArchiMate adopted with our four as an extension, and the core rule names every aspect | the profile coverage check (not built) |
-| EE-395 | Vendors are platform data; code names none. Narrows EE-222 | the vendor lint (not built) |
+| EE-395 | Vendors are Naive platform data; code names none. Narrows EE-222 | the vendor lint (not built) |
 | EE-396 | The stack register is generated from the profiles; its 26 undecided rows move onto one backfill decision | `check-stack-register.ts` once generated (not built) |
 | EE-397 | Reference profiles, narrow scope and the registry's place in Daedalus | the profile coverage check (not built) |
 | EE-362 to EE-367 | The six backfilled vendor decisions | as each record names |
