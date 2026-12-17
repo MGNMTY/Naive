@@ -262,7 +262,7 @@
           "catalog": {
             "type": "string",
             "pattern": "^packages/naive/src/functions/[a-z-]+/record-types\\.json$",
-            "description": "The function catalog this entry is generated from by scripts/record-catalog.ts; such an entry is never edited by hand"
+            "description": "The function catalog this entry is generated from by packages/naive/importers/record-catalog.ts; such an entry is never edited by hand"
           },
           "generator": {
             "type": "string",

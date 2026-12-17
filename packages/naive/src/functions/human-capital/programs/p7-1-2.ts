@@ -1,4 +1,4 @@
-// human-capital 7.1.2 "Develop and implement workforce planning, policies, and strategies". Written by scripts/generate-programs.ts from the element tree (B15, EE-340).
+// human-capital 7.1.2 "Develop and implement workforce planning, policies, and strategies". Written by packages/naive/importers/generate-programs.ts from the element tree (B15, EE-340).
 // Once written this file is source: fill its holes by pull request, as Strategy 1.1.1 does.
 
 import { e7_1_2 } from "../pcf/p7-1-2.ts";

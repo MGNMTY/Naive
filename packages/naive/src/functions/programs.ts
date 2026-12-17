@@ -1,4 +1,4 @@
-// Every program of the 13 functions. Written by scripts/generate-programs.ts on every run; do not edit.
+// Every program of the 13 functions. Written by packages/naive/importers/generate-programs.ts on every run; do not edit.
 
 import type { Program } from "../engine/program/program.ts";
 import { programs as strategy } from "./strategy/programs/index.ts";

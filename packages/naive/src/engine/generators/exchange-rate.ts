@@ -1,4 +1,4 @@
-// Record generator for exchange rate (ISO 4217 currency codes; European Central Bank euro reference rates), generated from packages/naive/src/functions/finance/record-types.json by scripts/record-catalog.ts.
+// Record generator for exchange rate (ISO 4217 currency codes; European Central Bank euro reference rates), generated from packages/naive/src/functions/finance/record-types.json by packages/naive/importers/record-catalog.ts.
 import { cli } from "./generate.ts";
 import { catalogGenerator } from "./catalog-record.ts";
 

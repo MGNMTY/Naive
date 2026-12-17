@@ -1,0 +1,20 @@
+{
+  "id": "2026-12-17-ci-pin",
+  "date": "2026-12-17",
+  "about": "Five-step pass for roadmap item daedalus-ci-pin (EE-371): per-pull-request CI runs the Daedalus checks that judge this repository's tree from the release company/daedalus.json pins, never from the branch under test. Question: a check run from the branch adds a rule to main the moment it merges, so every open pull request turns red with no change of its own (the inherit model's latest.cfg). Delete: nothing new lives beside something that can carry it, so the workflow keeps checking the pinned tag out the way daedalus-health.yml already does, and test.ts keeps naming every step. Simplify: one pure module turns a check, the pin and the kit checkout into argv, and both the workflow and the suite read it. Each line holds one glob: preflight matches a line's paths as a single glob, so a comma-separated list matched nothing.",
+  "lines": [
+    {"paths": ".github/workflows/test.yml", "verdict": "keep", "why": "The shard job checks the pinned tag out into a worktree and names it to the suite, the way daedalus-health.yml already does; the classify job says whether the change touches the kit."},
+    {"paths": "test.ts", "verdict": "keep", "why": "The placement, deletions and canary steps take their argv from the kit module, and the run says where each check came from."},
+    {"paths": "shard-seconds.ts", "verdict": "keep", "why": "The measured seconds a step took, which the shard planner reads; a renamed or added step lands here on the next measured run."},
+    {"paths": "packages/daedalus/**", "verdict": "keep", "why": "The build kit gains src/testing/kit.ts, the pure rule for which checks a release may judge a repository with, and its test. The package's version is cut so a release that holds today's checks exists to pin (EE-359, EE-371)."},
+    {"paths": "scripts/quick-check*.ts", "verdict": "keep", "why": "Selects the kit module's test when the files it reads change, and its own test copies by name every file test.ts imports that is no step's script."},
+    {"paths": "scripts/layers.json", "verdict": "keep", "why": "Gives each new source file its layer; packages/daedalus is layer B, so a file below it inherits one."},
+    {"paths": "scripts/stack-layers.json", "verdict": "keep", "why": "Gives each new source file its stack layer; packages/daedalus is the business layer, so a file below it inherits one."},
+    {"paths": "scripts/registries.json", "verdict": "keep", "why": "Registers a new test where check-registries asks for it; the kit module's test is a step of test.ts."},
+    {"paths": "packages/naive/src/records/data-model.json", "verdict": "keep", "why": "Names a new JSON file that is not a record, so check-data-model knows it."},
+    {"paths": "docs/reference/**", "verdict": "keep", "why": "Regenerated beside the build: the roadmap chart names the item's build."},
+    {"paths": "doc-claims.lock.json", "verdict": "keep", "why": "Regenerated when a doc this build edits pins a claim."},
+    {"paths": "package.json", "verdict": "keep", "why": "Regenerated or extended beside each build."},
+    {"paths": "package-lock.json", "verdict": "keep", "why": "Regenerated or extended beside each build."}
+  ]
+}

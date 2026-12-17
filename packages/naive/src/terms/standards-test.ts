@@ -9,7 +9,7 @@
 //   S1 every file parses and its id is its file name;
 //   S2 every noun it names is a noun in packages/naive/src/terms/ontology.json that is not retired;
 //   S3 every record type it names is a record type in packages/naive/src/records/data-model.json;
-//   S4 an adopted or mapped standard names at least one noun or record type that uses it, or the master design
+//   S4 an adopted or mapped standard names at least one noun, record type or view that uses it, or the master design
 //      (docs/master/**/*.md) names it, since a standard such as arc42 or MDA is used by the design and by no record;
 //   S5 a standard not yet confirmed at its url (checked is null) says why in note.
 // Fails closed: a file that cannot be read or parsed is a failure, never a pass. It decides references and shape,
@@ -75,8 +75,8 @@ export function check(root: string): string[] {
     for (const type of used.record_types ?? []) {
       if (!types.has(type)) problems.push(`S3 ${where}: names record type ${JSON.stringify(type)}, which is not in ${DATA_MODEL}`);
     }
-    if ((s.status === "adopted" || s.status === "mapped") && (used.nouns ?? []).length + (used.record_types ?? []).length === 0 && !namedIn(master, s)) {
-      problems.push(`S4 ${where}: is ${s.status} but names no noun or record type that uses it, and the master design does not name it`);
+    if ((s.status === "adopted" || s.status === "mapped") && (used.nouns ?? []).length + (used.record_types ?? []).length + (used.views ?? []).length === 0 && !namedIn(master, s)) {
+      problems.push(`S4 ${where}: is ${s.status} but names no noun, record type or view that uses it, and the master design does not name it`);
     }
     if (s.checked === null && !s.note) problems.push(`S5 ${where}: is not confirmed at its url and its note does not say why`);
   }

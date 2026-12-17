@@ -45,7 +45,7 @@ flowchart TD
 ## Naive's version of APQC's framework
 
 Each function folder holds `pcf/`: one module for the function element, the level 1 contract (`p1-0.ts`), one per process group (`p1-1.ts`) and one per process with its activities and tasks (`p1-1-1.ts`), each element a named export (`e1_1_1`), and `index.ts` with the list of them all. The index is rewritten on every run; the element modules are source.
-`node scripts/generate-pcf-elements.ts` wrote them from `pcf.json`, [`pcf-definitions/definitions.json`](../pcf-definitions/definitions.json) and `proposals.json`, each slot verified when its method holds, else proposed, else a hole; it writes only a module that is missing, so a module once written is source, and a function pass fills its holes by pull request.
+`node packages/naive/importers/generate-pcf-elements.ts` wrote them from `pcf.json`, [`pcf-definitions/definitions.json`](../pcf-definitions/definitions.json) and `proposals.json`, each slot verified when its method holds, else proposed, else a hole; it writes only a module that is missing, so a module once written is source, and a function pass fills its holes by pull request.
 `node packages/naive/src/checks/check-pcf-elements.ts` prints how many element and element-slot nodes stand in each state, and holds one element per element of `pcf.json` and the business, APQC's words verbatim, the output-type rules, the level 1 contract rules, and the holes and unverified slots per function to `holes.json`; `--fix` lowers the baseline after a pass and never raises it.
 
 ## Run and test
@@ -53,7 +53,7 @@ Each function folder holds `pcf/`: one module for the function element, the leve
 - `node packages/naive/src/functions/metamodel/element-test.ts` runs the cases; `node test.ts` runs it as a step.
 - `node packages/naive/src/functions/metamodel/element-nodes-test.ts` reads every element back as nodes.
 - `node packages/naive/src/checks/check-pcf-elements-test.ts` breaks each rule of the check on a copy.
-- `node scripts/generate-pcf-elements.ts --check` fails when a module is missing or an index differs.
+- `node packages/naive/importers/generate-pcf-elements.ts --check` fails when a module is missing or an index differs.
 
 ## Not built
 

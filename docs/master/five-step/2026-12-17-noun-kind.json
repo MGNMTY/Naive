@@ -1,0 +1,15 @@
+{
+  "id": "2026-12-17-noun-kind",
+  "date": "2026-12-17",
+  "about": "Five-step pass for the noun node kind (the Nouns view section 6b, EE-404). Question: the status field answers two questions, where a word came from (new, kept) and where it is in its life (proposed, retired), and only retired changes what code does. Delete: the status field, and with it new and kept; git history keeps a word's origin and standard ours already says a word was coined. Simplify: admission is a decision of the Decisions view, so no second person-only path is built; the state is derived from decision ids. Automate: check-nouns gains the five rules of models/noun, with today's misses on a shrink-only list. Each line holds one glob.",
+  "lines": [
+    {"paths": "packages/naive/src/terms/ontology.json", "verdict": "keep", "why": "Keeps its version, note and the seven top categories; its nouns move to one file each (EE-404)."},
+    {"paths": "packages/naive/src/terms/nouns/**/*", "verdict": "add", "why": "One file per noun, so design threads stop conflicting on one array (EE-404)."},
+    {"paths": "packages/naive/src/engine/kinds/noun*.ts", "verdict": "add", "why": "The noun kind, a derived kind over the noun files and the decisions they name (EE-404)."},
+    {"paths": "packages/naive/src/checks/check-nouns*.ts", "verdict": "keep", "why": "Gains OnlyPersonAdmits, AdmittedPassedEngine, CodeUsesAdmitted, DesignUsesLive and ReplacementLive (models/noun)."},
+    {"paths": "packages/naive/src/terms/ontology-gate*.ts", "verdict": "keep", "why": "Types a handoff only with an admitted noun, read from the derived state, not the status field."},
+    {"paths": "packages/naive/src/records/ontology-metamodel.schema.json", "verdict": "keep", "why": "Drops status; gains admitted_by, rejected_by, retired_by and rigid; replaced_by becomes a list of nouns."},
+    {"paths": "docs/master/B17-nouns-definitions-and-metrics/**", "verdict": "keep", "why": "Section 6b and the noun kind contract."},
+    {"paths": "docs/master/models/noun/**", "verdict": "keep", "why": "The model of section 6b with its bug configs."}
+  ]
+}

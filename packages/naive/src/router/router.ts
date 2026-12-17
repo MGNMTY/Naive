@@ -108,7 +108,7 @@ import { readVentureDelegation } from "../core/delegation.ts";
 import { ventureFile } from "../core/venture-paths.ts";
 import { isFunction, programMethods } from "../engine/research-programs.ts";
 import { statementsIn, viewOf, withView } from "../engine/venture-views.ts";
-import { telosView } from "../../../../frameworks/telos/adapter.ts";
+import { telosView } from "../../frameworks/telos/adapter.ts";
 import { migrated, scale } from "../engine/canonical.ts";
 import { schemaNameOf } from "../records/index.ts";
 import { looseningRefusal, workspaceOf } from "../engine/workspace-rules.ts";
@@ -489,7 +489,7 @@ async function callInAction({ venture, route, action, input, actor = "agent", ac
       const prs = provEntries(dir).filter((e): e is Pr => !!e.source?.pull_request && found.concat(patterns).some((f: string) => e.entity === address(src.id, f)));
       if (prs.length) loading.pending_pull_requests = prs.map((e) => ({ entity: e.entity, pull_request: e.source.pull_request, since: e.at }));
     }
-    // Framework view hook: a migrated venture's telos is rendered from its canonical goals and exit criteria (frameworks/telos).
+    // Framework view hook: a migrated venture's telos is rendered from its canonical goals and exit criteria (packages/naive/frameworks/telos).
     if (!found.length && r.record === "telos" && !remote && actor !== "public" && cut === null) {
       const view = telosView(dir);
       if (view) return { ok: true, result: view, view: { framework: "telos", from: ["strategy/goals", "strategy/exit-criteria"] }, ...deprecated };
@@ -814,7 +814,7 @@ const writeRecordInner = Effect.fnUntraced(function* ({ dir, r, route, requested
     if (admission.then !== "pass") return { ok: false, error: admission.why, gate_rule: "connection-lifecycle", ...deprecated };
   }
   // Every other record type whose schema carries a transitions block (EE-305, EE-300), through the same door. Its
-  // kind is generated from the block (scripts/record-kinds.ts), so no record type is named here: the router asks
+  // kind is generated from the block (packages/naive/importers/record-kinds.ts), so no record type is named here: the router asks
   // whether the record has a door at all, and the door's own table says what the write may do. A move the table has
   // no row for is refused for a person too, and a move only a person makes is held as a draft for an agent, as a
   // write that settles a decision is. Asked after the schema, so the status is already one of the enum's words.

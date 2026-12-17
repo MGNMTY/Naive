@@ -1,4 +1,4 @@
-// Record generator for lot (GS1 General Specifications application identifiers 10 (batch or lot), 11 (production date) and 17 (expiry)), generated from packages/naive/src/functions/supply-chain/record-types.json by scripts/record-catalog.ts.
+// Record generator for lot (GS1 General Specifications application identifiers 10 (batch or lot), 11 (production date) and 17 (expiry)), generated from packages/naive/src/functions/supply-chain/record-types.json by packages/naive/importers/record-catalog.ts.
 import { cli } from "./generate.ts";
 import { catalogGenerator } from "./catalog-record.ts";
 

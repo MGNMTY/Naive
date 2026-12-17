@@ -1,5 +1,5 @@
 {
-  "says": "Saved model answers for Strategy 1.1.1 on the coaching example (steadfast), by prompt id, in the order a run asks for them; the last is repeated. scripts/run-program.ts --fixtures replays them in place of a model, and reads the cited pages from pages.",
+  "says": "Saved model answers for Strategy 1.1.1 on the coaching example (steadfast), by prompt id, in the order a run asks for them; the last is repeated. packages/naive/importers/run-program.ts --fixtures replays them in place of a model, and reads the cited pages from pages.",
   "pages": {
     "https://example.com/big-fitness-app/news": "saved page for https://example.com/big-fitness-app/news",
     "https://example.com/big-fitness-app/pricing": "saved page for https://example.com/big-fitness-app/pricing",

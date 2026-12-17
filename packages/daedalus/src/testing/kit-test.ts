@@ -1,0 +1,73 @@
+// The acceptance test of build record daedalus-ci-pin: which Daedalus checks a pull request runs from the released
+// kit, and which from the branch under test (EE-371, docs/master/models/inherit). The rules are pure, so this test
+// reads them directly; test.ts turns each answer into a step and .github/workflows/test.yml provides the checkout.
+import assert from "node:assert/strict";
+import { existsSync } from "node:fs";
+import { test } from "node:test";
+import { atLeast, branchCanaryRuns, CHECKS, kitRun, type KitCheck } from "./kit.ts";
+
+const ROOT = new URL("../../../../", import.meta.url).pathname;
+const IDS: KitCheck[] = ["placement", "deletions", "canary"];
+
+test("every check in the table names a script this checkout holds", () => {
+  for (const id of IDS) {
+    assert.ok(existsSync(`${ROOT}${CHECKS[id].script}`), `${id} names ${CHECKS[id].script}, which this checkout does not hold`);
+  }
+});
+
+test("atLeast compares the three parts as numbers and reads a version it cannot parse as older", () => {
+  assert.equal(atLeast("0.2.0", "0.2.0"), true);
+  assert.equal(atLeast("0.2.1", "0.2.0"), true);
+  assert.equal(atLeast("1.0.0", "0.9.9"), true);
+  assert.equal(atLeast("0.10.0", "0.9.0"), true);
+  assert.equal(atLeast("0.1.0", "0.2.0"), false);
+  assert.equal(atLeast("0.2", "0.2.0"), false);
+  assert.equal(atLeast("v0.2.0", "0.2.0"), false);
+});
+
+test("with no kit checkout every check runs from the branch and says why", () => {
+  for (const id of IDS) {
+    const r = kitRun(id, null, "9.9.9", "/repo");
+    assert.equal(r.from, "branch", `${id} has no kit to run from`);
+    assert.match(r.why, /DAEDALUS_KIT/);
+    assert.equal(r.argv[0], CHECKS[id].script);
+    assert.deepEqual(r.argv.slice(-2), ["--root", "/repo"]);
+  }
+});
+
+test("with no release pinned every check runs from the branch and says why", () => {
+  for (const id of IDS) {
+    const r = kitRun(id, "/kit", null, "/repo");
+    assert.equal(r.from, "branch", `${id} has no release to run from`);
+    assert.match(r.why, /pins no release/);
+    assert.equal(r.argv[0], CHECKS[id].script);
+  }
+});
+
+test("a pin older than the release a check needs runs it from the branch, naming both versions", () => {
+  for (const id of IDS) {
+    const r = kitRun(id, "/kit", "0.1.0", "/repo");
+    assert.equal(r.from, "branch", `${id} must not be judged by the 0.1.0 kit`);
+    assert.match(r.why, /0\.1\.0/);
+    assert.match(r.why, new RegExp(CHECKS[id].since.replaceAll(".", "\\.")));
+    assert.equal(r.argv[0], CHECKS[id].script);
+  }
+});
+
+test("a pin at the release a check needs runs it from the kit checkout, against the root", () => {
+  for (const id of IDS) {
+    const r = kitRun(id, "/tmp/kit/", CHECKS[id].since, "/repo");
+    assert.equal(r.from, "release", `${id} is judged by its own release`);
+    assert.equal(r.why, "");
+    assert.equal(r.argv[0], `/tmp/kit/${CHECKS[id].script}`);
+    assert.deepEqual(r.argv.slice(1), [...CHECKS[id].argv, "--root", "/repo"]);
+  }
+});
+
+test("the branch's own canary runs beside the release's, and only then", () => {
+  const release = kitRun("canary", "/kit", CHECKS.canary.since, "/repo");
+  const branch = kitRun("canary", null, CHECKS.canary.since, "/repo");
+  assert.equal(branchCanaryRuns(release, true), true);
+  assert.equal(branchCanaryRuns(release, false), false);
+  assert.equal(branchCanaryRuns(branch, true), false);
+});

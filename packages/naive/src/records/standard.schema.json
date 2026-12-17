@@ -32,7 +32,8 @@
       "additionalProperties": false,
       "properties": {
         "nouns": { "description": "Nouns in packages/naive/src/terms/ontology.json that rest on it.", "type": "array", "uniqueItems": true, "items": { "type": "string", "minLength": 1 } },
-        "record_types": { "description": "Record type ids in packages/naive/src/records/data-model.json that rest on it.", "type": "array", "uniqueItems": true, "items": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$" } }
+        "record_types": { "description": "Record type ids in packages/naive/src/records/data-model.json that rest on it.", "type": "array", "uniqueItems": true, "items": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$" } },
+        "views": { "description": "Views of the master design that cite it, each a folder under docs/master with a README.md (checked by packages/naive/src/terms/standards/cited-references-test.ts).", "type": "array", "uniqueItems": true, "items": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9./-]*$" } }
       }
     },
     "gaps": { "description": "What the standard does not cover that we need, each in a sentence. Empty when we found none.", "type": "array", "items": { "type": "string", "minLength": 1 } },

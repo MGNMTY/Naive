@@ -1,4 +1,4 @@
-// Record generator for customer survey (ISO 20252:2019 market, opinion and social research; Net Promoter Score), generated from packages/naive/src/functions/customer-service/record-types.json by scripts/record-catalog.ts.
+// Record generator for customer survey (ISO 20252:2019 market, opinion and social research; Net Promoter Score), generated from packages/naive/src/functions/customer-service/record-types.json by packages/naive/importers/record-catalog.ts.
 import { cli } from "./generate.ts";
 import { catalogGenerator } from "./catalog-record.ts";
 
