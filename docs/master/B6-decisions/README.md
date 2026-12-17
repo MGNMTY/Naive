@@ -442,6 +442,54 @@ Rules R1 and R3 of the gap triage of 2026-12-15, applied to this view with its l
 2. A decision ends abandoned ([B15 8.7](../B15-programs/README.md#87-one-retire-act-for-everything-that-ends), model [Retire](../models/retire/Retire.tla)) when a person ends it or its run ends, with the reason recorded. When a parent decision is decided, its open child decisions that the outcome rules out are closed as abandoned.
 3. Two open decisions that draw on one constraint are serialized on it: the second is scored only after the first is decided, on the facts as they then stand.
 
+## Interfaces
+
+The black-box view of this view, under Daedalus's standard for a complete architecture ([Interfaces](../daedalus/interfaces/README.md), EE-376, EE-379). Provided faces are derived from the kind contract [decision](./kinds/decision.json) (version 830101ff9479, the hash of its published members). Required faces are declared below. Each row is realized by the same aspect's row in [Design](#design).
+
+| Aspect | Provided | Required |
+|---|---|---|
+| Purpose | not declared | the decision weights and the calibration ledger. The venture owns them and no kind holds them, so they are on the off-graph list. |
+| Function | frame, filter, score, rank, analyse, recommend, decide, watch, outcome (part 1.1), as prose, not an element contract | the inputs view's `request` (a missing decision is a missing input); the constraint register (venture, no kind, off graph) |
+| Authority | anyone proposes, amends, defers or resumes; only a person decides, revises, withdraws or reopens; an agent's send is held | the operators view's `role` (the decider resolves to a person); the authority view's `permission` (decision rights) |
+| Behavior | absent, open, deferred, decided, withdrawn; 8 events | the programs view's `workflow-run` (a person's step); the run budget and the retire act (programs view prose, off graph) |
+| Structure | `decision-record`, routed to a decisions folder beside the record it decides | none |
+| Derivation | decision state; `late`, the reopen guard's input | `Compiled<"ranking">` (output types view, no kind, off graph) |
+| Effects | admit a write at the door (fails `Refused`, `SchemaInvalid`); a person's act (fails `Refused`); read the queue (fails `ParseError`) | `VentureFs` |
+| Observation | spans `decision.admit`, `decision.act`, `decision.queue` | the timeline and the clock |
+| Rules | `OnlyPersonDecides`, `ByPerson`, `DecidedOnCurrentFacts` (not built), `DepthBounded` (not built) | the level 6 communicate step (levels view prose, off graph) |
+
+A view may declare a document kind bound to one of its own node kinds (EE-380), so this view will declare the disputed-question article and the FAQ entry when the argument graph design lands. A published FAQ needs no approval per argument: the person's public-commitment decision covers exactly the published bytes (EE-381).
+
+Uses, each pinned to the hash of the member it names (the `interface.json` file that will hold them is not built, so they are listed here until it is):
+
+- `B8:request` pinned `32cd1e25c7ee` (function): a missing decision is a missing input.
+- `B14:role` pinned `d5c96868fc64` (authority): the decider resolves to a person holder at decide time.
+- `B12:permission` pinned `eb46197cc769` (authority): decision rights.
+- `B15:workflow-run` pinned `bbe9ddd42da8` (behavior): a decision waiting on a person is a person step.
+
+Off the graph, on the shrink-only list:
+
+- C1, the decision weights and the calibration ledger (purpose): venture owned, no kind holds them.
+- C1, the constraint register (function): venture owned, no kind holds it.
+- B15, the run budget and the retire act (behavior): programs view prose.
+- B4, Compiled<"ranking"> (derivation): output types view, no kind.
+- B1, the level 6 communicate step (rules): levels view prose.
+
+## Design
+
+The white-box view: how each face above is met, taken from the same kind contract.
+
+| Aspect | How it is met |
+|---|---|
+| Purpose | not declared: no record holds a purpose for this view yet |
+| Function | the steps of part 1.1, each a step of the deciding element's program ([the programs view](../B15-programs/README.md)) |
+| Authority | the door admits each event by its `by` and `agent` fields; `reopen` is overridable by a person with a reason when the decision is late |
+| Behavior | the kind's move table, 11 moves over 5 states |
+| Structure | `decision-record`, owned by the deciding element at level 1 or 2 (T8), written by that element through the router |
+| Derivation | decision state and `late`, each with its formula and 3 worked examples in the kind contract |
+| Effects | `Refused` on a stale version retries; every other failure fails the call; `VentureFs` exists, readText and writeText; one model step drafts a frame and is held for a person |
+| Observation | the business clock for each timestamp; ordering by the record's version and the blob sha a write is based on |
+
 ## Gap table
 
 The 12 questions are in [the master design's gap table](../README.md#gap-table).
@@ -486,6 +534,7 @@ None of these nouns is in the ontology today (searched by exact name on main at 
 `issue` and `position` are not added. In Decisions they are the decision and the option.
 
 ## Folded out of this view
+- 2026-12-17: added the Interfaces and Design sections (EE-376, EE-379), with EE-380 and EE-381 on documents bound to the decision kind.
 - pstack review 2026-12-15: only a person decides; a rule-settled answer is a compute step. `Decision.tla` lost its code-decides actions and its `OneWayByPerson` rule became `ByPerson`; rerun with pstack's statechart script: fresh holds (83 states), stale still breaks DecidedOnCurrentFacts. Pricing is owned at 3.2, not 3.2.3.4 (T8 never places below level 2). The PCF verb counts and the not-designed fit-factor note were dropped.
 - Section 22's open questions are removed: all three were decided. Q2 (no minimum count; informed prior, Bayesian updating) and Q3 (checkable by rule) were already in part 1.2 word for word; Q1 (a need is its own node kind) moved to [B5](../B5-needs-amendments-and-the-membership-test/README.md).
 - The decision model check (22 s8.2) and the hire runtime view (22 s9.2) moved here from B5.

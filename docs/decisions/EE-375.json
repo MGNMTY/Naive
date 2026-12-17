@@ -1,0 +1,23 @@
+{
+  "id": "EE-375",
+  "date": "2026-12-17",
+  "decision": "Every design runs in the order purpose, inherited requirements, function, authority, behavior, structure, derivation, effects, observation, then evaluate and loop (ISO/IEC/IEEE 15288 and Gero's FBS as background). Inherited requirements, what an element must satisfy because of where it sits on the graph (SysML deriveReqt), are computed by a Daedalus `inherits` command, which is designed before it is built (not built).",
+  "why": "Torian chose this on a card on 2026-12-17 07:54Z (cmsg_01TRojivaFzywKqAKrsycdv8CnQkwTkSUHM9E9hh6YJcfL). Purpose first keeps every later choice tied to a signed goal, and computing inherited requirements stops a design restating what its parent already demands.",
+  "status": "in-force",
+  "related": [
+    "EE-368"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/master/daedalus/interfaces/README.md",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "A design or a view's Interfaces or Design table whose aspects are out of the purpose-first order; or inherited requirements written by hand once the inherits command exists.",
+    "owner": "F-master"
+  }
+}
