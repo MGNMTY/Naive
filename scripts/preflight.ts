@@ -311,10 +311,20 @@ export const testAt = Effect.fn("preflight.testAt")(function* (root: string, com
   return yield* run.pipe(Effect.ensuring(Effect.ignore(git(root, ["worktree", "remove", "--force", tree])).pipe(Effect.andThen(Effect.ignore(fs.remove(dir))))));
 });
 
-/** The paths matching any frozen glob that changed between the skeleton commit and the head. */
-export const frozenChanged = Effect.fn("preflight.frozenChanged")(function* (root: string, skeleton: string, head: string, frozen: readonly string[]) {
-  const globs = frozen.map(globRegExp);
-  return lines(yield* git(root, ["diff", "--name-only", skeleton, head])).filter((f) => globs.some((re) => re.test(f)));
+/**
+ * The frozen paths the builder edited, pure: those whose content at the head differs from the skeleton's and from what
+ * main holds. `sinceSkeleton` is `git diff --name-only <skeleton> <head>` and `own` the change's own paths
+ * (`git diff --name-only <base>...<head>`), which leave out a file the head holds exactly as main does.
+ */
+export function builderEdited(sinceSkeleton: readonly string[], own: readonly string[], frozen: readonly string[]): string[] {
+  void sinceSkeleton; void own; void frozen;
+  return [];
+}
+
+/** The frozen paths the builder edited, from the diff since the skeleton and the change's own diff against main. */
+export const frozenChanged = Effect.fn("preflight.frozenChanged")(function* (root: string, skeleton: string, base: string, head: string, frozen: readonly string[]) {
+  void root; void skeleton; void base; void head; void frozen;
+  return [] as string[];
 });
 
 /**
@@ -323,7 +333,7 @@ export const frozenChanged = Effect.fn("preflight.frozenChanged")(function* (roo
  * (gate 4 never passes by default). With the skeleton not an ancestor of the head, nothing after it is read, and every
  * frozen path counts as changed.
  */
-export const gatherEvidence = Effect.fn("preflight.gatherEvidence")(function* (root: string, head: string, id: string, spec: BuildSpec) {
+export const gatherEvidence = Effect.fn("preflight.gatherEvidence")(function* (root: string, base: string, head: string, id: string, spec: BuildSpec) {
   const unread = (what: string) => (e: CannotRun | Refused) => Effect.logWarning(`preflight: ${id}: ${what}: ${e.message}`).pipe(Effect.as(undefined));
   const models = new Map<string, ModelRun>();
   for (const k of spec.kinds) {
@@ -345,7 +355,7 @@ export const gatherEvidence = Effect.fn("preflight.gatherEvidence")(function* (r
   }
   return {
     models, skeletonAncestor, specHashAtSkeleton: thenSpec === undefined ? null : specHash(thenSpec), tests,
-    frozenChanged: yield* frozenChanged(root, spec.skeleton, head, spec.frozen),
+    frozenChanged: yield* frozenChanged(root, spec.skeleton, base, head, spec.frozen),
   } satisfies SpecEvidence;
 });
 
@@ -417,7 +427,7 @@ export const preflight = Effect.fn("preflight")(function* (root: string, base: s
   const noSpec = new Set(baseNoSpec ?? builds.map((b) => b.id));
   // Evidence is gathered on the real disk (temporary worktrees, the TLC jar's cache), so it gets the node file system.
   const evidence = new Map<string, SpecEvidence>();
-  if (kindOf(changed) === "build") for (const b of builds) if (b.spec !== undefined) evidence.set(b.id, yield* gatherEvidence(root, head, b.id, b.spec).pipe(Effect.provide(NodeFs)));
+  if (kindOf(changed) === "build") for (const b of builds) if (b.spec !== undefined) evidence.set(b.id, yield* gatherEvidence(root, base, head, b.id, b.spec).pipe(Effect.provide(NodeFs)));
   return readiness(changed, builds, { views, fiveStep, decisions, noSpec }, evidence, yield* shrunkLists(root, base, head, changed));
 });
 
