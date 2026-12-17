@@ -13,7 +13,8 @@
     "shrink-only-baselines",
     "view-bindings",
     "spec-drift",
-    "decision-ids"
+    "decision-ids",
+    "builder-queue"
   ],
   "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8AivtoPc8uQfgwBMpstEAu4"
 }

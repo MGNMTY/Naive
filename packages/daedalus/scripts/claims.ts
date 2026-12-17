@@ -7,6 +7,7 @@
 //   node packages/daedalus/scripts/claims.ts release <build> --agent <harness>:<session> | --person <name>
 //   node packages/daedalus/scripts/claims.ts list [<build> ...]          every claim, and each build named: free or claimed
 //   node packages/daedalus/scripts/claims.ts expire                     the expiry job: deletes every expired claim
+//   node packages/daedalus/scripts/claims.ts queue [--repo <owner/name>]  the builder queue: work an outside agent may take
 //
 // `take` reads the build's state the way the preflight does: the build record on <branch>, against origin/main, and a
 // skeleton whose only failing nodes are its acceptance tests counts as ready (`claimable`); one whose spec inputs main
@@ -322,6 +323,26 @@ export const claimReport = Effect.fn("claims.list")(function* (builds: readonly 
   for (const b of builds) if (!states.some((c) => c.claim.build === b && isLive(c.state))) out.push(`${b}  free`);
   return out.length ? out : ["no claims"];
 });
+
+/** One open build for the queue: its pull request, its build ids, and the pull request's title. */
+export interface QueuedBuild { readonly pr: number; readonly title: string; readonly builds: readonly string[] }
+/** One shrink-only list for the queue: its path, how many entries it still holds, and the check that decides each. */
+export interface QueuedList { readonly path: string; readonly entries: number; readonly check: string | null }
+
+/** How many entries a shrink-only list holds: array items, and leaves of nested objects, a count counting as itself. Pure. */
+export function listSize(value: unknown): number {
+  return 0;
+}
+
+/** The check a list's `says` or `about` names (the first packages/... .ts path), or null. Pure. */
+export function checkOf(list: unknown): string | null {
+  return null;
+}
+
+/** The builder queue's lines: open builds with their claim lines, then each shrink-only list with entries left. Pure. */
+export function queueLines(builds: readonly QueuedBuild[], claims: readonly string[], lists: readonly QueuedList[]): string[] {
+  return [];
+}
 
 /** The preflight's claim check on the change base...head (`node packages/daedalus/scripts/preflight.ts --claims [--hold]`), over git. */
 export const preflightClaims = Effect.fn("preflight.claim")(function* (root: string, base: string, head: string, builds: readonly string[], hold: boolean) {
