@@ -110,4 +110,4 @@ It starts advisory. A person sets the thresholds, and only then does it become a
 
 **Readiness counts only real use** is not built. A capability reaches "proven" on its readiness level (TRL style) only when an idea used it in real operation; its own tests rank lower. Agreed in the same message.
 
-Two pieces of this pull discipline already exist: the canary corpus runs known-good and known-bad cases on every release (walking-skeleton cases), and Naive consumes Daedalus only through its pin in `company/daedalus.json` (EE-368).
+Two pieces of this pull discipline already exist: the canary corpus runs known-good and known-bad cases on every pull request and in the nightly health run (walking-skeleton cases), and Naive consumes Daedalus only through its pin in `company/daedalus.json` (EE-368).
