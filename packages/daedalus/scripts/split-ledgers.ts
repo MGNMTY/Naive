@@ -1,6 +1,6 @@
 // Turns a branch's edits of the old combined ledgers into one file per item.
 //
-//   node scripts/split-ledgers.ts [--root <dir>] [--base <git ref>] [--base-file <path>]
+//   node packages/daedalus/scripts/split-ledgers.ts [--root <dir>] [--base <git ref>] [--base-file <path>]
 //
 // docs/debt/not-built.json, when the working tree still has it, is the branch's ledger. --base is a git ref whose
 // copy of that file is the ledger the branch started from (the merge base with main, while main still had the
@@ -17,20 +17,20 @@
 // docs/decisions/<id>.json yet is written. An entry whose file already exists is left as that file, which is the
 // source. The composed log is formatDecisionLog.
 //
-//   node scripts/split-ledgers.ts --root <worktree> --base <merge-base>
+//   node packages/daedalus/scripts/split-ledgers.ts --root <worktree> --base <merge-base>
 
 import { Effect } from "effect";
 import { join } from "node:path";
-import { CannotRun, type NaiveError } from "../packages/naive/src/core/effect/errors.ts";
-import { readJson, VentureFs } from "../packages/naive/src/core/effect/fs.ts";
-import { NaiveProcess } from "../packages/naive/src/core/effect/process.ts";
-import { describe, runMain } from "../packages/naive/src/core/effect/run.ts";
-import { COMBINED_LEDGER, entryId, formatEntry, ledgerBytes, ledgerDelta, sameEntries, SAYS, type Entry, type Ledger } from "../packages/daedalus/src/checks/check-not-built.ts";
-import { COMBINED_LOG, formatDecisionLog, type DecisionEntry } from "../packages/naive/src/engine/decision-log.ts";
+import { CannotRun, type NaiveError } from "../../naive/src/core/effect/errors.ts";
+import { readJson, VentureFs } from "../../naive/src/core/effect/fs.ts";
+import { NaiveProcess } from "../../naive/src/core/effect/process.ts";
+import { describe, runMain } from "../../naive/src/core/effect/run.ts";
+import { COMBINED_LEDGER, entryId, formatEntry, ledgerBytes, ledgerDelta, sameEntries, SAYS, type Entry, type Ledger } from "../src/checks/check-not-built.ts";
+import { COMBINED_LOG, formatDecisionLog, type DecisionEntry } from "../../naive/src/engine/decision-log.ts";
 
 const args = process.argv.slice(2);
 const value = (flag: string): string | undefined => { const i = args.indexOf(flag); return i >= 0 ? args[i + 1] : undefined; };
-const root = value("--root") ?? new URL("..", import.meta.url).pathname;
+const root = value("--root") ?? new URL("../../..", import.meta.url).pathname;
 const baseRef = value("--base");
 const baseFile = value("--base-file");
 

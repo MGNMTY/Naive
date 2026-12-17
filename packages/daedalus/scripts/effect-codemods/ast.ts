@@ -1,7 +1,7 @@
 // What every Effect codemod reads and writes: a file parsed with the TypeScript compiler API, a list of text edits
 // by byte offset, and a refusal when the file cannot be rewritten safely. Nothing here reads a file: a codemod is a
 // pure function from the unit's text to the unit's text, so a test runs it on fixtures and the driver
-// (scripts/effect-codemods/run.ts) is the one place that touches disk.
+// (packages/daedalus/scripts/effect-codemods/run.ts) is the one place that touches disk.
 //
 // The two rules every codemod keeps:
 //   - it refuses rather than guesses. A shape it cannot rewrite safely is a Refusal naming the file, the line, what

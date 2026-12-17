@@ -7754,7 +7754,7 @@
     },
     {
       "path": "packages/daedalus/scripts/registries.json",
-      "reason": "Every registry that lists files, the globs it must cover and how a file counts as listed (D11, EE-346), read by packages/daedalus/scripts/check-registries.ts and scripts/quick-check.ts; repository tooling, not a record"
+      "reason": "Every registry that lists files, the globs it must cover and how a file counts as listed (D11, EE-346), read by packages/daedalus/scripts/check-registries.ts and packages/daedalus/scripts/quick-check.ts; repository tooling, not a record"
     },
     {
       "path": "packages/daedalus/scripts/stack-register.json",

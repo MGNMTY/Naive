@@ -132,7 +132,6 @@
     "packages/naive/test/verification/playbook-netflix-culture": "orphan",
     "packages/naive/test/verification/playbook-sales-founder-led": "orphan",
     "packages/naive/test/verification/write-chain": "orphan",
-    "scripts": "orphan",
-    "scripts/effect-codemods": "orphan"
+    "scripts": "orphan"
   }
 }

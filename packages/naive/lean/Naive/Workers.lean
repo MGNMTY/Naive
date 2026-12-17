@@ -3,7 +3,7 @@
   graph (EE-300). A digital worker is one role deployed as a running agent, recorded at
   `operations/workers/<id>.json`.
 
-  The worker's own table is no longer written here. It is `Graph.Generated.worker`, which `scripts/graph-lean.ts`
+  The worker's own table is no longer written here. It is `Graph.Generated.worker`, which `packages/daedalus/scripts/graph-lean.ts`
   writes from `packages/naive/src/engine/kinds/worker.ts`, and `Naive/Generated/GraphCases.lean` checks the Lean
   machine against the TypeScript one over every state, event, guard reading and actor of it. What is left here is
   what is the worker's own: the three properties that shipped, now corollaries of `Naive/Graph/Machine.lean` proved

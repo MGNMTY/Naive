@@ -1,0 +1,6 @@
+{
+  "file": "packages/naive/src/engine/README.md",
+  "anchor": "47fe224858aa2617",
+  "owner": "V1",
+  "text": "The phase kind's table is generated into the Lean tables by `node packages/daedalus/scripts/graph-lean.ts`, so it gets the machine's theorems. Not built: Stage-Gate's kill and hold outcomes, and replaying the phase from the timeline."
+}

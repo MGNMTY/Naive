@@ -1,5 +1,5 @@
 // The one list of the venture graph's node kinds (EE-300, EE-305). The door's registry (`kinds()`), the Lean
-// generator (scripts/graph-lean.ts) and the coverage check (checks/check-graph-coverage.ts) read this list, so a
+// generator (packages/daedalus/scripts/graph-lean.ts) and the coverage check (checks/check-graph-coverage.ts) read this list, so a
 // kind is added in one place and none of the three can miss it.
 //
 // Two sorts of kind sit in it. A hand-written kind is a module beside this one, for a lifecycle whose guards read

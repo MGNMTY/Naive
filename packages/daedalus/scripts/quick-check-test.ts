@@ -1,16 +1,16 @@
 // The quick check runs every test that lists the checkers when a checker or gate is new, though no test names the new file.
 // Each case runs `quick-check.ts --list` in a throwaway git repository that holds a copy of every step's script.
 //
-//   node scripts/quick-check-test.ts
+//   node packages/daedalus/scripts/quick-check-test.ts
 
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { cpSync, existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
-import { cheap, steps } from "../test.ts";
+import { cheap, steps } from "../../../test.ts";
 
-const root = new URL("..", import.meta.url).pathname;
+const root = new URL("../../..", import.meta.url).pathname;
 const dir = mkdtempSync(join(tmpdir(), "quick-check-"));
 const sh = (cmd: string, ...args: string[]) => {
   const r = spawnSync(cmd, args, { cwd: dir, encoding: "utf8" });
@@ -22,7 +22,7 @@ const put = (path: string, text = "export {};\n") => { mkdirSync(join(dir, dirna
 
 const scripts = [...new Set([...cheap, ...steps].flatMap((s) => s[2]).filter((a) => /\.(ts|mjs)$/.test(a) && existsSync(join(root, a))))];
 // test.ts imports the build kit's shard seconds and its pin module, which are no step's script, so the copy needs them by name.
-for (const f of ["scripts/quick-check.ts", "test.ts", "packages/daedalus/scripts/shard-seconds.ts", "packages/daedalus/src/testing/kit.ts", ...scripts]) cpSync(join(root, f), join(dir, f), { recursive: true });
+for (const f of ["packages/daedalus/scripts/quick-check.ts", "test.ts", "packages/daedalus/src/testing/shard-seconds.ts", "packages/daedalus/src/testing/kit.ts", ...scripts]) cpSync(join(root, f), join(dir, f), { recursive: true });
 git("init", "-q", "-b", "main");
 git("add", "-A");
 git("commit", "-q", "-m", "base");
@@ -33,7 +33,7 @@ const registries = ["packages/naive/src/terms/bypass-guard-test.ts", "packages/n
 const registryNames = [...cheap, ...steps].filter((s) => registries.includes(s[2][0])).map((s) => s[0]);
 assert.equal(registryNames.length, registries.length, "each registry is a step of test.ts");
 
-const planned = () => sh("node", "scripts/quick-check.ts", "--list").split("\n").map((l) => l.trim());
+const planned = () => sh("node", "packages/daedalus/scripts/quick-check.ts", "--list").split("\n").map((l) => l.trim());
 const reset = () => { git("reset", "-q", "--hard", "main"); git("clean", "-qfd"); };
 let passed = 0;
 const test = (name: string, change: () => void, selected: boolean) => {
