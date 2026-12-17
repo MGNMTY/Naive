@@ -19,7 +19,7 @@
     "acceptance": [
       "packages/naive/src/checks/check-decisions-enforcer-test.ts"
     ],
-    "skeleton": "",
+    "skeleton": "1e610d672c21077f8a1da216a9b31fb120bc424a",
     "frozen": [
       "packages/naive/src/checks/check-decisions-enforcer-test.ts"
     ],
