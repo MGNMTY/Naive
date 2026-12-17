@@ -46,3 +46,4 @@ A module is a folder with a README.md or a `module.json`, and every top-level fo
 - Two views declaring one module are not refused (D14 gap 10). Each module's manifest may name several views.
 - The vendored tree under `repos/effect` holds READMEs, so its folders are listed as orphans. Step 8 decides how a vendored tree is marked.
 - The GitHub connector is not used: the walk reads a local checkout through git.
+- Other repositories cannot pin Daedalus yet: no Daedalus package is published, so only Naive's own CI consumes a release (EE-368).
