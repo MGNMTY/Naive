@@ -64,6 +64,8 @@ A person never picks an owner. A person confirms membership facts (this activity
 
 Placement is a pure function with no state and no loop, so it has no TLC model. The state questions belong to deriving instead of reading ([B4](../B4-output-types-and-derivation/README.md)).
 
+Not built (owner F-master): `Placement.lean` in Naive's own Lean library, the one `lake build` checks, with a generator that writes the real tree's placement cases as `example`s the way `GraphCases.lean` is written.
+
 ### Owner changes are reported and migrated (R4)
 
 T8 is a pure function of the writer set, so an amendment that adds or removes a writer can move an owner. Placement is still computed, never chosen, but its inputs are membership facts a person confirmed, and a wrong confirmed fact would move an owner silently. Two build rules close that:

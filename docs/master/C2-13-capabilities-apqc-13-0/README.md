@@ -18,7 +18,7 @@ Up: [the master design](../README.md)
 
 ## 9. Capabilities (category 13)
 
-Today's catch-all is measured in the [assessments](../outside-the-design/assessments.md). The old `stakeholder` is renamed `project-stakeholder-register` (decided 12-14 05:09Z, wave 0).
+The old `stakeholder` is renamed `project-stakeholder-register` (decided 12-14 05:09Z, wave 0).
 
 | Process | Target outputs |
 |---|---|

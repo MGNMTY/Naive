@@ -56,6 +56,8 @@ The API gate and worker tokens are the universal protection. A sandbox is option
 - **Secrets in records, logs or prompts:** referred to by variable name only; `Redacted` in the binding (D5).
 - **Confidential internals:** the research engine and the agent and training pipeline stay out of public docs and the package.
 
+Not built (owner F-master): refusing a contact detail at rest. `data-master.schema.json` still accepts any field beside a party (`additionalProperties: true`), and no check fails on an email or phone field or an open schema on a record that points at a party.
+
 ## 5. Threat model (STRIDE per element of the A-0 boundary)
 
 Status: designed (in a verified view), built (code exists), gap (neither).
