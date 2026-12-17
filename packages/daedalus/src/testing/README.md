@@ -23,6 +23,7 @@ The build kit's testing phase (EE-359). A broken build tool silently defects eve
 | [`release.ts`](./release.ts) | The pin's schema and `tagOf` |
 | [`kit.ts`](./kit.ts) | Which check runs from the released kit and which from the branch under test (EE-371): the three checks, the first release that may judge a repository with each, and the argv for one run. Pure |
 | [`cli.ts`](./cli.ts) | The entry point: `canary`, `health`, `due` |
+| [`shard-seconds.ts`](./shard-seconds.ts) | `SHARD_SECONDS`: the seconds each step of `node test.ts` took on one measured GitHub Actions run, which the runner packs its eight shards with. Data, no code. It sits here, not beside the kit's command-line tools, so that the root test runner reading it does not make the top-level `test.ts` an importer of `packages/daedalus/scripts` (EE-361) |
 | [`../../corpus/`](../../corpus/checks.json) | The check entries, the cases (one file per pull request, model or seed) and the baseline |
 
 ## Run and test

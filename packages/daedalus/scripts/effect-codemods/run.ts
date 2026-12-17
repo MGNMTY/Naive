@@ -1,9 +1,9 @@
 // The Effect codemods, run over one unit.
 //
-//   node scripts/effect-codemods/run.ts --unit packages/naive/src/terms
-//   node scripts/effect-codemods/run.ts --unit packages/naive/src/roles --pattern fs-sync --dry-run
-//   node scripts/effect-codemods/run.ts --unit packages/naive/src/terms --list
-//   node scripts/effect-codemods/run.ts --unit packages/naive/src/terms --unit packages/naive/src/checks/check-nouns.ts
+//   node packages/daedalus/scripts/effect-codemods/run.ts --unit packages/naive/src/terms
+//   node packages/daedalus/scripts/effect-codemods/run.ts --unit packages/naive/src/roles --pattern fs-sync --dry-run
+//   node packages/daedalus/scripts/effect-codemods/run.ts --unit packages/naive/src/terms --list
+//   node packages/daedalus/scripts/effect-codemods/run.ts --unit packages/naive/src/terms --unit packages/naive/src/checks/check-nouns.ts
 //
 // A unit is a folder, because the codemods walk callers: a file read moves into Effect together with every function
 // in the unit that calls it. Outside the unit nothing is written, and a converted function that a file outside
@@ -21,10 +21,10 @@
 
 import { join } from "node:path";
 import { Effect } from "effect";
-import { BASELINE, checkEffectFoundation, formatBaseline, inScope, lowered, PATTERNS, sourceFiles, totalOf } from "../../packages/daedalus/src/checks/check-effect-foundation.ts";
-import { CannotRun, type NaiveError } from "../../packages/naive/src/core/effect/errors.ts";
-import { VentureFs } from "../../packages/naive/src/core/effect/fs.ts";
-import { describe, runMain } from "../../packages/naive/src/core/effect/run.ts";
+import { BASELINE, checkEffectFoundation, formatBaseline, inScope, lowered, PATTERNS, sourceFiles, totalOf } from "../../src/checks/check-effect-foundation.ts";
+import { CannotRun, type NaiveError } from "../../../naive/src/core/effect/errors.ts";
+import { VentureFs } from "../../../naive/src/core/effect/fs.ts";
+import { describe, runMain } from "../../../naive/src/core/effect/run.ts";
 import { type Codemod, type Outcome, type Refusal } from "./ast.ts";
 import { asyncFn } from "./async-fn.ts";
 import { consolePrints } from "./console.ts";
@@ -98,7 +98,7 @@ export const refusalLines = (refusals: readonly Refusal[]): string[] =>
     .map((r) => `  ${r.file}:${r.line || "-"}  ${r.what}: ${r.why}`);
 
 if (import.meta.url === `file://${process.argv[1]}`) {
-  const root = new URL("../..", import.meta.url).pathname;
+  const root = new URL("../../../..", import.meta.url).pathname;
   const args = process.argv.slice(2);
   const units = every(args, "--unit");
   const only = flag(args, "--pattern");
@@ -116,7 +116,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     const files = Object.keys(all).filter((f) => inUnit(f) && !owned(f));
     if (files.length === 0) return yield* new CannotRun({ message: `${units.join(", ")} holds no file the foundation check reads` });
     const skipped = Object.keys(all).filter((f) => inUnit(f) && owned(f));
-    for (const f of skipped) console.log(`skipped ${f}: another thread owns it (OWNED_ELSEWHERE in scripts/effect-codemods/run.ts)`);
+    for (const f of skipped) console.log(`skipped ${f}: another thread owns it (OWNED_ELSEWHERE in packages/daedalus/scripts/effect-codemods/run.ts)`);
 
     let current: Record<string, string> = Object.fromEntries(files.map((f) => [f, all[f]]));
     const changed = new Set<string>();

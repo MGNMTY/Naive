@@ -77,7 +77,7 @@ stateDiagram-v2
 - Code that serves one venture for a while (a CLI run, a server, a test) builds `ventureRuntime(dir)` once, runs its Effects through it and calls `dispose()` when done. A test passes `{ fs: MemoryFs(...) }` instead of providing a layer to each run.
 - Export the Effect behind each moved function too, named after it with the suffix `Effect` (`record` and `recordEffect`, `writeBlob` and `writeBlobEffect`), so code moved later composes the Effects and not the runners.
 - Hold a lock, a temporary file or any other resource with `Effect.acquireRelease` inside `Effect.scoped`, so it is released however the work ends. `lockFile` in [`../provenance.ts`](../provenance.ts) is the pattern.
-- Moving a whole unit is mechanical: `node scripts/effect-codemods/run.ts --unit <path>` rewrites its `node:fs` calls, prints, throws and async functions and walks the callers up to an entry point, refusing any file it cannot rewrite safely ([`scripts/effect-codemods/README.md`](../../../../../scripts/effect-codemods/README.md)). Read what it wrote before committing it: it is a first pass, not a verdict.
+- Moving a whole unit is mechanical: `node packages/daedalus/scripts/effect-codemods/run.ts --unit <path>` rewrites its `node:fs` calls, prints, throws and async functions and walks the callers up to an entry point, refusing any file it cannot rewrite safely ([`packages/daedalus/scripts/effect-codemods/README.md`](../../../../daedalus/scripts/effect-codemods/README.md)). Read what it wrote before committing it: it is a first pass, not a verdict.
 
 ## Run and test
 

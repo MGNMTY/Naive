@@ -16,7 +16,7 @@
 // It also refuses a file that already binds a name it would import, because the import would shadow that binding.
 
 import ts from "typescript";
-import { isEntry } from "../../packages/daedalus/src/checks/check-effect-foundation.ts";
+import { isEntry } from "../../src/checks/check-effect-foundation.ts";
 import { addImport, applyEdits, type Codemod, type Edit, EMPTY, importPath, inEffect, lineOf, mainGuard, nodes, parse, isTest, type Refusal } from "./ast.ts";
 
 const PRINT = "packages/naive/src/core/effect/print.ts";
