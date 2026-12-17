@@ -304,6 +304,11 @@
       "why": "The router port's provenance gains derived_from, so a program's write names the input versions it was based on (B15 run lifecycle, staleness). The port stays; one field widens."
     },
     {
+      "paths": "packages/naive/src/core/effect/durable.ts",
+      "verdict": "merge",
+      "why": "The durable-run record gains the version the run was opened under, which a resume builds its payload and its wait tokens from, and the runner refuses a replay under another version before anything replays (B15 8.1, build b1-run-pin). The record file and its claim stay; one field and one reader join."
+    },
+    {
       "paths": "packages/naive/src/functions/programs.ts",
       "verdict": "add",
       "why": "The generated list of every function's programs (B4), written by scripts/generate-programs.ts and read by check-programs."

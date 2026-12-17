@@ -4,8 +4,8 @@
 
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { ventureFile } from "../../packages/naive/src/core/venture-paths.ts";
-import type { ExitCriteria, Goal, Telos } from "../../packages/naive/src/records/types/records.d.ts";
+import { ventureFile } from "../../src/core/venture-paths.ts";
+import type { ExitCriteria, Goal, Telos } from "../../src/records/types/records.d.ts";
 
 const load = (f: string): unknown => JSON.parse(readFileSync(f, "utf8"));
 export const TELOS_FILES = ["strategy/telos.json", "purpose/telos.json"];

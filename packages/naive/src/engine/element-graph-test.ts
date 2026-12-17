@@ -228,15 +228,15 @@ expect("a copy of that worker with no element is not deployed for the pipeline",
 
 const control = (id: "router" | "harness" | "os-sandbox", state: "built" | "not-built") => ({ id, engine: "code" as const, state, fact: "f" });
 const anatomyLinked = anatomyLinks([
-  { element: "1.1", practices: [{ name: "Telos", ref: "frameworks/telos/framework.json" }], controls: [control("router", "built"), control("harness", "not-built")] },
-  { element: "1.0", practices: [{ name: "Telos", ref: "frameworks/telos/framework.json" }], controls: [control("router", "built")] },
+  { element: "1.1", practices: [{ name: "Telos", ref: "packages/naive/frameworks/telos/framework.json" }], controls: [control("router", "built"), control("harness", "not-built")] },
+  { element: "1.0", practices: [{ name: "Telos", ref: "packages/naive/frameworks/telos/framework.json" }], controls: [control("router", "built")] },
 ]);
 expect("anatomy links key a practice by the file it names and grade each control by the catalog", JSON.stringify(anatomyLinked) === JSON.stringify({
-  practices: [{ id: "frameworks/telos/framework.json", elements: ["1.0", "1.1"] }],
+  practices: [{ id: "packages/naive/frameworks/telos/framework.json", elements: ["1.0", "1.1"] }],
   controls: [{ id: "harness", elements: ["1.1"], built: false }, { id: "router", elements: ["1.0", "1.1"], built: true }],
 }), anatomyLinked);
 const shippedNear = elementNeighbours(buildGraph(runSync(shippedInput())), "1.1");
-expect("the shipped graph reads strategy 1.1's practices and controls from its element-anatomy record", shippedNear !== null && shippedNear.practices.some((p) => p.id === "frameworks/telos/framework.json") && shippedNear.controls.some((c) => c.id === "router" && c.built) && shippedNear.controls.some((c) => c.id === "harness" && !c.built), shippedNear);
+expect("the shipped graph reads strategy 1.1's practices and controls from its element-anatomy record", shippedNear !== null && shippedNear.practices.some((p) => p.id === "packages/naive/frameworks/telos/framework.json") && shippedNear.controls.some((c) => c.id === "router" && c.built) && shippedNear.controls.some((c) => c.id === "harness" && !c.built), shippedNear);
 
 if (failed) { console.error(`${failed} failed`); process.exit(1); }
 console.log("element graph: all passed");

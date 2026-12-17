@@ -7,7 +7,7 @@
   "practices": [
     {
       "name": "Telos",
-      "ref": "frameworks/telos/framework.json",
+      "ref": "packages/naive/frameworks/telos/framework.json",
       "note": "The end state is a telos. The founder states its words."
     }
   ],
