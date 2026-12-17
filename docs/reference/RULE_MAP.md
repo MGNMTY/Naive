@@ -17,7 +17,7 @@ Every rule Naive enforces about itself that the code names, marked by how far it
 | Lean theorems on other models | 248 | 248 | 0 | 0 | 0 | 0 | 0 |
 | TLA+ models | 270 | 0 | 270 | 0 | 0 | 0 | 0 |
 | Refusal rules in code | 137 | 0 | 0 | 83 | 54 | 0 | 0 |
-| Checkers | 93 | 0 | 0 | 93 | 0 | 0 | 0 |
+| Checkers | 91 | 0 | 0 | 91 | 0 | 0 | 0 |
 | Stateful, not on the machine yet | 54 | 0 | 0 | 0 | 0 | 0 | 54 |
 
 ## Node kinds on the machine
@@ -1223,7 +1223,6 @@ Every rule Naive enforces about itself that the code names, marked by how far it
 | check-bets | Checks a venture's bets (EE-221). | tested | packages/naive/src/checks/check-bets.ts | checked at rest; tested by packages/naive/src/interfaces/tests/bets-test.ts |
 | check-boundary | The boundary between Naive and the apps that use it (EE-041, EE-118). Naive is the framework: it | tested | packages/naive/src/checks/check-boundary.ts | checked at rest; tested by packages/naive/src/checks/test.ts |
 | check-brand | Checks each venture's brand (packages/naive/src/engine/brand.ts): colors, licensed and self-hosted typefaces (T-1), | tested | packages/naive/src/checks/check-brand.ts | checked at rest; tested by packages/naive/src/interfaces/tests/brand-test.ts |
-| check-canary | The canary on an eval file (EE-198). One fixed string per file, compared by equality. | tested | packages/naive/src/checks/check-canary.ts | checked at rest; tested by packages/naive/src/interfaces/tests/naive-cli-test.ts |
 | check-capabilities | Checks the capability registry (packages/naive/src/engine/capabilities.json) | tested | packages/naive/src/checks/check-capabilities.ts | checked at rest; tested by packages/naive/src/checks/check-capabilities-test.ts |
 | check-citations | Judges every APQC citation in departments.json and ontology.json (EE-199). | tested | packages/naive/src/checks/check-citations.ts | checked at rest; tested by packages/naive/src/checks/check-citations-test.ts |
 | check-clock | Business time comes from one clock (EE-281, packages/naive/src/platform/clock.ts). Code reads `now()`, `nowMs()` or | tested | packages/naive/src/checks/check-clock.ts | checked at rest; tested by packages/naive/src/checks/check-clock-test.ts |
@@ -1245,7 +1244,6 @@ Every rule Naive enforces about itself that the code names, marked by how far it
 | check-documents | Checks the document catalog, packages/naive/src/functions/documents.json (EE-218), and a venture's own rendered | tested | packages/naive/src/checks/check-documents.ts | checked at rest; tested by packages/naive/src/checks/check-documents-test.ts |
 | check-effect-foundation | Effect is the foundation (EE-125): code that reads or writes files, can fail, runs work at once, calls a process or | tested | packages/naive/src/checks/check-effect-foundation.ts | checked at rest; tested by packages/naive/src/checks/check-effect-foundation-test.ts |
 | check-element-anatomy | Checks the element anatomy records (EE-302): one file per element at | tested | packages/naive/src/checks/check-element-anatomy.ts | checked at rest; tested by packages/naive/src/checks/check-element-anatomy-test.ts |
-| check-evals | Templates, synthetic exemplars and eval files (EE-198). | tested | packages/naive/src/checks/check-evals.ts | checked at rest; tested by packages/naive/src/checks/check-evals-test.ts |
 | check-execution | Checks a venture's handoffs (operations, EE-038) and evidence records against its decision rights (EE-017). | tested | packages/naive/src/checks/check-execution.ts | checked at rest; tested by packages/naive/src/checks/test.ts |
 | check-experiments | Checks the experiment catalog, packages/naive/src/functions/strategy/experiments.json. | tested | packages/naive/src/checks/check-experiments.ts | checked at rest; tested by packages/naive/src/checks/check-experiments-test.ts |
 | check-faithful-author | Faithful author (EE-193). Judges one write: the process kind, the kind written on the provenance | tested | packages/naive/src/checks/check-faithful-author.ts | checked at rest; tested by packages/naive/src/interfaces/tests/naive-cli-test.ts |
