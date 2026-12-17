@@ -34,7 +34,7 @@
       "packages/daedalus/src/placement.ts",
       "packages/daedalus/src/placement-test.ts"
     ],
-    "skeleton": "",
+    "skeleton": "d01a75d7bf873a420817c0b5396e8ed729d88d38",
     "frozen": [],
     "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv81BvQamfrs1M54v6kbT6vxi"
   }
