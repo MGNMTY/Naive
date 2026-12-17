@@ -6,5 +6,24 @@
   "five_step": "2026-12-17-build-method",
   "decisions": [
     "EE-344"
-  ]
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [
+      {
+        "kind": "box",
+        "model": "docs/master/models/box-branches",
+        "design_cfg": "Branches-design.cfg",
+        "bug_cfgs": [
+          "Branches-merge.cfg"
+        ]
+      }
+    ],
+    "effect": [],
+    "edge_cases": [],
+    "acceptance": [],
+    "skeleton": "0000000000000000000000000000000000000000",
+    "frozen": [],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8RwEBc3LWsCWMWTBPzsBv4j"
+  }
 }
