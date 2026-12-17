@@ -9,7 +9,8 @@
     "step8-plan",
     "ci-plan-data",
     "gate6-frozen-merge",
-    "view-shape"
+    "view-shape",
+    "shrink-only-baselines"
   ],
-  "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8AivtoPc8uQfgwBMpstEAu4"
+  "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv82PambRKhaGuJx5CjsY4XYh"
 }

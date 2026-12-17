@@ -22,6 +22,7 @@ import { createHash } from "node:crypto";
 import { join } from "node:path";
 import { Effect, Schema } from "effect";
 import { isDocsPath } from "./ci-paths.ts";
+import { BASELINES, isShrinkWork, sameBesides, SHRINK_ONLY } from "./preflight-baselines.ts";
 import { CannotRun, Refused } from "../../../packages/naive/src/core/effect/errors.ts";
 import { NodeFs, VentureFs } from "../../../packages/naive/src/core/effect/fs.ts";
 import { runProcess } from "../../../packages/naive/src/core/effect/process.ts";
@@ -46,27 +47,8 @@ const CLAIMS_LOCK = "doc-claims.lock.json";
 /** True for a file a check writes rather than a builder: a reference doc or the docs claims lock. Pure. */
 const generated = (f: string): boolean => f.startsWith(REFERENCE) || f === CLAIMS_LOCK;
 
-/** The lists that may only shrink, each held by its own check. A change that only shrinks them clears debt. */
-export const SHRINK_ONLY: ReadonlySet<string> = new Set([
-  NO_SPEC,
-  "packages/daedalus/src/deletions.json",
-  "packages/daedalus/src/placement.json",
-  ROOT_LIST,
-  "packages/daedalus/src/checks/decision-enforcers.json",
-  "packages/daedalus/src/checks/design-docs.json",
-  "packages/daedalus/src/checks/effect-foundation.json",
-  "packages/daedalus/src/checks/gap-table.json",
-  "packages/naive/src/checks/graph-coverage.json",
-  "packages/naive/src/checks/programs.json",
-  "packages/daedalus/src/checks/view-sections.json",
-  "packages/naive/src/engine/known-leaks.json",
-  "packages/naive/src/functions/metamodel/holes.json",
-  "packages/naive/src/platform/direct-writes.json",
-  "packages/daedalus/scripts/dependency-rules.json",
-  "packages/daedalus/scripts/layer-rules.json",
-  "packages/daedalus/scripts/stack-rules.json",
-  "company/site/known-leaks.json",
-]);
+/** The lists that may only shrink, from the one registry in preflight-baselines.ts. A change that only shrinks them clears debt. */
+export { SHRINK_ONLY };
 
 /** True when `head` is `base` with entries or keys removed or numbers lowered, and nothing added or reworded. Pure. */
 export function shrinks(base: unknown, head: unknown): boolean {
@@ -131,7 +113,7 @@ export const FiveStepEntry = Schema.Struct({
 });
 export type FiveStepEntry = typeof FiveStepEntry.Type;
 
-export type Kind = "docs-only" | "dependency-pin" | "build";
+export type Kind = "docs-only" | "dependency-pin" | "shrink-work" | "build";
 
 /** Which kind of change these files are. An empty change is a build, so it is never waved through. */
 export function kindOf(files: readonly string[]): Kind {
@@ -250,9 +232,10 @@ export function noSpecAdded(base: readonly string[], head: readonly string[]): s
  * The state of the builds in one change, pure. A merge group can carry several pull requests, so the builds are read
  * as one: every view and decision any of them names, and every code path covered by a line of any of their entries.
  */
-export function readiness(changed: readonly string[], builds: readonly BuildRecord[], main: Main, evidence: ReadonlyMap<string, SpecEvidence> = new Map(), shrunk: ReadonlySet<string> = new Set()): Readiness {
-  const kind = kindOf(changed);
+export function readiness(changed: readonly string[], builds: readonly BuildRecord[], main: Main, evidence: ReadonlyMap<string, SpecEvidence> = new Map(), shrunk: ReadonlySet<string> = new Set(), confined: ReadonlySet<string> = new Set()): Readiness {
   const ids = builds.map((b) => b.id);
+  const work = builds.length === 0 && isShrinkWork(changed, shrunk, BASELINES, confined, (f) => isDocsPath(f) || generated(f), globRegExp);
+  const kind: Kind = work ? "shrink-work" : kindOf(changed);
   if (kind !== "build") return { kind, builds: ids, state: "exempt", gate: null, failing: [] };
   const requires: Effective[] = [node("build-record", builds.length > 0)];
   const views = [...new Set(builds.flatMap((b) => b.realizes))];
@@ -383,6 +366,21 @@ const shrunkLists = Effect.fn("preflight.shrunkLists")(function* (root: string, 
   return out;
 });
 
+/** The changed fix-target files whose change stays inside the fields their baseline declares. */
+const confinedFixes = Effect.fn("preflight.confinedFixes")(function* (root: string, base: string, head: string, changed: readonly string[]) {
+  const out = new Set<string>();
+  for (const f of changed) {
+    const t = BASELINES.flatMap((x) => x.fixes).find((x) => x.fields && globRegExp(x.paths).test(f));
+    if (!t?.fields) continue;
+    const before = yield* show(root, base, f).pipe(Effect.option);
+    const after = yield* show(root, head, f).pipe(Effect.option);
+    if (before._tag === "None" || after._tag === "None") continue;
+    const parsed = yield* Effect.try({ try: () => [JSON.parse(before.value), JSON.parse(after.value)] as const, catch: () => undefined }).pipe(Effect.option);
+    if (parsed._tag === "Some" && sameBesides(parsed.value[0], parsed.value[1], t.fields)) out.add(f);
+  }
+  return out;
+});
+
 /** Reads the change and main, and derives the readiness. */
 export const preflight = Effect.fn("preflight")(function* (root: string, base: string, head: string) {
   const changed = lines(yield* git(root, ["diff", "--name-only", `${base}...${head}`]));
@@ -432,7 +430,7 @@ export const preflight = Effect.fn("preflight")(function* (root: string, base: s
   // Evidence is gathered on the real disk (temporary worktrees, the TLC jar's cache), so it gets the node file system.
   const evidence = new Map<string, SpecEvidence>();
   if (kindOf(changed) === "build") for (const b of builds) if (b.spec !== undefined) evidence.set(b.id, yield* gatherEvidence(root, base, head, b.id, b.spec).pipe(Effect.provide(NodeFs)));
-  return readiness(changed, builds, { views, fiveStep, decisions, noSpec }, evidence, yield* shrunkLists(root, base, head, changed));
+  return readiness(changed, builds, { views, fiveStep, decisions, noSpec }, evidence, yield* shrunkLists(root, base, head, changed), yield* confinedFixes(root, base, head, changed));
 });
 
 /** What the check prints. */

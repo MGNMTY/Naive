@@ -1,0 +1,47 @@
+{
+  "id": "shrink-only-baselines",
+  "realizes": [
+    "D11"
+  ],
+  "five_step": "2026-12-17-gaps-first",
+  "decisions": [
+    "EE-339"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [
+      "repos/effect/packages/effect/src/Effect.ts"
+    ],
+    "edge_cases": [
+      {
+        "source": "D11",
+        "case": "every shrink-only baseline is registered once with its check, owner and checkable routing, and the preflight's SHRINK_ONLY is read from that registry",
+        "test": "packages/daedalus/scripts/preflight-baselines-test.ts"
+      },
+      {
+        "source": "D11",
+        "case": "a JSON file that says it may only shrink but is not registered fails; five-step passes are not baselines",
+        "test": "packages/daedalus/scripts/preflight-baselines-test.ts"
+      },
+      {
+        "source": "D11",
+        "case": "a registered baseline whose entries at the head outnumber those on main fails, and one that is gone fails",
+        "test": "packages/daedalus/scripts/preflight-baselines-test.ts"
+      },
+      {
+        "source": "D11",
+        "case": "a change that lowers a baseline and touches only docs, generated files and its declared fix targets within their fields is shrink work and needs no build record",
+        "test": "packages/daedalus/scripts/preflight-baselines-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/daedalus/scripts/preflight-baselines-test.ts"
+    ],
+    "skeleton": "SKELETON",
+    "frozen": [
+      "packages/daedalus/scripts/preflight-baselines-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv82PambRKhaGuJx5CjsY4XYh"
+  }
+}

@@ -105,6 +105,7 @@ export const steps: Step[] = [
   ["the preflight: a build whose only non-docs files are generated reference docs needs no build spec (D11)", "node", ["packages/daedalus/scripts/preflight-generated-test.ts"]],
   ["the preflight: doc-claims.lock.json beside a new model is generated, so it needs no build spec (D11)", "node", ["packages/daedalus/scripts/preflight-lock-test.ts"]],
   ["the preflight: a build that only shrinks shrink-only lists needs no build spec (D11)", "node", ["packages/daedalus/scripts/preflight-shrink-test.ts"]],
+  ["shrink-only baselines: one registry with each check and fix target, none unregistered or grown, and shrink work needs no build record (EE-409)", "node", ["packages/daedalus/scripts/preflight-baselines-test.ts"]],
   ["the preflight: gate 6 counts a frozen file as the builder's edit only when the head differs from the skeleton and from main (D11)", "node", ["packages/daedalus/scripts/preflight-frozen-test.ts"]],
   ["the pinned TLC runner: an exit status is holds, breaks or cannot run, and each config finds its module (D11 gate 4)", "node", ["packages/daedalus/scripts/tla-test.ts"]],
   ["the build kit's release pin names a released version, no newer than the package (EE-359)", "node", ["packages/daedalus/src/testing/release-pin-test.ts"]],
