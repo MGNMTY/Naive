@@ -18,7 +18,7 @@
     "acceptance": [
       "packages/daedalus/scripts/preflight-drift-test.ts"
     ],
-    "skeleton": "SKELETON",
+    "skeleton": "ef8c64994e664598519bf7ca87253500f902c5b4",
     "frozen": [
       "packages/daedalus/scripts/preflight-drift-test.ts"
     ],

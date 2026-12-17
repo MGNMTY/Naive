@@ -220,6 +220,7 @@ export function specNodes(builds: readonly BuildRecord[], evidence: ReadonlyMap<
       out.push(node(`test/${t}`, run?.failedAtSkeleton === true && run.passesAtHead));
     }
     out.push(node(`frozen/${b.id}`, ev !== undefined && ev.frozenChanged.length === 0));
+    for (const path of ev?.drifted ?? []) out.push(node(`re-cut-needed/${b.id}/${path}`, false));
   }
   return out;
 }
@@ -230,12 +231,15 @@ export function specNodes(builds: readonly BuildRecord[], evidence: ReadonlyMap<
  * tests stale, so the build needs a re-cut (gaps-first item 3).
  */
 export function specInputs(spec: BuildSpec, files: readonly string[]): string[] {
-  return [];
+  const contracts = new Set(spec.kinds.map((k) => `/kinds/${k.kind}.json`));
+  const found = files.filter((f) => f.startsWith("docs/master/") && [...contracts].some((c) => f.endsWith(c)));
+  return [...new Set([...found.sort(), ...spec.kinds.map((k) => k.model)])];
 }
 
 /** The spec inputs whose content at `base` differs from the skeleton's: a model file or contract main changed since. */
 export const drifted = Effect.fn("preflight.drifted")(function* (root: string, skeleton: string, base: string, inputs: readonly string[]) {
-  return [] as string[];
+  if (inputs.length === 0) return [] as string[];
+  return lines(yield* git(root, ["diff", "--name-only", skeleton, base, "--", ...inputs]));
 });
 
 /** The ids the head's `no-spec-builds.json` adds to the base's: the list may only shrink, so any is a failure. Pure. */
@@ -355,9 +359,11 @@ export const gatherEvidence = Effect.fn("preflight.gatherEvidence")(function* (r
     const after = yield* testAt(root, head, file).pipe(Effect.catch(unread(`${file} at the head`)));
     if (before !== undefined && after !== undefined) tests.set(file, { failedAtSkeleton: !before, passesAtHead: after });
   }
+  const files = lines(yield* git(root, ["ls-tree", "-r", "--name-only", base, "docs/master/"]));
   return {
     models, skeletonAncestor, specHashAtSkeleton: thenSpec === undefined ? null : specHash(thenSpec), tests,
     frozenChanged: yield* frozenChanged(root, spec.skeleton, base, head, spec.frozen),
+    drifted: yield* drifted(root, spec.skeleton, base, specInputs(spec, files)),
   } satisfies SpecEvidence;
 });
 
