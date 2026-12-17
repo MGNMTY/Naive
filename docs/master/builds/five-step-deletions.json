@@ -42,7 +42,7 @@
     "acceptance": [
       "packages/daedalus/src/deletions-test.ts"
     ],
-    "skeleton": "",
+    "skeleton": "ee3625a4b26c23883ff077fc2725433f301e617b",
     "frozen": [
       "packages/daedalus/src/deletions-test.ts"
     ],
