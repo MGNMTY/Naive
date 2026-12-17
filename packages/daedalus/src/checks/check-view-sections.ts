@@ -1,6 +1,7 @@
-// Checks that every master design view has the 13 sections of a complete view, each with text under it, and that its
-// black box and white box each answer the eight aspects, or is listed as missing them. It is the view-shape check
-// (EE-406 replacing EE-355's list, docs/master/daedalus/architecture-standard/README.md "The 13 sections of a complete view").
+// Checks that every master design view has the 13 sections of a complete view and that both its sides answer the aspects.
+// Each section needs text under it, and the black box and white box each answer the eight aspects, or the view is listed
+// as missing them. It is the view-shape check (EE-406 replacing EE-355's list, docs/master/daedalus/architecture-standard/
+// README.md "The 13 sections of a complete view").
 //
 //   node packages/daedalus/src/checks/check-view-sections.ts [--json] [--fix]
 //

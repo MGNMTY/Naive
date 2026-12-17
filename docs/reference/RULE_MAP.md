@@ -1333,7 +1333,7 @@ Every rule Naive enforces about itself that the code names, marked by how far it
 | check-ledger-shape | The ledgers that every pull request used to append to are one file per item now. | tested | packages/daedalus/src/checks/check-ledger-shape.ts | checked at rest; tested by packages/daedalus/src/checks/check-ledger-shape-test.ts |
 | check-not-built | The docs say what is built, so a line that says a thing is `not built` is debt, and every one of them is owned. | tested | packages/daedalus/src/checks/check-not-built.ts | checked at rest; tested by packages/daedalus/src/checks/check-not-built-test.ts |
 | check-view-header | Checks that every master design view opens with a whole header table whose Serves row cites an A0 driver, whose Evidence links resolve, and that no view cites the pre-restructure section numbers. | tested | packages/daedalus/src/checks/check-view-header.ts | checked at rest; tested by packages/daedalus/src/checks/check-view-header-test.ts |
-| check-view-sections | Checks that every master design view has the 13 sections of C2.8 section 10.2, each with text under it, or is listed as missing them. | tested | packages/daedalus/src/checks/check-view-sections.ts | checked at rest; tested by packages/daedalus/src/checks/check-view-sections-test.ts |
+| check-view-sections | Checks that every master design view has the 13 sections of a complete view and that both its sides answer the aspects. | tested | packages/daedalus/src/checks/check-view-sections.ts | checked at rest; tested by packages/daedalus/src/checks/check-view-sections-test.ts |
 
 ## Stateful, not on the machine yet
 
