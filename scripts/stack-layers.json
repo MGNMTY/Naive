@@ -12,7 +12,6 @@
     "agents": "business",
     "beta": "business",
     "frameworks": "business",
-    "schema": "knowledge",
     "site": "business",
     "packages/create-venture": "business",
     "packages/daedalus": "business",
