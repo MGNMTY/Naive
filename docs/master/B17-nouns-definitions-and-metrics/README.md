@@ -425,6 +425,23 @@ The 12 questions are in [the master design's gap table](../README.md#gap-table).
 | 11 | answered | A superseded metric keeps its readings and raises no new requests ([section 6](#6-business-performance-measurement)). |
 | 12 | answered | Only a person defines a metric, chooses a KPI, sets a target and decides a breach response; code computes ([section 6](#6-business-performance-measurement)). |
 
+## 9a. Gap table for `metric-state`
+
+| # | State | Answer |
+|---|---|---|
+| 1 | answered | A changed metric definition is a new metric, so readings under the old version do not count and the state reads nodata until a first reading, and a definition that left reads superseded whatever the readings ([section 6](#6-business-performance-measurement), [section 7](#7-what-tlc-checked)). |
+| 2 | answered | The reading names each source's version, so a source that moved reads the state stale until recomputed, and nothing is stored to outlive it ([section 7](#7-what-tlc-checked), `MetricBreach.cfg`). |
+| 3 | answered | Nothing starts itself: code computes a reading, and the state derives when a read walks the node's three edges ([section 8](#8-runtime-view-a-metric-breaches-and-the-owner-is-asked)). |
+| 4 | answered | A source the compute names that is not there fails `SourceMissing` and writes nothing; the state reads stale, never a wrong band ([section 8](#8-runtime-view-a-metric-breaches-and-the-owner-is-asked)). |
+| 5 | answered | The state itself waits on nobody; a person's acknowledge clears the request the breach opened, and while the breach lasts no new one is raised ([section 7](#7-what-tlc-checked), `MetricBreach.cfg`). |
+| 6 | answered | The state is derived, never stored, so a repeated read changes nothing it rests on, and a reading is appended once to the timeline ([section 6](#6-business-performance-measurement)). |
+| 7 | answered | The figure is a pure function the caller passes, and the reading names every input's version, so a wrong answer names its inputs; a wrong definition is superseded, never edited (B17 [gap row 7](#9-gap-table)). |
+| 8 | answered | A derive reads three edges; the recompute is one pass over the source records, bounded by the run budget (B11) (B17 [gap row 8](#9-gap-table)). |
+| 9 | not applicable | The reading and its state stay in the box; what leaves is a snapshot another view owns (B17 [gap row 9](#9-gap-table)). |
+| 10 | answered | Two recomputes of one metric go through the door one at a time and readings append in order; a derive is a read ([section 6](#6-business-performance-measurement)). |
+| 11 | answered | An end of the definition reads superseded whatever the readings, and it raises no new request (B17 [gap row 11](#9-gap-table)). |
+| 12 | answered | The state takes no act; a person defines the metric, code appends the reading, and the breach's response is the owning element's decision ([section 6](#6-business-performance-measurement)). |
+
 ## 10. The twelve gap questions for the noun kind
 
 The rows answer the twelve gap questions (EE-341) for the planned `noun` kind. They become the kind's gap table when the kind is registered in the build.
