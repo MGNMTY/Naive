@@ -16,4 +16,4 @@ The model of the build kit's health run ([D14](../../D14-the-build-method-in-eff
 | crashcounts.cfg | breaks `NoFalseHealth` in 4 steps: a check that crashes on its known-bad case counts as firing because it exited non-zero |
 | nodedupe.cfg | breaks `OneIssue` in 8 steps: a check that stays silent for two runs gets a second issue |
 
-Run with `node scripts/tla.ts docs/master/models/health-run <cfg>`. `view.mjs` labels the states for pstack's statechart. The canary runs every config (`packages/daedalus/corpus/cases/model-health-run.json`).
+Run with `node packages/daedalus/scripts/tla.ts docs/master/models/health-run <cfg>`. `view.mjs` labels the states for pstack's statechart. The canary runs every config (`packages/daedalus/corpus/cases/model-health-run.json`).

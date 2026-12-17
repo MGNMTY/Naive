@@ -1,10 +1,10 @@
-// scripts/md-reflow.ts on a fixture holding every shape the reflow must handle: bullets, a nested bullet, a
+// packages/daedalus/scripts/md-reflow.ts on a fixture holding every shape the reflow must handle: bullets, a nested bullet, a
 // table, headings, a fenced code block, inline code spans with a period in them, an abbreviation, an initial,
 // and sentences that would otherwise start a list of their own. Asserts the output line by line, that reflowing
 // twice changes nothing, that joining each block's lines back with one space gives the input bytes, and that
 // --check and --same pass on the reflowed file and fail on text they should refuse.
 //
-//   node scripts/md-reflow-test.ts
+//   node packages/daedalus/scripts/md-reflow-test.ts
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";

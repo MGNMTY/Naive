@@ -34,7 +34,7 @@ const base = () => ({
     "/r/tools/repos/effect/package.json": JSON.stringify({ name: "vendored", dependencies: { "left-pad": "1.3.0" } }),
     "/r/packages/naive/lean/lean-toolchain": "leanprover/lean4:v4.35.0\n",
     "/r/packages/naive/lean/lakefile.toml": 'name = "naive"\n\n[[require]]\nname = "mathlib"\nscope = "leanprover-community"\nrev = "v4.35.0"\n\n[[lean_lib]]\nname = "Naive"\n',
-    "/r/scripts/tla.ts": 'export const TLA2TOOLS_PIN = {\n  version: "1.7.4",\n  url: "https://example.org/tla2tools.jar",\n} as const;\n',
+    "/r/packages/daedalus/scripts/tla.ts": 'export const TLA2TOOLS_PIN = {\n  version: "1.7.4",\n  url: "https://example.org/tla2tools.jar",\n} as const;\n',
     "/r/docs/master/A0-architecture-drivers/README.md": "# A0\n",
     "/r/docs/master/C2-8-it-apqc-8-0/README.md": "# C2.8\n",
     "/r/docs/master/D11-build-readiness/README.md": "# D11\n",
@@ -45,7 +45,7 @@ const base = () => ({
 type Fixture = ReturnType<typeof base>;
 type Change = (_fixture: Fixture) => void;
 
-const tracked = "README.md\npackage.json\ntools/repos/effect/package.json\nscripts/tla.ts\nsite/package.json\n";
+const tracked = "README.md\npackage.json\ntools/repos/effect/package.json\npackages/daedalus/scripts/tla.ts\nsite/package.json\n";
 
 const run = (change: Change = () => {}) => {
   const f = base();
@@ -114,9 +114,9 @@ test("a language, runtime or library held by a pin file is checked against that 
   assert.match(only(lean, "version")[0] ?? "", /^version lean4\b.*v4\.36\.0/);
   const mathlib = await result((f) => { f.files["/r/packages/naive/lean/lakefile.toml"] = f.files["/r/packages/naive/lean/lakefile.toml"]!.replace('rev = "v4.35.0"', 'rev = "v4.36.0"'); });
   assert.match(only(mathlib, "version")[0] ?? "", /^version mathlib\b/);
-  const tla = await result((f) => { f.files["/r/scripts/tla.ts"] = f.files["/r/scripts/tla.ts"]!.replace('"1.7.4"', '"1.8.0"'); });
+  const tla = await result((f) => { f.files["/r/packages/daedalus/scripts/tla.ts"] = f.files["/r/packages/daedalus/scripts/tla.ts"]!.replace('"1.7.4"', '"1.8.0"'); });
   assert.match(only(tla, "version")[0] ?? "", /^version tla\+/);
-  const gone = await result((f) => { f.files["/r/scripts/tla.ts"] = ""; f.files["/r/packages/naive/lean/lean-toolchain"] = ""; });
+  const gone = await result((f) => { f.files["/r/packages/daedalus/scripts/tla.ts"] = ""; f.files["/r/packages/naive/lean/lean-toolchain"] = ""; });
   assert.deepEqual(only(gone, "stale").map((p) => p.split(" ")[1]).sort(), ["lean4", "tla+"]);
 });
 

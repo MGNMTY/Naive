@@ -1,7 +1,7 @@
-// Breaks scripts/vendored.ts on copies: a vendored version that differs from the pin, and a missing copy.
+// Breaks packages/daedalus/scripts/vendored.ts on copies: a vendored version that differs from the pin, and a missing copy.
 // A copy carries every entry of VENDORED, so adding one to the list is tested here without a case of its own.
 //
-//   node scripts/vendored-test.ts
+//   node packages/daedalus/scripts/vendored-test.ts
 import assert from "node:assert/strict";
 import { dirname, join } from "node:path";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";

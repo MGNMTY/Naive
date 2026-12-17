@@ -12,7 +12,6 @@
     "eslint.config.mjs",
     "package-lock.json",
     "package.json",
-    "shard-seconds.ts",
     "test.ts",
     "tsconfig.json",
     "tsconfig.strict.json"

@@ -146,7 +146,7 @@
             "ecosystem": "The npm registry; Naive's own dependencies, effect and typescript, are npm packages.",
             "naive-interop": "The router is TypeScript and the record types are generated into packages/naive/src/records/types/records.d.ts, imported in process (EE-087).",
             "team-skill": "The founder chose TypeScript for Naive's own development (EE-087), and every new file in the repository is .ts.",
-            "operability": "One build step, scripts/build.ts, run by npm as prepare (EE-159), and a Node.js floor of 22.19 (EE-158).",
+            "operability": "One build step, packages/daedalus/scripts/build.ts, run by npm as prepare (EE-159), and a Node.js floor of 22.19 (EE-158).",
             "licence": "TypeScript is Apache-2.0 and Effect is MIT (spdx-license-list)."
           }
         },

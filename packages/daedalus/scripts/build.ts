@@ -4,7 +4,7 @@
 // JSON file, a template or a script by its place in the tree (new URL("../../../..", import.meta.url)) finds it in
 // dist/ too. The package's exports and bin point into dist/; the repository's own tests and CLIs run the source.
 //
-//   node scripts/build.ts            (npm run build; npm runs it as prepare, so a git dependency builds on install)
+//   node packages/daedalus/scripts/build.ts            (npm run build; npm runs it as prepare, so a git dependency builds on install)
 //
 // The mirror is what `npm pack` lists from the package.json files field, less dist/ itself and packages/naive/test/
 // (verification fixtures, not runtime). Code is every .ts and .mjs outside fixtures/, except declaration files and
@@ -26,7 +26,7 @@ import { dirname, join, posix } from "node:path";
 import { fileURLToPath } from "node:url";
 import ts from "typescript";
 
-const ROOT = fileURLToPath(new URL("..", import.meta.url));
+const ROOT = fileURLToPath(new URL("../../..", import.meta.url));
 const DIST = "dist";
 const STAMP = ".build-stamp";
 

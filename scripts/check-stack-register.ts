@@ -7,7 +7,7 @@
 // check holds it to two kinds of source. The manifests are every package.json git tracks, tools/repos/ left out as vendored
 // source: each name in dependencies, devDependencies, peerDependencies, optionalDependencies and engines, except a
 // package of this repository that another names (naive-framework in company/site/). The pin files are the ones PINS lists:
-// the Lean toolchain, the Lean libraries lakefile.toml requires and the tla2tools jar scripts/tla.ts pins.
+// the Lean toolchain, the Lean libraries lakefile.toml requires and the tla2tools jar packages/daedalus/scripts/tla.ts pins.
 //
 // Its rules, each pure so a test breaks it on a copy:
 //   unlisted   a name a manifest or pin file holds is not in the register
@@ -67,7 +67,7 @@ export const PINS: readonly Pin[] = [
     return name && rev ? [{ name, version: rev }] : [];
   }) },
   // TLA2TOOLS_PIN's version: the TLC jar every TLA+ model is checked with.
-  { path: "scripts/tla.ts", read: (text) => {
+  { path: "packages/daedalus/scripts/tla.ts", read: (text) => {
     const version = /TLA2TOOLS_PIN\s*=\s*\{[^}]*?\bversion:\s*"([^"]+)"/.exec(text)?.[1];
     return version ? [{ name: "tla+", version }] : [];
   } },

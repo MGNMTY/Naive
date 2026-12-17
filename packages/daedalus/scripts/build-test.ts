@@ -1,9 +1,9 @@
-// Tests the compiled package's build (scripts/build.ts, EE-159): which files are compiled, the renaming of string
+// Tests the compiled package's build (packages/daedalus/scripts/build.ts, EE-159): which files are compiled, the renaming of string
 // literals that name a compiled .ts file, and the refusal of a relative import that names no file. The packed
 // install tests (packages/naive/src/engine/workspace-init-test.ts, packages/create-venture/test.ts) prove that the
 // result runs from node_modules.
 //
-//   node scripts/build-test.ts
+//   node packages/daedalus/scripts/build-test.ts
 import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";

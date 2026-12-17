@@ -80,7 +80,8 @@ The units in `packages/naive/src/` import only the units before them: `core`, `r
 | `docs/decisions/` | The decision log, one `EE-<NNN>.json` per decision |
 | `docs/master/` | [The master design: 55 views under ISO/IEC/IEEE 42010, each with its status](./docs/master/README.md) |
 | `docs/debt/` | [The not-built ledger and its owners](./docs/debt/README.md) |
-| `scripts/` | The build, the quick check, the layer, stack and dependency rules, the stack register (`stack-register.json`, every technology Naive uses with its version and view, held to every package.json by `check-stack-register.ts`, EE-355) |
+| `scripts/` | The quick check, the layer, stack and dependency rules, the stack register (`stack-register.json`, every technology Naive uses with its version and view, held to every package.json by `check-stack-register.ts`, EE-355) |
+| `packages/daedalus/scripts/` | [The build kit's own command-line tools](./packages/daedalus/README.md) (EE-359, EE-361): the build that writes `dist/`, the pinned TLC runner, the vendored-pin check, the reflow, the `.mjs` to `.ts` conversion and the shard seconds |
 | `tools/` | [The tools zone: the vendored source we build against](./tools/README.md) |
 
 ## Layers the checks enforce
@@ -105,7 +106,7 @@ The checks still enforce three older schemes, and none of them names a zone yet 
 
 - Node 22.19 or later (EE-158).
   `npm install` at the root, one `package-lock.json`.
-  It runs `node scripts/build.ts`, which writes `dist/` (EE-159).
+  It runs `node packages/daedalus/scripts/build.ts`, which writes `dist/` (EE-159).
 - Before a push, run `node scripts/quick-check.ts`: only the tests and checks a change touches.
   `--list` prints what it would run.
   Do not run the whole `node test.ts` for a small change.
@@ -174,13 +175,13 @@ Every new or changed file that reads or writes files, can fail, runs work at onc
 - A record's type comes from its JSON Schema, never typed by hand (`node packages/naive/src/records/record-types.ts`).
 - No `any` in new code.
   Use `unknown` and narrow it.
-- Convert `.mjs` files unit by unit with `node scripts/to-ts.ts`, never inside an unrelated pull request.
+- Convert `.mjs` files unit by unit with `node packages/daedalus/scripts/to-ts.ts`, never inside an unrelated pull request.
 
 ## Vendored repositories
 
 `tools/repos/effect` is Effect at the exact pinned version (`effect@4.2.1`), with `@effect/platform-node-shared`.
 Read it; never edit it unless asked and never import from it.
-It moves with its pin in the same pull request, and `node scripts/vendored.ts` fails when they differ.
+It moves with its pin in the same pull request, and `node packages/daedalus/scripts/vendored.ts` fails when they differ.
 
 ## Docs
 

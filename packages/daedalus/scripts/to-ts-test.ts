@@ -1,6 +1,6 @@
-// Cases for scripts/to-ts.ts: which references to a renamed module are rewritten and which are left.
+// Cases for packages/daedalus/scripts/to-ts.ts: which references to a renamed module are rewritten and which are left.
 //
-//   node scripts/to-ts-test.ts
+//   node packages/daedalus/scripts/to-ts-test.ts
 import assert from "node:assert/strict";
 import { plan, rewrite } from "./to-ts.ts";
 

@@ -127,7 +127,7 @@ npm install
 node scripts/quick-check.ts
 ```
 
-`npm install` runs `node scripts/build.ts`, which writes `dist/`, the compiled package (EE-159). `node scripts/quick-check.ts` runs only the checks a change touches, and `node test.ts` runs every one.
+`npm install` runs `node packages/daedalus/scripts/build.ts`, which writes `dist/`, the compiled package (EE-159). `node scripts/quick-check.ts` runs only the checks a change touches, and `node test.ts` runs every one.
 
 ## A few commands, by what they serve
 

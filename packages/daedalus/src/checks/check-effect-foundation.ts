@@ -9,7 +9,7 @@
 //   node packages/daedalus/src/checks/check-effect-foundation.ts --fix      lower the baseline to what the code holds now
 //
 // What it reads: every .ts, .mjs and .cjs file under the folders in SCOPE (packages/daedalus/src/checks, packages/naive/src,
-// packages/naive/frameworks, packages/naive/importers, scripts).
+// packages/naive/frameworks, packages/naive/importers, packages/daedalus/scripts, scripts).
 // Tests, step definitions, fixtures, examples, declaration files, node_modules and dist are left out, and so is
 // tools/repos/, the vendored reference, which is outside the scope. Each file is parsed with TypeScript, so a pattern inside
 // a string or a comment is not counted.
@@ -42,7 +42,7 @@ import { describe, runMain } from "../../../naive/src/core/effect/run.ts";
 /** The baseline: how much of each pattern each file still holds. It may only shrink. */
 export const BASELINE = "packages/daedalus/src/checks/effect-foundation.json";
 /** The folders whose code must be Effect. */
-export const SCOPE: readonly string[] = ["packages/daedalus/src/checks", "packages/naive/src", "packages/naive/frameworks", "packages/naive/importers", "scripts"];
+export const SCOPE: readonly string[] = ["packages/daedalus/src/checks", "packages/naive/src", "packages/naive/frameworks", "packages/naive/importers", "packages/daedalus/scripts", "scripts"];
 /** Where a program begins, so running an effect and printing there is the design, with the reason each one is an edge. */
 export const ENTRY_POINTS: Readonly<Record<string, string>> = {
   "packages/naive/src/interfaces/cli": "the CLI: one process per command",
@@ -50,6 +50,7 @@ export const ENTRY_POINTS: Readonly<Record<string, string>> = {
   "packages/naive/src/interfaces/api": "the local HTTP API: one process serving requests",
   "packages/naive/src/core/effect/run.ts": "the runners themselves (EE-125)",
   "scripts": "this repository's own tooling, each script run as a command",
+  "packages/daedalus/scripts": "the build kit's own command-line tools, each run as a command",
   "packages/naive/importers": "the product data importers and generators, each run as a command",
   "packages/naive/src/engine/init-venture.ts": "the start of a business folder: a whole-file script that create-venture and naive new run as its own process",
 };

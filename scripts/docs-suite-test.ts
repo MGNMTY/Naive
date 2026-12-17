@@ -45,16 +45,14 @@ t("a person's docs-only label keeps that label", gateFor(["packages/naive/src/en
 t("an empty change runs the suite", !gateFor([], [], "").docsOnly);
 t("an empty change is labeled code", gateFor([], [], "").label === "code");
 
-t("the inventory script is docs", isDocsPath("scripts/doc-inventory.ts"));
-t("the inventory test is docs", isDocsPath("scripts/doc-inventory-test.ts"));
 t("the design check script is docs", isDocsPath("scripts/docs-suite.ts"));
 t("the design check test is docs", isDocsPath("scripts/docs-suite-test.ts"));
 t("the classifier script is not docs", !isDocsPath("scripts/ci-paths.ts"));
 t("a script the suite also runs is not docs", !isDocsPath("scripts/decisions.ts"));
-const architecture = ["AGENTS.md", "docs/master/README.md", "scripts/doc-inventory.ts"];
-t("the architecture map and the inventory script skip the suite", gateFor(architecture, [], "").docsOnly);
+const architecture = ["AGENTS.md", "docs/master/README.md", "scripts/docs-suite.ts"];
+t("the architecture map and the design check script skip the suite", gateFor(architecture, [], "").docsOnly);
 t("that pull request is labeled docs-only", gateFor(architecture, [], "").label === "docs-only");
-t("a package file beside the inventory script runs the suite", !gateFor([...architecture, "packages/naive/src/engine/loop.ts"], [], "").docsOnly);
+t("a package file beside the design check script runs the suite", !gateFor([...architecture, "packages/naive/src/engine/loop.ts"], [], "").docsOnly);
 
 t("the site tree starts the site job", touchesSite(["company/site/app/page.tsx"]));
 t("a file the site imports starts the site job", touchesSite(["packages/naive/src/engine/visibility.ts"]));

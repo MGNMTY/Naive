@@ -45,8 +45,8 @@
     "mentura": "dist/packages/naive/src/interfaces/cli/mentura.mjs"
   },
   "scripts": {
-    "build": "node scripts/build.ts",
-    "prepare": "node scripts/build.ts",
+    "build": "node packages/daedalus/scripts/build.ts",
+    "prepare": "node packages/daedalus/scripts/build.ts",
     "test": "node test.ts",
     "lint": "eslint .",
     "typecheck": "node packages/naive/src/checks/check-types.ts"
@@ -83,6 +83,7 @@
     "!**/*.key",
     "!**/_private/",
     "!**/_internal/",
+    "!packages/daedalus/scripts/",
     "!packages/naive/src/checks/check-types.ts",
     "!packages/naive/src/checks/check-types-test.ts",
     "!packages/daedalus/src/checks/check-effect-foundation.ts",

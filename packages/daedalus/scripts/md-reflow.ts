@@ -2,9 +2,9 @@
 // The only edit it ever makes is replacing a single space with a newline and an indent, so no word changes and
 // joining a flow block's lines back with one space gives the original bytes (`join` below, which the test asserts).
 //
-//   node scripts/md-reflow.ts <file>              rewrite the file, one sentence per line
-//   node scripts/md-reflow.ts --check <file>      exit 1 when reflowing would change the file
-//   node scripts/md-reflow.ts --same <ref> <file> exit 1 when the file's whitespace-normalized rendered text
+//   node packages/daedalus/scripts/md-reflow.ts <file>              rewrite the file, one sentence per line
+//   node packages/daedalus/scripts/md-reflow.ts --check <file>      exit 1 when reflowing would change the file
+//   node packages/daedalus/scripts/md-reflow.ts --same <ref> <file> exit 1 when the file's whitespace-normalized rendered text
 //                                                 differs from that of <ref>:<file>
 //
 // Paths are relative to the repository root, because --same reads <ref>:<file> with `git show`.
@@ -178,7 +178,7 @@ if (process.argv[1] && relative(process.argv[1], fileURLToPath(import.meta.url))
 
   if (argv[0] === "--same") {
     const [, ref, file] = argv;
-    if (!ref || !file) { console.error("usage: node scripts/md-reflow.ts --same <ref> <file>"); process.exit(2); }
+    if (!ref || !file) { console.error("usage: node packages/daedalus/scripts/md-reflow.ts --same <ref> <file>"); process.exit(2); }
     const was = execFileSync("git", ["show", `${ref}:${file}`], { encoding: "utf8", maxBuffer: 1 << 28 });
     const now = readFileSync(file, "utf8");
     const mine = blocks(now);
@@ -192,16 +192,16 @@ if (process.argv[1] && relative(process.argv[1], fileURLToPath(import.meta.url))
     console.log(`pass  ${file} renders the same text as ${ref}:${file} (${mine.length} blocks)`);
   } else if (argv[0] === "--check") {
     const file = argv[1];
-    if (!file) { console.error("usage: node scripts/md-reflow.ts --check <file>"); process.exit(2); }
+    if (!file) { console.error("usage: node packages/daedalus/scripts/md-reflow.ts --check <file>"); process.exit(2); }
     const text = readFileSync(file, "utf8");
     if (reflow(text) !== text) {
-      console.error(`FAIL  ${file} is not one sentence per line; reflow it with node scripts/md-reflow.ts ${file}`);
+      console.error(`FAIL  ${file} is not one sentence per line; reflow it with node packages/daedalus/scripts/md-reflow.ts ${file}`);
       process.exit(1);
     }
     console.log(`pass  ${file} is one sentence per line`);
   } else {
     const file = argv[0];
-    if (!file || file.startsWith("-")) { console.error("usage: node scripts/md-reflow.ts [--check | --same <ref>] <file>"); process.exit(2); }
+    if (!file || file.startsWith("-")) { console.error("usage: node packages/daedalus/scripts/md-reflow.ts [--check | --same <ref>] <file>"); process.exit(2); }
     const text = readFileSync(file, "utf8");
     const next = reflow(text);
     if (next === text) console.log(`pass  ${file} is already one sentence per line (${text.split("\n").length} lines)`);

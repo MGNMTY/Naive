@@ -98,8 +98,8 @@ interface Tla {
 }
 const tlaOf = (root: string) =>
   Effect.tryPromise({
-    try: (): Promise<Tla> => import(pathToFileURL(join(root, "scripts/tla.ts")).href),
-    catch: (e) => new CannotRun({ message: `cannot load ${root}/scripts/tla.ts: ${String(e)}` }),
+    try: (): Promise<Tla> => import(pathToFileURL(join(root, "packages/daedalus/scripts/tla.ts")).href),
+    catch: (e) => new CannotRun({ message: `cannot load ${root}/packages/daedalus/scripts/tla.ts: ${String(e)}` }),
   });
 
 /** Runs TLC on one config of one model, as written, and reads which rule broke. */
