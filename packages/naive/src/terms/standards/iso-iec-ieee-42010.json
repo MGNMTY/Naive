@@ -18,7 +18,8 @@
     ],
     "views": [
       "daedalus/architecture-standard",
-      "daedalus/aspects-and-registry"
+      "daedalus/aspects-and-registry",
+      "A3-the-outside-boundary-roles-system-of-record-capabi"
     ]
   },
   "gaps": [],
