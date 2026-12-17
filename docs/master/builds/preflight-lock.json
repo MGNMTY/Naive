@@ -1,0 +1,51 @@
+{
+  "id": "preflight-lock",
+  "realizes": [
+    "D11"
+  ],
+  "five_step": "2026-12-15b",
+  "decisions": [
+    "EE-339"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [
+      {
+        "kind": "build",
+        "model": "docs/master/models/build",
+        "design_cfg": "derived.cfg",
+        "bug_cfgs": [
+          "cached.cfg"
+        ]
+      }
+    ],
+    "effect": [
+      "repos/effect/packages/effect/src/Effect.ts"
+    ],
+    "edge_cases": [
+      {
+        "source": "D11",
+        "case": "a design change pins a new model's claims in doc-claims.lock.json and regenerates the rule map, and adds no code",
+        "test": "scripts/preflight-lock-test.ts"
+      },
+      {
+        "source": "D11",
+        "case": "the lock beside a code path still needs a spec",
+        "test": "scripts/preflight-lock-test.ts"
+      },
+      {
+        "source": "D11",
+        "case": "the lock alone still needs a build record and a five-step line",
+        "test": "scripts/preflight-lock-test.ts"
+      }
+    ],
+    "acceptance": [
+      "scripts/preflight-lock-test.ts"
+    ],
+    "skeleton": "",
+    "frozen": [
+      "scripts/preflight-lock-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8DvVjPji52Tg2XDJ8NfU4dg"
+  }
+}
