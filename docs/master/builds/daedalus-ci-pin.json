@@ -24,7 +24,7 @@
       {"source": "EE-371", "case": "the branch's own canary runs beside the release's only on a change that touches packages/daedalus, so a kit change is tested before it is released", "test": "packages/daedalus/src/testing/kit-test.ts"}
     ],
     "acceptance": ["packages/daedalus/src/testing/kit-test.ts"],
-    "skeleton": "0000000000000000000000000000000000000000",
+    "skeleton": "601c57afbe6fba0f20278a7ddbb355e6ad601a6e",
     "frozen": ["packages/daedalus/src/testing/kit-test.ts"],
     "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8YKZcgUNFrbbwVwSLjWmAzg"
   }
