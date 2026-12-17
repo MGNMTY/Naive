@@ -1,0 +1,123 @@
+# D14. The build method in Effect
+
+Up: [the master design](../README.md)
+
+| Field | Value |
+|---|---|
+| Viewpoint (ISO/IEC/IEEE 42010) | Binding |
+| Layer (MOF) | binding |
+| Platform (MDA, relative) | specific to the Effect platform, with the build method's reads of a repository through the GitHub connector |
+| Stage (ISO/IEC/IEEE 15288) | design definition |
+| Verification method | analysis: TLA+ models [`models/arch-graph/ArchGraph.tla`](../models/arch-graph/ArchGraph.tla), [`models/spec-life/SpecLife.tla`](../models/spec-life/SpecLife.tla) and [`models/extension/Extension.tla`](../models/extension/Extension.tla). Each design config holds and each bug config breaks, as the Runtime views say |
+| Evidence | the three model folders' READMEs |
+| Encoded as schema | no |
+| Implemented | no |
+| Sources | Fold thread, 2026-12-16 23:02Z to 2026-12-17 01:30Z; Torian's decisions on cards 00:17Z to 01:25Z; drafts in the project folder naive-design/architecture-graph, naive-design/extension-sdk and naive-design/complete-spec |
+| Fold pass | new 2026-12-17, decided by Torian on cards (00:17Z to 01:25Z) and put on main at his go (01:30Z, message cmsg_01TRojivaFzywKqAKrsycdv854QSCEYbW9iFK9jhr58EFE) |
+| Serves | FD1 (the codebase itself is a stateful graph), FD2 (every read and run is an Effect program), FD7 (the repository is reached through the GitHub connector) |
+| Binds | [A5](../A5-sdks-and-variation-points/README.md) section 6, [C2.8](../C2-8-it-apqc-8-0/README.md) section 10 |
+
+## What it is
+
+The Effect binding of two designs:
+- the extension SDK (A5 section 6);
+- the build-method extension (C2.8 section 10): the architecture graph, the complete-spec standard and how each part is made good.
+
+Nothing here is built.
+
+## The binding
+
+| Part | Effect | Where it will live |
+|---|---|---|
+| The extension definition | one Effect Schema export per extension (`Extension.make`), with JSON Schema generated from it | the extension's own package, in the product zone |
+| The install lifecycle | a node kind on the one machine, `extension-install`, with person-only acts | the engine's kinds |
+| The door's enabled gate | the door's kind check reads the box's installs before it admits an event | the door |
+| Structure of the architecture graph | Effect `Graph`, the same one the element graph uses (EE-188), on the machine's node ids | the build-method extension |
+| `module`, `check`, `view`, `standard` | derived kinds: pure state rules, plain functions as the machine's are, mirrored in Lean | the build-method extension |
+| The `realizes` edge | one new row in the machine's edge rules: stale when the view moves past its pin, orphaned when the view is gone; declared only | the machine, with its Lean model and the propagation model re-run |
+| `module.json` | Effect Schema: what the folder realizes and its zone | one per module folder |
+| Reading the tree, git and GitHub | Effect programs (`Effect.fn`) with tagged errors, files through `VentureFs` and GitHub through the connection port | the build-method extension |
+| `plan`, `scaffold` and the placement check | Effect programs, run only at entry points (the CLI, MCP, the HTTP API, tests); a long run is an `effect/workflow` | the build-method extension |
+| The stack register | an Effect Schema record, checked against every package manifest | the tools zone |
+| The 13-section view check and the spec gates | pure rules plus one Effect entry each, with a shrink-only baseline | the build-method extension's checks |
+| Our repository's own CI | runs the last released version of the extension, never the branch under test | the tools zone |
+
+## Runtime view: a pull request adds a folder no view declares
+
+The model is [models/arch-graph](../models/arch-graph/README.md). TLC holds `Truthful` on arch-graph/design.cfg in 54 distinct states, with the check walking every folder.
+
+```mermaid
+sequenceDiagram
+  participant A as Agent
+  participant R as Repository (pull request)
+  participant X as Placement check (CI)
+  participant G as Architecture graph
+  A->>R: add a folder with no manifest
+  R->>X: run on the pull request's head
+  X->>G: walk every folder, derive each module's state
+  Note over G: module: absent -> orphan
+  alt orphan or misplaced
+    X-->>R: fail: declare it in a view's partition, or delete it
+  else every folder declared and in place
+    X-->>R: pass
+  end
+```
+
+- **Failure: a hand-kept list** (arch-graph/registry.cfg breaks in 2 steps). A folder is created, the list isn't updated, and the check passes while the folder is an orphan. So the check walks the tree and never reads a list.
+- **End state:** nothing lands on the main branch without a place in the design.
+
+## Runtime view: a build lands and its spec goes
+
+The model is [models/spec-life](../models/spec-life/README.md). TLC holds `Safe` on spec-life/design.cfg in 15 distinct states.
+
+```mermaid
+sequenceDiagram
+  actor T as Torian
+  participant V as View on main
+  participant P as Preflight
+  participant A as Builder agent
+  T->>V: verify the view
+  A->>A: write the spec, pinned to the view's version
+  A->>P: open the build's pull request
+  alt the view moved past the spec's pin
+    P-->>A: not ready: refresh the spec
+  else pinned to the current version
+    P-->>A: ready
+    A->>V: merge; the same commit deletes the spec
+  end
+```
+
+- **Failure: a later cleanup** (spec-life/latecleanup.cfg breaks in 2 steps). Main holds a spec for a finished build, and the spec drifts from the code. So the merge commit deletes it.
+- **Failure: no pin** (spec-life/nopin.cfg breaks in 3 steps). The view changes after the spec was agreed, and the build merges against the old view. So preflight compares the pin with the view's version on main.
+- **End state:** once built, the code and its README are the source of truth.
+
+The extension's own runtime view and its two bug configs are in [A5 section 7](../A5-sdks-and-variation-points/README.md#7-runtime-view-a-software-business-switches-on-the-build-method).
+
+## Order of work
+
+From the plan Torian agreed at 01:27Z:
+1. this design on main;
+2. five-step lines and decisions;
+3. the decision-enforcer gate, the standards catalog check and the stack register;
+4. the 13-section view check;
+5. the extension SDK;
+6. the build-method extension;
+7. the codebase audit;
+8. one migration (the org, the Daedalus code name, Cloudflare and the three zones).
+
+## Gap table
+
+| # | State | Answer |
+|---|---|---|
+| 1 | answered | A view change re-derives every module and spec on the next read ([spec runtime view](#runtime-view-a-build-lands-and-its-spec-goes)); an extension upgrade runs its migration in the same act ([A5 section 6](../A5-sdks-and-variation-points/README.md#6-the-extension-sdk), rule E4). |
+| 2 | answered | Every architecture state is derived on each read from git, so nothing stored can go stale ([The binding](#the-binding)). |
+| 3 | answered | A person's act or a check on a pull request starts every run; nothing starts itself ([The binding](#the-binding)). |
+| 4 | answered | A declared module with no folder is `declared` and appears in the plan; a lapsed connection shows the actual state as unknown ([A5 section 6](../A5-sdks-and-variation-points/README.md#6-the-extension-sdk)). |
+| 5 | not applicable | No person step waits inside a run; views wait for verification as D12 shows. |
+| 6 | not applicable | No events: the states are derived from git. |
+| 7 | answered | The placement check ([placement runtime view](#runtime-view-a-pull-request-adds-a-folder-no-view-declares)), the spec gates ([spec runtime view](#runtime-view-a-build-lands-and-its-spec-goes)) and rules E1 to E4 ([A5 section 6](../A5-sdks-and-variation-points/README.md#6-the-extension-sdk)) catch wrong answers. |
+| 8 | answered | The tree walk is linear in module folders, and a module is a folder with a README, never a file ([The binding](#the-binding)). |
+| 9 | answered | Merging to main, behind the required checks ([placement runtime view](#runtime-view-a-pull-request-adds-a-folder-no-view-declares)). |
+| 10 | answered | Two views declaring one module fail the placement check ([placement runtime view](#runtime-view-a-pull-request-adds-a-folder-no-view-declares)); two extensions declaring one id fail E1 ([A5 section 6](../A5-sdks-and-variation-points/README.md#6-the-extension-sdk)). |
+| 11 | answered | A retired view leaves its modules orphaned until they are deleted ([placement runtime view](#runtime-view-a-pull-request-adds-a-folder-no-view-declares)); a disabled extension keeps its data read-only ([A5 section 6](../A5-sdks-and-variation-points/README.md#6-the-extension-sdk)). |
+| 12 | answered | A person verifies views and enables extensions; agents scaffold and build; code derives every state ([The binding](#the-binding)). |
