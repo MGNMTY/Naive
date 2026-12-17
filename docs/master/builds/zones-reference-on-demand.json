@@ -1,0 +1,52 @@
+{
+  "id": "zones-reference-on-demand",
+  "realizes": [
+    "D11",
+    "D12",
+    "D14"
+  ],
+  "five_step": "2026-12-17-zones",
+  "decisions": [
+    "EE-359",
+    "EE-361"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "D14",
+        "case": "the zones entry's docs/reference/** line is carried out: every page there is written by a generator, so none is committed, the folder is ignored, and a rendering left in the tree can never be committed by mistake",
+        "test": "packages/daedalus/scripts/reference-placed-test.ts"
+      },
+      {
+        "source": "D14",
+        "case": "each generator still renders its page with no committed copy to compare: the authority table, the roadmap plan chart, the route table and the rule map each print their page, and the suite runs all four",
+        "test": "packages/daedalus/scripts/reference-placed-test.ts"
+      },
+      {
+        "source": "D14",
+        "case": "every doc that linked a page names the command that renders it instead, so no doc links a file the repository does not hold",
+        "test": "packages/daedalus/src/checks/check-docs-claims.ts"
+      },
+      {
+        "source": "D11",
+        "case": "the preflight's generated-file set is the docs claims lock alone: no change can carry a reference page any more, so the carve-out that kept docs/reference/ out of the docs-only rule goes with the pages",
+        "test": "packages/daedalus/scripts/preflight-lock-test.ts"
+      },
+      {
+        "source": "D12",
+        "case": "a plan edit is no longer a build: with no committed chart to regenerate beside it, a change to docs/master/roadmap/ is docs for the preflight and needs no build record, while the CI gate still runs the suite on it because the roadmap tests read it",
+        "test": "packages/daedalus/scripts/ci-plan-data-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/daedalus/scripts/reference-placed-test.ts",
+      "packages/daedalus/scripts/preflight-lock-test.ts"
+    ],
+    "skeleton": "",
+    "frozen": [],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv81BvQamfrs1M54v6kbT6vxi"
+  }
+}
