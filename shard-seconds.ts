@@ -205,7 +205,7 @@ export const SHARD_SECONDS = {
     "frames: instance": 0.4,
     "decision roadmaps and lifecycle playbooks (no cycles, known frames, a decider per step, one-way doors the founder's; installs propose open; gate evidence from the playbook)": 18.4,
     "roadmaps: instance": 0.3,
-    "the site's marketing pages carry no internal text (Naive's terms and the frozen gate list in site/gate)": 0.2,
+    "the site's marketing pages carry no internal text (Naive's terms and the frozen gate list in company/site/gate)": 0.2,
     "the site's marketing pages carry no internal text": 0.3,
     "roles: the role library (every role file valid against role.schema.json, its id its folder, every verifier a known role and never itself, ids and aliases unique, no person role with an agent tier, every library role.ts a valid program) (EE-229, EE-237)": 1.2,
     "roles check broken on copies of the role library and on a venture's own roles (EE-229)": 116,

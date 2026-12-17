@@ -1,6 +1,6 @@
 // The judge protocol (EE-252): the request Naive gives System 1 and the response it reads back, whichever judge
 // answers (NAIVE_JUDGE_CMD on a laptop, the host's judge hook when hosted, core/effect/host.ts). It follows the
-// vendored Effect provider's codecs (repos/effect/packages/ai/typesafe/src/TypeSafeSchema.ts) so the app's Jev
+// vendored Effect provider's codecs (tools/repos/effect/packages/ai/typesafe/src/TypeSafeSchema.ts) so the app's Jev
 // client can pass a request through unchanged. Four question types, each answered differently:
 //
 //   noul     one yes or no condition; the answer is the probability of yes

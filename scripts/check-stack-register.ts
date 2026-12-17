@@ -6,7 +6,7 @@
 // it is for, the master design view whose text names it, its standards catalog id, its status and its decision. This
 // check holds it to two kinds of source. The manifests are every package.json git tracks, tools/repos/ left out as vendored
 // source: each name in dependencies, devDependencies, peerDependencies, optionalDependencies and engines, except a
-// package of this repository that another names (naive-framework in site/). The pin files are the ones PINS lists:
+// package of this repository that another names (naive-framework in company/site/). The pin files are the ones PINS lists:
 // the Lean toolchain, the Lean libraries lakefile.toml requires and the tla2tools jar scripts/tla.ts pins.
 //
 // Its rules, each pure so a test breaks it on a copy:

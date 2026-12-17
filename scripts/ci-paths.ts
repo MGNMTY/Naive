@@ -4,7 +4,7 @@
 //
 // Prints docs_only, label (docs-only or code) and site, one key per line.
 
-/** Files the site imports from naive-framework (file:..), as source paths. The site names the .mjs or .ts
+/** Files the site imports from naive-framework (file:../..), as source paths. The site names the .mjs or .ts
  *  export. dist/ is not committed, so a change that can affect the build is the source file. */
 export const SITE_SOURCES: readonly string[] = [
   "packages/naive/src/core/effect/run.ts",
@@ -46,7 +46,7 @@ const GENERATED = new Set([
  *  code, and the site, are not in this set. */
 export function isDocsPath(path: string): boolean {
   const file = path.replace(/^\.\//, "");
-  if (file.startsWith("site/")) return false;
+  if (file.startsWith("company/site/")) return false;
   if (file.startsWith("docs/reference/")) return false;
   if (GENERATED.has(file)) return false;
   if (DOCS_TOOLING.includes(file)) return true;
@@ -64,7 +64,7 @@ export function isPlanData(path: string): boolean {
 
 /** True when a changed file is the website or a Naive file the site imports by name. */
 export function touchesSite(files: readonly string[]): boolean {
-  return files.some((file) => file.startsWith("site/") || SITE_SOURCES.includes(file));
+  return files.some((file) => file.startsWith("company/site/") || SITE_SOURCES.includes(file));
 }
 
 export type PathLabel = "docs-only" | "code";
@@ -101,7 +101,7 @@ export interface DesignReport {
 }
 
 const PLAN = /\b(plan|plans|not built|to build|build order|this design adds|unimplemented|not yet|will need|files to update|unproven)\b/i;
-const PATH = /`((?:\.github|packages|docs|scripts|schema|site|agents|frameworks)\/[^`\s]+)`/g;
+const PATH = /`((?:\.github|packages|docs|scripts|schema|company|agents|frameworks)\/[^`\s]+)`/g;
 const NODE_SCRIPT = /`node ((?:scripts|packages)\/[^`\s]+\.(?:ts|mjs))`/g;
 const COMMAND = /(?:^|[\s`(|;&])(?:naive|mentura) ([a-z][a-z-]*)/g;
 const EE = /\b(EE-\d+)\b/g;

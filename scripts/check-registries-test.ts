@@ -7,7 +7,7 @@ import { MemoryFs } from "../packages/naive/src/core/effect/fs.ts";
 import { NaiveProcess, fakeProcess } from "../packages/naive/src/core/effect/process.ts";
 import { checkRegistries, covers, manifestProblems, owed, report, unlisted, type Manifest, type Registry } from "./check-registries.ts";
 
-const tests: Registry = { id: "test-steps", says: "every test runs", in: ["test.ts"], covers: ["**/*-test.ts"], except: ["site/**"], listed: "path" };
+const tests: Registry = { id: "test-steps", says: "every test runs", in: ["test.ts"], covers: ["**/*-test.ts"], except: ["company/site/**"], listed: "path" };
 const checkers: Registry = { id: "naive-check", says: "every checker runs", in: ["cli.ts", "cli-test.ts"], covers: ["checks/check-*.ts"], except: ["**/*-test.ts"], listed: "stem" };
 const model: Registry = { id: "data-model", says: "every JSON file is typed", in: ["data-model.json"], covers: ["**/*.json"], listed: "own-check", check: "check-data-model.ts" };
 const manifest: Manifest = { says: "registries", registries: [tests, checkers, model] };
@@ -15,7 +15,7 @@ const texts = new Map([["test.ts", `["a", "node", ["src/a-test.ts"]]`], ["cli.ts
 
 test("a glob covers a file unless an except glob takes it out", () => {
   assert.equal(covers(tests, "src/b-test.ts"), true);
-  assert.equal(covers(tests, "site/b-test.ts"), false);
+  assert.equal(covers(tests, "company/site/b-test.ts"), false);
   assert.equal(covers(tests, "src/b.ts"), false);
 });
 

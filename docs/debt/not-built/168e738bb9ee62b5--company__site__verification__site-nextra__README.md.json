@@ -1,0 +1,6 @@
+{
+  "file": "company/site/verification/site-nextra/README.md",
+  "anchor": "168e738bb9ee62b5",
+  "owner": "L4",
+  "text": "**Out of date since 2026-12-04.** The docs pages, their Markdown and llms exports, their Open Graph images and the old paths that redirected to them were removed, and `company/site/proxy.ts` now gates only `/templates`. The model below still describes the docs routes, so the rules about docs, `llms.txt` and old paths no longer describe the site. Revising the model is not built."
+}

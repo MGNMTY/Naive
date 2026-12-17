@@ -6,7 +6,7 @@
 // pin and admits its failures to a shrink-only list in that same change.
 //
 // This module is pure: it turns a check, the pin and the kit checkout into node's arguments and says where the check
-// came from. Nothing here reads a file or can fail, so it is a plain function and not an Effect (repos/effect/LLMS.md).
+// came from. Nothing here reads a file or can fail, so it is a plain function and not an Effect (tools/repos/effect/LLMS.md).
 // test.ts runs each answer as a step; .github/workflows/test.yml checks the pinned tag out into a worktree and names
 // it in DAEDALUS_KIT. With no checkout, with no release pinned, or with a pin older than the release that first
 // judged a repository by today's rules, the check runs from the branch and the run says why.

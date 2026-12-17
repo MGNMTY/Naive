@@ -65,7 +65,7 @@ export const SHRINK_ONLY: ReadonlySet<string> = new Set([
   "scripts/dependency-rules.json",
   "scripts/layer-rules.json",
   "scripts/stack-rules.json",
-  "site/known-leaks.json",
+  "company/site/known-leaks.json",
 ]);
 
 /** True when `head` is `base` with entries or keys removed or numbers lowered, and nothing added or reworded. Pure. */
