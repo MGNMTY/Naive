@@ -21,18 +21,27 @@ export interface Open { readonly pr: number; readonly ids: readonly string[] }
 
 /** The EE ids among `paths`, sorted by number. Pure. */
 export function idsOf(paths: readonly string[]): string[] {
-  return [];
+  return [...new Set(paths.flatMap((p) => { const m = ID.exec(p); return m ? [m[1]!] : []; }))].sort((a, b) => num(a) - num(b));
 }
 const num = (id: string): number => Number(id.slice(3));
 
 /** The lowest id above every id main holds and every id an open pull request adds. Pure. */
 export function nextFree(main: readonly string[], open: readonly Open[]): string {
-  return "";
+  const taken = [...main, ...open.flatMap((o) => o.ids)].map(num);
+  return `EE-${String((taken.length ? Math.max(...taken) : 0) + 1).padStart(3, "0")}`;
 }
 
 /** Why each id this change adds is not free: main holds it, or an earlier open pull request adds it. Pure. */
 export function collisions(added: readonly string[], main: readonly string[], open: readonly Open[], self: number | null): string[] {
-  return [];
+  const out: string[] = [];
+  const onMain = new Set(main);
+  for (const id of added) {
+    if (onMain.has(id)) { out.push(`${id} is already a decision on main`); continue; }
+    const earlier = open.filter((o) => o.pr !== self && (self === null || o.pr < self) && o.ids.includes(id)).map((o) => `#${o.pr}`);
+    if (earlier.length) out.push(`${id} is also added by ${earlier.join(", ")}, opened earlier`);
+  }
+  if (out.length) out.push(`rename to the next free id, ${nextFree(main, open)} or above, and update every cite`);
+  return out;
 }
 
 const lines = (s: string): string[] => s.split("\n").map((l) => l.trim()).filter(Boolean);
