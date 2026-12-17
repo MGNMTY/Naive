@@ -1,0 +1,42 @@
+{
+  "id": "decision-ids",
+  "realizes": [
+    "D11"
+  ],
+  "five_step": "2026-12-17-gaps-first",
+  "decisions": [
+    "EE-339"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [
+      "repos/effect/packages/effect/src/Effect.ts"
+    ],
+    "edge_cases": [
+      {
+        "source": "AGENTS.md",
+        "case": "an id main already holds is refused, naming the next free id",
+        "test": "packages/daedalus/scripts/decisions-ids-test.ts"
+      },
+      {
+        "source": "AGENTS.md",
+        "case": "two open pull requests adding one id: the earlier keeps it, the later is refused",
+        "test": "packages/daedalus/scripts/decisions-ids-test.ts"
+      },
+      {
+        "source": "AGENTS.md",
+        "case": "the next free id is above every id on main and in every open pull request",
+        "test": "packages/daedalus/scripts/decisions-ids-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/daedalus/scripts/decisions-ids-test.ts"
+    ],
+    "skeleton": "17dfe8e106f1f29bd9ef22cc07e03c354b1df502",
+    "frozen": [
+      "packages/daedalus/scripts/decisions-ids-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8AivtoPc8uQfgwBMpstEAu4"
+  }
+}

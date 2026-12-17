@@ -35,6 +35,8 @@ export const MOVED: readonly string[] = [
   "check-not-built-test.ts",
   "check-view-header.ts",
   "check-view-header-test.ts",
+  "check-view-interfaces.ts",
+  "check-view-interfaces-test.ts",
   "check-view-sections.ts",
   "check-view-sections-test.ts",
   "decision-enforcers.json",
@@ -47,6 +49,7 @@ export const MOVED: readonly string[] = [
   "gap-table.json",
   "kind-contract.ts",
   "kind-contract-test.ts",
+  "view-links.json",
   "view-sections.json",
 ];
 

@@ -18,13 +18,18 @@
 // only shrink: a miss it does not list exits 1, and so does a listed section that is now present, until --fix lowers
 // the list. --fix never adds a miss. A file that cannot be read exits 2.
 //
+// The white box's binding rule (EE-410): each white-box aspect answer names a binding that resolves, a link or a
+// backticked path to vendored Effect source, a kind contract or code, a `<view>:<kind>` with a contract, or
+// "none: <reason>"; "TBD" and "TODO" never bind. A miss is `binding:<aspect>` in the same list.
+//
 // What it does not prove: that a section answers its question, says "not applicable" with a reason, or names an owner
-// for open work. A person reads that when the view lands.
+// for open work, or that a binding is enough to build from (the spec-complete claim gate and the frozen tests read
+// that). A person reads that when the view lands.
 
-import { join } from "node:path";
+import { dirname, join, normalize } from "node:path";
 import { Effect } from "effect";
 import { CannotRun } from "../../../naive/src/core/effect/errors.ts";
-import { readJson, writeJson } from "../../../naive/src/core/effect/fs.ts";
+import { readJson, VentureFs, writeJson } from "../../../naive/src/core/effect/fs.ts";
 import { describe, runMain } from "../../../naive/src/core/effect/run.ts";
 import { readViews, root, type View } from "./check-design-docs-baseline.ts";
 import { headerOf } from "./check-view-header.ts";
@@ -56,7 +61,7 @@ export type Aspect = (typeof ASPECTS)[number];
 export const SIDES = ["black-box", "white-box"] as const;
 type Side = (typeof SIDES)[number];
 
-export type SectionId = (typeof SECTIONS)[number]["id"] | `${Side}:${Aspect}`;
+export type SectionId = (typeof SECTIONS)[number]["id"] | `${Side}:${Aspect}` | `binding:${Aspect}`;
 
 /** A section a view lacks, or holds with no text under it (`empty`). */
 export interface Miss { readonly view: string; readonly section: SectionId; readonly empty: boolean; readonly message: string }
@@ -91,13 +96,14 @@ const spanOf = (lines: readonly string[], at: number, level: number): string[] =
   return out;
 };
 
-/** The aspects a side's lines answer, by a table row naming the aspect or a deeper heading naming it, each with text. Pure. */
-export function aspectsAnswered(span: readonly string[]): Set<Aspect> {
-  const out = new Set<Aspect>();
+/** The text each aspect a side's lines answer, by a table row naming the aspect or a deeper heading naming it. Pure. */
+export function aspectTexts(span: readonly string[]): Map<Aspect, string> {
+  const out = new Map<Aspect, string>();
   const named = (cell: string): Aspect | undefined => {
     const name = cell.replace(/[*`_]/g, "").trim().toLowerCase();
     return ASPECTS.find((a) => a === name);
   };
+  const add = (a: Aspect, text: string) => out.set(a, [out.get(a), text].filter(Boolean).join("\n"));
   let fenced = false;
   for (let i = 0; i < span.length; i++) {
     const line = span[i]!;
@@ -107,19 +113,47 @@ export function aspectsAnswered(span: readonly string[]): Set<Aspect> {
     if (row) {
       const [first, ...rest] = row[1]!.split("|");
       const a = named(first ?? "");
-      if (a && rest.some((c) => c.trim() !== "" && !/^-+$/.test(c.trim()))) out.add(a);
+      if (a && rest.some((c) => c.trim() !== "" && !/^-+$/.test(c.trim()))) add(a, rest.join("|"));
       continue;
     }
     const m = HEADING_ANY.exec(line);
     if (!m) continue;
     const a = ASPECTS.find((x) => names(m[2]!.trim(), x));
-    if (a && spanOf(span, i, m[1]!.length).some((l) => l.trim() !== "" && !/^#+\s/.test(l))) out.add(a);
+    const body = spanOf(span, i, m[1]!.length).filter((l) => l.trim() !== "" && !/^#+\s/.test(l));
+    if (a && body.length) add(a, body.join("\n"));
   }
   return out;
 }
 
+/** The aspects a side's lines answer, by a table row naming the aspect or a deeper heading naming it, each with text. Pure. */
+export function aspectsAnswered(span: readonly string[]): Set<Aspect> {
+  return new Set(aspectTexts(span).keys());
+}
+
+/**
+ * Whether a white-box answer names a binding (Torian 2026-12-17 18:54Z): "none: <reason>", or a reference `resolves`
+ * finds, a markdown link (relative to the view's folder) or a backticked repository path, such as a file of the vendored
+ * Effect source (tools/repos/effect/...), a kind contract (docs/master/<view>/kinds/<kind>.json, or `<view>:<kind>`)
+ * or a code path. "TBD" and "TODO" never bind. It cannot judge whether the binding is enough; the spec-complete gate and
+ * the frozen tests do. Pure.
+ */
+export function bindingOf(text: string, resolves: (ref: string, kind: "link" | "path" | "kind") => boolean): boolean {
+  if (/\b(TBD|TODO)\b/.test(text)) return false;
+  if (/\bnone:\s*\S/i.test(text)) return true;
+  for (const m of text.matchAll(/\]\(([^)\s]+)\)/g)) {
+    const target = m[1]!.split("#")[0]!;
+    if (target && !/^(https?:|ref:|mailto:)/.test(target) && resolves(target, "link")) return true;
+  }
+  for (const m of text.matchAll(/`([^`\s]+)`/g)) {
+    const t = m[1]!;
+    if (/^[A-D]\d+(?:\.\d+)?:[a-z][a-z0-9-]*$/.test(t) && resolves(t, "kind")) return true;
+    if (t.includes("/") && resolves(t, "path")) return true;
+  }
+  return false;
+}
+
 /** Every section the table names that the view lacks or leaves empty, then each side's unanswered aspects. Pure. */
-export function sectionMisses(view: View): Miss[] {
+export function sectionMisses(view: View, resolves?: (ref: string, kind: "link" | "path" | "kind") => boolean): Miss[] {
   const lines = view.text.split("\n");
   const found = new Map<string, boolean>();
   const spans = new Map<string, string[]>();
@@ -149,9 +183,11 @@ export function sectionMisses(view: View): Miss[] {
   }
   for (const side of SIDES) {
     if (found.get(side) !== true) continue;
-    const answered = aspectsAnswered(spans.get(side) ?? []);
+    const answered = aspectTexts(spans.get(side) ?? []);
     for (const a of ASPECTS) {
-      if (!answered.has(a)) out.push({ view: view.id, section: `${side}:${a}`, empty: false, message: `${view.file}: the ${side.replace("-", " ")} does not answer the ${a} aspect (a row "| ${a[0]!.toUpperCase()}${a.slice(1)} | ... |" or a deeper heading "${a}", with text; "not applicable, because ..." answers it)` });
+      const text = answered.get(a);
+      if (text === undefined) out.push({ view: view.id, section: `${side}:${a}`, empty: false, message: `${view.file}: the ${side.replace("-", " ")} does not answer the ${a} aspect (a row "| ${a[0]!.toUpperCase()}${a.slice(1)} | ... |" or a deeper heading "${a}", with text; "not applicable, because ..." answers it)` });
+      else if (side === "white-box" && resolves && !bindingOf(text, resolves)) out.push({ view: view.id, section: `binding:${a}`, empty: false, message: `${view.file}: the white box's ${a} answer names no binding that resolves (a link or a backticked path to vendored Effect source, a kind contract or code, a \`<view>:<kind>\`, or "none: <reason>"; not "TBD")` });
     }
   }
   return out;
@@ -185,13 +221,51 @@ export function lowerList(misses: readonly Miss[], listed: Listed): Listed {
   return { ...listed, missing };
 }
 
+/** The repository path a binding reference points at, or null when it names none. Pure. */
+export function bindingPath(view: View, folders: ReadonlyMap<string, string>, ref: string, kind: "link" | "path" | "kind"): string | null {
+  if (kind === "link") return normalize(join(dirname(view.file), ref));
+  if (kind === "kind") {
+    const [id, k] = ref.split(":") as [string, string];
+    const folder = folders.get(id);
+    return folder ? `docs/master/${folder}/kinds/${k}.json` : null;
+  }
+  return ref.startsWith("repos/") ? `tools/${ref}` : ref.replace(/^\.\//, "");
+}
+
+/** Every reference a view's text could bind with, as bindingOf reads them. Pure. */
+export function bindingRefs(text: string): Array<{ ref: string; kind: "link" | "path" | "kind" }> {
+  const out: Array<{ ref: string; kind: "link" | "path" | "kind" }> = [];
+  for (const m of text.matchAll(/\]\(([^)\s]+)\)/g)) {
+    const target = m[1]!.split("#")[0]!;
+    if (target && !/^(https?:|ref:|mailto:)/.test(target)) out.push({ ref: target, kind: "link" });
+  }
+  for (const m of text.matchAll(/`([^`\s]+)`/g)) {
+    const t = m[1]!;
+    if (/^[A-D]\d+(?:\.\d+)?:[a-z][a-z0-9-]*$/.test(t)) out.push({ ref: t, kind: "kind" });
+    else if (t.includes("/")) out.push({ ref: t, kind: "path" });
+  }
+  return out;
+}
+
 const cannot = (e: Parameters<typeof describe>[0]) => new CannotRun({ message: `${LIST}: ${describe(e)}`, cause: e });
 
 /** Every view's misses as the repository holds them now, against the list. */
 export const checkViewSections = Effect.fn("checkViewSections")(function* () {
   const views = yield* readViews();
   const listed = (yield* readJson(join(root, LIST)).pipe(Effect.mapError(cannot))) as Listed;
-  const misses = views.flatMap(sectionMisses);
+  const fs = yield* VentureFs;
+  const folders = new Map(views.map((v) => [v.id, v.folder] as const));
+  const present = new Set<string>();
+  for (const v of views) {
+    for (const r of bindingRefs(v.text)) {
+      const path = bindingPath(v, folders, r.ref, r.kind);
+      if (path && !present.has(path) && (yield* fs.exists(join(root, path)))) present.add(path);
+    }
+  }
+  const misses = views.flatMap((v) => sectionMisses(v, (ref, kind) => {
+    const path = bindingPath(v, folders, ref, kind);
+    return path !== null && present.has(path);
+  }));
   return { views: views.length, misses, listed, errors: compareMisses(misses, listed) };
 });
 

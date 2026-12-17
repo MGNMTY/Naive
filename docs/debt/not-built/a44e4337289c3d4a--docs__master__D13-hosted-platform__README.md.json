@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/D13-hosted-platform/README.md",
+  "anchor": "a44e4337289c3d4a",
+  "owner": "F-master",
+  "text": "| Recoverability | Any box restores from its nightly archive and verifies before it is served. | Restore runs replay and verification (section 3); a restore drill is not built. |"
+}

@@ -1,0 +1,28 @@
+[
+  {
+    "id": "view-interfaces-hold-on-main",
+    "check": "daedalus:view-interfaces",
+    "source": {
+      "_tag": "seed"
+    },
+    "about": "Every declared edge resolves and every README link between views is declared or listed.",
+    "expect": "pass"
+  },
+  {
+    "id": "view-interfaces-unlisted-link",
+    "check": "daedalus:view-interfaces",
+    "source": {
+      "_tag": "seed"
+    },
+    "about": "A view's README links another view with no uses edge and no line in view-links.json.",
+    "edits": [
+      {
+        "replace": "packages/daedalus/src/checks/view-links.json",
+        "from": "\"A3\": [\n      \"B3\"\n    ],",
+        "to": "\"A3\": [],"
+      }
+    ],
+    "expect": "fail",
+    "says": "does not list it (rule 5)"
+  }
+]
