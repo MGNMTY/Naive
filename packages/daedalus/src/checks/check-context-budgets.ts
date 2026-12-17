@@ -31,17 +31,35 @@ export interface Listed { readonly says?: string; readonly over: Readonly<Record
 
 /** The budget a file falls under, in bytes, or null when none covers it. Pure. */
 export function budgetOf(path: string): number | null {
-  return null;
+  return BUDGETS.find((b) => b.covers(path))?.bytes ?? null;
 }
 
 /** What breaks the budgets: a file over budget and not listed, a listed file that grew, or one that fits or is gone. Pure. */
 export function compareBudgets(sizes: ReadonlyMap<string, number>, listed: Listed): string[] {
-  return ["not built"];
+  const out: string[] = [];
+  for (const [path, size] of sizes) {
+    const budget = budgetOf(path);
+    if (budget === null || size <= budget) continue;
+    const was = listed.over[path];
+    if (was === undefined) out.push(`${path}: ${size} bytes, over its budget of ${budget}; cut it or split it by section (a new file must fit)`);
+    else if (size > was) out.push(`${path}: grew to ${size} bytes from its listed ${was}; a listed file may only get smaller`);
+  }
+  for (const path of Object.keys(listed.over)) {
+    const size = sizes.get(path), budget = budgetOf(path);
+    if (size === undefined) out.push(`${path}: listed but gone; drop it from the list (--fix does it)`);
+    else if (budget === null || size <= budget) out.push(`${path}: listed but within its budget now; drop it from the list (--fix does it)`);
+  }
+  return out;
 }
 
 /** The list --fix writes: each listed file at its size now, without files that fit or are gone. Never adds one. Pure. */
 export function lowerBudgets(sizes: ReadonlyMap<string, number>, listed: Listed): Listed {
-  return listed;
+  const over: Record<string, number> = {};
+  for (const [path, was] of Object.entries(listed.over)) {
+    const size = sizes.get(path), budget = budgetOf(path);
+    if (size !== undefined && budget !== null && size > budget) over[path] = Math.min(size, was);
+  }
+  return { ...listed, over };
 }
 
 const cannot = (what: string) => (e: unknown) => new CannotRun({ message: `${what}: ${String(e)}` });
