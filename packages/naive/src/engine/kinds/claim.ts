@@ -188,7 +188,7 @@ export interface OtherClaim extends LiveClaim {
 /** A claim that still holds its build. */
 export const isLive = (s: ClaimState): boolean => s === "claimed" || s === "building";
 
-/** A docs page, never overlap. The caller's `shared` adds the rest of the docs paths (scripts/ci-paths.ts). */
+/** A docs page, never overlap. The caller's `shared` adds the rest of the docs paths (packages/daedalus/scripts/ci-paths.ts). */
 const docsPage = (p: string): boolean => p.endsWith(".md") || p.endsWith(".mdx");
 
 /**

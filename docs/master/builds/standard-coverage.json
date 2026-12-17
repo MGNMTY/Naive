@@ -1,0 +1,62 @@
+{
+  "id": "standard-coverage",
+  "realizes": [
+    "C2.8"
+  ],
+  "five_step": "2026-12-17-standards",
+  "decisions": [
+    "EE-403"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [
+      "repos/effect/packages/effect/src/Effect.ts"
+    ],
+    "edge_cases": [
+      {
+        "source": "C2.8",
+        "case": "a parent is the id less its last number",
+        "test": "packages/daedalus/src/standard/coverage-test.ts"
+      },
+      {
+        "source": "C2.8",
+        "case": "K1 a doubled id or a missing parent fails",
+        "test": "packages/daedalus/src/standard/coverage-test.ts"
+      },
+      {
+        "source": "C2.8",
+        "case": "K2 an unhomed element fails unless listed, a listed homed one is stale, --complete ignores the list",
+        "test": "packages/daedalus/src/standard/coverage-test.ts"
+      },
+      {
+        "source": "C2.8",
+        "case": "K2 a not-applicable reason must be one of the fixed classes",
+        "test": "packages/daedalus/src/standard/coverage-test.ts"
+      },
+      {
+        "source": "C2.8",
+        "case": "K3 a home naming no view folder, or an index with no catalog record, fails",
+        "test": "packages/daedalus/src/standard/coverage-test.ts"
+      },
+      {
+        "source": "C2.8",
+        "case": "K4 a record drops coverage unproven only when every element is checked and a person signed off",
+        "test": "packages/daedalus/src/standard/coverage-test.ts"
+      },
+      {
+        "source": "C2.8",
+        "case": "--fix lowers the list and never adds",
+        "test": "packages/daedalus/src/standard/coverage-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/daedalus/src/standard/coverage-test.ts"
+    ],
+    "skeleton": "28d7764a2e45f1024f3cd4c8e81efe093a38745b",
+    "frozen": [
+      "packages/daedalus/src/standard/coverage-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8HWBZRdX23zried9ewaHnLa"
+  }
+}

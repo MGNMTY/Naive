@@ -4,7 +4,7 @@
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { renderRole, HOLDER, ALWAYS } from "./render.ts";
-import { loadRoles, naiveRoles } from "./roles.ts";
+import { loadRoles, NAIVE_ROLES, naiveRoles } from "./roles.ts";
 import type { Role } from "../records/types/records.d.ts";
 
 let failed = 0;
@@ -33,7 +33,7 @@ for (const [scope, roles] of [["library", loadRoles()], ["naive", naiveRoles()]]
   expect(`every ${scope} role renders its instructions (${roles.size})`, bad.length === 0, bad.map((r) => r.id));
 }
 const repo = new URL("../../../..", import.meta.url).pathname;
-const kept = [...loadRoles().keys()].map((id) => `packages/naive/src/roles/${id}/SKILL.md`).concat([...naiveRoles().keys()].map((id) => `agents/${id}/SKILL.md`)).filter((f) => existsSync(join(repo, f)));
+const kept = [...loadRoles().keys()].map((id) => `packages/naive/src/roles/${id}/SKILL.md`).concat([...naiveRoles().keys()].map((id) => `${NAIVE_ROLES}/${id}/SKILL.md`)).filter((f) => existsSync(join(repo, f)));
 expect("no role keeps a hand-written SKILL.md beside its role.json", kept.length === 0, kept);
 
 process.exit(failed ? 1 : 0);

@@ -55,7 +55,7 @@ Rule (decided 03:30Z): every Effect module is used behind a Naive port, with the
 
 The version rule is in [B1](../B1-levels-0-to-6/README.md#versions-everything-versioned-is-pinned-r5). The Effect pin is a version too: workflow journals, cluster `MessageStorage` rows and `PersistedQueue` items written by one Effect version are replayed and decoded by the next, and every module here is `@stability unstable`. Sketch, not built:
 
-1. A pin bump is its own pull request (repository rule), and the vendored source moves with it (`scripts/vendored.ts`).
+1. A pin bump is its own pull request (repository rule), and the vendored source moves with it (`packages/daedalus/scripts/vendored.ts`).
 2. It passes a replay test: the recorded journals and model fixtures of runs ([B15 8.4](../B15-programs/README.md#84-the-other-rules) rule 6) replay under the new version with the same results. A replay that differs blocks the bump.
 3. The `sql` `Migrator` runs the cluster and queue table migrations of the new version before any runner on it takes a shard.
 4. Caches built by Effect code (`PersistedCache`, and the derived cache of [B4](../B4-output-types-and-derivation/README.md)) hold the Effect version in their key, so a bump recomputes rather than reads an entry the old version wrote.

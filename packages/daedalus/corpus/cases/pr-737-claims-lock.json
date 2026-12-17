@@ -55,7 +55,7 @@
         "text": "{\n  \"id\": \"canary-case\",\n  \"realizes\": [\n    \"D14\"\n  ],\n  \"five_step\": \"2026-12-17-build-method\",\n  \"decisions\": [\n    \"EE-359\"\n  ]\n}\n"
       },
       {
-        "replace": "scripts/preflight.ts",
+        "replace": "packages/daedalus/scripts/preflight.ts",
         "from": "// ",
         "to": "//  "
       }

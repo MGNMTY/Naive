@@ -26,4 +26,4 @@ Not modelled: the upcasters from an older conventions version (the box-upcasters
 
 - The offline checker reads `.naive/conventions.json` and checks each record against its kind before any upload: [check-folder.ts](../../../../packages/naive/src/checks/check-folder.ts#L1-L9). The import itself is not built.
 
-Run with `node scripts/tla.ts docs/master/models/box-import <cfg>`.
+Run with `node packages/daedalus/scripts/tla.ts docs/master/models/box-import <cfg>`.

@@ -78,10 +78,10 @@ The ruleset on main is `main: tests and docs before merge`. It requires `test`, 
 - **merge** (script, no model): when the test workflow finishes green, or the owner comments PASS, it squash-merges a PR that has every check green and an owner PASS naming that exact head commit (format in step 5 above). The author's session ends at auto-merge, and the verifier's session ends at the PASS comment. The workflow posts the status. Neither waits on CI. The merge passes `sha`, so a push that lands between the guards and the merge fails the merge instead of landing unverified code.
 - **Dispatch before merge.** A push to a pull request runs `test.yml`, and so does a push to main. When every other guard passes and the head commit has no green `test` check, the merge job starts `test.yml` on the head branch (`actions: write`, `createWorkflowDispatch`), comments why, and stops. That run's completion fires the steward's `workflow_run` trigger, and the merge job reads the head's checks again and merges. A PASS on a pushed commit is enough. Two things follow from it. A dispatched run carries no `workflow_run.pull_requests`, so the merge job finds the PR by the run's head branch. And the dispatch uses the branch's own `test.yml`, so a branch that predates `workflow_dispatch` in that file is refused, and the steward reports it as the blocker: merge main into the branch and PASS again.
 - **retarget** (script): when a PR merges, its children move to main, so a stack never closes. Events raised by GITHUB_TOKEN start no workflow, so the `pull_request: closed` job only ever sees a merge a person made. The merge job retargets its own merges itself, in the same job, right after merging.
-- **learn** (Claude, daily): runs this skill's "Learn one lesson per run" against `scripts/ship/cycle-times.sh` and opens one PR. It never merges its own PR: the owner of a PR carries it to merge, and the independent verifier judges it like any other.
+- **learn** (Claude, daily): runs this skill's "Learn one lesson per run" against `packages/daedalus/scripts/ship/cycle-times.sh` and opens one PR. It never merges its own PR: the owner of a PR carries it to merge, and the independent verifier judges it like any other.
 - **A red run is still a person's job.** The steward does not repair failing CI. It reports the red check as the blocker, and the thread that owns the PR fixes it. No job checks out or runs a PR's own code, so no PR's code ever runs with the steward's token.
 
-**What the gate is.** Every pull request, including one that changes `.github/`, `.claude/`, `scripts/ship/` or a check, lands on the three required checks and the independent verifier's verdict. When the learn job's lesson changes a gate, a check, the verifier's rubric or a metric, the verifier judges that diff like any other.
+**What the gate is.** Every pull request, including one that changes `.github/`, `.claude/`, `packages/daedalus/scripts/ship/` or a check, lands on the three required checks and the independent verifier's verdict. When the learn job's lesson changes a gate, a check, the verifier's rubric or a metric, the verifier judges that diff like any other.
 
 It also never merges a PR carrying the `hold` label. A merge made with GITHUB_TOKEN starts no workflow on main. To keep a PR out of its hands, label it `hold`.
 
@@ -90,7 +90,7 @@ It also never merges a PR carrying the `hold` label. A merge made with GITHUB_TO
 At the end of any run that merged or opened PRs, run:
 
 ```
-scripts/ship/cycle-times.sh <owner/repo> <since YYYY-MM-DD>
+packages/daedalus/scripts/ship/cycle-times.sh <owner/repo> <since YYYY-MM-DD>
 ```
 
 It reports the median and p90 hours from open to merge, the open PRs oldest first, and each CI workflow's median wall-clock minutes with failure and cancellation counts. Wall clock runs from a run's creation to its last update, so it includes queue time and is not billed Actions minutes. The runs API returns at most 1000 results for any `created` filter, so it reads the window one UTC day at a time and sums the days: every run in the window is counted, and a day that reaches 1000 is named in the output as undercounting. Read it from GitHub every time, and never log by hand.

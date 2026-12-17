@@ -20,4 +20,4 @@ Not modelled: snapshots that let old upcasters retire, a version that splits one
 
 - Each line names the version it was written under: [`version` on a `Stamp` in timeline.ts](../../../../packages/naive/src/platform/graph/timeline.ts#L40-L51). It is a hash of the Naive platform code, not an event version per event type, and no upcaster reads it yet.
 
-Run with `node scripts/tla.ts docs/master/models/box-upcasters <cfg>`.
+Run with `node packages/daedalus/scripts/tla.ts docs/master/models/box-upcasters <cfg>`.

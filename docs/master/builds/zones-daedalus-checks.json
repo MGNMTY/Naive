@@ -1,0 +1,37 @@
+{
+  "id": "zones-daedalus-checks",
+  "realizes": [
+    "D11",
+    "D14",
+    "A5"
+  ],
+  "five_step": "2026-12-17-zones",
+  "decisions": [
+    "EE-353",
+    "EE-359",
+    "EE-361"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "D14",
+        "case": "the zones entry's merge lines for the repo-facing checks are carried out: check-decisions*, check-design-docs*, check-docs-claims.ts, doc-pins*, check-effect-foundation*, check-gap-table*, check-not-built*, check-ledger-shape*, check-view-*, kind-contract* and their shrink-only baselines are in packages/daedalus/src/checks and none is left in packages/naive/src/checks",
+        "test": "packages/daedalus/src/checks/placed-test.ts"
+      },
+      {
+        "source": "A5",
+        "case": "a check the product runs stays in the product, because the product never imports the build kit: the router spawns check-ready.ts, check-language-rubric.ts and check-visibility-rubric.ts from a kit manifest's checks, and the CLI runs rule-map.ts",
+        "test": "packages/daedalus/src/checks/placed-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/daedalus/src/checks/placed-test.ts"
+    ],
+    "skeleton": "db4f2f612f11d322a878cd8517ee408949e6a905",
+    "frozen": [],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv81BvQamfrs1M54v6kbT6vxi"
+  }
+}

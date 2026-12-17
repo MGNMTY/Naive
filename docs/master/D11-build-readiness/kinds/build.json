@@ -54,7 +54,7 @@
     {
       "name": "a build merges only against the tests and spec agreed at its skeleton",
       "tla": "MergedMeetsSpec",
-      "predicate": "specNodes in scripts/preflight.ts: frozen paths unchanged and the spec's hash unchanged since the skeleton"
+      "predicate": "specNodes in packages/daedalus/scripts/preflight.ts: frozen paths unchanged and the spec's hash unchanged since the skeleton"
     }
   ],
   "operations": [
@@ -171,8 +171,8 @@
   "scope": {
     "paths": [
       "packages/naive/src/engine/kinds/build.ts",
-      "scripts/preflight.ts",
-      "scripts/tla.ts"
+      "packages/daedalus/scripts/preflight.ts",
+      "packages/daedalus/scripts/tla.ts"
     ],
     "non_goals": [
       "claims (models/claim)"

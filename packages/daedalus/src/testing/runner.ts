@@ -41,12 +41,13 @@ export const loadCorpus = Effect.fn("daedalus.loadCorpus")(function* (kit: strin
   return { entries, cases, baseline };
 });
 
-/** The check files (`check-*.ts` under checks/ and platform/) and each model's configs in the checkout at `root`. */
+/** The check files (`check-*.ts` under the build kit's checks/, the product's checks/ and platform/) and each model's
+ *  configs in the checkout at `root`. */
 export const readTree = Effect.fn("daedalus.readTree")(function* (root: string): Effect.fn.Return<Tree, CannotRun, "naive/VentureFs"> {
   const fs = yield* VentureFs;
   const list = (dir: string) => fs.list(join(root, dir)).pipe(Effect.mapError(cannot(`cannot list ${dir}`)));
   const checkFiles: string[] = [];
-  for (const dir of ["packages/naive/src/checks", "packages/naive/src/platform"]) {
+  for (const dir of ["packages/daedalus/src/checks", "packages/naive/src/checks", "packages/naive/src/platform"]) {
     for (const f of yield* list(dir)) if (/^check-.*\.ts$/.test(f) && !f.endsWith("-test.ts")) checkFiles.push(`${dir}/${f}`);
   }
   const models = new Map<string, string[]>();
@@ -90,15 +91,15 @@ const commitAll = Effect.fnUntraced(function* (dir: string, edits: readonly Edit
 /** The pinned TLC runner of the checkout under test. It is that checkout's own script, so a released kit runs each
  * repository's pinned jar, and the kit's build never bundles a script of the repository. */
 // The two exports read here, typed by hand: a type import of the script would be an import edge from this package to
-// scripts/, and scripts/ already imports the units this package imports (a cycle, scripts/dependency-rules.ts).
+// scripts/, and scripts/ already imports the units this package imports (a cycle, packages/daedalus/scripts/dependency-rules.ts).
 interface Tla {
   readonly moduleFor: (files: readonly string[], cfg: string) => string | undefined;
   readonly tlaJar: () => Effect.Effect<string, { readonly message: string }, "naive/VentureFs" | "naive/NaiveProcess">;
 }
 const tlaOf = (root: string) =>
   Effect.tryPromise({
-    try: (): Promise<Tla> => import(pathToFileURL(join(root, "scripts/tla.ts")).href),
-    catch: (e) => new CannotRun({ message: `cannot load ${root}/scripts/tla.ts: ${String(e)}` }),
+    try: (): Promise<Tla> => import(pathToFileURL(join(root, "packages/daedalus/scripts/tla.ts")).href),
+    catch: (e) => new CannotRun({ message: `cannot load ${root}/packages/daedalus/scripts/tla.ts: ${String(e)}` }),
   });
 
 /** Runs TLC on one config of one model, as written, and reads which rule broke. */

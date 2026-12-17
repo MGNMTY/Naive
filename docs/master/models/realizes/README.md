@@ -12,4 +12,4 @@ The model of the `realizes` edge ([D14](../../D14-the-build-method-in-effect/REA
 
 So the row raises `orphaned` on absent as well as gone, and the edge is declared only: its pin moves only when a build lands and declares it. The propagation model ([graph-propagation](../graph-propagation/Propagate.tla)) is unchanged and still holds on its four graphs, because the row reads only the view's stage and pin, which propagation never changes.
 
-Run with `java -cp tla2tools.jar tlc2.TLC -config <cfg> Realizes.tla`, or `node scripts/tla.ts docs/master/models/realizes <cfg>`.
+Run with `java -cp tla2tools.jar tlc2.TLC -config <cfg> Realizes.tla`, or `node packages/daedalus/scripts/tla.ts docs/master/models/realizes <cfg>`.

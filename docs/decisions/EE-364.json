@@ -10,13 +10,13 @@
   "affects": [
     {
       "kind": "path",
-      "target": "scripts/tla.ts",
+      "target": "packages/daedalus/scripts/tla.ts",
       "root": "repo",
       "expect": "exists"
     }
   ],
   "enforcer": {
     "kind": "check",
-    "target": "packages/naive/src/checks/check-design-docs.ts"
+    "target": "packages/daedalus/src/checks/check-design-docs.ts"
   }
 }

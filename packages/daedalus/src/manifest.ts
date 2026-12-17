@@ -3,6 +3,12 @@
 // none is an orphan.
 //
 //   { "realizes": ["D14"], "zone": "product" }
+//
+// `vendored` marks a module whose tree is another project's source, read-only reference that no code imports
+// (AGENTS.md, Vendored repositories). Every folder below it is part of that module, however many READMEs the tree
+// holds, so one manifest covers a whole vendored copy and none is written inside it.
+//
+//   { "realizes": ["D14"], "zone": "tools", "vendored": true }
 
 import { Schema } from "effect";
 
@@ -23,5 +29,7 @@ export const ModuleManifest = Schema.Struct({
   /** The views the module realizes, at least one. */
   realizes: Schema.NonEmptyArray(ViewId),
   zone: Schema.Literals(ZONES),
+  /** The module's tree is another project's vendored source, so every folder below it is part of this module. */
+  vendored: Schema.optional(Schema.Boolean),
 });
 export type ModuleManifest = typeof ModuleManifest.Type;

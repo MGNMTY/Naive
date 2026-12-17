@@ -18,4 +18,4 @@ The decide guards it checks extend the decision kind's [decide move](../../../..
 | unanswered.cfg | `ObjectionsAnswered` | breaks in 3 steps |
 | frame.cfg | `ObjectionsAnswered` | breaks in 3 steps: an objection to the question itself is left unanswered |
 
-Run with `node scripts/tla.ts docs/master/models/argument <cfg>`, or with pstack's statechart skill and `view.mjs` for the charts. Checked with TLC 1.7.4 on 2026-12-17.
+Run with `node packages/daedalus/scripts/tla.ts docs/master/models/argument <cfg>`, or with pstack's statechart skill and `view.mjs` for the charts. Checked with TLC 1.7.4 on 2026-12-17.

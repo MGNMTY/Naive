@@ -8,7 +8,7 @@ Every surface is a view of the one graph. The CLIs, the MCP server and the local
 
 The ways a person, or an agent, works with a venture: the `naive` and `mentura` CLIs, the MCP server and the local HTTP API, all over one router (EE-030). Also the skills the Claude Code plugin ships, the harness adapters, the agent harness and the operator console.
 
-Two files tagged `model`, `harness` or `runtime` still sit outside this folder, each with its reason in [`scripts/stack-rules.json`](../../../../scripts/stack-rules.json): the frozen model cascade, and the recipe sandbox. Moving the frozen files under `interfaces/` is not built, and confining files tagged `tools` the same way is not built.
+Two files tagged `model`, `harness` or `runtime` still sit outside this folder, each with its reason in [`packages/daedalus/scripts/stack-rules.json`](../../../../packages/daedalus/scripts/stack-rules.json): the frozen model cascade, and the recipe sandbox. Moving the frozen files under `interfaces/` is not built, and confining files tagged `tools` the same way is not built.
 
 ## Where things are
 

@@ -240,7 +240,7 @@ The kind's build contract is [`kinds/box.json`](kinds/box.json), for the planned
 
 #### What TLC checked for the kind
 
-[`Box.tla`](../models/box-lifecycle/Box.tla) with a person, an agent, the door's code and the cleanup singleton as senders, a grace period of two clock ticks, an export a person may take at any time and acts that only an active box serves. It leaves storage to `BoxLifecycleDO.tla` and each record's replay to `FolderImport.tla`. TLC 1.7.4, as `node scripts/tla.ts docs/master/models/box-lifecycle <cfg>` runs it:
+[`Box.tla`](../models/box-lifecycle/Box.tla) with a person, an agent, the door's code and the cleanup singleton as senders, a grace period of two clock ticks, an export a person may take at any time and acts that only an active box serves. It leaves storage to `BoxLifecycleDO.tla` and each record's replay to `FolderImport.tla`. TLC 1.7.4, as `node packages/daedalus/scripts/tla.ts docs/master/models/box-lifecycle <cfg>` runs it:
 
 | Config | Result |
 |---|---|

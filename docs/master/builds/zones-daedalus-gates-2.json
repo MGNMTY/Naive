@@ -1,0 +1,56 @@
+{
+  "id": "zones-daedalus-gates-2",
+  "realizes": [
+    "D14",
+    "D11",
+    "D12"
+  ],
+  "five_step": "2026-12-17-zones",
+  "decisions": [
+    "EE-359",
+    "EE-361"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "D14",
+        "case": "the zones entry's merge line scripts/preflight*.ts is carried out: the preflight and its five tests are in packages/daedalus/scripts/ and none of them is left in the top-level scripts/",
+        "test": "packages/daedalus/scripts/build-gates-placed-test.ts"
+      },
+      {
+        "source": "D11",
+        "case": "the entry's scripts/claims*.ts line is carried out: the claim command and its two tests are in packages/daedalus/scripts/, and the preflight's claim gate still reads the claim kind from the product",
+        "test": "packages/daedalus/scripts/build-gates-placed-test.ts"
+      },
+      {
+        "source": "D14",
+        "case": "the entry's scripts/decisions*.ts line is carried out: the decision ledger generator and its test are in packages/daedalus/scripts/, and the suite and the test workflow run it there",
+        "test": "packages/daedalus/scripts/build-gates-placed-test.ts"
+      },
+      {
+        "source": "D12",
+        "case": "the entry's scripts/roadmap-state*.ts line is carried out: the roadmap's derived state and its three tests are in packages/daedalus/scripts/, and the preflight workflow runs its plan check there",
+        "test": "packages/daedalus/scripts/build-gates-placed-test.ts"
+      },
+      {
+        "source": "D14",
+        "case": "the earlier gates batch could not move these four: each imports a product node kind while the product's extension point imports packages/daedalus/src, so under the old unit map the move closed a cycle. packages/daedalus/scripts is its own unit now, so nothing here imports the top-level scripts/ or the root and the unit graph stays acyclic",
+        "test": "packages/daedalus/scripts/build-gates-placed-test.ts"
+      },
+      {
+        "source": "D14",
+        "case": "the product imports none of the moved gates, because the product never imports the build kit (A5, EE-353): what the product names is prose in a README, a comment or a data-model reason, and each of those is repointed",
+        "test": "packages/daedalus/scripts/build-gates-placed-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/daedalus/scripts/build-gates-placed-test.ts"
+    ],
+    "skeleton": "01847d449d520586d71208009b424403897ecd6a",
+    "frozen": [],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv81BvQamfrs1M54v6kbT6vxi"
+  }
+}

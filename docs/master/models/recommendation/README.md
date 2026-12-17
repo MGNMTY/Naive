@@ -15,4 +15,4 @@ The code it mirrors today: [the decide move of the decision kind](../../../../pa
 | nowhy.cfg | breaks in 3 steps: the person picks an option below the top and nobody asks what decided it (`SurpriseBecomesQuestion`) |
 | agent.cfg | breaks in 3 steps: an agent's decide lands (`ByPerson`) |
 
-Run with `node scripts/tla.ts docs/master/models/recommendation <cfg>`, or `java -cp tla2tools.jar tlc2.TLC -config <cfg> Recommendation.tla` in this folder.
+Run with `node packages/daedalus/scripts/tla.ts docs/master/models/recommendation <cfg>`, or `java -cp tla2tools.jar tlc2.TLC -config <cfg> Recommendation.tla` in this folder.
