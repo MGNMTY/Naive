@@ -282,7 +282,46 @@ The import follows the box conventions of 2026-12-17 (EE-398): the founder's sig
 8. On success the box is active.
 9. A later upload of the same folder never merges into the box (EE-385). Its manifest is compared with the box, the differences are shown, and the person carries over what they want as new acts.
 
-The model is [box-import](../models/box-import/README.md). With every guard in place, `ImportLedger-design.cfg` holds. Failure path: `ImportLedger-appendfirst.cfg` appends a good record and hands out its receipt before the next record is refused, so the refusal must either take back a line someone holds a receipt for or keep a line of an import that founded nothing; the dry run of step 4 refuses before anything is appended (`box/acme`: absent).
+#### Runtime view: a founder imports a business folder
+
+The model is [box-import](../models/box-import/README.md). This walks the design; none of these steps is built yet.
+
+| # | Who, where | Reads | Writes | Node and state |
+|---|---|---|---|---|
+| 1 | Founding person, a client | the business folder | `found` with the folder, signed | `box/acme`: provisioning, then importing |
+| 2 | The door, in the box's Durable Object | `.naive/conventions.json` | nothing; it picks the upcaster chain from that version | `box/acme`: importing |
+| 3 | Founding person, the client | the manifest, one sha256 per file | the manifest, signed as one act (held, not yet appended) | `box/acme`: importing |
+| 4 | The door | every record, through its kind's machine | nothing: a dry run | `box/acme`: importing |
+| 5 | The door | the dry run's answer | the manifest act, then each record as a stated observation citing it, a person's record under that person's key; one signed receipt and the import report to the founder | `box/acme`: active |
+| 6 | Founding person, inside the box | the proposed person-only states | an act for each one they sign | each record's route: written |
+
+```mermaid
+sequenceDiagram
+  actor F as Founder (outside)
+  participant C as Client (outside)
+  participant D as Door (box Durable Object)
+  participant T as Box timeline (Merkle log)
+  participant R as Owner archive (R2)
+  F->>C: upload the folder with the founding act
+  C->>D: found (box/acme: provisioning, then importing)
+  D->>D: read the conventions version, choose the upcasters
+  C->>F: the manifest, one hash per file
+  F->>D: signed act: import this manifest
+  D->>D: dry run of every record, nothing appended
+  alt a record its kind cannot reach
+    D-->>F: import refused, the record named (box/acme: absent; its Durable Object and key deleted)
+  else every record passes
+    D->>T: append the manifest act, then each record as a stated observation citing it
+    D-->>F: one signed receipt and the import report (box/acme: active)
+    D->>R: signed checkpoint
+  end
+```
+
+With every guard in place, `ImportLedger-design.cfg` holds.
+Failure path (`ImportLedger-appendfirst.cfg` breaks without the dry run): the door appends a good record and hands out its receipt, then the next record is refused, so the refusal must take back a line someone holds a receipt for or keep a line of an import that founded nothing. The design refuses at step 4, before anything is appended (`box/acme`: absent).
+Failure path (`ImportLedger-nomanifest.cfg` breaks without the signed manifest): records enter that no person's act stands behind. The design appends nothing until step 3's act exists.
+Failure path (`ImportLedger-boxkey.cfg` breaks without per-person keys): a person's imported record sits under the box key, so erasing the person later leaves it readable. The design encrypts it under that person's key at step 5.
+End state: the box is active, its log starts with the manifest act and one observation per record, and the founder holds a receipt that every later checkpoint still verifies.
 
 The manifest act, the dry run, the import receipt and the unconfirmed mark on a mirrored record are not built.
 
