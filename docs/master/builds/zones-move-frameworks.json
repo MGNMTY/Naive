@@ -29,7 +29,7 @@
     "acceptance": [
       "packages/daedalus/src/placement.ts"
     ],
-    "skeleton": "",
+    "skeleton": "2464c745411702b287a95643ebae34b44174bb45",
     "frozen": [],
     "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv81BvQamfrs1M54v6kbT6vxi"
   }
