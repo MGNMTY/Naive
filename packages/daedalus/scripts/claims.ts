@@ -364,6 +364,31 @@ export function queueLines(builds: readonly QueuedBuild[], claims: readonly stri
   return out;
 }
 
+/** The design files a builder never edits after its skeleton (gate 10): contracts, models, view text and decisions. */
+export const DESIGN: readonly string[] = [
+  "docs/master/**/kinds/*.json",
+  "docs/master/**/README.md",
+  "docs/master/**/*.tla",
+  "docs/master/**/*.cfg",
+  "docs/decisions/*.json",
+];
+
+/** Why a build's spec is not complete enough to claim (gate 9), pure: `missing` holds the view-shape misses per view id. */
+export function specGaps(
+  build: { readonly realizes: readonly string[]; readonly spec?: { readonly kinds: readonly { readonly kind: string }[] } },
+  missing: ReadonlyMap<string, readonly string[]>, contracts: ReadonlySet<string>,
+): string[] {
+  const out: string[] = [];
+  if (!build.spec) return ["the build has no spec, so a builder has nothing closed to build against"];
+  for (const v of build.realizes) {
+    const misses = missing.get(v);
+    if (misses === undefined) out.push(`view ${v} is not a view the view-shape check reads`);
+    else if (misses.length) out.push(`view ${v} misses ${misses.length} sections or aspects of the full view shape (${misses.slice(0, 4).join(", ")}${misses.length > 4 ? ", ..." : ""}); complete the view first`);
+  }
+  for (const k of build.spec.kinds) if (!contracts.has(k.kind)) out.push(`kind ${k.kind} has no contract (docs/master/<view>/kinds/${k.kind}.json); write it first`);
+  return out;
+}
+
 /** The preflight's claim check on the change base...head (`node packages/daedalus/scripts/preflight.ts --claims [--hold]`), over git. */
 export const preflightClaims = Effect.fn("preflight.claim")(function* (root: string, base: string, head: string, builds: readonly string[], hold: boolean) {
   const proc = yield* NaiveProcess;
@@ -374,7 +399,17 @@ export const preflightClaims = Effect.fn("preflight.claim")(function* (root: str
   });
   const paths = lines(yield* git(["diff", "--name-only", `${base}...${head}`]));
   const sha = (yield* git(["rev-parse", head])).trim();
-  return yield* claimCheck(builds, paths, sha, hold, nowIso() as Instant).pipe(Effect.provide(ClaimRefsGit(root)));
+  const out = [...(yield* claimCheck(builds, paths, sha, hold, nowIso() as Instant).pipe(Effect.provide(ClaimRefsGit(root))))];
+  if (hold) return out;
+  const { BuildRecord, frozenChanged } = yield* Effect.promise(() => import("./preflight.ts"));
+  for (const b of builds) {
+    const text = yield* git(["show", `${head}:docs/master/builds/${b}.json`]).pipe(Effect.option);
+    if (text._tag === "None") continue;
+    const record = yield* Schema.decodeUnknownEffect(BuildRecord)(JSON.parse(text.value)).pipe(Effect.mapError((e) => new CannotRun({ message: `docs/master/builds/${b}.json: ${String(e)}` })));
+    if (!record.spec) continue;
+    for (const p of yield* frozenChanged(root, record.spec.skeleton, base, head, DESIGN)) out.push(`build ${b} changes ${p} after its skeleton: a builder never designs; a needed change is a spec amendment a person agrees`);
+  }
+  return out;
 });
 
 /** A build id that is also a safe ref name. */
@@ -439,7 +474,21 @@ if (import.meta.url === `file://${process.argv[1]}`) {
       const resolves = (ref: string) => proc.run({ feature: "claims", command: "git", args: ["rev-parse", "--verify", "--quiet", ref], cwd: root }).pipe(Effect.map((r) => r.status === 0));
       const head = (yield* resolves(branch)) ? branch : (yield* resolves(`origin/${branch}`)) ? `origin/${branch}` : null;
       const r = head ? yield* preflight(root, "origin/main", head) : null;
-      const ready = !r ? `unplanned (no branch ${branch} here or on origin)` : r.builds.includes(build) ? claimable(r) : `unplanned (no docs/master/builds/${build}.json on ${branch})`;
+      let ready = !r ? `unplanned (no branch ${branch} here or on origin)` : r.builds.includes(build) ? claimable(r) : `unplanned (no docs/master/builds/${build}.json on ${branch})`;
+      if (ready === "ready") {
+        const shown = yield* proc.run({ feature: "claims", command: "git", args: ["show", `${head}:docs/master/builds/${build}.json`], cwd: root });
+        const { BuildRecord } = yield* Effect.promise(() => import("./preflight.ts"));
+        const record = yield* Schema.decodeUnknownEffect(BuildRecord)(JSON.parse(shown.stdout)).pipe(Effect.mapError((e) => new CannotRun({ message: String(e) })));
+        const { checkViewSections } = yield* Effect.promise(() => import("../src/checks/check-view-sections.ts"));
+        const sections = yield* checkViewSections();
+        const missing = new Map<string, string[]>();
+        for (const v of record.realizes) missing.set(v, []);
+        for (const m of sections.misses) if (missing.has(m.view)) missing.get(m.view)!.push(m.section);
+        const listed = yield* proc.run({ feature: "claims", command: "git", args: ["ls-tree", "-r", "--name-only", "origin/main", "docs/master/"], cwd: root });
+        const contracts = new Set(lines(listed.stdout).flatMap((f) => { const m = /\/kinds\/([^/]+)\.json$/.exec(f); return m ? [m[1]!] : []; }));
+        const gaps = specGaps(record, missing, contracts);
+        if (gaps.length) ready = `spec incomplete: ${gaps.join("; ")}`;
+      }
       const c = yield* takeClaim(build, agent, branch, ready, on, flag("--from")).pipe(
         Effect.catchTag("ClaimTaken", (e) => Effect.fail(new Refused({ rule: "claim", message: e.message }))));
       console.log(`claimed ${c.build} for ${c.agent} on ${c.branch} at ${c.claimed_at}`);
