@@ -9,16 +9,16 @@ Up: [the master design](../README.md)
 | Platform (MDA, relative) | specific to the Naive platform's own repository |
 | Stage (ISO/IEC/IEEE 15288) | design definition |
 | Verification method | analysis: TLA+ models [`models/roadmap/Roadmap.tla`](../models/roadmap/Roadmap.tla) (derived.cfg holds in 25 distinct states, stored.cfg breaks in two steps) and [`models/roadmap-plan/RoadmapPlan.tla`](../models/roadmap-plan/RoadmapPlan.tla) (its design config holds in 4,778 distinct states, and its 8 bug configs are listed in What TLC checked when the plan changes); the bug paths are in What TLC checked and the runtime views |
-| Encoded as schema | yes: the roadmap file as Effect Schema in `scripts/roadmap-state.ts` |
-| Evidence | tests `packages/naive/src/engine/kinds/roadmap-item-test.ts`, `scripts/roadmap-state-test.ts`, `scripts/roadmap-state-plan-test.ts` (EE-360); build contract [`kinds/roadmap-item.json`](kinds/roadmap-item.json) |
-| Implemented | partly: the `roadmap-item` kind, the plan in `docs/master/roadmap/`, `scripts/roadmap-state.ts` with its plan check in the preflight workflow, and `docs/reference/ROADMAP.md`; a phase as a node on the machine is not built |
+| Encoded as schema | yes: the roadmap file as Effect Schema in `packages/daedalus/scripts/roadmap-state.ts` |
+| Evidence | tests `packages/naive/src/engine/kinds/roadmap-item-test.ts`, `packages/daedalus/scripts/roadmap-state-test.ts`, `packages/daedalus/scripts/roadmap-state-plan-test.ts` (EE-360); build contract [`kinds/roadmap-item.json`](kinds/roadmap-item.json) |
+| Implemented | partly: the `roadmap-item` kind, the plan in `docs/master/roadmap/`, `packages/daedalus/scripts/roadmap-state.ts` with its plan check in the preflight workflow, and `docs/reference/ROADMAP.md`; a phase as a node on the machine is not built |
 | Fold pass | new 2026-12-15, verified by Torian 21:46Z (message cmsg_01TRojivaFzywKqAKrsycdv8GQLVqRkGsGzojpLU9cQjrm) |
 | Sources | Torian 2026-12-15 13:50Z ("make sure we're managing the state of all of this"); roadmap doc https://claude.ai/artifact/WtbBZAG6TiZ57V1HtGTv64, section "Keeping track of where the roadmap stands"; [D11](../D11-build-readiness/README.md) (EE-339) as the pattern |
 | Placement | Like D11, this view is about building Naive's own repository, which is the IT function's work (APQC 8.0). It moves to C2.8 when that function is re-derived. |
 
 ## What it is
 
-The roadmap is the plan from today to the end state, in phases 0 to 6. Each phase holds items such as "B4 program generator" or "Strategy re-derived and built". Nobody records where an item stands by hand. It is a derived kind, `roadmap-item` ([`roadmap-item.ts`](../../../packages/naive/src/engine/kinds/roadmap-item.ts)), on the one machine, and its state is worked out from the records at one commit on every read. `node scripts/roadmap-state.ts` prints the result. It is a script of this repository, like the preflight, and not a `naive` command. `naive roadmap` already names a business's decision roadmaps (`packages/naive/src/engine/roadmaps.ts`), and the plan for Naive's own repository is not a business's.
+The roadmap is the plan from today to the end state, in phases 0 to 6. Each phase holds items such as "B4 program generator" or "Strategy re-derived and built". Nobody records where an item stands by hand. It is a derived kind, `roadmap-item` ([`roadmap-item.ts`](../../../packages/naive/src/engine/kinds/roadmap-item.ts)), on the one machine, and its state is worked out from the records at one commit on every read. `node packages/daedalus/scripts/roadmap-state.ts` prints the result. It is a script of this repository, like the preflight, and not a `naive` command. `naive roadmap` already names a business's decision roadmaps (`packages/naive/src/engine/roadmaps.ts`), and the plan for Naive's own repository is not a business's.
 
 This follows the same rule as the `build` kind in D11: never store a readiness that you can derive. Here the stored version breaks in two steps (What TLC checked).
 
@@ -54,11 +54,11 @@ A phase is done when all its items are done, and otherwise it takes the earliest
 
 ## Command and doc
 
-- [`node scripts/roadmap-state.ts`](../../../scripts/roadmap-state.ts) prints each phase, its items and their states, at `HEAD` or `--ref <ref>`. For an item that is not done, it shows the failing gate and what fails it, and for a waiting item its own views' levels. `--json` gives the same output for tools. `--plan <ref>` reads the plan at one commit and the records at another, so today's plan replays against the history. The script refuses a plan with a duplicate item, an unknown item in `after`, a cycle, an item after the standing item, a build listed by two items or an `agreed_by` that names no person's message or EE id (`Refused`). It stops with `CannotRun` when git cannot read the ref or `plan.json` is missing.
+- [`node packages/daedalus/scripts/roadmap-state.ts`](../../../packages/daedalus/scripts/roadmap-state.ts) prints each phase, its items and their states, at `HEAD` or `--ref <ref>`. For an item that is not done, it shows the failing gate and what fails it, and for a waiting item its own views' levels. `--json` gives the same output for tools. `--plan <ref>` reads the plan at one commit and the records at another, so today's plan replays against the history. The script refuses a plan with a duplicate item, an unknown item in `after`, a cycle, an item after the standing item, a build listed by two items or an `agreed_by` that names no person's message or EE id (`Refused`). It stops with `CannotRun` when git cannot read the ref or `plan.json` is missing.
 - `--mermaid` prints the plan as a flowchart coloured by state, and with `--since <ref>` the items whose state changed, regressions first. The preflight workflow writes both to every pull request's job summary.
 - `--check-plan --base <ref> --head <ref>` checks a change to the plan (EE-360), and the preflight workflow runs it on every pull request: a build record the change adds is listed by an item; no listed build is unlisted, only moved (to the standing item when no other fits); an item removed has its followers rewired onto what it came after, or a follower that loses an earlier item cites the change; any other change to an item's intent gives it a new `agreed_by`, and an item added or removed, or a phase changed, gives `plan.json` a new one. Listing builds and recording a person's answer need no citation.
 - [`docs/reference/ROADMAP.md`](../../reference/ROADMAP.md) is the plan as a chart without states, generated by `--plan-chart` and checked for staleness by `test.ts`. It changes only when the plan does: a committed chart of states would go stale on every merge and conflict between pull requests, so states are printed on read.
-- The Claude Doc roadmap stays the prose plan. A note at its top points to `node scripts/roadmap-state.ts` as the live state. A doc does not hold state.
+- The Claude Doc roadmap stays the prose plan. A note at its top points to `node packages/daedalus/scripts/roadmap-state.ts` as the live state. A doc does not hold state.
 
 ## What TLC checked
 
@@ -92,7 +92,7 @@ This scenario walks the bug paths of `no-rewire.cfg` and `drop-builds.cfg`. Item
 ```mermaid
 sequenceDiagram
   participant P as Person (pull request to docs/master/roadmap/)
-  participant W as preflight workflow (scripts/roadmap-state.ts --check-plan)
+  participant W as preflight workflow (packages/daedalus/scripts/roadmap-state.ts --check-plan)
   participant R as Repository main
   P->>W: delete items/b.json, plan.json agreed_by = the person's message
   alt c still lists b in after (dangling)
@@ -112,12 +112,12 @@ End state: the order a before c holds, the open pull request for w is still on t
 
 ## Runtime view: a plan change the preflight refuses
 
-This scenario walks the bug paths of `no-list-check.cfg`, `cycle-allowed.cfg`, `follow-standing.cfg` and `uncited.cfg`, and the derived states `gate-ignored.cfg`, `vacuous-done.cfg` and `accept-unanswered.cfg` get wrong. Each failure is a seeded bad input in [`roadmap-state-plan-test.ts`](../../../scripts/roadmap-state-plan-test.ts) or [`roadmap-state-accept-test.ts`](../../../scripts/roadmap-state-accept-test.ts).
+This scenario walks the bug paths of `no-list-check.cfg`, `cycle-allowed.cfg`, `follow-standing.cfg` and `uncited.cfg`, and the derived states `gate-ignored.cfg`, `vacuous-done.cfg` and `accept-unanswered.cfg` get wrong. Each failure is a seeded bad input in [`roadmap-state-plan-test.ts`](../../../packages/daedalus/scripts/roadmap-state-plan-test.ts) or [`roadmap-state-accept-test.ts`](../../../packages/daedalus/scripts/roadmap-state-accept-test.ts).
 
 ```mermaid
 sequenceDiagram
   participant P as Person or agent (pull request)
-  participant W as preflight workflow (scripts/roadmap-state.ts --check-plan)
+  participant W as preflight workflow (packages/daedalus/scripts/roadmap-state.ts --check-plan)
   participant M as machine (roadmap-item kind)
   alt no-list-check.cfg: adds docs/master/builds/w.json, and no item lists w
     W-->>P: FAIL build record w is not listed by any roadmap item
@@ -142,7 +142,7 @@ End state: only a plan that keeps every rule reaches main, and every read derive
 ```mermaid
 sequenceDiagram
   box A checkout of the repository (CI or a clone)
-  participant C as scripts/roadmap-state.ts
+  participant C as packages/daedalus/scripts/roadmap-state.ts
   participant M as machine (roadmap-item kind)
   end
   box Repository main

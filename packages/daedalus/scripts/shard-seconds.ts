@@ -10,7 +10,7 @@ export const SHARD_SECONDS = {
     "the compiled package: dist/ builds (npm run build, EE-159)": 15.9,
     "packages/naive/src/terms/ontology.md matches packages/naive/src/terms/ontology.json (regenerate with node packages/naive/src/checks/check-nouns.ts --md)": 0.7,
     "docs/reference/ROUTES.md matches the kits (regenerate with node packages/naive/src/router/router.ts --md)": 1.5,
-    "docs/decisions/decisions.json matches the decision files in docs/decisions/ (regenerate with node scripts/decisions.ts)": 0.2,
+    "docs/decisions/decisions.json matches the decision files in docs/decisions/ (regenerate with node packages/daedalus/scripts/decisions.ts)": 0.2,
     "packages/naive/lean/Naive/Generated/ElementCases.lean matches packages/naive/src/engine/element-state.ts (regenerate with node packages/naive/src/engine/element-cases.ts; lake build checks the Lean model against it, EE-190)": 0.2,
     "packages/naive/src/engine/kinds/blocks.ts and packages/naive/src/checks/graph-coverage.json match the transitions blocks of the record schemas (regenerate with node packages/naive/importers/record-kinds.ts, EE-300, EE-305)": 0.7,
     "packages/naive/lean/Naive/Generated/GraphTables.lean and GraphCases.lean match the node kinds in packages/naive/src/platform/graph/ and packages/naive/src/engine/kinds/ (regenerate with node scripts/graph-lean.ts; lake build checks the Lean model against them, EE-300)": 0.8,

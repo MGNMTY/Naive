@@ -117,7 +117,7 @@
   ],
   "records": [
     {
-      "type": "roadmap (Roadmap, the Effect Schema in scripts/roadmap-state.ts)",
+      "type": "roadmap (Roadmap, the Effect Schema in packages/daedalus/scripts/roadmap-state.ts)",
       "route": "docs/master/roadmap/, changed only by a merged pull request",
       "writer": "8.0",
       "owner": "8.0",
@@ -174,7 +174,7 @@
     },
     {
       "value": "view level",
-      "formula": "viewLevel(facts) in scripts/roadmap-state.ts: the first of its gates the view fails: missing or not verified is undesigned, listed in gap-table.json is gapped, Implemented not yes is building, an open not-built line or a stage other than implemented and verified is built, else done",
+      "formula": "viewLevel(facts) in packages/daedalus/scripts/roadmap-state.ts: the first of its gates the view fails: missing or not verified is undesigned, listed in gap-table.json is gapped, Implemented not yes is building, an open not-built line or a stage other than implemented and verified is built, else done",
       "examples": [
         {
           "inputs": null,
@@ -240,7 +240,7 @@
       "end_state": "waiting"
     },
     {
-      "path": "scripts/roadmap-state-test.ts",
+      "path": "packages/daedalus/scripts/roadmap-state-test.ts",
       "scenario": "D12 runtime view, Torian asks where the roadmap stands: items derive in dependency order and a phase takes its earliest item",
       "end_state": "phase 0 building, phase 1 waiting"
     }
@@ -264,7 +264,7 @@
   "scope": {
     "paths": [
       "packages/naive/src/engine/kinds/roadmap-item.ts",
-      "scripts/roadmap-state.ts",
+      "packages/daedalus/scripts/roadmap-state.ts",
       "docs/master/roadmap/"
     ],
     "non_goals": [

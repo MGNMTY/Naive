@@ -1,5 +1,5 @@
 // A plan edit runs the suite: the roadmap, build records, five-step entries, view kind contracts and decisions are
-// JSON data that scripts/roadmap-state.ts, scripts/preflight.ts and their tests read, so a pull request that
+// JSON data that packages/daedalus/scripts/roadmap-state.ts, packages/daedalus/scripts/preflight.ts and their tests read, so a pull request that
 // changes only them is not docs-only for CI, though the preflight still treats it as docs (isDocsPath).
 //
 //   node packages/daedalus/scripts/ci-plan-data-test.ts
