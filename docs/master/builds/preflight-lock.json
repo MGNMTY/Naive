@@ -42,7 +42,7 @@
     "acceptance": [
       "scripts/preflight-lock-test.ts"
     ],
-    "skeleton": "",
+    "skeleton": "cbb5db409910086112dd35921d207f220c44a604",
     "frozen": [
       "scripts/preflight-lock-test.ts"
     ],
