@@ -15,7 +15,8 @@
     "spec-drift",
     "decision-ids",
     "builder-queue",
-    "claims-ci"
+    "claims-ci",
+    "verifier-notes"
   ],
   "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8AivtoPc8uQfgwBMpstEAu4"
 }
