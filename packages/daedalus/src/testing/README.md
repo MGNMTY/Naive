@@ -39,4 +39,4 @@ Each case with edits runs in its own git worktree under `.git/daedalus/`, so the
 ## How it connects
 
 - Run by: [`test.ts`](../../../../test.ts) (the canary and the three checks of a pull request, from the kit [`test.yml`](../../../../.github/workflows/test.yml) checks out at the pinned tag), [`daedalus-health.yml`](../../../../.github/workflows/daedalus-health.yml) (nightly and every 20 merges, from the released kit), [`daedalus-release.yml`](../../../../.github/workflows/daedalus-release.yml) (cuts the tag).
-- Calls: the checks in [`corpus/checks.json`](../../corpus/checks.json), TLC through [`scripts/tla.ts`](../../../../scripts/tla.ts)'s pinned jar, and `git` and `gh` through `NaiveProcess`.
+- Calls: the checks in [`corpus/checks.json`](../../corpus/checks.json), TLC through [`packages/daedalus/scripts/tla.ts`](../../../../packages/daedalus/scripts/tla.ts)'s pinned jar, and `git` and `gh` through `NaiveProcess`.

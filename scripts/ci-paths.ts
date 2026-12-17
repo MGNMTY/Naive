@@ -32,8 +32,6 @@ export const DOCS_LABEL_BOT = "github-actions[bot]";
 /** Scripts the docs job runs and the suite does not, plus the test beside each.
  *  The classifier itself stays out, so a change to it still runs the suite. */
 export const DOCS_TOOLING: readonly string[] = [
-  "scripts/doc-inventory.ts",
-  "scripts/doc-inventory-test.ts",
   "scripts/docs-suite.ts",
   "scripts/docs-suite-test.ts",
 ];
@@ -106,8 +104,8 @@ const NODE_SCRIPT = /`node ((?:scripts|packages)\/[^`\s]+\.(?:ts|mjs))`/g;
 const COMMAND = /(?:^|[\s`(|;&])(?:naive|mentura) ([a-z][a-z-]*)/g;
 const EE = /\b(EE-\d+)\b/g;
 
-/** A design doc the docs job holds to the code. The index is checked elsewhere. A copy under a preserved folder
- *  is kept as it was written, not reconciled with the code (the same rule as doc-inventory.ts), so it is not held. */
+/** A design doc the docs job holds to the code. A copy under a preserved folder is kept as it was written, not
+ *  reconciled with the code, so it is not held. */
 export function isDesignDoc(path: string): boolean {
   return path.startsWith("docs/design/") && path.endsWith(".md") && !path.endsWith("/README.md") && !path.split("/").includes("preserved");
 }

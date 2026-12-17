@@ -71,7 +71,7 @@ test("a check file or a model in neither the corpus nor the baseline is a gap, a
 });
 
 test("a model case covers its model only when every config of the model has one", () => {
-  const tlcEntry = { id: "daedalus:tlc", file: "scripts/tla.ts", about: "tlc", run: { _tag: "tlc" as const } };
+  const tlcEntry = { id: "daedalus:tlc", file: "packages/daedalus/scripts/tla.ts", about: "tlc", run: { _tag: "tlc" as const } };
   const design = decode({ id: "m-design", check: "daedalus:tlc", source: { _tag: "model", model: "m", cfg: "design.cfg" }, about: "", expect: "pass" });
   const bug = decode({ id: "m-bug", check: "daedalus:tlc", source: { _tag: "model", model: "m", cfg: "bug.cfg" }, about: "", expect: "fail", says: "breaks Safe" });
   const noModels: Baseline = { ...baseline, models: [] };

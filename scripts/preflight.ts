@@ -11,7 +11,7 @@
 // package-lock.json or under repos/).
 //
 // Gates 4 to 6 read a build's spec (D11, "Build specs: gates 4 to 6"): for each build record with a `spec`, TLC on every
-// model config (scripts/tla.ts), the skeleton's ancestry and the spec's hash at it, each acceptance test in a temporary
+// model config (packages/daedalus/scripts/tla.ts), the skeleton's ancestry and the spec's hash at it, each acceptance test in a temporary
 // worktree at the skeleton and at the head, and the frozen paths changed since the skeleton. A build with no spec
 // passes them only when main's no-spec-builds.json lists it, and that list may only shrink.
 //
@@ -29,7 +29,7 @@ import { runMain } from "../packages/naive/src/core/effect/run.ts";
 import { buildState, type BuildState } from "../packages/naive/src/engine/kinds/build.ts";
 import type { EdgeKind, Effective, NodeId } from "../packages/naive/src/platform/graph/machine.ts";
 import { globRegExp } from "../packages/naive/src/records/index.ts";
-import { tlc } from "./tla.ts";
+import { tlc } from "../packages/daedalus/scripts/tla.ts";
 import { rootAdded, ROOT_LIST, RootList } from "../packages/daedalus/src/root.ts";
 
 /** Where a build record lives in the change. */
@@ -288,7 +288,7 @@ const decode = <A>(schema: Schema.Codec<A, unknown>, what: string, text: string)
     Effect.mapError((e) => e._tag === "Refused" ? e : new Refused({ rule: "preflight", message: `${what} does not decode: ${String(e)}` })),
   );
 
-/** Runs TLC on one config of one model and reports whether it holds. Through NaiveProcess, with the pinned jar (scripts/tla.ts). */
+/** Runs TLC on one config of one model and reports whether it holds. Through NaiveProcess, with the pinned jar (packages/daedalus/scripts/tla.ts). */
 export const modelCheck = Effect.fn("preflight.modelCheck")(function* (root: string, model: string, cfg: string) {
   return { holds: yield* tlc(join(root, model), cfg) } satisfies ModelRun;
 });

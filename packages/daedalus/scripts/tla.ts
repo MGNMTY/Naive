@@ -1,6 +1,6 @@
 // TLC, pinned (D11 gate 4): runs one config of one TLA+ model in docs/master/models/ and says whether it holds.
 //
-//   node scripts/tla.ts <model folder> <cfg>      prints `holds` or `breaks`, exits 0 either way, 2 when TLC cannot run
+//   node packages/daedalus/scripts/tla.ts <model folder> <cfg>      prints `holds` or `breaks`, exits 0 either way, 2 when TLC cannot run
 //
 // The jar is tla2tools.jar at TLA2TOOLS_PIN, checked against its sha256 before every run. It comes from the TLA2TOOLS
 // environment variable when that names a file, or else from the cache (`$XDG_CACHE_HOME/naive`, or `~/.cache/naive`),
@@ -11,10 +11,10 @@ import { homedir } from "node:os";
 import { basename, join } from "node:path";
 import { createHash } from "node:crypto";
 import { Effect } from "effect";
-import { CannotRun, type IoError, type NotFound } from "../packages/naive/src/core/effect/errors.ts";
-import { VentureFs } from "../packages/naive/src/core/effect/fs.ts";
-import { runProcess } from "../packages/naive/src/core/effect/process.ts";
-import { runMain } from "../packages/naive/src/core/effect/run.ts";
+import { CannotRun, type IoError, type NotFound } from "../../naive/src/core/effect/errors.ts";
+import { VentureFs } from "../../naive/src/core/effect/fs.ts";
+import { runProcess } from "../../naive/src/core/effect/process.ts";
+import { runMain } from "../../naive/src/core/effect/run.ts";
 
 /** The pinned TLC: the same jar the pstack statechart skill pins. */
 export const TLA2TOOLS_PIN = {
@@ -82,7 +82,7 @@ export const tlc = Effect.fn("tla.tlc")(function* (folder: string, cfg: string) 
 if (import.meta.url === `file://${process.argv[1]}`) {
   const [folder, cfg] = process.argv.slice(2);
   if (folder === undefined || cfg === undefined) {
-    console.error("usage: node scripts/tla.ts <model folder> <cfg>");
+    console.error("usage: node packages/daedalus/scripts/tla.ts <model folder> <cfg>");
     process.exitCode = 2;
   } else {
     await runMain(tlc(join(process.cwd(), folder), cfg).pipe(Effect.map((holds) => console.log(holds ? "holds" : "breaks"))));

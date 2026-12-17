@@ -3,7 +3,7 @@
 // This check fails when a vendored copy's version differs from the pin in the root package.json, so agents
 // never learn an API from a newer or older release than the one Naive runs.
 //
-//   node scripts/vendored.ts
+//   node packages/daedalus/scripts/vendored.ts
 import { existsSync, readFileSync } from "node:fs";
 import { join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -34,7 +34,7 @@ export function check(root: string): string[] {
 }
 
 if (process.argv[1] && relative(process.argv[1], fileURLToPath(import.meta.url)) === "") {
-  const errors = check(fileURLToPath(new URL("..", import.meta.url)));
+  const errors = check(fileURLToPath(new URL("../../..", import.meta.url)));
   for (const e of errors) console.error(`FAIL  ${e}`);
   if (errors.length) process.exit(1);
   console.log(`pass  vendored repositories match their pins: ${VENDORED.map((v) => `${v.dependency} in ${v.dir}`).join(", ")}`);

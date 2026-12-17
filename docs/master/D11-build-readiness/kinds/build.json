@@ -172,7 +172,7 @@
     "paths": [
       "packages/naive/src/engine/kinds/build.ts",
       "scripts/preflight.ts",
-      "scripts/tla.ts"
+      "packages/daedalus/scripts/tla.ts"
     ],
     "non_goals": [
       "claims (models/claim)"

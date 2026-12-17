@@ -30,4 +30,4 @@ Not modelled: an item marked milestone, which lists nothing and is done when the
 - `Change` (`AllCited`): [the plan.json rule](../../../../scripts/roadmap-state.ts#L288-L294) and the intent comparison above.
 - The derived state (`DoneMeansShown`, `PersonGateHolds`, `StandingNeverDone`): [`roadmapItemState` in roadmap-item.ts](../../../../packages/naive/src/engine/kinds/roadmap-item.ts#L67-L89), where the standing, person and unplanned gates come before any build is read, and an unanswered acceptance fails the last gate.
 
-Run with `node scripts/tla.ts docs/master/models/roadmap-plan <cfg>`.
+Run with `node packages/daedalus/scripts/tla.ts docs/master/models/roadmap-plan <cfg>`.

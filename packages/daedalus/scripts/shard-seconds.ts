@@ -17,7 +17,7 @@ export const SHARD_SECONDS = {
     "docs/reference/AUTHORITY.md matches the shipped kinds (regenerate with node packages/naive/src/engine/authority.ts --md; naive authority prints the same rows, EE-300)": 0.7,
     "packages/naive/lean/Naive/Generated/SubphaseCases.lean matches packages/naive/src/engine/position.ts and the phase modules (regenerate with node packages/naive/src/engine/subphase-cases.ts; lake build checks the Lean model against it)": 1.2,
     "packages/naive/lean/Naive/Generated/Ontology.lean matches packages/naive/src/terms/ontology.json (regenerate with node packages/naive/src/terms/gen-concepts.ts)": 0.7,
-    "AGENTS.md holds one sentence per line, so two changes to different sentences of one bullet do not conflict (reflow with node scripts/md-reflow.ts AGENTS.md)": 0.3,
+    "AGENTS.md holds one sentence per line, so two changes to different sentences of one bullet do not conflict (reflow with node packages/daedalus/scripts/md-reflow.ts AGENTS.md)": 0.3,
     "schema records are valid (validate.ts)": 3.5,
     "validate.ts agrees with Python's jsonschema: same verdicts and failing paths on every record and its mutants": 156.2,
     "RecordValidator and record views: every example record decodes, a broken one fails with the validator lines, an unknown schema cannot run, another registry": 3,

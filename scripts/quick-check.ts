@@ -91,7 +91,7 @@ const renderedFrom: [string, string[]][] = [
 const needed = (step: Step) => {
   const sources = renderedFrom.find(([doc]) => step[0].includes(doc))?.[1];
   if (sources) return changed.some((f) => under(f, ...sources));
-  if (step[0].startsWith("the compiled package")) return changed.some((f) => f === "scripts/build.ts" || f === "package.json");
+  if (step[0].startsWith("the compiled package")) return changed.some((f) => f === "packages/daedalus/scripts/build.ts" || f === "package.json");
   return step[2].includes("--check") && touches(step);
 };
 for (const step of cheap) if (needed(step)) add(step);
@@ -102,7 +102,7 @@ for (const step of steps) if (touches(step)) add(step);
 // A check that reads every source file of a scope names no path a step could match: the Effect foundation check
 // reads SCOPE in packages/naive/src/checks/check-effect-foundation.ts, which these paths must stay in step with.
 const effectFoundation = "packages/naive/src/checks/check-effect-foundation.ts";
-if (changed.some((f) => code(f) && under(f, "packages/naive/src", "packages/naive/importers", "packages/naive/frameworks", "scripts"))) {
+if (changed.some((f) => code(f) && under(f, "packages/naive/src", "packages/naive/importers", "packages/naive/frameworks", "packages/daedalus/scripts", "scripts"))) {
   for (const step of steps) if (step[2][0] === effectFoundation) add(step);
 }
 
@@ -140,7 +140,7 @@ const designDocs = "packages/naive/src/checks/check-design-docs.ts";
 if (changed.some((f) => under(f, "docs/master"))) for (const step of steps) if (step[2][0] === designDocs) add(step);
 
 // The stack register check reads every tracked package.json and names none of them: a manifest or a Lean pin that
-// changed runs it. The register and scripts/tla.ts it names by path, so the step selection above finds those.
+// changed runs it. The register and packages/daedalus/scripts/tla.ts it names by path, so the step selection above finds those.
 const stackRegister = "scripts/check-stack-register.ts";
 if (changed.some((f) => /(^|\/)(package\.json|lean-toolchain|lakefile\.toml)$/.test(f))) {
   for (const step of steps) if (step[2][0] === stackRegister) add(step);

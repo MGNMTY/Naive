@@ -42,7 +42,7 @@
   },
   {
     "id": "daedalus:tlc",
-    "file": "scripts/tla.ts",
+    "file": "packages/daedalus/scripts/tla.ts",
     "about": "TLC on one config of one model in docs/master/models, read as the rule it broke.",
     "run": {
       "_tag": "tlc"

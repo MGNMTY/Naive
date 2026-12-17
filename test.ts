@@ -17,7 +17,7 @@
 
 import { spawn } from "node:child_process";
 import { readFileSync } from "node:fs";
-import { SHARD_SECONDS } from "./shard-seconds.ts";
+import { SHARD_SECONDS } from "./packages/daedalus/scripts/shard-seconds.ts";
 
 export { SHARD_SECONDS };
 import { availableParallelism } from "node:os";
@@ -103,7 +103,7 @@ export const steps: Step[] = [
   ["the preflight: a build whose only non-docs files are generated reference docs needs no build spec (D11)", "node", ["scripts/preflight-generated-test.ts"]],
   ["the preflight: doc-claims.lock.json beside a new model is generated, so it needs no build spec (D11)", "node", ["scripts/preflight-lock-test.ts"]],
   ["the preflight: a build that only shrinks shrink-only lists needs no build spec (D11)", "node", ["scripts/preflight-shrink-test.ts"]],
-  ["the pinned TLC runner: an exit status is holds, breaks or cannot run, and each config finds its module (D11 gate 4)", "node", ["scripts/tla-test.ts"]],
+  ["the pinned TLC runner: an exit status is holds, breaks or cannot run, and each config finds its module (D11 gate 4)", "node", ["packages/daedalus/scripts/tla-test.ts"]],
   ["the build kit's release pin names a released version, no newer than the package (EE-359)", "node", ["packages/daedalus/src/testing/release-pin-test.ts"]],
   ["the build kit's testing phase: a case is judged by its verdict and the finding it must print, TLC's output reads as the rule it broke, the corpus covers every check and model or lists it in a shrink-only baseline, a health run is due nightly or on the 20th merge, and one issue per check that did not fire (EE-359, HealthRun.tla)", "node", ["packages/daedalus/src/testing/testing-test.ts"]],
   ["the build kit's canary: every case of packages/daedalus/corpus reaches its verdict on this checkout, known-good past pull requests pass, known-bad ones and the models' bug configs fail with the finding they name (EE-359)", "node", daedalus.canary.argv],
@@ -152,7 +152,7 @@ export const steps: Step[] = [
   ["the setup page (people, sources of truth, the docket, a discovery goal)", "node", ["packages/naive/src/interfaces/dev/test.ts"]],
   ["naive workspace init and rename, and the clock", "node", ["packages/naive/src/engine/workspace-init-test.ts"]],
   ["the Claude Code plugin (manifest, skills, MCP server outside a venture, marketplaces)", "node", ["packages/naive/src/interfaces/plugin-test.ts"]],
-  ["the compiled package's build: what is compiled, .ts paths renamed to .js, a relative import that names no file refused (EE-159)", "node", ["scripts/build-test.ts"]],
+  ["the compiled package's build: what is compiled, .ts paths renamed to .js, a relative import that names no file refused (EE-159)", "node", ["packages/daedalus/scripts/build-test.ts"]],
   ["create-venture and the naive commands (Chapter 1: generator, dev, check, info, upgrade)", "node", ["packages/create-venture/test.ts"]],
   ["venture mode: observed or run on venture.json, absence unknown (EE-193)", "node", ["packages/naive/src/engine/venture-mode-test.ts"]],
   ["the Effect pin a venture shares with Naive (EE-161)", "node", ["packages/naive/src/engine/effect-pin-test.ts"]],
@@ -336,12 +336,12 @@ export const steps: Step[] = [
   ["stack rules break on copies that violate them", "node", ["scripts/stack-rules-test.ts"]],
   ["the stack register (every name a tracked package.json or pin file holds is in scripts/stack-register.json at the version it pins, and each entry names a view that exists or none, EE-355)", "node", ["scripts/check-stack-register.ts"]],
   ["the stack register check breaks on copies that violate it", "node", ["scripts/check-stack-register-test.ts"]],
-  ["vendored repositories match their pins (repos/effect is the installed effect version)", "node", ["scripts/vendored.ts"]],
-  ["vendored check breaks on copies", "node", ["scripts/vendored-test.ts"]],
+  ["vendored repositories match their pins (repos/effect is the installed effect version)", "node", ["packages/daedalus/scripts/vendored.ts"]],
+  ["vendored check breaks on copies", "node", ["packages/daedalus/scripts/vendored-test.ts"]],
   ["quick-check: a new checker, lint or gate runs every test that lists the checkers, and a new helper beside them does not", "node", ["scripts/quick-check-test.ts"]],
   ["pr-watchdog: a required check that never started, stopped or hangs, and a green pull request with auto-merge off, are found; drafts, hold and red checks are not", "node", ["scripts/ship/pr-watchdog-test.ts"]],
-  ["md-reflow: one sentence per line over bullets, tables, headings and code, the guarded splits left alone, joining the lines back gives the input bytes, and --check and --same refuse what they should", "node", ["scripts/md-reflow-test.ts"]],
-  ["to-ts: references to a converted module are rewritten, others left", "node", ["scripts/to-ts-test.ts"]],
+  ["md-reflow: one sentence per line over bullets, tables, headings and code, the guarded splits left alone, joining the lines back gives the input bytes, and --check and --same refuse what they should", "node", ["packages/daedalus/scripts/md-reflow-test.ts"]],
+  ["to-ts: references to a converted module are rewritten, others left", "node", ["packages/daedalus/scripts/to-ts-test.ts"]],
   ["effect-codemods: a node:fs call becomes a VentureFs call and its callers become Effects across files, a print becomes out or a log, a throw becomes a tagged error with the error set widened, an async function becomes an Effect.fn, a run away from an entry point is listed, a refusal holds back the files that call it, a test gains a runSync instead, and a second run changes nothing", "node", ["scripts/effect-codemods/codemods-test.ts"]],
   ["reference-methods: every reference names the research method that found it, filled from its id or kind after kind, a rerun writes nothing, and a reference no rule places fails (EE-233)", "node", ["packages/naive/importers/reference-methods-test.ts"]],
   ["record-kinds: a record schema's transitions block is held to its published shape, merges with the shared lifecycle it extends, becomes a kind the machine accepts, and the door passes, holds or refuses a write by the table alone (EE-300, EE-305)", "node", ["packages/naive/importers/record-kinds-test.ts"]],
@@ -608,7 +608,7 @@ export const cheap: Step[] = [
   ["eslint (npm run lint)", "npm", ["run", "lint", "--silent"]],
   ["types (tsc checkJs, every file)", "node", ["packages/naive/src/checks/check-types.ts"]],
   // The packed install tests run npm pack, whose prepare builds dist/; building it here first lets them find it current.
-  ["the compiled package: dist/ builds (npm run build, EE-159)", "node", ["scripts/build.ts"]],
+  ["the compiled package: dist/ builds (npm run build, EE-159)", "node", ["packages/daedalus/scripts/build.ts"]],
   ["packages/naive/src/terms/ontology.md matches packages/naive/src/terms/ontology.json (regenerate with node packages/naive/src/checks/check-nouns.ts --md)", "node", ["packages/naive/src/checks/check-nouns.ts", "--md"], rendered("packages/naive/src/terms/ontology.md", "\n### System")],
   ["docs/reference/ROUTES.md matches the kits (regenerate with node packages/naive/src/router/router.ts --md)", "node", ["packages/naive/src/router/router.ts", "--md"], rendered("docs/reference/ROUTES.md", "## Routes")],
   ["the decision files in docs/decisions/ compose the log, and docs/decisions/decisions.json is not committed (node scripts/decisions.ts --check)", "node", ["scripts/decisions.ts", "--check"]],
@@ -619,7 +619,7 @@ export const cheap: Step[] = [
   ["docs/reference/AUTHORITY.md matches the shipped kinds (regenerate with node packages/naive/src/engine/authority.ts --md; naive authority prints the same rows, EE-300)", "node", ["packages/naive/src/engine/authority.ts", "--check"]],
   ["packages/naive/lean/Naive/Generated/SubphaseCases.lean matches packages/naive/src/engine/position.ts and the phase modules (regenerate with node packages/naive/src/engine/subphase-cases.ts; lake build checks the Lean model against it)", "node", ["packages/naive/src/engine/subphase-cases.ts", "--check"]],
   ["packages/naive/lean/Naive/Generated/Ontology.lean matches packages/naive/src/terms/ontology.json (regenerate with node packages/naive/src/terms/gen-concepts.ts)", "node", ["packages/naive/src/terms/gen-concepts.ts", "--check"]],
-  ["AGENTS.md holds one sentence per line, so two changes to different sentences of one bullet do not conflict (reflow with node scripts/md-reflow.ts AGENTS.md)", "node", ["scripts/md-reflow.ts", "--check", "AGENTS.md"]],
+  ["AGENTS.md holds one sentence per line, so two changes to different sentences of one bullet do not conflict (reflow with node packages/daedalus/scripts/md-reflow.ts AGENTS.md)", "node", ["packages/daedalus/scripts/md-reflow.ts", "--check", "AGENTS.md"]],
   ["the importers and generators are in the product zone: none is left in scripts/, every one is in packages/naive/importers/, and the module names its views and its zone (EE-354, EE-361)", "node", ["packages/naive/importers/placed-test.ts"]],
   ["the build kit's command-line tools are in the build kit: none is left where it was, every one is in packages/daedalus/scripts/, the inventory page's generator is gone, none of them imports scripts/ or the root, and no sub-folder there is a module of its own (EE-359, EE-361)", "node", ["packages/daedalus/scripts/placed-test.ts"]]
 ];
@@ -632,7 +632,7 @@ export const exclusive = new Set([
 
 for (const name of exclusive) if (!steps.some(([n]) => n === name)) throw new Error(`no step named: ${name}`);
 
-// Seconds each step took on run 48459625839, from the pass lines, in shard-seconds.ts beside this file.
+// Seconds each step took on run 48459625839, from the pass lines, in packages/daedalus/scripts/shard-seconds.ts.
 // The root does not import scripts, because scripts already import this file. CI runners have two cores,
 // so a shard's time is the longer of its two workers, not the sum. Four shards cannot finish in 20 minutes:
 // the steps add up to about 201 minutes, and 201 / 8 is 25.

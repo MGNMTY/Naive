@@ -1,5 +1,5 @@
 {
-  "says": "The stack register (EE-355, C2.8 section 10.2): every language, runtime, library and tool Naive uses, with the version its manifest or pin file holds, what it is for, the master design view whose text names it (none when no view does), its standards catalog id, its status and the decision that chose it. scripts/check-stack-register.ts holds it to every package.json git tracks (dependencies, devDependencies, peerDependencies, optionalDependencies and engines, repos/ left out, and a package of this repository named by another left out) and to the pin files it reads: packages/naive/lean/lean-toolchain, packages/naive/lean/lakefile.toml and scripts/tla.ts.",
+  "says": "The stack register (EE-355, C2.8 section 10.2): every language, runtime, library and tool Naive uses, with the version its manifest or pin file holds, what it is for, the master design view whose text names it (none when no view does), its standards catalog id, its status and the decision that chose it. scripts/check-stack-register.ts holds it to every package.json git tracks (dependencies, devDependencies, peerDependencies, optionalDependencies and engines, repos/ left out, and a package of this repository named by another left out) and to the pin files it reads: packages/naive/lean/lean-toolchain, packages/naive/lean/lakefile.toml and packages/daedalus/scripts/tla.ts.",
   "entries": [
     {
       "name": "typescript",
@@ -25,7 +25,7 @@
       "name": "tla+",
       "kind": "language",
       "version": "1.7.4",
-      "purpose": "The language of the lifecycle models in docs/master/models, checked by TLC from the tla2tools jar scripts/tla.ts pins.",
+      "purpose": "The language of the lifecycle models in docs/master/models, checked by TLC from the tla2tools jar packages/daedalus/scripts/tla.ts pins.",
       "view": "D11",
       "standard": null,
       "status": "adopted",

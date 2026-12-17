@@ -79,9 +79,9 @@ test("every pattern says what to write instead, and the ids are unique", () => {
 });
 
 test("scope and entry points: tests, fixtures and declarations are out, scripts and frameworks are in", () => {
-  for (const file of [`${S}/engine/goals.ts`, "scripts/build.ts", "packages/naive/frameworks/telos/adapter.ts", `${S}/records/validate.mjs`]) assert.ok(inScope(file), file);
+  for (const file of [`${S}/engine/goals.ts`, "packages/daedalus/scripts/build.ts", "packages/naive/frameworks/telos/adapter.ts", `${S}/records/validate.mjs`]) assert.ok(inScope(file), file);
   for (const file of [`${S}/engine/goals-test.ts`, `${S}/checks/test.ts`, `${S}/interfaces/tests/gate-test.ts`, `${S}/records/types/records.d.ts`, `${S}/records/examples/software/a.ts`, `${S}/engine/features/x.feature`, "test.ts", "company/site/app/page.tsx", "repos/effect/src/Effect.ts"]) assert.ok(!inScope(file), file);
-  for (const file of [`${S}/interfaces/cli/naive.ts`, `${S}/interfaces/mcp/server.ts`, `${S}/interfaces/api/server.ts`, `${S}/core/effect/run.ts`, "scripts/build.ts"]) assert.ok(isEntry(file), file);
+  for (const file of [`${S}/interfaces/cli/naive.ts`, `${S}/interfaces/mcp/server.ts`, `${S}/interfaces/api/server.ts`, `${S}/core/effect/run.ts`, "packages/daedalus/scripts/build.ts"]) assert.ok(isEntry(file), file);
   for (const file of [`${S}/engine/goals.ts`, `${S}/interfaces/harness/site.ts`, "packages/naive/frameworks/telos/adapter.ts"]) assert.ok(!isEntry(file), file);
 });
 

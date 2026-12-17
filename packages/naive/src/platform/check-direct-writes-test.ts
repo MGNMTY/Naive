@@ -41,7 +41,7 @@ test("reads the units outside the router and leaves out tests, fixtures, connect
   assert.ok(inScope("packages/naive/src/interfaces/cli/naive.ts"));
   for (const f of [WRITER, "packages/naive/src/core/provenance.ts", "packages/naive/src/router/router.ts", "packages/naive/src/store/connectors/filesystem.ts",
     "packages/naive/src/engine/thing-test.ts", "packages/naive/src/checks/test.ts", "packages/naive/src/interfaces/tests/x.ts", "packages/naive/src/functions/a/features/b.steps.ts",
-    "packages/naive/src/functions/a/fixtures/b.ts", "packages/naive/src/records/examples/x/sync.ts", "scripts/build.ts", "packages/naive/src/engine/thing.json"]) assert.ok(!inScope(f), f);
+    "packages/naive/src/functions/a/fixtures/b.ts", "packages/naive/src/records/examples/x/sync.ts", "packages/daedalus/scripts/build.ts", "packages/naive/src/engine/thing.json"]) assert.ok(!inScope(f), f);
 });
 
 test("a file that writes directly and is not on the list fails", () => {

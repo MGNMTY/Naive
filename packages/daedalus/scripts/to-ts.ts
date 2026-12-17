@@ -1,14 +1,14 @@
 // Converts modules from .mjs to .ts by name: renames each file with git mv and rewrites every reference to it in the
 // repository, so the TypeScript migration (EE-087, EE-159) can move many files at once without hand edits.
 //
-//   node scripts/to-ts.ts <file.mjs>... [--dry-run]
+//   node packages/daedalus/scripts/to-ts.ts <file.mjs>... [--dry-run]
 //
 // A reference is a path that ends in the file's name and names that file: relative to the referring file
 // ("../engine/x.mjs"), from the repository root ("packages/naive/src/engine/x.mjs"), through the package's exports
 // ("naive-framework/src/engine/x.mjs"), or the bare name ("x.mjs", "`x.mjs`") when no other tracked file has it.
 // References are rewritten in every tracked text file outside repos/ and dist/, except lockfiles and this tool and its test; a glob
 // ("!**/test.mjs") is a pattern, not a reference, and is left. The compiled package names every
-// module .mjs (scripts/build.ts), so an app that imports the old name keeps working.
+// module .mjs (packages/daedalus/scripts/build.ts), so an app that imports the old name keeps working.
 //
 // It renames and rewrites only. Typing the converted file under tsconfig.strict.json is the converter's work, and
 // node packages/naive/src/checks/check-types.ts says what is left.
@@ -79,8 +79,8 @@ export function rewrite(file: string, text: string, renames: Rename[], tracked: 
 function main(argv: string[]): void {
   const dry = argv.includes("--dry-run");
   const files = argv.filter((a) => a !== "--dry-run");
-  if (!files.length) { console.error("usage: node scripts/to-ts.ts <file.mjs>... [--dry-run]"); process.exit(2); }
-  const root = fileURLToPath(new URL("..", import.meta.url));
+  if (!files.length) { console.error("usage: node packages/daedalus/scripts/to-ts.ts <file.mjs>... [--dry-run]"); process.exit(2); }
+  const root = fileURLToPath(new URL("../../..", import.meta.url));
   const tracked = new Set(execFileSync("git", ["ls-files"], { cwd: root, encoding: "utf8" }).split("\n").filter(Boolean));
   const renames = plan(files, tracked);
   let changed = 0;

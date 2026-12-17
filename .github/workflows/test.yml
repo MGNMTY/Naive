@@ -129,7 +129,7 @@ jobs:
             done
           fi
 
-  # Doc claims, the design index, the decision files, the debt ledger, and the design-doc check. No shard and no site build.
+  # Doc claims, the decision files, the debt ledger, and the design-doc check. No shard and no site build.
   docs:
     needs: classify
     if: needs.classify.result == 'success' && needs.classify.outputs.docs_only == 'true' && (github.event_name != 'pull_request' || github.event.pull_request.draft == false)
@@ -151,7 +151,7 @@ jobs:
           npm ci --ignore-scripts
           node scripts/decisions.ts --check
           node packages/naive/src/checks/check-not-built.ts
-          node scripts/md-reflow.ts --check AGENTS.md
+          node packages/daedalus/scripts/md-reflow.ts --check AGENTS.md
           if [ "${{ github.event_name }}" = "pull_request" ]; then
             NUM="$PR_NUMBER"
           else
@@ -165,9 +165,6 @@ jobs:
             done < /tmp/files
           fi
           node scripts/docs-suite.ts design -- "${files[@]}"
-          if [ -f scripts/doc-inventory-test.ts ]; then
-            node scripts/doc-inventory-test.ts
-          fi
 
   shard:
     name: test shard ${{ matrix.shard }}
