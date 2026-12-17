@@ -3,7 +3,7 @@
   "realizes": [
     "C2.8"
   ],
-  "five_step": "2026-12-17-build-method",
+  "five_step": "2026-12-15b",
   "decisions": [
     "EE-150",
     "EE-356",
@@ -33,7 +33,7 @@
     "acceptance": [
       "packages/naive/src/terms/standards/cited-references-test.ts"
     ],
-    "skeleton": "",
+    "skeleton": "1f0a949513e04a4994afab55ec5130cb4d86d90b",
     "frozen": [
       "packages/naive/src/terms/standards/cited-references-test.ts"
     ],
