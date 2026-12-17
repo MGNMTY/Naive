@@ -71,6 +71,10 @@ export const Item = Schema.Struct({
   standing: Schema.optionalKey(Schema.Boolean),
   /** A named person the item waits on, until a person's message id answers. */
   waits_on: Schema.optionalKey(Schema.Struct({ person: Schema.String, for: Schema.String, answered_by: Schema.optionalKey(Schema.String) })),
+  /** An output that is not code (an audit's verdicts) a named person accepts; the item is finished when a person's message id answers. */
+  accepts: Schema.optionalKey(Schema.Struct({ person: Schema.String, output: Schema.String, answered_by: Schema.optionalKey(Schema.String) })),
+  /** What the item's work covers beyond its title, as agreed. */
+  scope: Schema.optionalKey(Schema.String),
   /** The person's message or EE id that agreed this item's intent; any change to its intent changes it. */
   agreed_by: Schema.String,
 });

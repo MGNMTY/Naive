@@ -2,13 +2,15 @@
 \* The roadmap while the plan changes under it (D12). Items are added, removed and rescoped midway; builds open, merge
 \* and regress; an item may wait on a named person; one standing item (maintenance) never ends. Each item's state is
 \* derived on every read (Roadmap.tla proved why), so this model checks the plan's own edits and the gates on them.
+\* An item may also be finished by a person accepting an output that is not code (an audit's verdicts), named in the
+\* item and answered by the person's message id; the acceptance counts as something to show, and an unanswered one is not.
 \* Bugs names the guards a sloppy design leaves out; the design config sets Bugs = {} and every rule holds.
 EXTENDS Naturals, FiniteSets
 
 CONSTANTS Items, Builds, Standing, Bugs, MaxChanges
 
-VARIABLES plan, follows, builds, work, gate, order, cited, changes
-vars == <<plan, follows, builds, work, gate, order, cited, changes>>
+VARIABLES plan, follows, builds, work, gate, accept, order, cited, changes
+vars == <<plan, follows, builds, work, gate, accept, order, cited, changes>>
 
 Bug(b) == b \in Bugs
 Edges == {<<x, j>> \in Items \X Items : x \in follows[j] /\ j \in plan}
@@ -29,7 +31,8 @@ DoneD(i, n) == /\ n > 0
                /\ i \in plan
                /\ i # Standing
                /\ (Bug("GateIgnored") \/ gate[i] # "waiting")
-               /\ (Bug("VacuousDone") \/ builds[i] # {})
+               /\ (Bug("VacuousDone") \/ builds[i] # {} \/ accept[i] # "none")
+               /\ (Bug("AcceptUnanswered") \/ accept[i] # "asked")
                /\ \A w \in builds[i] : work[w] = "merged"
                /\ \A f \in follows[i] : DoneD(f, n - 1)
 Done(i) == DoneD(i, Cardinality(Items) + 1)
@@ -39,6 +42,7 @@ Init == /\ plan = {Standing}
         /\ builds = [i \in Items |-> {}]
         /\ work = [w \in Builds |-> "none"]
         /\ gate = [i \in Items |-> "none"]
+        /\ accept = [i \in Items |-> "none"]
         /\ order = {}
         /\ cited = TRUE
         /\ changes = 0
@@ -58,6 +62,7 @@ Add(i, F, c) == /\ i \notin plan
                 /\ follows' = [follows EXCEPT ![i] = F]
                 /\ builds' = [builds EXCEPT ![i] = {}]
                 /\ gate' = [gate EXCEPT ![i] = "none"]
+                /\ accept' = [accept EXCEPT ![i] = "none"]
                 /\ order' = TC(order \cup {<<f, i>> : f \in F})
                 /\ UNCHANGED work
 
@@ -69,7 +74,7 @@ AddFollow(j, x, c) == /\ j \in plan /\ x \in plan /\ j # Standing /\ x # j
                       /\ Change(c)
                       /\ follows' = [follows EXCEPT ![j] = @ \cup {x}]
                       /\ order' = TC(order \cup {<<x, j>>})
-                      /\ UNCHANGED <<plan, builds, work, gate>>
+                      /\ UNCHANGED <<plan, builds, work, gate, accept>>
 
 \* Builds an item stops listing. A started build (open or merged, so a build record exists) is never dropped: the design
 \* hands it to the standing item, which owns leftover work. The bug drops it, and the roadmap loses sight of it.
@@ -86,6 +91,7 @@ Remove(r, c) == /\ r \in plan /\ r # Standing
                                       ELSE follows[j]]
                 /\ builds' = [builds EXCEPT ![r] = {}, ![Standing] = @ \cup Kept(builds[r])]
                 /\ gate' = [gate EXCEPT ![r] = "none"]
+                /\ accept' = [accept EXCEPT ![r] = "none"]
                 /\ order' = {p \in order : p[1] # r /\ p[2] # r}
                 /\ UNCHANGED work
 
@@ -95,32 +101,41 @@ Rescope(i, B, c) == /\ i \in plan /\ i # Standing
                     /\ \A w \in B : ListedBy(w) \subseteq {i}
                     /\ Change(c)
                     /\ builds' = [builds EXCEPT ![i] = B, ![Standing] = @ \cup Kept(builds[i] \ B)]
-                    /\ UNCHANGED <<plan, follows, work, gate, order>>
+                    /\ UNCHANGED <<plan, follows, work, gate, accept, order>>
 
 \* An item waits on a named person, and the person answers.
 WaitOnPerson(i, c) == /\ i \in plan /\ i # Standing /\ gate[i] # "waiting"
                       /\ Change(c)
                       /\ gate' = [gate EXCEPT ![i] = "waiting"]
-                      /\ UNCHANGED <<plan, follows, builds, work, order>>
+                      /\ UNCHANGED <<plan, follows, builds, work, accept, order>>
 PersonAnswers(i) == /\ gate[i] = "waiting"
                     /\ gate' = [gate EXCEPT ![i] = "none"]
-                    /\ UNCHANGED <<plan, follows, builds, work, order, cited, changes>>
+                    /\ UNCHANGED <<plan, follows, builds, work, accept, order, cited, changes>>
+
+\* An item names an output a person must accept (a change to its intent, so cited), and the person accepts it by a message.
+AskAcceptance(i, c) == /\ i \in plan /\ i # Standing /\ accept[i] = "none"
+                       /\ Change(c)
+                       /\ accept' = [accept EXCEPT ![i] = "asked"]
+                       /\ UNCHANGED <<plan, follows, builds, work, gate, order>>
+Accepts(i) == /\ accept[i] = "asked"
+              /\ accept' = [accept EXCEPT ![i] = "given"]
+              /\ UNCHANGED <<plan, follows, builds, work, gate, order, cited, changes>>
 
 \* Build records: preflight refuses a build in a pull request that no item lists.
 Open(w) == /\ work[w] = "none"
            /\ (Bug("NoListCheck") \/ ListedBy(w) # {})
            /\ work' = [work EXCEPT ![w] = "open"]
-           /\ UNCHANGED <<plan, follows, builds, gate, order, cited, changes>>
+           /\ UNCHANGED <<plan, follows, builds, gate, accept, order, cited, changes>>
 Merge(w) == /\ work[w] = "open"
             /\ work' = [work EXCEPT ![w] = "merged"]
-            /\ UNCHANGED <<plan, follows, builds, gate, order, cited, changes>>
+            /\ UNCHANGED <<plan, follows, builds, gate, accept, order, cited, changes>>
 \* A regression: a merged build is reverted or its view reopens.
 Regress(w) == /\ work[w] = "merged"
               /\ work' = [work EXCEPT ![w] = "open"]
-              /\ UNCHANGED <<plan, follows, builds, gate, order, cited, changes>>
+              /\ UNCHANGED <<plan, follows, builds, gate, accept, order, cited, changes>>
 Abandon(w) == /\ work[w] = "open"
               /\ work' = [work EXCEPT ![w] = "none"]
-              /\ UNCHANGED <<plan, follows, builds, gate, order, cited, changes>>
+              /\ UNCHANGED <<plan, follows, builds, gate, accept, order, cited, changes>>
 
 \* The bound on plan changes is reached: the plan stops changing (a model bound, not a rule).
 Settled == changes = MaxChanges /\ UNCHANGED vars
@@ -132,6 +147,8 @@ Next == \/ Settled
         \/ \E i \in Items, B \in SUBSET Builds, c \in BOOLEAN : Rescope(i, B, c)
         \/ \E i \in Items, c \in BOOLEAN : WaitOnPerson(i, c)
         \/ \E i \in Items : PersonAnswers(i)
+        \/ \E i \in Items, c \in BOOLEAN : AskAcceptance(i, c)
+        \/ \E i \in Items : Accepts(i)
         \/ \E w \in Builds : Open(w) \/ Merge(w) \/ Regress(w) \/ Abandon(w)
 
 Spec == Init /\ [][Next]_vars
@@ -142,8 +159,10 @@ NoDangling == \A j \in plan : follows[j] \subseteq plan
 NoCycle == \A j \in Items : <<j, j>> \notin TC(Edges)
 \* Dropping an item never lets a later item skip what it waited on: every order agreed between two remaining items holds.
 OrderKept == \A p \in order : (p[1] \in plan /\ p[2] \in plan) => p \in TC(Edges)
-\* Done means something was built: an item with no merged build is never done.
-DoneMeansBuilt == \A i \in plan : Done(i) => \E w \in builds[i] : work[w] = "merged"
+\* Done means something was shown: a merged build, or an output its person accepted. An item with neither is never done,
+\* and one whose acceptance is still asked is never done.
+DoneMeansShown == \A i \in plan : Done(i) => /\ ((\E w \in builds[i] : work[w] = "merged") \/ accept[i] = "given")
+                                             /\ accept[i] # "asked"
 \* An item that waits on a person is never done.
 PersonGateHolds == \A i \in plan : gate[i] = "waiting" => ~Done(i)
 \* Every started build (a build record exists) belongs to an item in the plan: no work the roadmap cannot see.
