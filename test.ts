@@ -8,6 +8,12 @@
 //
 // Steps run in parallel, one worker per core (TEST_WORKERS overrides), and report in the order listed here.
 // The cheap checks run first; under CI a failure there stops the run. Steps in `exclusive` run alone, last.
+//
+// The three Daedalus checks that judge this tree come from the release company/daedalus.json pins, never from the
+// branch under test (EE-371). DAEDALUS_KIT names a checkout of that release's tag, which .github/workflows/test.yml
+// adds as a worktree; packages/daedalus/src/testing/kit.ts turns the pin and that path into each step's arguments and
+// says where it came from. With no checkout, as on a laptop, each check runs from the branch and the run says so.
+// DAEDALUS_BRANCH_CANARY=true runs the branch's own canary beside the release's, on a change to the kit itself.
 
 import { spawn } from "node:child_process";
 import { readFileSync } from "node:fs";
@@ -17,8 +23,28 @@ export { SHARD_SECONDS };
 import { availableParallelism } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { branchCanaryRuns, kitRun, type KitRun } from "./packages/daedalus/src/testing/kit.ts";
 
 const root = new URL(".", import.meta.url).pathname;
+
+/** The version company/daedalus.json pins (packages/daedalus/src/testing/release.ts), or null when it pins none. */
+const pinnedVersion = (): string | null => {
+  try {
+    const version = (JSON.parse(readFileSync(join(root, "company/daedalus.json"), "utf8")) as { version?: unknown }).version;
+    return typeof version === "string" ? version : null;
+  } catch {
+    return null;
+  }
+};
+
+const kit = process.env["DAEDALUS_KIT"] ? process.env["DAEDALUS_KIT"] : null;
+const pin = pinnedVersion();
+/** Where each Daedalus check runs from on this run, and the arguments that run it. */
+export const daedalus: Readonly<Record<"placement" | "deletions" | "canary", KitRun>> = {
+  placement: kitRun("placement", kit, pin, root),
+  deletions: kitRun("deletions", kit, pin, root),
+  canary: kitRun("canary", kit, pin, root),
+};
 
 /** A step: its name, the command and its arguments, and, for a generated file, whether the output matches the committed copy. */
 export type Step = [name: string, cmd: string, args: string[], matches?: (stdout: string) => boolean];
@@ -66,11 +92,11 @@ export const steps: Step[] = [
   ["daedalus kinds: the module rule is the arch-graph model's State and Truthful on every input, and the view, check and standard rules each state (EE-354)", "node", ["packages/daedalus/src/kinds-test.ts"]],
   ["daedalus placement: the registry.cfg bug path, zones, the shrink-only list, the graph, plan, scaffold and the extension (EE-354)", "node", ["packages/daedalus/src/placement-test.ts"]],
   ["daedalus deletions: an undone five-step delete line fails unless listed, a done listed line is stale, and an entry no build cites is not read (D11)", "node", ["packages/daedalus/src/deletions-test.ts"]],
-  ["deletions: every delete line of a five-step entry a build cites matches no file, or is listed in a list that only shrinks (D11, EE-361)", "node", ["packages/daedalus/src/deletions.ts"]],
+  ["deletions: every delete line of a five-step entry a build cites matches no file, or is listed in a list that only shrinks (D11, EE-361)", "node", daedalus.deletions.argv],
   ["daedalus citations: C1 to C4 break on an in-memory tree, the detector skips links and dates, and --fix only lowers (EE-403)", "node", ["packages/daedalus/src/citations-test.ts"]],
   ["citations: every ref link in docs/master names a record that names the view, every record's views link it, and unlinked citations stay in a list that only shrinks (EE-403)", "node", ["packages/daedalus/src/citations.ts"]],
   ["daedalus root list: listed folders are outside the graph, a stray root file fails, and the list only shrinks (EE-354)", "node", ["packages/daedalus/src/root-test.ts"]],
-  ["placement: every module folder realizes a view on main from its zone's folder, or is listed, and the list only shrinks (EE-354)", "node", ["packages/daedalus/src/placement.ts"]],
+  ["placement: every module folder realizes a view on main from its zone's folder, or is listed, and the list only shrinks (EE-354)", "node", daedalus.placement.argv],
   ["claims over the ClaimRefs port: a race one push wins, a retried take, the expiry job and failing closed (D11)", "node", ["scripts/claims-test.ts"]],
   ["claims: a skeleton whose only failing nodes are its acceptance tests is open to claim (D11)", "node", ["scripts/claims-take-test.ts"]],
   ["the preflight: docs-only and dependency pins exempt, every gate read from main at the base, the build record from the head, a merge group read as one (EE-339); gates 4 to 6 read a build's spec (D11)", "node", ["scripts/preflight-test.ts"]],
@@ -80,7 +106,8 @@ export const steps: Step[] = [
   ["the pinned TLC runner: an exit status is holds, breaks or cannot run, and each config finds its module (D11 gate 4)", "node", ["scripts/tla-test.ts"]],
   ["the build kit's release pin names a released version, no newer than the package (EE-359)", "node", ["packages/daedalus/src/testing/release-pin-test.ts"]],
   ["the build kit's testing phase: a case is judged by its verdict and the finding it must print, TLC's output reads as the rule it broke, the corpus covers every check and model or lists it in a shrink-only baseline, a health run is due nightly or on the 20th merge, and one issue per check that did not fire (EE-359, HealthRun.tla)", "node", ["packages/daedalus/src/testing/testing-test.ts"]],
-  ["the build kit's canary: every case of packages/daedalus/corpus reaches its verdict on this checkout, known-good past pull requests pass, known-bad ones and the models' bug configs fail with the finding they name (EE-359)", "node", ["packages/daedalus/src/testing/cli.ts", "canary"]],
+  ["the build kit's canary: every case of packages/daedalus/corpus reaches its verdict on this checkout, known-good past pull requests pass, known-bad ones and the models' bug configs fail with the finding they name (EE-359)", "node", daedalus.canary.argv],
+  ["the build kit's pin: which Daedalus check a pull request runs from the released kit and which from the branch under test, with no checkout, no release pinned, a pin older than the check and a pin that holds it (EE-371, Inherit.tla)", "node", ["packages/daedalus/src/testing/kit-test.ts"]],
   ["the model port and its one adapter: where the reasoning loop asks a model, with a stand-in HTTP client", "node", ["packages/naive/src/core/effect/model-test.ts"]],
   ["the one field path grammar: what the parser takes and refuses, what a path reads, and a list never crossed by a field step (EE-300)", "node", ["packages/naive/src/core/field-path-test.ts"]],
   ["log sync between working copies: the host re-chains a copy's lines, a pull imports another copy's lines once, an edited block is refused", "node", ["packages/naive/src/core/log-sync-test.ts"]],
@@ -563,6 +590,12 @@ export const steps: Step[] = [
   ["shard balance: the long steps land on different shards, and the slowest shard's planned minutes are under round-robin", "node", ["scripts/shard-balance-test.ts"]]
 ];
 
+// The branch's own canary, beside the release's, when the change touches the kit, so a kit change is tested before it
+// is released (EE-371). It is the branch judging itself, so it never replaces the release's run.
+if (branchCanaryRuns(daedalus.canary, process.env["DAEDALUS_BRANCH_CANARY"] === "true")) {
+  steps.push(["the branch's own canary: the kit under test runs its own corpus on this checkout, because this change touches packages/daedalus (EE-371)", "node", ["packages/daedalus/src/testing/cli.ts", "canary", "--root", root]]);
+}
+
 // Generated files: the committed copy must equal a fresh render.
 const rendered = (path: string, marker: string) => (md: string) => {
   const doc = readFileSync(join(root, path), "utf8");
@@ -689,6 +722,9 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const { assigned } = planShards(open, shards, preload);
   const mine = open.filter((_, i) => assigned[i] === shard - 1);
   console.log(`${workers} workers${shards > 1 ? `, shard ${shard} of ${shards}, ${mine.length} steps` : ""}`);
+  for (const r of [daedalus.placement, daedalus.deletions, daedalus.canary]) {
+    console.log(`daedalus ${r.check}: from the ${r.from}${r.why === "" ? ` kit at ${kit}` : ` (${r.why})`}`);
+  }
   await runAll(shard === 1 ? cheap : build, workers);
   if (failed && process.env.CI) {
     console.log(`\n${failed} failing (cheap checks; the remaining steps did not run)`);
