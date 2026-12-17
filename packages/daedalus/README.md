@@ -49,3 +49,5 @@ A module is a folder with a README.md or a `module.json`, and every top-level fo
 - The vendored tree under `repos/effect` holds READMEs, so its folders are listed as orphans. Step 8 decides how a vendored tree is marked.
 - The GitHub connector is not used: the walk reads a local checkout through git.
 - Other repositories cannot pin Daedalus yet: no Daedalus package is published, so only Naive's own CI consumes a release (EE-368).
+- pstack is not vendored yet: Daedalus has no pinned copy beside `repos/effect` and no check that the pin matches the copy (EE-369).
+- The build method (ground, sketch, agree, build, verify, ship) is not an Effect program yet: agents follow pstack's skills as prose, and no program in Daedalus calls them as prompt text (EE-369).
