@@ -21,7 +21,7 @@ const copy = (pin: string, vendored: string | null): string => {
 
 const cases: [string, string, string | null, RegExp | null][] = [
   ["matching version passes", "4.1.5", "4.1.5", null],
-  ["a newer vendored copy fails", "4.1.5", "4.2.0", /repos\/effect is 4\.2\.0 but package\.json pins effect 4\.1\.5/],
+  ["a newer vendored copy fails", "4.1.5", "4.2.0", /tools\/repos\/effect is 4\.2\.0 but package\.json pins effect 4\.1\.5/],
   ["a missing copy fails", "4.1.5", null, /missing packages\/effect\/package\.json/],
 ];
 for (const [name, pin, vendored, expected] of cases) {
