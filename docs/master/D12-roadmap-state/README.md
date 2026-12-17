@@ -24,7 +24,7 @@ This follows the same rule as the `build` kind in D11: never store a readiness t
 
 ## The records it reads
 
-1. **The plan**, the only record a person writes for the roadmap (EE-360). [`docs/master/roadmap/plan.json`](../roadmap/plan.json) holds the phases and the `agreed_by` behind the set of items. Each item is its own file, `docs/master/roadmap/items/<id>.json`, so two pull requests that change two items never conflict. An item has an `id`, a `phase` (0 to 6), a `title`, `after` (the items it waits on), `agreed_by`, and what shows it is finished: `views` it finishes, `designs` it needs verified, `decisions` it needs in force and `builds` (D11 build record ids) it needs merged. It may be the one `standing` item (maintenance), a `milestone`, or wait on a named person (`waits_on`, answered by a person's message id).
+1. **The plan**, the only record a person writes for the roadmap (EE-360). [`docs/master/roadmap/plan.json`](../roadmap/plan.json) holds the phases and the `agreed_by` behind the set of items. Each item is its own file, `docs/master/roadmap/items/<id>.json`, so two pull requests that change two items never conflict. An item has an `id`, a `phase` (0 to 6), a `title`, `after` (the items it waits on), `agreed_by`, and what shows it is finished: `views` it finishes, `designs` it needs verified, `decisions` it needs in force and `builds` (D11 build record ids) it needs merged. It may be the one `standing` item (maintenance), a `milestone`, or wait on a named person (`waits_on`, answered by a person's message id). The person gate is a precondition and never shows the item finished. An item whose output is not code, such as an audit's verdicts, names it in `accepts` (`person`, `output`, and `answered_by`, the person's message id once they accept it); an acceptance counts as something to show, and the item reads `built` until it is answered. `scope` records what the item covers beyond its title, as agreed.
 2. **The views it covers**, from the header rows that already exist: Stage, Fold pass (verified by), and Implemented.
 3. **The not-built ledger**: open entries in `docs/debt/not-built/` whose file is one of the covered views.
 4. **The builds**: a listed build is merged when its record `docs/master/builds/<id>.json` is on the commit read. A revert removes the record, so the item regresses on the next read.
@@ -40,12 +40,12 @@ Gates are read in order, and the item is in the state of the first gate that fai
 | 0 | it is not the standing item | `requires` (`standing/`) | standing, never done |
 | 1 | every item in `after` is done | `follows` | waiting |
 | 2 | every person it waits on has answered | `requires` (`person/`) | waiting-on-person |
-| 3 | it lists a view, design, decision or build, or is a milestone | `requires` | unplanned |
+| 3 | it lists a view, design, decision, build or acceptance, or is a milestone | `requires` | unplanned |
 | 4 | every design and covered view is on main and verified | `requires` (`design/`, `view/`) | undesigned |
 | 5 | every decision it lists is in force | `requires` (`decision/`) | undecided |
 | 6 | every covered view has its gap table | `requires` (`view/`) | gapped |
 | 7 | every listed build is merged, and every covered view reads Implemented: yes | `requires` (`build/`, `view/`) | building |
-| 8 | the covered views' not-built ledger entries are closed, and their stage reads "implemented and verified" | `requires` (`view/`) | built |
+| 8 | the covered views' not-built ledger entries are closed, their stage reads "implemented and verified", and every output it names is accepted | `requires` (`view/`, `acceptance/`) | built |
 | none fail | | | done |
 
 A covered view's own state is the level it has reached (undesigned, gapped, building, built, done), and the item takes the lowest level among its views. An item that lists nothing is unplanned, never done, whatever it follows; a `milestone` lists nothing of its own and is done when everything it comes after is done.
@@ -72,14 +72,15 @@ Bug path ([`stored.cfg`](../models/roadmap/stored.cfg), each item's state stored
 
 | Config | Result |
 |---|---|
-| `roadmap-plan/design.cfg` | holds in 4,778 distinct states |
+| `roadmap-plan/design.cfg` | holds in 22,300 distinct states |
 | `roadmap-plan/no-rewire.cfg` | breaks `OrderKept` |
 | `roadmap-plan/drop-builds.cfg` | breaks `NoOrphanBuild` |
 | `roadmap-plan/no-list-check.cfg` | breaks `NoOrphanBuild` |
 | `roadmap-plan/cycle-allowed.cfg` | breaks `NoCycle` |
 | `roadmap-plan/follow-standing.cfg` | breaks `NothingFollowsStanding` |
 | `roadmap-plan/gate-ignored.cfg` | breaks `PersonGateHolds` |
-| `roadmap-plan/vacuous-done.cfg` | breaks `DoneMeansBuilt` |
+| `roadmap-plan/vacuous-done.cfg` | breaks `DoneMeansShown` |
+| `roadmap-plan/accept-unanswered.cfg` | breaks `DoneMeansShown` |
 | `roadmap-plan/uncited.cfg` | breaks `AllCited` |
 
 The first design let a rescope drop a merged build; TLC broke `NoOrphanBuild` when the build was later reverted, so a listed build is now never unlisted, only moved.
@@ -111,7 +112,7 @@ End state: the order a before c holds, the open pull request for w is still on t
 
 ## Runtime view: a plan change the preflight refuses
 
-This scenario walks the bug paths of `no-list-check.cfg`, `cycle-allowed.cfg`, `follow-standing.cfg` and `uncited.cfg`, and the derived states `gate-ignored.cfg` and `vacuous-done.cfg` get wrong. Each failure is a seeded bad input in [`roadmap-state-plan-test.ts`](../../../scripts/roadmap-state-plan-test.ts).
+This scenario walks the bug paths of `no-list-check.cfg`, `cycle-allowed.cfg`, `follow-standing.cfg` and `uncited.cfg`, and the derived states `gate-ignored.cfg`, `vacuous-done.cfg` and `accept-unanswered.cfg` get wrong. Each failure is a seeded bad input in [`roadmap-state-plan-test.ts`](../../../scripts/roadmap-state-plan-test.ts) or [`roadmap-state-accept-test.ts`](../../../scripts/roadmap-state-accept-test.ts).
 
 ```mermaid
 sequenceDiagram
@@ -131,6 +132,7 @@ sequenceDiagram
   end
   Note over M: gate-ignored.cfg: an item that waits on Torian reads waiting-on-person, whatever its builds
   Note over M: vacuous-done.cfg: an item that lists nothing reads unplanned, never done
+  Note over M: accept-unanswered.cfg: an item whose output Torian has not yet accepted reads built, not done
 ```
 
 End state: only a plan that keeps every rule reaches main, and every read derives states from it.
