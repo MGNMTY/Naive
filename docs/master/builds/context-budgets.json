@@ -1,0 +1,37 @@
+{
+  "id": "context-budgets",
+  "realizes": [
+    "D11"
+  ],
+  "five_step": "2026-12-17-build-method",
+  "decisions": [
+    "EE-416"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [
+      "repos/effect/packages/effect/src/Effect.ts#fn"
+    ],
+    "edge_cases": [
+      {
+        "source": "D11",
+        "case": "AGENTS.md may hold 12 KB, a view README 32 KB and a skill 8 KB; a new file over its budget fails",
+        "test": "packages/daedalus/src/checks/check-context-budgets-test.ts"
+      },
+      {
+        "source": "D11",
+        "case": "today's oversized files are a baseline that only shrinks: a listed file may not grow, and one that fits or is gone leaves the list",
+        "test": "packages/daedalus/src/checks/check-context-budgets-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/daedalus/src/checks/check-context-budgets-test.ts"
+    ],
+    "skeleton": "",
+    "frozen": [
+      "packages/daedalus/src/checks/check-context-budgets-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8MPmucAruBfAZ8tXkib1Rwd"
+  }
+}

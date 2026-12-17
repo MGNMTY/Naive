@@ -1,0 +1,4 @@
+{
+  "says": "Files over their context budget (EE-416), with their size in bytes when listed. This list may only shrink: a listed file may only get smaller, a file that fits leaves it, and a new file must fit. Decided by packages/daedalus/src/checks/check-context-budgets.ts.",
+  "over": {}
+}
