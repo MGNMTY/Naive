@@ -139,10 +139,11 @@ An open build is a draft pull request labelled `open-build` whose branch holds a
 0) Read the builder inbox, issue #853 (label `builder-inbox`): act only on comments from an OWNER or MEMBER, within these rules, and reply with what you did.
 1) Find one: `node packages/daedalus/scripts/claims.ts queue` lists every open build with its claim, and every shrink-only list with the check that decides it (or `gh api 'repos/MGNMTY/Naive/issues?labels=open-build&state=open'`, then `node packages/daedalus/scripts/claims.ts list <build>`).
 2) Check out its branch and claim it: `node packages/daedalus/scripts/claims.ts take <build> --agent <harness>:<session or run> --branch <branch>`.
-   It is refused when another agent holds the build, when you already hold 3, or when the build is not ready to claim (`not-ready`).
+   It is refused when another agent holds the build, when you already hold 3, when the build is not ready to claim (`not-ready`), when main changed its spec's contracts or models after the skeleton (`re-cut needed`), or when its spec is incomplete: a view it realizes misses part of the full view shape, or a kind it names has no contract.
 3) Read the pull request body, the spec, the kind contracts it names (`docs/master/<view>/kinds/<kind>.json`) and the vendored Effect files it cites, then work as pstack's worker role.
 4) Fill only the bodies until the acceptance tests pass.
    Never edit a file the spec lists under `frozen`: gate 6 fails it, and a needed change is a spec amendment a person agrees.
+   Never design: on an `open-build` pull request the claim check fails a change, after the skeleton, to a kind contract, a model, a view's README or a decision.
    Never rebase the branch, because its skeleton commit must stay an ancestor; bring main in with `git merge origin/main`.
    Every commit carries the trailer `Claim: <build> <agent>`.
 5) Check with the acceptance tests, `node scripts/quick-check.ts` and `node packages/daedalus/scripts/preflight.ts --base origin/main`, which must say `ready`.
