@@ -12,7 +12,7 @@
     "kinds": [
       {
         "kind": "argument",
-        "model": "argument",
+        "model": "docs/master/models/argument",
         "design_cfg": "design.cfg",
         "bug_cfgs": [
           "version.cfg",
