@@ -37,6 +37,7 @@ flowchart TD
     b3_theorems["B3: the theorems T1 to T8 as checks"]
     b4_programs["B4: the program generator"]
     metamodel_rest["The rest of the metamodel"]
+    noun_kind["The noun kind: noun admission on the graph (the Nouns view, section 6b)"]
   end
   subgraph phase2["2. Finish and build the model, function by function"]
     assets["Assets"]
@@ -112,6 +113,7 @@ flowchart TD
   strategy --> marketing_and_sales
   b1_levels --> metamodel_rest
   b4_programs --> models
+  bm_8_migration --> noun_kind
   durability --> observability
   b4_programs --> other_effect
   web_app --> outside_founders
