@@ -236,7 +236,7 @@ Every record type declares one of two roles:
 | Role | Who is authoritative | Examples | How it changes |
 |---|---|---|---|
 | of record | the box, because the business makes these facts by its own acts | decisions, roles, plans, commitments, the records it writes | by acts and accepted drafts |
-| mirrored | an outside system | the bank balance, the state's filing record, payroll | only by an observation ([B12 section 3.1](../B12-authority-and-threat-model/README.md#31-three-entry-classes-ee-387)) |
+| mirrored | an outside system | the bank balance, the state's filing record, payroll | only by an observation: bytes a connector fetched, admitted at the door ([B12 section 3](../B12-authority-and-threat-model/README.md#3-what-the-door-checks)) |
 
 A mirrored record carries its source, the time it was fetched and its origin grade.
 A person's act never overwrites a mirrored record.
@@ -244,6 +244,8 @@ When the box and the outside source disagree, a reconciliation item is raised fo
 The role field on a record type and the reconciliation item are not built.
 
 ### 7.1 Runtime view: the bank balance disagrees with the books
+
+This walks the design; none of these steps is built yet.
 
 1. The bank connector fetches the account balance and the door admits it as an observation (node: the bank-balance record's route, state written; the record type is mirrored).
 2. Finance's cash derivation computes the expected balance from the box's own of-record entries.
