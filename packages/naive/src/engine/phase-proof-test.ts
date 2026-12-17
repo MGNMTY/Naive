@@ -94,7 +94,7 @@ try {
   expect("the CLI says NOT PROVEN and exits 1", cli.status === 1 && /NOT PROVEN/.test(cli.stdout), cli.stdout + cli.stderr);
   const check = spawnSync(process.execPath, [join(repo, "packages/naive/src/checks/check-runs.ts"), dir], { encoding: "utf8" });
   expect("check-runs fails on the latest run that does not verify", check.status === 1 && /do not prove what they claim/.test(check.stdout), check.stdout + check.stderr);
-  // A run scripts/run-program.ts recorded finished on the durable engine with every activity's exit check passed.
+  // A run packages/naive/importers/run-program.ts recorded finished on the durable engine with every activity's exit check passed.
   appendFileSync(runLog, JSON.stringify({ workflow: "finance/9.1.1", at: "2026-11-27T12:00:00.000Z", outcome: "done", by: "finance-agent", steps: (finance?.activities ?? []).map((a) => a.id), program: { version: "v1" } }) + "\n");
   p = phaseProofSync(dir);
   expect("a later run the program runner recorded verifies, and the phase is proven again", p.proven && p.work.find((w) => w.workflow === "finance/9.1.1")?.verdict === "verified", p.blocking);

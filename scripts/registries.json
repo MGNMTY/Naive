@@ -6,7 +6,7 @@
       "says": "Every test file is a step of node test.ts, so CI runs it. engine/generators/control-test.ts is the generator of the control-test record type, not a test.",
       "in": ["test.ts"],
       "covers": ["**/*-test.ts", "**/*-test.mjs"],
-      "except": ["site/**", "repos/**", "**/fixtures/**", "packages/create-venture/template/**", "packages/naive/template/**", "packages/naive/src/engine/generators/control-test.ts"],
+      "except": ["company/site/**", "repos/**", "**/fixtures/**", "packages/create-venture/template/**", "packages/naive/template/**", "packages/naive/src/engine/generators/control-test.ts"],
       "listed": "path"
     },
     {
@@ -52,7 +52,7 @@
       "says": "Every JSON file in the repository is a record type of data-model.json or one of its ignore entries.",
       "in": ["packages/naive/src/records/data-model.json"],
       "covers": ["**/*.json"],
-      "except": ["repos/**", "site/**", "node_modules/**"],
+      "except": ["repos/**", "company/site/**", "node_modules/**"],
       "listed": "own-check",
       "check": "packages/naive/src/checks/check-data-model.ts"
     },

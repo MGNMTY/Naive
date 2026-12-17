@@ -6,9 +6,9 @@
 //
 // The change is every file that differs from the base (committed, staged, unstaged or untracked). A step of `node test.ts` runs when
 // one of its paths changed or its script names a changed file (an import, or a path it starts or reads), so a test runs when the code
-// under it changes. ESLint runs on the changed files, the type gate when a .ts or .mjs file outside site/ changed, the docs claims check
+// under it changes. ESLint runs on the changed files, the type gate when a .ts or .mjs file outside company/site/ changed, the docs claims check
 // when a Markdown file changed, and a generated doc's stale check when the files it is rendered from changed. A checker, lint or gate
-// that is added, renamed or removed runs every step that lists the checkers, which names no new file. A change under site/
+// that is added, renamed or removed runs every step that lists the checkers, which names no new file. A change under company/site/
 // runs the site test that names it, the content check when the content changed, and the site build. CI runs the whole suite once,
 // when a pull request is marked ready.
 
@@ -79,7 +79,7 @@ const add = (step: Step, cwd = root) => { if (!plan.some((p) => p.name === step[
 // ESLint on the changed files, and the type gate when Naive's own code changed.
 const lintable = changed.filter((f) => code(f) && isFile(f) && !under(f, "dist"));
 if (lintable.length) add([`eslint on ${lintable.length} changed file${lintable.length === 1 ? "" : "s"}`, "npx", ["eslint", "--no-warn-ignored", ...lintable]]);
-if (changed.some((f) => code(f) && !under(f, "site"))) add(cheap.find(([n]) => n.startsWith("types (tsc")) as Step);
+if (changed.some((f) => code(f) && !under(f, "company/site"))) add(cheap.find(([n]) => n.startsWith("types (tsc")) as Step);
 
 // A generated doc's stale check, when a file it is rendered from changed.
 const renderedFrom: [string, string[]][] = [
@@ -102,7 +102,7 @@ for (const step of steps) if (touches(step)) add(step);
 // A check that reads every source file of a scope names no path a step could match: the Effect foundation check
 // reads SCOPE in packages/naive/src/checks/check-effect-foundation.ts, which these paths must stay in step with.
 const effectFoundation = "packages/naive/src/checks/check-effect-foundation.ts";
-if (changed.some((f) => code(f) && under(f, "packages/naive/src", "scripts", "frameworks"))) {
+if (changed.some((f) => code(f) && under(f, "packages/naive/src", "packages/naive/importers", "packages/naive/frameworks", "scripts"))) {
   for (const step of steps) if (step[2][0] === effectFoundation) add(step);
 }
 
@@ -179,16 +179,16 @@ const siteTests = [
   "scripts/venture-facts-test.mjs", "scripts/canaries-test.mjs", "scripts/publish-build-test.mjs",
   "verification/site-templates/replay.mjs", "lib/waitlist-store-test.ts", "scripts/gate-pages-test.ts", "pr-review/pr-review-test.mjs",
 ];
-const siteChanged = changed.filter((f) => under(f, "site"));
-const site = join(root, "site");
+const siteChanged = changed.filter((f) => under(f, "company/site"));
+const site = join(root, "company/site");
 if (siteChanged.length) {
   for (const t of siteTests) {
     const step: Step = [`site: ${t}`, "node", [t]];
-    if (touches(step, "site/")) add(step, site);
+    if (touches(step, "company/site/")) add(step, site);
   }
-  if (siteChanged.some((f) => under(f, "site/content", "site/scripts/check-content.mjs"))) add(["site: content check (npm run check:content)", "npm", ["run", "check:content", "--silent"]], site);
-  const tests = new Set(siteTests.map((t) => `site/${t}`));
-  if (siteChanged.some((f) => !tests.has(f) && !under(f, "site/pr-review", "site/verification") && !/\.md$/.test(f) || under(f, "site/content"))) add(["site: build (npm run build)", "npm", ["run", "build", "--silent"]], site);
+  if (siteChanged.some((f) => under(f, "company/site/content", "company/site/scripts/check-content.mjs"))) add(["site: content check (npm run check:content)", "npm", ["run", "check:content", "--silent"]], site);
+  const tests = new Set(siteTests.map((t) => `company/site/${t}`));
+  if (siteChanged.some((f) => !tests.has(f) && !under(f, "company/site/pr-review", "company/site/verification") && !/\.md$/.test(f) || under(f, "company/site/content"))) add(["site: build (npm run build)", "npm", ["run", "build", "--silent"]], site);
 }
 
 // The Lean proofs build with lake when it is installed; CI's lean job builds them otherwise.
@@ -196,7 +196,7 @@ const leanChanged = changed.some((f) => under(f, "packages/naive/lean"));
 if (leanChanged && spawnSync("lake", ["--version"]).status === 0) add(["lean: lake build", "lake", ["build"]], join(root, "packages/naive/lean"));
 
 // Changed code that no step names: said, so the author can decide.
-const covered = (f: string) => plan.some(({ step, cwd }) => step[2].some((a) => (cwd === site ? `site/${a}` : a) === f) || (code(f) && names(cwd === site ? `site/${step[2][0]}` : step[2][0], f)));
+const covered = (f: string) => plan.some(({ step, cwd }) => step[2].some((a) => (cwd === site ? `company/site/${a}` : a) === f) || (code(f) && names(cwd === site ? `company/site/${step[2][0]}` : step[2][0], f)));
 const unnamed = changed.filter((f) => code(f) && isFile(f) && !covered(f) && !/-test\.|\/test\.ts$/.test(f));
 
 console.log(`quick check: ${changed.length} changed file${changed.length === 1 ? "" : "s"} since ${base}, ${plan.length} step${plan.length === 1 ? "" : "s"}`);
@@ -208,7 +208,7 @@ if (listOnly) {
 }
 
 if (siteChanged.length && plan.some(({ cwd }) => cwd === site) && !existsSync(join(site, "node_modules"))) {
-  console.error("quick check: site/node_modules is missing; run npm ci in site/ first");
+  console.error("quick check: company/site/node_modules is missing; run npm ci in company/site/ first");
   process.exit(2);
 }
 

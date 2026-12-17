@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "pcf.schema.json",
   "title": "Pcf",
-  "description": "APQC's Process Classification Framework at packages/naive/src/functions/pcf.json (EE-165): one version and edition of the PCF, levels 1 to 5, as APQC publishes it, with the attribution APQC's licence requires. Each element has a hierarchy id (1.0 for a category, 1.1 for a process group, 1.1.1 for a process, then activities and tasks), its name verbatim from APQC and its five-digit element id. Hierarchy ids can change between PCF versions and element ids do not. Element ids are not unique within a version: APQC files a few elements at two hierarchy ids, so nothing here requires them to be. The elements are written by scripts/import-pcf.ts and checked across elements by packages/naive/src/checks/check-pcf.ts.",
+  "description": "APQC's Process Classification Framework at packages/naive/src/functions/pcf.json (EE-165): one version and edition of the PCF, levels 1 to 5, as APQC publishes it, with the attribution APQC's licence requires. Each element has a hierarchy id (1.0 for a category, 1.1 for a process group, 1.1.1 for a process, then activities and tasks), its name verbatim from APQC and its five-digit element id. Hierarchy ids can change between PCF versions and element ids do not. Element ids are not unique within a version: APQC files a few elements at two hierarchy ids, so nothing here requires them to be. The elements are written by packages/naive/importers/import-pcf.ts and checked across elements by packages/naive/src/checks/check-pcf.ts.",
   "type": "object",
   "required": ["version", "edition", "published", "source", "attribution", "elements"],
   "additionalProperties": false,

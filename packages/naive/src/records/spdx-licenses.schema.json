@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "spdx-licenses.schema.json",
   "title": "SPDX license list",
-  "description": "The identifiers of one release of the SPDX License List, at packages/naive/src/functions/spdx-licenses.json (EE-264): every license identifier, every license exception identifier (the right side of WITH), and the ones SPDX marks deprecated. It is what Naive needs to tell a licence a work is offered under from a typo, and nothing more: no license text, no license name, no URL and no other SPDX metadata. Written by scripts/import-spdx.ts from the JSON files SPDX publishes; an empty release (no licenses and no exceptions) is valid and means none was imported.",
+  "description": "The identifiers of one release of the SPDX License List, at packages/naive/src/functions/spdx-licenses.json (EE-264): every license identifier, every license exception identifier (the right side of WITH), and the ones SPDX marks deprecated. It is what Naive needs to tell a licence a work is offered under from a typo, and nothing more: no license text, no license name, no URL and no other SPDX metadata. Written by packages/naive/importers/import-spdx.ts from the JSON files SPDX publishes; an empty release (no licenses and no exceptions) is valid and means none was imported.",
   "type": "object",
   "required": [
     "license_list_version",

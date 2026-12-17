@@ -45,6 +45,7 @@ The units in `packages/naive/src/` import only the units before them: `core`, `r
 | `packages/naive/src/engine/anatomy/` | [The element anatomy](./packages/naive/src/engine/anatomy/README.md) |
 | `packages/naive/src/roles/` | [The role library](./packages/naive/src/roles/README.md) |
 | `packages/naive/src/terms/` | [The EE-095 term engine and the ontology](./packages/naive/src/terms/README.md) |
+| `packages/naive/importers/` | [The importers and generators of the reference data the modules are built from](./packages/naive/importers/README.md) |
 | `packages/naive/src/checks/` | [The checkers and lints](./packages/naive/src/checks/README.md) |
 | `packages/naive/frameworks/` | [The built-in frameworks for thinking](./packages/naive/frameworks/README.md) |
 | `packages/naive/library/` | [Venture packages and pattern catalogs](./packages/naive/library/README.md) |
@@ -67,7 +68,7 @@ The units in `packages/naive/src/` import only the units before them: `core`, `r
 |---|---|
 | `packages/naive/src/interfaces/` | [The CLI, MCP server, HTTP API, harness adapters and plugin skills](./packages/naive/src/interfaces/README.md) |
 | `agents/` | [Naive's own roles, which work on this repository](./agents/README.md) |
-| `site/` | Naive's marketing site, its own npm project (`site/AGENTS.md`) |
+| `company/site/` | Naive's marketing site, its own npm project (`company/site/AGENTS.md`) |
 
 ### The repository itself
 
@@ -79,7 +80,7 @@ The units in `packages/naive/src/` import only the units before them: `core`, `r
 | `docs/decisions/` | The decision log, one `EE-<NNN>.json` per decision |
 | `docs/master/` | [The master design: 55 views under ISO/IEC/IEEE 42010, each with its status](./docs/master/README.md) |
 | `docs/debt/` | [The not-built ledger and its owners](./docs/debt/README.md) |
-| `scripts/` | The build, the quick check, the layer, stack and dependency rules, the stack register (`stack-register.json`, every technology Naive uses with its version and view, held to every package.json by `check-stack-register.ts`, EE-355), the importers |
+| `scripts/` | The build, the quick check, the layer, stack and dependency rules, the stack register (`stack-register.json`, every technology Naive uses with its version and view, held to every package.json by `check-stack-register.ts`, EE-355) |
 | `repos/` | Vendored source, read-only reference (below) |
 
 ## Layers the checks enforce
@@ -113,7 +114,7 @@ The checks still enforce three older schemes, and none of them names a zone yet 
   A draft skips the shards, and a docs-only pull request runs the docs job alone (`scripts/ci-paths.ts`); a pull request that changes plan data (JSON under `docs/master/` or `docs/decisions/`) runs the suite, because the roadmap and preflight tests read it.
 - `node packages/naive/src/checks/check-types.ts` is the type gate.
   `tsconfig.strict.json` holds `.ts` files to strict mode, and no file may carry an `@ts-` suppression.
-- The site builds on its own: `npm ci`, `npm run check:content` and `npm run build` in `site/`.
+- The site builds on its own: `npm ci`, `npm run check:content` and `npm run build` in `company/site/`.
 - Each checker's README says how to run it and its test.
   `node packages/naive/src/checks/check-graph-coverage.ts` reports the kinds and the coverage counts this file states.
 

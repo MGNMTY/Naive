@@ -1,4 +1,4 @@
-// products 2.1.4 "Manage product and service master data". Written by scripts/generate-programs.ts from the element tree (B15, EE-340).
+// products 2.1.4 "Manage product and service master data". Written by packages/naive/importers/generate-programs.ts from the element tree (B15, EE-340).
 // Once written this file is source: fill its holes by pull request, as Strategy 1.1.1 does.
 
 import { e2_1_4 } from "../pcf/p2-1-4.ts";

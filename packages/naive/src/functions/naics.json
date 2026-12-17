@@ -1,7 +1,7 @@
 {
   "version": "2022",
   "source": "census-naics-2022-codes",
-  "note": "The North American Industry Classification System as the US Census Bureau publishes it (EE-278): every code from two to six digits with its title verbatim from Census, and none of its descriptions, examples or cross-references. The three sectors Census lists as a range (31-33, 44-45, 48-49) are one code each, the parent of the three-digit codes under them. packages/naive/src/engine/naics.ts gives a code's parent, ancestors and children. NAICS is a work of the US government and in the public domain. Written by scripts/import-naics.ts and checked by packages/naive/src/checks/check-naics.ts.",
+  "note": "The North American Industry Classification System as the US Census Bureau publishes it (EE-278): every code from two to six digits with its title verbatim from Census, and none of its descriptions, examples or cross-references. The three sectors Census lists as a range (31-33, 44-45, 48-49) are one code each, the parent of the three-digit codes under them. packages/naive/src/engine/naics.ts gives a code's parent, ancestors and children. NAICS is a work of the US government and in the public domain. Written by packages/naive/importers/import-naics.ts and checked by packages/naive/src/checks/check-naics.ts.",
   "codes": [
     {"code": "11", "title": "Agriculture, Forestry, Fishing and Hunting", "level": 2},
     {"code": "111", "title": "Crop Production", "level": 3},

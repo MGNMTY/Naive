@@ -38,7 +38,7 @@ const KEYWORDS = new Set([
   "$ref", "$defs", "description", "format", "type", "properties", "required", "additionalProperties",
   "propertyNames", "items", "enum", "const", "oneOf", "anyOf", "allOf",
   // annotations, with no effect on what is valid (mappings is the ontology metamodel's SKOS and OWL table;
-  // transitions is the record's state machine, EE-300, read by scripts/record-kinds.ts and no part of its type)
+  // transitions is the record's state machine, EE-300, read by packages/naive/importers/record-kinds.ts and no part of its type)
   "$schema", "$id", "title", "default", "mappings", "transitions",
   // checks TypeScript cannot express
   "pattern", "minimum", "maximum", "exclusiveMinimum", "exclusiveMaximum", "minLength", "minItems", "maxItems", "uniqueItems",
