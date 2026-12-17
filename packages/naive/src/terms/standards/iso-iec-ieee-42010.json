@@ -17,10 +17,11 @@
       "venture-anatomy"
     ],
     "views": [
-      "daedalus/architecture-standard",
-      "daedalus/aspects-and-registry",
       "A1-the-box-and-its-zones",
-      "D13-hosted-platform"
+      "B12-authority-and-threat-model",
+      "D13-hosted-platform",
+      "daedalus/architecture-standard",
+      "daedalus/aspects-and-registry"
     ]
   },
   "gaps": [],

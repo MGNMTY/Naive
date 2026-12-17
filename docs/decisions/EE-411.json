@@ -1,0 +1,23 @@
+{
+  "id": "EE-411",
+  "date": "2026-12-17",
+  "decision": "Every performer is a role and an actor, as ArchiMate's business role and business actor joined by assignment. A role is a node on the graph, responsible for modules, with one person holding it accountable. An actor is whatever performs (a person, a digital worker, a Claude thread, Hermes), always outside the box, bound to a role by a holding. An element's mechanism slot names a role, never an actor. Ownership goes by module across all eight aspects; checks own aspects. Naive's own builders are actors holding builder roles in Naive's own box.",
+  "why": "Mechanisms named the performer itself, so swapping a person for a worker or one harness for another changed the design, and a build agent's reach had no place on the graph. Torian agreed on 2026-12-17 21:53Z (message cmsg_01TRojivaFzywKqAKrsycdv8D9FUDBcQusg7mK8aZhAuNN).",
+  "status": "in-force",
+  "related": [
+    "EE-387"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/master/B12-authority-and-threat-model/README.md",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "A design whose mechanism slot names an actor (a person, a worker, a harness or a model) instead of a role, or an actor that acts with no holding of a role.",
+    "owner": "F-master"
+  }
+}

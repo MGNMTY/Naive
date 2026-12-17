@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/B12-authority-and-threat-model/README.md",
+  "anchor": "e12820f853ef8129",
+  "owner": "F-master",
+  "text": "- Untrusted text: no step marks which of its inputs are untrusted, there are no prompt-injection test cases, and no rule verifies webhook signatures at the connection port (gap row 7). Not built; owner F-master."
+}

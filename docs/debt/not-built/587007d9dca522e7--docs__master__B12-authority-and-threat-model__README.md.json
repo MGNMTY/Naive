@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/B12-authority-and-threat-model/README.md",
+  "anchor": "587007d9dca522e7",
+  "owner": "F-master",
+  "text": "| Confidentiality | No field reaches a reader or an outside service above its clearance. | `check-audience.ts` (built); read-path filtering at the door (not built as a check). |"
+}

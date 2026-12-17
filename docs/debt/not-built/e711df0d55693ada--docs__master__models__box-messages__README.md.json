@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/models/box-messages/README.md",
+  "anchor": "e711df0d55693ada",
+  "owner": "F-master",
+  "text": "Not built: messages between boxes. The door has no message entry, no relationship check for a sending box and no idempotence key per sending box and act (owner F-master)."
+}

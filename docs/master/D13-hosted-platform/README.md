@@ -322,7 +322,7 @@ Failure path (`Box-oldexport.cfg` breaks when an earlier export counts): the fou
 
 ### 10.2 The import
 
-The import follows the box conventions of 2026-12-17 (EE-398): the founder's signed manifest is the one act, nothing is appended until every record has passed, and each record enters as an observation that cites the act ([B12 section 3.1](../B12-authority-and-threat-model/README.md#31-three-entry-classes-ee-387)).
+The import follows the box conventions of 2026-12-17 (EE-398): the founder's signed manifest is the one act, nothing is appended until every record has passed, and each record enters as an observation that cites the act ([B12 section 3.1](../B12-authority-and-threat-model/README.md#521-three-entry-classes-ee-387)).
 
 1. The founding person uploads the folder with the `found` act. The box goes to provisioning, then importing.
 2. The door reads `.naive/conventions.json`. An older conventions version is read through upcasters, as old timeline lines are ([B1](../B1-levels-0-to-6/README.md), EE-391); the folder is never rewritten, and an unknown version is refused.

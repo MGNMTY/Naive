@@ -179,7 +179,7 @@ Test: if swapping something for another vendor changes nothing inside except a c
 
 A box holds one organization: one door, one timeline and one key set.
 One box never writes into another.
-What travels between boxes is a message: an act in one box that the other box admits as an observation ([B12 section 3](../B12-authority-and-threat-model/README.md#3-what-the-door-checks)).
+What travels between boxes is a message: an act in one box that the other box admits as an observation ([B12 section 3](../B12-authority-and-threat-model/README.md#52-what-the-door-checks)).
 
 - A subsidiary has its own box, and the parent's box holds an ownership relationship to it.
 - Consolidated books are a derivation across boxes that a person with roles in each box can read, and they are never stored.
@@ -360,8 +360,8 @@ The 12 questions are in [the master design's gap table](../README.md#gap-table).
 | 2 | answered | The door reads the box's policy as it is at the moment of each act, so a sandbox result is re-signed under today's keys and rules ([7.3](#73-a-scenario-becomes-an-act)). |
 | 3 | answered | A box starts only by a founding act or a signed folder import (EE-398, [D13 part 10](../D13-hosted-platform/README.md#10-provisioning-from-a-business-folder-and-the-box-kind)); it cannot start itself. |
 | 4 | answered | A missing input fails as a request that rises to the owner ([B8](../B8-inputs-import-fail-request/README.md)). |
-| 5 | answered | Drafts stay held off the line until a person accepts them ([`heldDraft`](../../../packages/naive/src/router/gate-hooks.ts), [B12 part 3.1](../B12-authority-and-threat-model/README.md#31-three-entry-classes-ee-387)); nothing waits inside the box itself. |
-| 6 | answered | An act is admitted once by its act id ([B12 part 3](../B12-authority-and-threat-model/README.md#3-what-the-door-checks)). |
+| 5 | answered | Drafts stay held off the line until a person accepts them ([`heldDraft`](../../../packages/naive/src/router/gate-hooks.ts), [B12 part 3.1](../B12-authority-and-threat-model/README.md#521-three-entry-classes-ee-387)); nothing waits inside the box itself. |
+| 6 | answered | An act is admitted once by its act id ([B12 part 3](../B12-authority-and-threat-model/README.md#52-what-the-door-checks)). |
 | 7 | open | A wrong line is corrected by a new line (EE-384); a mirrored record that disagrees with its outside source raises a reconciliation item for a person, and that item is not built (EE-390). |
 | 8 | answered | Per-box limits and cost in [D13 part 5](../D13-hosted-platform/README.md#5-limits-and-cost). |
 | 9 | answered | Only snapshots, sends and messages leave, each after a person's act ([7.1](#71-an-investors-question-reaches-finance-and-the-answer-goes-back-out)). |
