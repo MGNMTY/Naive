@@ -10,9 +10,9 @@ Platform rule: "platform" always names which one (the Naive platform, the Effect
 
 ## Where the architecture is written
 
-The decision log in `docs/decisions/` is the source for every architecture decision, and a view cites a decision by its id instead of copying it. The root [`README.md`](../../README.md) says what the box is and what stays outside it. [`AGENTS.md`](../../AGENTS.md) is the living map of what this repository runs today.
+The decision log in `docs/decisions/` is the source for every architecture decision. A view cites a decision by its id and does not copy it. The root [`README.md`](../../README.md) says what the box is and what stays outside it, and [`AGENTS.md`](../../AGENTS.md) maps the repository as it stands today.
 
-Three records in force set the frame the views work inside. The descriptor, a venture in a box, and the seven points every description of it opens with, are [EE-301](../decisions/EE-301.json). One graph of stateful nodes driven by one event stream, in which a stored status is only a projection the router writes, is [EE-300](../decisions/EE-300.json). What Naive itself owns, a harness for business workflows with the labs' harnesses as adapters through MCP and plugins, is [EE-307](../decisions/EE-307.json), the later record on that boundary.
+Three records in force frame every view. [EE-301](../decisions/EE-301.json) is the descriptor, a venture in a box, with the seven points every description of it opens with. [EE-300](../decisions/EE-300.json) is the one graph of stateful nodes driven by one event stream, in which a stored status is only a projection the router writes. [EE-307](../decisions/EE-307.json) says what Naive itself owns: a harness for business workflows, with the labs' harnesses as adapters through MCP and plugins. It is the later record on that boundary.
 
 ## A. Context
 
