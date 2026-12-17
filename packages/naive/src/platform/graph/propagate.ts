@@ -115,6 +115,7 @@ export const EDGE_RULES: Readonly<Record<EdgeKind, EdgeRule>> = {
   accountable: rule("accountable", [{ when: { stage: ["absent", "gone"] }, cause: "unowned", weight: "note" }]),
   on: rule("on", [{ when: { stage: ["gone"] }, cause: "deprecated", weight: "note" }], { link: "person" }),
   relates: rule("relates", [], { link: "auto" }),
+  realizes: rule("realizes", []),
 };
 
 const WEIGHTS: readonly Weight[] = ["note", "impaired", "down"];
