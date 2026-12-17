@@ -111,6 +111,8 @@ The index that lists the views gains the columns view, viewpoint, context, black
 
 Changing the list changes [`check-view-sections.ts`](../../../../packages/daedalus/src/checks/check-view-sections.ts) and resets its baseline [`view-sections.json`](../../../../packages/daedalus/src/checks/view-sections.json), because a renamed section reads as a miss in every view until that view is rewritten. That is code, so it took its own build record (`view-shape`) and pull request, and EE-406 approved the reset in advance. The check now reads this list, and it also reads the eight aspects inside the black box and the white box: an aspect is answered by a table row whose first cell is its name, with text beside it, or by a deeper heading naming it with text under it, and each unanswered aspect is its own line in the baseline (`black-box:structure`), so a view can fill one aspect at a time.
 
+**Every white-box answer names its binding** (Torian 2026-12-17 18:54Z, [EE-410](../../../decisions/EE-410.json)). Each of the eight white-box answers names what realizes it, as a link or a backticked path the check finds: a file of the vendored Effect source (`repos/effect/...`), a kind contract (`docs/master/<view>/kinds/<kind>.json`, or `<view>:<kind>`), or a code path; or it says `none: <reason>`. "TBD" and "TODO" never bind. A miss is listed as `binding:<aspect>` in the same shrink-only list as the sections. The check proves only that a binding is named and exists; whether it is enough to build from is read by the spec-complete claim gate and the build's frozen tests.
+
 ## General definitions
 
 Two aspects were defined by their software binding. The general definitions are below ([EE-372](../../../decisions/EE-372.json)).
