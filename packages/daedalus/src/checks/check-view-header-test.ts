@@ -14,7 +14,7 @@ const header = (patch: Record<string, string | null> = {}): string => [
   ...ROWS.flatMap((r) => (patch[r] === null ? [] : [`| ${r === "Viewpoint" ? "Viewpoint (ISO/IEC/IEEE 42010)" : r} | ${patch[r] ?? value(r)} |`])), "", "## 1. Body", "",
 ].join("\n");
 const view = (text: string): View => ({ id: "B9", folder: FOLDER, file: FILE, text });
-const exists = new Set(["docs/master/models/x/X.tla"]);
+const exists = new Set(["docs/master/daedalus/models/x/X.tla"]);
 const messages = (text: string, have: ReadonlySet<string> = exists): string => viewFindings(view(text), drivers, have).map((f) => f.message).join("\n");
 
 test("a whole header passes, and every finding is the view's, under the gate", () => {

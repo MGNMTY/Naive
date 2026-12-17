@@ -1,5 +1,5 @@
 // The placement check (EE-354, C2.8 section 10.1, D14 "a pull request adds a folder no view declares"). It walks every
-// folder of the repository, never a hand-kept list: docs/master/models/arch-graph/registry.cfg shows a list misses a
+// folder of the repository, never a hand-kept list: docs/master/daedalus/models/arch-graph/registry.cfg shows a list misses a
 // folder created without updating it, in 2 steps. It derives each module's state from its manifest, the views on main
 // and where its folder sits, and fails on an orphan or a misplaced module that placement.json does not list. That list
 // holds today's modules and may only shrink; roadmap step 8 (the migration into the three zones) drains it.

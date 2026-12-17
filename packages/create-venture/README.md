@@ -40,7 +40,7 @@ How `naive new` starts a business without the plugin, from the command to the wo
 
 ### State model checked first
 
-`docs/master/models/start/Start.tla` models two runs that may name one folder. The folder is absent, empty, someone's own files, partial (a run wrote some of it) or ready. Each run checks the folder, writes, and finishes or fails, and a person may run it again after it ended. TLC checked three rules the code promises: a folder with someone's own files is never written into (`NeverWritesTheirs`), two runs never write into one folder (`OneRunPerFolder`), and when no run is writing the folder is never half a business (`NoHalfBusiness`).
+`docs/master/C1-the-venture-and-the-13-functions/models/start/Start.tla` models two runs that may name one folder. The folder is absent, empty, someone's own files, partial (a run wrote some of it) or ready. Each run checks the folder, writes, and finishes or fails, and a person may run it again after it ended. TLC checked three rules the code promises: a folder with someone's own files is never written into (`NeverWritesTheirs`), two runs never write into one folder (`OneRunPerFolder`), and when no run is writing the folder is never half a business (`NoHalfBusiness`).
 
 On the code as it was, TLC broke two of them. `Start.cfg` breaks `NoHalfBusiness` in 4 states:
 

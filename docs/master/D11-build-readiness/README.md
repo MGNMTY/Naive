@@ -8,8 +8,8 @@ Up: [the master design](../README.md)
 | Layer (MOF) | binding |
 | Platform (MDA, relative) | specific to the Naive platform's own repository and GitHub Actions |
 | Stage (ISO/IEC/IEEE 15288) | design definition |
-| Verification method | analysis: TLA+ model [`models/build/Build.tla`](../models/build/Build.tla), TLC (derived.cfg: no error, 156 states; cached.cfg: bug path below); claims: [`models/claim/Claim.tla`](../models/claim/Claim.tla) (design.cfg: no error, 108 states; noatomic.cfg and noguard.cfg: bug paths in the claims section) |
-| Evidence | [`models/build/`](../models/build/Build.tla); tests `packages/naive/src/engine/kinds/build-test.ts`, `packages/daedalus/scripts/preflight-test.ts`, `packages/daedalus/scripts/preflight-frozen-test.ts`, `packages/daedalus/scripts/tla-test.ts`, `packages/daedalus/scripts/check-registries-test.ts`, `packages/naive/src/engine/kinds/claim-test.ts`, `packages/daedalus/scripts/claims-test.ts` |
+| Verification method | analysis: TLA+ model [`models/build/Build.tla`](../daedalus/models/build/Build.tla), TLC (derived.cfg: no error, 156 states; cached.cfg: bug path below); claims: [`models/claim/Claim.tla`](../daedalus/models/claim/Claim.tla) (design.cfg: no error, 108 states; noatomic.cfg and noguard.cfg: bug paths in the claims section) |
+| Evidence | [`models/build/`](../daedalus/models/build/Build.tla); tests `packages/naive/src/engine/kinds/build-test.ts`, `packages/daedalus/scripts/preflight-test.ts`, `packages/daedalus/scripts/preflight-frozen-test.ts`, `packages/daedalus/scripts/tla-test.ts`, `packages/daedalus/scripts/check-registries-test.ts`, `packages/naive/src/engine/kinds/claim-test.ts`, `packages/daedalus/scripts/claims-test.ts` |
 | Encoded as schema | yes: the build record and the five-step entry as Effect Schema in `packages/daedalus/scripts/preflight.ts` |
 | Implemented | partly: the `build` kind (`packages/naive/src/engine/kinds/build.ts`), the preflight (`packages/daedalus/scripts/preflight.ts`) with gates 4 to 6 and the pinned TLC runner (`packages/daedalus/scripts/tla.ts`), and its job (`.github/workflows/preflight.yml`, not yet required), the registry check (`packages/daedalus/scripts/check-registries.ts`), and claims: the `claim` kind (`packages/naive/src/engine/kinds/claim.ts`) and the claim command (`packages/daedalus/scripts/claims.ts`), whose merge check runs as `node packages/daedalus/scripts/preflight.ts --claims` and which the job does not run yet |
 | Sources | Torian 2026-12-15 13:03Z (design on main, then five steps, then decisions, then build), 13:08Z (preflight, encode lessons in structure), 13:11Z (shape B), 13:32Z (merge queue, gate table), 20:56Z (what counts as verified), 2026-12-16 04:23Z and 04:33Z (claims, cap of 3); EE-339, EE-342; skills master-design and master-build |
@@ -73,7 +73,7 @@ A build whose only files outside the docs are generated (reference docs under `d
 
 **pstack's part.** `statechart` produces gate 4, `architect` (ground, sketch, agree, skeleton) produces gate 5, `tdd` produces gate 6, `swarm` runs independent build specs at once, and the verifier and existing checks run after. pstack supplies the steps; these gates tie them to the master design and stop a merge that skips one.
 
-**What TLC checked** ([`models/build-spec/BuildSpec.tla`](../models/build-spec/BuildSpec.tla)):
+**What TLC checked** ([`models/build-spec/BuildSpec.tla`](../daedalus/models/build-spec/BuildSpec.tla)):
 
 | Config | Result |
 |---|---|
@@ -175,7 +175,7 @@ The master-build and master-design skills held rules a check can hold. Agreed by
 | binding terms | an Effect module name, a file path or TypeScript in a B or C view |
 | B concepts bound | a B17 noun a B view defines that no D view binds and D1's gap list does not name |
 | runtime view | a view whose gap table names a kind and that has neither a Runtime view section nor a one-line "no run" reason (a schema, a catalog or a pure function, with its worked example) |
-| bug paths | a bug config under `docs/master/models/` that no runtime view scenario names |
+| bug paths | a bug config in a view's `models/` folder that no runtime view scenario names |
 | model pins | a model action whose pinned code lines changed and were not confirmed (the doc-pins mechanism of `check-docs-claims`) |
 
 **The registry manifest.** One file names every registry that lists files (`direct-writes.json`, the EE-095 bypass guard, `naive check`'s not-a-venture list, `test.ts` steps, `RULE_MAP.md`, `data-model.json`, `layers.json`, graph coverage, the not-built ledger, `doc-claims.lock.json`) and the glob each must cover. A check fails a new file that a registry's glob covers and that registry does not list, and quick-check selects it whenever a file is added. Built: the manifest is `packages/daedalus/scripts/registries.json` and the check `packages/daedalus/scripts/check-registries.ts`. A registry keyed by paths or file names (`test.ts`, the bypass guard, `naive check` and its not-a-venture set) is decided by the check; one keyed otherwise or generated names its own checker, which quick-check runs when the registry's globs cover an added file. `--all` audits every tracked file.
@@ -215,7 +215,7 @@ stateDiagram-v2
 
 Each claim is its own node, keyed by its build and the commit its ref points at. Expired and released are final, so the next claim of the same build is a new node. The build contract is [`kinds/claim.json`](kinds/claim.json), built by `d11-claims`. Like `build`, `claim` is a derived kind with no events, so the contract says who moves it in its reasons. The claim command takes a claim, and releases it, in the holder's name. GitHub reports a pull request opened, closed or merged, and the evidence reader records it. The clock expires a claim. A person may release any claim.
 
-The rules TLC checked, in [`models/claim/Claim.tla`](../models/claim/Claim.tla) with two agents and one build: `NoOverlap` (at most one agent's work for a build merges) and `NeverStolen` (a claim moves to another agent only through release or expiry). `design.cfg` holds both (108 states). `noatomic.cfg`, where agents read the list and then write the claim, breaks `NeverStolen` in 2 steps: both read "free", both claim, the second overwrites the first. `noguard.cfg`, with no check at merge, breaks `NoOverlap` in 7 steps: the first agent's claim expires while it keeps working, the second claims the build, and both pull requests merge. So both halves are needed: the atomic ref stops the race, and the merge check stops the agent whose claim expired.
+The rules TLC checked, in [`models/claim/Claim.tla`](../daedalus/models/claim/Claim.tla) with two agents and one build: `NoOverlap` (at most one agent's work for a build merges) and `NeverStolen` (a claim moves to another agent only through release or expiry). `design.cfg` holds both (108 states). `noatomic.cfg`, where agents read the list and then write the claim, breaks `NeverStolen` in 2 steps: both read "free", both claim, the second overwrites the first. `noguard.cfg`, with no check at merge, breaks `NoOverlap` in 7 steps: the first agent's claim expires while it keeps working, the second claims the build, and both pull requests merge. So both halves are needed: the atomic ref stops the race, and the merge check stops the agent whose claim expired.
 
 ### Runtime view: two agents want the same build
 
@@ -321,14 +321,14 @@ The 12 questions of the [gap table](../README.md#gap-table), for the `build` kin
 | # | State | Answer |
 |---|---|---|
 | 1 | answered | [the records it reads](#the-records-it-reads): every gate reads views, five-step entries and decisions from main at the base, and the run that counts is on the `merge_group` commit ([where it runs](#where-it-runs-the-merge-queue)) |
-| 2 | answered | [what it is](#what-it-is): the state is derived on every read and never stored; [`Build.tla`](../models/build/Build.tla) `derived.cfg` holds `MergedOnlyWhenReady` and `cached.cfg` shows the stored-state bug ([the rule TLC checked](#the-rule-tlc-checked)) |
+| 2 | answered | [what it is](#what-it-is): the state is derived on every read and never stored; [`Build.tla`](../daedalus/models/build/Build.tla) `derived.cfg` holds `MergedOnlyWhenReady` and `cached.cfg` shows the stored-state bug ([the rule TLC checked](#the-rule-tlc-checked)) |
 | 3 | answered | [where it runs](#where-it-runs-the-merge-queue): the preflight runs on `pull_request` and `merge_group`; a build has no events and nothing starts itself ([states](#states-the-first-unmet-gate)) |
 | 4 | answered | [states](#states-the-first-unmet-gate): no build record is `unplanned`; a missing view, five-step line or decision fails its gate in order |
-| 5 | answered | a build waiting on a decision stays `passed`; the decision it waits on is a person step with a deadline, a reminder, the delegate holder and then level 0, [B15 8.5](../B15-programs/README.md#85-every-wait-on-a-person-is-a-person-step) (model [`PersonWait.tla`](../models/person-wait/PersonWait.tla)). Nothing merges on its own |
+| 5 | answered | a build waiting on a decision stays `passed`; the decision it waits on is a person step with a deadline, a reminder, the delegate holder and then level 0, [B15 8.5](../B15-programs/README.md#85-every-wait-on-a-person-is-a-person-step) (model [`PersonWait.tla`](../B15-programs/models/person-wait/PersonWait.tla)). Nothing merges on its own |
 | 6 | answered | [states](#states-the-first-unmet-gate): the state is a function of the records at a commit, so a second run gives the same answer |
 | 7 | answered | tests `build-test.ts` and `preflight-test.ts`; [the rule TLC checked](#the-rule-tlc-checked) |
 | 8 | not applicable | the preflight reads a few files at two commits and their diff and calls no model or outside service |
 | 9 | answered | [where it runs](#where-it-runs-the-merge-queue): merge happens only through the queue with `preflight` required; what a merged program change does to live runs is [B15](../B15-programs/README.md) 8.1 |
 | 10 | answered | [where it runs](#where-it-runs-the-merge-queue): a merge group of several pull requests is checked as one commit |
-| 11 | answered | a merged build stays `merged` (it is history); a view or decision it cites is retired or superseded only by the one retire act, refused while live references remain unless a migration act moves them, [B15 8.7](../B15-programs/README.md#87-one-retire-act-for-everything-that-ends) (model [`Retire.tla`](../models/retire/Retire.tla)) |
+| 11 | answered | a merged build stays `merged` (it is history); a view or decision it cites is retired or superseded only by the one retire act, refused while live references remain unless a migration act moves them, [B15 8.7](../B15-programs/README.md#87-one-retire-act-for-everything-that-ends) (model [`Retire.tla`](../B15-programs/models/retire/Retire.tla)) |
 | 12 | answered | [the records it reads](#the-records-it-reads) item 2 and [decided](#decided-torian-2026-12-15-ee-339) item 5: verified counts only with an id a check resolves, and docs pull requests that change status lines are not exempt (EE-342); the check that enforces it is listed above with its owner |

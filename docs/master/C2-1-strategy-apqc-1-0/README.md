@@ -8,7 +8,7 @@ Up: [the master design](../README.md)
 | Layer (MOF) | M1, model |
 | Platform (MDA, relative) | Independent of the Effect platform |
 | Stage (ISO/IEC/IEEE 15288) | design definition, re-derived 2026-12-15 |
-| Verification method | analysis: the review C checker over the derivation table of this view, with a rule test that breaks each rule (section 12); analysis: the lifecycle models (Document, Goal and Program) in [`models/`](../models/record-types/Acts.tla). TLC finds no error on each design config, and each anyone config breaks AgentNeverMoves (Build contracts) |
+| Verification method | analysis: the review C checker over the derivation table of this view, with a rule test that breaks each rule (section 12); analysis: the lifecycle models (Document, Goal and Program) in [`models/`](../D2-element-and-record-type-modules-in-effect/models/record-types/Acts.tla). TLC finds no error on each design config, and each anyone config breaks AgentNeverMoves (Build contracts) |
 | Evidence | the review C checker over the derivation table of this view, exit 0 with no failure (section 12); the checker ran outside the repository, and a check for it in the repository is not built (owner F-master); [`kinds/`](kinds/), one build contract per kind |
 | Encoded as schema | no |
 | Implemented | no |
@@ -940,13 +940,13 @@ Every contract gives each event one sender by the same rule:
 
 The schemas still open these events to `anyone`, so an agent can fire them itself (not built: narrowing `by: anyone` is one build for every kind, EE-348).
 
-The lifecycle models instance the rules in [`Acts.tla`](../models/record-types/Acts.tla), or write them out where a kind's table is its own. The design config narrows `anyone` as above. The `anyone` config is the code today.
+The lifecycle models instance the rules in [`Acts.tla`](../D2-element-and-record-type-modules-in-effect/models/record-types/Acts.tla), or write them out where a kind's table is its own. The design config narrows `anyone` as above. The `anyone` config is the code today.
 
 | Model | Design config | Bug config |
 |---|---|---|
-| [Document](../models/record-types/Document.tla) | Document-design.cfg holds | Document-anyone.cfg breaks AgentNeverMoves |
-| [Goal](../models/goal/Goal.tla) | Goal-design.cfg holds | Goal-anyone.cfg breaks AgentNeverMoves |
-| [Program](../models/record-types/Program.tla) | Program-design.cfg holds | Program-anyone.cfg breaks AgentNeverMoves |
+| [Document](../D2-element-and-record-type-modules-in-effect/models/record-types/Document.tla) | Document-design.cfg holds | Document-anyone.cfg breaks AgentNeverMoves |
+| [Goal](models/goal/Goal.tla) | Goal-design.cfg holds | Goal-anyone.cfg breaks AgentNeverMoves |
+| [Program](../D2-element-and-record-type-modules-in-effect/models/record-types/Program.tla) | Program-design.cfg holds | Program-anyone.cfg breaks AgentNeverMoves |
 
 Each design config also holds PersonOnly (a state only a person's event reaches was reached by a person), SystemOnly and AbsorbingStays.
 

@@ -8,8 +8,8 @@ Up: [the master design](../README.md)
 | Layer (MOF) | binding |
 | Platform (MDA, relative) | specific to the hosted deployment of the Naive platform |
 | Stage (ISO/IEC/IEEE 15288) | design definition |
-| Verification method | analysis: TLA+ models [`models/box-lifecycle/BoxLifecycleDO.tla`](../models/box-lifecycle/BoxLifecycleDO.tla) and [`models/box-lifecycle/Box.tla`](../models/box-lifecycle/Box.tla). TLC finds no error on design.cfg (14 distinct states). deleteall.cfg, keyinpitr.cfg and noexport.cfg each break, with the bug paths in section 6. TLC finds no error on Box-design.cfg (77 distinct states), and Box-anysender.cfg, Box-nograce.cfg and Box-oldexport.cfg each break, with the bug paths in section 10.1. |
-| Evidence | [`BoxLifecycleDO.tla`](../models/box-lifecycle/BoxLifecycleDO.tla), [`Box.tla`](../models/box-lifecycle/Box.tla), the kind contract [`kinds/box.json`](kinds/box.json) |
+| Verification method | analysis: TLA+ models [`models/box-lifecycle/BoxLifecycleDO.tla`](models/box-lifecycle/BoxLifecycleDO.tla) and [`models/box-lifecycle/Box.tla`](models/box-lifecycle/Box.tla). TLC finds no error on design.cfg (14 distinct states). deleteall.cfg, keyinpitr.cfg and noexport.cfg each break, with the bug paths in section 6. TLC finds no error on Box-design.cfg (77 distinct states), and Box-anysender.cfg, Box-nograce.cfg and Box-oldexport.cfg each break, with the bug paths in section 10.1. |
+| Evidence | [`BoxLifecycleDO.tla`](models/box-lifecycle/BoxLifecycleDO.tla), [`Box.tla`](models/box-lifecycle/Box.tla), the kind contract [`kinds/box.json`](kinds/box.json) |
 | Encoded as schema | no |
 | Implemented | no. Today a program run uses `SingleRunner` over SQLite, and `durable.engine: postgres` exists in config (D4); the vendored effect 4.2.1 ships `@effect/platform-cloudflare`, marked experimental. The `sync-copy` kind and the offline sync client were deleted (section 9). The `box` kind and provisioning from a business folder (section 10) are not built |
 | Fold pass | new 2026-12-15, verified by Torian 21:16Z (message cmsg_01TRojivaFzywKqAKrsycdv867XMwM6h3gi3NZGiWSpELT); rewritten for Cloudflare and verified 21:42Z (message cmsg_01TRojivaFzywKqAKrsycdv8RRKM7nnsDNkZYdXk7rmR9L) |
@@ -68,7 +68,7 @@ The owner's signed archive never holds a person's live key, so deleting the key 
 Each record type declares how long it must be kept, so a request that meets a legal duty to keep a record is answered with that duty, not by erasing.
 Per-person data keys, the tombstone line and the retention declaration are not built.
 
-The model is [box-erasure](../models/box-erasure/README.md).
+The model is [box-erasure](models/box-erasure/README.md).
 
 #### Runtime view: a person asks to be erased
 
@@ -97,8 +97,8 @@ sequenceDiagram
 ```
 
 Authority: only a person signs an erasure; the Naive platform never erases on its own.
-With every guard in place, [Erasure-design.cfg](../models/box-erasure/Erasure-design.cfg) holds.
-Failure paths: [Erasure-plain.cfg](../models/box-erasure/Erasure-plain.cfg) writes personal data in plain text and the data stays readable after erasure; [Erasure-rewrite.cfg](../models/box-erasure/Erasure-rewrite.cfg) drops the person's lines and a published checkpoint stops verifying; [Erasure-archkeys.cfg](../models/box-erasure/Erasure-archkeys.cfg) lets the archive copy live keys and the archive still reads the data.
+With every guard in place, [Erasure-design.cfg](models/box-erasure/Erasure-design.cfg) holds.
+Failure paths: [Erasure-plain.cfg](models/box-erasure/Erasure-plain.cfg) writes personal data in plain text and the data stays readable after erasure; [Erasure-rewrite.cfg](models/box-erasure/Erasure-rewrite.cfg) drops the person's lines and a published checkpoint stops verifying; [Erasure-archkeys.cfg](models/box-erasure/Erasure-archkeys.cfg) lets the archive copy live keys and the archive still reads the data.
 End state: no copy of the box can read the person's data, the timeline still verifies, and the tombstone records who erased it and when.
 
 ## 5. Limits and cost
@@ -114,7 +114,7 @@ A new Naive platform version reaches boxes in stages: a canary set first, then t
 
 ## 6. What TLC checked
 
-[`BoxLifecycleDO.tla`](../models/box-lifecycle/BoxLifecycleDO.tla), with restore from PITR and 30-day age-out as actions.
+[`BoxLifecycleDO.tla`](models/box-lifecycle/BoxLifecycleDO.tla), with restore from PITR and 30-day age-out as actions.
 
 | Config | Result |
 |---|---|
@@ -185,7 +185,7 @@ Sections 1 to 6 provision a box empty at sign-up, or restore one from its own si
 
 ### 10.1 The `box` kind
 
-A box is a node of the kind `box`, kept by the Naive platform, not inside the box: a box cannot record that it does not exist. One node per business id, `box/<business id>`. Its states extend the model of section 6. The import itself is checked by [`FolderImport.tla`](../models/box-lifecycle/FolderImport.tla) (B18 section 8), and the kind's own rules by [`Box.tla`](../models/box-lifecycle/Box.tla), below.
+A box is a node of the kind `box`, kept by the Naive platform, not inside the box: a box cannot record that it does not exist. One node per business id, `box/<business id>`. Its states extend the model of section 6. The import itself is checked by [`FolderImport.tla`](models/box-lifecycle/FolderImport.tla) (B18 section 8), and the kind's own rules by [`Box.tla`](models/box-lifecycle/Box.tla), below.
 
 Where its state lives: no business record projects the node, because a deleted box's records are shredded while its node must still say deleted. Its events sit on the Naive platform's own timeline, keyed by business id, and its state is replayed from them. Where on Cloudflare that timeline is kept is not designed and not built.
 
@@ -240,7 +240,7 @@ The kind's build contract is [`kinds/box.json`](kinds/box.json), for the planned
 
 #### What TLC checked for the kind
 
-[`Box.tla`](../models/box-lifecycle/Box.tla) with a person, an agent, the door's code and the cleanup singleton as senders, a grace period of two clock ticks, an export a person may take at any time and acts that only an active box serves. It leaves storage to `BoxLifecycleDO.tla` and each record's replay to `FolderImport.tla`. TLC 1.7.4, as `node packages/daedalus/scripts/tla.ts docs/master/models/box-lifecycle <cfg>` runs it:
+[`Box.tla`](models/box-lifecycle/Box.tla) with a person, an agent, the door's code and the cleanup singleton as senders, a grace period of two clock ticks, an export a person may take at any time and acts that only an active box serves. It leaves storage to `BoxLifecycleDO.tla` and each record's replay to `FolderImport.tla`. TLC 1.7.4, as `node packages/daedalus/scripts/tla.ts docs/master/D13-hosted-platform/models/box-lifecycle <cfg>` runs it:
 
 | Config | Result |
 |---|---|
@@ -283,7 +283,7 @@ The import follows the box conventions of 2026-12-17 (EE-398): the founder's sig
 
 #### Runtime view: a founder imports a business folder
 
-The model is [box-import](../models/box-import/README.md). This walks the design; none of these steps is built yet.
+The model is [box-import](models/box-import/README.md). This walks the design; none of these steps is built yet.
 
 | # | Who, where | Reads | Writes | Node and state |
 |---|---|---|---|---|
@@ -371,7 +371,7 @@ sequenceDiagram
   Note over A: accept only when every held checkpoint is a prefix
 ```
 
-Failure path. Checkpoints-noreceipt.cfg breaks: without a receipt at admission, the operator rewrites a line before the first checkpoint goes out and the audit passes. Checkpoints-inside.cfg breaks: a checkpoint the operator can re-sign catches nothing. Bitemporal-inplace.cfg breaks: a correction that overwrites its line changes an answer someone already read. Bitemporal-callertime.cfg breaks: a record time the caller sets lets a backdated line change a closed past. Checkpoints-design.cfg and Bitemporal-design.cfg find no error ([models/box-history](../models/box-history/README.md)).
+Failure path. Checkpoints-noreceipt.cfg breaks: without a receipt at admission, the operator rewrites a line before the first checkpoint goes out and the audit passes. Checkpoints-inside.cfg breaks: a checkpoint the operator can re-sign catches nothing. Bitemporal-inplace.cfg breaks: a correction that overwrites its line changes an answer someone already read. Bitemporal-callertime.cfg breaks: a record time the caller sets lets a backdated line change a closed past. Checkpoints-design.cfg and Bitemporal-design.cfg find no error ([models/box-history](models/box-history/README.md)).
 
 End state: the box node stays `active`, the log has grown by two lines, and every answer read as of a past record time is unchanged.
 

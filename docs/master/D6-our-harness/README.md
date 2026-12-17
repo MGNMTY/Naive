@@ -204,7 +204,7 @@ sequenceDiagram
 | steer | session: working | none | the founder |
 | end | session: working to ended | none | the program, guarded by the output schema |
 
-- **Failure paths:** the provider is down (the step's retries, then the task fails and the run raises a request); a write is refused (fed back to the model); the founder cancels during a write (drains, then ends, `SessionNoDrain`); the budget runs out (the loop stops before the call and asks); the worker never answers (the deadline wins, [DeadLetter.tla](../models/deadletter/DeadLetter.tla)).
+- **Failure paths:** the provider is down (the step's retries, then the task fails and the run raises a request); a write is refused (fed back to the model); the founder cancels during a write (drains, then ends, `SessionNoDrain`); the budget runs out (the loop stops before the call and asks); the worker never answers (the deadline wins, [DeadLetter.tla](../D1-the-levels-in-effect/models/deadletter/DeadLetter.tla)).
 - **End state:** the competitor drafts are held for the founder, the session ended with every tool outcome known, and the run goes on with the result.
 
 ## Gap table
@@ -217,7 +217,7 @@ The 12 questions of the [gap table](../README.md#gap-table) for this view.
 | 2 | answered | context is assembled from the graph ([part 4](#4-built-from-effectai-not-by-hand)); a stale call is `Refused` ([D3](../D3-models-and-ai/README.md) 2a) |
 | 3 | answered | a person's act or a worker's task starts a session, and a session never opens another ([part 8](#8-session-rules-start-budget-duplicates-and-outside-tools), [part 9](#9-runtime-view-a-workflow-step-starts-a-hosted-session)) |
 | 4 | answered | a missing record comes back to the loop as `RecordMissing` ([D3](../D3-models-and-ai/README.md) 2a) |
-| 5 | answered | a worker's silence is bounded by its deadline ([part 9](#9-runtime-view-a-workflow-step-starts-a-hosted-session)); a person who stops answering is a person step with a deadline, a reminder and a delegate ([B15 8.5](../B15-programs/README.md#85-every-wait-on-a-person-is-a-person-step), [PersonWait.tla](../models/person-wait/PersonWait.tla)) |
+| 5 | answered | a worker's silence is bounded by its deadline ([part 9](#9-runtime-view-a-workflow-step-starts-a-hosted-session)); a person who stops answering is a person step with a deadline, a reminder and a delegate ([B15 8.5](../B15-programs/README.md#85-every-wait-on-a-person-is-a-person-step), [PersonWait.tla](../B15-programs/models/person-wait/PersonWait.tla)) |
 | 6 | answered | AG-UI inputs carry a client message id, and write tool calls a request id used as the act id ([part 8](#8-session-rules-start-budget-duplicates-and-outside-tools)) |
 | 7 | answered | the gate, reach, run proof and evals stay ours ([part 4](#4-built-from-effectai-not-by-hand)); agent writes are held drafts ([part 7](#7-runtime-view-a-founder-in-the-web-app-asks-for-the-quarterly-investor-pack-stage-1)) |
 | 8 | answered | a session's budget comes from its run or from the role its person holds, checked before every model call ([part 8](#8-session-rules-start-budget-duplicates-and-outside-tools)) |

@@ -15,7 +15,7 @@
 // process and is picked up by the next one. Each wait on a person has its own name, `end-or-retry/<activity>/<n>` for
 // the activity's n-th wait in the run, because a DurableDeferred answers once and keeps its answer: one name per
 // activity would read an earlier "retry" as the answer to every later wait and call the model without end
-// (docs/master/models/durable-run/DurableRun.tla, onewait.cfg). Every write goes
+// (docs/master/D4-durability-cluster-and-workers/models/durable-run/DurableRun.tla, onewait.cfg). Every write goes
 // through the door (the router port, ../../core/effect/router-port.ts) under the session `run:<run>/<task>`, so the
 // gate and provenance see it, and carries the versions of the inputs it was worked out from (`derived_from`,
 // the run lifecycle's basedOn seam). A model never calls a connector and never writes: a worker step's answer is

@@ -8,8 +8,8 @@ Up: [the master design](../README.md)
 | Layer (MOF) | M2, metamodel |
 | Platform (MDA, relative) | Independent of the Effect platform, except the code shape in section 4, which binds to it ([D1](../D1-the-levels-in-effect/README.md)) |
 | Stage (ISO/IEC/IEEE 15288) | design definition |
-| Verification method | analysis: TLA+ models [`models/activity/Activity.tla`](../models/activity/Activity.tla) (design.cfg: no error, 131 distinct states; noguard.cfg and noreturn.cfg: bug paths in section 5) and [`models/run-lifecycle/`](../models/run-lifecycle/RunVersion.tla) (three models, each design config holds and each bug config breaks, section 8), [`models/person-wait/`](../models/person-wait/PersonWait.tla) and [`models/retire/`](../models/retire/Retire.tla) (sections 8.5 and 8.7, same pattern) |
-| Evidence | [`models/activity/`](../models/activity/Activity.tla), [`models/run-lifecycle/`](../models/run-lifecycle/RunVersion.tla), [`models/person-wait/`](../models/person-wait/PersonWait.tla), [`models/retire/`](../models/retire/Retire.tla) |
+| Verification method | analysis: TLA+ models [`models/activity/Activity.tla`](models/activity/Activity.tla) (design.cfg: no error, 131 distinct states; noguard.cfg and noreturn.cfg: bug paths in section 5) and [`models/run-lifecycle/`](models/run-lifecycle/RunVersion.tla) (three models, each design config holds and each bug config breaks, section 8), [`models/person-wait/`](models/person-wait/PersonWait.tla) and [`models/retire/`](models/retire/Retire.tla) (sections 8.5 and 8.7, same pattern) |
+| Evidence | [`models/activity/`](models/activity/Activity.tla), [`models/run-lifecycle/`](models/run-lifecycle/RunVersion.tla), [`models/person-wait/`](models/person-wait/PersonWait.tla), [`models/retire/`](models/retire/Retire.tla) |
 | Encoded as schema | no |
 | Implemented | partly: [`engine/program/`](../../../packages/naive/src/engine/program/README.md), the 363 modules in `functions/*/programs/` and `check-programs` (B4) |
 | Sources | Torian 2026-12-15 13:53Z (work on how each element's program is written), 14:00Z (every process has activities, every activity tasks, every task steps), 14:03Z (activity = definition and checker; recommendations taken), 14:11Z (connections: an activity defines, steps execute), 14:14Z (verified), 14:30Z (run lifecycle gaps, yes), 14:38Z (run lifecycle verified); gap triage rules R1 to R3 of 2026-12-15, applied as settled by 8.1, 8.4 and EE-338 |
@@ -134,7 +134,7 @@ stateDiagram-v2
 
 The state is worked out from the task records on every read and never stored.
 
-**TLC** (`../models/activity/Activity.tla`: two activities, where A2 reads what A1 writes; MaxTries 3):
+**TLC** (`models/activity/Activity.tla`: two activities, where A2 reads what A1 writes; MaxTries 3):
 
 | Config | Result |
 |---|---|
@@ -215,7 +215,7 @@ Sections 1 to 7 cover one run of one program. This section covers runs over time
 3. An old version stays loaded until no live run is pinned to it. Retiring a version is refused while one is.
 4. A build check compares the new program with the old one at each live run's position. A change that removes or reorders a step a run can wait at is breaking. It is allowed, and the waiting runs finish on the old version. Moving them is a person's migration act (end the old run, start a new one from its records), never a silent swap.
 
-Model [`RunVersion.tla`](../models/run-lifecycle/RunVersion.tla). Invariant: a live run's step exists in the version it runs, and that version is loaded.
+Model [`RunVersion.tla`](models/run-lifecycle/RunVersion.tla). Invariant: a live run's step exists in the version it runs, and that version is loaded.
 
 | Config | Result |
 |---|---|
@@ -230,7 +230,7 @@ Model [`RunVersion.tla`](../models/run-lifecycle/RunVersion.tla). Invariant: a l
 3. When an input is written, each output that read it raises one re-run request by type through the door ([B8](../B8-inputs-import-fail-request/README.md)). A request already open absorbs the next change.
 4. A person-confirmed output that goes stale is never rewritten by code. The re-run drafts a new version beside it, and the person confirms it or keeps the old one.
 
-Model [`Staleness.tla`](../models/run-lifecycle/Staleness.tla). Invariants: current means fresh. Stale has an open request.
+Model [`Staleness.tla`](models/run-lifecycle/Staleness.tla). Invariants: current means fresh. Stale has an open request.
 
 | Config | Result |
 |---|---|
@@ -243,7 +243,7 @@ Model [`Staleness.tla`](../models/run-lifecycle/Staleness.tla). Invariants: curr
 1. A program starts only from one of three typed triggers declared in its level 3 module: a request (another element asks through the door), a schedule (a clock slot) or a record state (a record reaches a named state).
 2. Record-state triggers form a graph over processes. A build check computes it from the modules and fails on a cycle. A loop meant to repeat (a monthly review) passes through a schedule trigger or a person step, which the check counts as a break.
 
-Model [`TriggerCycle.tla`](../models/run-lifecycle/TriggerCycle.tla). Invariant: runs from one outside event stay under a bound.
+Model [`TriggerCycle.tla`](models/run-lifecycle/TriggerCycle.tla). Invariant: runs from one outside event stay under a bound.
 
 | Config | Result |
 |---|---|
@@ -275,7 +275,7 @@ Shape (pstack architect). A: each kind that waits (a card, a held draft, a propo
 6. While a wait is open, the thing behind it keeps its last confirmed version: an element builds against its last confirmed contract, a held draft is not applied, and a proposal leaves the working copy edited, so nothing else is blocked.
 7. A founder who has lost their key is not a wait escalation. Recovery is its own act in [B12](../B12-authority-and-threat-model/README.md).
 
-Model [`PersonWait.tla`](../models/person-wait/PersonWait.tla). Invariants: only a person answers. One wait takes one answer. Past the last deadline an open wait sits at level 0.
+Model [`PersonWait.tla`](models/person-wait/PersonWait.tla). Invariants: only a person answers. One wait takes one answer. Past the last deadline an open wait sits at level 0.
 
 | Config | Result |
 |---|---|
@@ -311,7 +311,7 @@ Rule R2 of the gap triage, settled by EE-338 (every worker wait races a `Durable
 3. The step maps the `TimeoutError` to a tagged `DeadlineExceeded`. The provider's or connection's `CircuitBreaker` counts it as a failure ([D5](../D5-other-effect-modules/README.md)), and `ExecutionPlan` treats it like a provider error and moves to the next provider ([D3](../D3-models-and-ai/README.md)).
 4. An `elicit` never carries a decision. It races a short deadline, after which the reply becomes a person wait under 8.5.
 
-The durable side of a wait on an outside party is model [`DeadLetter.tla`](../models/deadletter/DeadLetter.tla). An in-process race needs no model of its own.
+The durable side of a wait on an outside party is model [`DeadLetter.tla`](../D1-the-levels-in-effect/models/deadletter/DeadLetter.tla). An in-process race needs no model of its own.
 
 ### 8.7 One retire act for everything that ends
 
@@ -333,7 +333,7 @@ Shape (pstack architect). A: each kind has its own delete or end. B: one retire 
 5. A live reference leaves by ending on its own or by a person's migration act that points it at a successor. A model never moves one.
 6. Withdrawn and abandoned are reached the same way without the guard, because nothing points at a proposal or a draft except its own wait, which closes with it. Each end records who ended it and why.
 
-Model [`Retire.tla`](../models/retire/Retire.tla). Invariant: nothing live points at a retired thing.
+Model [`Retire.tla`](models/retire/Retire.tla). Invariant: nothing live points at a retired thing.
 
 | Config | Result |
 |---|---|
@@ -460,17 +460,17 @@ End state: the founder's answer lands on the program it was asked under, new run
 
 | # | State | Answer |
 |---|---|---|
-| 1 | answered | [8.1](#81-a-run-is-pinned-to-the-program-version-it-started-on), model [RunVersion](../models/run-lifecycle/RunVersion.tla) |
-| 2 | answered | [8.2](#82-an-output-records-the-input-versions-it-was-computed-from), model [Staleness](../models/run-lifecycle/Staleness.tla) |
-| 3 | answered | [8.3](#83-triggers-are-typed-and-a-static-check-refuses-trigger-cycles), model [TriggerCycle](../models/run-lifecycle/TriggerCycle.tla) |
-| 4 | answered | [8.4](#84-the-other-rules) rule 4, and the entry guard ([section 5](#5-the-activity-as-a-node-kind-derived-like-the-route), model [Activity](../models/activity/Activity.tla)) |
-| 5 | answered | [8.5](#85-every-wait-on-a-person-is-a-person-step), model [PersonWait](../models/person-wait/PersonWait.tla) |
+| 1 | answered | [8.1](#81-a-run-is-pinned-to-the-program-version-it-started-on), model [RunVersion](models/run-lifecycle/RunVersion.tla) |
+| 2 | answered | [8.2](#82-an-output-records-the-input-versions-it-was-computed-from), model [Staleness](models/run-lifecycle/Staleness.tla) |
+| 3 | answered | [8.3](#83-triggers-are-typed-and-a-static-check-refuses-trigger-cycles), model [TriggerCycle](models/run-lifecycle/TriggerCycle.tla) |
+| 4 | answered | [8.4](#84-the-other-rules) rule 4, and the entry guard ([section 5](#5-the-activity-as-a-node-kind-derived-like-the-route), model [Activity](models/activity/Activity.tla)) |
+| 5 | answered | [8.5](#85-every-wait-on-a-person-is-a-person-step), model [PersonWait](models/person-wait/PersonWait.tla) |
 | 6 | answered | [8.4](#84-the-other-rules), smaller rules (the idempotency key) |
 | 7 | answered | [8.4](#84-the-other-rules) rule 6 |
 | 8 | answered | [8.4](#84-the-other-rules) rule 7 |
 | 9 | answered | [8.4](#84-the-other-rules), smaller rules (a send holds until a person approves) |
 | 10 | answered | [8.4](#84-the-other-rules), smaller rules (one run per process and subject) |
-| 11 | answered | [8.4](#84-the-other-rules) rule 8 and [8.7](#87-one-retire-act-for-everything-that-ends), model [Retire](../models/retire/Retire.tla) |
+| 11 | answered | [8.4](#84-the-other-rules) rule 8 and [8.7](#87-one-retire-act-for-everything-that-ends), model [Retire](models/retire/Retire.tla) |
 | 12 | answered | [What it is](#what-it-is) rule 4 (one performer by rule), and the operator layer, a draft that is not on main yet |
 
 Not built: version pinning and the breaking-change check, `basedOn` and derived freshness, typed triggers and the trigger-cycle check, optional inputs, the person wait, outside-call deadlines, the retire act, model fixtures and evaluation sets, run budgets and run ending.
@@ -485,18 +485,18 @@ Three kinds carry a run on the graph today. Their build contracts are [the workf
 
 | Model and config | What it allows | Result (TLC, 2026-12-16) |
 |---|---|---|
-| [`WorkflowRun.tla`](../models/workflow-run/WorkflowRun.tla) `WorkflowRunFixed` | the runner stores each step's result before it moves on | holds, 41 distinct states |
+| [`WorkflowRun.tla`](models/workflow-run/WorkflowRun.tla) `WorkflowRunFixed` | the runner stores each step's result before it moves on | holds, 41 distinct states |
 | `WorkflowRun` | a process dies after a step's agent ran and before its result was stored | `HonestRunVerifies` breaks |
 | `ConcurrentClaimed`, `ConcurrentDurableClaimed`, `ConcurrentClaimedCrash` | two processes, one claim on the run | hold |
 | `Concurrent`, `ConcurrentDurable` | two processes run one run with no claim | `OneProcessPerRun` breaks |
-| [`WorkflowWait.tla`](../models/workflow-run/WorkflowWait.tla) `WorkflowWait`, `WorkflowWaitDurable` | the run waits on a person's step and reads an answer first | hold, 2,866 distinct states |
+| [`WorkflowWait.tla`](models/workflow-run/WorkflowWait.tla) `WorkflowWait`, `WorkflowWaitDurable` | the run waits on a person's step and reads an answer first | hold, 2,866 distinct states |
 | `WorkflowWaitSkip` | a person's step is skipped for a person (shipped) | `PersonSettlesTheirStep` breaks |
 | `WorkflowWaitNoAnswerFirst` | the run waits without reading an answer already given | `NeverWaitsOnAnAnsweredPerson` breaks |
-| [`Loop.tla`](../models/loop/Loop.tla) `LoopExact` | the occurrence key keeps the whole time, and the tick keeps a journal | holds, 265,478 distinct states |
+| [`Loop.tla`](models/loop/Loop.tla) `LoopExact` | the occurrence key keeps the whole time, and the tick keeps a journal | holds, 265,478 distinct states |
 | `Loop` | the key drops the seconds | `EachAnswerActsOnce` breaks |
 | `LoopNoJournal` | no journal, so a crash loses a started occurrence | `NoneLost` breaks |
 | `LoopRetryAnyFailure` | the tick retries any failure, not only a start that did not run | `NoDoubleRun` breaks |
-| [`Recipe.tla`](../models/recipe/Recipe.tla) `Recipe`, `Chart` | all three repairs: hold, unmask and once | hold |
+| [`Recipe.tla`](models/recipe/Recipe.tla) `Recipe`, `Chart` | all three repairs: hold, unmask and once | hold |
 | `ShippedGate` | a gate that passes `recipes/**` for agents | `OnlyAPersonMakesLive` breaks |
 | `ShippedMask` | an agent that says it is a person | `OnlyAPersonMakesLive` breaks |
 | `ShippedRollback` | the monitor files a second rollback question | `OneOpenRollbackPerLive` breaks |

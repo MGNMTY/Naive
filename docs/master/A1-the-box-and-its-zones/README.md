@@ -211,7 +211,7 @@ A sandbox branch is never merged, because its acts were signed under keys and ru
 Held drafts already stay off the line until a person accepts them ([`heldDraft`](../../../packages/naive/src/router/gate-hooks.ts)).
 A sandbox copy of a whole box is not built.
 
-The model is [box-branches](../models/box-branches/README.md).
+The model is [box-branches](models/box-branches/README.md).
 
 ### 4.1 Runtime view: a scenario becomes an act
 
@@ -238,8 +238,8 @@ sequenceDiagram
 ```
 
 Authority: only a person signs the act that carries a result into the box.
-With the guard in place, [Branches-design.cfg](../models/box-branches/Branches-design.cfg) holds.
-Failure path: [Branches-merge.cfg](../models/box-branches/Branches-merge.cfg) lets a sandbox branch merge, and TLC breaks `EveryActPassedTheBoxDoor` in 2 steps: an act signed in the sandbox lands in the box without the box's door ever seeing it.
+With the guard in place, [Branches-design.cfg](models/box-branches/Branches-design.cfg) holds.
+Failure path: [Branches-merge.cfg](models/box-branches/Branches-merge.cfg) lets a sandbox branch merge, and TLC breaks `EveryActPassedTheBoxDoor` in 2 steps: an act signed in the sandbox lands in the box without the box's door ever seeing it.
 With a revoked key, the door refuses the replay and appends nothing.
 End state: the box has one line, every line passed its door, and the sandbox holds only what was tried.
 

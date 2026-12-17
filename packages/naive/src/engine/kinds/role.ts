@@ -16,7 +16,7 @@
 // decision and `naive workers promote` are the doors that make a role durable. Retire and drop are
 // person-originates: no other door does them, and a person is who decides a role is no longer wanted.
 //
-// The model this table follows is docs/master/models/plugin-setup/role/Role.tla, checked with TLC: its two
+// The model this table follows is docs/master/C5-channels-activities-conversations-identity-and-con/models/plugin-setup/role/Role.tla, checked with TLC: its two
 // rules are DurableNeedsPerson (a durable role was promoted by a person or came from the library) and RetiredStays.
 //
 // Not built: a command that retires a role or drops a proposal, so only a write a person makes does it; a guard that

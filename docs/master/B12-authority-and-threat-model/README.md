@@ -10,7 +10,7 @@ Up: [the master design](../README.md)
 | Platform (MDA, relative) | Independent of the Effect platform |
 | Stage (ISO/IEC/IEEE 15288) | design definition; parts implemented (signed identity and keys, worker reach and expiry, the gate, field visibility and confidentiality) |
 | Verification method | analysis (models/authority, models/keys); inspection of existing code at naive main 752ca46 for the built parts |
-| Evidence | ../models/authority/WorkerReach.tla (revoke.cfg, sync.cfg); ../models/keys/KeyRecovery.tla (Design.cfg, OneKey.cfg, NoWait.cfg, OpenEnrol.cfg); ../models/keys/SessionKey.tla (Revoke.cfg, Stale.cfg); `packages/naive/src/engine/visibility.ts`; `packages/naive/src/engine/agents/reach.ts`; `packages/naive/src/router/orchestration/keys.ts`; 12-07 Worker.tla finding (hosted-worker) |
+| Evidence | models/authority/WorkerReach.tla (revoke.cfg, sync.cfg); models/keys/KeyRecovery.tla (Design.cfg, OneKey.cfg, NoWait.cfg, OpenEnrol.cfg); models/keys/SessionKey.tla (Revoke.cfg, Stale.cfg); `packages/naive/src/engine/visibility.ts`; `packages/naive/src/engine/agents/reach.ts`; `packages/naive/src/router/orchestration/keys.ts`; 12-07 Worker.tla finding (hosted-worker) |
 | Encoded as schema | no |
 | Implemented | partly |
 | Sources | new view (A0 driver gap: security beyond integrity), approved 05:05Z; gathers A1, A3, A4, C5, D3, D4, D6, D7 and decisions of 12-05, 12-07, 12-14 |
@@ -137,7 +137,7 @@ Status: designed (in a verified view), built (code exists), gap (neither).
 
 ## 6. Model check: a worker's reach, inside and outside
 
-`../models/authority/WorkerReach.tla`. A worker is proposed, activated by a person, may be suspended, resumed or ended, and expires. Inside, the door admits its writes only while active and unexpired. Outside, its sandbox credential lets it call models and approved hosts.
+`models/authority/WorkerReach.tla`. A worker is proposed, activated by a person, may be suspended, resumed or ended, and expires. Inside, the door admits its writes only while active and unexpired. Outside, its sandbox credential lets it call models and approved hosts.
 
 - `revoke.cfg` (suspend, end and expiry close the outside credential at once): no error, 16 distinct states. Both rules hold: no write without reach, no outside call without reach.
 - `sync.cfg` (the credential closes only on a later manual sync, as today): `NoOutsideReachWithoutReach` violated. Bug path: activate, suspend, the worker calls a model with its still-open credential.
@@ -211,7 +211,7 @@ Not built: the second passkey and recovery person at setup, the recovery act and
 
 Identity acts always need step-up (Torian, 21:10Z): adding a passkey, changing the recovery person, and starting or cancelling a recovery are admitted only with a fresh passkey assertion with user verification, whatever the step-up settings say.
 
-### Model check: `../models/keys/KeyRecovery.tla`
+### Model check: `models/keys/KeyRecovery.tla`
 
 A founder holds keys, may lose them, and may enrol more. A recovery person may start a recovery (honest or hostile). The founder may cancel while they hold a key. Rules: `NoLockout` (losing every key never leaves the box with no one able to act), `NoTakeoverBehindFounder` (a hostile recovery always leaves the founder the full wait to cancel), `EveryKeySigned` (every key came from a signed act or a completed recovery).
 
@@ -222,7 +222,7 @@ A founder holds keys, may lose them, and may enrol more. A recovery person may s
 | `NoWait.cfg` | recovery completes at once | `NoTakeoverBehindFounder` violated: a hostile recovery is started and completes while the founder still holds both keys |
 | `OpenEnrol.cfg` | a key enrolled without a signed act | `EveryKeySigned` violated in one step |
 
-`../models/keys/SessionKey.tla` checks rule 6. A passkey approves a session key at sign-in. The holding may end or a recovery complete. An act signed with the session key is admitted while the key is live and unexpired. Rule `NoActAfterRevoke`: no session-key act is admitted after the holding ends or a recovery completes.
+`models/keys/SessionKey.tla` checks rule 6. A passkey approves a session key at sign-in. The holding may end or a recovery complete. An act signed with the session key is admitted while the key is live and unexpired. Rule `NoActAfterRevoke`: no session-key act is admitted after the holding ends or a recovery completes.
 
 | Config | What it allows | Result |
 |---|---|---|
@@ -285,9 +285,9 @@ Two kinds carry this view's rules on the graph. Their build contracts are [the p
 
 | Model and config | Result |
 |---|---|
-| [`Permission.tla`](../models/plugin-setup/permission/Permission.tla) `Permission.cfg` (only a person widens) | holds, 15 distinct states: `WithinCeiling`, `OnlyWhatWasGranted` |
+| [`Permission.tla`](../C5-channels-activities-conversations-identity-and-con/models/plugin-setup/permission/Permission.tla) `Permission.cfg` (only a person widens) | holds, 15 distinct states: `WithinCeiling`, `OnlyWhatWasGranted` |
 | `AgentWidens.cfg` (IT widens an active record by a plain write) | `OnlyWhatWasGranted` breaks in 3 steps: activate, IT widens, the reach is more than was granted |
-| [`SigningKey.tla`](../models/identity/SigningKey.tla) `SigningKey.cfg` | holds: `BootstrapOnlyByRoot`, `ActivatedByAPerson`, `NeverReopens`, `ActsSignedByHolder` |
+| [`SigningKey.tla`](models/identity/SigningKey.tla) `SigningKey.cfg` | holds: `BootstrapOnlyByRoot`, `ActivatedByAPerson`, `NeverReopens`, `ActsSignedByHolder` |
 | `NoKeepLast.cfg` (the last person key may be revoked) | `NeverReopens` breaks |
 | `NoLock.cfg` (two revokes read the keys without the identity lock) | `NeverReopens` breaks |
 | `NoRootGuard.cfg` (any person activates the first key) | `BootstrapOnlyByRoot` breaks |
@@ -362,7 +362,7 @@ The 12 questions of the [gap table](../README.md#gap-table), for this view: the 
 | 2 | answered | [section 3](#3-what-the-door-checks) check 4: the live account status is only a cache the door never reads (the `split` bug path) |
 | 3 | answered | [section 2](#2-who-may-act): a worker is activated by a person and never activates itself; a recovery starts only by the recovery person's signed act ([section 8](#8-keys-enrolment-verification-and-recovery)) |
 | 4 | answered | [section 2](#2-who-may-act) rule: an act without the person's own signature is only a draft; [section 3](#3-what-the-door-checks) checks 2 and 3 |
-| 5 | answered | the only signer losing their key or going silent: [section 8](#8-keys-enrolment-verification-and-recovery) (second passkey, recovery person, 7-day cancellable wait; model `KeyRecovery.tla`); every other wait on a person is a person step, [B15 8.5](../B15-programs/README.md#85-every-wait-on-a-person-is-a-person-step) (model [`PersonWait.tla`](../models/person-wait/PersonWait.tla)) |
+| 5 | answered | the only signer losing their key or going silent: [section 8](#8-keys-enrolment-verification-and-recovery) (second passkey, recovery person, 7-day cancellable wait; model `KeyRecovery.tla`); every other wait on a person is a person step, [B15 8.5](../B15-programs/README.md#85-every-wait-on-a-person-is-a-person-step) (model [`PersonWait.tla`](../B15-programs/models/person-wait/PersonWait.tla)) |
 | 6 | answered | [section 3](#3-what-the-door-checks) check 1: idempotence by act id runs first |
 | 7 | open | not built: no step marks which of its inputs are untrusted text, there are no prompt injection test cases, and no rule verifies webhook signatures at the connection port ([section 5](#5-threat-model-stride-per-element-of-the-a-0-boundary), model call and connector rows) |
 | 8 | answered | [section 5](#5-threat-model-stride-per-element-of-the-a-0-boundary), door denial of service row: one serialized inbox per business with a mailbox limit, rate limits on calls out |

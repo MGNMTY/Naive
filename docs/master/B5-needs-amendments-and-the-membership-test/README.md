@@ -115,13 +115,13 @@ Finding a function for something starts from its record type and a writes edge, 
 
 ## 5. Model check: the need lifecycle
 
-[Need.tla](../models/need/Need.tla) runs two needs for the same record type at once, one of them a research candidate. Rules: `NoEarlyProposal` (no proposal before every level was searched), `NoDuplicateElement` (one record type never gets two new writing elements) and `ResearchNeverDropped` (a research candidate is queued, never dropped). Checked with tla2tools 1.8.0 on 2026-12-16, deadlock checked.
+[Need.tla](models/need/Need.tla) runs two needs for the same record type at once, one of them a research candidate. Rules: `NoEarlyProposal` (no proposal before every level was searched), `NoDuplicateElement` (one record type never gets two new writing elements) and `ResearchNeverDropped` (a research candidate is queued, never dropped). Checked with tla2tools 1.8.0 on 2026-12-16, deadlock checked.
 
 | Config | Result |
 |---|---|
-| [fresh.cfg](../models/need/fresh.cfg) (acceptance rechecks writers) | holds, 163 distinct states |
-| [stale.cfg](../models/need/stale.cfg) (acceptance trusts the search) | `NoDuplicateElement` breaks in 18 steps, the failure scenario in part 6 |
-| [dropResearch.cfg](../models/need/dropResearch.cfg) (a research candidate may be dropped) | `ResearchNeverDropped` breaks in 2 steps: classify, then drop |
+| [fresh.cfg](models/need/fresh.cfg) (acceptance rechecks writers) | holds, 163 distinct states |
+| [stale.cfg](models/need/stale.cfg) (acceptance trusts the search) | `NoDuplicateElement` breaks in 18 steps, the failure scenario in part 6 |
+| [dropResearch.cfg](models/need/dropResearch.cfg) (a research candidate may be dropped) | `ResearchNeverDropped` breaks in 2 steps: classify, then drop |
 
 ```mermaid
 stateDiagram-v2
@@ -188,7 +188,7 @@ sequenceDiagram
   V-->>S: record supplied; step: waiting to running
 ```
 
-Failure scenario: the [stale.cfg](../models/need/stale.cfg) bug path, where `NoDuplicateElement` breaks after 18 steps.
+Failure scenario: the [stale.cfg](models/need/stale.cfg) bug path, where `NoDuplicateElement` breaks after 18 steps.
 1. Two needs for the shareholder register, n1 and n2, are noticed at once (need n1: noticed, need n2: noticed).
 2. Both search every level while no writer exists, and both are proposed (need n1: proposed, need n2: proposed).
 3. A person accepts n1, which adds a writer (need n1: accepted).
@@ -196,7 +196,7 @@ Failure scenario: the [stale.cfg](../models/need/stale.cfg) bug path, where `NoD
 
 The design refuses this: accepting rechecks the writers first. If a writer now exists, the need resolves instead (need n2: resolved).
 
-Second failure scenario: the [dropResearch.cfg](../models/need/dropResearch.cfg) bug path, where `ResearchNeverDropped` breaks after 2 steps.
+Second failure scenario: the [dropResearch.cfg](models/need/dropResearch.cfg) bug path, where `ResearchNeverDropped` breaks after 2 steps.
 1. Need n2 is a research candidate from function research, and it is classified (need n2: classified).
 2. Its readers show nothing blocked, and it is dropped (need n2: dropped). The candidate is lost.
 
@@ -231,16 +231,16 @@ The build contract is [idea-slot](kinds/idea-slot.json).
 
 ### Model check: idea slots
 
-[IdeaSlot.tla](../models/idea-slot/IdeaSlot.tla) runs two slots of one idea through every act. Rules: `ConfirmedByPerson` (a confirmed slot was confirmed by the person), `PersonSayStands` (a slot the person stood behind stays confirmed until the person clears it), `InferredQuotesWords` and `KeptReadingSureEnough` (an inferred reading below the no line is not kept). Checked with tla2tools 1.8.0 on 2026-12-16.
+[IdeaSlot.tla](models/idea-slot/IdeaSlot.tla) runs two slots of one idea through every act. Rules: `ConfirmedByPerson` (a confirmed slot was confirmed by the person), `PersonSayStands` (a slot the person stood behind stays confirmed until the person clears it), `InferredQuotesWords` and `KeptReadingSureEnough` (an inferred reading below the no line is not kept). Checked with tla2tools 1.8.0 on 2026-12-16.
 
 | Config | Result |
 |---|---|
-| [design.cfg](../models/idea-slot/design.cfg) (two slots, every guard on) | holds, 81 distinct states |
-| [chart.cfg](../models/idea-slot/chart.cfg) (one slot, for the chart above) | holds, 9 distinct states |
-| [agentconfirms.cfg](../models/idea-slot/agentconfirms.cfg) (an agent's confirm is not refused) | `ConfirmedByPerson` breaks in 2 steps: a reading lands, and an agent confirms it |
-| [overwrite.cfg](../models/idea-slot/overwrite.cfg) (a confirmed slot takes a reading) | `PersonSayStands` breaks in 2 steps: the person sets a value, and a reading lands over it |
-| [unquoted.cfg](../models/idea-slot/unquoted.cfg) (no `quoted` guard) | `InferredQuotesWords` breaks in 1 step: an inferred reading lands with no words |
-| [unsure.cfg](../models/idea-slot/unsure.cfg) (no `sure-enough` guard) | `KeptReadingSureEnough` breaks in 1 step: an inferred reading below 0.3 lands |
+| [design.cfg](models/idea-slot/design.cfg) (two slots, every guard on) | holds, 81 distinct states |
+| [chart.cfg](models/idea-slot/chart.cfg) (one slot, for the chart above) | holds, 9 distinct states |
+| [agentconfirms.cfg](models/idea-slot/agentconfirms.cfg) (an agent's confirm is not refused) | `ConfirmedByPerson` breaks in 2 steps: a reading lands, and an agent confirms it |
+| [overwrite.cfg](models/idea-slot/overwrite.cfg) (a confirmed slot takes a reading) | `PersonSayStands` breaks in 2 steps: the person sets a value, and a reading lands over it |
+| [unquoted.cfg](models/idea-slot/unquoted.cfg) (no `quoted` guard) | `InferredQuotesWords` breaks in 1 step: an inferred reading lands with no words |
+| [unsure.cfg](models/idea-slot/unsure.cfg) (no `sure-enough` guard) | `KeptReadingSureEnough` breaks in 1 step: an inferred reading below 0.3 lands |
 
 ### Runtime view: a person describes a bakery
 
@@ -305,8 +305,8 @@ Built or not: the idea slot node kind and the idea engine that asks it before ea
 
 Rules R1 and R3 of the gap triage of 2026-12-15, applied to this view with its local fixes.
 
-1. A proposed need waiting for a decision is a person wait ([B15 8.5](../B15-programs/README.md#85-every-wait-on-a-person-is-a-person-step), model [PersonWait](../models/person-wait/PersonWait.tla)). The readers blocked on it show the wait in the run event stream, and the research queue is reviewed on a schedule trigger ([B15 8.3](../B15-programs/README.md#83-triggers-are-typed-and-a-static-check-refuses-trigger-cycles)).
-2. A need whose readers are all gone is withdrawn with the reason ([B15 8.7](../B15-programs/README.md#87-one-retire-act-for-everything-that-ends), model [Retire](../models/retire/Retire.tla)). An accepted amendment whose pull request has not landed stays accepted and not landed, linked to the pull request, and the writer recheck repeats when it lands.
+1. A proposed need waiting for a decision is a person wait ([B15 8.5](../B15-programs/README.md#85-every-wait-on-a-person-is-a-person-step), model [PersonWait](../B15-programs/models/person-wait/PersonWait.tla)). The readers blocked on it show the wait in the run event stream, and the research queue is reviewed on a schedule trigger ([B15 8.3](../B15-programs/README.md#83-triggers-are-typed-and-a-static-check-refuses-trigger-cycles)).
+2. A need whose readers are all gone is withdrawn with the reason ([B15 8.7](../B15-programs/README.md#87-one-retire-act-for-everything-that-ends), model [Retire](../B15-programs/models/retire/Retire.tla)). An accepted amendment whose pull request has not landed stays accepted and not landed, linked to the pull request, and the writer recheck repeats when it lands.
 3. A need the procedure cannot classify goes to a person as a question, which is itself a person wait.
 
 ## Gap table
@@ -316,16 +316,16 @@ The 12 questions are in [the master design's gap table](../README.md#gap-table).
 | # | State | Answer |
 |---|---|---|
 | 1 | open | A need in search or proposed keeps the results of a search run against an earlier tree, ontology and verb list; only acceptance rechecks writers (part 5), so a change to the ontology or tree can make the owner guess, the candidate ranking or the membership test result stale. The fix is not built: it follows rule R5 of the gap triage of 2026-12-15 (everything versioned is pinned, and changes migrate), written by its own pull request. |
-| 2 | answered | Part 5 failure scenario and the chart's "proposed to resolved: writer appeared meanwhile (recheck)"; model [Need](../models/need/Need.tla) (`NoDuplicateElement`, `stale.cfg`). |
+| 2 | answered | Part 5 failure scenario and the chart's "proposed to resolved: writer appeared meanwhile (recheck)"; model [Need](models/need/Need.tla) (`NoDuplicateElement`, `stale.cfg`). |
 | 3 | answered | Part 2 (five sources, each named; a need is raised by a request that finds no owner and no writer, [B8](../B8-inputs-import-fail-request/README.md)); part 3 step 0 (duplicate check). |
 | 4 | answered | [Waits and endings](#waits-and-endings) rule 3 |
-| 5 | answered | [Waits and endings](#waits-and-endings) rule 1, [B15 8.5](../B15-programs/README.md#85-every-wait-on-a-person-is-a-person-step), model [PersonWait](../models/person-wait/PersonWait.tla) |
-| 6 | answered | Part 2, last line (a new need is merged with a duplicate); model [Need](../models/need/Need.tla) (`NoDuplicateElement`); [B8](../B8-inputs-import-fail-request/README.md) (an import joins one request). |
+| 5 | answered | [Waits and endings](#waits-and-endings) rule 1, [B15 8.5](../B15-programs/README.md#85-every-wait-on-a-person-is-a-person-step), model [PersonWait](../B15-programs/models/person-wait/PersonWait.tla) |
+| 6 | answered | Part 2, last line (a new need is merged with a duplicate); model [Need](models/need/Need.tla) (`NoDuplicateElement`); [B8](../B8-inputs-import-fail-request/README.md) (an import joins one request). |
 | 7 | answered | [Section 4](#4-the-membership-test-the-last-gate), "Fixes to the membership test" (every ontology edge and verb part cites a source and is confirmed by a person; calibration on APQC's 2,017 elements; the judge may only veto). |
 | 8 | open | Nothing bounds the search work and judge calls one need may spend in steps 5 to 7, or the size of the research queue. The fix is not built: it follows rule R7 of the gap triage of 2026-12-15 (every loop and chain is bounded). |
 | 9 | open | A derivation gap is "fixed by a pull request to Naive" (step 2), but no rule says what of a business's need and evidence may leave its box in that request, and a public pull request cannot be taken back. The fix is not built: it follows the decision of 2026-12-15 on what may leave the box (outside services are audiences on the visibility ladder), written into [B12](../B12-authority-and-threat-model/README.md) by its own pull request. |
-| 10 | answered | Part 6 failure scenario (two needs for one record) and model [Need](../models/need/Need.tla) (`NoDuplicateElement`; acceptance rechecks writers). |
-| 11 | answered | [Waits and endings](#waits-and-endings) rule 2, [B15 8.7](../B15-programs/README.md#87-one-retire-act-for-everything-that-ends), model [Retire](../models/retire/Retire.tla) |
+| 10 | answered | Part 6 failure scenario (two needs for one record) and model [Need](models/need/Need.tla) (`NoDuplicateElement`; acceptance rechecks writers). |
+| 11 | answered | [Waits and endings](#waits-and-endings) rule 2, [B15 8.7](../B15-programs/README.md#87-one-retire-act-for-everything-that-ends), model [Retire](../B15-programs/models/retire/Retire.tla) |
 | 12 | answered | Part 3 step 5 (a tie goes to a person) and step 7 (a person decides the amendment); part 4 (code runs criteria 1, 2, 3 and 5; the judge only vetoes on 4); "Who runs it" (13.1.2 and 13.1.5); [B14](../B14-operators/README.md) names the person holder. |
 
 ## Folded out of this view

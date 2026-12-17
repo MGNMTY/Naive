@@ -1,4 +1,5 @@
-// TLC, pinned (D11 gate 4): runs one config of one TLA+ model in docs/master/models/ and says whether it holds.
+// TLC, pinned (D11 gate 4): runs one config of one TLA+ model, in the `models/` folder of the view it checks, and
+// says whether it holds.
 //
 //   node packages/daedalus/scripts/tla.ts <model folder> <cfg>      prints `holds` or `breaks`, exits 0 either way, 2 when TLC cannot run
 //

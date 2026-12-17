@@ -38,7 +38,7 @@ jobs:
           HEAD: ${{ github.event.pull_request.head.sha || github.event.merge_group.head_sha }}
         run: node packages/daedalus/scripts/preflight.ts --base "$BASE" --head "$HEAD"
       # The roadmap (EE-360, docs/master/D12-roadmap-state): the plan change keeps every rule of
-      # docs/master/models/roadmap-plan, and the job summary shows the roadmap's states and what this change moves.
+      # docs/master/daedalus/models/roadmap-plan, and the job summary shows the roadmap's states and what this change moves.
       - name: Check the roadmap plan
         env:
           BASE: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha }}

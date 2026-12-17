@@ -15,7 +15,7 @@
 // such line is recorded as a failed run, because the loop cannot prove the run it began ever ran, and a failed run is
 // never started again on the loop's own word: the next tick asks a person first. So an occurrence the loop began is
 // never started twice and is never lost, which is what the TLA+ model's NoDoubleRun and NoneLost say
-// (docs/master/models/loop/Loop.tla, LoopExact.cfg; LoopNoJournal.cfg is the same model with no journal, and it
+// (docs/master/B15-programs/models/loop/Loop.tla, LoopExact.cfg; LoopNoJournal.cfg is the same model with no journal, and it
 // violates NoneLost).
 //
 // The occurrences already settled are the run log itself, `.naive/workflow-runs.jsonl`, which is hash-chained and

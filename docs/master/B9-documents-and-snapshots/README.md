@@ -61,16 +61,16 @@ When someone rewords a bound passage, the working copy marks it "edited from the
 
 ### Model check
 
-[Snapshot.tla](../models/snapshot/Snapshot.tla), TLC with `-deadlock`.
+[Snapshot.tla](models/snapshot/Snapshot.tla), TLC with `-deadlock`.
 
 | Config | Result | Rule it guards |
 |---|---|---|
-| [Design.cfg](../models/snapshot/Design.cfg) (staff granted wording) | no error, 180 distinct states | all four below |
-| [DesignLocked.cfg](../models/snapshot/DesignLocked.cfg) (wording locked to the founder) | no error, 126 distinct states | all four below |
-| [NoWordingPerm.cfg](../models/snapshot/NoWordingPerm.cfg) | NoLockedReword violated | someone without wording permission rewords a locked passage |
-| [NoRecordAuth.cfg](../models/snapshot/NoRecordAuth.cfg) | NoUnauthorizedWrite violated | a yes from someone without authority writes the record |
-| [NoBase.cfg](../models/snapshot/NoBase.cfg) | NoLostUpdate violated | the record moved after the copy and a yes overwrote the newer words |
-| [NoMark.cfg](../models/snapshot/NoMark.cfg) | EditedIsMarked violated | reworded words shown as if they were the record's |
+| [Design.cfg](models/snapshot/Design.cfg) (staff granted wording) | no error, 180 distinct states | all four below |
+| [DesignLocked.cfg](models/snapshot/DesignLocked.cfg) (wording locked to the founder) | no error, 126 distinct states | all four below |
+| [NoWordingPerm.cfg](models/snapshot/NoWordingPerm.cfg) | NoLockedReword violated | someone without wording permission rewords a locked passage |
+| [NoRecordAuth.cfg](models/snapshot/NoRecordAuth.cfg) | NoUnauthorizedWrite violated | a yes from someone without authority writes the record |
+| [NoBase.cfg](models/snapshot/NoBase.cfg) | NoLostUpdate violated | the record moved after the copy and a yes overwrote the newer words |
+| [NoMark.cfg](models/snapshot/NoMark.cfg) | EditedIsMarked violated | reworded words shown as if they were the record's |
 
 ```mermaid
 stateDiagram-v2
@@ -134,10 +134,10 @@ sequenceDiagram
 
 Failure paths. Each bug config is one way the design could go wrong, and TLC breaks each one.
 
-- [NoBase.cfg](../models/snapshot/NoBase.cfg) breaks `NoLostUpdate` in 3 steps. The founder rewords the mission in a working copy, the mission record moves under it, and a yes overwrites the newer words. The design compares the record with the base on write, so the decision is refiled with both versions.
-- [NoWordingPerm.cfg](../models/snapshot/NoWordingPerm.cfg) breaks `NoLockedReword` in 1 step. A team member rewords the vision, which is locked to the founder. The design checks wording permission before the reword, so the reword is refused, as the runtime view shows.
-- [NoRecordAuth.cfg](../models/snapshot/NoRecordAuth.cfg) breaks `NoUnauthorizedWrite` in 2 steps. A team member rewords the mission and answers yes, and the mission record is written in the team member's name. The design checks record authority on the yes, so the yes files a proposal to the founder instead.
-- [NoMark.cfg](../models/snapshot/NoMark.cfg) breaks `EditedIsMarked` in 1 step. A person rewords the mission and the passage stays marked bound. The design marks every reworded passage as edited.
+- [NoBase.cfg](models/snapshot/NoBase.cfg) breaks `NoLostUpdate` in 3 steps. The founder rewords the mission in a working copy, the mission record moves under it, and a yes overwrites the newer words. The design compares the record with the base on write, so the decision is refiled with both versions.
+- [NoWordingPerm.cfg](models/snapshot/NoWordingPerm.cfg) breaks `NoLockedReword` in 1 step. A team member rewords the vision, which is locked to the founder. The design checks wording permission before the reword, so the reword is refused, as the runtime view shows.
+- [NoRecordAuth.cfg](models/snapshot/NoRecordAuth.cfg) breaks `NoUnauthorizedWrite` in 2 steps. A team member rewords the mission and answers yes, and the mission record is written in the team member's name. The design checks record authority on the yes, so the yes files a proposal to the founder instead.
+- [NoMark.cfg](models/snapshot/NoMark.cfg) breaks `EditedIsMarked` in 1 step. A person rewords the mission and the passage stays marked bound. The design marks every reworded passage as edited.
 
 Built or not: the router, gate, decisions, delegation, permission configuration and read-back of edits are built. Master and key document views, working copies, per-passage permissions and drift detection are not built.
 
@@ -236,15 +236,15 @@ Checked on TLC 1.8.0 on 2026-12-16. A step is one action of the model.
 
 | Config | Result |
 |---|---|
-| [Document.cfg](../models/plugin-setup/document/Document.cfg) (every guard on) | holds, 20 distinct states |
-| [DocumentNoLadder.cfg](../models/plugin-setup/document/DocumentNoLadder.cfg) (the live page with no ladder guard) | `LadderHolds` breaks in 1 step: the live page is drafted while the reading copy is missing |
-| [CopyFixed.cfg](../models/copy/CopyFixed.cfg) (the gate and the build as designed) | holds, 4,004 distinct states |
-| [Copy.cfg](../models/copy/Copy.cfg) (the gate and the build before the fix) | `AdviceWorks` breaks in 2 steps: a person decides an element's words, and the gate names a draft that cannot move it |
-| [CopyRecord.cfg](../models/copy/CopyRecord.cfg) (`RecordTrue` alone, before the fix) | `RecordTrue` breaks in 4 steps: the one-shot choice is taken back while the pages build, and the record says one-shot |
-| [Publish.cfg](../models/publish/Publish.cfg) (with the read-back check) | holds, 44 distinct states |
-| [PublishNoVerify.cfg](../models/publish/PublishNoVerify.cfg) (live when the deploy returns) | `LiveIsServed` breaks in 4 steps: a person asks and decides, the deploy starts, and the manifest says live with nothing read back from the host |
+| [Document.cfg](../C5-channels-activities-conversations-identity-and-con/models/plugin-setup/document/Document.cfg) (every guard on) | holds, 20 distinct states |
+| [DocumentNoLadder.cfg](../C5-channels-activities-conversations-identity-and-con/models/plugin-setup/document/DocumentNoLadder.cfg) (the live page with no ladder guard) | `LadderHolds` breaks in 1 step: the live page is drafted while the reading copy is missing |
+| [CopyFixed.cfg](models/copy/CopyFixed.cfg) (the gate and the build as designed) | holds, 4,004 distinct states |
+| [Copy.cfg](models/copy/Copy.cfg) (the gate and the build before the fix) | `AdviceWorks` breaks in 2 steps: a person decides an element's words, and the gate names a draft that cannot move it |
+| [CopyRecord.cfg](models/copy/CopyRecord.cfg) (`RecordTrue` alone, before the fix) | `RecordTrue` breaks in 4 steps: the one-shot choice is taken back while the pages build, and the record says one-shot |
+| [Publish.cfg](models/publish/Publish.cfg) (with the read-back check) | holds, 44 distinct states |
+| [PublishNoVerify.cfg](models/publish/PublishNoVerify.cfg) (live when the deploy returns) | `LiveIsServed` breaks in 4 steps: a person asks and decides, the deploy starts, and the manifest says live with nothing read back from the host |
 
-[DocumentNoLadder.tla](../models/plugin-setup/document/DocumentNoLadder.tla) is [Document.tla](../models/plugin-setup/document/Document.tla) with the ladder guard taken off, and nothing else changed.
+[DocumentNoLadder.tla](../C5-channels-activities-conversations-identity-and-con/models/plugin-setup/document/DocumentNoLadder.tla) is [Document.tla](../C5-channels-activities-conversations-identity-and-con/models/plugin-setup/document/Document.tla) with the ladder guard taken off, and nothing else changed.
 
 ## Runtime view: the site's words go from a draft to a build
 
@@ -292,7 +292,7 @@ sequenceDiagram
 
 End state: `copy-element/tagline` is live, and the build record says what the gate said when it was written.
 
-Failure paths. [Copy.cfg](../models/copy/Copy.cfg) breaks `AdviceWorks`: the element is decided and the gate names a draft, which cannot move it. The design refuses that path, because a decided element has no draft move and the gate names the merge instead. [CopyRecord.cfg](../models/copy/CopyRecord.cfg) breaks `RecordTrue`: the person takes the one-shot choice back while the pages build, and stage 5 writes what stage 0 saw. The design refuses that path, because stage 5 runs the gate again and refuses the build when the gate changed.
+Failure paths. [Copy.cfg](models/copy/Copy.cfg) breaks `AdviceWorks`: the element is decided and the gate names a draft, which cannot move it. The design refuses that path, because a decided element has no draft move and the gate names the merge instead. [CopyRecord.cfg](models/copy/CopyRecord.cfg) breaks `RecordTrue`: the person takes the one-shot choice back while the pages build, and stage 5 writes what stage 0 saw. The design refuses that path, because stage 5 runs the gate again and refuses the build when the gate changed.
 
 ## Runtime view: the site goes from records to a live page
 
@@ -347,7 +347,7 @@ sequenceDiagram
 
 End state: `publication/website` is live, the host serves the decided bytes, and `document/site-copy#live` is published.
 
-Failure paths. [DocumentNoLadder.cfg](../models/plugin-setup/document/DocumentNoLadder.cfg) breaks `LadderHolds`: the live page is drafted while the reading copy is missing. The design refuses that path, because the draft's ladder guard fails until the rung below is approved, for a person too. [PublishNoVerify.cfg](../models/publish/PublishNoVerify.cfg) breaks `LiveIsServed`: the deploy returns, nothing reads the host back, and the manifest says live while the host does not serve the decided bytes. The design refuses that path, because only the read-back check moves a publication to live, and only when the host serves the decided bytes.
+Failure paths. [DocumentNoLadder.cfg](../C5-channels-activities-conversations-identity-and-con/models/plugin-setup/document/DocumentNoLadder.cfg) breaks `LadderHolds`: the live page is drafted while the reading copy is missing. The design refuses that path, because the draft's ladder guard fails until the rung below is approved, for a person too. [PublishNoVerify.cfg](models/publish/PublishNoVerify.cfg) breaks `LiveIsServed`: the deploy returns, nothing reads the host back, and the manifest says live while the host does not serve the decided bytes. The design refuses that path, because only the read-back check moves a publication to live, and only when the host serves the decided bytes.
 
 ## AI publication controls
 
@@ -389,16 +389,16 @@ Only a person changes the policy, by an act.
 
 ### Model check
 
-[AiShare.tla](../models/ai-share/AiShare.tla), checked on TLC 1.7.4 with two persons, up to two agent characters and three versions of the bytes and of the policy.
+[AiShare.tla](models/ai-share/AiShare.tla), checked on TLC 1.7.4 with two persons, up to two agent characters and three versions of the bytes and of the policy.
 
 | Config | Result |
 |---|---|
-| [AiShare.cfg](../models/ai-share/AiShare.cfg) | holds, 16,640 distinct states |
-| [AiShareNoRecount.cfg](../models/ai-share/AiShareNoRecount.cfg) (no drop when the bytes change) | holds, 33,656 distinct states: the deploy recheck alone guards both rules, and dropping a request on new bytes is `LiveWasDecided`'s job |
-| [AiShareNoRecheck.cfg](../models/ai-share/AiShareNoRecheck.cfg) (no deploy recheck) | `EnoughApprovers` breaks in 5 steps |
-| [AiShareNoRecheckCap.cfg](../models/ai-share/AiShareNoRecheckCap.cfg) (no deploy recheck) | `LiveWithinCap` breaks in 6 steps |
-| [AiShareSamePerson.cfg](../models/ai-share/AiShareSamePerson.cfg) (approvals counted as a number) | `EnoughApprovers` breaks in 6 steps |
-| [AiShareChart.cfg](../models/ai-share/AiShareChart.cfg) (one byte and policy version) | holds, 496 states; draws the chart below |
+| [AiShare.cfg](models/ai-share/AiShare.cfg) | holds, 16,640 distinct states |
+| [AiShareNoRecount.cfg](models/ai-share/AiShareNoRecount.cfg) (no drop when the bytes change) | holds, 33,656 distinct states: the deploy recheck alone guards both rules, and dropping a request on new bytes is `LiveWasDecided`'s job |
+| [AiShareNoRecheck.cfg](models/ai-share/AiShareNoRecheck.cfg) (no deploy recheck) | `EnoughApprovers` breaks in 5 steps |
+| [AiShareNoRecheckCap.cfg](models/ai-share/AiShareNoRecheckCap.cfg) (no deploy recheck) | `LiveWithinCap` breaks in 6 steps |
+| [AiShareSamePerson.cfg](models/ai-share/AiShareSamePerson.cfg) (approvals counted as a number) | `EnoughApprovers` breaks in 6 steps |
+| [AiShareChart.cfg](models/ai-share/AiShareChart.cfg) (one byte and policy version) | holds, 496 states; draws the chart below |
 
 `LiveWithinCap`: nothing live has more agent characters than the cap in force when it deployed. `EnoughApprovers`: above the second-approver line, two distinct persons decided the live bytes.
 
@@ -470,7 +470,7 @@ sequenceDiagram
 
 End state: `publication/blog` is live. The decision cites the sha256 and policy v4. The trace holds two `publication.ai-share` spans, one per check. The label line was inside the decided bytes.
 
-Failure paths. [AiShareNoRecheckCap.cfg](../models/ai-share/AiShareNoRecheckCap.cfg) breaks `LiveWithinCap`: the founder signs a cap of 2,000 while the post deploys, and the post goes live over it. The design refuses that path, because the deploy recheck finds policy v5, sends the publication back to requested, and the new request is refused as over the cap. [AiShareNoRecheck.cfg](../models/ai-share/AiShareNoRecheck.cfg) breaks `EnoughApprovers` the same way with a second-approver line. [AiShareSamePerson.cfg](../models/ai-share/AiShareSamePerson.cfg) breaks `EnoughApprovers` when one person decides twice. The design refuses that path, because the deciders are a set.
+Failure paths. [AiShareNoRecheckCap.cfg](models/ai-share/AiShareNoRecheckCap.cfg) breaks `LiveWithinCap`: the founder signs a cap of 2,000 while the post deploys, and the post goes live over it. The design refuses that path, because the deploy recheck finds policy v5, sends the publication back to requested, and the new request is refused as over the cap. [AiShareNoRecheck.cfg](models/ai-share/AiShareNoRecheck.cfg) breaks `EnoughApprovers` the same way with a second-approver line. [AiShareSamePerson.cfg](models/ai-share/AiShareSamePerson.cfg) breaks `EnoughApprovers` when one person decides twice. The design refuses that path, because the deciders are a set.
 
 ### The EU labelling rule
 
@@ -491,8 +491,8 @@ The outside design tools a document can be exported to or edited in are in [D8](
 
 Rules R1 and R3 of the gap triage of 2026-12-15, applied to this view with its local fixes.
 
-1. A proposal filed to a record's owner is a person wait ([B15 8.5](../B15-programs/README.md#85-every-wait-on-a-person-is-a-person-step), model [PersonWait](../models/person-wait/PersonWait.tla)). Meanwhile the passage stays edited in the working copy, so nothing is blocked.
-2. A proposal outlives its working copy as its own decision until the owner answers or the proposer withdraws it ([B15 8.7](../B15-programs/README.md#87-one-retire-act-for-everything-that-ends), model [Retire](../models/retire/Retire.tla)). A discarded working copy is abandoned. A revoked wording permission keeps existing edits marked and refuses new ones.
+1. A proposal filed to a record's owner is a person wait ([B15 8.5](../B15-programs/README.md#85-every-wait-on-a-person-is-a-person-step), model [PersonWait](../B15-programs/models/person-wait/PersonWait.tla)). Meanwhile the passage stays edited in the working copy, so nothing is blocked.
+2. A proposal outlives its working copy as its own decision until the owner answers or the proposer withdraws it ([B15 8.7](../B15-programs/README.md#87-one-retire-act-for-everything-that-ends), model [Retire](../B15-programs/models/retire/Retire.tla)). A discarded working copy is abandoned. A revoked wording permission keeps existing edits marked and refuses new ones.
 3. When a bound record changes under a passage the person edited, the working copy shows the drift and offers an update. It never rewrites an edited passage on its own.
 
 ## Interfaces
@@ -557,13 +557,13 @@ The 12 questions are in [the master design's gap table](../README.md#gap-table).
 | 2 | answered | [Waits and endings](#waits-and-endings) rule 3 |
 | 3 | answered | ["Working copies"](#working-copies) (a person takes a copy); ["Edit, ask, update"](#edit-ask-update) (a reword asks "Update the record to match?"); runtime view trigger. Nothing starts itself. |
 | 4 | answered | ["Two kinds of document"](#two-kinds-of-document-one-kind-of-view), paragraph 3 (a section whose record is missing renders its `RecordMissing` chain, [B8](../B8-inputs-import-fail-request/README.md)). |
-| 5 | answered | [Waits and endings](#waits-and-endings) rule 1, [B15 8.5](../B15-programs/README.md#85-every-wait-on-a-person-is-a-person-step), model [PersonWait](../models/person-wait/PersonWait.tla) |
+| 5 | answered | [Waits and endings](#waits-and-endings) rule 1, [B15 8.5](../B15-programs/README.md#85-every-wait-on-a-person-is-a-person-step), model [PersonWait](../B15-programs/models/person-wait/PersonWait.tla) |
 | 6 | answered | Every write and proposal is an act through the door, admitted once by act id ([B12](../B12-authority-and-threat-model/README.md) section 3 check 1). |
-| 7 | answered | ["Edit, ask, update"](#edit-ask-update) and model [Snapshot](../models/snapshot/Snapshot.tla) (`EditedIsMarked`: reworded words never pass as the record's; `NoUnauthorizedWrite`; `NoLockedReword`). |
+| 7 | answered | ["Edit, ask, update"](#edit-ask-update) and model [Snapshot](models/snapshot/Snapshot.tla) (`EditedIsMarked`: reworded words never pass as the record's; `NoUnauthorizedWrite`; `NoLockedReword`). |
 | 8 | not applicable | A document is a compiled view run by code with no model call ([B4](../B4-output-types-and-derivation/README.md) output types); its cost is rendering. |
 | 9 | answered | ["Two kinds of document"](#two-kinds-of-document-one-kind-of-view), paragraph 1 (an export is a snapshot); [B4](../B4-output-types-and-derivation/README.md) rule 2 (the copy sent is Stored in the disclosure log); [D8](../D8-outside-design-tools/README.md) for outside design tools; sending is a communicate step a person approves ([B1](../B1-levels-0-to-6/README.md) level 6). |
-| 10 | answered | Chart "proposed to proposed: record moved since the base (refiled showing both versions)"; model [Snapshot](../models/snapshot/Snapshot.tla) (`NoBase.cfg`, `NoLostUpdate`); runtime view failure path. |
-| 11 | answered | [Waits and endings](#waits-and-endings) rule 2, [B15 8.7](../B15-programs/README.md#87-one-retire-act-for-everything-that-ends), model [Retire](../models/retire/Retire.tla) |
+| 10 | answered | Chart "proposed to proposed: record moved since the base (refiled showing both versions)"; model [Snapshot](models/snapshot/Snapshot.tla) (`NoBase.cfg`, `NoLostUpdate`); runtime view failure path. |
+| 11 | answered | [Waits and endings](#waits-and-endings) rule 2, [B15 8.7](../B15-programs/README.md#87-one-retire-act-for-everything-that-ends), model [Retire](../B15-programs/models/retire/Retire.tla) |
 | 12 | answered | ["Three permissions per bound passage"](#three-permissions-per-bound-passage) (design, wording, record; a lock covers wording, never presence); grants never exceed the grantor's and every chain reaches the founder (EE-308); the owner decides a proposal. |
 
 ## Folded out of this view

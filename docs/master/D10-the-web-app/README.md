@@ -142,7 +142,7 @@ The 12 questions of the [gap table](../README.md#gap-table) for this view.
 | # | State | Answer |
 |---|---|---|
 | 1 | answered | buttons come from the kind table the door checks, per load ([part 3](#3-buttons-from-statecharts)); an event the new table no longer allows is refused with the current state ([part 4](#4-how-a-persons-act-is-signed-and-sent) step 5) |
-| 2 | answered | the page follows the timeline from its snapshot seq, and the door refuses a stale act ([part 5](#5-live-updates), [LiveView.tla](../models/webapp/LiveView.tla)) |
+| 2 | answered | the page follows the timeline from its snapshot seq, and the door refuses a stale act ([part 5](#5-live-updates), [LiveView.tla](models/webapp/LiveView.tla)) |
 | 3 | answered | only a person's button press builds an act; an agent's or code's event is never a button ([part 3](#3-buttons-from-statecharts), [part 4](#4-how-a-persons-act-is-signed-and-sent)) |
 | 4 | answered | if the server can no longer serve from the page's seq, the page reloads a snapshot ([part 5](#5-live-updates)) |
 | 5 | answered | what waits on a person is in `/decisions` ([part 2](#2-routes-per-object-kind-confirmed-by-torian-0549z)); a cancelled passkey prompt sends nothing ([part 4](#4-how-a-persons-act-is-signed-and-sent)) |

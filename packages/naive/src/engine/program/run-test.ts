@@ -1,5 +1,5 @@
 // The program runner (B15, EE-340) on an in-memory business with a stand-in model and a stand-in door. It checks the
-// two TLC properties of docs/master/models/activity/Activity.tla on the real runner: an activity never opens before
+// two TLC properties of docs/master/B15-programs/models/activity/Activity.tla on the real runner: an activity never opens before
 // the records it reads exist (NeverOpenWithoutInputs), and an unmet activity goes back to its tasks with the reason
 // while tries are left (UnmetCanRetry); and the bug path's end: once tries are used up the run waits on a person,
 // whose "end" ends it. It also checks that every write goes through the door with what it was worked out from, and
@@ -111,7 +111,7 @@ test("once tries are used up the run waits on a person, and a person's end ends 
   assert.equal(calls.length, 2, "the replay answers the finished writes from the journal and writes nothing twice");
 });
 
-// docs/master/models/durable-run/DurableRun.tla. On the durable engine, each process that picks the run up is a new
+// docs/master/D4-durability-cluster-and-workers/models/durable-run/DurableRun.tla. On the durable engine, each process that picks the run up is a new
 // runtime over the same SQLite journal, as a new process is.
 test("a run waits on a person across processes, asks no model twice, and each wait is answered once (DurableRun)", async () => {
   const dir = mkdtempSync(`${tmpdir()}/naive-durable-run-`);

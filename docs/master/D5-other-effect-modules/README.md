@@ -66,7 +66,7 @@ The 12 questions of the [gap table](../README.md#gap-table) for this view. Effec
 
 | # | State | Answer |
 |---|---|---|
-| 1 | answered | a pin bump passes a replay of recorded journals, runs the `Migrator` first and keys caches by the Effect version ([Moving the Effect pin](#moving-the-effect-pin-r5), model [VersionPin](../models/version-pin/VersionPin.tla)) |
+| 1 | answered | a pin bump passes a replay of recorded journals, runs the `Migrator` first and keys caches by the Effect version ([Moving the Effect pin](#moving-the-effect-pin-r5), model [VersionPin](../B1-levels-0-to-6/models/version-pin/VersionPin.tla)) |
 | 2 | answered | a `Cache` key holds the record version, a settings write invalidates the business's `LayerMap` entry, and a judge answer is keyed by input, prompt version and model ([module families](#the-module-families-0327z-decided-0330z)) |
 | 3 | answered | `reactivity` re-derives along `record:` imports that the one cycle check keeps acyclic ([module families](#the-module-families-0327z-decided-0330z), [D1](../D1-the-levels-in-effect/README.md) Bounds) |
 | 4 | answered | a missing setting or secret fails only that business's layer with `ConfigMissing` ([module families](#the-module-families-0327z-decided-0330z), `Config` row) |

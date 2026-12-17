@@ -54,7 +54,7 @@ A function is sealed when `tsc` and the checks for T1 to T8 pass ([B3](../B3-the
 | T5 One owner | a corollary of T8, so it is checked by recomputing each record type's owner by T8; the recompute check is not built |
 | T6 Membership | an admission rule, not a check: the membership test's code steps and judge, and a person's call ([B5](../B5-needs-amendments-and-the-membership-test/README.md)) |
 | T7 Outside | [`check-authority`](../../../packages/naive/src/checks/check-authority.ts) (one authority point: every write is admitted at the door) |
-| T8 Placement | [`Placement.lean`](../models/placement/Placement.lean) |
+| T8 Placement | [`Placement.lean`](../B3-theorems-t1-to-t8/models/placement/Placement.lean) |
 
 Strategy is the pilot. After it, the other 12 run in parallel, and the dependency order (strategy, then finance, then products) decides which reviews come first.
 
@@ -113,7 +113,7 @@ class RecordMissing extends Schema.TaggedError<RecordMissing>()("RecordMissing",
 
 `importRecord` is a level 6 `Activity`, memoized by run and step, and returns `Versioned<T>`: the value with the record version it read. A replay reads the version the run first read, and `store` takes the versions the step read, so `basedOn` ([B15](../B15-programs/README.md) 8.2) is written by code ([D1](../D1-the-levels-in-effect/README.md), level 6 row).
 
-The request a `RecordMissing` raises is written through the door with an act id derived from the record type and the owning element, so a second miss, from this run or another, joins the open request instead of raising a second one ([B8](../B8-inputs-import-fail-request/README.md); [ImportRequest.tla](../models/import-request/ImportRequest.tla), whose `NoDedupe` config breaks without it).
+The request a `RecordMissing` raises is written through the door with an act id derived from the record type and the owning element, so a second miss, from this run or another, joins the open request instead of raising a second one ([B8](../B8-inputs-import-fail-request/README.md); [ImportRequest.tla](../B8-inputs-import-fail-request/models/import-request/ImportRequest.tla), whose `NoDedupe` config breaks without it).
 
 When a harness's model meets this failure, it is returned as typed data on the tool result ([D3](../D3-models-and-ai/README.md)).
 
@@ -147,7 +147,7 @@ The 12 questions of the [gap table](../README.md#gap-table) for `element/<id>`, 
 | 4 | answered | an absent slot, or no slot nodes at all, reads `hole` ([element.ts](../../../packages/naive/src/engine/kinds/element.ts)) |
 | 5 | not applicable | no person acts on an element; the person steps are on its slots (the `element-slot` table, row 5) |
 | 6 | not applicable | it has no events, so nothing can arrive twice |
-| 7 | answered | the rule is pure and broken on copies in [element-test.ts](../../../packages/naive/src/engine/kinds/element-test.ts); a wrong slot value is caught at the slot ([ElementSlot.tla](../models/element-slot/ElementSlot.tla)) |
+| 7 | answered | the rule is pure and broken on copies in [element-test.ts](../../../packages/naive/src/engine/kinds/element-test.ts); a wrong slot value is caught at the slot ([ElementSlot.tla](../B1-levels-0-to-6/models/element-slot/ElementSlot.tla)) |
 | 8 | answered | one read covers at most its eleven slot nodes and nothing else ([element.ts](../../../packages/naive/src/engine/kinds/element.ts)) |
 | 9 | not applicable | a derived state never leaves the box |
 | 10 | not applicable | it writes nothing, and one node exists per element id |
@@ -161,12 +161,12 @@ The 12 questions for `element-slot/<element id>/<slot>`, built by #606 (B3), wit
 | # | State | Answer |
 |---|---|---|
 | 1 | answered | the declaration is the source and changes by pull request; a slot's state is read back from its tag ([element-nodes.ts](../../../packages/naive/src/functions/metamodel/element-nodes.ts)) |
-| 2 | answered | a structural proof that stops holding moves `verified` back to `declared`, and never takes back a person's confirmation (the `proved` guard, [element-slot.ts](../../../packages/naive/src/engine/kinds/element-slot.ts), [ElementSlot.tla](../models/element-slot/ElementSlot.tla)) |
+| 2 | answered | a structural proof that stops holding moves `verified` back to `declared`, and never takes back a person's confirmation (the `proved` guard, [element-slot.ts](../../../packages/naive/src/engine/kinds/element-slot.ts), [ElementSlot.tla](../B1-levels-0-to-6/models/element-slot/ElementSlot.tla)) |
 | 3 | answered | only an act starts it: anyone proposes with a source, a person declares ([element-slot.ts](../../../packages/naive/src/engine/kinds/element-slot.ts)); it never moves by itself |
 | 4 | answered | a missing value is the `absent` state, and a proposal without a source is refused (the `sourced` guard, [element-slot.ts](../../../packages/naive/src/engine/kinds/element-slot.ts)) |
 | 5 | open | a deadline on a declaration held for a person is not built; the escalation it would use is [B15](../B15-programs/README.md) 8.4 rule 5 |
 | 6 | answered | every move lands in the same state when repeated, and `clear` on `absent` is `same` ([element-slot.ts](../../../packages/naive/src/engine/kinds/element-slot.ts)) |
-| 7 | answered | a proposal never lands over a declared or verified value, and a proof never verifies a proposal or a level 1 slot ([ElementSlot.tla](../models/element-slot/ElementSlot.tla): each guard off breaks an invariant) |
+| 7 | answered | a proposal never lands over a declared or verified value, and a proof never verifies a proposal or a level 1 slot ([ElementSlot.tla](../B1-levels-0-to-6/models/element-slot/ElementSlot.tla): each guard off breaks an invariant) |
 | 8 | answered | a move calls nothing; a model's proposal is paid from its run's budget ([B15](../B15-programs/README.md) 8.4 rule 7) |
 | 9 | not applicable | a slot is part of a declaration in the repository; nothing leaves the box |
 | 10 | answered | the door admits one act at a time per business ([B12](../B12-authority-and-threat-model/README.md) section 3), and a declare over a proposal or another declaration replaces it |
@@ -179,17 +179,17 @@ The 12 questions of the [gap table](../README.md#gap-table) for this view (the e
 
 | # | State | Answer |
 |---|---|---|
-| 1 | answered | a record-type module carries a version and a breaking change ships a checked migration; pinned runs decode with their own version ([Record-type versions and migrations](#record-type-versions-and-migrations-r4-r5), model [VersionPin](../models/version-pin/VersionPin.tla)) |
+| 1 | answered | a record-type module carries a version and a breaking change ships a checked migration; pinned runs decode with their own version ([Record-type versions and migrations](#record-type-versions-and-migrations-r4-r5), model [VersionPin](../B1-levels-0-to-6/models/version-pin/VersionPin.tla)) |
 | 2 | answered | `importRecord` returns the value with its record version and `store` takes `basedOn` ([Importing a record](#importing-a-record-moved-from-b8-0418z)) |
 | 3 | answered | the `trigger` slot is one of three typed triggers, and record-state cycles are refused by `Graph.isAcyclic` ([part 1](#1-the-element-declaration)) |
 | 4 | answered | a missing required input fails with `RecordMissing`; a missing optional one lowers the grade ([part 1](#1-the-element-declaration), [Importing a record](#importing-a-record-moved-from-b8-0418z)) |
-| 5 | answered | `step.person` raises a decision card ([part 3](#3-level-3-processes-in-code)) and is a person step with a deadline, a reminder and a delegate ([B15 8.5](../B15-programs/README.md#85-every-wait-on-a-person-is-a-person-step), [PersonWait.tla](../models/person-wait/PersonWait.tla)) |
-| 6 | answered | the request a `RecordMissing` raises is keyed by record type and owning element, so a second miss joins it ([Importing a record](#importing-a-record-moved-from-b8-0418z), [ImportRequest.tla](../models/import-request/ImportRequest.tla)) |
+| 5 | answered | `step.person` raises a decision card ([part 3](#3-level-3-processes-in-code)) and is a person step with a deadline, a reminder and a delegate ([B15 8.5](../B15-programs/README.md#85-every-wait-on-a-person-is-a-person-step), [PersonWait.tla](../B15-programs/models/person-wait/PersonWait.tla)) |
+| 6 | answered | the request a `RecordMissing` raises is keyed by record type and owning element, so a second miss joins it ([Importing a record](#importing-a-record-moved-from-b8-0418z), [ImportRequest.tla](../B8-inputs-import-fail-request/models/import-request/ImportRequest.tla)) |
 | 7 | answered | the check for each of T1 to T8 is named ([part 2](#2-method-top-down)); a declaration is held by `check-pcf-elements` ([part 1](#1-the-element-declaration)) |
 | 8 | answered | the step builders that spend call the budget service first ([part 3](#3-level-3-processes-in-code), [D1](../D1-the-levels-in-effect/README.md) Bounds) |
 | 9 | answered | there is no send builder; a send is an `Activity` that leaves only as a `Send` on the `Business` entity and holds for a person ([D4](../D4-durability-cluster-and-workers/README.md) section 1) |
 | 10 | answered | a process group provides the only write handle to its master record ([part 3](#3-level-3-processes-in-code), [B7](../B7-ownership-and-master-records/README.md)); one run per process and subject ([B15](../B15-programs/README.md) 8.4) |
-| 11 | answered | retiring an element or record-type module is the one retire act, refused while records, requests or pinned runs reference it ([B15 8.7](../B15-programs/README.md#87-one-retire-act-for-everything-that-ends), [Retire.tla](../models/retire/Retire.tla)) |
+| 11 | answered | retiring an element or record-type module is the one retire act, refused while records, requests or pinned runs reference it ([B15 8.7](../B15-programs/README.md#87-one-retire-act-for-everything-that-ends), [Retire.tla](../B15-programs/models/retire/Retire.tla)) |
 | 12 | answered | level 1 slots are verified only by a person ([part 1](#1-the-element-declaration)); person-only records are written only by person steps ([part 3](#3-level-3-processes-in-code)); no runtime agent-written modules (rule above) |
 
 ## Folded out of this view

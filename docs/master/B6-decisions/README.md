@@ -93,12 +93,12 @@ Split by the two existing rules (a rule for every business goes to the Naive pla
 
 ## 3. Model check: the decision lifecycle
 
-[Decision.tla](../models/decision/Decision.tla) runs one decision while the facts it rests on change as it waits on the person. Rules: `DecidedOnCurrentFacts` (a decision is made on the facts as they stand when it is made), `ByPerson` (every decision is a person's) and `DepthBounded` (child decisions stop at the depth limit). Checked with tla2tools 1.8.0 on 2026-12-16.
+[Decision.tla](models/decision/Decision.tla) runs one decision while the facts it rests on change as it waits on the person. Rules: `DecidedOnCurrentFacts` (a decision is made on the facts as they stand when it is made), `ByPerson` (every decision is a person's) and `DepthBounded` (child decisions stop at the depth limit). Checked with tla2tools 1.8.0 on 2026-12-16.
 
 | Config | Result |
 |---|---|
-| [fresh.cfg](../models/decision/fresh.cfg) (deciding reranks a stale ranking first) | holds, 83 distinct states |
-| [stale.cfg](../models/decision/stale.cfg) (deciding trusts the ranking) | `DecidedOnCurrentFacts` breaks in 5 steps, the failure scenario in part 4 |
+| [fresh.cfg](models/decision/fresh.cfg) (deciding reranks a stale ranking first) | holds, 83 distinct states |
+| [stale.cfg](models/decision/stale.cfg) (deciding trusts the ranking) | `DecidedOnCurrentFacts` breaks in 5 steps, the failure scenario in part 4 |
 
 ```mermaid
 stateDiagram-v2
@@ -127,7 +127,7 @@ Trigger: 7.2.3.4 Select and reject candidates opens a decision.
 5. **Rerank.** The parent's facts changed (the budget), so the parent is reranked before the person is asked.
 6. **Decide.** The founder picks A. The reversal condition "revenue below plan two months running" is stored and watched.
 
-Failure scenario: the [stale.cfg](../models/decision/stale.cfg) bug path, where `DecidedOnCurrentFacts` breaks after 5 steps.
+Failure scenario: the [stale.cfg](models/decision/stale.cfg) bug path, where `DecidedOnCurrentFacts` breaks after 5 steps.
 1. The hire decision is scored, then ranked on the budget as it stands (decision/hire: open, ranked).
 2. Code recommends candidate A (decision/hire: open, recommended).
 3. The budget record changes (decision/hire: open, recommended on old facts).
@@ -171,12 +171,12 @@ The build contract is [decision](kinds/decision.json).
 
 ### Model check: the decision node
 
-[Decision.tla](../models/plugin-setup/decision/Decision.tla) runs one decision through every act of a person and an agent. Rule: `OnlyPersonDecides` (a decided decision was decided by a person). [DecisionAgentLands.tla](../models/plugin-setup/decision/DecisionAgentLands.tla) adds the one action the hold refuses, an agent's decide that lands, and leaves Decision.tla unchanged. Checked with tla2tools 1.8.0 on 2026-12-16.
+[Decision.tla](../C5-channels-activities-conversations-identity-and-con/models/plugin-setup/decision/Decision.tla) runs one decision through every act of a person and an agent. Rule: `OnlyPersonDecides` (a decided decision was decided by a person). [DecisionAgentLands.tla](../C5-channels-activities-conversations-identity-and-con/models/plugin-setup/decision/DecisionAgentLands.tla) adds the one action the hold refuses, an agent's decide that lands, and leaves Decision.tla unchanged. Checked with tla2tools 1.8.0 on 2026-12-16.
 
 | Config | Result |
 |---|---|
-| [Decision.cfg](../models/plugin-setup/decision/Decision.cfg) (an agent's decide is held) | holds, 9 distinct states |
-| [DecisionAgentLands.cfg](../models/plugin-setup/decision/DecisionAgentLands.cfg) (an agent's decide lands) | `OnlyPersonDecides` breaks in 1 step: an agent decides an open decision |
+| [Decision.cfg](../C5-channels-activities-conversations-identity-and-con/models/plugin-setup/decision/Decision.cfg) (an agent's decide is held) | holds, 9 distinct states |
+| [DecisionAgentLands.cfg](../C5-channels-activities-conversations-identity-and-con/models/plugin-setup/decision/DecisionAgentLands.cfg) (an agent's decide lands) | `OnlyPersonDecides` breaks in 1 step: an agent decides an open decision |
 
 ### Runtime view: an agent drafts a price, and the founder reopens it late
 
@@ -235,7 +235,7 @@ The stored form is IBIS ([Kunz and Rittel, 1970](ref:kunz-rittel-1970-ibis)): an
 | Aspect | The argument graph's choice |
 |---|---|
 | Structure | One new node kind, `argument`. One new edge kind, `argues`, whose `role` is `supports`, `objects-to` or `replies-to`. Its target is a decision with one option key, the decision itself (an objection to the frame: the question or its option set), or another argument. A citation is a `grounds` edge from an argument to a catalog record, a record, a view or a dated source. Its pin is declared: only a person moves it (Torian, card 2026-12-17 07:55Z). The existing `cites` edge is unchanged. The issue is the decision and a position is an option, so no `issue` or `position` kind is added. |
-| Behavior | The argument's statechart (part 6.2). The decision's Decide move gains three guards: no standing objection without a reply, no stale argument read, and every argument read under the current schema version. Model [Argument](../models/argument/Argument.tla). |
+| Behavior | The argument's statechart (part 6.2). The decision's Decide move gains three guards: no standing objection without a reply, no stale argument read, and every argument read under the current schema version. Model [Argument](models/argument/Argument.tla). |
 | Function | The Dispute step, as an IDEF0 box. Input: the decision's frame. Controls: decision rights, the visibility ladder, the references rule, and the budget for drafted objections. Mechanisms: a person, and a generate step that code checks. Outputs: arguments and their links. The step belongs to the deciding element. |
 | Effects | None at this layer. The binding view for programs carries the writes through the one door, the generate step as an activity of the decision program, and the wait on the person. |
 | Derivation | Computed, never stored: an argument's staleness, a decision's unanswered objections, and how often an argument is linked (the input to promoting it to a principle). The article and the FAQ entry are rendered documents, through the Documents view's published `document` kind (part 6.4; Decisions declares both kinds, R1). |
@@ -294,7 +294,7 @@ Part 6 connects to other views only through what they publish. Its uses, each pi
 
 ### 6.5 Model check: the argument graph
 
-[Argument.tla](../models/argument/Argument.tla) runs two decisions and two arguments. One argument may be linked from both decisions. Each config turns one design rule off. Checked with TLC 1.7.4, the jar pinned for pstack's statechart skill, on 2026-12-17. [The model's README](../models/argument/README.md) has the run command.
+[Argument.tla](models/argument/Argument.tla) runs two decisions and two arguments. One argument may be linked from both decisions. Each config turns one design rule off. Checked with TLC 1.7.4, the jar pinned for pstack's statechart skill, on 2026-12-17. [The model's README](models/argument/README.md) has the run command.
 
 | Config | Row | Result |
 |---|---|---|
@@ -408,7 +408,7 @@ The rows answer the twelve gap questions (EE-341) for the planned `argument` kin
 | 2 | answered | [Part 6.2](#62-the-argument-node) (stale is derived from a declared pin); part 6.3 rule 4; model `DecidedOnCurrentRationale`, cited.cfg and autolink.cfg |
 | 3 | answered | The Dispute step starts it; [part 6.3](#63-rules) rule 6 (a raised question is a child decision under the depth limit); model `DepthBounded`, depth.cfg |
 | 4 | answered | [Part 1.1](#11-steps): when the Dispute step finds no objection, the decision records "none found by" and the search it ran. It never records silence. |
-| 5 | answered | A held draft and a decision waiting on the determination are person waits ([Programs view, part 8.5](../B15-programs/README.md#85-every-wait-on-a-person-is-a-person-step)); model `WaitBounded`, [never.cfg](../models/argument/never.cfg) |
+| 5 | answered | A held draft and a decision waiting on the determination are person waits ([Programs view, part 8.5](../B15-programs/README.md#85-every-wait-on-a-person-is-a-person-step)); model `WaitBounded`, [never.cfg](models/argument/never.cfg) |
 | 6 | answered | [Part 6.3](#63-rules) rule 1 (a duplicate claim links the existing argument); a person's act is admitted once by its act id (Authority and threat model view) |
 | 7 | answered | [Part 1.1](#11-steps) Watch: a reversal condition reopens the decision, and an objection proved right is linked to the reopened decision; part 1.2 calibration |
 | 8 | open | Part 6.3 rule 8: the run budget bounds drafting, and the cap per decision is not built |
@@ -443,14 +443,14 @@ sequenceDiagram
   D-->>P: a pick below the top asks what decided it
 ```
 
-The design configs [models/recommendation/design.cfg](../models/recommendation/design.cfg) and [models/vendor-fact/design.cfg](../models/vendor-fact/design.cfg) hold. Failure paths: recommendation/stale.cfg breaks when the decide step trusts a ranking older than an answer or fact; recommendation/nowhy.cfg breaks when a pick below the top raises no question; recommendation/agent.cfg breaks when an agent's decide lands; vendor-fact/storedflag.cfg breaks when a stored fresh flag lets a ranking rest on a fact past its max age. End state: the decision is decided by a person on a ranking built from current answers and facts within their max age.
+The design configs [models/recommendation/design.cfg](../daedalus/models/recommendation/design.cfg) and [models/vendor-fact/design.cfg](../daedalus/models/vendor-fact/design.cfg) hold. Failure paths: recommendation/stale.cfg breaks when the decide step trusts a ranking older than an answer or fact; recommendation/nowhy.cfg breaks when a pick below the top raises no question; recommendation/agent.cfg breaks when an agent's decide lands; vendor-fact/storedflag.cfg breaks when a stored fresh flag lets a ranking rest on a fact past its max age. End state: the decision is decided by a person on a ranking built from current answers and facts within their max age.
 
 ## Waits and endings
 
 Rules R1 and R3 of the gap triage of 2026-12-15, applied to this view with its local fixes.
 
-1. A recommended decision waiting to be decided is a person wait ([B15 8.5](../B15-programs/README.md#85-every-wait-on-a-person-is-a-person-step), model [PersonWait](../models/person-wait/PersonWait.tla)). A reversal condition that fires opens a new decision card on the same chain, which is a person wait too.
-2. A decision ends abandoned ([B15 8.7](../B15-programs/README.md#87-one-retire-act-for-everything-that-ends), model [Retire](../models/retire/Retire.tla)) when a person ends it or its run ends, with the reason recorded. When a parent decision is decided, its open child decisions that the outcome rules out are closed as abandoned.
+1. A recommended decision waiting to be decided is a person wait ([B15 8.5](../B15-programs/README.md#85-every-wait-on-a-person-is-a-person-step), model [PersonWait](../B15-programs/models/person-wait/PersonWait.tla)). A reversal condition that fires opens a new decision card on the same chain, which is a person wait too.
+2. A decision ends abandoned ([B15 8.7](../B15-programs/README.md#87-one-retire-act-for-everything-that-ends), model [Retire](../B15-programs/models/retire/Retire.tla)) when a person ends it or its run ends, with the reason recorded. When a parent decision is decided, its open child decisions that the outcome rules out are closed as abandoned.
 3. Two open decisions that draw on one constraint are serialized on it: the second is scored only after the first is decided, on the facts as they then stand.
 
 ## Interfaces
@@ -524,13 +524,13 @@ The 12 questions are in [the master design's gap table](../README.md#gap-table).
 | 2 | answered | [Section 3](#3-model-check-the-decision-lifecycle) (`DecidedOnCurrentFacts`; "recommended to scored: facts changed since ranking"); part 4 step 5 (rerank) and its failure scenario; after deciding, reversal conditions are watched (part 1.1 Watch). |
 | 3 | answered | [Section 1](#1-decisions) (every element with a decide verb gets a decision step); [1.4](#14-a-missing-decision-is-a-missing-input) (a missing decision fails with `RecordMissing` and becomes a card); part 1.3 (lifting opens a child decision, depth limited; `DepthBounded`). |
 | 4 | answered | Part 1.1 Recommend ("find this out first", from value of information); part 1.4 (a missing decision is a missing input, [B8](../B8-inputs-import-fail-request/README.md)). |
-| 5 | answered | [Waits and endings](#waits-and-endings) rule 1, [B15 8.5](../B15-programs/README.md#85-every-wait-on-a-person-is-a-person-step), model [PersonWait](../models/person-wait/PersonWait.tla) |
+| 5 | answered | [Waits and endings](#waits-and-endings) rule 1, [B15 8.5](../B15-programs/README.md#85-every-wait-on-a-person-is-a-person-step), model [PersonWait](../B15-programs/models/person-wait/PersonWait.tla) |
 | 6 | answered | A person's answer is a signed act, admitted once by act id ([B12](../B12-authority-and-threat-model/README.md) [section 3](#3-model-check-the-decision-lifecycle) check 1; [D4](../D4-durability-cluster-and-workers/README.md) DoorEntity); a second step needing the same missing decision joins one request (part 1.4, [B8](../B8-inputs-import-fail-request/README.md)). |
 | 7 | answered | [1.2](#12-learning-kept-in-two-separate-ledgers) (calibration: every score is a forecast scored against its outcome, scorers that miss lose weight; a surprising choice triggers a question); part 1.1 Attack premises. |
 | 8 | answered | Part 1.3 guards (a requirement is chased only when the option beats the cost of lifting; child decisions are depth limited; model `DepthBounded`); the run budget covers its judge calls ([B15](../B15-programs/README.md) 8.4 rule 7). |
 | 9 | answered | A decision acts outside only through a later communicate step, which sends only what a person approved ([B1](../B1-levels-0-to-6/README.md) level 6 table); part 1.3 guard 3 (never recommend breaking the law). |
 | 10 | answered | [Waits and endings](#waits-and-endings) rule 3 |
-| 11 | answered | [Waits and endings](#waits-and-endings) rule 2, [B15 8.7](../B15-programs/README.md#87-one-retire-act-for-everything-that-ends), model [Retire](../models/retire/Retire.tla) |
+| 11 | answered | [Waits and endings](#waits-and-endings) rule 2, [B15 8.7](../B15-programs/README.md#87-one-retire-act-for-everything-that-ends), model [Retire](../B15-programs/models/retire/Retire.tla) |
 | 12 | answered | Part 1.1 Decide (the person picks; a rule-settled answer is a compute); model `ByPerson`; part 2 (decision rights are venture owned; weights are kept per decider); [B14](../B14-operators/README.md) resolves the decider to a person holder at decide time. |
 
 ## References

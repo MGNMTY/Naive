@@ -104,7 +104,7 @@ The 12 questions of the [gap table](../README.md#gap-table) for this view.
 | 8 | answered | only the 13 function skills are installed; process guidance is served on demand ([part 4](#4-skill-level-decided-1245z-function-level)) |
 | 9 | answered | a harness's model provider is an audience with a clearance a person sets; every MCP reply is filtered by the lower of the person's and the harness's clearance, and C4 never reaches a harness ([part 2](#2-what-naive-ships-per-harness-one-entry-template) item 5; [B12 section 9](../B12-authority-and-threat-model/README.md#9-what-may-leave-the-box-outside-services-are-audiences), EE-342) |
 | 10 | answered | two harnesses of one person meet the same router and door ([D3](../D3-models-and-ai/README.md) 2a, [D4](../D4-durability-cluster-and-workers/README.md)) |
-| 11 | answered | a broken entry or a dropped harness ends through the one retire act ([B15 8.7](../B15-programs/README.md#87-one-retire-act-for-everything-that-ends), [Retire.tla](../models/retire/Retire.tla)) |
+| 11 | answered | a broken entry or a dropped harness ends through the one retire act ([B15 8.7](../B15-programs/README.md#87-one-retire-act-for-everything-that-ends), [Retire.tla](../B15-programs/models/retire/Retire.tla)) |
 | 12 | answered | our CLI key store signs and a harness never signs; the deny rules we write ([part 2](#2-what-naive-ships-per-harness-one-entry-template) items 4 and 5) |
 
 ## Folded out of this view

@@ -81,7 +81,7 @@ flowchart TD
   end
 ```
 
-The third stratum settles because a round only ever adds. `Raise.when` can read the dependency's stage, its pin and its effective standing, and nothing that falls, so a round is inflationary and monotone on a finite lattice; `Naive/Graph/Propagate.lean` proves it settles within the lattice's height, that where it settles is the least fixpoint above where it started, and that it stays there. A cycle is no exception, because a round reads only the round before. `docs/master/models/graph-propagation/Propagate.tla` checks the same thing in TLC over four graphs, one of them a cycle through every node, and in chaotic order, which Lean does not cover.
+The third stratum settles because a round only ever adds. `Raise.when` can read the dependency's stage, its pin and its effective standing, and nothing that falls, so a round is inflationary and monotone on a finite lattice; `Naive/Graph/Propagate.lean` proves it settles within the lattice's height, that where it settles is the least fixpoint above where it started, and that it stays there. A cycle is no exception, because a round reads only the round before. `docs/master/A1-the-box-and-its-zones/models/graph-propagation/Propagate.tla` checks the same thing in TLC over four graphs, one of them a cycle through every node, and in chaotic order, which Lean does not cover.
 
 A cause carries its **roots**: the nodes the harm started in. A dependency hands on itself when it is harmed in itself, plus every root that reached it, so a node at the end of a chain names the far end and not only its neighbour. That union rule is what the TLA model and the TypeScript agree on, and the two bug paths TLC found are regression tests in `propagate-test.ts`.
 
@@ -95,7 +95,7 @@ Replay is a left fold, so the fold of a prefix is always a sound place to resume
 | `machine` | The sha of the kind's table. A kind rebuilt answers differently from the same lines. |
 | `clock` | The window `[clock, next_timer)`, where `next_timer` is the earliest timer **any** state along the fold declined to fire (`Replayed.owed`), not the final state's. A read inside the window gives what the fold gave; a read past it replays. |
 
-`Naive/Graph/Cache.lean` states the three as one `Keys` predicate and proves each load-bearing. `docs/master/models/graph-propagation/Cache.tla` checks the whole of it in TLC over every interleaving of writes, syncs, rebuilds and ticks, and `NoHead.cfg`, `NoMachine.cfg` and `NoClock.cfg` each give the bug path that dropping one costs; those three paths are regression tests in `checkpoints-test.ts`.
+`Naive/Graph/Cache.lean` states the three as one `Keys` predicate and proves each load-bearing. `docs/master/A1-the-box-and-its-zones/models/graph-propagation/Cache.tla` checks the whole of it in TLC over every interleaving of writes, syncs, rebuilds and ticks, and `NoHead.cfg`, `NoMachine.cfg` and `NoClock.cfg` each give the bug path that dropping one costs; those three paths are regression tests in `checkpoints-test.ts`.
 
 ## Run and test
 

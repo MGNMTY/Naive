@@ -317,7 +317,7 @@ const initScript = fwModule("packages/naive/src/engine/init-venture.ts");
 const init = spawnSync("node", [initScript, dir, id, "--phase", answers.phase, "--type", vtype.id, "--layout", layout, "--mode", ventureMode, ...(startKind ? ["--hold"] : []),
   ...(answers.layers ? ["--layers", answers.layers] : []), ...(answers.legalForm ? ["--legal-form", answers.legalForm] : [])], { encoding: "utf8" });
 if (init.status !== 0) fail((init.stderr || init.stdout).trim());
-// init-venture finished, so this run holds the folder (docs/master/models/start/Start.tla). Until the install starts, a
+// init-venture finished, so this run holds the folder (docs/master/C1-the-venture-and-the-13-functions/models/start/Start.tla). Until the install starts, a
 // failure is the claimant's fail on the start kind, and undo (packages/naive/src/engine/start-claim.ts) removes what
 // this run made: every entry in dir, then the claim, then each folder that was missing, only while it is empty, so
 // nothing a person or another run put beside dir is removed. An install failure keeps the folder on purpose: the

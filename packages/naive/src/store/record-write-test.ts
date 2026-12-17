@@ -63,7 +63,7 @@ writeRecord(dir, "artifacts/out/pitch.md", "# Pitch\n", { agent: person, activit
 expect("a text file is written as given", readFileSync(ventureFile(dir, "artifacts/out/pitch.md"), "utf8") === "# Pitch\n");
 expect("and logged", entries(dir).at(-1)?.entity === "artifacts/out/pitch.md");
 
-// Compare on write (the TLA+ model docs/master/models/decision-merge/DecisionRace.tla, Cas = TRUE).
+// Compare on write (the TLA+ model docs/master/B6-decisions/models/decision-merge/DecisionRace.tla, Cas = TRUE).
 const tagOf = (f: () => unknown): string | null => { try { f(); return null; } catch (e) { return e && typeof e === "object" && "_tag" in e ? String(e._tag) : String(e); } };
 const NEW = "artifacts/new.json";
 const asNew = { ...artifact, id: "new", title: "New" };

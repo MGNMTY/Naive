@@ -8,7 +8,7 @@
 //   transition("deploying", "verified", "verifier")                        // { to: "live" }
 //   transition("requested", "request", "agent")                            // refused: person-originates
 //
-// Six states, after the TLC-checked model docs/master/models/publish/Publish.tla. A channel is `unpublished` until a
+// Six states, after the TLC-checked model docs/master/B9-documents-and-snapshots/models/publish/Publish.tla. A channel is `unpublished` until a
 // person first asks, `requested` while the public-commitment decision for those exact bytes waits on a person,
 // `deploying` once the deploy starts, `live` only once the check read back from the host the very bytes that were
 // decided, `stale` when it is live and the records it was built from moved, and `failed` when the check read back

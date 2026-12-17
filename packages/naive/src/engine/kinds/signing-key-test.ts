@@ -1,5 +1,5 @@
 // Tests the signing-key kind (signing-key.ts) over every state, event and actor, and its door: the rules of
-// docs/master/models/identity/SigningKey.tla (BootstrapOnlyByRoot, ActivatedByAPerson, NeverReopens), each guard as
+// docs/master/B12-authority-and-threat-model/models/identity/SigningKey.tla (BootstrapOnlyByRoot, ActivatedByAPerson, NeverReopens), each guard as
 // the TLC bug path that leaving it out produced, and the fields a key is never changing.
 //
 //   node packages/naive/src/engine/kinds/signing-key-test.ts

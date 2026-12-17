@@ -107,7 +107,7 @@ The 12 questions of the [gap table](../README.md#gap-table) for this view.
 | 8 | answered | tool calls through `RateLimiter` and `CircuitBreaker`; a generate-only call is budget-checked and metered ([Returns](#returns-what-they-compare-duplicates-order-and-cost)) |
 | 9 | answered | a design tool is an audience: an export carries only the passages the tool's clearance and the records' access lists allow, filtered before it leaves ([what may go out](#what-may-go-out); [B12 section 9](../B12-authority-and-threat-model/README.md#9-what-may-leave-the-box-outside-services-are-audiences), EE-342) |
 | 10 | answered | returns of one document go through the door one at a time; the first wins and a later one is diffed three ways ([Returns](#returns-what-they-compare-duplicates-order-and-cost)) |
-| 11 | answered | revoking a connection is the one retire act, which handles its outstanding exports and pending returns ([B15 8.7](../B15-programs/README.md#87-one-retire-act-for-everything-that-ends), [Retire.tla](../models/retire/Retire.tla)) |
+| 11 | answered | revoking a connection is the one retire act, which handles its outstanding exports and pending returns ([B15 8.7](../B15-programs/README.md#87-one-retire-act-for-everything-that-ends), [Retire.tla](../B15-programs/models/retire/Retire.tla)) |
 | 12 | answered | credentials stay outside the box, and only a person with authority updates a record to clear a finding ([Design tools](#design-tools-decided-1352z-to-1356z), [The lint at the door](#the-lint-at-the-door)) |
 
 ## Folded out of this view

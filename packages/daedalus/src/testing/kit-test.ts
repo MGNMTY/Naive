@@ -1,5 +1,5 @@
 // The acceptance test of build record daedalus-ci-pin: which Daedalus checks a pull request runs from the released
-// kit, and which from the branch under test (EE-371, docs/master/models/inherit). The rules are pure, so this test
+// kit, and which from the branch under test (EE-371, docs/master/daedalus/models/inherit). The rules are pure, so this test
 // reads them directly; test.ts turns each answer into a step and .github/workflows/test.yml provides the checkout.
 import assert from "node:assert/strict";
 import { existsSync } from "node:fs";

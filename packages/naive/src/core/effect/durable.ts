@@ -98,7 +98,7 @@ const runFile = (dir: string, kind: string, name: string): string => join(dir, "
 export const claimFile = (dir: string, kind: string, name: string): string => runFile(dir, kind, name).replace(/\.json$/, ".lock");
 
 /**
- * Claims the run one name holds, for as long as the scope lasts (docs/master/models/workflow-run/WorkflowRun.tla,
+ * Claims the run one name holds, for as long as the scope lasts (docs/master/B15-programs/models/workflow-run/WorkflowRun.tla,
  * Claim): a process takes it before it opens the run and lets it go once it is done with the run, recorded, waiting
  * on a person or failed. It does not wait: while another live process holds the claim it fails at once with Refused
  * (rule one-run), naming the run, so two processes never open one run. A claim whose holder died is taken, because
@@ -139,7 +139,7 @@ export const closeRunEffect = Effect.fnUntraced(function* (dir: string, kind: st
  * One durable run driven under its claim: claims the run (claimRun), opens it, drives it with its id and closes it
  * once the drive succeeds, and lets the claim go however the drive ends. A drive that fails leaves the run open, so
  * the next process resumes it, and a held claim refuses at once with rule one-run before anything is opened. The
- * signal pull and the recipe search drive their runs through it (docs/master/models/workflow-run/WorkflowRun.tla,
+ * signal pull and the recipe search drive their runs through it (docs/master/B15-programs/models/workflow-run/WorkflowRun.tla,
  * ConcurrentDurableClaimed.cfg).
  */
 export const claimedRun = <A, E, R>(dir: string, kind: string, name: string, drive: (run: string) => Effect.Effect<A, E, R>): Effect.Effect<A, E | IoError | Refused, R | "naive/VentureFs"> =>

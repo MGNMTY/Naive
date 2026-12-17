@@ -297,7 +297,7 @@
             }
           },
           "deploy": {
-            "description": "Where naive publish puts this channel's built bytes, and reads them back from before it calls them live (EE-025; the TLC-checked model docs/master/models/publish/Publish.tla). A folder a server, bucket mount or pages checkout serves, or a URL that takes a PUT and serves a GET. Names an environment variable by name, never a secret. A channel with no deploy target cannot be published.",
+            "description": "Where naive publish puts this channel's built bytes, and reads them back from before it calls them live (EE-025; the TLC-checked model docs/master/B9-documents-and-snapshots/models/publish/Publish.tla). A folder a server, bucket mount or pages checkout serves, or a URL that takes a PUT and serves a GET. Names an environment variable by name, never a secret. A channel with no deploy target cannot be published.",
             "oneOf": [
               {
                 "type": "object",

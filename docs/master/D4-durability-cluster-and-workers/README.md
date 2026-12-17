@@ -10,7 +10,7 @@ Up: [the master design](../README.md)
 | Platform (MDA, relative) | Specific to the Effect platform (effect/cluster and effect/workflow at 4.2.1, all marked unstable; used only behind Naive's door, engine and clock ports) |
 | Stage (ISO/IEC/IEEE 15288) | design definition |
 | Verification method | analysis |
-| Evidence | models/door-entity ([DoorEntity](../models/door-entity/DoorEntity.tla), [Tick](../models/door-entity/Tick.tla), [Send](../models/door-entity/Send.tla)); [models/durable-run](../models/durable-run/DurableRun.tla) (section 3); [models/hosted-worker](../models/hosted-worker/Worker.tla) (section 5) |
+| Evidence | models/door-entity ([DoorEntity](models/door-entity/DoorEntity.tla), [Tick](models/door-entity/Tick.tla), [Send](models/door-entity/Send.tla)); [models/durable-run](models/durable-run/DurableRun.tla) (section 3); [models/hosted-worker](models/hosted-worker/Worker.tla) (section 5) |
 | Encoded as schema | no |
 | Implemented | partly: a level 3 program run lives on `SingleRunner` over SQLite ([`engine/program/run.ts`](../../../packages/naive/src/engine/program/run.ts), section 3); the digital worker kind is built (section 5); the Business entity, `DeliverAt`, `ClusterCron` and Effect workers are not built |
 | Sources | 25 3. Cluster and durability; 25 3b. Effect cluster explained (Torian asked 03:21Z); 25 3c. Effect workers (agreed 03:25Z) |
@@ -36,8 +36,8 @@ How Naive uses it:
 |---|---|
 | The door for one business | Entity `Business`, id = business id. Messages: SubmitAct (signed act), Tick, Send. Persisted, concurrency 1. Every message has a `PrimaryKey`, because storage recognises a duplicate by nothing else (`cluster/Envelope.ts`, `primaryKey`): SubmitAct's is the act id, Tick's the business id plus the due slot, Send's the send id. The handler only verifies, gates, appends to the timeline, fires transitions and completes waiting DurableDeferreds; long work never runs inside it, or the mailbox stalls. |
 | A process run (level 3) | ClusterWorkflowEngine run. A person's answer completes its DurableDeferred only after the Business entity appended the signed act to the timeline. |
-| A business's loop tick | The Business entity sends itself `Tick` with `DeliverAt` = next due time (computed by code from the clock). The `PrimaryKey` (business id plus due slot) keeps one chain of ticks: a crash after the next `Tick` is sent but before this one is marked processed redelivers this one, and its second send of the same successor is a duplicate ([Tick.tla](../models/door-entity/Tick.tla)). |
-| Timed send ([C4](../C4-meetings-and-scheduling/README.md)) | `Send` message with `DeliverAt`; the handler rechecks the meeting before delivering (the TLC bug in C4). Before it calls out, it appends a send-attempt fact keyed by the send id and passes the send id to the provider as its idempotency key. Where the provider has none, a redelivered `Send` whose attempt fact has no result is held for a person, who checks the outside system, instead of being sent again ([Send.tla](../models/door-entity/Send.tla)). |
+| A business's loop tick | The Business entity sends itself `Tick` with `DeliverAt` = next due time (computed by code from the clock). The `PrimaryKey` (business id plus due slot) keeps one chain of ticks: a crash after the next `Tick` is sent but before this one is marked processed redelivers this one, and its second send of the same successor is a duplicate ([Tick.tla](models/door-entity/Tick.tla)). |
+| Timed send ([C4](../C4-meetings-and-scheduling/README.md)) | `Send` message with `DeliverAt`; the handler rechecks the meeting before delivering (the TLC bug in C4). Before it calls out, it appends a send-attempt fact keyed by the send id and passes the send id to the provider as its idempotency key. Where the provider has none, a redelivered `Send` whose attempt fact has no result is held for a person, who checks the outside system, instead of being sent again ([Send.tla](models/door-entity/Send.tla)). |
 | Obligation cadence ([C4](../C4-meetings-and-scheduling/README.md)) | `ClusterCron` for schedules across the Naive platform; a relationship's own cadence = DeliverAt messages. |
 | Jobs across all businesses (sync polls, retention sweeps) | `Singleton`, only for these; a business's own tick is never a Singleton. |
 | Level 3 resources used after a wait | Acquired in the process body outside any `Activity`, so every replay acquires them again: `Workflow.scope` closes when the run's activation ends, not when the run does ([D1](../D1-the-levels-in-effect/README.md), Scope). `EntityResource` only for handles tied to an entity (e.g. a long-lived connection). |
@@ -54,11 +54,11 @@ The same crash window applies to the two messages the entity sends itself or out
 
 | Model | Config | Result |
 |---|---|---|
-| [Tick.tla](../models/door-entity/Tick.tla) | [tick-key](../models/door-entity/tick-key.cfg) (`PrimaryKey` = business id plus slot) | no error, 22 distinct states |
-| | [tick-nokey](../models/door-entity/tick-nokey.cfg) | `OneTickPerSlot` breaks: Tick 1 sends Tick 2, crash, Tick 1 is redelivered and sends a second Tick 2; every crash adds another chain |
-| [Send.tla](../models/door-entity/Send.tla) | [send-keyed](../models/door-entity/send-keyed.cfg) (attempt fact, provider dedupes on the send id) | no error, 6 distinct states |
-| | [send-hold](../models/door-entity/send-hold.cfg) (attempt fact, no key at the provider, hold for a person) | no error, 5 distinct states |
-| | [send-plain](../models/door-entity/send-plain.cfg) | `OnceOutside` breaks: deliver, crash before processed, redeliver, deliver again |
+| [Tick.tla](models/door-entity/Tick.tla) | [tick-key](models/door-entity/tick-key.cfg) (`PrimaryKey` = business id plus slot) | no error, 22 distinct states |
+| | [tick-nokey](models/door-entity/tick-nokey.cfg) | `OneTickPerSlot` breaks: Tick 1 sends Tick 2, crash, Tick 1 is redelivered and sends a second Tick 2; every crash adds another chain |
+| [Send.tla](models/door-entity/Send.tla) | [send-keyed](models/door-entity/send-keyed.cfg) (attempt fact, provider dedupes on the send id) | no error, 6 distinct states |
+| | [send-hold](models/door-entity/send-hold.cfg) (attempt fact, no key at the provider, hold for a person) | no error, 5 distinct states |
+| | [send-plain](models/door-entity/send-plain.cfg) | `OnceOutside` breaks: deliver, crash before processed, redeliver, deliver again |
 
 Risk. Every cluster module is marked `@stability unstable` at 4.2.1. We pin the version and keep cluster use behind our own door, engine and clock ports, so a change lands in one place.
 
@@ -80,13 +80,13 @@ Each wait on a person has its own name, `end-or-retry/<activity>/<n>` for the ac
 
 ### 3.1 Model
 
-[`DurableRun.tla`](../models/durable-run/DurableRun.tla) models one activity: its tries, the person's answers, a process that stops, and the next process that picks the run up from the journal. Rules: `RetryOnlyWhenAsked` (every return to the tasks after the tries ran out follows a person's retry for that wait) and `AskedOnce` (no try asks a model twice, restarts included).
+[`DurableRun.tla`](models/durable-run/DurableRun.tla) models one activity: its tries, the person's answers, a process that stops, and the next process that picks the run up from the journal. Rules: `RetryOnlyWhenAsked` (every return to the tasks after the tries ran out follows a person's retry for that wait) and `AskedOnce` (no try asks a model twice, restarts included).
 
 | Config | Result |
 |---|---|
-| [design](../models/durable-run/design.cfg) (one wait per round, durable journal) | no error, 63 distinct states |
-| [onewait](../models/durable-run/onewait.cfg) (one wait per activity) | `RetryOnlyWhenAsked` breaks: tries used up, a person answers retry, the tries run out again, and the run reads the old retry without asking |
-| [memory](../models/durable-run/memory.cfg) (in-memory engine) | `AskedOnce` breaks: a try fails, the process stops, and the next process asks the model for that try again |
+| [design](models/durable-run/design.cfg) (one wait per round, durable journal) | no error, 63 distinct states |
+| [onewait](models/durable-run/onewait.cfg) (one wait per activity) | `RetryOnlyWhenAsked` breaks: tries used up, a person answers retry, the tries run out again, and the run reads the old retry without asking |
+| [memory](models/durable-run/memory.cfg) (in-memory engine) | `AskedOnce` breaks: a try fails, the process stops, and the next process asks the model for that try again |
 
 ```mermaid
 stateDiagram-v2
@@ -186,13 +186,13 @@ By design, code fires propose and end as the staffing rules, and expire as the c
 
 ### 5.2 Model
 
-[`Worker.tla`](../models/hosted-worker/Worker.tla) models a hosted worker's status, its worker token and the sandbox the OpenShell bridge creates, stops and deletes for it. The bridge runs only when someone runs `naive workers sandbox sync`, so the status moves first and the sandbox follows. Rules: `TokenUnrevokedOnlyBeforeEnd`, `EveryLiveSandboxIsLogged`, `EndedLeavesNoSandbox` and `AtMostOneRunning`.
+[`Worker.tla`](models/hosted-worker/Worker.tla) models a hosted worker's status, its worker token and the sandbox the OpenShell bridge creates, stops and deletes for it. The bridge runs only when someone runs `naive workers sandbox sync`, so the status moves first and the sandbox follows. Rules: `TokenUnrevokedOnlyBeforeEnd`, `EveryLiveSandboxIsLogged`, `EndedLeavesNoSandbox` and `AtMostOneRunning`.
 
 | Config | Result |
 |---|---|
-| [Fixed](../models/hosted-worker/Fixed.cfg) (resume deletes the stopped sandbox it replaces, and a create that fails part way deletes its own sandbox) | no error, 295 distinct states |
-| [Worker](../models/hosted-worker/Worker.cfg) (the code before the fix) | `EveryLiveSandboxIsLogged` breaks in 3 steps: propose, activate, and the create makes a sandbox and then fails, so the sandbox runs and is not logged |
-| [Resume](../models/hosted-worker/Resume.cfg) (the code before the fix, no failed create) | `EndedLeavesNoSandbox` breaks in 9 steps: propose, activate, suspend, resume, end, then sync creates, stops, creates generation 2 and deletes only generation 2, so the stopped generation 1 sandbox outlives the ended worker |
+| [Fixed](models/hosted-worker/Fixed.cfg) (resume deletes the stopped sandbox it replaces, and a create that fails part way deletes its own sandbox) | no error, 295 distinct states |
+| [Worker](models/hosted-worker/Worker.cfg) (the code before the fix) | `EveryLiveSandboxIsLogged` breaks in 3 steps: propose, activate, and the create makes a sandbox and then fails, so the sandbox runs and is not logged |
+| [Resume](models/hosted-worker/Resume.cfg) (the code before the fix, no failed create) | `EndedLeavesNoSandbox` breaks in 9 steps: propose, activate, suspend, resume, end, then sync creates, stops, creates generation 2 and deletes only generation 2, so the stopped generation 1 sandbox outlives the ended worker |
 
 ### 5.3 Runtime view: a worker is deployed, paused and finishes
 
@@ -227,7 +227,7 @@ sequenceDiagram
 ```
 
 - **Where each step runs:** the staffing rules, the door and the bridge on the Naive platform; Maya, the agent and OpenShell outside.
-- **Reads and writes:** each move writes the worker record through the door with the version it read, so a second move made from the same read is refused (`worker-moved`, [team-seat/Move.tla](../models/team-seat/Move.tla)). The bridge reads the provenance log and appends one line per sandbox action to `.naive/sandboxes.jsonl`.
+- **Reads and writes:** each move writes the worker record through the door with the version it read, so a second move made from the same read is refused (`worker-moved`, [team-seat/Move.tla](models/team-seat/Move.tla)). The bridge reads the provenance log and appends one line per sandbox action to `.naive/sandboxes.jsonl`.
 - **Person decisions:** activate, suspend and resume.
 - **Failure paths:** the Worker config's path, where a create fails after OpenShell made the sandbox, so the bridge deletes that sandbox before it reports the failure; and the Resume config's path, where resume deletes the stopped sandbox it replaces. [`openshell-bridge-test.ts`](../../../packages/naive/src/engine/agents/openshell-bridge-test.ts) walks both.
 - **End state:** the worker is ended, it has no live sandbox, and no token or key of it answers.
@@ -242,17 +242,17 @@ The 12 questions of the [gap table](../README.md#gap-table) for this view. Effec
 
 | # | State | Answer |
 |---|---|---|
-| 1 | answered | persisted message schemas are append only and checked against the last release, and program versions run side by side ([4. Versions across a deploy](#4-versions-across-a-deploy-r5), model [VersionPin](../models/version-pin/VersionPin.tla)) |
+| 1 | answered | persisted message schemas are append only and checked against the last release, and program versions run side by side ([4. Versions across a deploy](#4-versions-across-a-deploy-r5), model [VersionPin](../B1-levels-0-to-6/models/version-pin/VersionPin.tla)) |
 | 2 | answered | reads go to the store directly, and the handler checks acts against current state in the entity's one-at-a-time mailbox ([section 1](#1-effect-cluster-explained-torian-asked-0321z), door and Reads rows); a stale act is refused by seq ([D10](../D10-the-web-app/README.md) part 4) |
-| 3 | answered | only the door's messages start work, and the tick chain stays one chain because `Tick`'s `PrimaryKey` is the business and due slot ([section 1](#1-effect-cluster-explained-torian-asked-0321z), [Tick.tla](../models/door-entity/Tick.tla)) |
+| 3 | answered | only the door's messages start work, and the tick chain stays one chain because `Tick`'s `PrimaryKey` is the business and due slot ([section 1](#1-effect-cluster-explained-torian-asked-0321z), [Tick.tla](models/door-entity/Tick.tla)) |
 | 4 | answered | the handler verifies and gates every message, and a timed send rechecks its meeting ([section 1](#1-effect-cluster-explained-torian-asked-0321z)) |
-| 5 | answered | a worker's wait races a deadline, and a dead letter is never revived: trying again is a person's act that offers a new item ([section 1](#1-effect-cluster-explained-torian-asked-0321z), dead letter row; [DeadLetter.tla](../models/deadletter/DeadLetter.tla)); a person's wait across days is [section 3](#3-a-program-run-on-the-durable-engine-built-2026-12-15) |
-| 6 | answered | every message has a `PrimaryKey`, and the timeline append is idempotent by act id ([section 1](#1-effect-cluster-explained-torian-asked-0321z), [DoorEntity.tla](../models/door-entity/DoorEntity.tla)) |
+| 5 | answered | a worker's wait races a deadline, and a dead letter is never revived: trying again is a person's act that offers a new item ([section 1](#1-effect-cluster-explained-torian-asked-0321z), dead letter row; [DeadLetter.tla](../D1-the-levels-in-effect/models/deadletter/DeadLetter.tla)); a person's wait across days is [section 3](#3-a-program-run-on-the-durable-engine-built-2026-12-15) |
+| 6 | answered | every message has a `PrimaryKey`, and the timeline append is idempotent by act id ([section 1](#1-effect-cluster-explained-torian-asked-0321z), [DoorEntity.tla](models/door-entity/DoorEntity.tla)) |
 | 7 | answered | workers run only pure, schema-checked computation ([section 2](#2-effect-workers-agreed-0325z)); facts enter only the timeline through the router ([section 1](#1-effect-cluster-explained-torian-asked-0321z), Storage row) |
 | 8 | answered | the mailbox is 4,096 and long work never runs in the handler ([section 1](#1-effect-cluster-explained-torian-asked-0321z)); every outside call races a deadline ([B15 8.6](../B15-programs/README.md#86-every-outside-call-has-a-deadline)) |
-| 9 | answered | an outside message is sent at most once: a send-attempt fact keyed by send id, the provider's idempotency key, and a hold for a person where the provider has none ([section 1](#1-effect-cluster-explained-torian-asked-0321z), [Send.tla](../models/door-entity/Send.tla)) |
+| 9 | answered | an outside message is sent at most once: a send-attempt fact keyed by send id, the provider's idempotency key, and a hold for a person where the provider has none ([section 1](#1-effect-cluster-explained-torian-asked-0321z), [Send.tla](models/door-entity/Send.tla)) |
 | 10 | answered | one `Business` entity per business with concurrency 1, each shard on one runner under a lease; `Singleton` only for jobs across all businesses ([section 1](#1-effect-cluster-explained-torian-asked-0321z)) |
-| 11 | answered | suspending or ending a business, a worker or a run is the one retire act, refused while live references remain ([B15 8.7](../B15-programs/README.md#87-one-retire-act-for-everything-that-ends), [Retire.tla](../models/retire/Retire.tla)); a person suspends a worker, and the staffing rules end one ([section 5.1](#51-who-sends-each-event)) |
+| 11 | answered | suspending or ending a business, a worker or a run is the one retire act, refused while live references remain ([B15 8.7](../B15-programs/README.md#87-one-retire-act-for-everything-that-ends), [Retire.tla](../B15-programs/models/retire/Retire.tla)); a person suspends a worker, and the staffing rules end one ([section 5.1](#51-who-sends-each-event)) |
 | 12 | answered | the handler verifies the signature and gates every act; `effect/rpc` is internal only ([section 1](#1-effect-cluster-explained-torian-asked-0321z)); a worker acts only through the door ([section 2](#2-effect-workers-agreed-0325z)) |
 
 ## Folded out of this view

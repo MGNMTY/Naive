@@ -8,7 +8,7 @@ Up: [the master design](../README.md)
 | Layer (MOF) | binding |
 | Platform (MDA, relative) | specific to the Naive platform's own repository |
 | Stage (ISO/IEC/IEEE 15288) | design definition |
-| Verification method | analysis: TLA+ models [`models/roadmap/Roadmap.tla`](../models/roadmap/Roadmap.tla) (derived.cfg holds in 25 distinct states, stored.cfg breaks in two steps) and [`models/roadmap-plan/RoadmapPlan.tla`](../models/roadmap-plan/RoadmapPlan.tla) (its design config holds in 4,778 distinct states, and its 8 bug configs are listed in What TLC checked when the plan changes); the bug paths are in What TLC checked and the runtime views |
+| Verification method | analysis: TLA+ models [`models/roadmap/Roadmap.tla`](../daedalus/models/roadmap/Roadmap.tla) (derived.cfg holds in 25 distinct states, stored.cfg breaks in two steps) and [`models/roadmap-plan/RoadmapPlan.tla`](../daedalus/models/roadmap-plan/RoadmapPlan.tla) (its design config holds in 4,778 distinct states, and its 8 bug configs are listed in What TLC checked when the plan changes); the bug paths are in What TLC checked and the runtime views |
 | Encoded as schema | yes: the roadmap file as Effect Schema in `packages/daedalus/scripts/roadmap-state.ts` |
 | Evidence | tests `packages/naive/src/engine/kinds/roadmap-item-test.ts`, `packages/daedalus/scripts/roadmap-state-test.ts`, `packages/daedalus/scripts/roadmap-state-plan-test.ts` (EE-360); build contract [`kinds/roadmap-item.json`](kinds/roadmap-item.json) |
 | Implemented | partly: the `roadmap-item` kind, the plan in `docs/master/roadmap/`, `packages/daedalus/scripts/roadmap-state.ts` with its plan check in the preflight workflow, and `docs/reference/ROADMAP.md`; a phase as a node on the machine is not built |
@@ -64,11 +64,11 @@ A phase is done when all its items are done, and otherwise it takes the earliest
 
 `Truthful`: the state shown for every item equals the state computed from the views and the items it comes after.
 
-Bug path ([`stored.cfg`](../models/roadmap/stored.cfg), each item's state stored and updated only when its own view changes). At the start, item 2 is `waiting`. Item 2's view moves to designed, so the store rewrites item 2 as `undesigned` and loses the fact that item 1 is not done. The same happens in reverse when a done view is reopened (a new not-built line appears): items after it keep showing open. The design refuses this by deriving every item's state on every read. `derived.cfg` holds the rule over all 25 reachable states.
+Bug path ([`stored.cfg`](../daedalus/models/roadmap/stored.cfg), each item's state stored and updated only when its own view changes). At the start, item 2 is `waiting`. Item 2's view moves to designed, so the store rewrites item 2 as `undesigned` and loses the fact that item 1 is not done. The same happens in reverse when a done view is reopened (a new not-built line appears): items after it keep showing open. The design refuses this by deriving every item's state on every read. `derived.cfg` holds the rule over all 25 reachable states.
 
 ## What TLC checked when the plan changes
 
-[`RoadmapPlan.tla`](../models/roadmap-plan/RoadmapPlan.tla) models items added, removed and rescoped midway, builds opened, merged and reverted, a person gate and the standing item. Its rules: no dangling follow, no cycle, the agreed order kept when an item is removed, done means something was built, a person gate holds, every started build belongs to an item, nothing follows the standing item, the standing item never ends, and every change is cited. [Its README](../models/roadmap-plan/README.md) gives each bug config's shortest path.
+[`RoadmapPlan.tla`](../daedalus/models/roadmap-plan/RoadmapPlan.tla) models items added, removed and rescoped midway, builds opened, merged and reverted, a person gate and the standing item. Its rules: no dangling follow, no cycle, the agreed order kept when an item is removed, done means something was built, a person gate holds, every started build belongs to an item, nothing follows the standing item, the standing item never ends, and every change is cited. [Its README](../daedalus/models/roadmap-plan/README.md) gives each bug config's shortest path.
 
 | Config | Result |
 |---|---|
@@ -162,7 +162,7 @@ End state: every read shows the true state, and no one edits status by hand.
 
 ## Runtime view: an item's own view moves while the item it follows is not done
 
-This scenario replays the bug path of [`stored.cfg`](../models/roadmap/stored.cfg), and shows how the derived design answers it. Item 2 comes after item 1, and each item covers one view.
+This scenario replays the bug path of [`stored.cfg`](../daedalus/models/roadmap/stored.cfg), and shows how the derived design answers it. Item 2 comes after item 1, and each item covers one view.
 
 ```mermaid
 sequenceDiagram
