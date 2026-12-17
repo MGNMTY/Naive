@@ -21,7 +21,7 @@
     "acceptance": [
       "scripts/roadmap-state-accept-test.ts"
     ],
-    "skeleton": "",
+    "skeleton": "1f18517eec727c9fd525a57cf25ee7040d3a41da",
     "frozen": [],
     "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8Gmh8xpf389V4tcWJQH7ZUr"
   }
