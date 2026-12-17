@@ -1,0 +1,22 @@
+---
+title: "The noun kind, as seen from noun a"
+---
+stateDiagram-v2
+  s0: Absent
+  s1: Proposed, checks not run
+  s2: Proposed, checks pass
+  s3: Rejected
+  s4: Admitted
+  s5: Admitted, cited in code
+  s6: Retired
+  [*] --> s0
+  s0 --> s1: anyone proposes it
+  s1 --> s2: the term engine's checks pass
+  s1 --> s3: a person rejects it
+  s2 --> s1: anyone rewords it
+  s2 --> s4: a person admits it
+  s2 --> s3: a person rejects it
+  s4 --> s2: a person reopens the admission
+  s4 --> s5: a pull request cites it in code or another noun is retired onto it, with its uses
+  s4 --> s6: a person retires it for its replacement
+  s5 --> s6: a person retires it for its replacement
