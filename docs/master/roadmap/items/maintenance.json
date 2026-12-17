@@ -16,7 +16,8 @@
     "decision-ids",
     "builder-queue",
     "claims-ci",
-    "verifier-notes"
+    "verifier-notes",
+    "claim-gates"
   ],
-  "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8AivtoPc8uQfgwBMpstEAu4"
+  "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8XD8zaegzYMi9A9ZmzudZAf"
 }

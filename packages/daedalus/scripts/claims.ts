@@ -364,6 +364,17 @@ export function queueLines(builds: readonly QueuedBuild[], claims: readonly stri
   return out;
 }
 
+/** The design files a builder never edits after its skeleton (gate 10): contracts, models, view text and decisions. */
+export const DESIGN: readonly string[] = [];
+
+/** Why a build's spec is not complete enough to claim (gate 9), pure: `missing` holds the view-shape misses per view id. */
+export function specGaps(
+  build: { readonly realizes: readonly string[]; readonly spec?: { readonly kinds: readonly { readonly kind: string }[] } },
+  missing: ReadonlyMap<string, readonly string[]>, contracts: ReadonlySet<string>,
+): string[] {
+  return [];
+}
+
 /** The preflight's claim check on the change base...head (`node packages/daedalus/scripts/preflight.ts --claims [--hold]`), over git. */
 export const preflightClaims = Effect.fn("preflight.claim")(function* (root: string, base: string, head: string, builds: readonly string[], hold: boolean) {
   const proc = yield* NaiveProcess;

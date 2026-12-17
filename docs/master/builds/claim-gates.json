@@ -1,0 +1,37 @@
+{
+  "id": "claim-gates",
+  "realizes": [
+    "D11"
+  ],
+  "five_step": "2026-12-17-gaps-first",
+  "decisions": [
+    "EE-339"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [
+      "repos/effect/packages/effect/src/Effect.ts"
+    ],
+    "edge_cases": [
+      {
+        "source": "D11",
+        "case": "a build is claimable only when every view it realizes passes the full view shape and every kind it names has a contract",
+        "test": "packages/daedalus/scripts/claims-spec-test.ts"
+      },
+      {
+        "source": "D11",
+        "case": "a builder's pull request may not change a kind contract, a model, a view's text or a decision after the skeleton",
+        "test": "packages/daedalus/scripts/claims-spec-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/daedalus/scripts/claims-spec-test.ts"
+    ],
+    "skeleton": "SKELETON",
+    "frozen": [
+      "packages/daedalus/scripts/claims-spec-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8XD8zaegzYMi9A9ZmzudZAf"
+  }
+}
