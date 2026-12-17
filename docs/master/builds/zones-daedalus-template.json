@@ -1,0 +1,41 @@
+{
+  "id": "zones-daedalus-template",
+  "realizes": [
+    "D14",
+    "D11",
+    "C2.8"
+  ],
+  "five_step": "2026-12-17-zones",
+  "decisions": [
+    "EE-359",
+    "EE-361"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "D14",
+        "case": "the zones entry's merge line docs/readme-template.md is carried out: the README shape the docs checks hold a README to sits at packages/daedalus/readme-template.md and no longer under docs/",
+        "test": "packages/daedalus/src/template-placed-test.ts"
+      },
+      {
+        "source": "D11",
+        "case": "every caller follows the file: AGENTS.md and the engine README, which send a writer to the template, name it at its new path and no longer at the old one",
+        "test": "packages/daedalus/src/template-placed-test.ts"
+      },
+      {
+        "source": "C2.8",
+        "case": "the move adds no module: readme-template.md is a file of the existing packages/daedalus module, so placement.json gains no entry",
+        "test": "packages/daedalus/src/placement.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/daedalus/src/template-placed-test.ts"
+    ],
+    "skeleton": "27f5ba34f3c725820a4c3d6ce77064958fe2d8ce",
+    "frozen": [],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv81BvQamfrs1M54v6kbT6vxi"
+  }
+}

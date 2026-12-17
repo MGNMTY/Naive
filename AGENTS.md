@@ -190,7 +190,7 @@ It moves with its pin in the same pull request, and `node packages/daedalus/scri
 - A doc states only what is decided and built.
   A thing the code does not do yet says `not built` in that sentence, and the line gets an owner in `docs/debt/not-built/` in the same change (`node packages/naive/src/checks/check-not-built.ts`).
 - `node packages/naive/src/checks/check-docs-claims.ts` must pass: every command, path, route and link a doc names exists, and each pinned claim matches the lines in `doc-claims.lock.json`.
-- New READMEs follow `docs/readme-template.md`.
+- New READMEs follow `packages/daedalus/readme-template.md`.
   Cite a decision by id (`EE-NNN`), never by a vault path or a deleted design's item number.
 - Every pull request updates the docs or starts a line of its body with "No docs change: " and a real reason (`.github/workflows/docs-required.yml`).
 - Ideas go through `naive capture`, not into the docs.
