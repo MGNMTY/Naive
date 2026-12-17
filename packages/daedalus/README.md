@@ -13,7 +13,7 @@ A module is a folder with a README.md or a `module.json`, and every top-level fo
 | Path | Holds |
 |---|---|
 | [`module.json`](./module.json) | This package's own manifest: it realizes D14 and C2.8 in the product zone |
-| [`readme-template.md`](./readme-template.md) | The README shape every folder of code follows, which `scaffold` writes and `packages/naive/src/checks/check-docs-claims.ts` holds a README to (EE-361) |
+| [`readme-template.md`](./readme-template.md) | The README shape every folder of code follows, which `scaffold` writes and `packages/daedalus/src/checks/check-docs-claims.ts` holds a README to (EE-361) |
 | [`src/manifest.ts`](./src/manifest.ts) | `ModuleManifest`, the Effect Schema of `module.json` (the views it realizes, its zone, and `vendored`), and each zone's folder |
 | [`src/kinds.ts`](./src/kinds.ts) | The four derived kinds `daedalus:module`, `daedalus:view`, `daedalus:check` and `daedalus:standard`. Each is a pure rule over typed facts, and each `derive` reads those facts off its edges. The Lean mirror is [`Naive/ArchGraph.lean`](../naive/lean/Naive/ArchGraph.lean) |
 | [`src/placement.ts`](./src/placement.ts) | The placement check. It walks git's file list (tracked and untracked files, less what git ignores) and never reads a hand-kept list of folders. It derives each module's state and fails on an orphan or a misplaced module that the shrink-only list does not name |
