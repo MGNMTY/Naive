@@ -16,8 +16,7 @@
     }
   ],
   "enforcer": {
-    "kind": "needs-judgment",
-    "breaks": "A build an agent can claim whose pack does not resolve or passes its budget.",
-    "owner": "F-master"
+    "kind": "test",
+    "target": "packages/daedalus/scripts/context-pack-test.ts"
   }
 }
