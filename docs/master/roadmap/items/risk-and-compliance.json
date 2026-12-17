@@ -8,5 +8,8 @@
   "views": [
     "C2.11"
   ],
-  "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8GQLVqRkGsGzojpLU9cQjrm"
+  "builds": [
+    "box-erasure-plan"
+  ],
+  "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8Lru3cn66pHg798t3oVwkrU"
 }
