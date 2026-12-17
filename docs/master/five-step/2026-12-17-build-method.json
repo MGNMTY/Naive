@@ -8,6 +8,7 @@
     {"paths": "packages/naive/src/checks/decision-enforcers.json", "verdict": "add", "why": "The shrink-only list of in-force decisions that name no enforcer yet, so the backlog run starts from today's count (EE-357)."},
     {"paths": "docs/decisions/*.json", "verdict": "keep", "why": "The backlog run adds an enforcer to each in-force decision it can, and lists the rest (EE-357)."},
     {"paths": "packages/naive/src/terms/standards/**", "verdict": "keep", "why": "The standards catalog gains records for arc42, ISO/IEC 25010, Semantic Versioning, ISO/IEC/IEEE 42010, MDA, IDEF0, ISO/IEC/IEEE 15288 and TLA+, and its check refuses an adopted standard with checked null once read (EE-356, EE-357)."},
+    {"paths": "packages/naive/src/terms/standards-test.ts", "verdict": "keep", "why": "Rule S4 counts a standard the master design names as having a user, since the master design (arc42 views, MDA layers) is what adopts it and no noun or record type rests on it (EE-356)."},
     {"paths": "scripts/stack-register.json", "verdict": "add", "why": "The stack register and its check against every package.json (EE-355). Tools zone after the migration (EE-358)."},
     {"paths": "scripts/check-stack-register*.ts", "verdict": "add", "why": "The stack register and its check against every package.json (EE-355). Tools zone after the migration (EE-358)."},
     {"paths": "packages/naive/src/checks/check-view-sections*.ts", "verdict": "add", "why": "The 13-section view check and its shrink-only baseline (EE-355)."},
