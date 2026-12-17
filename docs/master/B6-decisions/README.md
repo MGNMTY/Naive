@@ -30,7 +30,7 @@ Our version generalizes that pattern. Every element whose parsed verb is a decid
 | Step | Operation | Mechanism | Output |
 |---|---|---|---|
 | Frame | options and factors, with the status quo always one option | person or model drafts, person confirms | Stored frame |
-| Attack premises | false dichotomy, split the dimension, sequence instead of choose, who solved this | judge (prompt skill) | findings on the frame |
+| Attack premises | false dichotomy, split the dimension, sequence instead of choose, who solved this | judge (prompt skill) drafts, a person admits | objections to the frame: arguments linked to the decision itself (part 6), or a child decision when a finding opens a new question |
 | Dispute | arguments for and against each option, each citing its sources, and replies to each objection (part 6) | a person writes, or a model drafts and a person admits | argument nodes and their links |
 | Filter | hard constraints (law, budget ceiling, decision rights) block options in plain view | code | blocked options with their lift path |
 | Score | each option on each factor; each score typed stored, computed or judged | code or judge | scores, each a forecast |
@@ -234,7 +234,7 @@ The stored form is IBIS (Kunz and Rittel, 1970): an issue, its positions and the
 
 | Aspect | The argument graph's choice |
 |---|---|
-| Structure | One new node kind, `argument`. One new edge kind, `argues`, whose `role` is `supports`, `objects-to` or `replies-to`. Its target is a decision with one option key, or another argument. A citation is a `grounds` edge from an argument to a catalog record, a record, a view or a dated source. Its pin is declared: only a person moves it (Torian, card 2026-12-17 07:55Z). The existing `cites` edge is unchanged. The issue is the decision and a position is an option, so no `issue` or `position` kind is added. |
+| Structure | One new node kind, `argument`. One new edge kind, `argues`, whose `role` is `supports`, `objects-to` or `replies-to`. Its target is a decision with one option key, the decision itself (an objection to the frame: the question or its option set), or another argument. A citation is a `grounds` edge from an argument to a catalog record, a record, a view or a dated source. Its pin is declared: only a person moves it (Torian, card 2026-12-17 07:55Z). The existing `cites` edge is unchanged. The issue is the decision and a position is an option, so no `issue` or `position` kind is added. |
 | Behavior | The argument's statechart (part 6.2). The decision's Decide move gains three guards: no standing objection without a reply, no stale argument read, and every argument read under the current schema version. Model [Argument](../models/argument/Argument.tla). |
 | Function | The Dispute step, as an IDEF0 box. Input: the decision's frame. Controls: decision rights, the visibility ladder, the references rule, and the budget for drafted objections. Mechanisms: a person, and a generate step that code checks. Outputs: arguments and their links. The step belongs to the deciding element. |
 | Effects | None at this layer. The binding view for programs carries the writes through the one door, the generate step as an activity of the decision program, and the wait on the person. |
@@ -273,9 +273,9 @@ The build contract is [argument](kinds/argument.json).
 
 ### 6.3 Rules
 
-1. **One argument, many links.** An argument is written once, and any decision links it. A second copy of the same claim, found by its normalized text, is refused, and the writer links the first one instead. Finding near duplicates with embeddings is deferred until the volume justifies it.
+1. **One argument, many links.** An argument is written once, and any decision links it. A second copy of the same claim, found by its normalized text, is refused, and the writer links the first one instead. Near duplicates are found the way duplicate decisions already are, by the duplicate decision finder: code shortlists pairs that share terms, one judge request asks same, related or different, and a person merges. Embeddings stay deferred until the volume justifies them.
 2. **Roles, not kinds.** Objection, reply, support and sed contra are roles a link plays. One argument can object to an option in one decision and support another option somewhere else.
-3. **Reply to every objection.** Deciding needs a standing reply to every standing objection to the chosen option. The person may write that reply inside the determination, in one line, such as "conceded, outweighed by the support from the interviews". Model rule `ObjectionsAnswered`.
+3. **Reply to every objection.** Deciding needs a standing reply to every standing objection to the chosen option and to every standing objection to the frame (Torian, card 2026-12-17 08:45Z). A frame objection says the question or its option set is wrong, such as a false choice, so deciding over it unanswered is the failure the Attack premises step exists to stop. The person may write that reply inside the determination, in one line, such as "conceded, outweighed by the support from the interviews". Model rule `ObjectionsAnswered`.
 4. **Decide on current rationale.** Deciding is refused while an argument the decision reads is stale. Model rule `DecidedOnCurrentRationale`. This is the rationale's version of `DecidedOnCurrentFacts`.
 5. **Decide under the current schema.** When the argument schema changes, a migration moves each argument to the new version, and deciding reads only migrated arguments. Model rule `DecidedUnderCurrentSchema`.
 6. **Depth.** An argument that raises a question of its own opens a child decision, under the same depth limit as lifting a requirement (part 1.3). Model rule `DepthBounded`.
@@ -306,7 +306,7 @@ Part 6 connects to other views only through what they publish. Where a needed in
 
 | Config | Row | Result |
 |---|---|---|
-| design.cfg (every rule on) | all | holds, 169,376 states, no deadlock |
+| design.cfg (every rule on) | all | holds, 1,128,096 states, no deadlock |
 | version.cfg (decide reads unmigrated arguments) | 1 | `DecidedUnderCurrentSchema` breaks in 6 steps |
 | cited.cfg (decide ignores a stale argument) | 2 | `DecidedOnCurrentRationale` breaks in 6 steps: the failure scenario in part 6.6 |
 | autolink.cfg (the pin follows the source on its own) | 2 | `DecidedOnCurrentRationale` breaks in 7 steps |
@@ -314,6 +314,7 @@ Part 6 connects to other views only through what they publish. Where a needed in
 | never.cfg (the wait on the person never escalates) | 5 | `WaitBounded` breaks in 2 steps |
 | withdrawn.cfg (withdrawing a decision withdraws its arguments) | 11 | `NoDeadLink` breaks in 4 steps: the other decision silently loses its objection |
 | unanswered.cfg (decide with an objection unanswered) | disputation | `ObjectionsAnswered` breaks in 3 steps |
+| frame.cfg (decide with an objection to the frame unanswered) | disputation | `ObjectionsAnswered` breaks in 3 steps |
 
 The model leaves out who acts (the decision model's `ByPerson` and `OnlyPersonDecides` cover that), visibility and principles.
 
@@ -399,6 +400,7 @@ The other bug paths, each the shortest TLC found, and the rule that refuses it:
 - never.cfg, 2 steps: the person does not answer for one wait period, then another (decision/d1: Open, the wait never escalates). Refused by escalating the wait to the person after the wait budget (part 6.7, row 5).
 - withdrawn.cfg, 4 steps: argument a1 is written and objects to options of both d1 and d2 (d1 and d2: Open, an objection unanswered), then a person withdraws d1 and the withdrawal takes a1 with it (d1: Withdrawn; d2: Open, every objection answered, because its objection silently vanished). Refused by keeping a shared argument standing when one decision that links it is withdrawn (rule 7).
 - unanswered.cfg, 3 steps: an argument is written and objects to an option of d1 (d1: Open, an objection unanswered), and a person decides d1 anyway (d1: Decided with the objection unanswered). Refused by the guard that every standing objection to the chosen option has a reply (rule 3).
+- frame.cfg, 3 steps: an argument is written and objects to the question of d1 itself (d1: Open, a frame objection unanswered), and a person decides d1 while the guard counts only objections to options (d1: Decided over an unanswered "this is a false choice"). Refused because rule 3 counts frame objections too.
 
 End state: decision/price is decided, its three arguments stand, and the FAQ entry's reading copy is approved and not yet published.
 

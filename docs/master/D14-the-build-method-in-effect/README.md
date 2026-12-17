@@ -8,7 +8,7 @@ Up: [the master design](../README.md)
 | Layer (MOF) | binding |
 | Platform (MDA, relative) | specific to the Effect platform, with the build method's reads of a repository through the GitHub connector |
 | Stage (ISO/IEC/IEEE 15288) | design definition |
-| Verification method | analysis: TLA+ models [`models/arch-graph/ArchGraph.tla`](../models/arch-graph/ArchGraph.tla), [`models/spec-life/SpecLife.tla`](../models/spec-life/SpecLife.tla), [`models/extension/Extension.tla`](../models/extension/Extension.tla) [`models/realizes/Realizes.tla`](../models/realizes/Realizes.tla) and [`models/health-run/HealthRun.tla`](../models/health-run/HealthRun.tla). Each design config holds and each bug config breaks, as the Runtime views say |
+| Verification method | analysis: TLA+ models [`models/arch-graph/ArchGraph.tla`](../models/arch-graph/ArchGraph.tla), [`models/spec-life/SpecLife.tla`](../models/spec-life/SpecLife.tla), [`models/extension/Extension.tla`](../models/extension/Extension.tla) [`models/realizes/Realizes.tla`](../models/realizes/Realizes.tla) and [`models/health-run/HealthRun.tla`](../models/health-run/HealthRun.tla) and [`models/inherit/Inherit.tla`](../models/inherit/Inherit.tla). Each design config holds and each bug config breaks, as the Runtime views say |
 | Evidence | the four model folders' READMEs |
 | Encoded as schema | no |
 | Implemented | partly: the extension SDK's definition, install kind and enabled gate (EE-353), the `realizes` edge (EE-354), and the daedalus package with its extension, the architecture graph, the four derived kinds, `module.json`, the tree walk, `plan`, `scaffold` and the placement check, and the build kit's testing phase: the canary corpus and the health run (EE-359) |
@@ -18,6 +18,8 @@ Up: [the master design](../README.md)
 | Binds | [A5](../A5-sdks-and-variation-points/README.md) section 6, [C2.8](../C2-8-it-apqc-8-0/README.md) section 10 |
 
 ## What it is
+
+Daedalus now has its own part of the master design, [docs/master/daedalus](../daedalus/README.md) (EE-392, EE-371). This view moves there in roadmap item `daedalus-part`.
 
 The build method ships as one package, the build kit, code name Daedalus (EE-359): one package named daedalus in the product zone, the extension businesses enable and the package every one of our repositories pins.
 
@@ -156,6 +158,34 @@ sequenceDiagram
 - **End state:** every check on main has fired on its seeded bad input in the last run, or has one open issue that names it.
 
 The extension's own runtime view and its two bug configs are in [A5 section 7](../A5-sdks-and-variation-points/README.md#7-runtime-view-a-software-business-switches-on-the-build-method).
+
+## Runtime view: Daedalus releases a rule Naive breaks
+
+Trigger: a Daedalus pull request adds a rule to a check, and Naive's main already breaks that rule. Everything runs in MGNMTY/Naive and GitHub Actions. People: Torian, who reads the new list lines. The rules are in [Daedalus, testing and releases](../daedalus/testing-and-releases/README.md#how-naive-inherits-the-standard) (EE-371), checked by [models/inherit](../models/inherit/README.md). N is the number of views the new rule fails, unknown until the rule exists.
+
+```mermaid
+sequenceDiagram
+  participant P as Daedalus PR
+  participant C as canary corpus (CI)
+  participant R as release workflow
+  participant U as upgrade PR (company/daedalus.json)
+  participant K as Naive CI at the pin
+  participant L as shrink-only list
+  participant T as Torian
+  P->>C: run the corpus
+  C-->>P: the new rule fires on its known-bad case and passes its known-good case
+  Note over P: merged; Naive's CI still runs the pinned release
+  R->>R: tag the next daedalus-v release
+  U->>K: run Naive's views against the new release
+  K-->>U: N views break the new rule
+  U->>L: add the N lines, in this pull request only
+  K-->>U: pass at the new pin
+  T->>T: reads the N lines and their owners
+```
+
+Node states: `daedalus:module/packages/daedalus` stays built. The new rule's `daedalus:check` node moves written, registered, then required. Each listed view keeps its state until its line comes off.
+
+The design config, design.cfg, holds in 95 states. Failure path, from latest.cfg: if Naive's CI checked against Daedalus's newest code, the merge of the rule would turn Naive's main red with no Naive change. Today's per-pull-request CI does exactly that, because `test.ts` runs the Daedalus checks from the branch under test (not built: roadmap item `daedalus-ci-pin`). nogate.cfg breaks when the upgrade is checked at the old pin, and grow.cfg breaks when any pull request may add to a list. End state: Naive is pinned to the new release, main is green at its pin, and the list may only shrink from here.
 
 ## Order of work
 

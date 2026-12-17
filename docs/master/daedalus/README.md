@@ -1,0 +1,84 @@
+# Daedalus: its part of the master design
+
+Up: [the master design](../README.md)
+
+Daedalus is the build kit, one package, [`packages/daedalus`](../../../packages/daedalus/README.md). It is two things ([EE-392](../../decisions/EE-392.json), narrowing [EE-359](../../decisions/EE-359.json)):
+
+1. A general architecture framework that conforms to ISO/IEC/IEEE 42010. It holds the standard for a complete architecture: the eight aspects, the element views, the relationships, what every view and build spec contains, and how each part is made good.
+2. A build kit with bindings. It holds every repository to that standard: the architecture graph, the checks, the gates and the build method. Effect and TypeScript are the first binding.
+
+Naive is the product. Naive's master design is an architecture description that conforms to a pinned Daedalus release. Naive inherits the standard and does not restate it ([EE-371](../../decisions/EE-371.json)). The framework is called general only once a second binding works.
+
+```mermaid
+flowchart TB
+  subgraph repo["MGNMTY/Naive repository"]
+    subgraph product["Product zone: packages/"]
+      naive["Naive, the product"]
+      daedalus["Daedalus, the build kit"]
+      sdk["Extension SDK, in Naive's platform"]
+    end
+    subgraph company["Company zone: company/"]
+      pin["daedalus.json, our pin"]
+    end
+    master["docs/master/, the one master design"]
+  end
+  daedalus -- "is offered to businesses through" --> sdk
+  sdk -- "is part of" --> naive
+  pin -- "the health run checks out this release" --> daedalus
+  master -- "Naive's views conform to the pinned standard" --> daedalus
+  daedalus -- "checks" --> master
+```
+
+## Where things are
+
+The prose of each Daedalus view lives in a folder here. The encoded standard (the section list, the header schema, the relationship kinds) will live as data in `packages/daedalus/src/standard/`, so every release carries it (not built). Three views still sit among Naive's views and move here in roadmap item `daedalus-part`.
+
+| View | Where | Status |
+|---|---|---|
+| Purpose and context | [purpose-and-context](purpose-and-context/README.md) | described |
+| The architecture standard | [architecture-standard](architecture-standard/README.md) | partly built: two checks; the rest described |
+| The architecture graph | [IT view, section 10.1](../C2-8-it-apqc-8-0/README.md#101-the-architecture-as-a-stateful-graph) and [the build method in Effect](../D14-the-build-method-in-effect/README.md) | mostly built in `packages/daedalus/src/` |
+| Build readiness | [Build readiness](../D11-build-readiness/README.md) | mostly built |
+| Roadmap state | [Roadmap state](../D12-roadmap-state/README.md) | built |
+| The build method as a program | [build-method-program](build-method-program/README.md) | not built |
+| Testing and releases | [testing-and-releases](testing-and-releases/README.md) | built, except a published package and per-pull-request checks from the pinned release |
+| Aspects and the vendor registry | added by the aspects-registry docs pull request (not on main yet) | described in its draft |
+| Interfaces: black-box and white-box views, the contract, its check | [interfaces](interfaces/README.md) | described; the check not built |
+| Physical realization ports | [physical-realization-ports](physical-realization-ports/README.md) | described, agreed 2026-12-17 08:28Z |
+
+The extension SDK stays in Naive's platform ([SDKs and variation points, section 6](../A5-sdks-and-variation-points/README.md#6-the-extension-sdk)). Daedalus is offered through it and cites it.
+
+## Generality and scope
+
+Every part sits in one of three tiers:
+1. **General.** The idea holds for any system: software, a building, a factory, a business.
+2. **Information-realizable.** The kit builds and verifies it alone, because what is built is information.
+3. **Physical.** The idea is general, but making it true needs a realization port in the outside zone. Software holds the records and the checks. It does not do the work.
+
+| Part | Tier | Physical counterpart |
+|---|---|---|
+| The eight aspects, the element views, the relationships, the design order | general | the same |
+| Decisions and their rationale | general | the same |
+| The architecture graph and the roadmap, as ideas | general | parts and assemblies as nodes |
+| ISO/IEC/IEEE 42010 views and ISO/IEC/IEEE 15288 stages | general | the same standards |
+| Git as the one event stream | information-realizable | a PLM change order as the event |
+| Placement: every folder realizes a view | information-realizable | a bill of materials (ISO 10303 STEP): every part realizes a design element |
+| Build specs and the preflight | information-realizable | a work order and its release gate |
+| CI checks, the canary corpus and the health run | information-realizable | inspection and statistical process control with known-bad samples |
+| The build itself | information-realizable | a factory run by an MES under ISA-95 |
+| Watching the built system | information-realizable | sensors and a digital twin |
+| The Effect binding | information-realizable | none: it is the software binding of the effects aspect |
+| TLA+ and Lean | information-realizable for logic | FEA or CFD simulation, then prototype tests, for physics |
+| ISO/IEC 25010 quality | information-realizable | the general quality slot ([architecture standard](architecture-standard/README.md)) |
+
+Every part built today is in the information tier. The physical tier is reached through the [physical realization ports](physical-realization-ports/README.md).
+
+## Found on main and not yet fixed
+
+Each is owned by roadmap item `daedalus-part` unless it says otherwise.
+1. [The build method in Effect](../D14-the-build-method-in-effect/README.md), gap 10, says two views declaring one module fail the placement check. [`packages/daedalus/README.md`](../../../packages/daedalus/README.md) says they are not refused, and the code matches the README.
+2. [The IT view](../C2-8-it-apqc-8-0/README.md) section 10 opens with the words `Not built`, while most of 10.1 and the view-sections check of 10.2 are built.
+3. `packages/daedalus/package.json` names the repository tchjhnsn/naive. It moved to MGNMTY/Naive.
+4. `packages/daedalus/module.json` realizes the build method in Effect view and the IT view. After the move it realizes the Daedalus views.
+5. The Build readiness and Roadmap state headers say they move to the IT view. They move here instead.
+6. [EE-368](../../decisions/EE-368.json) says our CI runs the last released kit, never the branch under test. Only the health run does. Owned by roadmap item `daedalus-ci-pin` ([testing and releases](testing-and-releases/README.md)).

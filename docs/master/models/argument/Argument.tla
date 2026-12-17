@@ -1,7 +1,8 @@
 ---- MODULE Argument ----
 \* The argument graph as the rationale layer of Decisions (design, 2026-12-17).
 \* Two decisions (issues) and two arguments. An argument stands on its own node and is linked by role:
-\* "objects" links an argument to a decision's option, "replies" links an argument to another argument.
+\* "objects" links an argument to a decision's option, "frame" links it to the decision itself (an objection
+\* to the question or its option set), "replies" links an argument to another argument.
 \* One argument node may be linked from both decisions (reuse). An argument cites one source; its pin is
 \* the source version it was written against. Stale is derived (pin # cv), never stored.
 \* Each flag turns one design rule on. design.cfg sets every rule; each bug config turns one off.
@@ -12,7 +13,8 @@ CONSTANTS PinCheck,     \* row 1: decide reads only arguments migrated to the cu
           DepthBound,   \* row 3: an argument may raise a child question only below MaxDepth
           Escalate,     \* row 5: a wait on the person escalates at Limit, then retires
           KeepShared,   \* row 11: withdrawing a decision unlinks its arguments, never withdraws a shared one
-          ReplyCheck    \* the disputation rule: decide needs a reply to every standing objection
+          ReplyCheck,   \* the disputation rule: decide needs a reply to every standing objection
+          FrameCheck    \* frame objections count too (Torian's card, 2026-12-17 08:45Z)
 
 D == {"d1", "d2"}
 A == {"a1", "a2"}
@@ -35,11 +37,16 @@ Init ==
 
 Live(d) == dec[d] = "open"
 Linked(d) == {l[1] : l \in {x \in links : x[2] = d /\ x[3] = "objects"}}
+Framed(d) == {l[1] : l \in {x \in links : x[2] = d /\ x[3] = "frame"}}
+Objections(d) == Linked(d) \cup Framed(d)
 Replies(o) == {l[1] : l \in {x \in links : x[2] = o /\ x[3] = "replies"}}
 Stale(a) == pin[a] # cv
 \* The arguments a decision reads: its objections and every reply to them.
-Reads(d) == Linked(d) \cup UNION {Replies(o) : o \in Linked(d)}
-Unanswered(d) == {o \in Linked(d) : arg[o] = "standing" /\ ~\E r \in Replies(o) : arg[r] = "standing"}
+Reads(d) == Objections(d) \cup UNION {Replies(o) : o \in Objections(d)}
+UnansweredIn(S) == {o \in S : arg[o] = "standing" /\ ~\E r \in Replies(o) : arg[r] = "standing"}
+Unanswered(d) == UnansweredIn(Objections(d))
+\* What the guard checks: with FrameCheck off, the frame objections are left out (the bug of frame.cfg).
+Checked(d) == IF FrameCheck THEN Unanswered(d) ELSE UnansweredIn(Linked(d))
 
 \* An author, a person or an agent writes an argument. It is pinned to the source and schema as they stand.
 Propose(a) == arg[a] = "absent" /\ \E d \in D : Live(d)
@@ -47,6 +54,10 @@ Propose(a) == arg[a] = "absent" /\ \E d \in D : Live(d)
   /\ UNCHANGED <<dec, links, cv, sv, depth, wait, esc, okCited, okSchema, answered, repinBy>>
 Object(a, d) == arg[a] = "standing" /\ Live(d) /\ <<a, d, "objects">> \notin links
   /\ links' = links \cup {<<a, d, "objects">>}
+  /\ UNCHANGED <<dec, arg, cv, pin, sv, ver, depth, wait, esc, okCited, okSchema, answered, repinBy>>
+\* An argument objects to the frame: the question itself or its option set (a false choice, a missing option).
+ObjectFrame(a, d) == arg[a] = "standing" /\ Live(d) /\ <<a, d, "frame">> \notin links
+  /\ links' = links \cup {<<a, d, "frame">>}
   /\ UNCHANGED <<dec, arg, cv, pin, sv, ver, depth, wait, esc, okCited, okSchema, answered, repinBy>>
 Reply(r, o) == r # o /\ arg[r] = "standing" /\ arg[o] = "standing" /\ <<r, o, "replies">> \notin links
   /\ <<o, r, "replies">> \notin links
@@ -84,7 +95,7 @@ RaiseQuestion == depth <= MaxDepth /\ (DepthBound => depth < MaxDepth) /\ \E a \
 Decide(d) == Live(d)
   /\ (StaleCheck => \A a \in Reads(d) : ~Stale(a))
   /\ (PinCheck => \A a \in Reads(d) : ver[a] = sv)
-  /\ (ReplyCheck => Unanswered(d) = {})
+  /\ (ReplyCheck => Checked(d) = {})
   /\ dec' = [dec EXCEPT ![d] = "decided"]
   /\ okCited' = [okCited EXCEPT ![d] = \A a \in Reads(d) : ~Stale(a) /\ repinBy[a] = "person"]
   /\ okSchema' = [okSchema EXCEPT ![d] = \A a \in Reads(d) : ver[a] = sv]
@@ -118,7 +129,7 @@ Done == \A d \in D : ~Live(d) /\ UNCHANGED vars
 
 Next ==
   \/ \E a \in A : Propose(a) \/ Retract(a) \/ Reaffirm(a) \/ AutoFollow(a) \/ Migrate(a)
-  \/ \E a \in A, d \in D : Object(a, d)
+  \/ \E a \in A, d \in D : Object(a, d) \/ ObjectFrame(a, d)
   \/ \E r, o \in A : Reply(r, o)
   \/ CitedChanges \/ SchemaChanges \/ RaiseQuestion
   \/ \E d \in D : Decide(d) \/ Tick(d) \/ EscalateWait(d) \/ RetireUnanswered(d) \/ Withdraw(d)
@@ -137,6 +148,6 @@ DepthBounded == depth <= MaxDepth
 WaitBounded == \A d \in D : wait[d] <= Limit
 \* Row 11: a live decision never links an argument that someone else's withdrawal took away.
 NoDeadLink == \A l \in links : arg[l[1]] = "standing" /\ (l[3] = "replies" => arg[l[2]] = "standing")
-\* The disputation rule: every standing objection had a reply when the person decided.
+\* The disputation rule: every standing objection, to an option or to the frame, had a reply when the person decided.
 ObjectionsAnswered == \A d \in D : dec[d] = "decided" => answered[d]
 ====
