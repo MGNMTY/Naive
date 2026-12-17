@@ -1,0 +1,14 @@
+{
+  "id": "roadmap-state",
+  "phase": 0,
+  "title": "The roadmap's state is derived",
+  "after": [],
+  "views": [
+    "D12"
+  ],
+  "builds": [
+    
+    "roadmap-plan"
+  ],
+  "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8GQLVqRkGsGzojpLU9cQjrm"
+}
