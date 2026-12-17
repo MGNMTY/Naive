@@ -26,7 +26,8 @@ import { Effect, Schema } from "effect";
 import { CannotRun } from "../packages/naive/src/core/effect/errors.ts";
 import { VentureFs } from "../packages/naive/src/core/effect/fs.ts";
 import { runProcess } from "../packages/naive/src/core/effect/process.ts";
-import { runMain } from "../packages/naive/src/core/effect/run.ts";
+import { describe, runMain } from "../packages/naive/src/core/effect/run.ts";
+import { viewId } from "../packages/naive/src/checks/check-design-docs-baseline.ts";
 
 export const REGISTER = "scripts/stack-register.json";
 export const MASTER = "docs/master";
@@ -54,33 +55,98 @@ export interface Named { readonly name: string; readonly version: string; readon
 /** A file outside the manifests that pins a technology, and how its text gives each name and version. */
 export interface Pin { readonly path: string; readonly read: (text: string) => readonly { name: string; version: string }[] }
 
-export const PINS: readonly Pin[] = [];
+export const PINS: readonly Pin[] = [
+  // "leanprover/lean4:v4.35.0": the toolchain's name and its tag.
+  { path: "packages/naive/lean/lean-toolchain", read: (text) => {
+    const m = /^[^/\s]+\/([^:\s]+):(\S+)$/.exec(text.trim());
+    return m ? [{ name: m[1]!, version: m[2]! }] : [];
+  } },
+  // Each [[require]] table: its name and the rev it pins.
+  { path: "packages/naive/lean/lakefile.toml", read: (text) => text.split(/^\[\[/m).filter((t) => t.startsWith("require]]")).flatMap((t) => {
+    const name = /^name\s*=\s*"([^"]+)"/m.exec(t)?.[1], rev = /^rev\s*=\s*"([^"]+)"/m.exec(t)?.[1];
+    return name && rev ? [{ name, version: rev }] : [];
+  }) },
+  // TLA2TOOLS_PIN's version: the TLC jar every TLA+ model is checked with.
+  { path: "scripts/tla.ts", read: (text) => {
+    const version = /TLA2TOOLS_PIN\s*=\s*\{[^}]*?\bversion:\s*"([^"]+)"/.exec(text)?.[1];
+    return version ? [{ name: "tla+", version }] : [];
+  } },
+];
 
 /** What the check knows exists: the view ids of docs/master and the standards catalog ids. */
 export interface Known { readonly views: ReadonlySet<string>; readonly standards: ReadonlySet<string> }
 
 /** Every name the manifests and pin files hold, a package of this repository left out. Pure. */
-export function namedIn(_manifests: readonly { path: string; json: unknown }[], _pins: readonly { path: string; text: string }[]): Named[] {
-  return [];
+export function namedIn(manifests: readonly { path: string; json: unknown }[], pins: readonly { path: string; text: string }[]): Named[] {
+  const record = (v: unknown): Record<string, unknown> => (v !== null && typeof v === "object" && !Array.isArray(v) ? v as Record<string, unknown> : {});
+  const ours = new Set(manifests.map((m) => record(m.json).name).filter((n): n is string => typeof n === "string"));
+  const fromManifests = manifests.flatMap(({ path, json }) => FIELDS.flatMap((field) =>
+    Object.entries(record(record(json)[field])).filter(([name]) => !ours.has(name))
+      .map(([name, version]) => ({ name, version: String(version), where: `${path} ${field}` }))));
+  const fromPins = pins.flatMap(({ path, text }) => (PINS.find((p) => p.path === path)?.read(text) ?? []).map((n) => ({ ...n, where: path })));
+  return [...fromManifests, ...fromPins];
 }
 
 /** What is wrong, one line per problem, each starting with its rule and the name. Pure. */
-export function problems(_register: Register, _named: readonly Named[], _known: Known): string[] {
-  return [];
+export function problems(register: Register, named: readonly Named[], known: Known): string[] {
+  const byName = new Map<string, Entry>();
+  const out: string[] = [];
+  for (const e of register.entries) byName.set(e.name, e);
+  for (const [name, n] of counts(register.entries.map((e) => e.name))) if (n > 1) out.push(`duplicate ${name} is listed ${n} times in ${REGISTER}`);
+  for (const n of named) {
+    const e = byName.get(n.name);
+    if (!e) out.push(`unlisted ${n.name} ${n.version} in ${n.where} is not in ${REGISTER}`);
+    else if (e.version !== n.version) out.push(`version ${n.name} ${n.version} in ${n.where}, the register holds ${e.version}`);
+  }
+  const seen = new Set(named.map((n) => n.name));
+  for (const e of byName.values()) {
+    if (!seen.has(e.name)) out.push(`stale ${e.name} is in ${REGISTER}, but no manifest or pin file names it`);
+    if (e.view !== "none" && !known.views.has(e.view)) out.push(`view ${e.name} names ${e.view}, which is neither a ${MASTER} view id nor none`);
+    if (e.standard !== null && !known.standards.has(e.standard)) out.push(`standard ${e.name} names ${e.standard}, which is not a catalog id in ${STANDARDS}/`);
+  }
+  return out;
 }
+
+const counts = (names: readonly string[]): Map<string, number> => {
+  const m = new Map<string, number>();
+  for (const n of names) m.set(n, (m.get(n) ?? 0) + 1);
+  return m;
+};
 
 /** One run: how many entries, the manifests read, the names whose view is none, and the problems. */
 export interface Result { readonly entries: number; readonly manifests: readonly string[]; readonly none: readonly string[]; readonly problems: readonly string[] }
 
-export const checkStackRegister = Effect.fn("check-stack-register")(function* (_root: string): Effect.fn.Return<Result, CannotRun, "naive/VentureFs" | "naive/NaiveProcess"> {
-  yield* VentureFs;
-  yield* runProcess({ feature: "check-stack-register", command: "git", args: ["ls-files"] }).pipe(Effect.mapError((e) => new CannotRun({ message: String(e), cause: e })));
-  return yield* new CannotRun({ message: "check-stack-register: skeleton" });
+const cannot = (what: string) => (e: Parameters<typeof describe>[0]) => new CannotRun({ message: `check-stack-register: ${what}: ${describe(e)}`, cause: e });
+
+const parse = (path: string, text: string) => Effect.try({ try: () => JSON.parse(text) as unknown, catch: (cause) => new CannotRun({ message: `check-stack-register: ${path} is not valid JSON`, cause }) });
+
+export const checkStackRegister = Effect.fn("check-stack-register")(function* (root: string): Effect.fn.Return<Result, CannotRun, "naive/VentureFs" | "naive/NaiveProcess"> {
+  const fs = yield* VentureFs;
+  const at = (path: string) => `${root}/${path}`;
+  const register = yield* Schema.decodeUnknownEffect(Register)(yield* parse(REGISTER, yield* fs.readText(at(REGISTER)).pipe(Effect.mapError(cannot(REGISTER))))).pipe(
+    Effect.mapError((cause) => new CannotRun({ message: `check-stack-register: ${REGISTER} does not have the register's shape: ${cause.message}`, cause })));
+  const git = yield* runProcess({ feature: "check-stack-register", command: "git", args: ["ls-files", "--", "package.json", "*/package.json"], cwd: root }).pipe(Effect.mapError(cannot("git ls-files")));
+  if (git.status !== 0) return yield* new CannotRun({ message: `check-stack-register: git ls-files: ${git.stderr.trim()}` });
+  const paths = git.stdout.split("\n").filter((f) => (f === "package.json" || f.endsWith("/package.json")) && !f.startsWith("repos/")).sort();
+  const manifests: { path: string; json: unknown }[] = [];
+  for (const path of paths) manifests.push({ path, json: yield* parse(path, yield* fs.readText(at(path)).pipe(Effect.mapError(cannot(path)))) });
+  const pins: { path: string; text: string }[] = [];
+  for (const { path } of PINS) if (yield* fs.exists(at(path))) pins.push({ path, text: yield* fs.readText(at(path)).pipe(Effect.mapError(cannot(path))) });
+  const folders = yield* fs.listEntries(at(MASTER)).pipe(Effect.mapError(cannot(MASTER)));
+  const views = new Set(folders.filter((e) => e.isDirectory).map((e) => viewId(e.name)).filter((id): id is string => id !== null));
+  const standards = new Set((yield* fs.list(at(STANDARDS)).pipe(Effect.mapError(cannot(STANDARDS)))).filter((f) => f.endsWith(".json")).map((f) => f.slice(0, -".json".length)));
+  return {
+    entries: register.entries.length,
+    manifests: paths,
+    none: register.entries.filter((e) => e.view === "none").map((e) => e.name),
+    problems: problems(register, namedIn(manifests, pins), { views, standards }),
+  };
 });
 
 /** The lines a person reads: each problem, then a pass or FAIL line. Pure. */
-export function report(_r: Result): string[] {
-  return [];
+export function report(r: Result): string[] {
+  const summary = `${r.entries} entries over ${r.manifests.length} manifests and ${PINS.length} pin files; ${r.none.length} name no view (${r.none.join(", ")})`;
+  return [...r.problems.map((p) => `  ${p}`), r.problems.length ? `FAIL  stack register: ${r.problems.length} problem${r.problems.length === 1 ? "" : "s"}, ${summary}` : `pass  stack register: ${summary}`];
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {

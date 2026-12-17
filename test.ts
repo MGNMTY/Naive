@@ -286,6 +286,8 @@ export const steps: Step[] = [
   ["layer rules break on copies that violate them", "node", ["scripts/layer-rules-test.ts"]],
   ["stack rules (every source file has a stack layer in scripts/stack-layers.json, and no file tagged model, harness or runtime sits outside packages/naive/src/interfaces/ beyond the list in scripts/stack-rules.json, which may only shrink)", "node", ["scripts/stack-rules.ts"]],
   ["stack rules break on copies that violate them", "node", ["scripts/stack-rules-test.ts"]],
+  ["the stack register (every name a tracked package.json or pin file holds is in scripts/stack-register.json at the version it pins, and each entry names a view that exists or none, EE-355)", "node", ["scripts/check-stack-register.ts"]],
+  ["the stack register check breaks on copies that violate it", "node", ["scripts/check-stack-register-test.ts"]],
   ["vendored repositories match their pins (repos/effect is the installed effect version)", "node", ["scripts/vendored.ts"]],
   ["vendored check breaks on copies", "node", ["scripts/vendored-test.ts"]],
   ["quick-check: a new checker, lint or gate runs every test that lists the checkers, and a new helper beside them does not", "node", ["scripts/quick-check-test.ts"]],

@@ -134,6 +134,13 @@ for (const [folder, scripts] of dataChecks) {
   for (const step of steps) if (scripts.includes(step[2][0]) && step[2].length === 1) add(step);
 }
 
+// The stack register check reads every tracked package.json and names none of them: a manifest or a Lean pin that
+// changed runs it. The register and scripts/tla.ts it names by path, so the step selection above finds those.
+const stackRegister = "scripts/check-stack-register.ts";
+if (changed.some((f) => /(^|\/)(package\.json|lean-toolchain|lakefile\.toml)$/.test(f))) {
+  for (const step of steps) if (step[2][0] === stackRegister) add(step);
+}
+
 // The docs claims check, when a Markdown file changed.
 if (changed.some((f) => /\.mdx?$/.test(f))) add(["docs claim only what is built (check-docs-claims.ts)", "node", ["packages/naive/src/checks/check-docs-claims.ts"]]);
 
