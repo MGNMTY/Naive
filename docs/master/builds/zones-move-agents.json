@@ -35,7 +35,7 @@
       "packages/daedalus/src/placement.ts",
       "packages/naive/src/checks/check-roles-test.ts"
     ],
-    "skeleton": "",
+    "skeleton": "ca8e782389bcd132f29eacbd28659ec9a6f1624d",
     "frozen": [],
     "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv81BvQamfrs1M54v6kbT6vxi"
   }
