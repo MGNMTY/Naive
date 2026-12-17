@@ -9,7 +9,7 @@
     "tools": "an action on an outside system. Naive governs it with a connection record and does not replace the vendor"
   },
   "paths": {
-    "agents": "business",
+    "company/agents": "business",
     "company/site": "business",
     "packages/create-venture": "business",
     "packages/daedalus": "business",
