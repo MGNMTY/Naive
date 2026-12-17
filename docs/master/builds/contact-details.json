@@ -1,0 +1,52 @@
+{
+  "id": "contact-details",
+  "realizes": [
+    "B12"
+  ],
+  "five_step": "2026-12-17-build-method",
+  "decisions": [
+    "EE-412"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [
+      "repos/effect/packages/effect/src/Effect.ts"
+    ],
+    "edge_cases": [
+      {
+        "source": "EE-412",
+        "case": "a contact-detail field name, in any case and at any depth (properties, items, $defs), is a field finding",
+        "test": "packages/daedalus/src/checks/check-contact-details-test.ts"
+      },
+      {
+        "source": "EE-412",
+        "case": "a property with format email or idn-email is a format finding whatever its name",
+        "test": "packages/daedalus/src/checks/check-contact-details-test.ts"
+      },
+      {
+        "source": "EE-412",
+        "case": "a schema whose top level points at a party, person or contact and leaves additionalProperties open is an open finding",
+        "test": "packages/daedalus/src/checks/check-contact-details-test.ts"
+      },
+      {
+        "source": "EE-409",
+        "case": "the list only shrinks: compare reports new and stale lines, lowerList never adds one",
+        "test": "packages/daedalus/src/checks/check-contact-details-test.ts"
+      },
+      {
+        "source": "EE-125",
+        "case": "a schema that is not JSON fails as CannotRun naming the file",
+        "test": "packages/daedalus/src/checks/check-contact-details-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/daedalus/src/checks/check-contact-details-test.ts"
+    ],
+    "skeleton": "",
+    "frozen": [
+      "packages/daedalus/src/checks/check-contact-details-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8JkD6LDw9v19ZAybDSZ4Mdd"
+  }
+}
