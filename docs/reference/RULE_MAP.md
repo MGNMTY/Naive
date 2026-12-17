@@ -15,7 +15,7 @@ Every rule Naive enforces about itself that the code names, marked by how far it
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Node kinds on the machine | 515 | 502 | 0 | 3 | 10 | 0 | 0 |
 | Lean theorems on other models | 248 | 248 | 0 | 0 | 0 | 0 | 0 |
-| TLA+ models | 282 | 0 | 282 | 0 | 0 | 0 | 0 |
+| TLA+ models | 284 | 0 | 284 | 0 | 0 | 0 | 0 |
 | Refusal rules in code | 137 | 0 | 0 | 83 | 54 | 0 | 0 |
 | Checkers | 89 | 0 | 0 | 89 | 0 | 0 | 0 |
 | Stateful, not on the machine yet | 54 | 0 | 0 | 0 | 0 | 0 | 54 |

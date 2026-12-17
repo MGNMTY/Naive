@@ -1,0 +1,10 @@
+{
+  "id": "rule-map-refresh",
+  "realizes": [
+    "D11"
+  ],
+  "five_step": "2026-12-15b",
+  "decisions": [
+    "EE-339"
+  ]
+}
