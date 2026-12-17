@@ -1,7 +1,7 @@
 {
   "id": "2026-12-17-build-method",
   "date": "2026-12-17",
-  "about": "Five-step pass for order of work steps 3 to 6 (EE-353 to EE-357, D14): the decision-enforcer gate, the standards catalog check, the stack register, the 13-section view check, the extension SDK and the build-method extension. Question: each part answers a decision that names it as its enforcer. Delete: nothing new lives beside an existing check that can carry it (check-decisions grows the enforcer rule instead of a second decision checker). Simplify: the build-method extension is one package. The codebase audit (step 7) and the migration into the three zones (step 8) get their own passes; until then new code goes where the product's code is today, and the migration moves it.",
+  "about": "Five-step pass for order of work steps 3 to 6 (EE-353 to EE-357, D14): the decision-enforcer gate, the standards catalog check, the stack register, the 13-section view check, the extension SDK and the build-method extension. Question: each part answers a decision that names it as its enforcer. Delete: nothing new lives beside an existing check that can carry it (check-decisions grows the enforcer rule instead of a second decision checker). Simplify: the build-method extension is one package. The codebase audit (step 7) and the migration into the three zones (step 8) get their own passes; until then new code goes where the product's code is today, and the migration moves it. Each line holds one glob: preflight matches a line's paths as a single glob, so a comma-separated list matched nothing.",
   "lines": [
     {"paths": "packages/naive/src/records/decision.schema.json", "verdict": "keep", "why": "Gains an enforcer field on each decision (EE-357); the schema stays where it is."},
     {"paths": "packages/naive/src/checks/check-decisions*.ts", "verdict": "keep", "why": "The decision checker carries the enforcer rule with a shrink-only baseline, rather than a second checker beside it (EE-357)."},
@@ -24,8 +24,11 @@
     {"paths": "test.ts", "verdict": "keep", "why": "Regenerated or extended beside each build."},
     {"paths": "package.json", "verdict": "keep", "why": "Regenerated or extended beside each build."},
     {"paths": "package-lock.json", "verdict": "keep", "why": "Regenerated or extended beside each build."},
-    {"paths": "packages/naive/src/terms/bypass-guard-test.ts", "verdict": "keep", "why": "The registries every new checker and its list join (check-registries.ts): the EE-095 bypass guard's REGISTRY, the CLI test's notVenture set and the data model's non-record files. Each build adds its own lines."},
-    {"paths": "packages/naive/src/interfaces/tests/naive-cli-test.ts", "verdict": "keep", "why": "The registries every new checker and its list join (check-registries.ts): the EE-095 bypass guard's REGISTRY, the CLI test's notVenture set and the data model's non-record files. Each build adds its own lines."},
-    {"paths": "packages/naive/src/records/data-model.json", "verdict": "keep", "why": "The registries every new checker and its list join (check-registries.ts): the EE-095 bypass guard's REGISTRY, the CLI test's notVenture set and the data model's non-record files. Each build adds its own lines."}
+    {"paths": "scripts/quick-check.ts", "verdict": "keep", "why": "Selects the new checks and their tests when the files they read change (EE-355, EE-357)."},
+    {"paths": "packages/naive/src/records/types/records.d.ts", "verdict": "keep", "why": "Generated from the schemas; regenerated when decision.schema.json gains the enforcer field (EE-357)."},
+    {"paths": "packages/naive/src/records/data-model.json", "verdict": "keep", "why": "Names the new JSON files (decision-enforcers.json, stack-register.json) so check-data-model knows them."},
+    {"paths": "scripts/layers.json", "verdict": "keep", "why": "Gives each new source file its layer."},
+    {"paths": "scripts/stack-layers.json", "verdict": "keep", "why": "Gives each new source file its stack layer."},
+    {"paths": "scripts/registries.json", "verdict": "keep", "why": "Registers a new check or test where check-registries asks for it."}
   ]
 }
