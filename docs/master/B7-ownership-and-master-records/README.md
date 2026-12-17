@@ -228,6 +228,51 @@ Failure path. The PrereqLockOnlyProcess.cfg path breaks `NoDeadlock` from its fi
 
 Built or not: the route node kind and its rule are built, and propagation derives a route from its edges. Not built (owner F-master): a producer of a route's requires edges, because a capability and a prerequisite are not node kinds yet, so the router still asks the capability lock, the prerequisites lock and the gate directly.
 
+## 7. Of record or mirrored (EE-390)
+
+A box is a twin of the whole organization and the system of record for one class of its facts.
+Every record type declares one of two roles:
+
+| Role | Who is authoritative | Examples | How it changes |
+|---|---|---|---|
+| of record | the box, because the business makes these facts by its own acts | decisions, roles, plans, commitments, the records it writes | by acts and accepted drafts |
+| mirrored | an outside system | the bank balance, the state's filing record, payroll | only by an observation ([B12 section 3.1](../B12-authority-and-threat-model/README.md#31-three-entry-classes-ee-387)) |
+
+A mirrored record carries its source, the time it was fetched and its origin grade.
+A person's act never overwrites a mirrored record.
+When the box and the outside source disagree, a reconciliation item is raised for a person.
+The role field on a record type and the reconciliation item are not built.
+
+### 7.1 Runtime view: the bank balance disagrees with the books
+
+1. The bank connector fetches the account balance and the door admits it as an observation (node: the bank-balance record's route, state written; the record type is mirrored).
+2. Finance's cash derivation computes the expected balance from the box's own of-record entries.
+3. The two figures differ, so the derivation raises a reconciliation item for Finance's owner (node: the reconciliation item, state open).
+4. The owner finds a missing entry and signs an act that records it (the entry's route: written); the mirrored balance itself is never edited.
+5. On the next read the figures agree and the reconciliation item closes (state closed).
+
+```mermaid
+sequenceDiagram
+  participant B as Bank (outside)
+  participant D as Door (Naive platform)
+  participant T as Box timeline
+  participant O as Finance owner (outside)
+  B->>D: fetched balance (observation)
+  D->>T: admit the mirrored balance
+  T->>O: reconciliation item: books and bank differ
+  alt the owner tries to edit the balance
+    O->>D: act on the mirrored record
+    D-->>O: refused: mirrored records change only by observation
+  else the owner records the missing entry
+    O->>D: signed act on an of-record entry
+    D->>T: admit the entry; the item closes on the next read
+  end
+```
+
+Authority: the business decides only what is its own to decide; outside facts are recorded with their source.
+Failure path: an act that tries to overwrite a mirrored record is refused, so the box never claims a bank fact the bank did not report.
+End state: the mirrored balance is the bank's figure with its source and fetch time, the books agree with it, and the reconciliation item is closed.
+
 ## Waits and endings
 
 Rules R1 and R3 of the gap triage of 2026-12-15, applied to this view.
@@ -255,6 +300,7 @@ The 12 questions are in [the master design's gap table](../README.md#gap-table).
 | 12 | answered | [Section 1](#1-who-owns-a-record) (one owner by T8, any step of the owner may write); [section 3](#3-why-sections-carry-the-state) (an agent drafts, a person accepts); [B12](../B12-authority-and-threat-model/README.md) [section 3](#3-why-sections-carry-the-state) checks 4 to 6 (reach, decision rights, the gate). |
 
 ## Folded out of this view
+- Torian's card 2026-12-17 09:17Z (EE-390): every record type is of record or mirrored; added as section 7.
 - Torian's yes 2026-12-15 13:45Z (pstack review choice 7): the derived bullet names its owner rule.
 - Sections 3 and 4 no longer have a laptop copy or a sync: the box lives only on the hosted Naive platform (07:33Z card). The model was rewritten for one hosted copy; `fileLWW.cfg` is replaced by `noBase.cfg`.
 - 2026-12-16 17:26Z: this layout is also the layout of a business folder ([B18](../B18-the-business-folder/README.md)), the records a business keeps before it has a box. The folder is uploaded once and is never a copy that syncs.
