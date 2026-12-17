@@ -16,8 +16,7 @@
     }
   ],
   "enforcer": {
-    "kind": "needs-judgment",
-    "breaks": "A builder pull request with no Tokens line after the advisory week.",
-    "owner": "F-master"
+    "kind": "test",
+    "target": "packages/daedalus/scripts/token-line-test.ts"
   }
 }

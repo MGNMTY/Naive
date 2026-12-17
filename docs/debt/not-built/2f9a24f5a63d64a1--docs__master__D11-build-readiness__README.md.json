@@ -1,6 +1,0 @@
-{
-  "file": "docs/master/D11-build-readiness/README.md",
-  "anchor": "2f9a24f5a63d64a1",
-  "owner": "F-master",
-  "text": "3. **A token line on every builder pull request (EE-417).** A pull request with a `Claim:` trailer, or from an outside builder, carries one body line, `Tokens: in=<n> out=<n> model=<model> agent=<agent id>`. A CI step writes it to the job summary and a ledger; a missing line is a warning for the first week, then a failure. The ratio of tokens read to tokens written per build is the measure each rule above should move. Not built: the token line step and its ledger."
-}
