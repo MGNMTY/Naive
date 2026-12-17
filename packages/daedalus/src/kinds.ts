@@ -21,6 +21,11 @@ import type { DerivedKind, EdgeKind, Effective, KindId } from "../../naive/src/p
 import { qualify } from "../../naive/src/platform/extensions/extension.ts";
 
 export const EXTENSION = "daedalus";
+/** The prefixes of the nodes a module's edges bring: the views it realizes and its folders. */
+export const VIEW = `${EXTENSION}:view/`;
+export const FOLDER = "folder/";
+const isFolderData = (u: unknown): u is { readonly code: boolean } => typeof u === "object" && u !== null && typeof (u as { code?: unknown }).code === "boolean";
+
 /** The edge a module reads its views over. Step 6b's `realizes` replaces it. */
 export const REALIZES: EdgeKind = "requires";
 
@@ -73,40 +78,54 @@ export interface StandardFacts {
 }
 
 /** The module rule, pure, mirroring `State` of docs/master/models/arch-graph/ArchGraph.tla. */
-export function moduleState(facts: ModuleFacts): ModuleState {
-  void facts;
-  throw new Error("not built");
+export function moduleState(f: ModuleFacts): ModuleState {
+  if (!f.declared) return f.here || f.away ? "orphan" : "absent";
+  if (f.away) return "misplaced";
+  if (!f.here) return "declared";
+  return f.code ? "built" : "scaffolded";
 }
 
 /** The view rule, pure. */
-export function viewState(facts: ViewFacts): ViewState {
-  void facts;
-  throw new Error("not built");
+export function viewState(f: ViewFacts): ViewState {
+  if (!f.onMain) return "undesigned";
+  if (!f.verified) return "designed";
+  if (f.implemented !== "yes") return "verified";
+  return f.openNotBuilt > 0 ? "built" : "done";
 }
 
 /** The check rule, pure. */
-export function checkState(facts: CheckFacts): CheckState {
-  void facts;
-  throw new Error("not built");
+export function checkState(f: CheckFacts): CheckState {
+  if (f.lastRun === "fail") return "failing";
+  if (f.required) return "required";
+  return f.registered ? "registered" : "written";
 }
 
 /** The standard rule, pure. */
-export function standardState(facts: StandardFacts): StandardState {
-  void facts;
-  throw new Error("not built");
+export function standardState(f: StandardFacts): StandardState {
+  if (!f.adopted) return "recorded";
+  return f.checked === null ? "unchecked" : "checked";
 }
 
 /** The facts a module's edges carry, read back for the rule. Pure. */
 export function moduleFacts(depends: (edge: EdgeKind) => readonly Effective[]): ModuleFacts {
-  void depends;
-  throw new Error("not built");
+  const folders = depends("contains").filter((d) => d.id.startsWith(FOLDER));
+  return {
+    declared: depends(REALIZES).some((v) => v.id.startsWith(VIEW) && v.stage !== "absent" && v.stage !== "gone"),
+    here: folders.some((d) => d.own.s === "here"),
+    away: folders.some((d) => d.own.s === "away"),
+    code: folders.some((d) => isFolderData(d.own.data) && d.own.data.code),
+  };
 }
 
-/** The facts the one cited record node carries. Pure. */
-export function recordFacts<F>(depends: (edge: EdgeKind) => readonly Effective[]): F {
-  void depends;
-  throw new Error("not built");
+/** The facts the one cited record node carries, or `none` (nothing known) when it cites no record or more than one. Pure. */
+export function recordFacts<F>(depends: (edge: EdgeKind) => readonly Effective[], none: F): F {
+  const cited = depends("cites");
+  return cited.length === 1 ? (cited[0]!.own.data as F) : none;
 }
+
+const NO_VIEW: ViewFacts = { onMain: false, verified: false, implemented: "no", openNotBuilt: 0 };
+const NO_CHECK: CheckFacts = { registered: false, required: false, lastRun: null };
+const NO_STANDARD: StandardFacts = { adopted: false, checked: null };
 
 const kindId = (name: string): KindId => qualify(EXTENSION, name) as KindId;
 
@@ -125,10 +144,11 @@ export const module: DerivedKind<ModuleState, ModuleFacts> = {
 export const view: DerivedKind<ViewState, ViewFacts> = {
   id: kindId("view"),
   source: "edges",
-  states: { undesigned: { stage: "absent" }, designed: { stage: "proposed" }, verified: { stage: "open" }, built: { stage: "open" }, done: { stage: "done" } },
+  // A view that exists is never stage absent: the realizes edge reads absent or gone as a deleted view (step 6b).
+  states: { undesigned: { stage: "proposed" }, designed: { stage: "proposed" }, verified: { stage: "open" }, built: { stage: "open" }, done: { stage: "done" } },
   reads: ["cites"],
   after: [],
-  derive: (depends) => { const f = recordFacts<ViewFacts>(depends); return { s: viewState(f), data: f }; },
+  derive: (depends) => { const f = recordFacts(depends, NO_VIEW); return { s: viewState(f), data: f }; },
 };
 
 export const check: DerivedKind<CheckState, CheckFacts> = {
@@ -137,7 +157,7 @@ export const check: DerivedKind<CheckState, CheckFacts> = {
   states: { written: { stage: "proposed" }, registered: { stage: "open" }, required: { stage: "done" }, failing: { stage: "open" } },
   reads: ["cites"],
   after: [],
-  derive: (depends) => { const f = recordFacts<CheckFacts>(depends); return { s: checkState(f), data: f }; },
+  derive: (depends) => { const f = recordFacts(depends, NO_CHECK); return { s: checkState(f), data: f }; },
 };
 
 export const standard: DerivedKind<StandardState, StandardFacts> = {
@@ -146,7 +166,7 @@ export const standard: DerivedKind<StandardState, StandardFacts> = {
   states: { recorded: { stage: "proposed" }, checked: { stage: "done" }, unchecked: { stage: "open" } },
   reads: ["cites"],
   after: [],
-  derive: (depends) => { const f = recordFacts<StandardFacts>(depends); return { s: standardState(f), data: f }; },
+  derive: (depends) => { const f = recordFacts(depends, NO_STANDARD); return { s: standardState(f), data: f }; },
 };
 
 /** The four kinds, in the order the machine derives them. */

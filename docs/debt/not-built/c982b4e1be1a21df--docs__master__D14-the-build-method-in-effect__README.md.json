@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/D14-the-build-method-in-effect/README.md",
+  "anchor": "c982b4e1be1a21df",
+  "owner": "F-master",
+  "text": "The extension SDK's three rows are built (EE-353): the extension definition, the install lifecycle and the door's enabled gate. The daedalus package builds the architecture graph's rows: the graph, the four derived kinds, `module.json`, the tree walk and the placement check. The rest is not built."
+}

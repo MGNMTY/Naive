@@ -10,7 +10,7 @@ import { CannotRun } from "../../core/effect/errors.ts";
 import { readJson } from "../../core/effect/fs.ts";
 import { describe, runMain } from "../../core/effect/run.ts";
 import { authorityTable } from "../../platform/graph/admit.ts";
-import { BUNDLED, RELEASED } from "../../platform/extensions/bundled.ts";
+import { BUNDLED, RELEASED } from "../extensions.ts";
 import type { Core, Problem } from "../../platform/extensions/rules.ts";
 import { problems } from "../../platform/extensions/rules.ts";
 import { readDataModel } from "../../records/index.ts";

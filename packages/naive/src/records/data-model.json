@@ -7846,6 +7846,18 @@
       "reason": "The create-venture generator's npm manifest (I-1); not a record"
     },
     {
+      "path": "packages/daedalus/package.json",
+      "reason": "The build kit's npm manifest (EE-359); not a record"
+    },
+    {
+      "path": "packages/daedalus/src/placement.json",
+      "reason": "The modules that failed the placement check when it was built, a list that may only shrink, read by packages/daedalus/src/placement.ts (EE-354); repository tooling, not a record"
+    },
+    {
+      "path": "**/module.json",
+      "reason": "A module folder's manifest: the views it realizes and its zone (EE-354). packages/daedalus/src/manifest.ts decodes it with its Effect Schema; a file of this repository's architecture, not a venture's record"
+    },
+    {
       "path": "package-lock.json",
       "reason": "The framework's npm lockfile for its dev tools (ESLint), installed by npm ci in CI; not a record"
     },
