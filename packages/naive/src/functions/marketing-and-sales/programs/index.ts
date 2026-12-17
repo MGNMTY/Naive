@@ -1,4 +1,4 @@
-// Every program of marketing-and-sales, one per level 3 process. Written by scripts/generate-programs.ts on every run; do not edit.
+// Every program of marketing-and-sales, one per level 3 process. Written by packages/naive/importers/generate-programs.ts on every run; do not edit.
 
 import type { Program } from "../../../engine/program/program.ts";
 import { program as p3_1_1 } from "./p3-1-1.ts";

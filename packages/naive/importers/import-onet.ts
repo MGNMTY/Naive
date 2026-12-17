@@ -1,6 +1,6 @@
 // Writes a compact O*NET reference into packages/naive/src/functions/onet.json (EE-232).
 //
-//   node scripts/import-onet.ts <onet db dir> --release <tag> [--root <dir>]
+//   node packages/naive/importers/import-onet.ts <onet db dir> --release <tag> [--root <dir>]
 //
 // <onet db dir> is the folder of one O*NET database release in its text form (the tab-delimited files in
 // db_<release>_text.zip from https://www.onetcenter.org/database.html, CC BY 4.0). O*NET's files are not kept in this
@@ -15,21 +15,21 @@
 // descriptions, task statements or ratings). Everything is sorted and written one entry per line, so a rerun on the
 // same release writes the same bytes. It refuses a folder missing a file it needs, a file missing a column it needs, a
 // link to a DWA the release does not name, and a result that fails onet.schema.json. --root writes into another copy
-// of the repository (used by scripts/import-onet-test.ts).
+// of the repository (used by packages/naive/importers/import-onet-test.ts).
 
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { draft, FILE, format, type OnetDwa, type OnetOccupation } from "../packages/naive/src/engine/generators/onet.ts";
+import { draft, FILE, format, type OnetDwa, type OnetOccupation } from "../src/engine/generators/onet.ts";
 
 const MONTHS = ["january", "february", "march", "april", "may", "june", "july", "august", "september", "october", "november", "december"];
 
 const args = process.argv.slice(2);
 const opt = (n: string) => { const i = args.indexOf(`--${n}`); return i < 0 ? undefined : args[i + 1]; };
-const root = opt("root") ?? new URL("..", import.meta.url).pathname;
+const root = opt("root") ?? new URL("../../..", import.meta.url).pathname;
 const release = opt("release");
 const dir = args.find((a, i) => !a.startsWith("--") && !["--root", "--release"].includes(args[i - 1] ?? ""));
 const fail = (msg: string, code = 1): never => { console.error(msg); process.exit(code); };
-if (!dir || !release) fail("usage: node scripts/import-onet.ts <onet db dir> --release <tag> [--root <dir>]", 2);
+if (!dir || !release) fail("usage: node packages/naive/importers/import-onet.ts <onet db dir> --release <tag> [--root <dir>]", 2);
 
 /** A tab-delimited O*NET file as rows keyed by header name. O*NET's text files use CRLF and no quoting. */
 function table(name: string, columns: string[]): Record<string, string>[] {

@@ -1,7 +1,7 @@
 // Writes one TypeScript module per element group of APQC's framework, every slot a proposal from the evidence or a hole (EE-336, EE-337).
 //
-//   node scripts/generate-pcf-elements.ts           write the modules that are missing, and the indexes
-//   node scripts/generate-pcf-elements.ts --check   exit 1 when a module or index is missing or an index differs, writing nothing
+//   node packages/naive/importers/generate-pcf-elements.ts           write the modules that are missing, and the indexes
+//   node packages/naive/importers/generate-pcf-elements.ts --check   exit 1 when a module or index is missing or an index differs, writing nothing
 //
 // It reads packages/naive/src/functions/pcf.json (the hierarchy), pcf-definitions/definitions.json (each
 // definition verbatim) and metamodel/proposals.json (each slot's proposal from the evidence, with its source). Under packages/naive/src/functions/<function>/pcf/ it writes
@@ -12,13 +12,13 @@
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { Effect } from "effect";
-import { CannotRun } from "../packages/naive/src/core/effect/errors.ts";
-import { VentureFs } from "../packages/naive/src/core/effect/fs.ts";
-import { out } from "../packages/naive/src/core/effect/print.ts";
-import { runMain } from "../packages/naive/src/core/effect/run.ts";
-import { gradesOf } from "../packages/naive/src/functions/metamodel/element.ts";
+import { CannotRun } from "../src/core/effect/errors.ts";
+import { VentureFs } from "../src/core/effect/fs.ts";
+import { out } from "../src/core/effect/print.ts";
+import { runMain } from "../src/core/effect/run.ts";
+import { gradesOf } from "../src/functions/metamodel/element.ts";
 
-const ROOT = fileURLToPath(new URL("..", import.meta.url));
+const ROOT = fileURLToPath(new URL("../../..", import.meta.url));
 const FN = "packages/naive/src/functions";
 
 type Pcf = { elements: { id: string, name: string, pcf: number, level: number }[] };
@@ -39,7 +39,7 @@ export const parentOf = (id: string, level: number): string => {
   return level === 2 ? `${parts[0]}.0` : parts.slice(0, -1).join(".");
 };
 
-const HEADER = "// Written by scripts/generate-pcf-elements.ts from APQC's PCF 8.0 (EE-337). Once written this file is source: fill its holes by pull request.\n// APQC's name and definition stay verbatim. APQC's attribution: packages/naive/src/functions/pcf-definitions/README.md.\n";
+const HEADER = "// Written by packages/naive/importers/generate-pcf-elements.ts from APQC's PCF 8.0 (EE-337). Once written this file is source: fill its holes by pull request.\n// APQC's name and definition stay verbatim. APQC's attribution: packages/naive/src/functions/pcf-definitions/README.md.\n";
 
 /** A slot as code: a proposal naming its source, its probability and the grades its evidence earns, or a hole. */
 const slotCode = (slot: string, p: Prop | undefined, apqc: { pcf_id: number, name: string, definition: string }): string => {
@@ -122,7 +122,7 @@ const generate = Effect.fnUntraced(function* (check: boolean): Effect.fn.Return<
     yield* fs.writeText(at, f.text).pipe(Effect.mapError((e) => new CannotRun({ message: String(e) })));
     wrote++;
   }
-  if (check && wrong.length > 0) return yield* new CannotRun({ message: `${wrong.length} element files missing or stale, first ${wrong[0]}; run node scripts/generate-pcf-elements.ts` });
+  if (check && wrong.length > 0) return yield* new CannotRun({ message: `${wrong.length} element files missing or stale, first ${wrong[0]}; run node packages/naive/importers/generate-pcf-elements.ts` });
   yield* out(check ? `${files.length} element files present and indexes current` : `wrote ${wrote} of ${files.length} element files`);
 });
 

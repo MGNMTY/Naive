@@ -65,7 +65,7 @@ export function agentPrompt(brief: AgentBrief, task: string, venture: string | n
     ...(brief.skills ?? []).map((s) => `## Skill (${s.path})\n\n${s.text.trim()}`),
     brief.assignments?.length ? `## Activity assignments\n\nFollow each rule. A person decided the ones marked assigned for this venture. The ones marked default follow from the activity's kind until the venture assigns them.\n\n${brief.assignments.map((a) => `- ${a.id} (${a.source}): ${a.statement} ${a.rule}`).join("\n")}` : "",
     brief.workflows?.length ? `## Workflows\n\n${brief.workflows.map((w) => fence(w.id, pretty(w.content))).join("\n\n")}` : "",
-    brief.programs?.length ? `## Programs\n\nOne per level 3 process, by key and title. \`node scripts/run-program.ts <business> <process>\` runs one.\n\n${brief.programs.map((p) => `- ${p.key}: ${p.title}`).join("\n")}` : "",
+    brief.programs?.length ? `## Programs\n\nOne per level 3 process, by key and title. \`node packages/naive/importers/run-program.ts <business> <process>\` runs one.\n\n${brief.programs.map((p) => `- ${p.key}: ${p.title}`).join("\n")}` : "",
     brief.decisions ? `## Decision matrix\n\n${fence(brief.decisions.path, pretty(brief.decisions.content))}` : "",
   ].filter(Boolean).join("\n\n") + "\n";
 }

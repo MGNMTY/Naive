@@ -1,17 +1,17 @@
-// Tests scripts/import-pcf.ts (EE-165): a small hierarchy, given out of order, writes exactly the expected bytes and
+// Tests packages/naive/importers/import-pcf.ts (EE-165): a small hierarchy, given out of order, writes exactly the expected bytes and
 // writes them again on a rerun; the committed packages/naive/src/functions/pcf.json is what the script writes from its
 // own elements; and input the script cannot use is refused.
 //
-//   node scripts/import-pcf-test.ts
+//   node packages/naive/importers/import-pcf-test.ts
 
 import { spawnSync } from "node:child_process";
 import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
-import type { Pcf } from "../packages/naive/src/records/types/records.d.ts";
+import type { Pcf } from "../src/records/types/records.d.ts";
 
-const repo = new URL("..", import.meta.url).pathname;
-const SCRIPT = join(repo, "scripts/import-pcf.ts");
+const repo = new URL("../../..", import.meta.url).pathname;
+const SCRIPT = join(repo, "packages/naive/importers/import-pcf.ts");
 const FILE = "packages/naive/src/functions/pcf.json";
 let failed = 0;
 const t = (name: string, ok: boolean, detail: unknown = ""): void => { console.log(`${ok ? "ok  " : "FAIL"}  ${name}${ok ? "" : `  ${JSON.stringify(detail).slice(0, 600)}`}`); if (!ok) failed++; };

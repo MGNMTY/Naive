@@ -1,19 +1,19 @@
-// Tests scripts/import-scinet.ts (EE-167) on a small made-up SciNet data folder: the chosen subfield's tasks in the
+// Tests packages/naive/importers/import-scinet.ts (EE-167) on a small made-up SciNet data folder: the chosen subfield's tasks in the
 // chosen categories and a named universal task become activities with SciNet's statement, source and scores; a rerun
 // writes the same bytes; activities from elsewhere are kept; a dropped statement is left out; and input the script
 // cannot use is refused. The committed catalog is also checked to be in the script's own format.
 //
-//   node scripts/import-scinet-test.ts
+//   node packages/naive/importers/import-scinet-test.ts
 
 import { spawnSync } from "node:child_process";
 import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
-import { format } from "../packages/naive/src/engine/generators/activity-catalog.ts";
-import type { ActivityCatalog } from "../packages/naive/src/records/types/records.d.ts";
+import { format } from "../src/engine/generators/activity-catalog.ts";
+import type { ActivityCatalog } from "../src/records/types/records.d.ts";
 
-const repo = new URL("..", import.meta.url).pathname;
-const SCRIPT = join(repo, "scripts/import-scinet.ts");
+const repo = new URL("../../..", import.meta.url).pathname;
+const SCRIPT = join(repo, "packages/naive/importers/import-scinet.ts");
 const FILE = "packages/naive/src/functions/activities.json";
 let failed = 0;
 const t = (name: string, ok: boolean, detail: unknown = ""): void => { console.log(`${ok ? "ok  " : "FAIL"}  ${name}${ok ? "" : `  ${JSON.stringify(detail).slice(0, 700)}`}`); if (!ok) failed++; };

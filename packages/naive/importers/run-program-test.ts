@@ -1,4 +1,4 @@
-// scripts/run-program.ts records a finished run in the business's run log under its program key (B15 section 9): the
+// packages/naive/importers/run-program.ts records a finished run in the business's run log under its program key (B15 section 9): the
 // line it writes for each way a run ends, and two real runs on a copy of the coaching example, read back by due.
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -7,11 +7,11 @@ import { spawnSync } from "node:child_process";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { activity, every, has, process as programFor, task } from "../packages/naive/src/engine/program/program.ts";
-import type { RunTrace } from "../packages/naive/src/engine/program/run.ts";
+import { activity, every, has, process as programFor, task } from "../src/engine/program/program.ts";
+import type { RunTrace } from "../src/engine/program/run.ts";
 import { runLine } from "./run-program.ts";
 
-const ROOT = fileURLToPath(new URL("..", import.meta.url));
+const ROOT = fileURLToPath(new URL("../../..", import.meta.url));
 const AT = "2026-12-15T00:00:00.000Z";
 const element = { id: "1.3.6", level: 3, apqc: { name: "Review execution of strategic initiatives" } };
 const one = programFor(element, {
@@ -37,7 +37,7 @@ test("a program with no activity written yet did nothing, so its run is recorded
   assert.equal(runLine(none, { ...trace("done"), lines: [] }, AT)?.outcome, "failed");
 });
 
-const run = (dir: string, ...args: string[]) => spawnSync(process.execPath, [join(ROOT, "scripts/run-program.ts"), dir, ...args], { encoding: "utf8" });
+const run = (dir: string, ...args: string[]) => spawnSync(process.execPath, [join(ROOT, "packages/naive/importers/run-program.ts"), dir, ...args], { encoding: "utf8" });
 const lines = (dir: string): { workflow: string; outcome: string; steps: string[]; program?: { version: string } }[] =>
   readFileSync(join(dir, ".naive/workflow-runs.jsonl"), "utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l));
 

@@ -14,6 +14,7 @@ The code is in [`src/`](./src/README.md), in units that import in one direction.
 
 | Path | Holds |
 |---|---|
+| [`importers/`](./importers/README.md) | The commands that bring outside reference data in and write what is derived from it (EE-354, EE-361). |
 | [`lean/`](./lean/README.md) | The Lean proofs the term engine cites (EE-095). |
 | [`library/`](./library/README.md) | The venture packages a venture can adopt (EE-070, EE-071). |
 | [`src/`](./src/README.md) | The code, in units ordered by the dependency rules. |

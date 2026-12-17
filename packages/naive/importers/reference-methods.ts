@@ -4,16 +4,16 @@
 // a reference neither gives is reported and the file is left unwritten, so the script fails closed. A rerun writes
 // nothing. It prints how many references each method holds.
 //
-//   node scripts/reference-methods.ts [--json] [--root <dir>]
+//   node packages/naive/importers/reference-methods.ts [--json] [--root <dir>]
 //
 // --root works on another copy of the repository
-// (used by scripts/reference-methods-test.ts).
+// (used by packages/naive/importers/reference-methods-test.ts).
 
 import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { recordsIn } from "../packages/naive/src/records/index.ts";
-import { RESEARCH_METHODS, type ResearchMethod } from "../packages/naive/src/records/research-methods.ts";
-import type { Reference } from "../packages/naive/src/records/types/records.d.ts";
+import { recordsIn } from "../src/records/index.ts";
+import { RESEARCH_METHODS, type ResearchMethod } from "../src/records/research-methods.ts";
+import type { Reference } from "../src/records/types/records.d.ts";
 
 type Kind = Reference["references"][number]["kind"];
 
@@ -61,7 +61,7 @@ export function withMethod(ref: Record<string, unknown>): { ref: Record<string, 
 
 function main(argv: string[]): number {
   const at = argv.indexOf("--root");
-  const root = at >= 0 ? argv[at + 1] : new URL("..", import.meta.url).pathname;
+  const root = at >= 0 ? argv[at + 1] : new URL("../../..", import.meta.url).pathname;
   const counts = new Map<string, number>(RESEARCH_METHODS.map((m) => [m, 0]));
   const errors: string[] = [];
   const written: string[] = [];

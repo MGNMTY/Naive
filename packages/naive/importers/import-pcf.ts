@@ -1,6 +1,6 @@
 // Writes APQC's Process Classification Framework into packages/naive/src/functions/pcf.json (EE-165).
 //
-//   node scripts/import-pcf.ts <hierarchy.json> [--root <dir>]
+//   node packages/naive/importers/import-pcf.ts <hierarchy.json> [--root <dir>]
 //
 // <hierarchy.json> is a JSON array of every element of one PCF version, levels 1 to 5, each
 // {id, name, pcf, level}: the hierarchy id (a category's is N.0), the name verbatim from APQC, the five-digit element
@@ -10,11 +10,11 @@
 // sorted by hierarchy id, and writes one element per line, so a rerun on the same hierarchy writes the same bytes.
 // It refuses input that is not such an array, a pcf.json with no header, and a result that fails pcf.schema.json.
 // packages/naive/src/checks/check-pcf.ts checks the written file across elements. --root writes into another copy
-// of the repository (used by scripts/import-pcf-test.ts).
+// of the repository (used by packages/naive/importers/import-pcf-test.ts).
 
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { draft, FILE, format, type PcfElement } from "../packages/naive/src/engine/generators/pcf.ts";
+import { draft, FILE, format, type PcfElement } from "../src/engine/generators/pcf.ts";
 
 const isElement = (v: unknown): v is PcfElement => {
   if (typeof v !== "object" || v === null || Array.isArray(v)) return false;
@@ -24,10 +24,10 @@ const isElement = (v: unknown): v is PcfElement => {
 
 const args = process.argv.slice(2);
 const at = args.indexOf("--root");
-const root = at >= 0 ? args[at + 1] : new URL("..", import.meta.url).pathname;
+const root = at >= 0 ? args[at + 1] : new URL("../../..", import.meta.url).pathname;
 const input = args.find((a, i) => !a.startsWith("--") && args[i - 1] !== "--root");
 if (!input || !root) {
-  console.error("usage: node scripts/import-pcf.ts <hierarchy.json> [--root <dir>]");
+  console.error("usage: node packages/naive/importers/import-pcf.ts <hierarchy.json> [--root <dir>]");
   process.exit(2);
 }
 const raw: unknown = JSON.parse(readFileSync(input, "utf8"));

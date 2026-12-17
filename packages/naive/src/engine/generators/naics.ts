@@ -1,6 +1,6 @@
 // Record generator for the NAICS reference (EE-278), packages/naive/src/functions/naics.json. Its codes are the US Census
 // Bureau's, so the generator never adds one by hand: draft takes one NAICS version's codes and titles, as
-// scripts/import-naics.ts reads them from Census's own file, sets each code's level from the code (packages/naive/src/engine/naics.ts),
+// packages/naive/importers/import-naics.ts reads them from Census's own file, sets each code's level from the code (packages/naive/src/engine/naics.ts),
 // sorts them by code and refuses a code listed twice. format writes one code per line, so the same file always gives
 // the same bytes. packages/naive/src/checks/check-naics.ts checks the result across codes (levels and parents).
 import { cli, questions, schemaOf, validate } from "./generate.ts";
@@ -10,7 +10,7 @@ import type { Naics } from "../../records/types/records.d.ts";
 export const record = "naics";
 export const FILE = "packages/naive/src/functions/naics.json";
 export const SOURCE = "census-naics-2022-codes";
-export const NOTE = "The North American Industry Classification System as the US Census Bureau publishes it (EE-278): every code from two to six digits with its title verbatim from Census, and none of its descriptions, examples or cross-references. The three sectors Census lists as a range (31-33, 44-45, 48-49) are one code each, the parent of the three-digit codes under them. packages/naive/src/engine/naics.ts gives a code's parent, ancestors and children. NAICS is a work of the US government and in the public domain. Written by scripts/import-naics.ts and checked by packages/naive/src/checks/check-naics.ts.";
+export const NOTE = "The North American Industry Classification System as the US Census Bureau publishes it (EE-278): every code from two to six digits with its title verbatim from Census, and none of its descriptions, examples or cross-references. The three sectors Census lists as a range (31-33, 44-45, 48-49) are one code each, the parent of the three-digit codes under them. packages/naive/src/engine/naics.ts gives a code's parent, ancestors and children. NAICS is a work of the US government and in the public domain. Written by packages/naive/importers/import-naics.ts and checked by packages/naive/src/checks/check-naics.ts.";
 type Pair = { code: string; title: string };
 
 export const describe = () => ({ record, ask: [{ field: "version", required: true, type: "string", says: "The NAICS version, such as 2022" }, ...questions(schemaOf(record).properties.codes.items, "codes[].").filter((q) => q.field !== "codes[].level")],

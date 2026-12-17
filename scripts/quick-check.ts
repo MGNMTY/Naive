@@ -102,7 +102,7 @@ for (const step of steps) if (touches(step)) add(step);
 // A check that reads every source file of a scope names no path a step could match: the Effect foundation check
 // reads SCOPE in packages/naive/src/checks/check-effect-foundation.ts, which these paths must stay in step with.
 const effectFoundation = "packages/naive/src/checks/check-effect-foundation.ts";
-if (changed.some((f) => code(f) && under(f, "packages/naive/src", "scripts", "frameworks"))) {
+if (changed.some((f) => code(f) && under(f, "packages/naive/src", "packages/naive/importers", "scripts", "frameworks"))) {
   for (const step of steps) if (step[2][0] === effectFoundation) add(step);
 }
 

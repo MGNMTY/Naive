@@ -14,6 +14,7 @@
     "site": "business",
     "packages/create-venture": "business",
     "packages/daedalus": "business",
+    "packages/naive/importers": "business",
     "packages/naive/lean": "business",
     "packages/naive/library": "business",
     "packages/naive/template": "business",

@@ -1,4 +1,4 @@
-// Record generator for bill of materials (ISO 10303-242 (STEP AP242) product structure; ISA-95 material definition), generated from packages/naive/src/functions/supply-chain/record-types.json by scripts/record-catalog.ts.
+// Record generator for bill of materials (ISO 10303-242 (STEP AP242) product structure; ISA-95 material definition), generated from packages/naive/src/functions/supply-chain/record-types.json by packages/naive/importers/record-catalog.ts.
 import { cli } from "./generate.ts";
 import { catalogGenerator } from "./catalog-record.ts";
 

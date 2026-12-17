@@ -3,19 +3,19 @@
 // its schema, its record generator, its data-model entry with its route, its need-now priors and its place in the
 // package that owns its folder. A generated file is never edited by hand; change the catalog and run this again.
 //
-//   node scripts/record-catalog.ts           write every generated file
-//   node scripts/record-catalog.ts --check   fail when one is stale, a catalog has a problem, or nothing would change
+//   node packages/naive/importers/record-catalog.ts           write every generated file
+//   node packages/naive/importers/record-catalog.ts --check   fail when one is stale, a catalog has a problem, or nothing would change
 import { join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import { Effect } from "effect";
-import { VentureFs } from "../packages/naive/src/core/effect/fs.ts";
-import { CannotRun } from "../packages/naive/src/core/effect/errors.ts";
-import { runPromise } from "../packages/naive/src/core/effect/run.ts";
-import { PACKAGE_FUNCTION } from "../packages/naive/src/core/venture-paths.ts";
-import { catalogProblems, functionLayer, dataModelEntryOf, generatorOf, mergeDataModel, schemaOf, type Catalog, type Shapes } from "../packages/naive/src/records/record-catalog.ts";
-import { recordsIn } from "../packages/naive/src/records/index.ts";
+import { VentureFs } from "../src/core/effect/fs.ts";
+import { CannotRun } from "../src/core/effect/errors.ts";
+import { runPromise } from "../src/core/effect/run.ts";
+import { PACKAGE_FUNCTION } from "../src/core/venture-paths.ts";
+import { catalogProblems, functionLayer, dataModelEntryOf, generatorOf, mergeDataModel, schemaOf, type Catalog, type Shapes } from "../src/records/record-catalog.ts";
+import { recordsIn } from "../src/records/index.ts";
 
-export const ROOT = fileURLToPath(new URL("..", import.meta.url));
+export const ROOT = fileURLToPath(new URL("../../..", import.meta.url));
 const json = (v: unknown): string => `${JSON.stringify(v, null, 2)}\n`;
 
 type Manifest = { layer?: string; records?: string[]; schemas?: string[] } & Record<string, unknown>;
@@ -99,7 +99,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const check = process.argv.includes("--check");
   const r = await runPromise(generate(ROOT, check));
   for (const p of r.problems) console.error(`FAIL  ${p}`);
-  if (check) for (const s of r.stale) console.error(`FAIL  ${s} is stale; run node scripts/record-catalog.ts`);
+  if (check) for (const s of r.stale) console.error(`FAIL  ${s} is stale; run node packages/naive/importers/record-catalog.ts`);
   if (r.problems.length || (check && r.stale.length)) process.exit(1);
   console.log(`${check ? "pass" : `wrote ${r.stale.length} of`}  ${r.files} files generated from the record type catalogs`);
 }

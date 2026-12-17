@@ -1,4 +1,4 @@
-// Record generator for customer journey (ISO 9241-210:2019 human-centred design (context of use, user needs, evaluation)), generated from packages/naive/src/functions/marketing-and-sales/record-types.json by scripts/record-catalog.ts.
+// Record generator for customer journey (ISO 9241-210:2019 human-centred design (context of use, user needs, evaluation)), generated from packages/naive/src/functions/marketing-and-sales/record-types.json by packages/naive/importers/record-catalog.ts.
 import { cli } from "./generate.ts";
 import { catalogGenerator } from "./catalog-record.ts";
 
