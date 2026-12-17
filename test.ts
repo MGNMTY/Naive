@@ -53,6 +53,8 @@ export const steps: Step[] = [
   ["integrations and interfaces", "node", ["packages/naive/src/checks/check-integrations.ts"]],
   ["data model and kits", "node", ["packages/naive/src/checks/check-data-model.ts"]],
   ["decision ids are unique", "node", ["packages/naive/src/checks/check-decisions-test.ts"]],
+  ["decision enforcers: every in-force decision names the check, test, gate or bug path that fails when the repository disagrees with it, or is listed in decision-enforcers.json, which only shrinks (EE-357)", "node", ["packages/naive/src/checks/check-decisions.ts"]],
+  ["decision enforcer gate: each rule breaks on a copy (EE-357)", "node", ["packages/naive/src/checks/check-decisions-enforcer-test.ts"]],
   ["the roadmap state: each item's first unmet gate, read from roadmap.json, the views it covers, the gap table list and the ledger (D12)", "node", ["scripts/roadmap-state-test.ts"]],
   ["claims, one agent per build: the claim kind's four states, take, release, expiry and the merge check's lines (D11)", "node", ["packages/naive/src/engine/kinds/claim-test.ts"]],
   ["claims over the ClaimRefs port: a race one push wins, a retried take, the expiry job and failing closed (D11)", "node", ["scripts/claims-test.ts"]],

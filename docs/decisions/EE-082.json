@@ -10,5 +10,9 @@
     "EE-060",
     "EE-070",
     "EE-076"
-  ]
+  ],
+  "enforcer": {
+    "kind": "check",
+    "target": "packages/naive/src/checks/check-people.ts"
+  }
 }

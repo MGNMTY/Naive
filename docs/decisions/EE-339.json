@@ -15,5 +15,9 @@
       "root": "repo",
       "expect": "exists"
     }
-  ]
+  ],
+  "enforcer": {
+    "kind": "gate",
+    "target": ".github/workflows/preflight.yml"
+  }
 }

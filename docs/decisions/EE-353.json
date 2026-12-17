@@ -21,5 +21,9 @@
       "root": "repo",
       "expect": "exists"
     }
-  ]
+  ],
+  "enforcer": {
+    "kind": "bug-path",
+    "target": "docs/master/models/extension/nomigrate.cfg"
+  }
 }

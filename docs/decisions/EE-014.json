@@ -7,5 +7,9 @@
   "related": [
     "EE-002",
     "EE-012"
-  ]
+  ],
+  "enforcer": {
+    "kind": "check",
+    "target": "packages/naive/src/checks/check-nouns.ts"
+  }
 }

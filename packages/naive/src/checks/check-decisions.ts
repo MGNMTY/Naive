@@ -30,8 +30,9 @@ import { Effect } from "effect";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { CannotRun } from "../core/effect/errors.ts";
-import { readJson, VentureFs } from "../core/effect/fs.ts";
+import { readJson, VentureFs, writeJson } from "../core/effect/fs.ts";
 import { runMain } from "../core/effect/run.ts";
+import { readOwners } from "./check-not-built.ts";
 
 type Row = { id?: unknown };
 
@@ -83,30 +84,91 @@ export const checkDecisions = Effect.fn("checkDecisions")(function* (path: strin
 
 /** Every enforcer finding, one line each, with its rule first. Pure, so a test can break each rule on a copy. */
 export function enforcerErrors(decisions: readonly Decision[], world: World, listed: Listed): string[] {
-  return [];
+  const out: string[] = [];
+  const held = new Set(listed.missing);
+  for (const d of [...decisions].sort((a, b) => a.id.localeCompare(b.id))) {
+    const e = d.enforcer;
+    if (e === undefined) {
+      if (d.status === "in-force" && !held.has(d.id)) out.push(`enforcer-missing ${d.id} is in force and names no enforcer; name the check, test, gate or bug path that fails when the repository disagrees with it, or needs-judgment with a breaking change and an owner`);
+      continue;
+    }
+    if (e.kind === "needs-judgment") {
+      if (!world.owners.has(e.owner)) out.push(`enforcer-owner ${d.id} names owner ${e.owner}, which docs/debt/README.md does not list`);
+      continue;
+    }
+    if (e.kind === "gate" && !/^\.github\/workflows\/[^/]+\.ya?ml$/.test(e.target)) { out.push(`enforcer-gate ${d.id} names gate ${e.target}, which is not a workflow under .github/workflows/`); continue; }
+    if (e.kind === "bug-path" && !(e.target.startsWith("docs/master/models/") && e.target.endsWith(".cfg"))) { out.push(`enforcer-model ${d.id} names bug path ${e.target}, which is not a TLC config under docs/master/models/`); continue; }
+    if (!world.files.has(e.target)) { out.push(`enforcer-absent ${d.id} names ${e.kind} ${e.target}, which is not a file in the repository`); continue; }
+    if ((e.kind === "check" || e.kind === "test") && !world.runs.includes(e.target)) out.push(`enforcer-unrun ${d.id} names ${e.kind} ${e.target}, which neither test.ts nor a workflow runs, so it enforces nothing`);
+  }
+  const byId = new Map(decisions.map((d) => [d.id, d]));
+  for (const id of listed.missing) {
+    const d = byId.get(id);
+    if (d === undefined || d.status !== "in-force" || d.enforcer !== undefined) {
+      out.push(`enforcer-stale ${id} is listed in ${ENFORCERS} but ${d === undefined ? "is no decision" : d.status !== "in-force" ? `is ${d.status}` : "names an enforcer"}; lower the list (it only shrinks, --fix does it)`);
+    }
+  }
+  return out;
 }
 
 /** The list lowered to the ids still missing, never raised. Pure. */
 export function lowered(decisions: readonly Decision[], listed: Listed): Listed {
-  return listed;
+  const still = new Set(decisions.filter((d) => d.status === "in-force" && d.enforcer === undefined).map((d) => d.id));
+  return { says: listed.says, missing: listed.missing.filter((id) => still.has(id)) };
 }
 
 /** The enforcer findings for the repository at root, and the list as --fix would write it. */
 export const checkEnforcers = Effect.fn("checkEnforcers")(function* (root: string): Effect.fn.Return<{ errors: string[]; next: Listed }, CannotRun, "naive/VentureFs"> {
-  return yield* new CannotRun({ message: "not built" });
+  const fs = yield* VentureFs;
+  const dir = join(root, "docs/decisions");
+  const names = (yield* fs.list(dir).pipe(Effect.orElseSucceed((): string[] => []))).filter((f) => f.endsWith(".json") && f !== "log.json" && f !== "decisions.json");
+  const decisions: Decision[] = [];
+  for (const f of names) {
+    const row = (yield* read(join(dir, f))) as { id?: unknown; status?: unknown; enforcer?: Enforcer };
+    if (typeof row?.id === "string") decisions.push({ id: row.id, status: String(row.status), ...(row.enforcer ? { enforcer: row.enforcer } : {}) });
+  }
+  const listed = (yield* read(join(root, ENFORCERS))) as Listed;
+  if (!Array.isArray(listed?.missing)) return yield* new CannotRun({ message: `${ENFORCERS} has no missing array` });
+  const files = new Set<string>();
+  for (const d of decisions) {
+    const e = d.enforcer;
+    if (e !== undefined && e.kind !== "needs-judgment" && (yield* fs.exists(join(root, e.target)))) files.add(e.target);
+  }
+  const workflows = (yield* fs.list(join(root, ".github/workflows")).pipe(Effect.orElseSucceed((): string[] => []))).filter((f) => /\.ya?ml$/.test(f));
+  const texts = [yield* fs.readText(join(root, "test.ts")).pipe(Effect.orElseSucceed(() => ""))];
+  for (const w of workflows) texts.push(yield* fs.readText(join(root, ".github/workflows", w)).pipe(Effect.orElseSucceed(() => "")));
+  const owners = new Set(yield* readOwners(root));
+  return { errors: enforcerErrors(decisions, { files, runs: texts.join("\n"), owners }, listed), next: lowered(decisions, listed) };
 });
 
 if (import.meta.url === `file://${process.argv[1]}`) {
-  const path = process.argv[2] ?? fileURLToPath(new URL("../../../../docs/decisions", import.meta.url));
-  await runMain(Effect.map(checkDecisions(path), ({ dups, misnamed, files, folder }) => {
+  const args = process.argv.slice(2);
+  const at = args.indexOf("--root");
+  const fix = args.includes("--fix");
+  const positional = args.filter((a, i) => !a.startsWith("--") && args[i - 1] !== "--root");
+  const repo = fileURLToPath(new URL("../../../..", import.meta.url));
+  const root = at >= 0 ? args[at + 1]! : repo;
+  const path = positional[0] ?? join(root, "docs/decisions");
+  const enforce = positional.length === 0;
+  const program = Effect.gen(function* () {
+    const { dups, misnamed, files, folder } = yield* checkDecisions(path);
     if (folder) {
       if (dups.length > 0) console.error(`duplicate decision id: ${dups.join("; ")}`);
       for (const m of misnamed) console.error(m);
       if (dups.length > 0 || misnamed.length > 0) { process.exitCode = 1; return; }
-      console.log(`ok (${files} decision files)`);
-      return;
+    } else if (dups.length > 0) { console.error(`duplicate decision id: ${dups.join(", ")}`); process.exitCode = 1; return; }
+    if (!enforce) { console.log(folder ? `ok (${files} decision files)` : "ok"); return; }
+    const { errors, next } = yield* checkEnforcers(root);
+    if (fix) {
+      yield* writeJson(join(root, ENFORCERS), next).pipe(Effect.mapError((e) => new CannotRun({ message: `cannot write ${ENFORCERS}`, cause: e })));
+      const left = errors.filter((e) => !e.startsWith("enforcer-stale"));
+      for (const e of left) console.error(e);
+      if (left.length > 0) { process.exitCode = 1; return; }
+    } else {
+      for (const e of errors) console.error(e);
+      if (errors.length > 0) { process.exitCode = 1; return; }
     }
-    if (dups.length > 0) { console.error(`duplicate decision id: ${dups.join(", ")}`); process.exitCode = 1; return; }
-    console.log("ok");
-  }).pipe(Effect.catchTag("CannotRun", (e) => Effect.sync(() => { console.error(e.message); process.exitCode = 2; }))));
+    console.log(`ok (${files} decision files; ${next.missing.length} in force name no enforcer yet, listed in ${ENFORCERS})`);
+  });
+  await runMain(program.pipe(Effect.catchTag("CannotRun", (e) => Effect.sync(() => { console.error(e.message); process.exitCode = 2; }))));
 }

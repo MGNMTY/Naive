@@ -24,5 +24,9 @@
       "root": "repo",
       "expect": "exists"
     }
-  ]
+  ],
+  "enforcer": {
+    "kind": "test",
+    "target": "packages/naive/src/checks/check-functions-test.ts"
+  }
 }
