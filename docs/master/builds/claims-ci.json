@@ -1,0 +1,37 @@
+{
+  "id": "claims-ci",
+  "realizes": [
+    "D11"
+  ],
+  "five_step": "2026-12-17-gaps-first",
+  "decisions": [
+    "EE-339"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [
+      "repos/effect/packages/effect/src/Effect.ts"
+    ],
+    "edge_cases": [
+      {
+        "source": "D11",
+        "case": "a pull request labelled open-build fails the preflight when its build is unclaimed or claimed by another agent",
+        "test": "packages/daedalus/scripts/claims-ci-test.ts"
+      },
+      {
+        "source": "D11",
+        "case": "an expired claim is deleted by a scheduled job, so the build is free again without a person",
+        "test": "packages/daedalus/scripts/claims-ci-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/daedalus/scripts/claims-ci-test.ts"
+    ],
+    "skeleton": "SKELETON",
+    "frozen": [
+      "packages/daedalus/scripts/claims-ci-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8AivtoPc8uQfgwBMpstEAu4"
+  }
+}
