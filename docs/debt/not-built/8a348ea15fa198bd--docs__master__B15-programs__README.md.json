@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/B15-programs/README.md",
+  "anchor": "8a348ea15fa198bd",
+  "owner": "F-master",
+  "text": "4. **Each step declares what it uses.** A step names the work instructions it reads as `uses` edges, and a run records the versions it read in its trace. An instruction no step uses is an orphan; a coverage check counts orphans against a baseline that only shrinks. Not built: the `uses` edges per step and the orphan check."
+}

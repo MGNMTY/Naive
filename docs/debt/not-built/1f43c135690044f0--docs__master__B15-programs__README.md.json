@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/B15-programs/README.md",
+  "anchor": "1f43c135690044f0",
+  "owner": "F-master",
+  "text": "| Correctness of model steps | A prompt or model change never lowers a step's score unnoticed. | Recorded fixtures and evaluation sets (not built). |"
+}

@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/models/work-instruction/README.md",
+  "anchor": "11fb0ba77d356b1a",
+  "owner": "F-master",
+  "text": "Not built: the work instruction as its own node kind, its approval act, and the check that every instruction is used by a step (owner F-master). Today a prompt changes only by a pull request, which a person's merge rule covers."
+}

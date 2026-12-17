@@ -13,7 +13,9 @@
     "nouns": [],
     "record_types": [],
     "views": [
-      "daedalus/architecture-standard"
+      "B15-programs",
+      "daedalus/architecture-standard",
+      "models/work-instruction"
     ]
   },
   "gaps": [],
