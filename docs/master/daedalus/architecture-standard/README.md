@@ -109,7 +109,7 @@ Partition, and Records and kinds, stop being sections of their own. Both are str
 
 The index that lists the views gains the columns view, viewpoint, context, black box, white box and built, so a reader sees at a glance which side of each view is written and which is only named.
 
-Changing the list changes [`check-view-sections.ts`](../../../../packages/daedalus/src/checks/check-view-sections.ts) and resets its baseline [`view-sections.json`](../../../../packages/daedalus/src/checks/view-sections.json), because a renamed section reads as a miss in every view until that view is rewritten. That is code, so it takes its own build record and pull request, and EE-406 approves the reset in advance. Until that lands, the check still reads the previous list: header, stakeholders and concerns, the design, partition, interfaces, records and kinds, runtime view, models, quality targets, standards, decisions, gap table, open work.
+Changing the list changes [`check-view-sections.ts`](../../../../packages/daedalus/src/checks/check-view-sections.ts) and resets its baseline [`view-sections.json`](../../../../packages/daedalus/src/checks/view-sections.json), because a renamed section reads as a miss in every view until that view is rewritten. That is code, so it took its own build record (`view-shape`) and pull request, and EE-406 approved the reset in advance. The check now reads this list, and it also reads the eight aspects inside the black box and the white box: an aspect is answered by a table row whose first cell is its name, with text beside it, or by a deeper heading naming it with text under it, and each unanswered aspect is its own line in the baseline (`black-box:structure`), so a view can fill one aspect at a time.
 
 ## General definitions
 

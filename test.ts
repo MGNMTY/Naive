@@ -360,7 +360,7 @@ export const steps: Step[] = [
   ["gap table check: each rule breaks on a copy (EE-341)", "node", ["packages/daedalus/src/checks/check-gap-table-test.ts"]],
   ["view header: every master design view has the header rows, a Serves row citing an A0 driver, resolving Evidence links and no old section numbers, or is listed, and the list only shrinks (EE-346)", "node", ["packages/daedalus/src/checks/check-view-header.ts"]],
   ["view header check: each rule breaks on a copy (EE-346)", "node", ["packages/daedalus/src/checks/check-view-header-test.ts"]],
-  ["view sections: every master design view has the 13 sections of C2.8 10.2 with text under each, or is listed, and the list only shrinks (EE-355)", "node", ["packages/daedalus/src/checks/check-view-sections.ts"]],
+  ["view sections: every master design view has EE-406's 13 sections with text under each and the eight aspects on its black box and white box, or is listed, and the list only shrinks (EE-406)", "node", ["packages/daedalus/src/checks/check-view-sections.ts"]],
   ["view sections check: each rule breaks on a copy (EE-355)", "node", ["packages/daedalus/src/checks/check-view-sections-test.ts"]],
   ["design docs: the D11 docs gates (platform word, binding terms, B concepts bound, runtime view, bug paths, model pins) hold, or their findings are listed, and the list only shrinks (EE-346)", "node", ["packages/daedalus/src/checks/check-design-docs.ts"]],
   ["design docs text gates: each rule breaks on a copy (EE-346)", "node", ["packages/daedalus/src/checks/check-design-docs-text-test.ts"]],
