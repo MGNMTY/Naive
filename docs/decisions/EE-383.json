@@ -1,0 +1,30 @@
+{
+  "id": "EE-383",
+  "date": "2026-12-17",
+  "decision": "A box is a digital twin of one organization that also serves as its system of record, kept by event sourcing. On the hosted Naive platform a box is a tenant: one isolated business among many. The terms follow their outside sources: digital twin of an organization (Gartner), system of record, event sourcing (Fowler), and tenant (NIST SP 800-145 multi-tenancy). \"Box\" no longer means a box on an IDEF0 diagram: a diagram box is always written \"IDEF0 box\", and a business's A-0 IDEF0 box is its venture. The terms view, the box-and-zones view, AGENTS.md and README.md say this. \"Event-sourced ledger\" describes how a box is stored and is not its name.",
+  "why": "Torian, 2026-12-17 08:54Z (cmsg_01TRojivaFzywKqAKrsycdv87TGNNstYYc8CCnmsa4rLeD): \"Let's make this official. I really like that one line description.\" The terms view and AGENTS.md defined box as a box on an IDEF0 diagram, while the box-and-zones view, the hosted platform view and every conversation used it for one business's data. Naming the IDEF0 sense \"IDEF0 box\" keeps one meaning per word (EE-014).",
+  "status": "in-force",
+  "related": [
+    "EE-014",
+    "EE-344"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/master/A2-terms/README.md",
+      "root": "repo",
+      "expect": "exists"
+    },
+    {
+      "kind": "path",
+      "target": "docs/master/A1-the-box-and-its-zones/README.md",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "A doc, README or AGENTS.md that uses \"box\" for a box on an IDEF0 diagram without writing \"IDEF0 box\", or that defines the box in words other than this definition.",
+    "owner": "F-master"
+  }
+}
