@@ -65,6 +65,8 @@ export const steps: Step[] = [
   ["extensions: rules E1 to E4 hold for every bundled extension against the core (EE-353)", "node", ["packages/naive/src/engine/kinds/extension-install-check.ts"]],
   ["daedalus kinds: the module rule is the arch-graph model's State and Truthful on every input, and the view, check and standard rules each state (EE-354)", "node", ["packages/daedalus/src/kinds-test.ts"]],
   ["daedalus placement: the registry.cfg bug path, zones, the shrink-only list, the graph, plan, scaffold and the extension (EE-354)", "node", ["packages/daedalus/src/placement-test.ts"]],
+  ["daedalus deletions: an undone five-step delete line fails unless listed, a done listed line is stale, and an entry no build cites is not read (D11)", "node", ["packages/daedalus/src/deletions-test.ts"]],
+  ["deletions: every delete line of a five-step entry a build cites matches no file, or is listed in a list that only shrinks (D11, EE-361)", "node", ["packages/daedalus/src/deletions.ts"]],
   ["placement: every module folder realizes a view on main from its zone's folder, or is listed, and the list only shrinks (EE-354)", "node", ["packages/daedalus/src/placement.ts"]],
   ["claims over the ClaimRefs port: a race one push wins, a retried take, the expiry job and failing closed (D11)", "node", ["scripts/claims-test.ts"]],
   ["claims: a skeleton whose only failing nodes are its acceptance tests is open to claim (D11)", "node", ["scripts/claims-take-test.ts"]],

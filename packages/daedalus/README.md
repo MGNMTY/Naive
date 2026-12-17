@@ -16,6 +16,7 @@ A module is a folder with a README.md or a `module.json`, and every top-level fo
 | [`src/manifest.ts`](./src/manifest.ts) | `ModuleManifest`, the Effect Schema of `module.json`, and each zone's folder |
 | [`src/kinds.ts`](./src/kinds.ts) | The four derived kinds `daedalus:module`, `daedalus:view`, `daedalus:check` and `daedalus:standard`. Each is a pure rule over typed facts, and each `derive` reads those facts off its edges. The Lean mirror is [`Naive/ArchGraph.lean`](../naive/lean/Naive/ArchGraph.lean) |
 | [`src/placement.ts`](./src/placement.ts) | The placement check. It walks git's file list (tracked and untracked files, less what git ignores) and never reads a hand-kept list of folders. It derives each module's state and fails on an orphan or a misplaced module that the shrink-only list does not name |
+| [`src/deletions.ts`](./src/deletions.ts), [`src/deletions.json`](./src/deletions.json) | The deletions check (D11, EE-361). It reads every five-step entry a build record cites and fails on a `delete` line that still matches a file, unless the shrink-only list names it. An entry no build cites yet is a plan and is not read. A pull request that carries out a deletion lowers the list at its skeleton commit, so this check is its acceptance test |
 | [`src/placement.json`](./src/placement.json) | Today's failing modules, each with its state. The list may only shrink. Roadmap step 8, the move into the three zones, drains it |
 | [`src/graph.ts`](./src/graph.ts) | The architecture graph: an Effect `Graph` of the views and modules on the machine's node ids (`daedalus:view/D14`, `daedalus:module/packages/daedalus`), with `contains` and `realizes` edges (EE-188) |
 | [`src/plan.ts`](./src/plan.ts) | `plan` lists every module whose state is short of `built`, with failing modules first. `scaffold` makes a module's README.md and `module.json` in its zone's folder. Running it twice changes nothing, and it refuses a path outside the zone's folder |
@@ -26,6 +27,7 @@ A module is a folder with a README.md or a `module.json`, and every top-level fo
 ## Run and test
 
 - `node packages/daedalus/src/placement.ts [--root <dir>] [--json] [--fix]` prints `placement: <n> modules (<counts by state>)` and exits 1 on a new or stale line. `--root` names the repository to check, so a released kit can check another checkout. `--fix` lowers the list and never adds a line.
+- `node packages/daedalus/src/deletions.ts [--root <dir>] [--fix]` prints `deletions: <n> delete line(s) still match files` and exits 1 on a new or stale line. `--fix` lowers the list and never adds a line.
 - `node packages/daedalus/src/plan.ts [--root <dir>] [--json]` prints every module whose state is short of `built` and what to do about it.
 - `node packages/daedalus/src/testing/cli.ts canary` runs every case of the corpus on this checkout; [`src/testing/README.md`](./src/testing/README.md) has the health run.
 - `node packages/daedalus/src/kinds-test.ts` and `node packages/daedalus/src/placement-test.ts`. `node test.ts` runs both, and the placement check on this repository.

@@ -7866,6 +7866,10 @@
       "reason": "The modules that failed the placement check when it was built, a list that may only shrink, read by packages/daedalus/src/placement.ts (EE-354); repository tooling, not a record"
     },
     {
+      "path": "packages/daedalus/src/deletions.json",
+      "reason": "The five-step delete lines still to be carried out, a list that may only shrink, decoded by packages/daedalus/src/deletions.ts (D11, EE-361); repository tooling, not a record"
+    },
+    {
       "path": "**/module.json",
       "reason": "A module folder's manifest: the views it realizes and its zone (EE-354). packages/daedalus/src/manifest.ts decodes it with its Effect Schema; a file of this repository's architecture, not a venture's record"
     },
