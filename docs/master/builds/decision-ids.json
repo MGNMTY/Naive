@@ -33,7 +33,7 @@
     "acceptance": [
       "packages/daedalus/scripts/decisions-ids-test.ts"
     ],
-    "skeleton": "0025cbac5652ff3ea5a8ee1bd40a1a23ce85a689",
+    "skeleton": "17dfe8e106f1f29bd9ef22cc07e03c354b1df502",
     "frozen": [
       "packages/daedalus/scripts/decisions-ids-test.ts"
     ],
