@@ -116,7 +116,7 @@ Changing the list changes [`check-view-sections.ts`](../../../../packages/daedal
 Two aspects were defined by their software binding. The general definitions are below ([EE-372](../../../decisions/EE-372.json)).
 
 - **Effects.** An effect is what crosses into the environment and cannot be undone. The software binding maps an effect to an Effect program that runs only at an entry point. A physical binding maps it to a machine step or a shipment.
-- **Quality.** Every element has a quality slot. ISO/IEC 25010 fills it for software. Reliability standards, such as [IEC 60300](ref:iec-60300-1), and [ISO 9001](ref:iso-9001) fill it for physical systems.
+- **Quality.** Every element has a quality slot. [ISO/IEC 25010](ref:iso-iec-25010) fills it for software. Reliability standards, such as [IEC 60300](ref:iec-60300-1), and [ISO 9001](ref:iso-9001) fill it for physical systems.
 
 ## The checks that encode the standard
 
