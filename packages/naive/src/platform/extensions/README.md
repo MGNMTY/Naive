@@ -6,6 +6,8 @@ Up: [platform](../README.md)
 
 The extension SDK (EE-353, [A5 section 6](../../../../../docs/master/A5-sdks-and-variation-points/README.md#6-the-extension-sdk), [D14](../../../../../docs/master/D14-the-build-method-in-effect/README.md)). An extension is reviewed, versioned code that adds node kinds, record types, checks, programs, connector needs and variation points to the Naive platform. It is bundled into the platform's build, and a person switches it on for their business through the `extension-install` kind. It adds and never loosens: the door, signed acts and person-only decisions are not variation points.
 
+Only an enabled install lets the door admit an extension's events, so while it is upgrading they wait until the release system marks the migration run.
+
 Everything an extension adds is named `<extension>:<id>`. A node id is `<kind>/<key>` and keys hold `/`, so the separator is `:`.
 
 ## Where things are
@@ -25,7 +27,7 @@ The rules:
 
 ## Run and test
 
-- `node packages/naive/src/engine/kinds/extension-install-check.ts`: runs E1 to E4 over every bundled extension against the core's kinds, record types, PCF elements and person-only acts, and prints `extensions: <n> bundled, <m> broken rules`. It lives beside the install kind because it reads the kinds, which sit above this layer.
+- `node packages/naive/src/engine/kinds/extension-install-check.ts`: runs E1 to E4 over every bundled extension against the core's kinds, record types, PCF elements (read from `packages/naive/src/functions/pcf.json`, since the functions unit sits after the engine's) and person-only acts, and prints `extensions: <n> bundled, <m> broken rules`. It lives beside the install kind because it reads the kinds, which sit above this layer.
 - `node packages/naive/src/platform/extensions/extension-test.ts`. `node test.ts` runs both.
 
 ## How it connects
