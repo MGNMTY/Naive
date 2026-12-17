@@ -158,10 +158,9 @@ Moving the hand-written model port and MCP server onto Effect's `effect/ai` modu
 
 | Path | Holds |
 |---|---|
-| [`packages/naive/`](./packages/naive/README.md) | The framework: [`src/`](./packages/naive/src/README.md) (the code in units), [`lean/`](./packages/naive/lean/README.md), [`library/`](./packages/naive/library/README.md), [`template/`](./packages/naive/template/README.md) and [`test/`](./packages/naive/test/README.md) |
+| [`packages/naive/`](./packages/naive/README.md) | The framework: [`src/`](./packages/naive/src/README.md) (the code in units), [`frameworks/`](./packages/naive/frameworks/README.md), [`lean/`](./packages/naive/lean/README.md), [`library/`](./packages/naive/library/README.md), [`template/`](./packages/naive/template/README.md) and [`test/`](./packages/naive/test/README.md) |
 | [`packages/create-venture/`](./packages/create-venture/README.md) | The generator, `npx create-venture` |
 | [`company/`](./company/README.md) | Our own business: [`agents/`](./company/agents/README.md), Naive's own roles, which work on this repository (EE-238), and our settings for the tools the product ships |
-| [`frameworks/`](./frameworks/README.md) | The built-in frameworks for thinking |
 | `docs/` | `decisions/` (the `EE-NNN` log), [`master/`](./docs/master/README.md) (the master design, its models and the architecture), `reference/` (generated from the code), `upgrades/` and [`debt/`](./docs/debt/README.md) |
 | `scripts/` | The build, the quick check, the layer and dependency rules and the importers |
 | `repos/` | Vendored source of the libraries Naive depends on, read-only and not shipped |

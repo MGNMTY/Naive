@@ -5,7 +5,7 @@
 // (packages/naive/src/engine/canonical.ts), which reads it through ventureFile, so the hidden layout's
 // .naive/business.json is found. Before that, this module read join(dir, "venture.json") and missed it.
 
-import type { Venture } from "../../packages/naive/src/records/types/records.d.ts";
+import type { Venture } from "../../src/records/types/records.d.ts";
 
 export const TIERS = ["hobby", "survival", "lifestyle", "managed-growth", "aggressive-growth"];
 /** The tier written in venture.json, before migration. Pure. */

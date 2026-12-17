@@ -7,7 +7,7 @@
   "practices": [
     {
       "name": "Telos",
-      "ref": "frameworks/telos/framework.json",
+      "ref": "packages/naive/frameworks/telos/framework.json",
       "note": "A measure on an initiative is how anyone would know the telos is being served. An initiative with no measure is not done."
     }
   ],

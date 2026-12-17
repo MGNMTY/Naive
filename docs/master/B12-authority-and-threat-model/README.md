@@ -58,8 +58,11 @@ Each class says who signs the entry and what weight it carries.
 |---|---|---|
 | Act | A person, with an active key (check 2) | The only class that can decide (check 5) |
 | Draft | A worker or agent, with its worker id | Held by the gate until a person or a rule accepts it (check 6) |
-| Observation | The Naive platform's connector key, for bytes a connector fetched | Origin grade `original`; it never decides anything |
+| Observation | The Naive platform's key: for bytes a connector fetched, or for a record that cites a person's act, such as an import | Origin grade `original` for fetched bytes, `stated` when it cites an act; it never decides anything |
 
+An entry class is not the machine's event class ([`EventClass` in machine.ts](../../../packages/naive/src/platform/graph/machine.ts#L155)), which says how a kind treats an event: act, observation, timer or reaction.
+The door maps one to the other by the sender (EE-398): a machine act from a person is an entry act, from an agent or a worker a draft, and from the Naive platform's own code, such as the cleanup singleton's `delete` of a box, an observation that cites the person's act it carries out.
+This mapping at the door is not built.
 An import is one act: a person signs a manifest of the folder, and each record in it enters as an observation with origin grade `stated` that cites that act.
 Derived records never enter, because they are computed (the derivation aspect: never stored twice).
 Acts and drafts are built (checks 2 and 6).
