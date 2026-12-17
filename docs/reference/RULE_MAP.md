@@ -16,7 +16,7 @@ Every rule Naive enforces about itself that the code names, marked by how far it
 | Node kinds on the machine | 515 | 502 | 0 | 3 | 10 | 0 | 0 |
 | Lean theorems on other models | 248 | 248 | 0 | 0 | 0 | 0 | 0 |
 | TLA+ models | 300 | 0 | 300 | 0 | 0 | 0 | 0 |
-| Refusal rules in code | 137 | 0 | 0 | 83 | 54 | 0 | 0 |
+| Refusal rules in code | 138 | 0 | 0 | 84 | 54 | 0 | 0 |
 | Checkers | 89 | 0 | 0 | 89 | 0 | 0 | 0 |
 | Stateful, not on the machine yet | 54 | 0 | 0 | 0 | 0 | 0 | 54 |
 
@@ -1122,6 +1122,7 @@ Every rule Naive enforces about itself that the code names, marked by how far it
 | decision-lifecycle | Refused with rule decision-lifecycle (no sentence beside it in the code). | enforced | packages/naive/src/router/router.ts | no test names the rule id |
 | decision-schema | could not propose ...: ... | enforced | packages/naive/src/engine/gate-calibration.ts | no test names the rule id |
 | delegation-unreadable | ... does not bind: ... | tested | packages/naive/src/core/delegation.ts | 1 test file(s), e.g. packages/naive/src/engine/permissions-test.ts |
+| door | ...: ... | tested | packages/naive/src/engine/metric-reading.ts | 1 test file(s), e.g. packages/naive/src/interfaces/tests/decision-index-test.ts |
 | door-elsewhere | a lead or a person proposes a role for one business | tested | packages/naive/src/engine/kinds/role.ts, packages/naive/src/engine/kinds/target-part.ts | 3 test file(s), e.g. packages/naive/src/engine/gap-state-test.ts |
 | drafter | ... is not a lead, and a lead drafts the staffing plan | tested | packages/naive/src/engine/staffing.ts | 1 test file(s), e.g. packages/naive/src/engine/staffing-test.ts |
 | filesystem-options | the filesystem connector needs a root folder | enforced | packages/naive/src/store/connectors/filesystem.ts | no test names the rule id |
