@@ -17,6 +17,7 @@ import { copyElement } from "./copy-element.ts";
 import { decision } from "./decision.ts";
 import { document } from "./document.ts";
 import { element } from "./element.ts";
+import { extensionInstall } from "./extension-install.ts";
 import { elementSlot } from "./element-slot.ts";
 import { gap } from "./gap.ts";
 import { ideaSlot } from "./idea-slot.ts";
@@ -37,7 +38,7 @@ import { worker } from "./worker.ts";
 import { workflowRun } from "./workflow-run.ts";
 
 /** The kinds written by hand, each in its own module, in id order. */
-const HAND = [build, claimKind, connection, copyElement, decision, document, element, elementSlot, gap, ideaSlot, loopOccurrence, permission, phase, publication, reasoningLoopKind, recipe, roadmapItem, role, route, signingKey, start, targetPart, worker, workflowRun] as const;
+const HAND = [build, claimKind, connection, copyElement, decision, document, element, elementSlot, extensionInstall, gap, ideaSlot, loopOccurrence, permission, phase, publication, reasoningLoopKind, recipe, roadmapItem, role, route, signingKey, start, targetPart, worker, workflowRun] as const;
 
 /** The kinds generated from the record schemas' transitions blocks, in id order. */
 export const BLOCK_KINDS = BLOCKS.map(kindFrom);

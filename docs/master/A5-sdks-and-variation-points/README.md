@@ -11,7 +11,7 @@ Up: [the master design](../README.md)
 | Verification method | none |
 | Encoded as schema | no |
 | Evidence | - |
-| Implemented | no |
+| Implemented | partly: the extension SDK of section 6 (EE-353, [`platform/extensions/`](../../../packages/naive/src/platform/extensions/README.md)) |
 | Fold pass | new 2026-12-16; extension SDK sections 6 and 7 added 2026-12-17; verified by Torian 02:34Z (message cmsg_01TRojivaFzywKqAKrsycdv8AvQgnYGU8DSq4wtrTtNjuR) |
 | Sources | Fold thread, 2026-12-16 00:22Z to 01:39Z; [B16](../B16-plans-verbs-and-requirements/README.md); [A3](../A3-the-outside-boundary-roles-system-of-record-capabi/README.md) |
 
@@ -125,7 +125,7 @@ sequenceDiagram
 
 ## 6. The extension SDK
 
-Specified 2026-12-17. Torian decided the four choices below on cards between 00:17Z and 00:18Z. Not built.
+Specified 2026-12-17. Torian decided the four choices below on cards between 00:17Z and 00:18Z. Built 2026-12-17 (EE-353): `Extension.make`, rules E1 to E4, the `extension-install` kind and the door's enabled gate, in [`platform/extensions/`](../../../packages/naive/src/platform/extensions/README.md). No extension is bundled yet.
 
 An extension is reviewed, versioned code that adds capabilities to the Naive platform, which a business switches on for its own box. Its first user is the build-method extension ([C2.8](../C2-8-it-apqc-8-0/README.md#10-the-build-method-extension), [D14](../D14-the-build-method-in-effect/README.md)).
 
@@ -138,7 +138,7 @@ Three rules keep it inside the product's guarantees:
 **The four decisions:**
 
 1. **Bundled, then enabled per box.** An extension is reviewed code compiled into the Naive platform's build: a package in the monorepo, or a reviewed outside package pinned by version. A person enables it for their box. Code uploaded at run time and run in a sandbox waits for a third-party marketplace. This fits the Cloudflare hosting of D13, where loading code by a computed path breaks in a Worker.
-2. **Namespaced ids.** Everything an extension adds is named `<extension>/<id>`, so it can never collide with the core or another extension.
+2. **Namespaced ids.** Everything an extension adds is named `<extension>:<id>`, so it can never collide with the core or another extension. The separator is `:` because a node id is `<kind>/<key>` and keys already hold `/`.
 3. **Disable keeps data read-only.** A disabled extension's nodes and records stay readable, and no event of its kinds is admitted. Re-enabling resumes them where they stopped. Deletion happens only on retirement, after a final export.
 4. **The text is split** across this section (the SDK), D14 (its Effect binding) and C2.8 (the build-method extension).
 
@@ -217,3 +217,22 @@ The 12 questions are in [the master design's gap table](../README.md#gap-table).
 | 10 | answered | Two clients writing one record are serialized by the door, and a conflict on synced data is to be filed as a decision ([A3 4.2](../A3-the-outside-boundary-roles-system-of-record-capabi/README.md#42-the-lifecycle-a-node-kind-per-record-type)). |
 | 11 | answered | Disabling an extension keeps its nodes and records read-only, and re-enabling resumes them; retiring it follows a final export ([section 6](#6-the-extension-sdk)). Revoking a client key follows the retire act. |
 | 12 | answered | A client acts with the key of a person or worker, and only a person decides; variation points name the role that may change each one ([section 2](#2-variation-points)). |
+
+## 9. Gap table for `extension-install`
+
+The 12 questions are in [the master design's gap table](../README.md#gap-table).
+
+| # | State | Answer |
+|---|---|---|
+| 1 | answered | An upgrade moves each node to the state the new version's migration names, in the same write, and rule E4 refuses a version with a dropped state and no migration ([section 7](#7-runtime-view-a-software-business-switches-on-the-build-method)). |
+| 2 | answered | The door reads the install's state on every event of the extension's kinds, so a disable takes effect on the next event ([section 7](#7-runtime-view-a-software-business-switches-on-the-build-method)). |
+| 3 | answered | Only a person's act starts an install's move; the release system only marks a migration a person's upgrade began ([section 6](#6-the-extension-sdk)). |
+| 4 | answered | A caller that names no installs enables none, so a forgotten read refuses rather than admits ([models/extension](../models/extension/README.md), nogate.cfg). |
+| 5 | not applicable | Nothing waits on a person: an extension stays in its state until a person acts. |
+| 6 | answered | A repeated act finds the install in its target state, which has no row for it, so nothing changes ([section 6](#6-the-extension-sdk)). |
+| 7 | answered | Rules E1 to E4 refuse a wrong definition when the Naive platform is built ([section 6](#6-the-extension-sdk)). |
+| 8 | answered | One node per business and extension, and one string comparison per event at the door ([section 6](#6-the-extension-sdk)). |
+| 9 | answered | Retiring deletes after a final export, and nothing else leaves ([section 6](#6-the-extension-sdk)). |
+| 10 | answered | Two acts on one install are ordered by the timeline like any other node's, and the second meets the first's state ([section 6](#6-the-extension-sdk)). |
+| 11 | answered | A disabled extension's nodes stay read-only and resume on re-enable; retired is absorbing ([section 6](#6-the-extension-sdk)). |
+| 12 | answered | A person enables, upgrades, disables and retires; an agent or a worker is refused ([section 7](#7-runtime-view-a-software-business-switches-on-the-build-method)). |
