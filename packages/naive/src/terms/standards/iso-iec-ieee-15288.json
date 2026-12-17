@@ -14,6 +14,11 @@
     "record_types": [
       "role",
       "worker"
+    ],
+    "views": [
+      "daedalus/architecture-standard",
+      "daedalus/aspects-and-registry",
+      "daedalus/groundwork-and-who-runs-it"
     ]
   },
   "gaps": [

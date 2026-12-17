@@ -1,0 +1,26 @@
+{
+  "id": "EE-407",
+  "date": "2026-12-17",
+  "decision": "The order of events is groundwork first, then each idea. The groundwork is ISO/IEC/IEEE 15288's organizational project-enabling processes, and the build kit is what performs them: life cycle model management (6.2.1) is the build method, infrastructure management (6.2.2) the layout, checks, CI jobs, pin and health run, knowledge management (6.2.6) the master design, decision log, standards index and term engine, portfolio management (6.2.3) the roadmap and its items, and quality management (6.2.5) the standard for a complete architecture and how each part is made good. Only once an idea has groundwork under it do the technical processes run on that idea, purpose first: business or mission analysis, stakeholder needs and requirements, system requirements, architecture definition, design definition, implementation, integration, verification, transition, validation, operation and maintenance. Groundwork is built as a walking skeleton: each groundwork process is taken only as far as its first named consumer needs it and no further, which ties the order to the named first consumer rule and to readiness counting only real use.",
+  "why": "Torian delegated the open build-kit questions to this thread's recommendations on 2026-12-17 10:26Z (cmsg_01TRojivaFzywKqAKrsycdv8HWBZRdX23zried9ewaHnLa), having agreed the named first consumer and real-use readiness rules at 10:07Z (cmsg_01TRojivaFzywKqAKrsycdv8FxuPgs7TP7n6v91wmg2enA). The risk a build kit runs is building the kit instead of the product, and 15288 already separates the processes an organization puts in place from the processes run on one system, so the order falls out of the standard rather than out of preference. The walking skeleton bound keeps the groundwork honest: without it every organizational process invites a complete implementation nobody has asked for. Decided on delegation and flagged for Torian's review.",
+  "status": "in-force",
+  "related": [
+    "EE-369",
+    "EE-392",
+    "EE-403",
+    "EE-408"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/master/daedalus/groundwork-and-who-runs-it/README.md",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "A groundwork capability built past what its first named consumer needs, or an idea whose technical processes start before the groundwork it depends on exists. The named first consumer check replaces this judgment when built.",
+    "owner": "F-master"
+  }
+}
