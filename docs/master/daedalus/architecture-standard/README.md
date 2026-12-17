@@ -6,7 +6,7 @@ The standard says what a complete architecture holds. Every view of every reposi
 
 ## The general metamodel
 
-What the standard describes is an **entity of interest**, ISO/IEC/IEEE 42010:2022's term for whatever is being described: a program, a business, a building, a machine, a part. One entity of interest has one **architecture description**, and that description holds these parts and no others. Daedalus is an architecture description framework in the same standard's terms.
+What the standard describes is an **entity of interest**, [ISO/IEC/IEEE 42010:2022](ref:iso-iec-ieee-42010)'s term for whatever is being described: a program, a business, a building, a machine, a part. One entity of interest has one **architecture description**, and that description holds these parts and no others. Daedalus is an architecture description framework in the same standard's terms.
 
 | Part | What it holds |
 |---|---|
@@ -42,7 +42,7 @@ flowchart TB
 
 ### A view has three sides, not three views
 
-Context, black box and white box are three **sides** of one view. They are not three ISO/IEC/IEEE 42010 views, and a reader never has to assemble an element from three places. A view answers all three sides, or says which side is not applicable and why.
+Context, black box and white box are three **sides** of one view. They are not three [ISO/IEC/IEEE 42010](ref:iso-iec-ieee-42010) views, and a reader never has to assemble an element from three places. A view answers all three sides, or says which side is not applicable and why.
 
 - **Context.** The entity and its neighbours, placed.
 - **Black box.** What the entity provides and what it requires, one provided face and one required face per aspect, across the eight aspects.
@@ -52,7 +52,7 @@ Context, black box and white box are three **sides** of one view. They are not t
 
 ### Configuration items have one authoritative source each
 
-Every item under control is a configuration item, and exactly one place is authoritative for it. A second copy is derived, generated or a cache, and it says which. This is the identification, control, status accounting and audit duty that ISO/IEC/IEEE 15288's configuration management and information management processes carry, and that EIA-649 sets out as principles. A fact that is authoritative in two places is a defect, which is the rule the docs already follow: each fact is written once, in the doc nearest the code that makes it true. The configuration item record and the check that holds an item to one source are not built.
+Every item under control is a configuration item, and exactly one place is authoritative for it. A second copy is derived, generated or a cache, and it says which. This is the identification, control, status accounting and audit duty that [ISO/IEC/IEEE 15288](ref:iso-iec-ieee-15288)'s configuration management and information management processes carry, and that EIA-649 sets out as principles. A fact that is authoritative in two places is a defect, which is the rule the docs already follow: each fact is written once, in the doc nearest the code that makes it true. The configuration item record and the check that holds an item to one source are not built.
 
 ### Bindings: software and physical
 

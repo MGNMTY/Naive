@@ -8,7 +8,8 @@
   ],
   "builds": [
     "standards-coverage-plan",
-    "citations-check"
+    "citations-check",
+    "standard-coverage"
   ],
   "scope": "The citation check (every ref link names a record that names the view, with a shrink-only baseline of unlinked citations), links for the views' existing citations, the 15288 process index from free sources, and the coverage check. Coverage stays unproven until the texts are read.",
   "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8HWBZRdX23zried9ewaHnLa"

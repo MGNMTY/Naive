@@ -2,11 +2,11 @@
 
 Up: [Daedalus](../README.md)
 
-Two questions about the ISO/IEC/IEEE 15288 processes were settled on Torian's delegation on 2026-12-17 at 10:26Z, and both are flagged for his review: in what order the work happens ([EE-407](../../../decisions/EE-407.json)), and which processes Daedalus runs as programs rather than people ([EE-408](../../../decisions/EE-408.json)). The index that gives each process a record and one home lives in [standards coverage](../standards-coverage/README.md); this page says what the processes mean for the order of our own work.
+Two questions about the [ISO/IEC/IEEE 15288](ref:iso-iec-ieee-15288) processes were settled on Torian's delegation on 2026-12-17 at 10:26Z, and both are flagged for his review: in what order the work happens ([EE-407](../../../decisions/EE-407.json)), and which processes Daedalus runs as programs rather than people ([EE-408](../../../decisions/EE-408.json)). The index that gives each process a record and one home lives in [standards coverage](../standards-coverage/README.md); this page says what the processes mean for the order of our own work.
 
 ## The order of events
 
-The groundwork is ISO/IEC/IEEE 15288's organizational project-enabling processes. They are what an organization puts in place before any single idea is worked, and they are exactly what a build kit is for.
+The groundwork is [ISO/IEC/IEEE 15288](ref:iso-iec-ieee-15288)'s organizational project-enabling processes. They are what an organization puts in place before any single idea is worked, and they are exactly what a build kit is for.
 
 | Process | 15288 id | What Daedalus puts in place |
 |---|---|---|
