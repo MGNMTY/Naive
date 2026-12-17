@@ -1,0 +1,20 @@
+{
+  "id": "EE-394",
+  "date": "2026-12-17",
+  "decision": "A system's concerns are called aspects, and there are eight: structure, behavior, function, effects, derivation, authority, observation and purpose. ArchiMate (The Open Group) is adopted: its word aspect, its three aspects, its motivation elements and its layers; our four aspects that ArchiMate lacks (effects, derivation, authority, observation) are an extension. Gero's FBS ontology is background only. 'Stack' names only the technology layers in the stack register, and every new use of layer says 'ArchiMate layer'. The core rule names every aspect: a design names its choice per aspect, or none with a reason. The aspects belong to Daedalus's architecture standard, and Naive's views cite them.",
+  "why": "Torian 2026-12-17 04:13Z agreed to call them aspects with authority as its own; on a card at 04:39Z chose to adopt ArchiMate with the four aspects as an extension; at 08:15Z placed the aspects in Daedalus; verified the view at 08:34Z (cmsg_01TRojivaFzywKqAKrsycdv8YKZcgUNFrbbwVwSLjWmAzg).",
+  "status": "in-force",
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/master/daedalus/aspects-and-registry/README.md",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "A view or build spec that names no choice for one of the eight aspects and gives no reason, once the profile coverage check is built; or a doc that calls the aspects a stack.",
+    "owner": "F-master"
+  }
+}

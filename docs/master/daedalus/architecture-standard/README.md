@@ -12,7 +12,7 @@ The standard says what a complete architecture holds. Every view of every reposi
 | The design order | Purpose, inherited requirements, function, authority, behavior, structure, derivation, effects, observation, then evaluate and loop | Torian's cards, 2026-12-17 07:54Z | described |
 | Element views | A context view, a black-box view (interface, contract, connector) and a white-box view, each per aspect, joined by realization | Torian 07:58Z and 08:01Z; [interfaces](../interfaces/README.md) (EE-376, EE-377) | described |
 | The contract shape | One provided face and one required face per aspect. Provided faces are derived from kind contracts and versioned by hash. Required faces are pinned `uses` edges in each view's `interface.json`. A missing member is a request filed in the target view, and only a person answers it | [interfaces](../interfaces/README.md) (EE-379); `interface.json` and its check not built | described |
-| Relationships | Realization, `uses` with its pin, allocation, and the SysML trace kinds satisfy, verify, refine and derive | Torian 08:01Z | described. `realizes` is built as an edge kind ([EE-354](../../../decisions/EE-354.json)) |
+| Relationships | Realization, `uses` with its pin, allocation, and the [SysML](ref:sysml-v2) trace kinds satisfy, verify, refine and derive | Torian 08:01Z | described. `realizes` is built as an edge kind ([EE-354](../../../decisions/EE-354.json)) |
 | Gray box | Not a view. It is a property of the `verify` edge, with the values black-box, white-box and gray-box | approved by Torian 2026-12-17 08:34Z ([EE-372](../../../decisions/EE-372.json)) | described |
 | Variability | A variability section in every element's description | Torian 08:01Z | described |
 | A complete architecture | arc42's 12 sections, each mapped to the view that holds it | [IT view, section 10.2](../../C2-8-it-apqc-8-0/README.md#102-what-a-complete-architecture-view-and-build-spec-contain), [EE-355](../../../decisions/EE-355.json) | described |
@@ -26,7 +26,7 @@ The standard says what a complete architecture holds. Every view of every reposi
 Two aspects were defined by their software binding. The general definitions are below ([EE-372](../../../decisions/EE-372.json)).
 
 - **Effects.** An effect is what crosses into the environment and cannot be undone. The software binding maps an effect to an Effect program that runs only at an entry point. A physical binding maps it to a machine step or a shipment.
-- **Quality.** Every element has a quality slot. ISO/IEC 25010 fills it for software. Reliability standards, such as IEC 60300, and ISO 9001 fill it for physical systems.
+- **Quality.** Every element has a quality slot. ISO/IEC 25010 fills it for software. Reliability standards, such as [IEC 60300](ref:iec-60300-1), and [ISO 9001](ref:iso-9001) fill it for physical systems.
 
 ## The checks that encode the standard
 

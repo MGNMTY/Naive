@@ -23,7 +23,7 @@ Naive never touches a person or an event directly. Every contact is a **party**,
 Standards used:
 - Microsoft Bot Framework Activity schema (`channelId`, `conversation`, `from`, `recipient`);
 - W3C Activity Streams 2.0 (actor, object, context);
-- W3C PROV (attribution and derivation, for grades);
+- [W3C PROV](ref:prov-o) (attribution and derivation, for grades);
 - RFC 5322 threading (`In-Reply-To`, `References`);
 - Matrix bridges (one shared room model behind many networks);
 - contact-center omnichannel routing;

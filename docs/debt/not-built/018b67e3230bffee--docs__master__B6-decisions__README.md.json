@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/B6-decisions/README.md",
+  "anchor": "018b67e3230bffee",
+  "owner": "F-master",
+  "text": "10. **Principles.** An argument linked often can be promoted to a principle, a catalog record that arguments cite by id. Code scores the candidate by minimum description length ([Rissanen, 1978](ref:rissanen-1978-mdl)): promote when citing the principle makes the whole map shorter than repeating it. A person promotes. Not built."
+}
