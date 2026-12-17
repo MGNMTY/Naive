@@ -43,7 +43,7 @@
     "acceptance": [
       "packages/daedalus/src/checks/check-contact-details-test.ts"
     ],
-    "skeleton": "",
+    "skeleton": "37babd1a20f4a67c9164a4eef48ec6d442973c08",
     "frozen": [
       "packages/daedalus/src/checks/check-contact-details-test.ts"
     ],
