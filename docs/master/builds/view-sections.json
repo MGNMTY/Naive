@@ -17,7 +17,7 @@
     "acceptance": [
       "packages/naive/src/checks/check-view-sections-test.ts"
     ],
-    "skeleton": "",
+    "skeleton": "b4c2f8168d15ef3815b0acd10d26f1abeef5f836",
     "frozen": [
       "packages/naive/src/checks/check-view-sections-test.ts"
     ],
