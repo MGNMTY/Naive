@@ -1,0 +1,24 @@
+{
+  "id": "EE-417",
+  "date": "2026-12-17",
+  "decision": "Every builder pull request (one with a Claim: trailer, or from an outside builder) carries a body line Tokens: in=<n> out=<n> model=<model> agent=<agent id>. A CI step writes it to the job summary and a ledger; a missing line warns for one week, then fails. The ratio of tokens read to tokens written per build is the measure the context pack and the size budgets must move.",
+  "why": "Nothing measured what a build cost to read, so no change to context could show it helped. Agents loaded far more than they wrote: AGENTS.md alone was about 6,000 tokens for every agent, and a builder read whole view READMEs to find the few sections its build needs. Torian agreed on 2026-12-17 23:06Z (message cmsg_01TRojivaFzywKqAKrsycdv8MPmucAruBfAZ8tXkib1Rwd) and asked that it be encoded in structure.",
+  "status": "in-force",
+  "related": [
+    "EE-409",
+    "EE-413"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/master/D11-build-readiness/README.md",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "A builder pull request with no Tokens line after the advisory week.",
+    "owner": "F-master"
+  }
+}

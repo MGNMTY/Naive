@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/D11-build-readiness/README.md",
+  "anchor": "f2f82e1501e4d879",
+  "owner": "F-master",
+  "text": "2. **Size budgets that only shrink (EE-416).** AGENTS.md may hold 12 KB (a map only; facts move to the READMEs), a view's README 32 KB, a skill or other work instruction 8 KB. Today's oversized files are a registered baseline with their sizes, a listed file may only get smaller, and a new file must fit. An oversized view is split by section, along the 13-section shape. Not built: the size budget check and its baseline."
+}
