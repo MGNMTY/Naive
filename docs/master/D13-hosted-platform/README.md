@@ -61,7 +61,7 @@ Fallback (EE-344): Fly.io runners plus one Neon Postgres per box. The Effect pro
 
 ### 4.1 Erasing one person's data (EE-386)
 
-A box's timeline is append-only and its signed checkpoints leave the box (section 11), so a person's data is never erased by removing or rewriting a line.
+A box's timeline is append-only and each line is hashed into the line before it ([`chainLine`](../../../packages/naive/src/core/run-chain.ts)), so a person's data is never erased by removing or rewriting a line.
 Every payload that carries a person's data is encrypted under that person's own data key, wrapped by the box key.
 Erasure is a signed act: it deletes the person's key and appends a tombstone line that names the person and the act, and holds none of the data.
 The owner's signed archive never holds a person's live key, so deleting the key makes the archive's copy unreadable too.
