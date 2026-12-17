@@ -364,6 +364,36 @@ export function queueLines(builds: readonly QueuedBuild[], claims: readonly stri
   return out;
 }
 
+/** How many other views depend on each view through the declared uses edges, directly or transitively. Pure. */
+export function rankViews(edges: readonly { readonly from: string; readonly to: string }[]): Map<string, number> {
+  const users = new Map<string, Set<string>>();
+  for (const e of edges) if (e.from !== e.to) (users.get(e.to) ?? users.set(e.to, new Set()).get(e.to)!).add(e.from);
+  const rank = new Map<string, number>();
+  for (const view of users.keys()) {
+    const seen = new Set<string>();
+    const stack = [...(users.get(view) ?? [])];
+    while (stack.length) {
+      const u = stack.pop()!;
+      if (u === view || seen.has(u)) continue;
+      seen.add(u);
+      stack.push(...(users.get(u) ?? []));
+    }
+    rank.set(view, seen.size);
+  }
+  return rank;
+}
+
+/** Builds ordered by the highest rank among the views they realize, ties by pull request number. Pure. */
+export function orderByRank<B extends { readonly pr: number; readonly realizes: readonly string[] }>(builds: readonly B[], rank: ReadonlyMap<string, number>): B[] {
+  const top = (b: B): number => Math.max(0, ...b.realizes.map((v) => rank.get(v) ?? 0));
+  return [...builds].sort((a, b) => top(b) - top(a) || a.pr - b.pr);
+}
+
+/** True when a check decides the build: its spec has a skeleton and acceptance tests. Everything else is judgment. Pure. */
+export function checkableBuild(record: { readonly spec?: { readonly skeleton: string; readonly acceptance: readonly string[] } }): boolean {
+  return record.spec !== undefined && record.spec.skeleton !== "" && record.spec.acceptance.length > 0;
+}
+
 /** The design files a builder never edits after its skeleton (gate 10): contracts, models, view text and decisions. */
 export const DESIGN: readonly string[] = [
   "docs/master/**/kinds/*.json",
@@ -445,11 +475,26 @@ if (import.meta.url === `file://${process.argv[1]}`) {
         Effect.flatMap((r) => (r.status === 0 ? Effect.succeed(r.stdout) : Effect.fail(new CannotRun({ message: `gh ${args.join(" ")}: ${r.stderr.trim()}` })))));
       const repo = flag("--repo") ?? "MGNMTY/Naive";
       const open = JSON.parse(yield* gh(["api", `repos/${repo}/issues?labels=open-build&state=open&per_page=100`, "--jq", "[.[] | select(.pull_request) | {pr: .number, title: .title}]"])) as { pr: number; title: string }[];
-      const builds: QueuedBuild[] = [];
+      const { BuildRecord } = yield* Effect.promise(() => import("./preflight.ts"));
+      const found: (QueuedBuild & { realizes: string[] })[] = [];
+      const judgment: number[] = [];
       for (const o of open) {
+        const pull = JSON.parse(yield* gh(["api", `repos/${repo}/pulls/${o.pr}`, "--jq", "{ref: .head.ref}"])) as { ref: string };
         const files = (yield* gh(["api", `repos/${repo}/pulls/${o.pr}/files?per_page=100`, "--jq", ".[].filename"])).split("\n");
-        builds.push({ ...o, builds: files.flatMap((f) => { const m = /^docs\/master\/builds\/(.+)\.json$/.exec(f.trim()); return m ? [m[1]!] : []; }) });
+        const ids = files.flatMap((f) => { const m = /^docs\/master\/builds\/(.+)\.json$/.exec(f.trim()); return m ? [m[1]!] : []; });
+        const realizes: string[] = [];
+        let checkable = ids.length > 0;
+        for (const id of ids) {
+          const raw = yield* gh(["api", `repos/${repo}/contents/docs/master/builds/${id}.json?ref=${encodeURIComponent(pull.ref)}`, "--jq", ".content"]);
+          const record = yield* Schema.decodeUnknownEffect(BuildRecord)(JSON.parse(Buffer.from(raw.trim(), "base64").toString("utf8"))).pipe(Effect.mapError((e) => new CannotRun({ message: `${id}: ${String(e)}` })));
+          realizes.push(...record.realizes);
+          checkable &&= checkableBuild(record);
+        }
+        if (checkable) found.push({ ...o, builds: ids, realizes }); else judgment.push(o.pr);
       }
+      const { checkViewInterfaces } = yield* Effect.promise(() => import("../src/checks/check-view-interfaces.ts"));
+      const builds: QueuedBuild[] = orderByRank(found, rankViews((yield* checkViewInterfaces()).edges));
+      if (judgment.length) console.log(`Left out as judgment work, not for outside agents: ${judgment.map((n) => `#${n}`).join(", ")}`);
       const claims = yield* claimReport(builds.flatMap((b) => b.builds), on);
       // The one registry of shrink-only baselines (EE-409) names each list's check; a list's own text is the fallback.
       const { BASELINES } = yield* Effect.promise(() => import("./preflight-baselines.ts"));
