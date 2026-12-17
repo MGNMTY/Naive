@@ -51,8 +51,8 @@ t("the design check script is docs", isDocsPath("scripts/docs-suite.ts"));
 t("the design check test is docs", isDocsPath("scripts/docs-suite-test.ts"));
 t("the classifier script is not docs", !isDocsPath("scripts/ci-paths.ts"));
 t("a script the suite also runs is not docs", !isDocsPath("scripts/decisions.ts"));
-const architecture = ["AGENTS.md", "docs/master/MASTER_ARCHITECTURE.md", "scripts/doc-inventory.ts"];
-t("the architecture map and its inventory script skip the suite", gateFor(architecture, [], "").docsOnly);
+const architecture = ["AGENTS.md", "docs/master/README.md", "scripts/doc-inventory.ts"];
+t("the architecture map and the inventory script skip the suite", gateFor(architecture, [], "").docsOnly);
 t("that pull request is labeled docs-only", gateFor(architecture, [], "").label === "docs-only");
 t("a package file beside the inventory script runs the suite", !gateFor([...architecture, "packages/naive/src/engine/loop.ts"], [], "").docsOnly);
 
@@ -105,7 +105,7 @@ t("a design with no files and no plan warns", bare.warnings.length === 1 && bare
 const run = spawnSync(process.execPath, ["scripts/ci-paths.ts", "gate", "--labels", "", "--actor", "", "--", "README.md"], { cwd: repo, encoding: "utf8" });
 t("the gate command prints docs_only", run.status === 0 && run.stdout.includes("docs_only=true") && run.stdout.includes("label=docs-only") && run.stdout.includes("site=false"), run.stdout);
 const testWorkflow = readFileSync(join(repo, ".github/workflows/test.yml"), "utf8");
-t("the docs job runs the tooling test and the inventory link check", testWorkflow.includes("node scripts/docs-suite-test.ts") && testWorkflow.includes("node scripts/doc-inventory.ts --check-links"));
+t("the docs job runs the tooling test and the design check", testWorkflow.includes("node scripts/docs-suite-test.ts") && testWorkflow.includes("node scripts/docs-suite.ts design"));
 t("classify applies docs-only or code", testWorkflow.includes("want=docs-only") && testWorkflow.includes("drop=docs-only") && testWorkflow.includes('--add-label "$want"') && testWorkflow.includes('--remove-label "$drop"'));
 
 if (failed > 0) {
