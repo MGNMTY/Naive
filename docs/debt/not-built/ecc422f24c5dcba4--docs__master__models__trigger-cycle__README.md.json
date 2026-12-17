@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/models/trigger-cycle/README.md",
+  "anchor": "ecc422f24c5dcba4",
+  "owner": "F-master",
+  "text": "The static trigger check the model's `CheckOn` stands for is not built yet. The one cycle refusal the code holds today is the machine's, over the derived kinds: [the derived pass fails a cycle among kinds, so it walks once](../../../../packages/naive/src/platform/graph/machine.ts#L604-L616). The typed triggers are listed as not built in [B15 8.10](../../B15-programs/README.md#810-gap-table-for-the-workflow-run-kind)."
+}

@@ -1,6 +1,0 @@
-{
-  "file": "packages/naive/src/engine/program/README.md",
-  "anchor": "9ddc936ce0d27f54",
-  "owner": "F-workflows",
-  "text": "- The run budget, a person step's deadline, the fixtures slot as the runner's own input, and the program version on the workflow-run node are seams the runner does not read yet (run lifecycle, B15 section 8)."
-}
