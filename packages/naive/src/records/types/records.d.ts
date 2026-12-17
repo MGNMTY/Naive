@@ -7467,6 +7467,16 @@ export type MetricReading = {
   /** What the figure cannot tell, and anything that changed in the business before it moved */
   note?: string;
   /**
+   * The metric's defined_on when the reading was computed; a reading under another version is not compared. Written by code
+   * @format date
+   */
+  definition_version?: string;
+  /** Each source record the figure was computed from and the version it was read at. Written by code; a source that has moved since makes the metric stale */
+  inputs?: {
+    route: string;
+    version: string;
+  }[];
+  /**
    * When it last changed
    * @format date
    */
@@ -7509,10 +7519,17 @@ export type Metric = {
   /** The person or role who answers for the definition and the reading */
   owner?: string;
   /**
-   * The day this definition took force; readings before it belong to the metric it replaced
+   * The day this definition took force; readings before it belong to the metric it replaced. It is the definition version a reading names
    * @format date
    */
   defined_on?: string;
+  /** How many readings under this definition the state needs before it reads a band; fewer reads insufficient. One when absent */
+  min_count?: number;
+  /** Where a reading turns warning and breach, read with target.direction (up: below is worse, down: above is worse). Only a person sets them */
+  bands?: {
+    warning?: number;
+    breach?: number;
+  };
   /**
    * When it last changed
    * @format date
