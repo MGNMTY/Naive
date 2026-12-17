@@ -7762,6 +7762,10 @@
       "reason": "The D11 docs gates' findings per gate and subject when each gate was built, a list that may only shrink, read by packages/naive/src/checks/check-design-docs-baseline.ts (EE-346); repository tooling, not a record"
     },
     {
+      "path": "packages/naive/src/checks/view-sections.json",
+      "reason": "The sections of C2.8 10.2 each master design view lacked when the 13-section check was built, a list per view that may only shrink, read by packages/naive/src/checks/check-view-sections.ts (EE-355); repository tooling, not a record"
+    },
+    {
       "path": "packages/naive/src/checks/gap-table.json",
       "reason": "The master design views and node kinds that have no gap table yet, a list that may only shrink, read by packages/naive/src/checks/check-gap-table.ts (EE-341); repository tooling, not a record"
     },

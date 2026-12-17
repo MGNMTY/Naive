@@ -1,0 +1,6 @@
+{
+  "file": "packages/naive/src/platform/extensions/README.md",
+  "anchor": "1df33d3be2317822",
+  "owner": "F-master",
+  "text": "- The router path that stores an install as a record is not built, so an install's acts are judged by `installAdmission` alone."
+}

@@ -1,0 +1,77 @@
+{
+  "id": "extension-sdk",
+  "realizes": [
+    "A5",
+    "D14"
+  ],
+  "five_step": "2026-12-17-build-method",
+  "decisions": [
+    "EE-353",
+    "EE-188"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [
+      {
+        "kind": "extension-install",
+        "model": "docs/master/models/extension",
+        "design_cfg": "design.cfg",
+        "bug_cfgs": [
+          "nomigrate.cfg",
+          "nogate.cfg"
+        ]
+      }
+    ],
+    "effect": [
+      "repos/effect/packages/effect/src/Schema.ts",
+      "repos/effect/packages/effect/src/Effect.ts"
+    ],
+    "edge_cases": [
+      {
+        "source": "A5",
+        "case": "an upgrade that drops a state with no migration leaves a node in a state its kind no longer knows, so E4 refuses that version (nomigrate, 5 steps)",
+        "test": "packages/naive/src/platform/extensions/extension-test.ts"
+      },
+      {
+        "source": "A5",
+        "case": "the door admits no event of an extension's kind while the box has it off (nogate, 1 step)",
+        "test": "packages/naive/src/engine/kinds/extension-install-test.ts"
+      },
+      {
+        "source": "A5",
+        "case": "disable keeps the extension's nodes read-only where they stopped, and re-enabling resumes them",
+        "test": "packages/naive/src/engine/kinds/extension-install-test.ts"
+      },
+      {
+        "source": "A5",
+        "case": "a worker or an agent can never enable, upgrade, disable or retire an extension",
+        "test": "packages/naive/src/engine/kinds/extension-install-test.ts"
+      },
+      {
+        "source": "A5",
+        "case": "retirement happens only after a final export",
+        "test": "packages/naive/src/engine/kinds/extension-install-test.ts"
+      },
+      {
+        "source": "A5",
+        "case": "no id collides with the core or another extension, and each is namespaced to its extension (E1)",
+        "test": "packages/naive/src/platform/extensions/extension-test.ts"
+      },
+      {
+        "source": "D14",
+        "case": "one Effect Schema export per extension, Extension.make, refuses a definition that does not decode",
+        "test": "packages/naive/src/platform/extensions/extension-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/platform/extensions/extension-test.ts",
+      "packages/naive/src/engine/kinds/extension-install-test.ts"
+    ],
+    "skeleton": "eac0b21905ea96f1b9825bf3ef689b6631323edb",
+    "frozen": [
+      "packages/naive/src/platform/extensions/extension-test.ts",
+      "packages/naive/src/engine/kinds/extension-install-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8946GX7ZBHRc8tS65DV9qhr"
+  }
+}

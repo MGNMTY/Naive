@@ -1,0 +1,26 @@
+{
+  "id": "EE-359",
+  "date": "2026-12-17",
+  "decision": "Daedalus is the build kit, not the monorepo: this narrows EE-358 (commit 2ddd2f4a), whose rule that the org move, rename, Cloudflare move and zones happen together as one migration still stands; the monorepo's own name is open. The build kit is one package, packages/daedalus: the build-method extension of EE-353 and EE-354, which the product offers to businesses and every one of our repositories uses. It holds the rules, checks, kinds and programs we build with, and pins and vendors the outside tools it wraps (pstack, Effect, TLC, Lean) without forking them. Our repository's own settings for it live in company/. Each repository pins a released version and upgrades in its own pull request, and our CI runs the last released version, never the branch under test. The build kit has its own partition of the one master design (C2.8 section 10 and D14 to start), not a second master design. Its architecture is tested as a phase of its own: (1) a canary corpus of past pull requests, known-good ones that must pass and known-bad ones that must fail, with the TLA+ bug paths as cases, runs on every change to the build kit before it merges; (2) a scheduled health run, nightly or every 20 merges to main, re-runs every check on main, feeds each check a seeded bad input and flags any check that did not fail on it; (3) a language adapter is the only per-language part, so rules stay data plus one CLI. Enforced by: the canary corpus and the health run, made true by order of work step 6 (the build-method extension); until then this needs judgment, and a change that breaks it is a build-tool change merged without a run against known-bad cases.",
+  "why": "Torian, 2026-12-17 02:58Z (cmsg_01TRojivaFzywKqAKrsycdv8GysDwYcrxU3x1e22M59JPx): anything that affects how we build needs a whole testing phase, because a broken build tool silently defects everything built with it or stalls the build without anyone knowing why; a recurring quality check (every so many PRs or days); one package for everything we build with, used by all repos, with its own architecture and master design, so a build problem has one place to look. He asked for pushback; the pushback (one package already planned as the extension, pstack is not ours, blast radius, languages, no separate repo yet, one master design) became the recommendation, which he accepted at 03:06Z (cmsg_01TRojivaFzywKqAKrsycdv8T6TL7D2QNwZainsfaHGZq6) and said Daedalus is the better name for the build kit. Two silent tool defects found that night (preflight reading the docs claims lock as code, comma-joined five-step globs matching nothing) are the evidence.",
+  "status": "in-force",
+  "related": [
+    "EE-353",
+    "EE-354",
+    "EE-357",
+    "EE-358"
+  ],
+  "affects": [
+    {
+      "kind": "decision",
+      "target": "EE-358",
+      "expect": "narrowed"
+    },
+    {
+      "kind": "path",
+      "target": "docs/master/D14-the-build-method-in-effect/README.md",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ]
+}
