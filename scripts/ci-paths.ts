@@ -54,6 +54,14 @@ export function isDocsPath(path: string): boolean {
   return file.endsWith(".md") || file.endsWith(".mdx");
 }
 
+/** JSON under docs/master/ or docs/decisions/: the roadmap, build records, five-step entries, kind contracts and
+ *  decisions, which roadmap-state.ts, preflight.ts and their tests read. It stays docs for the preflight, but the
+ *  gate runs the suite on it, so a plan edit cannot turn main red unseen. */
+export function isPlanData(path: string): boolean {
+  const file = path.replace(/^\.\//, "");
+  return file.endsWith(".json") && (file.startsWith("docs/master/") || file.startsWith("docs/decisions/"));
+}
+
 /** True when a changed file is the website or a Naive file the site imports by name. */
 export function touchesSite(files: readonly string[]): boolean {
   return files.some((file) => file.startsWith("site/") || SITE_SOURCES.includes(file));
@@ -67,14 +75,14 @@ export interface Gate {
   readonly site: boolean;
 }
 
-/** docs-only skips the suite. run-ci forces it. A person's docs-only label skips it even when a file is code.
+/** docs-only skips the suite, unless a file is plan data. run-ci forces it. A person's docs-only label skips it even when a file is code.
  *  The bot's label does not, once a file is code. An empty change runs the suite.
  *  label is the badge that matches the path this pull request takes. */
 export function gateFor(files: readonly string[], labels: readonly string[], docsOnlyActor: string): Gate {
   const site = touchesSite(files);
   const runCi = labels.includes("run-ci");
   const labeled = labels.includes("docs-only");
-  const docs = files.length > 0 && files.every(isDocsPath);
+  const docs = files.length > 0 && files.every((f) => isDocsPath(f) && !isPlanData(f));
   const personLabel = labeled && docsOnlyActor !== DOCS_LABEL_BOT;
   const docsOnly = !runCi && (docs || personLabel);
   return { docsOnly, label: docsOnly ? "docs-only" : "code", site };
