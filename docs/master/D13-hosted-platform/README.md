@@ -4,10 +4,10 @@ Up: [the master design](../README.md)
 
 | Field | Value |
 |---|---|
-| Viewpoint (ISO/IEC/IEEE 42010) | Deployment |
+| Viewpoint ([ISO/IEC/IEEE 42010](ref:iso-iec-ieee-42010)) | Deployment |
 | Layer (MOF) | binding |
 | Platform (MDA, relative) | specific to the hosted deployment of the Naive platform |
-| Stage (ISO/IEC/IEEE 15288) | design definition |
+| Stage ([ISO/IEC/IEEE 15288](ref:iso-iec-ieee-15288)) | design definition |
 | Verification method | analysis: TLA+ models [`models/box-lifecycle/BoxLifecycleDO.tla`](../models/box-lifecycle/BoxLifecycleDO.tla) and [`models/box-lifecycle/Box.tla`](../models/box-lifecycle/Box.tla). TLC finds no error on design.cfg (14 distinct states). deleteall.cfg, keyinpitr.cfg and noexport.cfg each break, with the bug paths in section 6. TLC finds no error on Box-design.cfg (77 distinct states), and Box-anysender.cfg, Box-nograce.cfg and Box-oldexport.cfg each break, with the bug paths in section 10.1. |
 | Evidence | [`BoxLifecycleDO.tla`](../models/box-lifecycle/BoxLifecycleDO.tla), [`Box.tla`](../models/box-lifecycle/Box.tla), the kind contract [`kinds/box.json`](kinds/box.json) |
 | Encoded as schema | no |

@@ -5,10 +5,10 @@ Up: [the master design](../README.md)
 
 | Field | Value |
 |---|---|
-| Viewpoint (ISO/IEC/IEEE 42010) | Context |
+| Viewpoint ([ISO/IEC/IEEE 42010](ref:iso-iec-ieee-42010)) | Context |
 | Layer (MOF) | M1, context (the business and its surroundings) |
 | Platform (MDA, relative) | Independent of the Naive platform and the Effect platform |
-| Stage (ISO/IEC/IEEE 15288) | architecture definition |
+| Stage ([ISO/IEC/IEEE 15288](ref:iso-iec-ieee-15288)) | architecture definition |
 | Verification method | none |
 | Evidence | none yet |
 | Encoded as schema | no |
