@@ -928,32 +928,6 @@ export type Bet = {
   conversation?: ConversationRef[];
 };
 
-/** The plugin beta's capabilities in the order they unlock, at beta/capabilities.json. Core capabilities start unlocked. Every other capability unlocks once the tester has given the checkpoint feedback of the one before it (packages/naive/src/interfaces/beta-gate.ts). */
-export type BetaCapabilities = {
-  $schema?: string;
-  version: string;
-  note?: string;
-  capabilities: {
-    id: string;
-    title: string;
-    /** Unlocked from the start */
-    core?: boolean;
-    /** Router path patterns (gate syntax) this capability opens */
-    routes: string[];
-    checkpoint: {
-      id: string;
-      questions: {
-        id: string;
-        ask: string;
-        kind: "text" | "scale-1-5" | "yes-no";
-        required?: boolean;
-      }[];
-    };
-  }[];
-  /** Routes no capability locks: where testers give feedback and file bugs */
-  always_open?: string[];
-};
-
 /** One revision of what goes into one product: the items and the quantity of each, what a unit costs in materials, and who approved it. A bill is superseded rather than edited, so a unit made last month can still be read against the bill it was made from. At <business>/supply-chain/bills-of-materials/<id>.json (ISO 10303-242 (STEP AP242) product structure; ISA-95 material definition). */
 export type BillOfMaterials = {
   /** The business this record belongs to */
@@ -7743,21 +7717,6 @@ export type NaiveConfig = {
     spans?: boolean;
     content?: boolean;
   };
-  /** The plugin beta's gate (packages/naive/src/interfaces/beta-gate.ts): capabilities in beta/capabilities.json unlock in order, each after checkpoint feedback. Off by default. */
-  beta?: {
-    enabled?: boolean;
-    /** Opt-in for routing feedback through the judge (packages/naive/src/engine/feedback-route.ts): send lets feedback text leave the machine, and requires set_by naming the person who turned it on. A judge alone sends nothing; judge.send also lets feedback through. */
-    jev?: {
-      send?: boolean;
-      set_by?: {
-        person: string;
-        /**
-         * @format date-time
-         */
-        at: string;
-      };
-    };
-  };
   /** Where Naive's own reasoning loop asks a model (packages/naive/src/core/effect/model.ts, the design's section "A reasoning loop of our own"): an OpenAI-compatible chat completions endpoint, which covers Ollama and most gateways. The key is named and never written: key_env is the environment variable that holds it, as the cascade names its models, so no config, record, log or error carries a key. The environment sets the same three (NAIVE_MODEL_BASE_URL, NAIVE_MODEL, NAIVE_MODEL_KEY_ENV) and the config wins. With no model named here and none in the environment the loop does not run, and a laptop run keeps NAIVE_AGENT_CMD. */
   model?: {
     /** The endpoint's base URL, without /chat/completions: http://localhost:11434/v1 for Ollama. */
@@ -7767,7 +7726,7 @@ export type NaiveConfig = {
     /** The environment variable that holds the key, never the key itself. Default NAIVE_MODEL_KEY. A variable that is not set means no Authorization header, which is how a local Ollama is reached. */
     key_env?: string;
   };
-  /** Opt-in for System 1 judgments (EE-252, packages/naive/src/engine/caching.ts): send lets a judgment's state leave the machine for the judge (NAIVE_JUDGE_CMD on a laptop, the host's judge hook when hosted), and requires set_by naming the person who turned it on. Without it every judge site keeps its offline rule and says so. A cached answer is reused either way, since reusing one sends nothing. beta.jev still lets feedback routing alone send. */
+  /** Opt-in for System 1 judgments (EE-252, packages/naive/src/engine/caching.ts): send lets a judgment's state leave the machine for the judge (NAIVE_JUDGE_CMD on a laptop, the host's judge hook when hosted), and requires set_by naming the person who turned it on. Without it every judge site keeps its offline rule and says so. A cached answer is reused either way, since reusing one sends nothing. */
   judge?: {
     send?: boolean;
     set_by?: {
@@ -13069,11 +13028,11 @@ export type Team = {
   note?: string;
 };
 
-/** One usage event, one line of <venture>/.naive/telemetry.jsonl; the one schema the plugin beta and Mentura share. Opt-in only (telemetry.enabled in naive.config.json). An event carries no record contents and no _private path: only which capability ran, when, for how long and how it ended. It leaves the machine only when telemetry.send is true and a person set it (packages/naive/src/engine/telemetry.ts). */
+/** One usage event, one line of <venture>/.naive/telemetry.jsonl; the one schema the plugin and Mentura share. Opt-in only (telemetry.enabled in naive.config.json). An event carries no record contents and no _private path: only which capability ran, when, for how long and how it ended. It leaves the machine only when telemetry.send is true and a person set it (packages/naive/src/engine/telemetry.ts). */
 export type Telemetry = {
-  /** The event, e.g. route.write, beta.unlock */
+  /** The event, e.g. route.write, route.read */
   name: string;
-  /** A capability id from beta/capabilities.json, or core */
+  /** The capability that ran, as a slug, or core */
   capability: string;
   /**
    * @format date-time
@@ -13690,7 +13649,7 @@ export type ValidationEvidence = {
   form?: string;
 };
 
-/** One tester's answers at one beta checkpoint, at <venture>/validation/feedback/<id>.json. The beta gate (packages/naive/src/interfaces/beta-gate.ts) unlocks the next capability only once this record exists for the previous one. routed_to is where the feedback went and routing how that was decided. */
+/** One tester's answers at one checkpoint, at <venture>/validation/feedback/<id>.json. routed_to is where the feedback went and routing how that was decided (packages/naive/src/engine/feedback-route.ts). */
 export type ValidationFeedback = {
   id: string;
   venture?: string;
@@ -13698,9 +13657,9 @@ export type ValidationFeedback = {
    * @format date-time
    */
   at: string;
-  /** An anonymous id (NAIVE_BETA_TESTER), never a name or email: it is part of the record's file name */
+  /** An anonymous id, never a name or email: it is part of the record's file name */
   tester: string;
-  /** A capability id from beta/capabilities.json */
+  /** The capability the feedback is about */
   capability: string;
   /** The checkpoint whose form these answer */
   checkpoint: string;
