@@ -67,6 +67,33 @@
       "type": "string",
       "description": "What the figure cannot tell, and anything that changed in the business before it moved"
     },
+    "definition_version": {
+      "type": "string",
+      "format": "date",
+      "description": "The metric's defined_on when the reading was computed; a reading under another version is not compared. Written by code"
+    },
+    "inputs": {
+      "type": "array",
+      "description": "Each source record the figure was computed from and the version it was read at. Written by code; a source that has moved since makes the metric stale",
+      "items": {
+        "type": "object",
+        "required": [
+          "route",
+          "version"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "route": {
+            "type": "string",
+            "minLength": 1
+          },
+          "version": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
     "updated": {
       "type": "string",
       "format": "date",
