@@ -19,6 +19,8 @@ Up: [the master design](../README.md)
 
 ## What it is
 
+The build method ships as one package, the build kit, code name Daedalus (EE-359): one package named daedalus in the product zone, the extension businesses enable and the package every one of our repositories pins.
+
 The Effect binding of two designs:
 - the extension SDK (A5 section 6);
 - the build-method extension (C2.8 section 10): the architecture graph, the complete-spec standard and how each part is made good.
@@ -40,7 +42,9 @@ Nothing here is built.
 | `plan`, `scaffold` and the placement check | Effect programs, run only at entry points (the CLI, MCP, the HTTP API, tests); a long run is an `effect/workflow` | the build-method extension |
 | The stack register | an Effect Schema record, checked against every package manifest | the tools zone |
 | The 13-section view check and the spec gates | pure rules plus one Effect entry each, with a shrink-only baseline | the build-method extension's checks |
-| Our repository's own CI | runs the last released version of the extension, never the branch under test | the tools zone |
+| Our repository's own CI | runs the last released version of the build kit, never the branch under test | our repository's settings in the company zone |
+| The canary corpus | past pull requests kept as cases, known-good ones that must pass and known-bad ones that must fail, with every model's bug paths; run on every change to the build kit before it merges (EE-359) | the build kit's tests |
+| The health run | a scheduled Effect program (nightly or every 20 merges to main) that re-runs every check on main, feeds each check a seeded bad input and flags a check that did not fail (EE-359) | the build kit, scheduled from our repository's settings |
 
 ## Runtime view: a pull request adds a folder no view declares
 
