@@ -274,7 +274,6 @@ export const steps: Step[] = [
   ["frames: instance", "node", ["packages/naive/src/engine/frames.ts", "check"]],
   ["decision roadmaps and lifecycle playbooks (no cycles, known frames, a decider per step, one-way doors the founder's; installs propose open; gate evidence from the playbook)", "node", ["packages/naive/src/engine/roadmap-test.ts"]],
   ["roadmaps: instance", "node", ["packages/naive/src/engine/check-roadmap.ts"]],
-  ["the Next.js translation status (every concept has a status and its evidence exists)", "node", ["packages/naive/src/checks/check-nextjs-status.ts"]],
   ["the site's marketing pages carry no internal text (Naive's terms and the frozen gate list in site/gate)", "node", ["packages/naive/src/engine/check-leaks.ts", "site/content/marketing", "--venture", "site/gate"]],
   ["the site's marketing pages carry no internal text", "node", ["packages/naive/src/engine/check-leaks.ts", "site/content/marketing"]],
   ["roles: the role library (every role file valid against role.schema.json, its id its folder, every verifier a known role and never itself, ids and aliases unique, no person role with an agent tier, every library role.ts a valid program) (EE-229, EE-237)", "node", ["packages/naive/src/checks/check-roles.ts"]],

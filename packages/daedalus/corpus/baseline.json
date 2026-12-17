@@ -44,7 +44,6 @@
     "packages/naive/src/checks/check-language-rubric.ts",
     "packages/naive/src/checks/check-ledger-shape.ts",
     "packages/naive/src/checks/check-naics.ts",
-    "packages/naive/src/checks/check-nextjs-status.ts",
     "packages/naive/src/checks/check-not-built.ts",
     "packages/naive/src/checks/check-nouns.ts",
     "packages/naive/src/checks/check-observed.ts",
