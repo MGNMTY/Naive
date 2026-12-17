@@ -7,7 +7,7 @@
     {"paths": "test.ts", "verdict": "keep", "why": "The placement, deletions and canary steps take their argv from the kit module, and the run says where each check came from."},
     {"paths": "shard-seconds.ts", "verdict": "keep", "why": "The measured seconds a step took, which the shard planner reads; a renamed or added step lands here on the next measured run."},
     {"paths": "packages/daedalus/**", "verdict": "keep", "why": "The build kit gains src/testing/kit.ts, the pure rule for which checks a release may judge a repository with, and its test. The package's version is cut so a release that holds today's checks exists to pin (EE-359, EE-371)."},
-    {"paths": "scripts/quick-check.ts", "verdict": "keep", "why": "Selects the kit module's test when the files it reads change."},
+    {"paths": "scripts/quick-check*.ts", "verdict": "keep", "why": "Selects the kit module's test when the files it reads change, and its own test copies by name every file test.ts imports that is no step's script."},
     {"paths": "scripts/layers.json", "verdict": "keep", "why": "Gives each new source file its layer; packages/daedalus is layer B, so a file below it inherits one."},
     {"paths": "scripts/stack-layers.json", "verdict": "keep", "why": "Gives each new source file its stack layer; packages/daedalus is the business layer, so a file below it inherits one."},
     {"paths": "scripts/registries.json", "verdict": "keep", "why": "Registers a new test where check-registries asks for it; the kit module's test is a step of test.ts."},
