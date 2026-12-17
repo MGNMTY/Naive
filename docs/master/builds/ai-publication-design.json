@@ -7,5 +7,26 @@
   "decisions": [
     "EE-348",
     "EE-387"
-  ]
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [
+      {
+        "kind": "publication",
+        "model": "docs/master/models/ai-share",
+        "design_cfg": "AiShare.cfg",
+        "bug_cfgs": [
+          "AiShareNoRecheck.cfg",
+          "AiShareNoRecheckCap.cfg",
+          "AiShareSamePerson.cfg"
+        ]
+      }
+    ],
+    "effect": [],
+    "edge_cases": [],
+    "acceptance": [],
+    "skeleton": "",
+    "frozen": [],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8HWBZRdX23zried9ewaHnLa"
+  }
 }
