@@ -1,0 +1,6 @@
+{
+  "file": "packages/naive/src/platform/extensions/README.md",
+  "anchor": "7d2595f86472df72",
+  "owner": "F-master",
+  "text": "- E2 checks that a realized element exists, and B5's membership test does not run inside it (not built)."
+}

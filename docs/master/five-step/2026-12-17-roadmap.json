@@ -1,7 +1,7 @@
 {
   "id": "2026-12-17-roadmap",
   "date": "2026-12-17",
-  "about": "Five-step pass for the roadmap as live graph state (EE-360, D12). Question: every part answers a rule of the plan model (docs/master/models/roadmap-plan). Delete: docs/master/roadmap.json goes; one file per item replaces it, so two pull requests that change two items do not conflict. Simplify: the plan checks live in the script that already derives the roadmap, not a new checker, and the roadmap-item kind keeps one rule. Automate: the preflight workflow runs the plan check and prints the state chart. Each line holds one glob.",
+  "about": "Five-step pass for the roadmap as live graph state (D12; its decision, EE-360, and its model docs/master/models/roadmap-plan land with the build, roadmap-plan). Question: every part answers a rule of the plan model (docs/master/models/roadmap-plan). Delete: docs/master/roadmap.json goes; one file per item replaces it, so two pull requests that change two items do not conflict. Simplify: the plan checks live in the script that already derives the roadmap, not a new checker, and the roadmap-item kind keeps one rule. Automate: the preflight workflow runs the plan check and prints the state chart. Each line holds one glob.",
   "lines": [
     {"paths": "docs/master/roadmap.json", "verdict": "delete", "why": "Replaced by one file per item in docs/master/roadmap/items/ and the phases in docs/master/roadmap/plan.json (EE-360)."},
     {"paths": "docs/master/roadmap/**", "verdict": "add", "why": "The plan: plan.json and one file per item, each with its agreed_by (EE-360)."},

@@ -1,0 +1,21 @@
+{
+  "id": "idef0",
+  "name": "IDEF0: Integration Definition for Function Modeling",
+  "issuer": "IEEE (first published by NIST as FIPS PUB 183)",
+  "identifier": "IEEE 1320.1-1998",
+  "version": "1998",
+  "url": "https://standards.ieee.org/ieee/1320.1/1949/",
+  "status": "adopted",
+  "checked": null,
+  "copyright": "restricted",
+  "uses": "The box and the ICOM arrows (inputs, controls, outputs and mechanisms) every element's contract is written in (A2, B1, B2), and the mechanism arrow that points into operators, held as roles and workers (B14).",
+  "used_by": {
+    "nouns": [],
+    "record_types": [
+      "role",
+      "worker"
+    ]
+  },
+  "gaps": [],
+  "note": "Added on 2026-12-17 because the master design uses its terms as its own (A2, B1, B2, B14), and EE-356 and EE-357 record every adopted standard here. Nobody has yet read the standard at its url and confirmed this record against it. The element contracts themselves are Effect Schema in packages/naive/src/functions/metamodel/, not a record type."
+}

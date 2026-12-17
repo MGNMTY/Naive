@@ -855,6 +855,31 @@ def expense_claim : Table := {
     { src := "draft", event := "cancel-draft", to := some "cancelled", guards := [] }
   ]
 }
+/-- The extension-install kind's table, as describe in machine.ts gives it. -/
+def extension_install : Table := {
+  states := [
+    { name := "available", stage := .proposed, absorbing := false },
+    { name := "enabled", stage := .done, absorbing := false },
+    { name := "upgrading", stage := .«open», absorbing := false },
+    { name := "disabled", stage := .«open», absorbing := false },
+    { name := "retired", stage := .gone, absorbing := true }
+  ],
+  events := [
+    { kind := "enable", cls := .act, fire := .person, agent := .refuse, overridable := false },
+    { kind := "upgrade", cls := .act, fire := .person, agent := .refuse, overridable := false },
+    { kind := "migrated", cls := .observation, fire := .system "release", agent := .refuse, overridable := false },
+    { kind := "disable", cls := .act, fire := .person, agent := .refuse, overridable := false },
+    { kind := "retire", cls := .act, fire := .person, agent := .refuse, overridable := false }
+  ],
+  moves := [
+    { src := "available", event := "enable", to := some "enabled", guards := [] },
+    { src := "disabled", event := "enable", to := some "enabled", guards := [] },
+    { src := "enabled", event := "upgrade", to := some "upgrading", guards := [] },
+    { src := "upgrading", event := "migrated", to := some "enabled", guards := [] },
+    { src := "enabled", event := "disable", to := some "disabled", guards := [] },
+    { src := "disabled", event := "retire", to := some "retired", guards := ["exported"] }
+  ]
+}
 /-- The filing kind's table, as describe in machine.ts gives it. -/
 def filing : Table := {
   states := [

@@ -6,6 +6,9 @@
 //   authorityTable(kinds)   the rows naive authority prints
 //   admitWrite(record, …)   the router's entry: who is acting, then admitRecord
 //
+// An event of an extension's kind (`<extension>:<id>`) is refused with extension-off unless the caller's `enabled`
+// says the box has that extension enabled (EE-353).
+//
 // The four refuse rules are door-elsewhere, person-originates, grants-reach and wrong-party. A kind names one
 // on every event it refuses. The role's retire and drop are the shipped person-originates rows. The document
 // rung's publish declares it too (engine/kinds/document.ts), but this door does not admit an artifact write
@@ -19,6 +22,7 @@
 import { currentSigned } from "../../core/identity.ts";
 import type { Actor, Authority, EdgeKind, Effective, Instant, KindId, NodeId, NodeState, RefuseRule, RegisteredKind, StepCtx } from "./machine.ts";
 import { parseNodeId } from "./machine.ts";
+import { extensionOf } from "../extensions/extension.ts";
 import type { Effect } from "effect";
 import type { IoError, ParseError } from "../../core/effect/errors.ts";
 
@@ -59,6 +63,11 @@ export interface AdmitInput {
   readonly override: string | null;
   /** When false, a person the call has not verified may not fire a person's event. The setting that turns it off is not built. */
   readonly unverified_counts: boolean;
+  /**
+   * Whether the box has an extension enabled, read from its extension-install nodes by the caller. An event of an
+   * extension's kind (`<extension>:<id>`) is admitted only while this says yes; left out, no extension is enabled.
+   */
+  readonly enabled?: (extension: string) => boolean;
 }
 /** One row of the table `naive authority` prints. Derived from the kinds, so a second copy cannot drift. */
 export interface AuthorityRow {
@@ -137,6 +146,12 @@ export function admit(input: AdmitInput, all: ReadonlyMap<KindId, RegisteredKind
     const parsed = parseNodeId(intent.node);
     const kind = parsed ? all.get(parsed.kind) : undefined;
     if (!parsed || !kind) return refused("no-event", `${intent.node} is not a node this door knows`);
+    // The enabled gate (EE-353, docs/master/models/extension nogate.cfg): an extension's kind moves only while the box
+    // has that extension enabled. Disabled, its nodes stay as they are and stay readable.
+    const extension = extensionOf(parsed.kind);
+    if (extension !== null && !(input.enabled?.(extension) ?? false)) {
+      return refused("extension-off", `${extension} is not enabled for this business, so ${intent.node} does not move: a person enables it`);
+    }
     const ctx: StepCtx = {
       actor: input.actor, at: input.at, override: input.override, party: () => false, admitted: false,
       depends: (edge) => lookup(intent.node, edge),
