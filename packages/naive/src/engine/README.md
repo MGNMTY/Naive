@@ -41,7 +41,7 @@ The rest of this file is the record index: every record type a venture uses, whe
 
 Code reads the schema files and `packages/naive/src/records/data-model.json` through the record types' resolver, [`packages/naive/src/records`](../records/README.md), never by building the path from the folder name; `node packages/naive/src/platform/check-record-paths.ts` fails when it does. A test that builds a copy of the repository points the resolver at it with `recordsIn(copy)`.
 
-Where a venture's logical files sit (`ventureFile`, `physical`) moved to [`packages/naive/src/core/venture-paths.ts`](../core/venture-paths.ts) in the monorepo rebuild; `schema/venture-paths.mjs` re-exports it for code outside this repository.
+Where a venture's logical files sit (`ventureFile`, `physical`) moved to [`packages/naive/src/core/venture-paths.ts`](../core/venture-paths.ts) in the monorepo rebuild.
 
 The route table that modules here read (`routes`, `resolve`, `glob`, `files`, `gateOf`) is [`packages/naive/src/records/routes/routes.ts`](../records/routes/routes.ts); import it from there, not from `packages/naive/src/router/router.ts`. The command routes of the brand, the lint suites and the cache are data in [`packages/naive/src/records/routes/commands.ts`](../records/routes/commands.ts), and the per-action memo is [`packages/naive/src/core/action-scope.ts`](../core/action-scope.ts); `brand.ts`, the `lint-*.ts` modules and `caching.ts` re-export them.
 
