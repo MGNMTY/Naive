@@ -1,0 +1,21 @@
+{
+  "id": "owasp-asvs",
+  "name": "OWASP Application Security Verification Standard",
+  "issuer": "OWASP Foundation",
+  "identifier": "OWASP ASVS 5.0.0",
+  "version": "5.0.0",
+  "url": "https://owasp.org/www-project-application-security-verification-standard/",
+  "status": "considered",
+  "checked": null,
+  "copyright": "open",
+  "uses": "A list of verifiable security requirements for applications, cited as outside prior art for the authority aspect (access control, authentication, session management).",
+  "used_by": {
+    "nouns": [],
+    "record_types": [],
+    "views": [
+      "daedalus/aspects-and-registry"
+    ]
+  },
+  "gaps": [],
+  "note": "Added 2026-12-17. Nobody has yet opened the url and confirmed this record. Licensed CC BY-SA 4.0."
+}

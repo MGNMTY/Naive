@@ -14,7 +14,7 @@
 //   shrink      Every import listed in scripts/layer-rules.json still exists and still goes the wrong way. Fixing one
 //               means removing it from the list in the same change, so the list only shrinks.
 //   labelled    Every source file has a layer or is left out, and every path in scripts/layers.json is a tracked file or
-//               folder. A folder of data (agents/, packages/naive/library/) may carry a layer too, for the map.
+//               folder. A folder of data (company/agents/, packages/naive/library/) may carry a layer too, for the map.
 //
 // An import is what scripts/dependency-rules.ts counts, read with its parser: a relative specifier whose target file
 // exists, less type-only imports. An edge is one importing file and one imported file, however many times it imports it.

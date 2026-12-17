@@ -13,7 +13,7 @@ Naive holds APQC's framework to one rule: every element has exactly one home, an
 | Verification method | analysis: [model/Coverage.tla](./model/Coverage.tla), TLC 1.7.4 |
 | Evidence | [model](./model/Coverage.tla), [chart](./model/chart.mmd) |
 | Encoded as schema | no |
-| Implemented | partly: catalog records, the cited-references test and the citation check are built; the coverage index and its check are not built |
+| Implemented | partly: catalog records, the cited-references test, the citation check, the 15288 process index and the coverage check are built; the 42010 concept index and the element-coverage node kind are not built |
 | Sources | Daedalus standards design, 2026-12-17 |
 
 ## Stakeholders and concerns
@@ -63,7 +63,7 @@ Torian is not buying the texts until the company has capital (2026-12-17 10:17Z)
 ## Partition
 
 - The catalog record of each standard stays in Naive's standards catalog, [`packages/naive/src/terms/standards/`](../../../../packages/naive/src/terms/standards/README.md). It is the one identity of the standard.
-- The coverage index lives in Daedalus, at `packages/daedalus/src/standard/coverage/<standard>.json` (not built), because Daedalus owns the standard for a complete architecture ([EE-392](../../../decisions/EE-392.json)). Each index file names its catalog record's id.
+- The coverage index lives in Daedalus, at [`packages/daedalus/src/standard/coverage/<standard>.json`](../../../../packages/daedalus/src/standard/coverage/iso-iec-ieee-15288.json), because Daedalus owns the standard for a complete architecture ([EE-392](../../../decisions/EE-392.json)). Each index file names its catalog record's id.
 - Single sources (papers, books, laws) stay reference records in `packages/naive/src/records/layers/knowledge/references/references.json`.
 
 ## Interfaces
@@ -139,16 +139,20 @@ ISO/IEC/IEEE 15288:2023 (backbone and its tailoring annex), ISO/IEC/IEEE 42010:2
 
 ## The checks
 
-### The coverage check (not built)
+### The coverage check
 
-`check-standard-coverage.ts`, modeled on `check-pcf-elements.ts`:
+[`coverage.ts`](../../../../packages/daedalus/src/standard/coverage.ts), modeled on `check-pcf-elements.ts` and run by `node test.ts` (`node packages/daedalus/src/standard/coverage.ts [--root <dir>] [--complete] [--json] [--fix]`):
 
-- K1 an element id is unique and its parent exists;
-- K2 every element has a home or a reason from the fixed classes;
-- K3 a home names a view folder or Daedalus element that exists;
-- K4 a standard's record drops "coverage unproven" only when every element says `text: checked` and a person signed it off.
+- K1 an element id is unique and its parent (the id less its last number) is in the index;
+- K2 every element has a home, a not-applicable reason from the fixed classes (`out-of-scope`, `outside-party`, `merged`), or a line in the baseline;
+- K3 a home names a view folder that exists, and the index names a catalog record;
+- K4 a standard's record drops "Coverage unproven" only when every element says `checked` and the index carries a person's `signed_off`.
 
-`--complete` fails on an element with no home. Today's gaps go in `standard-coverage.json`, a baseline that only shrinks. The check runs on the free-source index now and tightens as texts are read: nothing in it changes.
+`--complete` fails on every element with no home, whatever the baseline says. Today's gaps are in [`coverage.json`](../../../../packages/daedalus/src/standard/coverage.json), a baseline that only shrinks, and `--fix` lowers it. The check runs on the free-source index now and tightens as texts are read: nothing in it changes.
+
+### The 15288 index today
+
+[`iso-iec-ieee-15288.json`](../../../../packages/daedalus/src/standard/coverage/iso-iec-ieee-15288.json) holds clause 6, its four groups and its 30 processes (35 elements). The ids and titles come from the publisher's free preview of the 2023 contents and agree with a second source, except two titles the second source gives in their 2015 wording (human resource management, system architecture definition), which are marked `single-source`. 26 elements have a home: 22 in a view and 4 set aside (the agreement group and its two processes are out of scope; human resource management is done by an outside party). Nine processes have no home yet: risk management, configuration management, information management, measurement, system analysis, validation, operation, maintenance and disposal. Every element says `not-held`, so the 15288 record keeps "Coverage unproven".
 
 ### The citation check
 
@@ -169,5 +173,5 @@ Not applicable: this view adds no node kind yet. The `element-coverage` kind get
 
 ## Open work
 
-- Build the 15288 process index from free sources and the coverage check: the same item.
+- Give the nine unhomed 15288 processes a home or a reason, and index 42010:2022's concepts: roadmap item `daedalus-standards-coverage`.
 - Buy the core texts (15288, 42010, 15289, 12207, 29148, 42020): roadmap item `standard-texts`, which waits on capital.

@@ -10,7 +10,7 @@
   "affects": [
     {
       "kind": "path",
-      "target": "scripts/tla.ts",
+      "target": "packages/daedalus/scripts/tla.ts",
       "root": "repo",
       "expect": "exists"
     }

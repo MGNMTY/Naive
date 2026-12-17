@@ -12,7 +12,7 @@
   "affects": [
     {
       "kind": "path",
-      "target": "scripts/build.ts",
+      "target": "packages/daedalus/scripts/build.ts",
       "root": "repo",
       "expect": "exists"
     }

@@ -1,0 +1,30 @@
+{
+  "id": "gate6-frozen-merge",
+  "realizes": ["D11"],
+  "five_step": "2026-12-15b",
+  "decisions": ["EE-339"],
+  "spec": {
+    "version": 1,
+    "kinds": [
+      {
+        "kind": "build",
+        "model": "docs/master/models/build-spec",
+        "design_cfg": "BuildSpec.cfg",
+        "bug_cfgs": ["BuildSpecNoFreeze.cfg", "BuildSpecNoVersion.cfg"]
+      }
+    ],
+    "effect": [
+      "repos/effect/packages/effect/src/Effect.ts"
+    ],
+    "edge_cases": [
+      {"source": "D11", "case": "main changes a frozen file and the builder merges it in: not the builder's edit, so gate 6 passes", "test": "scripts/preflight-frozen-test.ts"},
+      {"source": "D11", "case": "main changes a frozen file and the builder changes it on top: still the builder's edit, so gate 6 fails", "test": "scripts/preflight-frozen-test.ts"},
+      {"source": "BuildSpecNoFreeze.cfg", "case": "the builder weakens a frozen test on its own base: gate 6 fails", "test": "scripts/preflight-frozen-test.ts"},
+      {"source": "D11", "case": "a path no frozen glob matches is never an edit", "test": "scripts/preflight-frozen-test.ts"}
+    ],
+    "acceptance": ["scripts/preflight-frozen-test.ts"],
+    "skeleton": "035b756c12fd64985d89684407a14db702ce2e25",
+    "frozen": ["scripts/preflight-frozen-test.ts"],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8HWBZRdX23zried9ewaHnLa"
+  }
+}

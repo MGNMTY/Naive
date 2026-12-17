@@ -26,7 +26,7 @@
     "packages/naive/src/checks/check-types.ts": "repository tooling"
   },
   "paths": {
-    "agents": "D",
+    "company/agents": "D",
     "company/site": "C",
     "packages/create-venture": "C",
     "packages/daedalus": "B",
