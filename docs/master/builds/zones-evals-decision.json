@@ -1,0 +1,6 @@
+{
+  "id": "zones-evals-decision",
+  "realizes": ["D14", "C2.8"],
+  "five_step": "2026-12-17-zones",
+  "decisions": ["EE-357", "EE-361"]
+}
