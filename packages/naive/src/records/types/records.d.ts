@@ -4346,7 +4346,7 @@ export type Frame = {
   }[];
 };
 
-/** A framework for thinking, at frameworks/<id>/framework.json: its vocabulary, its questions (frames), a template and how each of its answers lands in canonical records (maps_to). A framework reads and writes the canonical schema and never changes it (Torian, 2026-10-30). packages/naive/src/engine/check-frameworks.ts checks that every maps_to targets a canonical route. A founder's own frameworks sit in the workspace's frameworks/ folder with the same shape, plus template.md and playbook.md (packages/naive/src/engine/user-frameworks.ts). */
+/** A framework for thinking, at packages/naive/frameworks/<id>/framework.json for a built-in one: its vocabulary, its questions (frames), a template and how each of its answers lands in canonical records (maps_to). A framework reads and writes the canonical schema and never changes it (Torian, 2026-10-30). packages/naive/src/engine/check-frameworks.ts checks that every maps_to targets a canonical route. A founder's own frameworks sit in the workspace's frameworks/ folder with the same shape, plus template.md and playbook.md (packages/naive/src/engine/user-frameworks.ts). */
 export type Framework = {
   id: string;
   title: string;
@@ -4374,7 +4374,7 @@ export type Framework = {
     canonical_field: string;
     note?: string;
   }[];
-  /** The playbook: the steps for running the framework, a path relative to the root that holds frameworks/ */
+  /** The playbook: the steps for running the framework, a path relative to the root the framework's other declared paths are read from (the repository root for a built-in one, the workspace for a founder's own) */
   playbook?: string | null;
   /** Who owns the framework: a person for a founder's own, Naive for a built-in one */
   owner?: string;
@@ -12436,6 +12436,8 @@ export type Standard = {
     nouns: string[];
     /** Record type ids in packages/naive/src/records/data-model.json that rest on it. */
     record_types: string[];
+    /** Views of the master design that cite it, each a folder under docs/master with a README.md (checked by packages/naive/src/terms/standards/cited-references-test.ts). */
+    views?: string[];
   };
   /** What the standard does not cover that we need, each in a sentence. Empty when we found none. */
   gaps: string[];

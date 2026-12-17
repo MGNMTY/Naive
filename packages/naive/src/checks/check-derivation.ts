@@ -25,7 +25,7 @@
 // `elsewhere`: check-ventures for a capability's parent, goals and requirements, check-bets for premises and the
 // bets a plan tests, check-telos for an exit criterion's measures.
 //
-// The telos is the goal of kind venture (frameworks/telos renders the strategy/telos route from it), so the chain
+// The telos is the goal of kind venture (packages/naive/frameworks/telos renders the strategy/telos route from it), so the chain
 // starts there and a product or function goal's parent is the telos-to-goal link. Not built: no field of a goal
 // names the mission or the vision (EE-283 record types) it serves, so neither is a link here; nothing reads the
 // chain downward (a met goal whose requirements are unfinished), and a goal nothing derives from is not reported.

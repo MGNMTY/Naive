@@ -474,6 +474,8 @@ Off the graph, on the shrink-only list:
 
 Requests raised by part 6 and still open: R2 and R3 (part 6.8).
 
+Requests from other views, waiting on this view's person: R-N2 from [the Nouns view](../B17-nouns-definitions-and-metrics/README.md#6b-the-noun-kind-ee-382-ee-398), that a kind bound to a decision may add a guard to `reopen`.
+
 ## Design
 
 The white-box view: how each face above is met, taken from the same kind contract.
