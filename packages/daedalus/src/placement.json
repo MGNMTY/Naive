@@ -1,7 +1,6 @@
 {
   "says": "The modules that fail the placement check today (packages/daedalus/src/placement.ts), each with the state it fails in. The list may only shrink: a new failing module fails the check, a listed one that is fixed must come off (--fix removes it, and never adds). Roadmap step 8, the migration into the three zones (EE-354, EE-358), drains it.",
   "failing": {
-    "agents": "orphan",
     "packages": "orphan",
     "packages/create-venture": "orphan",
     "packages/naive": "orphan",

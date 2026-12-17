@@ -43,7 +43,7 @@
       "id": "layers",
       "says": "Every source file has a layer in layers.json, through its own path or a folder above it.",
       "in": ["scripts/layers.json"],
-      "covers": ["packages/**/*.ts", "packages/**/*.mjs", "agents/**", "packages/naive/frameworks/**"],
+      "covers": ["packages/**/*.ts", "packages/**/*.mjs", "company/agents/**", "packages/naive/frameworks/**"],
       "listed": "own-check",
       "check": "scripts/layer-rules.ts"
     },
