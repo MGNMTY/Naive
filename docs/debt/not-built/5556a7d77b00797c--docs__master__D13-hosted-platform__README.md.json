@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/D13-hosted-platform/README.md",
+  "anchor": "5556a7d77b00797c",
+  "owner": "F-master",
+  "text": "| Effects | Section 1, entities and workflow objects; section 4, the encrypting Schema at the activity boundary (not built). Binding: `repos/effect/packages/platform/cloudflare/src/CloudflareWorkflowEngine.ts`. |"
+}
