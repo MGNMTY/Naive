@@ -1,20 +1,20 @@
 // The stack rules.
 //
-//   node scripts/stack-rules.ts
+//   node packages/daedalus/scripts/stack-rules.ts
 //
 // Every source file has a stack layer as well as its A to D layer. The six layers are business, model, harness,
-// runtime, knowledge and tools, named in scripts/stack-layers.json. A file takes the layer of the longest path in
-// `paths` that is the file or a folder above it. What counts as a source file is scripts/layers.json: its `tests`
+// runtime, knowledge and tools, named in packages/daedalus/scripts/stack-layers.json. A file takes the layer of the longest path in
+// `paths` that is the file or a folder above it. What counts as a source file is packages/daedalus/scripts/layers.json: its `tests`
 // pattern and its `excluded` paths, so this check and the layer check leave out the same files. Four rules:
 //
 //   outside    A file tagged model, harness or runtime sits outside packages/naive/src/interfaces/ and is not listed
-//              with a reason in scripts/stack-rules.json. Adapters, skills, hooks and the MCP server live under
+//              with a reason in packages/daedalus/scripts/stack-rules.json. Adapters, skills, hooks and the MCP server live under
 //              interfaces/, which is the plug-in. The list is the exception.
-//   shrink     Every file listed in scripts/stack-rules.json still exists and is still model, harness or runtime
+//   shrink     Every file listed in packages/daedalus/scripts/stack-rules.json still exists and is still model, harness or runtime
 //              outside interfaces/. Moving one or retagging it means removing it from the list in the same change,
 //              so the list only shrinks.
 //   labelled   Every source file has a stack layer.
-//   present    Every path in scripts/stack-layers.json and scripts/stack-rules.json is a tracked file or folder.
+//   present    Every path in packages/daedalus/scripts/stack-layers.json and packages/daedalus/scripts/stack-rules.json is a tracked file or folder.
 //
 // Not built: moving the frozen files under interfaces/, and confining tools the way this confines model, harness
 // and runtime.
@@ -37,7 +37,7 @@ export type StackMap = {
 export type Allow = { readonly files: Readonly<Record<string, string>> };
 export type Exclusion = { readonly tests: string; readonly excluded: readonly string[] };
 export type OutsideFile = { readonly file: string; readonly stack: Stack };
-export type Unused = { readonly path: string; readonly from: "scripts/stack-layers.json" | "scripts/stack-rules.json" };
+export type Unused = { readonly path: string; readonly from: "packages/daedalus/scripts/stack-layers.json" | "packages/daedalus/scripts/stack-rules.json" };
 export type Scan = { readonly outside: readonly OutsideFile[]; readonly unlabelled: readonly string[]; readonly unused: readonly Unused[] };
 export type Finding = { readonly rule: "outside" | "shrink" | "labelled" | "present"; readonly detail: string };
 
@@ -51,47 +51,47 @@ function isStack(value: unknown): value is Stack {
   return typeof value === "string" && (STACKS as readonly string[]).includes(value);
 }
 
-/** Reads scripts/stack-layers.json, refusing a layer outside the six and a layers block that is not those six. */
+/** Reads packages/daedalus/scripts/stack-layers.json, refusing a layer outside the six and a layers block that is not those six. */
 export function parseStack(text: string): StackMap {
-  const raw = objectOf(text, "scripts/stack-layers.json");
+  const raw = objectOf(text, "packages/daedalus/scripts/stack-layers.json");
   const layers = raw.layers;
-  if (typeof layers !== "object" || layers === null || Array.isArray(layers)) throw new Error(`scripts/stack-layers.json: layers must be ${STACKS.join(", ")}`);
+  if (typeof layers !== "object" || layers === null || Array.isArray(layers)) throw new Error(`packages/daedalus/scripts/stack-layers.json: layers must be ${STACKS.join(", ")}`);
   const described = layers as Record<string, unknown>;
   if (Object.keys(described).length !== STACKS.length || STACKS.some((s) => !(s in described))) {
-    throw new Error(`scripts/stack-layers.json: layers must be ${STACKS.join(", ")}`);
+    throw new Error(`packages/daedalus/scripts/stack-layers.json: layers must be ${STACKS.join(", ")}`);
   }
   for (const s of STACKS) {
-    if (typeof described[s] !== "string" || described[s] === "") throw new Error(`scripts/stack-layers.json: layers.${s} must say what the layer is`);
+    if (typeof described[s] !== "string" || described[s] === "") throw new Error(`packages/daedalus/scripts/stack-layers.json: layers.${s} must say what the layer is`);
   }
   const pathsRaw = raw.paths;
-  if (typeof pathsRaw !== "object" || pathsRaw === null || Array.isArray(pathsRaw)) throw new Error("scripts/stack-layers.json: paths must be an object");
+  if (typeof pathsRaw !== "object" || pathsRaw === null || Array.isArray(pathsRaw)) throw new Error("packages/daedalus/scripts/stack-layers.json: paths must be an object");
   const paths: Record<string, Stack> = {};
   for (const [path, layer] of Object.entries(pathsRaw)) {
-    if (!isStack(layer)) throw new Error(`scripts/stack-layers.json: ${path} has stack ${String(layer)}, not one of ${STACKS.join(", ")}`);
+    if (!isStack(layer)) throw new Error(`packages/daedalus/scripts/stack-layers.json: ${path} has stack ${String(layer)}, not one of ${STACKS.join(", ")}`);
     paths[path] = layer;
   }
   return { layers: described as StackMap["layers"], paths };
 }
 
-/** Reads scripts/stack-rules.json. Each listed file needs a reason, so a blank entry cannot hold a place. */
+/** Reads packages/daedalus/scripts/stack-rules.json. Each listed file needs a reason, so a blank entry cannot hold a place. */
 export function parseAllow(text: string): Allow {
-  const raw = objectOf(text, "scripts/stack-rules.json");
+  const raw = objectOf(text, "packages/daedalus/scripts/stack-rules.json");
   const files = raw.files;
-  if (typeof files !== "object" || files === null || Array.isArray(files)) throw new Error("scripts/stack-rules.json: files must be an object");
+  if (typeof files !== "object" || files === null || Array.isArray(files)) throw new Error("packages/daedalus/scripts/stack-rules.json: files must be an object");
   const out: Record<string, string> = {};
   for (const [path, reason] of Object.entries(files)) {
-    if (typeof reason !== "string" || reason === "") throw new Error(`scripts/stack-rules.json: ${path} needs a reason`);
+    if (typeof reason !== "string" || reason === "") throw new Error(`packages/daedalus/scripts/stack-rules.json: ${path} needs a reason`);
     out[path] = reason;
   }
   return { files: out };
 }
 
-/** The test pattern and the excluded paths from scripts/layers.json, so both checks leave out the same files. */
+/** The test pattern and the excluded paths from packages/daedalus/scripts/layers.json, so both checks leave out the same files. */
 export function parseExclusion(text: string): Exclusion {
-  const raw = objectOf(text, "scripts/layers.json");
-  if (typeof raw.tests !== "string" || raw.tests === "") throw new Error("scripts/layers.json: tests must be a string");
+  const raw = objectOf(text, "packages/daedalus/scripts/layers.json");
+  if (typeof raw.tests !== "string" || raw.tests === "") throw new Error("packages/daedalus/scripts/layers.json: tests must be a string");
   const excluded = raw.excluded;
-  if (typeof excluded !== "object" || excluded === null || Array.isArray(excluded)) throw new Error("scripts/layers.json: excluded must be an object");
+  if (typeof excluded !== "object" || excluded === null || Array.isArray(excluded)) throw new Error("packages/daedalus/scripts/layers.json: excluded must be an object");
   return { tests: raw.tests, excluded: Object.keys(excluded) };
 }
 
@@ -127,8 +127,8 @@ export function scan(root: string, map: StackMap, exclusion: Exclusion, allow: A
   }
   const present = new Set(files.flatMap((f) => f.split("/").map((_, i, parts) => parts.slice(0, i + 1).join("/"))));
   const unused: Unused[] = [
-    ...Object.keys(map.paths).filter((k) => !present.has(k)).map((path) => ({ path, from: "scripts/stack-layers.json" as const })),
-    ...Object.keys(allow.files).filter((k) => !present.has(k)).map((path) => ({ path, from: "scripts/stack-rules.json" as const })),
+    ...Object.keys(map.paths).filter((k) => !present.has(k)).map((path) => ({ path, from: "packages/daedalus/scripts/stack-layers.json" as const })),
+    ...Object.keys(allow.files).filter((k) => !present.has(k)).map((path) => ({ path, from: "packages/daedalus/scripts/stack-rules.json" as const })),
   ];
   outside.sort((a, b) => a.file.localeCompare(b.file));
   unlabelled.sort();
@@ -143,24 +143,24 @@ export function check(found: Scan, allow: Allow): Finding[] {
   const out: Finding[] = [];
   for (const e of found.outside) {
     if (listed.has(e.file)) continue;
-    out.push({ rule: "outside", detail: `${e.file} is ${e.stack}, outside ${HOME}; list it with a reason in scripts/stack-rules.json, or move it under ${HOME}` });
+    out.push({ rule: "outside", detail: `${e.file} is ${e.stack}, outside ${HOME}; list it with a reason in packages/daedalus/scripts/stack-rules.json, or move it under ${HOME}` });
   }
   for (const k of [...listed].sort()) {
     if (current.has(k)) continue;
-    out.push({ rule: "shrink", detail: `scripts/stack-rules.json lists ${k}, which is gone or no longer model, harness or runtime outside ${HOME}; remove it (the list may only shrink)` });
+    out.push({ rule: "shrink", detail: `packages/daedalus/scripts/stack-rules.json lists ${k}, which is gone or no longer model, harness or runtime outside ${HOME}; remove it (the list may only shrink)` });
   }
-  for (const f of found.unlabelled) out.push({ rule: "labelled", detail: `${f} has no stack layer; add it, or a folder above it, to paths in scripts/stack-layers.json` });
+  for (const f of found.unlabelled) out.push({ rule: "labelled", detail: `${f} has no stack layer; add it, or a folder above it, to paths in packages/daedalus/scripts/stack-layers.json` });
   for (const u of found.unused) out.push({ rule: "present", detail: `${u.from} names ${u.path}, which is no tracked file or folder; remove it` });
   return out;
 }
 
 if (process.argv[1] && relative(process.argv[1], fileURLToPath(import.meta.url)) === "") {
-  const root = fileURLToPath(new URL("..", import.meta.url));
-  const map = parseStack(readFileSync(join(root, "scripts/stack-layers.json"), "utf8"));
-  const allow = parseAllow(readFileSync(join(root, "scripts/stack-rules.json"), "utf8"));
-  const exclusion = parseExclusion(readFileSync(join(root, "scripts/layers.json"), "utf8"));
+  const root = fileURLToPath(new URL("../../..", import.meta.url));
+  const map = parseStack(readFileSync(join(root, "packages/daedalus/scripts/stack-layers.json"), "utf8"));
+  const allow = parseAllow(readFileSync(join(root, "packages/daedalus/scripts/stack-rules.json"), "utf8"));
+  const exclusion = parseExclusion(readFileSync(join(root, "packages/daedalus/scripts/layers.json"), "utf8"));
   const findings = check(scan(root, map, exclusion, allow), allow);
   for (const f of findings) console.log(`FAIL  ${f.rule}: ${f.detail}`);
   if (findings.length) process.exit(1);
-  console.log(`pass  stack rules: every source file has a stack layer, and no model, harness or runtime file sits outside ${HOME} beyond the ${Object.keys(allow.files).length} listed in scripts/stack-rules.json`);
+  console.log(`pass  stack rules: every source file has a stack layer, and no model, harness or runtime file sits outside ${HOME} beyond the ${Object.keys(allow.files).length} listed in packages/daedalus/scripts/stack-rules.json`);
 }

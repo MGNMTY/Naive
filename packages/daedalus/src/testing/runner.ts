@@ -91,7 +91,7 @@ const commitAll = Effect.fnUntraced(function* (dir: string, edits: readonly Edit
 /** The pinned TLC runner of the checkout under test. It is that checkout's own script, so a released kit runs each
  * repository's pinned jar, and the kit's build never bundles a script of the repository. */
 // The two exports read here, typed by hand: a type import of the script would be an import edge from this package to
-// scripts/, and scripts/ already imports the units this package imports (a cycle, scripts/dependency-rules.ts).
+// scripts/, and scripts/ already imports the units this package imports (a cycle, packages/daedalus/scripts/dependency-rules.ts).
 interface Tla {
   readonly moduleFor: (files: readonly string[], cfg: string) => string | undefined;
   readonly tlaJar: () => Effect.Effect<string, { readonly message: string }, "naive/VentureFs" | "naive/NaiveProcess">;

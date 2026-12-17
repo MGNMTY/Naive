@@ -1,6 +1,6 @@
-// The stack register check (EE-355): every technology a tracked package.json or pin file names is in scripts/stack-register.json at the version it pins.
+// The stack register check (EE-355): every technology a tracked package.json or pin file names is in packages/daedalus/scripts/stack-register.json at the version it pins.
 //
-//   node scripts/check-stack-register.ts [--json]
+//   node packages/daedalus/scripts/check-stack-register.ts [--json]
 //
 // The register (C2.8 section 10.2) names every language, runtime, library and tool Naive uses, with its version, what
 // it is for, the master design view whose text names it, its standards catalog id, its status and its decision. This
@@ -23,13 +23,13 @@
 // "none" passes, and the count of them is printed so it can only be seen going down.
 
 import { Effect, Schema } from "effect";
-import { CannotRun } from "../packages/naive/src/core/effect/errors.ts";
-import { VentureFs } from "../packages/naive/src/core/effect/fs.ts";
-import { runProcess } from "../packages/naive/src/core/effect/process.ts";
-import { describe, runMain } from "../packages/naive/src/core/effect/run.ts";
-import { viewId } from "../packages/daedalus/src/checks/check-design-docs-baseline.ts";
+import { CannotRun } from "../../naive/src/core/effect/errors.ts";
+import { VentureFs } from "../../naive/src/core/effect/fs.ts";
+import { runProcess } from "../../naive/src/core/effect/process.ts";
+import { describe, runMain } from "../../naive/src/core/effect/run.ts";
+import { viewId } from "../src/checks/check-design-docs-baseline.ts";
 
-export const REGISTER = "scripts/stack-register.json";
+export const REGISTER = "packages/daedalus/scripts/stack-register.json";
 export const MASTER = "docs/master";
 export const STANDARDS = "packages/naive/src/terms/standards";
 /** The manifest fields whose names the register must hold. */
@@ -150,7 +150,7 @@ export function report(r: Result): string[] {
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {
-  const root = new URL("..", import.meta.url).pathname.replace(/\/$/, "");
+  const root = new URL("../../..", import.meta.url).pathname.replace(/\/$/, "");
   await runMain(Effect.gen(function* () {
     const r = yield* checkStackRegister(root);
     if (process.argv.includes("--json")) console.log(JSON.stringify(r, null, 2));

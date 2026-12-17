@@ -24,8 +24,8 @@ export type Finding = { readonly file: string; readonly line: number; readonly t
 /** Files and folders that read the system clock on purpose, each with its reason. A folder covers what is under it. */
 export const ALLOW: Readonly<Record<string, string>> = {
   "packages/naive/src/platform/clock.ts": "the one clock: wallClock() is the only place Naive reads the system clock",
-  "packages/naive/src/core": "core sits below the platform layer, which imports core, so it cannot import the one clock without a cycle between units (scripts/dependency-rules.ts)",
-  "packages/naive/src/store": "the store sits below the platform layer, which imports it, so it cannot import the one clock without a cycle between units (scripts/dependency-rules.ts)",
+  "packages/naive/src/core": "core sits below the platform layer, which imports core, so it cannot import the one clock without a cycle between units (packages/daedalus/scripts/dependency-rules.ts)",
+  "packages/naive/src/store": "the store sits below the platform layer, which imports it, so it cannot import the one clock without a cycle between units (packages/daedalus/scripts/dependency-rules.ts)",
   "packages/naive/src/engine/recipes/sandbox.ts": "the recipe sandbox injects code that makes the Date constructor and its now method throw",
   "packages/naive/src/interfaces/demo/board.ts": "browser code inside a page template: the time shown is the viewer's own",
 };

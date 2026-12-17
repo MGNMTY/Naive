@@ -1,0 +1,6 @@
+{
+  "file": "packages/naive/src/interfaces/README.md",
+  "anchor": "c3fcb924e3ca646f",
+  "owner": "L5",
+  "text": "Two files tagged `model`, `harness` or `runtime` still sit outside this folder, each with its reason in [`packages/daedalus/scripts/stack-rules.json`](../../../../packages/daedalus/scripts/stack-rules.json): the frozen model cascade, and the recipe sandbox. Moving the frozen files under `interfaces/` is not built, and confining files tagged `tools` the same way is not built."
+}

@@ -3,9 +3,9 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { Effect, Layer } from "effect";
-import { MemoryFs } from "../packages/naive/src/core/effect/fs.ts";
-import { NaiveProcess, fakeProcess } from "../packages/naive/src/core/effect/process.ts";
-import { checkRegistries, covers, manifestProblems, owed, report, unlisted, type Manifest, type Registry } from "./check-registries.ts";
+import { MemoryFs } from "../../naive/src/core/effect/fs.ts";
+import { NaiveProcess, fakeProcess } from "../../naive/src/core/effect/process.ts";
+import { MANIFEST, checkRegistries, covers, manifestProblems, owed, report, unlisted, type Manifest, type Registry } from "./check-registries.ts";
 
 const tests: Registry = { id: "test-steps", says: "every test runs", in: ["test.ts"], covers: ["**/*-test.ts"], except: ["company/site/**"], listed: "path" };
 const checkers: Registry = { id: "naive-check", says: "every checker runs", in: ["cli.ts", "cli-test.ts"], covers: ["checks/check-*.ts"], except: ["**/*-test.ts"], listed: "stem" };
@@ -49,7 +49,7 @@ test("the manifest is wrong when an id repeats, a registry or checker is missing
 });
 
 test("the program reads the new files from git and fails a test file test.ts does not name", async () => {
-  const files = { "/r/scripts/registries.json": JSON.stringify(manifest), "/r/test.ts": texts.get("test.ts") ?? "", "/r/cli.ts": "", "/r/cli-test.ts": "", "/r/data-model.json": "{}", "/r/check-data-model.ts": "" };
+  const files = { [`/r/${MANIFEST}`]: JSON.stringify(manifest), "/r/test.ts": texts.get("test.ts") ?? "", "/r/cli.ts": "", "/r/cli-test.ts": "", "/r/data-model.json": "{}", "/r/check-data-model.ts": "" };
   const proc = fakeProcess((spec) => ({ status: 0, stderr: "", stdout: (spec.args ?? []).includes("origin/main...HEAD") ? "src/b-test.ts\nnew.json\n" : "" }));
   const r = await Effect.runPromise(checkRegistries("/r", "origin/main", false).pipe(Effect.provide(Layer.mergeAll(MemoryFs(files), Layer.succeed(NaiveProcess, proc)))));
   assert.deepEqual(r.unlisted.map((u) => u.file), ["src/b-test.ts"]);
@@ -61,7 +61,7 @@ test("the program reads the new files from git and fails a test file test.ts doe
 
 test("the shipped manifest decodes and names files that exist", () => {
   const shipped = JSON.parse(readFileSync(new URL("./registries.json", import.meta.url), "utf8")) as Manifest;
-  const root = new URL("..", import.meta.url).pathname;
+  const root = new URL("../../..", import.meta.url).pathname;
   const exists = (p: string) => { try { readFileSync(root + p); return true; } catch (e) { return (e as NodeJS.ErrnoException).code === "EISDIR"; } };
   assert.deepEqual(manifestProblems(shipped, exists), []);
   assert.equal(shipped.registries.length, 10);

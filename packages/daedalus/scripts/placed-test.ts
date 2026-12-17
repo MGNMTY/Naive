@@ -2,7 +2,7 @@
 // zones-daedalus-tools. It holds the move itself, not what the tools do: each tool that can sit here does, none of
 // them is left where it was, the inventory page's generator is gone with the page it rendered, and no tool here
 // imports the top-level scripts/ or the root, because the root test runner and the preflight import this package and
-// a unit cycle fails scripts/dependency-rules.ts.
+// a unit cycle fails packages/daedalus/scripts/dependency-rules.ts.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
@@ -47,7 +47,7 @@ test("no tool here imports the top-level scripts/ or the root, so the unit graph
     const text = readFileSync(join(root, HERE, f), "utf8");
     return /from\s+"\.\.\/\.\.\/\.\.\/(scripts\/|test\.ts)/.test(text);
   });
-  assert.deepEqual(back, [], "the root test runner and the preflight import this package, so an import back is a cycle (scripts/dependency-rules.ts)");
+  assert.deepEqual(back, [], "the root test runner and the preflight import this package, so an import back is a cycle (packages/daedalus/scripts/dependency-rules.ts)");
 });
 
 test("no sub-folder here is a module of its own", () => {

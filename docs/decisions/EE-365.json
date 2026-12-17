@@ -18,6 +18,6 @@
   ],
   "enforcer": {
     "kind": "check",
-    "target": "scripts/check-stack-register.ts"
+    "target": "packages/daedalus/scripts/check-stack-register.ts"
   }
 }

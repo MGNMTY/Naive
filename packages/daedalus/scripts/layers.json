@@ -1,5 +1,5 @@
 {
-  "says": "The layer of every source file, read by scripts/layer-rules.ts. A file takes the layer of the longest path in `paths` that is the file itself or a folder above it, so a folder names its layer and a file inside a mixed folder overrides it. `excluded` names paths the layer check leaves out, each with its reason, and `tests` is the pattern of test files it leaves out. `may_import` says which layers each layer may import. Each label is a judgment from the file's header comment and README.",
+  "says": "The layer of every source file, read by packages/daedalus/scripts/layer-rules.ts. A file takes the layer of the longest path in `paths` that is the file itself or a folder above it, so a folder names its layer and a file inside a mixed folder overrides it. `excluded` names paths the layer check leaves out, each with its reason, and `tests` is the pattern of test files it leaves out. `may_import` says which layers each layer may import. Each label is a judgment from the file's header comment and README.",
   "layers": {
     "A": "the version-controlled record store platform: records, schemas, storage, history, the gate, sync and the HTTP API",
     "B": "the Naive framework: phases, the 13 functions, workflows, roles, decisions, terms and proofs",

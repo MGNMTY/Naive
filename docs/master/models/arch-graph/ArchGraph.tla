@@ -3,7 +3,7 @@
 \* Two places P (where the design says the module lives) and Q (anywhere else).
 \* A module node's state is derived from the two. The placement check must fail whenever the repo and the
 \* design disagree. Config TreeWalk = TRUE: the check walks every folder on main. FALSE: it reads only
-\* folders a hand-kept registry lists (today's scripts/layers.json, which covers only source files).
+\* folders a hand-kept registry lists (today's packages/daedalus/scripts/layers.json, which covers only source files).
 EXTENDS Naturals
 CONSTANTS TreeWalk
 Places == {"P", "Q"}

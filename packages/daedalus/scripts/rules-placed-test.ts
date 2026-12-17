@@ -44,7 +44,8 @@ test("every rule check and list is in packages/daedalus/scripts/", () => {
 test("no file here names a moved file at its old path", () => {
   const names = MOVED.map(([now]) => now);
   const stale: string[] = [];
-  for (const file of readdirSync(join(root, HERE)).filter((f) => f.endsWith(".ts") || f.endsWith(".json"))) {
+  const self = "rules-placed-test.ts"; // the MOVED table above names the old paths on purpose
+  for (const file of readdirSync(join(root, HERE)).filter((f) => f !== self && (f.endsWith(".ts") || f.endsWith(".json")))) {
     const text = readFileSync(join(root, HERE, file), "utf8");
     for (const name of names) if (new RegExp(`(?<!daedalus/)scripts/${name.replace(".", "\\.")}`).test(text)) stale.push(`${file} names scripts/${name}`);
   }

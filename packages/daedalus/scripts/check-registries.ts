@@ -1,7 +1,7 @@
-// The registry check (D11, EE-346): a new file that a registry must cover is in that registry. scripts/registries.json
+// The registry check (D11, EE-346): a new file that a registry must cover is in that registry. packages/daedalus/scripts/registries.json
 // names every registry that lists files, the globs of the files it must cover, and how a file counts as listed.
 //
-//   node scripts/check-registries.ts [--base <ref>] [--all] [--json] [--owed]
+//   node packages/daedalus/scripts/check-registries.ts [--base <ref>] [--all] [--json] [--owed]
 //
 // The new files are those git adds or renames between the base (origin/main by default) and the working tree,
 // untracked files included. For a `path` or `stem` registry this check decides: one of the registry's files must name
@@ -13,13 +13,13 @@
 // What it does not prove: that an entry says the right thing about the file, only that the file is there.
 
 import { Effect, Schema } from "effect";
-import { CannotRun, Refused } from "../packages/naive/src/core/effect/errors.ts";
-import { VentureFs } from "../packages/naive/src/core/effect/fs.ts";
-import { runProcess } from "../packages/naive/src/core/effect/process.ts";
-import { runMain } from "../packages/naive/src/core/effect/run.ts";
-import { globRegExp } from "../packages/naive/src/records/index.ts";
+import { CannotRun, Refused } from "../../naive/src/core/effect/errors.ts";
+import { VentureFs } from "../../naive/src/core/effect/fs.ts";
+import { runProcess } from "../../naive/src/core/effect/process.ts";
+import { runMain } from "../../naive/src/core/effect/run.ts";
+import { globRegExp } from "../../naive/src/records/index.ts";
 
-export const MANIFEST = "scripts/registries.json";
+export const MANIFEST = "packages/daedalus/scripts/registries.json";
 
 export const Registry = Schema.Struct({
   id: Schema.String,
@@ -132,7 +132,7 @@ export function report(r: Result, all: boolean): string[] {
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {
-  const root = new URL("..", import.meta.url).pathname.replace(/\/$/, "");
+  const root = new URL("../../..", import.meta.url).pathname.replace(/\/$/, "");
   const args = process.argv.slice(2);
   const i = args.indexOf("--base");
   const all = args.includes("--all");
