@@ -3,8 +3,8 @@
 // the party a field names may fire, an observation, a timer, an overridable act, a guard, a self move (`to: "same"`),
 // an absorbing state, a cause raised and cleared, a reduce, and a field rule that never widens.
 //
-//   node scripts/graph-lean.ts            writes the Lean table and every case of this kind
-//   node scripts/graph-lean.ts --check    exit 1 when the committed Lean files differ from a fresh run
+//   node packages/daedalus/scripts/graph-lean.ts            writes the Lean table and every case of this kind
+//   node packages/daedalus/scripts/graph-lean.ts --check    exit 1 when the committed Lean files differ from a fresh run
 //
 // It is a fixture and no venture has one: it holds no `stored`, so no record projects it, and no route serves it.
 // It is shipped rather than kept in a test because the generated Lean cases are checked by `lake build`, and a case

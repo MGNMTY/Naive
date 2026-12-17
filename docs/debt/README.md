@@ -86,7 +86,7 @@ file alone. An entry main removed stays removed when its file is already gone an
 The base is written only when the item directory is empty, which is the first split.
 
 ```
-node scripts/split-ledgers.ts --root <worktree> --base <merge-base>
+node packages/daedalus/scripts/split-ledgers.ts --root <worktree> --base <merge-base>
 ```
 
 On a rebase that stops because main deleted the combined file and the branch edited it, check out the branch's copy

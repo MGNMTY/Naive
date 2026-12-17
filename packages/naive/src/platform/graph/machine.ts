@@ -2,7 +2,7 @@
 // stateful objects driven by one event stream, and this file is the interpreter: one table of rows per kind, one
 // `step` over any of them, and one `replay` that folds a node's logged events into its own state. Pure: no I/O, no
 // clock, no model, so the Lean model in packages/naive/lean/Naive/Graph/Machine.lean can be the same machine and
-// `scripts/graph-lean.ts` can check the two against each other case by case.
+// `packages/daedalus/scripts/graph-lean.ts` can check the two against each other case by case.
 //
 //   const c = describe(conformance);                                   // the table, its sha and its raw step
 //   c.stepRaw({ s: "proposed", data, causes: [] }, "start", {}, ctx)    // { to, moved, held, refused }

@@ -166,7 +166,7 @@ Every new or changed file that reads or writes files, can fail, runs work at onc
   Never the website or a memory of Effect 3.
 - `node packages/daedalus/src/checks/check-effect-foundation.ts` counts the patterns that run outside Effect per file.
   `packages/daedalus/src/checks/effect-foundation.json` is the baseline and may only shrink; `--fix` lowers it and never raises it.
-  `scripts/effect-codemods/` moves a unit onto Effect ([README](./scripts/effect-codemods/README.md)).
+  `packages/daedalus/scripts/effect-codemods/` moves a unit onto Effect ([README](./packages/daedalus/scripts/effect-codemods/README.md)).
 
 ## TypeScript
 
@@ -201,11 +201,15 @@ It moves with its pin in the same pull request, and `node packages/daedalus/scri
 - Never read or print `.env*` files.
   Refer to a secret by its variable's name only.
 - Never bypass the EE-095 term engine (`packages/naive/src/terms/`) or the Lean proofs in `packages/naive/lean/Naive` for anything symbolic.
+- A new check that starts on a repository already breaking its rule ships a baseline of today's violations that may only shrink, registered in `BASELINES` in `packages/daedalus/scripts/preflight-baselines.ts` with the check that decides it and the files a fix may touch (EE-409).
+  Clear a baseline by fixing a listed violation and running its check with `--fix`; never add an entry to make a check pass.
+  A pull request that only lowers baselines and touches their declared fix targets is shrink work and needs no build record.
 - Use an established term with its standard meaning before coining one (EE-014).
   `packages/naive/src/terms/ontology.json` is canonical for nouns.
 - Decisions are logged one file per decision: write `docs/decisions/EE-<NNN>.json`, the next free id.
   `node packages/daedalus/scripts/decisions.ts --check` fails when `docs/decisions/decisions.json` is back or a file's id is not its name.
   Two pull requests that take one id resolve it by renaming to the next free id.
+  Take the id from `node packages/daedalus/scripts/decisions-ids.ts --next`, which reads main and every open pull request; the preflight workflow refuses an id main holds or an earlier open pull request adds.
 - Write a record through the router, never as a file.
   Only a person decides.
 

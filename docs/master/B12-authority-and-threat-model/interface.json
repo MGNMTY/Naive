@@ -1,0 +1,8 @@
+{
+  "view": "B12",
+  "uses": [],
+  "off_graph": [],
+  "requests": [
+    { "id": "R1", "raised_by": "A1", "asks": "Messages between boxes: the sending box's act, the receiving door admitting it as an observation that cites that act, and refusal of a sender the receiver has no relationship with, model-checked with two doors before any build (EE-389).", "status": "requested" }
+  ]
+}

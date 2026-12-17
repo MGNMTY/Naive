@@ -7649,6 +7649,10 @@
       "reason": "A node kind's build contract (EE-348, D11). packages/daedalus/src/checks/kind-contract.ts decodes it with its Effect Schema; it is a design file of Naive's own repository, not a venture's record"
     },
     {
+      "path": "docs/master/*/interface.json",
+      "reason": "A view's required face: its uses edges, the prose rules it relies on off the graph, and the requests filed against it (EE-379). packages/daedalus/src/checks/check-view-interfaces.ts decodes it with its Effect Schema; it is a design file of Naive's own repository, not a venture's record"
+    },
+    {
       "path": "docs/master/five-step/*.json",
       "reason": "A five-step entry of this repository (EE-339, D11). packages/daedalus/scripts/preflight.ts decodes it with its Effect Schema; it is a file of Naive's own repository, not a venture's record"
     },
@@ -7729,6 +7733,10 @@
       "reason": "The D11 docs gates' findings per gate and subject when each gate was built, a list that may only shrink, read by packages/daedalus/src/checks/check-design-docs-baseline.ts (EE-346); repository tooling, not a record"
     },
     {
+      "path": "packages/daedalus/src/checks/view-links.json",
+      "reason": "Per view, the other views its README linked to with no uses edge or request when the view-interface check was built, a list that may only shrink, read by packages/daedalus/src/checks/check-view-interfaces.ts (EE-379); repository tooling, not a record"
+    },
+    {
       "path": "packages/daedalus/src/checks/view-sections.json",
       "reason": "The sections of C2.8 10.2 each master design view lacked when the 13-section check was built, a list per view that may only shrink, read by packages/daedalus/src/checks/check-view-sections.ts (EE-355); repository tooling, not a record"
     },
@@ -7754,7 +7762,7 @@
     },
     {
       "path": "packages/daedalus/scripts/registries.json",
-      "reason": "Every registry that lists files, the globs it must cover and how a file counts as listed (D11, EE-346), read by packages/daedalus/scripts/check-registries.ts and scripts/quick-check.ts; repository tooling, not a record"
+      "reason": "Every registry that lists files, the globs it must cover and how a file counts as listed (D11, EE-346), read by packages/daedalus/scripts/check-registries.ts and packages/daedalus/scripts/quick-check.ts; repository tooling, not a record"
     },
     {
       "path": "packages/daedalus/scripts/stack-register.json",

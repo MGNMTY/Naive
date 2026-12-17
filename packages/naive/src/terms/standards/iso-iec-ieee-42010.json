@@ -18,7 +18,9 @@
     ],
     "views": [
       "daedalus/architecture-standard",
-      "daedalus/aspects-and-registry"
+      "daedalus/aspects-and-registry",
+      "A1-the-box-and-its-zones",
+      "D13-hosted-platform"
     ]
   },
   "gaps": [],
