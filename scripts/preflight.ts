@@ -45,6 +45,14 @@ const CLAIMS_LOCK = "doc-claims.lock.json";
 /** True for a file a check writes rather than a builder: a reference doc or the docs claims lock. Pure. */
 const generated = (f: string): boolean => f.startsWith(REFERENCE) || f === CLAIMS_LOCK;
 
+/** The lists that may only shrink, each held by its own check. A change that only shrinks them clears debt. */
+export const SHRINK_ONLY: ReadonlySet<string> = new Set<string>();
+
+/** True when `head` is `base` with entries or keys removed or numbers lowered, and nothing added or reworded. Pure. */
+export function shrinks(_base: unknown, _head: unknown): boolean {
+  return false;
+}
+
 /**
  * A build's spec (D11, "Build specs: gates 4 to 6"): what a builder, often a local model, builds against and may not
  * change. `skeleton` and `agreed_by` are not part of its hash; everything else is, so an amendment after the skeleton
@@ -204,7 +212,7 @@ export function noSpecAdded(base: readonly string[], head: readonly string[]): s
  * The state of the builds in one change, pure. A merge group can carry several pull requests, so the builds are read
  * as one: every view and decision any of them names, and every code path covered by a line of any of their entries.
  */
-export function readiness(changed: readonly string[], builds: readonly BuildRecord[], main: Main, evidence: ReadonlyMap<string, SpecEvidence> = new Map()): Readiness {
+export function readiness(changed: readonly string[], builds: readonly BuildRecord[], main: Main, evidence: ReadonlyMap<string, SpecEvidence> = new Map(), _shrunk: ReadonlySet<string> = new Set()): Readiness {
   const kind = kindOf(changed);
   const ids = builds.map((b) => b.id);
   if (kind !== "build") return { kind, builds: ids, state: "exempt", gate: null, failing: [] };
