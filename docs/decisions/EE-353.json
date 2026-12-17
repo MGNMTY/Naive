@@ -1,0 +1,25 @@
+{
+  "id": "EE-353",
+  "date": "2026-12-17",
+  "decision": "The Naive platform offers extensions through one extension SDK, described in A5 section 6 and bound in D14. An extension is bundled into the Naive platform and enabled per box, never installed from outside at run time. Every id an extension adds is namespaced as <extension>/<id>. Disabling an extension keeps its records and nodes read-only, and nothing is deleted. An extension declares, in one Effect Schema definition, its id, version, the platform versions it runs on, the views it realizes, and its kinds, record types, checks, programs, connectors, variation points and migrations. Four rules hold when the Naive platform is built: E1, no id collides with the core or another extension; E2, every element it realizes passes the membership test (B5); E3, no kind lets a worker fire an event the element contract gives to a person; E4, every state a later version removes has a migration. Each box's install is a node of kind extension-install (available, enabled, upgrading, disabled, retired), and the door admits an extension's events only while its install is enabled. Versions follow Semantic Versioning. Enforced by: an extensions check that runs E1 to E4 at build time and the door's enabled gate, both made true by the extension SDK build (order of work step 5); the model docs/master/models/extension (nomigrate.cfg and nogate.cfg break) is the bug path each must refuse. The text is split across A5, a D view (D14) and C2.8, as chosen.",
+  "why": "Torian, 2026-12-17, on decision cards in the fold thread (cmsg_01TRojivaFzywKqAKrsycdv8TL4r1cnL1CUtK4pfdMUJYk) between 00:17Z and 01:25Z, then his go to put the design on main at 01:30Z (cmsg_01TRojivaFzywKqAKrsycdv854QSCEYbW9iFK9jhr58EFE) and to write these decisions at 02:13Z (cmsg_01TRojivaFzywKqAKrsycdv8GWPv4V9jBq8oUbgPBk1pyt). The four cards chose: bundled and enabled per box (OSGi-style lifecycle without run-time code loading); namespaced ids; read-only when disabled; the text split across A5, D and C2.8. Torian at 00:08Z and 00:12Z: the product should offer the build method as a native, first-party plugin with the GitHub connector, so the extension SDK had to be specified first.",
+  "status": "in-force",
+  "related": [
+    "EE-188",
+    "EE-339"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/master/A5-sdks-and-variation-points/README.md",
+      "root": "repo",
+      "expect": "exists"
+    },
+    {
+      "kind": "path",
+      "target": "docs/master/models/extension/Extension.tla",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ]
+}
