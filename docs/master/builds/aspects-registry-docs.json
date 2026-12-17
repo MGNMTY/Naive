@@ -30,7 +30,7 @@
       {"source": "EE-394", "case": "an agent's decide lands (recommendation agent.cfg)", "test": "packages/daedalus/src/testing/aspects-corpus-test.ts"}
     ],
     "acceptance": ["packages/daedalus/src/testing/aspects-corpus-test.ts"],
-    "skeleton": "0000000000000000000000000000000000000000",
+    "skeleton": "1dd99f77800dd86bb97d82a15ac45ef992ea7168",
     "frozen": ["packages/daedalus/src/testing/aspects-corpus-test.ts"],
     "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8YKZcgUNFrbbwVwSLjWmAzg"
   }
