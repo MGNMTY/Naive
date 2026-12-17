@@ -763,5 +763,50 @@
       "at": "2026-12-17T19:06:04.957Z",
       "commit": "main"
     }
+  },
+  {
+    "doc": "staleness/README.md",
+    "claim": "d8d53d165d9aab50",
+    "target": "packages/naive/src/engine/program/run.ts",
+    "lines": [
+      3,
+      9
+    ],
+    "sha256": "4710c0fae10b99fb608b125549e626f4e6d9ba4b5403c9e6b000c5b627b01ffd",
+    "confirmed": {
+      "by": "hermes:2026-12-17-2",
+      "at": "2026-12-17T19:07:52.605Z",
+      "commit": "main"
+    }
+  },
+  {
+    "doc": "trigger-cycle/README.md",
+    "claim": "33fcfbb793eb91be",
+    "target": "packages/naive/src/platform/graph/machine.ts",
+    "lines": [
+      611,
+      616
+    ],
+    "sha256": "92ad772fa6c99e024fd9bcdd23f982d806dc01f421d8ed5dd3aaa30715e57731",
+    "confirmed": {
+      "by": "hermes:2026-12-17-2",
+      "at": "2026-12-17T19:07:52.605Z",
+      "commit": "main"
+    }
+  },
+  {
+    "doc": "run-lifecycle/README.md",
+    "claim": "02e3869d0e2e93a9",
+    "target": "packages/naive/src/engine/kinds/workflow-run.ts",
+    "lines": [
+      77,
+      83
+    ],
+    "sha256": "c4cc87b5451f832605d79ee16c02690072c14699bff4315e24e7e74390dda30e",
+    "confirmed": {
+      "by": "hermes:2026-12-17-2",
+      "at": "2026-12-17T19:07:52.605Z",
+      "commit": "main"
+    }
   }
 ]
