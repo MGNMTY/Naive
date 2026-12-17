@@ -12,7 +12,7 @@ Up: [the master design](../README.md)
 | Encoded as schema | no |
 | Evidence | - |
 | Implemented | no |
-| Fold pass | new 2026-12-16 |
+| Fold pass | new 2026-12-16; extension SDK sections 6 and 7 added 2026-12-17; verified by Torian 02:34Z (message cmsg_01TRojivaFzywKqAKrsycdv8AvQgnYGU8DSq4wtrTtNjuR) |
 | Sources | Fold thread, 2026-12-16 00:22Z to 01:39Z; [B16](../B16-plans-verbs-and-requirements/README.md); [A3](../A3-the-outside-boundary-roles-system-of-record-capabi/README.md) |
 
 ## 1. Three SDKs
