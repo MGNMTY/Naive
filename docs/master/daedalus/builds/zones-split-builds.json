@@ -50,7 +50,7 @@
       "packages/daedalus/src/builds-test.ts",
       "packages/daedalus/scripts/builds-moved-test.ts"
     ],
-    "skeleton": "",
+    "skeleton": "5499a567402d67ce9cdb1722b9395e0668d4eeb5",
     "frozen": [],
     "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv81BvQamfrs1M54v6kbT6vxi"
   }
