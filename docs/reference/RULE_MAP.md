@@ -15,7 +15,7 @@ Every rule Naive enforces about itself that the code names, marked by how far it
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Node kinds on the machine | 515 | 502 | 0 | 3 | 10 | 0 | 0 |
 | Lean theorems on other models | 248 | 248 | 0 | 0 | 0 | 0 | 0 |
-| TLA+ models | 293 | 0 | 293 | 0 | 0 | 0 | 0 |
+| TLA+ models | 295 | 0 | 295 | 0 | 0 | 0 | 0 |
 | Refusal rules in code | 138 | 0 | 0 | 84 | 54 | 0 | 0 |
 | Checkers | 89 | 0 | 0 | 89 | 0 | 0 | 0 |
 | Stateful, not on the machine yet | 54 | 0 | 0 | 0 | 0 | 0 | 54 |
@@ -801,6 +801,8 @@ Every rule Naive enforces about itself that the code names, marked by how far it
 | activity.MetOnlyWhenGood | Two activities of one process run. A2 reads what A1's task writes. Invariant MetOnlyWhenGood. | model-checked | docs/master/models/activity/ | TLC checks it in design.cfg, noguard.cfg, noreturn.cfg; a model of the code, not the code |
 | activity.NeverOpenWithoutInputs | Two activities of one process run. A2 reads what A1's task writes. Invariant NeverOpenWithoutInputs. | model-checked | docs/master/models/activity/ | TLC checks it in design.cfg, noguard.cfg, noreturn.cfg; a model of the code, not the code |
 | activity.UnmetCanRetry | Two activities of one process run. A2 reads what A1's task writes. Invariant UnmetCanRetry. | model-checked | docs/master/models/activity/ | TLC checks it in design.cfg, noguard.cfg, noreturn.cfg; a model of the code, not the code |
+| ai-share.EnoughApprovers | One channel's publication under the business's AI publication policy. Invariant EnoughApprovers. | model-checked | docs/master/models/ai-share/ | TLC checks it in AiShare.cfg, AiShareChart.cfg, AiShareNoRecheck.cfg, AiShareNoRecount.cfg, AiShareSamePerson.cfg; a model of the code, not the code |
+| ai-share.LiveWithinCap | One channel's publication under the business's AI publication policy. Invariant LiveWithinCap. | model-checked | docs/master/models/ai-share/ | TLC checks it in AiShare.cfg, AiShareChart.cfg, AiShareNoRecheck.cfg, AiShareNoRecheckCap.cfg, AiShareNoRecount.cfg, AiShareSamePerson.cfg; a model of the code, not the code |
 | arch-graph.Truthful | The architecture graph: desired state (what the master design declares) vs actual state (folders on main). Invariant Truthful. | model-checked | docs/master/models/arch-graph/ | TLC checks it in design.cfg, registry.cfg; a model of the code, not the code |
 | argument.DecidedOnCurrentRationale | The argument graph as the rationale layer of Decisions (design, 2026-12-17). Invariant DecidedOnCurrentRationale. | model-checked | docs/master/models/argument/ | TLC checks it in autolink.cfg, cited.cfg, depth.cfg, design.cfg, frame.cfg, never.cfg, unanswered.cfg, version.cfg, withdrawn.cfg; a model of the code, not the code |
 | argument.DecidedUnderCurrentSchema | The argument graph as the rationale layer of Decisions (design, 2026-12-17). Invariant DecidedUnderCurrentSchema. | model-checked | docs/master/models/argument/ | TLC checks it in autolink.cfg, cited.cfg, depth.cfg, design.cfg, frame.cfg, never.cfg, unanswered.cfg, version.cfg, withdrawn.cfg; a model of the code, not the code |

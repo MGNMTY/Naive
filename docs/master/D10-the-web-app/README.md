@@ -131,6 +131,10 @@ End state: the values record is accepted on the timeline at seq 42, the decision
 
 The whole view: the app, routes, the button generator, signing in the browser, the SSE follow and resume, AG-UI wiring, the read filter on snapshots and streams.
 
+## Requests filed against this view
+
+- AP2, raised by the AI publication controls in the Documents view ([B9](../B9-documents-and-snapshots/README.md), EE-400, EE-401): each act the web app sends carries, for every run of text it inserts, the run's input origin: typed, pasted or uploaded. Status requested. Without it every act from the web app counts as typed, so pasted text would count as the person's. Only a person answers this request.
+
 ## Gap table
 
 The 12 questions of the [gap table](../README.md#gap-table) for this view.
