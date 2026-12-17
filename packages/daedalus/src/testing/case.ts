@@ -79,20 +79,30 @@ export type Outcome = "ok" | "silent" | "false-alarm" | "wrong-finding" | "canno
 
 /** Judges one observed run against its case. Pure. */
 export function judge(c: Case, seen: Observed): Outcome {
-  return "cannot-run";
+  if (seen.verdict === "cannot-run") return "cannot-run";
+  if (c.expect === "pass") return seen.verdict === "pass" ? "ok" : "false-alarm";
+  if (seen.verdict === "pass") return "silent";
+  return seen.text.includes(c.says) ? "ok" : "wrong-finding";
 }
 
 /** Reads a command's exit status: 0 pass, 1 fail, anything else (a signal, 2 for cannot run) cannot run. Pure. */
 export function readExit(status: number | null, text: string): Observed {
-  return { verdict: "cannot-run", text };
+  return { verdict: status === 0 ? "pass" : status === 1 ? "fail" : "cannot-run", text };
 }
 
 /** Reads TLC's output: no error is a pass, a broken invariant, property or deadlock a fail naming it. Pure. */
 export function readTlc(status: number | null, stdout: string): Observed {
-  return { verdict: "cannot-run", text: stdout };
+  if (status === 0) return { verdict: "pass", text: "holds" };
+  const rule = /Error: Deadlock reached/.test(stdout) ? "deadlock"
+    : /(?:Invariant|Property) (\w+) is violated/.exec(stdout)?.[1] ?? (/Temporal properties were violated/.test(stdout) ? "a temporal property" : undefined);
+  return rule !== undefined && status !== null && status >= 10 && status <= 14
+    ? { verdict: "fail", text: `breaks ${rule}` }
+    : { verdict: "cannot-run", text: stdout.trim().split("\n").slice(-5).join(" | ") };
 }
 
 /** The argv a case runs: placeholders filled, the case's args spliced in at `{args}` or appended. Pure. */
 export function argvOf(argv: readonly string[], c: Case, commits: { base: string; head: string }): string[] {
-  return [];
+  const args = c.args ?? [];
+  const filled = argv.flatMap((a) => (a === "{args}" ? args : [a.replaceAll("{base}", commits.base).replaceAll("{head}", commits.head)]));
+  return argv.includes("{args}") ? filled : [...filled, ...args];
 }

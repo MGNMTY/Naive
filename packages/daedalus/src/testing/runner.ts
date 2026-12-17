@@ -1,17 +1,18 @@
-// Runs the corpus (EE-359): the canary on the branch under test, the health run on main. Each case with edits runs in
-// its own git worktree under node_modules/.cache/daedalus/, so the checkout under test is never written and node finds
-// the checkout's own node_modules. The base edits are committed first and the change on top, so a check that reads
-// a pull request (preflight) sees one. Files through VentureFs, processes through NaiveProcess (EE-125).
+// Runs the corpus (EE-359): the canary on the branch under test, the health run on main. A case with edits runs in its
+// own git worktree under .git/daedalus/<case>, so the checkout under test is never written; node finds the checkout's
+// node_modules from there, and does not strip types under node_modules, so the worktrees cannot live in it. The base
+// edits are committed first and the change on top, so a check that reads a pull request (preflight) sees one. Files
+// through VentureFs, processes through NaiveProcess (EE-125).
 import { Effect, Schema } from "effect";
-import { join } from "node:path";
-import { CannotRun, type IoError, type NotFound, type Refused } from "../../../naive/src/core/effect/errors.ts";
+import { dirname, join } from "node:path";
+import { CannotRun } from "../../../naive/src/core/effect/errors.ts";
 import { VentureFs } from "../../../naive/src/core/effect/fs.ts";
 import { runProcess } from "../../../naive/src/core/effect/process.ts";
-import { tlaJar } from "../../../../scripts/tla.ts";
-import { Case, CheckEntry, type Edit, type Observed, type Outcome } from "./case.ts";
+import { moduleFor, tlaJar } from "../../../../scripts/tla.ts";
+import { argvOf, Case, CheckEntry, judge, readExit, readTlc, type Edit, type Observed, type Outcome } from "./case.ts";
 import { Baseline, type Tree } from "./coverage.ts";
 
-/** The corpus beside this folder: the check registry, one file per case, and the baseline. */
+/** The corpus beside this folder: the check registry, the cases (each file an array) and the baseline. */
 export const CORPUS = "packages/daedalus/corpus";
 
 export type Corpus = { readonly entries: readonly CheckEntry[]; readonly cases: readonly Case[]; readonly baseline: Baseline };
@@ -19,27 +20,133 @@ export type Corpus = { readonly entries: readonly CheckEntry[]; readonly cases: 
 /** One case's result. */
 export type Result = { readonly case: Case; readonly observed: Observed; readonly outcome: Outcome };
 
-/** Reads and decodes the corpus of the kit at `kit` (a checkout holding packages/daedalus). */
+const cannot = (what: string) => (e: { readonly message: string }) => new CannotRun({ message: `${what}: ${e.message}` });
+
+const readJson = Effect.fnUntraced(function* <A>(path: string, schema: Schema.Codec<A, unknown>): Effect.fn.Return<A, CannotRun, "naive/VentureFs"> {
+  const fs = yield* VentureFs;
+  const text = yield* fs.readText(path).pipe(Effect.mapError(cannot(`cannot read ${path}`)));
+  const raw = yield* Effect.try({ try: (): unknown => JSON.parse(text), catch: () => new CannotRun({ message: `${path} is not JSON` }) });
+  return yield* Schema.decodeUnknownEffect(schema)(raw).pipe(Effect.mapError((e) => new CannotRun({ message: `${path} does not decode: ${String(e)}` })));
+});
+
+/** Reads and decodes the corpus of the kit in the checkout at `kit`. */
 export const loadCorpus = Effect.fn("daedalus.loadCorpus")(function* (kit: string): Effect.fn.Return<Corpus, CannotRun, "naive/VentureFs"> {
-  return yield* new CannotRun({ message: "loadCorpus: not built" });
+  const fs = yield* VentureFs;
+  const dir = join(kit, CORPUS);
+  const entries = yield* readJson(join(dir, "checks.json"), Schema.Array(CheckEntry));
+  const files = (yield* fs.list(join(dir, "cases")).pipe(Effect.mapError(cannot("cannot list the cases")))).filter((f) => f.endsWith(".json")).sort();
+  const cases: Case[] = [];
+  for (const f of files) cases.push(...(yield* readJson(join(dir, "cases", f), Schema.Array(Case))));
+  const baseline = yield* readJson(join(dir, "baseline.json"), Baseline);
+  return { entries, cases, baseline };
 });
 
-/** The check files and model configs in the checkout at `root`, for coverage. */
+/** The check files (`check-*.ts` under checks/ and platform/) and each model's configs in the checkout at `root`. */
 export const readTree = Effect.fn("daedalus.readTree")(function* (root: string): Effect.fn.Return<Tree, CannotRun, "naive/VentureFs"> {
-  return yield* new CannotRun({ message: "readTree: not built" });
+  const fs = yield* VentureFs;
+  const list = (dir: string) => fs.list(join(root, dir)).pipe(Effect.mapError(cannot(`cannot list ${dir}`)));
+  const checkFiles: string[] = [];
+  for (const dir of ["packages/naive/src/checks", "packages/naive/src/platform"]) {
+    for (const f of yield* list(dir)) if (/^check-.*\.ts$/.test(f) && !f.endsWith("-test.ts")) checkFiles.push(`${dir}/${f}`);
+  }
+  const models = new Map<string, string[]>();
+  for (const e of yield* fs.listEntries(join(root, "docs/master/models")).pipe(Effect.mapError(cannot("cannot list the models")))) {
+    if (e.isDirectory) models.set(e.name, (yield* list(`docs/master/models/${e.name}`)).filter((f) => f.endsWith(".cfg")).sort());
+  }
+  return { checkFiles: checkFiles.sort(), models };
 });
 
-/** Applies one edit to the checkout at `dir`. */
+/** Applies one edit to the checkout at `dir`. A replace whose text is not in the file cannot run, never a silent no-op. */
 export const applyEdit = Effect.fn("daedalus.applyEdit")(function* (dir: string, edit: Edit): Effect.fn.Return<void, CannotRun, "naive/VentureFs"> {
-  return yield* new CannotRun({ message: "applyEdit: not built" });
+  const fs = yield* VentureFs;
+  if ("write" in edit) {
+    yield* fs.makeDirectory(dirname(join(dir, edit.write))).pipe(Effect.mapError(cannot(`cannot write ${edit.write}`)));
+    return yield* fs.writeText(join(dir, edit.write), edit.text).pipe(Effect.mapError(cannot(`cannot write ${edit.write}`)));
+  }
+  if ("remove" in edit) return yield* fs.remove(join(dir, edit.remove)).pipe(Effect.mapError(cannot(`cannot remove ${edit.remove}`)));
+  const path = join(dir, edit.replace);
+  const text = yield* fs.readText(path).pipe(Effect.mapError(cannot(`cannot read ${edit.replace}`)));
+  if (!text.includes(edit.from)) return yield* new CannotRun({ message: `${edit.replace} does not hold ${JSON.stringify(edit.from)}` });
+  yield* fs.writeText(path, text.replace(edit.from, edit.to)).pipe(Effect.mapError(cannot(`cannot write ${edit.replace}`)));
+});
+
+const git = Effect.fnUntraced(function* (cwd: string, args: readonly string[]): Effect.fn.Return<string, CannotRun, "naive/NaiveProcess"> {
+  const r = yield* runProcess({ feature: "daedalus-canary", command: "git", args: ["-c", "user.name=daedalus", "-c", "user.email=daedalus@invalid", ...args], cwd })
+    .pipe(Effect.mapError((e) => new CannotRun({ message: e.message })));
+  if (r.status !== 0) return yield* new CannotRun({ message: `git ${args.join(" ")}: ${r.stderr.trim()}` });
+  return r.stdout.trim();
+});
+
+/** Commits every change in the worktree, or nothing when there is none, and returns HEAD. */
+const commitAll = Effect.fnUntraced(function* (dir: string, edits: readonly Edit[], message: string) {
+  for (const e of edits) yield* applyEdit(dir, e);
+  if (edits.length > 0) {
+    yield* git(dir, ["add", "-A"]);
+    yield* git(dir, ["commit", "-q", "--no-verify", "--allow-empty", "-m", message]);
+  }
+  return yield* git(dir, ["rev-parse", "HEAD"]);
+});
+
+/** Runs TLC on one config of one model, as written, and reads which rule broke. */
+const tlc = Effect.fnUntraced(function* (folder: string, cfg: string): Effect.fn.Return<Observed, CannotRun, "naive/VentureFs" | "naive/NaiveProcess"> {
+  const fs = yield* VentureFs;
+  const module = moduleFor(yield* fs.list(folder).pipe(Effect.mapError(cannot(`cannot list ${folder}`))), cfg);
+  if (module === undefined) return yield* new CannotRun({ message: `no one .tla module in ${folder} for ${cfg}` });
+  const jar = yield* tlaJar().pipe(Effect.mapError((e) => new CannotRun({ message: e.message })));
+  const meta = yield* fs.makeTempDirectory("daedalus-tlc-").pipe(Effect.mapError(cannot("cannot make a TLC folder")));
+  const r = yield* runProcess({
+    feature: "daedalus-canary", command: process.env["JAVA"] ?? "java", cwd: folder,
+    args: ["-XX:+UseParallelGC", "-cp", jar, "tlc2.TLC", "-workers", "1", "-metadir", meta, "-config", cfg, module],
+  }).pipe(Effect.mapError((e) => new CannotRun({ message: e.message })), Effect.ensuring(Effect.ignore(fs.remove(meta))));
+  return readTlc(r.status, r.stdout);
+});
+
+/** Runs one case in the checkout at `dir`, at the given commits. */
+const observe = Effect.fnUntraced(function* (dir: string, entry: CheckEntry, c: Case, commits: { base: string; head: string }) {
+  if (entry.run._tag === "tlc") {
+    const [model, cfg] = c.args ?? [];
+    if (model === undefined || cfg === undefined) return yield* new CannotRun({ message: `${c.id}: a TLC case's args are the model folder and the config` });
+    return yield* tlc(join(dir, model), cfg);
+  }
+  const [command, ...args] = argvOf(entry.run.argv, c, commits);
+  if (command === undefined) return yield* new CannotRun({ message: `${entry.id} has no command` });
+  const r = yield* runProcess({ feature: "daedalus-canary", command, args, cwd: dir }).pipe(Effect.mapError((e) => new CannotRun({ message: e.message })));
+  return readExit(r.status, `${r.stdout}\n${r.stderr}`.trim());
 });
 
 /** Runs one case against the checkout at `root` and judges it. A check that cannot run is an outcome, never a failure of the run. */
 export const runCase = Effect.fn("daedalus.runCase")(function* (root: string, entry: CheckEntry, c: Case): Effect.fn.Return<Result, never, "naive/VentureFs" | "naive/NaiveProcess"> {
-  return { case: c, observed: { verdict: "cannot-run", text: "runCase: not built" }, outcome: "cannot-run" };
+  const fs = yield* VentureFs;
+  const plain = (c.base ?? []).length === 0 && (c.edits ?? []).length === 0;
+  const run = plain
+    ? Effect.gen(function* () {
+      const head = yield* git(root, ["rev-parse", "HEAD"]);
+      return yield* observe(root, entry, c, { base: head, head });
+    })
+    : Effect.gen(function* () {
+      const common = yield* git(root, ["rev-parse", "--path-format=absolute", "--git-common-dir"]);
+      const dir = join(common, "daedalus", c.id);
+      if (yield* fs.exists(dir)) yield* git(root, ["worktree", "remove", "--force", dir]);
+      yield* git(root, ["worktree", "prune"]);
+      yield* git(root, ["worktree", "add", "--quiet", "--detach", dir, "HEAD"]);
+      return yield* Effect.gen(function* () {
+        const base = yield* commitAll(dir, c.base ?? [], `canary ${c.id}: base`);
+        const head = yield* commitAll(dir, c.edits ?? [], `canary ${c.id}: change`);
+        return yield* observe(dir, entry, c, { base, head });
+      }).pipe(Effect.ensuring(Effect.ignore(git(root, ["worktree", "remove", "--force", dir]))));
+    });
+  const observed = yield* run.pipe(Effect.catch((e: CannotRun) => Effect.succeed<Observed>({ verdict: "cannot-run", text: e.message })));
+  return { case: c, observed, outcome: judge(c, observed) };
 });
 
 /** Runs every case of the corpus against the checkout at `root`, one at a time (each case's worktree is its own). */
 export const runCorpus = Effect.fn("daedalus.runCorpus")(function* (root: string, corpus: Corpus): Effect.fn.Return<readonly Result[], never, "naive/VentureFs" | "naive/NaiveProcess"> {
-  return [];
+  const results: Result[] = [];
+  for (const c of corpus.cases) {
+    const entry = corpus.entries.find((e) => e.id === c.check);
+    results.push(entry === undefined
+      ? { case: c, observed: { verdict: "cannot-run", text: `no check entry ${c.check}` }, outcome: "cannot-run" }
+      : yield* runCase(root, entry, c));
+  }
+  return results;
 });

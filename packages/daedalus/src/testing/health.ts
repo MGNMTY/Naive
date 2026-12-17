@@ -16,7 +16,8 @@ export type Trigger =
   | { readonly kind: "push"; readonly before: number; readonly after: number };
 
 export function due(t: Trigger): boolean {
-  return false;
+  if (t.kind !== "push") return true;
+  return Math.floor(t.after / EVERY) > Math.floor(t.before / EVERY);
 }
 
 /** How each case of one check came out on main. */
@@ -39,5 +40,17 @@ export const checkOf = (title: string): string | undefined => /^Daedalus health:
 
 /** The issues to open, comment on and close for one run's results. Pure. */
 export function issuePlan(results: readonly CheckResult[], open: readonly OpenIssue[], run: string): Action[] {
-  return [];
+  const actions: Action[] = [];
+  for (const r of results) {
+    const missed = r.outcomes.filter((o) => o.outcome !== "ok");
+    const issue = open.find((i) => i.check === r.check);
+    if (missed.length === 0) {
+      if (issue !== undefined) actions.push({ kind: "close", number: issue.number, check: r.check, body: `Every case of ${r.check} reached its verdict on main in ${run}.` });
+      continue;
+    }
+    const lines = missed.map((o) => `- ${o.case}: ${o.outcome}. It printed: ${o.text.split("\n").slice(-3).join(" ").slice(0, 300)}`);
+    const body = [`In ${run}, these cases of ${r.check} did not reach their verdict on main:`, "", ...lines, "", "Fix the check, or the case if main changed on purpose (packages/daedalus/corpus)."].join("\n");
+    actions.push(issue === undefined ? { kind: "open", check: r.check, title: titleOf(r.check), body } : { kind: "comment", number: issue.number, check: r.check, body });
+  }
+  return actions;
 }

@@ -10,8 +10,71 @@
 // due=false for the workflow. The corpus read is the one beside this file, so a released kit runs its own corpus
 // against another checkout.
 import { Effect } from "effect";
+import { resolve } from "node:path";
+import { CannotRun } from "../../../naive/src/core/effect/errors.ts";
 import { runMain } from "../../../naive/src/core/effect/run.ts";
+import { coverage } from "./coverage.ts";
+import { carryOut, openIssues } from "./github.ts";
+import { due, issuePlan, type CheckResult, type Trigger } from "./health.ts";
+import { loadCorpus, readTree, runCorpus, type Result } from "./runner.ts";
 
-if (import.meta.url === `file://${process.argv[1]}`) {
-  await runMain(Effect.sync(() => { console.error("not built"); process.exitCode = 2; }));
-}
+/** The checkout this kit lives in. */
+const KIT = new URL("../../../../", import.meta.url).pathname;
+
+const args = process.argv.slice(3);
+const arg = (name: string): string | undefined => { const i = args.indexOf(name); return i >= 0 ? args[i + 1] : undefined; };
+const root = resolve(arg("--root") ?? ".");
+
+const line = (r: Result): string =>
+  `${r.outcome === "ok" ? "pass " : "FAIL "} ${r.case.id} (${r.case.check}, expects ${r.case.expect}): ${r.outcome}${r.outcome === "ok" ? "" : `. It printed: ${r.observed.text.split("\n").slice(-3).join(" | ").slice(0, 400)}`}`;
+
+/** Runs the corpus and coverage, prints one line per case and per gap, and returns the results. */
+const runAll = Effect.fn("daedalus.runAll")(function* () {
+  const corpus = yield* loadCorpus(KIT);
+  const gaps = coverage(yield* readTree(root), corpus.entries, corpus.cases, corpus.baseline);
+  const results = yield* runCorpus(root, corpus);
+  for (const r of results) console.log(line(r));
+  for (const g of gaps) console.log(`FAIL  coverage: ${g.about} ${g.problem}`);
+  const missed = results.filter((r) => r.outcome !== "ok").length;
+  console.log(`${missed + gaps.length === 0 ? "pass " : "FAIL "} ${results.length} cases on ${root}, ${missed} missed their verdict, ${gaps.length} coverage gaps`);
+  if (missed + gaps.length > 0) process.exitCode = 1;
+  return { corpus, results };
+});
+
+const health = Effect.fn("daedalus.health")(function* () {
+  const { corpus, results } = yield* runAll();
+  const repo = arg("--repo");
+  if (repo === undefined) return;
+  const byCheck: CheckResult[] = corpus.entries.map((e) => ({
+    check: e.id,
+    outcomes: results.filter((r) => r.case.check === e.id).map((r) => ({ case: r.case.id, outcome: r.outcome, text: r.observed.text })),
+  }));
+  const actions = issuePlan(byCheck, yield* openIssues(repo), arg("--run") ?? "a health run");
+  yield* carryOut(repo, actions);
+  for (const a of actions) console.log(`issue ${a.kind} ${a.check}${a.kind === "open" ? "" : ` #${a.number}`}`);
+  process.exitCode = 0;
+  if (results.some((r) => r.outcome !== "ok")) process.exitCode = 1;
+});
+
+const trigger = (): Trigger | undefined => {
+  const event = arg("--event");
+  if (event === "schedule") return { kind: "schedule" };
+  if (event === "workflow_dispatch") return { kind: "manual" };
+  const before = Number(arg("--before"));
+  const after = Number(arg("--after"));
+  return event === "push" && Number.isInteger(before) && Number.isInteger(after) ? { kind: "push", before, after } : undefined;
+};
+
+const main = Effect.gen(function* () {
+  const command = process.argv[2];
+  if (command === "canary") return yield* runAll();
+  if (command === "health") return yield* health();
+  if (command === "due") {
+    const t = trigger();
+    if (t === undefined) return yield* new CannotRun({ message: "due needs --event schedule, workflow_dispatch, or push with --before and --after" });
+    return console.log(`due=${due(t)}`);
+  }
+  return yield* new CannotRun({ message: "usage: cli.ts canary|health|due (see the header of packages/daedalus/src/testing/cli.ts)" });
+});
+
+if (import.meta.url === `file://${process.argv[1]}`) await runMain(main);

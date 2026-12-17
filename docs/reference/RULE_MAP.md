@@ -15,7 +15,7 @@ Every rule Naive enforces about itself that the code names, marked by how far it
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Node kinds on the machine | 515 | 502 | 0 | 3 | 10 | 0 | 0 |
 | Lean theorems on other models | 244 | 244 | 0 | 0 | 0 | 0 | 0 |
-| TLA+ models | 257 | 0 | 257 | 0 | 0 | 0 | 0 |
+| TLA+ models | 259 | 0 | 259 | 0 | 0 | 0 | 0 |
 | Refusal rules in code | 137 | 0 | 0 | 83 | 54 | 0 | 0 |
 | Checkers | 93 | 0 | 0 | 93 | 0 | 0 | 0 |
 | Stateful, not on the machine yet | 54 | 0 | 0 | 0 | 0 | 0 | 54 |
@@ -891,6 +891,8 @@ Every rule Naive enforces about itself that the code names, marked by how far it
 | graph-propagation.Settled | Replay as a left fold over the timeline, and the checkpoint cache that must equal a full replay Invariant Settled. | model-checked | docs/master/models/graph-propagation/ | TLC checks it in Chain.cfg, Diamond.cfg, Propagate.cfg, TwoCycle.cfg; a model of the code, not the code |
 | graph-propagation.Sound | Replay as a left fold over the timeline, and the checkpoint cache that must equal a full replay Invariant Sound. | model-checked | docs/master/models/graph-propagation/ | TLC checks it in Chain.cfg, Diamond.cfg, Propagate.cfg, TwoCycle.cfg; a model of the code, not the code |
 | graph-propagation.Terminates | Replay as a left fold over the timeline, and the checkpoint cache that must equal a full replay Invariant Terminates. | model-checked | docs/master/models/graph-propagation/ | TLC checks it in Chain.cfg, Diamond.cfg, Propagate.cfg, TwoCycle.cfg; a model of the code, not the code |
+| health-run.NoFalseHealth | The build kit's health run (EE-359): on a schedule it re-runs every check on main, runs each on its known-good and known-bad cases, Invariant NoFalseHealth. | model-checked | docs/master/models/health-run/ | TLC checks it in crashcounts.cfg, design.cfg, nobaseline.cfg, nodedupe.cfg; a model of the code, not the code |
+| health-run.OneIssue | The build kit's health run (EE-359): on a schedule it re-runs every check on main, runs each on its known-good and known-bad cases, Invariant OneIssue. | model-checked | docs/master/models/health-run/ | TLC checks it in crashcounts.cfg, design.cfg, nobaseline.cfg, nodedupe.cfg; a model of the code, not the code |
 | hosted-worker.AtMostOneRunning | A hosted digital worker: its status, its worker token, and the sandbox the bridge Invariant AtMostOneRunning. | model-checked | docs/master/models/hosted-worker/ | TLC checks it in Fixed.cfg, Resume.cfg, Worker.cfg; a model of the code, not the code |
 | hosted-worker.EndedLeavesNoSandbox | A hosted digital worker: its status, its worker token, and the sandbox the bridge Invariant EndedLeavesNoSandbox. | model-checked | docs/master/models/hosted-worker/ | TLC checks it in Fixed.cfg, Resume.cfg, Worker.cfg; a model of the code, not the code |
 | hosted-worker.EveryLiveSandboxIsLogged | A hosted digital worker: its status, its worker token, and the sandbox the bridge Invariant EveryLiveSandboxIsLogged. | model-checked | docs/master/models/hosted-worker/ | TLC checks it in Fixed.cfg, Resume.cfg, Worker.cfg; a model of the code, not the code |

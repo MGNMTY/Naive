@@ -150,3 +150,23 @@ test("spec 11: no-spec-builds.json may only shrink, and the spec hash ignores th
   assert.equal(specHash(theSpec), specHash({ ...theSpec, skeleton: "def456", agreed_by: "EE-1" }));
   assert.notEqual(specHash(theSpec), specHash({ ...theSpec, acceptance: [] }));
 });
+
+test("a five-step line holds one glob: a comma, space or brace list does not decode, since it would match no file (#741)", async () => {
+  const { Schema } = await import("effect");
+  const { FiveStepEntry } = await import("./preflight.ts");
+  const line = (paths: string) => ({ id: "e", date: "2026-12-17", lines: [{ paths, verdict: "keep", why: "x" }] });
+  assert.doesNotThrow(() => Schema.decodeUnknownSync(FiveStepEntry)(line("docs/reference/**")));
+  for (const bad of ["docs/reference/**, doc-claims.lock.json", "a b", "docs/{a,b}/**"]) {
+    assert.throws(() => Schema.decodeUnknownSync(FiveStepEntry)(line(bad)), /one glob per line/);
+  }
+});
+
+test("every five-step entry on main decodes, one glob per line", async () => {
+  const { Schema } = await import("effect");
+  const { readdirSync, readFileSync } = await import("node:fs");
+  const { FiveStepEntry, FIVE_STEP } = await import("./preflight.ts");
+  const dir = new URL(`../${FIVE_STEP}/`, import.meta.url);
+  for (const f of readdirSync(dir).filter((n) => n.endsWith(".json"))) {
+    assert.doesNotThrow(() => Schema.decodeUnknownSync(FiveStepEntry)(JSON.parse(readFileSync(new URL(f, dir), "utf8"))), f);
+  }
+});

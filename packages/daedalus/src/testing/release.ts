@@ -14,5 +14,5 @@ export type Pin = typeof Pin.Type;
 
 /** The release tag of a kit version. Pure. */
 export function tagOf(version: string): string {
-  return "";
+  return `daedalus-v${version}`;
 }

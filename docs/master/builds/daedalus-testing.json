@@ -62,7 +62,7 @@
     "acceptance": [
       "packages/daedalus/src/testing/testing-test.ts"
     ],
-    "skeleton": "93ee4f4c5d744c381d88d5de2d479bc2a2bec239",
+    "skeleton": "e4000433c641e2ccc73b746ac9742b0e6a1e1fa0",
     "frozen": [
       "packages/daedalus/src/testing/testing-test.ts"
     ],
