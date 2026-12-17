@@ -49,6 +49,8 @@ const generated = (f: string): boolean => f.startsWith(REFERENCE) || f === CLAIM
 /** The lists that may only shrink, each held by its own check. A change that only shrinks them clears debt. */
 export const SHRINK_ONLY: ReadonlySet<string> = new Set([
   NO_SPEC,
+  "packages/daedalus/src/deletions.json",
+  "packages/daedalus/src/placement.json",
   ROOT_LIST,
   "packages/naive/src/checks/decision-enforcers.json",
   "packages/naive/src/checks/design-docs.json",
