@@ -7686,8 +7686,12 @@
       "reason": "The builds of this repository that predate build specs (D11 gates 4 to 6), a list scripts/preflight.ts reads from main that may only shrink. A file of this repository, not a venture's record"
     },
     {
-      "path": "docs/master/roadmap.json",
-      "reason": "The roadmap of Naive's own repository (D12): phases and items that scripts/roadmap-state.ts decodes with its Effect Schema and derives roadmap-item states from. A file of this repository, not a venture's record"
+      "path": "docs/master/roadmap/plan.json",
+      "reason": "The roadmap plan of Naive's own repository (D12, EE-360): the phases and the agreement behind the set of items, decoded by scripts/roadmap-state.ts with its Effect Schema. A file of this repository, not a venture's record"
+    },
+    {
+      "path": "docs/master/roadmap/items/*.json",
+      "reason": "One roadmap item of Naive's own repository (D12, EE-360): what it comes after and what shows it is finished, decoded by scripts/roadmap-state.ts with its Effect Schema; its state is derived, never stored. A file of this repository, not a venture's record"
     },
     {
       "path": "docs/master/C1-the-venture-and-the-13-functions/*.json",

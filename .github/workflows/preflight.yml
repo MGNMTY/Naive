@@ -37,3 +37,16 @@ jobs:
           BASE: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha }}
           HEAD: ${{ github.event.pull_request.head.sha || github.event.merge_group.head_sha }}
         run: node scripts/preflight.ts --base "$BASE" --head "$HEAD"
+      # The roadmap (EE-360, docs/master/D12-roadmap-state): the plan change keeps every rule of
+      # docs/master/models/roadmap-plan, and the job summary shows the roadmap's states and what this change moves.
+      - name: Check the roadmap plan
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha }}
+          HEAD: ${{ github.event.pull_request.head.sha || github.event.merge_group.head_sha }}
+        run: node scripts/roadmap-state.ts --check-plan --base "$BASE" --head "$HEAD"
+      - name: Show the roadmap's state
+        if: always()
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha }}
+          HEAD: ${{ github.event.pull_request.head.sha || github.event.merge_group.head_sha }}
+        run: node scripts/roadmap-state.ts --mermaid --ref "$HEAD" --since "$BASE" >> "$GITHUB_STEP_SUMMARY"

@@ -1,0 +1,15 @@
+{
+  "id": "hosted-platform",
+  "phase": 3,
+  "title": "The hosted Naive platform on Cloudflare",
+  "after": [
+    "durability"
+  ],
+  "views": [
+    "D13"
+  ],
+  "builds": [
+    "box"
+  ],
+  "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8GQLVqRkGsGzojpLU9cQjrm"
+}
