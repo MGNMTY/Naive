@@ -2,7 +2,7 @@
 
 Up: [Daedalus](../README.md)
 
-The standard says what a complete architecture holds. Every view of every repository that pins Daedalus must meet it, and Naive's views meet it by pinning a release ([EE-371](../../../decisions/EE-371.json)). The aspects, the element views and the relationships live here. Naive's business metamodel views cite them ([EE-389](../../../decisions/EE-389.json)).
+The standard says what a complete architecture holds. Every view of every repository that pins Daedalus must meet it, and Naive's views meet it by pinning a release ([EE-371](../../../decisions/EE-371.json)). The aspects, the element views and the relationships live here. Naive's business metamodel views cite them ([EE-392](../../../decisions/EE-392.json)).
 
 ## The parts
 
