@@ -139,6 +139,12 @@ for (const [folder, scripts] of dataChecks) {
 const designDocs = "packages/daedalus/src/checks/check-design-docs.ts";
 if (changed.some((f) => under(f, "docs/master"))) for (const step of steps) if (step[2][0] === designDocs) add(step);
 
+// The build-record check reads both build folders and names neither: a record added, moved or removed selects it.
+const buildRecords = "packages/daedalus/src/builds.ts";
+if (changed.some((f) => under(f, "docs/master/builds", "docs/master/daedalus/builds"))) {
+  for (const step of steps) if (step[2][0] === buildRecords) add(step);
+}
+
 // The stack register check reads every tracked package.json and names none of them: a manifest or a Lean pin that
 // changed runs it. The register and packages/daedalus/scripts/tla.ts it names by path, so the step selection above finds those.
 const stackRegister = "packages/daedalus/scripts/check-stack-register.ts";

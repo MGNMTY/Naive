@@ -162,7 +162,7 @@ export function contractFindings(located: readonly Located[], world: World): Fin
     const registered = world.kinds.get(id);
     if (!registered) {
       if (!c.planned) add("contract-14", id, `${file}: kind ${id} is not registered and names no planned build`);
-      else if (!world.builds.has(c.planned)) add("contract-14", id, `${file}: planned build ${c.planned} has no record in docs/master/builds/`);
+      else if (!world.builds.has(c.planned)) add("contract-14", id, `${file}: planned build ${c.planned} has no record in either build folder`);
     }
     if ("from_schema" in c.machine) {
       if (!world.schemaKinds.has(c.machine.from_schema)) add("contract-machine", id, `${file}: no record schema's transitions block makes kind ${c.machine.from_schema}`);
@@ -214,7 +214,7 @@ export function contractFindings(located: readonly Located[], world: World): Fin
     if (c.time && !c.time.concurrent_writes.trim()) add("contract-10", id, `${file}: no rule for two writes at once`);
     if (c.scope) {
       if (c.scope.paths.length === 0) add("contract-13", id, `${file}: the scope names no paths`);
-      for (const p of c.scope.prerequisites) if (!world.builds.has(p)) add("contract-13", id, `${file}: prerequisite build ${p} has no record in docs/master/builds/`);
+      for (const p of c.scope.prerequisites) if (!world.builds.has(p)) add("contract-13", id, `${file}: prerequisite build ${p} has no record in either build folder`);
     }
   }
   for (const [type, ws] of writers) if (ws.size > 1) add("contract-6", type, `record ${type} has ${ws.size} writers: ${[...ws].sort().join(", ")}`);

@@ -90,7 +90,7 @@ test("preflight reads the build record at the head and every gate at the base", 
   assert.deepEqual(r.builds, ["b5"]);
 });
 
-// Gates 4 to 6 (D11 build specs). Written before the bodies: the acceptance tests of docs/master/builds/d11-gates-4-6.json.
+// Gates 4 to 6 (D11 build specs). Written before the bodies: the acceptance tests of docs/master/daedalus/builds/d11-gates-4-6.json.
 const theSpec: BuildSpec = {
   version: 1,
   kinds: [{ kind: "build", model: "docs/master/models/build-spec", design_cfg: "BuildSpec.cfg", bug_cfgs: ["BuildSpecNoFreeze.cfg"] }],

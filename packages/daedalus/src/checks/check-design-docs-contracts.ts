@@ -9,6 +9,7 @@ import { CannotRun } from "../../../naive/src/core/effect/errors.ts";
 import { VentureFs } from "../../../naive/src/core/effect/fs.ts";
 import { describe } from "../../../naive/src/core/effect/run.ts";
 import { BLOCK_KINDS, registerKinds } from "../../../naive/src/engine/kinds/index.ts";
+import { buildRecords } from "../builds.ts";
 import { MASTER, root } from "./check-design-docs-baseline.ts";
 import type { Located, World } from "./kind-contract.ts";
 import { contractFindings, KindContract } from "./kind-contract.ts";
@@ -58,8 +59,7 @@ export const contractFindingsOnDisk = Effect.fn("contractFindingsOnDisk")(functi
     const text = yield* fs.readText(p.startsWith("/") ? p : join(root, models, p)).pipe(Effect.mapError(cannot(p)));
     for (const n of invariantsOf(text)) invariants.add(n);
   }
-  const buildsDir = `${MASTER}/builds`;
-  const builds = new Set((yield* fs.listEntries(join(root, buildsDir)).pipe(Effect.mapError(cannot(buildsDir)))).map((e) => e.name.replace(/\.json$/, "")));
+  const builds = new Set((yield* buildRecords(root)).map((r) => r.id));
   const world: World = {
     kinds: new Map(registerKinds().map((k) => [k.id as string, k])),
     schemaKinds: new Set(BLOCK_KINDS.map((k) => k.id as string)),

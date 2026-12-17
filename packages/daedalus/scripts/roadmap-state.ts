@@ -33,14 +33,13 @@ import { nowIso } from "../../../packages/naive/src/platform/clock.ts";
 import { STATUSES, rollup, roadmapItemState, type RoadmapData, type RoadmapState, type ViewLevel } from "../../../packages/naive/src/engine/kinds/roadmap-item.ts";
 import type { EdgeKind, Effective, Instant, NodeId } from "../../../packages/naive/src/platform/graph/machine.ts";
 import { ClaimRefsGit, claimReport } from "./claims.ts";
+import { addedBuilds, BUILD_DIRS, buildIdOf } from "../src/builds.ts";
 import { verified, viewFolder, wellFormedAgreement } from "./preflight.ts";
 
 /** The plan: its phases, and the agreement behind the set of items it holds. */
 export const PLAN = "docs/master/roadmap/plan.json";
 /** One file per item, `<id>.json`, so two pull requests that change two items do not conflict. */
 export const ITEMS = "docs/master/roadmap/items";
-/** Where build records (D11) live: an item's build is merged when its record is on the ref. */
-export const BUILDS = "docs/master/builds";
 
 const ids = Schema.optionalKey(Schema.Array(Schema.String));
 
@@ -458,9 +457,19 @@ export const readFacts = Effect.fn("roadmap-state.readFacts")(function* (root: s
     const text = yield* git(root, ["show", `${ref}:docs/decisions/${d}.json`]).pipe(Effect.option);
     if (text._tag === "Some") decisions.set(d, String(((yield* json(`${d}.json`, text.value)) as { status?: unknown }).status ?? ""));
   }
-  const builds = new Set(lines(yield* git(root, ["ls-tree", "--name-only", ref, `${BUILDS}/`]))
-    .map((p) => p.slice(BUILDS.length + 1)).filter((n) => n.endsWith(".json")).map((n) => n.slice(0, -".json".length)));
-  return { views, decisions, builds } satisfies Facts;
+  return { views, decisions, builds: yield* buildIdsAt(root, ref) } satisfies Facts;
+});
+
+/** The ids of every build record on a commit, from both build folders (D11, EE-361). A folder not on the commit holds none. */
+export const buildIdsAt = Effect.fn("roadmap-state.buildIdsAt")(function* (root: string, ref: string) {
+  const ids = new Set<string>();
+  for (const dir of BUILD_DIRS) {
+    for (const p of lines(yield* git(root, ["ls-tree", "--name-only", ref, `${dir}/`]))) {
+      const id = buildIdOf(p);
+      if (id !== undefined) ids.add(id);
+    }
+  }
+  return ids;
 });
 
 /** Reads the plan at `planRef` and the records at `ref`, and derives every item's state. */
@@ -476,9 +485,10 @@ export const checkPlan = Effect.fn("roadmap-state.checkPlan")(function* (root: s
   const bad = problems(after);
   if (bad.length) return bad;
   const before = yield* readRoadmap(gitReader(root, base)).pipe(Effect.catch(() => Effect.succeed(undefined)));
-  const added = lines(yield* git(root, ["diff", "--name-only", "--diff-filter=A", `${base}...${head}`, "--", `${BUILDS}/`]))
-    .filter((f) => f.endsWith(".json")).map((f) => f.slice(BUILDS.length + 1, -".json".length));
-  return planChanges(before, after, added);
+  // A record the change only moved between the two build folders is added at its new path, so the ids the base already
+  // holds come off: a merged build is not asked for a roadmap item again (EE-361).
+  const paths = lines(yield* git(root, ["diff", "--name-only", "--diff-filter=A", `${base}...${head}`, "--", ...BUILD_DIRS.map((d) => `${d}/`)]));
+  return planChanges(before, after, addedBuilds(yield* buildIdsAt(root, base), paths));
 });
 
 if (import.meta.url === `file://${process.argv[1]}`) {

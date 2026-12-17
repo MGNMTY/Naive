@@ -26,7 +26,7 @@ Two kinds of pull request are not builds and are exempt: docs-only (the classifi
 
 Everything a gate reads comes from main at the base commit. Only the build record and the changed paths come from the pull request, so a pull request cannot make itself ready by adding its own view, five-step line or decision. Those land on main first, in their own pull request.
 
-1. **The build record**, one per pull request, written by the author in it: `docs/master/builds/<id>.json` with `id`, `realizes` (view ids such as `D11`), `five_step` (an entry id) and `decisions` (EE ids).
+1. **The build record**, one per pull request, written by the author in it: `<id>.json` with `id`, `realizes` (view ids such as `D11`), `five_step` (an entry id) and `decisions` (EE ids). It sits in one of two folders (EE-361): `docs/master/daedalus/builds/` when its `realizes` names only the build method's own views (`D11`, `D12`, `D14`), and `docs/master/builds/` otherwise, which is where a record that realizes a product view too stays. An id names one build, so it is in one folder; [`packages/daedalus/src/builds.ts`](../../../packages/daedalus/src/builds.ts) holds both folders and the rule, fails on an id in both and on a record in the other folder than its views name, and every reader finds a record in either.
 2. **The views** in `docs/master/` at the base, by id. A view is verified when its header's Fold pass row says `verified by` and cites an id a check resolves: an EE id whose decision is in force, or the id of the person's message (a message on a conversation node, C5) that verified it. Text that says `verified by` with no id it can resolve does not count (EE-342).
 3. **The five-step entry** at the base: `docs/master/five-step/<id>.json`, with `id`, `date` and `lines`. Each line has `paths` (a glob, `*` within one folder and `**/` across folders), `verdict` (`keep`, `merge`, `delete`, or `add` for a path the design names that does not exist yet) and `why`. A line covers a path when its glob matches it. Once a build record cites an entry, each `delete` line must match no file or sit in the shrink-only list of [`packages/daedalus/src/deletions.ts`](../../../packages/daedalus/src/deletions.ts), so a deletion a person agreed cannot be left undone.
 4. **The decisions** at the base: `docs/decisions/EE-<NNN>.json` with status `in-force`.
@@ -49,7 +49,7 @@ A pull request that changes code and carries no build record is `unplanned`. It 
 
 A build is written by a model, often a local one, so it gets a closed spec it cannot leave. The spec is generated mostly from what its views already hold, so it is not a second design to maintain. Agreed by Torian 2026-12-16 03:18Z (message cmsg_01TRojivaFzywKqAKrsycdv8NuSvKqGz5qCp8umEpnvHF8).
 
-**The build spec** is a `spec` part of the build record (`docs/master/builds/<id>.json`). It declares:
+**The build spec** is a `spec` part of the build record. It declares:
 
 1. **Node kinds:** each kind the build touches, its states and transitions, and the view's TLA+ model and configs they come from.
 2. **Effect binding:** each Effect module relied on, by its path in the vendored `tools/repos/effect`, plus the services, layers and tagged errors (from the D views).
@@ -151,7 +151,7 @@ flowchart LR
   R["kind registry: machine tables"] --> G["contract gates 1 to 15, machine"]
   D --> G
   M["model configs: INVARIANT names"] --> G
-  B["docs/master/builds"] --> G
+  B["both build folders"] --> G
   G --> L["design-docs.json, shrink-only"]
   S["skeleton tool: --new kind view"] --> C
 ```
@@ -260,7 +260,7 @@ Claims answer the gap questions in these ways.
 
 `packages/daedalus/scripts/claims.ts` is the claim command, one script every harness runs the same way:
 
-- `node packages/daedalus/scripts/claims.ts take <build> --agent <harness>:<session or run> --branch <branch> [--from <branch>]` takes the claim. It reads the build's state the way the preflight does, from the build record on the branch against `origin/main`, so the branch carries `docs/master/builds/<build>.json` first. A take retried on the same branch answers the claim the agent already holds.
+- `node packages/daedalus/scripts/claims.ts take <build> --agent <harness>:<session or run> --branch <branch> [--from <branch>]` takes the claim. It reads the build's state the way the preflight does, from the build record on the branch against `origin/main`, so the branch carries the build's record first. A take retried on the same branch answers the claim the agent already holds.
 - `node packages/daedalus/scripts/claims.ts release <build> --agent <harness>:<session or run>` lets the holder's claim go, and `--person <name>` lets a person release any claim.
 - `node packages/daedalus/scripts/claims.ts list [<build> ...]` prints each claim (claimed or building, by whom, until when, and `failing` when its pull request is red), each expired claim not yet deleted, and `free` for each build named that no live claim holds.
 - `node packages/daedalus/scripts/claims.ts expire` is the expiry job: it deletes every expired claim.
@@ -288,7 +288,7 @@ Bug path (`cached.cfg`, readiness stored when last computed): the view merges, t
 
 | # | Who, where | Reads | Writes | Node and state |
 |---|---|---|---|---|
-| 1 | Author (agent), cloud session | master design on main | `docs/master/builds/<id>.json` in the pull request | `build/<id>`: unplanned |
+| 1 | Author (agent), cloud session | master design on main | `<id>.json` in the pull request, in the build folder its views name | `build/<id>`: unplanned |
 | 2 | Preflight, GitHub Actions on `pull_request` | build record and changed paths at the head; views, five-step entry and decisions at the base | nothing | `build/<id>`: derived state |
 | 3 | Preflight | the derived state | status `preflight` on the head commit; it names the first unmet gate and what fails it | passes only when `ready` |
 | 4 | Person (Torian), the thread | the open decision | `EE-<NNN>.json` in force, merged to main | `build/<id>`: passed, then ready on the next run |

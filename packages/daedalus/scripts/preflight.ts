@@ -30,10 +30,9 @@ import { buildState, type BuildState } from "../../../packages/naive/src/engine/
 import type { EdgeKind, Effective, NodeId } from "../../../packages/naive/src/platform/graph/machine.ts";
 import { globRegExp } from "../../../packages/naive/src/records/index.ts";
 import { tlc } from "./tla.ts";
+import { BUILD_DIRS, buildIdOf } from "../src/builds.ts";
 import { rootAdded, ROOT_LIST, RootList } from "../src/root.ts";
 
-/** Where a build record lives in the change. */
-export const BUILDS = "docs/master/builds";
 /** Where five-step entries live on main. */
 export const FIVE_STEP = "docs/master/five-step";
 
@@ -288,6 +287,19 @@ const decode = <A>(schema: Schema.Codec<A, unknown>, what: string, text: string)
     Effect.mapError((e) => e._tag === "Refused" ? e : new Refused({ rule: "preflight", message: `${what} does not decode: ${String(e)}` })),
   );
 
+/**
+ * One build's record at a commit, from whichever build folder holds it (EE-361), or none when the commit has no
+ * record for that id. A build is keyed by its id, so a record that moved between the folders is still found.
+ */
+const recordAt = Effect.fn("preflight.recordAt")(function* (root: string, ref: string, id: string) {
+  for (const dir of BUILD_DIRS) {
+    const path = `${dir}/${id}.json`;
+    const text = yield* show(root, ref, path).pipe(Effect.option);
+    if (text._tag === "Some") return { path, text: text.value };
+  }
+  return undefined;
+});
+
 /** Runs TLC on one config of one model and reports whether it holds. Through NaiveProcess, with the pinned jar (packages/daedalus/scripts/tla.ts). */
 export const modelCheck = Effect.fn("preflight.modelCheck")(function* (root: string, model: string, cfg: string) {
   return { holds: yield* tlc(join(root, model), cfg) } satisfies ModelRun;
@@ -349,8 +361,8 @@ export const gatherEvidence = Effect.fn("preflight.gatherEvidence")(function* (r
   const ancestor = yield* runProcess({ feature: "preflight", command: "git", args: ["merge-base", "--is-ancestor", spec.skeleton, head], cwd: root });
   const skeletonAncestor = spec.skeleton !== "" && ancestor.status === 0;
   if (!skeletonAncestor) return { models, skeletonAncestor, specHashAtSkeleton: null, tests: new Map(), frozenChanged: [...spec.frozen] } satisfies SpecEvidence;
-  const then = yield* show(root, spec.skeleton, `${BUILDS}/${id}.json`).pipe(Effect.option);
-  const thenSpec = then._tag === "Some" ? (yield* decode(BuildRecord, `${BUILDS}/${id}.json at ${spec.skeleton}`, then.value)).spec : undefined;
+  const then = yield* recordAt(root, spec.skeleton, id);
+  const thenSpec = then === undefined ? undefined : (yield* decode(BuildRecord, `${then.path} at ${spec.skeleton}`, then.text)).spec;
   const tests = new Map<string, { failedAtSkeleton: boolean; passesAtHead: boolean }>();
   for (const file of spec.acceptance) {
     const before = yield* testAt(root, spec.skeleton, file).pipe(Effect.catch(unread(`${file} at the skeleton`)));
@@ -386,11 +398,15 @@ const shrunkLists = Effect.fn("preflight.shrunkLists")(function* (root: string, 
 /** Reads the change and main, and derives the readiness. */
 export const preflight = Effect.fn("preflight")(function* (root: string, base: string, head: string) {
   const changed = lines(yield* git(root, ["diff", "--name-only", `${base}...${head}`]));
-  const records = changed.filter((f) => f.startsWith(`${BUILDS}/`) && f.endsWith(".json"));
+  // The change's builds, by id and not by path: a record whose file only moved between the two build folders
+  // (EE-361) reads the same at the base, so it is the build it already was, not one this change makes.
   const builds: BuildRecord[] = [];
-  for (const f of records) {
-    const text = yield* show(root, head, f).pipe(Effect.option);
-    if (text._tag === "Some") builds.push(yield* decode(BuildRecord, f, text.value));
+  for (const id of new Set(changed.map(buildIdOf).filter((id) => id !== undefined))) {
+    const now = yield* recordAt(root, head, id);
+    if (now === undefined) continue;
+    const before = yield* recordAt(root, base, id);
+    if (before?.text === now.text) continue;
+    builds.push(yield* decode(BuildRecord, now.path, now.text));
   }
   const folders = lines(yield* git(root, ["ls-tree", "--name-only", base, "docs/master/"])).map((p) => p.slice("docs/master/".length));
   const views = new Map<string, boolean>();
@@ -442,7 +458,7 @@ export function report(r: Readiness): string[] {
   if (r.state === "ready") return [`pass  ${who}: ready`];
   const fix = r.state === "decided" || r.state === "modeled" || r.state === "encoded"
     ? `  Fix the build's spec evidence (D11, "Build specs: gates 4 to 6"), or list a build that predates specs in ${NO_SPEC} on main.`
-    : `  Fix on main first (a view, a line in ${FIVE_STEP}/, or a decision), or add ${BUILDS}/<id>.json to this change.`;
+    : `  Fix on main first (a view, a line in ${FIVE_STEP}/, or a decision), or add <id>.json to this change, in whichever of ${BUILD_DIRS.join(" and ")} its views name.`;
   return [`FAIL  ${who}: ${r.state}, because not ${r.gate}`, ...r.failing.map((f) => `  ${f}`), fix];
 }
 

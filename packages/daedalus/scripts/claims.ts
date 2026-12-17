@@ -10,7 +10,8 @@
 //
 // `take` reads the build's state the way the preflight does: the build record on <branch>, against origin/main, and a
 // skeleton whose only failing nodes are its acceptance tests counts as ready (`claimable`). So
-// the branch carries `docs/master/builds/<build>.json` (start it from the build's skeleton) before the take. Every
+// the branch carries the build's record, `<build>.json` in whichever build folder its views name (start it from the
+// build's skeleton), before the take. Every
 // command reaches GitHub through the `origin` remote, git and `gh api`; when GitHub cannot be read it fails (exit 2).
 //
 // The port, ClaimRefs, has no "update": a claim is created once and deleted once. Its git implementation creates the
@@ -371,7 +372,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
       const resolves = (ref: string) => proc.run({ feature: "claims", command: "git", args: ["rev-parse", "--verify", "--quiet", ref], cwd: root }).pipe(Effect.map((r) => r.status === 0));
       const head = (yield* resolves(branch)) ? branch : (yield* resolves(`origin/${branch}`)) ? `origin/${branch}` : null;
       const r = head ? yield* preflight(root, "origin/main", head) : null;
-      const ready = !r ? `unplanned (no branch ${branch} here or on origin)` : r.builds.includes(build) ? claimable(r) : `unplanned (no docs/master/builds/${build}.json on ${branch})`;
+      const ready = !r ? `unplanned (no branch ${branch} here or on origin)` : r.builds.includes(build) ? claimable(r) : `unplanned (no ${build}.json in either build folder on ${branch})`;
       const c = yield* takeClaim(build, agent, branch, ready, on, flag("--from")).pipe(
         Effect.catchTag("ClaimTaken", (e) => Effect.fail(new Refused({ rule: "claim", message: e.message }))));
       console.log(`claimed ${c.build} for ${c.agent} on ${c.branch} at ${c.claimed_at}`);

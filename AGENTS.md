@@ -128,13 +128,15 @@ pstack is the plugin `pstack@cursor-plugins`, from the `pstack/` folder of the G
 - Never use interrogate (the adversarial review).
 - A harness with no adapter of its own in pstack's `docs/harness/` maps tools the way `docs/harness/claude-code.md` does.
 - The first message or pull request body of a task names the pstack skills it loaded.
-- A builder working from a build spec (`docs/master/builds/<id>.json`) runs poteto-mode's worker role, fills only the skeleton's bodies, and never edits a frozen test.
+- A builder working from a build spec (`<id>.json` in one of the two build folders below) runs poteto-mode's worker role, fills only the skeleton's bodies, and never edits a frozen test.
 
 ## Pick up a build
 
 Parts of the master design wait as open builds.
 Nobody assigns them: an agent takes one and claims it in its own name.
-An open build is a draft pull request labelled `open-build` whose branch holds a build record with a frozen `spec` (`docs/master/builds/<build>.json`), a skeleton commit (types, signatures, empty bodies) and acceptance tests that fail until the bodies are written (D11, "Build specs: gates 4 to 6").
+An open build is a draft pull request labelled `open-build` whose branch holds a build record with a frozen `spec` (`<build>.json`, see below for its folder), a skeleton commit (types, signatures, empty bodies) and acceptance tests that fail until the bodies are written (D11, "Build specs: gates 4 to 6").
+A record whose `realizes` names only the build method's own views (`D11`, `D12`, `D14`) belongs in [`docs/master/daedalus/builds/`](./docs/master/daedalus/README.md); every other record belongs in `docs/master/builds/`, and an id names one build, so it is in one folder (EE-361, `packages/daedalus/src/builds.ts`).
+Every reader finds a record in either folder.
 
 1) Find one: `gh api 'repos/MGNMTY/Naive/issues?labels=open-build&state=open'`, then `node packages/daedalus/scripts/claims.ts list <build>` to see that it is free.
 2) Check out its branch and claim it: `node packages/daedalus/scripts/claims.ts take <build> --agent <harness>:<session or run> --branch <branch>`.
@@ -233,7 +235,7 @@ It moves with its pin in the same pull request, and `node packages/daedalus/scri
   `.github/workflows/verifier.yml` turns a trusted comment whose first line is `PASS <sha>`, `PASS+NOTES <sha>` or `FAIL <sha>` for the current head into that status.
   The author never comments PASS on their own pull request.
 - `.github/workflows/preflight.yml` runs `node packages/daedalus/scripts/preflight.ts` on every pull request and merge group (EE-339, [D11](./docs/master/D11-build-readiness/README.md)).
-  A pull request that changes code carries `docs/master/builds/<id>.json` naming the views it realizes, its five-step entry and its decisions, and those are on main first.
+  A pull request that changes code carries `<id>.json`, in the build folder its views name, naming the views it realizes, its five-step entry and its decisions, and those are on main first.
 - A verdict covers one head; a later head keeps it only when its `git patch-id` matches (EE-333).
   A stack lands from the bottom, one pull request at a time.
 - The ship steward (`.github/workflows/ship-steward.yml`, `.claude/skills/ship-loop/SKILL.md`) merges green, verified pull requests and moves a merged pull request's children to main.

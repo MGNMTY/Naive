@@ -9,10 +9,11 @@
 //
 // It fails on an id that is in both folders, and on a record in the other folder than its `realizes` names.
 
-import { Effect } from "effect";
+import { join } from "node:path";
+import { Effect, Schema } from "effect";
 import { CannotRun } from "../../naive/src/core/effect/errors.ts";
 import { VentureFs } from "../../naive/src/core/effect/fs.ts";
-import { runMain } from "../../naive/src/core/effect/run.ts";
+import { describe, runMain } from "../../naive/src/core/effect/run.ts";
 
 /** The product's build records. */
 export const BUILDS = "docs/master/builds";
@@ -25,21 +26,32 @@ export const BUILD_DIRS: readonly string[] = [BUILDS, DAEDALUS_BUILDS];
 export const BUILD_METHOD_VIEWS: ReadonlySet<string> = new Set(["D11", "D12", "D14"]);
 
 /** The id of the build record at `path`, or undefined when the path is not a build record. Pure. */
-export function buildIdOf(_path: string): string | undefined {
+export function buildIdOf(path: string): string | undefined {
+  for (const dir of BUILD_DIRS) {
+    if (!path.startsWith(`${dir}/`) || !path.endsWith(".json")) continue;
+    const id = path.slice(dir.length + 1, -".json".length);
+    if (id !== "" && !id.includes("/")) return id;
+  }
   return undefined;
 }
 
 /** The folder a record that realizes these views belongs in. A record that names no view is the product's. Pure. */
-export function folderFor(_realizes: readonly string[]): string {
-  return BUILDS;
+export function folderFor(realizes: readonly string[]): string {
+  return realizes.length > 0 && realizes.every((v) => BUILD_METHOD_VIEWS.has(v)) ? DAEDALUS_BUILDS : BUILDS;
 }
 
 /**
  * The builds a change adds: the ids of the records it added, less the ids the base already holds in either folder, so
  * a record moved from one build folder to the other is not a new build. Pure.
  */
-export function addedBuilds(_atBase: Iterable<string>, _addedPaths: readonly string[]): string[] {
-  return [];
+export function addedBuilds(atBase: Iterable<string>, addedPaths: readonly string[]): string[] {
+  const was = new Set(atBase);
+  const out: string[] = [];
+  for (const p of addedPaths) {
+    const id = buildIdOf(p);
+    if (id !== undefined && !was.has(id) && !out.includes(id)) out.push(id);
+  }
+  return out;
 }
 
 /** A build record as this check reads it: its id, the folder it sits in and the views it realizes. */
@@ -50,8 +62,18 @@ export interface Placed {
 }
 
 /** The ids that are in both folders, and the records in the other folder than their `realizes` names. Pure. */
-export function buildErrors(_placed: readonly Placed[]): string[] {
-  return [];
+export function buildErrors(placed: readonly Placed[]): string[] {
+  const out: string[] = [];
+  const homes = new Map<string, string[]>();
+  for (const p of placed) homes.set(p.id, [...(homes.get(p.id) ?? []), p.dir]);
+  for (const [id, dirs] of [...homes].sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))) {
+    if (dirs.length > 1) out.push(`${id}: a build id in ${dirs.join(" and ")}; an id names one build, so it is in one folder`);
+  }
+  for (const p of placed) {
+    const home = folderFor(p.realizes);
+    if (p.dir !== home) out.push(`${p.dir}/${p.id}.json: realizes ${p.realizes.join(", ") || "no view"}, so it belongs in ${home}/`);
+  }
+  return out;
 }
 
 /** One build record on disk: its id, its folder and its repository path. */
@@ -62,16 +84,37 @@ export interface Found {
 }
 
 /** Every build record under `root`, the product's folder first and each folder by name. A folder that is not there holds none. */
-export const buildRecords = Effect.fn("daedalus.buildRecords")(function* (_root: string): Effect.fn.Return<readonly Found[], CannotRun, "naive/VentureFs"> {
-  yield* VentureFs;
-  return [];
+export const buildRecords = Effect.fn("daedalus.buildRecords")(function* (root: string): Effect.fn.Return<readonly Found[], CannotRun, "naive/VentureFs"> {
+  const fs = yield* VentureFs;
+  const out: Found[] = [];
+  for (const dir of BUILD_DIRS) {
+    const entries = yield* fs.listEntries(join(root, dir)).pipe(Effect.mapError(cannot(dir)));
+    for (const e of entries) {
+      if (e.isDirectory || !e.name.endsWith(".json")) continue;
+      out.push({ id: e.name.slice(0, -".json".length), dir, path: `${dir}/${e.name}` });
+    }
+  }
+  return out;
 });
 
 /** Every build record's placement, with the views it realizes read from the file. */
-export const placedOnDisk = Effect.fn("daedalus.placedBuilds")(function* (_root: string): Effect.fn.Return<readonly Placed[], CannotRun, "naive/VentureFs"> {
-  yield* VentureFs;
-  return [];
+export const placedOnDisk = Effect.fn("daedalus.placedBuilds")(function* (root: string): Effect.fn.Return<readonly Placed[], CannotRun, "naive/VentureFs"> {
+  const fs = yield* VentureFs;
+  const out: Placed[] = [];
+  for (const r of yield* buildRecords(root)) {
+    const text = yield* fs.readText(join(root, r.path)).pipe(Effect.mapError(cannot(r.path)));
+    const record = yield* Schema.decodeUnknownEffect(Schema.fromJsonString(Realizes))(text).pipe(
+      Effect.mapError((e) => new CannotRun({ message: `${r.path}: ${e.message}`, cause: e })),
+    );
+    out.push({ id: r.id, dir: r.dir, realizes: record.realizes ?? [] });
+  }
+  return out;
 });
+
+const cannot = (what: string) => (e: Parameters<typeof describe>[0]) => new CannotRun({ message: `${what}: ${describe(e)}`, cause: e });
+
+/** The part of a build record this check reads. */
+const Realizes = Schema.Struct({ realizes: Schema.optionalKey(Schema.Array(Schema.String)) });
 
 if (import.meta.url === `file://${process.argv[1]}`) {
   const args = process.argv.slice(2);
