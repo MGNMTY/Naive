@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/D11-build-readiness/README.md",
+  "anchor": "c13284fc192f08d1",
+  "owner": "F-master",
+  "text": "1. **A context pack per build (EE-415).** The pack is derived from the build record and stored nowhere: the spec, the frozen tests, the skeleton's files, the sections of each view it realizes (by heading anchor, never the whole README), the kind contracts it names, the vendored Effect files it cites, and the AGENTS.md sections a builder needs (Pick up a build, Effect is the foundation, Commits, Pull requests). Its size is estimated as bytes over 4, in tokens. A claim is refused when an entry does not resolve or the pack passes its budget (40,000 tokens to start), as one more part of \"claim only complete specs\". The builder queue shows each pack's size, and a builder reads the pack and nothing else. Not built: the context-pack command, its gate and its column in the queue."
+}

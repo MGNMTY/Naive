@@ -1,0 +1,23 @@
+{
+  "id": "EE-416",
+  "date": "2026-12-17",
+  "decision": "Context sizes have budgets that only shrink: AGENTS.md 12 KB, a master design view README 32 KB, a skill or work instruction 8 KB. Today's oversized files are a registered shrink-only baseline (EE-409) with their sizes; a listed file may only get smaller and a new file must fit. An oversized view is split by section along the 13-section shape.",
+  "why": "Without a ceiling, the files every agent reads grow with every pull request. Agents loaded far more than they wrote: AGENTS.md alone was about 6,000 tokens for every agent, and a builder read whole view READMEs to find the few sections its build needs. Torian agreed on 2026-12-17 23:06Z (message cmsg_01TRojivaFzywKqAKrsycdv8MPmucAruBfAZ8tXkib1Rwd) and asked that it be encoded in structure.",
+  "status": "in-force",
+  "related": [
+    "EE-409"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/master/D11-build-readiness/README.md",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "A file on the budget list that grows, or a new file over its budget.",
+    "owner": "F-master"
+  }
+}

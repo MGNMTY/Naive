@@ -1,0 +1,23 @@
+{
+  "id": "EE-415",
+  "date": "2026-12-17",
+  "decision": "Every build has a context pack, derived from its build record and stored nowhere: the spec, frozen tests, skeleton files, the sections of each realized view by heading anchor, the kind contracts it names, the vendored Effect files it cites and the AGENTS.md sections a builder needs. Its size is bytes over 4, in tokens. A claim is refused when an entry does not resolve or the pack passes its budget (40,000 tokens to start); the builder queue shows each pack's size, and a builder reads only its pack.",
+  "why": "A builder that reads only its pack never pays for the rest of the design. Agents loaded far more than they wrote: AGENTS.md alone was about 6,000 tokens for every agent, and a builder read whole view READMEs to find the few sections its build needs. Torian agreed on 2026-12-17 23:06Z (message cmsg_01TRojivaFzywKqAKrsycdv8MPmucAruBfAZ8tXkib1Rwd) and asked that it be encoded in structure.",
+  "status": "in-force",
+  "related": [
+    "EE-409"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/master/D11-build-readiness/README.md",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "A build an agent can claim whose pack does not resolve or passes its budget.",
+    "owner": "F-master"
+  }
+}
