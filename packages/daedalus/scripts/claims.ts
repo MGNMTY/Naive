@@ -416,14 +416,15 @@ if (import.meta.url === `file://${process.argv[1]}`) {
         builds.push({ ...o, builds: files.flatMap((f) => { const m = /^docs\/master\/builds\/(.+)\.json$/.exec(f.trim()); return m ? [m[1]!] : []; }) });
       }
       const claims = yield* claimReport(builds.flatMap((b) => b.builds), on);
-      const { SHRINK_ONLY } = yield* Effect.promise(() => import("./preflight.ts"));
+      // The one registry of shrink-only baselines (EE-409) names each list's check; a list's own text is the fallback.
+      const { BASELINES } = yield* Effect.promise(() => import("./preflight-baselines.ts"));
       const fs = yield* VentureFs;
       const lists: QueuedList[] = [];
-      for (const path of [...SHRINK_ONLY].sort()) {
-        const text = yield* fs.readText(join(root, path)).pipe(Effect.option);
+      for (const b of [...BASELINES].sort((x, y) => x.file.localeCompare(y.file))) {
+        const text = yield* fs.readText(join(root, b.file)).pipe(Effect.option);
         if (text._tag === "None") continue;
         const value: unknown = JSON.parse(text.value);
-        lists.push({ path, entries: listSize(value), check: checkOf(value) });
+        lists.push({ path: b.file, entries: listSize(value), check: b.check || checkOf(value) });
       }
       for (const line of queueLines(builds, claims, lists)) console.log(line);
       return;
