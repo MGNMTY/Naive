@@ -335,7 +335,7 @@ Messages between boxes have no model yet (part 13).
 
 ## 10. Standards
 
-- ISO/IEC/IEEE 42010:2022: this is the context view of the master design.
+- [ISO/IEC/IEEE 42010:2022](ref:iso-iec-ieee-42010): this is the context view of the master design.
 - IDEF0 (FIPS 183): the box is the A-0 IDEF0 box, and the Naive platform is a mechanism under it.
 - [Event sourcing](ref:fowler-2005-event-sourcing): the box is kept as its history of events.
 - The outside standards for each part of the timeline are named in EE-384 and [D13 part 11](../D13-hosted-platform/README.md#11-how-a-box-keeps-its-history-ee-384).

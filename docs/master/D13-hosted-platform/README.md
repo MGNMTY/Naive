@@ -464,7 +464,7 @@ End state: the box node stays `active`, the log has grown by two lines, and ever
 
 ## Standards
 
-- ISO/IEC/IEEE 42010:2022: the deployment view of the master design.
+- [ISO/IEC/IEEE 42010:2022](ref:iso-iec-ieee-42010): the deployment view of the master design.
 - [CloudEvents](ref:cloudevents) 1.0, [W3C PROV](ref:prov-o), [RFC 9162](ref:rfc-9162) and SQL:2011 time, for the timeline (section 11).
 - OpenTelemetry, through `CloudflareTracer`, for traces.
 
