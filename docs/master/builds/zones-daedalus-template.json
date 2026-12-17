@@ -34,7 +34,7 @@
     "acceptance": [
       "packages/daedalus/src/template-placed-test.ts"
     ],
-    "skeleton": "",
+    "skeleton": "27f5ba34f3c725820a4c3d6ce77064958fe2d8ce",
     "frozen": [],
     "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv81BvQamfrs1M54v6kbT6vxi"
   }
