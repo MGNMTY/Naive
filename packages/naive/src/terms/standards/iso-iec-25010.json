@@ -1,0 +1,21 @@
+{
+  "id": "iso-iec-25010",
+  "name": "Systems and software engineering: Systems and software Quality Requirements and Evaluation (SQuaRE): Product quality model",
+  "issuer": "ISO/IEC JTC 1/SC 7",
+  "identifier": "ISO/IEC 25010:2023",
+  "version": "2023",
+  "url": "https://www.iso.org/standard/78176.html",
+  "status": "adopted",
+  "checked": null,
+  "copyright": "restricted",
+  "uses": "The product quality model: its characteristics are the quality section of every view, and each D view states their measures, with defaults per stack line (EE-355, C2.8 section 10.2). The language and visibility rubrics name the characteristics each criterion serves.",
+  "used_by": {
+    "nouns": [],
+    "record_types": [
+      "language-rubric",
+      "visibility-rubric"
+    ]
+  },
+  "gaps": [],
+  "note": "Added on 2026-12-17 because the master design adopts it as the quality model (EE-355, C2.8 sections 10.2 and 10.3), with the url of reference iso-iec-25010-2023. Nobody has yet read the standard at its url and confirmed this record against it. ISO text is restricted: cite clause numbers and paraphrase."
+}

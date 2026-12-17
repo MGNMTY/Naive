@@ -24,7 +24,7 @@ The catalog of outside standards the Everything Ecosystem uses, maps to, has con
 | [`gs1.json`](./gs1.json) | GS1, considered: maker, brand owner and reseller roles for retail. Written from memory, not yet confirmed. |
 | [`apqc-pcf.json`](./apqc-pcf.json) | APQC Process Classification Framework, adopted: the 13 functions and the elements nouns cite. |
 | [`togaf.json`](./togaf.json) | The TOGAF Standard, adopted: target and baseline architecture, gap, building block, the reference library and capability-based planning. |
-| [`iso-iec-ieee-42010.json`](./iso-iec-ieee-42010.json) | ISO/IEC/IEEE 42010, mapped: what an architecture description is. |
+| [`iso-iec-ieee-42010.json`](./iso-iec-ieee-42010.json) | ISO/IEC/IEEE 42010, adopted: what an architecture description is; the master design is one. |
 | [`iso-iec-ieee-29148.json`](./iso-iec-ieee-29148.json) | ISO/IEC/IEEE 29148, adopted: the concept of operations and the requirements specifications. |
 | [`iso-iec-22123-1.json`](./iso-iec-22123-1.json) | ISO/IEC 22123-1, mapped: the tenant, which is the workspace scope level. |
 | [`json-schema.json`](./json-schema.json) | JSON Schema, adopted: every record type's schema. |
@@ -33,7 +33,7 @@ The catalog of outside standards the Everything Ecosystem uses, maps to, has con
 | [`grade.json`](./grade.json) | GRADE, mapped: certainty of evidence. |
 | [`team-topologies.json`](./team-topologies.json) | Team Topologies, adopted: team types and interaction modes. |
 | [`st-gallen-business-model-navigator.json`](./st-gallen-business-model-navigator.json) | St. Gallen Business Model Navigator, adopted: the 55 business model patterns. |
-| [`semver.json`](./semver.json) | Semantic Versioning, adopted: the version a version scope ships. |
+| [`semver.json`](./semver.json) | Semantic Versioning, adopted: the version a version scope ships and an extension's version. |
 | [`cloudevents.json`](./cloudevents.json) | CloudEvents, mapped: the signal and its type. |
 | [`fibo.json`](./fibo.json) | FIBO, mapped: customer in the finance sense. |
 | [`nextjs-app-router.json`](./nextjs-app-router.json) | Next.js App Router, mapped: routes, layouts, views, route groups and slots. |
@@ -41,14 +41,23 @@ The catalog of outside standards the Everything Ecosystem uses, maps to, has con
 | [`nvca-model-documents.json`](./nvca-model-documents.json) | NVCA model legal documents, mapped: investor rights. |
 | [`stage-gate.json`](./stage-gate.json) | Stage-Gate, mapped: exit criteria at a gate. |
 | [`whatwg-dom.json`](./whatwg-dom.json) | The DOM Standard, mapped: the event listener. |
+| [`arc42.json`](./arc42.json) | arc42, adopted: the twelve sections of an architecture description, mapped onto the master design's views. |
+| [`iso-iec-25010.json`](./iso-iec-25010.json) | ISO/IEC 25010, adopted: the product quality model every view's quality section uses. |
+| [`iso-iec-ieee-15288.json`](./iso-iec-ieee-15288.json) | ISO/IEC/IEEE 15288, adopted: the life cycle stage in every view's header, and the operator. |
+| [`mda.json`](./mda.json) | Model Driven Architecture, adopted: platform as a relative term in every view's header. |
+| [`idef0.json`](./idef0.json) | IDEF0, adopted: the box and the ICOM arrows of every element's contract. |
+| [`tla-plus.json`](./tla-plus.json) | TLA+, adopted: the language of the models under docs/master/models. |
+| [`check-adopted.ts`](./check-adopted.ts) | The check that refuses a standard the master design adopts when no adopted record here matches it (EE-356, EE-357). |
+| [`check-adopted-test.ts`](./check-adopted-test.ts) | Breaks each of its rules on an in-memory tree. |
 
-The nineteen records after GS1 were added on 2026-12-08 from the citations nouns already carried, each with the url of the reference that cites it where one exists. None is confirmed at its url yet (`checked` is null), and each note says so.
+The nineteen records from APQC to the DOM Standard were added on 2026-12-08 from the citations nouns already carried, each with the url of the reference that cites it where one exists. The six after them were added on 2026-12-17 because the master design adopts them (EE-355, EE-356), and ISO/IEC/IEEE 42010 moved from mapped to adopted. None is confirmed at its url yet (`checked` is null), and each note says so.
 
 ## Run and test
 
 - `node packages/naive/src/terms/standards-test.ts` checks that each id is its file name, that every noun and record type named exists, that an adopted or mapped standard names a user, and that an unconfirmed one says why. `node test.ts` runs it.
 - `node packages/naive/src/records/validate.ts` checks each record against its schema.
 - `node packages/naive/src/checks/check-nouns.ts` fails on a noun whose `standard` in `ontology.json` is neither an id here nor `ours`, `established` or `none`, on a live noun whose standard does not list it under `used_by.nouns`, on a noun resting on a standard that is only considered or rejected, and on a reference whose `standard` is no id here.
+- `node packages/naive/src/terms/standards/check-adopted.ts` reads every Markdown file under `docs/master`, and on each sentence that says the design adopts something fails on a standard it names that no record here matches (A1) or whose record is not adopted (A2). A record matches by its id, name, identifier, identifier without the year, or a short form in the check's `ALIASES`; a standard not held here is seen by its short form or by its shape (an ISO, IEC or IEEE number, WCAG, OWASP, an RFC). A sentence that only says "not adopted" is not read. `node --test packages/naive/src/terms/standards/check-adopted-test.ts` breaks each rule.
 - `node packages/naive/src/terms/catalog-test.ts` fails when a scope of `ontology-catalog.json` does not import exactly the standards its own live nouns rest on, when the catalog's own `imports` are not exactly the standards the shared nouns and the top categories rest on, and on an imported standard that is not adopted or mapped.
 
 ## How it connects
@@ -59,5 +68,6 @@ The nineteen records after GS1 were added on 2026-12-08 from the citations nouns
 
 ## Not built
 
-- Four published standards that nouns' usage names are not in this catalog, because no reference gives their url and the issuer's site refused an automated check: ISO/IEC/IEEE 15288 (seam), ISO/IEC 9075-2 SQL:2011 (as-of view), NATO STANAG 2511 (Admiralty rating) and PMI's Standard for Portfolio Management (lead, portfolio, lead plan). Those nouns say `established` until the records are written: not built.
-- A reference that cites a standard this catalog does not hold, such as SPDX, CRediT, ISO/IEC 25010, ITIL 4 or ISO/IEC/IEEE 12207, names none. Adding those standards here is not built.
+- Three published standards that nouns' usage names are not in this catalog, because no reference gives their url and the issuer's site refused an automated check: ISO/IEC 9075-2 SQL:2011 (as-of view), NATO STANAG 2511 (Admiralty rating) and PMI's Standard for Portfolio Management (lead, portfolio, lead plan). Those nouns say `established` until the records are written: not built.
+- The noun seam still says `established`, though ISO/IEC/IEEE 15288 now has a record: moving it onto the record, with its scope's import in the ontology catalog, is not built.
+- A reference that cites a standard this catalog does not hold, such as SPDX, CRediT, ITIL 4 or ISO/IEC/IEEE 12207, names none, and reference iso-iec-25010-2023 does not yet name its record here. Adding those standards and that link is not built.
