@@ -73,7 +73,6 @@
     "packages/naive/src/checks/check-telos.ts",
     "packages/naive/src/checks/check-tools.ts",
     "packages/naive/src/checks/check-types.ts",
-    "packages/naive/src/checks/check-validation-study.ts",
     "packages/naive/src/checks/check-validation.ts",
     "packages/naive/src/checks/check-venture-mode.ts",
     "packages/naive/src/checks/check-ventures.ts",

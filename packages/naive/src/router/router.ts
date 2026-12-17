@@ -157,16 +157,15 @@ export type RouteEntry = Route;
 export type LockContext = { readonly action: string; readonly actor: string; readonly actor_id: string | undefined };
 /**
  * A lock on routes: the answer that refuses a route it keeps closed in a venture, or null. table is the route's
- * pattern in the route table. The plugin beta's gate (packages/naive/src/interfaces/beta-gate.ts) and the capability
- * registry (packages/naive/src/engine/capabilities.ts) are the two there are, and a lock that needs neither the
- * action nor the actor takes the first three arguments alone.
+ * pattern in the route table. The capability registry (packages/naive/src/engine/capabilities.ts) is the one there is,
+ * and a lock that needs neither the action nor the actor takes the first three arguments alone.
  */
 export type RouteLock = (_dir: string, _route: string, _table: string, _ctx: LockContext) => Answer | null;
 let routeLocks: RouteLock[] = [];
 /**
  * Registers locks the router asks before every action, in the order they were registered, and answers with the first
  * refusal. The router imports no lock, so with none registered no route is locked; a harness registers each lock it
- * wants, and they compose, because one venture may be a beta tester and stand before a checkpoint at once.
+ * wants, and they compose.
  */
 export function lockRoutes(...locks: RouteLock[]): void { routeLocks = [...routeLocks, ...locks]; }
 /** Drops every registered lock. For a test that registers its own; a harness registers once, at startup. */
@@ -397,10 +396,8 @@ async function callInAction({ venture, route, action, input, actor = "agent", ac
   if (lock) return { ok: false, error: `${route} is locked until decision ${lock.id} is made: ${lock.question}`, locked_by: lock.id,
     fix: { who: "a person, not an agent", command: `mentura decide ${lock.id} --venture ${venture} --by <their name> [--answer "<their wording>"]`, then: "retry this call" } };
   // Route lock hook: the locks a harness registered with lockRoutes may refuse the route, in order, and the first
-  // refusal is the answer. The CLI, the MCP server and `naive api` register the plugin beta's gate
-  // (packages/naive/src/interfaces/beta-gate.ts), which, with beta.enabled in naive.config.json, refuses a locked
-  // beta capability's routes, and the capability registry (packages/naive/src/engine/capabilities.ts), which refuses
-  // the doing of a capability no checkpoint has unlocked yet.
+  // refusal is the answer. The CLI, the MCP server and `naive api` register the capability registry
+  // (packages/naive/src/engine/capabilities.ts), which refuses the doing of a capability no checkpoint has unlocked yet.
   for (const lock of routeLocks) {
     const closed = lock(dir, requested, r.route, { action, actor, actor_id });
     if (closed) return closed;

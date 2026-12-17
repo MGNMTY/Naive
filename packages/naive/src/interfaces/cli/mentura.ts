@@ -99,7 +99,6 @@ import { existsSync, readFileSync, rmSync } from "node:fs";
 import { join, relative, resolve } from "node:path";
 import { spawnSync } from "node:child_process";
 import { call, draftOf, files, glob, groups, lockRoutes, repo, routes, routesMd, ventureDir, ventures } from "../../router/router.ts";
-import { refusal as betaRefusal } from "../beta-gate.ts";
 import { refusal as capabilityRefusal } from "../../engine/capabilities.ts";
 import { agentFromEnv, entries, record } from "../../core/provenance.ts";
 import { FRAME, filesOf, statementFiles } from "../../engine/strategy-brief.ts";
@@ -115,10 +114,9 @@ import type { StrategyBrief } from "../../records/types/records.d.ts";
 import { blockingStdio } from "../../core/stdio.ts";
 
 blockingStdio();
-// The route locks, asked in order (packages/naive/src/router/router.ts): the plugin beta's gate, off unless
-// beta.enabled in naive.config.json, and the capability registry, which refuses the doing of a capability no
-// checkpoint has unlocked yet (packages/naive/src/engine/capabilities.ts).
-lockRoutes(betaRefusal, capabilityRefusal);
+// The route lock (packages/naive/src/router/router.ts): the capability registry, which refuses the doing of a
+// capability no checkpoint has unlocked yet (packages/naive/src/engine/capabilities.ts).
+lockRoutes(capabilityRefusal);
 
 /** A strategy statement in the strategy brief frame. */
 type Statement = StrategyBrief["questions"][number]["statements"][number];
