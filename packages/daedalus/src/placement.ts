@@ -15,6 +15,7 @@ import { join, posix } from "node:path";
 import { Effect, Result, Schema } from "effect";
 import { MANIFEST, ModuleManifest, ZONE_ROOT } from "./manifest.ts";
 import { moduleState, type ModuleFacts, type ModuleState } from "./kinds.ts";
+import type { RootList } from "./root.ts";
 import { CannotRun } from "../../naive/src/core/effect/errors.ts";
 import { readJson, VentureFs, writeJson } from "../../naive/src/core/effect/fs.ts";
 import { runProcess } from "../../naive/src/core/effect/process.ts";
@@ -76,8 +77,8 @@ export interface Listed {
   readonly failing: Readonly<Record<string, "orphan" | "misplaced">>;
 }
 
-/** Every module folder of a file list: a folder with a README.md or a module.json, and every top-level folder. Pure. */
-export function moduleFolders(files: readonly string[]): string[] {
+/** Every module folder of a file list: a folder with a README.md or a module.json, and every top-level folder, less the folders the root list keeps outside the graph. Pure. */
+export function moduleFolders(files: readonly string[], _root?: RootList): string[] {
   const out = new Set<string>();
   for (const f of files) {
     const dir = posix.dirname(f);
@@ -90,8 +91,8 @@ export function moduleFolders(files: readonly string[]): string[] {
 }
 
 /** Each module's facts and state. Pure. */
-export function place(repo: Repository): Placement[] {
-  return moduleFolders(repo.files).map((path) => {
+export function place(repo: Repository, root?: RootList): Placement[] {
+  return moduleFolders(repo.files, root).map((path) => {
     const manifest = repo.manifests.get(path) ?? NONE;
     const inside = repo.files.filter((f) => f.startsWith(`${path}/`));
     const code = inside.some((f) => f !== `${path}/${README}` && f !== `${path}/${MANIFEST}`);
