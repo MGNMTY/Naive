@@ -1,6 +1,0 @@
-{
-  "file": "docs/master/D12-roadmap-state/README.md",
-  "anchor": "3ec7fdb9a6f98728",
-  "owner": "F-master",
-  "text": "| 12 | open | Anyone may read it; only a merged pull request changes the plan. A pull request that adds, drops or reorders items must cite Torian's message or decision id, and the preflight check for that citation is not built. |"
-}

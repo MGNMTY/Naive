@@ -1,0 +1,9 @@
+{
+  "id": "bm-9-contracts-and-specs",
+  "phase": 0,
+  "title": "Build method 9: interface contracts, dispatch tiers, the mutation gate and specs for every build",
+  "after": [
+    "bm-8-migration"
+  ],
+  "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8946GX7ZBHRc8tS65DV9qhr"
+}

@@ -1,0 +1,12 @@
+{
+  "id": "bm-1-design-on-main",
+  "phase": 0,
+  "title": "Build method 1: the design on main (A5, C2.8 section 10, D14)",
+  "after": [],
+  "designs": [
+    "A5",
+    "C2.8",
+    "D14"
+  ],
+  "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8946GX7ZBHRc8tS65DV9qhr"
+}

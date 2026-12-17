@@ -1,0 +1,12 @@
+{
+  "id": "risk-and-compliance",
+  "phase": 2,
+  "title": "Risk and compliance",
+  "after": [
+    "strategy"
+  ],
+  "views": [
+    "C2.11"
+  ],
+  "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8GQLVqRkGsGzojpLU9cQjrm"
+}

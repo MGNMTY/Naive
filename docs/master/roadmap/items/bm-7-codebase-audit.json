@@ -1,0 +1,9 @@
+{
+  "id": "bm-7-codebase-audit",
+  "phase": 0,
+  "title": "Build method 7: the codebase audit",
+  "after": [
+    "bm-6-build-method-extension"
+  ],
+  "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8946GX7ZBHRc8tS65DV9qhr"
+}
