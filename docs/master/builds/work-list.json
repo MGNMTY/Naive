@@ -34,7 +34,7 @@
     "acceptance": [
       "packages/daedalus/scripts/claims-rank-test.ts"
     ],
-    "skeleton": "b66041e18f5d85479362797d236246c8d30a12c4",
+    "skeleton": "ad648977c0aeb314de7ec8de77e4846651713c01",
     "frozen": [
       "packages/daedalus/scripts/claims-rank-test.ts"
     ],
