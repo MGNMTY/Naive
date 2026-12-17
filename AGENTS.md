@@ -209,6 +209,7 @@ It moves with its pin in the same pull request, and `node packages/daedalus/scri
 - Decisions are logged one file per decision: write `docs/decisions/EE-<NNN>.json`, the next free id.
   `node packages/daedalus/scripts/decisions.ts --check` fails when `docs/decisions/decisions.json` is back or a file's id is not its name.
   Two pull requests that take one id resolve it by renaming to the next free id.
+  Take the id from `node packages/daedalus/scripts/decisions-ids.ts --next`, which reads main and every open pull request; the preflight workflow refuses an id main holds or an earlier open pull request adds.
 - Write a record through the router, never as a file.
   Only a person decides.
 

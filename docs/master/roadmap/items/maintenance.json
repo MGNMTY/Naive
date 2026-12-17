@@ -12,7 +12,8 @@
     "view-shape",
     "shrink-only-baselines",
     "view-bindings",
-    "spec-drift"
+    "spec-drift",
+    "decision-ids"
   ],
   "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8AivtoPc8uQfgwBMpstEAu4"
 }
