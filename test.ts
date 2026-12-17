@@ -181,6 +181,7 @@ export const steps: Step[] = [
   ["legal lint: a public claim with no source, an agreement with no counterparty", "node", ["packages/naive/src/interfaces/tests/lint-legal-test.ts"]],
   ["strategy lint: mission, ICP jobs, alignment checks, problem forms", "node", ["packages/naive/src/interfaces/tests/lint-strategy-test.ts"]],
   ["upgrades: migrations, pins, early adoption, canary, staged agent upgrades", "node", ["packages/naive/src/engine/upgrades-test.ts"]],
+  ["the version guides sit in the product zone: packages/naive/upgrades/ holds one per version, the registry names them there and naive upgrade reads them (U-6, EE-361)", "node", ["packages/naive/src/engine/upgrade-guides-test.ts"]],
   ["strategy-elements migration: the telos, exit criteria, constraints and core fields folded into the strategy records (EE-283)", "node", ["packages/naive/src/engine/migrations/strategy-elements-test.ts"]],
   ["src layout: naive upgrade --layout src and init-venture --layout src (EE-118 step 8)", "node", ["packages/naive/src/engine/src-layout-test.ts"]],
   ["the hidden layout's path mapping: where each logical path sits under .naive/, every mapping reads back, the reserved names are free", "node", ["packages/naive/src/core/hidden-layout-test.ts"]],
