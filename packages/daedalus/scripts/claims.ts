@@ -24,9 +24,11 @@
 // pushed in between is left alone.
 
 import { Context, Data, Effect, Layer, Schema } from "effect";
+import { join } from "node:path";
 import { isDocsPath } from "./ci-paths.ts";
 import { CannotRun, Refused } from "../../../packages/naive/src/core/effect/errors.ts";
 import { NaiveProcess } from "../../../packages/naive/src/core/effect/process.ts";
+import { VentureFs } from "../../../packages/naive/src/core/effect/fs.ts";
 import { runMain } from "../../../packages/naive/src/core/effect/run.ts";
 import { nowIso } from "../../../packages/naive/src/platform/clock.ts";
 import type { Instant } from "../../../packages/naive/src/platform/graph/machine.ts";
@@ -331,17 +333,35 @@ export interface QueuedList { readonly path: string; readonly entries: number; r
 
 /** How many entries a shrink-only list holds: array items, and leaves of nested objects, a count counting as itself. Pure. */
 export function listSize(value: unknown): number {
-  return 0;
+  const leaves = (v: unknown): number =>
+    Array.isArray(v) ? v.length
+    : typeof v === "number" ? v
+    : v !== null && typeof v === "object" ? Object.values(v).reduce((n: number, x) => n + leaves(x), 0)
+    : 0;
+  if (value === null || typeof value !== "object" || Array.isArray(value)) return leaves(value);
+  return Object.entries(value).filter(([k]) => k !== "says" && k !== "about").reduce((n, [, v]) => n + leaves(v), 0);
 }
 
 /** The check a list's `says` or `about` names (the first packages/... .ts path), or null. Pure. */
 export function checkOf(list: unknown): string | null {
-  return null;
+  if (list === null || typeof list !== "object") return null;
+  const text = ["says", "about"].map((k) => (list as Record<string, unknown>)[k]).find((v) => typeof v === "string");
+  return typeof text === "string" ? /packages\/[\w./-]+\.ts/.exec(text)?.[0] ?? null : null;
 }
 
 /** The builder queue's lines: open builds with their claim lines, then each shrink-only list with entries left. Pure. */
 export function queueLines(builds: readonly QueuedBuild[], claims: readonly string[], lists: readonly QueuedList[]): string[] {
-  return [];
+  const out = ["Open builds (take one with: claims.ts take <build> --agent <harness>:<run> --branch <branch>):"];
+  if (!builds.length) out.push("  none");
+  for (const b of builds) {
+    out.push(`  #${b.pr} ${b.title}${b.builds.length ? "" : ": no build record on its branch yet"}`);
+    for (const id of b.builds) for (const line of claims.filter((l) => l.split(/\s+/)[0] === id)) out.push(`    ${line}`);
+  }
+  const left = lists.filter((l) => l.entries > 0);
+  out.push("Shrink-only lists (shrink one, then run its check with --fix; the preflight passes a change that only shrinks):");
+  if (!left.length) out.push("  none");
+  for (const l of left) out.push(`  ${l.path}: ${l.entries} left, decided by ${l.check ?? "the check its file names"}`);
+  return out;
 }
 
 /** The preflight's claim check on the change base...head (`node packages/daedalus/scripts/preflight.ts --claims [--hold]`), over git. */
@@ -384,6 +404,30 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const program = Effect.gen(function* () {
     const [build = ""] = words;
     if (command === "list") { for (const line of yield* claimReport(words, on)) console.log(line); return; }
+    if (command === "queue") {
+      const proc = yield* NaiveProcess;
+      const gh = (args: readonly string[]) => proc.run({ feature: "claims", command: "gh", args, cwd: root }).pipe(
+        Effect.flatMap((r) => (r.status === 0 ? Effect.succeed(r.stdout) : Effect.fail(new CannotRun({ message: `gh ${args.join(" ")}: ${r.stderr.trim()}` })))));
+      const repo = flag("--repo") ?? "MGNMTY/Naive";
+      const open = JSON.parse(yield* gh(["api", `repos/${repo}/issues?labels=open-build&state=open&per_page=100`, "--jq", "[.[] | select(.pull_request) | {pr: .number, title: .title}]"])) as { pr: number; title: string }[];
+      const builds: QueuedBuild[] = [];
+      for (const o of open) {
+        const files = (yield* gh(["api", `repos/${repo}/pulls/${o.pr}/files?per_page=100`, "--jq", ".[].filename"])).split("\n");
+        builds.push({ ...o, builds: files.flatMap((f) => { const m = /^docs\/master\/builds\/(.+)\.json$/.exec(f.trim()); return m ? [m[1]!] : []; }) });
+      }
+      const claims = yield* claimReport(builds.flatMap((b) => b.builds), on);
+      const { SHRINK_ONLY } = yield* Effect.promise(() => import("./preflight.ts"));
+      const fs = yield* VentureFs;
+      const lists: QueuedList[] = [];
+      for (const path of [...SHRINK_ONLY].sort()) {
+        const text = yield* fs.readText(join(root, path)).pipe(Effect.option);
+        if (text._tag === "None") continue;
+        const value: unknown = JSON.parse(text.value);
+        lists.push({ path, entries: listSize(value), check: checkOf(value) });
+      }
+      for (const line of queueLines(builds, claims, lists)) console.log(line);
+      return;
+    }
     if (command === "expire") { const gone = yield* expireClaims(on); console.log(gone.length ? `expired: ${gone.join(", ")}` : "no expired claims"); return; }
     if (!BUILD_ID.test(build)) return yield* usage(`a build id is lower case letters, digits, '.', '-' and '_': got "${build}"`);
     if (command === "take") {

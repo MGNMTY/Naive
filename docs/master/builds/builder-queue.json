@@ -28,7 +28,7 @@
     "acceptance": [
       "packages/daedalus/scripts/claims-queue-test.ts"
     ],
-    "skeleton": "SKELETON",
+    "skeleton": "888595908277234b5d64f7a194e09a1b1a9b21c3",
     "frozen": [
       "packages/daedalus/scripts/claims-queue-test.ts"
     ],
