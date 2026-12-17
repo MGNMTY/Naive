@@ -62,6 +62,11 @@
       "paths": "packages/naive/src/records/data-model.json",
       "verdict": "keep",
       "why": "Each new JSON list a check reads gets its data-model files line."
+    },
+    {
+      "paths": "docs/reference/RULE_MAP.md",
+      "verdict": "keep",
+      "why": "Regenerated (naive authority --map --md) when a gaps-first check adds rules."
     }
   ]
 }
