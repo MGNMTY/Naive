@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/C2-13-capabilities-apqc-13-0/README.md",
+  "anchor": "ac228270c9f63123",
+  "owner": "F-master",
+  "text": "The schemas still open these events to `anyone`, so an agent can fire them itself (not built: narrowing `by: anyone` is one build for every kind, EE-348)."
+}

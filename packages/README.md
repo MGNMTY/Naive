@@ -13,8 +13,9 @@ The two products this repository ships (EE-118): Naive, the venture development 
 | Path | Holds |
 |---|---|
 | [`create-venture/`](./create-venture/README.md) | The generator: `npx create-venture`, a workspace and a first venture. |
+| [`daedalus/`](./daedalus/README.md) | The build kit (EE-359): the build-method extension, the architecture graph, the placement check, and the canary corpus and health run that test the kit itself. |
 | [`naive/`](./naive/README.md) | The framework: its code, Lean proofs, venture package library, venture template and tests. |
 
 ## Not built
 
-- Neither folder is an npm workspace package. `packages/naive/` has no `package.json` of its own: publishing from it waits for a registry name.
+- No folder here is an npm workspace package. `packages/naive/` has no `package.json` of its own: publishing from it waits for a registry name.

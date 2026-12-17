@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "marketing-design-system.schema.json",
   "title": "Design system",
-  "description": "The venture's design system, in the marketing package at marketing/design-system.json: the ethos read from the strategic foundation, and every brand choice (color, type, shape, motion, imagery, voice) with why it was made and the records it comes from. The values themselves live in marketing/brand.json; this record says why, so a choice can be revisited when the mission, the ICPs or the market change. Inputs are inherited from other functions through marketing/design-system/inputs, never copied. An agent's write is a draft a person accepts (experience-design).",
+  "description": "The venture's design system, in the marketing package at marketing/design-system.json: the ethos read from the strategy brief, and every brand choice (color, type, shape, motion, imagery, voice) with why it was made and the records it comes from. The values themselves live in marketing/brand.json; this record says why, so a choice can be revisited when the mission, the ICPs or the market change. Inputs are inherited from other functions through marketing/design-system/inputs, never copied. An agent's write is a draft a person accepts (experience-design).",
   "type": "object",
   "required": ["venture", "ethos", "choices"],
   "additionalProperties": false,
@@ -55,7 +55,7 @@
           "id": { "type": "string", "pattern": "^[a-z0-9-]+$" },
           "purpose": { "type": "string" },
           "tokens": { "type": "array", "items": { "type": "string" } },
-          "reads": { "type": "array", "items": { "type": "string" }, "description": "Records whose content the component shows, such as foundation/problem" }
+          "reads": { "type": "array", "items": { "type": "string" }, "description": "Records whose content the component shows, such as strategy/problem" }
         }
       }
     },

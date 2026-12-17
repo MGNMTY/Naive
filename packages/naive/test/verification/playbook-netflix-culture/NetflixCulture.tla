@@ -7,9 +7,9 @@
 Base == {"problem", "profile", "alignment", "team", "people", "founders"}
 
 Routes == {
-  "foundation/problem",
+  "strategy/problem",
   "knowledge/venture-profile",
-  "foundation/alignment",
+  "strategy/alignment",
   "people/team",
   "people",
   "people/founders",
@@ -51,13 +51,13 @@ Init ==
     /\ lastRoute = ""
     /\ lastReads = {}
 
-\* foundation/problem, read. The venture provides the problem.
+\* strategy/problem, read. The venture provides the problem.
 ReadProblem ==
   /\ pc = "start"
   /\ "problem" \in have
   /\ pc' = "problem"
   /\ readSoFar' = readSoFar \cup {"problem"}
-  /\ lastRoute' = "foundation/problem"
+  /\ lastRoute' = "strategy/problem"
   /\ lastReads' = {"problem"}
   /\ UNCHANGED <<have, copied, payKnown, payWritten, brief, accepted, check>>
 
@@ -70,13 +70,13 @@ ReadProfile ==
   /\ readSoFar' = readSoFar \cup lastReads'
   /\ UNCHANGED <<have, copied, payKnown, payWritten, brief, accepted, check>>
 
-\* foundation/alignment, read. The note will cite ids from this record.
+\* strategy/alignment, read. The note will cite ids from this record.
 ReadAlignment ==
   /\ pc = "profile"
   /\ "alignment" \in have
   /\ pc' = "alignment"
   /\ readSoFar' = readSoFar \cup {"alignment"}
-  /\ lastRoute' = "foundation/alignment"
+  /\ lastRoute' = "strategy/alignment"
   /\ lastReads' = {"alignment"}
   /\ UNCHANGED <<have, copied, payKnown, payWritten, brief, accepted, check>>
 

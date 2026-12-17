@@ -1,0 +1,26 @@
+{
+  "id": "view-sections",
+  "realizes": ["C2.8"],
+  "five_step": "2026-12-17-build-method",
+  "decisions": ["EE-355"],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [
+      "repos/effect/packages/effect/src/Effect.ts"
+    ],
+    "edge_cases": [
+      { "source": "C2.8", "case": "a view lacks one of the 13 sections, and the miss names the view and the section", "test": "packages/naive/src/checks/check-view-sections-test.ts" },
+      { "source": "C2.8", "case": "a section heading with nothing under it is still a miss", "test": "packages/naive/src/checks/check-view-sections-test.ts" },
+      { "source": "C2.8", "case": "today's gaps go into a baseline that may only shrink: a new miss fails, a filled section fails until the list is lowered, --fix never raises it", "test": "packages/naive/src/checks/check-view-sections-test.ts" }
+    ],
+    "acceptance": [
+      "packages/naive/src/checks/check-view-sections-test.ts"
+    ],
+    "skeleton": "b4c2f8168d15ef3815b0acd10d26f1abeef5f836",
+    "frozen": [
+      "packages/naive/src/checks/check-view-sections-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8946GX7ZBHRc8tS65DV9qhr"
+  }
+}

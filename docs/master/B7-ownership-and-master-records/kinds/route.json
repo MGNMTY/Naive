@@ -1,0 +1,201 @@
+{
+  "kind": "route",
+  "machine": {
+    "table": {
+      "states": [
+        {
+          "s": "locked",
+          "stage": "open",
+          "absorbing": false
+        },
+        {
+          "s": "open",
+          "stage": "open",
+          "absorbing": false
+        },
+        {
+          "s": "held",
+          "stage": "open",
+          "absorbing": false
+        }
+      ],
+      "events": [],
+      "moves": [],
+      "guards": []
+    }
+  },
+  "events": [],
+  "invariants": [
+    {
+      "name": "declaring writes never locks a route behind itself: some declared writer of each route can run from nothing",
+      "tla": "NoDeadlock",
+      "predicate": "R3 of C1, held by the cross-function check over the function tables; the prerequisites lock (packages/naive/src/engine/prerequisites.ts) refuses a write to a route only when every program that declares writing it is blocked"
+    }
+  ],
+  "operations": [
+    {
+      "name": "derive the route's state",
+      "effect": "read",
+      "failures": [],
+      "idempotency_key": null,
+      "span": "route.derive",
+      "attributes": [
+        "route",
+        "state",
+        "locks",
+        "held"
+      ]
+    }
+  ],
+  "services": [],
+  "records": [],
+  "derived": [
+    {
+      "value": "route state",
+      "formula": "over the route's edges: locked when any node it requires is not at stage done; else held when any record it contains carries a held cause (a draft the gate holds for a person); else open. The data names the locking nodes and the held records",
+      "examples": [
+        {
+          "inputs": {
+            "requires": [
+              {
+                "id": "capability/site-build",
+                "stage": "done"
+              }
+            ],
+            "contains": [
+              {
+                "id": "marketing-message/hero",
+                "held": false
+              }
+            ]
+          },
+          "output": "open"
+        },
+        {
+          "inputs": {
+            "requires": [
+              {
+                "id": "capability/site-build",
+                "stage": "proposed"
+              },
+              {
+                "id": "record/strategy/pre-registration",
+                "stage": "done"
+              }
+            ],
+            "contains": []
+          },
+          "output": {
+            "s": "locked",
+            "locks": [
+              "capability/site-build"
+            ]
+          }
+        },
+        {
+          "inputs": {
+            "requires": [],
+            "contains": [
+              {
+                "id": "version-scope/v1",
+                "held": true
+              }
+            ]
+          },
+          "output": {
+            "s": "held",
+            "held": [
+              "version-scope/v1"
+            ]
+          }
+        },
+        {
+          "inputs": {
+            "requires": [
+              {
+                "id": "capability/x",
+                "stage": "open"
+              }
+            ],
+            "contains": [
+              {
+                "id": "r/1",
+                "held": true
+              }
+            ]
+          },
+          "output": "locked"
+        }
+      ]
+    }
+  ],
+  "fixtures": [
+    {
+      "path": "packages/naive/src/engine/kinds/route-test.ts",
+      "scenario": "locked beats held beats open, over the examples",
+      "end_state": "locked, held or open as the examples, naming the locks and the held records"
+    },
+    {
+      "path": "packages/naive/src/engine/kinds/route-test.ts",
+      "scenario": "graphStates derives a route from its requires and contains edges",
+      "end_state": "open, then held when the gate holds a draft it contains"
+    },
+    {
+      "path": "packages/naive/src/engine/kinds/route-test.ts",
+      "scenario": "any event fired at a route",
+      "end_state": "refused on the rule no-event: a route has no events"
+    }
+  ],
+  "model_steps": [],
+  "time": {
+    "clock_reads": [],
+    "ordering_key": "none: derived on every read from its edges, after the causes settle",
+    "concurrent_writes": "none: the state is derived and never stored"
+  },
+  "terms": [
+    "route",
+    "record collection",
+    "capability",
+    "prerequisite",
+    "lock",
+    "held draft"
+  ],
+  "scope": {
+    "paths": [
+      "packages/naive/src/engine/kinds/route.ts",
+      "packages/naive/src/platform/graph/propagate.ts"
+    ],
+    "non_goals": [
+      "a producer of a route's requires edges: a capability and a prerequisite are not node kinds yet, so the router still asks the locks and the gate directly",
+      "the capability lock, the prerequisites lock and the gate themselves, which already follow the rule"
+    ],
+    "prerequisites": []
+  },
+  "open": [],
+  "not_applicable": [
+    {
+      "item": 1,
+      "reason": "a derived kind has no events"
+    },
+    {
+      "item": 2,
+      "reason": "a derived kind has no events"
+    },
+    {
+      "item": 5,
+      "reason": "a pure derivation over the edges propagation passes in; it reads no service"
+    },
+    {
+      "item": 6,
+      "reason": "derived and stored nowhere; each record a route contains is its own kind's record"
+    },
+    {
+      "item": 9,
+      "reason": "no model step: the rule is code"
+    },
+    {
+      "item": 11,
+      "reason": "no record of its own to version"
+    }
+  ]
+}

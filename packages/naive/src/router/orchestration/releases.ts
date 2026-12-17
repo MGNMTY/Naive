@@ -40,7 +40,7 @@ import { dirname, join, resolve as resolvePath } from "node:path";
 import { call, glob, routes } from "../router.ts";
 import { agentFromEnv, entries as provEntries, record as prov } from "../../core/provenance.ts";
 import { attributeSources, connect } from "../../store/connectors/index.ts";
-import { FRAME, confirmedIn } from "../../engine/foundation.ts";
+import { FRAME, confirmedIn } from "../../engine/strategy-brief.ts";
 import { HOME, packages } from "../../engine/packages.ts";
 import { CARD, MANIFEST, RECORDS, RELEASE_DIR, frozenText, readRelease } from "../../engine/release-read.ts";
 import { layoutOf, storeIgnore, ventureFile } from "../../core/venture-paths.ts";
@@ -167,7 +167,7 @@ const who = (a: { id?: string; kind?: string; via?: string } | undefined) => a?.
 
 /**
  * Whether a person confirmed this file as it is now: { by, at } or null with why. A person's write or
- * accept, a person's baseline, or a confirm of every foundation statement in it, after the last
+ * accept, a person's baseline, or a confirm of every strategy statement in it, after the last
  * agent write, and the file unchanged since the last entry (its sha256 matches).
  */
 export function confirmation(dir: string, file: string, type: string, log: Entry[]): Confirmation {

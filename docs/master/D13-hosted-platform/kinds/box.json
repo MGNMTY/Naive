@@ -1,0 +1,586 @@
+{
+  "kind": "box",
+  "planned": "box",
+  "machine": {
+    "table": {
+      "states": [
+        {
+          "s": "absent",
+          "stage": "absent",
+          "absorbing": false
+        },
+        {
+          "s": "provisioning",
+          "stage": "proposed",
+          "absorbing": false
+        },
+        {
+          "s": "importing",
+          "stage": "proposed",
+          "absorbing": false
+        },
+        {
+          "s": "active",
+          "stage": "open",
+          "absorbing": false
+        },
+        {
+          "s": "suspended",
+          "stage": "open",
+          "absorbing": false
+        },
+        {
+          "s": "closing",
+          "stage": "open",
+          "absorbing": false
+        },
+        {
+          "s": "deleted",
+          "stage": "gone",
+          "absorbing": true
+        }
+      ],
+      "events": [
+        {
+          "kind": "found",
+          "class": "act",
+          "by": {
+            "who": "person"
+          },
+          "agent": "refuse",
+          "refuse_rule": "person-originates",
+          "overridable": false,
+          "why": "only a person founds a box, with their first signed act, with or without a business folder"
+        },
+        {
+          "kind": "provisioned",
+          "class": "observation",
+          "by": {
+            "who": "system",
+            "id": "door"
+          },
+          "agent": "refuse",
+          "refuse_rule": "wrong-party",
+          "overridable": false,
+          "why": "only the door's code reports that a box's Durable Object and its key are made"
+        },
+        {
+          "kind": "imported",
+          "class": "observation",
+          "by": {
+            "who": "system",
+            "id": "door"
+          },
+          "agent": "refuse",
+          "refuse_rule": "wrong-party",
+          "overridable": false,
+          "why": "only the door's code reports that a business folder's replay into a box succeeded"
+        },
+        {
+          "kind": "import-refused",
+          "class": "observation",
+          "by": {
+            "who": "system",
+            "id": "door"
+          },
+          "agent": "refuse",
+          "refuse_rule": "wrong-party",
+          "overridable": false,
+          "why": "only the door's code refuses a business folder's replay, and a refused import founds nothing"
+        },
+        {
+          "kind": "suspend",
+          "class": "act",
+          "by": {
+            "who": "person"
+          },
+          "agent": "refuse",
+          "refuse_rule": "person-originates",
+          "overridable": false,
+          "why": "only a person suspends a box: its founder, or a holder of the close right"
+        },
+        {
+          "kind": "resume",
+          "class": "act",
+          "by": {
+            "who": "person"
+          },
+          "agent": "refuse",
+          "refuse_rule": "person-originates",
+          "overridable": false,
+          "why": "only a person resumes a suspended box: its founder, or a holder of the close right"
+        },
+        {
+          "kind": "close",
+          "class": "act",
+          "by": {
+            "who": "person"
+          },
+          "agent": "refuse",
+          "refuse_rule": "person-originates",
+          "overridable": false,
+          "why": "only a person closes a box, with a signed act: its founder, or a holder of the close right"
+        },
+        {
+          "kind": "archived",
+          "class": "observation",
+          "by": {
+            "who": "system",
+            "id": "door"
+          },
+          "agent": "refuse",
+          "refuse_rule": "wrong-party",
+          "overridable": false,
+          "why": "only the door's code reports the final signed archive written to the owner"
+        },
+        {
+          "kind": "cancel",
+          "class": "act",
+          "by": {
+            "who": "person"
+          },
+          "agent": "refuse",
+          "refuse_rule": "person-originates",
+          "overridable": false,
+          "why": "only a person cancels a box's close, until the cleanup singleton deletes it"
+        },
+        {
+          "kind": "delete",
+          "class": "act",
+          "by": {
+            "who": "system",
+            "id": "cleanup"
+          },
+          "agent": "refuse",
+          "refuse_rule": "wrong-party",
+          "overridable": false,
+          "why": "only the cleanup singleton deletes a box, once its grace period is over and its final archive reached the owner"
+        }
+      ],
+      "moves": [
+        {
+          "from": "absent",
+          "on": "found",
+          "to": "provisioning",
+          "when": [
+            "stamped"
+          ]
+        },
+        {
+          "from": "provisioning",
+          "on": "provisioned",
+          "to": "importing",
+          "when": [
+            "with-folder"
+          ]
+        },
+        {
+          "from": "provisioning",
+          "on": "provisioned",
+          "to": "active",
+          "when": []
+        },
+        {
+          "from": "importing",
+          "on": "imported",
+          "to": "active",
+          "when": []
+        },
+        {
+          "from": "importing",
+          "on": "import-refused",
+          "to": "absent",
+          "when": []
+        },
+        {
+          "from": "active",
+          "on": "suspend",
+          "to": "suspended",
+          "when": [
+            "close-right"
+          ]
+        },
+        {
+          "from": "suspended",
+          "on": "resume",
+          "to": "active",
+          "when": [
+            "close-right"
+          ]
+        },
+        {
+          "from": "active",
+          "on": "close",
+          "to": "closing",
+          "when": [
+            "close-right",
+            "stamped"
+          ]
+        },
+        {
+          "from": "suspended",
+          "on": "close",
+          "to": "closing",
+          "when": [
+            "close-right",
+            "stamped"
+          ]
+        },
+        {
+          "from": "closing",
+          "on": "archived",
+          "to": "same",
+          "when": []
+        },
+        {
+          "from": "closing",
+          "on": "cancel",
+          "to": "active",
+          "when": [
+            "close-right"
+          ]
+        },
+        {
+          "from": "closing",
+          "on": "delete",
+          "to": "deleted",
+          "when": [
+            "grace-over",
+            "final-archive"
+          ]
+        }
+      ],
+      "guards": [
+        "close-right",
+        "final-archive",
+        "grace-over",
+        "stamped",
+        "with-folder"
+      ]
+    }
+  },
+  "events": [
+    {
+      "kind": "found",
+      "payload": "{ at, folder }: the founding person's first signed act, stamped with the instant the door admits it, and whether it carries a business folder (B18 section 5)",
+      "sender": "person"
+    },
+    {
+      "kind": "provisioned",
+      "payload": "{}: the box's Durable Object and its wrapped data key exist (D13 sections 1 and 4)",
+      "sender": "code"
+    },
+    {
+      "kind": "imported",
+      "payload": "{}: the business folder's replay founded every record (B18 section 5, FolderImport.tla)",
+      "sender": "code"
+    },
+    {
+      "kind": "import-refused",
+      "payload": "{ why }: the replay refused the whole folder, such as a state a kind cannot reach or an unknown conventions version (B18 section 3)",
+      "sender": "code"
+    },
+    {
+      "kind": "suspend",
+      "payload": "{ close_right }: whether the person is the founder or holds the close right (B14), read by the door",
+      "sender": "person"
+    },
+    {
+      "kind": "resume",
+      "payload": "{ close_right }: as for suspend",
+      "sender": "person"
+    },
+    {
+      "kind": "close",
+      "payload": "{ close_right, at }: the close right, and the instant the door admits the close, which starts the 30-day grace period",
+      "sender": "person"
+    },
+    {
+      "kind": "archived",
+      "payload": "{ archive }: the object key of the final signed archive in the owner bucket (D13 sections 3 and 4)",
+      "sender": "code"
+    },
+    {
+      "kind": "cancel",
+      "payload": "{ close_right }: as for suspend",
+      "sender": "person"
+    },
+    {
+      "kind": "delete",
+      "payload": "{}: the cleanup singleton's request, admitted before it shreds anything (D13 section 4)",
+      "sender": "code"
+    }
+  ],
+  "invariants": [
+    {
+      "name": "a person's acts are a person's",
+      "tla": "PersonActsArePersons",
+      "predicate": "the authority column of found, suspend, resume, close and cancel in packages/naive/src/engine/kinds/box.ts (by person, refused for an agent as person-originates); that the person's act is signed is the door's to judge (not built)"
+    },
+    {
+      "name": "the door reports the import",
+      "tla": "DoorReportsImport",
+      "predicate": "provisioned, imported, import-refused and archived are by the system door in packages/naive/src/engine/kinds/box.ts (not built)"
+    },
+    {
+      "name": "only the cleanup singleton deletes",
+      "tla": "OnlyCleanupDeletes",
+      "predicate": "delete is by the system cleanup, refused for anyone else as wrong-party, in packages/naive/src/engine/kinds/box.ts (not built)"
+    },
+    {
+      "name": "deleted after the grace period",
+      "tla": "DeletedAfterGrace",
+      "predicate": "the guard grace-over on delete, over deletesAfter, in packages/naive/src/engine/kinds/box.ts (not built)"
+    },
+    {
+      "name": "the final archive before delete",
+      "tla": "FinalArchiveBeforeDelete",
+      "predicate": "the kind reduce clears the archive at each close, and the guard final-archive on delete waits for archived after it, in packages/naive/src/engine/kinds/box.ts (not built)"
+    },
+    {
+      "name": "a refused import founds nothing",
+      "tla": "RefusedFoundsNothing",
+      "predicate": "the row importing on import-refused to absent in packages/naive/src/engine/kinds/box.ts, which boxAt reads as no box (not built)"
+    }
+  ],
+  "operations": [
+    {
+      "name": "foundBox",
+      "effect": "outside",
+      "failures": [
+        {
+          "failure": "the business id already has a box: found has no row outside absent",
+          "error": "Refused",
+          "recovery": "fail"
+        },
+        {
+          "failure": "the act is not a signed person's act",
+          "error": "Refused",
+          "recovery": "fail"
+        },
+        {
+          "failure": "Cloudflare cannot make the Durable Object or the key store cannot keep the wrapped key",
+          "error": "CannotRun",
+          "recovery": "retry"
+        }
+      ],
+      "idempotency_key": "the business id: the box's Durable Object is named by it (D13 gap row 6), so a retried found reaches the same node and is refused by the table, and a retried provisioning makes nothing twice",
+      "span": "box.found",
+      "attributes": [
+        "business",
+        "folder",
+        "state"
+      ]
+    },
+    {
+      "name": "importFolder",
+      "effect": "write",
+      "failures": [
+        {
+          "failure": "the folder's conventions version is unknown, or a record claims a state its kind cannot reach",
+          "error": "Refused",
+          "recovery": "fail"
+        },
+        {
+          "failure": "the replay cannot be written",
+          "error": "IoError",
+          "recovery": "retry"
+        }
+      ],
+      "idempotency_key": "the business id and the folder's sha256: the replay founds all or nothing in one transaction of the box's object, so a retry after a crash starts from no records",
+      "span": "box.import",
+      "attributes": [
+        "business",
+        "records",
+        "state"
+      ]
+    },
+    {
+      "name": "closeBox",
+      "effect": "outside",
+      "failures": [
+        {
+          "failure": "the person neither founded the box nor holds the close right",
+          "error": "Refused",
+          "recovery": "fail"
+        },
+        {
+          "failure": "the final archive cannot be written to the owner bucket",
+          "error": "CannotRun",
+          "recovery": "retry"
+        }
+      ],
+      "idempotency_key": "the business id and the close's instant: a retried archive overwrites the same object key, and archived names it",
+      "span": "box.close",
+      "attributes": [
+        "business",
+        "closed_at",
+        "deletes_after",
+        "archive"
+      ]
+    },
+    {
+      "name": "deleteBox",
+      "effect": "outside",
+      "failures": [
+        {
+          "failure": "the grace period is not over, or the final archive has not reached the owner",
+          "error": "Refused",
+          "recovery": "park"
+        },
+        {
+          "failure": "deleteAll, the R2 prefix delete or the key delete cannot reach Cloudflare",
+          "error": "CannotRun",
+          "recovery": "retry"
+        }
+      ],
+      "idempotency_key": "the business id: delete is admitted on the node before any shredding, so a retry after a crash finds the node deleted and runs the shredding steps again, each of which is a no-op when done (BoxLifecycleDO.tla Delete)",
+      "span": "box.delete",
+      "attributes": [
+        "business",
+        "closed_at",
+        "archive",
+        "state"
+      ]
+    }
+  ],
+  "services": [
+    {
+      "service": "Clock (packages/naive/src/platform/clock.ts)",
+      "methods": [
+        "now: the instant the door stamps on found and close, and the cleanup singleton's delete"
+      ],
+      "test_layer": "TestClock (repos/effect/packages/effect/src/testing/TestClock.ts)"
+    }
+  ],
+  "records": [],
+  "derived": [
+    {
+      "value": "deletes_after",
+      "formula": "the close's instant plus the grace period of 30 days; null until a close",
+      "examples": [
+        {
+          "inputs": {
+            "closed_at": "2026-12-16T00:00:00.000Z"
+          },
+          "output": "2027-01-15T00:00:00.000Z"
+        },
+        {
+          "inputs": {
+            "closed_at": null
+          },
+          "output": null
+        }
+      ]
+    },
+    {
+      "value": "has_box and since",
+      "formula": "has_box is true from the box's found until a refused import or a delete; since is that found's instant while has_box holds, else null",
+      "examples": [
+        {
+          "inputs": {
+            "events": []
+          },
+          "output": {
+            "has_box": false,
+            "since": null
+          }
+        },
+        {
+          "inputs": {
+            "events": [
+              "found at 2026-12-16T00:00:00.000Z",
+              "provisioned"
+            ]
+          },
+          "output": {
+            "has_box": true,
+            "since": "2026-12-16T00:00:00.000Z"
+          }
+        },
+        {
+          "inputs": {
+            "events": [
+              "found",
+              "provisioned",
+              "import-refused"
+            ]
+          },
+          "output": {
+            "has_box": false,
+            "since": null
+          }
+        }
+      ]
+    }
+  ],
+  "fixtures": [
+    {
+      "path": "packages/naive/src/engine/kinds/box-test.ts",
+      "scenario": "Box-anysender.cfg: an agent sends found, provisioned, close and delete",
+      "end_state": "absent: every step is refused (person-originates for found and close, wrong-party for provisioned and delete), so no box is founded"
+    },
+    {
+      "path": "packages/naive/src/engine/kinds/box-test.ts",
+      "scenario": "Box-nograce.cfg: found, provisioned, close, archived, then delete at once",
+      "end_state": "closing: delete is refused by grace-over until 30 days after the close"
+    },
+    {
+      "path": "packages/naive/src/engine/kinds/box-test.ts",
+      "scenario": "Box-oldexport.cfg: an export, an act, close, 30 days, then delete",
+      "end_state": "closing: delete is refused by final-archive until the door writes the archive after the close"
+    },
+    {
+      "path": "packages/naive/src/engine/kinds/box-test.ts",
+      "scenario": "D13 section 10.1 runtime view: a founder uploads a folder, closes the box, cancels, closes again and leaves",
+      "end_state": "deleted"
+    }
+  ],
+  "model_steps": [],
+  "time": {
+    "clock_reads": [
+      "the instant the door admits found and close, through packages/naive/src/platform/clock.ts, stamped into the payload and checked by the guard stamped",
+      "the instant the cleanup singleton asks to delete, read by the guard grace-over"
+    ],
+    "ordering_key": "the box node's events in the order the Naive platform's timeline records them for one business id",
+    "concurrent_writes": "one node per business id, and its events are admitted one at a time in the timeline's order, so a cancel and a delete that race are decided by which lands first: a cancel first leaves the box active and the delete has no row; a delete first leaves it deleted and the cancel has no row. The delete is admitted before the cleanup singleton shreds anything."
+  },
+  "terms": [
+    "box",
+    "business folder",
+    "door",
+    "snapshot",
+    "the Naive platform"
+  ],
+  "scope": {
+    "paths": [
+      "packages/naive/src/engine/kinds/box.ts",
+      "packages/naive/src/engine/kinds/box-test.ts",
+      "packages/naive/src/engine/kinds/index.ts",
+      "packages/naive/src/platform/graph/machine.ts"
+    ],
+    "non_goals": [
+      "the box's Durable Object and the cleanup singleton's Cron Trigger (D13 sections 1 and 4)",
+      "the import route and the replay of a business folder (B18 section 5, D13 section 10.2)",
+      "the founding act route and its passkey check",
+      "deleting the wrapped data key and the R2 prefix (BoxLifecycleDO.tla)",
+      "where on Cloudflare the Naive platform keeps the box nodes' timeline"
+    ],
+    "prerequisites": []
+  },
+  "open": [],
+  "not_applicable": [
+    {
+      "item": 6,
+      "reason": "the box node is kept by the Naive platform outside every box, so no business record projects it (D13 section 10.1)"
+    },
+    {
+      "item": 9,
+      "reason": "no model step: every guard is code"
+    },
+    {
+      "item": 11,
+      "reason": "no record, so no record version or migration"
+    }
+  ]
+}

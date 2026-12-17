@@ -1,4 +1,4 @@
-// The freeze on a bet, at the router (EE-221). Every write of foundation/bets/<id>
+// The freeze on a bet, at the router (EE-221). Every write of strategy/bets/<id>
 // passes through here, after the schema and before the gate, so a write that would change a registered claim, put
 // odds on a bet as an agent or resolve one as an agent is refused outright and never waits as a draft.
 //
@@ -20,7 +20,7 @@ import type { Store } from "./router.ts";
 import type { Bet, PreRegistration } from "../records/types/records.d.ts";
 
 /** Where a venture keeps its pre-registrations, as a logical path. */
-const PREREG = "foundation/pre-registration";
+const PREREG = "strategy/pre-registration";
 const parsed = (text: string): unknown => { try { return JSON.parse(text); } catch { return null; } };
 
 /**

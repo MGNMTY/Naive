@@ -23,7 +23,7 @@
   "status": "treating",
   "review_date": "2027-01-15",
   "related": [
-    "foundation/requirements/health-intake",
+    "strategy/requirements/health-intake",
     "finance/spend/liability-insurance"
   ]
 }

@@ -18,7 +18,7 @@
       "why": "The intro call is where a new client starts the health questionnaire the offer requires."
     },
     {
-      "record": "foundation/requirements/health-intake.json",
+      "record": "strategy/requirements/health-intake.json",
       "field": "statement",
       "why": "No client starts before the health questionnaire, so the first step is a call, not a checkout."
     }

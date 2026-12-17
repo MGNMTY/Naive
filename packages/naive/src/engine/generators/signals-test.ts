@@ -33,7 +33,7 @@ const SCHEMA: [RegExp, string][] = [
   [/^competitors\/[^/]+\/signals\.json$/, "competitor-signals.schema.json"],
   [/^naive\.config\.json$/, "naive-config.schema.json"],
   [/^knowledge\/sources\.json$/, "knowledge-sources.schema.json"],
-  [/^foundation\/icp\/[^/]+\.json$/, "icp-profile.schema.json"],
+  [/^strategy\/icp\/[^/]+\.json$/, "icp-profile.schema.json"],
   // The autoresearch record types beside the signal examples; packages/naive/src/engine/generators/recipes-test.ts checks them in depth.
   [/^competitors\/\[id\]\/signals\.plan\.json$/, "eval-plan.schema.json"],
   [/^competitors\/\[id\]\/signals\.experiments\.jsonl$/, "experiment.schema.json"],
@@ -95,7 +95,7 @@ t("listener: a propose listener may carry max_age", withListener(propose));
 t("listener: a project listener must name a route", !withListener({ ...project, consumer: { decision: "x" } }));
 t("listener: a listener in naive.config.json must name its consumer", !withListener({ ...propose, consumer: undefined }));
 t("listener: an operand reads one field of one file, or the ids of projected records", withListener({ ...propose, criterion: { predicates: [{ id: "p", field: "subject", op: "in", value: { ids: "competitors" } }] } })
-  && !withListener({ ...propose, criterion: { predicates: [{ id: "p", field: "subject", op: "in", value: { read: "foundation/icp.json" } }] } })
+  && !withListener({ ...propose, criterion: { predicates: [{ id: "p", field: "subject", op: "in", value: { read: "strategy/icp.json" } }] } })
   && !withListener({ ...propose, criterion: { predicates: [{ id: "p", field: "subject", op: "in", value: { query: "x" } }] } }));
 t("listener: exists takes no value, every other op needs one", !withListener({ ...propose, criterion: { predicates: [{ id: "p", field: "subject", op: "exists", value: 1 }] } })
   && !withListener({ ...propose, criterion: { predicates: [{ id: "p", field: "subject", op: "eq" }] } }));

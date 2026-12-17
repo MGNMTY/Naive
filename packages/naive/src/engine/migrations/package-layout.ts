@@ -19,7 +19,7 @@ type Ctx = {
 };
 
 export const id = "package-layout";
-export const describe = "Moves records from the layer folders (purpose/, pillars/, products/, knowledge/) into package folders (foundation/, validation/, product/, marketing/, people/, decisions/)";
+export const describe = "Moves records from the layer folders (purpose/, pillars/, products/, knowledge/) into package folders (strategy/, validation/, product/, marketing/, people/, decisions/)";
 
 export function apply(dir: string, ctx: Ctx) {
   // A venture in the structured layout (EE-086) is already past this layout: nothing to move.
@@ -41,10 +41,10 @@ export function apply(dir: string, ctx: Ctx) {
   };
 
   const pairs = [
-    ["purpose/validation/problem.json", "foundation/problem.json"],
-    ["purpose/icp.json", "foundation/icp.json"],
-    ["purpose/alignment.json", "foundation/alignment.json"],
-    ["purpose/telos.draft.md", "foundation/telos.draft.md"],
+    ["purpose/validation/problem.json", "strategy/problem.json"],
+    ["purpose/icp.json", "strategy/icp.json"],
+    ["purpose/alignment.json", "strategy/alignment.json"],
+    ["purpose/telos.draft.md", "strategy/telos.draft.md"],
     ["purpose/validation/solution.json", "validation/solution.json"],
     ["purpose/validation/go-to-market.json", "validation/go-to-market.json"],
     ["operations/team-plan.json", "people/team-plan.json"],

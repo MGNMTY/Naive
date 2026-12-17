@@ -164,10 +164,10 @@ const strategyInput: GraphInput = {
   ],
   functions: [{ id: "strategy", category: "1.0" }],
   workflows: [
-    { id: "intake", function: "strategy", title: "Intake", trigger: { kind: "request" }, reads: [], steps: [step("goals", { activity: "1.1.1.1", writes: ["foundation/goals/[id]"] })] },
+    { id: "intake", function: "strategy", title: "Intake", trigger: { kind: "request" }, reads: [], steps: [step("goals", { activity: "1.1.1.1", writes: ["strategy/goals/[id]"] })] },
     { id: "review", function: "strategy", title: "Review", trigger: { kind: "request" }, reads: ["goals"], steps: [step("review", { activity: "1.2.1.1" })] },
   ],
-  records: { "foundation/goals/[id]": ["goal"], goals: ["goal"] },
+  records: { "strategy/goals/[id]": ["goal"], goals: ["goal"] },
   roles: [
     { id: "strategist", name: "Strategist", kind: "agent", pcf: [{ id: "1.1", raci: "responsible" }], reads: [], artifacts: [] },
     { id: "writer", name: "Writer", kind: "agent", pcf: [{ id: "1.0", raci: "accountable" }], reads: [], artifacts: [{ document_kind: "one-pager" }] },
@@ -200,20 +200,20 @@ try {
   const docsBefore = before("1.0", "document-kinds");
   const feedsBefore = before("1.2.1.1", "feeds-and-depends-on");
   const flowBefore = before("1.1.1.1", "workflows");
-  put("foundation/goals/grow.json", { id: "grow", statement: "Grow", owner: "strategy-agent", status: "active", measures: [{ id: "revenue", statement: "Revenue" }] });
-  put("foundation/goals/maybe.json", { id: "maybe", statement: "Maybe", owner: "strategy", measures: [] });
-  put("foundation/goals/gone.json", { id: "gone", statement: "Gone", owner: "strategy-agent", status: "dropped" });
-  put("foundation/goals/theirs.json", { id: "theirs", statement: "Theirs", owner: "finance-agent", status: "active" });
-  put("foundation/requirements/r1.json", { id: "r1", statement: "Holds", derives_from: ["grow/revenue"] });
-  put("foundation/requirements/r2.json", { id: "r2", statement: "Theirs", derives_from: ["theirs"] });
+  put("strategy/goals/grow.json", { id: "grow", statement: "Grow", owner: "strategy-agent", status: "active", measures: [{ id: "revenue", statement: "Revenue" }] });
+  put("strategy/goals/maybe.json", { id: "maybe", statement: "Maybe", owner: "strategy", measures: [] });
+  put("strategy/goals/gone.json", { id: "gone", statement: "Gone", owner: "strategy-agent", status: "dropped" });
+  put("strategy/goals/theirs.json", { id: "theirs", statement: "Theirs", owner: "finance-agent", status: "active" });
+  put("strategy/requirements/r1.json", { id: "r1", statement: "Holds", derives_from: ["grow/revenue"] });
+  put("strategy/requirements/r2.json", { id: "r2", statement: "Theirs", derives_from: ["theirs"] });
   const open = await snap();
   const goalsAfter = open("1.0", "goals-and-requirements");
   t("goals-and-requirements: absent with no goal; an active goal of the function is built, a proposed one declared, a dropped one and another function's are no member, a requirement deriving from it is built",
-    goalsBefore?.state === "absent" && goalsAfter?.state === "declared" && JSON.stringify(ids(goalsAfter)) === JSON.stringify(["foundation/goals/grow:built", "foundation/goals/maybe:declared", "foundation/requirements/r1:built"]),
+    goalsBefore?.state === "absent" && goalsAfter?.state === "declared" && JSON.stringify(ids(goalsAfter)) === JSON.stringify(["strategy/goals/grow:built", "strategy/goals/maybe:declared", "strategy/requirements/r1:built"]),
     { goalsBefore, after: ids(goalsAfter) });
   const measuresOpen = open("1.1", "measures");
   const outcomeOpen = open("1.1", "outcome");
-  put("foundation/goals/grow.json", { id: "grow", statement: "Grow", owner: "strategy-agent", status: "met", status_by: "p-ann", measures: [{ id: "revenue", statement: "Revenue" }], result: { measures: [{ id: "revenue", value: 12 }] } });
+  put("strategy/goals/grow.json", { id: "grow", statement: "Grow", owner: "strategy-agent", status: "met", status_by: "p-ann", measures: [{ id: "revenue", statement: "Revenue" }], result: { measures: [{ id: "revenue", value: 12 }] } });
   const met = await snap();
   const measuresMet = met("1.1", "measures");
   const outcomeMet = met("1.1", "outcome");
@@ -260,7 +260,7 @@ try {
     docsBefore?.state === "absent" && docsBuilt?.state === "built" && JSON.stringify(ids(docsBuilt)) === JSON.stringify(["one-pager-reading-copy:built"]) && docsApproved?.state === "verified",
     { before: docsBefore, built: ids(docsBuilt), approved: ids(docsApproved) });
 
-  line("foundation/goals/grow.json", "foundation/goals/grow", false);
+  line("strategy/goals/grow.json", "strategy/goals/grow", false);
   const feedsAfter = (await snap())("1.2.1.1", "feeds-and-depends-on");
   t("feeds-and-depends-on: absent while nothing upstream has a state, built once the element that feeds it is started by a live write",
     feedsBefore?.state === "absent" && feedsAfter?.state === "built" && JSON.stringify(ids(feedsAfter)) === JSON.stringify(["1.1.1.1:built"]),

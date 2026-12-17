@@ -1,0 +1,6 @@
+{
+  "file": "packages/daedalus/README.md",
+  "anchor": "1df9ecaffba4f3a2",
+  "owner": "F-master",
+  "text": "- The build method (ground, sketch, agree, build, verify, ship) is not an Effect program yet: agents follow pstack's skills as prose, and no program in Daedalus calls them as prompt text (EE-369)."
+}

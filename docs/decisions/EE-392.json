@@ -1,0 +1,38 @@
+{
+  "id": "EE-392",
+  "date": "2026-12-17",
+  "decision": "Daedalus is a general architecture framework that conforms to ISO/IEC/IEEE 42010, plus a build kit with bindings. This narrows EE-359, which named Daedalus the build kit only; the rest of EE-359 stands. (1) The framework holds the standard for a complete architecture: the eight aspects, the element views (context, black box, white box), the relationships (realization, uses with its pin, allocation, and the SysML trace kinds satisfy, verify, refine, derive), what every view and build spec contains, and how each part is made good. (2) The build kit holds every repository to that standard through bindings; Effect and TypeScript are the first binding. (3) The aspects, element views and relationships live in Daedalus, and Naive's business metamodel views cite them. (4) The framework is called general only once a second binding works, and it is never called information engineering, a term that names James Martin's database method. (5) Daedalus has its own part of the one master design, docs/master/daedalus/.",
+  "why": "Torian chose this on a card on 2026-12-17 08:15Z (cmsg_01TRojivaFzywKqAKrsycdv8VkQW1KRgELUgXJNdWVAxqn), after asking at 08:01Z that the standard live in Daedalus and Naive inherit it, and verified the assembled design at 08:34Z (cmsg_01TRojivaFzywKqAKrsycdv8YKZcgUNFrbbwVwSLjWmAzg). The kit checks every view against the standard and must not import the product, so the standard cannot live in Naive.",
+  "status": "in-force",
+  "related": [
+    "EE-353",
+    "EE-354",
+    "EE-355",
+    "EE-359",
+    "EE-368"
+  ],
+  "affects": [
+    {
+      "kind": "decision",
+      "target": "EE-359",
+      "expect": "narrowed"
+    },
+    {
+      "kind": "path",
+      "target": "docs/master/daedalus/README.md",
+      "root": "repo",
+      "expect": "exists"
+    },
+    {
+      "kind": "path",
+      "target": "docs/master/daedalus/architecture-standard/README.md",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "A Naive view that restates an aspect, element view or relationship instead of citing Daedalus's architecture standard, or a claim that the framework is general before a second binding works.",
+    "owner": "F-master"
+  }
+}

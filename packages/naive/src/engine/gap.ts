@@ -21,7 +21,7 @@
 //   - a linked part reads its record's own status: a goal met matches and missed differs, a bet supported matches and
 //     refuted differs, and any other status is unknown. The telos is the goal of kind venture the telos framework
 //     renders it from (telosRecord in packages/naive/src/engine/telos-record.ts), so it reads that goal's status the same way;
-//     an unmigrated foundation/telos.json keeps no status and is unknown. A requirement's status says only whether it
+//     an unmigrated strategy/telos.json keeps no status and is unknown. A requirement's status says only whether it
 //     is in force (active or deleted), and verified_by names how it is verified while no record says it was, so a
 //     requirement is unknown (not built).
 // What counts as a match: the target's value and an evidenced baseline value are equal once both are normalized
@@ -114,7 +114,7 @@ export type GapReport = {
 
 /** The linked record's kind from its route. */
 export const linkedKind = (route: string): Linked["kind"] =>
-  route === TELOS_ROUTE ? "telos" : route.startsWith("foundation/goals/") ? "goal" : route.startsWith("foundation/requirements/") ? "requirement" : "bet";
+  route === TELOS_ROUTE ? "telos" : route.startsWith("strategy/goals/") ? "goal" : route.startsWith("strategy/requirements/") ? "requirement" : "bet";
 
 /** The record types a part's slot reads: the sub-matrix's (a Lean Canvas cell reads its box's record), the Product Anatomy answers, or the linked record's type. Pure. */
 export function readsOf(slot: Part["slot"], def: VentureAnatomy): string[] {

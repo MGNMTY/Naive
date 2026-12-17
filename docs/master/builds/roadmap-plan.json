@@ -1,0 +1,40 @@
+{
+  "id": "roadmap-plan",
+  "realizes": ["D12"],
+  "five_step": "2026-12-17-roadmap",
+  "decisions": ["EE-339", "EE-357"],
+  "spec": {
+    "version": 1,
+    "kinds": [
+      {
+        "kind": "roadmap-item",
+        "model": "docs/master/models/roadmap-plan",
+        "design_cfg": "design.cfg",
+        "bug_cfgs": ["cycle-allowed.cfg", "drop-builds.cfg", "follow-standing.cfg", "gate-ignored.cfg", "no-list-check.cfg", "no-rewire.cfg", "uncited.cfg", "vacuous-done.cfg"]
+      }
+    ],
+    "effect": [
+      "repos/effect/LLMS.md",
+      "repos/effect/packages/effect/src/Effect.ts",
+      "repos/effect/packages/effect/src/Schema.ts"
+    ],
+    "edge_cases": [
+      {"source": "roadmap-plan/vacuous-done.cfg", "case": "an item that lists nothing is unplanned, never done, and a milestone is done when what it follows is", "test": "scripts/roadmap-state-plan-test.ts"},
+      {"source": "EE-360", "case": "an item is building until every build record it lists is on main", "test": "scripts/roadmap-state-plan-test.ts"},
+      {"source": "D12", "case": "a reverted build regresses the item and everything after it, and the change list names the regression first", "test": "scripts/roadmap-state-plan-test.ts"},
+      {"source": "roadmap-plan/gate-ignored.cfg", "case": "an item waiting on a person is never done until a person's message answers", "test": "scripts/roadmap-state-plan-test.ts"},
+      {"source": "roadmap-plan/follow-standing.cfg", "case": "the standing item never ends, no item follows it, and a phase does not wait on it", "test": "scripts/roadmap-state-plan-test.ts"},
+      {"source": "roadmap-plan/cycle-allowed.cfg", "case": "seeded bad plans: dangling follow, cycle, follow of the standing item, a build on two items, a malformed agreed_by", "test": "scripts/roadmap-state-plan-test.ts"},
+      {"source": "roadmap-plan/no-list-check.cfg", "case": "a build record added with no item listing it fails the plan check", "test": "scripts/roadmap-state-plan-test.ts"},
+      {"source": "roadmap-plan/drop-builds.cfg", "case": "a listed build is never unlisted, by a rescope or a removal; moving it to the standing item passes", "test": "scripts/roadmap-state-plan-test.ts"},
+      {"source": "roadmap-plan/no-rewire.cfg", "case": "removing an item keeps the order of what remains unless the follower cites the change", "test": "scripts/roadmap-state-plan-test.ts"},
+      {"source": "roadmap-plan/uncited.cfg", "case": "a change to intent needs a new agreed_by; listing builds and a person's answer need none", "test": "scripts/roadmap-state-plan-test.ts"},
+      {"source": "D12", "case": "the state chart colours every item by its state and draws every follow", "test": "scripts/roadmap-state-plan-test.ts"},
+      {"source": "Torian 03:10Z", "case": "tonight's merges #736 to #748 replay with today's plan to the states that happened", "test": "scripts/roadmap-state-plan-test.ts"}
+    ],
+    "acceptance": ["scripts/roadmap-state-plan-test.ts"],
+    "skeleton": "8b3c3b21dcb296ed112457807a5563295fb5a591",
+    "frozen": ["scripts/roadmap-state-plan-test.ts"],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8946GX7ZBHRc8tS65DV9qhr"
+  }
+}

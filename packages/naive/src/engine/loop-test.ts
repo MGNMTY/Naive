@@ -55,17 +55,17 @@ expect("a sprint still asks before it restarts a failed workflow", one({ ...brok
 
 expect("a config check finds a mode outside the three, an unknown function or workflow, and a mode past manual with no person", loopProblems({ mode: "bypass" as "auto" }, [], []).length === 1 && loopProblems({ functions: { g: "manual" } }, ["f"], []).length === 1 && loopProblems({ workflows: { "f/x": "manual" } }, ["f"], ["f/w"]).length === 1 && loopProblems({ mode: "auto" }, [], []).length === 1 && loopProblems({ mode: "auto", set_by: { person: "Ada", at: "2026-06-01" } }, [], []).length === 0 && loopProblems({ mode: "manual" }, [], []).length === 0);
 
-// One venture folder: two functions in Discovery, read from the shipped function modules. Its pre-registration (EE-220), strategy foundation and
+// One venture folder: two functions in Discovery, read from the shipped function modules. Its pre-registration (EE-220), strategy brief and
 // its founding strategy and service meetings are there, so no workflow is blocked on its prerequisites (EE-217) and the modes alone
 // decide what starts; packages/naive/src/engine/prerequisites-test.ts tests the lock itself.
-/** A venture whose foundation records and founding meetings are there, so no workflow is blocked on its prerequisites. */
+/** A venture whose strategy records and founding meetings are there, so no workflow is blocked on its prerequisites. */
 const scaffold = (dir: string, departments: readonly string[]) => {
   writeFileSync(join(dir, "venture.json"), JSON.stringify({ id: "v", name: "V", phase: "discovery", departments }));
   const put = (rel: string, body: unknown) => { mkdirSync(join(dir, rel.split("/").slice(0, -1).join("/")), { recursive: true }); writeFileSync(join(dir, rel), JSON.stringify(body, null, 2) + "\n"); };
-  put("foundation/pre-registration/first-test.json", { id: "first-test", status: "draft", thesis: { statement: "Founders run what the loop starts." } });
-  put("foundation/problem.json", { venture: "v", problem: "Nothing says what is blocked." });
-  put("foundation/icp/primary.json", { venture: "v", id: "primary", name: "Solo founder" });
-  put("foundation/goals/telos.json", { venture: "v", id: "telos", goal: "Know what is blocked." });
+  put("strategy/pre-registration/first-test.json", { id: "first-test", status: "draft", thesis: { statement: "Founders run what the loop starts." } });
+  put("strategy/problem.json", { venture: "v", problem: "Nothing says what is blocked." });
+  put("strategy/icp/primary.json", { venture: "v", id: "primary", name: "Solo founder" });
+  put("strategy/goals/telos.json", { venture: "v", id: "telos", goal: "Know what is blocked." });
   put("operations/meetings/founding-strategy.json", { venture: "v", id: "founding-strategy", title: "Founding strategy", goal: "Settle what V is for.",
     outcome_expected: ["a problem record"], workflow: "strategy/1.1.1", called_by: "Ada", attendees: [{ id: "Ada", kind: "person" }], status: "closed",
     opened_at: "2026-06-01T09:00:00Z", closed_at: "2026-06-01T10:00:00Z", agenda: [{ id: "telos", title: "What is V for?", status: "done" }],

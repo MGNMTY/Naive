@@ -58,7 +58,7 @@ export const SEEDS: Readonly<Record<string, keyof Venture>> = { industry: "indus
 const UNSEEDED: Readonly<Record<string, string>> = {
   offering: "a product card per offering (products/<id>.json)",
   revenue: "the product card's revenue_description",
-  problem: "foundation/problem.json as a hypothesis, which the prerequisite lock holds until a pre-registration is live",
+  problem: "strategy/problem.json as a hypothesis, which the prerequisite lock holds until a pre-registration is live",
   customer: "markets/primary.json customer_type",
   team: "people/people.json skills and hours_per_week",
   place: "markets/primary.json",

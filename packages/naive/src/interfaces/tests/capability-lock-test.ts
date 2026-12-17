@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Tests the capability registry and the lock on it (packages/naive/src/engine/capabilities.ts):
 // what each capability covers, whether it is open in a
-// venture, the refusal the router gives while it is locked, and that it composes with the plugin beta's gate.
+// venture, the refusal the router gives while it is locked, and that locks compose.
 //
 //   node packages/naive/src/interfaces/tests/capability-lock-test.ts
 //
@@ -12,7 +12,6 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { call, lockRoutes, unlockRoutes } from "../../router/router.ts";
 import type { Answer, LockContext, RouteLock } from "../../router/router.ts";
-import { refusal as betaRefusal } from "../beta-gate.ts";
 import {
   capabilitiesText, capabilityState, capabilityStates, covering, coveringWorkflow, patternRoutes, refusal, registry, unlockedBy,
 } from "../../engine/capabilities.ts";
@@ -37,7 +36,7 @@ const WRITE: LockContext = { action: "write", actor: "person", actor_id: undefin
 const READ: LockContext = { action: "read", actor: "person", actor_id: undefined };
 const message = {
   version: "0.1.0", id: "offer", kind: "value-proposition", text: "Keep every release decision in one place.",
-  cites: [{ record: "foundation/problem", field: "statement", why: "The problem these words answer." }],
+  cites: [{ record: "strategy/problem", field: "statement", why: "The problem these words answer." }],
 };
 const problem = {
   venture: "acme", statement: "Nobody can tell what is blocked.", segment: "Small maintainer teams",
@@ -56,7 +55,7 @@ expect("a route pattern covers the collection and its items, by the concrete rou
   && covering("marketing/message/offer", "marketing/message/[id]").map((c) => c.id).join() === "site-build"
   && covering("marketing/content/home/what").map((c) => c.id).join() === "site-build", covering("marketing/message/offer"));
 expect("a route no capability covers is covered by nothing, the site's plan among them",
-  covering("foundation/problem").length === 0 && covering("decisions/d-1", "decisions/[id]").length === 0 && covering("marketing/sitemap").length === 0);
+  covering("strategy/problem").length === 0 && covering("decisions/d-1", "decisions/[id]").length === 0 && covering("marketing/sitemap").length === 0);
 expect("a program names the capability that opens it", coveringWorkflow("marketing-and-sales/3.3.9").map((c) => c.id).join() === "site-build"
   && coveringWorkflow("customer-service/6.1.1").map((c) => c.id).join() === "customer-service-intake");
 expect("every claimed route pattern matches a route the router serves", registry().capabilities.flatMap((c) => c.routes).every((p) => patternRoutes(p).length > 0),
@@ -79,23 +78,23 @@ expect("the lock refuses a write to a covered route, naming the capability", loc
 expect("the refusal says what is still needed and what to run", /not open yet/.test(locked?.error ?? "")
   && locked?.fix.needs.some((n) => n.ref === "validation/interviews") && locked?.fix.command === "naive capabilities", locked?.fix);
 expect("a read of the same route is not refused: a capability is the doing", refusal(dir, "marketing/message/offer", "marketing/message/[id]", READ) === null);
-expect("a route no capability covers is never refused", refusal(dir, "foundation/problem", "foundation/problem", WRITE) === null);
+expect("a route no capability covers is never refused", refusal(dir, "strategy/problem", "strategy/problem", WRITE) === null);
 expect("every effecting action is held, and every reading one is not",
   ["write", "append", "claim", "run"].every((action) => refusal(dir, "marketing/content/home/what", "marketing/content/[id]", { ...WRITE, action }) !== null)
   && ["read", "view", "layout", "check", "template"].every((action) => refusal(dir, "marketing/content/home/what", "marketing/content/[id]", { ...WRITE, action }) === null));
 
-lockRoutes(betaRefusal, refusal);
+lockRoutes(refusal);
 const refused = await put("marketing/message/offer", message);
 expect("the router refuses the write, naming the capability", !refused.ok && refused.capability_locked === "site-build", refused);
 const asAgent = await put("marketing/message/offer", message, { actor: "agent", actor_id: "marketing-and-sales-agent" });
 expect("an agent of the owning function is refused the same way: the lock holds a person and an agent alike", !asAgent.ok && asAgent.capability_locked === "site-build", asAgent);
 const readOpen = await call({ venture: "acme", route: "marketing/message", action: "read", workspace: ws });
 expect("and the route stays readable", readOpen.ok, readOpen);
-const openRoute = await put("foundation/problem", problem);
+const openRoute = await put("strategy/problem", problem);
 expect("a route no capability covers is written as before", openRoute.ok, openRoute);
 
 // ---------------------------------------------------------------------------------------------------------------
-// Two locks compose, and the plugin beta's gate works beside this one.
+// Locks compose.
 
 // These cases are about the capability lock, not the order of work: a person opens the prerequisites lock on the five
 // marketing programs that write the offer, which wait on the marketing intake (3.1.1).
@@ -111,35 +110,28 @@ const never: RouteLock = (_dir, route) => { asked.push(`first ${route}`); return
 const always: RouteLock = (_dir, route): Answer => { asked.push(`second ${route}`); return { ok: false, error: `second refuses ${route}`, second: true }; };
 const third: RouteLock = (_dir, route) => { asked.push(`third ${route}`); return null; };
 lockRoutes(never, always, third);
-const composed = await put("foundation/problem", problem);
+const composed = await put("strategy/problem", problem);
 expect("every lock is asked in order until one refuses, and that refusal is the answer",
-  !composed.ok && composed.second === true && asked.join() === "first foundation/problem,second foundation/problem", { composed, asked });
+  !composed.ok && composed.second === true && asked.join() === "first strategy/problem,second strategy/problem", { composed, asked });
 unlockRoutes();
 
-openConfig({ beta: { enabled: true } });
-process.env.NAIVE_BETA_TESTER = "t1";
-lockRoutes(betaRefusal, refusal);
-const betaLocked = await call({ venture: "acme", route: "ideas/map", action: "read", workspace: ws });
-expect("the beta gate still refuses its own locked route beside the capability lock", !betaLocked.ok && betaLocked.beta_locked === "ideas", betaLocked);
-const bothLocked = await put("marketing/message/offer", message);
-expect("a route both locks hold is refused by the first of them, the beta gate", !bothLocked.ok && bothLocked.beta_locked === "marketing" && bothLocked.capability_locked === undefined, bothLocked);
-openConfig();
+lockRoutes(refusal);
 const onlyCapability = await put("marketing/message/offer", message);
-expect("with the beta gate off, the capability lock is the one that answers", !onlyCapability.ok && onlyCapability.capability_locked === "site-build" && onlyCapability.beta_locked === undefined, onlyCapability);
+expect("registered again, the capability lock is the one that answers", !onlyCapability.ok && onlyCapability.capability_locked === "site-build", onlyCapability);
 
 // ---------------------------------------------------------------------------------------------------------------
 // The records the checkpoints ask for, one subphase at a time, and the capabilities open in turn.
 
 write("ideas/graph.json", { venture: "acme", ideas: [{ id: "relay", statement: "Agents cannot tell what is blocked." }] });
 write("people/founders/torian.json", { venture: "acme", id: "torian", name: "Torian" });
-write("foundation/goals/first.json", { venture: "acme", id: "first", goal: "Learn whether the problem is real." });
-write("foundation/pre-registration/first-test.json", { venture: "acme", id: "first-test", measure: "interviews", threshold: "8 of 10 raise it unprompted" });
+write("strategy/goals/first.json", { venture: "acme", id: "first", goal: "Learn whether the problem is real." });
+write("strategy/pre-registration/first-test.json", { venture: "acme", id: "first-test", measure: "interviews", threshold: "8 of 10 raise it unprompted" });
 expect("D1 exiting opens the capabilities it unlocks, and no more", state("interviews")?.open === true && state("strategy-intake")?.open === true
   && state("site-build")?.open === false, capabilityStates(dir).filter((s) => s.open).map((s) => s.id));
 expect("an interview may be written once the pre-registration stands behind it",
   refusal(dir, "validation/interviews/p-01", "validation/interviews/[id]", WRITE) === null);
 
-write("foundation/icp/maintainers.json", { venture: "acme", id: "maintainers", name: "Maintainers" });
+write("strategy/icp/maintainers.json", { venture: "acme", id: "maintainers", name: "Maintainers" });
 write("competitors/github-actions.json", { venture: "acme", id: "github-actions", name: "GitHub Actions" });
 write("markets/primary.json", { venture: "acme", id: "primary", name: "CI for small teams" });
 expect("the site is still locked while D3 has not exited", state("site-build")?.open === false && state("site-build")?.needs.some((n) => n.ref === "validation/interviews"), state("site-build"));

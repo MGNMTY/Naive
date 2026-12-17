@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/B18-the-business-folder/README.md",
+  "anchor": "1a451ece41d7f7dc",
+  "owner": "F-master",
+  "text": "`naive new` is to scaffold an empty folder that passes the checker; writing the conventions file is not built. The [`start`](../C1-the-venture-and-the-13-functions/kinds/start.json) kind keeps its lifecycle as that scaffold step: it claims an empty folder, writes it and finishes. It describes a folder, not a box."
+}

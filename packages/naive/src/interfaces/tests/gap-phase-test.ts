@@ -71,9 +71,9 @@ try {
   // Everything else the Discovery gate asks, written by a person through provenance: a met exit criterion, the problem,
   // the ICP (whose customer type is consumer) and an interview.
   const at = "2026-11-29T00:00:00.000Z";
-  writeRecord(dir, "foundation/exit-criteria/discovery.json", { phase: "discovery", criteria: [{ id: "problem-real", statement: "Five people describe the problem unprompted", met: { by: "Torian", at, evidence: "validation/interviews/p-01.json" } }] }, { route: "foundation/exit-criteria/discovery", agent: person });
-  writeRecord(dir, "foundation/problem.json", { venture: "v", statement: "Founders lose track of their decisions.", segment: "Small founding teams", evidence: [{ id: "interviews", kind: "behavior", summary: "Five of five keep decisions in chat", source: { path: "validation/interviews/p-01.json" }, audience: "target", collected: "2026-11-20" }] }, { route: "foundation/problem", agent: person });
-  writeRecord(dir, "foundation/icp/teams.json", { id: "teams", who: "Small founding teams", customer_type: "consumer" }, { route: "foundation/icp/teams", agent: person });
+  writeRecord(dir, "strategy/exit-criteria/discovery.json", { phase: "discovery", criteria: [{ id: "problem-real", statement: "Five people describe the problem unprompted", met: { by: "Torian", at, evidence: "validation/interviews/p-01.json" } }] }, { route: "strategy/exit-criteria/discovery", agent: person });
+  writeRecord(dir, "strategy/problem.json", { venture: "v", statement: "Founders lose track of their decisions.", segment: "Small founding teams", evidence: [{ id: "interviews", kind: "behavior", summary: "Five of five keep decisions in chat", source: { path: "validation/interviews/p-01.json" }, audience: "target", collected: "2026-11-20" }] }, { route: "strategy/problem", agent: person });
+  writeRecord(dir, "strategy/icp/teams.json", { id: "teams", who: "Small founding teams", customer_type: "consumer" }, { route: "strategy/icp/teams", agent: person });
   writeRecord(dir, "validation/interviews/p-01.json", { id: "p-01", person: "p-01", icp: "teams", consent: { given: true, at, method: "written" }, transcript: { source: "raw/sources/p-01" }, bottlenecks: ["decisions get lost in chat"] }, { route: "validation/interviews/p-01", agent: person });
   const l0 = lifecycle(dir);
   expect("with no target the Discovery gate is passed: no gap holds the venture", l0.ready && l0.phase_gate.gaps.length === 0, l0.blocking);
@@ -93,7 +93,7 @@ try {
   expect("the person accepts the gated part", accepted.status === 0, accepted.out);
   const l1 = lifecycle(dir);
   expect("the gated open gap joins the blocking list, naming the part, that no decision is filed yet and naive target gap --propose",
-    !l1.ready && gapLines(dir).length === 1 && /^gap: part buyer-type of foundation\/target\/business\.json is open \(the baseline differs\) and the Problem-solution fit gate reads icp: no decision is filed yet: naive target gap --propose files gap-business-buyer-type/.test(gapLines(dir)[0]), l1.blocking);
+    !l1.ready && gapLines(dir).length === 1 && /^gap: part buyer-type of strategy\/target\/business\.json is open \(the baseline differs\) and the Problem-solution fit gate reads icp: no decision is filed yet: naive target gap --propose files gap-business-buyer-type/.test(gapLines(dir)[0]), l1.blocking);
   expect("it is the only thing that blocks", l1.blocking.length === 1, l1.blocking);
   const refused = naive(["phase", "validation", "--by", "Torian"], { person: true });
   expect("naive phase validation refuses and says why", refused.status === 1 && /gate is not passed: gap: part buyer-type/.test(refused.out) && /--override/.test(refused.out) && phaseOf(dir) === "discovery", refused.out);

@@ -65,7 +65,7 @@ const version = (d: string, id: string) => join(d, "product/versions", `${id}.js
 broken("a version scope of an unknown product fails", "check-ventures.ts", (d) => edit(version(d, "1-0-0"), (s: VersionScope) => { s.product = "nope"; }), /product nope is not one of the venture's products/);
 broken("a version that is not SemVer fails", "check-ventures.ts", (d) => edit(version(d, "1-0-0"), (s: VersionScope) => { s.version = "1.0"; }), /version 1\.0 is not a Semantic Versioning 2\.0\.0 version/);
 broken("shipping a capability the venture lacks fails", "check-ventures.ts", (d) => edit(version(d, "1-0-0"), (s: VersionScope) => { s.includes = [{ kind: "capability", id: "nope" }]; }), /ships capability nope, which is no capability of this venture/);
-broken("leaving out a requirement the venture lacks fails", "check-ventures.ts", (d) => edit(version(d, "1-0-0"), (s: VersionScope) => { s.excludes = [{ kind: "requirement", id: "nope", why: "later" }]; }), /leaves out requirement nope, which is not in foundation\/requirements/);
+broken("leaving out a requirement the venture lacks fails", "check-ventures.ts", (d) => edit(version(d, "1-0-0"), (s: VersionScope) => { s.excludes = [{ kind: "requirement", id: "nope", why: "later" }]; }), /leaves out requirement nope, which is not in strategy\/requirements/);
 broken("an id both shipped and left out fails", "check-ventures.ts", (d) => edit(version(d, "1-0-0"), (s: VersionScope) => { s.excludes = [{ kind: "capability", id: "releasing", why: "not ready" }]; }), /both shipped and left out/);
 broken("two committed scopes for one version of a product fail", "check-ventures.ts", (d) => { const s = JSON.parse(readFileSync(version(d, "1-0-0"), "utf8")) as VersionScope; writeFileSync(version(d, "1-0-0-again"), JSON.stringify({ ...s, id: "1-0-0-again" }, null, 2)); }, /is already committed by/);
 broken("a shipped scope whose capability is not live fails", "check-ventures.ts", (d) => edit(version(d, "1-0-0"), (s: VersionScope) => { s.status = "shipped"; s.includes = [{ kind: "capability", id: "changelog" }]; }), /shipped, but the capability it ships, changelog, is building/);
@@ -78,8 +78,8 @@ const timeBox = (d: string, criteria: unknown[]) => {
 };
 const confirms = { id: "founder-says-so", statement: "The founder says it is done.", judged_by: "person" };
 fine("exit criteria naming a served route, a measure the venture has and a person pass", "check-ventures.ts", (d) => {
-  edit(join(d, "foundation/goals/scale.json"), (g: Goal) => { g.measures = [{ id: "signups", statement: "Sign-ups" }]; });
-  timeBox(d, [{ id: "problem-written", statement: "The problem is written.", judged_by: "record", record: "foundation/problem" }, { id: "hundred", statement: "A hundred signed up.", judged_by: "measure", measure: "scale/signups", threshold: 100 }, confirms]);
+  edit(join(d, "strategy/goals/scale.json"), (g: Goal) => { g.measures = [{ id: "signups", statement: "Sign-ups" }]; });
+  timeBox(d, [{ id: "problem-written", statement: "The problem is written.", judged_by: "record", record: "strategy/problem" }, { id: "hundred", statement: "A hundred signed up.", judged_by: "measure", measure: "scale/signups", threshold: 100 }, confirms]);
 });
 broken("an exit criterion naming a route the router does not serve fails", "check-ventures.ts", (d) => timeBox(d, [{ id: "shipped", statement: "It shipped.", judged_by: "record", record: "nowhere/at-all" }]), /exit criterion shipped: nowhere\/at-all is no record route this install serves/);
 broken("an exit criterion naming a measure the venture lacks fails", "check-ventures.ts", (d) => timeBox(d, [{ id: "hundred", statement: "A hundred signed up.", judged_by: "measure", measure: "scale/signups", threshold: 100 }]), /exit criterion hundred: scale\/signups is no measure of one of the venture's goals/);
@@ -311,7 +311,7 @@ teamBroken("a record type two teams own fails", (d) => edit(teamOf(d, "cli"), (t
 // a lead that reaches a function's records, lists no write routes, or is bound to no telos measure fails.
 const withLead = (d: string) => {
   // relay is migrated (it has canonical goals), so its telos measures live on the venture goal (telos-to-goals keeps the ids).
-  writeFileSync(join(d, "foundation/goals/telos.json"), JSON.stringify({ id: "telos", statement: "s", kind: "venture", framework: "telos", measures: [{ id: "paying-teams", statement: "Teams that pay", kind: "revenue", primary: true }, { id: "weekly-users", statement: "Weekly users", kind: "usage_or_adoption" }] }));
+  writeFileSync(join(d, "strategy/goals/telos.json"), JSON.stringify({ id: "telos", statement: "s", kind: "venture", framework: "telos", measures: [{ id: "paying-teams", statement: "Teams that pay", kind: "revenue", primary: true }, { id: "weekly-users", statement: "Weekly users", kind: "usage_or_adoption" }] }));
   mkdirSync(join(d, "operations/leads"), { recursive: true });
   writeFileSync(join(d, "operations/leads/growth-lead.json"), JSON.stringify({ lead: "growth-lead", portfolio: ["marketing-and-sales", "customer-service"], measures: ["paying-teams"],
     bets: [{ id: "promise-check", statement: "Sales promises match what ships", measures: ["paying-teams"], handoffs: ["flag-fixes"], status: "active" }], review_cadence: "monthly" }));
@@ -331,9 +331,9 @@ const growth = (p: TeamPlan) => must(p.roles.find((r) => r.id === "growth-lead")
   cpSync(venture, dir, { recursive: true });
   withLead(dir);
   // An unmigrated venture (no canonical goals) reads the measures from telos.json through the telos adapter.
-  const goal = JSON.parse(readFileSync(join(dir, "foundation/goals/telos.json"), "utf8"));
-  rmSync(join(dir, "foundation/goals"), { recursive: true });
-  writeFileSync(join(dir, "foundation/telos.json"), JSON.stringify({ statement: goal.statement, measures: goal.measures }));
+  const goal = JSON.parse(readFileSync(join(dir, "strategy/goals/telos.json"), "utf8"));
+  rmSync(join(dir, "strategy/goals"), { recursive: true });
+  writeFileSync(join(dir, "strategy/telos.json"), JSON.stringify({ statement: goal.statement, measures: goal.measures }));
   const r = run("check-team.ts", [dir]);
   expect("check-team reads an unmigrated venture's measures from its telos", r.status === 0);
 }
@@ -454,7 +454,7 @@ for (const [name, change, pattern] of ([
   ["a files entry that disagrees with a record type's kind fails", (d) => edit(recordsIn(d).dataModelFile(), (m: DataModel) => { must(m.files).push({ path: "instance/**/provenance.jsonl", kind: "record", reason: "test" }); }), /provenance.jsonl: the data model gives it more than one kind/],
   ["a record type with an unknown function id fails", (d) => edit(recordsIn(d).dataModelFile(), (m: DataModel) => { (must(m.records.find((r) => r.id === "goal")) as { function?: unknown }).function = "marketing"; }), /goal: function marketing is not an id in packages\/naive\/src\/functions\/departments.json/],
   ["a record type that names no function fails", (d) => edit(recordsIn(d).dataModelFile(), (m: DataModel) => { delete (must(m.records.find((r) => r.id === "goal")) as { function?: unknown }).function; }), /goal: names no function/],
-  ["a record type in another function's package folder fails", (d) => edit(recordsIn(d).dataModelFile(), (m: DataModel) => { must(m.records.find((r) => r.id === "goal")).function = "finance"; }), /goal: function finance, but its records sit in foundation\/, which strategy owns/],
+  ["a record type in another function's package folder fails", (d) => edit(recordsIn(d).dataModelFile(), (m: DataModel) => { must(m.records.find((r) => r.id === "goal")).function = "finance"; }), /goal: function finance, but its records sit in strategy\/, which strategy owns/],
   ["a method record type under another function's folder fails", (d) => edit(recordsIn(d).dataModelFile(), (m: DataModel) => { must(m.records.find((r) => r.id === "capability-cluster")).function = null; }), /capability-cluster: lives under packages\/naive\/src\/functions\/it\/, so its function is it/],
   ["a record type that disagrees with its owning package's function fails", (d) => edit(join(d, "packages/naive/library/packages/fund/package.json"), (p: PackageManifest) => { p.department = "strategy"; }), /fund-thesis: function finance, but package fund that owns it is strategy/],
   ["a venture record type that names no data category fails", (d) => edit(recordsIn(d).dataModelFile(), (m: DataModel) => { delete must(m.records.find((r) => r.id === "customer")).data; }), /customer: names no data category/],

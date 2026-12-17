@@ -44,7 +44,7 @@ function normalize(token: string) {
   return token
     .replaceAll("<id>", "[id]")
     .replace(/^decisions\/raise-plan$/, "decisions/[id]")
-    .replace(/^foundation\/icp\/[a-z0-9-]+$/, "foundation/icp/[id]")
+    .replace(/^strategy\/icp\/[a-z0-9-]+$/, "strategy/icp/[id]")
     .replace(/^operations\/handoff\/data-room$/, "operations/handoff/[id]")
     .replace(/^investors\/[a-z0-9-]+$/, "investors/[id]")
     .replace(/^product\/[a-z0-9-]+$/, "product/[id]")
@@ -95,7 +95,7 @@ function call(route: string, action: string, { as = "agent", input }: { as?: str
   return { status: r.status, stdout: r.stdout, stderr: r.stderr, body };
 }
 
-const missingProblem = call("foundation/problem", "read");
+const missingProblem = call("strategy/problem", "read");
 check("NoUnreadSource: problem is absent until the venture writes it",
   missingProblem.body?.ok === true && missingProblem.body?.result == null && missingProblem.body?.not_found,
   missingProblem.body?.not_found?.note ?? missingProblem.stderr);
@@ -163,11 +163,11 @@ const blankRead = call("decisions/raise-plan", "read");
 check("Checks: blank raise plan fails", planCheck(blankRead.body?.result) !== "pass", planCheck(blankRead.body?.result));
 
 const ventureRecords = {
-  "foundation/problem": {
+  "strategy/problem": {
     venture, statement: "Fixture problem for the replay. Not a customer quote.", segment: "Fixture segment", evidence: [],
   },
-  "foundation/icp/fixture-buyer": { id: "fixture-buyer", who: "Fixture buyer, not a real segment.", primary: true },
-  "foundation/alignment": {
+  "strategy/icp/fixture-buyer": { id: "fixture-buyer", who: "Fixture buyer, not a real segment.", primary: true },
+  "strategy/alignment": {
     venture,
     principles: [{ id: "no-exclusive", statement: "Fixture principle: do not grant an exclusive.", source: "Fixture founder, 2026-10-29", check: null }],
   },
@@ -191,9 +191,9 @@ for (const [route, input] of Object.entries(ventureRecords)) {
   check(`venture provides ${route}`, wrote.body?.ok === true && wrote.body?.result?.draft === false, wrote.body?.result?.note ?? wrote.stderr?.trim() ?? wrote.stdout?.slice(0, 200));
 }
 
-const foundation = call("purpose/foundation", "run");
+const brief = call("strategy/brief", "run");
 const need = call("system/need-now", "run");
-check("read purpose/foundation", foundation.body?.ok === true && Array.isArray(foundation.body?.result), foundation.status ? foundation.stderr : "ran");
+check("read strategy/brief", brief.body?.ok === true && Array.isArray(brief.body?.result), brief.status ? brief.stderr : "ran");
 check("read system/need-now", need.body?.ok === true && need.body?.result?.phase === "validation", need.body?.result?.phase ?? need.stderr);
 
 const agentOwnership = call("governance/ownership", "write", {
@@ -232,7 +232,7 @@ const badKind = call("governance/ownership", "write", {
 });
 check("an instrument kind outside the schema fails the write", badKind.status !== 0 && /kind/.test(badKind.stderr), badKind.stderr.trim().split("\n")[0]);
 
-const inputs = "foundation/problem, foundation/icp, foundation/alignment, product/widget, people/founders/ada, people/team-plan, purpose/money/summary, governance/ownership";
+const inputs = "strategy/problem, strategy/icp, strategy/alignment, product/widget, people/founders/ada, people/team-plan, purpose/money/summary, governance/ownership";
 const filled = {
   ...blank,
   note: `amount: 1\nmonths: 1\nuse_of_funds: fixture hire named on people/team-plan\ninstrument: cap\nownership_if_cap: 1/1\ninputs: ${inputs}\n`,
@@ -280,9 +280,9 @@ function roomCheck(handoff: Handoff | null | undefined, problem: ValidationProbl
 }
 
 const criteria = [
-  ["problem", "foundation/problem", "required", "the problem line"],
-  ["icp", "foundation/icp", "required", "the customer line"],
-  ["alignment", "foundation/alignment", "required", "principles the terms sit beside"],
+  ["problem", "strategy/problem", "required", "the problem line"],
+  ["icp", "strategy/icp", "required", "the customer line"],
+  ["alignment", "strategy/alignment", "required", "principles the terms sit beside"],
   ["product", "product/widget", "required", "the product line"],
   ["founders", "people/founders/ada", "required", "the team line"],
   ["team", "people/team-plan", "required", "who a raise would hire"],
@@ -315,7 +315,7 @@ function handoff() {
     max_attempts: 3,
     run_cap: "2h",
     inputs: [
-      "foundation/problem.json", "foundation/icp/fixture-buyer.json", "foundation/alignment.json", "product/widget.json",
+      "strategy/problem.json", "strategy/icp/fixture-buyer.json", "strategy/alignment.json", "product/widget.json",
       "people/founders/ada.json", "people/team-plan.json", "money/_summary.json", "governance/ownership.json",
       "decisions/raise-plan.decision.json",
     ],
@@ -328,7 +328,7 @@ mkdirSync(join(ws, "fixture/operations/handoffs"), { recursive: true });
 writeFileSync(join(ws, "fixture/operations/handoffs/data-room.md"),
   "This checklist is not legal advice and not financial advice. The criteria on the handoff are the list.\n");
 const room = call("operations/handoff/data-room", "read");
-const problem = call("foundation/problem", "read");
+const problem = call("strategy/problem", "read");
 check("main path: checklist writes operations/handoffs/data-room.json",
   wroteRoom.body?.ok === true && wroteRoom.body?.result?.written === "operations/handoffs/data-room.json",
   wroteRoom.body?.result?.written ?? wroteRoom.stderr);
@@ -347,9 +347,9 @@ const withEvidence = {
     collected: "2026-10-29",
   }],
 };
-const wroteEvidence = call("foundation/problem", "write", { as: "person", input: withEvidence });
-const problem2 = call("foundation/problem", "read");
-check("venture provides cited evidence on foundation/problem", wroteEvidence.body?.ok === true && (problem2.body?.result?.evidence?.length ?? 0) === 1,
+const wroteEvidence = call("strategy/problem", "write", { as: "person", input: withEvidence });
+const problem2 = call("strategy/problem", "read");
+check("venture provides cited evidence on strategy/problem", wroteEvidence.body?.ok === true && (problem2.body?.result?.evidence?.length ?? 0) === 1,
   wroteEvidence.stderr || "one item");
 check("Checks: data room fails while the product has no market", roomCheck(room.body?.result, problem2.body?.result) === "blank market product/widget",
   roomCheck(room.body?.result, problem2.body?.result));
@@ -359,10 +359,10 @@ check("Checks: data room passes once traction is cited and the market is on file
   roomCheck(room.body?.result, problem2.body?.result));
 const optionalMissing = {
   ...room.body.result,
-  done_criteria: [...room.body.result.done_criteria, { id: "telos", kind: "review", reviewer: "founder", check: "route foundation/telos optional: the vision line" }],
+  done_criteria: [...room.body.result.done_criteria, { id: "telos", kind: "review", reviewer: "founder", check: "route strategy/telos optional: the vision line" }],
 };
 check("Checks: an optional line fails when the criterion is present and the record is missing",
-  roomCheck(optionalMissing, problem2.body?.result) === "optional missing foundation/telos",
+  roomCheck(optionalMissing, problem2.body?.result) === "optional missing strategy/telos",
   roomCheck(optionalMissing, problem2.body?.result));
 
 const decidedByAgent = { ...filled, status: "decided", provenance: { drafted_by: { kind: "agent", id: "playbook-replay" } } };

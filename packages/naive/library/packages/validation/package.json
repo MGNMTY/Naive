@@ -50,7 +50,7 @@
       "id": "validation-low-confidence",
       "routes": [
         "validation/**",
-        "foundation/problem",
+        "strategy/problem",
         "people/team"
       ],
       "actors": [
@@ -82,10 +82,7 @@
     "packages/naive/src/engine/assess-problem.ts",
     "packages/naive/src/checks/lint-validation.ts"
   ],
-  "skill": {
-    "id": "validation-function",
-    "path": "packages/naive/library/packages/validation/skill/SKILL.md"
-  },
+  "skill": null,
   "use_model": [],
   "use_cache": [
     {

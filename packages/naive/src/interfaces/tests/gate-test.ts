@@ -51,8 +51,8 @@ expect("a person decides product-exists before the gate tests", exists.ok, exist
 // on a meeting that walked strategy 1.1.1 and on a live pre-registration (EE-217, EE-220). Those locks are tested in
 // prerequisites-test.ts, so a person settles both here first.
 mkdirSync(join(dir, "operations/meetings"), { recursive: true });
-writeFileSync(join(dir, "operations/meetings/strategy-intake.json"), JSON.stringify({ id: "strategy-intake", title: "Strategy intake", goal: "Settle the strategy foundation.", outcome_expected: ["a record"], workflow: "strategy/1.1.1", called_by: "Founder", attendees: [{ id: "Founder", kind: "person" }], status: "closed", agenda: [{ id: "work", title: "Work", status: "done" }], outcome: { reached: "yes", summary: "Settled." } }));
-const planned = await call({ venture: "gt", route: "foundation/pre-registration/ask-the-desk", action: "write", actor: "person", workspace: ws, input: {
+writeFileSync(join(dir, "operations/meetings/strategy-intake.json"), JSON.stringify({ id: "strategy-intake", title: "Strategy intake", goal: "Settle the strategy brief.", outcome_expected: ["a record"], workflow: "strategy/1.1.1", called_by: "Founder", attendees: [{ id: "Founder", kind: "person" }], status: "closed", agenda: [{ id: "work", title: "Work", status: "done" }], outcome: { reached: "yes", summary: "Settled." } }));
+const planned = await call({ venture: "gt", route: "strategy/pre-registration/ask-the-desk", action: "write", actor: "person", workspace: ws, input: {
   id: "ask-the-desk", status: "draft",
   thesis: { statement: "Front desks want the calls answered", falsified_if: "Fewer than half of the desks asked say so" },
   assumptions: [{ id: "desks-answer", statement: "A desk answers the question", criticality: "high", uncertainty: "high" }],

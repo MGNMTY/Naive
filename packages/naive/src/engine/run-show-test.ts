@@ -41,9 +41,9 @@ expect("the chart is the table, so a kind with a move added needs no edit here",
   runChart(null).split("\n").filter((l) => l.includes(" --> ") && !l.includes("[*]")).length === moves.length);
 
 // ---- The steps, on a stand-in run.
-const line = (over: Partial<Entry>): Entry => ({ at: "2026-12-07T10:00:30.000Z", entity: "foundation/problem.json", route: "foundation/problem", activity: "write", agent: { kind: "agent", via: "cli", id: "strategy-agent", session: "run:r1/a" }, sha256: "aa", seq: 7, prev: "", hash: "h1", ...over } as Entry);
+const line = (over: Partial<Entry>): Entry => ({ at: "2026-12-07T10:00:30.000Z", entity: "strategy/problem.json", route: "strategy/problem", activity: "write", agent: { kind: "agent", via: "cli", id: "strategy-agent", session: "run:r1/a" }, sha256: "aa", seq: 7, prev: "", hash: "h1", ...over } as Entry);
 const facts = (lines: Entry[]): ProofFacts => ({ byHash: new Map(lines.map((l) => [l.hash as string, l])), blob: (s) => s === "aa", brokenAt: null, answers: new Set(["j1"]) });
-const step = (over: Partial<Step> = {}): Step => ({ id: "a", do: "Write the problem.", writes: ["foundation/problem"], ...over } as Step);
+const step = (over: Partial<Step> = {}): Step => ({ id: "a", do: "Write the problem.", writes: ["strategy/problem"], ...over } as Step);
 const flow = { id: "w", function: "strategy", title: "W", trigger: { kind: "request" }, steps: [step(), step({ id: "b", writes: ["decisions/*"], engine: "judge" })] } as DueWorkflow;
 const wrote = [line({})];
 const runLine = {
@@ -67,7 +67,7 @@ expect("each step carries its result and the engine that settled it",
   shown.steps.map((s) => `${s.step}:${s.status}:${s.engine?.by}`).join() === "a:done:agent,b:nothing-to-record:judge", shown.steps.map((s) => ({ s: s.step, status: s.status, engine: s.engine })));
 expect("a step says why it had nothing to record", shown.steps[1].why === "no decision was needed", shown.steps[1].why);
 expect("a step's evidence is the provenance lines it wrote, by hash, with what each wrote",
-  shown.steps[0].evidence.length === 1 && shown.steps[0].evidence[0].hash === "h1" && shown.steps[0].evidence[0].route === "foundation/problem", shown.steps[0].evidence);
+  shown.steps[0].evidence.length === 1 && shown.steps[0].evidence[0].hash === "h1" && shown.steps[0].evidence[0].route === "strategy/problem", shown.steps[0].evidence);
 expect("a judge step's evidence is its answer line, with the site and the call",
   shown.steps[1].judged?.line === "j1" && shown.steps[1].judged?.site === "feed-decisions" && shown.steps[1].judged?.call === "none", shown.steps[1].judged);
 expect("the chart in the report is marked with this run's state", shown.chart.includes(`class ${shown.state.s} now`), shown.state.s);
@@ -100,7 +100,7 @@ import { call } from ${JSON.stringify(join(repo, "packages/naive/src/router/rout
 const step = process.env.NAIVE_STEP;
 const say = (r) => writeFileSync(process.env.NAIVE_STEP_RESULT, JSON.stringify(r));
 if (step === "read-what-exists") {
-  const r = await call({ workspace: ${JSON.stringify(ws)}, venture: "v", route: "foundation/pre-registration/first", action: "write", actor: "agent", actor_id: process.env.MENTURA_ACTOR_ID,
+  const r = await call({ workspace: ${JSON.stringify(ws)}, venture: "v", route: "strategy/pre-registration/first", action: "write", actor: "agent", actor_id: process.env.MENTURA_ACTOR_ID,
     input: { id: "first", status: "draft", thesis: { statement: "Solo founders pay for a weekly plan", falsified_if: "Fewer than two of ten pay" } } });
   if (!r.ok) { console.error(r.error); process.exit(3); }
   say({ status: "done" });
@@ -115,7 +115,7 @@ try {
   expect("the report is of the run the runner recorded, with its state marked on the chart",
     report.run === ran.run.run && report.state.s === "waiting" && report.chart.includes("class waiting now"), { run: report.run, state: report.state.s });
   expect("the first step's evidence is the record it wrote through the router",
-    report.steps[0].evidence.length === 1 && /^foundation\/pre-registration/.test(report.steps[0].evidence[0].route ?? ""), report.steps[0]);
+    report.steps[0].evidence.length === 1 && /^strategy\/pre-registration/.test(report.steps[0].evidence[0].route ?? ""), report.steps[0]);
   expect("a person's step the runner skipped says a person runs it, and is what the run waits on",
     report.steps.some((s) => s.step === "ask-telos" && s.engine?.by === "person") && report.state.waiting.includes("ask-telos"), report.state.waiting);
   expect("a real run has no children today, because no run log line names a parent", report.children.length === 0, report.children);

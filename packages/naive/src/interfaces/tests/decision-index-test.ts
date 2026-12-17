@@ -81,8 +81,8 @@ try {
   expect("a person's withdrawal takes the decision out of the ranking", !idx.entries.some((e: Entry) => e.id === "launch-date"), idx.entries.map((e: Entry) => e.id));
 
   // (c) requirements: a heavy one lifts a later decision into this phase; a violation is flagged now
-  put("foundation/requirements/scale-to-millions.json", { id: "scale-to-millions", statement: "Serve hundreds of millions of users", derives_from: { ambition: "platform" }, phase: "scale", functions: ["product"], verified_by: "load test evidence", weight: 0.9, check: { answer_must_not_match: "sqlite" } });
-  record(v, { entity: "foundation/requirements/scale-to-millions.json", route: "x", activity: "write", agent } as Parameters<typeof record>[1]);
+  put("strategy/requirements/scale-to-millions.json", { id: "scale-to-millions", statement: "Serve hundreds of millions of users", derives_from: { ambition: "platform" }, phase: "scale", functions: ["product"], verified_by: "load test evidence", weight: 0.9, check: { answer_must_not_match: "sqlite" } });
+  record(v, { entity: "strategy/requirements/scale-to-millions.json", route: "x", activity: "write", agent } as Parameters<typeof record>[1]);
   propose(v, { at: "product", id: "shop-scale", question: "Which database?", needed_in: "scale", answer: "a single SQLite file", requirements: [{ id: "scale-to-millions", relation: "constrains" }], applies_to: [{ file: "product/shop.json", field: "store" }] }, { agentId: "cos" });
   idx = update(v);
   const sc = entryOf(idx, "shop-scale");
@@ -92,7 +92,7 @@ try {
   const s = spawnSync(process.execPath, [join(repo, "packages/naive/src/records/validate.ts"), "--schema", "decision-record.schema.json", "--file", join(v, "product/decisions/shop-scale.decision.json")], { encoding: "utf8" });
   expect("the requirements field matches the decision-record schema", s.status === 0, s.stdout + s.stderr);
   // A deleted requirement constrains nothing: a decision naming it is told who deleted it and why.
-  const cut = new Map<string, IndexedRequirement>([["cut", { id: "cut", file: "foundation/requirements/cut.json", statement: "Use one vendor", status: "deleted", deleted: { by: "Torian", at: "2026-11-19T05:00:00Z", why: "No goal needs it." }, check: { answer_must_not_match: "two" } } as IndexedRequirement]]);
+  const cut = new Map<string, IndexedRequirement>([["cut", { id: "cut", file: "strategy/requirements/cut.json", statement: "Use one vendor", status: "deleted", deleted: { by: "Torian", at: "2026-11-19T05:00:00Z", why: "No goal needs it." }, check: { answer_must_not_match: "two" } } as IndexedRequirement]]);
   const gone = violations({ answer: "two vendors", requirements: [{ id: "cut", relation: "constrains" }] }, cut);
   expect("a decision naming a deleted requirement is told who deleted it, and its check no longer runs", gone.length === 1 && gone[0].requirement === "cut" && gone[0].deleted?.by === "Torian" && gone[0].deleted?.why === "No goal needs it.", gone);
   expect("deleting a requirement never raises the rank of a decision that named it", scored(gone).length === 0, gone);
@@ -122,7 +122,7 @@ try {
   expect("a nearer due date scores higher", five.score > far.score && far.score > 0, { five, far });
   expect("fail-closed adds weight over the same decision failing open", five.score > open.score && open.score > 0, { five, open });
 }
-// The dogfood run: a one-way door ranked 0, below the framework's foundation placeholders. It now ranks above them,
+// The dogfood run: a one-way door ranked 0, below the framework's strategy placeholders. It now ranks above them,
 // whether the record says door one-way or its class is one of the delegation's one_way_doors.
 {
   const w2 = mkdtempSync(join(tmpdir(), "dindex-door-"));
@@ -147,10 +147,10 @@ try {
   const w3 = mkdtempSync(join(tmpdir(), "dindex-deleted-"));
   const d3 = join(w3, "cut");
   try {
-    mkdirSync(join(d3, "foundation/requirements"), { recursive: true });
+    mkdirSync(join(d3, "strategy/requirements"), { recursive: true });
     writeFileSync(join(d3, "venture.json"), JSON.stringify({ id: "cut", name: "Cut", type: "software-startup", parent: null, phase: "discovery", owner: "self", status: "active", layers: { purpose: true, knowledge: true, operations: false, evidence: false, governance: true, interface: false } }));
     const req = { id: "one-vendor", statement: "Use one vendor", owner: "Torian", derives_from: ["focus"], constrains: ["product"] };
-    const reqFile = join(d3, "foundation/requirements/one-vendor.json");
+    const reqFile = join(d3, "strategy/requirements/one-vendor.json");
     const putReq = (r: object): void => writeFileSync(reqFile, JSON.stringify(r, null, 2) + "\n");
     putReq(req);
     propose(d3, { at: "product", id: "vendor", question: "Which vendor?", answer: "one vendor, chosen on price", requirements: [{ id: "one-vendor", relation: "constrains" }] }, { agentId: "cos" });

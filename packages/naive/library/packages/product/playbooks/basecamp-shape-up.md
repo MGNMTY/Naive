@@ -38,7 +38,7 @@ The book allows a rare extension of a couple of weeks, and prefers not to use it
 
 Fill this in for one product. Each step names the Naive route it reads or writes. Routes are the ones `node packages/naive/src/router/router.ts` lists. Specs and a roadmap are not records yet (`packages/naive/library/packages/product/package.json` lists them under `planned`). The cycle and the pitch are handoffs. The bet is a decision record.
 
-The product function reads `foundation/icp`. It does not copy that profile onto the product card. `packages/naive/src/engine/design-system.ts` `inputs()` is the pattern: read the other function's record by its route, and leave it there.
+The product function reads `strategy/icp`. It does not copy that profile onto the product card. `packages/naive/src/engine/design-system.ts` `inputs()` is the pattern: read the other function's record by its route, and leave it there.
 
 `operations/handoff` is suggested from validation onward (`packages/naive/src/engine/need-now.json` gives handoff a discovery prior of 0.3 and a validation prior of 0.7, and the suggest line is 0.5). The route itself resolves in any phase.
 
@@ -50,9 +50,9 @@ Stop when the read is `not_found`. The cycle is about a product the venture alre
 
 ### 2. Read who it is for
 
-Read `foundation/icp`.
+Read `strategy/icp`.
 
-Each profile is its own record at `foundation/icp/<id>`, and the list read returns them keyed by id. With no accepted profile the read still has `ok: true`, with `result: null` and a `not_found` object. An agent's draft of a profile does not count. Stop on that read. Use what the primary profile says as the context for the problem section. Leave the profile on its own route.
+Each profile is its own record at `strategy/icp/<id>`, and the list read returns them keyed by id. With no accepted profile the read still has `ok: true`, with `result: null` and a `not_found` object. An agent's draft of a profile does not count. Stop on that read. Use what the primary profile says as the context for the problem section. Leave the profile on its own route.
 
 ### 3. Read which decisions the role may carry
 

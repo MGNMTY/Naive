@@ -15,7 +15,7 @@
 //   naive start                                     serve the latest release read-only (I-17)
 //   naive check                                     run every check that reads a venture, less the ones its config turns off (I-9)
 //   naive info                                      versions, the venture, and which agents are connected (I-6)
-//   naive api [--port 4330]                         serve the router over HTTP on 127.0.0.1, with the beta gate
+//   naive api [--port 4330]                         serve the router over HTTP on 127.0.0.1, with the capability lock
 //   naive mcp                                       serve the venture to an agent over MCP (stdio)
 //   naive types                                     the venture types, each with its roles, packages and first decisions (EE-082)
 //   naive setup [state|artifact|answer|point|confirm]  set the venture up: the state, an artifact of it, and
@@ -203,8 +203,10 @@
 //   naive obsidian [<venture dir>] --read --from <the mirror's folder> [--dry-run] [--json]
 //                                                   the business as Obsidian notes, one per record, with a Bases
 //                                                   table per record type and per saved view; derived, read-only
+//   naive folder check [<folder>] [--json]         check a business folder against the conventions, offline: its
+//                                                   conventions file, routes, schemas, claimed states and acts log
 //   naive export retrieval [<venture dir>] --out <folder> [--format jsonl|md] [--json]
-//                                                   each syncable record as one cited document under --out, outside
+//                                                   each record of the folder as one cited document under --out, outside
 //                                                   the venture; a rerun writes the same bytes
 //   naive languages [criteria | score <file.json>] [--json]
 //   naive openapi
@@ -255,8 +257,6 @@
 //   naive workspace init [<dir>] [--name <name>] (--venture <name> | --port <folder> | --migrate <project>)
 //                                                   a workspace with its clock and its first venture
 //   naive workspace rename <name>                   rename the workspace this runs in (logged in its meta/provenance.jsonl)
-//   naive beta status|feedback <capability>|unlock  the plugin beta: which capabilities are open, the checkpoint feedback
-//                                                   that unlocks the next, and unlocking it (beta.enabled in naive.config.json)
 //   naive bugs [--all]                              open P0 and P1 bugs; stable means none
 //   naive handoff run <id> [--runner <id>]           a handoff's done-criteria, durable when naive.config.json sets durable.engine (EE-161)
 //   naive run <file> [--json]                       a venture program on the venture runtime: an Effect or a function (EE-161)
@@ -285,15 +285,6 @@
 //   naive recipes estimate <pattern> --candidate <file> [--json]
 //                                                   inverse propensity estimate of a candidate recipe against the live one
 //                                                   from the logged receptions and the outcomes people recorded
-//   naive sync link <business> [--host <url>]      sign this working copy in to a business store with a device code,
-//                                                   and keep the token in the operating system's keychain
-//   naive sync pull [--json]                        what the store changed since the sync point, merged field by
-//                                                   field into the files; same-field conflicts become decisions
-//   naive sync push [--json]                        what this working copy changed, each record with its base
-//                                                   version; a store that moved is pulled, merged and tried again.
-//                                                   On the hidden layout the business folder's pages are read back
-//                                                   first, so the push carries a person's page edits
-//   naive sync status [--json]                      where this working copy stands, with no network
 //   naive copy gaps [--page <id>] [--json]        what each page shows, the record that holds it, or what is missing
 //                                                   and which upstream record a draft would come from (EE-216)
 //   naive copy draft [--element <id>] [--propose] [--print]
@@ -387,7 +378,7 @@ function here() {
 const readsFolders = (dir: string): boolean => layoutOf(dir) === "hidden" && existsSync(join(dir, MARKER));
 
 // A person's edits to the pages, as writes through the router in their name (packages/naive/src/interfaces/
-// folders-read.ts). It runs before naive watch and before naive sync push, which the business folder's design asks
+// folders-read.ts). It runs before naive watch, which the business folder's design asks
 // for: an edit must be a recorded write before anything else reads the records. A failure is reported and does not
 // stop the command that follows, because the read-back is a step of it and not its purpose.
 function readBackPages(dir: string, dryRun: boolean): void {
@@ -437,7 +428,7 @@ async function dev(dir: string): Promise<void> {
   const pending = new Map<string, NodeJS.Timeout>();
   watch(dir, { recursive: true }, (_, raw) => {
     if (!raw || !raw.endsWith(".json") || raw.startsWith("node_modules") || raw.startsWith(".naive")) return;
-    // The record's logical path (packages/naive/src/core/venture-paths.ts): knowledge/foundation/icp.json is foundation/icp.json.
+    // The record's logical path (packages/naive/src/core/venture-paths.ts): knowledge/strategy/icp.json is strategy/icp.json.
     const physicalPath = raw, f = logical(dir, raw);
     if (f.startsWith("_private")) return;
     clearTimeout(pending.get(f));
@@ -462,8 +453,8 @@ async function dev(dir: string): Promise<void> {
 const CHECKS = ["check-ventures", "check-venture-mode", "check-config", "check-people", "check-owners", "check-departments", "check-team", "check-roles", "check-delegation", "check-governance",
   "check-provenance", "check-traces", "check-sources", "check-records", "check-data-packages", "check-where-used", "check-private", "check-connections", "check-signals",
   "check-telos", "check-goals", "check-derivation", "check-runs", "check-timeline", "check-signatures", "check-problems", "check-validation", "check-pre-registration", "check-execution", "check-detectors", "check-documents", "check-audience",
-  "check-bets", "check-target", "check-reasons", "check-validation-study", "check-recipes", "check-research-programs", "check-assets", "check-brand", "check-publication", "check-citations", "check-anatomy", "check-graph-coverage", "check-authorship", "check-observed",
-  "lint-investors", "lint-product", "lint-money", "lint-customers", "lint-validation", "lint-finance", "lint-legal", "lint-people", "lint-foundation"];
+  "check-bets", "check-target", "check-reasons", "check-recipes", "check-research-programs", "check-assets", "check-brand", "check-publication", "check-citations", "check-anatomy", "check-graph-coverage", "check-authorship", "check-observed",
+  "lint-investors", "lint-product", "lint-money", "lint-customers", "lint-validation", "lint-finance", "lint-legal", "lint-people", "lint-strategy"];
 function check(dir: string): number {
   let failed = 0;
   let plan: { check: string; mode: string }[];
@@ -547,7 +538,7 @@ else if (cmd === "types") {
   console.log(JSON.stringify((types() as VentureTypes["types"]).map((t) => ({ id: t.id, label: t.label, description: t.description, examples: t.examples, roles: t.roles.map((r) => ({ id: r, name: R.get(r) })), default_role: t.default_role, first_decisions: t.decisions })), null, 2));
 }
 else if (cmd === "api") {
-  // The local HTTP API with the beta gate's route lock registered (packages/naive/src/interfaces/cli/api.ts).
+  // The local HTTP API with the capability registry's route lock registered (packages/naive/src/interfaces/cli/api.ts).
   process.exit(run("packages/naive/src/interfaces/cli/api.ts", rest));
 } else if (cmd === "mcp") {
   // The MCP server, on the venture this runs in: `claude mcp add naive -- npx naive mcp`. Outside a
@@ -684,10 +675,10 @@ else if (cmd === "build" || cmd === "start") {
   }
   console.error("naive workspace init [<dir>] [--name <name>] (--venture <name> | --port <folder> | --migrate <project>)\nnaive workspace rename <name>");
   process.exit(2);
-} else if (cmd === "beta" || cmd === "bugs") {
-  // The plugin beta's gate (packages/naive/src/interfaces/beta-gate.ts) and the bug summary (packages/naive/src/engine/bugs.ts).
+} else if (cmd === "bugs") {
+  // The bug summary (packages/naive/src/engine/bugs.ts).
   const args = rest.filter((a, i) => a !== "--venture" && rest[i - 1] !== "--venture");
-  process.exit(run(cmd === "beta" ? "packages/naive/src/interfaces/beta-gate.ts" : "packages/naive/src/engine/bugs.ts", [here(), ...(cmd === "beta" && !args.length ? ["status"] : args)]));
+  process.exit(run("packages/naive/src/engine/bugs.ts", [here(), ...args]));
 } else if (cmd === "handoff") {
   // A handoff's done-criteria: a durable workflow when durable.engine is sqlite or postgres, else run-handoff.ts (EE-161).
   const [what, id, ...args] = rest.filter((a, i) => a !== "--venture" && rest[i - 1] !== "--venture");
@@ -978,16 +969,6 @@ else if (cmd === "build" || cmd === "start") {
   if (args[0] === "search") process.exit(run("packages/naive/src/router/orchestration/recipe-search.ts", [here(), ...args.slice(1)]));
   if (args[0] === "outcome" || args[0] === "estimate") process.exit(run("packages/naive/src/engine/recipes/probe-outcomes.ts", [here(), ...args]));
   process.exit(run("packages/naive/src/engine/recipes/cli.ts", [here(), ...args]));
-} else if (cmd === "sync") {
-  // Offline sync with the business store (EE-178, packages/naive/src/engine/sync.ts). Refused in hosted mode.
-  const args = rest.filter((a, i) => !(a === "--venture" || rest[i - 1] === "--venture"));
-  const [what = "status", ...more] = args;
-  if (!["link", "pull", "push", "reset", "status"].includes(what)) { console.error("usage: naive sync link <business> [--host <url>] | pull | push | reset --by <person> | status [--json] [--venture <dir>]"); process.exit(2); }
-  const dir = here();
-  // A push sends what this working copy changed, and an edit to a page is one of them, so the pages are read back
-  // into the records first and the push carries the records.
-  if (what === "push" && readsFolders(dir)) readBackPages(dir, false);
-  process.exit(run("packages/naive/src/engine/sync.ts", [dir, what, ...more]));
 } else if (cmd === "lint") {
   const [what, ...args] = rest.filter((a, i) => !(a === "--venture" || rest[i - 1] === "--venture"));
   if (what === "premises") process.exit(run("packages/naive/src/checks/premise-lint.ts", [here(), ...args]));
@@ -1039,6 +1020,11 @@ else if (cmd === "build" || cmd === "start") {
 } else if (cmd === "new") {
   // A new venture: create-venture's questions and scaffold, so the whole lifecycle starts from this one command.
   process.exit(run("packages/create-venture/index.mjs", rest));
+} else if (cmd === "folder") {
+  // The offline checker for a business folder (B18 section 4): no platform, no network.
+  if (rest[0] !== "check") { console.error("usage: naive folder check [<folder>] [--json]"); process.exit(2); }
+  const args = rest.slice(1);
+  process.exit(run("packages/naive/src/checks/check-folder.ts", args.length && !args[0].startsWith("--") ? args : [here(), ...args]));
 } else if (cmd === "export") {
   if (rest[0] !== "retrieval") { console.error("usage: naive export retrieval [<venture dir>] --out <folder> [--format jsonl|md] [--json]"); process.exit(2); }
   const args = rest.slice(1);

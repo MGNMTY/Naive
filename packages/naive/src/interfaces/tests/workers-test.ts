@@ -195,9 +195,9 @@ try {
   expect("a person activates it", live.status === "active" && live.activated_by === PERSON);
   const inside = await ask({ route: "purpose/competitor/acme", action: "write", input: { id: "acme", name: "Acme", sources: [] }, actor: "agent", actor_id: live.id });
   expect("the active worker writing inside its reach is not refused for reach", inside.gate_rule !== "worker-reach", inside);
-  const outside = await ask({ route: "foundation/telos", action: "write", input: { venture: "lab" }, actor: "agent", actor_id: live.id });
+  const outside = await ask({ route: "strategy/telos", action: "write", input: { venture: "lab" }, actor: "agent", actor_id: live.id });
   expect("writing a route its record does not name is refused, although its role may write it",
-    !outside.ok && outside.gate_rule === "worker-reach" && outside.may_write?.join() === "purpose/competitor/*" && strategy.writes.includes("foundation/telos"), outside);
+    !outside.ok && outside.gate_rule === "worker-reach" && outside.may_write?.join() === "purpose/competitor/*" && strategy.writes.includes("strategy/telos"), outside);
 
   const brief = agentBrief(live.id, dir);
   expect("the brief names its role, deployer, sponsor and task, and the reach it has", !(brief instanceof Error) && brief.kind === "worker"
@@ -213,9 +213,9 @@ try {
   expect("reachRefusal with no venture folder refuses rather than guessing a reach", reachRefusal({ role: live.id, route: "purpose/competitor/acme" })?.rule === "worker-reach");
 
   // An element (EE-302) narrows a worker to the routes that element's steps write. 1.1.1.1 writes purpose/competitor/[id] only.
-  const both = ["purpose/competitor/*", "foundation/telos"];
+  const both = ["purpose/competitor/*", "strategy/telos"];
   expect("strategy's reach includes the competitor route and the telos, and the intersection keeps the narrower",
-    strategy.writes.includes("purpose/competitor/*") && strategy.writes.includes("foundation/telos")
+    strategy.writes.includes("purpose/competitor/*") && strategy.writes.includes("strategy/telos")
     && intersectWrites(both, ["purpose/competitor/*"]).join() === "purpose/competitor/*"
     && intersectWrites(["purpose/competitor/*"], ["purpose/competitor/acme"]).join() === "purpose/competitor/acme");
   expect("a hierarchy id that is not one is refused at deploy", deployPlan({ ...input, element: "competitors" }, ctx).rule === "element");
@@ -223,10 +223,10 @@ try {
   const plainLive = runSync(move(dir, plain.id, { event: "activate", by: PERSON }));
   const plainReach = workerReach(plainLive, dir, plainLive.started_at);
   expect("a worker with no element keeps the reach its record names", plainReach.gone === null && plainReach.writes.join() === both.join(), plainReach);
-  const telosOpen = await ask({ route: "foundation/telos", action: "write", input: { statement: "An end." }, actor: "agent", actor_id: plainLive.id });
+  const telosOpen = await ask({ route: "strategy/telos", action: "write", input: { statement: "An end." }, actor: "agent", actor_id: plainLive.id });
   expect("with no element, a route its record names is not refused for reach", telosOpen.gate_rule !== "worker-reach", telosOpen);
-  const problem = await ask({ route: "foundation/problem", action: "write", input: { venture: "lab", statement: "The pricing pages disagree.", segment: "founders who sell software", evidence: [] }, actor: "person", actor_id: PERSON });
-  const icp = await ask({ route: "foundation/icp/founders", action: "write", input: { id: "founders", who: "Founders who sell software and read competitor pages themselves." }, actor: "person", actor_id: PERSON });
+  const problem = await ask({ route: "strategy/problem", action: "write", input: { venture: "lab", statement: "The pricing pages disagree.", segment: "founders who sell software", evidence: [] }, actor: "person", actor_id: PERSON });
+  const icp = await ask({ route: "strategy/icp/founders", action: "write", input: { id: "founders", who: "Founders who sell software and read competitor pages themselves." }, actor: "person", actor_id: PERSON });
   expect("the competitor review's ground is live, so a competitor write can land", problem.ok && icp.ok, { problem, icp });
   const narrowed = runSync(deploy(dir, { role: "strategy-agent", by: "strategy-agent", sponsor: PERSON, task: "Record one competitor.", writes: both, element: "1.1.1.1" }));
   expect("a later write that changes or removes the element is refused",
@@ -250,7 +250,7 @@ try {
   expect("a worker whose element a person performs activates", elLive.status === "active" && elLive.activated_by === PERSON && elLive.element === "1.1.1.1");
   const elReach = workerReach(elLive, dir, elLive.started_at);
   expect("the element's routes narrow the writes to the intersection", elReach.gone === null && elReach.writes.join() === "purpose/competitor/*", elReach);
-  const elOut = await ask({ route: "foundation/telos", action: "write", input: { statement: "An end." }, actor: "agent", actor_id: elLive.id });
+  const elOut = await ask({ route: "strategy/telos", action: "write", input: { statement: "An end." }, actor: "agent", actor_id: elLive.id });
   expect("a write outside the element's routes is refused before the schema",
     !elOut.ok && elOut.gate_rule === "worker-reach" && !/does not match/.test(elOut.error ?? "") && elOut.may_write?.join() === "purpose/competitor/*", elOut);
   const elIn = await ask({ route: "purpose/competitor/acme-element", action: "write", input: { id: "acme-element", name: "Acme" }, actor: "agent", actor_id: elLive.id });

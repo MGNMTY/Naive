@@ -11,11 +11,11 @@
 \* customers/_streams/ because that glob is first (interface/router.mjs fileFor).
 
 Provided == {
-  "purpose/foundation",
+  "strategy/brief",
   "system/need-now",
-  "foundation/problem",
-  "foundation/icp",
-  "foundation/alignment",
+  "strategy/problem",
+  "strategy/icp",
+  "strategy/alignment",
   "product/[id]",
   "people/founders/[id]",
   "purpose/money/summary",
@@ -27,7 +27,7 @@ Provided == {
 Optional == {
   "validation/pricing",
   "validation/go-to-market",
-  "foundation/telos"
+  "strategy/telos"
 }
 
 Writes == {
@@ -134,9 +134,9 @@ FailRoom ==
 \* Step 4. Write the checklist. It reads the venture's records and the plan.
 RoomReads == {
   "operations/handoff/[id]",
-  "foundation/problem",
-  "foundation/icp",
-  "foundation/alignment",
+  "strategy/problem",
+  "strategy/icp",
+  "strategy/alignment",
   "product/[id]",
   "people/founders/[id]",
   "people/team-plan",

@@ -6,7 +6,7 @@ Up: [naive](../README.md)
 
 Nodes a business can adopt whole instead of writing one at a time: a venture package is a bundle of records by function, and the pattern library is the catalog of building blocks a target architecture part adopts.
 
-The venture package library (EE-070, EE-071, step 6). A venture package is a folder of records a venture adopts by function, such as foundation, people or money; `catalog.json` lists them. The library also holds the pattern library (EE-268), catalogs of building blocks a business can adopt into its Venture Anatomy Matrix.
+The venture package library (EE-070, EE-071, step 6). A venture package is a folder of records a venture adopts by function, such as strategy, people or money; `catalog.json` lists them. The library also holds the pattern library (EE-268), catalogs of building blocks a business can adopt into its Venture Anatomy Matrix.
 
 ## Where things are
 
@@ -20,7 +20,7 @@ A package may carry `gate_rules`, which the venture's gate imports (unless `naiv
 
 Data packages hold master data a venture keeps without end, such as customers, investors and money. The competitors package ([`packages/naive/library/packages/competitors/`](./packages/competitors/README.md)) is one: it owns the competitor record types and ships open signal types and listeners in `signals/types/<id>/<version>.signal.json` and its manifest's `listeners`.
 
-A function's record type catalog (`packages/naive/src/functions/<function>/record-types.json`) adds the types it lists to the package whose name is the first segment of each type's folder, and `node scripts/record-catalog.ts` writes their names into that package's `records` and `schemas`; a package that named no layer takes its function's most common layer (`functionLayer` in [`record-catalog.ts`](../src/records/record-catalog.ts)), which is how the foundation, marketing, people and relationships packages came to name one.
+A function's record type catalog (`packages/naive/src/functions/<function>/record-types.json`) adds the types it lists to the package whose name is the first segment of each type's folder, and `node scripts/record-catalog.ts` writes their names into that package's `records` and `schemas`; a package that named no layer takes its function's most common layer (`functionLayer` in [`record-catalog.ts`](../src/records/record-catalog.ts)), which is how the strategy, marketing, people and relationships packages came to name one.
 
 The finance package owns the spend register (`spend-register`, `finance/spend/[id]`): one paid service per record, written only by the finance agent or a person. Its manifest gives the package a layer (`purpose`), as every package that owns a record type has.
 
@@ -37,6 +37,6 @@ The assets package ([`packages/naive/library/packages/assets/`](./packages/asset
 
 The operations package lists the record store's `packages/naive/src/platform/check-sources.ts` and `packages/naive/src/platform/check-where-used.ts` among its checks, for the source map and the where-used list it keeps optional.
 
-The foundation package lists `packages/naive/src/records/validate.ts` among its checks: records are validated in JavaScript, with no Python. It also lists `packages/naive/src/checks/check-goals.ts` (EE-210), which checks the goal ledger it owns: the parents, successors, results and the requirements that derive from each goal.
+The strategy package lists `packages/naive/src/records/validate.ts` among its checks: records are validated in JavaScript, with no Python. It also lists `packages/naive/src/checks/check-goals.ts` (EE-210), which checks the goal ledger it owns: the parents, successors, results and the requirements that derive from each goal.
 
-The validation package's skill is its own `validation/skill/SKILL.md`. It also owns the validation plan (`validation-plan`, `validation/plan.json`, EE-156): the assumptions not yet demonstrated, each with the gate item it bears on, its test, the result that counts as passing and a date. The discovery gate's validation-plan item reads it. Its route is `validation/plan`.
+The validation package owns the validation plan (`validation-plan`, `validation/plan.json`, EE-156): the assumptions not yet demonstrated, each with the gate item it bears on, its test, the result that counts as passing and a date. The discovery gate's validation-plan item reads it. Its route is `validation/plan`.

@@ -21,10 +21,6 @@
       "writes": 1,
       "why": "With --fix, this repository's functions/metamodel/holes.json baseline, lowered to what the modules hold; no record"
     },
-    "packages/naive/src/checks/check-nextjs-status.ts": {
-      "writes": 1,
-      "why": "A generated docs page in this repository"
-    },
     "packages/naive/src/engine/adapters.ts": {
       "writes": 2,
       "why": "A harness adapter's entry files and skill copies in the harness folder, and the adapter state under .naive/"
@@ -40,10 +36,6 @@
     "packages/naive/src/interfaces/rules.ts": {
       "writes": 2,
       "why": "The rules files a harness reads in the business folder (AGENTS.md at the top and in each function folder, .claude/, .mcp.json and .cursor/rules/) and the marker that lists them under .naive/; a rules file must stay where the harness looks for it, which the hidden layout would not do with a record of that logical path, so it has no route and no provenance line of its own"
-    },
-    "packages/naive/src/interfaces/beta-gate.ts": {
-      "writes": 1,
-      "why": "The beta unlock state under .naive/"
     },
     "packages/naive/src/engine/caching.ts": {
       "writes": 2,
@@ -144,14 +136,6 @@
     "packages/naive/src/platform/graph/checkpoints.ts": {
       "writes": 1,
       "why": "The checkpoint cache .naive/graph/checkpoints.json, derived from the timeline and rebuilt from it on a mismatch; no record"
-    },
-    "packages/naive/src/platform/sync-credentials.ts": {
-      "writes": 1,
-      "why": "The sign-in token in the user's config folder, outside any venture; a credential never goes through the writer, because its bytes must not reach the blob store"
-    },
-    "packages/naive/src/engine/sync.ts": {
-      "writes": 1,
-      "why": "The sync state under .naive/"
     },
     "packages/naive/src/engine/telemetry.ts": {
       "writes": 3,

@@ -33,15 +33,17 @@ The many ways this is communicated, and its edge cases, get a section of their o
 
 ### Model check
 
-`models/import-request/ImportRequest.tla`, run with TLC (`-deadlock`, since the end state with every record made has no next step).
+[`ImportRequest.tla`](../models/import-request/ImportRequest.tla), run with TLC 1.8.0 on 2026-12-16 (`-deadlock`, because the end state with every record made has no next step).
 
 | Config | Result | Rule |
 |---|---|---|
-| `Design.cfg` | no error, 15 distinct states | OneRequest, PersonOnlyPerson, ProducedWhenReady, RequestsMet |
-| `NoDedupe.cfg` | OneRequest violated | an import raises a second request for the same record |
-| `AgentProducesPersonRecord.cfg` | PersonOnlyPerson violated | an agent makes a person-only record |
-| `NoLock.cfg` | ProducedWhenReady violated | the owner starts before its requirements exist |
-| `Cycle.cfg` | RequestsMet violated | b and c wait on each other forever, so the cycle must be refused statically |
+| `Design.cfg` | holds, 15 distinct states | OneRequest, PersonOnlyPerson, ProducedWhenReady, RequestsMet |
+| `NoDedupe.cfg` | OneRequest breaks in 3 steps | an import raises a second request for the same record |
+| `AgentProducesPersonRecord.cfg` | PersonOnlyPerson breaks in 3 steps | an agent makes a person-only record |
+| `NoLock.cfg` | ProducedWhenReady breaks in 3 steps | the owner starts before its requirements exist |
+| `Cycle.cfg` | RequestsMet breaks in 6 steps | b and c wait on each other forever, so the cycle must be refused statically |
+
+The request node's build contract is [kinds/request.json](kinds/request.json).
 
 ```mermaid
 stateDiagram-v2
@@ -57,7 +59,7 @@ stateDiagram-v2
 
 ## Runtime view: a process imports a missing budget
 
-Trigger: the 9.2.1 program runs and imports `finance/budget`, which no one has written. The budget's owner needs `strategy/goal`, which exists, and a person's approval of the spending limit.
+Trigger: the 9.2.1 program runs and imports `finance/budget`, which no one has written. The budget's owner needs `strategy/goals`, which exists, and a person's approval of the spending limit.
 
 ```mermaid
 sequenceDiagram
@@ -82,12 +84,25 @@ sequenceDiagram
   Note over R: route finance/budget: open; request: made
   R->>S: made; 9.2.1 may run again
   R->>P: resume
-  alt a requirement cycle
-    Note over R: refused before running by the static cycle check
+  alt the import does not join an open request (NoDedupe.cfg)
+    P->>R: importRecord("finance/budget") again
+    Note over R: a second request node for the budget: two owners asked for one record
+  end
+  alt an agent makes the spending limit (AgentProducesPersonRecord.cfg)
+    O->>R: an agent writes the limit
+    Note over R: decision limit: decided with no person behind it
+  end
+  alt a requirement cycle (Cycle.cfg)
+    Note over R: budget waits on forecast, forecast waits on budget: both requests stay waiting forever
   end
 ```
 
-Failure path (from `NoLock.cfg`): if the owner started before the limit was decided, it would write a budget with no approved limit. The prerequisites lock refuses that start, and the request stays waiting, which shows in the stream.
+Failure paths. Each is a TLC bug path, and the design refuses it.
+
+- NoDedupe.cfg breaks OneRequest in 3 steps: the import fails, a request is raised, and a second import raises a second request. The design refuses it, because a request's id is its file name, so the second import joins the first (`request/budget`: requested).
+- AgentProducesPersonRecord.cfg breaks PersonOnlyPerson in 3 steps: the budget is requested, the spending limit is requested, and an agent makes the limit. The design refuses it, because a person-only record is asked for on a decision card and an agent's answer is held (`decision/limit`: open).
+- Cycle.cfg breaks RequestsMet in 6 steps: two owners each wait on the other's record, so neither request is ever met. The design refuses the cycle before anything runs, with the static requirement-cycle check, listed under "Built or not" below.
+- NoLock.cfg breaks ProducedWhenReady: if the owner started before the limit was decided, it would write a budget with no approved limit. The prerequisites lock refuses that start, and the request stays waiting, which shows in the stream.
 
 Built or not: the router, the prerequisites lock, decision cards and the run event stream are built. The request record type, `operations/requests/[id]` with its node kind on the shared request lifecycle, is built (EE-345), and Strategy 1.1.1.5 and 1.1.1.10 raise requests with it; every function agent may write one. `element()`, `importRef`, `importRecord`, `RecordMissing`, the owner's side of a request (resolving its owner and the owner's run picking it up) and the requirement cycle check are not built.
 
@@ -148,5 +163,5 @@ The request record type ([`request.schema.json`](../../../packages/naive/src/rec
 - pstack review 2026-12-15: code names (`mentura_run_events`, `check-functions.ts`, the Effect program) were replaced by plain names.
 - The `importRecord` code and the `RecordMissing` `Schema.TaggedError` class move to [D2](../D2-element-and-record-type-modules-in-effect/README.md); this view keeps the rule and the error's fields, so it stays independent of the Effect platform.
 - Added the escalation to a need when no element owns or produces the record type (section 22, 01:21Z card: need = own node kind, raised by a request).
-- "section 17" now links [B1](../B1-levels-0-to-6/README.md); "Hosted (platform)" now reads "Hosted (Naive platform)"; section numbers 6, 6.1 and 7 dropped from headings.
+- "section 17" now links [B1](../B1-levels-0-to-6/README.md). The sequence diagram's hosted box now names the Naive platform. Section numbers 6, 6.1 and 7 were dropped from headings.
 - (confirmed by Torian 04:18Z) The owner a request is addressed to is the record type's owner under T5 and T8 (function or process group, never below level 2, [B7](../B7-ownership-and-master-records/README.md)); the runtime view's "owner workflow" is read that way.

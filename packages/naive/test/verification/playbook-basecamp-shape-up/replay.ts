@@ -113,7 +113,7 @@ if (init.status !== 0) {
 
 const routes = [
   "product/offering",
-  "foundation/icp",
+  "strategy/icp",
   "governance/decision-rights",
   "operations/handoff/cycle-one",
   "decisions/bet-cycle-one",
@@ -131,16 +131,16 @@ const product = await writeRoute("product/offering", {
 }, "person");
 note("ReadProduct-write", product.ok === true && product.result?.draft === false, product.ok ? product.result.written : product.error);
 
-const noIcp = await readRoute("foundation/icp");
+const noIcp = await readRoute("strategy/icp");
 note("IcpStop-empty-read", noIcp.ok === true && noIcp.result === null && noIcp.not_found != null, noIcp.not_found?.note ?? noIcp.error ?? "unexpected record");
 
-const icp = await writeRoute("foundation/icp/operators", {
+const icp = await writeRoute("strategy/icp/operators", {
   venture, id: "operators", who: "People who run the work this product is for.", primary: true,
 }, "person");
 note("ReadIcp-write", icp.ok === true, icp.ok ? `${icp.result.written} draft=${icp.result.draft}` : icp.error);
 
 const offer = await readRoute<Product>("product/offering");
-const who = await readRoute<Record<string, IcpProfile>>("foundation/icp");
+const who = await readRoute<Record<string, IcpProfile>>("strategy/icp");
 note("ReadsWereProvided-present", offer.ok && offer.result?.id === "offering" && who.ok && who.result?.operators?.primary === true,
   `product=${offer.result?.id ?? offer.not_found?.note ?? offer.error}; icp=${who.result?.operators?.id ?? who.not_found?.note ?? who.error}`);
 

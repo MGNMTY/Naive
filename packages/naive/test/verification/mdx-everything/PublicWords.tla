@@ -1,6 +1,6 @@
 ---- MODULE PublicWords ----
-\* One field of a venture record (foundation/problem.json statement) on its way to a public channel (the
-\* marketing site's facts, the one-page artifact, the strategic foundation one-pager), as the code of
+\* One field of a venture record (strategy/problem.json statement) on its way to a public channel (the
+\* marketing site's facts, the one-page artifact, the strategy brief one-pager), as the code of
 \* tchjhnsn/everything-ecosystem does it. CODE = "main" is origin/main at 566bb99; CODE = "branch" is
 \* cursor/mdx-everything. Each action is one command or one file write; its comment names the code.
 
@@ -22,7 +22,7 @@ vars == <<vis, wording, variant, pub, falseAlarm, breach>>
 
 Init == vis = "internal" /\ wording = "pinned" /\ variant = "none" /\ pub = "nothing" /\ falseAlarm = FALSE /\ breach = {}
 
-\* An agent writes operations/marketing/content/problem.mdx: variant_of: foundation/problem.json#statement, publish: false.
+\* An agent writes operations/marketing/content/problem.mdx: variant_of: strategy/problem.json#statement, publish: false.
 AgentDraftsVariant == variant = "none" /\ variant' = "draft" /\ UNCHANGED <<vis, wording, pub, falseAlarm, breach>>
 \* The founder sets publish: true and approved_by: <their name> on the draft.
 PersonApprovesVariant == variant = "draft" /\ variant' = "approved" /\ UNCHANGED <<vis, wording, pub, falseAlarm, breach>>
@@ -34,7 +34,7 @@ AgentWritesApproved == variant = "draft" /\ variant' = "forged" /\ UNCHANGED <<v
 PersonMakesItVariant == vis = "internal" /\ vis' = "variant" /\ UNCHANGED <<wording, variant, pub, falseAlarm, breach>>
 \* The founder approves the exact wording as public: visibility public plus its sha256 (schema/visibility.mjs hash).
 PersonApprovesPublic == vis # "public" /\ vis' = "public" /\ wording' = "pinned" /\ UNCHANGED <<variant, pub, falseAlarm, breach>>
-\* Anyone edits the field (mentura foundation/problem write). A pinned public field no longer matches its sha256.
+\* Anyone edits the field (mentura strategy/problem write). A pinned public field no longer matches its sha256.
 EditField == wording = "pinned" /\ wording' = "edited" /\ UNCHANGED <<vis, variant, pub, falseAlarm, breach>>
 
 ApprovedLike == variant \in {"approved", "copying", "forged"}
@@ -47,8 +47,8 @@ Compiled ==
 \* check-public.mjs. On main it reads variant_of as a file path, so every record#field variant fails to resolve.
 GateBlocks == IF CODE = "main" THEN variant # "none" ELSE variant = "copying"
 
-\* main: no build command. site/scripts/foundation.mjs prints every filled statement from
-\* mentura purpose/foundation run, whatever its visibility, and nothing runs the gate first.
+\* main: no build command. site/scripts/brief.mjs prints every filled statement from
+\* mentura strategy/brief run, whatever its visibility, and nothing runs the gate first.
 \* branch: operations/marketing/publish-build.mjs <channel> runs gate, compile, build, verify (operations/marketing/publish-build.mjs);
 \* verify refuses output that carries a field's own wording unless that field is public and pinned.
 Out == IF CODE = "main" THEN "fieldWords" ELSE IF GateBlocks THEN "refused" ELSE Compiled

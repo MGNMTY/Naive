@@ -1,6 +1,6 @@
 // Where Naive sits for the site: the repository root, linked into site/node_modules as naive-framework (file:..).
 //
-// Code here imports Naive modules by package name (`naive-framework/src/engine/foundation.mjs`). A script that has to run a
+// Code here imports Naive modules by package name (`naive-framework/src/engine/strategy-brief.mjs`). A script that has to run a
 // Naive file as its own process, or read a Naive data file by path, takes the path from naivePath.
 
 import { existsSync, readdirSync, readFileSync } from "node:fs";

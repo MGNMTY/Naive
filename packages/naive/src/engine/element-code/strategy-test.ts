@@ -29,12 +29,12 @@ const venture = (over: Record<string, unknown> = {}) => ({ "/v/venture.json": { 
 const bet = (id: string, over: Record<string, unknown> = {}) => ({ id, kind: "forecast", statement: id, status: "registered", ...over });
 
 // ---- bet-review: score-the-odds.
-const nothingToScore = on({ ...venture(), "/v/foundation/bets/one.json": bet("one", { confidence: [{ p: 0.6, at: "2027-01-01", by: "p-1" }] }) }, scorableBets(ctx("score-the-odds")));
+const nothingToScore = on({ ...venture(), "/v/strategy/bets/one.json": bet("one", { confidence: [{ p: 0.6, at: "2027-01-01", by: "p-1" }] }) }, scorableBets(ctx("score-the-odds")));
 expect("there is nothing to score while no bet has resolved", nothingToScore.holds === false && /none of the 1 bets/.test(nothingToScore.why), nothingToScore);
 const scorable = on({
   ...venture(),
-  "/v/foundation/bets/one.json": bet("one", { confidence: [{ p: 0.6, at: "2027-01-01", by: "p-1" }], resolution: { outcome: "happened", at: "2027-02-01", by: "p-1" } }),
-  "/v/foundation/bets/two.json": bet("two", { resolution: { outcome: "did-not-happen", at: "2027-02-01", by: "p-1" } }),
+  "/v/strategy/bets/one.json": bet("one", { confidence: [{ p: 0.6, at: "2027-01-01", by: "p-1" }], resolution: { outcome: "happened", at: "2027-02-01", by: "p-1" } }),
+  "/v/strategy/bets/two.json": bet("two", { resolution: { outcome: "did-not-happen", at: "2027-02-01", by: "p-1" } }),
 }, scorableBets(ctx("score-the-odds")));
 expect("a bet with a prior and a resolution is scorable, and one with no prior is not", scorable.holds && /1 of 2 bets/.test(scorable.why) && /one \(happened\)/.test(scorable.why), scorable);
 

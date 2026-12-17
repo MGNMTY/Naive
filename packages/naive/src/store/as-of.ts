@@ -68,7 +68,7 @@ function versionOf(lines: Line[], entity: string): Line | null {
 
 /**
  * A record's content as of transaction time t, or null (see the header for when). `dir` is the venture folder, and
- * `routeOrPath` a logical path (foundation/problem.json), an address in another source (<source>://<path>), or a
+ * `routeOrPath` a logical path (strategy/problem.json), an address in another source (<source>://<path>), or a
  * concrete route the record was written through (validation/solution, products/teapot).
  */
 export function readAsOf(dir: string, routeOrPath: string, t: AsOf): AsOfRecord | null {

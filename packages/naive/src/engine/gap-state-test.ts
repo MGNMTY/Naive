@@ -87,20 +87,20 @@ expect("an object, an array, an empty string and null are not one value, so neve
 expect("readValues: matches when one evidenced value is the target, differs when none is, unknown with none", readValues("b2b", ["B2C", "b2b"]) === "matches" && readValues("b2b", ["b2c"]) === "differs" && readValues("b2b", []) === "unknown");
 
 // The baseline rules of gap.ts.
-const v = valueBaseline("business", { evidenced: [{ value: "consumer", file: "foundation/icp/teams.json", cites: ["c1"] }], notes: [] });
-expect("a value part with an evidenced baseline that differs reads differs and names the file", v.reading === "differs" && v.baseline === "consumer" && /foundation\/icp\/teams.json/.test(v.why) && v.evidence[0] === "c1", v);
-const u = valueBaseline("business", { evidenced: [], notes: ["foundation/icp/teams.json holds customer_type \"business\" but cites no evidence, so it counts as unknown"] });
+const v = valueBaseline("business", { evidenced: [{ value: "consumer", file: "strategy/icp/teams.json", cites: ["c1"] }], notes: [] });
+expect("a value part with an evidenced baseline that differs reads differs and names the file", v.reading === "differs" && v.baseline === "consumer" && /strategy\/icp\/teams.json/.test(v.why) && v.evidence[0] === "c1", v);
+const u = valueBaseline("business", { evidenced: [], notes: ["strategy/icp/teams.json holds customer_type \"business\" but cites no evidence, so it counts as unknown"] });
 expect("a value with no evidence is unknown, and says so", u.reading === "unknown" && u.baseline === null && /cites no evidence/.test(u.why), u);
-expect("a goal met matches, missed differs and active is unknown", linkedBaseline({ route: "foundation/goals/g", kind: "goal", status: "met", exists: true }).reading === "matches"
-  && linkedBaseline({ route: "foundation/goals/g", kind: "goal", status: "missed", exists: true }).reading === "differs"
-  && linkedBaseline({ route: "foundation/goals/g", kind: "goal", status: "active", exists: true }).reading === "unknown");
-expect("a bet supported matches and refuted differs", linkedBaseline({ route: "foundation/bets/b", kind: "bet", status: "supported", exists: true }).reading === "matches" && linkedBaseline({ route: "foundation/bets/b", kind: "bet", status: "refuted", exists: true }).reading === "differs");
-expect("a requirement keeps no satisfaction status and an unmigrated telos no status, so both are unknown; a missing record too", linkedBaseline({ route: "foundation/requirements/r", kind: "requirement", status: null, exists: true }).reading === "unknown"
-  && /not built/.test(linkedBaseline({ route: "foundation/requirements/r", kind: "requirement", status: null, exists: true }).why)
-  && linkedBaseline({ route: "foundation/telos", kind: "telos", status: null, exists: true }).reading === "unknown" && linkedBaseline({ route: "foundation/goals/x", kind: "goal", status: "met", exists: false }).reading === "unknown");
-expect("the telos reads the venture goal's status: met matches, missed differs, proposed is unknown", linkedBaseline({ route: "foundation/telos", kind: "telos", status: "met", exists: true }).reading === "matches"
-  && linkedBaseline({ route: "foundation/telos", kind: "telos", status: "missed", exists: true }).reading === "differs"
-  && linkedBaseline({ route: "foundation/telos", kind: "telos", status: "proposed", exists: true }).reading === "unknown");
+expect("a goal met matches, missed differs and active is unknown", linkedBaseline({ route: "strategy/goals/g", kind: "goal", status: "met", exists: true }).reading === "matches"
+  && linkedBaseline({ route: "strategy/goals/g", kind: "goal", status: "missed", exists: true }).reading === "differs"
+  && linkedBaseline({ route: "strategy/goals/g", kind: "goal", status: "active", exists: true }).reading === "unknown");
+expect("a bet supported matches and refuted differs", linkedBaseline({ route: "strategy/bets/b", kind: "bet", status: "supported", exists: true }).reading === "matches" && linkedBaseline({ route: "strategy/bets/b", kind: "bet", status: "refuted", exists: true }).reading === "differs");
+expect("a requirement keeps no satisfaction status and an unmigrated telos no status, so both are unknown; a missing record too", linkedBaseline({ route: "strategy/requirements/r", kind: "requirement", status: null, exists: true }).reading === "unknown"
+  && /not built/.test(linkedBaseline({ route: "strategy/requirements/r", kind: "requirement", status: null, exists: true }).why)
+  && linkedBaseline({ route: "strategy/telos", kind: "telos", status: null, exists: true }).reading === "unknown" && linkedBaseline({ route: "strategy/goals/x", kind: "goal", status: "met", exists: false }).reading === "unknown");
+expect("the telos reads the venture goal's status: met matches, missed differs, proposed is unknown", linkedBaseline({ route: "strategy/telos", kind: "telos", status: "met", exists: true }).reading === "matches"
+  && linkedBaseline({ route: "strategy/telos", kind: "telos", status: "missed", exists: true }).reading === "differs"
+  && linkedBaseline({ route: "strategy/telos", kind: "telos", status: "proposed", exists: true }).reading === "unknown");
 expect("only supporting evidence items cite", supporting([{ id: "a", source: { path: "notes/a.md" } }, { id: "b", supports: false }], "f").join("|") === "f evidence a (notes/a.md)");
 const line = (agent: string, sha: string, activity = "write"): Entry => ({ entity: "f.json", activity, sha256: sha, at: "2026-11-29T00:00:00Z", agent: { kind: agent, id: agent === "person" ? "Torian" : "strategy-agent" }, hash: "abcdef0123456789" } as Entry);
 expect("a record is person-backed when its bytes are its last settling line and a person wrote it", personBacked("f.json", "s1", [line("person", "s1")]) !== null && personBacked("f.json", "s1", [line("agent", "s1")]) === null

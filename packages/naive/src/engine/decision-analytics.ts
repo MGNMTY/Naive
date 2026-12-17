@@ -12,7 +12,7 @@
 //
 // Function: the core package that holds the record a decision decides (EE-069, EE-071); foundation
 // statements and decisions about venture.json belong to Foundation; anything else is "Venture".
-// Type: the record type or foundation statement it decides (problem, product, mission...), so counts
+// Type: the record type or strategy statement it decides (problem, product, mission...), so counts
 // answer "which kinds of decision has each function made". A decision record may set `type`.
 
 import { readFileSync } from "node:fs";
@@ -24,7 +24,7 @@ import type { DecisionRecord } from "../records/types/records.d.ts";
 
 const load = (f: string) => JSON.parse(readFileSync(f, "utf8"));
 const titleOf = (t: string): string => ({ icp: "ICP", "venture-core": "Core product" } as Record<string, string>)[t] ?? (TITLES as Record<string, string>)[t] ?? t.replace(/^validation-/, "").replace(/-/g, " ").replace(/^./, (c) => c.toUpperCase());
-const FUNCTION_OF: Record<string, string> = { ...HOME, "venture-core": "foundation", brand: "marketing" };
+const FUNCTION_OF: Record<string, string> = { ...HOME, "venture-core": "strategy", brand: "marketing" };
 const DECIDED = new Set(["decided", "accepted"]);
 const OPEN = new Set(["now", "overdue", "waiting", "stale", "later"]);
 
@@ -38,14 +38,14 @@ export function analytics(dir: string, now?: number) {
     // A decision record may set its own type; the schema does not name it.
     const raw: Partial<DecisionRecord> & { type?: string } = d.file ? load(ventureFile(dir, d.file)) : {};
     const record = d.decides?.record ?? null;
-    // A foundation statement belongs to the strategic foundation whatever record holds it; so does a
+    // A strategy statement belongs to the strategy brief whatever record holds it; so does a
     // decision about venture.json itself (the core product, the team).
-    const statement = d.source === "foundation" ? d.id.replace(/^foundation-/, "") : null;
-    const fn = statement || d.part_of === "foundation" || d.decides?.path === "venture.json" ? "foundation" : (record !== null ? FUNCTION_OF[record] : undefined) ?? null;
+    const statement = d.source === "strategy" ? d.id.replace(/^strategy-/, "") : null;
+    const fn = statement || d.part_of === "strategy" || d.decides?.path === "venture.json" ? "strategy" : (record !== null ? FUNCTION_OF[record] : undefined) ?? null;
     const state = DECIDED.has(d.status) ? "decided" : OPEN.has(d.render) ? "open" : d.render;
     const pv = d.provenance ?? raw.provenance ?? null;
     return {
-      id: d.id, question: d.question, kind: d.source === "draft" ? "acceptance" : d.source === "foundation" ? "foundation statement" : "decision",
+      id: d.id, question: d.question, kind: d.source === "draft" ? "acceptance" : d.source === "strategy" ? "strategy statement" : "decision",
       type: raw.type ?? titleOf(statement ?? record ?? d.id), function: fn ? PACKAGES.core[fn].title : "Venture", function_id: fn ?? "venture",
       state, render: d.render, decided_by: pv?.approved_by ?? null, decided_at: pv?.approved_at ?? null, phase: pv?.phase ?? null,
       wording: state === "decided" ? (pv?.wording ?? (pv?.signer === "unverified" ? "unverified" : "unknown")) : null,

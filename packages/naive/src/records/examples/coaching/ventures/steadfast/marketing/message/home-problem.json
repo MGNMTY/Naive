@@ -9,17 +9,17 @@
   "item": "problem",
   "cites": [
     {
-      "record": "foundation/problem.json",
+      "record": "strategy/problem.json",
       "field": "statement",
       "why": "The problem statement, in a parent's words, is a plan that wants more time than the week has and a fall back to the start."
     },
     {
-      "record": "foundation/requirements/three-hours.json",
+      "record": "strategy/requirements/three-hours.json",
       "field": "statement",
       "why": "The three-hour limit answers plans that ask for too much time."
     },
     {
-      "record": "foundation/requirements/missed-week.json",
+      "record": "strategy/requirements/missed-week.json",
       "field": "statement",
       "why": "The missed-week rule answers plans that reset after a bad week."
     }

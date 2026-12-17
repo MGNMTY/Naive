@@ -1,0 +1,182 @@
+{
+  "id": "2026-12-16-folder",
+  "date": "2026-12-16",
+  "about": "Five-step pass for the business folder builds (B18, EE-350): what leaves with the laptop working copy, and what the folder keeps. Lines are added as each build of B18 is planned; a build cites this entry.",
+  "lines": [
+    {
+      "paths": "packages/naive/src/engine/sync*.ts",
+      "verdict": "delete",
+      "why": "The offline sync client, its credentials, its conflict decisions and the sync-copy kind: a laptop copy in two-way sync with a box, which the box-only-hosted rule forbids (D13 section 9). The one-way business folder replaces it (B18, EE-350)."
+    },
+    {
+      "paths": "packages/naive/src/engine/kinds/sync-copy*.ts",
+      "verdict": "delete",
+      "why": "The offline sync client, its credentials, its conflict decisions and the sync-copy kind: a laptop copy in two-way sync with a box, which the box-only-hosted rule forbids (D13 section 9). The one-way business folder replaces it (B18, EE-350)."
+    },
+    {
+      "paths": "packages/naive/src/platform/sync-apply.ts",
+      "verdict": "delete",
+      "why": "The offline sync client, its credentials, its conflict decisions and the sync-copy kind: a laptop copy in two-way sync with a box, which the box-only-hosted rule forbids (D13 section 9). The one-way business folder replaces it (B18, EE-350)."
+    },
+    {
+      "paths": "packages/naive/src/platform/sync-credentials.ts",
+      "verdict": "delete",
+      "why": "The offline sync client, its credentials, its conflict decisions and the sync-copy kind: a laptop copy in two-way sync with a box, which the box-only-hosted rule forbids (D13 section 9). The one-way business folder replaces it (B18, EE-350)."
+    },
+    {
+      "paths": "packages/naive/src/engine/folder-files.ts",
+      "verdict": "add",
+      "why": "Which files of a business folder are its records, and how one is read: cut from the deleted sync client (its syncable filter, record reader and route-to-schema lookup) so the retrieval export, the offline checker and the upload read a folder by one rule (B18 sections 2 and 4)."
+    },
+    {
+      "paths": "packages/naive/src/core/log-sync*.ts",
+      "verdict": "merge",
+      "why": "Written for offline sync and kept for the folder import (B18 section 5, D13 section 10): re-chaining an acts log onto a box's chain, and the three-way merge that shows a person what a second upload would change. check-provenance and check-runs use them today."
+    },
+    {
+      "paths": "packages/naive/src/core/rechain*.ts",
+      "verdict": "merge",
+      "why": "Written for offline sync and kept for the folder import (B18 section 5, D13 section 10): re-chaining an acts log onto a box's chain, and the three-way merge that shows a person what a second upload would change. check-provenance and check-runs use them today."
+    },
+    {
+      "paths": "packages/naive/src/platform/merge.ts",
+      "verdict": "merge",
+      "why": "Written for offline sync and kept for the folder import (B18 section 5, D13 section 10): re-chaining an acts log onto a box's chain, and the three-way merge that shows a person what a second upload would change. check-provenance and check-runs use them today."
+    },
+    {
+      "paths": "packages/naive/src/engine/decisions.ts",
+      "verdict": "keep",
+      "why": "Stays; loses only what served the offline sync client, the sync-copy kind or the decision record's sync_conflict (EE-350)."
+    },
+    {
+      "paths": "packages/naive/src/engine/retrieval-export.ts",
+      "verdict": "keep",
+      "why": "Stays; loses only what served the offline sync client, the sync-copy kind or the decision record's sync_conflict (EE-350)."
+    },
+    {
+      "paths": "packages/naive/src/interfaces/cli/naive.ts",
+      "verdict": "keep",
+      "why": "Stays; loses only what served the offline sync client, the sync-copy kind or the decision record's sync_conflict (EE-350)."
+    },
+    {
+      "paths": "packages/naive/src/engine/kinds/index.ts",
+      "verdict": "keep",
+      "why": "Stays; loses only what served the offline sync client, the sync-copy kind or the decision record's sync_conflict (EE-350)."
+    },
+    {
+      "paths": "packages/naive/src/engine/screen.ts",
+      "verdict": "keep",
+      "why": "Stays; loses only what served the offline sync client, the sync-copy kind or the decision record's sync_conflict (EE-350)."
+    },
+    {
+      "paths": "packages/naive/src/interfaces/folders-read-test.ts",
+      "verdict": "keep",
+      "why": "Stays; loses only what served the offline sync client, the sync-copy kind or the decision record's sync_conflict (EE-350)."
+    },
+    {
+      "paths": "packages/naive/src/interfaces/tests/guardrails-test.ts",
+      "verdict": "keep",
+      "why": "Stays; loses only what served the offline sync client, the sync-copy kind or the decision record's sync_conflict (EE-350)."
+    },
+    {
+      "paths": "packages/naive/src/interfaces/tests/hidden-layout-test.ts",
+      "verdict": "keep",
+      "why": "Stays; loses only what served the offline sync client, the sync-copy kind or the decision record's sync_conflict (EE-350)."
+    },
+    {
+      "paths": "packages/naive/src/platform/check-write-scope.ts",
+      "verdict": "keep",
+      "why": "Stays; loses only what served the offline sync client, the sync-copy kind or the decision record's sync_conflict (EE-350)."
+    },
+    {
+      "paths": "packages/naive/src/platform/direct-writes.json",
+      "verdict": "keep",
+      "why": "Stays; loses only what served the offline sync client, the sync-copy kind or the decision record's sync_conflict (EE-350)."
+    },
+    {
+      "paths": "packages/naive/src/records/decision-record.schema.json",
+      "verdict": "keep",
+      "why": "Stays; loses only what served the offline sync client, the sync-copy kind or the decision record's sync_conflict (EE-350)."
+    },
+    {
+      "paths": "packages/naive/src/records/naive-config.schema.json",
+      "verdict": "keep",
+      "why": "Stays; loses only what served the offline sync client, the sync-copy kind or the decision record's sync_conflict (EE-350)."
+    },
+    {
+      "paths": "packages/naive/src/records/data-model.json",
+      "verdict": "keep",
+      "why": "Stays; loses only what served the offline sync client, the sync-copy kind or the decision record's sync_conflict (EE-350)."
+    },
+    {
+      "paths": "packages/naive/src/records/types/records.d.ts",
+      "verdict": "keep",
+      "why": "Stays; loses only what served the offline sync client, the sync-copy kind or the decision record's sync_conflict (EE-350)."
+    },
+    {
+      "paths": "packages/naive/src/checks/effect-foundation.json",
+      "verdict": "keep",
+      "why": "Stays; loses only what served the offline sync client, the sync-copy kind or the decision record's sync_conflict (EE-350)."
+    },
+    {
+      "paths": "packages/naive/src/checks/design-docs.json",
+      "verdict": "keep",
+      "why": "Stays; loses only what served the offline sync client, the sync-copy kind or the decision record's sync_conflict (EE-350)."
+    },
+    {
+      "paths": "packages/naive/lean/Naive/Generated/Graph*.lean",
+      "verdict": "keep",
+      "why": "Stays; loses only what served the offline sync client, the sync-copy kind or the decision record's sync_conflict (EE-350)."
+    },
+    {
+      "paths": "docs/reference/RULE_MAP.md",
+      "verdict": "keep",
+      "why": "Stays; loses only what served the offline sync client, the sync-copy kind or the decision record's sync_conflict (EE-350)."
+    },
+    {
+      "paths": "scripts/layers.json",
+      "verdict": "keep",
+      "why": "Stays; loses only what served the offline sync client, the sync-copy kind or the decision record's sync_conflict (EE-350)."
+    },
+    {
+      "paths": "scripts/stack-layers.json",
+      "verdict": "keep",
+      "why": "Stays; loses only what served the offline sync client, the sync-copy kind or the decision record's sync_conflict (EE-350)."
+    },
+    {
+      "paths": "scripts/layer-rules.json",
+      "verdict": "keep",
+      "why": "Stays; loses only what served the offline sync client, the sync-copy kind or the decision record's sync_conflict (EE-350)."
+    },
+    {
+      "paths": "scripts/layer-rules-test.ts",
+      "verdict": "keep",
+      "why": "Stays; loses only what served the offline sync client, the sync-copy kind or the decision record's sync_conflict (EE-350)."
+    },
+    {
+      "paths": "test.ts",
+      "verdict": "keep",
+      "why": "Stays; loses only what served the offline sync client, the sync-copy kind or the decision record's sync_conflict (EE-350)."
+    },
+    {
+      "paths": "shard-seconds.ts",
+      "verdict": "keep",
+      "why": "Stays; loses only what served the offline sync client, the sync-copy kind or the decision record's sync_conflict (EE-350)."
+    },
+    {
+      "paths": "packages/naive/src/checks/check-folder*.ts",
+      "verdict": "add",
+      "why": "The offline checker for a business folder (B18 section 4): conventions, route, schema, state and acts rules, run by `naive folder check` with no Naive platform. It is the preview of import; import runs the same rules (EE-350)."
+    },
+    {
+      "paths": "packages/naive/src/interfaces/tests/naive-cli-test.ts",
+      "verdict": "keep",
+      "why": "Kept: the checker joins the set of checks that read no venture."
+    },
+    {
+      "paths": "packages/naive/src/terms/bypass-guard-test.ts",
+      "verdict": "keep",
+      "why": "Kept: the checker is registered as a plain checker."
+    }
+  ]
+}

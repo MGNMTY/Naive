@@ -141,7 +141,6 @@
     "schema:lease.schema.json#status": "not-built: a record status any write may set to any value; it needs a transitions block and a generated kind (audit rank 11)",
     "schema:lifecycle-playbook.schema.json#phases[].phase": "reference: names a phase of the business, so it becomes an edge to the business node",
     "schema:marketing-sitemap.schema.json#pages[].sections[].draft_copy.status": "not-built: a record status any write may set to any value; it needs a transitions block and a generated kind (audit rank 11)",
-    "schema:nextjs-status.schema.json#rows[].status": "grade: the grade of a cell, which the element anatomy holds",
     "schema:obligation.schema.json#status": "not-built: a record status any write may set to any value; it needs a transitions block and a generated kind (audit rank 11)",
     "schema:ontology-catalog.schema.json##scope.status": "not-built: a record status any write may set to any value; it needs a transitions block and a generated kind (audit rank 11)",
     "schema:ontology-metamodel.schema.json##noun.status": "not-built: a record status any write may set to any value; it needs a transitions block and a generated kind (audit rank 11)",

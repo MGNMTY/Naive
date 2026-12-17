@@ -28,10 +28,10 @@ const program = process(e1_1_1, {
   activities: {
     "1.1.1.1": activity({
       title: "Identify competitors",
-      entry: has("foundation/problem"),
+      entry: has("strategy/problem"),
       exit: judged("1.1.1.1.N2", "cited"),
       tasks: {
-        "1.1.1.1.N1": task.worker.generate({ title: "draft", reads: ["foundation/problem"], writes: "purpose/competitor", schema: "competitor.schema.json", prompt: { id: "draft", text: "DRAFT competitors." } }),
+        "1.1.1.1.N1": task.worker.generate({ title: "draft", reads: ["strategy/problem"], writes: "purpose/competitor", schema: "competitor.schema.json", prompt: { id: "draft", text: "DRAFT competitors." } }),
         "1.1.1.1.N2": task.worker.judge({ title: "judge", judges: "purpose/competitor", question: { id: "cited", text: "CITED?" }, answers: ["cited", "uncited"] }),
       },
     }),
@@ -79,12 +79,12 @@ const run = async (files: Record<string, string>, drafts: string[], verdicts: st
 test("no activity opens before the records it reads exist (NeverOpenWithoutInputs)", async () => {
   const { first, calls } = await run({}, [good], ["cited"]);
   assert.equal(first.outcome, "waiting");
-  assert.match(first.why, /1\.1\.1\.1 waits on foundation\/problem exists/);
+  assert.match(first.why, /1\.1\.1\.1 waits on strategy\/problem exists/);
   assert.equal(calls.length, 0);
 });
 
 test("an unmet activity goes back to its tasks with the reason, then meets, and the next one opens (UnmetCanRetry)", async () => {
-  const { first, calls } = await run({ [`${DIR}/foundation/problem.json`]: problem }, [good], ["uncited", "cited"]);
+  const { first, calls } = await run({ [`${DIR}/strategy/problem.json`]: problem }, [good], ["uncited", "cited"]);
   assert.equal(first.outcome, "done");
   const states = first.lines.filter((l) => l.state).map((l) => `${l.activity} ${l.state}`);
   assert.deepEqual(states, ["1.1.1.1 open", "1.1.1.1 unmet", "1.1.1.1 open", "1.1.1.1 met", "1.1.1.2 open", "1.1.1.2 met"]);
@@ -92,18 +92,18 @@ test("an unmet activity goes back to its tasks with the reason, then meets, and 
   assert.equal(calls.length, 2);
   assert.equal(calls[0]?.route, "purpose/competitor/acme");
   assert.match(calls[0]?.provenance?.agent?.session ?? "", /^run:[0-9a-f-]{36}\/1\.1\.1\.1\.N1$/);
-  assert.match(calls[0]?.provenance?.derived_from?.[0] ?? "", /^foundation\/problem\/problem@[0-9a-f]{12}$/);
+  assert.match(calls[0]?.provenance?.derived_from?.[0] ?? "", /^strategy\/problem\/problem@[0-9a-f]{12}$/);
 });
 
 test("a draft that fails its schema is refused and asked for again, and only the valid one is written", async () => {
-  const { first, calls } = await run({ [`${DIR}/foundation/problem.json`]: problem }, [JSON.stringify([{ id: "acme" }]), good], ["cited"]);
+  const { first, calls } = await run({ [`${DIR}/strategy/problem.json`]: problem }, [JSON.stringify([{ id: "acme" }]), good], ["cited"]);
   assert.equal(first.outcome, "done");
   assert.ok(first.lines.some((l) => l.op === "validate" && l.note.startsWith("refused: draft 1")));
   assert.equal(calls.length, 1);
 });
 
 test("once tries are used up the run waits on a person, and a person's end ends it", async () => {
-  const { first, second, calls } = await run({ [`${DIR}/foundation/problem.json`]: problem }, [good], ["uncited"], "end");
+  const { first, second, calls } = await run({ [`${DIR}/strategy/problem.json`]: problem }, [good], ["uncited"], "end");
   assert.equal(first.outcome, "waiting");
   assert.match(first.why, /waiting on a person at 1\.1\.1\.1/);
   assert.equal(first.waitsOn, "end-or-retry/1.1.1.1/1");
@@ -115,8 +115,8 @@ test("once tries are used up the run waits on a person, and a person's end ends 
 // runtime over the same SQLite journal, as a new process is.
 test("a run waits on a person across processes, asks no model twice, and each wait is answered once (DurableRun)", async () => {
   const dir = mkdtempSync(`${tmpdir()}/naive-durable-run-`);
-  mkdirSync(`${dir}/foundation`, { recursive: true });
-  writeFileSync(`${dir}/foundation/problem.json`, problem);
+  mkdirSync(`${dir}/strategy`, { recursive: true });
+  writeFileSync(`${dir}/strategy/problem.json`, problem);
   const once = process(e1_1_1, { maxTries: 1, activities: { "1.1.1.1": program.activities["1.1.1.1"]! } });
   let asks = 0;
   const counting = ModelFake((ask) => {

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Product alignment lint: product cards held to the foundation they inherit.
+// Product alignment lint: product cards held to the strategy brief they inherit.
 //
 //   node packages/naive/src/checks/lint-product.ts <venture dir> [--json]
 //
@@ -19,7 +19,7 @@ type Loose = { readonly [key: string]: unknown };
 const isLoose = (v: unknown): v is Loose => !!v && typeof v === "object" && !Array.isArray(v);
 /** One lint finding. */
 export type Finding = { rule: string, mode: string, file: string, message: string, suggestion: string };
-/** A foundation input by key: an ICP profile's jobs (icp:<id>) or a pricing record (pricing:<product id>). */
+/** A strategy input by key: an ICP profile's jobs (icp:<id>) or a pricing record (pricing:<product id>). */
 export type Input = { route: string, jobs?: string[], file?: string };
 
 const load = (f: string): unknown => { try { return JSON.parse(readFileSync(f, "utf8")); } catch { return null; } };
@@ -48,14 +48,14 @@ const profilesOf = (rec: unknown): Loose[] => {
 /** Foundation ICP profiles and pricing records, keyed. Missing or unreadable files add no keys. */
 export function inputs(dir: string) {
   const out: Record<string, Input | undefined> = {};
-  const folder = listJson(dir, "foundation/icp");
+  const folder = listJson(dir, "strategy/icp");
   const profiles = folder.length
-    ? folder.flatMap((name) => profilesOf(read(dir, `foundation/icp/${name}`)))
-    : profilesOf(read(dir, "foundation/icp.json") ?? read(dir, "purpose/icp.json"));
+    ? folder.flatMap((name) => profilesOf(read(dir, `strategy/icp/${name}`)))
+    : profilesOf(read(dir, "strategy/icp.json") ?? read(dir, "purpose/icp.json"));
   for (const p of profiles) {
     if (typeof p.id !== "string" || !p.id || p.status === "retired") continue;
     const jobs = Array.isArray(p.jobs) ? (p.jobs as unknown[]).filter((j): j is string => typeof j === "string" && j !== "") : [];
-    out[`icp:${p.id}`] = { jobs, route: folder.length ? `foundation/icp/${p.id}` : "foundation/icp" };
+    out[`icp:${p.id}`] = { jobs, route: folder.length ? `strategy/icp/${p.id}` : "strategy/icp" };
   }
   for (const rel of ["validation/pricing.json", "purpose/validation/pricing.json"]) {
     const p = read(dir, rel);
@@ -107,7 +107,7 @@ export function lint(dir: string) {
     if (rec.status === "retired") continue;
     const offered = strings(rec.offered_to).filter((id) => found[`icp:${id}`]);
     const jobs = new Set(offered.flatMap((id) => found[`icp:${id}`]?.jobs ?? []));
-    if (!offered.length) add("product-no-icp", rel, "offered to no ICP profile", "set offered_to to an id from foundation/icp");
+    if (!offered.length) add("product-no-icp", rel, "offered to no ICP profile", "set offered_to to an id from strategy/icp");
     for (const feature of Array.isArray(rec.features) ? rec.features as unknown[] : []) {
       if (!isLoose(feature)) continue;
       const name = typeof feature.name === "string" && feature.name ? feature.name : (typeof feature.id === "string" ? feature.id : "feature");

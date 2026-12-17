@@ -1,0 +1,22 @@
+{
+  "id": "EE-356",
+  "date": "2026-12-17",
+  "decision": "Each part of an architecture is made good, not only present, by four layers (C2.8 section 10.3): (1) it adopts the outside standard for its kind of part (for example WCAG for an interface, OWASP ASVS for security) and records it in the standards catalog; (2) its qualities are fitness functions run in CI; (3) its edge cases are states of its statechart, model-checked; (4) every miss found later becomes a check, so the same miss cannot recur. Curated outside skills may be listed per part as prompt text for a generate or judge step only; they never decide what happens next and are not routed through Taste. Enforced by: the standards catalog check and the 13-section view check, whose standards and quality sections must name each layer for the part (order of work steps 3 and 4); layer 4 is the decision-enforcer rule (EE-357).",
+  "why": "Torian, 2026-12-17, on decision cards in the fold thread (cmsg_01TRojivaFzywKqAKrsycdv8TL4r1cnL1CUtK4pfdMUJYk) between 00:17Z and 01:25Z, then his go to put the design on main at 01:30Z (cmsg_01TRojivaFzywKqAKrsycdv854QSCEYbW9iFK9jhr58EFE) and to write these decisions at 02:13Z (cmsg_01TRojivaFzywKqAKrsycdv8GWPv4V9jBq8oUbgPBk1pyt). Torian at 00:53Z pushed back on collecting skills and best practices per part (knowing a part is needed is not building it well; frontend alone has many edge cases). The card at 01:25Z chose the four layers plus curated outside skills as prompt text only. Torian at 01:22Z: Taste is far underdeveloped, so the skills do not depend on it.",
+  "status": "in-force",
+  "related": [
+    "EE-355"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/master/C2-8-it-apqc-8-0/README.md",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "check",
+    "target": "packages/naive/src/terms/standards/check-adopted.ts"
+  }
+}

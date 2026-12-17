@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "vision.schema.json",
   "title": "Vision",
-  "description": "Where the business means to be, at <business>/foundation/vision.json (EE-283, APQC 1.1 Define the business concept and long-term vision). It takes the statement, the end state and the horizon the telos held; the telos's measures become goals (foundation/goals/), its owner outcome stays with ownership and its phase exit criteria become milestones on strategic initiatives. Only a person settles it; an agent may draft it.",
+  "description": "Where the business means to be, at <business>/strategy/vision.json (EE-283, APQC 1.1 Define the business concept and long-term vision). It takes the statement, the end state and the horizon the telos held; the telos's measures become goals (strategy/goals/), its owner outcome stays with ownership and its phase exit criteria become milestones on strategic initiatives. Only a person settles it; an agent may draft it.",
   "type": "object",
   "required": [
     "statement"

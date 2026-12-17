@@ -1,5 +1,5 @@
 ---- MODULE JtbdPlaybook ----
-\* The jobs playbook (packages/naive/library/packages/foundation/playbooks/jtbd.md).
+\* The jobs playbook (packages/naive/library/packages/strategy/playbooks/jtbd.md).
 \* The founder's records move as the template steps run, for one profile.
 \* Each action is one step. Its comment names the Naive route it reads or writes.
 \* Probe is FALSE for the playbook as written. TRUE adds steps the playbook does
@@ -9,8 +9,8 @@ CONSTANT Probe
 
 VARIABLES
   phase,    \* where the template is
-  problem,  \* "missing" or "ready": foundation/problem in the venture
-  icp,      \* "missing" or "open": foundation/icp in the venture
+  problem,  \* "missing" or "ready": strategy/problem in the venture
+  icp,      \* "missing" or "open": strategy/icp in the venture
   product,  \* "absent" or "present": a product card in the venture
   jobs,     \* "none", "copied", or "progress" on the profile
   check,    \* "pending", "pass", or "fail"
@@ -20,15 +20,15 @@ VARIABLES
 vars == <<phase, problem, icp, product, jobs, check, route, seat>>
 
 \* Routes resolve() accepts. "none" is the start, before any step.
-\* "foundation/icp/[id]" is one profile's record, and the only ICP route that writes.
+\* "strategy/icp/[id]" is one profile's record, and the only ICP route that writes.
 RealRoutes == {
   "none",
-  "foundation/problem",
-  "foundation/icp",
-  "foundation/icp/[id]",
+  "strategy/problem",
+  "strategy/icp",
+  "strategy/icp/[id]",
   "product",
   "product/[id]",
-  "purpose/foundation"
+  "strategy/brief"
 }
 
 Init ==
@@ -41,27 +41,27 @@ Init ==
   /\ route = "none"
   /\ seat = "none"
 
-\* Read foundation/problem. The venture already has the record.
+\* Read strategy/problem. The venture already has the record.
 ReadProblem ==
   /\ phase = "start" /\ problem = "ready"
-  /\ phase' = "problem-read" /\ route' = "foundation/problem"
+  /\ phase' = "problem-read" /\ route' = "strategy/problem"
   /\ UNCHANGED <<problem, icp, product, jobs, check, seat>>
 
 \* The read returns not_found. Stop. Do not use the record's fields.
 StopNoProblem ==
   /\ phase = "start" /\ problem = "missing"
-  /\ phase' = "stopped" /\ route' = "foundation/problem"
+  /\ phase' = "stopped" /\ route' = "strategy/problem"
   /\ UNCHANGED <<problem, icp, product, jobs, check, seat>>
 
-\* Read foundation/icp. The venture already has the profiles.
+\* Read strategy/icp. The venture already has the profiles.
 ReadIcp ==
   /\ phase = "problem-read" /\ icp = "open"
-  /\ phase' = "profiles" /\ route' = "foundation/icp"
+  /\ phase' = "profiles" /\ route' = "strategy/icp"
   /\ UNCHANGED <<problem, icp, product, jobs, check, seat>>
 
 StopNoIcp ==
   /\ phase = "problem-read" /\ icp = "missing"
-  /\ phase' = "stopped" /\ route' = "foundation/icp"
+  /\ phase' = "stopped" /\ route' = "strategy/icp"
   /\ UNCHANGED <<problem, icp, product, jobs, check, seat>>
 
 \* Read the product list. Read product/[id] only when a card is already there.
@@ -71,42 +71,42 @@ SeeProduct ==
   /\ route' = IF product = "present" THEN "product/[id]" ELSE "product"
   /\ UNCHANGED <<problem, icp, product, jobs, check, seat>>
 
-\* Write foundation/icp/[id]. An agent's write is a draft (strategy-or-constitution).
+\* Write strategy/icp/[id]. An agent's write is a draft (strategy-or-constitution).
 WriteProgress ==
   /\ phase = "ready"
-  /\ jobs' = "progress" /\ phase' = "drafted" /\ seat' = "agent" /\ route' = "foundation/icp/[id]"
+  /\ jobs' = "progress" /\ phase' = "drafted" /\ seat' = "agent" /\ route' = "strategy/icp/[id]"
   /\ UNCHANGED <<problem, icp, product, check>>
 
 WriteCopy ==
   /\ phase = "ready"
-  /\ jobs' = "copied" /\ phase' = "drafted" /\ seat' = "agent" /\ route' = "foundation/icp/[id]"
+  /\ jobs' = "copied" /\ phase' = "drafted" /\ seat' = "agent" /\ route' = "strategy/icp/[id]"
   /\ UNCHANGED <<problem, icp, product, check>>
 
 WriteEmpty ==
   /\ phase = "ready"
-  /\ jobs' = "none" /\ phase' = "drafted" /\ seat' = "agent" /\ route' = "foundation/icp/[id]"
+  /\ jobs' = "none" /\ phase' = "drafted" /\ seat' = "agent" /\ route' = "strategy/icp/[id]"
   /\ UNCHANGED <<problem, icp, product, check>>
 
-\* The checks. They read the draft of foundation/icp/[id] and run purpose/foundation.
+\* The checks. They read the draft of strategy/icp/[id] and run strategy/brief.
 RunCheck ==
   /\ phase = "drafted"
   /\ phase' = "checked"
   /\ check' = IF jobs = "progress" THEN "pass" ELSE "fail"
-  /\ route' = "purpose/foundation"
+  /\ route' = "strategy/brief"
   /\ UNCHANGED <<problem, icp, product, jobs, seat>>
 
 \* The founder accepts the draft, only after the checks passed.
-\* The accept writes foundation/icp/[id] as a person (mentura accept).
+\* The accept writes strategy/icp/[id] as a person (mentura accept).
 Accept ==
   /\ phase = "checked" /\ check = "pass"
-  /\ phase' = "accepted" /\ seat' = "founder" /\ route' = "foundation/icp/[id]"
+  /\ phase' = "accepted" /\ seat' = "founder" /\ route' = "strategy/icp/[id]"
   /\ UNCHANGED <<problem, icp, product, jobs, check>>
 
 \* Probes. Disabled when Probe is FALSE. Not steps of the playbook.
-\* "foundation/icp/write" stands for a write of the list route, which has no write action.
+\* "strategy/icp/write" stands for a write of the list route, which has no write action.
 BadRoute ==
   /\ Probe /\ phase = "start"
-  /\ phase' = "bad-route" /\ route' = "foundation/icp/write"
+  /\ phase' = "bad-route" /\ route' = "strategy/icp/write"
   /\ UNCHANGED <<problem, icp, product, jobs, check, seat>>
 
 BadRead ==
@@ -116,12 +116,12 @@ BadRead ==
 
 BadCheck ==
   /\ Probe /\ phase = "drafted" /\ jobs # "progress"
-  /\ phase' = "checked" /\ check' = "pass" /\ route' = "purpose/foundation"
+  /\ phase' = "checked" /\ check' = "pass" /\ route' = "strategy/brief"
   /\ UNCHANGED <<problem, icp, product, jobs, seat>>
 
 AcceptFail ==
   /\ Probe /\ phase = "checked" /\ check = "fail"
-  /\ phase' = "accepted" /\ seat' = "founder" /\ route' = "foundation/icp/[id]"
+  /\ phase' = "accepted" /\ seat' = "founder" /\ route' = "strategy/icp/[id]"
   /\ UNCHANGED <<problem, icp, product, jobs, check>>
 
 Park ==
@@ -147,7 +147,7 @@ TypeOK ==
   /\ product \in {"absent", "present"}
   /\ jobs \in {"none", "copied", "progress"}
   /\ check \in {"pending", "pass", "fail"}
-  /\ route \in RealRoutes \union {"foundation/icp/write"}
+  /\ route \in RealRoutes \union {"strategy/icp/write"}
   /\ seat \in {"none", "agent", "founder"}
   /\ Probe \in BOOLEAN
 

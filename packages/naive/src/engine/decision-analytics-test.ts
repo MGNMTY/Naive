@@ -27,13 +27,13 @@ const a = analytics(v, Date.parse("2026-10-28T22:00:00Z"));
 const fn = (f: string) => a.functions.find((x) => x.function === f);
 
 t("each decision is counted under the function that holds what it decides, by type, decided or open", () => {
-  const f = fn("Foundation");
+  const f = fn("Strategy");
   ok(f && f.types.some((x) => x.type === "Problem" && x.n >= 2 && x.decided === 1), JSON.stringify(a.functions));
   ok(a.decided >= 1 && a.open >= 2 && a.total === a.decisions.length, JSON.stringify([a.decided, a.open, a.total]));
 });
 
-t("foundation statements belong to the foundation, and a decision record's own type wins", () => {
-  ok(a.decisions.filter((d) => d.kind === "foundation statement").every((d) => d.function === "Foundation"), "statements outside the foundation");
+t("strategy statements belong to the strategy brief, and a decision record's own type wins", () => {
+  ok(a.decisions.filter((d) => d.kind === "strategy statement").every((d) => d.function === "Strategy"), "statements outside the strategy brief");
   ok(a.decisions.find((d) => d.id === "flagship")?.type === "Portfolio", "type override ignored");
 });
 

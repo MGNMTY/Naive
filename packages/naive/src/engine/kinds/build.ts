@@ -3,25 +3,35 @@
 // is derived on every read and never stored, which is the fix for the bug TLC found in docs/master/models/build/
 // (a readiness stored when last computed lets a pull request merge after it touched a new path).
 //
-// The gates, in order, each over one edge kind the machine already has:
-//   requires  its build record and every view it realizes, done when the view is on main and verified
-//   contains  every code path it changes, done when a five-step line on main covers the path
-//   cites     every decision it cites, done when the decision is in force
+// The gates, in order, each over one edge kind the machine already has, and a node belongs to the gate its id
+// prefix names (gates 4 to 6 reuse `requires` rather than add edge kinds to the machine):
+//   1 requires  build-record, view/, five-step/   the record exists, every view on main and verified
+//   2 contains  path/                             every code path covered by a five-step line on main
+//   3 cites     decision/                         every cited decision in force
+//   4 requires  spec/, model/                     a spec (or a listed exemption), every model's design config
+//                                                 holds and each bug config fails (TLC)
+//   5 requires  skeleton/, agreed/, spec-hash/    the skeleton commit is an ancestor of the head, a person agreed
+//                                                 the spec, and the spec did not change after the skeleton
+//   6 requires  test/, frozen/                    every acceptance test failed at the skeleton and passes at the
+//                                                 head, and no frozen path changed after the skeleton
 // The preflight (scripts/preflight.ts) reads those records, makes one node per thing a gate reads, and
-// asks this rule for the state.
+// asks this rule for the state. Gates 4 to 6 are the build spec of D11, docs/master/models/build-spec/.
 
 import type { DerivedKind, EdgeKind, Effective, KindId, NodeId, RegisteredKind } from "../../platform/graph/machine.ts";
 import { describe } from "../../platform/graph/machine.ts";
 
-export const STATUSES = ["unplanned", "designed", "passed", "ready"] as const;
+export const STATUSES = ["unplanned", "designed", "passed", "decided", "modeled", "encoded", "ready"] as const;
 export type BuildState = typeof STATUSES[number];
 
 /** The gate table: the order is the rule. A build is in the `fails` state of the first gate with a node not done. */
 export const GATES = [
-  { edge: "requires", fails: "unplanned", gate: "every realized view is on main and verified" },
-  { edge: "contains", fails: "designed", gate: "every changed code path is covered by a five-step line on main" },
-  { edge: "cites", fails: "passed", gate: "every cited decision is in force on main" },
-] as const satisfies readonly { readonly edge: EdgeKind; readonly fails: BuildState; readonly gate: string }[];
+  { edge: "requires", prefixes: ["build-record", "view/", "five-step/"], fails: "unplanned", gate: "every realized view is on main and verified" },
+  { edge: "contains", prefixes: ["path/"], fails: "designed", gate: "every changed code path is covered by a five-step line on main" },
+  { edge: "cites", prefixes: ["decision/"], fails: "passed", gate: "every cited decision is in force on main" },
+  { edge: "requires", prefixes: ["spec/", "model/"], fails: "decided", gate: "every model the spec names holds its design config and fails each bug config" },
+  { edge: "requires", prefixes: ["skeleton/", "agreed/", "spec-hash/"], fails: "modeled", gate: "the skeleton commit is an ancestor of the head, a person agreed the spec, and the spec is unchanged since the skeleton" },
+  { edge: "requires", prefixes: ["test/", "frozen/"], fails: "encoded", gate: "every acceptance test failed at the skeleton and passes at the head, and no frozen path changed after it" },
+] as const satisfies readonly { readonly edge: EdgeKind; readonly prefixes: readonly string[]; readonly fails: BuildState; readonly gate: string }[];
 
 /** Why a build is in its state: the gate it fails and the nodes that fail it. Both empty when it is ready. */
 export interface BuildData {
@@ -32,7 +42,7 @@ export interface BuildData {
 /** The rule, pure: the first unmet gate, or ready. */
 export function buildState(depends: (edge: EdgeKind) => readonly Effective[]): { readonly s: BuildState; readonly data: BuildData } {
   for (const g of GATES) {
-    const failing = depends(g.edge).filter((d) => d.stage !== "done").map((d) => d.id);
+    const failing = depends(g.edge).filter((d) => g.prefixes.some((p) => d.id.startsWith(p)) && d.stage !== "done").map((d) => d.id);
     if (failing.length > 0) return { s: g.fails, data: { gate: g.gate, failing } };
   }
   return { s: "ready", data: { gate: null, failing: [] } };
@@ -41,8 +51,11 @@ export function buildState(depends: (edge: EdgeKind) => readonly Effective[]): {
 export const build: DerivedKind<BuildState, BuildData> = {
   id: "build" as KindId,
   source: "edges",
-  states: { unplanned: { stage: "proposed" }, designed: { stage: "open" }, passed: { stage: "open" }, ready: { stage: "done" } },
-  reads: GATES.map((g) => g.edge),
+  states: {
+    unplanned: { stage: "proposed" }, designed: { stage: "open" }, passed: { stage: "open" }, decided: { stage: "open" },
+    modeled: { stage: "open" }, encoded: { stage: "open" }, ready: { stage: "done" },
+  },
+  reads: [...new Set(GATES.map((g) => g.edge))],
   after: [],
   derive: (depends) => buildState(depends),
 };

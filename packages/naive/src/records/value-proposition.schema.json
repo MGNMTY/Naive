@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "value-proposition.schema.json",
   "title": "Value proposition",
-  "description": "Why the customers it serves choose this business over the alternatives, at <business>/foundation/value-proposition.json (EE-283). It holds the statement, the customer profiles it is for, the competitive advantage (what makes the promise deliverable and hard to copy, the one home of what venture.json core.competence and core.unfair_advantage each held) and the proof points behind it. The alternatives themselves are the customer problem's workarounds (foundation/problem.json). The business plan, the one-pager, the business model canvas and the competitive analysis read it.",
+  "description": "Why the customers it serves choose this business over the alternatives, at <business>/strategy/value-proposition.json (EE-283). It holds the statement, the customer profiles it is for, the competitive advantage (what makes the promise deliverable and hard to copy, the one home of what venture.json core.competence and core.unfair_advantage each held) and the proof points behind it. The alternatives themselves are the customer problem's workarounds (strategy/problem.json). The business plan, the one-pager, the business model canvas and the competitive analysis read it.",
   "type": "object",
   "required": [
     "statement"
@@ -24,7 +24,7 @@
         "type": "string",
         "pattern": "^[a-z0-9-]+$"
       },
-      "description": "The customer profile ids (foundation/icp/<id>.json) it is for"
+      "description": "The customer profile ids (strategy/icp/<id>.json) it is for"
     },
     "advantage": {
       "type": "string",

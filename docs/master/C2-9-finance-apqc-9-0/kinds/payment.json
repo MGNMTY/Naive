@@ -1,0 +1,269 @@
+{
+  "kind": "payment",
+  "machine": {
+    "from_schema": "payment"
+  },
+  "events": [
+    {
+      "kind": "create",
+      "payload": "payment",
+      "sender": "code"
+    },
+    {
+      "kind": "submit",
+      "payload": "payment",
+      "sender": "code"
+    },
+    {
+      "kind": "approve",
+      "payload": "payment",
+      "sender": "person"
+    },
+    {
+      "kind": "reject",
+      "payload": "payment",
+      "sender": "person"
+    },
+    {
+      "kind": "fulfil",
+      "payload": "payment",
+      "sender": "person"
+    },
+    {
+      "kind": "cancel",
+      "payload": "payment",
+      "sender": "person"
+    },
+    {
+      "kind": "cancel-draft",
+      "payload": "payment",
+      "sender": "code"
+    }
+  ],
+  "invariants": [
+    {
+      "name": "a state only a person's event reaches was reached by a person",
+      "tla": "PersonOnly",
+      "predicate": "mayFire in packages/naive/src/platform/graph/machine.ts, through eventSpec in packages/naive/src/engine/kinds/record-kind.ts (models/record-types/Request.tla)"
+    },
+    {
+      "name": "a model never moves it",
+      "tla": "AgentNeverMoves",
+      "predicate": "the agent column (hold) of each event in the payment transitions block; holds once its by-anyone events are narrowed (models/record-types/Request.tla)"
+    },
+    {
+      "name": "never overpaid",
+      "tla": "NeverOverpaid",
+      "predicate": "not built: approve has no guard that counts approved payments against the invoice (owner F-master)"
+    },
+    {
+      "name": "no payment on a draft invoice",
+      "tla": "NoPaymentOnDraft",
+      "predicate": "not built: submit has no guard on the invoice's status (owner F-master)"
+    }
+  ],
+  "operations": [
+    {
+      "name": "write payment",
+      "effect": "write",
+      "failures": [
+        {
+          "failure": "the record does not match its schema",
+          "error": "SchemaInvalid",
+          "recovery": "fail"
+        },
+        {
+          "failure": "the actor may not fire the event and its agent column refuses it",
+          "error": "Refused",
+          "recovery": "fail"
+        },
+        {
+          "failure": "the record changed after the writer read it",
+          "error": "VersionConflict",
+          "recovery": "retry"
+        },
+        {
+          "failure": "the file cannot be written",
+          "error": "IoError",
+          "recovery": "retry"
+        }
+      ],
+      "idempotency_key": "finance/payments/<id>.json with the version the writer read",
+      "span": "door.write",
+      "attributes": [
+        "venture",
+        "route",
+        "id",
+        "event",
+        "actor",
+        "held"
+      ]
+    },
+    {
+      "name": "read payment",
+      "effect": "read",
+      "failures": [
+        {
+          "failure": "no record at the route",
+          "error": "NotFound",
+          "recovery": "fail"
+        },
+        {
+          "failure": "the bytes are not JSON",
+          "error": "ParseError",
+          "recovery": "fail"
+        }
+      ],
+      "idempotency_key": null,
+      "span": "door.read",
+      "attributes": [
+        "venture",
+        "route",
+        "id",
+        "as_of"
+      ]
+    },
+    {
+      "name": "sync payment from the bank rail",
+      "effect": "outside",
+      "failures": [
+        {
+          "failure": "the bank rail cannot be reached",
+          "error": "CannotRun",
+          "recovery": "retry"
+        },
+        {
+          "failure": "what the bank rail sends does not match the schema",
+          "error": "SchemaInvalid",
+          "recovery": "park"
+        }
+      ],
+      "idempotency_key": "the id the bank rail gives the record",
+      "span": "sync.payment",
+      "attributes": [
+        "venture",
+        "connection",
+        "outside_id",
+        "id"
+      ]
+    }
+  ],
+  "services": [
+    {
+      "service": "VentureFs",
+      "methods": [
+        "readText",
+        "writeText",
+        "exists"
+      ],
+      "test_layer": "MemoryFs"
+    },
+    {
+      "service": "RecordValidator",
+      "methods": [
+        "validate"
+      ],
+      "test_layer": "RecordValidatorOver"
+    },
+    {
+      "service": "Gate",
+      "methods": [
+        "evaluate"
+      ],
+      "test_layer": "rulesGate"
+    },
+    {
+      "service": "Provenance",
+      "methods": [
+        "record"
+      ],
+      "test_layer": "ProvenanceLog over MemoryFs"
+    },
+    {
+      "service": "Connection (the one connection port, not built)",
+      "methods": [
+        "pull"
+      ],
+      "test_layer": "a recorded-responses connection (not built)"
+    }
+  ],
+  "records": [
+    {
+      "type": "payment",
+      "route": "finance/payments/<id>.json",
+      "writer": "9.2.3 (incoming) and 9.6.1 (outgoing), split by direction",
+      "owner": "9.0",
+      "version": 1,
+      "migration_from": null
+    }
+  ],
+  "derived": [
+    {
+      "value": "approvable",
+      "formula": "amount is at most the invoice's payable_amount minus what is fulfilled minus what is approved and not yet fulfilled",
+      "examples": [
+        {
+          "inputs": {
+            "payable_amount": 2,
+            "fulfilled": 1,
+            "approved": 1,
+            "amount": 1
+          },
+          "output": false
+        },
+        {
+          "inputs": {
+            "payable_amount": 2,
+            "fulfilled": 0,
+            "approved": 1,
+            "amount": 1
+          },
+          "output": true
+        }
+      ]
+    }
+  ],
+  "fixtures": [
+    {
+      "path": "packages/naive/src/engine/kinds/payment-test.ts",
+      "scenario": "record-types/Request-anyone.cfg: an agent fires fulfil on a payment itself",
+      "end_state": "the event is held for a person and the status does not move"
+    },
+    {
+      "path": "packages/naive/src/engine/kinds/payment-test.ts",
+      "scenario": "record-types/InvoicePaymentNaive.cfg: a payment is approved while another approved one already covers what is owed",
+      "end_state": "refused: the payment stays submitted"
+    }
+  ],
+  "model_steps": [],
+  "time": {
+    "clock_reads": [],
+    "ordering_key": "the event's place on the venture's one timeline",
+    "concurrent_writes": "the door re-reads the record before it writes; when the bytes changed since the base the writer read, nothing is written and the writer reads again and retries (writeRecordInner in packages/naive/src/router/router.ts); two approvals against one invoice are counted together (NeverOverpaid), not built"
+  },
+  "terms": [
+    "payment",
+    "invoice",
+    "money account"
+  ],
+  "scope": {
+    "paths": [
+      "packages/naive/src/records/payment.schema.json",
+      "packages/naive/src/engine/generators/payment.ts",
+      "packages/naive/src/engine/kinds/blocks.ts"
+    ],
+    "non_goals": [
+      "moving money: Naive never moves money",
+      "bank details: the record names a money account id only",
+      "narrowing the by-anyone events: one later build for every kind"
+    ],
+    "prerequisites": []
+  },
+  "open": [],
+  "not_applicable": [
+    {
+      "item": 9,
+      "reason": "no model step is designed: an agent's write of this record is held for a person by its agent column, so no model output moves the kind"
+    }
+  ]
+}

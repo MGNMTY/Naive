@@ -1,0 +1,79 @@
+{
+  "id": "2026-12-16-box",
+  "date": "2026-12-16",
+  "about": "Five-step lines for the box kind (D13 section 10.1, build box): the files the build adds and the ones it touches. Searched at main 85e2f9c37 with git ls-files and rg for a box kind and found none; the run of each check with a draft of the kind registered is the evidence for the lines it touches.",
+  "lines": [
+    {
+      "paths": "packages/naive/src/engine/kinds/box.ts",
+      "verdict": "add",
+      "why": "The box kind of D13 section 10.1 as one table on the one machine (EE-300): its states, events, moves, guards and reduce, and boxAt, the read of whether a business has a box and since when. Nothing on main models a box's lifecycle; BoxLifecycleDO.tla and FolderImport.tla are models, not code.",
+      "evidence": "git ls-files packages/naive/src/engine/kinds | grep -c box printed 0 at 85e2f9c37; rg -n 'id: \"box\"' packages/naive/src found nothing at 85e2f9c37."
+    },
+    {
+      "paths": "packages/naive/src/engine/kinds/box-test.ts",
+      "verdict": "add",
+      "why": "The frozen acceptance tests of build spec box: one per invariant of Box.tla, one per bug config replayed as a trace, one per edge case of D13 section 10.1.",
+      "evidence": "No test of a box kind exists: git ls-files packages/naive/src/engine/kinds | grep -c box printed 0 at 85e2f9c37."
+    },
+    {
+      "paths": "packages/naive/src/engine/kinds/index.ts",
+      "verdict": "keep",
+      "why": "Kept; box joins the hand-written kinds so registerKinds registers it.",
+      "evidence": "packages/naive/src/engine/kinds/index.ts:39 at 85e2f9c37: const HAND lists 23 kinds and no box."
+    },
+    {
+      "paths": "packages/naive/src/engine/kinds/README.md",
+      "verdict": "keep",
+      "why": "Kept; it gains the box kind's line and the hand-written count.",
+      "evidence": "rg -n 'box' packages/naive/src/engine/kinds/README.md names no box kind at 85e2f9c37."
+    },
+    {
+      "paths": "packages/naive/src/platform/graph/machine.ts",
+      "verdict": "keep",
+      "why": "Kept; SystemId gains door (the door's code reports provisioned, imported, import-refused and archived) and cleanup (the cleanup singleton, the one sender of delete). The interpreter does not change.",
+      "evidence": "packages/naive/src/platform/graph/machine.ts:70 at 85e2f9c37: SystemId is clock, projector, evidence, evaluator, monitor, release, sync, judge and runner."
+    },
+    {
+      "paths": "packages/naive/src/platform/graph/README.md",
+      "verdict": "keep",
+      "why": "Kept; its list of the named systems gains the door's code and the cleanup singleton.",
+      "evidence": "packages/naive/src/platform/graph/README.md:17 at 85e2f9c37 lists the nine SystemIds."
+    },
+    {
+      "paths": "test.ts",
+      "verdict": "keep",
+      "why": "Kept; one step runs box-test.ts, as the signing-key kind's step runs its test.",
+      "evidence": "test.ts:316 at 85e2f9c37: the signing-key kind step runs packages/naive/src/engine/kinds/signing-key-test.ts."
+    },
+    {
+      "paths": "packages/naive/lean/Naive/Generated/Graph*.lean",
+      "verdict": "keep",
+      "why": "Kept; GraphTables.lean and GraphCases.lean are regenerated with node scripts/graph-lean.ts once box is registered, and lake build checks the Lean model against them (EE-300).",
+      "evidence": "test.ts:551 at 85e2f9c37 runs node scripts/graph-lean.ts --check; with box registered it reports both files stale."
+    },
+    {
+      "paths": "docs/reference/RULE_MAP.md",
+      "verdict": "keep",
+      "why": "Kept; regenerated with node packages/naive/src/checks/rule-map.ts --md, because box's table adds rows to the node kinds section.",
+      "evidence": "node packages/naive/src/checks/rule-map.ts --check reports the page stale once box is registered."
+    },
+    {
+      "paths": "packages/naive/src/checks/gap-table.json",
+      "verdict": "keep",
+      "why": "Kept; kind:box is listed as missing until the kind has a gap table, as each registered kind without one is.",
+      "evidence": "node packages/naive/src/checks/check-gap-table.ts with box registered: kind:box: no gap table."
+    },
+    {
+      "paths": "packages/naive/src/checks/design-docs.json",
+      "verdict": "keep",
+      "why": "Kept; lowered with --fix if registering box closes a listed finding, never raised.",
+      "evidence": "node packages/naive/src/checks/check-design-docs.ts with box registered: all findings listed."
+    },
+    {
+      "paths": "packages/naive/src/checks/graph-coverage.json",
+      "verdict": "keep",
+      "why": "Kept; changed only if node packages/naive/src/checks/check-graph-coverage.ts asks for it once box is registered.",
+      "evidence": "node packages/naive/src/checks/check-graph-coverage.ts with box registered passes and lists box among the kinds."
+    }
+  ]
+}

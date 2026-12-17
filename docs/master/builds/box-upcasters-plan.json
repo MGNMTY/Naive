@@ -1,0 +1,30 @@
+{
+  "id": "box-upcasters-plan",
+  "realizes": [
+    "B1"
+  ],
+  "five_step": "2026-12-17-build-method",
+  "decisions": [
+    "EE-344"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [
+      {
+        "kind": "box",
+        "model": "docs/master/models/box-upcasters",
+        "design_cfg": "Upcast-design.cfg",
+        "bug_cfgs": [
+          "Upcast-nocheck.cfg",
+          "Upcast-rewrite.cfg"
+        ]
+      }
+    ],
+    "effect": [],
+    "edge_cases": [],
+    "acceptance": [],
+    "skeleton": "dde8aadede0455a9d4905820da122ecbffefb2cc",
+    "frozen": [],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8BRenwrihj5TvYkmanKx7et"
+  }
+}

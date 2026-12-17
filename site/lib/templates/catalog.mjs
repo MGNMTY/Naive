@@ -219,8 +219,8 @@ function decisionSets(initSource) {
   if (!initSource.includes('d.id === "first-close" ? "terms.first-close" : d.id.replace(/^fund-/, "")')) {
     throw new Error("catalog: fund decision filenames in schema/init-venture.mjs changed");
   }
-  const product = extractLiteral(initSource, "const productFoundation = ");
-  const fund = extractLiteral(initSource, "const fundFoundation = ");
+  const product = extractLiteral(initSource, "const productStrategy = ");
+  const fund = extractLiteral(initSource, "const fundStrategy = ");
   // init-venture writes one founding question for a run venture and another for an observed venture.
   // The card shows the run question, which is what naive new writes. A single literal beside the id
   // is that same question. The observed question is the other object.
@@ -247,8 +247,8 @@ function decisionSets(initSource) {
     fund,
     team: { id: "founding-team", question: chosen.question, options },
     comments: {
-      product: comment("const productFoundation = "),
-      fund: comment("const fundFoundation = "),
+      product: comment("const productStrategy = "),
+      fund: comment("const fundStrategy = "),
       team: comment('id: "founding-team"'),
     },
   };
@@ -446,10 +446,10 @@ function build() {
     _types: typeIds,
   });
 
-  const productTypes = types.filter((type) => type.decisions === "product-foundation").map((type) => type.id);
-  const fundTypes = types.filter((type) => type.decisions === "fund-foundation").map((type) => type.id);
-  items.push(docket("product-foundation", "Product foundation", sets.comments.product, sets.product, productFile, productTypes));
-  items.push(docket("fund-foundation", "Fund foundation", sets.comments.fund, sets.fund, fundFile, fundTypes));
+  const productTypes = types.filter((type) => type.decisions === "product-strategy").map((type) => type.id);
+  const fundTypes = types.filter((type) => type.decisions === "fund-strategy").map((type) => type.id);
+  items.push(docket("product-strategy", "Product strategy", sets.comments.product, sets.product, productFile, productTypes));
+  items.push(docket("fund-strategy", "Fund strategy", sets.comments.fund, sets.fund, fundFile, fundTypes));
   items.push(docket(
     "founding-team",
     "Founding team",
@@ -539,7 +539,7 @@ function build() {
         category: "Skill",
         title: name,
         description: description || name,
-        framework: name === "install-mentura" ? "Mentura" : "Naive",
+        framework: "Naive",
         useCases: [{ id: `layer:${layer}`, label: layer, group: "Layer" }],
         source: rel,
         commands,

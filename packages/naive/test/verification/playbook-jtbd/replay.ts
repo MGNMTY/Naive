@@ -21,8 +21,8 @@ type Answer<T = unknown> = ({ ok: true; result: T; error?: string } | { ok: fals
 type Written = { written: string; draft: boolean; note?: string };
 /** A fixture venture: its id, its folder and the workspace that holds it. */
 type Fixture = { id: string; dir: string; workspace: string };
-/** One question of the purpose/foundation report. */
-type FoundationQuestion = { question: string; statements?: { id: string; status?: string }[] };
+/** One question of the strategy/brief report. */
+type BriefQuestion = { question: string; statements?: { id: string; status?: string }[] };
 
 const repo = fileURLToPath(new URL("../../../../..", import.meta.url));
 const root = mkdtempSync(join(tmpdir(), "jtbd-replay-"));
@@ -63,7 +63,7 @@ function problem() {
   };
 }
 
-const PROFILE = "foundation/icp/shop-owners";
+const PROFILE = "strategy/icp/shop-owners";
 
 function profile(jobs: string[] = [], over: Partial<IcpProfile> = {}): IcpProfile {
   return {
@@ -111,22 +111,22 @@ function jobsCheck(profiles: IcpProfile[], productJobs: string[]) {
   return failures;
 }
 
-function foundation(dir: string) {
-  return spawnSync("node", [join(repo, "packages/naive/src/engine/foundation.ts"), dir], { encoding: "utf8" });
+function briefForms(dir: string) {
+  return spawnSync("node", [join(repo, "packages/naive/src/engine/strategy-brief.ts"), dir], { encoding: "utf8" });
 }
 
-function icpStatus(report: FoundationQuestion[] | null | undefined) {
+function icpStatus(report: BriefQuestion[] | null | undefined) {
   const who = (report ?? []).find((q) => q.question === "who");
   return who?.statements?.find((s) => s.id === "icp")?.status ?? null;
 }
 
 const named: [string, string][] = [
-  ["foundation/problem", "read"],
-  ["foundation/icp", "read"],
+  ["strategy/problem", "read"],
+  ["strategy/icp", "read"],
   [PROFILE, "write"],
   ["product", "read"],
   ["product/ledger", "read"],
-  ["purpose/foundation", "run"],
+  ["strategy/brief", "run"],
 ];
 
 let routesOk = true;
@@ -137,23 +137,23 @@ for (const [route, action] of named) {
   routesOk &&= ok;
   routeNotes.push(`${route} ${action} -> ${hit.r ? `${hit.r.route} [${hit.r.actions.join(", ")}]` : "no route"}`);
 }
-const list = resolve("foundation/icp");
+const list = resolve("strategy/icp");
 const listRefusesWrite = !!list.r && !list.r.actions.includes("write");
 routesOk &&= listRefusesWrite;
-routeNotes.push(`foundation/icp offers write=${!listRefusesWrite}`);
+routeNotes.push(`strategy/icp offers write=${!listRefusesWrite}`);
 report("EveryRouteReal", routesOk, routeNotes.join("; "));
 
 // ReadsAreProvided: a product card that is not in the venture, then one that is.
 {
   const v = venture("reads");
-  await put(v, "foundation/problem", problem());
+  await put(v, "strategy/problem", problem());
   await put(v, PROFILE, profile([]));
   const list = await read<Record<string, Product>>(v, "product");
   const card = await read<Product>(v, "product/ledger");
   const usedField = card.result != null && "job" in (card.result ?? {});
   const absentOk = list.ok && list.result == null && list.not_found && card.ok && card.result == null && card.not_found && !usedField;
-  const problemRead = await read<ValidationProblem>(v, "foundation/problem");
-  const icpRead = await read<Record<string, IcpProfile>>(v, "foundation/icp");
+  const problemRead = await read<ValidationProblem>(v, "strategy/problem");
+  const icpRead = await read<Record<string, IcpProfile>>(v, "strategy/icp");
   const providedOk = problemRead.ok && problemRead.result?.statement && icpRead.ok && Object.keys(icpRead.result ?? {}).join() === "shop-owners";
   const wrote = await put(v, "product/ledger", { id: "ledger", name: "Ledger", description: "Fixture card", job: "Close the books" });
   const present = await read<Product>(v, "product/ledger");
@@ -168,10 +168,10 @@ report("EveryRouteReal", routesOk, routeNotes.join("; "));
 // Check 1 and 2 pass and fail. Check 3 passes and fails. The jobs check is decisive.
 {
   const v = venture("checks");
-  await put(v, "foundation/problem", problem());
+  await put(v, "strategy/problem", problem());
   await put(v, PROFILE, profile([]));
   await put(v, "product/ledger", { id: "ledger", name: "Ledger", description: "Fixture card", job: "Close the books" });
-  const live = Object.values((await read<Record<string, IcpProfile>>(v, "foundation/icp")).result ?? {});
+  const live = Object.values((await read<Record<string, IcpProfile>>(v, "strategy/icp")).result ?? {});
   const emptyFail = jobsCheck(live, ["Close the books"]);
   const blankFail = jobsCheck([profile([""])], []);
   const copyWho = jobsCheck([profile(["Owners of small shops"])], []);
@@ -181,28 +181,28 @@ report("EveryRouteReal", routesOk, routeNotes.join("; "));
   const pass = jobsCheck([profile([progress])], ["Close the books"]);
   const bad = profile([progress], { venture: v.id, problem_forms: ["not-a-form"] });
   await put(v, PROFILE, bad, "agent");
-  const formsPass = foundation(v.dir);
+  const formsPass = briefForms(v.dir);
   writeFileSync(join(v.dir, `${PROFILE}.json`), JSON.stringify(bad, null, 2) + "\n");
-  const formsFail = foundation(v.dir);
+  const formsFail = briefForms(v.dir);
   const decisive = emptyFail.length > 0 && blankFail.length > 0 && copyWho.length > 0 && copyTrait.length > 0 && copyProduct.length > 0 && pass.length === 0
     && formsPass.status === 0 && formsFail.status !== 0 && /not-a-form/.test(formsFail.stderr + formsFail.stdout);
   report(
     "CheckMatchesJobs",
     decisive,
-    `empty=${emptyFail.join(",") || "pass"}; blank=${blankFail.join(",") || "pass"}; copy-who=${copyWho.join(",") || "pass"}; copy-trait=${copyTrait.join(",") || "pass"}; copy-product=${copyProduct.join(",") || "pass"}; progress=${pass.join(",") || "pass"}; foundation.mjs with a bad form only in a draft exit=${formsPass.status}; bad form live exit=${formsFail.status}`,
+    `empty=${emptyFail.join(",") || "pass"}; blank=${blankFail.join(",") || "pass"}; copy-who=${copyWho.join(",") || "pass"}; copy-trait=${copyTrait.join(",") || "pass"}; copy-product=${copyProduct.join(",") || "pass"}; progress=${pass.join(",") || "pass"}; brief.mjs with a bad form only in a draft exit=${formsPass.status}; bad form live exit=${formsFail.status}`,
   );
 }
 
 // An agent write is a draft. Accepting a failed check would make the copy live, so the playbook does not.
-// Accepting a progress sentence makes it the live record and purpose/foundation says confirmed.
+// Accepting a progress sentence makes it the live record and strategy/brief says confirmed.
 {
   const v = venture("draft");
-  await put(v, "foundation/problem", problem());
+  await put(v, "strategy/problem", problem());
   await put(v, PROFILE, profile([]));
-  const second = "foundation/icp/bookkeepers";
+  const second = "strategy/icp/bookkeepers";
   await put(v, second, profile([], { id: "bookkeepers", who: "Bookkeepers for small shops", short: "Bookkeepers", primary: false }));
   const progress = "When the books are still open at the end of the week, get them closed before Monday.";
-  const refused = await put(v, "foundation/icp", { profiles: [profile([progress])] }, "agent");
+  const refused = await put(v, "strategy/icp", { profiles: [profile([progress])] }, "agent");
   const draftWrite = await put(v, PROFILE, profile([progress]), "agent");
   const secondDraft = await put(v, second, profile([progress], { id: "bookkeepers", who: "Bookkeepers for small shops", short: "Bookkeepers", primary: false }), "agent");
   const after = await read<IcpProfile>(v, PROFILE);
@@ -210,14 +210,14 @@ report("EveryRouteReal", routesOk, routeNotes.join("; "));
   const draftBody = draftPath ? JSON.parse(readFileSync(join(v.dir, draftPath), "utf8")) : null;
   const liveStillEmpty = Array.isArray(after.result?.jobs) && after.result.jobs.length === 0;
   const draftHasJob = draftBody ? jobsCheck([draftBody], []).length === 0 : false;
-  const before = await (call({ venture: v.id, workspace: v.workspace, route: "purpose/foundation", action: "run", via: "replay" }) as Promise<Answer<FoundationQuestion[]>>);
+  const before = await (call({ venture: v.id, workspace: v.workspace, route: "strategy/brief", action: "run", via: "replay" }) as Promise<Answer<BriefQuestion[]>>);
   const statusBefore = icpStatus(before.result);
   const accepted1 = accept(v, PROFILE);
-  const midRun = await (call({ venture: v.id, workspace: v.workspace, route: "purpose/foundation", action: "run", via: "replay" }) as Promise<Answer<FoundationQuestion[]>>);
+  const midRun = await (call({ venture: v.id, workspace: v.workspace, route: "strategy/brief", action: "run", via: "replay" }) as Promise<Answer<BriefQuestion[]>>);
   const statusMid = icpStatus(midRun.result);
   const accepted2 = accept(v, second);
   const accepted = await read<IcpProfile>(v, PROFILE);
-  const afterRun = await (call({ venture: v.id, workspace: v.workspace, route: "purpose/foundation", action: "run", via: "replay" }) as Promise<Answer<FoundationQuestion[]>>);
+  const afterRun = await (call({ venture: v.id, workspace: v.workspace, route: "strategy/brief", action: "run", via: "replay" }) as Promise<Answer<BriefQuestion[]>>);
   const statusAfter = icpStatus(afterRun.result);
   const liveJob = accepted.result?.jobs?.[0];
   const ok = refused.ok === false && draftWrite.ok && draftWrite.result?.draft === true && secondDraft.result?.draft === true && liveStillEmpty && draftHasJob
@@ -226,11 +226,11 @@ report("EveryRouteReal", routesOk, routeNotes.join("; "));
   report(
     "NotLiveUntilYouAccept",
     ok,
-    `list write refused=${refused.ok === false}; agent draft=${draftWrite.result?.draft}; live jobs before accept=${JSON.stringify(after.result?.jobs)}; purpose/foundation before=${statusBefore}; after one of two accepts=${statusMid}; accept exits=${accepted1.status},${accepted2.status}; pending_draft after=${!!accepted.pending_draft}; purpose/foundation after=${statusAfter}; ${accepted2.stderr?.trim() || ""}`,
+    `list write refused=${refused.ok === false}; agent draft=${draftWrite.result?.draft}; live jobs before accept=${JSON.stringify(after.result?.jobs)}; strategy/brief before=${statusBefore}; after one of two accepts=${statusMid}; accept exits=${accepted1.status},${accepted2.status}; pending_draft after=${!!accepted.pending_draft}; strategy/brief after=${statusAfter}; ${accepted2.stderr?.trim() || ""}`,
   );
 
   const v2 = venture("accept-fail");
-  await put(v2, "foundation/problem", problem());
+  await put(v2, "strategy/problem", problem());
   await put(v2, PROFILE, profile([]));
   const copied = await put(v2, PROFILE, profile(["Owners of small shops"]), "agent");
   const copiedRead = await read<IcpProfile>(v2, PROFILE);

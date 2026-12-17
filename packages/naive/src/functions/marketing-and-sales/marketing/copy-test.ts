@@ -41,7 +41,7 @@ w("venture.json", { id: "copyco", name: "Copyco", type: "software-startup", pare
   layers: { purpose: true, knowledge: false, operations: true, evidence: false, governance: true, interface: false } });
 w("people/people.json", { venture: "copyco", mode: "solo", people: [{ id: "founder", name: "Torian", role: "founder" }] });
 // One upstream record exists and one does not, so the report has both states to show.
-w("foundation/problem.json", { venture: "copyco", statement: "A founder cannot tell which decision matters most this week.", evidence: [] });
+w("strategy/problem.json", { venture: "copyco", statement: "A founder cannot tell which decision matters most this week.", evidence: [] });
 // The site the venture plans: one page, two sections, as site/plan.ts writes it.
 const section = (item: string, component: string, record: string, file: string | null) => ({ item, label: item === "what" ? "What it is, in one line" : "A clear next step",
   component, need: 1, required: "home", for: ["customers"], why: ["customers need it"], source: { record, file, exists: file !== null }, variant: `marketing/content/home/${item}.mdx` });
@@ -61,12 +61,12 @@ expect("every element starts missing, with the record that would hold it", r1.el
 expect("the report says which element is a chrome element and where each section's element sits", r1.elements[0].chrome === true && r1.elements[2].page === "/" && r1.elements[2].item === "what", r1.elements);
 expect("a section's element takes its kind from the marketing matrix: a next step is the primary call to action", r1.elements[3].kind === "cta-primary" && r1.elements[2].kind === "headline", r1.elements.map((e) => e.kind));
 expect("the tagline's own record is missing because venture.json holds no tagline, though the file is there",
-  r1.elements[0].from[0].record === "foundation/core#brand.tagline" && r1.elements[0].from[0].file === "venture.json" && r1.elements[0].from[0].state === "missing", r1.elements[0].from);
+  r1.elements[0].from[0].record === "strategy/core#brand.tagline" && r1.elements[0].from[0].file === "venture.json" && r1.elements[0].from[0].state === "missing", r1.elements[0].from);
 expect("an upstream record that exists reads live, and one that does not reads missing",
   report(v, { page: "/" }).elements.length === 4 && r1.elements[3].from[0].state === "missing", r1.elements[3].from);
 expect("the report names the sitemap it read and says nothing is approved yet", r1.sitemap?.file === "operations/marketing/sitemap.json" && r1.unapproved.length === 4 && r1.approval.mode === "per-element", r1.sitemap);
 expect("a reference resolves to the files of its route, and a view of the venture record reads venture.json",
-  filesOfRef("foundation/problem").files.includes("foundation/problem.json") && filesOfRef("foundation/core#brand.tagline").files[0] === "venture.json", filesOfRef("foundation/core"));
+  filesOfRef("strategy/problem").files.includes("strategy/problem.json") && filesOfRef("strategy/core#brand.tagline").files[0] === "venture.json", filesOfRef("strategy/core"));
 expect("an element's id is the page and the item, the one name the records and the report agree on", elementId("/", "what") === "home-what" && elementId("/about", "team") === "about-team");
 
 // --- 2. The copy gate: no design and no page before the text is approved ---
@@ -86,7 +86,7 @@ expect("a venture that plans no page passes the gate: no sitemap is no site", ga
 const harness = (prompt: string): string => {
   const asked = [...prompt.matchAll(/^### ([a-z0-9-]+) \(([a-z-]+)\)$/gm)].map((m) => ({ element: m[1], kind: m[2] }));
   const body = (e: { element: string; kind: string }, text: string): MarketingMessage => ({ version: "0.1.0", id: e.element, kind: e.kind as MarketingMessage["kind"], text,
-    ...(e.kind === "cta-primary" ? { destination: { kind: "none" as const } } : {}), cites: [{ record: "foundation/problem", why: "the problem it names" }] });
+    ...(e.kind === "cta-primary" ? { destination: { kind: "none" as const } } : {}), cites: [{ record: "strategy/problem", why: "the problem it names" }] });
   return `Here are the drafts.\n\`\`\`json\n${JSON.stringify({ elements: asked.map((e) => ({ element: e.element,
     candidates: [{ id: "a", label: "From the problem", why: "It names a pain the reader feels", body: body(e, `${e.element}: the decision that matters is the hard part.`) },
       { id: "b", label: "From what you get", why: "It says what the reader gets", body: body(e, `${e.element}: your whole business in one place.`) }] })) })}\n\`\`\``;
@@ -118,7 +118,7 @@ console.log(JSON.stringify({ answers: Object.fromEntries(Object.keys(req.questio
 const dj = await draft(vj, { propose: true, ask: harness, judge: { cmd: ["node", standIn], send: true } });
 const decj = JSON.parse(readFileSync(join(vj, "marketing/message/decisions/home-what.decision.json"), "utf8")) as typeof dec;
 expect("with a judge, a candidate its cited record contradicts is still filed, with the finding in its why, and the person still chooses",
-  dj.support?.asked === true && decj.candidates.length === 2 && /contradicted: .*cites foundation\/problem/.test(decj.candidates.find((c) => c.id === "b")?.why ?? "")
+  dj.support?.asked === true && decj.candidates.length === 2 && /contradicted: .*cites strategy\/problem/.test(decj.candidates.find((c) => c.id === "b")?.why ?? "")
   && /every cite supports these words\.$/.test(decj.candidates.find((c) => c.id === "a")?.why ?? "") && (dj.proposed.find((p) => p.element === "home-what")?.cites?.b ?? []).length === 1, decj.candidates.map((c) => c.why));
 expect("each decision is open, decides that element's record, and holds the options an agent drafted",
   dec.status === "open" && dec.answer === undefined && dec.decides.path === "marketing/message/home-what.json" && dec.candidates.length === 2 && dec.candidates.every((c) => c.proposed_by.kind === "agent"), dec);
@@ -146,7 +146,7 @@ for (const e of ["tagline", "footer", "home-what", "home-next-step"]) {
   if (!chosen.ok || !written.ok) expect(`a person chooses the words for ${e}`, false, { chosen, written });
 }
 const home = json<MarketingMessage>("marketing/message/home-what.json");
-expect("the option the person chose is the record, whole", home.kind === "headline" && home.text.includes("your whole business in one place") && home.cites[0].record === "foundation/problem", home);
+expect("the option the person chose is the record, whole", home.kind === "headline" && home.text.includes("your whole business in one place") && home.cites[0].record === "strategy/problem", home);
 expect("the options not chosen stay on the decision", json<{ candidates: unknown[]; answer: string }>("marketing/message/decisions/home-what.decision.json").candidates.length === 2);
 const r3 = report(v);
 expect("every element now reads approved, with its words", r3.elements.every((e) => e.state === "live" && !!e.text) && r3.unapproved.length === 0, r3.elements.map((e) => [e.element, e.state]));
@@ -182,7 +182,7 @@ expect("a person takes the choice back, and the gate asks for the text again", b
 
 // A person writes the element back, so every element is live again and the gate passes per element.
 w("marketing/message/home-next-step.json", { version: "0.1.0", id: "home-next-step", kind: "cta-primary", text: "Write to us.", destination: { kind: "none" },
-  cites: [{ record: "foundation/problem", why: "the problem it names" }] });
+  cites: [{ record: "strategy/problem", why: "the problem it names" }] });
 expect("with every element written back the gate passes per element", gate(v).ok && gate(v).mode === "per-element", gate(v));
 /** A builder that, while the pages are built, runs one change a person or the site planner makes at the same time. */
 const racing = (name: string, change: string): Record<string, { outputs: string[]; builders: string[] }> => {
@@ -285,7 +285,7 @@ let s = ""; for await (const c of process.stdin) s += c;
 appendFileSync(${JSON.stringify(join(bin, `${name}.ran`))}, "x");
 const asked = [...s.matchAll(/^### ([a-z0-9-]+) \\(([a-z-]+)\\)$/gm)].map((m) => ({ element: m[1], kind: m[2] }));
 const body = (e, id) => (${broken} ? { id: e.element, text: "no kind and no cites" } : { version: "0.1.0", id: e.element, kind: e.kind, text: e.element + ": " + ${JSON.stringify(words)} + " " + id,
-  ...(e.kind === "cta-primary" ? { destination: { kind: "none" } } : {}), cites: [{ record: "foundation/problem", why: "the problem it names" }] });
+  ...(e.kind === "cta-primary" ? { destination: { kind: "none" } } : {}), cites: [{ record: "strategy/problem", why: "the problem it names" }] });
 console.log(JSON.stringify({ elements: asked.map((e) => ({ element: e.element, candidates: ["a", "b"].map((id) => ({ id, label: ${JSON.stringify(name)} + " " + id, why: "An angle.", body: body(e, id) })) })) }));
 `);
   return `node ${f}`;

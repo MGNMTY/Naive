@@ -299,11 +299,11 @@ t("risk: an estimate with no one named as estimating it is refused", !risk.draft
 t("risk: a guess written into source as an assumption is refused, so it goes in estimate", !risk.draft({ ...riskBase, impact: { low: 1, high: 2, currency: "USD", source: "assumption: about what counsel charges" } }).ok);
 
 const msg = marketingMessage.draft({ kind: "headline", page: "/", item: "what", text: "Keep what the venture knows in one place.",
-  cites: [{ record: "foundation/problem", why: "the problem in the founder's words" }] });
+  cites: [{ record: "strategy/problem", why: "the problem in the founder's words" }] });
 t("marketing-message: a drafted element passes, at the id the gap report names", msg.ok && msg.route === "marketing/message/home-what" && msg.draft?.id === "home-what");
 t("marketing-message: words no record stands behind are refused", !marketingMessage.draft({ kind: "headline", text: "The best tool ever" }).ok);
-t("marketing-message: a call to action with nowhere named is refused, and none is an answer", !marketingMessage.draft({ kind: "cta-primary", item: "next-step", text: "Start a venture", cites: [{ record: "foundation/core" }] }).ok
-  && marketingMessage.draft({ kind: "cta-primary", item: "next-step", text: "Start a venture", destination: { kind: "none", note: "the founder decides where it leads" }, cites: [{ record: "foundation/core" }] }).ok);
+t("marketing-message: a call to action with nowhere named is refused, and none is an answer", !marketingMessage.draft({ kind: "cta-primary", item: "next-step", text: "Start a venture", cites: [{ record: "strategy/core" }] }).ok
+  && marketingMessage.draft({ kind: "cta-primary", item: "next-step", text: "Start a venture", destination: { kind: "none", note: "the founder decides where it leads" }, cites: [{ record: "strategy/core" }] }).ok);
 
 
 const pcBlock = { catalog: "st-gallen-business-models", name: "Usage tiers", slot: { submatrix: "business-model", aspect: "revenue" },
@@ -350,7 +350,7 @@ t("capability-registry: one with no sentence of its own is refused", !capability
 t("capability-registry: one that covers nothing and says nothing is refused", !capabilityRegistry.draft({ title: "Newsletter", what: "Send a newsletter." }).ok);
 
 const targetDraft = targetArchitecture.draft({ level: "product", product: "shop", parts: [{ id: "promise", slot: { product_anatomy: "promise_delivery" }, value: "Orders arrive the next day.", origin: { kind: "original" }, accepted_by: "Torian", accepted_at: "2026-11-29T00:00:00Z" }] });
-t("target-architecture: a product target passes, names its parent and drops the acceptance it was handed", targetDraft.ok && targetDraft.draft?.parent === "foundation/target" && targetDraft.draft?.parts[0].accepted_by === undefined && targetDraft.route === "foundation/target/products/shop");
+t("target-architecture: a product target passes, names its parent and drops the acceptance it was handed", targetDraft.ok && targetDraft.draft?.parent === "strategy/target" && targetDraft.draft?.parts[0].accepted_by === undefined && targetDraft.route === "strategy/target/products/shop");
 t("target-architecture: a product target with no product is refused", !targetArchitecture.draft({ level: "product", parts: [] }).ok);
 
 // The idea profile (EE-279): a slot the person stated is certain, an inferred slot quotes the words it read, and the
@@ -372,7 +372,7 @@ t("idea-profile: a profile with no idea or no person is refused", !ideaProfile.d
 
 // The strategy records (EE-283): each drafts a record its schema passes, to the route it is written to.
 const ms = mission.draft({ statement: "Steadfast helps busy parents train three times a week without a gym.", serves: "busy parents", note: "dropped" });
-t("mission: drafts to foundation/mission and drops a field the schema does not name", ms.ok && ms.route === "foundation/mission" && !("note" in (ms.draft ?? {})));
+t("mission: drafts to strategy/mission and drops a field the schema does not name", ms.ok && ms.route === "strategy/mission" && !("note" in (ms.draft ?? {})));
 t("mission: a draft with no statement is refused", !mission.draft({ serves: "busy parents" }).ok);
 t("vision: drafts with a horizon", vision.draft({ statement: "Every parent who wants to train can.", horizon: 2030 }).ok);
 t("values: a will_not list stands beside the values", values.draft({ values: [{ name: "Honesty", meaning: "We say what the programme can and cannot do." }], will_not: ["Sell supplements"] }).ok);
@@ -384,7 +384,7 @@ t("business-model: revenue streams and a cost structure by budget", businessMode
 t("business-model: an unknown pricing model fails the schema", !businessModel.draft({ revenue_streams: [{ name: "Coaching", pricing_model: "barter" }] }).ok);
 t("swot: each item cites its evidence", swot.draft({ strengths: [{ item: "Clients stay", evidence: ["evidence/results/retention.json"], action: "Ask for referrals" }] }).ok);
 const ini = initiative.draft({ name: "Launch group coaching", serves: ["grow-revenue"], milestones: [{ name: "First cohort of ten", status: "planned" }] });
-t("strategic-initiative: the id comes from the name and the route names it", ini.ok && ini.draft?.id === "launch-group-coaching" && ini.route === "foundation/initiatives/launch-group-coaching");
+t("strategic-initiative: the id comes from the name and the route names it", ini.ok && ini.draft?.id === "launch-group-coaching" && ini.route === "strategy/initiatives/launch-group-coaching");
 t("strategic-initiative: an initiative serving no goal is refused", !initiative.draft({ name: "Launch group coaching" }).ok);
 
 console.log(fails ? `${fails} failed` : "record generators: all pass");

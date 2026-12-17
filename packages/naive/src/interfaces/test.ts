@@ -46,7 +46,7 @@ const own = JSON.parse(readFileSync(join(tandem, "governance/ownership.json"), "
 
 // Router.
 const table: Route[] = routes();
-const problem = table.find((r) => r.route === "foundation/problem");
+const problem = table.find((r) => r.route === "strategy/problem");
 expect("a kit record gets a nested route with read, write and check", problem && ["read", "write", "check"].every((a) => problem.actions.includes(a)));
 expect("ownership's decision class comes from the data model", table.find((r) => r.route === "governance/ownership")?.decision_class === "ownership-or-control");
 expect("routes are unique", new Set(table.map((r) => r.route)).size === table.length);
@@ -68,20 +68,20 @@ const gatedProblem = await call({ venture: "tandem", route: "purpose/validation/
 expect("an agent's write to the problem record is a draft for the founder to accept (EE-050)", gatedProblem.ok && gatedProblem.result.draft === true);
 rmSync(join(tandem, "_drafts/purpose__validation__problem.json.draft"), { force: true });
 const identityBefore = readFileSync(join(tandem, "venture.json"), "utf8");
-const coreAsAgent = await call({ venture: "tandem", route: "foundation/core", action: "write", input: { tagline: "Ride together" } });
-expect("an agent cannot write foundation/core, and leaves no draft", !coreAsAgent.ok && !existsSync(join(tandem, "_drafts/venture.json.draft")) && readFileSync(join(tandem, "venture.json"), "utf8") === identityBefore);
-const coreIdentity = await call({ venture: "tandem", route: "foundation/core", action: "write", actor: "person", input: { tagline: "Ride together", phase: "scale" } });
-expect("foundation/core refuses any field but its own", !coreIdentity.ok && /does not match/.test(coreIdentity.error) && readFileSync(join(tandem, "venture.json"), "utf8") === identityBefore);
-expect("foundation/core refuses an empty value", !(await call({ venture: "tandem", route: "foundation/core", action: "write", actor: "person", input: { tagline: "" } })).ok);
-const coreWritten = await call({ venture: "tandem", route: "foundation/core", action: "write", actor: "person", input: { tagline: "Ride together" } });
-const coreRead = await call({ venture: "tandem", route: "foundation/core", action: "read", actor: "person" });
-expect("foundation/core writes its field and reads only its view", coreWritten.ok && coreRead.result.tagline === "Ride together" && !("id" in coreRead.result) && !("phase" in coreRead.result));
-const envAgent = spawnSync("node", [join(root, "packages/naive/src/interfaces/cli/mentura.ts"), "foundation/core", "write", "--as", "person", "--venture", "tandem", "--input", '{"tagline":"Signed by a model"}'], { env: { ...process.env, MENTURA_WORKSPACE: process.env.MENTURA_WORKSPACE, MENTURA_ACTOR: "agent", MENTURA_MODEL: "m" }, encoding: "utf8" });
-expect("a declared agent saying --as person cannot write foundation/core", envAgent.status !== 0 && !readFileSync(join(tandem, "venture.json"), "utf8").includes("Signed by a model"));
+const coreAsAgent = await call({ venture: "tandem", route: "strategy/core", action: "write", input: { tagline: "Ride together" } });
+expect("an agent cannot write strategy/core, and leaves no draft", !coreAsAgent.ok && !existsSync(join(tandem, "_drafts/venture.json.draft")) && readFileSync(join(tandem, "venture.json"), "utf8") === identityBefore);
+const coreIdentity = await call({ venture: "tandem", route: "strategy/core", action: "write", actor: "person", input: { tagline: "Ride together", phase: "scale" } });
+expect("strategy/core refuses any field but its own", !coreIdentity.ok && /does not match/.test(coreIdentity.error) && readFileSync(join(tandem, "venture.json"), "utf8") === identityBefore);
+expect("strategy/core refuses an empty value", !(await call({ venture: "tandem", route: "strategy/core", action: "write", actor: "person", input: { tagline: "" } })).ok);
+const coreWritten = await call({ venture: "tandem", route: "strategy/core", action: "write", actor: "person", input: { tagline: "Ride together" } });
+const coreRead = await call({ venture: "tandem", route: "strategy/core", action: "read", actor: "person" });
+expect("strategy/core writes its field and reads only its view", coreWritten.ok && coreRead.result.tagline === "Ride together" && !("id" in coreRead.result) && !("phase" in coreRead.result));
+const envAgent = spawnSync("node", [join(root, "packages/naive/src/interfaces/cli/mentura.ts"), "strategy/core", "write", "--as", "person", "--venture", "tandem", "--input", '{"tagline":"Signed by a model"}'], { env: { ...process.env, MENTURA_WORKSPACE: process.env.MENTURA_WORKSPACE, MENTURA_ACTOR: "agent", MENTURA_MODEL: "m" }, encoding: "utf8" });
+expect("a declared agent saying --as person cannot write strategy/core", envAgent.status !== 0 && !readFileSync(join(tandem, "venture.json"), "utf8").includes("Signed by a model"));
 expect("no route claims venture.json as its file", !routes().some((r: Route) => r.files?.includes("venture.json")));
 writeFileSync(join(tandem, "_drafts/venture.json.draft"), '{"tagline":"planted"}');
-const plantedAccept = spawnSync("node", [join(root, "packages/naive/src/interfaces/cli/mentura.ts"), "accept", "foundation/core", "--venture", "tandem"], { env: process.env, encoding: "utf8" });
-expect("foundation/core takes no accept, so a planted draft signs nothing", plantedAccept.status !== 0 && readFileSync(join(tandem, "venture.json"), "utf8").includes('"id"'));
+const plantedAccept = spawnSync("node", [join(root, "packages/naive/src/interfaces/cli/mentura.ts"), "accept", "strategy/core", "--venture", "tandem"], { env: process.env, encoding: "utf8" });
+expect("strategy/core takes no accept, so a planted draft signs nothing", plantedAccept.status !== 0 && readFileSync(join(tandem, "venture.json"), "utf8").includes('"id"'));
 rmSync(join(tandem, "_drafts/venture.json.draft"), { force: true });
 writeFileSync(join(tandem, "venture.json"), identityBefore);
 // The venture's naive.config.json gate (EE-073): a fail-closed route holds an agent's write, never a person's.
@@ -112,20 +112,20 @@ expect("[id]: an id with a path in it is refused", !(await call({ venture: "tand
 expect("[...venture]: a nested venture is reached by its folder path", (await call({ venture: "studio/print", route: "system/need-now", action: "run" })).ok
   && !(await call({ venture: "studio/nothing", route: "system/need-now", action: "run" })).ok);
 const lay = read<Layout>(await routerCall({ venture: "tandem", route: "purpose/validation/problem", action: "layout" })).result;
-expect("layout: the system layer, the record's layer and its package, in that order", lay.stack.map((k: { name: string }) => k.name).join() === "system,purpose,validation" && lay.stack[2].skills.length > 0);
+expect("layout: the system layer, the record's layer and its package, in that order", lay.stack.map((k: { name: string }) => k.name).join() === "system,purpose,validation" && Array.isArray(lay.stack[2].skills));
 writeFileSync(join(tandem, "AGENTS.md"), "tone: plain\n");
-mkdirSync(join(tandem, "foundation"), { recursive: true });
-writeFileSync(join(tandem, "foundation/AGENTS.md"), "tone: warm\n");
-const nested = read<Layout>(await routerCall({ venture: "tandem", route: "foundation/problem", action: "layout" })).result;
-expect("layout: AGENTS.md chain, nearest last, and the nearer file wins", nested.chain.map((f: { path: string }) => f.path).join() === "AGENTS.md,foundation/AGENTS.md" && nested.instructions.tone === "warm" && nested.package.gates.length > 0);
+mkdirSync(join(tandem, "strategy"), { recursive: true });
+writeFileSync(join(tandem, "strategy/AGENTS.md"), "tone: warm\n");
+const nested = read<Layout>(await routerCall({ venture: "tandem", route: "strategy/problem", action: "layout" })).result;
+expect("layout: AGENTS.md chain, nearest last, and the nearer file wins", nested.chain.map((f: { path: string }) => f.path).join() === "AGENTS.md,strategy/AGENTS.md" && nested.instructions.tone === "warm" && nested.package.gates.length > 0);
 expect("three outcomes: expected error, uncaught error, uncertain", (await call({ route: "no/such", action: "read" })).outcome === "error" && capture(() => { throw new Error("boom"); }).outcome === "uncaught" && judge(0.2, 0.7, "founder").outcome === "uncertain" && judge(0.2, 0.7, "founder").result === null);
 expect("layout: names the need-now status", lay.need_now?.status === "held");
 expect("layout: works without a venture", (await call({ route: "governance/ownership", action: "layout" })).result.gate.class === "ownership-or-control");
 expect("loading: a read says when an agent's draft is waiting", (await call({ venture: "tandem", route: "governance/ownership", action: "read" })).pending_draft?.file === "_drafts/governance__ownership.json.draft");
 const badCheck = await (async () => { const d = join(ws, "ventures/tandem/purpose/validation/problem.json"); const keep = readFileSync(d, "utf8"); const j = JSON.parse(keep); j.evidence[0].source = { url: "https://example.com" }; writeFileSync(d, JSON.stringify(j)); const r = (await call({ venture: "tandem", route: "purpose/validation/problem", action: "check" })); writeFileSync(d, keep); return r; })();
-expect("error: a failed check answers with the package's skills", !badCheck.ok && badCheck.fix?.skills.length > 0);
+expect("error: a failed check answers with the package's skills, if any", !badCheck.ok && Array.isArray(badCheck.fix?.skills));
 expect("error: a write that does not match answers with how to fix it", (await call({ venture: "tandem", route: "purpose/validation/problem", action: "write", input: { nope: 1 } })).fix?.schema === "packages/naive/src/records/validation-problem.schema.json");
-expect("view: a record renders as a Markdown page", /^# foundation\/problem\n/.test(read<string>(await routerCall({ venture: "tandem", route: "purpose/validation/problem", action: "view" })).result));
+expect("view: a record renders as a Markdown page", /^# strategy\/problem\n/.test(read<string>(await routerCall({ venture: "tandem", route: "purpose/validation/problem", action: "view" })).result));
 const ov = read<{ slots: Slot[] }>(await routerCall({ venture: "tandem", route: "system/overview", action: "run" })).result;
 expect("@slot: the overview has its eight slots", ov.slots.map((x: Slot) => x.slot).join() === "@venture,@telos,@validation,@need-now,@ready,@team,@packages,@provenance"); // @packages: P-17 (wf/writes)
 const woodOk = read<{ slots: Slot[] }>(await routerCall({ venture: "woodworking", route: "system/overview", action: "run" })).result;
@@ -135,7 +135,7 @@ mkdirSync(dirname(woodProblem), { recursive: true }); writeFileSync(woodProblem,
 const wood = read<{ slots: Slot[] }>(await routerCall({ venture: "woodworking", route: "system/overview", action: "run" })).result;
 rmSync(dirname(woodProblem), { recursive: true });
 expect("@slot: a slot that cannot render shows its error and the rest still render", wood.slots.find((x: Slot) => x.slot === "@validation")?.error && wood.slots.find((x: Slot) => x.slot === "@need-now")?.data);
-expect("(group): each phase groups the routes need-now suggests in it", must(groups().find((g) => g.group === "(discovery)")).routes.includes("foundation/problem")
+expect("(group): each phase groups the routes need-now suggests in it", must(groups().find((g) => g.group === "(discovery)")).routes.includes("strategy/problem")
   && !must(groups().find((g) => g.group === "(discovery)")).routes.includes("governance/ownership"));
 const planPath = join(tandem, "operations/team-plan.json");
 mkdirSync(dirname(planPath), { recursive: true });
@@ -147,10 +147,10 @@ expect("robots: system/robots lists each role's routes", (await call({ venture: 
 expect("robots: a role with no routes may reach everything", (await call({ venture: "tandem", route: "system/need-now", action: "run", actor_id: "nobody" })).ok);
 rmSync(planPath);
 const aliasFile = join(ws, "aliases.json");
-writeFileSync(aliasFile, JSON.stringify({ aliases: [{ from: "purpose/problem", to: "foundation/problem", since: "2026-10-27", note: "EE-026" }] }));
+writeFileSync(aliasFile, JSON.stringify({ aliases: [{ from: "purpose/problem", to: "strategy/problem", since: "2026-10-27", note: "EE-026" }] }));
 process.env.MENTURA_ROUTE_ALIASES = aliasFile;
 const aliased = (await call({ venture: "tandem", route: "purpose/problem", action: "read" }));
-expect("aliases: an old route reads the new one and says it moved", aliased.ok && aliased.result?.evidence && /is now foundation\/problem/.test(aliased.deprecated));
+expect("aliases: an old route reads the new one and says it moved", aliased.ok && aliased.result?.evidence && /is now strategy\/problem/.test(aliased.deprecated));
 delete process.env.MENTURA_ROUTE_ALIASES;
 expect("aliases: every alias in the repository points at a route that exists", JSON.parse(readFileSync(join(root, "packages/naive/src/router/route-aliases.json"), "utf8")).aliases.every((a: { to: string }) => table.some((r) => r.route === a.to)));
 expect("gates: a venture's decision rights decide; ownership drafts under the template", (await call({ venture: "tandem", route: "governance/ownership", action: "layout" })).result.gate.drafts === true);

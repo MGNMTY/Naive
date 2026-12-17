@@ -54,8 +54,8 @@ t("a rendered adr (one declared hole) has no findings", run(doc({ path: "artifac
 // so a section whose record the venture lacks and a declared hole are both rendered the way section-cited expects.
 const specs = join(tmp, "specs");
 cpSync(EXAMPLE, specs, { recursive: true });
-mkdirSync(join(specs, "foundation/requirements"), { recursive: true });
-writeFileSync(join(specs, "foundation/requirements/one-step-install.json"),
+mkdirSync(join(specs, "strategy/requirements"), { recursive: true });
+writeFileSync(join(specs, "strategy/requirements/one-step-install.json"),
   JSON.stringify({ id: "one-step-install", statement: "The installer shall finish in one step", derives_from: ["scale"], verified_by: { kind: "check", ref: "npm test" } }));
 for (const k of ["stakeholder-requirements-spec", "system-requirements-spec", "software-requirements-spec", "test-plan"]) {
   node("packages/naive/src/engine/render-document.ts", [specs, k]);
@@ -67,16 +67,16 @@ for (const k of ["stakeholder-requirements-spec", "system-requirements-spec", "s
 // Protocol rules: always errors.
 t("kind-exists: a document kind the catalog lacks", has(run(doc({ ref: { document_kind: "memoir" } })), "kind-exists", "protocol", "error", /memoir/));
 t("kind-exists: a record type the data model lacks", has(run({ path: "x.json", ref: { record_type: "memo" } }), "kind-exists", "protocol", "error", /memo/));
-t("kind-exists: a record type the data model has passes", run({ path: "foundation/problem.json", ref: { record_type: "validation-problem" } }).length === 0, run({ path: "foundation/problem.json", ref: { record_type: "validation-problem" } }));
+t("kind-exists: a record type the data model has passes", run({ path: "strategy/problem.json", ref: { record_type: "validation-problem" } }).length === 0, run({ path: "strategy/problem.json", ref: { record_type: "validation-problem" } }));
 t("format-allowed: a format the kind is not made as", has(run(doc({ format: "pptx", text: undefined })), "format-allowed", "protocol", "error", /not made as/));
 t("format-allowed: a harness no adapter names", has(run(doc({ harness: "notepad" })), "format-allowed", "protocol", "error", /notepad/));
 t("format-allowed: a harness whose artifacts list does not yield the format", has(run(doc({ format: "pdf", text: undefined, harness: "codex" })), "format-allowed", "protocol", "error", /codex lists no artifact/));
 t("format-allowed: a harness that yields the format passes", !run(doc({ format: "pdf", text: undefined, harness: "claude-code" })).some((f) => f.rule === "format-allowed"));
 t("sections-present: a Markdown artifact with no rendered copy", has(run(doc({ text: null })), "sections-present", "protocol", "error", /no rendered copy/));
 t("sections-present: a required section missing", has(run(doc({ text: onePager.replace(/## What it costs them today\n\n[^\n]*\n\nSource: [^\n]*\n\n/, "") })), "sections-present", "protocol", "error", /What it costs them today/));
-t("section-cited: a fact with no Source line", has(run(doc({ text: onePager.replace("Source: `foundation/problem.json` (`cost`)", "") })), "section-cited", "protocol", "error", /cites no record/));
-t("section-cited: a Source naming a record the section does not read", has(run(doc({ text: onePager.replace("Source: `foundation/problem.json` (`cost`)", "Source: `foundation/goals.json` (`cost`)") })), "section-cited", "protocol", "error", /not a record it reads/));
-t("section-cited: a Source naming another field", has(run(doc({ text: onePager.replace("Source: `foundation/problem.json` (`cost`)", "Source: `foundation/problem.json` (`statement`)") })), "section-cited", "protocol", "error", /not cost/));
+t("section-cited: a fact with no Source line", has(run(doc({ text: onePager.replace("Source: `strategy/problem.json` (`cost`)", "") })), "section-cited", "protocol", "error", /cites no record/));
+t("section-cited: a Source naming a record the section does not read", has(run(doc({ text: onePager.replace("Source: `strategy/problem.json` (`cost`)", "Source: `strategy/goals.json` (`cost`)") })), "section-cited", "protocol", "error", /not a record it reads/));
+t("section-cited: a Source naming another field", has(run(doc({ text: onePager.replace("Source: `strategy/problem.json` (`cost`)", "Source: `strategy/problem.json` (`statement`)") })), "section-cited", "protocol", "error", /not cost/));
 t("section-cited: a declared hole filled in with a fact", has(run(doc({ ref: { document_kind: "adr" }, text: adr.replace(/(## Consequences\n\n)_Still to prepare:[^\n]*/, "$1It will be fine.") })), "section-cited", "protocol", "error", /declared hole/));
 t("section-cited: a section the kind does not define", has(run(doc({ text: onePager.replace("## What it costs them today", "## Our secret sauce\n\nWe are the best.\n\n## What it costs them today") })), "section-cited", "protocol", "error", /does not define/));
 const ladderCtx = (approved?: string): LintContext => ({ ...branded, documents: [{ file: "artifacts/site-copy-reading-copy.json", kind: "site-copy", format: "md", approved_by: approved }] });
@@ -111,7 +111,7 @@ rmSync(join(v, "naive.config.json"));
 // The venture run: every finding logged against the schema, with role and harness; an error exits 1.
 const record = JSON.parse(readFileSync(join(v, "artifacts/one-pager-reading-copy.json"), "utf8"));
 writeFileSync(join(v, "artifacts/one-pager-reading-copy.json"), JSON.stringify({ ...record, role: "product-manager", harness: "claude-code" }));
-writeFileSync(join(v, "artifacts/one-pager-reading-copy.md"), onePager.replace("Source: `foundation/problem.json` (`cost`)", ""));
+writeFileSync(join(v, "artifacts/one-pager-reading-copy.md"), onePager.replace("Source: `strategy/problem.json` (`cost`)", ""));
 mkdirSync(join(v, "artifacts"), { recursive: true });
 writeFileSync(join(v, "artifacts/dashboard.json"), JSON.stringify({ id: "dashboard", kind: "dashboard", title: "D", built_from: [{ record: "venture.json" }], built_at: "2026-11-28T00:00:00Z" }));
 const lint = node("packages/naive/src/checks/artifact-lint.ts", [v, "--json"]);
@@ -135,7 +135,7 @@ const fresh = (name: string) => {
   const f = join(d, "artifacts/one-pager-reading-copy.md");
   writeFileSync(f, readFileSync(f, "utf8")
     .replace(/Small teams that publish a command-line tool lose users at install[^\n[]*/, "Small teams never lose users at install.")
-    .replace("Source: `venture.json` (`name`)", "Source: `foundation/missing.json` (`statement`)"));
+    .replace("Source: `venture.json` (`name`)", "Source: `strategy/missing.json` (`statement`)"));
   return d;
 };
 const standIn = join(tmp, "judge.mjs");
@@ -177,7 +177,7 @@ t("section-supported: set off, nothing is read or asked", supportedOf(quiet).len
   const planDoc = (body: string) => run({ path: "artifacts/plan-reading-copy.json", ref: { document_kind: "plan" }, format: "md", text: body, output: "artifacts/plan-reading-copy.md" }, planCtx).filter((f) => f.rule === "section-cited");
   t("a list, a table, entries, a written passage and a filled hole pass section-cited (EE-282)", planDoc(text).length === 0, [planDoc(text), text]);
   t("the footnoted copy as rendered passes section-cited too", planDoc(footnotedText).length === 0, [planDoc(footnotedText), footnotedText]);
-  t("a filled passage citing another record is refused", planDoc(text.replace("Source: `documents/plan.md` (`summary`)", "Source: `foundation/problem.json` (`summary`)")).some((f) => /not a record it reads \(documents\/plan\.md\)/.test(f.message)), planDoc(text));
+  t("a filled passage citing another record is refused", planDoc(text.replace("Source: `documents/plan.md` (`summary`)", "Source: `strategy/problem.json` (`summary`)")).some((f) => /not a record it reads \(documents\/plan\.md\)/.test(f.message)), planDoc(text));
   t("a written section with words and no Source is refused", planDoc(text.replace("_Not written yet. Say why you started it._", "I just did.")).some((f) => /is written and must show its passage/.test(f.message)), planDoc(text));
 }
 

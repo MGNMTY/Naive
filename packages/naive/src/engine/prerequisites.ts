@@ -9,7 +9,7 @@
 //   decisions  a decision a person has decided.
 //
 // It fails closed. An entry this cannot resolve, for any reason, counts as missing, so a program whose ground is
-// unknown does not run. The chain Naive ships is data, in the program modules: the strategy foundation before
+// unknown does not run. The chain Naive ships is data, in the program modules: the strategy brief before
 // products, products before what is sold, and so on down, each function's programs waiting on a meeting that walked
 // its first process, which carries the old intake. A venture loosens or tightens an entry under `prerequisites` in
 // naive.config.json, which the schema holds to `set_by` a person, so only a person ever opens a lock.
@@ -174,7 +174,7 @@ const asProgram = (entry: string): string => {
 /** A `requires` with each meeting read as the program it became. Pure. */
 const meetingsAsPrograms = <R extends RequireList>(r: R | undefined): R | undefined => r?.meetings ? { ...r, meetings: r.meetings.map(asProgram) } : r;
 
-/** A collection route and its item route are one place: `foundation/goals/[id]` is a write to `foundation/goals`. */
+/** A collection route and its item route are one place: `strategy/goals/[id]` is a write to `strategy/goals`. */
 export const routeKey = (route: string): string => route.replace(/\/(\[[^\]]+\]|\*)$/, "");
 
 /**
@@ -434,15 +434,15 @@ export const blockedList = Effect.fn("blockedList")(function* (dir: string): Eff
 // The check the function modules are held to (packages/naive/src/checks/check-functions.ts calls this).
 
 /**
- * The tier above the strategy foundation (EE-220): a pre-registration comes before the mission, the vision and the
+ * The tier above the strategy brief (EE-220): a pre-registration comes before the mission, the vision and the
  * rest of the strategy documents. The rule below is on whenever the route exists: check-functions fails any workflow
- * that writes a foundation record without requiring a pre-registration, on the workflow or on the writing step, so
+ * that writes a strategy record without requiring a pre-registration, on the workflow or on the writing step, so
  * the entry cannot be forgotten when a new workflow is added. A program has no steps, so one that writes the
- * pre-registration itself is taken to register inside its own run, before its foundation records.
+ * pre-registration itself is taken to register inside its own run, before its strategy records.
  */
-export const PRE_REGISTRATION = "foundation/pre-registration";
-/** Whether a workflow writes a foundation record, which is what must come after a pre-registration. */
-const writesFoundation = (w: Flow): boolean => flowWrites(w).some((x) => x === "foundation" || x.startsWith("foundation/"));
+export const PRE_REGISTRATION = "strategy/pre-registration";
+/** Whether a workflow writes a strategy record, which is what must come after a pre-registration. */
+const writesBrief = (w: Flow): boolean => flowWrites(w).some((x) => x === "strategy" || x.startsWith("strategy/"));
 
 /**
  * What is wrong with the `requires` of a set of workflows. Pure, over the modules alone: every record entry is a
@@ -476,11 +476,11 @@ export function requireProblems(workflows: ReadonlyMap<string, Flow>, { recordRo
       for (const ref of list(req?.decisions)) out.push({ workflow: id, error: `${at} names decision ${ref}; a shipped workflow cannot know a venture's decision ids, so only naive.config.json prerequisites names one` });
     }
     // The pre-registration tier, once its route exists (EE-220). A program has no step-level ground (B15 section 9),
-    // so one that writes the pre-registration itself registers inside its own run, before its foundation records, as
+    // so one that writes the pre-registration itself registers inside its own run, before its strategy records, as
     // the strategy intake did step by step; requiring it of the whole run would lock the root for good.
     const registers = flowWrites(w).some((x) => routeKey(x) === PRE_REGISTRATION) && !(w.steps ?? []).length;
-    if (recordRoute(PRE_REGISTRATION) && writesFoundation(w) && !registers && !where.some(([, req]) => list(req?.records).includes(PRE_REGISTRATION)))
-      out.push({ workflow: id, error: `it writes a foundation record, so it must require the record ${PRE_REGISTRATION}: a pre-registration comes before the mission, the vision and the rest of the strategy documents (EE-220)` });
+    if (recordRoute(PRE_REGISTRATION) && writesBrief(w) && !registers && !where.some(([, req]) => list(req?.records).includes(PRE_REGISTRATION)))
+      out.push({ workflow: id, error: `it writes a strategy record, so it must require the record ${PRE_REGISTRATION}: a pre-registration comes before the mission, the vision and the rest of the strategy documents (EE-220)` });
     edges.set(id, to);
   }
   // A cycle would lock every workflow in it for good, since neither could ever go first.

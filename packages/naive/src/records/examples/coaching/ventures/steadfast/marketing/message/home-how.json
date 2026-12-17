@@ -19,7 +19,7 @@
       "why": "The weekly check-in is how a coach adjusts each week."
     },
     {
-      "record": "foundation/requirements/reply-24h.json",
+      "record": "strategy/requirements/reply-24h.json",
       "field": "statement",
       "why": "The reply time is a requirement the business holds itself to."
     }

@@ -10,8 +10,8 @@ Private for now (G-035).
 
 ## The box
 
-The whole business is one box, the context diagram of IDEF0 (A-0).
-"A venture in a box" is the one place this page uses the word box for the whole product; everywhere else a box is a box on an IDEF0 diagram, and the thing inside it is an element.
+A box is a digital twin of one organization that also serves as its system of record, kept by event sourcing (EE-383). On the hosted Naive platform each box is a tenant.
+Drawn in IDEF0, the whole business is the A-0 IDEF0 box, the context diagram. A box on any IDEF0 diagram is always written "IDEF0 box", and the thing inside it is an element.
 
 ```mermaid
 flowchart LR
@@ -89,7 +89,7 @@ Business time comes from one clock, [`platform/clock.ts`](./packages/naive/src/p
 
 How much of that stands on main today:
 
-- **111 node kinds are registered** in [`engine/kinds/index.ts`](./packages/naive/src/engine/kinds/index.ts): 24 written by hand (among them the build, the decision, the worker, the role, the gap, the target part, the document rung, the connection, the permission, the phase, the workflow run and the reasoning loop) and 87 generated from the `transitions` blocks of the record schemas by `node scripts/record-kinds.ts`.
+- **112 node kinds are registered** in [`engine/kinds/index.ts`](./packages/naive/src/engine/kinds/index.ts): 25 written by hand (among them the build, the claim, the decision, the worker, the role, the gap, the target part, the document rung, the connection, the extension install, the permission, the phase, the workflow run and the reasoning loop) and 87 generated from the `transitions` blocks of the record schemas by `node scripts/record-kinds.ts`.
 - **99 of 184 stateful things are on the graph.** The other 85 are listed in [`checks/graph-coverage.json`](./packages/naive/src/checks/graph-coverage.json) with a reason, 54 of them not built, and the list may only shrink (`node packages/naive/src/checks/check-graph-coverage.ts`).
 - Lean proves the machine for every table ([`packages/naive/lean/Naive/Graph/Machine.lean`](./packages/naive/lean/README.md)), and `node scripts/graph-lean.ts` writes each registered table and its cases for `lake build` to check.
 - Propagation over edges and the checkpoint cache are built ([`propagate.ts`](./packages/naive/src/platform/graph/propagate.ts), [`checkpoints.ts`](./packages/naive/src/platform/graph/checkpoints.ts)). Nothing yet reads a business and emits its edges, so a read is handed them: not built.
@@ -177,6 +177,12 @@ Mentura is hosted Naive (EE-162) and lives in its own repository; Naive never na
 ## Where to go next
 
 - [`AGENTS.md`](./AGENTS.md): the map an agent reads first, with the rules.
-- [`docs/master/MASTER_ARCHITECTURE.md`](./docs/master/MASTER_ARCHITECTURE.md): current and target architecture apart, and the open conflicts.
+- [`docs/master/README.md`](./docs/master/README.md): the master design, its 55 views and the status of each.
 - [`packages/naive/src/README.md`](./packages/naive/src/README.md): the code, unit by unit.
 - `docs/decisions/`: the decision log, one `EE-<NNN>.json` per decision. The master design of 2026-12-14 is not yet recorded there as decisions (not built).
+
+## License
+
+Naive is proprietary and all rights are reserved (EE-349).
+The repository is public for viewing only: see [LICENSE](./LICENSE) for what that allows, which is viewing and forking within GitHub and nothing else.
+Earlier versions were published under the MIT License; that license does not cover this version or later ones.

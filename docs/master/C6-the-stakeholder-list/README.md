@@ -64,6 +64,7 @@ End state: the map is approved and places acme as an investor prospect. Failure 
 3. Closed: Human capital's re-derived table writes `relationship` for candidates and employees (7.2.2 to 7.4.3).
 4. Closed: Marketing and sales split customer master data into `relationship` (role customer, the venture's) and `customer-account` (3.0); billing fields go to Finance. Every other function's read of the retired `customer` type now reads one of these.
 5. Alignment is computed, not stored: derived from each relationship's evidence against the stakeholder profile ([B4](../B4-output-types-and-derivation/README.md)), and compiled into the 1.1.4.2 configuration map, keyed by party and role. Nobody writes it, so neither the relationship's function nor Strategy owns it (confirmed by Torian 04:32Z).
+6. The ontology has no noun for stakeholder or for the investor, shareholder and lender roles, so the classes this view names have no standard meaning yet. Adding them through the term engine is not built (owner F-standards).
 
 ## Gap table
 
@@ -85,7 +86,7 @@ The 12 questions of the [gap table](../README.md#gap-table).
 | 12 | answered | [section 1](#1-how-each-function-contributes-and-where-the-list-lives): writers in functions 3, 7 and 12; a person approves the configuration map |
 
 ## Folded out of this view
-- Headings renumbered 1 and 2. The elimination the diagram refers to (section 21, 3) is an assessment, now in outside-the-design/assessments.md; the diagram keeps the step without the old section number.
+- Headings renumbered 1 and 2. The elimination the diagram refers to (section 21, 3) is a dated assessment and is not kept; the diagram keeps the step without the old section number.
 - `importRecord(...)` in the diagram becomes "import stakeholder list (B8: a miss climbs)", so the view stays independent of the Effect platform; the Effect name is in [D2](../D2-element-and-record-type-modules-in-effect/README.md).
 - Links added: relationship = one kind with a role field (C3), venture ownership by T8 (B7), the list as a computed derived record (B4), gaps 1 and 2 enter as needs (B5, need node kind, membership test last).
 - No "platform" in this view needed qualifying.

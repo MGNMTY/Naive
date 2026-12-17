@@ -19,9 +19,9 @@ const put = (name: string, rel: string, field: string): void => {
   const v = publicValue(dir, rel, field);
   if (v) facts[name] = { value: v.value, source: v.from === "field" ? `${rel}#${field}` : v.from };
 };
-put("problem", "foundation/problem.json", "statement");
-put("segment", "foundation/problem.json", "segment");
-put("forms", "foundation/problem.json", "forms");
+put("problem", "strategy/problem.json", "statement");
+put("segment", "strategy/problem.json", "segment");
+put("forms", "strategy/problem.json", "forms");
 put("promise", "venture.json", "core.promise");
 put("tagline", "marketing/decisions/tagline.decision.json", "answer");
 

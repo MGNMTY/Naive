@@ -15,7 +15,7 @@ test("open when nothing it requires is undone and nothing it contains is held", 
   assert.equal(routeState(edges({ requires: [node("capability/site-build", "done")], contains: [node("marketing-message/hero", "open")] })).s, "open");
 });
 test("locked while its capability or a prerequisite is not done, and it names them", () => {
-  const r = routeState(edges({ requires: [node("capability/site-build", "proposed"), node("record/foundation/pre-registration", "done")] }));
+  const r = routeState(edges({ requires: [node("capability/site-build", "proposed"), node("record/strategy/pre-registration", "done")] }));
   assert.equal(r.s, "locked");
   assert.deepEqual(r.data.locks, ["capability/site-build"]);
 });

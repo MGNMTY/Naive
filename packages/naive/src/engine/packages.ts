@@ -21,7 +21,7 @@
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { factsOf as needFacts, probability } from "./need-now.ts";
-import { confirmedIn, filesOf, icpProfiles } from "./foundation.ts";
+import { confirmedIn, filesOf, icpProfiles } from "./strategy-brief.ts";
 
 import { loadPackages } from "./load-packages.ts";
 import type { CorePackage, HandoffPackage, Question } from "./load-packages.ts";
@@ -96,7 +96,7 @@ export function request(dir: string) {
   const say = (o: unknown) => o ? JSON.stringify(o).slice(0, 1200) : null;
   const dumpFile = ["raw/dump.md", "purpose/ideas/dump.md"].find((f) => existsSync(ventureFile(dir, f)));
   const dump = dumpFile ? readFileSync(ventureFile(dir, dumpFile), "utf8").slice(0, 2500) : null;
-  const problem = json(dir, "foundation/problem.json") ?? json(dir, "purpose/validation/problem.json");
+  const problem = json(dir, "strategy/problem.json") ?? json(dir, "purpose/validation/problem.json");
   const icpRec = icpProfiles(dir).map(({ file: _file, ...p }) => p);
   return { state: { venture: say({ name: v.name, phase: v.phase, ambition: scale(dir, v), form: v.form, core: v.core }), problem: say(problem), icp: say(icpRec.length ? { profiles: icpRec } : null),
     products: say(filesOf(dir, "product").map((p) => json(dir, p)).filter(Boolean).map((p: { name?: string; offering?: string; description?: string }) => ({ name: p.name, offering: p.offering, description: p.description }))), ideas: dump,

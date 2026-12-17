@@ -1,0 +1,29 @@
+{
+  "id": "daedalus-release-pin",
+  "realizes": ["D14"],
+  "five_step": "2026-12-17-build-method",
+  "decisions": ["EE-359"],
+  "spec": {
+    "version": 1,
+    "kinds": [
+      {
+        "kind": "daedalus:health-run",
+        "model": "docs/master/models/health-run",
+        "design_cfg": "design.cfg",
+        "bug_cfgs": ["nobaseline.cfg", "crashcounts.cfg", "nodedupe.cfg"]
+      }
+    ],
+    "effect": [
+      "repos/effect/LLMS.md",
+      "repos/effect/packages/effect/src/Schema.ts"
+    ],
+    "edge_cases": [
+      {"source": "EE-359", "case": "the pin is null before the first release, so the health run waits; the first release is pinned in its own pull request", "test": "packages/daedalus/src/testing/release-pin-test.ts"},
+      {"source": "EE-359", "case": "a pin newer than the package names a tag that cannot exist yet", "test": "packages/daedalus/src/testing/release-pin-test.ts"}
+    ],
+    "acceptance": ["packages/daedalus/src/testing/release-pin-test.ts"],
+    "skeleton": "a30cec72b4bdbadd7a0bdc2c1f729ada34ce8185",
+    "frozen": ["packages/daedalus/src/testing/release-pin-test.ts"],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8FReZhmubYZPQXuaxUhLXcd"
+  }
+}

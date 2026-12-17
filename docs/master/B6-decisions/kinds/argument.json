@@ -1,0 +1,407 @@
+{
+  "kind": "argument",
+  "planned": "argument-graph-plan",
+  "machine": {
+    "table": {
+      "states": [
+        {
+          "s": "absent",
+          "stage": "absent",
+          "absorbing": false
+        },
+        {
+          "s": "standing",
+          "stage": "done",
+          "absorbing": false
+        },
+        {
+          "s": "withdrawn",
+          "stage": "gone",
+          "absorbing": true
+        }
+      ],
+      "events": [
+        {
+          "kind": "write",
+          "class": "act",
+          "by": {
+            "who": "anyone"
+          },
+          "agent": "hold",
+          "refuse_rule": null,
+          "overridable": false,
+          "why": "anyone writes an argument; an agent's draft is held until a person admits it (Torian, 2026-12-17 07:55Z)"
+        },
+        {
+          "kind": "revise",
+          "class": "act",
+          "by": {
+            "who": "anyone"
+          },
+          "agent": "hold",
+          "refuse_rule": null,
+          "overridable": false,
+          "why": "the author or a person changes the claim as the next version; every link pinned to the old version reads stale"
+        },
+        {
+          "kind": "reaffirm",
+          "class": "act",
+          "by": {
+            "who": "person"
+          },
+          "agent": "hold",
+          "refuse_rule": null,
+          "overridable": false,
+          "why": "only a person rereads a moved source and moves the pin"
+        },
+        {
+          "kind": "link",
+          "class": "act",
+          "by": {
+            "who": "anyone"
+          },
+          "agent": "hold",
+          "refuse_rule": null,
+          "overridable": false,
+          "why": "links the argument to an option of a decision, to the decision itself (an objection to the frame) or to another argument, with a role: supports, objects-to or replies-to"
+        },
+        {
+          "kind": "unlink",
+          "class": "act",
+          "by": {
+            "who": "person"
+          },
+          "agent": "hold",
+          "refuse_rule": null,
+          "overridable": false,
+          "why": "only a person removes a link"
+        },
+        {
+          "kind": "retract",
+          "class": "act",
+          "by": {
+            "who": "anyone"
+          },
+          "agent": "hold",
+          "refuse_rule": null,
+          "overridable": false,
+          "why": "the author or a person retracts the argument, and its links go with it"
+        }
+      ],
+      "moves": [
+        {
+          "from": "absent",
+          "on": "write",
+          "to": "standing",
+          "when": []
+        },
+        {
+          "from": "standing",
+          "on": "revise",
+          "to": "same",
+          "when": [
+            "author-or-person"
+          ]
+        },
+        {
+          "from": "standing",
+          "on": "reaffirm",
+          "to": "same",
+          "when": [
+            "stale"
+          ]
+        },
+        {
+          "from": "standing",
+          "on": "link",
+          "to": "same",
+          "when": [
+            "target-live"
+          ]
+        },
+        {
+          "from": "standing",
+          "on": "unlink",
+          "to": "same",
+          "when": []
+        },
+        {
+          "from": "standing",
+          "on": "retract",
+          "to": "withdrawn",
+          "when": [
+            "author-or-person"
+          ]
+        }
+      ],
+      "guards": [
+        "author-or-person",
+        "stale",
+        "target-live"
+      ]
+    }
+  },
+  "events": [
+    {
+      "kind": "write",
+      "payload": "argument record: id, claim, author, origin grade, model and version when a model drafted it, visibility rung, schema version, and each grounds source with the version read",
+      "sender": "person"
+    },
+    {
+      "kind": "revise",
+      "payload": "argument record: the changed claim as the next version, with the old version kept in versions",
+      "sender": "person"
+    },
+    {
+      "kind": "reaffirm",
+      "payload": "argument record: the grounds pin moved to the source version a person read, with reaffirmed_by and reaffirmed_at",
+      "sender": "person"
+    },
+    {
+      "kind": "link",
+      "payload": "argues link: the argument, the target decision and option key (none for an objection to the frame) or target argument, the role, and the argument version pinned",
+      "sender": "person"
+    },
+    {
+      "kind": "unlink",
+      "payload": "argues link: removed, with removed_by",
+      "sender": "person"
+    },
+    {
+      "kind": "retract",
+      "payload": "argument record: status withdrawn, withdrawn_by and withdrawn_at; its argues links removed",
+      "sender": "person"
+    }
+  ],
+  "invariants": [
+    {
+      "name": "every standing objection to the chosen option or to the frame has a standing reply when a person decides",
+      "tla": "ObjectionsAnswered",
+      "predicate": "not built: the decide guard of the decision kind (B6 part 6.3 rule 3)"
+    },
+    {
+      "name": "a decision is decided on arguments whose sources a person read as they stand",
+      "tla": "DecidedOnCurrentRationale",
+      "predicate": "not built: the decide guard and the grounds edge rule (B6 part 6.3 rule 4)"
+    },
+    {
+      "name": "a decision reads only arguments under the current schema version",
+      "tla": "DecidedUnderCurrentSchema",
+      "predicate": "not built: the argument record migration (B6 part 6.3 rule 5)"
+    },
+    {
+      "name": "questions raised from arguments stop at the depth limit",
+      "tla": "DepthBounded",
+      "predicate": "not built: shares the depth limit of B6 part 1.3"
+    },
+    {
+      "name": "no wait on a person outlasts its limit before it escalates or retires",
+      "tla": "WaitBounded",
+      "predicate": "not built: the person wait of B15 part 8.5"
+    },
+    {
+      "name": "a live decision never links an argument that another decision's withdrawal took away",
+      "tla": "NoDeadLink",
+      "predicate": "not built: withdraw and merge remove links and keep arguments (B6 part 6.3 rule 7)"
+    }
+  ],
+  "operations": [
+    {
+      "name": "admit an argument's write or link at the door",
+      "effect": "write",
+      "failures": [
+        {
+          "failure": "the table has no row for the move, such as out of withdrawn",
+          "error": "Refused",
+          "recovery": "fail"
+        },
+        {
+          "failure": "a grounds target is neither a catalog record, a record, a view nor a dated source",
+          "error": "Refused",
+          "recovery": "fail"
+        },
+        {
+          "failure": "the normalized claim is already an argument",
+          "error": "Refused",
+          "recovery": "fail"
+        },
+        {
+          "failure": "the drafted objections for the decision reached the cap",
+          "error": "Refused",
+          "recovery": "park"
+        },
+        {
+          "failure": "the record changed since the writer read it",
+          "error": "Refused",
+          "recovery": "retry"
+        },
+        {
+          "failure": "the record fails argument-record.schema.json",
+          "error": "SchemaInvalid",
+          "recovery": "fail"
+        }
+      ],
+      "idempotency_key": "argument id and the version the writer read, compared under the record's lock; a link by argument id, target and role",
+      "span": "argument.admit",
+      "attributes": [
+        "argument",
+        "event",
+        "from",
+        "to",
+        "actor",
+        "held",
+        "role",
+        "target"
+      ]
+    },
+    {
+      "name": "read a decision's argument map",
+      "effect": "read",
+      "failures": [
+        {
+          "failure": "an argument record that does not parse",
+          "error": "ParseError",
+          "recovery": "fail"
+        }
+      ],
+      "idempotency_key": null,
+      "span": "argument.map",
+      "attributes": [
+        "decision",
+        "arguments",
+        "stale",
+        "unanswered"
+      ]
+    }
+  ],
+  "services": [
+    {
+      "service": "VentureFs",
+      "methods": [
+        "exists",
+        "readText",
+        "writeText"
+      ],
+      "test_layer": "MemoryFs"
+    }
+  ],
+  "records": [
+    {
+      "type": "argument-record",
+      "route": "arguments/<id>.argument.json beside the deciding element's decisions folder; for our code base, beside its decision records in the repository",
+      "writer": "the Dispute step and people, through the router",
+      "owner": "the lowest common ancestor of the elements whose decisions link it, never below level 2 (T8)",
+      "version": 1,
+      "migration_from": null
+    }
+  ],
+  "derived": [
+    {
+      "value": "stale",
+      "formula": "true when a grounds pin is behind its source's version, or an argues pin is behind the argument's version",
+      "examples": [
+        {
+          "inputs": {
+            "pin": 3,
+            "source": 3
+          },
+          "output": false
+        },
+        {
+          "inputs": {
+            "pin": 3,
+            "source": 4
+          },
+          "output": true
+        }
+      ]
+    },
+    {
+      "value": "unanswered objections of a decision",
+      "formula": "the standing arguments linked objects-to the chosen option or to the frame that no standing argument replies to",
+      "examples": [
+        {
+          "inputs": {
+            "objections": [
+              "a1"
+            ],
+            "replies": {}
+          },
+          "output": [
+            "a1"
+          ]
+        },
+        {
+          "inputs": {
+            "objections": [
+              "a1"
+            ],
+            "replies": {
+              "a1": [
+                "a3"
+              ]
+            }
+          },
+          "output": []
+        }
+      ]
+    }
+  ],
+  "fixtures": [
+    {
+      "path": "packages/naive/src/engine/kinds/argument-test.ts",
+      "scenario": "Argument.tla cited.cfg: a cited source changes and a person decides",
+      "end_state": "open (decide is refused while an argument read is stale)"
+    },
+    {
+      "path": "packages/naive/src/engine/kinds/argument-test.ts",
+      "scenario": "Argument.tla unanswered.cfg: decide with an objection unanswered",
+      "end_state": "open (decide is refused)"
+    },
+    {
+      "path": "packages/naive/src/engine/kinds/argument-test.ts",
+      "scenario": "Argument.tla withdrawn.cfg: a decision is withdrawn while another links its argument",
+      "end_state": "standing (the shared argument stays and keeps its other link)"
+    }
+  ],
+  "model_steps": [
+    {
+      "step": "draft objections and replies for a decision's options and its frame",
+      "prompt": "B6 part 6, the Dispute step: objections to the frame and to each option, each citing a source, after reading the arguments already linked",
+      "output": "argument-record",
+      "check": "the router checks argument-record.schema.json, that every grounds target resolves, that the normalized claim is new and the per-decision cap; the draft is held until a person admits it",
+      "fixture": "packages/naive/src/engine/kinds/argument-test.ts"
+    }
+  ],
+  "time": {
+    "clock_reads": [
+      "now in the one clock, for written_at, reaffirmed_at and withdrawn_at"
+    ],
+    "ordering_key": "the record's version and the blob sha a write is based on",
+    "concurrent_writes": "the router compares the stored record with the version the writer read under the record's lock; a write over an argument that moved is refused and the writer reads again"
+  },
+  "terms": [
+    "argument",
+    "argument role",
+    "authority citation",
+    "determination",
+    "disputed question",
+    "rationale"
+  ],
+  "scope": {
+    "paths": [
+      "packages/naive/src/engine/kinds/argument.ts",
+      "packages/naive/src/platform/graph/propagate.ts",
+      "packages/naive/src/engine/decisions.ts"
+    ],
+    "non_goals": [
+      "embeddings for near duplicates (deferred)",
+      "automatic merge",
+      "backfill of existing decisions",
+      "the article and FAQ entry renderers"
+    ],
+    "prerequisites": []
+  },
+  "open": [],
+  "not_applicable": []
+}

@@ -105,7 +105,7 @@ Object.assign(venture, { owner: observed ? null : "self", status: "active", prof
 // folders are not function ids.
 if (observed) venture.functions = Object.fromEntries(departmentIds().map((id) => [id, { owner: null }]));
 // The package folders (EE-070); a typed venture gets its type's packages.
-const packageDirs = vtype ? vtype.packages : ["foundation", "validation", "product", "marketing", "finance", "people", "customers", "investors", "money"];
+const packageDirs = vtype ? vtype.packages : ["strategy", "validation", "product", "marketing", "finance", "people", "customers", "investors", "money"];
 if (structured) {
   // venture.json first, so every path below resolves into k-base/ and meta/. The org chart starts flat:
   // one function per package, owned by no one until create-venture or the founder names the owner.
@@ -194,11 +194,11 @@ phase: ${venture.phase}
 voice: plain words, in the founder's own terms
 private: _private/
 `);
-// The product foundation (EE-059): Naive's own questions about products, asked first and failing
+// The product strategy (EE-059): Naive's own questions about products, asked first and failing
 // closed. Does a product exist already, what is the core product, which product is the flagship.
 // Each waits on the one before it; agents may not write product cards until the first is answered.
 const framework = { drafted_by: { kind: "framework", id: "naive" } };
-const productFoundation = [
+const productStrategy = [
   { id: "product-exists", question: "Does a product already exist (in use, for sale, a prototype or a pilot), or is the venture still an idea?", decides: { record: "product", path: "product/" }, statement: "products",
     options: ["Yes: one or more products exist", "Partly: a prototype or pilot exists", "No: it is still an idea"],
     unlocks: [{ activity: "Write product cards for what exists or is planned", routes: ["product/*"] }] },
@@ -217,8 +217,8 @@ const maker = observed ? { decision_maker: null } : {};
 writeRecord(dir, "decisions/venture.team.decision.json", { id: "founding-team", ...founding,
   decides: { record: "founder-agreement", path: "governance/founder-agreement.json" }, layer: "governance", boundary: "fail-open", needed_in: phase, status: "open",
   unlocks: [{ activity: "Draft the founder agreement with the founding-agreement kit", routes: ["governance/founder-agreement"] }], ...maker, provenance: framework }, { agent, note: "the founding-team question, open" });
-// A fund's foundation (EE-082): the thesis first, then the terms it raises under, then the first close.
-const fundFoundation = [
+// A fund's strategy (EE-082): the thesis first, then the terms it raises under, then the first close.
+const fundStrategy = [
   { id: "fund-thesis", question: "What does the fund invest in, and why does it win: rounds, sectors, geographies, check size and its edge?", decides: { record: "fund-thesis", path: "fund/thesis.json" },
     unlocks: [{ activity: "Screen deals against the thesis", routes: ["deals/*"] }] },
   { id: "fund-terms", parent: "fund-thesis", question: "What are the fund's terms: target size, vintage, structure, management fee, carry and term?", decides: { record: "fund-terms", path: "fund/terms.json" },
@@ -226,16 +226,16 @@ const fundFoundation = [
   { id: "first-close", parent: "fund-terms", question: "When is the first close, and how much must be committed to hold it?", decides: { record: "fund-terms", path: "fund/terms.json" },
     unlocks: [{ activity: "Make the first investment", routes: ["portfolio/*"] }] },
 ];
-const decisionSet = vtype?.decisions ?? "product-foundation";
-if (decisionSet === "fund-foundation") {
+const decisionSet = vtype?.decisions ?? "product-strategy";
+if (decisionSet === "fund-strategy") {
   mkdirSync(join(ventureFile(dir, "fund/decisions")), { recursive: true });
-  for (const d of fundFoundation) writeRecord(dir, `fund/decisions/${d.id === "first-close" ? "terms.first-close" : d.id.replace(/^fund-/, "")}.decision.json`,
+  for (const d of fundStrategy) writeRecord(dir, `fund/decisions/${d.id === "first-close" ? "terms.first-close" : d.id.replace(/^fund-/, "")}.decision.json`,
     { ...d, layer: "purpose", boundary: "fail-closed", needed_in: phase, status: "open", ...maker, provenance: framework }, { agent, note: `the ${d.id} question, open` });
 }
 // The product questions sit beside the products: product/ in the structured layout, products/ in the flat one.
 const productDecisions = structured ? "product/decisions" : "products/decisions";
-if (decisionSet === "product-foundation") mkdirSync(join(ventureFile(dir, productDecisions)), { recursive: true });
-if (decisionSet === "product-foundation") for (const d of productFoundation) writeRecord(dir, `${productDecisions}/product.${d.id.replace(/^product-/, "")}.decision.json`,
+if (decisionSet === "product-strategy") mkdirSync(join(ventureFile(dir, productDecisions)), { recursive: true });
+if (decisionSet === "product-strategy") for (const d of productStrategy) writeRecord(dir, `${productDecisions}/product.${d.id.replace(/^product-/, "")}.decision.json`,
   { ...d, layer: "purpose", boundary: "fail-closed", needed_in: phase, status: "open", ...maker, provenance: framework }, { agent, note: `the ${d.id} question, open` });
 // The Venture Anatomy Matrix (EE-157): every venture starts with its primary market and industry, every cell unknown,
 // so the matrix is whole from the first day and filling it moves cells to estimated or known. The cells come from the

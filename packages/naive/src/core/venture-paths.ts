@@ -1,12 +1,12 @@
 // Where a venture's files physically are (EE-086). Code names a file by its logical path, the path a
-// record has always had (foundation/problem.json, provenance.jsonl, knowledge/sources.json), and `at`
+// record has always had (strategy/problem.json, provenance.jsonl, knowledge/sources.json), and `at`
 // says where it sits on disk under the venture's layout:
 //
 //   flat (no layout in venture.json, every venture made before EE-086): the logical path, unchanged
 //   structured (venture.json layout: "structured"):
 //     venture.json, AGENTS.md, README.md, package.json, lockfiles, .vscode/   at the top (profile.md is README.md)
 //     provenance.jsonl, sources.json, naive.config.json, operating-rules.json   in meta/; .release/ is meta/releases/
-//     every package (foundation/, people/, _drafts/ ...)  in k-base/, or in k-base/(group)/ when the
+//     every package (strategy/, people/, _drafts/ ...)  in k-base/, or in k-base/(group)/ when the
 //                                                         founder mirrors a function as a folder
 //     code the venture keeps (a marketing site, a ported repository)  in codebase/
 //   A structured venture made by 0.3.0 has knowledge/ where k-base/ now is; it is read where it is
@@ -14,7 +14,7 @@
 //   src (venture.json layout: "src", EE-118 step 8, the layout naive init writes):
 //     venture.json, naive.config.json, provenance.jsonl and every top-level file   at the top
 //     public/                                                                       the static files the venture hands out
-//     a package folder a function owns (foundation/, product/, marketing/ ...)     in src/<function>/<package>/ (PACKAGE_FUNCTION)
+//     a package folder a function owns (strategy/, product/, marketing/ ...)     in src/<function>/<package>/ (PACKAGE_FUNCTION)
 //     every other folder (decisions/, evidence/, raw/, governance/ ...)             at the top, beside src/
 //   hidden (venture.json layout: "hidden"): the whole store moves under .naive/, so the folder a person opens holds
 //           no machinery:
@@ -28,7 +28,7 @@
 //     provenance.jsonl                                             .naive/history/provenance.jsonl
 //     governance/, knowledge/sources.json, operating-rules.json     .naive/rules/
 //     .release/                                                    .naive/releases/
-//     every other record (foundation/, people/, decisions/ ...)     .naive/records/<logical path>
+//     every other record (strategy/, people/, decisions/ ...)     .naive/records/<logical path>
 //     .naive/blobs/, .naive/sync.json and the rest of .naive/       where they are: every layout keeps .naive/ at the top
 //   The function folders a person reads (Strategy/, Finance/) are rendered from these records by
 //   `naive render folders` (packages/naive/src/interfaces/folders.ts) and are never a place a record
@@ -123,7 +123,7 @@ export type FunctionId = (typeof FUNCTIONS)[number];
 /** The function that owns each package folder in the src layout (EE-118 step 8).
  *  decisions/, evidence/ and raw/ belong to no single function and stay at the top, as does any folder not listed. */
 export const PACKAGE_FUNCTION: Readonly<Record<string, FunctionId>> = Object.freeze({
-  foundation: "strategy", validation: "strategy",
+  strategy: "strategy", validation: "strategy",
   product: "products", engineering: "products",
   marketing: "marketing-and-sales", customers: "marketing-and-sales", deals: "marketing-and-sales", sales: "marketing-and-sales",
   support: "customer-service",
@@ -165,12 +165,12 @@ export const VISIBLE = new Set(["AGENTS.md", "README.md", ".gitignore", ".claude
 /** The rules for agents, which every harness reads at the top of the folder it works in (the business folder,
  *  section 5.1). The hidden layout leaves an AGENTS.md where it is at any depth instead of filing it in the store,
  *  because rules the harness cannot find are no rules: a function folder's AGENTS.md (Strategy/AGENTS.md) and a
- *  record folder's (foundation/AGENTS.md) are both read on disk, never through a route. */
+ *  record folder's (strategy/AGENTS.md) are both read on disk, never through a route. */
 export const isAgentRules = (r: string): boolean => r === "AGENTS.md" || r.endsWith("/AGENTS.md");
 
 /** The venture's knowledge-base folder: k-base/, or knowledge/ in a structured venture made before it was renamed. */
 export function kbaseOf(dir: string): string {
-  return !existsSync(join(dir, KBASE)) && existsSync(join(dir, "knowledge", "foundation")) ? "knowledge" : KBASE;
+  return !existsSync(join(dir, KBASE)) && existsSync(join(dir, "knowledge", "strategy")) ? "knowledge" : KBASE;
 }
 
 /** The venture's layout: "hidden" (the business folder), "src" (EE-118 step 8), "structured" (EE-086) or "flat".

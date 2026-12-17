@@ -41,7 +41,7 @@ export function packageGates() {
 
 /**
  * Whether an agent write is held as a draft by fail_closed alone. fail_closed names path prefixes
- * (foundation, or foundation/problem). A person is not held. Kept for callers of the first gate.
+ * (foundation, or strategy/problem). A person is not held. Kept for callers of the first gate.
  */
 export function hold(config: { fail_closed?: string[] } | null | undefined, route: string, actor: string) {
   if (actor === "person") return null;

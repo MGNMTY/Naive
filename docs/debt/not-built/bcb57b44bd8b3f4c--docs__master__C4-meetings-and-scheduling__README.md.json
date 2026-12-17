@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/C4-meetings-and-scheduling/README.md",
+  "anchor": "bcb57b44bd8b3f4c",
+  "owner": "F-master",
+  "text": "The built kinds hold none of the scheduling of 6.1. `planned` covers both proposed and booked, `open` and `closed` together are held, and `abandoned` is the nearest state to cancelled. Not built: the proposed, booked and cancelled states on the meeting, its link to a cadence occurrence, and its location."
+}

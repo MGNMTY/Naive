@@ -4,7 +4,7 @@
 // fail. It derives the id from the title or the thesis unless one is given, gives each assumption, measure and
 // exclusion an id from its statement, and starts the status at draft: a person registers it, never the generator
 // (naive prereg register <id> --by <person>). The draft goes to the write chain for
-// foundation/pre-registration/<id>.json (route foundation/pre-registration/[id]).
+// strategy/pre-registration/<id>.json (route strategy/pre-registration/[id]).
 import { cli, drop, questions, schemaOf, slug, validate } from "./generate.ts";
 import { registrationGaps } from "../pre-registration.ts";
 import type { PreRegistration } from "../../records/types/records.d.ts";
@@ -34,7 +34,7 @@ export function draft(a: Partial<Omit<PreRegistration, "assumptions" | "measures
   // What is still missing before a person could register it, so the agent knows what to ask for next and nobody is
   // surprised at registration. These are not errors: a draft is allowed to have them.
   const gaps = registrationGaps(rec);
-  return { ok: v.ok, record, route: `foundation/pre-registration/${id}`, draft: rec, errors: v.errors, ...(gaps.length ? { gaps } : {}) };
+  return { ok: v.ok, record, route: `strategy/pre-registration/${id}`, draft: rec, errors: v.errors, ...(gaps.length ? { gaps } : {}) };
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) process.exitCode = await cli({ record, describe, draft });

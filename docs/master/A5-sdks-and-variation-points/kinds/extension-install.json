@@ -1,0 +1,299 @@
+{
+  "kind": "extension-install",
+  "machine": {
+    "table": {
+      "states": [
+        {
+          "s": "available",
+          "stage": "proposed",
+          "absorbing": false
+        },
+        {
+          "s": "enabled",
+          "stage": "done",
+          "absorbing": false
+        },
+        {
+          "s": "upgrading",
+          "stage": "open",
+          "absorbing": false
+        },
+        {
+          "s": "disabled",
+          "stage": "open",
+          "absorbing": false
+        },
+        {
+          "s": "retired",
+          "stage": "gone",
+          "absorbing": true
+        }
+      ],
+      "events": [
+        {
+          "kind": "enable",
+          "class": "act",
+          "by": {
+            "who": "person"
+          },
+          "agent": "refuse",
+          "refuse_rule": "person-originates",
+          "overridable": false,
+          "why": "only a person enables an extension for their business"
+        },
+        {
+          "kind": "upgrade",
+          "class": "act",
+          "by": {
+            "who": "person"
+          },
+          "agent": "refuse",
+          "refuse_rule": "person-originates",
+          "overridable": false,
+          "why": "only a person picks a newer version of an extension"
+        },
+        {
+          "kind": "migrated",
+          "class": "observation",
+          "by": {
+            "who": "system",
+            "id": "release"
+          },
+          "agent": "refuse",
+          "refuse_rule": "wrong-party",
+          "overridable": false,
+          "why": "the release system marks an upgrade's migration run, in the same write as the upgrade"
+        },
+        {
+          "kind": "disable",
+          "class": "act",
+          "by": {
+            "who": "person"
+          },
+          "agent": "refuse",
+          "refuse_rule": "person-originates",
+          "overridable": false,
+          "why": "only a person disables an extension; its nodes and records stay readable"
+        },
+        {
+          "kind": "retire",
+          "class": "act",
+          "by": {
+            "who": "person"
+          },
+          "agent": "refuse",
+          "refuse_rule": "person-originates",
+          "overridable": false,
+          "why": "only a person retires an extension, after a final export"
+        }
+      ],
+      "moves": [
+        {
+          "from": "available",
+          "on": "enable",
+          "to": "enabled",
+          "when": []
+        },
+        {
+          "from": "disabled",
+          "on": "enable",
+          "to": "enabled",
+          "when": []
+        },
+        {
+          "from": "enabled",
+          "on": "upgrade",
+          "to": "upgrading",
+          "when": []
+        },
+        {
+          "from": "upgrading",
+          "on": "migrated",
+          "to": "enabled",
+          "when": []
+        },
+        {
+          "from": "enabled",
+          "on": "disable",
+          "to": "disabled",
+          "when": []
+        },
+        {
+          "from": "disabled",
+          "on": "retire",
+          "to": "retired",
+          "when": [
+            "exported"
+          ]
+        }
+      ],
+      "guards": [
+        "exported"
+      ]
+    }
+  },
+  "events": [
+    {
+      "kind": "enable",
+      "payload": "{ extension: string, version: string }",
+      "sender": "person"
+    },
+    {
+      "kind": "upgrade",
+      "payload": "{ extension: string, to: string }",
+      "sender": "person"
+    },
+    {
+      "kind": "migrated",
+      "payload": "{ extension: string, version: string }",
+      "sender": "code"
+    },
+    {
+      "kind": "disable",
+      "payload": "{ extension: string }",
+      "sender": "person"
+    },
+    {
+      "kind": "retire",
+      "payload": "{ extension: string, export: string }",
+      "sender": "person"
+    }
+  ],
+  "invariants": [
+    {
+      "name": "safe: a known state, and no move while off",
+      "tla": "Safe",
+      "predicate": "KnownState: rule E4, e4 and migrateState in packages/naive/src/platform/extensions/rules.ts, run over every bundled extension by packages/naive/src/engine/kinds/extension-install-check.ts: a version that drops a state of a kind has a migration from the released version to a state it knows. NoMoveWhileOff: the enabled gate in admit, packages/naive/src/platform/graph/admit.ts: an event of a kind named <extension>:<id> is refused with extension-off unless the caller's enabled says the install is enabled, and a caller that names no installs enables nothing"
+    }
+  ],
+  "operations": [
+    {
+      "name": "installAdmission",
+      "effect": "read",
+      "failures": [
+        {
+          "failure": "an agent or a worker fires enable, upgrade, disable or retire",
+          "error": "Refused",
+          "recovery": "fail"
+        },
+        {
+          "failure": "retire names no final export",
+          "error": "Refused",
+          "recovery": "request"
+        },
+        {
+          "failure": "the install has no row for the act in its state, such as retire while enabled",
+          "error": "Refused",
+          "recovery": "fail"
+        }
+      ],
+      "idempotency_key": "the install node and the act: an act repeated after it landed finds the install in its target state, which has no row for it, so nothing changes",
+      "span": "extension.install",
+      "attributes": [
+        "extension",
+        "act",
+        "actor",
+        "from",
+        "to"
+      ]
+    }
+  ],
+  "services": [],
+  "records": [],
+  "derived": [
+    {
+      "value": "enabled",
+      "formula": "the box's install of the extension is in the state enabled; available, upgrading, disabled, retired and no install at all are off (enabledIn in packages/naive/src/engine/kinds/extension-install.ts)",
+      "examples": [
+        {
+          "inputs": {
+            "install": "enabled"
+          },
+          "output": true
+        },
+        {
+          "inputs": {
+            "install": "disabled"
+          },
+          "output": false
+        },
+        {
+          "inputs": {
+            "install": null
+          },
+          "output": false
+        }
+      ]
+    }
+  ],
+  "fixtures": [
+    {
+      "path": "packages/naive/src/platform/extensions/extension-test.ts",
+      "scenario": "Extension.tla nomigrate.cfg: enable, a node steps to a, b and c, the extension upgrades to a version that drops c with no migration",
+      "end_state": "the node has no state version 2 knows, and E4 refuses version 2; with the migration c -> d the node lands in d"
+    },
+    {
+      "path": "packages/naive/src/engine/kinds/extension-install-test.ts",
+      "scenario": "Extension.tla nogate.cfg: an event of the extension's kind while the box has it available but not enabled",
+      "end_state": "refused with extension-off, and the node stays where it was"
+    },
+    {
+      "path": "packages/naive/src/engine/kinds/extension-install-test.ts",
+      "scenario": "A5 section 6: enable, disable, re-enable, retire after a final export",
+      "end_state": "retired, after the node resumed where it stopped on re-enable"
+    }
+  ],
+  "model_steps": [],
+  "time": null,
+  "terms": [
+    "extension",
+    "install",
+    "migration",
+    "version",
+    "business",
+    "person",
+    "door"
+  ],
+  "scope": {
+    "paths": [
+      "packages/naive/src/platform/extensions/extension.ts",
+      "packages/naive/src/platform/extensions/rules.ts",
+      "packages/naive/src/engine/extensions.ts",
+      "packages/naive/src/platform/extensions/extension-test.ts",
+      "packages/naive/src/engine/kinds/extension-install.ts",
+      "packages/naive/src/engine/kinds/extension-install-test.ts",
+      "packages/naive/src/engine/kinds/extension-install-check.ts",
+      "packages/naive/src/platform/graph/admit.ts"
+    ],
+    "non_goals": [
+      "the router write path that stores an install as a record",
+      "loading code uploaded at run time, which waits for a third-party marketplace",
+      "B5's membership test inside E2",
+      "the build-method extension itself (C2.8 section 10)"
+    ],
+    "prerequisites": []
+  },
+  "open": [],
+  "not_applicable": [
+    {
+      "item": 5,
+      "reason": "no service: the kind, the gate and the rules are pure, and the check's entry reads the core through modules already loaded"
+    },
+    {
+      "item": 6,
+      "reason": "an install is not stored as a record yet: the router path that writes one is not built and is listed in the not-built ledger"
+    },
+    {
+      "item": 9,
+      "reason": "no model step: every guard and every rule is code"
+    },
+    {
+      "item": 10,
+      "reason": "no guard reads the clock; acts on one install are ordered by the timeline like any other node's"
+    },
+    {
+      "item": 11,
+      "reason": "no record, so no record version; an extension's own version is the install's data and rule E4 governs its migrations"
+    }
+  ]
+}

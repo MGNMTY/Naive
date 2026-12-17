@@ -1,0 +1,23 @@
+{
+  "id": "EE-377",
+  "date": "2026-12-17",
+  "decision": "The standard for a complete architecture belongs to Daedalus, the build kit, and lives in its part of the master design. Naive's views conform to a pinned Daedalus release and are checked against it (the EE-368 pattern). The standard adds, beside the black-box and white-box views: a context view per element, allocation (a function assigned to the structure that performs it), the SysML trace kinds satisfy, verify, refine and derive as named edges, and a variability section in every element's description (placed, not designed yet).",
+  "why": "Torian agreed all four additions and said Naive should inherit them from Daedalus rather than own them, on 2026-12-17 08:01Z (cmsg_01TRojivaFzywKqAKrsycdv8W2oSYnLxqSCz7U7Bh8DHHe).",
+  "status": "in-force",
+  "related": [
+    "EE-368"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/master/daedalus/interfaces/README.md",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "A standard for views (a section list, a header rule, a contract shape) written into a Naive view instead of Daedalus's part; or a Naive view checked against an unpinned standard.",
+    "owner": "F-master"
+  }
+}

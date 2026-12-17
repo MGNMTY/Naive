@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "corporate-transaction.schema.json",
   "title": "Corporate transaction",
-  "description": "One deal that changes who owns what: buying or selling a business or a line of it, taking investment, merging, or changing the entity itself. It holds the shape of the deal, what diligence found, what the close is conditioned on and the dates it was signed and closed. At <business>/foundation/corporate-transactions/<id>.json (ABA Model Stock Purchase Agreement; ABA Model Asset Purchase Agreement).",
+  "description": "One deal that changes who owns what: buying or selling a business or a line of it, taking investment, merging, or changing the entity itself. It holds the shape of the deal, what diligence found, what the close is conditioned on and the dates it was signed and closed. At <business>/strategy/corporate-transactions/<id>.json (ABA Model Stock Purchase Agreement; ABA Model Asset Purchase Agreement).",
   "type": "object",
   "required": [
     "id",

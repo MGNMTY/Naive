@@ -45,7 +45,7 @@ process.env.NAIVE_WORKFLOWS_DIR = new URL("../../test/fixtures/workflows/", impo
 
 // ---- The pure rules.
 const flowOf = (steps: Step[]): DueWorkflow => ({ id: "intake", function: "strategy", title: "Intake", trigger: { kind: "request" }, steps } as DueWorkflow);
-const step = (over: Partial<Step> = {}): Step => ({ id: "ask", do: "Ask the founder.", engine: "person", writes: ["foundation/goals/[id]"], ...over } as Step);
+const step = (over: Partial<Step> = {}): Step => ({ id: "ask", do: "Ask the founder.", engine: "person", writes: ["strategy/goals/[id]"], ...over } as Step);
 const id1 = waitDecisionId({ function: "strategy", id: "intake" }, "ask-telos", "9f1e");
 expect("a step's decision id is derived from the workflow, the step and the run, so a run that waits again asks the same question",
   id1 === "step-strategy-intake-ask-telos-9f1e" && id1 === waitDecisionId({ function: "strategy", id: "intake" }, "ask-telos", "9f1e"), id1);
@@ -55,7 +55,7 @@ expect("the wait point is named for the step, so the pair (run, step) keys it", 
 expect("a required step is done or skipped; a step to consider may also be judged not needed",
   waitOptions(step()).join() === "done,skip" && waitOptions(step({ consider: { why: "early", when: "after revenue" } })).join() === "done,skip,not-needed");
 expect("every step whose engine is person is a person's, and no other", personSteps(flowOf([step(), step({ id: "write", engine: "generate" })])).map((s) => s.id).join() === "ask");
-const q = waitQuestion({ ...flowOf([step()]), goal: "A foundation a person stands behind" }, step(), "9f1e", "About the pricing test.");
+const q = waitQuestion({ ...flowOf([step()]), goal: "A strategy a person stands behind" }, step(), "9f1e", "About the pricing test.");
 expect("the question names the step and the run, says how to answer it and how to carry the run on, and says which session its records count under",
   /is yours: Ask the founder\./.test(q.question) && /Run 9f1e of strategy\/intake/.test(q.note) && /naive workflow resume 9f1e/.test(q.note) && /run:9f1e\/ask/.test(q.note) && /About the pricing test\./.test(q.note), q);
 expect("the note offers not-needed only on a step to consider",
@@ -93,7 +93,7 @@ writeFileSync(where, JSON.stringify(seen));
 if (step === "read-what-exists" && process.env.NAIVE_WAIT_SLOW) Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, Number(process.env.NAIVE_WAIT_SLOW));
 const say = (r) => writeFileSync(process.env.NAIVE_STEP_RESULT, JSON.stringify(r));
 if (step === "read-what-exists") {
-  const r = await call({ workspace: process.env.NAIVE_WAIT_WS, venture: "v", route: "foundation/pre-registration/looked", action: "write", actor: "agent", actor_id: process.env.MENTURA_ACTOR_ID, input: { id: "looked", status: "draft", thesis: { statement: "Solo founders pay for a weekly plan", falsified_if: "Fewer than two of ten pay" } } });
+  const r = await call({ workspace: process.env.NAIVE_WAIT_WS, venture: "v", route: "strategy/pre-registration/looked", action: "write", actor: "agent", actor_id: process.env.MENTURA_ACTOR_ID, input: { id: "looked", status: "draft", thesis: { statement: "Solo founders pay for a weekly plan", falsified_if: "Fewer than two of ten pay" } } });
   if (!r.ok) { console.error(r.error); process.exit(3); }
   say({ status: "done" });
 } else if (step === "summarize") say({ status: "done" });
@@ -171,8 +171,8 @@ try {
     again.waiting?.decision === asked.decision && readdirSync(join(dir, "decisions")).length === 1 && ran(dir)["read-what-exists"] === 1, { waiting: again.waiting, decisions: readdirSync(join(dir, "decisions")), ran: ran(dir) });
 
   // The person does their own step, writing its record under the session the runner set, and answers.
-  const wrote = await asPerson(dir, sessionOf(asked.run, FIRST), "foundation/pre-registration/first", { id: "first", status: "draft", thesis: { statement: "Ten founders pay for a weekly plan", falsified_if: "Fewer than two of ten pay" } });
-  expect("a person writes their own step's record under its session", wrote && existsSync(join(dir, "foundation", "pre-registration", "first.json")));
+  const wrote = await asPerson(dir, sessionOf(asked.run, FIRST), "strategy/pre-registration/first", { id: "first", status: "draft", thesis: { statement: "Ten founders pay for a weekly plan", falsified_if: "Fewer than two of ten pay" } });
+  expect("a person writes their own step's record under its session", wrote && existsSync(join(dir, "strategy", "pre-registration", "first.json")));
   const decided = answer(dir, asked.decision, "done");
   expect("a person answers the step's decision", decided.ok, decided.ok ? "" : decided.error);
   expect("answering twice as worded changes nothing: the door keeps the first answer", !answer(dir, asked.decision, "done").ok, answer(dir, asked.decision, "done"));

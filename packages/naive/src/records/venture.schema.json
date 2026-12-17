@@ -31,7 +31,7 @@
         "product"
       ],
       "default": "venture",
-      "description": "venture: building a venture, whose root and strategic foundation fail closed. product: a product without a venture, which fails open (EE-054)."
+      "description": "venture: building a venture, whose root and strategy brief fail closed. product: a product without a venture, which fails open (EE-054)."
     },
     "type": {
       "type": "string",
@@ -194,7 +194,7 @@
     },
     "core": {
       "type": "object",
-      "description": "The core product (Product Anatomy): what anyone can claim from this venture. Required once the venture leaves discovery. The mission (promise) can be decided and land on its own; promised_to, must_not and competence follow as they are decided, and the foundation report names any still missing.",
+      "description": "The core product (Product Anatomy): what anyone can claim from this venture. Required once the venture leaves discovery. The mission (promise) can be decided and land on its own; promised_to, must_not and competence follow as they are decided, and the strategy brief report names any still missing.",
       "required": [
         "promise"
       ],

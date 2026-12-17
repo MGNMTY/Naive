@@ -1,0 +1,79 @@
+{
+  "id": "daedalus",
+  "realizes": [
+    "D14",
+    "C2.8"
+  ],
+  "five_step": "2026-12-17-build-method",
+  "decisions": [
+    "EE-354",
+    "EE-359",
+    "EE-353",
+    "EE-188"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [
+      {
+        "kind": "daedalus:module",
+        "model": "docs/master/models/arch-graph",
+        "design_cfg": "design.cfg",
+        "bug_cfgs": [
+          "registry.cfg"
+        ]
+      }
+    ],
+    "effect": [
+      "repos/effect/packages/effect/src/Graph.ts",
+      "repos/effect/packages/effect/src/Schema.ts",
+      "repos/effect/packages/effect/src/Effect.ts"
+    ],
+    "edge_cases": [
+      {
+        "source": "D14",
+        "case": "a folder created while no list is updated is found by walking the tree and fails as an orphan (arch-graph registry.cfg, 2 steps)",
+        "test": "packages/daedalus/src/placement-test.ts"
+      },
+      {
+        "source": "C2.8",
+        "case": "the module rule is the model's State on every input, and the check fails exactly on orphan and misplaced (Truthful)",
+        "test": "packages/daedalus/src/kinds-test.ts"
+      },
+      {
+        "source": "C2.8",
+        "case": "a module whose manifest names only a view that is gone is orphaned, and one outside its zone's folder is misplaced",
+        "test": "packages/daedalus/src/placement-test.ts"
+      },
+      {
+        "source": "D14",
+        "case": "today's failing modules sit in a list that may only shrink: a new failure fails, a fixed one must be removed, and --fix never adds",
+        "test": "packages/daedalus/src/placement-test.ts"
+      },
+      {
+        "source": "D14",
+        "case": "scaffold writes a module's README and module.json in its zone's folder, changes nothing on a rerun, and refuses a misplaced path",
+        "test": "packages/daedalus/src/placement-test.ts"
+      },
+      {
+        "source": "D14",
+        "case": "the architecture graph is an Effect Graph on the machine's node ids, with contains and realizes edges",
+        "test": "packages/daedalus/src/placement-test.ts"
+      },
+      {
+        "source": "A5",
+        "case": "the extension is one Extension.make definition whose every id is daedalus:<id> (E1)",
+        "test": "packages/daedalus/src/placement-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/daedalus/src/kinds-test.ts",
+      "packages/daedalus/src/placement-test.ts"
+    ],
+    "skeleton": "f44f18f1c3b332db2e7d5662b8831f302ff1cd95",
+    "frozen": [
+      "packages/daedalus/src/kinds-test.ts",
+      "packages/daedalus/src/placement-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8FReZhmubYZPQXuaxUhLXcd"
+  }
+}

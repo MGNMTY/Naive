@@ -8,13 +8,16 @@ Up: [the master design](../README.md)
 | Layer (MOF) | binding |
 | Platform (MDA, relative) | specific to the hosted deployment of the Naive platform |
 | Stage (ISO/IEC/IEEE 15288) | design definition |
-| Verification method | analysis: TLA+ model [`models/box-lifecycle/BoxLifecycleDO.tla`](../models/box-lifecycle/BoxLifecycleDO.tla). TLC finds no error on design.cfg (14 distinct states). deleteall.cfg, keyinpitr.cfg and noexport.cfg each break, with the bug paths in section 6 |
+| Verification method | analysis: TLA+ models [`models/box-lifecycle/BoxLifecycleDO.tla`](../models/box-lifecycle/BoxLifecycleDO.tla) and [`models/box-lifecycle/Box.tla`](../models/box-lifecycle/Box.tla). TLC finds no error on design.cfg (14 distinct states). deleteall.cfg, keyinpitr.cfg and noexport.cfg each break, with the bug paths in section 6. TLC finds no error on Box-design.cfg (77 distinct states), and Box-anysender.cfg, Box-nograce.cfg and Box-oldexport.cfg each break, with the bug paths in section 10.1. |
+| Evidence | [`BoxLifecycleDO.tla`](../models/box-lifecycle/BoxLifecycleDO.tla), [`Box.tla`](../models/box-lifecycle/Box.tla), the kind contract [`kinds/box.json`](kinds/box.json) |
 | Encoded as schema | no |
-| Implemented | no. Today a program run uses `SingleRunner` over SQLite, and `durable.engine: postgres` exists in config (D4); the vendored effect 4.2.1 ships `@effect/platform-cloudflare`, marked experimental |
+| Implemented | no. Today a program run uses `SingleRunner` over SQLite, and `durable.engine: postgres` exists in config (D4); the vendored effect 4.2.1 ships `@effect/platform-cloudflare`, marked experimental. The `sync-copy` kind and the offline sync client were deleted (section 9). The `box` kind and provisioning from a business folder (section 10) are not built |
 | Fold pass | new 2026-12-15, verified by Torian 21:16Z (message cmsg_01TRojivaFzywKqAKrsycdv867XMwM6h3gi3NZGiWSpELT); rewritten for Cloudflare and verified 21:42Z (message cmsg_01TRojivaFzywKqAKrsycdv8RRKM7nnsDNkZYdXk7rmR9L) |
 | Sources | Torian 2026-12-15 07:33Z (the box lives only on the Naive platform), 21:03Z (vendors for the commodity edges only: Better Auth now, WorkOS SSO later, Nango for connector tokens), 21:16Z (verified; delete the laptop deployment from A1), 21:37Z (the Naive platform on Cloudflare, Fly plus Neon the fallback, EE-344), 21:42Z (rewrite verified; keys in a store with no restorable history); D4; B12; A1 |
 
 ## What it is
+
+**Binds:** [B18](../B18-the-business-folder/README.md) (the business folder: provisioning from it, section 10, and the JSON data export, section 4).
 
 The hosted runtime is one deployment of the Naive platform that holds many businesses' boxes (A1). This view says where it runs, how one box is kept apart from another, how a box is backed up, exported and deleted, and what a box costs. Everything here is a commodity edge that we rent. The door, the timeline, signing and the ladder stay ours.
 
@@ -50,11 +53,53 @@ Fallback (EE-344): Fly.io runners plus one Neon Postgres per box. The Effect pro
 
 ## 4. Export, close and delete
 
-- Export whole at any time: document export, JSON data export, signed archive (07:33Z).
+- Export whole at any time: document export, JSON data export, signed archive (07:33Z). The JSON data export is a business folder ([B18](../B18-the-business-folder/README.md)), so the same folder can be uploaded again (section 10).
 - Close: signed act with the passkey check, 30-day cancellable grace, final signed archive to the owner.
 - Delete after grace: `deleteAll()` on the box DO and its run DOs (with the 2026-02-24 compatibility date so alarms go too), delete the box's R2 prefix, delete the box's wrapped data key.
 - Why encryption in the application: `deleteAll()` leaves 30 days of PITR history that anyone with account access could restore. So record and blob payloads are encrypted under the box's data key before they reach SQLite or R2, and deleting the key makes every copy unreadable at once. The key store must not keep restorable history itself, or a restore brings the key back (TLC config keyinpitr).
 - Effect's workflow journal serializes activity results itself. For shredding to cover run DOs, payloads that carry business data must be encrypted before they enter the journal (an encrypting Schema at the activity boundary). That encrypting Schema is not built, and it is a candidate contribution to Effect.
+
+### 4.1 Erasing one person's data (EE-386)
+
+A box's timeline is append-only and each line is hashed into the line before it ([`chainLine`](../../../packages/naive/src/core/run-chain.ts)), so a person's data is never erased by removing or rewriting a line.
+Every payload that carries a person's data is encrypted under that person's own data key, wrapped by the box key.
+Erasure is a signed act: it deletes the person's key and appends a tombstone line that names the person and the act, and holds none of the data.
+The owner's signed archive never holds a person's live key, so deleting the key makes the archive's copy unreadable too.
+Each record type declares how long it must be kept, so a request that meets a legal duty to keep a record is answered with that duty, not by erasing.
+Per-person data keys, the tombstone line and the retention declaration are not built.
+
+The model is [box-erasure](../models/box-erasure/README.md).
+
+#### Runtime view: a person asks to be erased
+
+1. A former customer asks the business to erase their data; the request reaches the box as a message (node: the person's relationship record, state active).
+2. The owner of Risk and Compliance checks each record type that names the person against its retention declaration and signs the erasure act at the door (node: the erasure request's route, state open).
+3. The door admits the act; the Naive platform deletes the person's data key from the key store.
+4. The door appends a tombstone line to the timeline (route state: written); every earlier line about the person stays in place, unreadable.
+5. The next checkpoint covers the tombstone, and every earlier checkpoint still verifies.
+
+```mermaid
+sequenceDiagram
+  participant P as Person (outside)
+  participant O as Owner (outside)
+  participant D as Door (Naive platform)
+  participant K as Key store (Naive platform)
+  participant T as Box timeline
+  P->>O: please erase my data
+  O->>D: signed erasure act
+  alt a record type must still be kept
+    D-->>O: refused for that type, with the duty that keeps it
+  else nothing must be kept
+    D->>K: delete the person's data key
+    D->>T: append a tombstone line
+  end
+  Note over T: earlier lines stay, unreadable; checkpoints verify
+```
+
+Authority: only a person signs an erasure; the Naive platform never erases on its own.
+With every guard in place, [Erasure-design.cfg](../models/box-erasure/Erasure-design.cfg) holds.
+Failure paths: [Erasure-plain.cfg](../models/box-erasure/Erasure-plain.cfg) writes personal data in plain text and the data stays readable after erasure; [Erasure-rewrite.cfg](../models/box-erasure/Erasure-rewrite.cfg) drops the person's lines and a published checkpoint stops verifying; [Erasure-archkeys.cfg](../models/box-erasure/Erasure-archkeys.cfg) lets the archive copy live keys and the archive still reads the data.
+End state: no copy of the box can read the person's data, the timeline still verifies, and the tombstone records who erased it and when.
 
 ## 5. Limits and cost
 
@@ -117,7 +162,7 @@ Failure path (TLC keyinpitr): if the wrapped key sat in a DO, a restore of that 
 |---|---|---|
 | 1 | answered | A box's pin moves one Durable Object at a time, so businesses move at their own pace ([section 1](#1-tenancy-one-durable-object-per-box-pstack-architect)). A platform release never migrates a box without its pin moving ([A1](../A1-the-box-and-its-zones/README.md)). |
 | 2 | answered | The box object holds the timeline, so no stored fact goes stale here. Archives are nightly, and restore verifies the chain ([section 3](#3-backup-and-restore)). |
-| 3 | answered | Provisioning starts from the founder's first signed act at sign-up. Shared jobs are Singletons woken by Cron Triggers ([section 1](#1-tenancy-one-durable-object-per-box-pstack-architect)). |
+| 3 | answered | Provisioning starts from the founder's first signed act at sign-up, with or without a business folder ([section 10](#10-provisioning-from-a-business-folder-and-the-box-kind)). Shared jobs are Singletons woken by Cron Triggers ([section 1](#1-tenancy-one-durable-object-per-box-pstack-architect)). |
 | 4 | open | A box key deleted by error makes a live box unreadable. Proposal: only the cleanup singleton deletes keys, after the grace period, and the owner's archive carries a second wrapped copy; this is not built. |
 | 5 | answered | Closing has a grace period the person can cancel ([section 4](#4-export-close-and-delete)). |
 | 6 | answered | A box object is named by business id, so a second provisioning request reaches the same object ([section 1](#1-tenancy-one-durable-object-per-box-pstack-architect)). |
@@ -128,8 +173,161 @@ Failure path (TLC keyinpitr): if the wrapped key sat in a DO, a restore of that 
 | 11 | answered | [Section 4](#4-export-close-and-delete) and the model ([section 6](#6-what-tlc-checked)). |
 | 12 | answered | Only the founder, or a holder with the close right ([B14](../B14-operators/README.md)), may close; Naive staff never read or recover a box ([B12](../B12-authority-and-threat-model/README.md)). |
 
+## 9. The laptop working copy: deleted
+
+The `sync-copy` kind and its offline sync client kept a laptop folder of a business's records in two-way sync with a business store (EE-174, EE-178). That made a second live copy of a box, which the box-only-hosted rule forbids. They were deleted on 2026-12-16 (EE-350), with their TLC models (`models/sync/`, `models/plugin-setup/sync/`). A business keeps records before it has a box in a one-way business folder ([B18](../B18-the-business-folder/README.md)), and moves them into a box by uploading it ([section 10](#10-provisioning-from-a-business-folder-and-the-box-kind)). The rules that said which files of a folder are records stay, in `packages/naive/src/engine/folder-files.ts`.
+
+## 10. Provisioning from a business folder, and the `box` kind
+
+Agreed in the fold thread 2026-12-16 17:26Z.
+
+Sections 1 to 6 provision a box empty at sign-up, or restore one from its own signed archive. A business that kept a folder before it had a box ([B18](../B18-the-business-folder/README.md)) needs a third way in: provision from the folder.
+
+### 10.1 The `box` kind
+
+A box is a node of the kind `box`, kept by the Naive platform, not inside the box: a box cannot record that it does not exist. One node per business id, `box/<business id>`. Its states extend the model of section 6. The import itself is checked by [`FolderImport.tla`](../models/box-lifecycle/FolderImport.tla) (B18 section 8), and the kind's own rules by [`Box.tla`](../models/box-lifecycle/Box.tla), below.
+
+Where its state lives: no business record projects the node, because a deleted box's records are shredded while its node must still say deleted. Its events sit on the Naive platform's own timeline, keyed by business id, and its state is replayed from them. Where on Cloudflare that timeline is kept is not designed and not built.
+
+| State | Meaning |
+|---|---|
+| absent | no box: never founded, or its import was refused |
+| provisioning | the founding act arrived; the Durable Object and its key are being made |
+| importing | a folder is being replayed ([B18 section 5](../B18-the-business-folder/README.md#5-upload-is-the-founding-act)) |
+| active | the box serves acts |
+| suspended | section 4; serves no acts |
+| closing | section 4, with its grace period; serves no acts |
+| deleted | section 4, crypto-shredded; nothing leaves it |
+
+Events, with who sends each. A person's events are refused for a model, an agent or a worker (person-originates), never held as a draft. Every other sender is refused as the wrong party.
+
+| Event | Sent by | Moves | Guards |
+|---|---|---|---|
+| `found` | the founding person: their first signed act, with or without a folder | absent to provisioning | stamped |
+| `provisioned` | the door's code: the Durable Object and its key exist | provisioning to importing with a folder, else to active | with-folder |
+| `imported` | the door's code: the replay founded every record | importing to active | |
+| `import-refused` | the door's code: the replay was refused | importing to absent: nothing founded | |
+| `suspend` | the founder, or a holder of the close right | active to suspended | close-right |
+| `resume` | the founder, or a holder of the close right | suspended to active | close-right |
+| `close` | the founder, or a holder of the close right | active or suspended to closing, which starts the 30-day grace period | close-right, stamped |
+| `archived` | the door's code: the final signed archive reached the owner | closing stays closing | |
+| `cancel` | the founder, or a holder of the close right | closing to active, until the delete | close-right |
+| `delete` | the cleanup singleton only | closing to deleted | grace-over, final-archive |
+
+The guards: `stamped`, `found` and `close` carry the instant the door admits them, so a close is never back-dated into its grace period; `close-right`, the person is the founder or holds the close right (gap row 12); `with-folder`, the founding act carried a folder; `grace-over`, 30 days have passed since the close; `final-archive`, the final signed archive reached the owner after the close, since each close clears it. That a person's act is signed (section 4) is not a guard of this kind: the door judges a signature for every kind (EE-300), and a kind that reads the actor itself fails the one authority point check. The door refusing an unsigned person's event is not built: `admit` applies `unverified_counts` to field checks only. The box was born at `found`. "Does this business have a box, and since when" is one read of this node. Without a node the answer is "no box". The offline checker ([B18 section 4](../B18-the-business-folder/README.md#4-the-offline-checker)) answers what the folder is.
+
+Three choices of the 2026-12-16 design pass for the build, confirmed by a person on 2026-12-16 at 22:09Z. `provisioned` and `archived` are added to the events agreed at 17:26Z, because nothing moved a box out of provisioning, and the delete needs a fact to read that the final archive was written after the close. `suspend` and `resume` are a person's acts with the close right: the design names no cause for the Naive platform to suspend a box, and Naive staff never act in a box ([B12](../B12-authority-and-threat-model/README.md)). A close may be cancelled after the 30 days until the cleanup singleton deletes, because the node admits one event at a time and whichever lands first wins.
+
+```mermaid
+stateDiagram-v2
+  [*] --> absent
+  absent --> provisioning: found (a person)
+  provisioning --> importing: provisioned (the door) [with a folder]
+  provisioning --> active: provisioned (the door) [no folder]
+  importing --> active: imported (the door)
+  importing --> absent: import refused (the door)
+  active --> suspended: suspend (a person)
+  suspended --> active: resume (a person)
+  active --> closing: close (a person)
+  suspended --> closing: close (a person)
+  closing --> closing: archived (the door)
+  closing --> active: cancel (a person)
+  closing --> deleted: delete (the cleanup singleton) [grace over, final archive]
+  deleted --> [*]
+```
+
+The kind's build contract is [`kinds/box.json`](kinds/box.json), for the planned build [`box`](../builds/box.json), whose spec, skeleton and frozen tests arrive in draft pull request #729.
+
+#### What TLC checked for the kind
+
+[`Box.tla`](../models/box-lifecycle/Box.tla) with a person, an agent, the door's code and the cleanup singleton as senders, a grace period of two clock ticks, an export a person may take at any time and acts that only an active box serves. It leaves storage to `BoxLifecycleDO.tla` and each record's replay to `FolderImport.tla`. TLC 1.7.4, as `node scripts/tla.ts docs/master/models/box-lifecycle <cfg>` runs it:
+
+| Config | Result |
+|---|---|
+| `Box-design.cfg` (each event only from its sender, delete after the grace period and after an archive written since the close) | holds, 77 distinct states: `PersonActsArePersons`, `DoorReportsImport`, `OnlyCleanupDeletes`, `DeletedAfterGrace`, `FinalArchiveBeforeDelete`, `RefusedFoundsNothing` |
+| `Box-anysender.cfg` (any sender may send any event) | `PersonActsArePersons` breaks in 1 step: an agent sends `found`. With that rule set aside, `DoorReportsImport` breaks in 2 steps and `OnlyCleanupDeletes` in 7: an agent founds, provisions, closes and archives, and a person deletes |
+| `Box-nograce.cfg` (delete does not wait for the grace period) | `DeletedAfterGrace` breaks in 5 steps: found, provisioned, close, archived and delete in one instant |
+| `Box-oldexport.cfg` (any earlier export counts as the final archive) | `FinalArchiveBeforeDelete` breaks in 8 steps: found, provisioned, an export, an act, close, the grace period, delete; the owner's copy lacks the act |
+
+#### Runtime view: a founder uploads a folder, closes the box and leaves
+
+| # | Who, where | Reads | Writes | Node and state |
+|---|---|---|---|---|
+| 1 | Founding person, web app | the business folder | `found` with the folder, signed, stamped by the door | `box/acme`: provisioning |
+| 2 | The door's code, the front Worker | the business id | the box's Durable Object and its wrapped data key; `provisioned` | `box/acme`: importing |
+| 3 | The door, in the box's object | `.naive/conventions.json` and the acts log | the replay ([10.2](#102-the-import)); `imported` | `box/acme`: active |
+| 4 | Founder, web app | the box | `close`, signed, with the close right | `box/acme`: closing, deletes after the close plus 30 days |
+| 5 | The door, in the box's object | the box's records | the final signed archive to the owner bucket; `archived` | `box/acme`: closing, archive written |
+| 6 | Cleanup singleton, woken by a Cron Trigger on day 29 | `box/acme` | `delete`, refused by `grace-over` | `box/acme`: closing |
+| 7 | Cleanup singleton, day 30 | `box/acme` | `delete` admitted first, then the shredding of [section 4](#4-export-close-and-delete) | `box/acme`: deleted |
+
+Failure path (`Box-anysender.cfg` breaks without the sender rule): an agent sends `found` for a business whose founding person never acted, and along the 7-step path an agent closes the box and a person deletes it. The design refuses each step: a person's event from an agent is refused as person-originates, and a delete from anyone but the cleanup singleton as the wrong party (`box/acme`: absent).
+
+Failure path (`Box-nograce.cfg` breaks without the grace guard): at step 6 the singleton asks on the day of the close, and the box would be deleted with its 30 days of cancel unspent. The design refuses it: `grace-over` reads the close's instant plus 30 days (`box/acme`: closing).
+
+Failure path (`Box-oldexport.cfg` breaks when an earlier export counts): the founder exported last week, acted since, then closed, and the delete on day 30 would shred an act the owner's copy lacks. The design clears the archive at each close, so step 7 waits for step 5's archive (`box/acme`: closing until it is written).
+
+### 10.2 The import
+
+1. The founding person uploads the folder with the `found` act. The box goes to provisioning, then importing.
+2. The door reads `.naive/conventions.json`, migrates from that conventions version or refuses an unknown one.
+3. It replays the acts log in order when there is one, else each record in route order. Each record goes through its kind's machine. A state the kind cannot reach refuses the whole import (`import-refused`).
+4. A person-only state enters as a proposal. The person signs each one inside the box.
+5. On success the box is active. Every replayed act carries origin grade **stated** ([A2](../A2-terms/README.md)), with the folder's date as a stated date and the upload as the recorded date.
+6. A later upload of the same folder is a fresh replay against the active box. Where the box has changed since, it is refused and the differences are shown; the person carries over what they want as new acts.
+
+Not built: the `box` kind, the `found` act with a folder, the import route (owner F-master).
+
+## 11. How a box keeps its history (EE-384)
+
+A box is kept by event sourcing (EE-383), so its timeline is the box. Git is not the timeline. Git keeps the history of the Naive platform's code, and a box pins one version of that code. Each part of the timeline follows an outside standard. The table says which one, and what is built today.
+
+| Part | Standard | Built today |
+|---|---|---|
+| Envelope of each line | CloudEvents 1.0: `id`, `source` (the box), `type` (the event kind), `subject` (the node), `time` (record time), plus our extension attributes for sequence, chain, actor and signature | no. Lines are our own JSON |
+| Provenance | W3C PROV: a record is an Entity, an act or run is an Activity, a person or worker is an Agent. An export maps each line to PROV-JSON | no. Lines carry agent and activity fields that map to PROV, with no PROV export |
+| Tamper evidence | a Merkle log in the style of RFC 9162, with signed checkpoints held outside the box and a signed receipt returned to the actor at admission | no. Each journal is a hash chain, and nothing leaves the box |
+| Time | bitemporal, after SQL:2011: record time, set by the door, and valid time, stated by the actor. A correction is a new line. An as-of read takes both times | in part. A line has `at` and `effective`, and as-of reads use record time only |
+| Store | one Durable Object per box, its SQLite the system of record ([section 1](#1-tenancy-one-durable-object-per-box-pstack-architect), EE-344) | no |
+| Export | the signed archive and the business folder ([section 4](#4-export-close-and-delete)) | no |
+
+The alternatives for the store were XTDB (bitemporal SQL), Datomic (an accumulate-only database with as-of reads) and KurrentDB (an event store). Each is one shared service across tenants. That makes per-box isolation and per-box key shredding the service's job and not the box's, so each stays an alternative and none is adopted.
+
+### 11.1 Runtime view: an act is admitted, corrected and audited
+
+1. A person signs an act in a harness and sends it to the box's door. The box node is `active`.
+2. The door checks the act ([B12](../B12-authority-and-threat-model/README.md)) and sets its record time. The actor cannot set it. The act's valid time is the one the actor states, or the record time.
+3. The door appends the line to the Merkle log in the box's Durable Object and returns a signed receipt, a checkpoint that includes the line, to the actor.
+4. Signed checkpoints go out to the owner's archive bucket on a schedule.
+5. Later the person corrects the fact. The correction is a new act with an earlier valid time. No line is changed.
+6. An auditor holds a receipt or a checkpoint. They ask the box for a consistency proof against the current checkpoint and accept the log only when the proof holds.
+
+```mermaid
+sequenceDiagram
+  actor P as Person
+  participant H as Harness
+  participant D as Door (box Durable Object, box active)
+  participant R as Owner archive (R2)
+  actor A as Auditor
+  P->>H: sign act (valid time stated)
+  H->>D: act
+  D->>D: check, set record time, append to Merkle log
+  D-->>H: signed receipt (checkpoint including the line)
+  D->>R: signed checkpoint (scheduled)
+  P->>H: sign correction (earlier valid time)
+  H->>D: correction, appended as a new line
+  A->>D: consistency proof from my checkpoint
+  D-->>A: proof
+  Note over A: accept only when every held checkpoint is a prefix
+```
+
+Failure path. Checkpoints-noreceipt.cfg breaks: without a receipt at admission, the operator rewrites a line before the first checkpoint goes out and the audit passes. Checkpoints-inside.cfg breaks: a checkpoint the operator can re-sign catches nothing. Bitemporal-inplace.cfg breaks: a correction that overwrites its line changes an answer someone already read. Bitemporal-callertime.cfg breaks: a record time the caller sets lets a backdated line change a closed past. Checkpoints-design.cfg and Bitemporal-design.cfg find no error ([models/box-history](../models/box-history/README.md)).
+
+End state: the box node stays `active`, the log has grown by two lines, and every answer read as of a past record time is unchanged.
+
 ## Folded out of this view
 
+- Torian's yes 2026-12-17 09:02Z (EE-384): section 11, the standard for each part of the timeline.
 - A1 said a laptop was another deployment of the Naive platform, which contradicted the 07:33Z rule that boxes live only on the hosted platform. Torian chose to delete it (21:16Z). A1, A3, C2.3, C2.9, C3 and C4 no longer name a laptop deployment. A laptop runs clients (the CLI, a harness with the plugin).
 - The compute vendor: Torian chose Cloudflare (21:37Z, EE-344), superseding Fly.io (EE-343), which stays the fallback with one Neon Postgres per box. Encore was weighed and not chosen: it is a backend framework that would sit beside Effect.
 - The earlier Postgres-per-box tenancy, its shared cluster journal and the BoxLifecycle model (noshred, noexport) are replaced by sections 1 to 7 and BoxLifecycleDO; they survive only as the fallback named in EE-344.

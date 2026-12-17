@@ -1,0 +1,52 @@
+# The preflight (EE-339, docs/master/D11-build-readiness): the state of a pull request's build, derived at the commit
+# being merged. It passes only when the build is ready: every view it realizes is on main and verified, a five-step
+# line on main covers every code path it changes, and every decision it cites is in force. Docs-only and
+# dependency-pin changes pass at once. Every gate reads main at the base, so a change cannot make itself ready.
+#
+# pull_request shows the author the state early. merge_group is the run that counts once main has a merge queue:
+# GitHub builds main plus the queued pull requests and runs this on that commit. Run it locally with
+# `node scripts/preflight.ts --base origin/main`.
+name: preflight
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+  merge_group:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  preflight:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22.19"
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - name: Derive the build's state
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha }}
+          HEAD: ${{ github.event.pull_request.head.sha || github.event.merge_group.head_sha }}
+        run: node scripts/preflight.ts --base "$BASE" --head "$HEAD"
+      # The roadmap (EE-360, docs/master/D12-roadmap-state): the plan change keeps every rule of
+      # docs/master/models/roadmap-plan, and the job summary shows the roadmap's states and what this change moves.
+      - name: Check the roadmap plan
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha }}
+          HEAD: ${{ github.event.pull_request.head.sha || github.event.merge_group.head_sha }}
+        run: node scripts/roadmap-state.ts --check-plan --base "$BASE" --head "$HEAD"
+      - name: Show the roadmap's state
+        if: always()
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha }}
+          HEAD: ${{ github.event.pull_request.head.sha || github.event.merge_group.head_sha }}
+        run: node scripts/roadmap-state.ts --mermaid --ref "$HEAD" --since "$BASE" >> "$GITHUB_STEP_SUMMARY"

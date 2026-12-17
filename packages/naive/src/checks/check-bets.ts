@@ -9,7 +9,7 @@
 //
 // The router already refuses a write that moves a registered claim (packages/naive/src/router/bets.ts). This is the
 // check at rest, which catches a hand edit that never went through the router. It fails when:
-//   - a file in foundation/bets/ does not match bet.schema.json, or its id is not its file name;
+//   - a file in strategy/bets/ does not match bet.schema.json, or its id is not its file name;
 //   - a registered bet is registered with a hole in it (no line, no date, no source, nothing that would falsify it,
 //     no prior, no owner);
 //   - a frozen field differs from the version that was live when the bet was registered, read out of the venture's
@@ -40,9 +40,9 @@ import { validateValue } from "../records/validate.ts";
 import type { Bet, PreRegistration } from "../records/types/records.d.ts";
 
 /** The folder a venture keeps its bets in, as a logical path. */
-export const DIR = "foundation/bets";
+export const DIR = "strategy/bets";
 /** The folder its pre-registrations are in, whose tests name bets. */
-const PREREG = "foundation/pre-registration";
+const PREREG = "strategy/pre-registration";
 const same = (a: unknown, b: unknown): boolean => JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
 
 /**

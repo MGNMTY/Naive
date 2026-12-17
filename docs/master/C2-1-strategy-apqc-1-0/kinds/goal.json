@@ -1,0 +1,157 @@
+{
+  "kind": "goal",
+  "machine": {
+    "from_schema": "goal"
+  },
+  "events": [
+    {
+      "kind": "propose",
+      "payload": "goal",
+      "sender": "person"
+    },
+    {
+      "kind": "activate",
+      "payload": "goal",
+      "sender": "person"
+    },
+    {
+      "kind": "meet",
+      "payload": "goal",
+      "sender": "person"
+    },
+    {
+      "kind": "miss",
+      "payload": "goal",
+      "sender": "person"
+    },
+    {
+      "kind": "drop",
+      "payload": "goal",
+      "sender": "person"
+    },
+    {
+      "kind": "reopen",
+      "payload": "goal",
+      "sender": "person"
+    },
+    {
+      "kind": "supersede",
+      "payload": "goal",
+      "sender": "person"
+    }
+  ],
+  "invariants": [
+    {
+      "name": "a model never moves the record",
+      "tla": "AgentNeverMoves",
+      "predicate": "mayFire in packages/naive/src/platform/graph/machine.ts over the by column of packages/naive/src/records/goal.schema.json: false for an agent on every event"
+    },
+    {
+      "name": "a person's state is reached by a person",
+      "tla": "PersonOnly",
+      "predicate": "mayFire: an event by person fires only for a person actor; an agent's attempt is held"
+    },
+    {
+      "name": "a code state is reached by code",
+      "tla": "SystemOnly",
+      "predicate": "mayFire: an event by system fires only for that system actor"
+    }
+  ],
+  "operations": [
+    {
+      "name": "write goal",
+      "effect": "write",
+      "failures": [
+        {
+          "failure": "the record does not match its schema",
+          "error": "SchemaInvalid",
+          "recovery": "fail"
+        },
+        {
+          "failure": "the event has no row from the record's state, or the actor may not fire it and it is refused",
+          "error": "Refused",
+          "recovery": "fail"
+        },
+        {
+          "failure": "the file changed while the write was checked",
+          "error": "VersionConflict",
+          "recovery": "retry"
+        }
+      ],
+      "idempotency_key": "the act id of the signed act; the door writes an act id once",
+      "span": "door.act",
+      "attributes": [
+        "business",
+        "act",
+        "seq",
+        "record",
+        "event"
+      ]
+    }
+  ],
+  "services": [
+    {
+      "service": "VentureFs",
+      "methods": [
+        "readText",
+        "writeText",
+        "exists"
+      ],
+      "test_layer": "MemoryFs"
+    }
+  ],
+  "records": [
+    {
+      "type": "goal",
+      "route": "<business>/strategy/goals/<id>.json",
+      "writer": "1.2.6",
+      "owner": "1.2",
+      "version": 1,
+      "migration_from": null
+    }
+  ],
+  "derived": [],
+  "fixtures": [
+    {
+      "path": "packages/naive/src/engine/kinds/record-acts-test.ts",
+      "scenario": "Goal-anyone.cfg: an agent fires propose on a goal itself, with no program check and no person",
+      "end_state": "absent"
+    }
+  ],
+  "model_steps": [],
+  "time": {
+    "clock_reads": [
+      "updated: stamped from packages/naive/src/platform/clock.ts on every write"
+    ],
+    "ordering_key": "the timeline seq of each act on the record",
+    "concurrent_writes": "two acts on one record are ordered by timeline seq, and the second finds no row from the new state and is refused; two edits of one draft are a VersionConflict, retried after a fresh read; two drafts of one thing are two records with two ids"
+  },
+  "terms": [
+    "goal",
+    "record type",
+    "node kind",
+    "draft",
+    "act"
+  ],
+  "scope": {
+    "paths": [
+      "packages/naive/src/records/goal.schema.json"
+    ],
+    "non_goals": [
+      "narrowing `by: anyone` in the schema: one build for every kind (EE-348)",
+      "the timers the clock reads would start"
+    ],
+    "prerequisites": []
+  },
+  "open": [],
+  "not_applicable": [
+    {
+      "item": 7,
+      "reason": "no field of goal is computed from its other fields; every field is written"
+    },
+    {
+      "item": 9,
+      "reason": "no model drafts a goal: it has no generator, and a person writes it"
+    }
+  ]
+}

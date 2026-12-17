@@ -9,7 +9,7 @@ import { Effect } from "effect";
 import { MemoryFs } from "../core/effect/fs.ts";
 import { runMain } from "../core/effect/run.ts";
 import {
-  BASELINE, checkEffectFoundation, countFile, formatBaseline, foundationErrors, foundCounts, inScope, isEntry,
+  BASELINE, checkEffectFoundation, countFile, formatBaseline, briefErrors, foundCounts, inScope, isEntry,
   lowered, PATTERNS, report, sourceFiles, type Baseline, type Found,
 } from "./check-effect-foundation.ts";
 
@@ -89,35 +89,35 @@ const baseline: Baseline = { files: { [`${S}/engine/a.ts`]: { "fs-sync": 2, "con
 const found = (counts: Found): Found => ({ [`${S}/engine/a.ts`]: {}, ...counts });
 
 test("a file at its baseline passes", () => {
-  assert.deepEqual(foundationErrors({ [`${S}/engine/a.ts`]: { "fs-sync": 2, "console": 1 } }, baseline), []);
+  assert.deepEqual(briefErrors({ [`${S}/engine/a.ts`]: { "fs-sync": 2, "console": 1 } }, baseline), []);
 });
 
 test("a new file that holds a count fails, and a new file that holds none passes", () => {
-  const out = foundationErrors({ ...baseline.files, [`${S}/engine/b.ts`]: { "throw-error": 1 }, [`${S}/engine/c.ts`]: {} }, baseline);
+  const out = briefErrors({ ...baseline.files, [`${S}/engine/b.ts`]: { "throw-error": 1 }, [`${S}/engine/c.ts`]: {} }, baseline);
   assert.equal(out.length, 1);
   assert.match(out[0], /engine\/b\.ts: 1 throw-error, and it is not in .*effect-foundation\.json; a new file is an Effect program/);
 });
 
 test("a count above its entry fails, naming what to write instead", () => {
-  const out = foundationErrors({ [`${S}/engine/a.ts`]: { "fs-sync": 3, "console": 1 } }, baseline);
+  const out = briefErrors({ [`${S}/engine/a.ts`]: { "fs-sync": 3, "console": 1 } }, baseline);
   assert.equal(out.length, 1);
   assert.match(out[0], /3 fs-sync and .* allows 2; the new one goes through Effect \(a synchronous node:fs call/);
 });
 
 test("a count below its entry fails until the baseline is lowered in the same change", () => {
-  const out = foundationErrors({ [`${S}/engine/a.ts`]: { "fs-sync": 1 } }, baseline);
+  const out = briefErrors({ [`${S}/engine/a.ts`]: { "fs-sync": 1 } }, baseline);
   assert.equal(out.length, 2);
   assert.match(out.join("\n"), /1 fs-sync and .* says 2; lower its entry to 1/);
   assert.match(out.join("\n"), /0 console and .* says 1; lower its entry to 0/);
 });
 
 test("an entry for a file the check no longer reads fails", () => {
-  assert.match(foundationErrors({}, baseline).join("\n"), new RegExp(`engine/a.ts: in .* but the check no longer reads it`));
+  assert.match(briefErrors({}, baseline).join("\n"), new RegExp(`engine/a.ts: in .* but the check no longer reads it`));
 });
 
 test("an entry that names no pattern, or a count that is not a whole number of 1 or more, fails", () => {
   const bad = { files: { [`${S}/engine/a.ts`]: { "fs-sink": 2, "console": 0 } } } as unknown as Baseline;
-  const out = foundationErrors(found({}), bad);
+  const out = briefErrors(found({}), bad);
   assert.match(out.join("\n"), /names fs-sink, which is no pattern/);
   assert.match(out.join("\n"), /its console in .* must be a whole number of 1 or more/);
 });
@@ -127,7 +127,7 @@ test("lowered() lowers a count, drops a clean file and a file that is gone, and 
   assert.deepEqual(next.files, { [`${S}/engine/a.ts`]: { "fs-sync": 1, "console": 1 } });
   assert.deepEqual(lowered({ [`${S}/engine/a.ts`]: {} }, baseline).files, {});
   assert.deepEqual(lowered({}, baseline).files, {});
-  assert.deepEqual(foundationErrors({ [`${S}/engine/a.ts`]: { "fs-sync": 2, "console": 1 } }, next), [
+  assert.deepEqual(briefErrors({ [`${S}/engine/a.ts`]: { "fs-sync": 2, "console": 1 } }, next), [
     `${S}/engine/a.ts: 2 fs-sync and ${BASELINE} allows 1; the new one goes through Effect (a synchronous node:fs call; reach files through VentureFs (core/effect/fs.ts))`,
   ]);
 });

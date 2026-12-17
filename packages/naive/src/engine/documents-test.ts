@@ -29,7 +29,7 @@ const records: Record<string, { path: string; body: unknown }[]> = {
     { path: "service-delivery/offers/b.json", body: { name: "Plan", price: 40, tags: [], promise: ["Strength", "Mobility"] } },
   ],
   "finance/budget/2027.json": [{ path: "finance/budget/2027.json", body: { lines: [{ label: "Rent", amount: 900 }, { label: "Ads\nonline", amount: 150.5 }] } }],
-  "foundation/problem.json": [{ path: "foundation/problem.json", body: { statement: "Runners stop after injury." } }],
+  "strategy/problem.json": [{ path: "strategy/problem.json", body: { statement: "Runners stop after injury." } }],
   "marketing/brand.json": [{ path: "marketing/brand.json", body: { colors: { primary_dark: "#112233", accentColor: "#ff0", "soft-line": "a | b" } } }],
   "capabilities/processes/*.json": [
     { path: "capabilities/processes/intake.json", body: { name: "Intake", steps: [{ do: "Call", done: true, owners: ["Ana", "Bo"] }, { do: "Book", done: false, owners: [] }] } },
@@ -37,7 +37,7 @@ const records: Record<string, { path: string; body: unknown }[]> = {
 };
 
 const c = withKind([
-  { id: "problem", title: "The problem", from: "foundation/problem.json", field: "statement" },
+  { id: "problem", title: "The problem", from: "strategy/problem.json", field: "statement" },
   { id: "offers", title: "What we sell", from: "service-delivery/offers/*.json", as: "list", field: "promise" },
   { id: "budget-lines", title: "Budget lines", from: "finance/budget/2027.json", as: "list", items: "lines", field: "label" },
   { id: "prices", title: "Prices", from: "service-delivery/offers/*.json", as: "table", columns: [{ title: "Offer", field: "name" }, { title: "Price", field: "price" }, { title: "Tags", field: "tags" }] },
@@ -76,7 +76,7 @@ t("more than two readers use commas and a final and", renderMarkdown(c, "plan", 
 }
 t("an approved copy says who approved it", renderMarkdown(c, "plan", read(true), { at: "2026-12-01T00:00:00Z", status: "approved", approved_by: "Torian" }).includes(" · Approved by Torian\n"), "");
 t("citations are footnotes: a mark on the claim and the note at the end, no Source line in the body",
-  md.includes("## The problem\n\nRunners stop after injury. [^1]\n\n## What we sell") && /\n\[\^1\]: Source: `foundation\/problem\.json` \(`statement`\)\n/.test(md)
+  md.includes("## The problem\n\nRunners stop after injury. [^1]\n\n## What we sell") && /\n\[\^1\]: Source: `strategy\/problem\.json` \(`statement`\)\n/.test(md)
   && !md.split("\n").some((l) => l.startsWith("Source: ")), md);
 t("a table's mark sits in the last cell of its last row", md.includes("| Plan | 40 |  [^4] |"), md);
 t("one Still to prepare list at the end names each section that waits, in plain words",
@@ -84,7 +84,7 @@ t("one Still to prepare list at the end names each section that waits, in plain 
 t("the copy names no field path and no placeholder written for agents", !/sections\.[a-z]+\.text|_To write:|_Not recorded:|writer fills/.test(md), md);
 t("unfootnoted reverses footnoted", unfootnoted(footnoted(["A.", "", "Source: `x.json` (`y`)", ""]).body.concat(footnoted(["A.", "", "Source: `x.json` (`y`)", ""]).notes).join("\n")).includes("A.\n\nSource: `x.json` (`y`)"), "");
 
-t("text stays as it was: the value and its source line", plain.includes("## The problem\n\nRunners stop after injury.\n\nSource: `foundation/problem.json` (`statement`)\n"), md);
+t("text stays as it was: the value and its source line", plain.includes("## The problem\n\nRunners stop after injury.\n\nSource: `strategy/problem.json` (`statement`)\n"), md);
 t("a list across records shows a string and each string of a list, citing every record",
   plain.includes("## What we sell\n\n- Run a 5k\n- Strength\n- Mobility\n\nSource: `service-delivery/offers/a.json`, `service-delivery/offers/b.json` (`promise`)\n"), md);
 t("a list with items shows each item's string and cites the field inside the items",
@@ -141,7 +141,7 @@ const by = (id: string) => sections.find((s) => s.id === id);
 t("renderSections gives every section in catalog order", sections.map((s) => s.id).join(",") === "problem,offers,budget-lines,prices,budget,summary,story,market,staff,colors,steps,missing", sections.map((s) => s.id));
 t("a bound text section: its kind, how it shows, its source and its value",
   by("problem")?.kind === "bound" && by("problem")?.as === "text" && by("problem")?.value === "Runners stop after injury."
-  && JSON.stringify(by("problem")?.sources) === JSON.stringify([{ path: "foundation/problem.json", field: "statement" }]), by("problem"));
+  && JSON.stringify(by("problem")?.sources) === JSON.stringify([{ path: "strategy/problem.json", field: "statement" }]), by("problem"));
 t("a list's value is its bullets, each sourced to its record or item",
   JSON.stringify(by("budget-lines")?.value) === JSON.stringify(["Rent", "Ads\nonline"]) && by("budget-lines")?.sources[1]?.item === 1, by("budget-lines"));
 t("a table's value is its cells, a number kept a number, and its sources are its rows in order",
@@ -171,7 +171,7 @@ for (const k of base.kinds) {
 // A copy for one audience (EE-303): every bound value above its clearance is withheld, keeping its citation. The levels
 // are given by field; anything not named is internal, the default, and a record confidential as a whole is confidential.
 const levels: Record<string, Level> = {
-  "foundation/problem.json#statement": "public",
+  "strategy/problem.json#statement": "public",
   "service-delivery/offers/a.json#promise": "partner",
   "service-delivery/offers/a.json#name": "public", "service-delivery/offers/a.json#price": "partner",
   "service-delivery/offers/b.json#name": "public", "service-delivery/offers/b.json#price": "public",
@@ -188,7 +188,7 @@ t("visibleTo orders public < partner < internal < confidential, and no clearance
   && visibleTo("internal", "internal") && !visibleTo("confidential", "internal"), "");
 t("a variant field's own wording reaches partner and not the public", visibleTo("variant", "partner") && !visibleTo("variant", "public"), "");
 t("the title block names the audience the copy is for", forAudience("Investor", "partner").includes("\n\nWritten for Investor.\n"), "");
-t("a public field is shown to an investor", investor.includes("## The problem\n\nRunners stop after injury.\n\nSource: `foundation/problem.json` (`statement`)\n"), investor);
+t("a public field is shown to an investor", investor.includes("## The problem\n\nRunners stop after injury.\n\nSource: `strategy/problem.json` (`statement`)\n"), investor);
 t("a partner field is shown to an investor", investor.includes("- Run a 5k\n"), investor);
 t("an internal field is withheld from an investor, one bullet for the record, with its citation",
   investor.includes("- Run a 5k\n- _Withheld for Investor._\n\nSource: `service-delivery/offers/a.json`, `service-delivery/offers/b.json` (`promise`)") && !investor.includes("Strength"), investor);

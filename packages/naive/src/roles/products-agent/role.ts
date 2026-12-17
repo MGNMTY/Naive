@@ -22,7 +22,7 @@ const program: RoleProgram = {
         const named = Array.isArray(body.goals) ? body.goals.filter((g): g is string => typeof g === "string") : [];
         const at = { artifact: path, kind: "product-capability" };
         if (!named.length) out.push({ ...at, rule: "capability-names-goal", family: "design", severity: "warn", message: `${path} names no goal it serves (goals)` });
-        for (const g of named) if (!goals.has(g.split("/")[0])) out.push({ ...at, rule: "capability-goal-exists", family: "protocol", severity: "error", message: `${path} serves the goal ${g}, which is not in foundation/goals` });
+        for (const g of named) if (!goals.has(g.split("/")[0])) out.push({ ...at, rule: "capability-goal-exists", family: "protocol", severity: "error", message: `${path} serves the goal ${g}, which is not in strategy/goals` });
       }
       return out;
     }),

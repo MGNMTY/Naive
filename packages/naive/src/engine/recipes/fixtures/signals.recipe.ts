@@ -20,7 +20,7 @@ type CompetitorSignals = { funding: Round[]; launches: Launch[]; first_seen: str
 
 export const hears = {
   signals: ["organization@^1", "competitor-funding@^1", "product-launch@^1", "job-posting@^1"],
-  facts: { markets: "foundation/icp.json#markets" },
+  facts: { markets: "strategy/icp.json#markets" },
 } as const;
 
 export const knobs = { min_rating: "B2", recent_days: 90, launch_weight: 0.25 };

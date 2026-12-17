@@ -57,8 +57,8 @@ test("direction: imports down or within a layer pass, and C and D import any lay
 });
 
 test("direction: a file label overrides its folder's, both ways", () => {
-  const found = findings({ [`${S}/engine/sync.ts`]: `import "./goals.ts";`, [`${S}/engine/goals.ts`]: `import "./sync.ts";` });
-  assert.deepEqual(found, [`direction: ${S}/engine/sync.ts (A) imports ${S}/engine/goals.ts (B), but layer A may import only A (scripts/layers.json)`]);
+  const found = findings({ [`${S}/engine/folder-files.ts`]: `import "./goals.ts";`, [`${S}/engine/goals.ts`]: `import "./folder-files.ts";` });
+  assert.deepEqual(found, [`direction: ${S}/engine/folder-files.ts (A) imports ${S}/engine/goals.ts (B), but layer A may import only A (scripts/layers.json)`]);
 });
 
 test("direction: a type-only import is not an edge, and a test or excluded file is not checked", () => {
@@ -91,7 +91,7 @@ test("labelled: a source file with no layer fails, and a data file with none pas
 test("labelled: a path in the map that is no tracked file or folder fails", () => {
   const dir = mkdtempSync(join(tmpdir(), "layer-rules-"));
   const found = check(scan(dir, map, []), map, none).map((f) => f.detail);
-  assert.ok(found.includes("scripts/layers.json names packages/naive/src/engine/sync.ts, which is no tracked file or folder; remove it"), JSON.stringify(found));
+  assert.ok(found.includes("scripts/layers.json names packages/naive/src/engine/folder-files.ts, which is no tracked file or folder; remove it"), JSON.stringify(found));
   assert.equal(found.length, Object.keys(map.paths).length + Object.keys(map.excluded).length);
 });
 

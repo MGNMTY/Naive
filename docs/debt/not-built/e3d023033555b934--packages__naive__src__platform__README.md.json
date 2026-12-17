@@ -1,0 +1,6 @@
+{
+  "file": "packages/naive/src/platform/README.md",
+  "anchor": "e3d023033555b934",
+  "owner": "L3",
+  "text": "- The rest of layer A is not here yet, because each file still imports the framework: `engine/screen.ts` (imports `engine/caching.ts`, which imports the judge protocol), the gate, freshness, the router and the HTTP API. R5 to R10 in the plan move them."
+}
