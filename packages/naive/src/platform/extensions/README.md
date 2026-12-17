@@ -1,0 +1,40 @@
+# extensions
+
+Up: [platform](../README.md)
+
+## What this is
+
+The extension SDK (EE-353, [A5 section 6](../../../../../docs/master/A5-sdks-and-variation-points/README.md#6-the-extension-sdk), [D14](../../../../../docs/master/D14-the-build-method-in-effect/README.md)). An extension is reviewed, versioned code that adds node kinds, record types, checks, programs, connector needs and variation points to the Naive platform. It is bundled into the platform's build, and a person switches it on for their business through the `extension-install` kind. It adds and never loosens: the door, signed acts and person-only decisions are not variation points.
+
+Everything an extension adds is named `<extension>:<id>`. A node id is `<kind>/<key>` and keys hold `/`, so the separator is `:`.
+
+## Where things are
+
+| Path | Holds |
+|---|---|
+| [`extension.ts`](./extension.ts) | `Extension.make`, the Effect Schema of a definition (id, version, platform range, realizes, kinds, record types, checks, programs, connectors, variation points, migrations), `qualify`, `extensionOf`, `idsOf` and `load`, which puts an extension's kinds in the machine's one registry |
+| [`rules.ts`](./rules.ts) | Rules E1 to E4 as pure functions, and `migrateState`, where a node lands after an upgrade |
+| [`bundled.ts`](./bundled.ts) | The bundled extensions and their last released versions. Both lists are empty: no extension is bundled yet |
+| [`extension-test.ts`](./extension-test.ts) | The acceptance test: each rule broken on a copy, and the nomigrate bug path of [models/extension](../../../../../docs/master/models/extension/README.md) replayed |
+
+The rules:
+- **E1.** No id collides with the core or another extension, and each is the extension's own `<extension>:<id>`. A kind and the record type it stores may share a name, as the core's do.
+- **E2.** Every element it realizes is in the PCF tree.
+- **E3.** No kind lets anyone but a person fire an event that a core kind gives to a person alone, matched by event name.
+- **E4.** Every state a later version drops has a migration to a state that version knows, and no kind is dropped.
+
+## Run and test
+
+- `node packages/naive/src/engine/kinds/extension-install-check.ts`: runs E1 to E4 over every bundled extension against the core's kinds, record types, PCF elements and person-only acts, and prints `extensions: <n> bundled, <m> broken rules`. It lives beside the install kind because it reads the kinds, which sit above this layer.
+- `node packages/naive/src/platform/extensions/extension-test.ts`. `node test.ts` runs both.
+
+## How it connects
+
+- Called by: [the door](../graph/admit.ts), whose enabled gate reads `extensionOf`, and [the install kind](../../engine/kinds/extension-install.ts).
+- Calls: [the machine](../graph/machine.ts) (`register`).
+- Records: none. An extension is code; an install is a node.
+
+## Not built
+
+- E2 checks that a realized element exists, and B5's membership test does not run inside it (not built).
+- The router path that stores an install as a record is not built, so an install's acts are judged by `installAdmission` alone.

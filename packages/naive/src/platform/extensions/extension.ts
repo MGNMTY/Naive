@@ -73,18 +73,22 @@ export const qualify = (extension: string, id: string): string => `${extension}$
 
 /** The extension a namespaced id belongs to, or null for a core id. */
 export const extensionOf = (id: string): string | null => {
-  void id;
-  return null;
+  const at = id.indexOf(SEP);
+  return at > 0 ? id.slice(0, at) : null;
 };
 
 /** What a namespaced id names. Ids collide only with ids that name the same sort of thing. */
 export type IdOf = "kind" | "recordType" | "check" | "program" | "connector" | "variationPoint";
 
 /** Every id an extension adds with what it names, kinds first, in declaration order. */
-export const idsOf = (x: Extension): readonly { readonly of: IdOf; readonly id: string }[] => {
-  void x;
-  return [];
-};
+export const idsOf = (x: Extension): readonly { readonly of: IdOf; readonly id: string }[] => [
+  ...x.kinds.map((k) => ({ of: "kind" as const, id: k.id as string })),
+  ...x.recordTypes.map((id) => ({ of: "recordType" as const, id })),
+  ...x.checks.map((id) => ({ of: "check" as const, id })),
+  ...x.programs.map((id) => ({ of: "program" as const, id })),
+  ...x.connectors.map((id) => ({ of: "connector" as const, id })),
+  ...x.variationPoints.map((id) => ({ of: "variationPoint" as const, id })),
+];
 
 const decode = Schema.decodeUnknownSync(Definition);
 
@@ -95,7 +99,5 @@ export const Extension = {
 
 /** The extension's kinds in the machine's one registry, which refuses an id registered already. */
 export function load(x: Extension): readonly RegisteredKind[] {
-  void x;
-  void register;
-  return [];
+  return x.kinds.map((k) => register(k));
 }

@@ -16,8 +16,13 @@ import { registerKinds } from "./index.ts";
 
 /** What the core holds, read once. */
 export const coreHolds = Effect.sync((): Core => {
-  void pcfElements; void authorityTable; void readDataModel; void registerKinds;
-  return { kinds: new Set(), recordTypes: new Set(), elements: new Set(), personActs: new Set() };
+  const registered = registerKinds();
+  return {
+    kinds: new Set(registered.map((k) => k.id as string)),
+    recordTypes: new Set(readDataModel().records.map((r) => r.id)),
+    elements: new Set(pcfElements.map((e) => e.id)),
+    personActs: new Set(authorityTable(new Map(registered.map((k) => [k.id, k]))).filter((r) => r.by.who === "person").map((r) => r.event)),
+  };
 });
 
 export const checkExtensions = Effect.fn("checkExtensions")(function* (): Effect.fn.Return<readonly Problem[]> {

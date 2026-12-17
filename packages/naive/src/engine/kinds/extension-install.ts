@@ -11,9 +11,10 @@
 // same write (rule E4 refuses a version whose dropped states have no migration). Disabling keeps the extension's
 // nodes and records readable, and the door admits none of its events while it is off. Retiring needs a final export.
 
-import type { Actor, KindId, NodeId, NodeKind, NodeState, Parsed, RegisteredKind } from "../../platform/graph/machine.ts";
+import type { Actor, EventSpec, Instant, KindId, NodeId, NodeKind, NodeState, Parsed, RegisteredKind } from "../../platform/graph/machine.ts";
 import { describe, nodeId } from "../../platform/graph/machine.ts";
 import type { Admission } from "../../platform/graph/admit.ts";
+import { admit } from "../../platform/graph/admit.ts";
 
 const KIND = "extension-install" as KindId;
 
@@ -36,6 +37,14 @@ export type InstallEvents = {
 };
 
 const asIs = <P,>(): ((raw: unknown) => Parsed<P>) => (raw: unknown): Parsed<P> => ({ ok: true, value: raw as P });
+/** The string a payload's field carries, or "" when it carries none. Payloads are untrusted. */
+const field = (payload: unknown, name: string): string => {
+  const v = payload !== null && typeof payload === "object" ? (payload as Record<string, unknown>)[name] : undefined;
+  return typeof v === "string" ? v.trim() : "";
+};
+/** A configuration act only a person fires. An agent or a worker is refused: a person answers for the box's extensions. */
+const personAct = <P,>(why: string): EventSpec<P> =>
+  ({ class: "act", by: { who: "person" }, agent: "refuse", refuse_rule: "person-originates", why, parse: asIs<P>() });
 
 export const extensionInstall: NodeKind<InstallState, InstallData, InstallEvents> = {
   id: KIND,
@@ -49,28 +58,45 @@ export const extensionInstall: NodeKind<InstallState, InstallData, InstallEvents
   },
   initial: { s: "available", data: { version: null, exported: null } },
   events: {
-    enable: { class: "act", by: { who: "person" }, agent: "refuse", refuse_rule: "person-originates", why: "", parse: asIs() },
-    upgrade: { class: "act", by: { who: "person" }, agent: "refuse", refuse_rule: "person-originates", why: "", parse: asIs() },
-    migrated: { class: "observation", by: { who: "system", id: "release" }, agent: "refuse", refuse_rule: "wrong-party", why: "", parse: asIs() },
-    disable: { class: "act", by: { who: "person" }, agent: "refuse", refuse_rule: "person-originates", why: "", parse: asIs() },
-    retire: { class: "act", by: { who: "person" }, agent: "refuse", refuse_rule: "person-originates", why: "", parse: asIs() },
+    enable: personAct("only a person enables an extension for their business"),
+    upgrade: personAct("only a person picks a newer version of an extension"),
+    migrated: { class: "observation", by: { who: "system", id: "release" }, agent: "refuse", refuse_rule: "wrong-party", why: "the release system marks an upgrade's migration run, in the same write as the upgrade", parse: asIs() },
+    disable: personAct("only a person disables an extension; its nodes and records stay readable"),
+    retire: personAct("only a person retires an extension, after a final export"),
   },
-  moves: [],
+  moves: [
+    { from: ["available", "disabled"], on: "enable", to: "enabled" },
+    { from: "enabled", on: "upgrade", to: "upgrading" },
+    { from: "upgrading", on: "migrated", to: "enabled" },
+    { from: "enabled", on: "disable", to: "disabled" },
+    { from: "disabled", on: "retire", to: "retired", when: ["exported"] },
+  ],
+  guards: {
+    exported: ({ payload }) => (field(payload, "export") ? null : "retire names the final export it follows"),
+  },
+  reduce: (data, event): InstallData => {
+    switch (event.kind) {
+      case "enable": return data.version === null ? { ...data, version: field(event.payload, "version") || null } : data;
+      case "migrated": return { ...data, version: field(event.payload, "version") || data.version };
+      case "retire": return { ...data, exported: field(event.payload, "export") };
+      default: return data;
+    }
+  },
 };
 
 export const REGISTERED: readonly RegisteredKind[] = [describe(extensionInstall)];
+const KINDS = new Map(REGISTERED.map((k) => [k.id, k]));
 
 /** The install node of one extension in a box. */
 export const installNode = (extension: string): NodeId => nodeId(KIND, extension);
 
 /** The door's decision on one act on one install. */
 export function installAdmission(from: NodeState<InstallState, InstallData>, act: InstallEvent, payload: unknown, actor: Actor): Admission {
-  void from; void act; void payload; void actor;
-  return { then: "pass", events: [] };
+  const node = installNode(field(payload, "extension") || "extension");
+  return admit({ intents: [{ node, kind: act, payload }], states: new Map([[node, from]]), actor, at: "" as Instant, override: null, unverified_counts: true }, KINDS);
 }
 
 /** Whether each extension is enabled, from a box's install states keyed by extension id. Only enabled counts. */
 export function enabledIn(states: ReadonlyMap<string, InstallState>): (extension: string) => boolean {
-  void states;
-  return () => true;
+  return (extension) => states.get(extension) === "enabled";
 }
