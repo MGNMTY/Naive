@@ -17,7 +17,8 @@
     "builder-queue",
     "claims-ci",
     "verifier-notes",
-    "claim-gates"
+    "claim-gates",
+    "box-messages-plan"
   ],
   "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8XD8zaegzYMi9A9ZmzudZAf"
 }

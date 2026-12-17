@@ -1,0 +1,65 @@
+[
+  {
+    "id": "model-box-messages-design",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "box-messages",
+      "cfg": "Messages-design.cfg"
+    },
+    "args": [
+      "docs/master/models/box-messages",
+      "Messages-design.cfg"
+    ],
+    "about": "box-messages/Messages-design.cfg holds, as its README says.",
+    "expect": "pass"
+  },
+  {
+    "id": "model-box-messages-unknown",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "box-messages",
+      "cfg": "Messages-unknown.cfg"
+    },
+    "args": [
+      "docs/master/models/box-messages",
+      "Messages-unknown.cfg"
+    ],
+    "about": "box-messages/Messages-unknown.cfg breaks OnlyRelatedSenders, as its README says.",
+    "expect": "fail",
+    "says": "breaks OnlyRelatedSenders"
+  },
+  {
+    "id": "model-box-messages-readmit",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "box-messages",
+      "cfg": "Messages-readmit.cfg"
+    },
+    "args": [
+      "docs/master/models/box-messages",
+      "Messages-readmit.cfg"
+    ],
+    "about": "box-messages/Messages-readmit.cfg breaks AdmittedOnce, as its README says.",
+    "expect": "fail",
+    "says": "breaks AdmittedOnce"
+  },
+  {
+    "id": "model-box-messages-decide",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "box-messages",
+      "cfg": "Messages-decide.cfg"
+    },
+    "args": [
+      "docs/master/models/box-messages",
+      "Messages-decide.cfg"
+    ],
+    "about": "box-messages/Messages-decide.cfg breaks NeverDecides, as its README says.",
+    "expect": "fail",
+    "says": "breaks NeverDecides"
+  }
+]
