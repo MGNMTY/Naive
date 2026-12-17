@@ -23,7 +23,7 @@
       {"source": "EE-368", "case": "a pull request other than the upgrade grows the shrink-only baseline (grow.cfg)", "test": "packages/daedalus/src/testing/inherit-corpus-test.ts"}
     ],
     "acceptance": ["packages/daedalus/src/testing/inherit-corpus-test.ts"],
-    "skeleton": "0000000000000000000000000000000000000000",
+    "skeleton": "fb24dec590c4dfd70e38c956904536a92a261a67",
     "frozen": ["packages/daedalus/src/testing/inherit-corpus-test.ts"],
     "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8YKZcgUNFrbbwVwSLjWmAzg"
   }
