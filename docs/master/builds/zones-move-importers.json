@@ -32,7 +32,7 @@
     "acceptance": [
       "packages/naive/importers/placed-test.ts"
     ],
-    "skeleton": "",
+    "skeleton": "b5342ff88942b523c1613485924f3bca5ebb94c6",
     "frozen": [],
     "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv81BvQamfrs1M54v6kbT6vxi"
   }
