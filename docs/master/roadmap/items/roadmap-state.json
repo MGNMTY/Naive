@@ -7,8 +7,8 @@
     "D12"
   ],
   "builds": [
-    
-    "roadmap-plan"
+    "roadmap-plan",
+    "roadmap-acceptance"
   ],
   "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8GQLVqRkGsGzojpLU9cQjrm"
 }

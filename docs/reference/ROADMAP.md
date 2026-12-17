@@ -72,7 +72,8 @@ flowchart TD
   bm_3_enforcement --> bm_6_build_method_extension
   bm_4_view_sections --> bm_6_build_method_extension
   bm_5_extension_sdk --> bm_6_build_method_extension
-  bm_6_build_method_extension --> bm_7_codebase_audit
+  bm_5_extension_sdk --> bm_7_codebase_audit
+  bm_6_build_method_extension --> bm_8_migration
   bm_7_codebase_audit --> bm_8_migration
   bm_8_migration --> bm_9_contracts_and_specs
   strategy --> capabilities

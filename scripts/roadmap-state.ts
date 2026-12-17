@@ -71,6 +71,10 @@ export const Item = Schema.Struct({
   standing: Schema.optionalKey(Schema.Boolean),
   /** A named person the item waits on, until a person's message id answers. */
   waits_on: Schema.optionalKey(Schema.Struct({ person: Schema.String, for: Schema.String, answered_by: Schema.optionalKey(Schema.String) })),
+  /** An output that is not code (an audit's verdicts) a named person accepts; the item is finished when a person's message id answers. */
+  accepts: Schema.optionalKey(Schema.Struct({ person: Schema.String, output: Schema.String, answered_by: Schema.optionalKey(Schema.String) })),
+  /** What the item's work covers beyond its title, as agreed. */
+  scope: Schema.optionalKey(Schema.String),
   /** The person's message or EE id that agreed this item's intent; any change to its intent changes it. */
   agreed_by: Schema.String,
 });
@@ -180,11 +184,13 @@ export function problems(r: Roadmap): string[] {
       else if (before.standing) out.push(`${i.id} comes after the standing item ${a}, so it could never start`);
     }
     if (i.standing && i.after.length > 0) out.push(`the standing item ${i.id} comes after other items`);
-    const own = [...list(i.views), ...list(i.designs), ...list(i.decisions), ...list(i.builds)];
-    if (i.milestone && own.length > 0) out.push(`the milestone ${i.id} lists views, decisions or builds of its own`);
+    const own = [...list(i.views), ...list(i.designs), ...list(i.decisions), ...list(i.builds), ...(i.accepts ? [i.accepts.output] : [])];
+    if (i.milestone && own.length > 0) out.push(`the milestone ${i.id} lists views, decisions, builds or an output to accept of its own`);
     if (i.milestone && i.after.length === 0) out.push(`the milestone ${i.id} comes after nothing`);
     const answer = i.waits_on?.answered_by;
     if (answer !== undefined && !wellFormedAgreement(answer)) out.push(`${i.id} is answered by ${JSON.stringify(answer)}, which names no person's message or EE id`);
+    const accepted = i.accepts?.answered_by;
+    if (accepted !== undefined && !wellFormedAgreement(accepted)) out.push(`${i.id} is accepted by ${JSON.stringify(accepted)}, which names no person's message or EE id`);
     for (const b of list(i.builds)) {
       const other = owner.get(b);
       if (other !== undefined && other !== i.id) out.push(`build ${b} is listed by ${other} and ${i.id}`);
@@ -209,6 +215,7 @@ function requiresOf(i: Item, f: Facts): Effective[] {
   for (const v of list(i.designs)) out.push(node(`design/${v}`, f.views.get(v)?.verified === true));
   for (const d of list(i.decisions)) out.push(node(`decision/${d}`, f.decisions.get(d) === "in-force"));
   for (const b of list(i.builds)) out.push(node(`build/${b}`, f.builds.has(b)));
+  if (i.accepts) out.push(node(`acceptance/${i.accepts.person}`, i.accepts.answered_by !== undefined));
   return out;
 }
 
@@ -241,6 +248,7 @@ function intent(i: Item, before: ReadonlySet<string>): string {
     phase: i.phase, title: i.title, after: [...before].sort(), views: sorted(i.views), designs: sorted(i.designs),
     decisions: sorted(i.decisions), milestone: i.milestone === true, standing: i.standing === true,
     waits_on: i.waits_on ? { person: i.waits_on.person, for: i.waits_on.for } : null,
+    accepts: i.accepts ? { person: i.accepts.person, output: i.accepts.output } : null, scope: i.scope ?? null,
   });
 }
 
@@ -355,7 +363,7 @@ export function report(phases: readonly PhaseState[]): string[] {
     out.push(`Phase ${p.phase}. ${p.title}: ${p.state}`);
     for (const i of p.items) {
       if (i.state === "standing") { out.push(`  ${i.id}: standing, never ends`); continue; }
-      out.push(`  ${i.id}: ${i.state}${i.data.gate ? `, because not ${i.data.gate}` : ""}`);
+      out.push(`  ${i.id}: ${i.state}${i.data.gate ? `, until ${i.data.gate}` : ""}`);
       if (i.data.failing.length) out.push(`    ${i.data.failing.join(", ")}`);
       const own = Object.entries(i.views).map(([v, l]) => `${v} ${l}`);
       if (i.state === "waiting" && own.length) out.push(`    its views: ${own.join(", ")}`);
