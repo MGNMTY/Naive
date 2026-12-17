@@ -302,8 +302,8 @@ export const steps: Step[] = [
   ["frames: instance", "node", ["packages/naive/src/engine/frames.ts", "check"]],
   ["decision roadmaps and lifecycle playbooks (no cycles, known frames, a decider per step, one-way doors the founder's; installs propose open; gate evidence from the playbook)", "node", ["packages/naive/src/engine/roadmap-test.ts"]],
   ["roadmaps: instance", "node", ["packages/naive/src/engine/check-roadmap.ts"]],
-  ["the site's marketing pages carry no internal text (Naive's terms and the frozen gate list in site/gate)", "node", ["packages/naive/src/engine/check-leaks.ts", "site/content/marketing", "--venture", "site/gate"]],
-  ["the site's marketing pages carry no internal text", "node", ["packages/naive/src/engine/check-leaks.ts", "site/content/marketing"]],
+  ["the site's marketing pages carry no internal text (Naive's terms and the frozen gate list in company/site/gate)", "node", ["packages/naive/src/engine/check-leaks.ts", "company/site/content/marketing", "--venture", "company/site/gate"]],
+  ["the site's marketing pages carry no internal text", "node", ["packages/naive/src/engine/check-leaks.ts", "company/site/content/marketing"]],
   ["roles: the role library (every role file valid against role.schema.json, its id its folder, every verifier a known role and never itself, ids and aliases unique, no person role with an agent tier, every library role.ts a valid program) (EE-229, EE-237)", "node", ["packages/naive/src/checks/check-roles.ts"]],
   ["roles: every PCF element of levels 1 to 3 has a responsible or accountable role (EE-232)", "node", ["packages/naive/src/checks/check-roles.ts", "--complete", "--level", "3"]],
   ["roles check broken on copies of the role library and on a venture's own roles (EE-229)", "node", ["packages/naive/src/checks/check-roles-test.ts"]],
@@ -621,7 +621,7 @@ export const cheap: Step[] = [
   ["the importers and generators are in the product zone: none is left in scripts/, every one is in packages/naive/importers/, and the module names its views and its zone (EE-354, EE-361)", "node", ["packages/naive/importers/placed-test.ts"]]
 ];
 
-// The first two write the same repo files (site/generated/venture-facts.json, site/artifact). The third touched .naive in the venture.
+// The first two write the same repo files (company/site/generated/venture-facts.json, company/site/artifact). The third touched .naive in the venture.
 export const exclusive = new Set([
   "publishing gate: field visibility, leak canaries, internal terms",
   "leak canaries: every internal record seeded, facts and both artifacts built through the publish build, only known leaks"

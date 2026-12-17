@@ -104,7 +104,7 @@ test("b-concepts-bound: one finding per B view neither names", () => {
 test("the README scope leaves out vendored, built and dot folders", () => {
   assert.equal(isScopedReadme("packages/naive/src/platform/README.md"), true);
   assert.equal(isScopedReadme("README.md"), true);
-  for (const p of ["repos/effect/README.md", "site/node_modules/x/README.md", "dist/README.md", ".claude/skills/README.md", "docs/README.txt"]) assert.equal(isScopedReadme(p), false, p);
+  for (const p of ["repos/effect/README.md", "company/site/node_modules/x/README.md", "dist/README.md", ".claude/skills/README.md", "docs/README.txt"]) assert.equal(isScopedReadme(p), false, p);
 });
 
 test("the repository: every finding has one of the three gates and names its subject", async () => {
