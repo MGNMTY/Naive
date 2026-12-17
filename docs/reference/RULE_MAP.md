@@ -17,7 +17,7 @@ Every rule Naive enforces about itself that the code names, marked by how far it
 | Lean theorems on other models | 248 | 248 | 0 | 0 | 0 | 0 | 0 |
 | TLA+ models | 304 | 0 | 304 | 0 | 0 | 0 | 0 |
 | Refusal rules in code | 138 | 0 | 0 | 84 | 54 | 0 | 0 |
-| Checkers | 90 | 0 | 0 | 90 | 0 | 0 | 0 |
+| Checkers | 91 | 0 | 0 | 91 | 0 | 0 | 0 |
 | Stateful, not on the machine yet | 54 | 0 | 0 | 0 | 0 | 0 | 54 |
 
 ## Node kinds on the machine
@@ -1325,6 +1325,7 @@ Every rule Naive enforces about itself that the code names, marked by how far it
 | check-traces | Checks each venture's traces (<venture>/traces/<session>.jsonl, EE-121), one span per line after the | tested | packages/naive/src/platform/check-traces.ts | checked at rest; tested by packages/naive/src/checks/effect-tracer-test.ts |
 | check-where-used | Checks each venture's where-used list (EE-042): every parent route and child source exists, and | tested | packages/naive/src/platform/check-where-used.ts | checked at rest; tested by packages/naive/src/checks/test.ts |
 | check-write-scope | Naive writes only inside the venture. A host | tested | packages/naive/src/platform/check-write-scope.ts | checked at rest; tested by packages/naive/src/platform/check-write-scope-test.ts |
+| check-contact-details | Contact details never enter a box (EE-412, the authority view part 5.3). This check reads every record type's JSON | tested | packages/daedalus/src/checks/check-contact-details.ts | checked at rest; tested by packages/daedalus/src/checks/check-contact-details-test.ts |
 | check-decisions | Decision ids are unique. decision.schema.json allows the same id on two entries, so a | tested | packages/daedalus/src/checks/check-decisions.ts | checked at rest; tested by packages/daedalus/src/checks/check-decisions-test.ts |
 | check-design-docs-baseline | Holds every D11 docs gate to the shrink-only exceptions list in design-docs.json (EE-346). | tested | packages/daedalus/src/checks/check-design-docs-baseline.ts | checked at rest; tested by packages/naive/src/interfaces/tests/naive-cli-test.ts |
 | check-design-docs-contracts | Reads what the build contract gates need (EE-348) and returns their findings: every contract file under | tested | packages/daedalus/src/checks/check-design-docs-contracts.ts | checked at rest; tested by packages/naive/src/interfaces/tests/naive-cli-test.ts |
