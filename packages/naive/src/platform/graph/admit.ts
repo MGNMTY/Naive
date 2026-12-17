@@ -59,6 +59,11 @@ export interface AdmitInput {
   readonly override: string | null;
   /** When false, a person the call has not verified may not fire a person's event. The setting that turns it off is not built. */
   readonly unverified_counts: boolean;
+  /**
+   * Whether the box has an extension enabled, read from its extension-install nodes by the caller. An event of an
+   * extension's kind (`<extension>:<id>`) is admitted only while this says yes; left out, no extension is enabled.
+   */
+  readonly enabled?: (extension: string) => boolean;
 }
 /** One row of the table `naive authority` prints. Derived from the kinds, so a second copy cannot drift. */
 export interface AuthorityRow {
