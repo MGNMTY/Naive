@@ -23,6 +23,7 @@ flowchart TD
     daedalus_ports["Daedalus's own ports: a daedalus CLI, an MCP server, an API contract and a graph query port"]
     daedalus_release_migrations["Codemods and migrations shipped with each Daedalus release"]
     daedalus_rule_registry["One rule registry in Daedalus, with an id per rule"]
+    daedalus_standards_coverage["Daedalus's standards: the citation check and the 15288 coverage index"]
     interface_contracts["View interface contracts: the black-box and white-box views of every view, alongside step 8"]
     maintenance["Maintenance: bug fixes, and builds other items drop"]
     physical_realization_ports["Physical realization ports: one port per role, each from an open standard"]
@@ -65,6 +66,7 @@ flowchart TD
   end
   subgraph phase4["4. Release stage 0: our own business runs in it"]
     stage_0["Our own business runs in the hosted box every day"]
+    standard_texts["Buy the core standard texts and check the coverage index against them"]
   end
   subgraph phase5["5. Release stage 1: the web app"]
     web_app["The web app"]
@@ -143,6 +145,7 @@ flowchart TD
   observability --> stage_0
   hosted_platform --> stage_0
   metamodel_rest --> stage_0
+  daedalus_standards_coverage --> standard_texts
   level_0 --> strategy
   strategy --> supply_chain
   stage_0 --> web_app
