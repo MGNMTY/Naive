@@ -285,7 +285,6 @@
     "repos/effect/packages/ui/native": "orphan",
     "repos/effect/packages/ui/opentui": "orphan",
     "repos/effect/packages/vitest": "orphan",
-    "schema": "orphan",
     "scripts": "orphan",
     "scripts/effect-codemods": "orphan",
     "scripts/ship": "orphan",
