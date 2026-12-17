@@ -54,7 +54,7 @@
     "acceptance": [
       "packages/naive/src/terms/standards/check-adopted-test.ts"
     ],
-    "skeleton": "",
+    "skeleton": "fbfd079eedd7372fc057e9d9f486587047dd6043",
     "frozen": [
       "packages/naive/src/terms/standards/check-adopted-test.ts"
     ],
