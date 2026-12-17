@@ -64,8 +64,17 @@ export const SHRINK_ONLY: ReadonlySet<string> = new Set(BASELINES.map((x) => x.f
 
 /** True when two parsed JSON values are equal once the dotted `fields` are taken out of both. Pure. */
 export function sameBesides(before: unknown, after: unknown, fields: readonly string[]): boolean {
-  void before; void after; void fields;
-  return false; // SKELETON
+  const strip = (v: unknown): unknown => {
+    const copy = structuredClone(v);
+    for (const f of fields) {
+      const parts = f.split(".");
+      let at: unknown = copy;
+      for (const k of parts.slice(0, -1)) at = at !== null && typeof at === "object" ? (at as Record<string, unknown>)[k] : undefined;
+      if (at !== null && typeof at === "object") delete (at as Record<string, unknown>)[parts[parts.length - 1]];
+    }
+    return copy;
+  };
+  return JSON.stringify(strip(before)) === JSON.stringify(strip(after));
 }
 
 /**
@@ -75,14 +84,20 @@ export function sameBesides(before: unknown, after: unknown, fields: readonly st
  * the fix-target files whose change stays inside the declared fields. `other` says a file is docs or generated. Pure.
  */
 export function isShrinkWork(changed: readonly string[], shrunk: ReadonlySet<string>, registry: readonly Baseline[], confined: ReadonlySet<string>, other: (f: string) => boolean, glob: (g: string) => RegExp): boolean {
-  void changed; void shrunk; void registry; void confined; void other; void glob;
-  return false; // SKELETON
+  if (shrunk.size === 0) return false;
+  const targets = registry.filter((x) => shrunk.has(x.file)).flatMap((x) => x.fixes);
+  return changed.every((f) => other(f) || shrunk.has(f) || targets.some((t) => glob(t.paths).test(f) && (!t.fields || confined.has(f))));
 }
 
 /** The number of entries a baseline holds: list entries and numbers, leaving out its `says` and `about`. Pure. */
 export function listSize(value: unknown): number {
-  void value;
-  return -1; // SKELETON
+  const leaves = (v: unknown): number =>
+    Array.isArray(v) ? v.length
+    : typeof v === "number" ? v
+    : v !== null && typeof v === "object" ? Object.values(v).reduce((n: number, x) => n + leaves(x), 0)
+    : 0;
+  if (value === null || typeof value !== "object" || Array.isArray(value)) return leaves(value);
+  return Object.entries(value).filter(([k]) => k !== "says" && k !== "about").reduce((n, [, v]) => n + leaves(v), 0);
 }
 
 const SAYS_SHRINK = /may only shrink|shrinks only|only shrinks|shrink-only/i;
@@ -90,8 +105,11 @@ const NOT_BASELINES = /^docs\/master\/five-step\//;
 
 /** True when a parsed JSON file says of itself that it may only shrink. Pure. */
 export function looksLikeBaseline(path: string, value: unknown): boolean {
-  void path; void value;
-  return false; // SKELETON
+  if (NOT_BASELINES.test(path) || value === null || typeof value !== "object" || Array.isArray(value)) return false;
+  return ["says", "about", "note"].some((k) => {
+    const t = (value as Record<string, unknown>)[k];
+    return typeof t === "string" && SAYS_SHRINK.test(t);
+  });
 }
 
 /** What the meta-check sees of one JSON file: its size on main (null when new) and at the head (null when gone). */
@@ -99,8 +117,18 @@ export interface Seen { readonly path: string; readonly baseline: boolean; reado
 
 /** The meta-check's findings. Pure. */
 export function baselineFindings(registry: readonly Baseline[], seen: readonly Seen[]): string[] {
-  void registry; void seen;
-  return []; // SKELETON
+  const out: string[] = [];
+  const known = new Set(registry.map((x) => x.file));
+  const byPath = new Map(seen.map((s) => [s.path, s]));
+  for (const s of seen) {
+    if (s.baseline && s.head !== null && !known.has(s.path)) out.push(`${s.path}: says it may only shrink but is not in the registry; add it to BASELINES in packages/daedalus/scripts/preflight-baselines.ts with its check`);
+  }
+  for (const r of registry) {
+    const s = byPath.get(r.file);
+    if (!s || s.head === null) { out.push(`${r.file}: registered but not found at the head; remove it from BASELINES when the list is gone`); continue; }
+    if (s.base !== null && s.head > s.base) out.push(`${r.file}: grew from ${s.base} to ${s.head} entries; a baseline may only shrink (fix the new violation instead, ${r.check} names it)`);
+  }
+  return out;
 }
 
 const ROOT = new URL("../../..", import.meta.url).pathname;
