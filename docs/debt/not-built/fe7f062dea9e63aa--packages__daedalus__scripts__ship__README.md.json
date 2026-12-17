@@ -1,5 +1,5 @@
 {
-  "file": "scripts/ship/README.md",
+  "file": "packages/daedalus/scripts/ship/README.md",
   "anchor": "fe7f062dea9e63aa",
   "owner": "F-ship",
   "text": "The merge queue in front of main, GitHub's native stacked pull requests in place of the steward moving children, and a review budget are decided and not built (EE-333)."

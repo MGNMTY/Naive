@@ -323,8 +323,8 @@ export const steps: Step[] = [
   ["delegation: template (grants within the grantor's, chains reach the founder, no self-verification)", "node", ["packages/naive/src/checks/check-delegation.ts"]],
   ["delegation and the verification substrate (cases that must fail)", "node", ["packages/naive/src/interfaces/tests/delegation-test.ts"]],
   ["docs claim only what is built (commands, flags, files and routes in the docs, master docs and skills)", "node", ["packages/daedalus/src/checks/docs-claims-test.ts"]],
-  ["ci paths: a plan edit (JSON under docs/master/ or docs/decisions/) runs the suite but stays docs for the preflight", "node", ["scripts/ci-plan-data-test.ts"]],
-  ["ci paths: a docs-only change skips the suite, the site job starts only for the website and the files it imports, and a design doc is held to the code outside a plan heading", "node", ["scripts/docs-suite-test.ts"]],
+  ["ci paths: a plan edit (JSON under docs/master/ or docs/decisions/) runs the suite but stays docs for the preflight", "node", ["packages/daedalus/scripts/ci-plan-data-test.ts"]],
+  ["ci paths: a docs-only change skips the suite, and the site job starts only for the website and the files it imports", "node", ["packages/daedalus/scripts/ci-paths-test.ts"]],
   ["doc claims pinned to source lines: fresh, moved, stale, broken and unlocked, on lines in memory", "node", ["packages/daedalus/src/checks/doc-pins-test.ts"]],
   ["doc claims pinned to source lines: --fix-pins records, repins and drops, --confirm takes a stale claim back, neither writes without --by", "node", ["packages/daedalus/src/checks/doc-pins-cli-test.ts"]],
   ["governance: examples", "node", ["packages/naive/src/checks/check-governance.ts", "packages/naive/src/records/examples/workspace"]],
@@ -343,7 +343,7 @@ export const steps: Step[] = [
   ["vendored repositories match their pins (tools/repos/effect is the installed effect version)", "node", ["packages/daedalus/scripts/vendored.ts"]],
   ["vendored check breaks on copies", "node", ["packages/daedalus/scripts/vendored-test.ts"]],
   ["quick-check: a new checker, lint or gate runs every test that lists the checkers, and a new helper beside them does not", "node", ["scripts/quick-check-test.ts"]],
-  ["pr-watchdog: a required check that never started, stopped or hangs, and a green pull request with auto-merge off, are found; drafts, hold and red checks are not", "node", ["scripts/ship/pr-watchdog-test.ts"]],
+  ["pr-watchdog: a required check that never started, stopped or hangs, and a green pull request with auto-merge off, are found; drafts, hold and red checks are not", "node", ["packages/daedalus/scripts/ship/pr-watchdog-test.ts"]],
   ["md-reflow: one sentence per line over bullets, tables, headings and code, the guarded splits left alone, joining the lines back gives the input bytes, and --check and --same refuse what they should", "node", ["packages/daedalus/scripts/md-reflow-test.ts"]],
   ["to-ts: references to a converted module are rewritten, others left", "node", ["packages/daedalus/scripts/to-ts-test.ts"]],
   ["effect-codemods: a node:fs call becomes a VentureFs call and its callers become Effects across files, a print becomes out or a log, a throw becomes a tagged error with the error set widened, an async function becomes an Effect.fn, a run away from an entry point is listed, a refusal holds back the files that call it, a test gains a runSync instead, and a second run changes nothing", "node", ["scripts/effect-codemods/codemods-test.ts"]],
@@ -625,8 +625,9 @@ export const cheap: Step[] = [
   ["packages/naive/lean/Naive/Generated/Ontology.lean matches packages/naive/src/terms/ontology.json (regenerate with node packages/naive/src/terms/gen-concepts.ts)", "node", ["packages/naive/src/terms/gen-concepts.ts", "--check"]],
   ["AGENTS.md holds one sentence per line, so two changes to different sentences of one bullet do not conflict (reflow with node packages/daedalus/scripts/md-reflow.ts AGENTS.md)", "node", ["packages/daedalus/scripts/md-reflow.ts", "--check", "AGENTS.md"]],
   ["the importers and generators are in the product zone: none is left in scripts/, every one is in packages/naive/importers/, and the module names its views and its zone (EE-354, EE-361)", "node", ["packages/naive/importers/placed-test.ts"]],
-  ["the build kit's command-line tools are in the build kit: none is left where it was, every one is in packages/daedalus/scripts/, the inventory page's generator is gone, none of them imports scripts/ or the root, and no sub-folder there is a module of its own (EE-359, EE-361)", "node", ["packages/daedalus/scripts/placed-test.ts"]],
-  ["the repo-facing checks are in the build kit: every check that judges this repository is in packages/daedalus/src/checks/ with its baseline, none is left in packages/naive/src/checks/, and a check the product runs stays in the product (EE-353, EE-359, EE-361)", "node", ["packages/daedalus/src/checks/placed-test.ts"]]
+  ["the build kit's command-line tools are in the build kit: none is left where it was, every one is in packages/daedalus/scripts/, the inventory page's generator is gone, none of them imports scripts/ or the root, and a sub-folder that is a module of its own carries its manifest (EE-359, EE-361)", "node", ["packages/daedalus/scripts/placed-test.ts"]],
+  ["the repo-facing checks are in the build kit: every check that judges this repository is in packages/daedalus/src/checks/ with its baseline, none is left in packages/naive/src/checks/, and a check the product runs stays in the product (EE-353, EE-359, EE-361)", "node", ["packages/daedalus/src/checks/placed-test.ts"]],
+  ["the CI path classifier and the ship tooling are in the build kit: the classifier and its two tests are in packages/daedalus/scripts/, the ship tooling is there as its own module with a manifest, and the dead docs/design check is gone (EE-359, EE-361)", "node", ["packages/daedalus/scripts/gates-placed-test.ts"]],
 ];
 
 // The first two write the same repo files (company/site/generated/venture-facts.json, company/site/artifact). The third touched .naive in the venture.

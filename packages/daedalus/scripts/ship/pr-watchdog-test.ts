@@ -1,5 +1,5 @@
 // Tests the PR watchdog's rules (pr-watchdog.ts): one case per finding, and one case each rule must not fire.
-//   node scripts/ship/pr-watchdog-test.ts
+//   node packages/daedalus/scripts/ship/pr-watchdog-test.ts
 import assert from "node:assert/strict";
 import { diagnose, GRACE_MS, HUNG_MS, marker, message, waitingOn, type PullFacts } from "./pr-watchdog.ts";
 

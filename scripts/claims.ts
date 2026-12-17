@@ -22,7 +22,7 @@
 // pushed in between is left alone.
 
 import { Context, Data, Effect, Layer, Schema } from "effect";
-import { isDocsPath } from "./ci-paths.ts";
+import { isDocsPath } from "../packages/daedalus/scripts/ci-paths.ts";
 import { CannotRun, Refused } from "../packages/naive/src/core/effect/errors.ts";
 import { NaiveProcess } from "../packages/naive/src/core/effect/process.ts";
 import { runMain } from "../packages/naive/src/core/effect/run.ts";
