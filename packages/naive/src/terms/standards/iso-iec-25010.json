@@ -16,7 +16,8 @@
       "visibility-rubric"
     ],
     "views": [
-      "daedalus/aspects-and-registry"
+      "daedalus/aspects-and-registry",
+      "daedalus/architecture-standard"
     ]
   },
   "gaps": [],
