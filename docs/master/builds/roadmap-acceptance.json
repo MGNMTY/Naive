@@ -27,7 +27,7 @@
       {"source": "Torian 03:19Z", "case": "bm-7 names the audit's verdicts accepted by Torian, and bm-8's scope moves docs/reference to on-demand generation", "test": "scripts/roadmap-state-accept-test.ts"}
     ],
     "acceptance": ["scripts/roadmap-state-accept-test.ts"],
-    "skeleton": "",
+    "skeleton": "23cd5e8d98e43f2bdf9fc7a01de6a0e59dac0097",
     "frozen": ["scripts/roadmap-state-accept-test.ts"],
     "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv88CuniPtyShC12nCjo3KWYT"
   }
