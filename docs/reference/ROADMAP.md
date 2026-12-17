@@ -7,6 +7,7 @@ This is the plan: the items, their phases and what each comes after. Their state
 ```mermaid
 flowchart TD
   subgraph phase0["0. Clear the ground"]
+    aspects_registry["Aspects and the registry of vendors and standards (B19), with reference profiles"]
     bm_1_design_on_main["Build method 1: the design on main (A5, C2.8 section 10, D14)"]
     bm_2_five_step_and_decisions["Build method 2: five-step lines and decisions EE-353 to EE-358"]
     bm_3_enforcement["Build method 3: the decision-enforcer gate, the standards catalog check and the stack register"]
@@ -61,6 +62,7 @@ flowchart TD
   subgraph phase6["6. Release stage 2: outside founders"]
     outside_founders["The plugin through existing harnesses, for outside founders"]
   end
+  bm_8_migration --> aspects_registry
   strategy --> assets
   b1_levels --> b2_contract
   b1_levels --> b3_theorems
