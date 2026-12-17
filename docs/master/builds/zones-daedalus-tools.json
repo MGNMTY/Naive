@@ -1,0 +1,51 @@
+{
+  "id": "zones-daedalus-tools",
+  "realizes": [
+    "D14",
+    "C2.8",
+    "D11"
+  ],
+  "five_step": "2026-12-17-zones",
+  "decisions": [
+    "EE-359",
+    "EE-361"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "D14",
+        "case": "the zones entry's merge lines scripts/build*.ts, scripts/md-reflow*.ts, scripts/tla*.ts, scripts/to-ts*.ts, scripts/vendored*.ts and shard-seconds.ts are carried out: none of those tools is left where it was and every one is in packages/daedalus/scripts/",
+        "test": "packages/daedalus/scripts/placed-test.ts"
+      },
+      {
+        "source": "D14",
+        "case": "the entry's scripts/doc-inventory.ts line is carried out: no check calls it and the page it rendered is deleted, so it is deleted rather than moved",
+        "test": "packages/daedalus/scripts/placed-test.ts"
+      },
+      {
+        "source": "D14",
+        "case": "a tool in the build kit imports neither the top-level scripts/ nor the root: the preflight and the root test runner import this package, so an import back would be a unit cycle. The entry's other tool lines wait on that, each named in the pull request",
+        "test": "packages/daedalus/scripts/placed-test.ts"
+      },
+      {
+        "source": "C2.8",
+        "case": "the move adds no module: packages/daedalus/scripts holds no README.md and no module.json of its own, so placement.json gains no entry",
+        "test": "packages/daedalus/scripts/placed-test.ts"
+      },
+      {
+        "source": "D11",
+        "case": "npm install still builds the package: the build script package.json runs is the moved one, and it writes dist/ from the repository root three folders above it",
+        "test": "packages/daedalus/scripts/build-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/daedalus/scripts/placed-test.ts"
+    ],
+    "skeleton": "",
+    "frozen": [],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv81BvQamfrs1M54v6kbT6vxi"
+  }
+}
