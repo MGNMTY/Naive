@@ -22,7 +22,7 @@
       {"source": "EE-359", "case": "a pin newer than the package names a tag that cannot exist yet", "test": "packages/daedalus/src/testing/release-pin-test.ts"}
     ],
     "acceptance": ["packages/daedalus/src/testing/release-pin-test.ts"],
-    "skeleton": "",
+    "skeleton": "a30cec72b4bdbadd7a0bdc2c1f729ada34ce8185",
     "frozen": ["packages/daedalus/src/testing/release-pin-test.ts"],
     "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8FReZhmubYZPQXuaxUhLXcd"
   }
