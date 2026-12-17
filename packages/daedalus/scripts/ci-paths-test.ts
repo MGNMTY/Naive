@@ -45,7 +45,7 @@ t("an empty change is labeled code", gateFor([], [], "").label === "code");
 
 t("the classifier's own test is docs, because the docs job runs it", isDocsPath("packages/daedalus/scripts/ci-paths-test.ts"));
 t("the classifier script is not docs", !isDocsPath("packages/daedalus/scripts/ci-paths.ts"));
-t("a script the suite also runs is not docs", !isDocsPath("scripts/decisions.ts"));
+t("a script the suite also runs is not docs", !isDocsPath("packages/daedalus/scripts/decisions.ts"));
 const architecture = ["AGENTS.md", "docs/master/README.md", "packages/daedalus/scripts/ci-paths-test.ts"];
 t("the architecture map and the classifier's test skip the suite", gateFor(architecture, [], "").docsOnly);
 t("that pull request is labeled docs-only", gateFor(architecture, [], "").label === "docs-only");

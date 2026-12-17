@@ -7642,7 +7642,7 @@
     },
     {
       "path": "docs/master/builds/*.json",
-      "reason": "A build record of this repository (EE-339, D11), one per pull request that changes code. scripts/preflight.ts decodes it with its Effect Schema; it is a file of Naive's own repository, not a venture's record"
+      "reason": "A build record of this repository (EE-339, D11), one per pull request that changes code. packages/daedalus/scripts/preflight.ts decodes it with its Effect Schema; it is a file of Naive's own repository, not a venture's record"
     },
     {
       "path": "docs/master/*/kinds/*.json",
@@ -7650,19 +7650,19 @@
     },
     {
       "path": "docs/master/five-step/*.json",
-      "reason": "A five-step entry of this repository (EE-339, D11). scripts/preflight.ts decodes it with its Effect Schema; it is a file of Naive's own repository, not a venture's record"
+      "reason": "A five-step entry of this repository (EE-339, D11). packages/daedalus/scripts/preflight.ts decodes it with its Effect Schema; it is a file of Naive's own repository, not a venture's record"
     },
     {
       "path": "docs/master/no-spec-builds.json",
-      "reason": "The builds of this repository that predate build specs (D11 gates 4 to 6), a list scripts/preflight.ts reads from main that may only shrink. A file of this repository, not a venture's record"
+      "reason": "The builds of this repository that predate build specs (D11 gates 4 to 6), a list packages/daedalus/scripts/preflight.ts reads from main that may only shrink. A file of this repository, not a venture's record"
     },
     {
       "path": "docs/master/roadmap/plan.json",
-      "reason": "The roadmap plan of Naive's own repository (D12, EE-360): the phases and the agreement behind the set of items, decoded by scripts/roadmap-state.ts with its Effect Schema. A file of this repository, not a venture's record"
+      "reason": "The roadmap plan of Naive's own repository (D12, EE-360): the phases and the agreement behind the set of items, decoded by packages/daedalus/scripts/roadmap-state.ts with its Effect Schema. A file of this repository, not a venture's record"
     },
     {
       "path": "docs/master/roadmap/items/*.json",
-      "reason": "One roadmap item of Naive's own repository (D12, EE-360): what it comes after and what shows it is finished, decoded by scripts/roadmap-state.ts with its Effect Schema; its state is derived, never stored. A file of this repository, not a venture's record"
+      "reason": "One roadmap item of Naive's own repository (D12, EE-360): what it comes after and what shows it is finished, decoded by packages/daedalus/scripts/roadmap-state.ts with its Effect Schema; its state is derived, never stored. A file of this repository, not a venture's record"
     },
     {
       "path": "docs/decisions/log.json",

@@ -26,7 +26,7 @@
 //   built     every build is merged, and every view reads Implemented: yes       fails as building
 //   finished  every view's not-built lines are closed and its stage done, and   fails as built
 //             every output it names is accepted
-// scripts/roadmap-state.ts reads the records and asks this rule for each item.
+// packages/daedalus/scripts/roadmap-state.ts reads the records and asks this rule for each item.
 
 import type { DerivedKind, EdgeKind, Effective, KindId, NodeId, RegisteredKind } from "../../platform/graph/machine.ts";
 import { describe } from "../../platform/graph/machine.ts";

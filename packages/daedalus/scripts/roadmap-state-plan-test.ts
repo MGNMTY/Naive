@@ -4,8 +4,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { derive, mermaid, planChanges, problems, roadmapState, since, type Facts, type Item, type Roadmap, type ViewFacts } from "./roadmap-state.ts";
-import { runProcess } from "../packages/naive/src/core/effect/process.ts";
-import { runPromise } from "../packages/naive/src/core/effect/run.ts";
+import { runProcess } from "../../../packages/naive/src/core/effect/process.ts";
+import { runPromise } from "../../../packages/naive/src/core/effect/run.ts";
 
 const AGREED = "cmsg_agreed";
 const plan = { says: "", phases: [{ phase: 0, title: "zero" }], agreed_by: "EE-1" };
@@ -118,7 +118,7 @@ test("the chart colours every item by its state and draws every follow", () => {
 });
 
 // Tonight's real history (2026-12-17), replayed with today's plan: the state each build-method step had at each merge.
-const root = new URL("..", import.meta.url).pathname;
+const root = new URL("../../..", import.meta.url).pathname;
 const HISTORY: readonly (readonly [string, string, Readonly<Record<string, string>>])[] = [
   ["#736", "9e4d5217", { "bm-1-design-on-main": "undesigned", "bm-2-five-step-and-decisions": "waiting", "bm-3-enforcement": "waiting", "bm-4-view-sections": "waiting", "bm-5-extension-sdk": "waiting" }],
   ["#738", "2ddd2f4a", { "bm-1-design-on-main": "undesigned", "bm-2-five-step-and-decisions": "waiting", "bm-4-view-sections": "waiting" }],

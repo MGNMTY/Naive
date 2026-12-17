@@ -3,7 +3,7 @@
 // a change cannot make itself ready by adding its own view, five-step line or decision. The state is the first unmet
 // gate of the build kind (engine/kinds/build.ts), and only `ready` passes.
 //
-//   node scripts/preflight.ts --base <ref> [--head <ref>] [--json]
+//   node packages/daedalus/scripts/preflight.ts --base <ref> [--head <ref>] [--json]
 //
 // A workflow job is to run it on pull_request and merge_group with the event's base and head (D11 lists it as not
 // built). The changed paths are `git diff base...head`. Two kinds of change are not builds and pass at once:
@@ -21,16 +21,16 @@
 import { createHash } from "node:crypto";
 import { join } from "node:path";
 import { Effect, Schema } from "effect";
-import { isDocsPath } from "../packages/daedalus/scripts/ci-paths.ts";
-import { CannotRun, Refused } from "../packages/naive/src/core/effect/errors.ts";
-import { NodeFs, VentureFs } from "../packages/naive/src/core/effect/fs.ts";
-import { runProcess } from "../packages/naive/src/core/effect/process.ts";
-import { runMain } from "../packages/naive/src/core/effect/run.ts";
-import { buildState, type BuildState } from "../packages/naive/src/engine/kinds/build.ts";
-import type { EdgeKind, Effective, NodeId } from "../packages/naive/src/platform/graph/machine.ts";
-import { globRegExp } from "../packages/naive/src/records/index.ts";
-import { tlc } from "../packages/daedalus/scripts/tla.ts";
-import { rootAdded, ROOT_LIST, RootList } from "../packages/daedalus/src/root.ts";
+import { isDocsPath } from "./ci-paths.ts";
+import { CannotRun, Refused } from "../../../packages/naive/src/core/effect/errors.ts";
+import { NodeFs, VentureFs } from "../../../packages/naive/src/core/effect/fs.ts";
+import { runProcess } from "../../../packages/naive/src/core/effect/process.ts";
+import { runMain } from "../../../packages/naive/src/core/effect/run.ts";
+import { buildState, type BuildState } from "../../../packages/naive/src/engine/kinds/build.ts";
+import type { EdgeKind, Effective, NodeId } from "../../../packages/naive/src/platform/graph/machine.ts";
+import { globRegExp } from "../../../packages/naive/src/records/index.ts";
+import { tlc } from "./tla.ts";
+import { rootAdded, ROOT_LIST, RootList } from "../src/root.ts";
 
 /** Where a build record lives in the change. */
 export const BUILDS = "docs/master/builds";
@@ -447,7 +447,7 @@ export function report(r: Readiness): string[] {
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {
-  const root = new URL("..", import.meta.url).pathname;
+  const root = new URL("../../..", import.meta.url).pathname;
   const args = process.argv.slice(2);
   const arg = (name: string) => { const i = args.indexOf(name); return i >= 0 ? args[i + 1] : undefined; };
   const program = Effect.gen(function* () {
