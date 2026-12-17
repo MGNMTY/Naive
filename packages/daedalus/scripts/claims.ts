@@ -364,6 +364,21 @@ export function queueLines(builds: readonly QueuedBuild[], claims: readonly stri
   return out;
 }
 
+/** How many other views depend on each view through the declared uses edges, directly or transitively. Pure. */
+export function rankViews(edges: readonly { readonly from: string; readonly to: string }[]): Map<string, number> {
+  return new Map();
+}
+
+/** Builds ordered by the highest rank among the views they realize, ties by pull request number. Pure. */
+export function orderByRank<B extends { readonly pr: number; readonly realizes: readonly string[] }>(builds: readonly B[], rank: ReadonlyMap<string, number>): B[] {
+  return [...builds];
+}
+
+/** True when a check decides the build: its spec has a skeleton and acceptance tests. Everything else is judgment. Pure. */
+export function checkableBuild(record: { readonly spec?: { readonly skeleton: string; readonly acceptance: readonly string[] } }): boolean {
+  return false;
+}
+
 /** The design files a builder never edits after its skeleton (gate 10): contracts, models, view text and decisions. */
 export const DESIGN: readonly string[] = [
   "docs/master/**/kinds/*.json",

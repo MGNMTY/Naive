@@ -1,0 +1,43 @@
+{
+  "id": "work-list",
+  "realizes": [
+    "D11"
+  ],
+  "five_step": "2026-12-17-gaps-first",
+  "decisions": [
+    "EE-339",
+    "EE-379"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [
+      "repos/effect/packages/effect/src/Effect.ts"
+    ],
+    "edge_cases": [
+      {
+        "source": "D11",
+        "case": "outside agents see only checkable work: a build with a spec, a skeleton and acceptance tests",
+        "test": "packages/daedalus/scripts/claims-rank-test.ts"
+      },
+      {
+        "source": "EE-379",
+        "case": "a view's rank is its count of direct and transitive dependents over the declared uses edges, cycles excluded",
+        "test": "packages/daedalus/scripts/claims-rank-test.ts"
+      },
+      {
+        "source": "EE-379",
+        "case": "the work list is ordered by the highest rank among the views a build realizes",
+        "test": "packages/daedalus/scripts/claims-rank-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/daedalus/scripts/claims-rank-test.ts"
+    ],
+    "skeleton": "SKELETON",
+    "frozen": [
+      "packages/daedalus/scripts/claims-rank-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8XD8zaegzYMi9A9ZmzudZAf"
+  }
+}
