@@ -28,7 +28,7 @@
     "acceptance": [
       "packages/daedalus/src/checks/check-view-bindings-test.ts"
     ],
-    "skeleton": "SKELETON",
+    "skeleton": "eb048d3460c355c72ce1de91b631244f55d0bd9c",
     "frozen": [
       "packages/daedalus/src/checks/check-view-bindings-test.ts"
     ],
