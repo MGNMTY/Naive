@@ -9,7 +9,8 @@
 //   node packages/daedalus/scripts/claims.ts expire                     the expiry job: deletes every expired claim
 //
 // `take` reads the build's state the way the preflight does: the build record on <branch>, against origin/main, and a
-// skeleton whose only failing nodes are its acceptance tests counts as ready (`claimable`). So
+// skeleton whose only failing nodes are its acceptance tests counts as ready (`claimable`); one whose spec inputs main
+// changed after the skeleton is refused as `re-cut needed`. So
 // the branch carries `docs/master/builds/<build>.json` (start it from the build's skeleton) before the take. Every
 // command reaches GitHub through the `origin` remote, git and `gh api`; when GitHub cannot be read it fails (exit 2).
 //
@@ -344,6 +345,7 @@ const BUILD_ID = /^[a-z0-9][a-z0-9._-]*$/;
  * that is `ready` is. Any other failing node keeps the preflight's state. Pure.
  */
 export function claimable(r: { readonly state: string; readonly failing: readonly string[] }): string {
+  if (r.failing.some((f) => f.startsWith("re-cut-needed/"))) return "re-cut needed";
   const onlyTests = r.failing.length > 0 && r.failing.every((f) => f.startsWith("test/"));
   return r.state === "encoded" && onlyTests ? "ready" : r.state;
 }
