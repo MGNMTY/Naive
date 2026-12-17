@@ -49,6 +49,53 @@ Every write, in this order. Each check is code. None is a prompt.
 
 The API gate and worker tokens are the universal protection. A sandbox is optional per-worker hardening, never required (decided 12-05: no workspace-wide sandbox).
 
+### 3.1 Three entry classes (EE-387)
+
+Everything enters a box through the door, and the door knows three entry classes.
+Each class says who signs the entry and what weight it carries.
+
+| Class | Who signs | Weight |
+|---|---|---|
+| Act | A person, with an active key (check 2) | The only class that can decide (check 5) |
+| Draft | A worker or agent, with its worker id | Held by the gate until a person or a rule accepts it (check 6) |
+| Observation | The Naive platform's connector key, for bytes a connector fetched | Origin grade `original`; it never decides anything |
+
+An import is one act: a person signs a manifest of the folder, and each record in it enters as an observation with origin grade `stated` that cites that act.
+Derived records never enter, because they are computed (the derivation aspect: never stored twice).
+Acts and drafts are built (checks 2 and 6).
+The observation class, its connector key and the signed import manifest are not built.
+
+#### Runtime view: a founder imports a business folder
+
+1. The founder uploads a business folder ([B18](../B18-the-business-folder/README.md)) through a client (node: the box, state provisioning or active).
+2. The client shows the folder's manifest: every record with its hash.
+3. The founder signs the manifest as one act at the door (node: the import request's route, state open).
+4. The door admits the act, then admits each record as an observation that cites the act, with origin grade `stated` (each record's route: written).
+5. A record whose type is derived is skipped and listed in the import report.
+
+```mermaid
+sequenceDiagram
+  participant F as Founder (outside)
+  participant C as Client (outside)
+  participant D as Door (Naive platform)
+  participant T as Box timeline
+  F->>C: upload the business folder
+  C->>F: the manifest, one hash per record
+  F->>D: signed act: import this manifest
+  D->>T: admit the import act
+  loop each record in the manifest
+    alt hash matches and the type is not derived
+      D->>T: admit an observation citing the act
+    else hash differs or the type is derived
+      D-->>C: listed in the import report, not admitted
+    end
+  end
+```
+
+Authority: one person's signature covers the whole folder; no record decides anything on entry.
+Failure path: a record whose bytes do not match the signed manifest is refused, so nothing the founder did not sign enters the box.
+End state: the timeline holds one import act and one observation per record, each citing the act.
+
 ## 4. What never enters the box
 
 - **Credentials:** tokens live in the token vault, a Naive platform service (Nango behind one connection port. Decided 12-14). The box holds only connection records (provider, scopes, status) and a pointer.
@@ -322,6 +369,7 @@ The 12 questions of the [gap table](../README.md#gap-table), for this view: the 
 | 12 | answered | [section 2](#2-who-may-act) and [section 3](#3-what-the-door-checks) checks 5 and 6; acts are signed with a person's session key, a step-up a person sets demands a fresh passkey for the decisions it names, and Naive staff can never recover a box ([section 8](#8-keys-enrolment-verification-and-recovery)) |
 
 ## Folded out of this view
+- Torian's card 2026-12-17 09:17Z (EE-387): three entry classes, act, draft and observation; added as section 3.1.
 - Torian's yes 2026-12-15 13:45Z (pstack review choice 3): suspending and ending reach the door as acts, and the reach check reads the box's own records inside the serialized inbox.
 - EE-342 (2026-12-15): the two information disclosure gap rows (model call, harness adapter) are designed by section 9. Key loss and enrolment rows added with section 8.
 - pstack review 2026-12-15: idempotence is now the first door check; "Points for Torian" (confirmed 05:49Z) and "Binding needed" (now in D1's gap table) were dropped. A harness disclosure row was added as a gap.
