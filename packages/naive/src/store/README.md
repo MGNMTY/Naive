@@ -19,7 +19,7 @@ Where a venture's records are read and written: the connector contract, the file
 
 ## Written in Effect
 
-Effect is the foundation (EE-125): code here reaches files through `VentureFs`, fails with the tagged errors in [`../core/effect/errors.ts`](../core/effect/README.md), starts a process through the process service, prints through `out`, and runs an Effect only at an edge. `packages/naive/src/checks/effect-foundation.json` counts what is left, and the store holds eleven, all of one kind: a plain shape that runs an Effect for a caller that is not an Effect yet.
+Effect is the foundation (EE-125): code here reaches files through `VentureFs`, fails with the tagged errors in [`../core/effect/errors.ts`](../core/effect/README.md), starts a process through the process service, prints through `out`, and runs an Effect only at an edge. `packages/daedalus/src/checks/effect-foundation.json` counts what is left, and the store holds eleven, all of one kind: a plain shape that runs an Effect for a caller that is not an Effect yet.
 
 ```mermaid
 flowchart LR

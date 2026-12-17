@@ -15,13 +15,13 @@
 // makes most functions Effects; then run-effect, then throw-error and console, which both need a function that is
 // already an Effect to yield from. `--pattern` runs one of them.
 //
-// After writing, it lowers the ratchet with the same code `node packages/naive/src/checks/check-effect-foundation.ts
+// After writing, it lowers the ratchet with the same code `node packages/daedalus/src/checks/check-effect-foundation.ts
 // --fix` runs, so the baseline matches the tree in the same change. With --dry-run nothing is written and nothing
 // is lowered.
 
 import { join } from "node:path";
 import { Effect } from "effect";
-import { BASELINE, checkEffectFoundation, formatBaseline, inScope, lowered, PATTERNS, sourceFiles, totalOf } from "../../packages/naive/src/checks/check-effect-foundation.ts";
+import { BASELINE, checkEffectFoundation, formatBaseline, inScope, lowered, PATTERNS, sourceFiles, totalOf } from "../../packages/daedalus/src/checks/check-effect-foundation.ts";
 import { CannotRun, type NaiveError } from "../../packages/naive/src/core/effect/errors.ts";
 import { VentureFs } from "../../packages/naive/src/core/effect/fs.ts";
 import { describe, runMain } from "../../packages/naive/src/core/effect/run.ts";

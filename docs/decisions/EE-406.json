@@ -20,13 +20,13 @@
     },
     {
       "kind": "path",
-      "target": "packages/naive/src/checks/check-view-sections.ts",
+      "target": "packages/daedalus/src/checks/check-view-sections.ts",
       "root": "repo",
       "expect": "exists"
     }
   ],
   "enforcer": {
     "kind": "check",
-    "target": "packages/naive/src/checks/check-view-sections.ts"
+    "target": "packages/daedalus/src/checks/check-view-sections.ts"
   }
 }

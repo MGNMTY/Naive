@@ -81,7 +81,7 @@
       "covers": ["**/README.md", "**/AGENTS.md", "**/SKILL.md"],
       "except": ["tools/repos/**", "node_modules/**"],
       "listed": "own-check",
-      "check": "packages/naive/src/checks/check-not-built.ts"
+      "check": "packages/daedalus/src/checks/check-not-built.ts"
     },
     {
       "id": "doc-claims-lock",
@@ -90,7 +90,7 @@
       "covers": ["**/*.md"],
       "except": ["tools/repos/**", "node_modules/**"],
       "listed": "own-check",
-      "check": "packages/naive/src/checks/check-docs-claims.ts"
+      "check": "packages/daedalus/src/checks/check-docs-claims.ts"
     }
   ]
 }

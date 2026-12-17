@@ -41,12 +41,13 @@ export const loadCorpus = Effect.fn("daedalus.loadCorpus")(function* (kit: strin
   return { entries, cases, baseline };
 });
 
-/** The check files (`check-*.ts` under checks/ and platform/) and each model's configs in the checkout at `root`. */
+/** The check files (`check-*.ts` under the build kit's checks/, the product's checks/ and platform/) and each model's
+ *  configs in the checkout at `root`. */
 export const readTree = Effect.fn("daedalus.readTree")(function* (root: string): Effect.fn.Return<Tree, CannotRun, "naive/VentureFs"> {
   const fs = yield* VentureFs;
   const list = (dir: string) => fs.list(join(root, dir)).pipe(Effect.mapError(cannot(`cannot list ${dir}`)));
   const checkFiles: string[] = [];
-  for (const dir of ["packages/naive/src/checks", "packages/naive/src/platform"]) {
+  for (const dir of ["packages/daedalus/src/checks", "packages/naive/src/checks", "packages/naive/src/platform"]) {
     for (const f of yield* list(dir)) if (/^check-.*\.ts$/.test(f) && !f.endsWith("-test.ts")) checkFiles.push(`${dir}/${f}`);
   }
   const models = new Map<string, string[]>();

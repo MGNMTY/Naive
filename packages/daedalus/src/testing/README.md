@@ -8,7 +8,7 @@ The build kit's testing phase (EE-359). A broken build tool silently defects eve
 
 - A **check entry** names a check the kit reaches. The existing checks are reached through [`corpus/checks.json`](../../corpus/checks.json), never copied, until roadmap step 8 moves them into the kit.
 - A **case** is one input to one check and the verdict it must reach: a past pull request kept as known-good or known-bad, a model's config, or a seed. A known-bad case names the finding the check must print (`says`), so a crash that exits non-zero does not count as firing.
-- **Coverage** is derived from the tree on every run: each entry has a known-good and a known-bad case, and every `check-*.ts` file and every model is in the corpus or in [`corpus/baseline.json`](../../corpus/baseline.json), which may only shrink.
+- **Coverage** is derived from the tree on every run: each entry has a known-good and a known-bad case, and every `check-*.ts` file under [`../checks/`](../checks/), [`checks/`](../../../naive/src/checks/README.md) and [`platform/`](../../../naive/src/platform/README.md) and every model is in the corpus or in [`corpus/baseline.json`](../../corpus/baseline.json), which may only shrink.
 - **Last release only**: CI runs the released kit pinned in [`company/daedalus.json`](../../../../company/daedalus.json), never the branch under test. A release is the tag `daedalus-v<version>`. [`kit.ts`](./kit.ts) names, per check, the first release that may judge a repository with it; an older pin runs that check from the branch and the run says why.
 
 ## Where things are

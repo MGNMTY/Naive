@@ -390,7 +390,7 @@ export const SHARD_SECONDS = {
     "record paths: the resolver resolves every schema, and the check breaks on copies that bypass it": 2.2,
     "direct writes: code outside the router writes a file only through the shared record writer, or is on a list that only shrinks": 0.5,
     "direct writes: the check breaks on copies that write directly, add a write, or keep a stale entry": 0.7,
-    "Effect is the foundation: no source file runs more outside Effect than packages/naive/src/checks/effect-foundation.json allows, a baseline that only shrinks (EE-125)": 4.5,
+    "Effect is the foundation: no source file runs more outside Effect than packages/daedalus/src/checks/effect-foundation.json allows, a baseline that only shrinks (EE-125)": 4.5,
     "Effect is the foundation: each rule breaks on a copy, a pattern in a string or at an entry point is not counted, and the baseline only shrinks": 5.3,
     "every line of a living doc that says a thing the code does not do yet is owned by a workstream in docs/debt/not-built.json, a ledger that only shrinks": 1.4,
     "the ledger check finds each kind of line, excludes code and headings, and breaks on a missing, gone, misanchored or unowned entry": 1.4,

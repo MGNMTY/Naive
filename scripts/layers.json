@@ -21,8 +21,8 @@
     "packages/naive/test": "replayable verification fixtures",
     "eslint.config.mjs": "repository tooling",
     "packages/naive/src/checks/check-boundary.ts": "repository tooling",
-    "packages/naive/src/checks/check-docs-claims.ts": "repository tooling",
-    "packages/naive/src/checks/check-effect-foundation.ts": "repository tooling, run on this repository's own source tree",
+    "packages/daedalus/src/checks/check-docs-claims.ts": "repository tooling",
+    "packages/daedalus/src/checks/check-effect-foundation.ts": "repository tooling, run on this repository's own source tree",
     "packages/naive/src/checks/check-types.ts": "repository tooling"
   },
   "paths": {

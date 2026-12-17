@@ -17,6 +17,6 @@
   ],
   "enforcer": {
     "kind": "check",
-    "target": "packages/naive/src/checks/check-effect-foundation.ts"
+    "target": "packages/daedalus/src/checks/check-effect-foundation.ts"
   }
 }

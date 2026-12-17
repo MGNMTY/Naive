@@ -164,8 +164,8 @@ Every new or changed file that reads or writes files, can fail, runs work at onc
 - Read business time only through `packages/naive/src/platform/clock.ts`.
 - The reference is the vendored source: `tools/repos/effect/LLMS.md` first, then `tools/repos/effect/packages/effect/src` and its tests.
   Never the website or a memory of Effect 3.
-- `node packages/naive/src/checks/check-effect-foundation.ts` counts the patterns that run outside Effect per file.
-  `packages/naive/src/checks/effect-foundation.json` is the baseline and may only shrink; `--fix` lowers it and never raises it.
+- `node packages/daedalus/src/checks/check-effect-foundation.ts` counts the patterns that run outside Effect per file.
+  `packages/daedalus/src/checks/effect-foundation.json` is the baseline and may only shrink; `--fix` lowers it and never raises it.
   `scripts/effect-codemods/` moves a unit onto Effect ([README](./scripts/effect-codemods/README.md)).
 
 ## TypeScript
@@ -188,8 +188,8 @@ It moves with its pin in the same pull request, and `node packages/daedalus/scri
 - The docs are the README beside each piece of code, this file and the master design in [`docs/master/`](./docs/master/README.md).
   Each fact is written once, in the doc nearest the code that makes it true; docs above it link down.
 - A doc states only what is decided and built.
-  A thing the code does not do yet says `not built` in that sentence, and the line gets an owner in `docs/debt/not-built/` in the same change (`node packages/naive/src/checks/check-not-built.ts`).
-- `node packages/naive/src/checks/check-docs-claims.ts` must pass: every command, path, route and link a doc names exists, and each pinned claim matches the lines in `doc-claims.lock.json`.
+  A thing the code does not do yet says `not built` in that sentence, and the line gets an owner in `docs/debt/not-built/` in the same change (`node packages/daedalus/src/checks/check-not-built.ts`).
+- `node packages/daedalus/src/checks/check-docs-claims.ts` must pass: every command, path, route and link a doc names exists, and each pinned claim matches the lines in `doc-claims.lock.json`.
 - New READMEs follow `packages/daedalus/readme-template.md`.
   Cite a decision by id (`EE-NNN`), never by a vault path or a deleted design's item number.
 - Every pull request updates the docs or starts a line of its body with "No docs change: " and a real reason (`.github/workflows/docs-required.yml`).

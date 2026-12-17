@@ -52,13 +52,15 @@ export function tracked(root: string): string[] {
   return out.stdout.split("\n").filter(Boolean);
 }
 
-/** The unit a repository path belongs to: a folder of packages/naive/src (packages/naive/src/engine), another folder of
- *  packages/naive (packages/naive/lean), another package (packages/create-venture), else its top-level folder, or
- *  "(root)" for a file at the root. */
+/** The unit a repository path belongs to: a folder of a package's src (packages/naive/src/engine,
+ *  packages/daedalus/src/checks), another folder of packages/naive (packages/naive/lean), another package
+ *  (packages/create-venture), else its top-level folder, or "(root)" for a file at the root. A package's src folders
+ *  are units of their own because a package can hold parts that sit at different heights: the product's engine bundles
+ *  the build kit's extension definition (EE-353), and the build kit's checks read the product's node kinds. */
 export function unitOf(path: string): string {
   const parts = path.split("/");
   if (parts.length === 1) return "(root)";
-  if (parts[0] === "packages" && parts[1] === "naive" && parts[2] === "src" && parts.length > 4) return parts.slice(0, 4).join("/");
+  if (parts[0] === "packages" && parts[2] === "src" && parts.length > 4) return parts.slice(0, 4).join("/");
   if (parts[0] === "packages" && parts[1] === "naive" && parts.length > 3) return parts.slice(0, 3).join("/");
   if (parts[0] === "packages" && parts.length > 2) return parts.slice(0, 2).join("/");
   return parts[0];

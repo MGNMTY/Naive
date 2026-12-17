@@ -8,7 +8,7 @@ import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { entryId, ledgerBytes, type Entry } from "../packages/naive/src/checks/check-not-built.ts";
+import { entryId, ledgerBytes, type Entry } from "../packages/daedalus/src/checks/check-not-built.ts";
 import { formatDecisionLog } from "../packages/naive/src/engine/decision-log.ts";
 
 const repo = new URL("..", import.meta.url).pathname;
