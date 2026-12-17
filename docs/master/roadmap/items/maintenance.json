@@ -8,7 +8,8 @@
     "preflight-shrink",
     "step8-plan",
     "ci-plan-data",
-    "gate6-frozen-merge"
+    "gate6-frozen-merge",
+    "view-shape"
   ],
-  "agreed_by": "EE-339"
+  "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8AivtoPc8uQfgwBMpstEAu4"
 }
