@@ -36,7 +36,7 @@ flowchart LR
 
 ## Rules
 
-- Vendors are adapters. Each vendor is a record in the vendor registry, which is platform data, and code names no vendor.
+- Vendors are adapters. Each vendor is a record in the vendor registry, which is Daedalus data, and code names no vendor.
 - Each port is designed from its standard before any adapter exists. No adapter is built until a real user needs one.
 - Building a tool ourselves is a registry decision. It starts from a recorded gap. Code ranks the options and a person decides.
 - A port reads the outside system's record of what happened, and every state in Daedalus is derived from that record, as it is from git today.
