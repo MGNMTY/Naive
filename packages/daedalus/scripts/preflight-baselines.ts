@@ -41,6 +41,7 @@ export const BASELINES: readonly Baseline[] = [
   b("packages/daedalus/src/root.json", "packages/daedalus/src/root.ts"),
   b("packages/daedalus/src/citations.json", "packages/daedalus/src/citations.ts", [{ paths: "packages/naive/src/terms/standards/*.json", fields: ["used_by.views"] }]),
   b("packages/daedalus/src/standard/coverage.json", "packages/daedalus/src/standard/coverage.ts"),
+  b("packages/daedalus/src/checks/contact-details.json", "packages/daedalus/src/checks/check-contact-details.ts", [{ paths: "packages/naive/src/records/**/*.schema.json" }]),
   b("packages/daedalus/src/checks/decision-enforcers.json", "packages/daedalus/src/checks/check-decisions.ts"),
   b("packages/daedalus/src/checks/design-docs.json", "packages/daedalus/src/checks/check-design-docs.ts"),
   b("packages/daedalus/src/checks/effect-foundation.json", "packages/daedalus/src/checks/check-effect-foundation.ts"),
