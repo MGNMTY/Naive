@@ -77,6 +77,11 @@ const spansOf = (text: string, key: string): [number, number][] => {
   return out;
 };
 
+/** True when `text` names the record by any of its keys, as a whole name. Pure. standards-test.ts S4 counts it. */
+export function namedIn(text: string, record: Catalogued): boolean {
+  return keysOf(record).some((key) => spansOf(text, key).length > 0);
+}
+
 /** The standards one sentence names, in the order they stand: the longest record key first, then the patterns. */
 function named(sentence: string, keys: readonly [string, Catalogued | null][]): { named: string; record: Catalogued | null }[] {
   const taken: { at: number; end: number; named: string; record: Catalogued | null }[] = [];
