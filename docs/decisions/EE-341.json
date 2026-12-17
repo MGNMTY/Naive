@@ -19,6 +19,6 @@
   ],
   "enforcer": {
     "kind": "check",
-    "target": "packages/naive/src/checks/check-gap-table.ts"
+    "target": "packages/daedalus/src/checks/check-gap-table.ts"
   }
 }

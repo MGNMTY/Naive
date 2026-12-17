@@ -5,7 +5,7 @@
 //
 // It sits beside `clock.ts` instead of inside it because `clock.ts` is read by checks that run on a bare checkout,
 // with no `npm install` behind them: the docs-required workflow runs
-// `node packages/naive/src/checks/check-docs-claims.ts` on the repository alone, and that checker reads `nowIso()`.
+// `node packages/daedalus/src/checks/check-docs-claims.ts` on the repository alone, and that checker reads `nowIso()`.
 // An `effect` import in `clock.ts` would make every such checker need node_modules. Business time still comes from
 // one place: this module reads `nowMs()` and holds no clock of its own.
 

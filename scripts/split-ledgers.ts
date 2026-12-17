@@ -25,7 +25,7 @@ import { CannotRun, type NaiveError } from "../packages/naive/src/core/effect/er
 import { readJson, VentureFs } from "../packages/naive/src/core/effect/fs.ts";
 import { NaiveProcess } from "../packages/naive/src/core/effect/process.ts";
 import { describe, runMain } from "../packages/naive/src/core/effect/run.ts";
-import { COMBINED_LEDGER, entryId, formatEntry, ledgerBytes, ledgerDelta, sameEntries, SAYS, type Entry, type Ledger } from "../packages/naive/src/checks/check-not-built.ts";
+import { COMBINED_LEDGER, entryId, formatEntry, ledgerBytes, ledgerDelta, sameEntries, SAYS, type Entry, type Ledger } from "../packages/daedalus/src/checks/check-not-built.ts";
 import { COMBINED_LOG, formatDecisionLog, type DecisionEntry } from "../packages/naive/src/engine/decision-log.ts";
 
 const args = process.argv.slice(2);

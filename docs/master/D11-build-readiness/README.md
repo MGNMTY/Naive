@@ -156,7 +156,7 @@ flowchart LR
   S["skeleton tool: --new kind view"] --> C
 ```
 
-Built: `KindContract` and the rules in [`kind-contract.ts`](../../../packages/naive/src/checks/kind-contract.ts), the loader in `check-design-docs-contracts.ts`, one gate per item (`contract-1` to `contract-15`) and `contract-machine` in check-design-docs, counted per kind in `design-docs.json`, and the skeleton tool (`node packages/naive/src/checks/kind-contract.ts --new <kind> <view folder>`), which writes the kind's machine and an open line for every item. The first contract is the `build` kind's, [`kinds/build.json`](kinds/build.json).
+Built: `KindContract` and the rules in [`kind-contract.ts`](../../../packages/daedalus/src/checks/kind-contract.ts), the loader in `check-design-docs-contracts.ts`, one gate per item (`contract-1` to `contract-15`) and `contract-machine` in check-design-docs, counted per kind in `design-docs.json`, and the skeleton tool (`node packages/daedalus/src/checks/kind-contract.ts --new <kind> <view folder>`), which writes the kind's machine and an open line for every item. The first contract is the `build` kind's, [`kinds/build.json`](kinds/build.json).
 
 Not built (owner F-master): the README table generator, and the rules that read other sources: an error tag against the code's tagged errors, a predicate's existence, a derived example as a test, a changed record schema's version, a term against the B17 catalog, and gap table rows 8 and 9 of the kind.
 

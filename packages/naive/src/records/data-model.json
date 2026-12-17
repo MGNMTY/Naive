@@ -7646,7 +7646,7 @@
     },
     {
       "path": "docs/master/*/kinds/*.json",
-      "reason": "A node kind's build contract (EE-348, D11). packages/naive/src/checks/kind-contract.ts decodes it with its Effect Schema; it is a design file of Naive's own repository, not a venture's record"
+      "reason": "A node kind's build contract (EE-348, D11). packages/daedalus/src/checks/kind-contract.ts decodes it with its Effect Schema; it is a design file of Naive's own repository, not a venture's record"
     },
     {
       "path": "docs/master/five-step/*.json",
@@ -7713,28 +7713,28 @@
       "reason": "APQC's PCF 8.0 key metrics verbatim (metric id, name) under the element APQC lists each with, taken from the PDFs beside it (B17); reference data, not a record"
     },
     {
-      "path": "packages/naive/src/checks/effect-foundation.json",
-      "reason": "The counts of code outside Effect per source file, a baseline that may only shrink, read by packages/naive/src/checks/check-effect-foundation.ts (EE-125); repository tooling, not a record"
+      "path": "packages/daedalus/src/checks/effect-foundation.json",
+      "reason": "The counts of code outside Effect per source file, a baseline that may only shrink, read by packages/daedalus/src/checks/check-effect-foundation.ts (EE-125); repository tooling, not a record"
     },
     {
       "path": "docs/debt/not-built/*.json",
-      "reason": "One line of a living doc that says a thing is not built, with its hash and the workstream that owns it. The directory is the ledger, read by packages/naive/src/checks/check-not-built.ts, and it may only shrink. One file per line, so two pull requests do not edit one file. Repository tooling, not a record"
+      "reason": "One line of a living doc that says a thing is not built, with its hash and the workstream that owns it. The directory is the ledger, read by packages/daedalus/src/checks/check-not-built.ts, and it may only shrink. One file per line, so two pull requests do not edit one file. Repository tooling, not a record"
     },
     {
-      "path": "packages/naive/src/checks/decision-enforcers.json",
-      "reason": "The in-force decisions that name no enforcer yet, a list that may only shrink, read by packages/naive/src/checks/check-decisions.ts (EE-357); repository tooling, not a record"
+      "path": "packages/daedalus/src/checks/decision-enforcers.json",
+      "reason": "The in-force decisions that name no enforcer yet, a list that may only shrink, read by packages/daedalus/src/checks/check-decisions.ts (EE-357); repository tooling, not a record"
     },
     {
-      "path": "packages/naive/src/checks/design-docs.json",
-      "reason": "The D11 docs gates' findings per gate and subject when each gate was built, a list that may only shrink, read by packages/naive/src/checks/check-design-docs-baseline.ts (EE-346); repository tooling, not a record"
+      "path": "packages/daedalus/src/checks/design-docs.json",
+      "reason": "The D11 docs gates' findings per gate and subject when each gate was built, a list that may only shrink, read by packages/daedalus/src/checks/check-design-docs-baseline.ts (EE-346); repository tooling, not a record"
     },
     {
-      "path": "packages/naive/src/checks/view-sections.json",
-      "reason": "The sections of C2.8 10.2 each master design view lacked when the 13-section check was built, a list per view that may only shrink, read by packages/naive/src/checks/check-view-sections.ts (EE-355); repository tooling, not a record"
+      "path": "packages/daedalus/src/checks/view-sections.json",
+      "reason": "The sections of C2.8 10.2 each master design view lacked when the 13-section check was built, a list per view that may only shrink, read by packages/daedalus/src/checks/check-view-sections.ts (EE-355); repository tooling, not a record"
     },
     {
-      "path": "packages/naive/src/checks/gap-table.json",
-      "reason": "The master design views and node kinds that have no gap table yet, a list that may only shrink, read by packages/naive/src/checks/check-gap-table.ts (EE-341); repository tooling, not a record"
+      "path": "packages/daedalus/src/checks/gap-table.json",
+      "reason": "The master design views and node kinds that have no gap table yet, a list that may only shrink, read by packages/daedalus/src/checks/check-gap-table.ts (EE-341); repository tooling, not a record"
     },
     {
       "path": "packages/naive/src/checks/graph-coverage.json",
@@ -7790,7 +7790,7 @@
     },
     {
       "path": "doc-claims.lock.json",
-      "reason": "the hash of the lines each pinned doc claim cites, written and read by packages/naive/src/checks/check-docs-claims.ts (doc-pins.ts); repository tooling, not a record"
+      "reason": "the hash of the lines each pinned doc claim cites, written and read by packages/daedalus/src/checks/check-docs-claims.ts (doc-pins.ts); repository tooling, not a record"
     },
     {
       "path": "company/site/tsconfig.json",

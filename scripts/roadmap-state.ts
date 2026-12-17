@@ -20,7 +20,7 @@
 // It is a script of this repository and not a `naive` command: `naive roadmap` names a business's decision roadmaps
 // (packages/naive/src/engine/roadmaps.ts), and the Naive platform's own plan is not a business's. A view's level is
 // read from its README header (the Fold pass row says who verified it, Implemented, Stage), the gap table list
-// (packages/naive/src/checks/gap-table.json: a view listed there has no gap table yet, so its 12 rows are open and
+// (packages/daedalus/src/checks/gap-table.json: a view listed there has no gap table yet, so its 12 rows are open and
 // unowned) and the not-built ledger (an entry's file name carries the doc it owns a line of).
 
 import { join } from "node:path";
@@ -441,7 +441,7 @@ const required = Effect.fn("roadmap-state.required")(function* (reader: Reader, 
 /** The facts at one ref for everything a roadmap lists. */
 export const readFacts = Effect.fn("roadmap-state.readFacts")(function* (root: string, ref: string, r: Roadmap) {
   const folders = lines(yield* git(root, ["ls-tree", "--name-only", ref, "docs/master/"])).map((p) => p.slice("docs/master/".length));
-  const gap = yield* git(root, ["show", `${ref}:packages/naive/src/checks/gap-table.json`]).pipe(Effect.option);
+  const gap = yield* git(root, ["show", `${ref}:packages/daedalus/src/checks/gap-table.json`]).pipe(Effect.option);
   const missing = new Set<string>(gap._tag === "Some" ? ((yield* json("gap-table.json", gap.value)) as { missing?: string[] }).missing ?? [] : []);
   const ledger = lines(yield* git(root, ["ls-tree", "--name-only", ref, "docs/debt/not-built/"]));
   const views = new Map<string, ViewFacts>();

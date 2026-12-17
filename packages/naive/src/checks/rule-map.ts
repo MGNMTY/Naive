@@ -16,8 +16,8 @@
 //      of the code as built; a second configuration of the same model is the fix that made it hold.
 //   4. The refusal rules the code names (`rule: "<id>"` in packages/naive/src, tests left out). Tested when a test
 //      file names the rule id, else enforced with no test that names it. That colour means unconfirmed, not untested.
-//   5. The checkers (packages/naive/src/checks/check-*.ts and packages/naive/src/platform/check-*.ts). Checked on
-//      records at rest; tested when a test file runs them.
+//   5. The checkers (packages/naive/src/checks/check-*.ts, packages/naive/src/platform/check-*.ts and the build kit's
+//      packages/daedalus/src/checks/check-*.ts). Checked on records at rest; tested when a test file runs them.
 //   6. What the coverage list says is not on the machine yet (graph-coverage.json, exceptions of class not-built).
 //
 // What it cannot see: a rule stated only in prose (a README, a design doc, a skill) and enforced nowhere. Finding
@@ -112,7 +112,7 @@ export const loadCorpus = Effect.fnUntraced(function* (): Effect.fn.Return<Corpu
     }
   }
   const checks: CheckFile[] = [];
-  for (const dir of [join(SRC, "checks"), join(SRC, "platform")]) {
+  for (const dir of [join(SRC, "checks"), join(SRC, "platform"), join(ROOT, "packages/daedalus/src/checks")]) {
     for (const name of (yield* fs.list(dir)).filter((n) => /^check-.*\.ts$/.test(n) && !n.endsWith("-test.ts"))) {
       const base = name.replace(/\.ts$/, "");
       checks.push({ path: rel(join(dir, name)), text: yield* fs.readText(join(dir, name)), ownTest: yield* fs.exists(join(dir, `${base}-test.ts`)) });

@@ -85,8 +85,8 @@
     "!**/_internal/",
     "!packages/naive/src/checks/check-types.ts",
     "!packages/naive/src/checks/check-types-test.ts",
-    "!packages/naive/src/checks/check-effect-foundation.ts",
-    "!packages/naive/src/checks/effect-foundation.json",
+    "!packages/daedalus/src/checks/check-effect-foundation.ts",
+    "!packages/daedalus/src/checks/effect-foundation.json",
     "!packages/naive/src/records/record-types.ts",
     "!packages/naive/src/records/record-types-test.ts",
     "!**/.DS_Store"
