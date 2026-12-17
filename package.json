@@ -72,7 +72,6 @@
     "packages/naive/src/terms/ontology.md",
     "packages/naive/src/terms/ontology.json",
     "packages/naive/src/terms/ontology-catalog.json",
-    "docs/upgrades/",
     "beta/",
     "packages/naive/lean/Naive/",
     "packages/naive/lean/README.md",

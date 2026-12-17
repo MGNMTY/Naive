@@ -13532,7 +13532,7 @@ export type Trigger = {
   note?: string;
 };
 
-/** Naive's versions, the migrations between them, and each package's version and channel (packages/naive/src/engine/upgrades.json, EE-076). naive upgrade reads it from the installed copy. A migration rewrites a venture's records when the framework or one package changes, like a Next.js codemod; a version's guide is bundled in docs/upgrades/. */
+/** Naive's versions, the migrations between them, and each package's version and channel (packages/naive/src/engine/upgrades.json, EE-076). naive upgrade reads it from the installed copy. A migration rewrites a venture's records when the framework or one package changes, like a Next.js codemod; a version's guide is bundled in packages/naive/upgrades/. */
 export type UpgradeRegistry = {
   /** The installed framework version */
   framework: string;

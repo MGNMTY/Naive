@@ -19,6 +19,7 @@ The code is in [`src/`](./src/README.md), in units that import in one direction.
 | [`src/`](./src/README.md) | The code, in units ordered by the dependency rules. |
 | [`template/`](./template/README.md) | The files a new venture starts from: governance defaults, `src/<function>/` and `public/`. |
 | [`test/`](./test/README.md) | Verification fixtures, benchmarks and evals the tests read. |
+| [`upgrades/`](./upgrades/) | One upgrade guide per framework version, named by [`src/engine/upgrades.json`](./src/engine/upgrades.json) and printed by `naive upgrade --guide` (EE-076). |
 
 ## Run and test
 
