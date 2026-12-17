@@ -1,6 +1,6 @@
 // Breaks check-roles on copies of the role library (EE-229). Each case copies packages/naive/src/roles/ into a temp
 // root, breaks one rule, and expects the check to name it; the library passes, and so does a venture whose own role
-// overlays a library role by id. Naive's own roles under agents/ (EE-238) are broken on copies too: extends, shipped agents,
+// overlays a library role by id. Naive's own roles under company/agents/ (EE-238) are broken on copies too: extends, shipped agents,
 // artifacts, the kinds only one role makes and standards.
 //
 //   node packages/naive/src/checks/check-roles-test.ts
@@ -14,6 +14,7 @@ import type { Role } from "../records/types/records.d.ts";
 const repo = new URL("../../../../", import.meta.url).pathname;
 const CHECK = join(repo, "packages/naive/src/checks/check-roles.ts");
 const LIBRARY = "packages/naive/src/roles";
+const NAIVE_ROLES = "company/agents";
 let failed = 0;
 const t = (name: string, ok: boolean, detail: unknown = ""): void => { console.log(`${ok ? "ok  " : "FAIL"}  ${name}${ok ? "" : `  ${JSON.stringify(detail).slice(0, 600)}`}`); if (!ok) failed++; };
 const tmp = mkdtempSync(join(tmpdir(), "check-roles-test-"));
@@ -117,28 +118,28 @@ t("the library holds a responsible or accountable role for every element of leve
 const noSuggest = (() => { const root = withoutRole("business-intelligence-analyst"); emptyOnet(join(root, LIBRARY), root); return complete(root); })();
 t("--complete with an empty O*NET reference reports gaps without suggestions", noSuggest.status === 1 && /GAP {3}PCF 1\.1 Define the business concept and long-term vision \(strategy\): no role is responsible or accountable\n/.test(noSuggest.out), noSuggest.out);
 
-// Naive's own roles at agents/<id>/ (EE-238): a scope that overlays the library for Naive, with extends, shipped agents,
+// Naive's own roles at company/agents/<id>/ (EE-238): a scope that overlays the library for Naive, with extends, shipped agents,
 // artifacts and the kinds only one role makes.
-const naive = (r: Record<string, unknown>) => (lib: string, root: string) => { void lib; writeRole(join(root, "agents"), String(r.id), r); };
-const writer = { id: "technical-writer", name: "Technical writer", kind: "agent", function: "capabilities", description: "Writes the docs site.", grantable_classes: [], default_tier: "workhorse", lint_suites: [], verified_by: "founder", skill: "agents/technical-writer/SKILL.md", artifacts: [{ document_kind: "docs-page" }, { document_kind: "release-note" }, { document_kind: "changelog-entry" }] };
+const naive = (r: Record<string, unknown>) => (lib: string, root: string) => { void lib; writeRole(join(root, NAIVE_ROLES), String(r.id), r); };
+const writer = { id: "technical-writer", name: "Technical writer", kind: "agent", function: "capabilities", description: "Writes the docs site.", grantable_classes: [], default_tier: "workhorse", lint_suites: [], verified_by: "founder", skill: "company/agents/technical-writer/SKILL.md", artifacts: [{ document_kind: "docs-page" }, { document_kind: "release-note" }, { document_kind: "changelog-entry" }] };
 const naiveScope = run(repo);
-const roleFiles = readdirSync(join(repo, LIBRARY)).filter((d) => existsSync(join(repo, LIBRARY, d, "role.json"))).length + readdirSync(join(repo, "agents")).filter((d) => existsSync(join(repo, "agents", d, "role.json"))).length;
-t("Naive's own roles under agents/ pass, product-manager beside the library alias it extends", naiveScope.status === 0 && new RegExp(`${roleFiles} role files`).test(naiveScope.out), naiveScope.out);
+const roleFiles = readdirSync(join(repo, LIBRARY)).filter((d) => existsSync(join(repo, LIBRARY, d, "role.json"))).length + readdirSync(join(repo, NAIVE_ROLES)).filter((d) => existsSync(join(repo, NAIVE_ROLES, d, "role.json"))).length;
+t("Naive's own roles under company/agents/ pass, product-manager beside the library alias it extends", naiveScope.status === 0 && new RegExp(`${roleFiles} role files`).test(naiveScope.out), naiveScope.out);
 t("a Naive role that extends a library role may leave out what it inherits", broken(naive({ id: "pm", name: "PM", kind: "agent", extends: "products-agent", description: "Naive's PM." })).status === 0);
 t("a Naive role whose id is the alias of the role it extends passes", broken(naive({ id: "product-manager", name: "PM", kind: "agent", extends: "products-agent", description: "Naive's PM." })).status === 0);
 fails("a Naive role whose id is another role's alias, without extending it, fails", naive({ id: "product-manager", name: "PM", kind: "agent", extends: "builder", description: "Naive's PM." }), /alias product-manager is already a role id/);
-fails("extending a role the library lacks fails", naive({ id: "pm", name: "PM", kind: "agent", extends: "wizard", description: "x" }), /agents\/pm\/role.json: extends wizard, which is not a library role/);
-fails("a Naive agent role with no extends must carry what delegation needs", naive({ id: "pm", name: "PM", kind: "agent", description: "x" }), /agents\/pm\/role.json: does not match role.schema.json/);
+fails("extending a role the library lacks fails", naive({ id: "pm", name: "PM", kind: "agent", extends: "wizard", description: "x" }), /company\/agents\/pm\/role.json: extends wizard, which is not a library role/);
+fails("a Naive agent role with no extends must carry what delegation needs", naive({ id: "pm", name: "PM", kind: "agent", description: "x" }), /company\/agents\/pm\/role.json: does not match role.schema.json/);
 fails("a library role that extends another fails", edit("builder", (r) => { r.extends = "architect"; }), /roles\/builder\/role.json: a library role extends nothing, but it extends architect/);
-t("a folder under agents/ with only an AGENTS.md names a library role", broken((lib, root) => { void lib; mkdirSync(join(root, "agents/chief-of-staff"), { recursive: true }); writeFileSync(join(root, "agents/chief-of-staff/AGENTS.md"), "# chief of staff\n"); }).status === 0);
-fails("a folder under agents/ with only an AGENTS.md that names no library role fails", (lib, root) => { void lib; mkdirSync(join(root, "agents/ghost"), { recursive: true }); writeFileSync(join(root, "agents/ghost/AGENTS.md"), "# ghost\n"); }, /agents\/ghost\/AGENTS.md: a folder with no role.json is a shipped agent of a library role, but ghost is not one/);
+t("a folder under company/agents/ with only an AGENTS.md names a library role", broken((lib, root) => { void lib; mkdirSync(join(root, NAIVE_ROLES, "chief-of-staff"), { recursive: true }); writeFileSync(join(root, NAIVE_ROLES, "chief-of-staff/AGENTS.md"), "# chief of staff\n"); }).status === 0);
+fails("a folder under company/agents/ with only an AGENTS.md that names no library role fails", (lib, root) => { void lib; mkdirSync(join(root, NAIVE_ROLES, "ghost"), { recursive: true }); writeFileSync(join(root, NAIVE_ROLES, "ghost/AGENTS.md"), "# ghost\n"); }, /company\/agents\/ghost\/AGENTS.md: a folder with no role.json is a shipped agent of a library role, but ghost is not one/);
 fails("an artifact that is no record type fails", edit("builder", (r) => { r.artifacts = [{ record_type: "memo" }]; }), /builder\/role.json: artifact no record type memo in packages\/naive\/src\/records\/data-model.json/);
 fails("an artifact that is no document kind fails", edit("builder", (r) => { r.artifacts = [{ document_kind: "poem" }]; }), /builder\/role.json: artifact no document kind poem in packages\/naive\/src\/functions\/documents.json/);
 t("a record type and a document kind no one role makes pass as artifacts", broken(edit("architect", (r) => { r.artifacts = [{ document_kind: "adr" }, { record_type: "design-document" }]; })).status === 0);
 fails("a library role that names a site page kind fails", edit("marketing-lead", (r) => { r.artifacts = [{ document_kind: "docs-page" }]; }), /marketing-lead\/role.json: marketing-lead names document kind docs-page, which only technical-writer makes/);
-fails("a Naive role other than the technical writer that names a release note fails", naive({ id: "release-desk", name: "Release desk", kind: "agent", extends: "builder", description: "x", artifacts: [{ document_kind: "release-note" }] }), /agents\/release-desk\/role.json: release-desk names document kind release-note, which only technical-writer makes/);
+fails("a Naive role other than the technical writer that names a release note fails", naive({ id: "release-desk", name: "Release desk", kind: "agent", extends: "builder", description: "x", artifacts: [{ document_kind: "release-note" }] }), /company\/agents\/release-desk\/role.json: release-desk names document kind release-note, which only technical-writer makes/);
 t("the technical writer naming the three site page kinds passes", broken(naive(writer)).status === 0);
-fails("a technical writer that leaves a site page kind out fails", naive({ ...writer, artifacts: [{ document_kind: "docs-page" }, { document_kind: "release-note" }] }), /agents\/technical-writer\/role.json: technical-writer makes document kind changelog-entry, but does not name it among its artifacts/);
+fails("a technical writer that leaves a site page kind out fails", naive({ ...writer, artifacts: [{ document_kind: "docs-page" }, { document_kind: "release-note" }] }), /company\/agents\/technical-writer\/role.json: technical-writer makes document kind changelog-entry, but does not name it among its artifacts/);
 fails("a standard that is no reference id fails", edit("builder", (r) => { r.standards = ["iso-9999"]; }), /builder\/role.json: standard iso-9999 is not a reference id/);
 t("a standard that is a reference id passes", broken(edit("architect", (r) => { r.standards = ["iso-42010-2022-architecture-description"]; })).status === 0);
 const ventureOnly = run(repo, strategyOnly);

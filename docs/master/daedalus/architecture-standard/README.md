@@ -21,6 +21,25 @@ What the standard describes is an **entity of interest**, ISO/IEC/IEEE 42010:202
 
 A view's state is one of designed, verified, realized and done. Decided on Torian's delegation, 2026-12-17 10:26Z ([EE-405](../../../decisions/EE-405.json)), and flagged for his review.
 
+```mermaid
+flowchart TB
+  eoi["Entity of interest"] -- "has one" --> ad["Architecture description"]
+  ad --> purpose["Purpose"]
+  ad --> stake["Stakeholders and concerns"]
+  ad --> vp["Viewpoints, the entity picks from"]
+  ad --> rel["Relationships: part-of, realizes, uses,<br/>allocation, satisfy, verify, refine, derive"]
+  ad --> dec["Decisions and rationale"]
+  ad --> plan["Plan: desired minus actual"]
+  ad --> ci["Configuration items, one authoritative source each"]
+  vp -- "one view per viewpoint" --> view["View"]
+  view --> ctx["Context side"]
+  view --> bb["Black box side: provided and required faces, 8 aspects"]
+  view --> wb["White box side: how each face is met, 8 aspects"]
+  view --> ev["Evidence, state, gaps and open work"]
+  wb -- "realizes" --> bb
+  view -- "is realized by a binding" --> bind["Software binding: folders, git, encoded then built<br/>Physical binding: part numbers, change orders,<br/>manufactured then inspected"]
+```
+
 ### A view has three sides, not three views
 
 Context, black box and white box are three **sides** of one view. They are not three ISO/IEC/IEEE 42010 views, and a reader never has to assemble an element from three places. A view answers all three sides, or says which side is not applicable and why.
