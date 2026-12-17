@@ -1,0 +1,37 @@
+{
+  "id": "aspects-registry-docs",
+  "realizes": ["B6"],
+  "five_step": "2026-12-17-build-method",
+  "decisions": ["EE-359", "EE-371"],
+  "spec": {
+    "version": 1,
+    "kinds": [
+      {
+        "kind": "daedalus:vendor-fact",
+        "model": "docs/master/models/vendor-fact",
+        "design_cfg": "design.cfg",
+        "bug_cfgs": ["storedflag.cfg"]
+      },
+      {
+        "kind": "daedalus:recommendation",
+        "model": "docs/master/models/recommendation",
+        "design_cfg": "design.cfg",
+        "bug_cfgs": ["stale.cfg", "nowhy.cfg", "agent.cfg"]
+      }
+    ],
+    "effect": [
+      "repos/effect/LLMS.md",
+      "repos/effect/packages/effect/src/Schema.ts"
+    ],
+    "edge_cases": [
+      {"source": "EE-394", "case": "a stored fresh flag lets a ranking rest on a vendor fact past its max age (vendor-fact storedflag.cfg)", "test": "packages/daedalus/src/testing/aspects-corpus-test.ts"},
+      {"source": "EE-394", "case": "the decide step trusts a ranking older than an answer or a fact (recommendation stale.cfg)", "test": "packages/daedalus/src/testing/aspects-corpus-test.ts"},
+      {"source": "EE-394", "case": "a pick below the top raises no question (recommendation nowhy.cfg)", "test": "packages/daedalus/src/testing/aspects-corpus-test.ts"},
+      {"source": "EE-394", "case": "an agent's decide lands (recommendation agent.cfg)", "test": "packages/daedalus/src/testing/aspects-corpus-test.ts"}
+    ],
+    "acceptance": ["packages/daedalus/src/testing/aspects-corpus-test.ts"],
+    "skeleton": "1dd99f77800dd86bb97d82a15ac45ef992ea7168",
+    "frozen": ["packages/daedalus/src/testing/aspects-corpus-test.ts"],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8YKZcgUNFrbbwVwSLjWmAzg"
+  }
+}
