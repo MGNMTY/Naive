@@ -10,6 +10,13 @@
     "EE-354",
     "EE-361"
   ],
+  "builds": [
+    "root-allowlist",
+    "five-step-deletions",
+    "zones-delete-schema",
+    "zones-delete-beta-gate",
+    "zones-delete-outside-the-design"
+  ],
   "scope": "Deletions first, then one wave per zone (packages/, company/, tools/), each lowering packages/daedalus/src/placement.json; finished when it is empty. Moves every generated page in docs/reference, docs/reference/ROADMAP.md included, from committed files to generation on demand.",
-  "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8Gmh8xpf389V4tcWJQH7ZUr"
+  "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv81BvQamfrs1M54v6kbT6vxi"
 }
