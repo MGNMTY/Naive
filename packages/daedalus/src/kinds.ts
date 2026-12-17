@@ -1,0 +1,153 @@
+// The architecture graph's four node kinds (EE-354, C2.8 section 10.1, D14): module, view, check and standard. All
+// four are derived on every read and never stored, so nothing can go stale. Each state is a pure rule over typed facts,
+// and each kind's `derive` reads those facts off the edges the machine hands it. The Lean mirror of the four rules is
+// packages/naive/lean/Naive/ArchGraph.lean.
+//
+//   moduleState(facts)    absent, declared, scaffolded, built, misplaced or orphan (docs/master/models/arch-graph)
+//   viewState(facts)      undesigned, designed, verified, built or done
+//   checkState(facts)     written, registered, required or failing
+//   standardState(facts)  recorded, checked or unchecked
+//
+// The edges each kind reads:
+//   module    requires  the views its manifest names, as `daedalus:view/<id>` nodes; a view gone is stage absent or gone
+//             contains  its folders, as `folder/<path>` nodes whose own state is `here` (inside its zone's folder) or
+//                       `away`, and whose data says whether it holds code
+//   view, check, standard
+//             cites     the one record node the kind is about, whose data holds the facts read from that record
+// The `realizes` edge (EE-354) is built in the machine by roadmap step 6b; until it lands the module reads its views
+// over `requires`, and the change is the one constant REALIZES below.
+
+import type { DerivedKind, EdgeKind, Effective, KindId } from "../../naive/src/platform/graph/machine.ts";
+import { qualify } from "../../naive/src/platform/extensions/extension.ts";
+
+export const EXTENSION = "daedalus";
+/** The edge a module reads its views over. Step 6b's `realizes` replaces it. */
+export const REALIZES: EdgeKind = "requires";
+
+export const MODULE_STATES = ["absent", "declared", "scaffolded", "built", "misplaced", "orphan"] as const;
+export type ModuleState = typeof MODULE_STATES[number];
+/** What a module's state is derived from, as in the TLA+ model: a live view declares it, its folders, and its code. */
+export interface ModuleFacts {
+  /** A view on main that the module's manifest names. */
+  readonly declared: boolean;
+  /** A folder of the module inside its zone's folder. */
+  readonly here: boolean;
+  /** A folder of the module outside its zone's folder. */
+  readonly away: boolean;
+  /** The folder holds code: a file besides its README and manifest. */
+  readonly code: boolean;
+}
+
+export const VIEW_STATES = ["undesigned", "designed", "verified", "built", "done"] as const;
+export type ViewState = typeof VIEW_STATES[number];
+/** What a view's state is derived from: its folder on main and its status header. */
+export interface ViewFacts {
+  readonly onMain: boolean;
+  /** The Fold pass row says a person verified it. */
+  readonly verified: boolean;
+  /** The Implemented row: no, partly or yes. */
+  readonly implemented: "no" | "partly" | "yes";
+  /** Its not-built lines still open. */
+  readonly openNotBuilt: number;
+}
+
+export const CHECK_STATES = ["written", "registered", "required", "failing"] as const;
+export type CheckState = typeof CHECK_STATES[number];
+/** What a check's state is derived from: the test steps, the required checks and its last run. */
+export interface CheckFacts {
+  /** A step of the test runner runs it. */
+  readonly registered: boolean;
+  /** A required status check on main runs it. */
+  readonly required: boolean;
+  /** Its last run on main: passed, failed, or never run. */
+  readonly lastRun: "pass" | "fail" | null;
+}
+
+export const STANDARD_STATES = ["recorded", "checked", "unchecked"] as const;
+export type StandardState = typeof STANDARD_STATES[number];
+/** What a standard's state is derived from: its catalog record. */
+export interface StandardFacts {
+  readonly adopted: boolean;
+  /** The date a person last read the standard against how it is used, or null. */
+  readonly checked: string | null;
+}
+
+/** The module rule, pure, mirroring `State` of docs/master/models/arch-graph/ArchGraph.tla. */
+export function moduleState(facts: ModuleFacts): ModuleState {
+  void facts;
+  throw new Error("not built");
+}
+
+/** The view rule, pure. */
+export function viewState(facts: ViewFacts): ViewState {
+  void facts;
+  throw new Error("not built");
+}
+
+/** The check rule, pure. */
+export function checkState(facts: CheckFacts): CheckState {
+  void facts;
+  throw new Error("not built");
+}
+
+/** The standard rule, pure. */
+export function standardState(facts: StandardFacts): StandardState {
+  void facts;
+  throw new Error("not built");
+}
+
+/** The facts a module's edges carry, read back for the rule. Pure. */
+export function moduleFacts(depends: (edge: EdgeKind) => readonly Effective[]): ModuleFacts {
+  void depends;
+  throw new Error("not built");
+}
+
+/** The facts the one cited record node carries. Pure. */
+export function recordFacts<F>(depends: (edge: EdgeKind) => readonly Effective[]): F {
+  void depends;
+  throw new Error("not built");
+}
+
+const kindId = (name: string): KindId => qualify(EXTENSION, name) as KindId;
+
+export const module: DerivedKind<ModuleState, ModuleFacts> = {
+  id: kindId("module"),
+  source: "edges",
+  states: {
+    absent: { stage: "absent" }, declared: { stage: "proposed" }, scaffolded: { stage: "open" }, built: { stage: "done" },
+    misplaced: { stage: "open" }, orphan: { stage: "open" },
+  },
+  reads: [REALIZES, "contains"],
+  after: [kindId("view")],
+  derive: (depends) => { const f = moduleFacts(depends); return { s: moduleState(f), data: f }; },
+};
+
+export const view: DerivedKind<ViewState, ViewFacts> = {
+  id: kindId("view"),
+  source: "edges",
+  states: { undesigned: { stage: "absent" }, designed: { stage: "proposed" }, verified: { stage: "open" }, built: { stage: "open" }, done: { stage: "done" } },
+  reads: ["cites"],
+  after: [],
+  derive: (depends) => { const f = recordFacts<ViewFacts>(depends); return { s: viewState(f), data: f }; },
+};
+
+export const check: DerivedKind<CheckState, CheckFacts> = {
+  id: kindId("check"),
+  source: "edges",
+  states: { written: { stage: "proposed" }, registered: { stage: "open" }, required: { stage: "done" }, failing: { stage: "open" } },
+  reads: ["cites"],
+  after: [],
+  derive: (depends) => { const f = recordFacts<CheckFacts>(depends); return { s: checkState(f), data: f }; },
+};
+
+export const standard: DerivedKind<StandardState, StandardFacts> = {
+  id: kindId("standard"),
+  source: "edges",
+  states: { recorded: { stage: "proposed" }, checked: { stage: "done" }, unchecked: { stage: "open" } },
+  reads: ["cites"],
+  after: [],
+  derive: (depends) => { const f = recordFacts<StandardFacts>(depends); return { s: standardState(f), data: f }; },
+};
+
+/** The four kinds, in the order the machine derives them. */
+export const KINDS = [view, check, standard, module] as const;
