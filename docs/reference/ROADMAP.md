@@ -16,8 +16,16 @@ flowchart TD
     bm_6_build_method_extension["Build method 6: the build-method extension (Daedalus)"]
     bm_7_codebase_audit["Build method 7: the codebase audit"]
     bm_8_migration["Build method 8: the three zones (the audit's deletions and moves)"]
-    bm_9_contracts_and_specs["Build method 9: interface contracts, dispatch tiers, the mutation gate and specs for every build"]
+    bm_9_contracts_and_specs["Build method 9: dispatch tiers, the mutation gate and specs for every build (interface contracts run alongside step 8 as interface-contracts)"]
+    daedalus_ci_pin["Per-pull-request checks run from the pinned Daedalus release, not the branch under test"]
+    daedalus_method_program["The build method as an Effect program, with our skills shipped in each release as prompt text"]
+    daedalus_part["Daedalus's part of the master design: move the build method in Effect, Build readiness and Roadmap state views and IT section 10 into docs/master/daedalus/, and encode the standard as data"]
+    daedalus_ports["Daedalus's own ports: a daedalus CLI, an MCP server, an API contract and a graph query port"]
+    daedalus_release_migrations["Codemods and migrations shipped with each Daedalus release"]
+    daedalus_rule_registry["One rule registry in Daedalus, with an id per rule"]
+    interface_contracts["View interface contracts: the black-box and white-box views of every view, alongside step 8"]
     maintenance["Maintenance: bug fixes, and builds other items drop"]
+    physical_realization_ports["Physical realization ports: one port per role, each from an open standard"]
     preflight["Preflight guards every build"]
     repo_transfer["The repository moves to the MGNMTY organization, keeping the name naive"]
     roadmap_state["The roadmap's state is derived"]
@@ -29,6 +37,7 @@ flowchart TD
     b3_theorems["B3: the theorems T1 to T8 as checks"]
     b4_programs["B4: the program generator"]
     metamodel_rest["The rest of the metamodel"]
+    noun_kind["The noun kind: noun admission on the graph (the Nouns view, section 6b)"]
   end
   subgraph phase2["2. Finish and build the model, function by function"]
     assets["Assets"]
@@ -83,12 +92,20 @@ flowchart TD
   bm_8_migration --> bm_9_contracts_and_specs
   strategy --> capabilities
   strategy --> customer_service
+  bm_6_build_method_extension --> daedalus_ci_pin
+  daedalus_part --> daedalus_method_program
+  bm_8_migration --> daedalus_part
+  daedalus_rule_registry --> daedalus_ports
+  daedalus_ci_pin --> daedalus_release_migrations
+  daedalus_part --> daedalus_rule_registry
   b4_programs --> durability
   strategy --> external_relationships
   strategy --> finance
   b4_programs --> harness_tools
   durability --> hosted_platform
   strategy --> human_capital
+  bm_6_build_method_extension --> interface_contracts
+  bm_7_codebase_audit --> interface_contracts
   strategy --> it
   b4_programs --> level_0
   b2_contract --> level_0
@@ -96,9 +113,11 @@ flowchart TD
   strategy --> marketing_and_sales
   b1_levels --> metamodel_rest
   b4_programs --> models
+  bm_8_migration --> noun_kind
   durability --> observability
   b4_programs --> other_effect
   web_app --> outside_founders
+  daedalus_ports --> physical_realization_ports
   finance --> products
   external_relationships --> relationships
   marketing_and_sales --> relationships

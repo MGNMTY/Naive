@@ -7,7 +7,8 @@
     "B1"
   ],
   "builds": [
-    "b1-run-pin"
+    "b1-run-pin",
+    "box-upcasters-plan"
   ],
-  "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8GQLVqRkGsGzojpLU9cQjrm"
+  "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8BRenwrihj5TvYkmanKx7et"
 }

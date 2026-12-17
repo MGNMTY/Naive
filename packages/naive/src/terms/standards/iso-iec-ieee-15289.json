@@ -1,0 +1,18 @@
+{
+  "id": "iso-iec-ieee-15289",
+  "name": "Systems and software engineering: Content of life-cycle information items (documentation)",
+  "issuer": "ISO/IEC JTC 1/SC 7 and IEEE",
+  "identifier": "ISO/IEC/IEEE 15289:2019",
+  "version": "2019",
+  "url": "https://www.iso.org/standard/74909.html",
+  "status": "considered",
+  "checked": null,
+  "copyright": "restricted",
+  "uses": "Which information items (documents, records) each life cycle process of 15288 and 12207 produces, and what each holds. The candidate list of outputs for Daedalus's process coverage.",
+  "used_by": {
+    "nouns": [],
+    "record_types": []
+  },
+  "gaps": [],
+  "note": "Added 2026-12-17 from the fold thread's gap hunt. No view on main cites it yet. Coverage unproven: source text not held. Torian decided on 2026-12-17 not to buy the text until the company has capital; until then Daedalus works from free sources (SEVOCAB, SEBoK, the ISO Online Browsing Platform previews and clause titles). The issuer's site refused an automated check on 2026-12-17 (HTTP 403), so nobody has yet confirmed this record against the text. ISO text is restricted: cite clause numbers and paraphrase."
+}

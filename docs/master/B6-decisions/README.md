@@ -30,7 +30,7 @@ Our version generalizes that pattern. Every element whose parsed verb is a decid
 | Step | Operation | Mechanism | Output |
 |---|---|---|---|
 | Frame | options and factors, with the status quo always one option | person or model drafts, person confirms | Stored frame |
-| Attack premises | false dichotomy, split the dimension, sequence instead of choose, who solved this | judge (prompt skill) | findings on the frame |
+| Attack premises | false dichotomy, split the dimension, sequence instead of choose, who solved this | judge (prompt skill) drafts, a person admits | objections to the frame: arguments linked to the decision itself (part 6), or a child decision when a finding opens a new question |
 | Dispute | arguments for and against each option, each citing its sources, and replies to each objection (part 6) | a person writes, or a model drafts and a person admits | argument nodes and their links |
 | Filter | hard constraints (law, budget ceiling, decision rights) block options in plain view | code | blocked options with their lift path |
 | Score | each option on each factor; each score typed stored, computed or judged | code or judge | scores, each a forecast |
@@ -234,7 +234,7 @@ The stored form is IBIS (Kunz and Rittel, 1970): an issue, its positions and the
 
 | Aspect | The argument graph's choice |
 |---|---|
-| Structure | One new node kind, `argument`. One new edge kind, `argues`, whose `role` is `supports`, `objects-to` or `replies-to`. Its target is a decision with one option key, or another argument. A citation is a `grounds` edge from an argument to a catalog record, a record, a view or a dated source. Its pin is declared: only a person moves it (Torian, card 2026-12-17 07:55Z). The existing `cites` edge is unchanged. The issue is the decision and a position is an option, so no `issue` or `position` kind is added. |
+| Structure | One new node kind, `argument`. One new edge kind, `argues`, whose `role` is `supports`, `objects-to` or `replies-to`. Its target is a decision with one option key, the decision itself (an objection to the frame: the question or its option set), or another argument. A citation is a `grounds` edge from an argument to a catalog record, a record, a view or a dated source. Its pin is declared: only a person moves it (Torian, card 2026-12-17 07:55Z). The existing `cites` edge is unchanged. The issue is the decision and a position is an option, so no `issue` or `position` kind is added. |
 | Behavior | The argument's statechart (part 6.2). The decision's Decide move gains three guards: no standing objection without a reply, no stale argument read, and every argument read under the current schema version. Model [Argument](../models/argument/Argument.tla). |
 | Function | The Dispute step, as an IDEF0 box. Input: the decision's frame. Controls: decision rights, the visibility ladder, the references rule, and the budget for drafted objections. Mechanisms: a person, and a generate step that code checks. Outputs: arguments and their links. The step belongs to the deciding element. |
 | Effects | None at this layer. The binding view for programs carries the writes through the one door, the generate step as an activity of the decision program, and the wait on the person. |
@@ -273,9 +273,9 @@ The build contract is [argument](kinds/argument.json).
 
 ### 6.3 Rules
 
-1. **One argument, many links.** An argument is written once, and any decision links it. A second copy of the same claim, found by its normalized text, is refused, and the writer links the first one instead. Finding near duplicates with embeddings is deferred until the volume justifies it.
+1. **One argument, many links.** An argument is written once, and any decision links it. A second copy of the same claim, found by its normalized text, is refused, and the writer links the first one instead. Near duplicates are found the way duplicate decisions already are, by the duplicate decision finder: code shortlists pairs that share terms, one judge request asks same, related or different, and a person merges. Embeddings stay deferred until the volume justifies them.
 2. **Roles, not kinds.** Objection, reply, support and sed contra are roles a link plays. One argument can object to an option in one decision and support another option somewhere else.
-3. **Reply to every objection.** Deciding needs a standing reply to every standing objection to the chosen option. The person may write that reply inside the determination, in one line, such as "conceded, outweighed by the support from the interviews". Model rule `ObjectionsAnswered`.
+3. **Reply to every objection.** Deciding needs a standing reply to every standing objection to the chosen option and to every standing objection to the frame (Torian, card 2026-12-17 08:45Z). A frame objection says the question or its option set is wrong, such as a false choice, so deciding over it unanswered is the failure the Attack premises step exists to stop. The person may write that reply inside the determination, in one line, such as "conceded, outweighed by the support from the interviews". Model rule `ObjectionsAnswered`.
 4. **Decide on current rationale.** Deciding is refused while an argument the decision reads is stale. Model rule `DecidedOnCurrentRationale`. This is the rationale's version of `DecidedOnCurrentFacts`.
 5. **Decide under the current schema.** When the argument schema changes, a migration moves each argument to the new version, and deciding reads only migrated arguments. Model rule `DecidedUnderCurrentSchema`.
 6. **Depth.** An argument that raises a question of its own opens a child decision, under the same depth limit as lifting a requirement (part 1.3). Model rule `DepthBounded`.
@@ -290,15 +290,7 @@ The build contract is [argument](kinds/argument.json).
 
 Part 6 provides the `argument` kind ([argument.json](kinds/argument.json)) and two document kinds that Decisions declares, bound to the `decision` kind: the disputed-question article (one per decision) and the FAQ entry (one per decided decision, listed per audience). A view may declare a document kind bound to one of its own node kinds (Torian, 2026-12-17 08:33Z).
 
-Part 6 connects to other views only through what they publish. Where a needed interface is not published, part 6.8 records a request to the view that owns it, and part 6 does not design it.
-
-| View | Published interface | How part 6 uses it |
-|---|---|---|
-| Documents | the `document` kind ([document.json](../B9-documents-and-snapshots/kinds/document.json)): rungs missing, drafted, approved, stale and published; `draft` by anyone, `approve` by a person, `publish` by a person; `bound-record-changed` from the system; an artifact records each bound record with its sha256 | The disputed-question article and the FAQ entry are rungs of document kinds that bind the decision and its arguments. A moved argument or link fires `bound-record-changed`, so the rung goes stale. Decisions declares both kinds (R1, answered). |
-| Documents | the `publication` kind ([publication.json](../B9-documents-and-snapshots/kinds/publication.json)): `request` by a person, with a public-commitment decision record | A public FAQ leaves the box only through a publication. Its rule `LiveWasDecided` means a person's decision covers exactly the published bytes, so an argument a model drafted ships only inside bytes a person decided. Part 6 adds nothing to it. |
-| Authority and threat model | section 9: every audience, outside services included, sits on the visibility ladder, and every read path is filtered at the door | Each argument carries its own rung (part 6.3 rule 9). A document or an agent reads only the arguments its rung allows. |
-| Programs | part 8.4 rule 7 (the run budget), part 8.5 (every wait on a person is a person step), part 8.7 (one retire act) | Drafting is bounded by the run budget. A held draft and a waiting determination are person waits. A withdrawn decision ends through the retire act. |
-| The term engine | the ontology's admission pipeline: a noun enters with status proposed, and a person admits it | The six nouns at the end of this draft enter as proposed. |
+Part 6 connects to other views only through what they publish. Its uses, each pinned to the hash of the member it names, and the rules it relies on off the graph are listed once, in [Interfaces](#interfaces). Where a needed interface is not published, part 6.8 records a request to the view that owns it, and part 6 does not design it.
 
 ### 6.5 Model check: the argument graph
 
@@ -306,7 +298,7 @@ Part 6 connects to other views only through what they publish. Where a needed in
 
 | Config | Row | Result |
 |---|---|---|
-| design.cfg (every rule on) | all | holds, 169,376 states, no deadlock |
+| design.cfg (every rule on) | all | holds, 1,128,096 states, no deadlock |
 | version.cfg (decide reads unmigrated arguments) | 1 | `DecidedUnderCurrentSchema` breaks in 6 steps |
 | cited.cfg (decide ignores a stale argument) | 2 | `DecidedOnCurrentRationale` breaks in 6 steps: the failure scenario in part 6.6 |
 | autolink.cfg (the pin follows the source on its own) | 2 | `DecidedOnCurrentRationale` breaks in 7 steps |
@@ -314,6 +306,7 @@ Part 6 connects to other views only through what they publish. Where a needed in
 | never.cfg (the wait on the person never escalates) | 5 | `WaitBounded` breaks in 2 steps |
 | withdrawn.cfg (withdrawing a decision withdraws its arguments) | 11 | `NoDeadLink` breaks in 4 steps: the other decision silently loses its objection |
 | unanswered.cfg (decide with an objection unanswered) | disputation | `ObjectionsAnswered` breaks in 3 steps |
+| frame.cfg (decide with an objection to the frame unanswered) | disputation | `ObjectionsAnswered` breaks in 3 steps |
 
 The model leaves out who acts (the decision model's `ByPerson` and `OnlyPersonDecides` cover that), visibility and principles.
 
@@ -399,6 +392,7 @@ The other bug paths, each the shortest TLC found, and the rule that refuses it:
 - never.cfg, 2 steps: the person does not answer for one wait period, then another (decision/d1: Open, the wait never escalates). Refused by escalating the wait to the person after the wait budget (part 6.7, row 5).
 - withdrawn.cfg, 4 steps: argument a1 is written and objects to options of both d1 and d2 (d1 and d2: Open, an objection unanswered), then a person withdraws d1 and the withdrawal takes a1 with it (d1: Withdrawn; d2: Open, every objection answered, because its objection silently vanished). Refused by keeping a shared argument standing when one decision that links it is withdrawn (rule 7).
 - unanswered.cfg, 3 steps: an argument is written and objects to an option of d1 (d1: Open, an objection unanswered), and a person decides d1 anyway (d1: Decided with the objection unanswered). Refused by the guard that every standing objection to the chosen option has a reply (rule 3).
+- frame.cfg, 3 steps: an argument is written and objects to the question of d1 itself (d1: Open, a frame objection unanswered), and a person decides d1 while the guard counts only objections to options (d1: Decided over an unanswered "this is a false choice"). Refused because rule 3 counts frame objections too.
 
 End state: decision/price is decided, its three arguments stand, and the FAQ entry's reading copy is approved and not yet published.
 
@@ -425,7 +419,7 @@ The rows answer the twelve gap questions (EE-341) for the planned `argument` kin
 
 ### 6.8 Interface requests
 
-Each request is owned by the view or design item named. Part 6 waits on it and does not design it. When the interface contracts standard lands, each request becomes a `uses` edge pinned to the target's members, filed in the target's interface.
+Each request is owned by the view or design item named. Part 6 waits on it and does not design it. When a request is answered, it becomes a use pinned to the target's member, listed in [Interfaces](#interfaces) until `interface.json` is built.
 
 | # | Needs interface from | What |
 |---|---|---|
@@ -439,6 +433,63 @@ Rules R1 and R3 of the gap triage of 2026-12-15, applied to this view with its l
 1. A recommended decision waiting to be decided is a person wait ([B15 8.5](../B15-programs/README.md#85-every-wait-on-a-person-is-a-person-step), model [PersonWait](../models/person-wait/PersonWait.tla)). A reversal condition that fires opens a new decision card on the same chain, which is a person wait too.
 2. A decision ends abandoned ([B15 8.7](../B15-programs/README.md#87-one-retire-act-for-everything-that-ends), model [Retire](../models/retire/Retire.tla)) when a person ends it or its run ends, with the reason recorded. When a parent decision is decided, its open child decisions that the outcome rules out are closed as abandoned.
 3. Two open decisions that draw on one constraint are serialized on it: the second is scored only after the first is decided, on the facts as they then stand.
+
+## Interfaces
+
+The black-box view of this view, under Daedalus's standard for a complete architecture ([Interfaces](../daedalus/interfaces/README.md), EE-376, EE-379). Provided faces are derived from the kind contracts [decision](./kinds/decision.json) (version 830101ff9479, the hash of its published members) and [argument](./kinds/argument.json) (version 7b39d5175c3e, part 6). Required faces are declared below. Each row is realized by the same aspect's row in [Design](#design).
+
+| Aspect | Provided | Required |
+|---|---|---|
+| Purpose | not declared | the decision weights and the calibration ledger. The venture owns them and no kind holds them, so they are on the off-graph list. |
+| Function | frame, filter, score, rank, analyse, recommend, decide, watch, outcome (part 1.1), as prose, not an element contract | the inputs view's `request` (a missing decision is a missing input); the constraint register (venture, no kind, off graph) |
+| Authority | anyone proposes, amends, defers or resumes; only a person decides, revises, withdraws or reopens; an agent's send is held | the operators view's `role` (the decider resolves to a person); the authority view's `permission` (decision rights) |
+| Behavior | absent, open, deferred, decided, withdrawn; 8 events | the programs view's `workflow-run` (a person's step); the run budget and the retire act (programs view prose, off graph) |
+| Structure | `decision-record`, routed to a decisions folder beside the record it decides | none |
+| Derivation | decision state; `late`, the reopen guard's input | `Compiled<"ranking">` (output types view, no kind, off graph) |
+| Effects | admit a write at the door (fails `Refused`, `SchemaInvalid`); a person's act (fails `Refused`); read the queue (fails `ParseError`) | `VentureFs` |
+| Observation | spans `decision.admit`, `decision.act`, `decision.queue` | the timeline and the clock |
+| Rules | `OnlyPersonDecides`, `ByPerson`, `DecidedOnCurrentFacts` (not built), `DepthBounded` (not built) | the level 6 communicate step (levels view prose, off graph) |
+
+A view may declare a document kind bound to one of its own node kinds (EE-380), so this view declares the disputed-question article and the FAQ entry (part 6.4, EE-370). A published FAQ needs no approval per argument: the person's public-commitment decision covers exactly the published bytes (EE-381).
+
+Uses, each pinned to the hash of the member it names (the `interface.json` file that will hold them is not built, so they are listed here until it is):
+
+- `B8:request` pinned `32cd1e25c7ee` (function): a missing decision is a missing input.
+- `B14:role` pinned `d5c96868fc64` (authority): the decider resolves to a person holder at decide time.
+- `B12:permission` pinned `eb46197cc769` (authority): decision rights.
+- `B15:workflow-run` pinned `bbe9ddd42da8` (behavior): a decision waiting on a person is a person step.
+- `B9:document` pinned `8ded0b95656f` (derivation): the disputed-question article and the FAQ entry are rungs of document kinds bound to a decision and its arguments; a moved argument or link fires `bound-record-changed`, so the rung goes stale (part 6).
+- `B9:publication` pinned `53ba0f1a1344` (authority): a public FAQ leaves the box only through a publication, whose rule `LiveWasDecided` covers exactly the published bytes, so a model-drafted argument ships only inside bytes a person decided (part 6, EE-381).
+
+Off the graph, on the shrink-only list:
+
+- C1, the decision weights and the calibration ledger (purpose): venture owned, no kind holds them.
+- C1, the constraint register (function): venture owned, no kind holds it.
+- B15, the run budget and the retire act (behavior): programs view prose.
+- B4, Compiled<"ranking"> (derivation): output types view, no kind.
+- B1, the level 6 communicate step (rules): levels view prose.
+- B12, section 9, the visibility ladder (authority): each argument carries its own rung, and every read path is filtered at the door (part 6.3 rule 9).
+- B15, parts 8.4 rule 7, 8.5 and 8.7 (behavior): drafting is bounded by the run budget, a held draft and a waiting determination are person waits, and a withdrawn decision ends through the retire act (part 6).
+- The term engine's admission pipeline (structure): part 6's six nouns enter as proposed, and a person admits them.
+
+Requests raised by part 6 and still open: R2 and R3 (part 6.8).
+
+Requests from other views, waiting on this view's person: R-N2 from [the Nouns view](../B17-nouns-definitions-and-metrics/README.md#6b-the-noun-kind-ee-382-ee-398), that a kind bound to a decision may add a guard to `reopen`.
+
+## Design
+
+The white-box view: how each face above is met, taken from the same kind contract.
+
+| Aspect | How it is met |
+|---|---|
+| Purpose | not declared: no record holds a purpose for this view yet |
+| Function | the steps of part 1.1, each a step of the deciding element's program ([the programs view](../B15-programs/README.md)) |
+| Authority | the door admits each event by its `by` and `agent` fields; `reopen` is overridable by a person with a reason when the decision is late |
+| Behavior | the kind's move table, 11 moves over 5 states |
+| Structure | `decision-record`, owned by the deciding element at level 1 or 2 (T8), written by that element through the router |
+| Derivation | decision state and `late`, each with its formula and 3 worked examples in the kind contract |
+| Effects | `Refused` on a stale version retries; every other failure fails the call; `VentureFs` exists, readText and writeText; one model step drafts a frame and is held for a person |
+| Observation | the business clock for each timestamp; ordering by the record's version and the blob sha a write is based on |
 
 ## Gap table
 
@@ -484,6 +535,7 @@ None of these nouns is in the ontology today (searched by exact name on main at 
 `issue` and `position` are not added. In Decisions they are the decision and the option.
 
 ## Folded out of this view
+- 2026-12-17: added the Interfaces and Design sections (EE-376, EE-379), with EE-380 and EE-381 on documents bound to the decision kind.
 - pstack review 2026-12-15: only a person decides; a rule-settled answer is a compute step. `Decision.tla` lost its code-decides actions and its `OneWayByPerson` rule became `ByPerson`; rerun with pstack's statechart script: fresh holds (83 states), stale still breaks DecidedOnCurrentFacts. Pricing is owned at 3.2, not 3.2.3.4 (T8 never places below level 2). The PCF verb counts and the not-designed fit-factor note were dropped.
 - Section 22's open questions are removed: all three were decided. Q2 (no minimum count; informed prior, Bayesian updating) and Q3 (checkable by rule) were already in part 1.2 word for word; Q1 (a need is its own node kind) moved to [B5](../B5-needs-amendments-and-the-membership-test/README.md).
 - The decision model check (22 s8.2) and the hire runtime view (22 s9.2) moved here from B5.
