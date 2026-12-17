@@ -28,7 +28,7 @@
     "acceptance": [
       "packages/daedalus/src/deletions.ts"
     ],
-    "skeleton": "",
+    "skeleton": "bf2014a947b62154d59caba49441c0129fc5ca7f",
     "frozen": [],
     "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv81BvQamfrs1M54v6kbT6vxi"
   }
