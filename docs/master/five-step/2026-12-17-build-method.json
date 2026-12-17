@@ -15,6 +15,7 @@
     {"paths": "docs/master/**", "verdict": "keep", "why": "Views gain their missing sections as the 13-section baseline shrinks (EE-355)."},
     {"paths": "packages/naive/src/platform/extensions/**", "verdict": "add", "why": "The extension SDK: Extension.make, rules E1 to E4 and the door's enabled gate (EE-353)."},
     {"paths": "packages/naive/src/engine/kinds/extension-install*.ts", "verdict": "add", "why": "The extension-install node kind (EE-353)."},
+    {"paths": "packages/naive/src/engine/kinds/index.ts", "verdict": "keep", "why": "The one list of node kinds gains extension-install, as every hand-written kind joins it (EE-353)."},
     {"paths": "packages/naive/src/platform/graph/**", "verdict": "keep", "why": "The machine gains the realizes edge rule (EE-354) and the door its enabled gate (EE-353)."},
     {"paths": "packages/naive/lean/**", "verdict": "keep", "why": "The Lean proofs of the edge rules gain realizes (EE-354)."},
     {"paths": "packages/build-method/**", "verdict": "add", "why": "The build-method extension as its own package: the module, check, view and standard kinds, module.json, placement, plan and scaffold (EE-354)."},
