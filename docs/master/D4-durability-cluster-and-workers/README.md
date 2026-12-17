@@ -174,9 +174,9 @@ The digital worker is the node kind `worker` in [`engine/kinds/worker.ts`](../..
 | Event | Move | Sender | Named in |
 |---|---|---|---|
 | propose | absent to proposed | code: the staffing rules (`deployPlan`) | [B14 section 4](../B14-operators/README.md#4-the-objects): code proposes on a need, or Human capital proposes |
-| activate | proposed to active | person | [B12 section 2](../B12-authority-and-threat-model/README.md#2-who-may-act): a person activates a worker, and a worker never activates itself |
-| suspend | active to suspended | person | [B12 section 2](../B12-authority-and-threat-model/README.md#2-who-may-act) and [section 7](../B12-authority-and-threat-model/README.md#7-runtime-view-a-founder-suspends-a-worker-that-is-mid-task-the-bug-path) |
-| resume | suspended to active | person | [B12 section 2](../B12-authority-and-threat-model/README.md#2-who-may-act): resuming gives reach back, as activating does |
+| activate | proposed to active | person | [B12 section 2](../B12-authority-and-threat-model/README.md#51-who-may-act): a person activates a worker, and a worker never activates itself |
+| suspend | active to suspended | person | [B12 section 2](../B12-authority-and-threat-model/README.md#51-who-may-act) and [section 7](../B12-authority-and-threat-model/README.md#72-a-founder-suspends-a-worker-that-is-mid-task-the-bug-path) |
+| resume | suspended to active | person | [B12 section 2](../B12-authority-and-threat-model/README.md#51-who-may-act): resuming gives reach back, as activating does |
 | end | proposed, active or suspended to ended | code: the staffing rules (`movePlan`) | [B15 8.7](../B15-programs/README.md#87-one-retire-act-for-everything-that-ends) rule 6: withdrawn or abandoned, each end recording who ended it and why |
 | expire | proposed, active or suspended to ended | code: the clock | [B14 section 4](../B14-operators/README.md#4-the-objects): an expiry timer ends it |
 
@@ -231,7 +231,7 @@ sequenceDiagram
 - **Person decisions:** activate, suspend and resume.
 - **Failure paths:** the Worker config's path, where a create fails after OpenShell made the sandbox, so the bridge deletes that sandbox before it reports the failure; and the Resume config's path, where resume deletes the stopped sandbox it replaces. [`openshell-bridge-test.ts`](../../../packages/naive/src/engine/agents/openshell-bridge-test.ts) walks both.
 - **End state:** the worker is ended, it has no live sandbox, and no token or key of it answers.
-- **Not built:** the bridge runs only on a manual sync, so suspend does not stop the sandbox or revoke the worker token in the same act ([B12 section 6](../B12-authority-and-threat-model/README.md#6-model-check-a-workers-reach-inside-and-outside)).
+- **Not built:** the bridge runs only on a manual sync, so suspend does not stop the sandbox or revoke the worker token in the same act ([B12 section 6](../B12-authority-and-threat-model/README.md#81-a-workers-reach-inside-and-outside)).
 - **Not built:** the door reads every write to ended as `end`, because decoding a write into its named event (`stored.intents`) is not built, so an expiry written through the router is admitted as the staffing rules' end.
 - **Not built:** the door does not judge who asked for an end. An agent's own write of an ended worker record passes, and only `movePlan` holds an agent to a worker it deployed or itself.
 - **Not built:** the operations open no span attributes of their own: `deploy` and `move` have only the span `Effect.fn` gives them, and `expireAll` has none.

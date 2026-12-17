@@ -1,6 +1,0 @@
-{
-  "file": "docs/master/B12-authority-and-threat-model/README.md",
-  "anchor": "6db96445704f74d5",
-  "owner": "F-master",
-  "text": "| 7 | open | not built: no step marks which of its inputs are untrusted text, there are no prompt injection test cases, and no rule verifies webhook signatures at the connection port ([section 5](#5-threat-model-stride-per-element-of-the-a-0-boundary), model call and connector rows) |"
-}

@@ -236,7 +236,7 @@ Every record type declares one of two roles:
 | Role | Who is authoritative | Examples | How it changes |
 |---|---|---|---|
 | of record | the box, because the business makes these facts by its own acts | decisions, roles, plans, commitments, the records it writes | by acts and accepted drafts |
-| mirrored | an outside system | the bank balance, the state's filing record, payroll | only by an observation: bytes a connector fetched, admitted at the door ([B12 section 3](../B12-authority-and-threat-model/README.md#3-what-the-door-checks)) |
+| mirrored | an outside system | the bank balance, the state's filing record, payroll | only by an observation: bytes a connector fetched, admitted at the door ([B12 section 3](../B12-authority-and-threat-model/README.md#52-what-the-door-checks)) |
 
 A mirrored record carries its source, the time it was fetched and its origin grade.
 A person's act never overwrites a mirrored record.

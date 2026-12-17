@@ -16,11 +16,12 @@
       "worker"
     ],
     "views": [
+      "A1-the-box-and-its-zones",
+      "B12-authority-and-threat-model",
+      "D13-hosted-platform",
       "daedalus/architecture-standard",
       "daedalus/aspects-and-registry",
-      "daedalus/groundwork-and-who-runs-it",
-      "A1-the-box-and-its-zones",
-      "D13-hosted-platform"
+      "daedalus/groundwork-and-who-runs-it"
     ]
   },
   "gaps": [

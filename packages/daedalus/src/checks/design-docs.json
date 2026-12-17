@@ -53,6 +53,7 @@
     "D9": 1
   },
   "platform-word": {
+    "company/site/waitlist/README.md": 2,
     "docs/master/A0-architecture-drivers/README.md": 1,
     "docs/master/A1-the-box-and-its-zones/README.md": 1,
     "docs/master/A2-terms/README.md": 2,
@@ -87,8 +88,7 @@
     "packages/naive/src/records/README.md": 1,
     "packages/naive/src/roles/README.md": 1,
     "packages/naive/src/store/connectors/README.md": 2,
-    "packages/naive/test/verification/lint-finance/README.md": 2,
-    "company/site/waitlist/README.md": 2
+    "packages/naive/test/verification/lint-finance/README.md": 2
   },
   "binding-terms": {
     "B1": 3,
