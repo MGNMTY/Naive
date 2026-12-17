@@ -252,7 +252,7 @@ sequenceDiagram
   Note over P: not built: the whole program
 ```
 
-Not built: the engagement program and its schedule config, round goals on the agenda, the tagged result from a meeting's outcome, and writing factors as requests (detail in the [not-built list](../outside-the-design/not-built-and-checks.md)).
+Not built: the engagement program and its schedule config, round goals on the agenda, the tagged result from a meeting's outcome, and writing factors as requests.
 
 ## Gap table
 

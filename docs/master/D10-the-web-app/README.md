@@ -23,7 +23,7 @@ Up: [the master design](../README.md)
 - A new app inside the Naive monorepo (12-14 04:32Z), Next.js and shadcn, Effect `Atom` for state underneath, not Effect UI (03:30Z).
 - Object-first, not a prompt box (12-14 04:35Z): each node is an object on screen with its state; its buttons are the events its kind's table allows from the current state, shown only to whoever may fire them; AI is attached to the object it works on; refinement is a direct edit, which is a write through the door.
 - It talks to the box only through the same door as every harness: the HTTP API (its contract is `HttpApi`, 03:30Z) and AG-UI runs served by `AgUiServer` (D3, D6).
-- When stage 1 releases is Torian's judgment (12-14 04:35Z); release stages are in the plans.
+- When stage 1 releases is Torian's judgment (12-14 04:35Z); the release stages are [D6 part 3](../D6-our-harness/README.md#3-release-stages).
 
 ### Why object-first (moved from D6 part 6, 2026-12-15)
 
@@ -36,7 +36,9 @@ A blank prompt box puts the burden on the person to know what to ask and hides w
 - AI is attached to the object it works on ("draft the agenda" on a meeting, "find prospects" on a stakeholder profile), not in a separate chat. A prompt remains for open-ended work, with suggestions drawn from what is due (`naive need-now`) and the object in view.
 - Refinement is direct: a person edits the object (a field, a section, a slot), which is a write through the router, instead of re-prompting.
 
-The premise is a proposed bet: `bets/object-oriented-ux.json`. When each stage releases is in the plans (outside the design).
+The premise is a proposed bet: `bets/object-oriented-ux.json`, kind forecast, rival prompt-first, with what would show it wrong. When each stage releases is [D6 part 3](../D6-our-harness/README.md#3-release-stages).
+
+Open question for Torian: the bet's line, date and probability, which he sets when he registers it.
 
 ## 2. Routes per object kind (confirmed by Torian 05:49Z)
 
@@ -151,5 +153,5 @@ The 12 questions of the [gap table](../README.md#gap-table) for this view.
 ## Folded out of this view
 - 2026-12-15 gap rule (R6) and local fix: an act id inside the signed act, used as the door's `PrimaryKey`; SSE bounds per page and per person.
 - 2026-12-15 review (EE-338): signing in the browser was raw Ed25519 with a passkey still open. A passkey signs a WebAuthn assertion, mostly with ES256, so the act's digest is the challenge and the door verifies ES256 assertions.
-- 2026-12-15 review: the "Points for Torian" list moved to [decisions pending](../outside-the-design/decisions-pending.md); point 2 (passkey) is open.
+- 2026-12-15 review: the "Points for Torian" list is removed. Point 1 is part 2, point 2 was decided as a passkey (EE-338, part 4), and point 3 is the stale-act refusal of part 4.
 - 2026-12-15 review: D6 part 6 (why object-first) moved here.
