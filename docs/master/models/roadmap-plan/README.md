@@ -20,4 +20,11 @@ The first design let a rescope drop a merged build. TLC broke `NoOrphanBuild` on
 
 Not modelled: an item marked milestone, which lists nothing and is done when the items before it are; two pull requests changing the plan at once (one file per item keeps them apart, and git refuses a conflict), and renaming an item (a removal and an add, each cited).
 
+## Where the code holds each action
+
+- `Add`, `AddFollow` and the shape rules (`NoDangling`, `NoCycle`, `NothingFollowsStanding`): [`problems` in scripts/roadmap-state.ts](../../../../scripts/roadmap-state.ts#L166-L200), which refuses an unknown item in `after`, a follow of the standing item and a cycle.
+- `Remove` and `Rescope` (`NoOrphanBuild`, `OrderKept`): [`planChanges`](../../../../scripts/roadmap-state.ts#L255-L262) refuses a build record no item lists and a listed build no item lists any more, and [its order rule](../../../../scripts/roadmap-state.ts#L270-L279) refuses a follower that loses an earlier item without a new agreed_by.
+- `Change` (`AllCited`): [the plan.json rule](../../../../scripts/roadmap-state.ts#L280-L286) and the intent comparison above.
+- The derived state (`DoneMeansBuilt`, `PersonGateHolds`, `StandingNeverDone`): [`roadmapItemState` in roadmap-item.ts](../../../../packages/naive/src/engine/kinds/roadmap-item.ts#L64-L85), where the standing, person and unplanned gates come before any build is read.
+
 Run with `node scripts/tla.ts docs/master/models/roadmap-plan <cfg>`.

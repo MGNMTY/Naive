@@ -2,7 +2,7 @@
   "id": "roadmap-plan",
   "realizes": ["D12"],
   "five_step": "2026-12-17-roadmap",
-  "decisions": ["EE-357", "EE-360"],
+  "decisions": ["EE-339", "EE-357"],
   "spec": {
     "version": 1,
     "kinds": [

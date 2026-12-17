@@ -8,7 +8,7 @@ Up: [the master design](../README.md)
 | Layer (MOF) | binding |
 | Platform (MDA, relative) | specific to the Naive platform's own repository |
 | Stage (ISO/IEC/IEEE 15288) | design definition |
-| Verification method | analysis: TLA+ models [`models/roadmap/Roadmap.tla`](../models/roadmap/Roadmap.tla) (derived.cfg holds in 25 distinct states, stored.cfg breaks in two steps) and [`models/roadmap-plan/RoadmapPlan.tla`](../models/roadmap-plan/RoadmapPlan.tla) (design.cfg holds in 4,778 distinct states, each of its 8 bug configs breaks); the bug paths are in What TLC checked and the runtime views |
+| Verification method | analysis: TLA+ models [`models/roadmap/Roadmap.tla`](../models/roadmap/Roadmap.tla) (derived.cfg holds in 25 distinct states, stored.cfg breaks in two steps) and [`models/roadmap-plan/RoadmapPlan.tla`](../models/roadmap-plan/RoadmapPlan.tla) (its design config holds in 4,778 distinct states, and its 8 bug configs are listed in What TLC checked when the plan changes); the bug paths are in What TLC checked and the runtime views |
 | Encoded as schema | yes: the roadmap file as Effect Schema in `scripts/roadmap-state.ts` |
 | Evidence | tests `packages/naive/src/engine/kinds/roadmap-item-test.ts`, `scripts/roadmap-state-test.ts`, `scripts/roadmap-state-plan-test.ts` (EE-360); build contract [`kinds/roadmap-item.json`](kinds/roadmap-item.json) |
 | Implemented | partly: the `roadmap-item` kind, the plan in `docs/master/roadmap/`, `scripts/roadmap-state.ts` with its plan check in the preflight workflow, and `docs/reference/ROADMAP.md`; a phase as a node on the machine is not built |
@@ -68,7 +68,21 @@ Bug path ([`stored.cfg`](../models/roadmap/stored.cfg), each item's state stored
 
 ## What TLC checked when the plan changes
 
-[`RoadmapPlan.tla`](../models/roadmap-plan/RoadmapPlan.tla) models items added, removed and rescoped midway, builds opened, merged and reverted, a person gate and the standing item. Its rules: no dangling follow, no cycle, the agreed order kept when an item is removed, done means something was built, a person gate holds, every started build belongs to an item, nothing follows the standing item, the standing item never ends, and every change is cited. [Its README](../models/roadmap-plan/README.md) gives each bug config's shortest path. The first design let a rescope drop a merged build; TLC broke `NoOrphanBuild` when the build was later reverted, so a listed build is now never unlisted, only moved.
+[`RoadmapPlan.tla`](../models/roadmap-plan/RoadmapPlan.tla) models items added, removed and rescoped midway, builds opened, merged and reverted, a person gate and the standing item. Its rules: no dangling follow, no cycle, the agreed order kept when an item is removed, done means something was built, a person gate holds, every started build belongs to an item, nothing follows the standing item, the standing item never ends, and every change is cited. [Its README](../models/roadmap-plan/README.md) gives each bug config's shortest path.
+
+| Config | Result |
+|---|---|
+| `roadmap-plan/design.cfg` | holds in 4,778 distinct states |
+| `roadmap-plan/no-rewire.cfg` | breaks `OrderKept` |
+| `roadmap-plan/drop-builds.cfg` | breaks `NoOrphanBuild` |
+| `roadmap-plan/no-list-check.cfg` | breaks `NoOrphanBuild` |
+| `roadmap-plan/cycle-allowed.cfg` | breaks `NoCycle` |
+| `roadmap-plan/follow-standing.cfg` | breaks `NothingFollowsStanding` |
+| `roadmap-plan/gate-ignored.cfg` | breaks `PersonGateHolds` |
+| `roadmap-plan/vacuous-done.cfg` | breaks `DoneMeansBuilt` |
+| `roadmap-plan/uncited.cfg` | breaks `AllCited` |
+
+The first design let a rescope drop a merged build; TLC broke `NoOrphanBuild` when the build was later reverted, so a listed build is now never unlisted, only moved.
 
 ## Runtime view: an item is removed while its build is in flight
 
@@ -94,6 +108,32 @@ sequenceDiagram
 ```
 
 End state: the order a before c holds, the open pull request for w is still on the roadmap under maintenance, and nothing was stored.
+
+## Runtime view: a plan change the preflight refuses
+
+This scenario walks the bug paths of `no-list-check.cfg`, `cycle-allowed.cfg`, `follow-standing.cfg` and `uncited.cfg`, and the derived states `gate-ignored.cfg` and `vacuous-done.cfg` get wrong. Each failure is a seeded bad input in [`roadmap-state-plan-test.ts`](../../../scripts/roadmap-state-plan-test.ts).
+
+```mermaid
+sequenceDiagram
+  participant P as Person or agent (pull request)
+  participant W as preflight workflow (scripts/roadmap-state.ts --check-plan)
+  participant M as machine (roadmap-item kind)
+  alt no-list-check.cfg: adds docs/master/builds/w.json, and no item lists w
+    W-->>P: FAIL build record w is not listed by any roadmap item
+  else cycle-allowed.cfg: a after b, b after a
+    W-->>P: FAIL cycle through a
+  else follow-standing.cfg: a after maintenance
+    W-->>P: FAIL a comes after the standing item maintenance, so it could never start
+  else uncited.cfg: b gains an item in after, agreed_by unchanged
+    W-->>P: FAIL b changes what was agreed: cite the person's message or EE id
+  else the design: each change cited, every build listed
+    W-->>P: pass
+  end
+  Note over M: gate-ignored.cfg: an item that waits on Torian reads waiting-on-person, whatever its builds
+  Note over M: vacuous-done.cfg: an item that lists nothing reads unplanned, never done
+```
+
+End state: only a plan that keeps every rule reaches main, and every read derives states from it.
 
 ## Runtime view: Torian asks where the roadmap stands
 
