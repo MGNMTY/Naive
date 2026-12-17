@@ -351,7 +351,7 @@ Failure paths. [DocumentNoLadder.cfg](../models/plugin-setup/document/DocumentNo
 
 ## AI publication controls
 
-Each business decides how much of what it publishes an agent may write, and code counts it exactly (EE-398).
+Each business decides how much of what it publishes an agent may write, and code counts it exactly (EE-400).
 The controls run only on a `publication`. Internal documents, working copies and disclosures to one party have no limit.
 
 ### The AI share
@@ -361,7 +361,7 @@ Each character of the visible text gets one origin from the entry that wrote it 
 
 1. **Agent.** Text a draft wrote. Accepting a draft never changes who wrote it: acceptance is review, not writing.
 2. **Person.** Text a person typed in an act from the business's own client.
-3. **Outside.** Text a person pasted or uploaded, text in an act a harness relayed (origin grade relayed, [C5](../C5-channels-activities-conversations-identity-and-con/README.md)), and text in an observation. The door cannot see who wrote it (EE-399).
+3. **Outside.** Text a person pasted or uploaded, text in an act a harness relayed (origin grade relayed, [C5](../C5-channels-activities-conversations-identity-and-con/README.md)), and text in an observation. The door cannot see who wrote it (EE-401).
 4. **Template.** Text the document's template adds, a label included. It is outside the share.
 
 When a person edits a field, the words they keep keep their author, and the words they insert take the act's origin. The diff runs by word, so a rewritten sentence does not leave scattered letters attributed to the agent, and a run of four or more words that a person moves keeps its author. A character is a Unicode grapheme cluster of the visible text after NFC normalization, so an accented letter or an emoji counts once. The share is agent characters over agent, person and outside characters.
@@ -385,7 +385,7 @@ Only a person changes the policy, by an act.
 - **Code enforces at publish.** The share is checked at the `request` and again at the `deploy`. A deploy whose policy or bytes changed since the request goes back to requested for a new decision. This is the copy gate's pattern (`RecordTrue`): check twice.
 - **The detector never decides.** It scores only outside text, as a judge step through the model port ([D3](../D3-models-and-ai/README.md)). Its score is on the publish card and in the trace, and no guard reads it, so no policy can route on it.
 - **Approvers are a set.** The same person deciding twice counts once.
-- **A person's voice needs that person (EE-399).** When a channel rule's `role` names a person and an agent wrote any of the text, that person is one of the deciders. AI never speaks for a human.
+- **A person's voice needs that person (EE-401).** When a channel rule's `role` names a person and an agent wrote any of the text, that person is one of the deciders. AI never speaks for a human.
 
 ### Model check
 
@@ -501,9 +501,9 @@ The black-box view of this view, under Daedalus's standard for a complete archit
 
 | Aspect | Provided | Required |
 |---|---|---|
-| Purpose | the AI share of every publication, shown on every publish card ([AI publication controls](#ai-publication-controls), EE-398) | the audience of each document (authority view, prose); the publication policy's AI fields (venture control, off graph) |
+| Purpose | the AI share of every publication, shown on every publish card ([AI publication controls](#ai-publication-controls), EE-400) | the audience of each document (authority view, prose); the publication policy's AI fields (venture control, off graph) |
 | Function | master documents per process group and key documents, each declared by a function or by the view that owns its bound kind (EE-380) | records from anywhere, compiled; the output types view's `Compiled` and disclosures (off graph) |
-| Authority | anyone drafts a rung (an agent's draft is held); a person approves, publishes, requests a publication and rolls back; above a policy's second-approver line two distinct persons decide (EE-398) | the Decisions view's `decision`: a publication needs a decided public-commitment decision, decided by N distinct persons (request AP1); the authority view's entry classes (EE-387); the visibility ladder and the door's read filter (authority view, off graph) |
+| Authority | anyone drafts a rung (an agent's draft is held); a person approves, publishes, requests a publication and rolls back; above a policy's second-approver line two distinct persons decide (EE-400) | the Decisions view's `decision`: a publication needs a decided public-commitment decision, decided by N distinct persons (request AP1); the authority view's entry classes (EE-387); the visibility ladder and the door's read filter (authority view, off graph) |
 | Behavior | rungs missing, drafted, approved, stale, published; publications unpublished, requested, deploying, live, stale, failed; copy elements missing, held, undecided, decided, withdrawn, live | the Decisions view's `decide`, `withdraw` and `reopen` (a copy element moves on them) |
 | Structure | artifact records, the publications manifest, marketing message records | the ownership view's `route`; the master record (ownership view prose, off graph) |
 | Derivation | rung state, unmet section requirements, publication state, copy element state, whether the copy gate is shut; the AI share and its clearance (not built) | the sha256 of each bound record; the input origin of each inserted run (request AP2 to the web app view) |
@@ -567,7 +567,7 @@ The 12 questions are in [the master design's gap table](../README.md#gap-table).
 | 12 | answered | ["Three permissions per bound passage"](#three-permissions-per-bound-passage) (design, wording, record; a lock covers wording, never presence); grants never exceed the grantor's and every chain reaches the founder (EE-308); the owner decides a proposal. |
 
 ## Folded out of this view
-- Torian's ask of 2026-12-17 09:22Z and his 10:26Z instruction to take recommendations (EE-398, EE-399): AI publication controls added as their own section.
+- Torian's ask of 2026-12-17 09:22Z and his 10:26Z instruction to take recommendations (EE-400, EE-401): AI publication controls added as their own section.
 - 2026-12-17: added the Interfaces and Design sections (EE-376, EE-379); a key document may be declared by the view that owns its bound node kind as well as by a function (EE-380).
 - Torian's yes 2026-12-15 13:45Z (pstack review renames): the editable design copy is a "working copy". "Snapshot" now means only the frozen copy that leaves the box ([B4](../B4-output-types-and-derivation/README.md) rule 2). The model file keeps its name.
 - pstack review 2026-12-15: the runtime view writes the mission at strategy/business-strategy#mission ("foundation" was retired); the chart gains accept, decline and refile; the open questions were dropped.

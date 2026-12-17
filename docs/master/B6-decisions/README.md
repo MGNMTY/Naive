@@ -476,7 +476,7 @@ Requests raised by part 6 and still open: R2 and R3 (part 6.8).
 
 Requests filed against this view:
 
-- AP1, raised by the AI publication controls in the Documents view ([B9](../B9-documents-and-snapshots/README.md), EE-398): a decision may need N distinct persons to decide it, set by the control that files it, so a publication above a policy's second-approver line is decided by two people. Status requested. The decision kind has no quorum today, and only a person answers this request.
+- AP1, raised by the AI publication controls in the Documents view ([B9](../B9-documents-and-snapshots/README.md), EE-400): a decision may need N distinct persons to decide it, set by the control that files it, so a publication above a policy's second-approver line is decided by two people. Status requested. The decision kind has no quorum today, and only a person answers this request.
 
 ## Design
 
