@@ -5,7 +5,7 @@
   ],
   "five_step": "2026-12-17-standards",
   "decisions": [
-    "EE-394"
+    "EE-403"
   ],
   "spec": {
     "version": 1,
@@ -25,7 +25,7 @@
     "acceptance": [
       "packages/daedalus/src/citations-test.ts"
     ],
-    "skeleton": "",
+    "skeleton": "fe0adb0a7177db94a5adbb7ddaf8f97977d2fd7c",
     "frozen": [
       "packages/daedalus/src/citations-test.ts"
     ],
