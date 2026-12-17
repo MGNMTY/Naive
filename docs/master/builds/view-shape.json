@@ -1,0 +1,28 @@
+{
+  "id": "view-shape",
+  "realizes": ["D14"],
+  "five_step": "2026-12-15b",
+  "decisions": ["EE-406"],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [
+      "repos/effect/packages/effect/src/Effect.ts"
+    ],
+    "edge_cases": [
+      { "source": "EE-406", "case": "the 13 sections are EE-406's list: context, black box, white box and relationships replace design, partition, interfaces and records and kinds, and the old names no longer count", "test": "packages/daedalus/src/checks/check-view-sections-test.ts" },
+      { "source": "EE-406", "case": "the black box and the white box each answer the eight aspects, and each unanswered aspect is its own miss named side:aspect", "test": "packages/daedalus/src/checks/check-view-sections-test.ts" },
+      { "source": "EE-406", "case": "an aspect row with nothing beside its name, an empty aspect heading, or a row outside the side does not answer it; not applicable with a reason does", "test": "packages/daedalus/src/checks/check-view-sections-test.ts" },
+      { "source": "EE-406", "case": "a missing side is one miss, not one per aspect", "test": "packages/daedalus/src/checks/check-view-sections-test.ts" },
+      { "source": "EE-406", "case": "the baseline is reset once to today's misses, approved in advance by EE-406, and from then on may only shrink", "test": "packages/daedalus/src/checks/check-view-sections-test.ts" }
+    ],
+    "acceptance": [
+      "packages/daedalus/src/checks/check-view-sections-test.ts"
+    ],
+    "skeleton": "SKELETON",
+    "frozen": [
+      "packages/daedalus/src/checks/check-view-sections-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8AivtoPc8uQfgwBMpstEAu4"
+  }
+}
