@@ -1,0 +1,27 @@
+{
+  "id": "EE-408",
+  "date": "2026-12-17",
+  "decision": "Which ISO/IEC/IEEE 15288 processes Daedalus runs as programs, and which people own. Daedalus runs configuration management (6.3.5), information management (6.3.6), measurement (6.3.7), quality assurance (6.3.8), verification (6.4.9), and the parts of project assessment and control (6.3.2) a rule settles, such as whether an item is ready, whether a build is green and whether a claim is held. People own acquisition and supply (6.1.1, 6.1.2), the determination in decision management (6.3.3), accepting a risk in risk management (6.3.4), portfolio priorities (6.2.3), human resource management (6.2.4), accepting the built thing in validation (6.4.11), and the judgment in business or mission analysis (6.4.1). A process goes to Daedalus when a rule decides it, so the same inputs always give the same answer, and stays with a person when the answer rests on what we are willing to accept. Agents draft and never decide. Project planning (6.3.1) is general: every entity of interest has a plan, and the plan is what is desired minus what is actual; how that difference is computed is binding-specific, read off the architecture graph and the roadmap items in the software binding and off a bill of materials and a work order in a physical binding.",
+  "why": "Torian delegated the open build-kit questions to this thread's recommendations on 2026-12-17 10:26Z (cmsg_01TRojivaFzywKqAKrsycdv8HWBZRdX23zried9ewaHnLa). Naive's own rule is that code decides and a model only classifies inputs, so the split has to be stated process by process or an agent will quietly take an acceptance that is a person's. Each process assigned to Daedalus already has a rule that settles it; each one left with a person turns on an agreement, a priority or an acceptance that no rule can settle. Keeping plan general while its computation sits in the binding stops the software binding's roadmap arithmetic from being written into the general standard, as EE-405 requires. Decided on delegation and flagged for Torian's review.",
+  "status": "in-force",
+  "related": [
+    "EE-369",
+    "EE-392",
+    "EE-403",
+    "EE-405",
+    "EE-407"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/master/daedalus/groundwork-and-who-runs-it/README.md",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "A program or an agent that makes a determination, accepts a risk, signs a validation, sets a portfolio priority or enters an agreement, or a binding-specific plan computation written into the general standard.",
+    "owner": "F-master"
+  }
+}

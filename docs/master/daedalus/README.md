@@ -36,7 +36,8 @@ The prose of each Daedalus view lives in a folder here. The encoded standard (th
 | View | Where | Status |
 |---|---|---|
 | Purpose and context | [purpose-and-context](purpose-and-context/README.md) | described |
-| The architecture standard | [architecture-standard](architecture-standard/README.md) | partly built: two checks; the rest described |
+| The architecture standard, with the general metamodel and the 13 sections of a view | [architecture-standard](architecture-standard/README.md) | partly built: two checks; the rest described. The metamodel and the section list decided on delegation 2026-12-17 10:26Z ([EE-405](../../decisions/EE-405.json), [EE-406](../../decisions/EE-406.json)) |
+| Groundwork and who runs the ISO/IEC/IEEE 15288 processes | [groundwork-and-who-runs-it](groundwork-and-who-runs-it/README.md) | described, decided on delegation 2026-12-17 10:26Z ([EE-407](../../decisions/EE-407.json), [EE-408](../../decisions/EE-408.json)) |
 | The architecture graph | [IT view, section 10.1](../C2-8-it-apqc-8-0/README.md#101-the-architecture-as-a-stateful-graph) and [the build method in Effect](../D14-the-build-method-in-effect/README.md) | mostly built in `packages/daedalus/src/` |
 | Build readiness | [Build readiness](../D11-build-readiness/README.md) | mostly built |
 | Roadmap state | [Roadmap state](../D12-roadmap-state/README.md) | built |
@@ -86,6 +87,7 @@ Each is owned by roadmap item `daedalus-part` unless it says otherwise.
 7. A design pull request that adds a model must add its canary cases in `packages/daedalus/corpus/cases/`, and that file counts as code to preflight, so the pull request needs a build spec. Counting corpus cases that only cover a model added in the same change as docs would fix it.
 8. Decision ids collide between open pull requests: `node scripts/decisions.ts --check` sees only one tree. A check that refuses an id used on main or in another open pull request belongs in the rule registry (roadmap item `daedalus-rule-registry`).
 9. The rule map lists only the first invariant of the inherit model: an invariant whose definition starts with a parenthesis is skipped by `naive authority --map`.
+10. [EE-406](../../decisions/EE-406.json) changed the 13 sections of a view: Context, Black box, White box and Relationships replace Design, Partition, Interfaces and Records and kinds. [`check-view-sections.ts`](../../../packages/naive/src/checks/check-view-sections.ts) still reads the previous list, and its baseline [`view-sections.json`](../../../packages/naive/src/checks/view-sections.json) still counts misses against it. Changing both is code, so it owes a build record and its own pull request; EE-406 approves the baseline reset in advance. Owned by roadmap item `bm-4-view-sections`, not `daedalus-part`.
 
 ## Candidate checks
 

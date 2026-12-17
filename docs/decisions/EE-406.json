@@ -1,0 +1,32 @@
+{
+  "id": "EE-406",
+  "date": "2026-12-17",
+  "decision": "The 13 sections every view fills become, in order: header; stakeholders and concerns; context; black box; white box; relationships; runtime view; models; quality targets; standards; decisions with their enforcers; gap table; open work. Context and relationships are new, black box is the renamed Interfaces section and white box the renamed Design section, and both are widened to all eight aspects. Partition, and Records and kinds, stop being sections of their own and are written as rows of the structure aspect inside the white box. Each section is still answered, written as not applicable with a reason, or left open with an owner. The index that lists the views gains the columns view, viewpoint, context, black box, white box and built. Changing check-view-sections.ts and resetting its baseline view-sections.json is code: it takes its own build record and pull request, and this decision approves that baseline reset in advance, because a renamed section reads as a miss in every view until that view is rewritten. Until it lands the check reads the previous list.",
+  "why": "Torian delegated the open design questions to this thread's recommendations on 2026-12-17 10:26Z (cmsg_01TRojivaFzywKqAKrsycdv8HWBZRdX23zried9ewaHnLa). The previous list, agreed at 00:57Z and recorded in EE-355, predates EE-377 and EE-405, which made context, black box and white box the three sides of every view; a view could therefore pass the section check while saying nothing about its context or its relationships. Partition and Records and kinds were always structure, so they belong under the white box's structure aspect rather than beside it. The index columns make the state of each side readable without opening the view. Decided on delegation and flagged for Torian's review.",
+  "status": "in-force",
+  "related": [
+    "EE-355",
+    "EE-356",
+    "EE-377",
+    "EE-392",
+    "EE-405"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/master/daedalus/architecture-standard/README.md",
+      "root": "repo",
+      "expect": "exists"
+    },
+    {
+      "kind": "path",
+      "target": "packages/naive/src/checks/check-view-sections.ts",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "check",
+    "target": "packages/naive/src/checks/check-view-sections.ts"
+  }
+}
