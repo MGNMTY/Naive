@@ -67,7 +67,7 @@ test("one line in two files is two items, and the anchor is the hash of the trim
 test("scope: the living docs, less the vendored reference, the archive and the dotted folders", () => {
   for (const file of ["AGENTS.md", "README.md", "packages/naive/src/engine/README.md", "company/agents/chief-of-staff/AGENTS.md"]) assert.ok(inScope(file), file);
   for (const file of [
-    "docs/design/SCAFFOLD_1_1_1_2026-12-12.md", "docs/readme-template.md", "repos/effect/README.md",
+    "docs/design/SCAFFOLD_1_1_1_2026-12-12.md", "docs/readme-template.md", "tools/repos/effect/README.md",
     "docs/archive/roles-2026-11/README.md", ".claude/skills/ship-loop/SKILL.md", "node_modules/x/README.md",
     "company/site/node_modules/y/README.md", "packages/naive/src/engine/notes.md",
   ]) assert.ok(!inScope(file), file);
@@ -78,7 +78,7 @@ test("the walk reads the living docs and nothing else, and reads every item in t
     "/r/AGENTS.md": "The lock is not built.\n",
     "/r/packages/a/README.md": "## Not built\n\n- A route that serves it.\n",
     "/r/packages/a/notes.md": "This is not built.\n",
-    "/r/repos/effect/README.md": "This is not built.\n",
+    "/r/tools/repos/effect/README.md": "This is not built.\n",
     "/r/docs/archive/old/README.md": "This is not built.\n",
     "/r/.claude/skills/x/SKILL.md": "This is not built.\n",
     "/r/node_modules/x/README.md": "This is not built.\n",

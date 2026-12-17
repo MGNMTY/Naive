@@ -1,0 +1,41 @@
+{
+  "id": "zones-move-repos",
+  "realizes": [
+    "D14",
+    "C2.8"
+  ],
+  "five_step": "2026-12-17-zones",
+  "decisions": [
+    "EE-354",
+    "EE-361"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "D14",
+        "case": "the zones entry's merge line repos/** is carried out: the vendored Effect source sits at tools/repos, in the tools zone, and tools/ holds the zone's README and manifest",
+        "test": "packages/daedalus/src/placement.ts"
+      },
+      {
+        "source": "D14",
+        "case": "a module.json marked vendored owns every folder below it, so the vendored tree's own READMEs are not modules and one manifest replaces the 72 entries placement.json held",
+        "test": "packages/daedalus/src/placement-test.ts"
+      },
+      {
+        "source": "D14",
+        "case": "placement.json loses every repos entry and gains none, so the placement check passes on the moved tree",
+        "test": "packages/daedalus/src/placement.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/daedalus/src/placement.ts",
+      "packages/daedalus/src/placement-test.ts"
+    ],
+    "skeleton": "d01a75d7bf873a420817c0b5396e8ed729d88d38",
+    "frozen": [],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv81BvQamfrs1M54v6kbT6vxi"
+  }
+}

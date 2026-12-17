@@ -4,7 +4,7 @@
 // and the detector lines, the consent rule, the judgment cache and the answer log stay Naive's.
 //
 //   JudgeDecisionModel   the layer: DecisionModel over judge(), built the way Effect's own Typesafe provider is
-//                        (repos/effect/packages/ai/typesafe/src/TypeSafeDecisionModel.ts), with Jev's two-decimal
+//                        (tools/repos/effect/packages/ai/typesafe/src/TypeSafeDecisionModel.ts), with Jev's two-decimal
 //                        probabilities, images and locate decisions
 //   JudgeCall            which venture, site and consent the decision is asked under: a Context.Reference, so the
 //                        layer needs no venture and a site sets it per call

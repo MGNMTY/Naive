@@ -16,7 +16,7 @@ JavaScript, and this one.
 ## How it is checked
 
 `node packages/daedalus/src/checks/check-not-built.ts` reads every living doc (every README.md, AGENTS.md and SKILL.md
-outside `repos/` and the dotted folders, and each role's `role.json`, whose guidance is its instructions), finds every such line, and fails on one that this ledger
+outside `tools/repos/` and the dotted folders, and each role's `role.json`, whose guidance is its instructions), finds every such line, and fails on one that this ledger
 does not hold, on an entry whose line is gone, on an entry whose anchor is not the hash of its text, and on an owner
 no row below names. It reads the directory, one file per line. `--report` prints the count per owner, `--fix` deletes
 the files whose line is gone and adds nothing.

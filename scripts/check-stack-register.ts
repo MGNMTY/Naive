@@ -4,9 +4,9 @@
 //
 // The register (C2.8 section 10.2) names every language, runtime, library and tool Naive uses, with its version, what
 // it is for, the master design view whose text names it, its standards catalog id, its status and its decision. This
-// check holds it to two kinds of source. The manifests are every package.json git tracks, repos/ left out as vendored
+// check holds it to two kinds of source. The manifests are every package.json git tracks, tools/repos/ left out as vendored
 // source: each name in dependencies, devDependencies, peerDependencies, optionalDependencies and engines, except a
-// package of this repository that another names (naive-framework in site/). The pin files are the ones PINS lists:
+// package of this repository that another names (naive-framework in company/site/). The pin files are the ones PINS lists:
 // the Lean toolchain, the Lean libraries lakefile.toml requires and the tla2tools jar scripts/tla.ts pins.
 //
 // Its rules, each pure so a test breaks it on a copy:
@@ -127,7 +127,7 @@ export const checkStackRegister = Effect.fn("check-stack-register")(function* (r
     Effect.mapError((cause) => new CannotRun({ message: `check-stack-register: ${REGISTER} does not have the register's shape: ${cause.message}`, cause })));
   const git = yield* runProcess({ feature: "check-stack-register", command: "git", args: ["ls-files", "--", "package.json", "*/package.json"], cwd: root }).pipe(Effect.mapError(cannot("git ls-files")));
   if (git.status !== 0) return yield* new CannotRun({ message: `check-stack-register: git ls-files: ${git.stderr.trim()}` });
-  const paths = git.stdout.split("\n").filter((f) => (f === "package.json" || f.endsWith("/package.json")) && !f.startsWith("repos/")).sort();
+  const paths = git.stdout.split("\n").filter((f) => (f === "package.json" || f.endsWith("/package.json")) && !f.startsWith("tools/repos/")).sort();
   const manifests: { path: string; json: unknown }[] = [];
   for (const path of paths) manifests.push({ path, json: yield* parse(path, yield* fs.readText(at(path)).pipe(Effect.mapError(cannot(path)))) });
   const pins: { path: string; text: string }[] = [];

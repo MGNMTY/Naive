@@ -6,14 +6,14 @@ Up: [packages](../README.md)
 
 Daedalus is the build kit (EE-359): the build-method extension of [C2.8 section 10](../../docs/master/C2-8-it-apqc-8-0/README.md#10-the-build-method-extension), bound to Effect in [D14](../../docs/master/D14-the-build-method-in-effect/README.md). It reads a repository as a stateful graph (EE-354). The views of the master design are the desired state, the folders are the actual state, and the difference is the plan. A business that builds software switches it on as an extension ([A5 section 6](../../docs/master/A5-sdks-and-variation-points/README.md#6-the-extension-sdk)). The Naive platform bundles it in [`engine/extensions.ts`](../naive/src/engine/extensions.ts).
 
-A module is a folder with a README.md or a `module.json`, and every top-level folder is one. The repository root is the graph itself, not a module. What may sit at the root outside the three zones is a fixed list, [`src/root.json`](./src/root.json): a listed folder and every folder below it is outside the graph, a root file the list does not name fails, and a listed entry that is gone fails until it comes off. The list may only shrink, and preflight refuses a change that adds to it. Every other folder is part of the nearest module above it. A module's `module.json` names the views it realizes and its zone: product (`packages/`), company (`company/`) or tools (`tools/`).
+A module is a folder with a README.md or a `module.json`, and every top-level folder is one. The repository root is the graph itself, not a module. What may sit at the root outside the three zones is a fixed list, [`src/root.json`](./src/root.json): a listed folder and every folder below it is outside the graph, a root file the list does not name fails, and a listed entry that is gone fails until it comes off. The list may only shrink, and preflight refuses a change that adds to it. Every other folder is part of the nearest module above it. A module's `module.json` names the views it realizes and its zone: product (`packages/`), company (`company/`) or tools (`tools/`). A manifest that says `vendored` marks another project's source: every folder below it is part of that one module, however many READMEs the tree holds, so a vendored copy takes one manifest and none is written inside it ([`tools/repos/module.json`](../../tools/repos/module.json)).
 
 ## Where things are
 
 | Path | Holds |
 |---|---|
 | [`module.json`](./module.json) | This package's own manifest: it realizes D14 and C2.8 in the product zone |
-| [`src/manifest.ts`](./src/manifest.ts) | `ModuleManifest`, the Effect Schema of `module.json`, and each zone's folder |
+| [`src/manifest.ts`](./src/manifest.ts) | `ModuleManifest`, the Effect Schema of `module.json` (the views it realizes, its zone, and `vendored`), and each zone's folder |
 | [`src/kinds.ts`](./src/kinds.ts) | The four derived kinds `daedalus:module`, `daedalus:view`, `daedalus:check` and `daedalus:standard`. Each is a pure rule over typed facts, and each `derive` reads those facts off its edges. The Lean mirror is [`Naive/ArchGraph.lean`](../naive/lean/Naive/ArchGraph.lean) |
 | [`src/placement.ts`](./src/placement.ts) | The placement check. It walks git's file list (tracked and untracked files, less what git ignores) and never reads a hand-kept list of folders. It derives each module's state and fails on an orphan or a misplaced module that the shrink-only list does not name |
 | [`src/deletions.ts`](./src/deletions.ts), [`src/deletions.json`](./src/deletions.json) | The deletions check (D11, EE-361). It reads every five-step entry a build record cites and fails on a `delete` line that still matches a file, unless the shrink-only list names it. An entry no build cites yet is a plan and is not read. A pull request that carries out a deletion lowers the list at its skeleton commit, so this check is its acceptance test |
@@ -53,8 +53,7 @@ A module is a folder with a README.md or a `module.json`, and every top-level fo
 - The views do not yet declare their modules in a form the code reads, so `declared`, a module that a view asks for and that has no folder yet, does not arise from the repository. The kind handles it.
 - The view, check and standard kinds have their rules, and no reader yet turns a view's header, a test step or a catalog record into their facts.
 - Two views declaring one module are not refused (D14 gap 10). Each module's manifest may name several views.
-- The vendored tree under `repos/effect` holds READMEs, so its folders are listed as orphans. Step 8 decides how a vendored tree is marked.
 - The GitHub connector is not used: the walk reads a local checkout through git.
 - Other repositories cannot pin Daedalus yet: no Daedalus package is published, so only Naive's own CI consumes a release (EE-368).
-- pstack is not vendored yet: Daedalus has no pinned copy beside `repos/effect` and no check that the pin matches the copy (EE-369).
+- pstack is not vendored yet: Daedalus has no pinned copy beside `tools/repos/effect` and no check that the pin matches the copy (EE-369).
 - The build method (ground, sketch, agree, build, verify, ship) is not an Effect program yet: agents follow pstack's skills as prose, and no program in Daedalus calls them as prompt text (EE-369).

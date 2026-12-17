@@ -9,7 +9,7 @@
 //   node packages/daedalus/src/checks/check-not-built.ts --fix      delete the files whose line is gone, and nothing else
 //
 // The living docs are every README.md, AGENTS.md and SKILL.md in the repository, less the vendored reference
-// (repos/), an archive (docs/archive/) and the folders in SKIP_DIR. A folder whose name starts with a dot is left
+// (tools/repos/), an archive (docs/archive/) and the folders in SKIP_DIR. A folder whose name starts with a dot is left
 // out too, so the harness's own skills and any other checkout under .claude/worktrees/ are not read.
 //
 // What counts as an item, one per line:
