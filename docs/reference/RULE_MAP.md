@@ -1178,7 +1178,7 @@ Every rule Naive enforces about itself that the code names, marked by how far it
 | sandbox-install | Fix what the message names and run it again. | enforced | packages/naive/src/interfaces/rules.ts | no test names the rule id |
 | sandbox-install-harness | Refused with rule sandbox-install-harness (no sentence beside it in the code). | tested | packages/naive/src/interfaces/rules.ts | 1 test file(s), e.g. packages/naive/src/interfaces/rules-test.ts |
 | sandbox-install-hidden | on the hidden layout the business folder's harness settings are the rules install's, which acts as the person who opens the folder, so they are not installed for one worker or one element | tested | packages/naive/src/interfaces/rules.ts | 1 test file(s), e.g. packages/naive/src/interfaces/rules-test.ts |
-| schema | the file is not valid JSON | tested | packages/naive/src/checks/check-folder.ts | 9 test file(s), e.g. packages/naive/src/checks/check-folder-test.ts |
+| schema | the file is not valid JSON | tested | packages/naive/src/checks/check-folder.ts | 8 test file(s), e.g. packages/naive/src/checks/check-folder-test.ts |
 | secrets | carries something shaped like a ...: remove it and rotate it | tested | packages/naive/src/engine/publish-lint.ts | 1 test file(s), e.g. packages/naive/src/engine/publish-lint-test.ts |
 | section-supported | section ...: "..." cites ...${r.field ? | tested | packages/naive/src/checks/artifact-lint.ts | 1 test file(s), e.g. packages/naive/src/checks/artifact-lint-test.ts |
 | seq | ... is not a sequence number | tested | packages/naive/src/core/timeline-port.ts | 2 test file(s), e.g. packages/naive/src/checks/kind-contract-test.ts |
