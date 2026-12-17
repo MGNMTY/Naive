@@ -1,0 +1,8 @@
+{
+  "view": "D13",
+  "uses": [],
+  "off_graph": [],
+  "requests": [
+    { "id": "R1", "raised_by": "A1", "asks": "A sandbox copy of a whole box: a copy no outside party sees and nothing in the box reads, whose result reaches the box only as a new act signed at the box's door (EE-385).", "status": "requested" }
+  ]
+}
