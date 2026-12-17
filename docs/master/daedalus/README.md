@@ -85,3 +85,23 @@ Each is owned by roadmap item `daedalus-part` unless it says otherwise.
 7. A design pull request that adds a model must add its canary cases in `packages/daedalus/corpus/cases/`, and that file counts as code to preflight, so the pull request needs a build spec. Counting corpus cases that only cover a model added in the same change as docs would fix it.
 8. Decision ids collide between open pull requests: `node scripts/decisions.ts --check` sees only one tree. A check that refuses an id used on main or in another open pull request belongs in the rule registry (roadmap item `daedalus-rule-registry`).
 9. The rule map lists only the first invariant of the inherit model: an invariant whose definition starts with a parenthesis is skipped by `naive authority --map`.
+
+## Candidate checks
+
+Agreed as design only by Torian on 2026-12-17 at 09:55Z (cmsg_01TRojivaFzywKqAKrsycdv8KAZe9Gbh2LAwg3yLtp556S) and 10:02Z (cmsg_01TRojivaFzywKqAKrsycdv86x47U3As5BDM8gEUUQkjPh). Owned by roadmap item `daedalus-rule-registry`.
+
+**Subsystem detection** is a fitness function on the architecture graph. It is not built. It reads imports between modules, `uses` edges between views and `realizes` edges, needs no model and reads no file contents. It computes:
+
+- (a) the modules of Gallai's modular decomposition of the import graph;
+- (b) Simon's near-decomposability, the edges inside a group against the edges leaving it, scored by Newman modularity;
+- (c) entry points, from dominators and articulation points;
+- (d) a design structure matrix (DSM) of the graph, clustered to find modules (Steward; Eppinger and Browning). The DSM works in every binding: a component DSM describes a physical product the same way, and a process DSM, sequenced by partitioning and tearing, orders tasks by their dependencies;
+- (e) coupling and cohesion per module (Stevens, Myers and Constantine). The software binding uses Robert C. Martin's package metrics: afferent and efferent coupling, instability, abstractness and distance from the main sequence.
+
+| Finding | Meaning | Next step |
+|---|---|---|
+| Unrecognized subsystem | a group passes the boundary test and has no view of its own | propose a view with its context, black box and white box |
+| Leaky view | outsiders reach a view's internals past its black box (gray-box use) | the view's black box is incomplete |
+| Split candidate | a subsystem whose outside links all go through its contract | evidence for EE-368's split triggers |
+
+It starts advisory. A person sets the thresholds, and only then does it become a failing check, with a shrink-only list of known leaks.
