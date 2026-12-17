@@ -1,0 +1,23 @@
+{
+  "id": "EE-409",
+  "date": "2026-12-17",
+  "decision": "A shrink-only baseline is a control on the build, in the function aspect, beside the rule that only a complete spec is claimable. A check that starts on a repository already breaking its rule ships a baseline listing today's violations, and the list may only shrink. Every baseline is registered once, in BASELINES in packages/daedalus/scripts/preflight-baselines.ts, with its file, the check that decides it, its owner, its routing (checkable) and its fix targets (globs of files outside the docs that clearing an entry touches, each with the fields it may change), and the preflight's SHRINK_ONLY is read from that registry. The preflight workflow fails a JSON file that says it may only shrink but is not registered, a registered file that is gone, and a registered file whose entries at the head outnumber those on main. The builder queue lists each baseline as checkable work for outside agents. The rule is also written as a work instruction for builders in AGENTS.md. A change that lowers at least one registered baseline and touches nothing but docs, generated files and the declared fix targets within their fields is shrink work, which the preflight passes with no build record.",
+  "why": "Torian 2026-12-17 18:46Z asked for the shrink-only rule to sit in the function aspect beside the complete-spec claim rule and to be encoded in structure, then said it is a work instruction. Before this, the list of baselines was kept by hand in the preflight, three baselines that say they may only shrink were missing from it, and nothing failed when a check started without a baseline or a baseline grew outside its own check. Agreed by Torian in message cmsg_01TRojivaFzywKqAKrsycdv82PambRKhaGuJx5CjsY4XYh. Hermes's first shrink pull request (#837, the citations list) was refused for want of a build record although it wrote no code.",
+  "status": "in-force",
+  "related": [
+    "EE-339",
+    "EE-341"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "packages/daedalus/scripts/preflight-baselines.ts",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "check",
+    "target": "packages/daedalus/scripts/preflight-baselines.ts"
+  }
+}
