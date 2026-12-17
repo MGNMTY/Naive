@@ -1,10 +1,20 @@
-// The roadmap's state (D12): where each item of docs/master/roadmap.json stands, derived on every read from the
-// records at one commit and never stored. Each item is a node of the roadmap-item kind
-// (packages/naive/src/engine/kinds/roadmap-item.ts), and its state is the first gate it fails. A phase is done when
-// every item in it is done, and otherwise takes the earliest state among its items.
+// The roadmap's state (D12, EE-360): where each item of the plan stands, derived on every read from the records at one
+// commit and never stored. The plan is docs/master/roadmap/plan.json and one file per item in docs/master/roadmap/items/.
+// Each item is a node of the roadmap-item kind (packages/naive/src/engine/kinds/roadmap-item.ts), and its state is the
+// first gate it fails. A phase is done when every item in it is done, and otherwise takes the earliest state among its
+// items; the standing item never counts.
 //
-//   node scripts/roadmap-state.ts [--ref <ref>] [--json] [--claims]
+//   node scripts/roadmap-state.ts [--ref <ref>] [--plan <ref>] [--json] [--claims]
+//   node scripts/roadmap-state.ts --mermaid [--ref <ref>] [--since <ref>]
+//   node scripts/roadmap-state.ts --plan-chart [--check]
+//   node scripts/roadmap-state.ts --check-plan --base <ref> [--head <ref>]
 //
+// `--plan <ref>` reads the plan at one commit and the records at another, so the plan of today replays against the
+// history (`--ref <old commit> --plan HEAD`). `--mermaid` prints the state chart, coloured by state, and with `--since`
+// the items whose state changed since a ref, regressions first. `--plan-chart` prints docs/reference/ROADMAP.md, the
+// plan without states, and `--check` fails when the committed file differs. `--check-plan` checks a change to the plan
+// against its base (EE-360, docs/master/models/roadmap-plan): a build record the change adds is listed by an item, no
+// listed build is unlisted, an item removed has its followers rewired, and every change to intent is cited.
 // `--claims` adds who holds which build now (D11, "Claims: one agent per build"), read from GitHub by scripts/claims.ts.
 //
 // It is a script of this repository and not a `naive` command: `naive roadmap` names a business's decision roadmaps
@@ -13,30 +23,63 @@
 // (packages/naive/src/checks/gap-table.json: a view listed there has no gap table yet, so its 12 rows are open and
 // unowned) and the not-built ledger (an entry's file name carries the doc it owns a line of).
 
+import { join } from "node:path";
 import { Effect, Schema } from "effect";
 import { CannotRun, Refused } from "../packages/naive/src/core/effect/errors.ts";
+import { NodeFs, VentureFs } from "../packages/naive/src/core/effect/fs.ts";
 import { runProcess } from "../packages/naive/src/core/effect/process.ts";
 import { runMain } from "../packages/naive/src/core/effect/run.ts";
 import { nowIso } from "../packages/naive/src/platform/clock.ts";
-import { rollup, roadmapItemState, type RoadmapData, type RoadmapState, type ViewLevel } from "../packages/naive/src/engine/kinds/roadmap-item.ts";
+import { STATUSES, rollup, roadmapItemState, type RoadmapData, type RoadmapState, type ViewLevel } from "../packages/naive/src/engine/kinds/roadmap-item.ts";
 import type { EdgeKind, Effective, Instant, NodeId } from "../packages/naive/src/platform/graph/machine.ts";
 import { ClaimRefsGit, claimReport } from "./claims.ts";
-import { verified, viewFolder } from "./preflight.ts";
+import { verified, viewFolder, wellFormedAgreement } from "./preflight.ts";
 
-export const ROADMAP = "docs/master/roadmap.json";
+/** The plan: its phases, and the agreement behind the set of items it holds. */
+export const PLAN = "docs/master/roadmap/plan.json";
+/** One file per item, `<id>.json`, so two pull requests that change two items do not conflict. */
+export const ITEMS = "docs/master/roadmap/items";
+/** Where build records (D11) live: an item's build is merged when its record is on the ref. */
+export const BUILDS = "docs/master/builds";
 
-export const Roadmap = Schema.Struct({
+const ids = Schema.optionalKey(Schema.Array(Schema.String));
+
+export const Plan = Schema.Struct({
   says: Schema.String,
   phases: Schema.Array(Schema.Struct({ phase: Schema.Number, title: Schema.String })),
-  items: Schema.Array(Schema.Struct({
-    id: Schema.String,
-    phase: Schema.Number,
-    title: Schema.String,
-    after: Schema.Array(Schema.String),
-    views: Schema.Array(Schema.String),
-  })),
+  /** The person's message or EE id that agreed the set of items; an item added or removed changes it. */
+  agreed_by: Schema.String,
 });
-export type Roadmap = typeof Roadmap.Type;
+export type Plan = typeof Plan.Type;
+
+export const Item = Schema.Struct({
+  id: Schema.String,
+  phase: Schema.Number,
+  title: Schema.String,
+  after: Schema.Array(Schema.String),
+  /** Views the item finishes: each must reach done. */
+  views: ids,
+  /** Views the item needs on main and verified, not finished. */
+  designs: ids,
+  /** Decisions the item needs in force. */
+  decisions: ids,
+  /** Build records (D11) the item needs merged. A listed build is never unlisted, only moved to another item. */
+  builds: ids,
+  /** Lists nothing of its own and is done when every item before it is. */
+  milestone: Schema.optionalKey(Schema.Boolean),
+  /** The standing item: never ends, takes bug fixes and the builds other items drop, and nothing follows it. */
+  standing: Schema.optionalKey(Schema.Boolean),
+  /** A named person the item waits on, until a person's message id answers. */
+  waits_on: Schema.optionalKey(Schema.Struct({ person: Schema.String, for: Schema.String, answered_by: Schema.optionalKey(Schema.String) })),
+  /** The person's message or EE id that agreed this item's intent; any change to its intent changes it. */
+  agreed_by: Schema.String,
+});
+export type Item = typeof Item.Type;
+
+export interface Roadmap {
+  readonly plan: Plan;
+  readonly items: readonly Item[];
+}
 
 /** What a view's records say, as the level reads them. A view missing from main is absent from the map. */
 export interface ViewFacts {
@@ -71,6 +114,16 @@ export function factsOf(id: string, readme: string, missingTables: ReadonlySet<s
   };
 }
 
+/** What the records at one ref say about what the items list. */
+export interface Facts {
+  /** Views and designs, by id. A view missing from the ref is absent. */
+  readonly views: ReadonlyMap<string, ViewFacts>;
+  /** Each decision's status, by id. A decision missing from the ref is absent. */
+  readonly decisions: ReadonlyMap<string, string>;
+  /** The ids of the build records on the ref: merged builds. */
+  readonly builds: ReadonlySet<string>;
+}
+
 export interface ItemState {
   readonly id: string;
   readonly phase: number;
@@ -91,47 +144,81 @@ const effective = (id: string, s: string): Effective => ({
   id: id as NodeId, own: { s, data: null, causes: [] }, stage: s === "done" ? "done" : "open",
   causes: [], standing: "sound", level: null, capped_by: [],
 });
+const node = (id: string, done: boolean): Effective => effective(id, done ? "done" : "open");
+const list = (xs: readonly string[] | undefined): readonly string[] => xs ?? [];
 
-/** The roadmap's problems: an item that comes after an unknown item, a duplicate id, or a cycle. */
+/** Every pair (x, z) where z comes after x, directly or through other items. Pure. */
+export function order(items: readonly Item[]): Set<string> {
+  throw new Error("not built: order");
+}
+
+/** The plan's problems at one ref: what makes it unreadable, or breaks a rule of the plan model. Pure. */
 export function problems(r: Roadmap): string[] {
-  const ids = new Set<string>();
-  const out: string[] = [];
-  for (const i of r.items) { if (ids.has(i.id)) out.push(`duplicate item ${i.id}`); ids.add(i.id); }
-  for (const i of r.items) for (const a of i.after) if (!ids.has(a)) out.push(`${i.id} comes after unknown item ${a}`);
-  const after = new Map(r.items.map((i) => [i.id, i.after] as const));
-  const state = new Map<string, "open" | "closed">();
-  const visit = (id: string, path: readonly string[]): void => {
-    if (state.get(id) === "closed") return;
-    if (state.get(id) === "open") { out.push(`cycle: ${[...path, id].join(" -> ")}`); return; }
-    state.set(id, "open");
-    for (const a of after.get(id) ?? []) visit(a, [...path, id]);
-    state.set(id, "closed");
-  };
-  for (const i of r.items) visit(i.id, []);
+  throw new Error("not built: problems");
+}
+
+/** The nodes one item depends on, from the facts at a ref. Pure. */
+function requiresOf(i: Item, f: Facts): Effective[] {
+  const out: Effective[] = [];
+  if (i.standing) out.push(node(`standing/${i.id}`, false));
+  if (i.waits_on) out.push(node(`person/${i.waits_on.person}`, i.waits_on.answered_by !== undefined));
+  if (i.milestone) out.push(node(`milestone/${i.id}`, true));
+  for (const v of list(i.views)) out.push(effective(`view/${v}`, viewLevel(f.views.get(v))));
+  for (const v of list(i.designs)) out.push(node(`design/${v}`, f.views.get(v)?.verified === true));
+  for (const d of list(i.decisions)) out.push(node(`decision/${d}`, f.decisions.get(d) === "in-force"));
+  for (const b of list(i.builds)) out.push(node(`build/${b}`, f.builds.has(b)));
   return out;
 }
 
-/** Every item's state and every phase's, pure. Items are derived in dependency order; the roadmap has no cycle. */
-export function derive(r: Roadmap, views: ReadonlyMap<string, ViewFacts>): PhaseState[] {
-  const byId = new Map(r.items.map((i) => [i.id, i] as const));
-  const done = new Map<string, ItemState>();
-  const stateOf = (id: string): ItemState => {
-    const known = done.get(id);
-    if (known) return known;
-    const i = byId.get(id)!;
-    const follows = i.after.map((a) => effective(`roadmap-item/${a}`, stateOf(a).state));
-    const requires = i.views.map((v) => effective(`view/${v}`, viewLevel(views.get(v))));
-    const edges: Partial<Record<EdgeKind, Effective[]>> = { follows, requires };
-    const r = roadmapItemState((e) => edges[e] ?? []);
-    const levels = Object.fromEntries(i.views.map((v) => [v, viewLevel(views.get(v))] as const));
-    const s: ItemState = { id, phase: i.phase, title: i.title, state: r.s, data: r.data, views: levels };
-    done.set(id, s);
-    return s;
-  };
-  return r.phases.map((p) => {
-    const items = r.items.filter((i) => i.phase === p.phase).map((i) => stateOf(i.id));
-    return { phase: p.phase, title: p.title, state: rollup(items.map((i) => i.state)), items };
+/** Every item's state and every phase's, pure. Items derive in dependency order; call it on a plan with no problems. */
+export function derive(r: Roadmap, f: Facts): PhaseState[] {
+  throw new Error("not built: derive");
+}
+
+/** What an item's intent is, for comparing two refs: everything a person agrees, read against the items both refs hold. */
+function intent(i: Item, before: ReadonlySet<string>): string {
+  const sorted = (xs: readonly string[] | undefined) => [...list(xs)].sort();
+  return JSON.stringify({
+    phase: i.phase, title: i.title, after: [...before].sort(), views: sorted(i.views), designs: sorted(i.designs),
+    decisions: sorted(i.decisions), milestone: i.milestone === true, standing: i.standing === true,
+    waits_on: i.waits_on ? { person: i.waits_on.person, for: i.waits_on.for } : null,
   });
+}
+
+/**
+ * What a change to the plan breaks, pure (EE-360, docs/master/models/roadmap-plan). `added` holds the build records the
+ * change adds. Rules: an added build record is listed by an item (NoListCheck); a build listed at the base is listed at
+ * the head (DropBuilds); an item whose intent changed has a new agreed_by, and an item added or removed, or a phase
+ * changed, gives plan.json a new agreed_by (Uncited). What an item comes after is compared as the order between the
+ * items both refs hold, so rewiring the followers of a removed item onto what it came after changes nobody's intent,
+ * and a follower that loses an earlier item needs its own citation (NoRewire).
+ */
+export function planChanges(base: Roadmap | undefined, head: Roadmap, added: readonly string[]): string[] {
+  throw new Error("not built: planChanges");
+}
+
+/** The items whose state changed between two reads, regressions first. Pure. */
+export function since(before: readonly PhaseState[], after: readonly PhaseState[]): string[] {
+  throw new Error("not built: since");
+}
+
+const COLOURS: Record<RoadmapState, string> = {
+  waiting: "fill:#eeeeee,stroke:#999999", "waiting-on-person": "fill:#fde7c8,stroke:#c77d1a", unplanned: "fill:#ffffff,stroke:#999999,stroke-dasharray:4",
+  undesigned: "fill:#f3e3f7,stroke:#8a4a9c", undecided: "fill:#f3e3f7,stroke:#8a4a9c", gapped: "fill:#fff4c2,stroke:#b08d00",
+  building: "fill:#dbe9fb,stroke:#2f6fbd", built: "fill:#d7f0ef,stroke:#1f8a85", done: "fill:#d8f0d2,stroke:#3a8a2c",
+  standing: "fill:#f1e9dd,stroke:#8a6d3b",
+};
+const mid = (id: string) => id.replace(/[^A-Za-z0-9_]/g, "_");
+const label = (s: string) => s.replace(/"/g, "'");
+
+/** The plan as a Mermaid flowchart: one box per phase, an arrow from each item to the items after it. With states, each item is coloured by its state. Pure. */
+export function mermaid(r: Roadmap, phases?: readonly PhaseState[]): string[] {
+  throw new Error("not built: mermaid");
+}
+
+/** docs/reference/ROADMAP.md: the plan without states, which changes only when the plan does. Pure. */
+export function planChart(r: Roadmap): string {
+  throw new Error("not built: planChart");
 }
 
 /** What the script prints. */
@@ -149,7 +236,13 @@ export function report(phases: readonly PhaseState[]): string[] {
   return out;
 }
 
-// The program: git reads at one commit, at the edge of this module.
+// The program: reads at one commit through git, or from the working tree, at the edge of this module.
+
+/** Where the records come from: a file's text, or none when it is missing, and a folder's file names. */
+export interface Reader {
+  readonly read: (path: string) => Effect.Effect<string | undefined, CannotRun>;
+  readonly list: (dir: string) => Effect.Effect<readonly string[], CannotRun>;
+}
 
 const git = Effect.fn("roadmap-state.git")(function* (root: string, args: readonly string[]) {
   const r = yield* runProcess({ feature: "roadmap-state", command: "git", args, cwd: root });
@@ -159,20 +252,64 @@ const git = Effect.fn("roadmap-state.git")(function* (root: string, args: readon
 const lines = (text: string): string[] => text.split("\n").filter(Boolean);
 const json = (what: string, text: string) =>
   Effect.try({ try: () => JSON.parse(text) as unknown, catch: () => new Refused({ rule: "roadmap-state", message: `${what} is not valid JSON` }) });
+const decode = <A>(schema: Schema.Codec<A, unknown>, what: string, text: string) =>
+  json(what, text).pipe(
+    Effect.flatMap((raw) => Schema.decodeUnknownEffect(schema)(raw)),
+    Effect.mapError((e) => e._tag === "Refused" ? e : new Refused({ rule: "roadmap-state", message: `${what} does not decode: ${String(e)}` })),
+  );
 
-/** Reads the roadmap and the records it names at `ref`, and derives every item's state. */
-export const roadmapState = Effect.fn("roadmap-state")(function* (root: string, ref: string) {
-  const raw = yield* json(ROADMAP, yield* git(root, ["show", `${ref}:${ROADMAP}`]));
-  const roadmap = yield* Schema.decodeUnknownEffect(Roadmap)(raw).pipe(
-    Effect.mapError((e) => new Refused({ rule: "roadmap-state", message: `${ROADMAP} does not decode: ${String(e)}` })));
-  const bad = problems(roadmap);
+/** Reads files at one commit. A missing file is none; a ref git cannot read fails. */
+export const gitReader = (root: string, ref: string): Reader => ({
+  read: (path) => runProcess({ feature: "roadmap-state", command: "git", args: ["show", `${ref}:${path}`], cwd: root }).pipe(
+    Effect.flatMap((r) => r.status === 0 ? Effect.succeed(r.stdout as string | undefined)
+      : /does not exist|exists on disk, but not in/.test(r.stderr) ? Effect.succeed(undefined)
+      : Effect.fail(new CannotRun({ message: `git show ${ref}:${path}: ${r.stderr.trim()}` })))),
+  list: (dir) => git(root, ["ls-tree", "--name-only", ref, `${dir}/`]).pipe(Effect.map((t) => lines(t).map((p) => p.slice(dir.length + 1)))),
+});
+
+/** Reads files from the working tree. */
+export const fsReader = (root: string): Reader => ({
+  read: (path) => VentureFs.use((fs) => fs.readText(join(root, path))).pipe(
+    Effect.map((t) => t as string | undefined),
+    Effect.catchTag("NotFound", () => Effect.succeed(undefined)),
+    Effect.mapError((e) => new CannotRun({ message: `cannot read ${path}: ${e.message}` })),
+    Effect.provide(NodeFs)),
+  list: (dir) => VentureFs.use((fs) => fs.list(join(root, dir))).pipe(
+    Effect.catch(() => Effect.succeed([] as string[])), Effect.provide(NodeFs)),
+});
+
+/** Reads the plan and its items, or none when the ref has no plan. */
+export const readRoadmap = Effect.fn("roadmap-state.readRoadmap")(function* (reader: Reader) {
+  const planText = yield* reader.read(PLAN);
+  if (planText === undefined) return undefined;
+  const plan = yield* decode(Plan, PLAN, planText);
+  const items: Item[] = [];
+  for (const name of (yield* reader.list(ITEMS)).filter((n) => n.endsWith(".json")).sort()) {
+    const text = yield* reader.read(`${ITEMS}/${name}`);
+    if (text === undefined) continue;
+    const item = yield* decode(Item, `${ITEMS}/${name}`, text);
+    if (`${item.id}.json` !== name) return yield* new Refused({ rule: "roadmap-state", message: `${ITEMS}/${name} holds item ${item.id}: the file is named for its id` });
+    items.push(item);
+  }
+  return { plan, items } satisfies Roadmap;
+});
+
+const required = Effect.fn("roadmap-state.required")(function* (reader: Reader, what: string) {
+  const r = yield* readRoadmap(reader);
+  if (r === undefined) return yield* new CannotRun({ message: `${PLAN} is missing at ${what}` });
+  const bad = problems(r);
   if (bad.length) return yield* new Refused({ rule: "roadmap-state", message: bad.join("; ") });
+  return r;
+});
+
+/** The facts at one ref for everything a roadmap lists. */
+export const readFacts = Effect.fn("roadmap-state.readFacts")(function* (root: string, ref: string, r: Roadmap) {
   const folders = lines(yield* git(root, ["ls-tree", "--name-only", ref, "docs/master/"])).map((p) => p.slice("docs/master/".length));
-  const gapList = yield* json("gap-table.json", yield* git(root, ["show", `${ref}:packages/naive/src/checks/gap-table.json`]));
-  const missing = new Set<string>(((gapList as { missing?: unknown }).missing as string[] | undefined) ?? []);
+  const gap = yield* git(root, ["show", `${ref}:packages/naive/src/checks/gap-table.json`]).pipe(Effect.option);
+  const missing = new Set<string>(gap._tag === "Some" ? ((yield* json("gap-table.json", gap.value)) as { missing?: string[] }).missing ?? [] : []);
   const ledger = lines(yield* git(root, ["ls-tree", "--name-only", ref, "docs/debt/not-built/"]));
   const views = new Map<string, ViewFacts>();
-  for (const v of new Set(roadmap.items.flatMap((i) => i.views))) {
+  for (const v of new Set(r.items.flatMap((i) => [...list(i.views), ...list(i.designs)]))) {
     const folder = viewFolder(folders, v);
     if (!folder) continue;
     const readme = yield* git(root, ["show", `${ref}:docs/master/${folder}/README.md`]).pipe(Effect.option);
@@ -180,15 +317,68 @@ export const roadmapState = Effect.fn("roadmap-state")(function* (root: string, 
     const open = ledger.filter((f) => f.includes(`--docs__master__${folder}__`)).length;
     views.set(v, factsOf(v, readme.value, missing, open));
   }
-  return derive(roadmap, views);
+  const decisions = new Map<string, string>();
+  for (const d of new Set(r.items.flatMap((i) => list(i.decisions)))) {
+    const text = yield* git(root, ["show", `${ref}:docs/decisions/${d}.json`]).pipe(Effect.option);
+    if (text._tag === "Some") decisions.set(d, String(((yield* json(`${d}.json`, text.value)) as { status?: unknown }).status ?? ""));
+  }
+  const builds = new Set(lines(yield* git(root, ["ls-tree", "--name-only", ref, `${BUILDS}/`]))
+    .map((p) => p.slice(BUILDS.length + 1)).filter((n) => n.endsWith(".json")).map((n) => n.slice(0, -".json".length)));
+  return { views, decisions, builds } satisfies Facts;
+});
+
+/** Reads the plan at `planRef` and the records at `ref`, and derives every item's state. */
+export const roadmapState = Effect.fn("roadmap-state")(function* (root: string, ref: string, planRef: string = ref) {
+  const r = yield* required(gitReader(root, planRef), planRef);
+  return { roadmap: r, phases: derive(r, yield* readFacts(root, ref, r)) };
+});
+
+/** Checks a change to the plan against its base: the head's problems and what the change breaks (EE-360). */
+export const checkPlan = Effect.fn("roadmap-state.checkPlan")(function* (root: string, base: string, head: string) {
+  const after = yield* readRoadmap(gitReader(root, head));
+  if (after === undefined) return [`${PLAN} is missing at ${head}`];
+  const bad = problems(after);
+  if (bad.length) return bad;
+  const before = yield* readRoadmap(gitReader(root, base)).pipe(Effect.catch(() => Effect.succeed(undefined)));
+  const added = lines(yield* git(root, ["diff", "--name-only", "--diff-filter=A", `${base}...${head}`, "--", `${BUILDS}/`]))
+    .filter((f) => f.endsWith(".json")).map((f) => f.slice(BUILDS.length + 1, -".json".length));
+  return planChanges(before, after, added);
 });
 
 if (import.meta.url === `file://${process.argv[1]}`) {
   const root = new URL("..", import.meta.url).pathname;
   const args = process.argv.slice(2);
-  const i = args.indexOf("--ref");
+  const arg = (name: string) => { const i = args.indexOf(name); return i >= 0 ? args[i + 1] : undefined; };
   const program = Effect.gen(function* () {
-    const phases = yield* roadmapState(root, i >= 0 ? args[i + 1] ?? "HEAD" : "HEAD");
+    if (args.includes("--check-plan")) {
+      const found = yield* checkPlan(root, arg("--base") ?? "origin/main", arg("--head") ?? "HEAD");
+      for (const line of found.length ? found.map((f) => `FAIL  roadmap: ${f}`) : ["pass  roadmap: the plan change keeps every rule (EE-360)"]) console.log(line);
+      if (found.length) process.exitCode = 1;
+      return;
+    }
+    if (args.includes("--plan-chart")) {
+      const r = yield* required(fsReader(root), "the working tree");
+      const text = planChart(r);
+      if (!args.includes("--check")) { process.stdout.write(text); return; }
+      const committed = yield* fsReader(root).read("docs/reference/ROADMAP.md");
+      if (committed === text) console.log("pass  docs/reference/ROADMAP.md matches the plan");
+      else { console.log("FAIL  docs/reference/ROADMAP.md is stale: regenerate with node scripts/roadmap-state.ts --plan-chart > docs/reference/ROADMAP.md"); process.exitCode = 1; }
+      return;
+    }
+    const ref = arg("--ref") ?? "HEAD";
+    const { roadmap, phases } = yield* roadmapState(root, ref, arg("--plan") ?? ref);
+    if (args.includes("--mermaid")) {
+      const from = arg("--since");
+      if (from !== undefined) {
+        const was = yield* readRoadmap(gitReader(root, from)).pipe(Effect.catch(() => Effect.succeed(undefined)));
+        const changes = was === undefined ? [] : since(derive(was, yield* readFacts(root, from, was)), phases);
+        console.log(`State changes since ${from}:`);
+        for (const c of changes.length ? changes : ["none"]) console.log(`- ${c}`);
+        console.log("");
+      }
+      console.log(["```mermaid", ...mermaid(roadmap, phases), "```"].join("\n"));
+      return;
+    }
     if (args.includes("--json")) console.log(JSON.stringify(phases, null, 2));
     else for (const line of report(phases)) console.log(line);
     if (args.includes("--claims")) {

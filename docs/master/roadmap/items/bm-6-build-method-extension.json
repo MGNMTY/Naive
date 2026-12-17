@@ -1,0 +1,11 @@
+{
+  "id": "bm-6-build-method-extension",
+  "phase": 0,
+  "title": "Build method 6: the build-method extension (Daedalus)",
+  "after": [
+    "bm-3-enforcement",
+    "bm-4-view-sections",
+    "bm-5-extension-sdk"
+  ],
+  "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8946GX7ZBHRc8tS65DV9qhr"
+}
