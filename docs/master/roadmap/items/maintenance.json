@@ -5,7 +5,8 @@
   "after": [],
   "standing": true,
   "builds": [
-    "preflight-shrink"
+    "preflight-shrink",
+    "step8-plan"
   ],
-  "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8NdYfTR2J7jfvbLRZVHp1MJ"
+  "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8Gmh8xpf389V4tcWJQH7ZUr"
 }

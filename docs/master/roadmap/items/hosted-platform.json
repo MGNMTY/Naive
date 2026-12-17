@@ -11,5 +11,10 @@
   "builds": [
     "box"
   ],
-  "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8GQLVqRkGsGzojpLU9cQjrm"
+  "waits_on": {
+    "person": "Torian",
+    "for": "a Cloudflare account"
+  },
+  "scope": "The move to Cloudflare, taken out of build-method step 8 (EE-361).",
+  "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8Gmh8xpf389V4tcWJQH7ZUr"
 }
