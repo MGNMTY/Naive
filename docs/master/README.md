@@ -8,6 +8,11 @@ Fold pass: every view folded and verified by Torian (04:18Z, 04:32Z, 04:43Z, 04:
 
 Platform rule: "platform" always names which one (the Naive platform, the Effect platform, a harness platform). C2 rule: one view per function; authored parts only, contracts generated; all 13 re-derived under the new metamodel, Strategy first.
 
+## Where the architecture is written
+
+The decision log in `docs/decisions/` is the source for every architecture decision. A view cites a decision by its id and does not copy it. The root [`README.md`](../../README.md) says what the box is and what stays outside it, and [`AGENTS.md`](../../AGENTS.md) maps the repository as it stands today.
+
+Three records in force frame every view. [EE-301](../decisions/EE-301.json) is the descriptor, a venture in a box, with the seven points every description of it opens with. [EE-300](../decisions/EE-300.json) is the one graph of stateful nodes driven by one event stream, in which a stored status is only a projection the router writes. [EE-307](../decisions/EE-307.json) says what Naive itself owns: a harness for business workflows, with the labs' harnesses as adapters through MCP and plugins. It is the later record on that boundary.
 
 ## A. Context
 
