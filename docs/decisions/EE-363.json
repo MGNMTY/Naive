@@ -1,0 +1,23 @@
+{
+  "id": "EE-363",
+  "date": "2026-12-17",
+  "decision": "Naive uses Better Auth, self-hosted in the Naive platform's Worker, for sign-in. WorkOS SSO is added only when an enterprise customer needs it; WorkOS Vault, FGA and Audit Logs are not used. Slot: sign-in (aspect authority, ArchiMate layer technology) in the product profile.",
+  "why": "Torian chose the vendors for the commodity edges on 2026-12-15 21:03Z (D13, Sources: Better Auth now, WorkOS SSO later, Nango for connector tokens). Backfilled, not re-decided: Torian asked on 2026-12-17 05:04Z (cmsg_01TRojivaFzywKqAKrsycdv8Vxua8U5jYKLAKA1K5bDvTh) that every vendor we already rely on with no EE record get one before the aspects registry is written, because a reference profile is compiled from decisions.",
+  "status": "in-force",
+  "related": [
+    "EE-344"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/master/D13-hosted-platform/README.md",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "A sign-in path in the Naive platform that does not go through Better Auth, or WorkOS Vault, FGA or Audit Logs added without a decision that supersedes this one.",
+    "owner": "F-master"
+  }
+}

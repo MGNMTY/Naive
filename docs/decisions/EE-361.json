@@ -1,0 +1,36 @@
+{
+  "id": "EE-361",
+  "date": "2026-12-17",
+  "decision": "Order of work step 8 is three jobs, not one migration: this narrows EE-358 (commit 2ddd2f4a) and EE-359, whose rule that the org move, rename, Cloudflare move and zones happen together no longer stands. (1) The repository moves to the company's GitHub organization MGNMTY now, keeping the name naive, by a person's action in GitHub settings (roadmap item repo-transfer); the monorepo's code name and the rename come later, when Torian picks it. (2) Step 8 is the folder moves into the three zones of EE-354 and the deletions of the codebase audit Torian accepted at 03:19Z, in waves (deletions first, then one wave per zone), each draining packages/daedalus/src/placement.json, a list that may only shrink; it is finished when that list is empty. (3) The move to Cloudflare is the hosted Naive platform (D13, EE-344) and belongs to roadmap item hosted-platform, which waits on a Cloudflare account. The published package keeps the name naive-framework: a package is named for the product, and the monorepo's name is an internal code name. Enforced by the roadmap items repo-transfer, bm-8-migration and hosted-platform, which preflight's plan check (--check-plan) holds to their agreed_by.",
+  "why": "Torian, 2026-12-17 04:49Z (cmsg_01TRojivaFzywKqAKrsycdv8Gmh8xpf389V4tcWJQH7ZUr): \"Let's go with your recommendations on all three\", answering the fold thread's step 8 proposal at 04:47Z: the three jobs are independent, bundling them makes the folder moves wait on a name and an account that are not chosen yet, and a personal repository cannot use GitHub's merge queue (deferred 2026-12-16), so moving to the organization first unblocks it.",
+  "status": "in-force",
+  "related": [
+    "EE-344",
+    "EE-354",
+    "EE-358",
+    "EE-359",
+    "EE-360"
+  ],
+  "affects": [
+    {
+      "kind": "decision",
+      "target": "EE-358",
+      "expect": "narrowed"
+    },
+    {
+      "kind": "decision",
+      "target": "EE-359",
+      "expect": "narrowed"
+    },
+    {
+      "kind": "path",
+      "target": "docs/master/roadmap/items/repo-transfer.json",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "gate",
+    "target": ".github/workflows/preflight.yml"
+  }
+}

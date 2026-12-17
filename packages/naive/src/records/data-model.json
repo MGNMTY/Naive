@@ -7852,6 +7852,10 @@
       "reason": "The five-step delete lines still to be carried out, a list that may only shrink, decoded by packages/daedalus/src/deletions.ts (D11, EE-361); repository tooling, not a record"
     },
     {
+      "path": "packages/daedalus/src/root.json",
+      "reason": "The root's fixed list of folders and files outside the three zones, which may only shrink, decoded by packages/daedalus/src/root.ts and read by the placement check and preflight (EE-354, EE-361); repository tooling, not a record"
+    },
+    {
       "path": "**/module.json",
       "reason": "A module folder's manifest: the views it realizes and its zone (EE-354). packages/daedalus/src/manifest.ts decodes it with its Effect Schema; a file of this repository's architecture, not a venture's record"
     },
