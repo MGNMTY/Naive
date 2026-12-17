@@ -1,0 +1,6 @@
+{
+  "id": "argument-graph-plan",
+  "realizes": ["D12"],
+  "five_step": "2026-12-17-build-method",
+  "decisions": ["EE-360"]
+}

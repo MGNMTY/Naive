@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/B6-decisions/README.md",
+  "anchor": "1e685d50b05c60b9",
+  "owner": "F-master",
+  "text": "Built or not: nothing in part 6 is built. The decision kind, the router's hold of an agent's write and the document rungs exist today. The argument kind, the `argues` and `grounds` edges, the three decide guards, the compiler for the article and the FAQ entry, and the per-decision cap are not built (owner F-master)."
+}
