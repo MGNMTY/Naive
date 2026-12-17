@@ -56,5 +56,5 @@ test("today's plan: bm-7 names the audit's verdicts, accepted by Torian at 03:19
   assert.equal(bm7.accepts?.answered_by, "cmsg_01TRojivaFzywKqAKrsycdv88CuniPtyShC12nCjo3KWYT");
   const bm8 = r.items.find((i) => i.id === "bm-8-migration")!;
   assert.ok(bm8.scope?.includes("docs/reference"));
-  assert.equal(bm8.agreed_by, "cmsg_01TRojivaFzywKqAKrsycdv88CuniPtyShC12nCjo3KWYT");
+  assert.equal(bm8.agreed_by, "cmsg_01TRojivaFzywKqAKrsycdv8Gmh8xpf389V4tcWJQH7ZUr");
 });
