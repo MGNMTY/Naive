@@ -49,7 +49,7 @@
     "acceptance": [
       "packages/daedalus/scripts/build-gates-placed-test.ts"
     ],
-    "skeleton": "",
+    "skeleton": "01847d449d520586d71208009b424403897ecd6a",
     "frozen": [],
     "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv81BvQamfrs1M54v6kbT6vxi"
   }
