@@ -50,7 +50,7 @@ Recruiting uses the relationship kind with role employee or cofounder ([C3](../C
 | 7.8.1, 7.8.3 Communications | boundary |
 | 7.8.2 Engagement surveys | see E3 ([C1](../C1-the-venture-and-the-13-functions/README.md)) |
 
-Result: 18 of 38 processes now write a record of their own, up from 7 (measured counts: [assessments](../outside-the-design/assessments.md)). The rest are boundary or derived by rule ([B4](../B4-output-types-and-derivation/README.md)).
+Result: 18 of 38 processes now write a record of their own, up from 7. The rest are boundary or derived by rule ([B4](../B4-output-types-and-derivation/README.md)).
 
 ## Build contracts
 

@@ -18,8 +18,6 @@ Up: [the master design](../README.md)
 
 ## 5. IT (category 8)
 
-Today's catch-all and unproduced types are measured in the [assessments](../outside-the-design/assessments.md).
-
 | Process | Target outputs |
 |---|---|
 | 8.1.1 to 8.1.3, 8.1.6 Customer needs, services | service |
