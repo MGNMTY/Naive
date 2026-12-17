@@ -8,7 +8,7 @@
   "status": "adopted",
   "checked": null,
   "copyright": "open",
-  "uses": "The version a version scope ships, held to the standard's own pattern.",
+  "uses": "The version a version scope ships, held to the standard's own pattern, and the version of an extension (A5 section 6).",
   "used_by": {
     "nouns": [
       "version scope"

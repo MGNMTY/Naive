@@ -1,0 +1,16 @@
+{
+  "id": "arc42",
+  "name": "arc42",
+  "issuer": "arc42 (Gernot Starke and Peter Hruschka)",
+  "url": "https://arc42.org/",
+  "status": "adopted",
+  "checked": null,
+  "copyright": "open",
+  "uses": "The twelve sections of an architecture description, each mapped onto the master design's views; what it has that the views lacked (a stack register, the partition, cross-cutting concepts and quality per view) is added to them (EE-355, C2.8 section 10.2).",
+  "used_by": {
+    "nouns": [],
+    "record_types": []
+  },
+  "gaps": [],
+  "note": "Added on 2026-12-17 because the master design adopts it (EE-355, C2.8 section 10.2) and EE-356 and EE-357 record every adopted standard here, written from the decision's text. Nobody has yet read the standard at its url and confirmed this record against it. No noun or record type rests on it yet: the master design's views do, and used_by cannot name a view."
+}

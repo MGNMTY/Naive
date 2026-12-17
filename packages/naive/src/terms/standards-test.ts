@@ -9,7 +9,8 @@
 //   S1 every file parses and its id is its file name;
 //   S2 every noun it names is a noun in packages/naive/src/terms/ontology.json that is not retired;
 //   S3 every record type it names is a record type in packages/naive/src/records/data-model.json;
-//   S4 an adopted or mapped standard names at least one noun or record type that uses it;
+//   S4 an adopted or mapped standard names at least one noun or record type that uses it, or the master design
+//      (docs/master/**/*.md) names it, since a standard such as arc42 or MDA is used by the design and by no record;
 //   S5 a standard not yet confirmed at its url (checked is null) says why in note.
 // Fails closed: a file that cannot be read or parsed is a failure, never a pass. It decides references and shape,
 // never whether a thing falls under a term, so it does not reach the EE-095 engine.
@@ -17,6 +18,7 @@
 import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { namedIn } from "./standards/check-adopted.ts";
 import type { DataModel, OntologyMetamodel, Standard } from "../records/types/records.d.ts";
 
 const STANDARDS = "packages/naive/src/terms/standards";
@@ -24,6 +26,16 @@ const ONTOLOGY = "packages/naive/src/terms/ontology.json";
 const DATA_MODEL = "packages/naive/src/records/data-model.json";
 
 const readJson = (path: string): unknown => JSON.parse(readFileSync(path, "utf8"));
+
+/** The text of every Markdown file under docs/master in one tree, joined; empty when the tree has none. */
+function masterText(root: string): string {
+  try {
+    return readdirSync(join(root, "docs/master"), { recursive: true, encoding: "utf8" })
+      .filter((f) => f.endsWith(".md")).map((f) => readFileSync(join(root, "docs/master", f), "utf8")).join("\n");
+  } catch {
+    return "";
+  }
+}
 
 /** Every problem in one tree, as lines; an empty list is a pass. */
 export function check(root: string): string[] {
@@ -45,6 +57,7 @@ export function check(root: string): string[] {
     return [`${STANDARDS} cannot be read`];
   }
   if (files.length === 0) problems.push(`${STANDARDS} holds no standard`);
+  const master = masterText(root);
   for (const file of files) {
     const where = `${STANDARDS}/${file}`;
     let s: Standard;
@@ -62,8 +75,8 @@ export function check(root: string): string[] {
     for (const type of used.record_types ?? []) {
       if (!types.has(type)) problems.push(`S3 ${where}: names record type ${JSON.stringify(type)}, which is not in ${DATA_MODEL}`);
     }
-    if ((s.status === "adopted" || s.status === "mapped") && (used.nouns ?? []).length + (used.record_types ?? []).length === 0) {
-      problems.push(`S4 ${where}: is ${s.status} but names no noun or record type that uses it`);
+    if ((s.status === "adopted" || s.status === "mapped") && (used.nouns ?? []).length + (used.record_types ?? []).length === 0 && !namedIn(master, s)) {
+      problems.push(`S4 ${where}: is ${s.status} but names no noun or record type that uses it, and the master design does not name it`);
     }
     if (s.checked === null && !s.note) problems.push(`S5 ${where}: is not confirmed at its url and its note does not say why`);
   }

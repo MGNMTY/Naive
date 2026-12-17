@@ -464,6 +464,8 @@ export const steps: Step[] = [
   ["upper ontology: every noun reaches exactly one top category through broader (term top-category); an orphan, a noun with two top categories and a cycle are named", "node", ["packages/naive/src/terms/upper-test.ts"]],
   ["ontology catalog: one name@function scope per function, imports acyclic (term layer, L2), every term defined or imported; a cycle is printed and a missing term is an open item for its owning scope", "node", ["packages/naive/src/terms/catalog-test.ts"]],
   ["standards catalog: each id is its file name, every noun and record type named exists, an adopted or mapped standard names a user, an unconfirmed one says why (EE-150)", "node", ["packages/naive/src/terms/standards-test.ts"]],
+  ["adopted standards: every standard a sentence of docs/master says the design adopts has an adopted record in the standards catalog (EE-356, EE-357)", "node", ["packages/naive/src/terms/standards/check-adopted.ts"]],
+  ["adopted standards check: each rule breaks on an in-memory tree (EE-356, EE-357)", "node", ["packages/naive/src/terms/standards/check-adopted-test.ts"]],
   ["record types match the schemas (regenerate with node packages/naive/src/records/record-types.ts)", "node", ["packages/naive/src/records/record-types.ts", "--check"]],
   ["workflows as TypeScript modules: the builders, finding a module, and code bodies and tests settling steps by rule on an in-memory business", "node", ["packages/naive/src/engine/workflow-module-test.ts"]],
   ["assets code steps: the servicing rule on the coaching venture and on an in-memory business, and CODE_STEPS runs only functions assets.ts exports with no step named twice", "node", ["packages/naive/src/engine/element-code/assets-test.ts"]],

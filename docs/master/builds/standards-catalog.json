@@ -1,0 +1,63 @@
+{
+  "id": "standards-catalog",
+  "realizes": [
+    "C2.8"
+  ],
+  "five_step": "2026-12-17-build-method",
+  "decisions": [
+    "EE-356",
+    "EE-357"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [
+      "repos/effect/packages/effect/src/Effect.ts"
+    ],
+    "edge_cases": [
+      {
+        "source": "C2.8",
+        "case": "a sentence that says the master design adopts a standard no catalog record matches is refused, with its file and line",
+        "test": "packages/naive/src/terms/standards/check-adopted-test.ts"
+      },
+      {
+        "source": "C2.8",
+        "case": "a standard the catalog does not hold is still seen by its shape: an ISO, IEC or IEEE number, WCAG, OWASP or an RFC",
+        "test": "packages/naive/src/terms/standards/check-adopted-test.ts"
+      },
+      {
+        "source": "C2.8",
+        "case": "a standard whose record is there but considered, not adopted, is refused",
+        "test": "packages/naive/src/terms/standards/check-adopted-test.ts"
+      },
+      {
+        "source": "C2.8",
+        "case": "an adopted record passes, matched by its id, name, identifier with or without the year, or a short form",
+        "test": "packages/naive/src/terms/standards/check-adopted-test.ts"
+      },
+      {
+        "source": "C2.8",
+        "case": "a line with no adopt word is never read, nor a sentence that only says not adopted",
+        "test": "packages/naive/src/terms/standards/check-adopted-test.ts"
+      },
+      {
+        "source": "C2.8",
+        "case": "every Markdown file under docs/master is read, nested ones too, and no other file",
+        "test": "packages/naive/src/terms/standards/check-adopted-test.ts"
+      },
+      {
+        "source": "C2.8",
+        "case": "a catalog record that does not parse stops the check instead of passing",
+        "test": "packages/naive/src/terms/standards/check-adopted-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/terms/standards/check-adopted-test.ts"
+    ],
+    "skeleton": "fbfd079eedd7372fc057e9d9f486587047dd6043",
+    "frozen": [
+      "packages/naive/src/terms/standards/check-adopted-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8946GX7ZBHRc8tS65DV9qhr"
+  }
+}
