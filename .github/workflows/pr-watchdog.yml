@@ -5,7 +5,7 @@
 # comment per head, which wakes the agent that owns the pull request. A red required check or a FAIL verdict gets one
 # comment per head naming the failing jobs, so an owner that gets no PR events (a local model) sees it on its next look.
 # Every open pull request carries one label saying who it waits on: waiting: ci, waiting: verifier, waiting: author
-# or waiting: merge. The rules are scripts/ship/pr-watchdog.ts.
+# or waiting: merge. The rules are packages/daedalus/scripts/ship/pr-watchdog.ts.
 # A draft and a pull request labelled hold are left alone, and lose any waiting label. The watchdog never pushes or approves, and it merges only
 # what its owner already set to auto-merge.
 name: pr-watchdog
@@ -33,13 +33,13 @@ jobs:
     steps:
       - uses: actions/checkout@v6
         with:
-          sparse-checkout: scripts/ship
+          sparse-checkout: packages/daedalus/scripts/ship
           persist-credentials: false
 
       # github-script v8 runs on Node 24, which strips the rules file's types on import.
       - uses: actions/github-script@v8
         env:
-          RULES: ${{ github.workspace }}/scripts/ship/pr-watchdog.ts
+          RULES: ${{ github.workspace }}/packages/daedalus/scripts/ship/pr-watchdog.ts
         with:
           script: |
             const { diagnose, marker, message, waitingOn, WAITING } = await import(require("node:url").pathToFileURL(process.env.RULES).href);

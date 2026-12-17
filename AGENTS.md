@@ -112,7 +112,7 @@ The checks still enforce three older schemes, and none of them names a zone yet 
   Do not run the whole `node test.ts` for a small change.
 - `node test.ts` runs every test and check.
   CI runs it in eight shards (`.github/workflows/test.yml`) on a push to a pull request and to main.
-  A draft skips the shards, and a docs-only pull request runs the docs job alone (`scripts/ci-paths.ts`); a pull request that changes plan data (JSON under `docs/master/` or `docs/decisions/`) runs the suite, because the roadmap and preflight tests read it.
+  A draft skips the shards, and a docs-only pull request runs the docs job alone (`packages/daedalus/scripts/ci-paths.ts`); a pull request that changes plan data (JSON under `docs/master/` or `docs/decisions/`) runs the suite, because the roadmap and preflight tests read it.
 - `node packages/naive/src/checks/check-types.ts` is the type gate.
   `tsconfig.strict.json` holds `.ts` files to strict mode, and no file may carry an `@ts-` suppression.
 - The site builds on its own: `npm ci`, `npm run check:content` and `npm run build` in `company/site/`.

@@ -7,7 +7,7 @@
 //
 // A workflow job is to run it on pull_request and merge_group with the event's base and head (D11 lists it as not
 // built). The changed paths are `git diff base...head`. Two kinds of change are not builds and pass at once:
-// docs-only (scripts/ci-paths.ts's isDocsPath for every file) and dependency pins (every file a package.json,
+// docs-only (packages/daedalus/scripts/ci-paths.ts's isDocsPath for every file) and dependency pins (every file a package.json,
 // package-lock.json or under tools/repos/).
 //
 // Gates 4 to 6 read a build's spec (D11, "Build specs: gates 4 to 6"): for each build record with a `spec`, TLC on every
@@ -21,7 +21,7 @@
 import { createHash } from "node:crypto";
 import { join } from "node:path";
 import { Effect, Schema } from "effect";
-import { isDocsPath } from "./ci-paths.ts";
+import { isDocsPath } from "../packages/daedalus/scripts/ci-paths.ts";
 import { CannotRun, Refused } from "../packages/naive/src/core/effect/errors.ts";
 import { NodeFs, VentureFs } from "../packages/naive/src/core/effect/fs.ts";
 import { runProcess } from "../packages/naive/src/core/effect/process.ts";

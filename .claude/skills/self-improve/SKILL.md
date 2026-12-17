@@ -34,8 +34,8 @@ Each run ends by making the next run better. One change per run, measured, kept 
 
 | Area | Metric | Source |
 |---|---|---|
-| Shipping | hours from PR open to merge (median and p90), open PRs older than 24h | `scripts/ship/cycle-times.sh` |
-| CI cost | Actions minutes per merged PR, cancelled and failed runs | `scripts/ship/cycle-times.sh` |
+| Shipping | hours from PR open to merge (median and p90), open PRs older than 24h | `packages/daedalus/scripts/ship/cycle-times.sh` |
+| CI cost | Actions minutes per merged PR, cancelled and failed runs | `packages/daedalus/scripts/ship/cycle-times.sh` |
 | Quality | defects caught after merge, verifier FAILs, reverted PRs | GitHub, verifier comments |
 | Torian's time | corrections and repeated instructions per session, questions he had to answer | the transcript |
 | Agent efficiency | worker time to push, retries, redone work | agent reports |
