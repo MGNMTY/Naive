@@ -27,6 +27,11 @@
       "paths": ".github/workflows/*.yml",
       "verdict": "keep",
       "why": "The workflows run the preflight with --claims and the claim expiry job on a schedule."
+    },
+    {
+      "paths": "test.ts",
+      "verdict": "keep",
+      "why": "The root test runner lists each new test of these gaps, one line per test, so CI runs them."
     }
   ]
 }
