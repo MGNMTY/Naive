@@ -76,7 +76,6 @@ The units in `packages/naive/src/` import only the units before them: `core`, `r
 | `packages/naive/test/` | [Replayable verification fixtures](./packages/naive/test/README.md) |
 | `docs/decisions/` | The decision log, one `EE-<NNN>.json` per decision |
 | `docs/master/` | [The master design: 55 views under ISO/IEC/IEEE 42010, each with its status](./docs/master/README.md) |
-| `docs/master/MASTER_ARCHITECTURE.md` | Current and target architecture, and the open conflicts |
 | `docs/debt/` | [The not-built ledger and its owners](./docs/debt/README.md) |
 | `scripts/` | The build, the quick check, the layer, stack and dependency rules, the stack register (`stack-register.json`, every technology Naive uses with its version and view, held to every package.json by `check-stack-register.ts`, EE-355), the importers |
 | `repos/` | Vendored source, read-only reference (below) |
@@ -182,7 +181,7 @@ It moves with its pin in the same pull request, and `node scripts/vendored.ts` f
 
 ## Docs
 
-- The docs are the README beside each piece of code, this file and `docs/master/MASTER_ARCHITECTURE.md`.
+- The docs are the README beside each piece of code, this file and the master design in [`docs/master/`](./docs/master/README.md).
   Each fact is written once, in the doc nearest the code that makes it true; docs above it link down.
 - A doc states only what is decided and built.
   A thing the code does not do yet says `not built` in that sentence, and the line gets an owner in `docs/debt/not-built/` in the same change (`node packages/naive/src/checks/check-not-built.ts`).

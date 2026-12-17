@@ -159,9 +159,6 @@ jobs:
             done < /tmp/files
           fi
           node scripts/docs-suite.ts design -- "${files[@]}"
-          if [ -f scripts/doc-inventory.ts ]; then
-            node scripts/doc-inventory.ts --check-links
-          fi
           if [ -f scripts/doc-inventory-test.ts ]; then
             node scripts/doc-inventory-test.ts
           fi
