@@ -7,6 +7,7 @@ This is the plan: the items, their phases and what each comes after. Their state
 ```mermaid
 flowchart TD
   subgraph phase0["0. Clear the ground"]
+    aspects_registry["Aspects and the registry of vendors and standards (B19), with reference profiles"]
     bm_1_design_on_main["Build method 1: the design on main (A5, C2.8 section 10, D14)"]
     bm_2_five_step_and_decisions["Build method 2: five-step lines and decisions EE-353 to EE-358"]
     bm_3_enforcement["Build method 3: the decision-enforcer gate, the standards catalog check and the stack register"]
@@ -14,10 +15,11 @@ flowchart TD
     bm_5_extension_sdk["Build method 5: the extension SDK"]
     bm_6_build_method_extension["Build method 6: the build-method extension (Daedalus)"]
     bm_7_codebase_audit["Build method 7: the codebase audit"]
-    bm_8_migration["Build method 8: one migration (the org, Cloudflare and the three zones)"]
+    bm_8_migration["Build method 8: the three zones (the audit's deletions and moves)"]
     bm_9_contracts_and_specs["Build method 9: interface contracts, dispatch tiers, the mutation gate and specs for every build"]
     maintenance["Maintenance: bug fixes, and builds other items drop"]
     preflight["Preflight guards every build"]
+    repo_transfer["The repository moves to the MGNMTY organization, keeping the name naive"]
     roadmap_state["The roadmap's state is derived"]
   end
   subgraph phase1["1. The metamodel in code"]
@@ -61,6 +63,7 @@ flowchart TD
   subgraph phase6["6. Release stage 2: outside founders"]
     outside_founders["The plugin through existing harnesses, for outside founders"]
   end
+  bm_8_migration --> aspects_registry
   strategy --> assets
   b1_levels --> b2_contract
   b1_levels --> b3_theorems
