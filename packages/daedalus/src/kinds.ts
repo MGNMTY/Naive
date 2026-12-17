@@ -9,13 +9,11 @@
 //   standardState(facts)  recorded, checked or unchecked
 //
 // The edges each kind reads:
-//   module    requires  the views its manifest names, as `daedalus:view/<id>` nodes; a view gone is stage absent or gone
+//   module    realizes  the views its manifest names, as `daedalus:view/<id>` nodes; a view gone is stage absent or gone
 //             contains  its folders, as `folder/<path>` nodes whose own state is `here` (inside its zone's folder) or
 //                       `away`, and whose data says whether it holds code
 //   view, check, standard
 //             cites     the one record node the kind is about, whose data holds the facts read from that record
-// The `realizes` edge (EE-354) is built in the machine by roadmap step 6b; until it lands the module reads its views
-// over `requires`, and the change is the one constant REALIZES below.
 
 import type { DerivedKind, EdgeKind, Effective, KindId } from "../../naive/src/platform/graph/machine.ts";
 import { qualify } from "../../naive/src/platform/extensions/extension.ts";
@@ -26,8 +24,8 @@ export const VIEW = `${EXTENSION}:view/`;
 export const FOLDER = "folder/";
 const isFolderData = (u: unknown): u is { readonly code: boolean } => typeof u === "object" && u !== null && typeof (u as { code?: unknown }).code === "boolean";
 
-/** The edge a module reads its views over. Step 6b's `realizes` replaces it. */
-export const REALIZES: EdgeKind = "requires";
+/** The edge a module reads its views over (EE-354). */
+export const REALIZES: EdgeKind = "realizes";
 
 export const MODULE_STATES = ["absent", "declared", "scaffolded", "built", "misplaced", "orphan"] as const;
 export type ModuleState = typeof MODULE_STATES[number];

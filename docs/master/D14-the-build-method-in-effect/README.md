@@ -8,10 +8,10 @@ Up: [the master design](../README.md)
 | Layer (MOF) | binding |
 | Platform (MDA, relative) | specific to the Effect platform, with the build method's reads of a repository through the GitHub connector |
 | Stage (ISO/IEC/IEEE 15288) | design definition |
-| Verification method | analysis: TLA+ models [`models/arch-graph/ArchGraph.tla`](../models/arch-graph/ArchGraph.tla), [`models/spec-life/SpecLife.tla`](../models/spec-life/SpecLife.tla) and [`models/extension/Extension.tla`](../models/extension/Extension.tla). Each design config holds and each bug config breaks, as the Runtime views say |
-| Evidence | the three model folders' READMEs |
+| Verification method | analysis: TLA+ models [`models/arch-graph/ArchGraph.tla`](../models/arch-graph/ArchGraph.tla), [`models/spec-life/SpecLife.tla`](../models/spec-life/SpecLife.tla), [`models/extension/Extension.tla`](../models/extension/Extension.tla) and [`models/realizes/Realizes.tla`](../models/realizes/Realizes.tla). Each design config holds and each bug config breaks, as the Runtime views say |
+| Evidence | the four model folders' READMEs |
 | Encoded as schema | no |
-| Implemented | partly: the extension SDK's definition, install kind and enabled gate (EE-353); the daedalus package with its extension, the architecture graph, the four derived kinds, `module.json`, the tree walk, `plan`, `scaffold` and the placement check |
+| Implemented | partly: the extension SDK's definition, install kind and enabled gate (EE-353), the `realizes` edge (EE-354), and the daedalus package with its extension, the architecture graph, the four derived kinds, `module.json`, the tree walk, `plan`, `scaffold` and the placement check |
 | Sources | Fold thread, 2026-12-16 23:02Z to 2026-12-17 01:30Z; Torian's decisions on cards 00:17Z to 01:25Z; drafts in the project folder naive-design/architecture-graph, naive-design/extension-sdk and naive-design/complete-spec |
 | Fold pass | new 2026-12-17, decided by Torian on cards (00:17Z to 01:25Z), verified by Torian 02:34Z (message cmsg_01TRojivaFzywKqAKrsycdv8AvQgnYGU8DSq4wtrTtNjuR) |
 | Serves | FD1 (the codebase itself is a stateful graph), FD2 (every read and run is an Effect program), FD7 (the repository is reached through the GitHub connector) |
@@ -25,7 +25,7 @@ The Effect binding of two designs:
 - the extension SDK (A5 section 6);
 - the build-method extension (C2.8 section 10): the architecture graph, the complete-spec standard and how each part is made good.
 
-The extension SDK's three rows are built (EE-353): the extension definition, the install lifecycle and the door's enabled gate. The daedalus package builds the architecture graph's rows: the graph, the four derived kinds, `module.json`, the tree walk and the placement check. The rest is not built.
+The extension SDK's three rows are built (EE-353): the extension definition, the install lifecycle and the door's enabled gate. The `realizes` edge is built (EE-354). The daedalus package builds the architecture graph's rows: the graph, the four derived kinds, `module.json`, the tree walk and the placement check. The rest is not built.
 
 ## The binding
 
@@ -36,7 +36,7 @@ The extension SDK's three rows are built (EE-353): the extension definition, the
 | The door's enabled gate | the door's kind check reads the box's installs before it admits an event | built: `enabled` in [`platform/graph/admit.ts`](../../../packages/naive/src/platform/graph/admit.ts) |
 | Structure of the architecture graph | Effect `Graph`, the same one the element graph uses (EE-188), on the machine's node ids | built: `architectureGraph` in [`packages/daedalus`](../../../packages/daedalus/README.md) (`src/graph.ts`) |
 | `module`, `check`, `view`, `standard` | derived kinds: pure state rules, plain functions as the machine's are, mirrored in Lean | built: [`packages/daedalus`](../../../packages/daedalus/README.md) (`src/kinds.ts`), mirrored in [`Naive/ArchGraph.lean`](../../../packages/naive/lean/Naive/ArchGraph.lean) |
-| The `realizes` edge | one new row in the machine's edge rules: stale when the view moves past its pin, orphaned when the view is gone; declared only | the machine, with its Lean model and the propagation model re-run |
+| The `realizes` edge | one new row in the machine's edge rules: stale when the view moves past its pin, orphaned when the view is gone; declared only | built: the `realizes` row of `EDGE_RULES` in [`platform/graph/propagate.ts`](../../../packages/naive/src/platform/graph/propagate.ts), proved in [`Graph/Realizes.lean`](../../../packages/naive/lean/Naive/Graph/Realizes.lean) and checked in [models/realizes](../models/realizes/README.md); a view deleted from main reads as absent, so absent orphans as gone does |
 | `module.json` | Effect Schema: what the folder realizes and its zone | the schema is built in [`packages/daedalus`](../../../packages/daedalus/README.md) (`src/manifest.ts`); one file per module folder |
 | Reading the tree, git and GitHub | Effect programs (`Effect.fn`) with tagged errors, files through `VentureFs` and GitHub through the connection port | the tree walk and git reads are built in [`packages/daedalus`](../../../packages/daedalus/README.md) (`readRepository`); the GitHub read waits for the connection port |
 | `plan`, `scaffold` and the placement check | Effect programs, run only at entry points (the CLI, MCP, the HTTP API, tests); a long run is an `effect/workflow` | built as CLI entries in [`packages/daedalus`](../../../packages/daedalus/README.md) (`src/plan.ts`, `src/placement.ts`) |
@@ -94,6 +94,31 @@ sequenceDiagram
 - **Failure: a later cleanup** (spec-life/latecleanup.cfg breaks in 2 steps). Main holds a spec for a finished build, and the spec drifts from the code. So the merge commit deletes it.
 - **Failure: no pin** (spec-life/nopin.cfg breaks in 3 steps). The view changes after the spec was agreed, and the build merges against the old view. So preflight compares the pin with the view's version on main.
 - **End state:** once built, the code and its README are the source of truth.
+
+## Runtime view: a view changes under a built module
+
+The model is [models/realizes](../models/realizes/README.md). TLC holds `Truthful` and `NoFalseAlarm` on realizes/design.cfg in 18 distinct states. Each step reads the module node through its one `realizes` edge to the view node, by the `realizes` row of `EDGE_RULES`.
+
+```mermaid
+sequenceDiagram
+  participant A as Agent
+  participant R as Repository (main)
+  participant G as Architecture graph
+  participant B as Build
+  A->>R: merge a pull request that edits the view
+  R->>G: read main at the merge commit
+  Note over G: view: new version; module: stale (note), the view its root
+  B->>R: a build lands against the new view and declares the new pin
+  R->>G: read main again
+  Note over G: module: sound
+  A->>R: merge a pull request that deletes the view
+  R->>G: read main: the view is not read, so it is a node nothing knows (stage absent)
+  Note over G: module: orphaned (impaired)
+```
+
+- **Failure: orphaned only on gone** (realizes/goneonly.cfg breaks in 1 step). The view is deleted from main, reads as absent, and the module stays sound. So the row orphans on absent as well as gone.
+- **Failure: the edge re-pins itself** (realizes/autolink.cfg breaks in 2 steps). The view is edited, the pin follows it, and the module reads sound while its code was built against the old view. So the edge is declared only.
+- **End state:** a module the edge leaves sound realizes a view that is on main, at the version it was built against.
 
 The extension's own runtime view and its two bug configs are in [A5 section 7](../A5-sdks-and-variation-points/README.md#7-runtime-view-a-software-business-switches-on-the-build-method).
 

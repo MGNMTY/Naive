@@ -14,7 +14,8 @@
     "EE-359"
   ],
   "builds": [
-    "daedalus"
+    "daedalus",
+    "realizes-edge"
   ],
   "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8FReZhmubYZPQXuaxUhLXcd"
 }

@@ -1,6 +1,0 @@
-{
-  "file": "packages/daedalus/README.md",
-  "anchor": "28fa462f57369beb",
-  "owner": "F-master",
-  "text": "- The module kind reads its views over `requires`. Step 6b adds the `realizes` edge to the machine, and the constant `REALIZES` in `src/kinds.ts` then moves to it. Until then no view node carries a version, so the edge's stale state does not fire."
-}

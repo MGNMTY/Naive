@@ -36,7 +36,7 @@ A module is a folder with a README.md or a `module.json`, and every top-level fo
 
 ## Not built
 
-- The module kind reads its views over `requires`. Step 6b adds the `realizes` edge to the machine, and the constant `REALIZES` in `src/kinds.ts` then moves to it. Until then no view node carries a version, so the edge's stale state does not fire.
+- No view node carries a version yet, so the `realizes` edge's stale state does not fire for a module.
 - The views do not yet declare their modules in a form the code reads, so `declared`, a module that a view asks for and that has no folder yet, does not arise from the repository. The kind handles it.
 - The view, check and standard kinds have their rules, and no reader yet turns a view's header, a test step or a catalog record into their facts.
 - Two views declaring one module are not refused (D14 gap 10). Each module's manifest may name several views.
