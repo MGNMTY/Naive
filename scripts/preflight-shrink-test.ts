@@ -6,7 +6,7 @@ import assert from "node:assert/strict";
 import { readiness, shrinks, SHRINK_ONLY, type BuildRecord, type FiveStepEntry, type Main } from "./preflight.ts";
 
 const LIST = "packages/daedalus/src/checks/decision-enforcers.json";
-const entry: FiveStepEntry = { id: "e1", date: "2026-12-17", lines: [{ paths: "packages/naive/src/checks/*.json", verdict: "keep", why: "x" }, { paths: "docs/decisions/*.json", verdict: "keep", why: "x" }, { paths: "scripts/*.ts", verdict: "keep", why: "x" }] };
+const entry: FiveStepEntry = { id: "e1", date: "2026-12-17", lines: [{ paths: "packages/daedalus/src/checks/*.json", verdict: "keep", why: "x" }, { paths: "docs/decisions/*.json", verdict: "keep", why: "x" }, { paths: "scripts/*.ts", verdict: "keep", why: "x" }] };
 const main: Main = { views: new Map([["D11", true]]), fiveStep: new Map([["e1", entry]]), decisions: new Map([["EE-339", "in-force"]]), noSpec: new Set() };
 const backlog: BuildRecord = { id: "enforcers-batch", realizes: ["D11"], five_step: "e1", decisions: ["EE-339"] };
 
