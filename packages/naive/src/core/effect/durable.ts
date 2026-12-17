@@ -115,18 +115,26 @@ export const claimRun = (dir: string, kind: string, name: string): Effect.Effect
  * The open run of one kind of durable work: a run id kept in .naive/durable-runs/<kind>-<name>.json until the run
  * closes, so a process that died resumes the same workflow and a later run starts a new one. The file keeps the
  * name the run is held by as well, because the file's own name is slugged and cannot be read back, and when each
- * step of the run first began (stepBegan). Take the run's claim (claimRun) first, or use claimedRun, which does both.
- * A caller that derives the id rather than minting one passes it as `derived`, which is how a child run takes the
- * id its parent run and step give it: the id is then the same on every attempt, whether or not the file survived.
+ * step of the run first began (stepBegan). The program version the run was opened under is kept there too
+ * (`version`, B15 8.1), so a resume builds its payload, and so its wait tokens, from the version it started on.
+ * Take the run's claim (claimRun) first, or use claimedRun, which does both. A caller that derives the id rather
+ * than minting one passes it as `derived`, which is how a child run takes the id its parent run and step give it:
+ * the id is then the same on every attempt, whether or not the file survived.
  */
-export const openRunEffect = Effect.fnUntraced(function* (dir: string, kind: string, name: string, derived?: string): Effect.fn.Return<string, IoError, "naive/VentureFs"> {
+export const openRunEffect = Effect.fnUntraced(function* (dir: string, kind: string, name: string, derived?: string, version?: string): Effect.fn.Return<string, IoError, "naive/VentureFs"> {
   const f = runFile(dir, kind, name);
   const open = (yield* readJson(f).pipe(Effect.orElseSucceed(() => null))) as { id?: unknown } | null;
   if (typeof open?.id === "string") return open.id;
   const id = derived ?? randomUUID();
   const fs = yield* VentureFs;
-  yield* fs.writeText(f, JSON.stringify({ id, name, opened: new Date().toISOString() }) + "\n");
+  yield* fs.writeText(f, JSON.stringify({ id, name, opened: new Date().toISOString(), ...(version === undefined ? {} : { version }) }) + "\n");
   return id;
+});
+
+/** The version a run of durable work was pinned to when it was opened (B15 8.1), or null opened before pinning. */
+export const openRunVersion = Effect.fnUntraced(function* (dir: string, kind: string, name: string): Effect.fn.Return<string | null, IoError, "naive/VentureFs"> {
+  const open = (yield* readJson(runFile(dir, kind, name)).pipe(Effect.orElseSucceed(() => null))) as { version?: unknown } | null;
+  return typeof open?.version === "string" ? open.version : null;
 });
 
 /** Closes the open run of one kind of durable work, so the next run starts afresh. */

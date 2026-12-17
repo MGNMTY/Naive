@@ -151,8 +151,15 @@ export const workflowRun: NodeKind<RunState, RunData, RunEvents> = {
   guards: {
     // A run is pinned to the version it started on (B15 8.1, models/run-lifecycle/RunVersion.tla, rv-nopin): an event
     // naming another version is refused with both versions, and a person ends the run and starts a new one. Abandon is
-    // never guarded. Not built: the skeleton lets every event through (build spec b1-run-pin).
-    "pinned-version": () => null,
+    // never guarded, and a run whose data carries no version (one started before pinning) names no pin to check, so
+    // only an event that names another version than the pin is refused.
+    "pinned-version": (ctx) => {
+      const pinned = ctx.state.data.version;
+      const under = payloadOf(ctx.payload)["version"];
+      if (pinned === null || under === undefined) return null;
+      const made = typeof under === "string" ? under : String(under);
+      return made === pinned ? null : `the run is pinned to ${pinned}, and this event was made under ${made}; a person ends the run and starts a new one`;
+    },
     "prerequisites-met": (ctx) => (payloadOf(ctx.payload)["prerequisites"] === true ? null : "the workflow's prerequisites are not met (naive blocked)"),
     "group-joined": (ctx) => {
       const after = payloadOf(ctx.payload)["after"];
@@ -204,7 +211,9 @@ export const workflowRun: NodeKind<RunState, RunData, RunEvents> = {
     // an ended parent (the model's NoOrphanChild).
     const orphansAbandoned = () => data.children.map((c) => (c.end === "running" ? { ...c, end: "abandoned" as const } : c));
     switch (event.kind) {
-      case "rerun": return { ...data, settled: [...data.settled, ...event.payload.carried] };
+      // The version a run is pinned to: whatever `start` or `rerun` carried, null for a run begun before pinning.
+      case "start": return { ...data, version: event.payload.version ?? null };
+      case "rerun": return { ...data, settled: [...data.settled, ...event.payload.carried], version: event.payload.version ?? null };
       case "step-done": return { ...data, settled: [...data.settled, event.payload.step] };
       case "await-person": return { ...data, waiting: [...data.waiting, event.payload.step] };
       case "answer": return { ...data, waiting: data.waiting.filter((s) => s !== event.payload.step), settled: [...data.settled, event.payload.step] };

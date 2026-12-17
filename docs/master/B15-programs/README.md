@@ -211,7 +211,7 @@ Sections 1 to 7 cover one run of one program. This section covers runs over time
 ### 8.1 A run is pinned to the program version it started on
 
 1. Every generated program has a version: the hash of its element modules and prompts at build time. The `workflow-run` node records it when the run starts.
-2. A run that resumes (after a person step, a deadline or a restart) resumes under its pinned version, never the latest. The Effect workflow engine replays a run's journal, and replay under a different program is undefined.
+2. A run that resumes (after a person step, a deadline or a restart) resumes under its pinned version, never the latest. The Effect workflow engine replays a run's journal, and replay under a different program is refused.
 3. An old version stays loaded until no live run is pinned to it. Retiring a version is refused while one is.
 4. A build check compares the new program with the old one at each live run's position. A change that removes or reorders a step a run can wait at is breaking. It is allowed, and the waiting runs finish on the old version. Moving them is a person's migration act (end the old run, start a new one from its records), never a silent swap.
 
@@ -473,7 +473,7 @@ End state: the founder's answer lands on the program it was asked under, new run
 | 11 | answered | [8.4](#84-the-other-rules) rule 8 and [8.7](#87-one-retire-act-for-everything-that-ends), model [Retire](../models/retire/Retire.tla) |
 | 12 | answered | [What it is](#what-it-is) rule 4 (one performer by rule), and the operator layer, a draft that is not on main yet |
 
-Not built: version pinning and the breaking-change check, `basedOn` and derived freshness, typed triggers and the trigger-cycle check, optional inputs, the person wait, outside-call deadlines, the retire act, model fixtures and evaluation sets, run budgets and run ending.
+Not built: the retire guard on a pinned version (rv-noguard, D13 versioned deploys) and the breaking-change check, `basedOn` and derived freshness, typed triggers and the trigger-cycle check, optional inputs, the person wait, outside-call deadlines, the retire act, model fixtures and evaluation sets, run budgets and run ending.
 
 ### 8.11 The run's node kinds and their models
 
