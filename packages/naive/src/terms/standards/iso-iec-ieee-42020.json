@@ -1,0 +1,20 @@
+{
+  "id": "iso-iec-ieee-42020",
+  "name": "Software, systems and enterprise: Architecture processes",
+  "issuer": "ISO/IEC JTC 1/SC 7 and IEEE",
+  "identifier": "ISO/IEC/IEEE 42020:2019",
+  "version": "2019",
+  "url": "https://www.iso.org/standard/68982.html",
+  "status": "considered",
+  "checked": null,
+  "copyright": "restricted",
+  "uses": "The processes for governing, managing, conceptualizing, evaluating and elaborating architectures. 42010 says what an architecture description holds and prescribes no process; 42020 is the candidate process standard for how Daedalus makes one.",
+  "used_by": {
+    "nouns": [],
+    "record_types": []
+  },
+  "gaps": [
+    "It names architecture processes but not the checks that hold a repository to the result."
+  ],
+  "note": "Added 2026-12-17 for the Daedalus standards draft (naive-design/daedalus-standards). No view on main cites it yet. Coverage unproven: source text not held. Torian decided on 2026-12-17 not to buy the text until the company has capital; until then Daedalus works from free sources (SEVOCAB, SEBoK, the ISO Online Browsing Platform previews and clause titles). The issuer's site refused an automated check on 2026-12-17 (HTTP 403), so nobody has yet confirmed this record against the text. ISO text is restricted: cite clause numbers and paraphrase."
+}

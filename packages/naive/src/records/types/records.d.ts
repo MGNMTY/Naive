@@ -12453,6 +12453,8 @@ export type Standard = {
     nouns: string[];
     /** Record type ids in packages/naive/src/records/data-model.json that rest on it. */
     record_types: string[];
+    /** Views of the master design that cite it, each a folder under docs/master with a README.md (checked by packages/naive/src/terms/standards/cited-references-test.ts). */
+    views?: string[];
   };
   /** What the standard does not cover that we need, each in a sentence. Empty when we found none. */
   gaps: string[];
