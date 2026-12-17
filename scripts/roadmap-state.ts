@@ -363,7 +363,7 @@ export function report(phases: readonly PhaseState[]): string[] {
     out.push(`Phase ${p.phase}. ${p.title}: ${p.state}`);
     for (const i of p.items) {
       if (i.state === "standing") { out.push(`  ${i.id}: standing, never ends`); continue; }
-      out.push(`  ${i.id}: ${i.state}${i.data.gate ? `, because not ${i.data.gate}` : ""}`);
+      out.push(`  ${i.id}: ${i.state}${i.data.gate ? `, until ${i.data.gate}` : ""}`);
       if (i.data.failing.length) out.push(`    ${i.data.failing.join(", ")}`);
       const own = Object.entries(i.views).map(([v, l]) => `${v} ${l}`);
       if (i.state === "waiting" && own.length) out.push(`    its views: ${own.join(", ")}`);

@@ -3,6 +3,7 @@
   "phase": 0,
   "title": "Build method 8: one migration (the org, Cloudflare and the three zones)",
   "after": [
+    "bm-6-build-method-extension",
     "bm-7-codebase-audit"
   ],
   "waits_on": {

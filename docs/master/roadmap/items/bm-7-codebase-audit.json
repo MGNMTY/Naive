@@ -3,12 +3,12 @@
   "phase": 0,
   "title": "Build method 7: the codebase audit",
   "after": [
-    "bm-6-build-method-extension"
+    "bm-5-extension-sdk"
   ],
   "accepts": {
     "person": "Torian",
     "output": "the codebase audit's verdicts",
     "answered_by": "cmsg_01TRojivaFzywKqAKrsycdv88CuniPtyShC12nCjo3KWYT"
   },
-  "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv88CuniPtyShC12nCjo3KWYT"
+  "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8F2E2P59HNpHfdC153FQPoc"
 }
