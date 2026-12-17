@@ -16,7 +16,7 @@ Three records in force frame every view. [EE-301](../decisions/EE-301.json) is t
 
 ## Daedalus
 
-Daedalus, the build kit, holds the standard every view here conforms to. Its own part of the master design is [daedalus/](daedalus/README.md) (EE-383, EE-371).
+Daedalus, the build kit, holds the standard every view here conforms to. Its own part of the master design is [daedalus/](daedalus/README.md) (EE-389, EE-371).
 
 ## A. Context
 

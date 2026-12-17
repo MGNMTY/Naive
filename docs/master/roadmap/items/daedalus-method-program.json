@@ -7,7 +7,7 @@
   ],
   "decisions": [
     "EE-369",
-    "EE-383"
+    "EE-389"
   ],
   "scope": "Pin and vendor pstack; ship gap-hunt, runtime-view, master-design, master-build and decision-record versioned in Daedalus as prompt text; design the purpose-first method program and its run kind (architect pass and model first), then build it.",
   "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8YKZcgUNFrbbwVwSLjWmAzg"
