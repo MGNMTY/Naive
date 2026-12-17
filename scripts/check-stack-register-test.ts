@@ -31,7 +31,7 @@ const base = () => ({
   root: { name: "naive-framework", dependencies: { effect: "4.2.1" }, devDependencies: { typescript: "5.9.3" }, peerDependencies: { effect: "4.2.1" }, engines: { node: ">=22.19.0" } } as Json,
   site: { name: "naive-site", dependencies: { "naive-framework": "file:..", next: "16.4.6" }, devDependencies: { typescript: "5.9.3" } } as Json,
   files: {
-    "/r/repos/effect/package.json": JSON.stringify({ name: "vendored", dependencies: { "left-pad": "1.3.0" } }),
+    "/r/tools/repos/effect/package.json": JSON.stringify({ name: "vendored", dependencies: { "left-pad": "1.3.0" } }),
     "/r/packages/naive/lean/lean-toolchain": "leanprover/lean4:v4.35.0\n",
     "/r/packages/naive/lean/lakefile.toml": 'name = "naive"\n\n[[require]]\nname = "mathlib"\nscope = "leanprover-community"\nrev = "v4.35.0"\n\n[[lean_lib]]\nname = "Naive"\n',
     "/r/scripts/tla.ts": 'export const TLA2TOOLS_PIN = {\n  version: "1.7.4",\n  url: "https://example.org/tla2tools.jar",\n} as const;\n',
@@ -45,7 +45,7 @@ const base = () => ({
 type Fixture = ReturnType<typeof base>;
 type Change = (_fixture: Fixture) => void;
 
-const tracked = "README.md\npackage.json\nrepos/effect/package.json\nscripts/tla.ts\nsite/package.json\n";
+const tracked = "README.md\npackage.json\ntools/repos/effect/package.json\nscripts/tla.ts\nsite/package.json\n";
 
 const run = (change: Change = () => {}) => {
   const f = base();
@@ -76,7 +76,7 @@ test("a register that agrees with every tracked manifest and pin file passes, an
   assert.match(report(r).at(-1) ?? "", /^pass/);
 });
 
-test("a vendored manifest under repos/ and a package of this repository named by another need no entry", async () => {
+test("a vendored manifest under tools/repos/ and a package of this repository named by another need no entry", async () => {
   const r = await result();
   assert.equal(r.problems.some((p) => /left-pad|naive-framework/.test(p)), false);
 });

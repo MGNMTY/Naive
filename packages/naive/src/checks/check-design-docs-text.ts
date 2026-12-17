@@ -7,7 +7,7 @@
 // Every gate skips fenced code blocks and inline code spans unless its rule says otherwise. One finding per
 // occurrence.
 //
-//   platform-word     every view README under docs/master/ and every tracked README.md outside repos/, node_modules,
+//   platform-word     every view README under docs/master/ and every tracked README.md outside tools/repos/, node_modules,
 //                     dist and dot folders. A "platform" or "platforms" in prose fails unless the word just before it
 //                     (only spaces between, a trailing 's dropped) is capitalized and is not a common word that is
 //                     capitalized only because it starts a sentence (COMMON below): "the Naive platform", "the
@@ -19,7 +19,7 @@
 //   binding-terms     B and C views. Fails on an inline code span whose head identifier (before a dot or a call) is an
 //                     Effect module name (a span ending in a file extension is a file, not a module), read from the
 //                     vendored source (the .ts files of
-//                     repos/effect/packages/effect/src and of each of its folders but internal, so a new module counts
+//                     tools/repos/effect/packages/effect/src and of each of its folders but internal, so a new module counts
 //                     without a change here); on an inline code span that is a file path; and on a fenced block
 //                     tagged ts, typescript or tsx. Link targets do not count. Subject: the view id.
 //   b-concepts-bound  D11 says "a B17 noun a B view defines that no D view binds and D1's gap list does not name".
@@ -41,7 +41,7 @@ import { describe } from "../core/effect/run.ts";
 import { type Finding, readViews, root, type View, viewId } from "./check-design-docs-baseline.ts";
 
 export const TEXT_GATES = ["platform-word", "binding-terms", "b-concepts-bound"] as const;
-export const EFFECT_SRC = "repos/effect/packages/effect/src";
+export const EFFECT_SRC = "tools/repos/effect/packages/effect/src";
 export const D1_COVERAGE = "B to D coverage";
 
 /** One line of a markdown file outside its fenced blocks, with its 1-based number. */
@@ -202,7 +202,7 @@ const cannot = (path: string) => (e: Parameters<typeof describe>[0]) => new Cann
 /** True for a README.md path the platform-word gate reads. Pure. */
 export const isScopedReadme = (path: string): boolean => {
   const parts = path.split("/");
-  return parts.at(-1) === "README.md" && parts[0] !== "repos" && !parts.slice(0, -1).some((p) => p.startsWith(".") || p === "node_modules" || p === "dist");
+  return parts.at(-1) === "README.md" && !path.startsWith("tools/repos/") && !parts.slice(0, -1).some((p) => p.startsWith(".") || p === "node_modules" || p === "dist");
 };
 
 /** Every tracked README.md the platform-word gate reads, by repository path. */

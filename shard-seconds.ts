@@ -231,7 +231,7 @@ export const SHARD_SECONDS = {
     "layer rules break on copies that violate them": 1,
     "stack rules (every source file has a stack layer in scripts/stack-layers.json, and no file tagged model, harness or runtime sits outside packages/naive/src/interfaces/ beyond the list in scripts/stack-rules.json, which may only shrink)": 0.7,
     "stack rules break on copies that violate them": 0.6,
-    "vendored repositories match their pins (repos/effect is the installed effect version)": 0.2,
+    "vendored repositories match their pins (tools/repos/effect is the installed effect version)": 0.2,
     "vendored check breaks on copies": 0.3,
     "md-reflow: one sentence per line over bullets, tables, headings and code, the guarded splits left alone, joining the lines back gives the input bytes, and --check and --same refuse what they should": 2,
     "to-ts: references to a converted module are rewritten, others left": 0.2,
