@@ -1,7 +1,7 @@
 {
   "id": "view-interfaces",
   "realizes": ["D14"],
-  "five_step": "2026-12-15b",
+  "five_step": "2026-12-17-gaps-first",
   "decisions": ["EE-379", "EE-407"],
   "spec": {
     "version": 1,
