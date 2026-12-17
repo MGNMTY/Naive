@@ -22,14 +22,14 @@ TC(r) == Close(r, Cardinality(Items))
 \* Who lists a build: at most one item.
 ListedBy(w) == {i \in plan : w \in builds[i]}
 
-\* The derived state. An item with no builds and nothing before it has nothing to show, so it is not done (a
-\* milestone, with no builds, is done when everything before it is). Done is bounded by depth so a cycle (a bug config) cannot loop.
+\* The derived state. An item with nothing to show is not done, whatever it follows (a milestone is marked as one in
+\* its file, and is done when everything before it is; it is not modelled here). Done is bounded by depth so a cycle (a bug config) cannot loop.
 RECURSIVE DoneD(_, _)
 DoneD(i, n) == /\ n > 0
                /\ i \in plan
                /\ i # Standing
                /\ (Bug("GateIgnored") \/ gate[i] # "waiting")
-               /\ (Bug("VacuousDone") \/ builds[i] # {} \/ follows[i] # {})
+               /\ (Bug("VacuousDone") \/ builds[i] # {})
                /\ \A w \in builds[i] : work[w] = "merged"
                /\ \A f \in follows[i] : DoneD(f, n - 1)
 Done(i) == DoneD(i, Cardinality(Items) + 1)
@@ -142,8 +142,8 @@ NoDangling == \A j \in plan : follows[j] \subseteq plan
 NoCycle == \A j \in Items : <<j, j>> \notin TC(Edges)
 \* Dropping an item never lets a later item skip what it waited on: every order agreed between two remaining items holds.
 OrderKept == \A p \in order : (p[1] \in plan /\ p[2] \in plan) => p \in TC(Edges)
-\* Done means something was built: an item is done only with a merged build, or as a milestone after other items.
-DoneMeansBuilt == \A i \in plan : Done(i) => (\E w \in builds[i] : work[w] = "merged") \/ follows[i] # {}
+\* Done means something was built: an item with no merged build is never done.
+DoneMeansBuilt == \A i \in plan : Done(i) => \E w \in builds[i] : work[w] = "merged"
 \* An item that waits on a person is never done.
 PersonGateHolds == \A i \in plan : gate[i] = "waiting" => ~Done(i)
 \* Every started build (a build record exists) belongs to an item in the plan: no work the roadmap cannot see.

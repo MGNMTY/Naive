@@ -18,6 +18,6 @@ The model of the roadmap while its plan changes ([D12](../../D12-roadmap-state/R
 
 The first design let a rescope drop a merged build. TLC broke `NoOrphanBuild` on it: the build is reverted later and nobody's item sees it. The design now moves every started build an item stops listing to the standing item.
 
-Not modelled: two pull requests changing the plan at once (one file per item keeps them apart, and git refuses a conflict), and renaming an item (a removal and an add, each cited).
+Not modelled: an item marked milestone, which lists nothing and is done when the items before it are; two pull requests changing the plan at once (one file per item keeps them apart, and git refuses a conflict), and renaming an item (a removal and an add, each cited).
 
 Run with `node scripts/tla.ts docs/master/models/roadmap-plan <cfg>`.
