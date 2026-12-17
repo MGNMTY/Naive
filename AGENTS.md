@@ -224,7 +224,9 @@ It moves with its pin in the same pull request, and `node packages/daedalus/scri
 
 - Claim a build before you write its code (D11, "Claims: one agent per build"): `node packages/daedalus/scripts/claims.ts take <build> --agent <harness>:<session or run> --branch <branch>`, on a branch that carries the build record.
   `node packages/daedalus/scripts/claims.ts list` shows who holds what; every commit of the build carries the trailer `Claim: <build> <agent>`.
-  Push at least once a day or the claim expires; the merge releases it, and `node packages/daedalus/scripts/claims.ts release <build> --agent <agent>` lets it go sooner.
+  Push at least once a day or the claim expires, and the hourly `claims-expiry` workflow deletes it; the merge releases it, and `node packages/daedalus/scripts/claims.ts release <build> --agent <agent>` lets it go sooner.
+  The preflight workflow checks the claim and the `Claim:` trailers on every pull request labelled `open-build`.
+- Before a builder pauses, stops or lets a claim go, it comments on its pull request under the heading `Where I stopped`: the acceptance tests that pass and fail, the last command it ran and its result, what it would do next, and anything it found wrong in the spec. The next builder starts from that comment.
 - One item per pull request.
   Never push to main.
   No force-push to a shared branch.
