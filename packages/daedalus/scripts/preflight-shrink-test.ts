@@ -1,6 +1,7 @@
 // The preflight (D11, gates 4 to 6): a change whose only non-docs files shrink a shrink-only list removes debt and
 // writes no code, so it needs no build spec (Torian's card, 2026-12-17 03:56Z). Growing a list, or any other code
-// beside the shrink, still needs one.
+// beside the shrink, still needs one. A shrink with nothing beside it but docs and its declared fix targets is shrink
+// work and needs no build record at all (EE-409).
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readiness, shrinks, SHRINK_ONLY, type BuildRecord, type FiveStepEntry, type Main } from "./preflight.ts";
@@ -46,6 +47,11 @@ test("a shrink beside other code still needs a spec", () => {
   assert.deepEqual(r.failing, ["spec/enforcers-batch"]);
 });
 
-test("a shrink is still a build: it needs a build record", () => {
-  assert.deepEqual(readiness([LIST], [], main, new Map(), new Set([LIST])).failing, ["build-record"]);
+test("a shrink alone is shrink work: it needs no build record (EE-409)", () => {
+  const r = readiness([LIST], [], main, new Map(), new Set([LIST]));
+  assert.equal(r.kind, "shrink-work");
+  assert.equal(r.state, "exempt");
+});
+test("a shrink with code beside it is still a build: it needs a build record", () => {
+  assert.deepEqual(readiness([LIST, "scripts/other.ts"], [], main, new Map(), new Set([LIST])).failing.includes("build-record"), true);
 });
