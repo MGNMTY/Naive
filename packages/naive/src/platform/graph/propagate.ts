@@ -91,7 +91,7 @@ const rule = (
   kind, raises, level_slack: rest.level_slack ?? null, link: rest.link ?? "declared-only", acyclic: rest.acyclic ?? true,
 });
 
-/** The rules of EE-300 section 6, as data. One line per row of that table. */
+/** The rules of EE-300 section 6, as data, one line per row of that table, and the `realizes` row of EE-354. */
 export const EDGE_RULES: Readonly<Record<EdgeKind, EdgeRule>> = {
   feeds: rule("feeds", [
     { when: { stage: ["absent", "gone"] }, cause: "upstream", weight: "impaired" },
@@ -115,7 +115,13 @@ export const EDGE_RULES: Readonly<Record<EdgeKind, EdgeRule>> = {
   accountable: rule("accountable", [{ when: { stage: ["absent", "gone"] }, cause: "unowned", weight: "note" }]),
   on: rule("on", [{ when: { stage: ["gone"] }, cause: "deprecated", weight: "note" }], { link: "person" }),
   relates: rule("relates", [], { link: "auto" }),
-  realizes: rule("realizes", []),
+  // A module realizes the view that declares it (EE-354, D14). A view deleted from main is not read, so the edge's
+  // `on` is `unknownNode`, stage absent: absent orphans as gone does (models/realizes, goneonly.cfg). Declared only,
+  // so its pin moves when a build lands and never on its own (autolink.cfg).
+  realizes: rule("realizes", [
+    { when: { moved_past_pin: true }, cause: "stale", weight: "note" },
+    { when: { stage: ["absent", "gone"] }, cause: "orphaned", weight: "impaired" },
+  ]),
 };
 
 const WEIGHTS: readonly Weight[] = ["note", "impaired", "down"];
