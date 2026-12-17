@@ -1,5 +1,7 @@
-// Checks that every master design view has the 13 sections of C2.8 section 10.2, each with text under it, or is listed as missing them.
-// It is the 13-section view check (EE-355, docs/master/C2-8-it-apqc-8-0/README.md section 10.2).
+// Checks that every master design view has the 13 sections of a complete view and that both its sides answer the aspects.
+// Each section needs text under it, and the black box and white box each answer the eight aspects, or the view is listed
+// as missing them. It is the view-shape check (EE-406 replacing EE-355's list, docs/master/daedalus/architecture-standard/
+// README.md "The 13 sections of a complete view").
 //
 //   node packages/daedalus/src/checks/check-view-sections.ts [--json] [--fix]
 //
@@ -29,14 +31,14 @@ import { headerOf } from "./check-view-header.ts";
 
 export const LIST = "packages/daedalus/src/checks/view-sections.json";
 
-/** The 13 sections, in order. `heading` is the text a view's heading starts with; null is the header table. */
+/** The 13 sections, in order (EE-406). `heading` is the text a view's heading starts with; null is the header table. */
 export const SECTIONS = [
   { id: "header", heading: null },
   { id: "stakeholders", heading: "Stakeholders and concerns" },
-  { id: "design", heading: "Design" },
-  { id: "partition", heading: "Partition" },
-  { id: "interfaces", heading: "Interfaces" },
-  { id: "records", heading: "Records and kinds" },
+  { id: "context", heading: "Context" },
+  { id: "black-box", heading: "Black box" },
+  { id: "white-box", heading: "White box" },
+  { id: "relationships", heading: "Relationships" },
   { id: "runtime", heading: "Runtime view" },
   { id: "models", heading: "Models" },
   { id: "quality", heading: "Quality" },
@@ -45,7 +47,16 @@ export const SECTIONS = [
   { id: "gap", heading: "Gap table" },
   { id: "open-work", heading: "Open work" },
 ] as const;
-export type SectionId = (typeof SECTIONS)[number]["id"];
+
+/** The eight aspects, purpose first, each answered on both sides of a view (EE-405, EE-406). */
+export const ASPECTS = ["purpose", "function", "authority", "behavior", "structure", "derivation", "effects", "observation"] as const;
+export type Aspect = (typeof ASPECTS)[number];
+
+/** The sections that answer the eight aspects. */
+export const SIDES = ["black-box", "white-box"] as const;
+type Side = (typeof SIDES)[number];
+
+export type SectionId = (typeof SECTIONS)[number]["id"] | `${Side}:${Aspect}`;
 
 /** A section a view lacks, or holds with no text under it (`empty`). */
 export interface Miss { readonly view: string; readonly section: SectionId; readonly empty: boolean; readonly message: string }
@@ -55,6 +66,8 @@ export interface Listed { readonly says?: string; readonly missing: Readonly<Rec
 
 const isFence = (line: string): boolean => line.trimStart().startsWith("```");
 const HEADING = /^(#{2,3})\s+(?:(?:\d+(?:\.\d+)*|[a-z])\.?\s+)?(.*)$/;
+/** A heading of any level, numbered or not: the aspects of a side sit one or more levels below it. */
+const HEADING_ANY = /^(#{2,6})\s+(?:(?:\d+(?:\.\d+)*|[a-z])\.?\s+)?(.*)$/;
 
 /** True when `title` is `heading`, in any case, maybe plural, alone or followed by ":" or " (". Pure. */
 const names = (title: string, heading: string): boolean => {
@@ -64,10 +77,52 @@ const names = (title: string, heading: string): boolean => {
   return rest === "" || rest.startsWith(":") || rest.startsWith(" (");
 };
 
-/** Every section the table names that the view lacks or leaves empty, in table order. Pure. */
+/** The lines a heading at `at` of `level` holds: up to the next heading of its level or above, outside fences. Pure. */
+const spanOf = (lines: readonly string[], at: number, level: number): string[] => {
+  const out: string[] = [];
+  let inner = false;
+  for (let j = at + 1; j < lines.length; j++) {
+    const l = lines[j]!;
+    if (isFence(l)) inner = !inner;
+    const h = inner ? null : /^(#+)\s/.exec(l);
+    if (h && h[1]!.length <= level) break;
+    out.push(l);
+  }
+  return out;
+};
+
+/** The aspects a side's lines answer, by a table row naming the aspect or a deeper heading naming it, each with text. Pure. */
+export function aspectsAnswered(span: readonly string[]): Set<Aspect> {
+  const out = new Set<Aspect>();
+  const named = (cell: string): Aspect | undefined => {
+    const name = cell.replace(/[*`_]/g, "").trim().toLowerCase();
+    return ASPECTS.find((a) => a === name);
+  };
+  let fenced = false;
+  for (let i = 0; i < span.length; i++) {
+    const line = span[i]!;
+    if (isFence(line)) { fenced = !fenced; continue; }
+    if (fenced) continue;
+    const row = /^\s*\|(.*)\|\s*$/.exec(line);
+    if (row) {
+      const [first, ...rest] = row[1]!.split("|");
+      const a = named(first ?? "");
+      if (a && rest.some((c) => c.trim() !== "" && !/^-+$/.test(c.trim()))) out.add(a);
+      continue;
+    }
+    const m = HEADING_ANY.exec(line);
+    if (!m) continue;
+    const a = ASPECTS.find((x) => names(m[2]!.trim(), x));
+    if (a && spanOf(span, i, m[1]!.length).some((l) => l.trim() !== "" && !/^#+\s/.test(l))) out.add(a);
+  }
+  return out;
+}
+
+/** Every section the table names that the view lacks or leaves empty, then each side's unanswered aspects. Pure. */
 export function sectionMisses(view: View): Miss[] {
   const lines = view.text.split("\n");
-  const found = new Map<SectionId, boolean>();
+  const found = new Map<string, boolean>();
+  const spans = new Map<string, string[]>();
   let fenced = false;
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i]!;
@@ -76,17 +131,10 @@ export function sectionMisses(view: View): Miss[] {
     if (!m) continue;
     const section = SECTIONS.find((s) => s.heading !== null && names(m[2]!.trim(), s.heading));
     if (!section) continue;
-    const level = m[1]!.length;
-    let text = false;
-    let inner = false;
-    for (let j = i + 1; j < lines.length; j++) {
-      const l = lines[j]!;
-      if (isFence(l)) { inner = !inner; text = true; continue; }
-      const h = inner ? null : /^(#+)\s/.exec(l);
-      if (h && h[1]!.length <= level) break;
-      if (!h && l.trim()) { text = true; break; }
-    }
+    const span = spanOf(lines, i, m[1]!.length);
+    const text = span.some((l) => isFence(l) || (l.trim() !== "" && !/^#+\s/.test(l)));
     found.set(section.id, (found.get(section.id) ?? false) || text);
+    spans.set(section.id, [...(spans.get(section.id) ?? []), ...span]);
   }
   const out: Miss[] = [];
   for (const s of SECTIONS) {
@@ -98,6 +146,13 @@ export function sectionMisses(view: View): Miss[] {
     if (has === true) continue;
     const empty = has === false;
     out.push({ view: view.id, section: s.id, empty, message: `${view.file}: ${empty ? `the "${s.heading}" section has no text under it` : `no "${s.heading}" section (a level 2 or 3 heading "${s.heading}", alone or followed by ":" or " (")`}` });
+  }
+  for (const side of SIDES) {
+    if (found.get(side) !== true) continue;
+    const answered = aspectsAnswered(spans.get(side) ?? []);
+    for (const a of ASPECTS) {
+      if (!answered.has(a)) out.push({ view: view.id, section: `${side}:${a}`, empty: false, message: `${view.file}: the ${side.replace("-", " ")} does not answer the ${a} aspect (a row "| ${a[0]!.toUpperCase()}${a.slice(1)} | ... |" or a deeper heading "${a}", with text; "not applicable, because ..." answers it)` });
+    }
   }
   return out;
 }

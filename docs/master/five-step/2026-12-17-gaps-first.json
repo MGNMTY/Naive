@@ -1,0 +1,72 @@
+{
+  "id": "2026-12-17-gaps-first",
+  "date": "2026-12-17",
+  "about": "Five-step pass for the gaps fixed before the six core views (Torian 2026-12-17 18:14Z and 18:22Z): the spec drift guard, the decision id allocator, the builder queue, claims hardening and tracked verifier notes. Question: each gap is a place where an outside builder such as Hermes acted on stale or colliding state with nothing to stop it. Delete: no new script where an existing one can carry the rule, so the drift guard is a gate of the preflight, the id allocator a rule of the decisions script, and the builder queue a command of the claims script that reads the same readiness. Simplify: each rule is derived from git at the commit being checked, never a stored hash or a list kept by hand. Each line holds one glob: preflight matches a line's paths as a single glob, so a comma-separated list matched nothing. The zones move left no line on main covering packages/daedalus/scripts/, which these lines restore for these scripts.",
+  "lines": [
+    {
+      "paths": "packages/daedalus/scripts/preflight*.ts",
+      "verdict": "keep",
+      "why": "The preflight gains the drift gate: a build whose spec inputs (kind contracts, models) changed on main since its skeleton reads re-cut needed and is not claimable. It also lists view-links.json among the shrink-only lists. It also holds the one registry of shrink-only baselines (preflight-baselines.ts) and passes shrink work: a change that stays inside a registered baseline and the fix targets it declares, and lowers it, needs no build record."
+    },
+    {
+      "paths": "packages/daedalus/scripts/claims*.ts",
+      "verdict": "keep",
+      "why": "The claims script carries the builder queue (claimable builds and the shrink-only lists with the check that decides each) and its hardening, rather than a second script beside it."
+    },
+    {
+      "paths": "packages/daedalus/scripts/decisions*.ts",
+      "verdict": "keep",
+      "why": "The decisions script carries the id allocator: it refuses an EE id already used on main or by another open pull request."
+    },
+    {
+      "paths": "packages/daedalus/scripts/ship/**",
+      "verdict": "keep",
+      "why": "The ship steward's scripts turn a verifier's PASS+NOTES items into owned debt lines, so notes outlive the merge."
+    },
+    {
+      "paths": ".github/workflows/*.yml",
+      "verdict": "keep",
+      "why": "The workflows run the preflight with --claims and the claim expiry job on a schedule."
+    },
+    {
+      "paths": "test.ts",
+      "verdict": "keep",
+      "why": "The root test runner lists each new test of these gaps, one line per test, so CI runs them."
+    },
+    {
+      "paths": "packages/daedalus/src/checks/check-view-*.ts",
+      "verdict": "keep",
+      "why": "The view checks gain the gaps-first rules: check-view-interfaces.ts holds the uses edges between views and the requests filed in a target's interface.json (EE-379), and check-view-sections.ts asks every white-box aspect row for a binding it resolves. Their tests sit beside them."
+    },
+    {
+      "paths": "packages/daedalus/src/checks/*.json",
+      "verdict": "keep",
+      "why": "The checks' lists: view-links.json seeds the README links between views with no uses edge yet (shrink-only), and view-sections.json and gap-table.json shrink as views are completed."
+    },
+    {
+      "paths": "packages/daedalus/src/checks/placed-test.ts",
+      "verdict": "keep",
+      "why": "Places each new check file in the build kit's module."
+    },
+    {
+      "paths": "packages/naive/src/interfaces/tests/naive-cli-test.ts",
+      "verdict": "keep",
+      "why": "Each new check joins the list of checks that are not venture commands."
+    },
+    {
+      "paths": "packages/naive/src/terms/bypass-guard-test.ts",
+      "verdict": "keep",
+      "why": "Each new check and test joins the bypass guard's registry."
+    },
+    {
+      "paths": "packages/naive/src/records/data-model.json",
+      "verdict": "keep",
+      "why": "Each new JSON list a check reads gets its data-model files line."
+    },
+    {
+      "paths": "docs/reference/RULE_MAP.md",
+      "verdict": "keep",
+      "why": "Regenerated (naive authority --map --md) when a gaps-first check adds rules."
+    }
+  ]
+}

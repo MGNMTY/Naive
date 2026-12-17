@@ -37,6 +37,10 @@ jobs:
           BASE: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha }}
           HEAD: ${{ github.event.pull_request.head.sha || github.event.merge_group.head_sha }}
         run: node packages/daedalus/scripts/preflight.ts --base "$BASE" --head "$HEAD"
+      # Shrink-only baselines (D11, EE-409): every baseline is registered, and none grew.
+      - name: Check the baselines
+        if: github.event_name == 'pull_request'
+        run: node packages/daedalus/scripts/preflight-baselines.ts --base "${{ github.event.pull_request.base.sha }}"
       # The roadmap (EE-360, docs/master/D12-roadmap-state): the plan change keeps every rule of
       # docs/master/models/roadmap-plan, and the job summary shows the roadmap's states and what this change moves.
       - name: Check the roadmap plan
