@@ -112,6 +112,8 @@ export const steps: Step[] = [
   ["the context pack: a builder reads only what its build record names, and a pack that misses an entry or passes 40,000 tokens keeps its build from being claimed (EE-415)", "node", ["packages/daedalus/scripts/context-pack-test.ts"]],
   ["the token line: a builder pull request names the tokens it read and wrote, advisory until 2026-12-24 (EE-417)", "node", ["packages/daedalus/scripts/token-line-test.ts"]],
   ["context budgets: AGENTS.md 12 KB, a view README 32 KB, a skill 8 KB, and today's oversized files only shrink (EE-416)", "node", ["packages/daedalus/src/checks/check-context-budgets-test.ts"]],
+  ["context budgets: AGENTS.md 12 KB, a view README 32 KB, a skill 8 KB, and today's oversized files only shrink (EE-416)", "node", ["packages/daedalus/src/checks/check-context-budgets.ts"]],
+  ["context budget check: each rule breaks on a copy (EE-416)", "node", ["packages/daedalus/src/checks/check-context-budgets-test.ts"]],
   ["verifier notes: a PASS+NOTES verdict is filed as an issue owned by the author, so notes outlive the merge (gaps-first item 8)", "node", ["packages/daedalus/scripts/ship/verifier-notes-test.ts"]],
   ["claims hardening: the preflight workflow checks claims on open-build pull requests, and a scheduled job expires stale claims (gaps-first item 6)", "node", ["packages/daedalus/scripts/claims-ci-test.ts"]],
   ["claims hardening: the claim check step gives gh api a token", "node", ["packages/daedalus/scripts/claims-ci-token-test.ts"]],

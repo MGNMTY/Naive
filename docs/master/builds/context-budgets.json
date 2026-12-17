@@ -28,7 +28,7 @@
     "acceptance": [
       "packages/daedalus/src/checks/check-context-budgets-test.ts"
     ],
-    "skeleton": "",
+    "skeleton": "89c05069fd0b12407ad4e10639e0c154c1cfb40e",
     "frozen": [
       "packages/daedalus/src/checks/check-context-budgets-test.ts"
     ],
