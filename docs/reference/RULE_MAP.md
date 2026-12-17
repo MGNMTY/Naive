@@ -17,7 +17,7 @@ Every rule Naive enforces about itself that the code names, marked by how far it
 | Lean theorems on other models | 248 | 248 | 0 | 0 | 0 | 0 | 0 |
 | TLA+ models | 270 | 0 | 270 | 0 | 0 | 0 | 0 |
 | Refusal rules in code | 137 | 0 | 0 | 83 | 54 | 0 | 0 |
-| Checkers | 92 | 0 | 0 | 92 | 0 | 0 | 0 |
+| Checkers | 91 | 0 | 0 | 91 | 0 | 0 | 0 |
 | Stateful, not on the machine yet | 54 | 0 | 0 | 0 | 0 | 0 | 54 |
 
 ## Node kinds on the machine
@@ -1260,7 +1260,6 @@ Every rule Naive enforces about itself that the code names, marked by how far it
 | check-language-rubric | Checks the language rubric, packages/naive/src/functions/it/language-rubric.json (EE-189), and ranks its worked | tested | packages/naive/src/checks/check-language-rubric.ts | checked at rest; tested by packages/naive/src/checks/check-language-rubric-test.ts |
 | check-ledger-shape | The ledgers that every pull request used to append to are one file per item now. | tested | packages/naive/src/checks/check-ledger-shape.ts | checked at rest; tested by packages/naive/src/checks/check-ledger-shape-test.ts |
 | check-naics | Checks the NAICS reference as Naive carries it, packages/naive/src/functions/naics.json (EE-278). | tested | packages/naive/src/checks/check-naics.ts | checked at rest; tested by packages/naive/src/checks/check-naics-test.ts |
-| check-nextjs-status | Checks docs/reference/naive-nextjs-status.json against the code: every concept row appears once with one | tested | packages/naive/src/checks/check-nextjs-status.ts | checked at rest; tested by packages/naive/src/interfaces/tests/naive-cli-test.ts |
 | check-not-built | The docs say what is built, so a line that says a thing is `not built` is debt, and every one of them is owned. | tested | packages/naive/src/checks/check-not-built.ts | checked at rest; tested by packages/naive/src/checks/check-not-built-test.ts |
 | check-nouns | Checks the system's nouns (EE-014). Fails when a retired noun from packages/naive/src/terms/ontology.json | tested | packages/naive/src/checks/check-nouns.ts | checked at rest; tested by packages/naive/src/checks/md-render-flush-test.ts |
 | check-observed | Org and decision-maker check (EE-193). Walks a venture, or every venture under a folder, and | tested | packages/naive/src/checks/check-observed.ts | checked at rest; tested by packages/naive/src/engine/observed-org-test.ts |

@@ -141,7 +141,6 @@ jobs:
         run: |
           set -euo pipefail
           node packages/naive/src/checks/check-docs-claims.ts
-          node packages/naive/src/checks/check-nextjs-status.ts
           node scripts/docs-suite-test.ts
           npm ci --ignore-scripts
           node scripts/decisions.ts --check

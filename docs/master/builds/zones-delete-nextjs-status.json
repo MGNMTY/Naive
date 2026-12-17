@@ -1,0 +1,35 @@
+{
+  "id": "zones-delete-nextjs-status",
+  "realizes": [
+    "D14",
+    "C2.8"
+  ],
+  "five_step": "2026-12-17-zones",
+  "decisions": [
+    "EE-354",
+    "EE-361"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "D14",
+        "case": "the zones entry's delete line docs/reference/naive-nextjs-status.json is carried out: no file matches it, and deletions.json no longer lists it",
+        "test": "packages/daedalus/src/deletions.ts"
+      },
+      {
+        "source": "D14",
+        "case": "the zones entry's delete line packages/naive/src/checks/check-nextjs-status*.ts is carried out: no file matches it, and deletions.json no longer lists it",
+        "test": "packages/daedalus/src/deletions.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/daedalus/src/deletions.ts"
+    ],
+    "skeleton": "fe5b0d78756b3225edd1347f24f165760f0583c5",
+    "frozen": [],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv81BvQamfrs1M54v6kbT6vxi"
+  }
+}
