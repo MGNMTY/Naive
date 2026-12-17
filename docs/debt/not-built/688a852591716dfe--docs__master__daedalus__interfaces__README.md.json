@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/daedalus/interfaces/README.md",
+  "anchor": "688a852591716dfe",
+  "owner": "F-master",
+  "text": "| Implemented | partly: the `interface.json` reader and the check's rules 1, 3, 4 and 5 are built in [`check-view-interfaces.ts`](../../../../packages/daedalus/src/checks/check-view-interfaces.ts); the member hash and rules 2, 6 and 7 are not built |"
+}
