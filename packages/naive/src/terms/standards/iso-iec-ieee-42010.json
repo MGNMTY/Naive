@@ -17,6 +17,7 @@
       "venture-anatomy"
     ],
     "views": [
+      "daedalus/architecture-standard",
       "daedalus/aspects-and-registry"
     ]
   },

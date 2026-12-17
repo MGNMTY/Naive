@@ -16,7 +16,9 @@
       "worker"
     ],
     "views": [
-      "daedalus/aspects-and-registry"
+      "daedalus/architecture-standard",
+      "daedalus/aspects-and-registry",
+      "daedalus/groundwork-and-who-runs-it"
     ]
   },
   "gaps": [
