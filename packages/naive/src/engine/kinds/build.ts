@@ -14,7 +14,7 @@
 //                                                 the spec, and the spec did not change after the skeleton
 //   6 requires  test/, frozen/                    every acceptance test failed at the skeleton and passes at the
 //                                                 head, and no frozen path changed after the skeleton
-// The preflight (scripts/preflight.ts) reads those records, makes one node per thing a gate reads, and
+// The preflight (packages/daedalus/scripts/preflight.ts) reads those records, makes one node per thing a gate reads, and
 // asks this rule for the state. Gates 4 to 6 are the build spec of D11, docs/master/models/build-spec/.
 
 import type { DerivedKind, EdgeKind, Effective, KindId, NodeId, RegisteredKind } from "../../platform/graph/machine.ts";

@@ -35,7 +35,7 @@ A command route's `view` action renders what its run answers, as Markdown. A rou
 ## Run and test
 
 - `node packages/naive/src/interfaces/test.ts` covers the route table through the router, and `node test.ts` runs it.
-- `node scripts/dependency-rules.ts --graph` prints the import graph, which shows this folder importing only core and records.
+- `node packages/daedalus/scripts/dependency-rules.ts --graph` prints the import graph, which shows this folder importing only core and records.
 
 ## How it connects
 

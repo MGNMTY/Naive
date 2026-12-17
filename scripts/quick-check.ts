@@ -41,7 +41,7 @@ const changed = [...new Set([
   ...committed,
   ...(git("diff", "--name-only", "HEAD") ?? []),
   ...untracked,
-])].filter((f) => !f.startsWith("repos/")).sort();
+])].filter((f) => !f.startsWith("tools/repos/")).sort();
 
 if (!changed.length) { console.log(`quick check: nothing differs from ${base}`); process.exit(0); }
 
@@ -91,7 +91,7 @@ const renderedFrom: [string, string[]][] = [
 const needed = (step: Step) => {
   const sources = renderedFrom.find(([doc]) => step[0].includes(doc))?.[1];
   if (sources) return changed.some((f) => under(f, ...sources));
-  if (step[0].startsWith("the compiled package")) return changed.some((f) => f === "scripts/build.ts" || f === "package.json");
+  if (step[0].startsWith("the compiled package")) return changed.some((f) => f === "packages/daedalus/scripts/build.ts" || f === "package.json");
   return step[2].includes("--check") && touches(step);
 };
 for (const step of cheap) if (needed(step)) add(step);
@@ -100,9 +100,9 @@ for (const step of cheap) if (needed(step)) add(step);
 for (const step of steps) if (touches(step)) add(step);
 
 // A check that reads every source file of a scope names no path a step could match: the Effect foundation check
-// reads SCOPE in packages/naive/src/checks/check-effect-foundation.ts, which these paths must stay in step with.
-const effectFoundation = "packages/naive/src/checks/check-effect-foundation.ts";
-if (changed.some((f) => code(f) && under(f, "packages/naive/src", "packages/naive/importers", "packages/naive/frameworks", "scripts"))) {
+// reads SCOPE in packages/daedalus/src/checks/check-effect-foundation.ts, which these paths must stay in step with.
+const effectFoundation = "packages/daedalus/src/checks/check-effect-foundation.ts";
+if (changed.some((f) => code(f) && under(f, "packages/daedalus/src/checks", "packages/naive/src", "packages/naive/importers", "packages/naive/frameworks", "packages/daedalus/scripts", "scripts"))) {
   for (const step of steps) if (step[2][0] === effectFoundation) add(step);
 }
 
@@ -125,9 +125,9 @@ const dataChecks: [string, string[]][] = [
   ["packages/naive/src/functions", ["packages/naive/src/checks/check-functions.ts", "packages/naive/src/checks/check-data-model.ts"]],
   ["packages/naive/src/terms", ["packages/naive/src/checks/check-nouns.ts", "packages/naive/src/terms/standards-test.ts", "packages/naive/src/terms/catalog-test.ts"]],
   ["packages/naive/src/roles", ["packages/naive/src/checks/check-roles.ts"]],
-  ["agents", ["packages/naive/src/checks/check-roles.ts"]],
+  ["company/agents", ["packages/naive/src/checks/check-roles.ts"]],
   ["packages/naive/src/phases", ["packages/naive/src/checks/check-phases.ts"]],
-  ["docs/decisions", ["packages/naive/src/checks/check-decisions-test.ts", "packages/naive/src/checks/check-decisions.ts"]],
+  ["docs/decisions", ["packages/daedalus/src/checks/check-decisions-test.ts", "packages/daedalus/src/checks/check-decisions.ts"]],
 ];
 for (const [folder, scripts] of dataChecks) {
   if (!changed.some((f) => under(f, folder) && !code(f) && !/\.md$/.test(f))) continue;
@@ -136,12 +136,12 @@ for (const [folder, scripts] of dataChecks) {
 
 // The design docs gates read every view and model folder under docs/master and name none of them, so a new model's
 // configs or a view's runtime view would not select them (CI caught a new model no view named on 2026-12-17).
-const designDocs = "packages/naive/src/checks/check-design-docs.ts";
+const designDocs = "packages/daedalus/src/checks/check-design-docs.ts";
 if (changed.some((f) => under(f, "docs/master"))) for (const step of steps) if (step[2][0] === designDocs) add(step);
 
 // The stack register check reads every tracked package.json and names none of them: a manifest or a Lean pin that
-// changed runs it. The register and scripts/tla.ts it names by path, so the step selection above finds those.
-const stackRegister = "scripts/check-stack-register.ts";
+// changed runs it. The register and packages/daedalus/scripts/tla.ts it names by path, so the step selection above finds those.
+const stackRegister = "packages/daedalus/scripts/check-stack-register.ts";
 if (changed.some((f) => /(^|\/)(package\.json|lean-toolchain|lakefile\.toml)$/.test(f))) {
   for (const step of steps) if (step[2][0] === stackRegister) add(step);
 }
@@ -154,17 +154,17 @@ if (changed.some((f) => under(f, "docs/master", "packages/naive/src/terms/standa
 }
 
 // The docs claims check, when a Markdown file changed.
-if (changed.some((f) => /\.mdx?$/.test(f))) add(["docs claim only what is built (check-docs-claims.ts)", "node", ["packages/naive/src/checks/check-docs-claims.ts"]]);
+if (changed.some((f) => /\.mdx?$/.test(f))) add(["docs claim only what is built (check-docs-claims.ts)", "node", ["packages/daedalus/src/checks/check-docs-claims.ts"]]);
 
-// A file added or renamed: the registry check (scripts/registries.json, D11), and the own checker of each registry that
+// A file added or renamed: the registry check (packages/daedalus/scripts/registries.json, D11), and the own checker of each registry that
 // must cover it, since those checkers name no new file and the step selection above cannot find them. The check prints
 // those checkers with --owed; it runs as its own process so this script imports nothing beyond test.ts.
-const registryCheck = "scripts/check-registries.ts";
+const registryCheck = "packages/daedalus/scripts/check-registries.ts";
 const added = [
   ...(git("diff", "--name-only", "--diff-filter=AR", `${base}...HEAD`) ?? []),
   ...(git("diff", "--name-only", "--diff-filter=AR", "HEAD") ?? []),
   ...untracked,
-].filter((f) => !f.startsWith("repos/"));
+].filter((f) => !f.startsWith("tools/repos/"));
 if (added.length && isFile(registryCheck)) {
   add(["the registry check: every new file is in each registry that must cover it (check-registries.ts)", "node", [registryCheck, "--base", base]]);
   const owedCheckers = output("node", [registryCheck, "--base", base, "--owed"]).stdout?.split("\n").filter(Boolean) ?? [];
@@ -235,7 +235,7 @@ await runAll(plan.filter(({ name }) => isBuild(name)), 1);
 
 if (unnamed.length) console.log(`\nno test names: ${unnamed.join(", ")}`);
 if (leanChanged && !plan.some(({ name }) => name.startsWith("lean"))) console.log("lean: lake is not installed here; CI's lean job builds the proofs");
-const owed = spawnSync("node", ["packages/naive/src/checks/check-docs-claims.ts", "--readmes"], { cwd: root, input: changed.join("\n"), encoding: "utf8" }).stdout?.trim();
+const owed = spawnSync("node", ["packages/daedalus/src/checks/check-docs-claims.ts", "--readmes"], { cwd: root, input: changed.join("\n"), encoding: "utf8" }).stdout?.trim();
 if (owed) console.log(`\nREADMEs next to changed code that this change does not update (docs-required asks for them or a "No docs change:" line):\n${owed}`);
 console.log(failed ? `\n${failed} failing` : "\nall passing");
 process.exit(failed ? 1 : 0);

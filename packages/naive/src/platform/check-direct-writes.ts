@@ -34,8 +34,9 @@ export type List = { readonly says?: string; readonly files: Readonly<Record<str
 export const WRITER = "packages/naive/src/store/record-write.ts";
 /** The list of files that still write directly, each with its reason. */
 export const LIST = "packages/naive/src/platform/direct-writes.json";
-/** The units whose code must use the writer. */
-export const SCOPE: readonly string[] = ["platform", "engine", "checks", "functions", "terms", "records", "store", "interfaces"].map((u) => `packages/naive/src/${u}/`);
+/** The units whose code must use the writer: the product's own, and the build kit's checks, which moved out of
+ *  packages/naive/src/checks and still write the docs claims lock and the Effect foundation baseline (EE-359). */
+export const SCOPE: readonly string[] = ["platform", "engine", "checks", "functions", "terms", "records", "store", "interfaces"].map((u) => `packages/naive/src/${u}/`).concat("packages/daedalus/src/checks/");
 
 const SKIP = /(-test\.ts$|\/test\.ts$|\/tests\/|\.steps\.ts$|\/fixtures\/|\/examples\/|\.d\.ts$|^packages\/naive\/src\/store\/connectors\/)/;
 const COMMENT = /^\s*(\/\/|\/\*|\*)/;

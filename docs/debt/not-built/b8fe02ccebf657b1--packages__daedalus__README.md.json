@@ -1,0 +1,6 @@
+{
+  "file": "packages/daedalus/README.md",
+  "anchor": "b8fe02ccebf657b1",
+  "owner": "F-master",
+  "text": "- pstack is not vendored yet: Daedalus has no pinned copy beside `tools/repos/effect` and no check that the pin matches the copy (EE-369)."
+}

@@ -1,13 +1,13 @@
 [
   {
     "id": "daedalus:preflight",
-    "file": "scripts/preflight.ts",
+    "file": "packages/daedalus/scripts/preflight.ts",
     "about": "D11 gates 1 to 6 on a pull request: its build record, five-step lines, views, decisions and spec evidence.",
     "run": {
       "_tag": "command",
       "argv": [
         "node",
-        "scripts/preflight.ts",
+        "packages/daedalus/scripts/preflight.ts",
         "--base",
         "{base}",
         "--head",
@@ -30,19 +30,19 @@
   },
   {
     "id": "daedalus:docs-claims",
-    "file": "packages/naive/src/checks/check-docs-claims.ts",
+    "file": "packages/daedalus/src/checks/check-docs-claims.ts",
     "about": "Every path, command, route and link a doc names exists, and pinned claims still hash as confirmed.",
     "run": {
       "_tag": "command",
       "argv": [
         "node",
-        "packages/naive/src/checks/check-docs-claims.ts"
+        "packages/daedalus/src/checks/check-docs-claims.ts"
       ]
     }
   },
   {
     "id": "daedalus:tlc",
-    "file": "scripts/tla.ts",
+    "file": "packages/daedalus/scripts/tla.ts",
     "about": "TLC on one config of one model in docs/master/models, read as the rule it broke.",
     "run": {
       "_tag": "tlc"

@@ -4,10 +4,10 @@ Up: [the master design](../../README.md)
 
 | Field | Value |
 |---|---|
-| Viewpoint (ISO/IEC/IEEE 42010) | Architecture framework (the standard Daedalus holds and Naive inherits) |
+| Viewpoint ([ISO/IEC/IEEE 42010](ref:iso-iec-ieee-42010)) | Architecture framework (the standard Daedalus holds and Naive inherits) |
 | Layer (MOF) | metamodel (M2) for the aspects and the registry; the registry's records are Naive platform data (M1) |
 | Platform (MDA, relative) | independent of any MDA platform. Effect is one vendor choice in the effects aspect |
-| Stage (ISO/IEC/IEEE 15288) | design definition |
+| Stage ([ISO/IEC/IEEE 15288](ref:iso-iec-ieee-15288)) | design definition |
 | Verification method | analysis: TLA+ models [`vendor-fact`](../../models/vendor-fact/VendorFact.tla) and [`recommendation`](../../models/recommendation/Recommendation.tla). Each design config holds and each bug config breaks, as their READMEs ([vendor-fact](../../models/vendor-fact/README.md), [recommendation](../../models/recommendation/README.md)) say |
 | Evidence | the model README; the arena and architect records in the project folder naive-design/aspects-registry |
 | Encoded as schema | no |
@@ -39,7 +39,7 @@ A system's concerns are called **aspects**, the word ArchiMate uses. ArchiMate 3
 | function | what an element transforms, as an IDEF0 box (inputs, controls, outputs, mechanisms) | ours | IDEF0, APQC PCF, Gero FBS (background) |
 | effects | input and output, failure, concurrency and services, run only at entry points | ours | none. Effect is a vendor choice here |
 | derivation | stored, computed or compiled outputs | ours. ArchiMate's "derivation" means deriving relationships, another meaning | none |
-| authority | who may act, signed acts, decision rights. Only a person decides | ours | OWASP ASVS (no record yet) |
+| authority | who may act, signed acts, decision rights. Only a person decides | ours | [OWASP ASVS](ref:owasp-asvs) |
 | observation | what we can see happened: traces, logs, metrics, provenance, the timeline | ours | OpenTelemetry (mapped), PROV-O, CloudEvents |
 | purpose | why: goals, objectives, drivers, values | motivation | ArchiMate motivation, OMG BMM (mapped) |
 
@@ -101,8 +101,8 @@ Daedalus checks the build method, not compilation. Bazel, Buck2 and Pants solve 
 
 | Daedalus part | Slot | Outside options | Prior pick |
 |---|---|---|---|
-| `scripts/quick-check.ts`, `scripts/ci-paths.ts`: affected-test selection | affected tests (function, application) | Nx affected, Turborepo | Nx's project graph underneath; keep our file, check and view edges |
-| `scripts/dependency-rules.ts`, `scripts/layer-rules.ts`, `scripts/stack-rules.ts` | dependency rules (structure, application) | dependency-cruiser | adopt dependency-cruiser; keep only our shrink-only exception lists |
+| `scripts/quick-check.ts`, `packages/daedalus/scripts/ci-paths.ts`: affected-test selection | affected tests (function, application) | Nx affected, Turborepo | Nx's project graph underneath; keep our file, check and view edges |
+| `packages/daedalus/scripts/dependency-rules.ts`, `packages/daedalus/scripts/layer-rules.ts`, `packages/daedalus/scripts/stack-rules.ts` | dependency rules (structure, application) | dependency-cruiser | adopt dependency-cruiser; keep only our shrink-only exception lists |
 | `.github/workflows/test.yml` shards | CI sharding (effects, technology) | Nx Cloud, Turborepo remote cache, the GitHub Actions matrix (in use) | keep the Actions matrix |
 | no part | build system (effects, technology) | Bazel, Buck2, Pants | none, with the reason above |
 
@@ -215,7 +215,7 @@ The profile row is a pure rule like the module state; its model and Lean mirror 
 
 ## Quality
 
-| ISO/IEC 25010 measure | Target |
+| [ISO/IEC 25010](ref:iso-iec-25010) measure | Target |
 |---|---|
 | Functional correctness | every ranking cites the fact and answer versions it used |
 | Freshness (reliability) | no score rests on a fact past its kind's max age |
@@ -224,7 +224,7 @@ The profile row is a pure rule like the module state; its model and Lean mirror 
 
 ## Standards
 
-ArchiMate (adopted, with our four aspects as an extension), TOGAF (building blocks and reference architectures), Gero FBS (background, mapped), SCXML, OpenTelemetry and OMG BMM (mapped), ISO/IEC 25010, NAICS, APQC PCF, and the open standards behind the physical ports. The five new catalog records are not built.
+ArchiMate (adopted, with our four aspects as an extension), TOGAF (building blocks and reference architectures), Gero FBS (background, mapped), SCXML, OpenTelemetry and OMG BMM (mapped), [ISO/IEC 25010](ref:iso-iec-25010), NAICS, APQC PCF, and the open standards behind the physical ports. The five new catalog records are not built.
 
 ## Decisions
 

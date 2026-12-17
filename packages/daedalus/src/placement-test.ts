@@ -37,6 +37,22 @@ test("module folders: every folder with a README.md or module.json and every top
   assert.deepEqual(moduleFolders(["README.md", "a/x.ts", "b/README.md", "b/c/y.ts", "b/d/module.json", "b/d/README.md", ".github/workflows/t.yml"]).sort(), [".github", "a", "b", "b/d"]);
 });
 
+test("a vendored module owns every folder below it, so the vendored tree's own READMEs are no modules", () => {
+  const files = [
+    "tools/README.md", "tools/module.json", "tools/repos/module.json", "tools/repos/effect/README.md",
+    "tools/repos/effect/packages/effect/README.md", "tools/repos/effect/packages/effect/src/Effect.ts",
+  ];
+  const tools = ok({ realizes: ["D14"], zone: "tools" as const });
+  const vendored = repo(files, { tools, "tools/repos": ok({ realizes: ["D14"], zone: "tools", vendored: true }) });
+  assert.deepEqual(Object.keys(states(vendored)).sort(), ["tools", "tools/repos"]);
+  assert.equal(states(vendored)["tools/repos"], "built");
+  assert.deepEqual(compare(place(vendored), empty), []);
+  // Without the mark every folder of the tree that holds a README is a module of its own, and an orphan.
+  const unmarked = repo(files, { tools, "tools/repos": ok({ realizes: ["D14"], zone: "tools" }) });
+  assert.equal(states(unmarked)["tools/repos/effect"], "orphan");
+  assert.equal(states(unmarked)["tools/repos/effect/packages/effect"], "orphan");
+});
+
 test("a declared module in its zone's folder is built with code and scaffolded without", () => {
   assert.equal(states(placed)["packages/daedalus"], "built");
   const bare = repo(["packages/x/README.md", "packages/x/module.json"], { packages: ok({ realizes: ["D14"], zone: "product" }), "packages/x": ok({ realizes: ["D14"], zone: "product" }) });

@@ -6,7 +6,7 @@ The standard says what a complete architecture holds. Every view of every reposi
 
 ## The general metamodel
 
-What the standard describes is an **entity of interest**, ISO/IEC/IEEE 42010:2022's term for whatever is being described: a program, a business, a building, a machine, a part. One entity of interest has one **architecture description**, and that description holds these parts and no others. Daedalus is an architecture description framework in the same standard's terms.
+What the standard describes is an **entity of interest**, [ISO/IEC/IEEE 42010:2022](ref:iso-iec-ieee-42010)'s term for whatever is being described: a program, a business, a building, a machine, a part. One entity of interest has one **architecture description**, and that description holds these parts and no others. Daedalus is an architecture description framework in the same standard's terms.
 
 | Part | What it holds |
 |---|---|
@@ -21,9 +21,28 @@ What the standard describes is an **entity of interest**, ISO/IEC/IEEE 42010:202
 
 A view's state is one of designed, verified, realized and done. Decided on Torian's delegation, 2026-12-17 10:26Z ([EE-405](../../../decisions/EE-405.json)), and flagged for his review.
 
+```mermaid
+flowchart TB
+  eoi["Entity of interest"] -- "has one" --> ad["Architecture description"]
+  ad --> purpose["Purpose"]
+  ad --> stake["Stakeholders and concerns"]
+  ad --> vp["Viewpoints, the entity picks from"]
+  ad --> rel["Relationships: part-of, realizes, uses,<br/>allocation, satisfy, verify, refine, derive"]
+  ad --> dec["Decisions and rationale"]
+  ad --> plan["Plan: desired minus actual"]
+  ad --> ci["Configuration items, one authoritative source each"]
+  vp -- "one view per viewpoint" --> view["View"]
+  view --> ctx["Context side"]
+  view --> bb["Black box side: provided and required faces, 8 aspects"]
+  view --> wb["White box side: how each face is met, 8 aspects"]
+  view --> ev["Evidence, state, gaps and open work"]
+  wb -- "realizes" --> bb
+  view -- "is realized by a binding" --> bind["Software binding: folders, git, encoded then built<br/>Physical binding: part numbers, change orders,<br/>manufactured then inspected"]
+```
+
 ### A view has three sides, not three views
 
-Context, black box and white box are three **sides** of one view. They are not three ISO/IEC/IEEE 42010 views, and a reader never has to assemble an element from three places. A view answers all three sides, or says which side is not applicable and why.
+Context, black box and white box are three **sides** of one view. They are not three [ISO/IEC/IEEE 42010](ref:iso-iec-ieee-42010) views, and a reader never has to assemble an element from three places. A view answers all three sides, or says which side is not applicable and why.
 
 - **Context.** The entity and its neighbours, placed.
 - **Black box.** What the entity provides and what it requires, one provided face and one required face per aspect, across the eight aspects.
@@ -33,7 +52,7 @@ Context, black box and white box are three **sides** of one view. They are not t
 
 ### Configuration items have one authoritative source each
 
-Every item under control is a configuration item, and exactly one place is authoritative for it. A second copy is derived, generated or a cache, and it says which. This is the identification, control, status accounting and audit duty that ISO/IEC/IEEE 15288's configuration management and information management processes carry, and that EIA-649 sets out as principles. A fact that is authoritative in two places is a defect, which is the rule the docs already follow: each fact is written once, in the doc nearest the code that makes it true. The configuration item record and the check that holds an item to one source are not built.
+Every item under control is a configuration item, and exactly one place is authoritative for it. A second copy is derived, generated or a cache, and it says which. This is the identification, control, status accounting and audit duty that [ISO/IEC/IEEE 15288](ref:iso-iec-ieee-15288)'s configuration management and information management processes carry, and that EIA-649 sets out as principles. A fact that is authoritative in two places is a defect, which is the rule the docs already follow: each fact is written once, in the doc nearest the code that makes it true. The configuration item record and the check that holds an item to one source are not built.
 
 ### Bindings: software and physical
 
@@ -61,10 +80,10 @@ Daedalus ships the software binding today ([the build method in Effect](../../D1
 | Gray box | Not a view. It is a property of the `verify` edge, with the values black-box, white-box and gray-box | approved by Torian 2026-12-17 08:34Z ([EE-372](../../../decisions/EE-372.json)) | described |
 | Variability | A variability section in every element's description | Torian 08:01Z | described |
 | A complete architecture | arc42's 12 sections, each mapped to the view that holds it | [IT view, section 10.2](../../C2-8-it-apqc-8-0/README.md#102-what-a-complete-architecture-view-and-build-spec-contain), [EE-355](../../../decisions/EE-355.json) | described |
-| A complete view | 13 fixed sections, each answered, not applicable with a reason, or open with an owner. The list is [below](#the-13-sections-of-a-complete-view) ([EE-406](../../../decisions/EE-406.json)) | IT view, section 10.2; EE-406 | built on the previous list: [`check-view-sections.ts`](../../../../packages/naive/src/checks/check-view-sections.ts) |
+| A complete view | 13 fixed sections, each answered, not applicable with a reason, or open with an owner. The list is [below](#the-13-sections-of-a-complete-view) ([EE-406](../../../decisions/EE-406.json)) | IT view, section 10.2; EE-406 | built on the previous list: [`check-view-sections.ts`](../../../../packages/daedalus/src/checks/check-view-sections.ts) |
 | A complete build spec | A slice of one view, adding no facts, pinned to the view's version and deleted by its merge | IT view, section 10.2; [models/spec-life](../../models/spec-life/SpecLife.tla) | partly built in the preflight |
 | Made good, not only present | Per part: its standard, fitness functions as checks, edge cases as statechart states, and every review miss becomes a check | [IT view, section 10.3](../../C2-8-it-apqc-8-0/README.md#103-how-each-part-is-made-good-not-only-present-decided-0125z), [EE-356](../../../decisions/EE-356.json) | described |
-| Every decision names its enforcer | A check, gate, test or model bug path, or "needs judgment" with an example and an owner | [EE-357](../../../decisions/EE-357.json) | built: [`check-decisions.ts`](../../../../packages/naive/src/checks/check-decisions.ts) |
+| Every decision names its enforcer | A check, gate, test or model bug path, or "needs judgment" with an example and an owner | [EE-357](../../../decisions/EE-357.json) | built: [`check-decisions.ts`](../../../../packages/daedalus/src/checks/check-decisions.ts) |
 
 ## The 13 sections of a complete view
 
@@ -90,7 +109,7 @@ Partition, and Records and kinds, stop being sections of their own. Both are str
 
 The index that lists the views gains the columns view, viewpoint, context, black box, white box and built, so a reader sees at a glance which side of each view is written and which is only named.
 
-Changing the list changes [`check-view-sections.ts`](../../../../packages/naive/src/checks/check-view-sections.ts) and resets its baseline [`view-sections.json`](../../../../packages/naive/src/checks/view-sections.json), because a renamed section reads as a miss in every view until that view is rewritten. That is code, so it takes its own build record and pull request, and EE-406 approves the reset in advance. Until that lands, the check still reads the previous list: header, stakeholders and concerns, the design, partition, interfaces, records and kinds, runtime view, models, quality targets, standards, decisions, gap table, open work.
+Changing the list changes [`check-view-sections.ts`](../../../../packages/daedalus/src/checks/check-view-sections.ts) and resets its baseline [`view-sections.json`](../../../../packages/daedalus/src/checks/view-sections.json), because a renamed section reads as a miss in every view until that view is rewritten. That is code, so it takes its own build record and pull request, and EE-406 approves the reset in advance. Until that lands, the check still reads the previous list: header, stakeholders and concerns, the design, partition, interfaces, records and kinds, runtime view, models, quality targets, standards, decisions, gap table, open work.
 
 ## General definitions
 
@@ -105,15 +124,15 @@ These checks belong to Daedalus. Most still sit in Naive's tree, and they move i
 
 | Check | Path today |
 |---|---|
-| View sections | [`check-view-sections.ts`](../../../../packages/naive/src/checks/check-view-sections.ts) |
-| View header | [`check-view-header.ts`](../../../../packages/naive/src/checks/check-view-header.ts) |
-| Design docs | [`check-design-docs.ts`](../../../../packages/naive/src/checks/check-design-docs.ts) |
-| Gap table | [`check-gap-table.ts`](../../../../packages/naive/src/checks/check-gap-table.ts) |
-| Kind contract | [`kind-contract.ts`](../../../../packages/naive/src/checks/kind-contract.ts) |
-| Decision enforcers | [`check-decisions.ts`](../../../../packages/naive/src/checks/check-decisions.ts) |
-| Stack register | [`check-stack-register.ts`](../../../../scripts/check-stack-register.ts) |
-| Preflight and roadmap state | [`preflight.ts`](../../../../scripts/preflight.ts), [`roadmap-state.ts`](../../../../scripts/roadmap-state.ts) |
-| Docs claims, Effect foundation, layer rules | [`check-docs-claims.ts`](../../../../packages/naive/src/checks/check-docs-claims.ts), [`check-effect-foundation.ts`](../../../../packages/naive/src/checks/check-effect-foundation.ts), [`layer-rules.ts`](../../../../scripts/layer-rules.ts) |
+| View sections | [`check-view-sections.ts`](../../../../packages/daedalus/src/checks/check-view-sections.ts) |
+| View header | [`check-view-header.ts`](../../../../packages/daedalus/src/checks/check-view-header.ts) |
+| Design docs | [`check-design-docs.ts`](../../../../packages/daedalus/src/checks/check-design-docs.ts) |
+| Gap table | [`check-gap-table.ts`](../../../../packages/daedalus/src/checks/check-gap-table.ts) |
+| Kind contract | [`kind-contract.ts`](../../../../packages/daedalus/src/checks/kind-contract.ts) |
+| Decision enforcers | [`check-decisions.ts`](../../../../packages/daedalus/src/checks/check-decisions.ts) |
+| Stack register | [`check-stack-register.ts`](../../../../packages/daedalus/scripts/check-stack-register.ts) |
+| Preflight and roadmap state | [`preflight.ts`](../../../../packages/daedalus/scripts/preflight.ts), [`roadmap-state.ts`](../../../../packages/daedalus/scripts/roadmap-state.ts) |
+| Docs claims, Effect foundation, layer rules | [`check-docs-claims.ts`](../../../../packages/daedalus/src/checks/check-docs-claims.ts), [`check-effect-foundation.ts`](../../../../packages/daedalus/src/checks/check-effect-foundation.ts), [`layer-rules.ts`](../../../../packages/daedalus/scripts/layer-rules.ts) |
 | Placement, deletions, root list | [`packages/daedalus/src/`](../../../../packages/daedalus/README.md), already in Daedalus |
 
-The not-built ledger ([`check-not-built.ts`](../../../../packages/naive/src/checks/check-not-built.ts)) stays with Naive, because its ledger is Naive's own debt.
+The not-built ledger ([`check-not-built.ts`](../../../../packages/daedalus/src/checks/check-not-built.ts)) stays with Naive, because its ledger is Naive's own debt.

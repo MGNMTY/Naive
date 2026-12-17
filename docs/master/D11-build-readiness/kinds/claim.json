@@ -16,7 +16,7 @@
   },
   "events": [],
   "invariants": [
-    {"name": "no overlap", "tla": "NoOverlap", "predicate": "the preflight's claim gate, claimGate in packages/naive/src/engine/kinds/claim.ts, run by node scripts/preflight.ts --claims: a pull request merges only when its head commit is on the branch of a live claim of its build, and no path it touches belongs to a build another agent holds"},
+    {"name": "no overlap", "tla": "NoOverlap", "predicate": "the preflight's claim gate, claimGate in packages/naive/src/engine/kinds/claim.ts, run by node packages/daedalus/scripts/preflight.ts --claims: a pull request merges only when its head commit is on the branch of a live claim of its build, and no path it touches belongs to a build another agent holds"},
     {"name": "never stolen", "tla": "NeverStolen", "predicate": "the guard ref-free on take in packages/naive/src/engine/kinds/claim.ts, backed by the claim command's create-only push of refs/claims/<build id>"}
   ],
   "operations": [
@@ -71,7 +71,7 @@
   ],
   "services": [
     {"service": "NaiveProcess (packages/naive/src/core/effect/process.ts)", "methods": ["run: git push, git ls-remote and gh api against GitHub"], "test_layer": "ProcessFake"},
-    {"service": "Clock (naiveClock in packages/naive/src/platform/clock-effect.ts, over repos/effect/packages/effect/src/Clock.ts)", "methods": ["currentTimeMillis"], "test_layer": "TestClock (repos/effect/packages/effect/src/testing/TestClock.ts)"}
+    {"service": "Clock (naiveClock in packages/naive/src/platform/clock-effect.ts, over tools/repos/effect/packages/effect/src/Clock.ts)", "methods": ["currentTimeMillis"], "test_layer": "TestClock (tools/repos/effect/packages/effect/src/testing/TestClock.ts)"}
   ],
   "records": [
     {"type": "claim", "route": "refs/claims/<build id>: claim.json on the commit the ref points at", "writer": "8.0", "owner": "8.0", "version": 1, "migration_from": null}
@@ -105,7 +105,7 @@
   ],
   "fixtures": [
     {"path": "packages/naive/src/engine/kinds/claim-test.ts", "scenario": "Claim.tla noatomic.cfg: claude and hermes both read b1 free, claude takes it, hermes takes it", "end_state": "claimed by claude; hermes's take refused by ref-free"},
-    {"path": "scripts/preflight-test.ts", "scenario": "Claim.tla noguard.cfg: claude's claim expires while it works, hermes takes b1, both pull requests reach the merge queue", "end_state": "claude's pull request fails preflight (build b1 is claimed by hermes); hermes's merges and claim/b1 is released"},
+    {"path": "packages/daedalus/scripts/preflight-test.ts", "scenario": "Claim.tla noguard.cfg: claude's claim expires while it works, hermes takes b1, both pull requests reach the merge queue", "end_state": "claude's pull request fails preflight (build b1 is claimed by hermes); hermes's merges and claim/b1 is released"},
     {"path": "packages/naive/src/engine/kinds/claim-test.ts", "scenario": "D11 runtime view, two agents want the same build: claude takes b1, hermes is refused, claude opens and merges", "end_state": "released"},
     {"path": "packages/naive/src/engine/kinds/claim-test.ts", "scenario": "a pull request closed without merge, then 24 hours with no push", "end_state": "expired"}
   ],
@@ -124,8 +124,8 @@
       "packages/naive/src/engine/kinds/claim.ts",
       "packages/naive/src/engine/kinds/claim-test.ts",
       "packages/naive/src/interfaces/cli/naive.ts",
-      "scripts/preflight.ts",
-      "scripts/preflight-test.ts",
+      "packages/daedalus/scripts/preflight.ts",
+      "packages/daedalus/scripts/preflight-test.ts",
       ".github/workflows/claim-expiry.yml",
       "AGENTS.md"
     ],

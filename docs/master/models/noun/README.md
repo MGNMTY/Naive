@@ -16,4 +16,4 @@ Today the code reads only one state. [The gate refuses a retired type noun](../.
 | norepoint.cfg | `ReplacementLive` | breaks in 11 steps: a retires onto b, b retires onto c, a points at a retired noun |
 | reopencited.cfg | `CodeUsesAdmitted`, `ReplacementLive` | break in 5 and 8 steps: an admission reopened while cited or while a retired noun points to it |
 
-Run with `node scripts/tla.ts docs/master/models/noun <cfg>`, or with pstack's statechart skill and `view.mjs` for the chart ([chart.mmd](./chart.mmd), two nouns). Checked with TLC 1.7.4 on 2026-12-17.
+Run with `node packages/daedalus/scripts/tla.ts docs/master/models/noun <cfg>`, or with pstack's statechart skill and `view.mjs` for the chart ([chart.mmd](./chart.mmd), two nouns). Checked with TLC 1.7.4 on 2026-12-17.

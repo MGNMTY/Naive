@@ -13,4 +13,4 @@ The code it mirrors today: [the freshness states a record reads as, derived on r
 | design.cfg | holds: `FreshMeansRecent` and `NeverRankedOnStale` (freshness derived on every read) |
 | storedflag.cfg | breaks: a fresh flag set at check time and never aged. `FreshMeansRecent` breaks in 3 steps (checked, then the clock passes the max age, and the flag still says fresh), and `NeverRankedOnStale` breaks in 4 (a ranking then rests on it) |
 
-Run with `node scripts/tla.ts docs/master/models/vendor-fact <cfg>`, or `java -cp tla2tools.jar tlc2.TLC -config <cfg> VendorFact.tla` in this folder.
+Run with `node packages/daedalus/scripts/tla.ts docs/master/models/vendor-fact <cfg>`, or `java -cp tla2tools.jar tlc2.TLC -config <cfg> VendorFact.tla` in this folder.

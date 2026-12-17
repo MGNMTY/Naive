@@ -7,7 +7,7 @@
 // packages/naive/src/store/as-of.ts reads a record as it was at a transaction time from these blobs.
 //
 // Every write through the router imports this, and Node does not strip types under node_modules, so the package
-// ships it compiled: scripts/build.ts writes blobs.mjs into dist/, which is what an app that installs Naive
+// ships it compiled: packages/daedalus/scripts/build.ts writes blobs.mjs into dist/, which is what an app that installs Naive
 // loads (EE-159). The source here stays .ts.
 //
 // The logic is written as Effects (EE-125): files through VentureFs, a bad hash as a tagged error. Each export

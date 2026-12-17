@@ -34,4 +34,4 @@ Not modelled: several boxes, key rotation for the checkpoint signer, and the pro
 - The two times on a line: [`Stamp` in timeline.ts](../../../../packages/naive/src/platform/graph/timeline.ts#L44-L45) holds `at` and `effective`, and [`stampOf`](../../../../packages/naive/src/platform/graph/timeline.ts#L115-L117) sets `effective` to `at` when a line has none.
 - The as-of `Read`: [`readAsOf` in as-of.ts](../../../../packages/naive/src/store/as-of.ts#L74-L80) reads record time only.
 
-Run with `node scripts/tla.ts docs/master/models/box-history <cfg>`.
+Run with `node packages/daedalus/scripts/tla.ts docs/master/models/box-history <cfg>`.

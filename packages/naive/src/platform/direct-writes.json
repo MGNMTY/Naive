@@ -5,11 +5,11 @@
       "writes": 1,
       "why": "A copy of the config in a temporary folder, validated and then deleted"
     },
-    "packages/naive/src/checks/check-docs-claims.ts": {
+    "packages/daedalus/src/checks/check-docs-claims.ts": {
       "writes": 2,
       "why": "With --fix-pins or --confirm, this repository's docs (repinned line numbers) and doc-claims.lock.json; no record"
     },
-    "packages/naive/src/checks/check-effect-foundation.ts": {
+    "packages/daedalus/src/checks/check-effect-foundation.ts": {
       "writes": 1,
       "why": "With --fix, this repository's effect-foundation.json baseline, lowered to what the code holds; no record"
     },

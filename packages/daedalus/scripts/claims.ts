@@ -1,0 +1,391 @@
+// Claims: one agent per build (D11). An agent holds a build's claim before it writes code for it, so agents in
+// different harnesses (Claude Code, Hermes, Grok, a local model) never build the same thing. The claim is the git ref
+// `refs/claims/<build id>` on GitHub; its commit holds `claim.json`. The rules are pure, in
+// packages/naive/src/engine/kinds/claim.ts; this module is the program around them, over one port.
+//
+//   node packages/daedalus/scripts/claims.ts take <build> --agent <harness>:<session> --branch <branch> [--from <branch>]
+//   node packages/daedalus/scripts/claims.ts release <build> --agent <harness>:<session> | --person <name>
+//   node packages/daedalus/scripts/claims.ts list [<build> ...]          every claim, and each build named: free or claimed
+//   node packages/daedalus/scripts/claims.ts expire                     the expiry job: deletes every expired claim
+//
+// `take` reads the build's state the way the preflight does: the build record on <branch>, against origin/main, and a
+// skeleton whose only failing nodes are its acceptance tests counts as ready (`claimable`). So
+// the branch carries `docs/master/builds/<build>.json` (start it from the build's skeleton) before the take. Every
+// command reaches GitHub through the `origin` remote, git and `gh api`; when GitHub cannot be read it fails (exit 2).
+//
+// The port, ClaimRefs, has no "update": a claim is created once and deleted once. Its git implementation creates the
+// ref with a create-only push (`git push --force-with-lease=refs/claims/<b>: origin <sha>:refs/claims/<b>`, the empty
+// expected value meaning "must not exist"), so when two agents race one push is rejected. That is what the model's
+// NeverStolen needs (docs/master/models/claim/noatomic.cfg): reading the list first and then writing is the bug.
+// The last push time comes from GitHub's repository activity API, never from a commit date or an agent's clock.
+// A release and the expiry job delete a ref with a lease on the commit `ls-remote` just read, so a ref another agent
+// pushed in between is left alone.
+
+import { Context, Data, Effect, Layer, Schema } from "effect";
+import { isDocsPath } from "./ci-paths.ts";
+import { CannotRun, Refused } from "../../../packages/naive/src/core/effect/errors.ts";
+import { NaiveProcess } from "../../../packages/naive/src/core/effect/process.ts";
+import { runMain } from "../../../packages/naive/src/core/effect/run.ts";
+import { nowIso } from "../../../packages/naive/src/platform/clock.ts";
+import type { Instant } from "../../../packages/naive/src/platform/graph/machine.ts";
+import {
+  CLAIM_REF_PREFIX, Claim, claimGate, claimLines, claimState, isLive, mayRelease, refusalMessage, refuseTake,
+  type ChecksState, type CommitClaims, type LiveClaim, type OtherClaim, type PullState, type Releaser,
+} from "../../../packages/naive/src/engine/kinds/claim.ts";
+
+/** The ref exists: another agent holds the build. */
+export class ClaimTaken extends Data.TaggedError("ClaimTaken")<{ build: string; by: string; message: string }> {}
+
+/** One claim as GitHub has it now. */
+export interface ClaimRead {
+  readonly claim: Claim;
+  readonly last_push: Instant | null;
+  readonly pull: PullState;
+  /** The pull request's required checks and verifier verdict on its head (`gh api .../commits/<sha>/check-runs`). */
+  readonly checks?: ChecksState;
+}
+
+export type ClaimRefsShape = {
+  /** Every claim ref, with its branch's last push and pull request. */
+  readonly list: () => Effect.Effect<readonly ClaimRead[], CannotRun>;
+  /** Creates the ref, or fails with ClaimTaken when it exists. Never overwrites. */
+  readonly create: (claim: Claim) => Effect.Effect<void, ClaimTaken | CannotRun>;
+  /** Deletes the ref. A missing ref is not an error. */
+  readonly remove: (build: string) => Effect.Effect<void, CannotRun>;
+  /** The paths a branch changes against main. */
+  readonly changed: (branch: string) => Effect.Effect<readonly string[], CannotRun>;
+  /** Whether a commit is on a branch. */
+  readonly contains: (branch: string, sha: string) => Effect.Effect<boolean, CannotRun>;
+  /** The commits from main to `head`, each with its `Claim:` trailer values (`git log --format` with %(trailers)). */
+  readonly commits: (head: string) => Effect.Effect<readonly CommitClaims[], CannotRun>;
+};
+
+/** The claim refs service. Yield it inside Effect.gen: `const refs = yield* ClaimRefs`. */
+export const ClaimRefs = Context.Service<"naive/ClaimRefs", ClaimRefsShape>("naive/ClaimRefs");
+
+/** What the memory double starts from: claims, each branch's changed paths and its commits. */
+export interface MemoryClaims {
+  readonly claims?: readonly ClaimRead[];
+  readonly branches?: Readonly<Record<string, { readonly paths: readonly string[]; readonly commits: readonly string[] }>>;
+  /** The commits from main to each head, with their trailers. */
+  readonly history?: Readonly<Record<string, readonly CommitClaims[]>>;
+  /** GitHub cannot be read: every call fails with CannotRun, so a caller must fail closed (gap row 4). */
+  readonly down?: boolean;
+}
+
+/** Claim refs in memory, for tests. `create` checks and sets in one synchronous step, as git's create-only push does. */
+export const ClaimRefsMemory = (start: MemoryClaims = {}): Layer.Layer<"naive/ClaimRefs"> => {
+  const refs = new Map((start.claims ?? []).map((c) => [c.claim.build, c] as const));
+  const branches = start.branches ?? {};
+  const history = start.history ?? {};
+  if (start.down) {
+    const down = Effect.fail(new CannotRun({ message: "GitHub cannot be read" }));
+    return Layer.succeed(ClaimRefs, { list: () => down, create: () => down, remove: () => down, changed: () => down, contains: () => down, commits: () => down });
+  }
+  return Layer.succeed(ClaimRefs, {
+    list: () => Effect.sync(() => [...refs.values()]),
+    create: (claim) => Effect.suspend(() => {
+      const had = refs.get(claim.build);
+      if (had) return Effect.fail(new ClaimTaken({ build: claim.build, by: had.claim.agent, message: `build ${claim.build} is claimed by ${had.claim.agent}` }));
+      refs.set(claim.build, { claim, last_push: null, pull: "none" });
+      return Effect.void;
+    }),
+    remove: (build) => Effect.sync(() => { refs.delete(build); }),
+    changed: (branch) => Effect.succeed(branches[branch]?.paths ?? []),
+    contains: (branch, sha) => Effect.succeed(branches[branch]?.commits.includes(sha) ?? false),
+    commits: (head) => Effect.succeed(history[head] ?? []),
+  });
+};
+
+const lines = (text: string): string[] => text.split("\n").map((l) => l.trim()).filter(Boolean);
+/** A push git refused because the remote ref was not what the lease expected. */
+const leaseRefused = (out: string): boolean => /stale info|\[rejected\]|already exists|fetch first/.test(out);
+
+/** The owner and name of a GitHub repository from a remote's URL, or null when it is not GitHub. */
+function repoOf(url: string): string | null {
+  const m = /github\.com[/:]([^/]+)\/([^/]+?)(?:\.git)?\/?$/.exec(url.trim());
+  return m ? `${m[1]}/${m[2]}` : null;
+}
+
+/** The state of a pull request's head from its check runs and commit statuses (the verifier posts a status). */
+function checksOf(runs: readonly { readonly status?: unknown; readonly conclusion?: unknown }[], statuses: readonly { readonly state?: unknown }[]): ChecksState {
+  if (runs.length === 0 && statuses.length === 0) return "none";
+  const red = ["failure", "timed_out", "action_required", "startup_failure"];
+  if (runs.some((r) => red.includes(String(r.conclusion))) || statuses.some((s) => s.state === "failure" || s.state === "error")) return "red";
+  if (runs.some((r) => r.status !== "completed") || statuses.some((s) => s.state === "pending")) return "pending";
+  return "green";
+}
+
+/** A pull request list from GitHub (newest first), as the claim reads it. */
+function pullOf(pulls: readonly { readonly state?: unknown; readonly merged_at?: unknown }[]): PullState {
+  const p = pulls[0];
+  if (!p) return "none";
+  if (p.state === "open") return "open";
+  return typeof p.merged_at === "string" ? "merged" : "closed";
+}
+
+/** `git log` output with %x1f between sha and trailers, %x1e between trailers and %x1d after each commit. */
+function parseCommits(out: string): CommitClaims[] {
+  return out.split("\x1d").map((c) => c.trim()).filter(Boolean).map((c) => {
+    const [sha = "", trailers = ""] = c.split("\x1f");
+    return { sha: sha.trim(), claims: trailers.split("\x1e").map((t) => t.trim()).filter(Boolean) };
+  });
+}
+
+/**
+ * Claim refs on GitHub, through git and `gh api` started by NaiveProcess. `create` pushes a parentless commit holding
+ * `claim.json` with `--force-with-lease=refs/claims/<b>:` (empty: the ref must not exist), so of two racing takes one
+ * push is rejected and nothing is overwritten. The last push and the pull request come from GitHub's API for the
+ * claim's branch (`/activity`, `/pulls`), the checks from `/commits/<sha>/check-runs` and `/status`.
+ */
+export const ClaimRefsGit = (root: string, remote = "origin"): Layer.Layer<"naive/ClaimRefs", CannotRun, "naive/NaiveProcess"> =>
+  Layer.effect(ClaimRefs, Effect.gen(function* () {
+    const proc = yield* NaiveProcess;
+    const run = (command: string, args: readonly string[], input?: string) =>
+      proc.run({ feature: "claims", command, args, cwd: root, ...(input === undefined ? {} : { input }) }).pipe(
+        Effect.mapError((e) => e._tag === "CannotRun" ? e : new CannotRun({ message: e.message })));
+    const ok = Effect.fnUntraced(function* (command: string, args: readonly string[], input?: string) {
+      const r = yield* run(command, args, input);
+      if (r.status !== 0) return yield* new CannotRun({ message: `${command} ${args.join(" ")}: ${r.stderr.trim() || r.stdout.trim()}` });
+      return r.stdout;
+    });
+    const git = (args: readonly string[], input?: string) => ok("git", args, input);
+    const repo = repoOf(yield* git(["config", "--get", `remote.${remote}.url`]));
+    if (!repo) return yield* new CannotRun({ message: `remote ${remote} is not a GitHub repository` });
+    const gh = Effect.fnUntraced(function* (path: string) {
+      const text = yield* ok("gh", ["api", `repos/${repo}/${path}`]);
+      return yield* Effect.try({ try: () => JSON.parse(text) as unknown, catch: () => new CannotRun({ message: `gh api ${path} did not answer JSON` }) });
+    });
+    const list = (v: unknown): readonly Record<string, unknown>[] => Array.isArray(v) ? v.filter((x): x is Record<string, unknown> => typeof x === "object" && x !== null) : [];
+    const field = (v: unknown, key: string): unknown => typeof v === "object" && v !== null ? (v as Record<string, unknown>)[key] : undefined;
+    const q = encodeURIComponent;
+    /** Fetches a branch into refs/remotes/<remote>/<branch>; false when the remote has no such branch. */
+    const fetchBranch = Effect.fnUntraced(function* (branch: string) {
+      const r = yield* run("git", ["fetch", "--quiet", "--no-tags", remote, `+refs/heads/${branch}:refs/remotes/${remote}/${branch}`, `+refs/heads/main:refs/remotes/${remote}/main`]);
+      if (r.status === 0) return true;
+      if (/couldn't find remote ref/.test(r.stderr)) return false;
+      return yield* new CannotRun({ message: `git fetch ${remote} ${branch}: ${r.stderr.trim()}` });
+    });
+    const readClaim = Effect.fnUntraced(function* (sha: string, ref: string) {
+      const text = yield* git(["show", `${sha}:claim.json`]);
+      const raw = yield* Effect.try({ try: () => JSON.parse(text) as unknown, catch: () => new CannotRun({ message: `${ref}: claim.json is not JSON` }) });
+      return yield* Schema.decodeUnknownEffect(Claim)(raw).pipe(Effect.mapError(() => new CannotRun({ message: `${ref}: claim.json is not a claim` })));
+    });
+    const readOne = Effect.fnUntraced(function* (claim: Claim) {
+      const branch = `refs/heads/${claim.branch}`;
+      const pushed = field(list(yield* gh(`activity?ref=${q(branch)}&per_page=1`))[0], "timestamp");
+      const pulls = list(yield* gh(`pulls?head=${q(`${repo.split("/")[0]}:${claim.branch}`)}&state=all&per_page=10`));
+      const pull = pullOf(pulls);
+      const head = field(field(pulls[0], "head"), "sha");
+      const checks = pull === "open" && typeof head === "string"
+        ? checksOf(list(field(yield* gh(`commits/${head}/check-runs?per_page=100`), "check_runs")), list(field(yield* gh(`commits/${head}/status`), "statuses")))
+        : "none";
+      const read: ClaimRead = { claim, last_push: typeof pushed === "string" ? new Date(pushed).toISOString() as Instant : null, pull, checks };
+      return read;
+    });
+    return {
+      list: Effect.fnUntraced(function* () {
+        yield* git(["fetch", "--quiet", "--no-tags", "--prune", remote, `+${CLAIM_REF_PREFIX}*:refs/remotes/${remote}/claims/*`]);
+        const refs = lines(yield* git(["for-each-ref", "--format=%(objectname) %(refname)", `refs/remotes/${remote}/claims/`]));
+        const out: ClaimRead[] = [];
+        for (const line of refs) {
+          const [sha = "", ref = ""] = line.split(" ");
+          out.push(yield* readOne(yield* readClaim(sha, ref)));
+        }
+        return out;
+      }),
+      create: Effect.fnUntraced(function* (claim: Claim) {
+        const ref = `${CLAIM_REF_PREFIX}${claim.build}`;
+        const blob = (yield* git(["hash-object", "-w", "--stdin"], `${JSON.stringify(claim, null, 2)}\n`)).trim();
+        const tree = (yield* git(["mktree"], `100644 blob ${blob}\tclaim.json\n`)).trim();
+        const commit = (yield* git(["commit-tree", tree, "-m", `claim ${claim.build} for ${claim.agent}`])).trim();
+        const r = yield* run("git", ["push", "--porcelain", `--force-with-lease=${ref}:`, remote, `${commit}:${ref}`]);
+        if (r.status === 0) return;
+        if (!leaseRefused(r.stdout + r.stderr)) return yield* new CannotRun({ message: `git push ${ref}: ${r.stderr.trim()}` });
+        const by = yield* git(["fetch", "--quiet", "--no-tags", remote, `+${ref}:refs/remotes/${remote}/claims/${claim.build}`]).pipe(
+          Effect.andThen(readClaim(`refs/remotes/${remote}/claims/${claim.build}`, ref)), Effect.map((c) => c.agent), Effect.orElseSucceed(() => "another agent"));
+        return yield* new ClaimTaken({ build: claim.build, by, message: `build ${claim.build} is claimed by ${by}` });
+      }),
+      remove: Effect.fnUntraced(function* (build: string) {
+        const ref = `${CLAIM_REF_PREFIX}${build}`;
+        const sha = (yield* git(["ls-remote", remote, ref])).split("\t")[0]?.trim();
+        if (!sha) return;
+        const r = yield* run("git", ["push", "--porcelain", `--force-with-lease=${ref}:${sha}`, remote, `:${ref}`]);
+        if (r.status !== 0 && !leaseRefused(r.stdout + r.stderr)) return yield* new CannotRun({ message: `git push :${ref}: ${r.stderr.trim()}` });
+      }),
+      changed: Effect.fnUntraced(function* (branch: string) {
+        if (!(yield* fetchBranch(branch))) return [];
+        return lines(yield* git(["diff", "--name-only", `${remote}/main...${remote}/${branch}`]));
+      }),
+      contains: Effect.fnUntraced(function* (branch: string, sha: string) {
+        if (!(yield* fetchBranch(branch))) return false;
+        const r = yield* run("git", ["merge-base", "--is-ancestor", sha, `${remote}/${branch}`]);
+        return r.status === 0;
+      }),
+      commits: Effect.fnUntraced(function* (head: string) {
+        return parseCommits(yield* git(["log", "--no-merges", "--format=%H%x1f%(trailers:key=Claim,valueonly,separator=%x1e)%x1d", `${remote}/main..${head}`]));
+      }),
+    };
+  }));
+
+/** A claim as the rules read it at `on`. */
+const stateAt = (r: ClaimRead, on: Instant) => claimState({ claim: r.claim, last_push: r.last_push, pull: r.pull, ...(r.checks ? { checks: r.checks } : {}) }, on);
+
+/**
+ * Takes a build's claim for `agent` on `branch` at `on`. `ready` is the build's readiness state from the preflight's
+ * rule. Refused (rule `claim`) by refuseTake; ClaimTaken when another agent's push won the race. Taking again what the
+ * same agent already holds on the same branch answers that claim, so a retried take never fails on itself.
+ */
+export const takeClaim = Effect.fn("claims.take")(function* (
+  build: string, agent: string, branch: string, ready: string, on: Instant, from?: string,
+): Effect.fn.Return<Claim, ClaimTaken | Refused | CannotRun, "naive/ClaimRefs"> {
+  const refs = yield* ClaimRefs;
+  const live: LiveClaim[] = (yield* refs.list()).map((r) => ({ claim: r.claim, state: stateAt(r, on).s })).filter((l) => isLive(l.state));
+  const own = live.find((l) => l.claim.build === build && l.claim.agent === agent && l.claim.branch === branch);
+  if (own) return own.claim;
+  const refusal = refuseTake(build, agent, branch, live, ready);
+  if (refusal) return yield* new Refused({ rule: "claim", message: refusalMessage(build, refusal) });
+  const claim: Claim = { build, agent, harness: agent.split(":")[0] ?? agent, branch, claimed_at: on, ...(from ? { from } : {}) };
+  yield* refs.create(claim);
+  return claim;
+});
+
+/** Lets a claim go when mayRelease allows it; Refused (rule `claim`) otherwise. Answers false when there was none. */
+export const releaseClaim = Effect.fn("claims.release")(function* (
+  build: string, by: Releaser, on: Instant,
+): Effect.fn.Return<boolean, Refused | CannotRun, "naive/ClaimRefs"> {
+  const refs = yield* ClaimRefs;
+  const read = (yield* refs.list()).find((r) => r.claim.build === build);
+  if (!read) return false;
+  if (!mayRelease(by, read.claim, stateAt(read, on).s)) {
+    return yield* new Refused({ rule: "claim", message: `build ${build} is claimed by ${read.claim.agent}: only its holder, a person or the expiry job releases it` });
+  }
+  yield* refs.remove(build);
+  return true;
+});
+
+/** The expiry job: deletes every claim whose state at `on` is expired, and answers their builds. */
+export const expireClaims = Effect.fn("claims.expire")(function* (on: Instant): Effect.fn.Return<readonly string[], CannotRun, "naive/ClaimRefs"> {
+  const refs = yield* ClaimRefs;
+  const gone: string[] = [];
+  for (const r of yield* refs.list()) {
+    if (!mayRelease({ kind: "expiry" }, r.claim, stateAt(r, on).s)) continue;
+    yield* refs.remove(r.claim.build);
+    gone.push(r.claim.build);
+  }
+  return gone.sort();
+});
+
+/**
+ * The preflight's claim check for one change: the builds its records name, the paths it touches, its head commit and
+ * whether it carries `hold`. It reads the change's commits and their `Claim:` trailers through the port. Answers
+ * claimGate's failing lines, empty when it passes; when GitHub cannot be read it fails with CannotRun and the
+ * preflight fails, never passes.
+ */
+export const claimCheck = Effect.fn("claims.check")(function* (
+  builds: readonly string[], paths: readonly string[], head: string, hold: boolean, on: Instant,
+): Effect.fn.Return<readonly string[], CannotRun, "naive/ClaimRefs"> {
+  const refs = yield* ClaimRefs;
+  const all = (yield* refs.list()).map((r) => ({ claim: r.claim, state: stateAt(r, on).s }));
+  const claims = new Map(all.filter((c) => builds.includes(c.claim.build)).map((c) => [c.claim.build, c] as const));
+  const mine = new Set<string>();
+  for (const [b, c] of claims) if (yield* refs.contains(c.claim.branch, head)) mine.add(b);
+  const holders = new Set([...mine].flatMap((b) => claims.get(b)?.claim.agent ?? []));
+  const others: OtherClaim[] = [];
+  for (const c of all) {
+    if (builds.includes(c.claim.build) || !isLive(c.state) || holders.has(c.claim.agent)) continue;
+    others.push({ ...c, paths: yield* refs.changed(c.claim.branch) });
+  }
+  const commits = yield* refs.commits(head);
+  return claimGate({ builds, paths, mine, hold, commits }, claims, others, (p) => SHARED_OUTPUTS.includes(p) || isDocsPath(p));
+});
+
+/** Generated files every build may regenerate: never overlap. Pure. */
+export const SHARED_OUTPUTS: readonly string[] = [
+  "docs/reference/RULE_MAP.md",
+  "packages/naive/src/checks/graph-coverage.json",
+  "packages/naive/src/records/types/records.d.ts",
+  "packages/naive/src/engine/kinds/blocks.ts",
+  "doc-claims.lock.json",
+];
+
+/** What `list` and roadmap state print: one line per claim, then `free` for each named build no live claim holds. */
+export const claimReport = Effect.fn("claims.list")(function* (builds: readonly string[], on: Instant): Effect.fn.Return<readonly string[], CannotRun, "naive/ClaimRefs"> {
+  const read = [...(yield* (yield* ClaimRefs).list())].sort((a, b) => a.claim.build.localeCompare(b.claim.build));
+  const states = read.map((r) => { const { s, data } = stateAt(r, on); return { claim: r.claim, state: s, data }; });
+  const out = [...claimLines(states)];
+  for (const c of states) {
+    if (c.state === "expired") out.push(`${c.claim.build}  expired, was ${c.claim.agent} until ${c.data.expires_at}: free once the expiry job or a person deletes its ref`);
+    if (c.state === "released") out.push(`${c.claim.build}  released, its pull request merged`);
+  }
+  for (const b of builds) if (!states.some((c) => c.claim.build === b && isLive(c.state))) out.push(`${b}  free`);
+  return out.length ? out : ["no claims"];
+});
+
+/** The preflight's claim check on the change base...head (`node packages/daedalus/scripts/preflight.ts --claims [--hold]`), over git. */
+export const preflightClaims = Effect.fn("preflight.claim")(function* (root: string, base: string, head: string, builds: readonly string[], hold: boolean) {
+  const proc = yield* NaiveProcess;
+  const git = Effect.fnUntraced(function* (args: readonly string[]) {
+    const r = yield* proc.run({ feature: "preflight", command: "git", args, cwd: root });
+    if (r.status !== 0) return yield* new CannotRun({ message: `git ${args.join(" ")}: ${r.stderr.trim()}` });
+    return r.stdout;
+  });
+  const paths = lines(yield* git(["diff", "--name-only", `${base}...${head}`]));
+  const sha = (yield* git(["rev-parse", head])).trim();
+  return yield* claimCheck(builds, paths, sha, hold, nowIso() as Instant).pipe(Effect.provide(ClaimRefsGit(root)));
+});
+
+/** A build id that is also a safe ref name. */
+const BUILD_ID = /^[a-z0-9][a-z0-9._-]*$/;
+/** An agent: `<harness>:<session or run>`. */
+/**
+ * The state `take` measures a build by, from the preflight's readiness. A skeleton's acceptance tests fail until the
+ * builder fills the bodies, so a build that is `encoded` only because its `test/` nodes fail is open to claim, as one
+ * that is `ready` is. Any other failing node keeps the preflight's state. Pure.
+ */
+export function claimable(r: { readonly state: string; readonly failing: readonly string[] }): string {
+  const onlyTests = r.failing.length > 0 && r.failing.every((f) => f.startsWith("test/"));
+  return r.state === "encoded" && onlyTests ? "ready" : r.state;
+}
+
+const AGENT = /^[a-z0-9][a-z0-9_-]*:[^\s:]+$/;
+
+if (import.meta.url === `file://${process.argv[1]}`) {
+  const root = new URL("../../..", import.meta.url).pathname;
+  const [command = "", ...args] = process.argv.slice(2);
+  const flag = (name: string) => { const i = args.indexOf(name); return i >= 0 ? args[i + 1] : undefined; };
+  const words = args.filter((a, i) => !a.startsWith("--") && !args[i - 1]?.startsWith("--"));
+  const usage = (message: string) => new Refused({ rule: "usage", message, hint: "node packages/daedalus/scripts/claims.ts take <build> --agent <harness>:<id> --branch <branch> | release <build> --agent <harness>:<id> | --person <name> | list [<build> ...] | expire" });
+  const on = nowIso() as Instant;
+  const { preflight } = await import("./preflight.ts");
+  const program = Effect.gen(function* () {
+    const [build = ""] = words;
+    if (command === "list") { for (const line of yield* claimReport(words, on)) console.log(line); return; }
+    if (command === "expire") { const gone = yield* expireClaims(on); console.log(gone.length ? `expired: ${gone.join(", ")}` : "no expired claims"); return; }
+    if (!BUILD_ID.test(build)) return yield* usage(`a build id is lower case letters, digits, '.', '-' and '_': got "${build}"`);
+    if (command === "take") {
+      const agent = flag("--agent") ?? "", branch = flag("--branch") ?? "";
+      if (!AGENT.test(agent)) return yield* usage(`--agent is <harness>:<session or run>, such as claude:session_01: got "${agent}"`);
+      if (!branch) return yield* usage("--branch names the branch the build is pushed on");
+      const proc = yield* NaiveProcess;
+      const resolves = (ref: string) => proc.run({ feature: "claims", command: "git", args: ["rev-parse", "--verify", "--quiet", ref], cwd: root }).pipe(Effect.map((r) => r.status === 0));
+      const head = (yield* resolves(branch)) ? branch : (yield* resolves(`origin/${branch}`)) ? `origin/${branch}` : null;
+      const r = head ? yield* preflight(root, "origin/main", head) : null;
+      const ready = !r ? `unplanned (no branch ${branch} here or on origin)` : r.builds.includes(build) ? claimable(r) : `unplanned (no docs/master/builds/${build}.json on ${branch})`;
+      const c = yield* takeClaim(build, agent, branch, ready, on, flag("--from")).pipe(
+        Effect.catchTag("ClaimTaken", (e) => Effect.fail(new Refused({ rule: "claim", message: e.message }))));
+      console.log(`claimed ${c.build} for ${c.agent} on ${c.branch} at ${c.claimed_at}`);
+      console.log(`  every commit carries the trailer "Claim: ${c.build} ${c.agent}"; push at least once a day or the claim expires`);
+      return;
+    }
+    if (command === "release") {
+      const agent = flag("--agent"), person = flag("--person");
+      const by: Releaser | null = agent ? { kind: "agent", agent } : person ? { kind: "person", person } : null;
+      if (!by) return yield* usage("release names who lets the claim go: --agent <harness>:<id> or --person <name>");
+      console.log((yield* releaseClaim(build, by, on)) ? `released ${build}` : `${build} has no claim`);
+      return;
+    }
+    return yield* usage(`unknown command "${command}"`);
+  });
+  await runMain(program.pipe(Effect.provide(ClaimRefsGit(root))));
+}

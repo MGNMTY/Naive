@@ -26,9 +26,9 @@ The code is in [`src/`](./src/README.md), in units that import in one direction.
 ## Run and test
 
 - `node test.ts` at the repository root runs every test and check here.
-- `node scripts/dependency-rules.ts` checks that the units in `src/` import in one direction.
+- `node packages/daedalus/scripts/dependency-rules.ts` checks that the units in `src/` import in one direction.
 - `node packages/naive/src/checks/check-types.ts` (`npm run typecheck`) type-checks every file with `tsc`.
-- `node scripts/build.ts` (`npm run build`) writes `dist/`, the compiled copy an installed Naive runs (EE-159).
+- `node packages/daedalus/scripts/build.ts` (`npm run build`) writes `dist/`, the compiled copy an installed Naive runs (EE-159).
 - `cd packages/naive/lean && lake build` builds the proofs. See [`lean/`](./lean/README.md).
 
 ## How it connects

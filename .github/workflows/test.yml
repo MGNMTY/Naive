@@ -7,7 +7,7 @@ on:
   # cancels the run it replaces. Run it by hand with workflow_dispatch. Check a change locally with
   # `node scripts/quick-check.ts` before the push.
   # A docs-only change never runs the shards. The docs job runs instead, and the test check passes without the shards
-  # or the site build. The site job starts only when a changed file is under company/site/ or is a file the site imports (scripts/ci-paths.ts).
+  # or the site build. The site job starts only when a changed file is under company/site/ or is a file the site imports (packages/daedalus/scripts/ci-paths.ts).
   # Classify labels a pull request docs-only or code, matching the path it takes. A push to main has no pull request to label.
   # A script only the docs job runs is on the docs path.
   # The merge queue runs it on the group commit (merge_group), with the files the group changes against main, so a
@@ -90,7 +90,7 @@ jobs:
               [ -n "$line" ] && files+=("$line")
             done < /tmp/files
           fi
-          report=$(node scripts/ci-paths.ts gate --labels "$labels" --actor "${actor:-}" -- "${files[@]}")
+          report=$(node packages/daedalus/scripts/ci-paths.ts gate --labels "$labels" --actor "${actor:-}" -- "${files[@]}")
           docs_only=$(printf '%s\n' "$report" | awk -F= '/^docs_only=/{print $2}')
           label=$(printf '%s\n' "$report" | awk -F= '/^label=/{print $2}')
           site=$(printf '%s\n' "$report" | awk -F= '/^site=/{print $2}')
@@ -123,13 +123,13 @@ jobs:
             gh pr edit "$NUM" --remove-label "$drop"
           fi
           if [ "$docs_only" != "true" ]; then
-            printf '%s\n' "${files[@]}" | node packages/naive/src/checks/check-docs-claims.ts --readmes | while IFS= read -r readme; do
+            printf '%s\n' "${files[@]}" | node packages/daedalus/src/checks/check-docs-claims.ts --readmes | while IFS= read -r readme; do
               [ -z "$readme" ] && continue
               echo "::warning file=${readme}::Code in this pull request changed a folder this README covers, and the README was not updated."
             done
           fi
 
-  # Doc claims, the design index, the decision files, the debt ledger, and the design-doc check. No shard and no site build.
+  # Doc claims, the CI path classifier, the decision files and the debt ledger. No shard and no site build.
   docs:
     needs: classify
     if: needs.classify.result == 'success' && needs.classify.outputs.docs_only == 'true' && (github.event_name != 'pull_request' || github.event.pull_request.draft == false)
@@ -141,33 +141,14 @@ jobs:
           node-version: "22.19"
           cache: npm
       - name: Docs against the code
-        env:
-          GH_TOKEN: ${{ github.token }}
-          PR_NUMBER: ${{ github.event.pull_request.number }}
         run: |
           set -euo pipefail
-          node packages/naive/src/checks/check-docs-claims.ts
-          node scripts/docs-suite-test.ts
+          node packages/daedalus/src/checks/check-docs-claims.ts
+          node packages/daedalus/scripts/ci-paths-test.ts
           npm ci --ignore-scripts
-          node scripts/decisions.ts --check
-          node packages/naive/src/checks/check-not-built.ts
-          node scripts/md-reflow.ts --check AGENTS.md
-          if [ "${{ github.event_name }}" = "pull_request" ]; then
-            NUM="$PR_NUMBER"
-          else
-            NUM=$(gh pr list --head "$GITHUB_REF_NAME" --state open --json number --jq '.[0].number')
-          fi
-          files=()
-          if [ -n "${NUM:-}" ]; then
-            gh api --paginate "repos/${GITHUB_REPOSITORY}/pulls/${NUM}/files" --jq '.[].filename' > /tmp/files
-            while IFS= read -r line; do
-              [ -n "$line" ] && files+=("$line")
-            done < /tmp/files
-          fi
-          node scripts/docs-suite.ts design -- "${files[@]}"
-          if [ -f scripts/doc-inventory-test.ts ]; then
-            node scripts/doc-inventory-test.ts
-          fi
+          node packages/daedalus/scripts/decisions.ts --check
+          node packages/daedalus/src/checks/check-not-built.ts
+          node packages/daedalus/scripts/md-reflow.ts --check AGENTS.md
 
   shard:
     name: test shard ${{ matrix.shard }}

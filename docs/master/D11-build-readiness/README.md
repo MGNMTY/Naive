@@ -9,9 +9,9 @@ Up: [the master design](../README.md)
 | Platform (MDA, relative) | specific to the Naive platform's own repository and GitHub Actions |
 | Stage (ISO/IEC/IEEE 15288) | design definition |
 | Verification method | analysis: TLA+ model [`models/build/Build.tla`](../models/build/Build.tla), TLC (derived.cfg: no error, 156 states; cached.cfg: bug path below); claims: [`models/claim/Claim.tla`](../models/claim/Claim.tla) (design.cfg: no error, 108 states; noatomic.cfg and noguard.cfg: bug paths in the claims section) |
-| Evidence | [`models/build/`](../models/build/Build.tla); tests `packages/naive/src/engine/kinds/build-test.ts`, `scripts/preflight-test.ts`, `scripts/tla-test.ts`, `scripts/check-registries-test.ts`, `packages/naive/src/engine/kinds/claim-test.ts`, `scripts/claims-test.ts` |
-| Encoded as schema | yes: the build record and the five-step entry as Effect Schema in `scripts/preflight.ts` |
-| Implemented | partly: the `build` kind (`packages/naive/src/engine/kinds/build.ts`), the preflight (`scripts/preflight.ts`) with gates 4 to 6 and the pinned TLC runner (`scripts/tla.ts`), and its job (`.github/workflows/preflight.yml`, not yet required), the registry check (`scripts/check-registries.ts`), and claims: the `claim` kind (`packages/naive/src/engine/kinds/claim.ts`) and the claim command (`scripts/claims.ts`), whose merge check runs as `node scripts/preflight.ts --claims` and which the job does not run yet |
+| Evidence | [`models/build/`](../models/build/Build.tla); tests `packages/naive/src/engine/kinds/build-test.ts`, `packages/daedalus/scripts/preflight-test.ts`, `packages/daedalus/scripts/preflight-frozen-test.ts`, `packages/daedalus/scripts/tla-test.ts`, `packages/daedalus/scripts/check-registries-test.ts`, `packages/naive/src/engine/kinds/claim-test.ts`, `packages/daedalus/scripts/claims-test.ts` |
+| Encoded as schema | yes: the build record and the five-step entry as Effect Schema in `packages/daedalus/scripts/preflight.ts` |
+| Implemented | partly: the `build` kind (`packages/naive/src/engine/kinds/build.ts`), the preflight (`packages/daedalus/scripts/preflight.ts`) with gates 4 to 6 and the pinned TLC runner (`packages/daedalus/scripts/tla.ts`), and its job (`.github/workflows/preflight.yml`, not yet required), the registry check (`packages/daedalus/scripts/check-registries.ts`), and claims: the `claim` kind (`packages/naive/src/engine/kinds/claim.ts`) and the claim command (`packages/daedalus/scripts/claims.ts`), whose merge check runs as `node packages/daedalus/scripts/preflight.ts --claims` and which the job does not run yet |
 | Sources | Torian 2026-12-15 13:03Z (design on main, then five steps, then decisions, then build), 13:08Z (preflight, encode lessons in structure), 13:11Z (shape B), 13:32Z (merge queue, gate table), 20:56Z (what counts as verified), 2026-12-16 04:23Z and 04:33Z (claims, cap of 3); EE-339, EE-342; skills master-design and master-build |
 | Fold pass | new 2026-12-15, verified by Torian 13:14Z with all three recommendations; rewritten as a gate table per his 13:32Z decision |
 | Placement | This view describes how the Naive platform's own repository is built, which is the IT function's work (APQC 8.0, software engineering). It stays in D until C2.8 is re-derived, then moves there. |
@@ -20,7 +20,7 @@ Up: [the master design](../README.md)
 
 A build is any pull request that changes code. Before it may merge, the master-build gates must hold: the views it realizes are on main and verified, a five-step entry covers every code path it touches, and every decision it cites is in force. The build is a node kind on the one machine, `build`. Its state is derived from records on every read and is never stored. The preflight is the check that asks the machine for the state of a pull request's build, at the commit it is about to merge.
 
-Two kinds of pull request are not builds and are exempt: docs-only (the classification `scripts/ci-paths.ts` already makes) and dependency pins (every changed file is a `package.json`, `package-lock.json` or a file under `repos/`). One docs-only pull request is not exempt: one that changes a view's status lines (the header rows Stage, Verification method, Evidence, Implemented or Fold pass). The preflight checks its `verified by` citations, so an agent cannot mark a view verified on its own (EE-342). Plan data (JSON under `docs/master/` or `docs/decisions/`) is docs for the preflight, but CI runs the suite on it, because the roadmap and preflight tests read it (`isPlanData` in `scripts/ci-paths.ts`).
+Two kinds of pull request are not builds and are exempt: docs-only (the classification `packages/daedalus/scripts/ci-paths.ts` already makes) and dependency pins (every changed file is a `package.json`, `package-lock.json` or a file under `tools/repos/`). One docs-only pull request is not exempt: one that changes a view's status lines (the header rows Stage, Verification method, Evidence, Implemented or Fold pass). The preflight checks its `verified by` citations, so an agent cannot mark a view verified on its own (EE-342). Plan data (JSON under `docs/master/` or `docs/decisions/`) is docs for the preflight, but CI runs the suite on it, because the roadmap and preflight tests read it (`isPlanData` in `packages/daedalus/scripts/ci-paths.ts`).
 
 ## The records it reads
 
@@ -52,7 +52,7 @@ A build is written by a model, often a local one, so it gets a closed spec it ca
 **The build spec** is a `spec` part of the build record (`docs/master/builds/<id>.json`). It declares:
 
 1. **Node kinds:** each kind the build touches, its states and transitions, and the view's TLA+ model and configs they come from.
-2. **Effect binding:** each Effect module relied on, by its path in the vendored `repos/effect`, plus the services, layers and tagged errors (from the D views).
+2. **Effect binding:** each Effect module relied on, by its path in the vendored `tools/repos/effect`, plus the services, layers and tagged errors (from the D views).
 3. **Edge cases:** every gap table row of the views it realizes, the template failure modes that apply ([B16 section 5.1](../B16-plans-verbs-and-requirements/README.md#51-template-failure-modes-every-element-inherits)), and every bug config of their models.
 4. **Acceptance:** one named test per item above; a bug config becomes a replayed trace test.
 5. **Skeleton commit:** the commit holding the Effect Schema types, the signatures with empty bodies, and the failing tests.
@@ -67,9 +67,9 @@ A build is written by a model, often a local one, so it gets a closed spec it ca
 | 6 | tests first: every acceptance test failed at the skeleton commit and passes at the head; no file the skeleton commit froze (spec, types, signatures, tests) changed after it | encoded |
 | none fail | | ready |
 
-A build whose only files outside the docs are generated (reference docs under `docs/reference/`, such as the rule map regenerated beside a new TLA+ model, and `doc-claims.lock.json`, which `check-docs-claims --fix-pins` writes when a doc pins a claim) writes no code, so gates 4 to 6 do not read it; gates 1 to 3 still do. A spec it carries is still read. The same holds for a build whose only other files shrink shrink-only lists (`SHRINK_ONLY` in `scripts/preflight.ts`: entries or keys removed, counts lowered, nothing added or reworded), because clearing debt adds no code; a list that grows is code. Agreed by Torian 2026-12-17 03:56Z (card cmsg_01TRojivaFzywKqAKrsycdv8NdYfTR2J7jfvbLRZVHp1MJ).
+A build whose only files outside the docs are generated (reference docs under `docs/reference/`, such as the rule map regenerated beside a new TLA+ model, and `doc-claims.lock.json`, which `check-docs-claims --fix-pins` writes when a doc pins a claim) writes no code, so gates 4 to 6 do not read it; gates 1 to 3 still do. A spec it carries is still read. The same holds for a build whose only other files shrink shrink-only lists (`SHRINK_ONLY` in `packages/daedalus/scripts/preflight.ts`: entries or keys removed, counts lowered, nothing added or reworded), because clearing debt adds no code; a list that grows is code. Agreed by Torian 2026-12-17 03:56Z (card cmsg_01TRojivaFzywKqAKrsycdv8NdYfTR2J7jfvbLRZVHp1MJ).
 
-**The builder** gets one package: the spec, the skeleton, the failing tests, the cited vendored Effect files and pstack's worker instructions. It only fills bodies until the tests pass. An edit to a frozen file fails gate 6; a needed change is a spec amendment, which a person agrees again, and the tests are rewritten from the new version.
+**The builder** gets one package: the spec, the skeleton, the failing tests, the cited vendored Effect files and pstack's worker instructions. It only fills bodies until the tests pass. An edit to a frozen file fails gate 6, and a change main made to one, merged in, does not; a needed change is a spec amendment, which a person agrees again, and the tests are rewritten from the new version.
 
 **pstack's part.** `statechart` produces gate 4, `architect` (ground, sketch, agree, skeleton) produces gate 5, `tdd` produces gate 6, `swarm` runs independent build specs at once, and the verifier and existing checks run after. pstack supplies the steps; these gates tie them to the master design and stop a merge that skips one.
 
@@ -104,12 +104,12 @@ sequenceDiagram
   Note over PF: build/<id>: ready
   alt the builder edits a test (BuildSpecNoFreeze)
     L->>PR: changes a frozen test
-    PF->>PR: gate 6 fails: frozen file changed after the skeleton commit
+    PF->>PR: gate 6 fails: the head differs from the skeleton and from main
     Note over PF: build/<id>: encoded, never ready
   end
 ```
 
-Built: the `spec` part of the build record (`BuildSpec` in `scripts/preflight.ts`) and gates 4 to 6 in the preflight. For each build with a spec it runs TLC on every design and bug config, with tla2tools 1.7.4 checked against its sha256 (`scripts/tla.ts`); checks that the skeleton commit is an ancestor of the head and that the spec's hash (without `skeleton` and `agreed_by`) is the same there; runs each acceptance test in a temporary worktree at the skeleton and at the head; and lists the frozen paths `git diff --name-only` shows changed since the skeleton. A config or test that cannot run fails its node, so gate 4 never passes by default. [`no-spec-builds.json`](../no-spec-builds.json) lists the builds that predate specs; the preflight refuses any change that adds to it or removes it, and a build with a spec is read whether or not it is listed. A builder checks gate 6 with `node scripts/preflight.ts --base origin/main`, which names each failing `test/` or `frozen/` node.
+Built: the `spec` part of the build record (`BuildSpec` in `packages/daedalus/scripts/preflight.ts`) and gates 4 to 6 in the preflight. For each build with a spec it runs TLC on every design and bug config, with tla2tools 1.7.4 checked against its sha256 (`packages/daedalus/scripts/tla.ts`); checks that the skeleton commit is an ancestor of the head and that the spec's hash (without `skeleton` and `agreed_by`) is the same there; runs each acceptance test in a temporary worktree at the skeleton and at the head; and lists the frozen paths the builder edited. A frozen path counts as edited only when the head differs from the skeleton and from what main holds: it is in `git diff --name-only <skeleton> <head>` and in the change's own paths (`git diff --name-only <base>...<head>`), so a change main made to a frozen file, merged in or inherited as AGENTS.md requires, is not read as the builder's, and the same file edited on top of main's change still is. A config or test that cannot run fails its node, so gate 4 never passes by default. TLC needs a Java runtime, taken from the `JAVA` environment variable or `java` on the path, so gate 4 cannot run on a machine without one. [`no-spec-builds.json`](../no-spec-builds.json) lists the builds that predate specs; the preflight refuses any change that adds to it or removes it, and a build with a spec is read whether or not it is listed. A builder checks gate 6 with `node packages/daedalus/scripts/preflight.ts --base origin/main`, which names each failing `test/` or `frozen/` node.
 
 The preflight checks `agreed_by` for its form only, an EE id or a message id: resolving it against the decision log or the person's messages is not built.
 
@@ -156,7 +156,7 @@ flowchart LR
   S["skeleton tool: --new kind view"] --> C
 ```
 
-Built: `KindContract` and the rules in [`kind-contract.ts`](../../../packages/naive/src/checks/kind-contract.ts), the loader in `check-design-docs-contracts.ts`, one gate per item (`contract-1` to `contract-15`) and `contract-machine` in check-design-docs, counted per kind in `design-docs.json`, and the skeleton tool (`node packages/naive/src/checks/kind-contract.ts --new <kind> <view folder>`), which writes the kind's machine and an open line for every item. The first contract is the `build` kind's, [`kinds/build.json`](kinds/build.json).
+Built: `KindContract` and the rules in [`kind-contract.ts`](../../../packages/daedalus/src/checks/kind-contract.ts), the loader in `check-design-docs-contracts.ts`, one gate per item (`contract-1` to `contract-15`) and `contract-machine` in check-design-docs, counted per kind in `design-docs.json`, and the skeleton tool (`node packages/daedalus/src/checks/kind-contract.ts --new <kind> <view folder>`), which writes the kind's machine and an open line for every item. The first contract is the `build` kind's, [`kinds/build.json`](kinds/build.json).
 
 Not built (owner F-master): the README table generator, and the rules that read other sources: an error tag against the code's tagged errors, a predicate's existence, a derived example as a test, a changed record schema's version, a term against the B17 catalog, and gap table rows 8 and 9 of the kind.
 
@@ -178,7 +178,7 @@ The master-build and master-design skills held rules a check can hold. Agreed by
 | bug paths | a bug config under `docs/master/models/` that no runtime view scenario names |
 | model pins | a model action whose pinned code lines changed and were not confirmed (the doc-pins mechanism of `check-docs-claims`) |
 
-**The registry manifest.** One file names every registry that lists files (`direct-writes.json`, the EE-095 bypass guard, `naive check`'s not-a-venture list, `test.ts` steps, `RULE_MAP.md`, `data-model.json`, `layers.json`, graph coverage, the not-built ledger, `doc-claims.lock.json`) and the glob each must cover. A check fails a new file that a registry's glob covers and that registry does not list, and quick-check selects it whenever a file is added. Built: the manifest is `scripts/registries.json` and the check `scripts/check-registries.ts`. A registry keyed by paths or file names (`test.ts`, the bypass guard, `naive check` and its not-a-venture set) is decided by the check; one keyed otherwise or generated names its own checker, which quick-check runs when the registry's globs cover an added file. `--all` audits every tracked file.
+**The registry manifest.** One file names every registry that lists files (`direct-writes.json`, the EE-095 bypass guard, `naive check`'s not-a-venture list, `test.ts` steps, `RULE_MAP.md`, `data-model.json`, `layers.json`, graph coverage, the not-built ledger, `doc-claims.lock.json`) and the glob each must cover. A check fails a new file that a registry's glob covers and that registry does not list, and quick-check selects it whenever a file is added. Built: the manifest is `packages/daedalus/scripts/registries.json` and the check `packages/daedalus/scripts/check-registries.ts`. A registry keyed by paths or file names (`test.ts`, the bypass guard, `naive check` and its not-a-venture set) is decided by the check; one keyed otherwise or generated names its own checker, which quick-check runs when the registry's globs cover an added file. `--all` audits every tracked file.
 
 **Review and supply chain.** The verifier's rubric is data: five axes (correctness, readability, architecture, security, performance), each finding with a severity label. A dependency audit runs on every pull request that changes a lockfile. A commit check fails a commit not authored by tchjhnsn or without the agent's co-author trailer.
 
@@ -258,13 +258,13 @@ Claims answer the gap questions in these ways.
 
 ### The claim command
 
-`scripts/claims.ts` is the claim command, one script every harness runs the same way:
+`packages/daedalus/scripts/claims.ts` is the claim command, one script every harness runs the same way:
 
-- `node scripts/claims.ts take <build> --agent <harness>:<session or run> --branch <branch> [--from <branch>]` takes the claim. It reads the build's state the way the preflight does, from the build record on the branch against `origin/main`, so the branch carries `docs/master/builds/<build>.json` first. A take retried on the same branch answers the claim the agent already holds.
-- `node scripts/claims.ts release <build> --agent <harness>:<session or run>` lets the holder's claim go, and `--person <name>` lets a person release any claim.
-- `node scripts/claims.ts list [<build> ...]` prints each claim (claimed or building, by whom, until when, and `failing` when its pull request is red), each expired claim not yet deleted, and `free` for each build named that no live claim holds.
-- `node scripts/claims.ts expire` is the expiry job: it deletes every expired claim.
-- `node scripts/preflight.ts --claims [--hold]` adds the merge check to the preflight, and `node scripts/roadmap-state.ts --claims` adds the claims to roadmap state.
+- `node packages/daedalus/scripts/claims.ts take <build> --agent <harness>:<session or run> --branch <branch> [--from <branch>]` takes the claim. It reads the build's state the way the preflight does, from the build record on the branch against `origin/main`, so the branch carries `docs/master/builds/<build>.json` first. A take retried on the same branch answers the claim the agent already holds.
+- `node packages/daedalus/scripts/claims.ts release <build> --agent <harness>:<session or run>` lets the holder's claim go, and `--person <name>` lets a person release any claim.
+- `node packages/daedalus/scripts/claims.ts list [<build> ...]` prints each claim (claimed or building, by whom, until when, and `failing` when its pull request is red), each expired claim not yet deleted, and `free` for each build named that no live claim holds.
+- `node packages/daedalus/scripts/claims.ts expire` is the expiry job: it deletes every expired claim.
+- `node packages/daedalus/scripts/preflight.ts --claims [--hold]` adds the merge check to the preflight, and `node packages/daedalus/scripts/roadmap-state.ts --claims` adds the claims to roadmap state.
 
 The rules are pure, in `claim.ts`. The program reaches GitHub over one port, `ClaimRefs`, whose git adapter creates a ref with `git push --force-with-lease=refs/claims/<build>:`, so of two racing takes one push is rejected, and deletes one with a lease on the commit it read. Each command fails when GitHub cannot be read.
 

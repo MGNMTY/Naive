@@ -31,7 +31,7 @@ A box on an IDEF0 diagram is always written "IDEF0 box".
 ## Where things are
 
 Find the zone, then open the README.
-The units in `packages/naive/src/` import only the units before them: `core`, `records`, `phases`, `terms` and `store`, `platform`, `engine`, `functions`, `checks`, `roles`, `router`, then `interfaces` (`node scripts/dependency-rules.ts --graph` prints the graph).
+The units in `packages/naive/src/` import only the units before them: `core`, `records`, `phases`, `terms` and `store`, `platform`, `engine`, `functions`, `checks`, `roles`, `router`, then `interfaces` (`node packages/daedalus/scripts/dependency-rules.ts --graph` prints the graph).
 
 ### Level 0 and zone 1: the business and its modules
 
@@ -67,7 +67,7 @@ The units in `packages/naive/src/` import only the units before them: `core`, `r
 | Path | README |
 |---|---|
 | `packages/naive/src/interfaces/` | [The CLI, MCP server, HTTP API, harness adapters and plugin skills](./packages/naive/src/interfaces/README.md) |
-| `agents/` | [Naive's own roles, which work on this repository](./agents/README.md) |
+| `company/agents/` | [Naive's own roles, which work on this repository](./company/agents/README.md) |
 | `company/site/` | Naive's marketing site, its own npm project (`company/site/AGENTS.md`) |
 
 ### The repository itself
@@ -80,38 +80,39 @@ The units in `packages/naive/src/` import only the units before them: `core`, `r
 | `docs/decisions/` | The decision log, one `EE-<NNN>.json` per decision |
 | `docs/master/` | [The master design: 55 views under ISO/IEC/IEEE 42010, each with its status](./docs/master/README.md) |
 | `docs/debt/` | [The not-built ledger and its owners](./docs/debt/README.md) |
-| `scripts/` | The build, the quick check, the layer, stack and dependency rules, the stack register (`stack-register.json`, every technology Naive uses with its version and view, held to every package.json by `check-stack-register.ts`, EE-355) |
-| `repos/` | Vendored source, read-only reference (below) |
+| `scripts/` | The quick check, the preflight and the claims |
+| `packages/daedalus/scripts/` | [The build kit's own command-line tools](./packages/daedalus/README.md) (EE-359, EE-361): the build that writes `dist/`, the pinned TLC runner, the vendored-pin check, the reflow, the `.mjs` to `.ts` conversion, the shard seconds, the layer, stack and dependency rules with the lists they read, the registry check (`registries.json`, D11, EE-346) and the stack register (`stack-register.json`, every technology Naive uses with its version and view, held to every package.json by `check-stack-register.ts`, EE-355) |
+| `tools/` | [The tools zone: the vendored source we build against](./tools/README.md) |
 
 ## Layers the checks enforce
 
 The zones are the design's map.
 The checks still enforce three older schemes, and none of them names a zone yet (not built).
 
-- **A to D.** `scripts/layers.json` gives every source file a layer: A the record store, B the framework, C the harnesses and doors, D the agents.
-  A imports only A, B imports A and B. `node scripts/layer-rules.ts` fails on a wrong-way import not listed in `scripts/layer-rules.json`.
+- **A to D.** `packages/daedalus/scripts/layers.json` gives every source file a layer: A the record store, B the framework, C the harnesses and doors, D the agents.
+  A imports only A, B imports A and B. `node packages/daedalus/scripts/layer-rules.ts` fails on a wrong-way import not listed in `packages/daedalus/scripts/layer-rules.json`.
   Never add a line to that list.
-  When a change removes a listed import, it removes the line in the same pull request, and when a file moves its line in `scripts/layers.json` moves with it.
+  When a change removes a listed import, it removes the line in the same pull request, and when a file moves its line in `packages/daedalus/scripts/layers.json` moves with it.
   A new folder of code needs a line there.
   To fix a wrong-way import, move the code, or turn the call around: the lower layer offers a hook or a port and the higher layer registers with it.
-- **Stack layers.** `scripts/stack-layers.json` tags every file `business`, `model`, `harness`, `runtime`, `knowledge` or `tools`.
-  `node scripts/stack-rules.ts` fails on a model, harness or runtime file outside `packages/naive/src/interfaces/` that `scripts/stack-rules.json` does not list.
+- **Stack layers.** `packages/daedalus/scripts/stack-layers.json` tags every file `business`, `model`, `harness`, `runtime`, `knowledge` or `tools`.
+  `node packages/daedalus/scripts/stack-rules.ts` fails on a model, harness or runtime file outside `packages/naive/src/interfaces/` that `packages/daedalus/scripts/stack-rules.json` does not list.
   That list may only shrink.
-- **Units.** `node scripts/dependency-rules.ts` fails on a new import cycle between units and on two versions of one dependency.
-  Today's cycles are in `scripts/dependency-rules.json`, and the list may only shrink.
+- **Units.** `node packages/daedalus/scripts/dependency-rules.ts` fails on a new import cycle between units and on two versions of one dependency.
+  Today's cycles are in `packages/daedalus/scripts/dependency-rules.json`, and the list may only shrink.
 - `packages/naive/src/records/layers/` still sorts record types by the method's old layers; that is a filing scheme, not the architecture.
 
 ## Build and test
 
 - Node 22.19 or later (EE-158).
   `npm install` at the root, one `package-lock.json`.
-  It runs `node scripts/build.ts`, which writes `dist/` (EE-159).
+  It runs `node packages/daedalus/scripts/build.ts`, which writes `dist/` (EE-159).
 - Before a push, run `node scripts/quick-check.ts`: only the tests and checks a change touches.
   `--list` prints what it would run.
   Do not run the whole `node test.ts` for a small change.
 - `node test.ts` runs every test and check.
   CI runs it in eight shards (`.github/workflows/test.yml`) on a push to a pull request and to main.
-  A draft skips the shards, and a docs-only pull request runs the docs job alone (`scripts/ci-paths.ts`); a pull request that changes plan data (JSON under `docs/master/` or `docs/decisions/`) runs the suite, because the roadmap and preflight tests read it.
+  A draft skips the shards, and a docs-only pull request runs the docs job alone (`packages/daedalus/scripts/ci-paths.ts`); a pull request that changes plan data (JSON under `docs/master/` or `docs/decisions/`) runs the suite, because the roadmap and preflight tests read it.
 - `node packages/naive/src/checks/check-types.ts` is the type gate.
   `tsconfig.strict.json` holds `.ts` files to strict mode, and no file may carry an `@ts-` suppression.
 - The site builds on its own: `npm ci`, `npm run check:content` and `npm run build` in `company/site/`.
@@ -135,15 +136,15 @@ Parts of the master design wait as open builds.
 Nobody assigns them: an agent takes one and claims it in its own name.
 An open build is a draft pull request labelled `open-build` whose branch holds a build record with a frozen `spec` (`docs/master/builds/<build>.json`), a skeleton commit (types, signatures, empty bodies) and acceptance tests that fail until the bodies are written (D11, "Build specs: gates 4 to 6").
 
-1) Find one: `gh api 'repos/tchjhnsn/naive/issues?labels=open-build&state=open'`, then `node scripts/claims.ts list <build>` to see that it is free.
-2) Check out its branch and claim it: `node scripts/claims.ts take <build> --agent <harness>:<session or run> --branch <branch>`.
+1) Find one: `gh api 'repos/MGNMTY/Naive/issues?labels=open-build&state=open'`, then `node packages/daedalus/scripts/claims.ts list <build>` to see that it is free.
+2) Check out its branch and claim it: `node packages/daedalus/scripts/claims.ts take <build> --agent <harness>:<session or run> --branch <branch>`.
    It is refused when another agent holds the build, when you already hold 3, or when the build is not ready to claim (`not-ready`).
 3) Read the pull request body, the spec, the kind contracts it names (`docs/master/<view>/kinds/<kind>.json`) and the vendored Effect files it cites, then work as pstack's worker role.
 4) Fill only the bodies until the acceptance tests pass.
    Never edit a file the spec lists under `frozen`: gate 6 fails it, and a needed change is a spec amendment a person agrees.
    Never rebase the branch, because its skeleton commit must stay an ancestor; bring main in with `git merge origin/main`.
    Every commit carries the trailer `Claim: <build> <agent>`.
-5) Check with the acceptance tests, `node scripts/quick-check.ts` and `node scripts/preflight.ts --base origin/main`, which must say `ready`.
+5) Check with the acceptance tests, `node scripts/quick-check.ts` and `node packages/daedalus/scripts/preflight.ts --base origin/main`, which must say `ready`.
 6) Mark the pull request ready, remove the `open-build` label, and own it until it merges, as the rules below say.
 
 ## Effect is the foundation
@@ -161,10 +162,10 @@ Every new or changed file that reads or writes files, can fail, runs work at onc
   Never a function whose whole body is `return Effect.gen(...)`.
 - Pure functions stay plain, and a checker's rules are pure so a test can break each one on a copy.
 - Read business time only through `packages/naive/src/platform/clock.ts`.
-- The reference is the vendored source: `repos/effect/LLMS.md` first, then `repos/effect/packages/effect/src` and its tests.
+- The reference is the vendored source: `tools/repos/effect/LLMS.md` first, then `tools/repos/effect/packages/effect/src` and its tests.
   Never the website or a memory of Effect 3.
-- `node packages/naive/src/checks/check-effect-foundation.ts` counts the patterns that run outside Effect per file.
-  `packages/naive/src/checks/effect-foundation.json` is the baseline and may only shrink; `--fix` lowers it and never raises it.
+- `node packages/daedalus/src/checks/check-effect-foundation.ts` counts the patterns that run outside Effect per file.
+  `packages/daedalus/src/checks/effect-foundation.json` is the baseline and may only shrink; `--fix` lowers it and never raises it.
   `scripts/effect-codemods/` moves a unit onto Effect ([README](./scripts/effect-codemods/README.md)).
 
 ## TypeScript
@@ -174,22 +175,22 @@ Every new or changed file that reads or writes files, can fail, runs work at onc
 - A record's type comes from its JSON Schema, never typed by hand (`node packages/naive/src/records/record-types.ts`).
 - No `any` in new code.
   Use `unknown` and narrow it.
-- Convert `.mjs` files unit by unit with `node scripts/to-ts.ts`, never inside an unrelated pull request.
+- Convert `.mjs` files unit by unit with `node packages/daedalus/scripts/to-ts.ts`, never inside an unrelated pull request.
 
 ## Vendored repositories
 
-`repos/effect` is Effect at the exact pinned version (`effect@4.2.1`), with `@effect/platform-node-shared`.
+`tools/repos/effect` is Effect at the exact pinned version (`effect@4.2.1`), with `@effect/platform-node-shared`.
 Read it; never edit it unless asked and never import from it.
-It moves with its pin in the same pull request, and `node scripts/vendored.ts` fails when they differ.
+It moves with its pin in the same pull request, and `node packages/daedalus/scripts/vendored.ts` fails when they differ.
 
 ## Docs
 
 - The docs are the README beside each piece of code, this file and the master design in [`docs/master/`](./docs/master/README.md).
   Each fact is written once, in the doc nearest the code that makes it true; docs above it link down.
 - A doc states only what is decided and built.
-  A thing the code does not do yet says `not built` in that sentence, and the line gets an owner in `docs/debt/not-built/` in the same change (`node packages/naive/src/checks/check-not-built.ts`).
-- `node packages/naive/src/checks/check-docs-claims.ts` must pass: every command, path, route and link a doc names exists, and each pinned claim matches the lines in `doc-claims.lock.json`.
-- New READMEs follow `docs/readme-template.md`.
+  A thing the code does not do yet says `not built` in that sentence, and the line gets an owner in `docs/debt/not-built/` in the same change (`node packages/daedalus/src/checks/check-not-built.ts`).
+- `node packages/daedalus/src/checks/check-docs-claims.ts` must pass: every command, path, route and link a doc names exists, and each pinned claim matches the lines in `doc-claims.lock.json`.
+- New READMEs follow `packages/daedalus/readme-template.md`.
   Cite a decision by id (`EE-NNN`), never by a vault path or a deleted design's item number.
 - Every pull request updates the docs or starts a line of its body with "No docs change: " and a real reason (`.github/workflows/docs-required.yml`).
 - Ideas go through `naive capture`, not into the docs.
@@ -203,7 +204,7 @@ It moves with its pin in the same pull request, and `node scripts/vendored.ts` f
 - Use an established term with its standard meaning before coining one (EE-014).
   `packages/naive/src/terms/ontology.json` is canonical for nouns.
 - Decisions are logged one file per decision: write `docs/decisions/EE-<NNN>.json`, the next free id.
-  `node scripts/decisions.ts --check` fails when `docs/decisions/decisions.json` is back or a file's id is not its name.
+  `node packages/daedalus/scripts/decisions.ts --check` fails when `docs/decisions/decisions.json` is back or a file's id is not its name.
   Two pull requests that take one id resolve it by renaming to the next free id.
 - Write a record through the router, never as a file.
   Only a person decides.
@@ -217,9 +218,9 @@ It moves with its pin in the same pull request, and `node scripts/vendored.ts` f
 
 ### Pull requests and the verifier
 
-- Claim a build before you write its code (D11, "Claims: one agent per build"): `node scripts/claims.ts take <build> --agent <harness>:<session or run> --branch <branch>`, on a branch that carries the build record.
-  `node scripts/claims.ts list` shows who holds what; every commit of the build carries the trailer `Claim: <build> <agent>`.
-  Push at least once a day or the claim expires; the merge releases it, and `node scripts/claims.ts release <build> --agent <agent>` lets it go sooner.
+- Claim a build before you write its code (D11, "Claims: one agent per build"): `node packages/daedalus/scripts/claims.ts take <build> --agent <harness>:<session or run> --branch <branch>`, on a branch that carries the build record.
+  `node packages/daedalus/scripts/claims.ts list` shows who holds what; every commit of the build carries the trailer `Claim: <build> <agent>`.
+  Push at least once a day or the claim expires; the merge releases it, and `node packages/daedalus/scripts/claims.ts release <build> --agent <agent>` lets it go sooner.
 - One item per pull request.
   Never push to main.
   No force-push to a shared branch.
@@ -231,7 +232,7 @@ It moves with its pin in the same pull request, and `node scripts/vendored.ts` f
   `.github/workflows/verifier-agent.yml` runs the independent verifier on every ready head from this repository and posts the `verifier` status; the verifier never pushes or merges.
   `.github/workflows/verifier.yml` turns a trusted comment whose first line is `PASS <sha>`, `PASS+NOTES <sha>` or `FAIL <sha>` for the current head into that status.
   The author never comments PASS on their own pull request.
-- `.github/workflows/preflight.yml` runs `node scripts/preflight.ts` on every pull request and merge group (EE-339, [D11](./docs/master/D11-build-readiness/README.md)).
+- `.github/workflows/preflight.yml` runs `node packages/daedalus/scripts/preflight.ts` on every pull request and merge group (EE-339, [D11](./docs/master/D11-build-readiness/README.md)).
   A pull request that changes code carries `docs/master/builds/<id>.json` naming the views it realizes, its five-step entry and its decisions, and those are on main first.
 - A verdict covers one head; a later head keeps it only when its `git patch-id` matches (EE-333).
   A stack lands from the bottom, one pull request at a time.
