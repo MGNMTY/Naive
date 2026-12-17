@@ -7,9 +7,6 @@
     "bm-4-view-sections",
     "bm-5-extension-sdk"
   ],
-  "views": [
-    "D14"
-  ],
   "decisions": [
     "EE-359"
   ],
@@ -19,5 +16,5 @@
     "daedalus-testing",
     "daedalus-release-pin"
   ],
-  "agreed_by": "EE-359"
+  "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8V9GbksTN7pS66WVkuU4vGX"
 }
