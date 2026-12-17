@@ -10,5 +10,6 @@
     { "kind": "path", "target": "packages/naive/src/engine/permissions.ts", "root": "repo", "expect": "exists" },
     { "kind": "path", "target": "packages/naive/src/engine/agents/reach.ts", "root": "repo", "expect": "exists" },
     { "kind": "path", "target": "packages/naive/src/checks/check-delegation.ts", "root": "repo", "expect": "exists" }
-  ]
+  ],
+  "enforcer": { "kind": "check", "target": "packages/naive/src/checks/check-delegation.ts" }
 }

@@ -78,7 +78,7 @@ The units in `packages/naive/src/` import only the units before them: `core`, `r
 | `docs/master/` | [The master design: 55 views under ISO/IEC/IEEE 42010, each with its status](./docs/master/README.md) |
 | `docs/master/MASTER_ARCHITECTURE.md` | Current and target architecture, and the open conflicts |
 | `docs/debt/` | [The not-built ledger and its owners](./docs/debt/README.md) |
-| `scripts/` | The build, the quick check, the layer, stack and dependency rules, the importers |
+| `scripts/` | The build, the quick check, the layer, stack and dependency rules, the stack register (`stack-register.json`, every technology Naive uses with its version and view, held to every package.json by `check-stack-register.ts`, EE-355), the importers |
 | `repos/` | Vendored source, read-only reference (below) |
 
 ## Layers the checks enforce
