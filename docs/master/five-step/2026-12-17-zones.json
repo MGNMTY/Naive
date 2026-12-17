@@ -199,6 +199,11 @@
       "why": "The registry manifest, the stack register and their checks. Move into packages/daedalus."
     },
     {
+      "paths": "scripts/*stack-register*",
+      "verdict": "merge",
+      "why": "The stack register and its check, which the line above misses by one letter (register has no \"registr\"). Move into packages/daedalus with the registry manifest; until then each wave updates the paths it names."
+    },
+    {
       "paths": "scripts/roadmap-state*.ts",
       "verdict": "merge",
       "why": "The roadmap's derived state (EE-360). Moves into packages/daedalus."
@@ -447,6 +452,16 @@
       "paths": "docs/master/roadmap/**",
       "verdict": "keep",
       "why": "Updated by every wave: paths, registries, pins and ledger anchors follow the moves."
+    },
+    {
+      "paths": "LICENSE",
+      "verdict": "keep",
+      "why": "The root license names the vendored folder; it follows the move of repos/ into tools/repos."
+    },
+    {
+      "paths": "packages/create-venture/LICENSE",
+      "verdict": "keep",
+      "why": "The generator license names the vendored folder; it follows the move of repos/ into tools/repos."
     }
   ]
 }

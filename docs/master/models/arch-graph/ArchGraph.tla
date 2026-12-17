@@ -29,7 +29,7 @@ Spec == Init /\ [][Next]_vars
 
 \* The module node's state, derived on every read, never stored.
 State == IF ~declared /\ folders = {} THEN "absent"
-         ELSE IF ~declared THEN "orphan"                       \* a folder no view asks for (frameworks/ today)
+         ELSE IF ~declared THEN "orphan"                       \* a folder no view asks for (agents/ today)
          ELSE IF "Q" \in folders THEN "misplaced"               \* a folder away from where its view says
          ELSE IF folders = {} THEN "declared"
          ELSE IF code THEN "built" ELSE "scaffolded"

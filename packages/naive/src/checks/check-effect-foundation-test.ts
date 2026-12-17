@@ -79,10 +79,10 @@ test("every pattern says what to write instead, and the ids are unique", () => {
 });
 
 test("scope and entry points: tests, fixtures and declarations are out, scripts and frameworks are in", () => {
-  for (const file of [`${S}/engine/goals.ts`, "scripts/build.ts", "frameworks/telos/adapter.ts", `${S}/records/validate.mjs`]) assert.ok(inScope(file), file);
+  for (const file of [`${S}/engine/goals.ts`, "scripts/build.ts", "packages/naive/frameworks/telos/adapter.ts", `${S}/records/validate.mjs`]) assert.ok(inScope(file), file);
   for (const file of [`${S}/engine/goals-test.ts`, `${S}/checks/test.ts`, `${S}/interfaces/tests/gate-test.ts`, `${S}/records/types/records.d.ts`, `${S}/records/examples/software/a.ts`, `${S}/engine/features/x.feature`, "test.ts", "site/app/page.tsx", "tools/repos/effect/src/Effect.ts"]) assert.ok(!inScope(file), file);
   for (const file of [`${S}/interfaces/cli/naive.ts`, `${S}/interfaces/mcp/server.ts`, `${S}/interfaces/api/server.ts`, `${S}/core/effect/run.ts`, "scripts/build.ts"]) assert.ok(isEntry(file), file);
-  for (const file of [`${S}/engine/goals.ts`, `${S}/interfaces/harness/site.ts`, "frameworks/telos/adapter.ts"]) assert.ok(!isEntry(file), file);
+  for (const file of [`${S}/engine/goals.ts`, `${S}/interfaces/harness/site.ts`, "packages/naive/frameworks/telos/adapter.ts"]) assert.ok(!isEntry(file), file);
 });
 
 const baseline: Baseline = { files: { [`${S}/engine/a.ts`]: { "fs-sync": 2, "console": 1 } } };
@@ -154,13 +154,13 @@ test("the walk reads the scope and nothing else, and counts each file it reads",
     [`/r/${S}/records/examples/software/c.ts`]: dirty,
     [`/r/${S}/engine/dirty.ts`]: dirty,
     "/r/scripts/tool.ts": dirty,
-    "/r/frameworks/telos/adapter.ts": "import { readFileSync } from \"node:fs\";\nreadFileSync(\"a\");\n",
+    "/r/packages/naive/frameworks/telos/adapter.ts": "import { readFileSync } from \"node:fs\";\nreadFileSync(\"a\");\n",
     "/r/site/app/page.tsx": dirty,
     "/r/tools/repos/effect/x.ts": dirty,
     "/r/test.ts": dirty,
   };
   assert.deepEqual(await run(sourceFiles("/r"), files), [
-    "frameworks/telos/adapter.ts", `${S}/engine/a.ts`, `${S}/engine/dirty.ts`, "scripts/tool.ts",
+    "packages/naive/frameworks/telos/adapter.ts", `${S}/engine/a.ts`, `${S}/engine/dirty.ts`, "scripts/tool.ts",
   ]);
   const counts = await run(foundCounts("/r"), files);
   assert.deepEqual(counts[`${S}/engine/a.ts`], {});
