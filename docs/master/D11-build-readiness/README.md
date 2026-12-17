@@ -67,7 +67,7 @@ A build is written by a model, often a local one, so it gets a closed spec it ca
 | 6 | tests first: every acceptance test failed at the skeleton commit and passes at the head; no file the skeleton commit froze (spec, types, signatures, tests) changed after it | encoded |
 | none fail | | ready |
 
-A build whose only files outside the docs are generated reference docs (`docs/reference/`, such as the rule map regenerated beside a new TLA+ model) writes no code, so gates 4 to 6 do not read it; gates 1 to 3 still do. A spec it carries is still read.
+A build whose only files outside the docs are generated (reference docs under `docs/reference/`, such as the rule map regenerated beside a new TLA+ model, and `doc-claims.lock.json`, which `check-docs-claims --fix-pins` writes when a doc pins a claim) writes no code, so gates 4 to 6 do not read it; gates 1 to 3 still do. A spec it carries is still read.
 
 **The builder** gets one package: the spec, the skeleton, the failing tests, the cited vendored Effect files and pstack's worker instructions. It only fills bodies until the tests pass. An edit to a frozen file fails gate 6; a needed change is a spec amendment, which a person agrees again, and the tests are rewritten from the new version.
 
