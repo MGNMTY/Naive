@@ -1,0 +1,23 @@
+{
+  "id": "EE-389",
+  "date": "2026-12-17",
+  "decision": "A box holds one organization: one door, one timeline, one key set. One box never writes into another; only messages travel between boxes, each an act in one box that the other admits as an observation. A subsidiary has its own box; consolidated books are a derivation across boxes, never stored; a founder's view across several boxes lives in the person's account, outside every box; a joint venture with its own authority gets its own box; a venture before incorporation is already an organization. Messages between boxes are not built and need a model of two doors before any build (A1 section 2.5).",
+  "why": "Torian chose \"One box per organization\" on a card on 2026-12-17 09:17Z (cmsg_01TRojivaFzywKqAKrsycdv8PojhyS5YRTZorZSSHt49pv), in the disputation on whether a box should be a git repository. A system of record has one authority for each fact, and ISO 9000:2015 3.2.1 defines an organization by its own functions, responsibilities and authorities, so two organizations are two authorities and two boxes.",
+  "status": "in-force",
+  "related": [
+    "EE-344"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/master/A1-the-box-and-its-zones/README.md",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "A design or code path that lets one box write into another, stores a figure consolidated across boxes, or puts several organizations in one box.",
+    "owner": "F-master"
+  }
+}
