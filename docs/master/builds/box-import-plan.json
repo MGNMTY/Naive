@@ -10,5 +10,26 @@
     "EE-386",
     "EE-387",
     "EE-391"
-  ]
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [
+      {
+        "kind": "box",
+        "model": "docs/master/models/box-import",
+        "design_cfg": "ImportLedger-design.cfg",
+        "bug_cfgs": [
+          "ImportLedger-appendfirst.cfg",
+          "ImportLedger-nomanifest.cfg",
+          "ImportLedger-boxkey.cfg"
+        ]
+      }
+    ],
+    "effect": [],
+    "edge_cases": [],
+    "acceptance": [],
+    "skeleton": "0000000000000000000000000000000000000000",
+    "frozen": [],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8HWBZRdX23zried9ewaHnLa"
+  }
 }
