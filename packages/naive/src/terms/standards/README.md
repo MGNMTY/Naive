@@ -44,7 +44,7 @@ The catalog of outside standards the Everything Ecosystem uses, maps to, has con
 | [`arc42.json`](./arc42.json) | arc42, adopted: the twelve sections of an architecture description, mapped onto the master design's views. |
 | [`iso-iec-25010.json`](./iso-iec-25010.json) | ISO/IEC 25010, adopted: the product quality model every view's quality section uses. |
 | [`iso-iec-ieee-15288.json`](./iso-iec-ieee-15288.json) | ISO/IEC/IEEE 15288, adopted: the life cycle stage in every view's header, and the operator. |
-| [`mda.json`](./mda.json) | Model Driven Architecture, adopted: platform as a relative term in every view's header. |
+| [`mda.json`](./mda.json) | Model Driven Architecture, adopted: the word `platform` as a relative term in every view's header, always named (the Naive platform, the Effect platform). |
 | [`idef0.json`](./idef0.json) | IDEF0, adopted: the box and the ICOM arrows of every element's contract. |
 | [`tla-plus.json`](./tla-plus.json) | TLA+, adopted: the language of the models under docs/master/models. |
 | [`check-adopted.ts`](./check-adopted.ts) | The check that refuses a standard the master design adopts when no adopted record here matches it (EE-356, EE-357). |
