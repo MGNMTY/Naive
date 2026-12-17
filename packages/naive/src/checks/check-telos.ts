@@ -1,5 +1,5 @@
 // Checks each venture's telos (EE-023): start with the end. The telos is the venture goal in
-// strategy/goals with its exit criteria, read as the telos view (frameworks/telos/adapter.ts), and
+// strategy/goals with its exit criteria, read as the telos view (packages/naive/frameworks/telos/adapter.ts), and
 // before telos-to-goals it is strategy/telos.json (or purpose/telos.json). Canonical records with no
 // venture goal are no telos yet. Every path resolves through venture-paths.mjs. Rules:
 //   measures: ids unique, exactly one primary. A venture goal with no measures yet is a warning.
@@ -20,7 +20,7 @@
 
 import { Effect } from "effect";
 import { join } from "node:path";
-import { telosFile, telosView } from "../../../../frameworks/telos/adapter.ts";
+import { telosFile, telosView } from "../../frameworks/telos/adapter.ts";
 import type { IoError, NotFound, ParseError } from "../core/effect/errors.ts";
 import { readJson, VentureFs } from "../core/effect/fs.ts";
 import { runMain } from "../core/effect/run.ts";

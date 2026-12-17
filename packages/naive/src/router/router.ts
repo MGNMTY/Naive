@@ -108,7 +108,7 @@ import { readVentureDelegation } from "../core/delegation.ts";
 import { ventureFile } from "../core/venture-paths.ts";
 import { isFunction, programMethods } from "../engine/research-programs.ts";
 import { statementsIn, viewOf, withView } from "../engine/venture-views.ts";
-import { telosView } from "../../../../frameworks/telos/adapter.ts";
+import { telosView } from "../../frameworks/telos/adapter.ts";
 import { migrated, scale } from "../engine/canonical.ts";
 import { schemaNameOf } from "../records/index.ts";
 import { looseningRefusal, workspaceOf } from "../engine/workspace-rules.ts";
@@ -489,7 +489,7 @@ async function callInAction({ venture, route, action, input, actor = "agent", ac
       const prs = provEntries(dir).filter((e): e is Pr => !!e.source?.pull_request && found.concat(patterns).some((f: string) => e.entity === address(src.id, f)));
       if (prs.length) loading.pending_pull_requests = prs.map((e) => ({ entity: e.entity, pull_request: e.source.pull_request, since: e.at }));
     }
-    // Framework view hook: a migrated venture's telos is rendered from its canonical goals and exit criteria (frameworks/telos).
+    // Framework view hook: a migrated venture's telos is rendered from its canonical goals and exit criteria (packages/naive/frameworks/telos).
     if (!found.length && r.record === "telos" && !remote && actor !== "public" && cut === null) {
       const view = telosView(dir);
       if (view) return { ok: true, result: view, view: { framework: "telos", from: ["strategy/goals", "strategy/exit-criteria"] }, ...deprecated };

@@ -8,7 +8,7 @@
 //   node packages/naive/src/checks/check-effect-foundation.ts --json     the counts and the findings as JSON
 //   node packages/naive/src/checks/check-effect-foundation.ts --fix      lower the baseline to what the code holds now
 //
-// What it reads: every .ts, .mjs and .cjs file under the folders in SCOPE (packages/naive/src, scripts, frameworks).
+// What it reads: every .ts, .mjs and .cjs file under the folders in SCOPE (packages/naive/src, packages/naive/frameworks, scripts).
 // Tests, step definitions, fixtures, examples, declaration files, node_modules and dist are left out, and so is
 // repos/, the vendored reference, which is outside the scope. Each file is parsed with TypeScript, so a pattern inside
 // a string or a comment is not counted.
@@ -41,7 +41,7 @@ import { describe, runMain } from "../core/effect/run.ts";
 /** The baseline: how much of each pattern each file still holds. It may only shrink. */
 export const BASELINE = "packages/naive/src/checks/effect-foundation.json";
 /** The folders whose code must be Effect. */
-export const SCOPE: readonly string[] = ["packages/naive/src", "packages/naive/importers", "scripts", "frameworks"];
+export const SCOPE: readonly string[] = ["packages/naive/src", "packages/naive/frameworks", "packages/naive/importers", "scripts"];
 /** Where a program begins, so running an effect and printing there is the design, with the reason each one is an edge. */
 export const ENTRY_POINTS: Readonly<Record<string, string>> = {
   "packages/naive/src/interfaces/cli": "the CLI: one process per command",

@@ -429,7 +429,7 @@
           "checked_by": "packages/naive/src/records/validate.ts"
         }
       ],
-      "note": "The end the venture exists to reach: statement, end state, measures, owner outcome, exit criteria per phase (EE-023). Since strategy 0.5.0 a framework for thinking (frameworks/telos): the telos-to-goals migration splits it into canonical goals and exit criteria and archives it; the route still reads, rendered from them",
+      "note": "The end the venture exists to reach: statement, end state, measures, owner outcome, exit criteria per phase (EE-023). Since strategy 0.5.0 a framework for thinking (packages/naive/frameworks/telos): the telos-to-goals migration splits it into canonical goals and exit criteria and archives it; the route still reads, rendered from them",
       "decision_class": "strategy-or-constitution"
     },
     {
@@ -805,7 +805,7 @@
       "level": "method",
       "schema": "packages/naive/src/records/framework.schema.json",
       "paths": [
-        "frameworks/*/framework.json"
+        "packages/naive/frameworks/*/framework.json"
       ],
       "note": "A framework for thinking (telos, ambition tiers, OKRs): vocabulary, frames, a template and maps_to into canonical records; it never changes the schema (packages/naive/src/engine/check-frameworks.ts)"
     },
