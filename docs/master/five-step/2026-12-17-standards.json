@@ -47,6 +47,11 @@
       "paths": "scripts/quick-check.ts",
       "verdict": "keep",
       "why": "Runs the citation check when a Markdown file under docs/master or packages/daedalus changes."
+    },
+    {
+      "paths": "packages/naive/src/records/data-model.json",
+      "verdict": "keep",
+      "why": "Names the two checks' shrink-only lists and the standard indexes as repository tooling, not records, so the data model check passes (EE-403)."
     }
   ]
 }
