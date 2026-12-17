@@ -176,7 +176,7 @@ The edges:
 
 `realizes` is the one new edge kind. When the view changes, the module goes stale. When the view is deleted, the module is orphaned. It is declared only. No existing edge kind does both.
 
-**Placement.** Each module folder holds a small manifest naming the view or element it realizes and its zone (decided 00:23Z). A module is any folder that has, or must have, a README (00:25Z). The zones are product, company and tools (00:24Z). The check walks every folder and never trusts a hand-kept list. A folder no view declares is an orphan, and a folder away from its declared place is misplaced. Both fail.
+**Placement.** Each module folder holds a small manifest naming the view or element it realizes and its zone (decided 00:23Z). A module is any folder that has, or must have, a README (00:25Z). The zones are product, company and tools (00:24Z). The check walks every folder and never trusts a hand-kept list. A folder no view declares is an orphan, and a folder away from its declared place is misplaced. Both fail. The root is the graph, not a module, and holds only the three zone folders and a fixed list of folders and files outside the graph (`docs/`, `.github/`, `.claude/`, `.claude-plugin/`, root config files and root entry scripts). That list fails closed: a root file it does not name fails, and it may only shrink (EE-361).
 
 **Our own repository** is one business's instance. Its modules, its zones and the move of the roles that work on it into the company zone are facts about our business. They live with our company's records, not in this view.
 
