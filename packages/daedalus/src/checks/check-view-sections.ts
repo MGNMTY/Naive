@@ -138,8 +138,18 @@ export function aspectsAnswered(span: readonly string[]): Set<Aspect> {
  * the frozen tests do. Pure.
  */
 export function bindingOf(text: string, resolves: (ref: string, kind: "link" | "path" | "kind") => boolean): boolean {
-  void text; void resolves;
-  return true; // SKELETON
+  if (/\b(TBD|TODO)\b/.test(text)) return false;
+  if (/\bnone:\s*\S/i.test(text)) return true;
+  for (const m of text.matchAll(/\]\(([^)\s]+)\)/g)) {
+    const target = m[1]!.split("#")[0]!;
+    if (target && !/^(https?:|ref:|mailto:)/.test(target) && resolves(target, "link")) return true;
+  }
+  for (const m of text.matchAll(/`([^`\s]+)`/g)) {
+    const t = m[1]!;
+    if (/^[A-D]\d+(?:\.\d+)?:[a-z][a-z0-9-]*$/.test(t) && resolves(t, "kind")) return true;
+    if (t.includes("/") && resolves(t, "path")) return true;
+  }
+  return false;
 }
 
 /** Every section the table names that the view lacks or leaves empty, then each side's unanswered aspects. Pure. */
@@ -213,14 +223,28 @@ export function lowerList(misses: readonly Miss[], listed: Listed): Listed {
 
 /** The repository path a binding reference points at, or null when it names none. Pure. */
 export function bindingPath(view: View, folders: ReadonlyMap<string, string>, ref: string, kind: "link" | "path" | "kind"): string | null {
-  void view; void folders; void ref; void kind;
-  return null; // SKELETON
+  if (kind === "link") return normalize(join(dirname(view.file), ref));
+  if (kind === "kind") {
+    const [id, k] = ref.split(":") as [string, string];
+    const folder = folders.get(id);
+    return folder ? `docs/master/${folder}/kinds/${k}.json` : null;
+  }
+  return ref.startsWith("repos/") ? `tools/${ref}` : ref.replace(/^\.\//, "");
 }
 
 /** Every reference a view's text could bind with, as bindingOf reads them. Pure. */
 export function bindingRefs(text: string): Array<{ ref: string; kind: "link" | "path" | "kind" }> {
-  void text;
-  return []; // SKELETON
+  const out: Array<{ ref: string; kind: "link" | "path" | "kind" }> = [];
+  for (const m of text.matchAll(/\]\(([^)\s]+)\)/g)) {
+    const target = m[1]!.split("#")[0]!;
+    if (target && !/^(https?:|ref:|mailto:)/.test(target)) out.push({ ref: target, kind: "link" });
+  }
+  for (const m of text.matchAll(/`([^`\s]+)`/g)) {
+    const t = m[1]!;
+    if (/^[A-D]\d+(?:\.\d+)?:[a-z][a-z0-9-]*$/.test(t)) out.push({ ref: t, kind: "kind" });
+    else if (t.includes("/")) out.push({ ref: t, kind: "path" });
+  }
+  return out;
 }
 
 const cannot = (e: Parameters<typeof describe>[0]) => new CannotRun({ message: `${LIST}: ${describe(e)}`, cause: e });
