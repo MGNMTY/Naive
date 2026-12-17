@@ -47,7 +47,7 @@
     "acceptance": [
       "scripts/preflight-shrink-test.ts"
     ],
-    "skeleton": "",
+    "skeleton": "7613ca1e20bf0883d6e5c3bb2ca2ecd1074b4bd8",
     "frozen": [
       "scripts/preflight-shrink-test.ts"
     ],
