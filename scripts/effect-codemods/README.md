@@ -4,7 +4,7 @@ Five codemods that move a unit of Naive onto Effect (EE-125), and one driver tha
 the ratchet in the same change. They are repository tooling: `scripts/` is not shipped in the package, and
 `scripts/layers.json` leaves it out of the layer and stack rules.
 
-They exist because the foundation check (`packages/naive/src/checks/check-effect-foundation.ts`) counts about three
+They exist because the foundation check (`packages/daedalus/src/checks/check-effect-foundation.ts`) counts about three
 thousand places that are not Effect yet, and a person moving them one at a time is the slow path. Its header says
 what to write instead of each pattern; these codemods write it.
 

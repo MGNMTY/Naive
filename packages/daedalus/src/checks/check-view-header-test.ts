@@ -2,7 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { checkViewHeader, driversIn, GATE, headerOf, linkTargets, oldReferences, resolveFrom, ROWS, viewFindings } from "./check-view-header.ts";
-import { runMain } from "../core/effect/run.ts";
+import { runMain } from "../../../naive/src/core/effect/run.ts";
 import type { View } from "./check-design-docs-baseline.ts";
 
 const FOLDER = "B9-x";

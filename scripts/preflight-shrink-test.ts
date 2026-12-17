@@ -5,14 +5,14 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readiness, shrinks, SHRINK_ONLY, type BuildRecord, type FiveStepEntry, type Main } from "./preflight.ts";
 
-const LIST = "packages/naive/src/checks/decision-enforcers.json";
+const LIST = "packages/daedalus/src/checks/decision-enforcers.json";
 const entry: FiveStepEntry = { id: "e1", date: "2026-12-17", lines: [{ paths: "packages/naive/src/checks/*.json", verdict: "keep", why: "x" }, { paths: "docs/decisions/*.json", verdict: "keep", why: "x" }, { paths: "scripts/*.ts", verdict: "keep", why: "x" }] };
 const main: Main = { views: new Map([["D11", true]]), fiveStep: new Map([["e1", entry]]), decisions: new Map([["EE-339", "in-force"]]), noSpec: new Set() };
 const backlog: BuildRecord = { id: "enforcers-batch", realizes: ["D11"], five_step: "e1", decisions: ["EE-339"] };
 
 test("the lists preflight treats as shrink-only include the enforcer list and the effect baseline", () => {
   assert.ok(SHRINK_ONLY.has(LIST));
-  assert.ok(SHRINK_ONLY.has("packages/naive/src/checks/effect-foundation.json"));
+  assert.ok(SHRINK_ONLY.has("packages/daedalus/src/checks/effect-foundation.json"));
 });
 
 test("shrinks: removing entries, keys or lowering counts is a shrink", () => {

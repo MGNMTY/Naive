@@ -1,5 +1,5 @@
 {
-  "says": "How much of each pattern that runs outside Effect each source file still holds, counted by packages/naive/src/checks/check-effect-foundation.ts. Effect is the foundation (EE-125): code that reads or writes files, can fail, runs work at once, calls a process or needs a service is an Effect program, and effects run only at an entry point. This file is the line the code stands at today, taken from main on 2026-12-07. It may only shrink: the check fails on a file that is not listed and holds a count, on a count above its entry, and on an entry above what the file holds, which the same change must lower (--fix lowers them). Each count is a defect to fix, not a choice to make silently; the patterns and what to write instead are in the check's header.",
+  "says": "How much of each pattern that runs outside Effect each source file still holds, counted by packages/daedalus/src/checks/check-effect-foundation.ts. Effect is the foundation (EE-125): code that reads or writes files, can fail, runs work at once, calls a process or needs a service is an Effect program, and effects run only at an entry point. This file is the line the code stands at today, taken from main on 2026-12-07. It may only shrink: the check fails on a file that is not listed and holds a count, on a count above its entry, and on an entry above what the file holds, which the same change must lower (--fix lowers them). Each count is a defect to fix, not a choice to make silently; the patterns and what to write instead are in the check's header.",
   "files": {
     "packages/naive/frameworks/telos/adapter.ts": { "fs-sync": 4 },
     "packages/naive/src/checks/artifact-lint.ts": { "async-fn": 1 },
@@ -15,7 +15,7 @@
     "packages/naive/src/checks/check-delegation.ts": { "fs-sync": 4, "console": 5 },
     "packages/naive/src/checks/check-departments.ts": { "console": 3 },
     "packages/naive/src/checks/check-detectors.ts": { "run-effect": 2, "console": 11 },
-    "packages/naive/src/checks/check-docs-claims.ts": { "fs-sync": 20, "spawn-sync": 1, "console": 11 },
+    "packages/daedalus/src/checks/check-docs-claims.ts": { "fs-sync": 20, "spawn-sync": 1, "console": 11 },
     "packages/naive/src/checks/check-execution.ts": { "fs-sync": 5, "console": 3 },
     "packages/naive/src/checks/check-governance.ts": { "fs-sync": 4, "console": 4 },
     "packages/naive/src/checks/check-integrations.ts": { "console": 2 },

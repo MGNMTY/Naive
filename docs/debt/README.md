@@ -8,14 +8,14 @@ sentence (AGENTS.md, Docs). Every one of those sentences is debt, so every one o
 | [`not-built/`](./not-built) | One file per line of a living doc that says a thing is `not built`: the file, the anchor, the workstream that builds it, and the line as written. The file is named by the anchor and the path |
 
 The program behind it is the debt program of 2026-12-08, which clears every ledger Naive keeps: the Effect
-foundation (`packages/naive/src/checks/effect-foundation.json`), graph coverage
+foundation (`packages/daedalus/src/checks/effect-foundation.json`), graph coverage
 (`packages/naive/src/checks/graph-coverage.json`), the layer and stack rules (`scripts/layer-rules.json`,
 `scripts/stack-rules.json`), direct writes (`packages/naive/src/platform/direct-writes.json`), the files still in
 JavaScript, and this one.
 
 ## How it is checked
 
-`node packages/naive/src/checks/check-not-built.ts` reads every living doc (every README.md, AGENTS.md and SKILL.md
+`node packages/daedalus/src/checks/check-not-built.ts` reads every living doc (every README.md, AGENTS.md and SKILL.md
 outside `repos/` and the dotted folders, and each role's `role.json`, whose guidance is its instructions), finds every such line, and fails on one that this ledger
 does not hold, on an entry whose line is gone, on an entry whose anchor is not the hash of its text, and on an owner
 no row below names. It reads the directory, one file per line. `--report` prints the count per owner, `--fix` deletes

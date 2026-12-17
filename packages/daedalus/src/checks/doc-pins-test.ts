@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Cases for packages/naive/src/checks/doc-pins.ts: one per change of a pinned claim's state, on lines held in memory.
+// Cases for packages/daedalus/src/checks/doc-pins.ts: one per change of a pinned claim's state, on lines held in memory.
 import { findPins, formatLock, hashLines, matchEntries, repin, stateOf, type LockEntry, type Pin } from "./doc-pins.ts";
 
 let failed = 0;

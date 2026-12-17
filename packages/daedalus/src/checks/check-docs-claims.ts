@@ -14,21 +14,21 @@
 // Venture-relative paths (k-base/, meta/, codebase/, artifacts/, ...) and placeholders (<id>) are allowed.
 // A line describing something not built says "not built", or carries <!-- claim-ok: reason -->.
 //
-//   node packages/naive/src/checks/check-docs-claims.ts [--root <dir>] [files...]
-//   node packages/naive/src/checks/check-docs-claims.ts --fix-pins --by <who>   records new pins, repins moved ones,
+//   node packages/daedalus/src/checks/check-docs-claims.ts [--root <dir>] [files...]
+//   node packages/daedalus/src/checks/check-docs-claims.ts --fix-pins --by <who>   records new pins, repins moved ones,
 //                                                         drops retracted ones
-//   node packages/naive/src/checks/check-docs-claims.ts --confirm <doc>[:<line>] --by <who>   the claim still holds for
+//   node packages/daedalus/src/checks/check-docs-claims.ts --confirm <doc>[:<line>] --by <who>   the claim still holds for
 //                                                         its lines as they are now
-//   node packages/naive/src/checks/check-docs-claims.ts --scanned < paths   prints the repo-relative paths this linter scans
-//   node packages/naive/src/checks/check-docs-claims.ts --code < paths      prints the changed paths the docs-required check counts as code
-//   node packages/naive/src/checks/check-docs-claims.ts --readmes < paths   prints the README.md nearest each changed code file that
+//   node packages/daedalus/src/checks/check-docs-claims.ts --scanned < paths   prints the repo-relative paths this linter scans
+//   node packages/daedalus/src/checks/check-docs-claims.ts --code < paths      prints the changed paths the docs-required check counts as code
+//   node packages/daedalus/src/checks/check-docs-claims.ts --readmes < paths   prints the README.md nearest each changed code file that
 //                                                         the change leaves untouched (docs next to the code)
 // Prints each failure as file:line: claim: why. Exit 1 if any.
 
 import { execFileSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, relative } from "node:path";
-import { nowIso } from "../platform/clock.ts";
+import { nowIso } from "../../../naive/src/platform/clock.ts";
 import { findPins, formatLock, hashLines, LOCK, matchEntries, repin, stateOf, type LockEntry, type Pin } from "./doc-pins.ts";
 
 const argv = process.argv.slice(2);

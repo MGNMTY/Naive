@@ -13,12 +13,12 @@
 
 import { join } from "node:path";
 import { Effect } from "effect";
-import { CannotRun } from "../core/effect/errors.ts";
-import { readJson, VentureFs, writeJson } from "../core/effect/fs.ts";
-import { describe } from "../core/effect/run.ts";
+import { CannotRun } from "../../../naive/src/core/effect/errors.ts";
+import { readJson, VentureFs, writeJson } from "../../../naive/src/core/effect/fs.ts";
+import { describe } from "../../../naive/src/core/effect/run.ts";
 
 export const root = process.env.EE_ROOT?.replace(/\/?$/, "/") ?? new URL("../../../..", import.meta.url).pathname;
-export const EXCEPTIONS = "packages/naive/src/checks/design-docs.json";
+export const EXCEPTIONS = "packages/daedalus/src/checks/design-docs.json";
 export const MASTER = "docs/master";
 
 /** One finding: the gate, the subject it is counted against, and what a person reads. */

@@ -2,7 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { checkViewSections, compareMisses, lowerList, SECTIONS, sectionMisses, type Listed, type Miss } from "./check-view-sections.ts";
-import { runMain } from "../core/effect/run.ts";
+import { runMain } from "../../../naive/src/core/effect/run.ts";
 import type { View } from "./check-design-docs-baseline.ts";
 
 const HEADER = ["| Field | Value |", "|---|---|", "| Viewpoint | Logical |", ""].join("\n");

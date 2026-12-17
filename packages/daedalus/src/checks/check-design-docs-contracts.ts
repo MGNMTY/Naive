@@ -5,10 +5,10 @@
 
 import { join } from "node:path";
 import { Effect, Schema } from "effect";
-import { CannotRun } from "../core/effect/errors.ts";
-import { VentureFs } from "../core/effect/fs.ts";
-import { describe } from "../core/effect/run.ts";
-import { BLOCK_KINDS, registerKinds } from "../engine/kinds/index.ts";
+import { CannotRun } from "../../../naive/src/core/effect/errors.ts";
+import { VentureFs } from "../../../naive/src/core/effect/fs.ts";
+import { describe } from "../../../naive/src/core/effect/run.ts";
+import { BLOCK_KINDS, registerKinds } from "../../../naive/src/engine/kinds/index.ts";
 import { MASTER, root } from "./check-design-docs-baseline.ts";
 import type { Located, World } from "./kind-contract.ts";
 import { contractFindings, KindContract } from "./kind-contract.ts";

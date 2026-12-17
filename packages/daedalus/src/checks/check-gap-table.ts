@@ -1,7 +1,7 @@
 // Checks that every master design view and every registered node kind has a gap table, or is listed without one.
 // The table answers the 12 gap questions of EE-341 (docs/master/README.md, "Gap table").
 //
-//   node packages/naive/src/checks/check-gap-table.ts [--json] [--fix]
+//   node packages/daedalus/src/checks/check-gap-table.ts [--json] [--fix]
 //
 // What it reads:
 //   - every view: a folder of docs/master/ named by its id (A0-..., C2-1-...), as `view:<id>` (C2-1 is `view:C2.1`);
@@ -27,14 +27,14 @@
 
 import { join } from "node:path";
 import { Effect } from "effect";
-import { CannotRun } from "../core/effect/errors.ts";
-import { readJson, VentureFs, writeJson } from "../core/effect/fs.ts";
-import { describe, runMain } from "../core/effect/run.ts";
-import { KINDS } from "../engine/kinds/index.ts";
+import { CannotRun } from "../../../naive/src/core/effect/errors.ts";
+import { readJson, VentureFs, writeJson } from "../../../naive/src/core/effect/fs.ts";
+import { describe, runMain } from "../../../naive/src/core/effect/run.ts";
+import { KINDS } from "../../../naive/src/engine/kinds/index.ts";
 import { anchorOf, entryId, LEDGER } from "./check-not-built.ts";
 
 const root = process.env.EE_ROOT?.replace(/\/?$/, "/") ?? new URL("../../../..", import.meta.url).pathname;
-export const MISSING = "packages/naive/src/checks/gap-table.json";
+export const MISSING = "packages/daedalus/src/checks/gap-table.json";
 const MASTER = "docs/master";
 
 /** The 12 questions, fixed for every subject (docs/master/README.md). A new one is added for all at once. */

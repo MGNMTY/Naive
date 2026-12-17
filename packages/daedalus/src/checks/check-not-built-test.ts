@@ -1,13 +1,13 @@
 // Breaks each rule of check-not-built.ts on copies, holds the reading of a doc to what it claims, and runs the
 // check on the repository.
 //
-//   node packages/naive/src/checks/check-not-built-test.ts
+//   node packages/daedalus/src/checks/check-not-built-test.ts
 
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { Effect } from "effect";
-import { MemoryFs } from "../core/effect/fs.ts";
-import { runMain } from "../core/effect/run.ts";
+import { MemoryFs } from "../../../naive/src/core/effect/fs.ts";
+import { runMain } from "../../../naive/src/core/effect/run.ts";
 import {
   anchorOf, checkNotBuilt, entryId, formatEntry, foundItems, inScope, itemsIn, LEDGER, ledgerBytes, livingDocs,
   notBuiltErrors, OWNERS, ownerIds, readLedger, report, sameEntries, shrunk, formatLedger, withoutCode, type Item, type Ledger,

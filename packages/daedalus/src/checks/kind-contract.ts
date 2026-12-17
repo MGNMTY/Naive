@@ -10,7 +10,7 @@
 // code opens to `anyone` counts under contract-2 whether or not a contract exists, so writing or filling a contract
 // only ever lowers a count: no pull request raises design-docs.json by hand.
 //
-//   node packages/naive/src/checks/kind-contract.ts --new <kind> <view folder>   write a skeleton contract
+//   node packages/daedalus/src/checks/kind-contract.ts --new <kind> <view folder>   write a skeleton contract
 //
 // The skeleton holds the kind's machine (its table, or the record schema a generated kind comes from) and an open
 // line, owner F-master, for every item a check cannot fill. Filling a contract removes its open lines.
@@ -22,9 +22,9 @@
 import { createHash } from "node:crypto";
 import { join } from "node:path";
 import { Effect, Schema } from "effect";
-import type { MachineTable, RegisteredKind } from "../platform/graph/machine.ts";
-import { runMain } from "../core/effect/run.ts";
-import { VentureFs, writeJson } from "../core/effect/fs.ts";
+import type { MachineTable, RegisteredKind } from "../../../naive/src/platform/graph/machine.ts";
+import { runMain } from "../../../naive/src/core/effect/run.ts";
+import { VentureFs, writeJson } from "../../../naive/src/core/effect/fs.ts";
 import type { Finding } from "./check-design-docs-baseline.ts";
 import { MASTER, root, viewId } from "./check-design-docs-baseline.ts";
 
@@ -239,11 +239,11 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   await runMain(Effect.gen(function* () {
     const [flag, id, folder] = process.argv.slice(2);
     if (flag !== "--new" || !id || !folder || !viewId(folder)) {
-      console.log("usage: node packages/naive/src/checks/kind-contract.ts --new <kind> <view folder under docs/master>");
+      console.log("usage: node packages/daedalus/src/checks/kind-contract.ts --new <kind> <view folder under docs/master>");
       process.exitCode = 2;
       return;
     }
-    const { registerKinds, BLOCK_KINDS } = yield* Effect.promise(() => import("../engine/kinds/index.ts"));
+    const { registerKinds, BLOCK_KINDS } = yield* Effect.promise(() => import("../../../naive/src/engine/kinds/index.ts"));
     const kind = registerKinds().find((k) => k.id === id);
     if (!kind) { console.log(`no registered kind ${id}`); process.exitCode = 2; return; }
     const generated = BLOCK_KINDS.some((k) => k.id === id);

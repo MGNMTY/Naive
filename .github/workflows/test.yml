@@ -123,7 +123,7 @@ jobs:
             gh pr edit "$NUM" --remove-label "$drop"
           fi
           if [ "$docs_only" != "true" ]; then
-            printf '%s\n' "${files[@]}" | node packages/naive/src/checks/check-docs-claims.ts --readmes | while IFS= read -r readme; do
+            printf '%s\n' "${files[@]}" | node packages/daedalus/src/checks/check-docs-claims.ts --readmes | while IFS= read -r readme; do
               [ -z "$readme" ] && continue
               echo "::warning file=${readme}::Code in this pull request changed a folder this README covers, and the README was not updated."
             done
@@ -146,11 +146,11 @@ jobs:
           PR_NUMBER: ${{ github.event.pull_request.number }}
         run: |
           set -euo pipefail
-          node packages/naive/src/checks/check-docs-claims.ts
+          node packages/daedalus/src/checks/check-docs-claims.ts
           node scripts/docs-suite-test.ts
           npm ci --ignore-scripts
           node scripts/decisions.ts --check
-          node packages/naive/src/checks/check-not-built.ts
+          node packages/daedalus/src/checks/check-not-built.ts
           node scripts/md-reflow.ts --check AGENTS.md
           if [ "${{ github.event_name }}" = "pull_request" ]; then
             NUM="$PR_NUMBER"

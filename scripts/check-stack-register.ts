@@ -27,7 +27,7 @@ import { CannotRun } from "../packages/naive/src/core/effect/errors.ts";
 import { VentureFs } from "../packages/naive/src/core/effect/fs.ts";
 import { runProcess } from "../packages/naive/src/core/effect/process.ts";
 import { describe, runMain } from "../packages/naive/src/core/effect/run.ts";
-import { viewId } from "../packages/naive/src/checks/check-design-docs-baseline.ts";
+import { viewId } from "../packages/daedalus/src/checks/check-design-docs-baseline.ts";
 
 export const REGISTER = "scripts/stack-register.json";
 export const MASTER = "docs/master";

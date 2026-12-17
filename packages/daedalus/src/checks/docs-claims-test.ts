@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Cases for packages/naive/src/checks/check-docs-claims.ts: claims the code has pass, claims it lacks fail, and the docs pass.
+// Cases for packages/daedalus/src/checks/check-docs-claims.ts: claims the code has pass, claims it lacks fail, and the docs pass.
 import { spawnSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -7,7 +7,7 @@ import { join } from "node:path";
 
 const repo = new URL("../../../..", import.meta.url).pathname;
 const dir = mkdtempSync(join(tmpdir(), "docs-claims-"));
-const run = (text: string, ext = ".md") => { const f = join(dir, `${Math.random().toString(36).slice(2)}${ext}`); writeFileSync(f, text); return spawnSync("node", ["packages/naive/src/checks/check-docs-claims.ts", f], { cwd: repo, encoding: "utf8" }); };
+const run = (text: string, ext = ".md") => { const f = join(dir, `${Math.random().toString(36).slice(2)}${ext}`); writeFileSync(f, text); return spawnSync("node", ["packages/daedalus/src/checks/check-docs-claims.ts", f], { cwd: repo, encoding: "utf8" }); };
 let failed = 0;
 const expect = (name: string, text: string, ok: boolean, pattern?: RegExp | null, ext?: string) => {
   const r = run(text, ext);
@@ -15,7 +15,7 @@ const expect = (name: string, text: string, ok: boolean, pattern?: RegExp | null
   if (!good) failed++;
   console.log(`${good ? "pass" : "FAIL"}  ${name}${good ? "" : `\n${r.stdout}${r.stderr}`}`);
 };
-expect("a built command, flag, file and route pass", "Run `naive phase --meet x --evidence y`, see `packages/naive/src/checks/check-docs-claims.ts`, read `strategy/problem`, keep `k-base/raw/` and `artifacts/<id>.json`.\n", true);
+expect("a built command, flag, file and route pass", "Run `naive phase --meet x --evidence y`, see `packages/daedalus/src/checks/check-docs-claims.ts`, read `strategy/problem`, keep `k-base/raw/` and `artifacts/<id>.json`.\n", true);
 expect("an unknown naive command fails", "Run `naive teleport`.\n", false, /naive teleport: neither packages\/naive\/src\/interfaces\/cli\/naive.ts nor mentura.ts has such a command/);
 expect("a mentura command named naive passes, since naive runs it", "Run `naive decisions --json`.\n", true);
 expect("a flag the command never reads fails", "```sh\nnaive phase --warp 9\n```\n", false, /naive phase --warp/);
@@ -45,7 +45,7 @@ mkdirSync(join(dir, "section"));
 writeFileSync(join(dir, "section", "index.mdx"), "");
 expect("a README link does not fall back to .mdx", "[a](./onlymdx)\n", false, /the link points at nothing/);
 expect("an .mdx doc falls back to .mdx and index.mdx", "[a](./onlymdx) [b](./section)\n", true, null, ".mdx");
-const scanned = spawnSync("node", ["packages/naive/src/checks/check-docs-claims.ts", "--scanned"], { cwd: repo, encoding: "utf8", input: "docs/design/x.md\ndocs/master/naive-docs.md\ncompany/site/content/docs/index.mdx\ncompany/site/content/docs/meta.json\nknowledge/skills/x/SKILL.md\n.agents/x/SKILL.md\nnode_modules/x/SKILL.md\npackages/naive/src/engine/x.mjs\npackages/naive/src/engine/README.md\nREADME.md\npackages/naive/library/packages/finance/playbooks/bessemer-saas-metrics.md\npackages/naive/library/packages/finance/playbooks/x/deep.md\npackages/naive/test/verification/lint-finance/README.md\n" }).stdout.trim().split("\n");
+const scanned = spawnSync("node", ["packages/daedalus/src/checks/check-docs-claims.ts", "--scanned"], { cwd: repo, encoding: "utf8", input: "docs/design/x.md\ndocs/master/naive-docs.md\ncompany/site/content/docs/index.mdx\ncompany/site/content/docs/meta.json\nknowledge/skills/x/SKILL.md\n.agents/x/SKILL.md\nnode_modules/x/SKILL.md\npackages/naive/src/engine/x.mjs\npackages/naive/src/engine/README.md\nREADME.md\npackages/naive/library/packages/finance/playbooks/bessemer-saas-metrics.md\npackages/naive/library/packages/finance/playbooks/x/deep.md\npackages/naive/test/verification/lint-finance/README.md\n" }).stdout.trim().split("\n");
 const scannedOk = scanned.join() === "docs/master/naive-docs.md,knowledge/skills/x/SKILL.md,packages/naive/src/engine/README.md,README.md,packages/naive/library/packages/finance/playbooks/bessemer-saas-metrics.md,packages/naive/test/verification/lint-finance/README.md";
 if (!scannedOk) failed++;
 console.log(`${scannedOk ? "pass" : "FAIL"}  docs-required counts only the docs this linter scans${scannedOk ? "" : `\n${scanned.join("\n")}`}`);
@@ -53,7 +53,7 @@ const tree = join(dir, "tree");
 for (const d of ["packages/naive/src/engine", "packages/naive/src/checks", "packages/naive/src/records", "purpose/deep", "interface"]) mkdirSync(join(tree, d), { recursive: true });
 for (const r of ["packages/naive/src/engine/README.md", "packages/naive/src/checks/README.md", "packages/naive/src/records/README.md", "purpose/README.md", "purpose/deep/README.md"]) writeFileSync(join(tree, r), "");
 mkdirSync(join(tree, "purpose/deep/playbooks"), { recursive: true });
-const owedOf = (input: string) => spawnSync("node", ["packages/naive/src/checks/check-docs-claims.ts", "--readmes", "--root", tree], { cwd: repo, encoding: "utf8", input }).stdout.trim();
+const owedOf = (input: string) => spawnSync("node", ["packages/daedalus/src/checks/check-docs-claims.ts", "--readmes", "--root", tree], { cwd: repo, encoding: "utf8", input }).stdout.trim();
 const owed: [string, string, string][] = [
   ["code next to a README owes that README", "packages/naive/src/engine/x.mjs\n", "packages/naive/src/engine/README.md"],
   ["a lint owes the checks README", "packages/naive/src/checks/lint-finance.ts\n", "packages/naive/src/checks/README.md"],
@@ -71,7 +71,7 @@ for (const [name, input, want] of owed) {
   console.log(`${got === want ? "pass" : "FAIL"}  ${name}${got === want ? "" : `\n  want ${want || "(none)"}, got ${got || "(none)"}`}`);
 }
 const workflow = readFileSync(join(repo, ".github/workflows/docs-required.yml"), "utf8");
-const wired = workflow.includes('echo "$changed" | node packages/naive/src/checks/check-docs-claims.ts --scanned') && workflow.includes('echo "$changed" | node packages/naive/src/checks/check-docs-claims.ts --readmes') && workflow.includes('echo "$changed" | node packages/naive/src/checks/check-docs-claims.ts --code');
+const wired = workflow.includes('echo "$changed" | node packages/daedalus/src/checks/check-docs-claims.ts --scanned') && workflow.includes('echo "$changed" | node packages/daedalus/src/checks/check-docs-claims.ts --readmes') && workflow.includes('echo "$changed" | node packages/daedalus/src/checks/check-docs-claims.ts --code');
 if (!wired) failed++;
 console.log(`${wired ? "pass" : "FAIL"}  the docs-required workflow asks this linter which changes are docs`);
 const check = (name: string, good: boolean, detail: string) => { if (!good) failed++; console.log(`${good ? "pass" : "FAIL"}  ${name}${good ? "" : `\n  ${detail}`}`); };
@@ -96,7 +96,7 @@ const codeLine = workflow.split("\n").find((l) => l.trim().startsWith("code="))?
 const codeOf = (changed: string) => spawnSync("bash", ["-c", `${codeLine}\nprintf %s "$code"`], { cwd: repo, encoding: "utf8", env: { ...process.env, changed } }).stdout.trim();
 check("the workflow's code is any non-Markdown file", codeOf("schema/notes.md\npurpose/x.mdx\ndocs/a.mjs") === "" && codeOf("schema/data.json\nschema/notes.md") === "schema/data.json", codeLine);
 check("the workflow's code skips playbooks but keeps playbook schemas", codeOf("packages/naive/library/packages/finance/playbooks/x.json") === "" && codeOf("packages/naive/src/records/lifecycle-playbook.schema.json") === "packages/naive/src/records/lifecycle-playbook.schema.json", codeLine);
-const all = spawnSync("node", ["packages/naive/src/checks/check-docs-claims.ts"], { cwd: repo, encoding: "utf8" });
+const all = spawnSync("node", ["packages/daedalus/src/checks/check-docs-claims.ts"], { cwd: repo, encoding: "utf8" });
 if (all.status !== 0) failed++;
 console.log(`${all.status === 0 ? "pass" : "FAIL"}  the docs, master docs, playbooks, skills and READMEs claim only what is built${all.status === 0 ? "" : `\n${all.stdout}${all.stderr}`}`);
 console.log(failed ? `\n${failed} failing` : "\nall passing");

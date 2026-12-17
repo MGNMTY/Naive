@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Cases for the write paths of packages/naive/src/checks/check-docs-claims.ts on pinned claims: --fix-pins records,
+// Cases for the write paths of packages/daedalus/src/checks/check-docs-claims.ts on pinned claims: --fix-pins records,
 // repins and drops, --confirm takes a stale claim back, and neither writes without --by. Each runs on a folder of
 // its own through --pin-root and --lock, so the repository's lock is never touched.
 import { spawnSync } from "node:child_process";
@@ -19,7 +19,7 @@ const doc = join(root, "README.md");
 const lockFile = join(root, "doc-claims.lock.json");
 writeFileSync(join(root, "src/a.ts"), code.join("\n"));
 writeFileSync(doc, "# A\n\nThe third to fifth values count up ([a.ts](src/a.ts#L3-L5)).\n");
-const run = (...args: string[]) => spawnSync("node", ["packages/naive/src/checks/check-docs-claims.ts", doc, "--pin-root", root, "--lock", lockFile, ...args], { cwd: repo, encoding: "utf8" });
+const run = (...args: string[]) => spawnSync("node", ["packages/daedalus/src/checks/check-docs-claims.ts", doc, "--pin-root", root, "--lock", lockFile, ...args], { cwd: repo, encoding: "utf8" });
 const lock = (): LockEntry[] => JSON.parse(readFileSync(lockFile, "utf8"));
 
 let r = run();

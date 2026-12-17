@@ -3,12 +3,13 @@
 // outside Effect, file by file, and holds each count to a baseline that may only shrink, so the foundation is never
 // walked back by a new file or by a new line in an old one.
 //
-//   node packages/naive/src/checks/check-effect-foundation.ts            check, exit 1 on a finding
-//   node packages/naive/src/checks/check-effect-foundation.ts --report   totals per pattern, then the worst files
-//   node packages/naive/src/checks/check-effect-foundation.ts --json     the counts and the findings as JSON
-//   node packages/naive/src/checks/check-effect-foundation.ts --fix      lower the baseline to what the code holds now
+//   node packages/daedalus/src/checks/check-effect-foundation.ts            check, exit 1 on a finding
+//   node packages/daedalus/src/checks/check-effect-foundation.ts --report   totals per pattern, then the worst files
+//   node packages/daedalus/src/checks/check-effect-foundation.ts --json     the counts and the findings as JSON
+//   node packages/daedalus/src/checks/check-effect-foundation.ts --fix      lower the baseline to what the code holds now
 //
-// What it reads: every .ts, .mjs and .cjs file under the folders in SCOPE (packages/naive/src, packages/naive/frameworks, scripts).
+// What it reads: every .ts, .mjs and .cjs file under the folders in SCOPE (packages/daedalus/src/checks, packages/naive/src,
+// packages/naive/frameworks, packages/naive/importers, scripts).
 // Tests, step definitions, fixtures, examples, declaration files, node_modules and dist are left out, and so is
 // repos/, the vendored reference, which is outside the scope. Each file is parsed with TypeScript, so a pattern inside
 // a string or a comment is not counted.
@@ -34,14 +35,14 @@
 import { join } from "node:path";
 import { Effect } from "effect";
 import ts from "typescript";
-import { CannotRun, type NaiveError } from "../core/effect/errors.ts";
-import { readJson, VentureFs } from "../core/effect/fs.ts";
-import { describe, runMain } from "../core/effect/run.ts";
+import { CannotRun, type NaiveError } from "../../../naive/src/core/effect/errors.ts";
+import { readJson, VentureFs } from "../../../naive/src/core/effect/fs.ts";
+import { describe, runMain } from "../../../naive/src/core/effect/run.ts";
 
 /** The baseline: how much of each pattern each file still holds. It may only shrink. */
-export const BASELINE = "packages/naive/src/checks/effect-foundation.json";
+export const BASELINE = "packages/daedalus/src/checks/effect-foundation.json";
 /** The folders whose code must be Effect. */
-export const SCOPE: readonly string[] = ["packages/naive/src", "packages/naive/frameworks", "packages/naive/importers", "scripts"];
+export const SCOPE: readonly string[] = ["packages/daedalus/src/checks", "packages/naive/src", "packages/naive/frameworks", "packages/naive/importers", "scripts"];
 /** Where a program begins, so running an effect and printing there is the design, with the reason each one is an edge. */
 export const ENTRY_POINTS: Readonly<Record<string, string>> = {
   "packages/naive/src/interfaces/cli": "the CLI: one process per command",

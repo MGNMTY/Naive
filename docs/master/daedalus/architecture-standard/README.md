@@ -16,10 +16,10 @@ The standard says what a complete architecture holds. Every view of every reposi
 | Gray box | Not a view. It is a property of the `verify` edge, with the values black-box, white-box and gray-box | approved by Torian 2026-12-17 08:34Z ([EE-372](../../../decisions/EE-372.json)) | described |
 | Variability | A variability section in every element's description | Torian 08:01Z | described |
 | A complete architecture | arc42's 12 sections, each mapped to the view that holds it | [IT view, section 10.2](../../C2-8-it-apqc-8-0/README.md#102-what-a-complete-architecture-view-and-build-spec-contain), [EE-355](../../../decisions/EE-355.json) | described |
-| A complete view | 13 fixed sections, each answered, not applicable with a reason, or open with an owner | IT view, section 10.2 | built: [`check-view-sections.ts`](../../../../packages/naive/src/checks/check-view-sections.ts) |
+| A complete view | 13 fixed sections, each answered, not applicable with a reason, or open with an owner | IT view, section 10.2 | built: [`check-view-sections.ts`](../../../../packages/daedalus/src/checks/check-view-sections.ts) |
 | A complete build spec | A slice of one view, adding no facts, pinned to the view's version and deleted by its merge | IT view, section 10.2; [models/spec-life](../../models/spec-life/SpecLife.tla) | partly built in the preflight |
 | Made good, not only present | Per part: its standard, fitness functions as checks, edge cases as statechart states, and every review miss becomes a check | [IT view, section 10.3](../../C2-8-it-apqc-8-0/README.md#103-how-each-part-is-made-good-not-only-present-decided-0125z), [EE-356](../../../decisions/EE-356.json) | described |
-| Every decision names its enforcer | A check, gate, test or model bug path, or "needs judgment" with an example and an owner | [EE-357](../../../decisions/EE-357.json) | built: [`check-decisions.ts`](../../../../packages/naive/src/checks/check-decisions.ts) |
+| Every decision names its enforcer | A check, gate, test or model bug path, or "needs judgment" with an example and an owner | [EE-357](../../../decisions/EE-357.json) | built: [`check-decisions.ts`](../../../../packages/daedalus/src/checks/check-decisions.ts) |
 
 ## General definitions
 
@@ -34,15 +34,15 @@ These checks belong to Daedalus. Most still sit in Naive's tree, and they move i
 
 | Check | Path today |
 |---|---|
-| View sections | [`check-view-sections.ts`](../../../../packages/naive/src/checks/check-view-sections.ts) |
-| View header | [`check-view-header.ts`](../../../../packages/naive/src/checks/check-view-header.ts) |
-| Design docs | [`check-design-docs.ts`](../../../../packages/naive/src/checks/check-design-docs.ts) |
-| Gap table | [`check-gap-table.ts`](../../../../packages/naive/src/checks/check-gap-table.ts) |
-| Kind contract | [`kind-contract.ts`](../../../../packages/naive/src/checks/kind-contract.ts) |
-| Decision enforcers | [`check-decisions.ts`](../../../../packages/naive/src/checks/check-decisions.ts) |
+| View sections | [`check-view-sections.ts`](../../../../packages/daedalus/src/checks/check-view-sections.ts) |
+| View header | [`check-view-header.ts`](../../../../packages/daedalus/src/checks/check-view-header.ts) |
+| Design docs | [`check-design-docs.ts`](../../../../packages/daedalus/src/checks/check-design-docs.ts) |
+| Gap table | [`check-gap-table.ts`](../../../../packages/daedalus/src/checks/check-gap-table.ts) |
+| Kind contract | [`kind-contract.ts`](../../../../packages/daedalus/src/checks/kind-contract.ts) |
+| Decision enforcers | [`check-decisions.ts`](../../../../packages/daedalus/src/checks/check-decisions.ts) |
 | Stack register | [`check-stack-register.ts`](../../../../scripts/check-stack-register.ts) |
 | Preflight and roadmap state | [`preflight.ts`](../../../../scripts/preflight.ts), [`roadmap-state.ts`](../../../../scripts/roadmap-state.ts) |
-| Docs claims, Effect foundation, layer rules | [`check-docs-claims.ts`](../../../../packages/naive/src/checks/check-docs-claims.ts), [`check-effect-foundation.ts`](../../../../packages/naive/src/checks/check-effect-foundation.ts), [`layer-rules.ts`](../../../../scripts/layer-rules.ts) |
+| Docs claims, Effect foundation, layer rules | [`check-docs-claims.ts`](../../../../packages/daedalus/src/checks/check-docs-claims.ts), [`check-effect-foundation.ts`](../../../../packages/daedalus/src/checks/check-effect-foundation.ts), [`layer-rules.ts`](../../../../scripts/layer-rules.ts) |
 | Placement, deletions, root list | [`packages/daedalus/src/`](../../../../packages/daedalus/README.md), already in Daedalus |
 
-The not-built ledger ([`check-not-built.ts`](../../../../packages/naive/src/checks/check-not-built.ts)) stays with Naive, because its ledger is Naive's own debt.
+The not-built ledger ([`check-not-built.ts`](../../../../packages/daedalus/src/checks/check-not-built.ts)) stays with Naive, because its ledger is Naive's own debt.

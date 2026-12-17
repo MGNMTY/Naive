@@ -1,7 +1,7 @@
 // Checks that every master design view opens with a whole header table whose Serves row cites an A0 driver, whose Evidence links resolve, and that no view cites the pre-restructure section numbers.
 // It is the "view header" docs gate of D11 (docs/master/D11-build-readiness/README.md, "Rules that were skills", EE-346).
 //
-//   node packages/naive/src/checks/check-view-header.ts [--json] [--fix]
+//   node packages/daedalus/src/checks/check-view-header.ts [--json] [--fix]
 //
 // What it reads:
 //   - every view: the README.md of a folder of docs/master/ named by its id (readViews in check-design-docs-baseline.ts);
@@ -27,8 +27,8 @@
 
 import { posix } from "node:path";
 import { Effect } from "effect";
-import { VentureFs } from "../core/effect/fs.ts";
-import { runMain } from "../core/effect/run.ts";
+import { VentureFs } from "../../../naive/src/core/effect/fs.ts";
+import { runMain } from "../../../naive/src/core/effect/run.ts";
 import { MASTER, readViews, report, root, type Finding, type View } from "./check-design-docs-baseline.ts";
 
 export const GATE = "view-header";

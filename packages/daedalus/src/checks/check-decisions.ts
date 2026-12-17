@@ -2,7 +2,7 @@
 // rebase can append a second copy of an id the log already holds. This check compares id
 // strings. It decides no term.
 //
-//   node packages/naive/src/checks/check-decisions.ts [path]
+//   node packages/daedalus/src/checks/check-decisions.ts [path]
 //
 // With no path it reads the docs/decisions/ folder, where the schema's own log is one decision per file
 // (docs/decisions/<id>.json, composed by readers and not stored as one file): it fails when two files share an
@@ -29,9 +29,9 @@
 import { Effect } from "effect";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { CannotRun } from "../core/effect/errors.ts";
-import { readJson, VentureFs, writeJson } from "../core/effect/fs.ts";
-import { runMain } from "../core/effect/run.ts";
+import { CannotRun } from "../../../naive/src/core/effect/errors.ts";
+import { readJson, VentureFs, writeJson } from "../../../naive/src/core/effect/fs.ts";
+import { runMain } from "../../../naive/src/core/effect/run.ts";
 import { readOwners } from "./check-not-built.ts";
 
 type Row = { id?: unknown };
@@ -47,7 +47,7 @@ export type World = { readonly files: ReadonlySet<string>; readonly runs: string
 /** decision-enforcers.json: the in-force decisions that name no enforcer yet. */
 export type Listed = { readonly says: string; readonly missing: readonly string[] };
 
-export const ENFORCERS = "packages/naive/src/checks/decision-enforcers.json";
+export const ENFORCERS = "packages/daedalus/src/checks/decision-enforcers.json";
 type Log = { decisions?: Row[] };
 
 /** What one run found: the repeated ids, the files whose name is not their id, and how many entries were read. */

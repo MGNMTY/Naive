@@ -1,7 +1,7 @@
 // Checks that every master design view has the 13 sections of C2.8 section 10.2, each with text under it, or is listed as missing them.
 // It is the 13-section view check (EE-355, docs/master/C2-8-it-apqc-8-0/README.md section 10.2).
 //
-//   node packages/naive/src/checks/check-view-sections.ts [--json] [--fix]
+//   node packages/daedalus/src/checks/check-view-sections.ts [--json] [--fix]
 //
 // How a section is recognised (SECTIONS, the one table):
 //   - section 1, the header, is the view's header table (headerOf in check-view-header.ts, which checks its rows);
@@ -21,13 +21,13 @@
 
 import { join } from "node:path";
 import { Effect } from "effect";
-import { CannotRun } from "../core/effect/errors.ts";
-import { readJson, writeJson } from "../core/effect/fs.ts";
-import { describe, runMain } from "../core/effect/run.ts";
+import { CannotRun } from "../../../naive/src/core/effect/errors.ts";
+import { readJson, writeJson } from "../../../naive/src/core/effect/fs.ts";
+import { describe, runMain } from "../../../naive/src/core/effect/run.ts";
 import { readViews, root, type View } from "./check-design-docs-baseline.ts";
 import { headerOf } from "./check-view-header.ts";
 
-export const LIST = "packages/naive/src/checks/view-sections.json";
+export const LIST = "packages/daedalus/src/checks/view-sections.json";
 
 /** The 13 sections, in order. `heading` is the text a view's heading starts with; null is the header table. */
 export const SECTIONS = [

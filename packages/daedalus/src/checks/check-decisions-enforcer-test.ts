@@ -1,12 +1,12 @@
 // Breaks each enforcer rule of check-decisions.ts on an in-memory repository (EE-357): an in-force decision names
 // what fails when the repository disagrees with it, or is listed in decision-enforcers.json, a list that only shrinks.
 //
-//   node packages/naive/src/checks/check-decisions-enforcer-test.ts
+//   node packages/daedalus/src/checks/check-decisions-enforcer-test.ts
 
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { Effect } from "effect";
-import { MemoryFs } from "../core/effect/fs.ts";
+import { MemoryFs } from "../../../naive/src/core/effect/fs.ts";
 import { checkEnforcers, ENFORCERS, type Enforcer } from "./check-decisions.ts";
 
 const OWNERS = "# Debt\n\n## The owners\n\n| Owner | What it is |\n|---|---|\n| `F-master` | The master design |\n";

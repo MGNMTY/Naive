@@ -29,7 +29,7 @@ This follows the same rule as the `build` kind in D11: never store a readiness t
 3. **The not-built ledger**: open entries in `docs/debt/not-built/` whose file is one of the covered views.
 4. **The builds**: a listed build is merged when its record `docs/master/builds/<id>.json` is on the commit read. A revert removes the record, so the item regresses on the next read.
 5. **The decisions**: a listed decision's `status` must read `in-force`.
-6. **The gap tables**: a covered view listed in `packages/naive/src/checks/gap-table.json` has no gap table yet, so its 12 rows are open and unowned. Every open row in a written table has an owner, because check-gap-table refuses one without a ledger entry.
+6. **The gap tables**: a covered view listed in `packages/daedalus/src/checks/gap-table.json` has no gap table yet, so its 12 rows are open and unowned. Every open row in a written table has an owner, because check-gap-table refuses one without a ledger entry.
 
 ## States: the first unmet gate
 

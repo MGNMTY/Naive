@@ -2,16 +2,16 @@
 // This check fails when one of those combined files is back, and when a new JSON file sits directly under
 // docs/debt, which would be the next ledger every pull request has to edit.
 //
-//   node packages/naive/src/checks/check-ledger-shape.ts
+//   node packages/daedalus/src/checks/check-ledger-shape.ts
 //
 // An item file under docs/debt/not-built/ whose name is not its id fails too. The id is the anchor and the path,
 // so two docs that share a line do not share a file.
 
 import { Effect } from "effect";
 import { join } from "node:path";
-import { CannotRun, type NaiveError } from "../core/effect/errors.ts";
-import { readJson, VentureFs } from "../core/effect/fs.ts";
-import { describe, runMain } from "../core/effect/run.ts";
+import { CannotRun, type NaiveError } from "../../../naive/src/core/effect/errors.ts";
+import { readJson, VentureFs } from "../../../naive/src/core/effect/fs.ts";
+import { describe, runMain } from "../../../naive/src/core/effect/run.ts";
 import { entryId, LEDGER } from "./check-not-built.ts";
 
 /** Combined files that were split. A pull request must not bring one back. */

@@ -1,13 +1,13 @@
 // Breaks each rule of check-effect-foundation.ts on copies, holds the counting to what it claims, and runs the check
 // on the repository (EE-125).
 //
-//   node packages/naive/src/checks/check-effect-foundation-test.ts
+//   node packages/daedalus/src/checks/check-effect-foundation-test.ts
 
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { Effect } from "effect";
-import { MemoryFs } from "../core/effect/fs.ts";
-import { runMain } from "../core/effect/run.ts";
+import { MemoryFs } from "../../../naive/src/core/effect/fs.ts";
+import { runMain } from "../../../naive/src/core/effect/run.ts";
 import {
   BASELINE, checkEffectFoundation, countFile, formatBaseline, briefErrors, foundCounts, inScope, isEntry,
   lowered, PATTERNS, report, sourceFiles, type Baseline, type Found,
@@ -184,6 +184,6 @@ test("the repository passes as it is, and the baseline holds every file that hol
   const holding = Object.entries(r.found).filter(([, c]) => Object.keys(c).length).map(([f]) => f);
   assert.deepEqual(holding.sort(), Object.keys(r.baseline.files).sort());
   assert.ok(holding.length > 100, `${holding.length} files hold something`);
-  assert.equal(r.found["packages/naive/src/checks/check-effect-foundation.ts"] !== undefined, true);
-  assert.deepEqual(r.found["packages/naive/src/checks/check-effect-foundation.ts"], {}, "the check itself is an Effect program");
+  assert.equal(r.found["packages/daedalus/src/checks/check-effect-foundation.ts"] !== undefined, true);
+  assert.deepEqual(r.found["packages/daedalus/src/checks/check-effect-foundation.ts"], {}, "the check itself is an Effect program");
 });

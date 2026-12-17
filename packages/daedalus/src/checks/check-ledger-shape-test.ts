@@ -1,13 +1,13 @@
 // Breaks each rule of check-ledger-shape.ts on a copy, and runs it on the repository.
 // One case restores the old combined ledger and must fail.
 //
-//   node packages/naive/src/checks/check-ledger-shape-test.ts
+//   node packages/daedalus/src/checks/check-ledger-shape-test.ts
 
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { entryId, formatEntry } from "./check-not-built.ts";
 import { checkLedgerShape, ledgerShapeErrors, SPLIT_FILES } from "./check-ledger-shape.ts";
-import { runMain } from "../core/effect/run.ts";
+import { runMain } from "../../../naive/src/core/effect/run.ts";
 
 const entry = { file: "a/README.md", anchor: "0123456789abcdef", owner: "V1", text: "The lock is not built." };
 

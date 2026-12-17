@@ -1,7 +1,7 @@
 // The decision-id check passes the schema log, as the folder of one file per decision and as one log's array,
 // and fails a log whose first id is repeated, a folder where two files share an id, and a file misnamed for its id.
 //
-//   node packages/naive/src/checks/check-decisions-test.ts
+//   node packages/daedalus/src/checks/check-decisions-test.ts
 
 import { spawnSync } from "node:child_process";
 import { mkdtempSync, writeFileSync } from "node:fs";
@@ -10,7 +10,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = fileURLToPath(new URL("../../../..", import.meta.url));
-const check = join(root, "packages/naive/src/checks/check-decisions.ts");
+const check = join(root, "packages/daedalus/src/checks/check-decisions.ts");
 
 const run = (...args: string[]): { status: number | null; stderr: string } => {
   const child = spawnSync(process.execPath, [check, ...args], { encoding: "utf8" });

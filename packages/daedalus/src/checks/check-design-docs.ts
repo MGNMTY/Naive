@@ -4,14 +4,14 @@
 // (runtime view, bug paths, model pins), check-design-docs-contracts.ts with kind-contract.ts (the build contract
 // gates, EE-348); the view header gate is its own check, check-view-header.ts.
 //
-//   node packages/naive/src/checks/check-design-docs.ts [--json] [--fix]
+//   node packages/daedalus/src/checks/check-design-docs.ts [--json] [--fix]
 //
 // Findings are counted per gate and subject and compared with design-docs.json (check-design-docs-baseline.ts): a
 // count above its line fails, a count below it fails until the line is lowered, which --fix does and never raises.
 // Findings exit 1; a file that cannot be read exits 2.
 
 import { Effect } from "effect";
-import { runMain } from "../core/effect/run.ts";
+import { runMain } from "../../../naive/src/core/effect/run.ts";
 import { report } from "./check-design-docs-baseline.ts";
 import { MODEL_GATES, modelFindings } from "./check-design-docs-models.ts";
 import { TEXT_GATES, textFindings } from "./check-design-docs-text.ts";

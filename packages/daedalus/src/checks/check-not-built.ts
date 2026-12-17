@@ -3,10 +3,10 @@
 // one file per line, which names the workstream that builds it. The ledger may only shrink: a line that is gone
 // comes out, and a line that is new goes in with its owner, in the change that writes its file.
 //
-//   node packages/naive/src/checks/check-not-built.ts            check, exit 1 on a finding
-//   node packages/naive/src/checks/check-not-built.ts --report   the count per owner, then the files holding the most
-//   node packages/naive/src/checks/check-not-built.ts --json     the items, the ledger and the findings as JSON
-//   node packages/naive/src/checks/check-not-built.ts --fix      delete the files whose line is gone, and nothing else
+//   node packages/daedalus/src/checks/check-not-built.ts            check, exit 1 on a finding
+//   node packages/daedalus/src/checks/check-not-built.ts --report   the count per owner, then the files holding the most
+//   node packages/daedalus/src/checks/check-not-built.ts --json     the items, the ledger and the findings as JSON
+//   node packages/daedalus/src/checks/check-not-built.ts --fix      delete the files whose line is gone, and nothing else
 //
 // The living docs are every README.md, AGENTS.md and SKILL.md in the repository, less the vendored reference
 // (repos/), an archive (docs/archive/) and the folders in SKIP_DIR. A folder whose name starts with a dot is left
@@ -30,9 +30,9 @@
 import { createHash } from "node:crypto";
 import { join } from "node:path";
 import { Effect } from "effect";
-import { CannotRun, type NaiveError } from "../core/effect/errors.ts";
-import { readJson, VentureFs } from "../core/effect/fs.ts";
-import { describe, runMain } from "../core/effect/run.ts";
+import { CannotRun, type NaiveError } from "../../../naive/src/core/effect/errors.ts";
+import { readJson, VentureFs } from "../../../naive/src/core/effect/fs.ts";
+import { describe, runMain } from "../../../naive/src/core/effect/run.ts";
 
 /** The ledger: one file per line, under this directory. */
 export const LEDGER = "docs/debt/not-built";
@@ -42,7 +42,7 @@ export const COMBINED_LEDGER = "docs/debt/not-built.json";
  * The preamble the combined file carried. Kept so a composed view of these entries is that file's content.
  * The items are the ledger. This sentence is not an item.
  */
-export const SAYS = "Every line of a living doc that says a thing is not built, with the workstream that builds it, read by packages/naive/src/checks/check-not-built.ts. The docs state only what is decided and built, so each of these lines is debt. It may only shrink: the check fails on a line that is not here and on an entry whose line is gone, which --fix drops. An owner is a workstream of the debt program of 2026-12-08 and is listed in docs/debt/README.md, which also says how an entry leaves. Taken from main a7bc237 on 2026-12-08.";
+export const SAYS = "Every line of a living doc that says a thing is not built, with the workstream that builds it, read by packages/daedalus/src/checks/check-not-built.ts. The docs state only what is decided and built, so each of these lines is debt. It may only shrink: the check fails on a line that is not here and on an entry whose line is gone, which --fix drops. An owner is a workstream of the debt program of 2026-12-08 and is listed in docs/debt/README.md, which also says how an entry leaves. Taken from main a7bc237 on 2026-12-08.";
 
 /** The file name of one entry. The anchor alone collides when two docs share a line, so the path is part of the id. */
 export const entryId = (e: { file: string; anchor: string }): string => `${e.anchor}--${e.file.replaceAll("/", "__")}`;
