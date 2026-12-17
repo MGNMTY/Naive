@@ -1,6 +1,0 @@
-{
-  "file": "docs/master/B12-authority-and-threat-model/README.md",
-  "anchor": "d12efc9ff024a1f9",
-  "owner": "F-master",
-  "text": "Not built (owner F-master): refusing a contact detail at rest. `data-master.schema.json` still accepts any field beside a party (`additionalProperties: true`), and no check fails on an email or phone field or an open schema on a record that points at a party."
-}
