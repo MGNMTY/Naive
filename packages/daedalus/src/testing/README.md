@@ -29,6 +29,7 @@ The build kit's testing phase (EE-359). A broken build tool silently defects eve
 - `node packages/daedalus/src/testing/cli.ts canary [--root <dir>]`: runs every case against the checkout at `--root` and checks coverage. It prints one line per case and exits 1 when a case misses its verdict or a gap is found. `node test.ts` runs it, so it runs on every pull request.
 - `node packages/daedalus/src/testing/cli.ts health --root <dir> --repo <owner/name> --run <url>`: the same, then opens, comments on or closes one `daedalus-health` issue per check.
 - `node packages/daedalus/src/testing/cli.ts due --event <schedule|workflow_dispatch|push> [--before <n> --after <n>]`: prints `due=true` or `due=false`.
+- `node packages/daedalus/src/testing/release-pin-test.ts` holds the pin to a released version, no newer than the package.
 - `node packages/daedalus/src/testing/testing-test.ts` tests the pure rules and the edits; `node test.ts` runs it.
 
 Each case with edits runs in its own git worktree under `.git/daedalus/`, so the checkout under test is never written. Node does not strip types under `node_modules`, so the worktrees live under `.git`, where node still finds the checkout's `node_modules`.
