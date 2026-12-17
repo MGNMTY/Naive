@@ -123,7 +123,7 @@ if (comeOrGone.some((f) => code(f) && under(f, "packages/naive/src") && /^(check
 const dataChecks: [string, string[]][] = [
   ["packages/naive/src/records", ["packages/naive/src/records/validate.ts", "packages/naive/src/checks/check-data-model.ts", "packages/naive/src/records/record-types-test.ts"]],
   ["packages/naive/src/functions", ["packages/naive/src/checks/check-functions.ts", "packages/naive/src/checks/check-data-model.ts"]],
-  ["packages/naive/src/terms", ["packages/naive/src/checks/check-nouns.ts"]],
+  ["packages/naive/src/terms", ["packages/naive/src/checks/check-nouns.ts", "packages/naive/src/terms/standards-test.ts", "packages/naive/src/terms/catalog-test.ts"]],
   ["packages/naive/src/roles", ["packages/naive/src/checks/check-roles.ts"]],
   ["agents", ["packages/naive/src/checks/check-roles.ts"]],
   ["packages/naive/src/phases", ["packages/naive/src/checks/check-phases.ts"]],
@@ -139,6 +139,13 @@ for (const [folder, scripts] of dataChecks) {
 const stackRegister = "scripts/check-stack-register.ts";
 if (changed.some((f) => /(^|\/)(package\.json|lean-toolchain|lakefile\.toml)$/.test(f))) {
   for (const step of steps) if (step[2][0] === stackRegister) add(step);
+}
+
+// The adopted-standards check reads every Markdown file in docs/master and every record in the standards catalog, and names
+// none of them, so a view's change or a record's change selects it here.
+const adoptedStandards = "packages/naive/src/terms/standards/check-adopted.ts";
+if (changed.some((f) => under(f, "docs/master", "packages/naive/src/terms/standards"))) {
+  for (const step of steps) if (step[2][0] === adoptedStandards) add(step);
 }
 
 // The docs claims check, when a Markdown file changed.
