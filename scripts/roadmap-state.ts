@@ -149,12 +149,54 @@ const list = (xs: readonly string[] | undefined): readonly string[] => xs ?? [];
 
 /** Every pair (x, z) where z comes after x, directly or through other items. Pure. */
 export function order(items: readonly Item[]): Set<string> {
-  throw new Error("not built: order");
+  const after = new Map(items.map((i) => [i.id, i.after] as const));
+  const out = new Set<string>();
+  for (const i of items) {
+    const seen = new Set<string>();
+    const walk = (id: string): void => {
+      for (const a of after.get(id) ?? []) if (!seen.has(a)) { seen.add(a); walk(a); }
+    };
+    walk(i.id);
+    for (const a of seen) out.add(`${a} ${i.id}`);
+  }
+  return out;
 }
 
 /** The plan's problems at one ref: what makes it unreadable, or breaks a rule of the plan model. Pure. */
 export function problems(r: Roadmap): string[] {
-  throw new Error("not built: problems");
+  const out: string[] = [];
+  const seen = new Set<string>();
+  for (const i of r.items) { if (seen.has(i.id)) out.push(`duplicate item ${i.id}`); seen.add(i.id); }
+  const byId = new Map(r.items.map((i) => [i.id, i] as const));
+  const phases = new Set(r.plan.phases.map((p) => p.phase));
+  if (!wellFormedAgreement(r.plan.agreed_by)) out.push(`plan.json agreed_by ${JSON.stringify(r.plan.agreed_by)} names no person's message or EE id`);
+  const owner = new Map<string, string>();
+  for (const i of r.items) {
+    if (!phases.has(i.phase)) out.push(`${i.id} is in unknown phase ${i.phase}`);
+    if (!wellFormedAgreement(i.agreed_by)) out.push(`${i.id} agreed_by ${JSON.stringify(i.agreed_by)} names no person's message or EE id`);
+    for (const a of i.after) {
+      const before = byId.get(a);
+      if (!before) out.push(`${i.id} comes after unknown item ${a}`);
+      else if (before.standing) out.push(`${i.id} comes after the standing item ${a}, so it could never start`);
+    }
+    if (i.standing && i.after.length > 0) out.push(`the standing item ${i.id} comes after other items`);
+    const own = [...list(i.views), ...list(i.designs), ...list(i.decisions), ...list(i.builds)];
+    if (i.milestone && own.length > 0) out.push(`the milestone ${i.id} lists views, decisions or builds of its own`);
+    if (i.milestone && i.after.length === 0) out.push(`the milestone ${i.id} comes after nothing`);
+    const answer = i.waits_on?.answered_by;
+    if (answer !== undefined && !wellFormedAgreement(answer)) out.push(`${i.id} is answered by ${JSON.stringify(answer)}, which names no person's message or EE id`);
+    for (const b of list(i.builds)) {
+      const other = owner.get(b);
+      if (other !== undefined && other !== i.id) out.push(`build ${b} is listed by ${other} and ${i.id}`);
+      owner.set(b, i.id);
+    }
+  }
+  if (r.items.filter((i) => i.standing).length > 1) out.push(`more than one standing item: ${r.items.filter((i) => i.standing).map((i) => i.id).join(", ")}`);
+  for (const p of order(r.items)) {
+    const [x, z] = p.split(" ");
+    if (x === z) out.push(`cycle through ${x}`);
+  }
+  return out;
 }
 
 /** The nodes one item depends on, from the facts at a ref. Pure. */
@@ -172,7 +214,24 @@ function requiresOf(i: Item, f: Facts): Effective[] {
 
 /** Every item's state and every phase's, pure. Items derive in dependency order; call it on a plan with no problems. */
 export function derive(r: Roadmap, f: Facts): PhaseState[] {
-  throw new Error("not built: derive");
+  const byId = new Map(r.items.map((i) => [i.id, i] as const));
+  const done = new Map<string, ItemState>();
+  const stateOf = (id: string): ItemState => {
+    const known = done.get(id);
+    if (known) return known;
+    const i = byId.get(id)!;
+    const follows = i.after.map((a) => effective(`roadmap-item/${a}`, stateOf(a).state));
+    const edges: Partial<Record<EdgeKind, Effective[]>> = { follows, requires: requiresOf(i, f) };
+    const k = roadmapItemState((e) => edges[e] ?? []);
+    const levels = Object.fromEntries(list(i.views).map((v) => [v, viewLevel(f.views.get(v))] as const));
+    const s: ItemState = { id, phase: i.phase, title: i.title, state: k.s, data: k.data, views: levels };
+    done.set(id, s);
+    return s;
+  };
+  return r.plan.phases.map((p) => {
+    const items = r.items.filter((i) => i.phase === p.phase).map((i) => stateOf(i.id));
+    return { phase: p.phase, title: p.title, state: rollup(items.map((i) => i.state)), items };
+  });
 }
 
 /** What an item's intent is, for comparing two refs: everything a person agrees, read against the items both refs hold. */
@@ -194,12 +253,55 @@ function intent(i: Item, before: ReadonlySet<string>): string {
  * and a follower that loses an earlier item needs its own citation (NoRewire).
  */
 export function planChanges(base: Roadmap | undefined, head: Roadmap, added: readonly string[]): string[] {
-  throw new Error("not built: planChanges");
+  const out: string[] = [];
+  const listed = new Set(head.items.flatMap((i) => list(i.builds)));
+  for (const b of added) if (!listed.has(b)) out.push(`build record ${b} is not listed by any roadmap item: add it to the item it builds, or to the standing item`);
+  if (base === undefined) return out;
+  for (const i of base.items) for (const b of list(i.builds)) {
+    if (!listed.has(b)) out.push(`build ${b} was listed by ${i.id} and no item lists it now: move it to another item, or to the standing item`);
+  }
+  const both = new Set(base.items.map((i) => i.id).filter((id) => head.items.some((i) => i.id === id)));
+  const beforeOf = (r: Roadmap) => {
+    const o = order(r.items);
+    return (id: string) => new Set([...both].filter((x) => o.has(`${x} ${id}`)));
+  };
+  const was = beforeOf(base);
+  const now = beforeOf(head);
+  for (const h of head.items) {
+    const b = base.items.find((i) => i.id === h.id);
+    if (!b) continue;
+    if (intent(b, was(b.id)) !== intent(h, now(h.id)) && b.agreed_by === h.agreed_by) {
+      const lost = [...was(b.id)].filter((x) => !now(h.id).has(x));
+      out.push(lost.length > 0
+        ? `${h.id} no longer comes after ${lost.join(", ")}: rewire it onto what the removed item came after, or give it a new agreed_by`
+        : `${h.id} changes what was agreed and keeps agreed_by ${b.agreed_by}: cite the person's message or EE id that agreed the change`);
+    }
+  }
+  const addedItems = head.items.filter((i) => !both.has(i.id)).map((i) => i.id);
+  const removed = base.items.filter((i) => !both.has(i.id)).map((i) => i.id);
+  const phasesChanged = JSON.stringify(base.plan.phases) !== JSON.stringify(head.plan.phases);
+  if ((addedItems.length > 0 || removed.length > 0 || phasesChanged) && base.plan.agreed_by === head.plan.agreed_by) {
+    const what = [addedItems.length ? `adds ${addedItems.join(", ")}` : "", removed.length ? `removes ${removed.join(", ")}` : "", phasesChanged ? "changes the phases" : ""].filter(Boolean).join(", and ");
+    out.push(`the plan ${what} and keeps plan.json agreed_by ${base.plan.agreed_by}: cite the person's message or EE id that agreed it`);
+  }
+  return out;
 }
 
 /** The items whose state changed between two reads, regressions first. Pure. */
 export function since(before: readonly PhaseState[], after: readonly PhaseState[]): string[] {
-  throw new Error("not built: since");
+  const was = new Map(before.flatMap((p) => p.items).map((i) => [i.id, i.state] as const));
+  const now = after.flatMap((p) => p.items);
+  const rank = (s: RoadmapState) => (STATUSES as readonly string[]).indexOf(s);
+  const back: string[] = [];
+  const forward: string[] = [];
+  for (const i of now) {
+    const w = was.get(i.id);
+    if (w === undefined) forward.push(`added ${i.id}: ${i.state}`);
+    else if (w !== i.state && w !== "standing" && i.state !== "standing" && rank(i.state) < rank(w)) back.push(`regressed ${i.id}: ${w} -> ${i.state}`);
+    else if (w !== i.state) forward.push(`moved ${i.id}: ${w} -> ${i.state}`);
+  }
+  for (const id of was.keys()) if (!now.some((i) => i.id === id)) forward.push(`removed ${id}`);
+  return [...back, ...forward];
 }
 
 const COLOURS: Record<RoadmapState, string> = {
@@ -213,12 +315,37 @@ const label = (s: string) => s.replace(/"/g, "'");
 
 /** The plan as a Mermaid flowchart: one box per phase, an arrow from each item to the items after it. With states, each item is coloured by its state. Pure. */
 export function mermaid(r: Roadmap, phases?: readonly PhaseState[]): string[] {
-  throw new Error("not built: mermaid");
+  const state = new Map((phases ?? []).flatMap((p) => p.items).map((i) => [i.id, i.state] as const));
+  const out = ["flowchart TD"];
+  for (const p of r.plan.phases) {
+    const items = r.items.filter((i) => i.phase === p.phase);
+    if (items.length === 0) continue;
+    out.push(`  subgraph phase${p.phase}["${p.phase}. ${label(p.title)}"]`);
+    for (const i of items) {
+      const s = state.get(i.id);
+      out.push(`    ${mid(i.id)}["${label(i.title)}${s ? `<br/>${s}` : ""}"]${s ? `:::${mid(s)}` : ""}`);
+    }
+    out.push("  end");
+  }
+  for (const i of r.items) for (const a of i.after) out.push(`  ${mid(a)} --> ${mid(i.id)}`);
+  if (phases) for (const s of STATUSES) out.push(`  classDef ${mid(s)} ${COLOURS[s]}`);
+  return out;
 }
 
 /** docs/reference/ROADMAP.md: the plan without states, which changes only when the plan does. Pure. */
 export function planChart(r: Roadmap): string {
-  throw new Error("not built: planChart");
+  return [
+    "# Roadmap",
+    "",
+    "Generated by `node scripts/roadmap-state.ts --plan-chart` from docs/master/roadmap/ (D12, EE-360). Do not edit.",
+    "",
+    "This is the plan: the items, their phases and what each comes after. Their states are derived on every read and never committed, so this file changes only when the plan does. `node scripts/roadmap-state.ts --mermaid` prints the same chart coloured by state, and the preflight job summary shows it for every pull request.",
+    "",
+    "```mermaid",
+    ...mermaid(r),
+    "```",
+    "",
+  ].join("\n");
 }
 
 /** What the script prints. */
@@ -227,6 +354,7 @@ export function report(phases: readonly PhaseState[]): string[] {
   for (const p of phases) {
     out.push(`Phase ${p.phase}. ${p.title}: ${p.state}`);
     for (const i of p.items) {
+      if (i.state === "standing") { out.push(`  ${i.id}: standing, never ends`); continue; }
       out.push(`  ${i.id}: ${i.state}${i.data.gate ? `, because not ${i.data.gate}` : ""}`);
       if (i.data.failing.length) out.push(`    ${i.data.failing.join(", ")}`);
       const own = Object.entries(i.views).map(([v, l]) => `${v} ${l}`);

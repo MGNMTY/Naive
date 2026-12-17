@@ -57,23 +57,38 @@ const GATE: Record<RoadmapState, string | null> = {
 
 const level = (e: Effective): ViewLevel => (VIEW_LEVELS as readonly string[]).includes(e.own.s) ? e.own.s as ViewLevel : "undesigned";
 
+/** The kinds of node a roadmap item lists of its own; an item that lists none, and is no milestone, is unplanned. */
+const LISTS = ["milestone/", "view/", "design/", "decision/", "build/"] as const;
+
 /** The rule, pure: the first unmet gate, or done. */
 export function roadmapItemState(depends: (edge: EdgeKind) => readonly Effective[]): { readonly s: RoadmapState; readonly data: RoadmapData } {
-  const before = depends("follows").filter((d) => d.stage !== "done").map((d) => d.id);
-  if (before.length > 0) return { s: "waiting", data: { gate: GATE.waiting, failing: before } };
-  const views = depends("requires");
-  for (const l of VIEW_LEVELS) {
-    if (l === "done") break;
-    const failing = views.filter((v) => level(v) === l).map((v) => v.id);
-    if (failing.length > 0) return { s: l, data: { gate: GATE[l], failing } };
-  }
+  const requires = depends("requires");
+  const of = (prefix: string) => requires.filter((d) => d.id.startsWith(prefix));
+  const open = (prefix: string) => of(prefix).filter((d) => d.stage !== "done").map((d) => d.id);
+  const views = of("view/");
+  const at = (l: ViewLevel) => views.filter((v) => level(v) === l).map((v) => v.id);
+  const gates: readonly (readonly [RoadmapState, readonly NodeId[]])[] = [
+    ["standing", of("standing/").map((d) => d.id)],
+    ["waiting", depends("follows").filter((d) => d.stage !== "done").map((d) => d.id)],
+    ["waiting-on-person", open("person/")],
+  ];
+  for (const [s, failing] of gates) if (failing.length > 0) return { s, data: { gate: GATE[s], failing } };
+  if (!LISTS.some((p) => of(p).length > 0)) return { s: "unplanned", data: { gate: GATE.unplanned, failing: [] } };
+  const rest: readonly (readonly [RoadmapState, readonly NodeId[]])[] = [
+    ["undesigned", [...open("design/"), ...at("undesigned")]],
+    ["undecided", open("decision/")],
+    ["gapped", at("gapped")],
+    ["building", [...open("build/"), ...at("building")]],
+    ["built", at("built")],
+  ];
+  for (const [s, failing] of rest) if (failing.length > 0) return { s, data: { gate: GATE[s], failing } };
   return { s: "done", data: { gate: null, failing: [] } };
 }
 
 /** A phase, or the whole roadmap: done when every item is done, otherwise the earliest state among its items. The standing item never counts. */
 export function rollup(states: readonly RoadmapState[]): RoadmapState {
-  let i = STATUSES.length - 1;
-  for (const s of states) i = Math.min(i, STATUSES.indexOf(s));
+  let i = STATUSES.indexOf("done");
+  for (const s of states) if (s !== "standing") i = Math.min(i, STATUSES.indexOf(s));
   return STATUSES[i]!;
 }
 
