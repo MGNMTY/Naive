@@ -42,7 +42,7 @@
     "acceptance": [
       "packages/daedalus/src/root-test.ts"
     ],
-    "skeleton": "",
+    "skeleton": "c4dc57fd7df23ef1122a4a4ce79b9ca3358076a9",
     "frozen": [
       "packages/daedalus/src/root-test.ts"
     ],
