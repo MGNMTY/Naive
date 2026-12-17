@@ -13,7 +13,7 @@ export const TELOS_ROUTE = "strategy/telos";
 
 /**
  * Where a venture holds its telos: an unmigrated strategy/telos.json, which keeps no status (status null), else the
- * goal of kind venture that the telos framework renders the strategy/telos route from (frameworks/telos/adapter.ts),
+ * goal of kind venture that the telos framework renders the strategy/telos route from (packages/naive/frameworks/telos/adapter.ts),
  * the first by file name as the adapter reads it, whose status a person sets (EE-210; a goal with none is proposed).
  * null when the venture holds neither.
  */

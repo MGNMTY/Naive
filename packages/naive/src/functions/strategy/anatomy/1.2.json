@@ -7,7 +7,7 @@
   "practices": [
     {
       "name": "Telos",
-      "ref": "frameworks/telos/framework.json",
+      "ref": "packages/naive/frameworks/telos/framework.json",
       "note": "The mission and the objectives are checked against the telos, so a strategy that ignores the end state does not pass."
     }
   ],

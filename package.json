@@ -37,10 +37,6 @@
       "default": "./dist/packages/*"
     },
     "./template/*": "./dist/packages/naive/template/*",
-    "./frameworks/*": {
-      "types": "./frameworks/*",
-      "default": "./dist/frameworks/*"
-    },
     "./library/*": "./dist/packages/naive/library/*",
     "./docs/*": "./dist/docs/*"
   },
@@ -66,7 +62,6 @@
     "scripts/run-program.ts",
     "packages/",
     "governance/",
-    "frameworks/",
     "docs/reference/",
     "docs/decisions/",
     "packages/naive/src/terms/ontology.md",
