@@ -1,0 +1,113 @@
+# Daedalus: its part of the master design
+
+Up: [the master design](../README.md)
+
+Daedalus is the build kit, one package, [`packages/daedalus`](../../../packages/daedalus/README.md). It is two things ([EE-392](../../decisions/EE-392.json), narrowing [EE-359](../../decisions/EE-359.json)):
+
+1. A general architecture framework that conforms to ISO/IEC/IEEE 42010. It holds the standard for a complete architecture: the eight aspects, the element views, the relationships, what every view and build spec contains, and how each part is made good.
+2. A build kit with bindings. It holds every repository to that standard: the architecture graph, the checks, the gates and the build method. Effect and TypeScript are the first binding.
+
+Naive is the product. Naive's master design is an architecture description that conforms to a pinned Daedalus release. Naive inherits the standard and does not restate it ([EE-371](../../decisions/EE-371.json)). The framework is called general only once a second binding works.
+
+```mermaid
+flowchart TB
+  subgraph repo["MGNMTY/Naive repository"]
+    subgraph product["Product zone: packages/"]
+      naive["Naive, the product"]
+      daedalus["Daedalus, the build kit"]
+      sdk["Extension SDK, in Naive's platform"]
+    end
+    subgraph company["Company zone: company/"]
+      pin["daedalus.json, our pin"]
+    end
+    master["docs/master/, the one master design"]
+  end
+  daedalus -- "is offered to businesses through" --> sdk
+  sdk -- "is part of" --> naive
+  pin -- "the health run checks out this release" --> daedalus
+  master -- "Naive's views conform to the pinned standard" --> daedalus
+  daedalus -- "checks" --> master
+```
+
+## Where things are
+
+The prose of each Daedalus view lives in a folder here. The encoded standard (the section list, the header schema, the relationship kinds) will live as data in `packages/daedalus/src/standard/`, so every release carries it (not built). Three views still sit among Naive's views and move here in roadmap item `daedalus-part`.
+
+| View | Where | Status |
+|---|---|---|
+| Purpose and context | [purpose-and-context](purpose-and-context/README.md) | described |
+| The architecture standard | [architecture-standard](architecture-standard/README.md) | partly built: two checks; the rest described |
+| The architecture graph | [IT view, section 10.1](../C2-8-it-apqc-8-0/README.md#101-the-architecture-as-a-stateful-graph) and [the build method in Effect](../D14-the-build-method-in-effect/README.md) | mostly built in `packages/daedalus/src/` |
+| Build readiness | [Build readiness](../D11-build-readiness/README.md) | mostly built |
+| Roadmap state | [Roadmap state](../D12-roadmap-state/README.md) | built |
+| The build method as a program | [build-method-program](build-method-program/README.md) | not built |
+| Testing and releases | [testing-and-releases](testing-and-releases/README.md) | built, except a published package and per-pull-request checks from the pinned release |
+| Aspects and the vendor registry | added by the aspects-registry docs pull request (not on main yet) | described in its draft |
+| Interfaces: black-box and white-box views, the contract, its check | [interfaces](interfaces/README.md) | described; the check not built |
+| Physical realization ports | [physical-realization-ports](physical-realization-ports/README.md) | described, agreed 2026-12-17 08:28Z |
+
+The extension SDK stays in Naive's platform ([SDKs and variation points, section 6](../A5-sdks-and-variation-points/README.md#6-the-extension-sdk)). Daedalus is offered through it and cites it.
+
+## Generality and scope
+
+Every part sits in one of three tiers:
+1. **General.** The idea holds for any system: software, a building, a factory, a business.
+2. **Information-realizable.** The kit builds and verifies it alone, because what is built is information.
+3. **Physical.** The idea is general, but making it true needs a realization port in the outside zone. Software holds the records and the checks. It does not do the work.
+
+| Part | Tier | Physical counterpart |
+|---|---|---|
+| The eight aspects, the element views, the relationships, the design order | general | the same |
+| Decisions and their rationale | general | the same |
+| The architecture graph and the roadmap, as ideas | general | parts and assemblies as nodes |
+| ISO/IEC/IEEE 42010 views and ISO/IEC/IEEE 15288 stages | general | the same standards |
+| Git as the one event stream | information-realizable | a PLM change order as the event |
+| Placement: every folder realizes a view | information-realizable | a bill of materials (ISO 10303 STEP): every part realizes a design element |
+| Build specs and the preflight | information-realizable | a work order and its release gate |
+| CI checks, the canary corpus and the health run | information-realizable | inspection and statistical process control with known-bad samples |
+| The build itself | information-realizable | a factory run by an MES under ISA-95 |
+| Watching the built system | information-realizable | sensors and a digital twin |
+| The Effect binding | information-realizable | none: it is the software binding of the effects aspect |
+| TLA+ and Lean | information-realizable for logic | FEA or CFD simulation, then prototype tests, for physics |
+| ISO/IEC 25010 quality | information-realizable | the general quality slot ([architecture standard](architecture-standard/README.md)) |
+
+Every part built today is in the information tier. The physical tier is reached through the [physical realization ports](physical-realization-ports/README.md).
+
+## Found on main and not yet fixed
+
+Each is owned by roadmap item `daedalus-part` unless it says otherwise.
+1. [The build method in Effect](../D14-the-build-method-in-effect/README.md), gap 10, says two views declaring one module fail the placement check. [`packages/daedalus/README.md`](../../../packages/daedalus/README.md) says they are not refused, and the code matches the README.
+2. [The IT view](../C2-8-it-apqc-8-0/README.md) section 10 opens with the words `Not built`, while most of 10.1 and the view-sections check of 10.2 are built.
+3. `packages/daedalus/package.json` names the repository tchjhnsn/naive. It moved to MGNMTY/Naive.
+4. `packages/daedalus/module.json` realizes the build method in Effect view and the IT view. After the move it realizes the Daedalus views.
+5. The Build readiness and Roadmap state headers say they move to the IT view. They move here instead.
+6. [EE-368](../../decisions/EE-368.json) says our CI runs the last released kit, never the branch under test. Only the health run does. Owned by roadmap item `daedalus-ci-pin` ([testing and releases](testing-and-releases/README.md)).
+7. A design pull request that adds a model must add its canary cases in `packages/daedalus/corpus/cases/`, and that file counts as code to preflight, so the pull request needs a build spec. Counting corpus cases that only cover a model added in the same change as docs would fix it.
+8. Decision ids collide between open pull requests: `node scripts/decisions.ts --check` sees only one tree. A check that refuses an id used on main or in another open pull request belongs in the rule registry (roadmap item `daedalus-rule-registry`).
+9. The rule map lists only the first invariant of the inherit model: an invariant whose definition starts with a parenthesis is skipped by `naive authority --map`.
+
+## Candidate checks
+
+Agreed as design only by Torian on 2026-12-17 at 09:55Z (cmsg_01TRojivaFzywKqAKrsycdv8KAZe9Gbh2LAwg3yLtp556S) and 10:02Z (cmsg_01TRojivaFzywKqAKrsycdv86x47U3As5BDM8gEUUQkjPh). Owned by roadmap item `daedalus-rule-registry`.
+
+**Subsystem detection** is a fitness function on the architecture graph. It is not built. It reads imports between modules, `uses` edges between views and `realizes` edges, needs no model and reads no file contents. It computes:
+
+- (a) the modules of Gallai's modular decomposition of the import graph;
+- (b) Simon's near-decomposability, the edges inside a group against the edges leaving it, scored by Newman modularity;
+- (c) entry points, from dominators and articulation points;
+- (d) a design structure matrix (DSM) of the graph, clustered to find modules (Steward; Eppinger and Browning). The DSM works in every binding: a component DSM describes a physical product the same way, and a process DSM, sequenced by partitioning and tearing, orders tasks by their dependencies;
+- (e) coupling and cohesion per module (Stevens, Myers and Constantine). The software binding uses Robert C. Martin's package metrics: afferent and efferent coupling, instability, abstractness and distance from the main sequence.
+
+| Finding | Meaning | Next step |
+|---|---|---|
+| Unrecognized subsystem | a group passes the boundary test and has no view of its own | propose a view with its context, black box and white box |
+| Leaky view | outsiders reach a view's internals past its black box (gray-box use) | the view's black box is incomplete |
+| Split candidate | a subsystem whose outside links all go through its contract | evidence for EE-368's split triggers |
+
+It starts advisory. A person sets the thresholds, and only then does it become a failing check, with a shrink-only list of known leaks.
+
+**Named first consumer** is not built. Every Daedalus capability names the idea, view or roadmap item that will use it first, through that consumer's `uses` edge. A capability with no consumer after N releases is flagged unused, the way the placement check flags an orphan folder: capabilities are pulled by a user, never pushed. Agreed by Torian on 2026-12-17 at 10:07Z (cmsg_01TRojivaFzywKqAKrsycdv8FxuPgs7TP7n6v91wmg2enA).
+
+**Readiness counts only real use** is not built. A capability reaches "proven" on its readiness level (TRL style) only when an idea used it in real operation; its own tests rank lower. Agreed in the same message.
+
+Two pieces of this pull discipline already exist: the canary corpus runs known-good and known-bad cases on every pull request and in the nightly health run (walking-skeleton cases), and Naive consumes Daedalus only through its pin in `company/daedalus.json` (EE-368).

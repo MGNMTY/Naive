@@ -24,7 +24,9 @@ In short:
 
 In user-facing words (the plugin's skills, templates, CLI output, this repository's README) say "business".
 "Venture" stays where it is a name in code (`venture.json`, `create-venture`, `--venture`) and in the descriptor "a venture in a box".
-"Box" means a box on an IDEF0 diagram; "element" means any of levels 1 to 6.
+"Box" means a digital twin of one organization that also serves as its system of record, kept by event sourcing; on the hosted Naive platform a box is a tenant ([the terms view](./docs/master/A2-terms/README.md), EE-383).
+A box on an IDEF0 diagram is always written "IDEF0 box".
+"Element" means any of levels 1 to 6.
 
 ## Where things are
 

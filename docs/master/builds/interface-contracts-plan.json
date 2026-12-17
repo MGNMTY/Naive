@@ -1,0 +1,11 @@
+{
+  "id": "interface-contracts-plan",
+  "realizes": [
+    "D12",
+    "D14"
+  ],
+  "five_step": "2026-12-17-build-method",
+  "decisions": [
+    "EE-360"
+  ]
+}

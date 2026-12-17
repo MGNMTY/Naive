@@ -1,0 +1,29 @@
+{
+  "id": "box-conventions-plan",
+  "realizes": [
+    "A1"
+  ],
+  "five_step": "2026-12-17-build-method",
+  "decisions": [
+    "EE-344"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [
+      {
+        "kind": "box",
+        "model": "docs/master/models/box-branches",
+        "design_cfg": "Branches-design.cfg",
+        "bug_cfgs": [
+          "Branches-merge.cfg"
+        ]
+      }
+    ],
+    "effect": [],
+    "edge_cases": [],
+    "acceptance": [],
+    "skeleton": "e2149f43cafa9a095d4f571b7ec23e5d5e91928b",
+    "frozen": [],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8RwEBc3LWsCWMWTBPzsBv4j"
+  }
+}
