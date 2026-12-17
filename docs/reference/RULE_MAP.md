@@ -15,7 +15,7 @@ Every rule Naive enforces about itself that the code names, marked by how far it
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Node kinds on the machine | 515 | 502 | 0 | 3 | 10 | 0 | 0 |
 | Lean theorems on other models | 248 | 248 | 0 | 0 | 0 | 0 | 0 |
-| TLA+ models | 276 | 0 | 276 | 0 | 0 | 0 | 0 |
+| TLA+ models | 278 | 0 | 278 | 0 | 0 | 0 | 0 |
 | Refusal rules in code | 137 | 0 | 0 | 83 | 54 | 0 | 0 |
 | Checkers | 89 | 0 | 0 | 89 | 0 | 0 | 0 |
 | Stateful, not on the machine yet | 54 | 0 | 0 | 0 | 0 | 0 | 54 |
@@ -822,6 +822,8 @@ Every rule Naive enforces about itself that the code names, marked by how far it
 | box-lifecycle.OnlyCleanupDeletes | One business's box on the hosted Naive platform on Cloudflare (EE-344). Invariant OnlyCleanupDeletes. | model-checked | docs/master/models/box-lifecycle/ | TLC checks it in Box-anysender.cfg, Box-design.cfg, Box-nograce.cfg, Box-oldexport.cfg; a model of the code, not the code |
 | box-lifecycle.PersonActsArePersons | One business's box on the hosted Naive platform on Cloudflare (EE-344). Invariant PersonActsArePersons. | model-checked | docs/master/models/box-lifecycle/ | TLC checks it in Box-anysender.cfg, Box-design.cfg, Box-nograce.cfg, Box-oldexport.cfg; a model of the code, not the code |
 | box-lifecycle.RefusedFoundsNothing | One business's box on the hosted Naive platform on Cloudflare (EE-344). Invariant RefusedFoundsNothing. | model-checked | docs/master/models/box-lifecycle/ | TLC checks it in Box-anysender.cfg, Box-design.cfg, Box-nograce.cfg, Box-oldexport.cfg; a model of the code, not the code |
+| box-upcasters.ChainVerifies | EE-391. A line is never rewritten by a migration. Each line keeps the event version it was written at, Invariant ChainVerifies. | model-checked | docs/master/models/box-upcasters/ | TLC checks it in Upcast-design.cfg, Upcast-nocheck.cfg, Upcast-rewrite.cfg; a model of the code, not the code |
+| box-upcasters.EveryLineReads | EE-391. A line is never rewritten by a migration. Each line keeps the event version it was written at, Invariant EveryLineReads. | model-checked | docs/master/models/box-upcasters/ | TLC checks it in Upcast-design.cfg, Upcast-nocheck.cfg, Upcast-rewrite.cfg; a model of the code, not the code |
 | bug.AbsorbingStays | The lifecycle of the `bug` node kind, written from its registered table Invariant AbsorbingStays. | model-checked | docs/master/models/bug/ | TLC checks it in Bug-anyone.cfg, Bug-design.cfg; a model of the code, not the code |
 | bug.AgentNeverMoves | The lifecycle of the `bug` node kind, written from its registered table Invariant AgentNeverMoves. | model-checked | docs/master/models/bug/ | TLC checks it in Bug-anyone.cfg, Bug-design.cfg; a model of the code, not the code |
 | bug.PersonOnly | The lifecycle of the `bug` node kind, written from its registered table Invariant PersonOnly. | model-checked | docs/master/models/bug/ | TLC checks it in Bug-anyone.cfg, Bug-design.cfg; a model of the code, not the code |
