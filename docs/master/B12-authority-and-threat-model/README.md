@@ -166,7 +166,7 @@ The runtime view of an import is part 7.1.
 - **Secrets in records, logs or prompts:** referred to by variable name only; `Redacted` in the binding (D5).
 - **Confidential internals:** the research engine and the agent and training pipeline stay out of public docs and the package.
 
-Not built (owner F-master): refusing a contact detail at rest (EE-412). `data-master.schema.json` still accepts any field beside a party (`additionalProperties: true`), and no check fails on an email or phone field or an open schema on a record that points at a party.
+The contact-details check is built (EE-412): it reads every record schema and fails a contact-detail field, an email format, or an open party schema that the shrink-only list does not name. `data-master.schema.json` still accepts any field beside a party (`additionalProperties: true`). Not built (owner F-master): the door refusing a contact detail at write.
 
 ### 5.4 Threat model (STRIDE per element of the A-0 boundary)
 
@@ -553,7 +553,7 @@ stateDiagram-v2
 | EE-387 | Three entry classes; only an act decides. | needs judgment |
 | EE-389 | One box per organization; only messages travel between boxes. | bug paths `Messages-unknown.cfg`, `Messages-decide.cfg` |
 | EE-398 | The door maps a sender to an entry class. | needs judgment |
-| EE-412 | Contact details never enter a box; a record schema has no contact field and a schema that points at a party is closed. | not built: the contact-details check (open build) |
+| EE-412 | Contact details never enter a box; a record schema has no contact field and a schema that points at a party is closed. | built: the contact-details check. Not built (owner F-master): the door refusing one at write |
 | EE-411 | Role and actor: a mechanism names a role; an actor holds it; ownership by module. | needs judgment |
 
 ## 12. Gap table

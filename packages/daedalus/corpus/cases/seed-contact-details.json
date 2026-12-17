@@ -1,0 +1,24 @@
+[
+  {
+    "id": "contact-details-hold",
+    "check": "daedalus:contact-details",
+    "source": { "_tag": "seed" },
+    "about": "Every record schema's contact-detail findings are the lines the shrink-only list already names.",
+    "expect": "pass"
+  },
+  {
+    "id": "contact-details-email-field",
+    "check": "daedalus:contact-details",
+    "source": { "_tag": "seed" },
+    "about": "A record schema gains an email property the shrink-only list does not name.",
+    "edits": [
+      {
+        "replace": "packages/naive/src/records/data-master.schema.json",
+        "from": "\"party\": { \"type\": \"string\"",
+        "to": "\"email\": { \"type\": \"string\" }, \"party\": { \"type\": \"string\""
+      }
+    ],
+    "expect": "fail",
+    "says": "field /properties/email"
+  }
+]
