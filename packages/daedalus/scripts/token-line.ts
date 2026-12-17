@@ -22,17 +22,29 @@ export interface Tokens { readonly in: number; readonly out: number; readonly mo
 
 /** The token line of a pull request body, or null when it has none or its numbers do not read. Pure. */
 export function parseTokens(body: string): Tokens | null {
-  return null;
+  const m = /^\s*Tokens:\s*in=([\d,]+)\s+out=([\d,]+)\s+model=(\S+)\s+agent=(\S+)\s*$/m.exec(body);
+  if (!m) return null;
+  const n = (s: string) => Number(s.replace(/,/g, ""));
+  return { in: n(m[1]!), out: n(m[2]!), model: m[3]!, agent: m[4]! };
 }
 
 /** True when a pull request is a builder's: labelled `open-build`, or a commit carries a `Claim:` trailer. Pure. */
 export function isBuilder(labels: readonly string[], messages: readonly string[]): boolean {
-  return false;
+  return labels.includes("open-build") || messages.some((m) => /^Claim:\s+\S+\s+\S+/m.test(m));
 }
 
 /** What the workflow reports: ok, warn (missing before REQUIRED_FROM) or fail (missing from it), with a message. Pure. */
 export function tokenVerdict(pr: { readonly body: string; readonly builder: boolean; readonly today: string }): { readonly level: "ok" | "warn" | "fail"; readonly message: string; readonly tokens: Tokens | null } {
-  return { level: "fail", message: "not built", tokens: null };
+  const tokens = parseTokens(pr.body);
+  if (!pr.builder) return { level: "ok", message: "not a builder's pull request", tokens };
+  if (tokens) {
+    const ratio = tokens.out > 0 ? Math.round(tokens.in / tokens.out) : null;
+    return { level: "ok", message: `${tokens.agent} on ${tokens.model} read ${tokens.in} tokens and wrote ${tokens.out}${ratio === null ? "" : `, ${ratio} read per token written`}`, tokens };
+  }
+  const ask = "start a line of the body with Tokens: in=<n> out=<n> model=<model> agent=<agent id> (Claude Code /cost, Hermes /usage, Cursor's usage panel)";
+  return pr.today < REQUIRED_FROM
+    ? { level: "warn", message: `no token line; ${ask}. Required from ${REQUIRED_FROM}`, tokens }
+    : { level: "fail", message: `no token line; ${ask}`, tokens };
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {
