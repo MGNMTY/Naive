@@ -68,39 +68,101 @@ const PIN = /^[0-9a-f]{12}$/;
 
 /** The view a member points into, or null when the member is not `<view>:<kind>...` or `<view>#<id>`. Pure. */
 export function targetOf(member: string): string | null {
-  return null;
+  return MEMBER.exec(member)?.[1] ?? null;
 }
 
 /** Every declared edge: each `uses`, and each request a view raised in another. Pure. */
 export function edgesOf(faces: readonly Face[]): Edge[] {
-  return [];
+  const out: Edge[] = [];
+  for (const f of faces) {
+    for (const u of f.iface?.uses ?? []) {
+      const to = targetOf(u.member);
+      if (to) out.push({ from: f.view.id, to, member: u.member });
+    }
+    for (const r of f.iface?.requests ?? []) if (r.raised_by !== f.view.id) out.push({ from: r.raised_by, to: f.view.id, member: `${f.view.id}#${r.id}` });
+  }
+  return out;
 }
 
 /** The findings of rules 1, 3 and 4, and a misnamed or malformed file. Each fails at once; none is listed. Pure. */
 export function ruleFindings(faces: readonly Face[]): string[] {
-  return [];
+  const byId = new Map(faces.map((f) => [f.view.id, f]));
+  const out: string[] = [];
+  for (const f of faces) {
+    const file = `${MASTER}/${f.view.folder}/interface.json`;
+    if (!f.iface) continue;
+    if (f.iface.view !== f.view.id) out.push(`${file}: "view" is ${f.iface.view}, but the file is in ${f.view.id}'s folder`);
+    for (const u of f.iface.uses ?? []) {
+      const m = MEMBER.exec(u.member);
+      if (!m) { out.push(`${file}: uses "${u.member}": a member is <view>:<kind>[.<part>] or <view>#<request id> (rule 1)`); continue; }
+      const target = byId.get(m[1]!);
+      if (!target) { out.push(`${file}: uses "${u.member}": no view ${m[1]} in ${MASTER} (rule 1)`); continue; }
+      if (m[1] === f.view.id) out.push(`${file}: uses "${u.member}": a view does not use itself (rule 1)`);
+      if (u.pin !== undefined && !PIN.test(u.pin)) out.push(`${file}: uses "${u.member}": a pin is the 12 hex characters of the member's hash`);
+      if (m[2] !== undefined) {
+        if (!target.kinds.has(m[2])) out.push(`${file}: uses "${u.member}": ${m[1]} publishes no kind ${m[2]} (no ${MASTER}/${target.view.folder}/kinds/${m[2]}.json); file a request there instead (rule 1)`);
+        continue;
+      }
+      const r = (target.iface?.requests ?? []).find((x) => x.id === m[4]);
+      if (!r) out.push(`${file}: uses "${u.member}": ${m[1]} holds no request ${m[4]} (rule 1)`);
+      else if (r.status === "rejected" || r.status === "withdrawn") out.push(`${file}: uses "${u.member}": the request is ${r.status}, so nothing can use it; drop or redirect the use (rule 4)`);
+    }
+    for (const r of f.iface.requests ?? []) {
+      if (!byId.has(r.raised_by)) out.push(`${file}: request ${r.id}: raised_by ${r.raised_by} is not a view`);
+      if (r.status !== "requested" && !(r.answered_by && PERSON.test(r.answered_by))) out.push(`${file}: request ${r.id} is ${r.status} with no answered_by, a person's message id (rule 3)`);
+    }
+    for (const o of f.iface.off_graph ?? []) if (!byId.has(o.view)) out.push(`${file}: off_graph "${o.rule}": no view ${o.view}`);
+  }
+  return out;
 }
 
 const LINK = /\]\((?:\.\.\/)+(?:docs\/master\/)?([A-D]\d[\w-]*)\//g;
 
 /** Per view, the other non-binding views its README links to. Pure. */
 export function linksOf(faces: readonly Face[]): Map<string, Set<string>> {
-  return new Map();
+  const out = new Map<string, Set<string>>();
+  for (const f of faces) {
+    for (const m of f.view.text.matchAll(LINK)) {
+      const to = viewId(m[1]!);
+      if (!to || to === f.view.id || to.startsWith("D")) continue;
+      if (!out.has(f.view.id)) out.set(f.view.id, new Set());
+      out.get(f.view.id)!.add(to);
+    }
+  }
+  return out;
 }
 
 /** Per view, the linked views with no declared edge, sorted. Pure. */
 export function unlinkedOf(faces: readonly Face[]): Record<string, string[]> {
-  return {};
+  const edges = new Set(edgesOf(faces).map((e) => `${e.from} ${e.to}`));
+  const out: Record<string, string[]> = {};
+  for (const [from, tos] of [...linksOf(faces)].sort(([a], [b]) => a.localeCompare(b))) {
+    const missing = [...tos].filter((to) => !edges.has(`${from} ${to}`)).sort();
+    if (missing.length) out[from] = missing;
+  }
+  return out;
 }
 
 /** Rule 5 against the list: links with no edge it does not name, and listed links that now have one. Pure. */
 export function compareLinks(unlinked: Readonly<Record<string, readonly string[]>>, listed: Listed): string[] {
-  return [];
+  const out: string[] = [];
+  for (const [from, tos] of Object.entries(unlinked)) for (const to of tos) {
+    if (!(listed.unlinked[from] ?? []).includes(to)) out.push(`${from} -> ${to}: ${from}'s README links to ${to} with no uses edge or request in interface.json, and ${LIST} does not list it (rule 5)`);
+  }
+  for (const [from, tos] of Object.entries(listed.unlinked)) for (const to of tos) {
+    if (!(unlinked[from] ?? []).includes(to)) out.push(`${from} -> ${to}: listed in ${LIST} but now declared or no longer linked; lower the list (it only shrinks, --fix does it)`);
+  }
+  return out;
 }
 
 /** The list with every pair that is no longer unlinked removed; never a pair added. Pure. */
 export function lowerList(unlinked: Readonly<Record<string, readonly string[]>>, listed: Listed): Listed {
-  return listed;
+  const out: Record<string, string[]> = {};
+  for (const from of Object.keys(listed.unlinked).sort()) {
+    const kept = (listed.unlinked[from] ?? []).filter((to) => (unlinked[from] ?? []).includes(to));
+    if (kept.length) out[from] = kept;
+  }
+  return { ...listed, unlinked: out };
 }
 
 const cannot = (what: string) => (e: Parameters<typeof describe>[0]) => new CannotRun({ message: `${what}: ${describe(e)}`, cause: e });
