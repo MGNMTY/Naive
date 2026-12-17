@@ -2,7 +2,7 @@
 
 Up: [the master design](../../README.md)
 
-The model of the noun node kind of [the Nouns view](../../B17-nouns-definitions-and-metrics/README.md) (section 6b, EE-398). Three nouns. A noun's state is derived from which decision ids sit on it, never stored.
+The model of the noun node kind of [the Nouns view](../../B17-nouns-definitions-and-metrics/README.md) (section 6b, EE-404). Three nouns. A noun's state is derived from which decision ids sit on it, never stored.
 
 Today the code reads only one state. [The gate refuses a retired type noun](../../../../packages/naive/src/terms/ontology-gate.ts#L293-L293) and [a retired term](../../../../packages/naive/src/terms/ontology-gate.ts#L298-L298), and passes every other status. The term engine [writes every term as proposed](../../../../packages/naive/src/terms/admit.ts#L63-L63). todaygate.cfg is that behaviour: code may cite a proposed noun.
 

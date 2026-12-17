@@ -166,7 +166,7 @@ Agreed 2026-12-16 03:05Z and 03:10Z (messages cmsg_01TRojivaFzywKqAKrsycdv8GXRdZ
 
 Not built (owner F-master): the `rigid` field, the false-friends list and its check over B and C views, and the RED template metrics.
 
-## 6b. The noun kind (EE-382, EE-398)
+## 6b. The noun kind (EE-382, EE-404)
 
 Noun admission is on the graph as the `noun` node kind, owned by this view. Its contract is [kinds/noun.json](./kinds/noun.json). Not built.
 
@@ -371,7 +371,7 @@ The black-box view of this view, under Daedalus's standard for a complete archit
 | Observation | spans `metric.reading`, `metric.breach-request`, `metric.state`, `noun.state`, `noun.check` | the timeline and the clock |
 | Rules | `OneRequest`, `BreachIsFresh`, `BreachNotLost`, `OnlyPersonAdmits`, `AdmittedPassedEngine`, `CodeUsesAdmitted`, `DesignUsesLive`, `ReplacementLive` | the Decisions view's `OnlyPersonDecides` |
 
-Noun admission is on the graph as the `noun` kind (section 6b, EE-382, EE-398), designed and not built. Until the build lands, `ontology.json`'s status field stays on the off-graph list.
+Noun admission is on the graph as the `noun` kind (section 6b, EE-382, EE-404), designed and not built. Until the build lands, `ontology.json`'s status field stays on the off-graph list.
 
 Uses, each pinned to the hash of the member it names (the `interface.json` file that will hold them is not built, so they are listed here until it is):
 
