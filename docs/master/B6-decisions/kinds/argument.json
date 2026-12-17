@@ -63,7 +63,7 @@
           "agent": "hold",
           "refuse_rule": null,
           "overridable": false,
-          "why": "links the argument to an option of a decision or to another argument, with a role: supports, objects-to or replies-to"
+          "why": "links the argument to an option of a decision, to the decision itself (an objection to the frame) or to another argument, with a role: supports, objects-to or replies-to"
         },
         {
           "kind": "unlink",
@@ -159,7 +159,7 @@
     },
     {
       "kind": "link",
-      "payload": "argues link: the argument, the target decision and option key or target argument, the role, and the argument version pinned",
+      "payload": "argues link: the argument, the target decision and option key (none for an objection to the frame) or target argument, the role, and the argument version pinned",
       "sender": "person"
     },
     {
@@ -175,7 +175,7 @@
   ],
   "invariants": [
     {
-      "name": "every standing objection to the chosen option has a standing reply when a person decides",
+      "name": "every standing objection to the chosen option or to the frame has a standing reply when a person decides",
       "tla": "ObjectionsAnswered",
       "predicate": "not built: the decide guard of the decision kind (B6 part 6.3 rule 3)"
     },
@@ -318,7 +318,7 @@
     },
     {
       "value": "unanswered objections of a decision",
-      "formula": "the standing arguments linked objects-to the chosen option that no standing argument replies to",
+      "formula": "the standing arguments linked objects-to the chosen option or to the frame that no standing argument replies to",
       "examples": [
         {
           "inputs": {
@@ -366,8 +366,8 @@
   ],
   "model_steps": [
     {
-      "step": "draft objections and replies for a decision's options",
-      "prompt": "B6 part 6, the Dispute step: objections to each option, each citing a source, after reading the arguments already linked",
+      "step": "draft objections and replies for a decision's options and its frame",
+      "prompt": "B6 part 6, the Dispute step: objections to the frame and to each option, each citing a source, after reading the arguments already linked",
       "output": "argument-record",
       "check": "the router checks argument-record.schema.json, that every grounds target resolves, that the normalized claim is new and the per-decision cap; the draft is held until a person admits it",
       "fixture": "packages/naive/src/engine/kinds/argument-test.ts"

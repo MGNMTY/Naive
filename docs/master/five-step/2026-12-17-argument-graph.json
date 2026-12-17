@@ -1,0 +1,16 @@
+{
+  "id": "2026-12-17-argument-graph",
+  "date": "2026-12-17",
+  "about": "Five-step pass for the argument graph in Decisions (B6 part 6, EE-370). Question: the Attack premises step had its own output, findings on the frame; a premise attack is an objection, so it is an argument linked to the decision itself, and deciding waits for its reply (Torian, card 2026-12-17 08:45Z). Delete: the separate frame-findings output, and premise-lint's habit of opening a new decision per finding. Simplify: near-duplicate arguments reuse the decision duplicate finder instead of waiting for embeddings; the decision schema gains only optional options. Automate: check-gap-table accepts a planned kind's gap table. Each line holds one glob.",
+  "lines": [
+    {"paths": "packages/naive/src/engine/kinds/argument*.ts", "verdict": "add", "why": "The argument kind and its tests (EE-370)."},
+    {"paths": "packages/naive/src/platform/graph/propagate*.ts", "verdict": "keep", "why": "Gains the argues and grounds rows; the cites row is unchanged (EE-370)."},
+    {"paths": "packages/naive/src/engine/kinds/decision*.ts", "verdict": "keep", "why": "Decide gains the guards of B6 part 6: objections to options and to the frame answered, no stale argument read, every argument under the current schema."},
+    {"paths": "packages/naive/src/checks/premise-lint*.ts", "verdict": "keep", "why": "With --propose it writes held argument drafts against the frame, not a new open decision per finding."},
+    {"paths": "packages/naive/src/engine/decision-duplicates*.ts", "verdict": "keep", "why": "Reused to find near-duplicate arguments: shortlist by shared terms, one judge request, a person merges."},
+    {"paths": "packages/naive/src/records/decision.schema.json", "verdict": "keep", "why": "Gains optional options, so arguments can target an option of a code-base decision (B6 part 6 rule 11)."},
+    {"paths": "packages/naive/src/checks/check-gap-table*.ts", "verdict": "keep", "why": "Accepts the gap table of a kind a kind contract lists as planned, so a design carries it before the build."},
+    {"paths": "docs/master/B6-decisions/**", "verdict": "keep", "why": "Part 6 and its kind contract."},
+    {"paths": "docs/master/models/argument/**", "verdict": "keep", "why": "The model of part 6 with its bug configs."}
+  ]
+}
