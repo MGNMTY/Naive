@@ -28,7 +28,7 @@
   "paths": {
     "agents": "D",
     "frameworks": "B",
-    "site": "C",
+    "company/site": "C",
     "packages/create-venture": "C",
     "packages/daedalus": "B",
     "packages/naive/lean": "B",

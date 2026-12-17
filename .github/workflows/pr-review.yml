@@ -65,14 +65,14 @@ jobs:
         if: steps.pr.outputs.number
         run: |
           mkdir -p pr-review-out
-          node site/pr-review/content.mjs --preview "$PREVIEW_URL" --base "origin/${{ steps.pr.outputs.base }}" > pr-review-out/content.md \
+          node company/site/pr-review/content.mjs --preview "$PREVIEW_URL" --base "origin/${{ steps.pr.outputs.base }}" > pr-review-out/content.md \
             || printf '### Content\n\nThe content pass failed to run.\n' > pr-review-out/content.md
       - name: Design
         if: steps.pr.outputs.number
         env:
           PR_LABELS: ${{ steps.pr.outputs.labels }}
         run: |
-          node site/pr-review/design.mjs --preview "$PREVIEW_URL" --base "origin/${{ steps.pr.outputs.base }}" --shots pr-review-out/screenshots > pr-review-out/design.md \
+          node company/site/pr-review/design.mjs --preview "$PREVIEW_URL" --base "origin/${{ steps.pr.outputs.base }}" --shots pr-review-out/screenshots > pr-review-out/design.md \
             || printf '### Design\n\nThe design pass failed to run.\n' > pr-review-out/design.md
       - name: Hand off to the comment workflow
         if: steps.pr.outputs.number

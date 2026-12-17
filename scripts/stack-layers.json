@@ -11,7 +11,7 @@
   "paths": {
     "agents": "business",
     "frameworks": "business",
-    "site": "business",
+    "company/site": "business",
     "packages/create-venture": "business",
     "packages/daedalus": "business",
     "packages/naive/lean": "business",

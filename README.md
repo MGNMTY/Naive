@@ -165,7 +165,7 @@ Moving the hand-written model port and MCP server onto Effect's `effect/ai` modu
 | `docs/` | `decisions/` (the `EE-NNN` log), [`master/`](./docs/master/README.md) (the master design, its models and the architecture), `reference/` (generated from the code), `upgrades/` and [`debt/`](./docs/debt/README.md) |
 | `scripts/` | The build, the quick check, the layer and dependency rules and the importers |
 | `repos/` | Vendored source of the libraries Naive depends on, read-only and not shipped |
-| `site/` | Naive's marketing site, its own npm project |
+| `company/site/` | Naive's marketing site, its own npm project |
 
 ## What kind of thing it is
 
