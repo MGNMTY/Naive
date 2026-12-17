@@ -1,0 +1,40 @@
+{
+  "id": "ci-plan-data",
+  "realizes": [
+    "D11"
+  ],
+  "five_step": "2026-12-15b",
+  "decisions": [
+    "EE-339"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "D11",
+        "case": "a pull request that changes only plan data (JSON under docs/master/ or docs/decisions/) runs the suite, so a plan edit cannot turn main red unseen",
+        "test": "scripts/ci-plan-data-test.ts"
+      },
+      {
+        "source": "D11",
+        "case": "plan data stays docs for the preflight, so a plan edit still needs no build record",
+        "test": "scripts/ci-plan-data-test.ts"
+      },
+      {
+        "source": "D11",
+        "case": "prose and the debt ledger alone stay docs-only, and a person's docs-only label still skips the suite",
+        "test": "scripts/ci-plan-data-test.ts"
+      }
+    ],
+    "acceptance": [
+      "scripts/ci-plan-data-test.ts"
+    ],
+    "skeleton": "79a01ffb5058472362b9e579d899a8e72354e1b6",
+    "frozen": [
+      "scripts/ci-plan-data-test.ts"
+    ],
+    "agreed_by": "EE-339"
+  }
+}
