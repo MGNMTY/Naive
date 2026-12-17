@@ -1,4 +1,4 @@
-// Record generator for legal matter (LEDES 1998B matter fields; UTBMS practice areas), generated from packages/naive/src/functions/external-relationships/record-types.json by scripts/record-catalog.ts.
+// Record generator for legal matter (LEDES 1998B matter fields; UTBMS practice areas), generated from packages/naive/src/functions/external-relationships/record-types.json by packages/naive/importers/record-catalog.ts.
 import { cli } from "./generate.ts";
 import { catalogGenerator } from "./catalog-record.ts";
 

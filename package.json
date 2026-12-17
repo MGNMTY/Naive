@@ -59,7 +59,6 @@
     "!dist/.build-stamp",
     ".claude-plugin/plugin.json",
     "scripts/diagnose-transcripts.ts",
-    "scripts/run-program.ts",
     "packages/",
     "governance/",
     "docs/reference/",

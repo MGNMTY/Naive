@@ -1,5 +1,5 @@
 // Strategy 1.1.1 "Assess the external environment": the template every other program follows (B15, EE-340).
-// scripts/generate-programs.ts wrote its skeleton from the element tree; its guards, checks, tasks and prompts are
+// packages/naive/importers/generate-programs.ts wrote its skeleton from the element tree; its guards, checks, tasks and prompts are
 // written here by pull request. Once written this file is source, and the generator never writes it again.
 //
 // Six activities run. Four cannot open yet, and each says why: 1.1.1.6, 1.1.1.7 and 1.1.1.9 write something no record

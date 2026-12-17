@@ -1,4 +1,4 @@
-// Record generator for knowledge article (Knowledge-Centered Service v6 (issue, environment, resolution, cause, and the article's audience)), generated from packages/naive/src/functions/capabilities/record-types.json by scripts/record-catalog.ts.
+// Record generator for knowledge article (Knowledge-Centered Service v6 (issue, environment, resolution, cause, and the article's audience)), generated from packages/naive/src/functions/capabilities/record-types.json by packages/naive/importers/record-catalog.ts.
 import { cli } from "./generate.ts";
 import { catalogGenerator } from "./catalog-record.ts";
 

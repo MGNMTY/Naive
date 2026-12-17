@@ -1,8 +1,8 @@
 // Writes one program module per level 3 process from the element tree (B15, EE-340, plan row B4).
 //
-//   node scripts/generate-programs.ts           write the program modules that are missing, every index, functions/programs.ts,
+//   node packages/naive/importers/generate-programs.ts           write the program modules that are missing, every index, functions/programs.ts,
 //                                               programs-graph.json and programs-facts.json
-//   node scripts/generate-programs.ts --check   exit 1 when a module or index is missing or an index differs, writing nothing
+//   node packages/naive/importers/generate-programs.ts --check   exit 1 when a module or index is missing or an index differs, writing nothing
 //
 // For each level 3 element of packages/naive/src/functions/<function>/pcf/ it writes
 // packages/naive/src/functions/<function>/programs/p<process>.ts: one activity per level 4 child, its entry guard and
@@ -22,22 +22,22 @@
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { Effect } from "effect";
-import { CannotRun } from "../packages/naive/src/core/effect/errors.ts";
-import { VentureFs } from "../packages/naive/src/core/effect/fs.ts";
-import { out } from "../packages/naive/src/core/effect/print.ts";
-import { runMain } from "../packages/naive/src/core/effect/run.ts";
-import type { Element } from "../packages/naive/src/functions/metamodel/element.ts";
-import { pcfElements } from "../packages/naive/src/functions/metamodel/pcf-elements.ts";
-import type { Program } from "../packages/naive/src/engine/program/program.ts";
-import { graphWorkflowOf } from "../packages/naive/src/engine/program/graph.ts";
-import { factOf, type ProgramFacts } from "../packages/naive/src/engine/program/facts.ts";
-import type { CodeStep } from "../packages/naive/src/engine/element-code/types.ts";
-import { ALL_CODE_STEPS } from "../packages/naive/src/engine/element-code/index.ts";
+import { CannotRun } from "../src/core/effect/errors.ts";
+import { VentureFs } from "../src/core/effect/fs.ts";
+import { out } from "../src/core/effect/print.ts";
+import { runMain } from "../src/core/effect/run.ts";
+import type { Element } from "../src/functions/metamodel/element.ts";
+import { pcfElements } from "../src/functions/metamodel/pcf-elements.ts";
+import type { Program } from "../src/engine/program/program.ts";
+import { graphWorkflowOf } from "../src/engine/program/graph.ts";
+import { factOf, type ProgramFacts } from "../src/engine/program/facts.ts";
+import type { CodeStep } from "../src/engine/element-code/types.ts";
+import { ALL_CODE_STEPS } from "../src/engine/element-code/index.ts";
 
 // A generated module, three folders below src/, imports the engine; the path is built so no literal import sits in this script.
 const engine = (file: string): string => JSON.stringify(["..", "..", "..", "engine", file].join("/"));
 
-const ROOT = fileURLToPath(new URL("..", import.meta.url));
+const ROOT = fileURLToPath(new URL("../../..", import.meta.url));
 const FN = "packages/naive/src/functions";
 
 /** The 13 functions by APQC category number. */
@@ -49,7 +49,7 @@ export const folderOf = (id: string): string => FUNCTIONS[Number(id.split(".")[0
 export const programFile = (id: string): string => `p${id.replaceAll(".", "-")}.ts`;
 /** A program's export name in an index. Pure. */
 export const programName = (id: string): string => `p${id.replaceAll(".", "_")}`;
-/** An element's export name in its pcf module. Pure, the same rule as scripts/generate-pcf-elements.ts. */
+/** An element's export name in its pcf module. Pure, the same rule as packages/naive/importers/generate-pcf-elements.ts. */
 const elementName = (id: string): string => `e${id.replaceAll(".", "_")}`;
 
 const quote = (s: string): string => JSON.stringify(s);
@@ -82,7 +82,7 @@ export const programSource = (p: Element, elements: readonly Element[], steps: r
   const usesWhen = mine.some((c) => c.kind === "test" && kids(p.id).some((a) => a.id === c.element));
   const names = ["process", ...(activities.length ? ["activity", "task", "unchecked", "unwritten"] : []), ...(usesWhen ? ["asWhen"] : [])].toSorted();
   return [
-    `// ${fn} ${p.id} "${p.apqc?.name ?? p.id}". Written by scripts/generate-programs.ts from the element tree (B15, EE-340).`,
+    `// ${fn} ${p.id} "${p.apqc?.name ?? p.id}". Written by packages/naive/importers/generate-programs.ts from the element tree (B15, EE-340).`,
     "// Once written this file is source: fill its holes by pull request, as Strategy 1.1.1 does.",
     "",
     `import { ${elementName(p.id)} } from "../pcf/${programFile(p.id)}";`,
@@ -99,7 +99,7 @@ export const programSource = (p: Element, elements: readonly Element[], steps: r
 
 /** The source of one function's index of programs. Pure. */
 export const indexSource = (fn: string, processes: readonly string[]): string => [
-  `// Every program of ${fn}, one per level 3 process. Written by scripts/generate-programs.ts on every run; do not edit.`,
+  `// Every program of ${fn}, one per level 3 process. Written by packages/naive/importers/generate-programs.ts on every run; do not edit.`,
   "",
   `import type { Program } from ${engine("program/program.ts")};`,
   ...processes.map((id) => `import { program as ${programName(id)} } from "./${programFile(id)}";`),
@@ -111,7 +111,7 @@ export const indexSource = (fn: string, processes: readonly string[]): string =>
 
 /** The source of the list of every program, the 13 indexes in APQC's order. Pure. */
 export const allSource = (): string => [
-  "// Every program of the 13 functions. Written by scripts/generate-programs.ts on every run; do not edit.",
+  "// Every program of the 13 functions. Written by packages/naive/importers/generate-programs.ts on every run; do not edit.",
   "",
   `import type { Program } from "../engine/program/program.ts";`,
   ...FUNCTIONS.map((fn) => `import { programs as ${fn.replaceAll("-", "_")} } from "./${fn}/programs/index.ts";`),
@@ -169,7 +169,7 @@ const generate = Effect.fnUntraced(function* (check: boolean) {
     else yield* io(fs.writeText(all, allSource()));
   }
   // The engine reads the programs as data, by path, the way it read workflow files, so the units keep their order.
-  const list = new URL(["..", "packages", "naive", "src", "functions", "programs.ts"].join("/"), import.meta.url).href;
+  const list = new URL(["..", "src", "functions", "programs.ts"].join("/"), import.meta.url).href;
   const loaded = yield* Effect.tryPromise({ try: () => import(list), catch: (cause) => new CannotRun({ message: `cannot load functions/programs.ts: ${String(cause)}`, cause }) });
   const graphPath = join(ROOT, FN, "programs-graph.json");
   const graphText = graphSource((loaded as { allPrograms: readonly Program[] }).allPrograms);
@@ -189,7 +189,7 @@ const generate = Effect.fnUntraced(function* (check: boolean) {
   }
   if (off.length) {
     for (const o of off.slice(0, 30)) yield* out(`FAIL  ${o}`);
-    return yield* new CannotRun({ message: `${off.length} program modules or indexes are not as the generator writes them: run node scripts/generate-programs.ts` });
+    return yield* new CannotRun({ message: `${off.length} program modules or indexes are not as the generator writes them: run node packages/naive/importers/generate-programs.ts` });
   }
   yield* out(check ? `pass  ${kept} program modules and 13 indexes, one per level 3 process` : `wrote ${wrote} program modules, kept ${kept}, and the 13 indexes`);
 });

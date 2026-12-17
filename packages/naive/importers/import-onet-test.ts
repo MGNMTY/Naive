@@ -1,19 +1,19 @@
-// Tests scripts/import-onet.ts (EE-232) on a tiny O*NET release written in the test, never a download: the release
+// Tests packages/naive/importers/import-onet.ts (EE-232) on a tiny O*NET release written in the test, never a download: the release
 // writes exactly the expected bytes, sorted and one entry per line, and the same bytes on a rerun and from its rows in
 // another order; a release before 30.1, whose DWA titles are in DWA Reference.txt, gives the same reference; and a
 // release the script cannot use is refused. The committed packages/naive/src/functions/onet.json is checked against
 // its schema by packages/naive/src/records/validate.ts.
 //
-//   node scripts/import-onet-test.ts
+//   node packages/naive/importers/import-onet-test.ts
 
 import { spawnSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
-import type { Onet } from "../packages/naive/src/records/types/records.d.ts";
+import type { Onet } from "../src/records/types/records.d.ts";
 
-const repo = new URL("..", import.meta.url).pathname;
-const SCRIPT = join(repo, "scripts/import-onet.ts");
+const repo = new URL("../../..", import.meta.url).pathname;
+const SCRIPT = join(repo, "packages/naive/importers/import-onet.ts");
 const FILE = "packages/naive/src/functions/onet.json";
 let failed = 0;
 const t = (name: string, ok: boolean, detail: unknown = ""): void => { console.log(`${ok ? "ok  " : "FAIL"}  ${name}${ok ? "" : `  ${JSON.stringify(detail).slice(0, 600)}`}`); if (!ok) failed++; };

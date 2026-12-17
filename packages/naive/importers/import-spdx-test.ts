@@ -1,19 +1,19 @@
-// Tests scripts/import-spdx.ts (EE-264) on a tiny SPDX release written in the test, never a download: the release
+// Tests packages/naive/importers/import-spdx.ts (EE-264) on a tiny SPDX release written in the test, never a download: the release
 // writes exactly the expected bytes, sorted and one identifier per line, the same bytes on a rerun and from its
 // entries in another order, and a release SPDX has deprecated nothing in writes no deprecated list; a folder the
 // script cannot use, two files from different releases and an entry with no identifier are refused. The committed
 // packages/naive/src/functions/spdx-licenses.json is checked against its schema by packages/naive/src/records/validate.ts.
 //
-//   node scripts/import-spdx-test.ts
+//   node packages/naive/importers/import-spdx-test.ts
 
 import { spawnSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
-import type { SpdxLicenses } from "../packages/naive/src/records/types/records.d.ts";
+import type { SpdxLicenses } from "../src/records/types/records.d.ts";
 
-const repo = new URL("..", import.meta.url).pathname;
-const SCRIPT = join(repo, "scripts/import-spdx.ts");
+const repo = new URL("../../..", import.meta.url).pathname;
+const SCRIPT = join(repo, "packages/naive/importers/import-spdx.ts");
 const FILE = "packages/naive/src/functions/spdx-licenses.json";
 let failed = 0;
 const t = (name: string, ok: boolean, detail: unknown = ""): void => { console.log(`${ok ? "ok  " : "FAIL"}  ${name}${ok ? "" : `  ${JSON.stringify(detail).slice(0, 600)}`}`); if (!ok) failed++; };
@@ -86,7 +86,7 @@ try {
   const broken = spawnSync(process.execPath, [SCRIPT, join(notJson, "json"), "--root", notJson], { encoding: "utf8" });
   t("a file that is not JSON is refused", broken.status === 1 && /not JSON/.test(broken.stdout + broken.stderr), broken.stdout + broken.stderr);
   const noDir = spawnSync(process.execPath, [SCRIPT], { encoding: "utf8" });
-  t("the script with no folder prints its usage", noDir.status === 2 && /usage: node scripts\/import-spdx\.ts/.test(noDir.stdout + noDir.stderr), noDir.stdout + noDir.stderr);
+  t("the script with no folder prints its usage", noDir.status === 2 && /usage: node packages\/naive\/importers\/import-spdx\.ts/.test(noDir.stdout + noDir.stderr), noDir.stdout + noDir.stderr);
 } finally { rmSync(tmp, { recursive: true, force: true }); }
 
 if (failed) { console.log(`\n${failed} failed`); process.exit(1); }

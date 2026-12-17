@@ -1,8 +1,8 @@
-// Tests scripts/reference-methods.ts (EE-233): a reference with no method gets the one its id or kind gives, written
+// Tests packages/naive/importers/reference-methods.ts (EE-233): a reference with no method gets the one its id or kind gives, written
 // after kind; a method already named is kept; a rerun writes nothing; a kind that gives no method fails and leaves its
 // file as it was; and every committed reference already names a method.
 //
-//   node scripts/reference-methods-test.ts
+//   node packages/naive/importers/reference-methods-test.ts
 
 import { spawnSync } from "node:child_process";
 import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -10,8 +10,8 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { referenceFiles } from "./reference-methods.ts";
 
-const repo = new URL("..", import.meta.url).pathname;
-const SCRIPT = join(repo, "scripts/reference-methods.ts");
+const repo = new URL("../../..", import.meta.url).pathname;
+const SCRIPT = join(repo, "packages/naive/importers/reference-methods.ts");
 const MODEL = "packages/naive/src/records/data-model.json";
 let failed = 0;
 const t = (name: string, ok: boolean, detail: unknown = ""): void => { console.log(`${ok ? "ok  " : "FAIL"}  ${name}${ok ? "" : `  ${JSON.stringify(detail).slice(0, 600)}`}`); if (!ok) failed++; };

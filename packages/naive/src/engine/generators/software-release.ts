@@ -1,4 +1,4 @@
-// Record generator for software release (ISO/IEC 20000-1:2018 8.5.3 release and deployment management), generated from packages/naive/src/functions/it/record-types.json by scripts/record-catalog.ts.
+// Record generator for software release (ISO/IEC 20000-1:2018 8.5.3 release and deployment management), generated from packages/naive/src/functions/it/record-types.json by packages/naive/importers/record-catalog.ts.
 import { cli } from "./generate.ts";
 import { catalogGenerator } from "./catalog-record.ts";
 

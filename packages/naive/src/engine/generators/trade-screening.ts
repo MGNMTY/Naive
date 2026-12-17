@@ -1,4 +1,4 @@
-// Record generator for trade screening (US EAR 15 CFR 744 restricted party and end-use controls; OFAC specially designated nationals list), generated from packages/naive/src/functions/finance/record-types.json by scripts/record-catalog.ts.
+// Record generator for trade screening (US EAR 15 CFR 744 restricted party and end-use controls; OFAC specially designated nationals list), generated from packages/naive/src/functions/finance/record-types.json by packages/naive/importers/record-catalog.ts.
 import { cli } from "./generate.ts";
 import { catalogGenerator } from "./catalog-record.ts";
 

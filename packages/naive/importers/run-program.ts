@@ -1,6 +1,6 @@
 // Runs one level 3 process's program on a business and prints its trace (B15, EE-340).
 //
-//   node scripts/run-program.ts <business dir> <process id> [--subject <id>] [--fixtures <answers.json>] [--answer <wait>=retry|end|confirm:<person>|reject:<person>] [--json]
+//   node packages/naive/importers/run-program.ts <business dir> <process id> [--subject <id>] [--fixtures <answers.json>] [--answer <wait>=retry|end|confirm:<person>|reject:<person>] [--json]
 //
 // The program is packages/naive/src/functions/<function>/programs/p<process>.ts. Every write goes through the door,
 // so the router is loaded here. With --fixtures the model is a stand-in that replays saved answers by prompt id (the
@@ -19,19 +19,19 @@
 
 import { fileURLToPath } from "node:url";
 import { Effect, ManagedRuntime } from "effect";
-import { CannotRun } from "../packages/naive/src/core/effect/errors.ts";
-import { readJson } from "../packages/naive/src/core/effect/fs.ts";
-import { ModelFake } from "../packages/naive/src/core/effect/model.ts";
-import { out } from "../packages/naive/src/core/effect/print.ts";
-import { runMain } from "../packages/naive/src/core/effect/run.ts";
-import type { Program } from "../packages/naive/src/engine/program/program.ts";
-import { SourceReaderFake } from "../packages/naive/src/engine/program/sources.ts";
-import { durableProgramEngine, functionOf, programLayer, runProgram, versionOf, type RunTrace, type WaitAnswer } from "../packages/naive/src/engine/program/run.ts";
-import { recordRun, type WorkflowRun } from "../packages/naive/src/engine/due.ts";
-import { now } from "../packages/naive/src/platform/clock.ts";
-import "../packages/naive/src/router/router.ts";
+import { CannotRun } from "../src/core/effect/errors.ts";
+import { readJson } from "../src/core/effect/fs.ts";
+import { ModelFake } from "../src/core/effect/model.ts";
+import { out } from "../src/core/effect/print.ts";
+import { runMain } from "../src/core/effect/run.ts";
+import type { Program } from "../src/engine/program/program.ts";
+import { SourceReaderFake } from "../src/engine/program/sources.ts";
+import { durableProgramEngine, functionOf, programLayer, runProgram, versionOf, type RunTrace, type WaitAnswer } from "../src/engine/program/run.ts";
+import { recordRun, type WorkflowRun } from "../src/engine/due.ts";
+import { now } from "../src/platform/clock.ts";
+import "../src/router/router.ts";
 
-const ROOT = fileURLToPath(new URL("..", import.meta.url));
+const ROOT = fileURLToPath(new URL("../../..", import.meta.url));
 
 /** A stand-in model that answers each prompt from saved answers, found by which prompt's text the request holds. */
 export const fixtureModel = (p: Program, answers: Readonly<Record<string, readonly string[]>>) => {
@@ -90,7 +90,7 @@ const main = Effect.gen(function* () {
   const args = process.argv.slice(2);
   const flag = (name: string) => { const i = args.indexOf(name); return i >= 0 ? args[i + 1] : undefined; };
   const [dir, id] = args.filter((a, i) => !a.startsWith("--") && !(i > 0 && args[i - 1]?.startsWith("--") && args[i - 1] !== "--json"));
-  if (!dir || !id) return yield* new CannotRun({ message: "usage: node scripts/run-program.ts <business dir> <process id> [--subject <id>] [--fixtures <file>] [--answer <wait>=retry|end|confirm:<person>|reject:<person>] [--json]" });
+  if (!dir || !id) return yield* new CannotRun({ message: "usage: node packages/naive/importers/run-program.ts <business dir> <process id> [--subject <id>] [--fixtures <file>] [--answer <wait>=retry|end|confirm:<person>|reject:<person>] [--json]" });
   const fn = functionOf({ id } as Program);
   // Compiled into the package's dist/ (EE-159) this file is .mjs, and so is every program beside it.
   const ext = import.meta.url.endsWith(".mjs") ? ".mjs" : ".ts";

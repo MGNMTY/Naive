@@ -1,20 +1,20 @@
-// Tests scripts/record-kinds.ts and packages/naive/src/engine/kinds/record-kind.ts: a block is held to its
+// Tests packages/naive/importers/record-kinds.ts and packages/naive/src/engine/kinds/record-kind.ts: a block is held to its
 // published shape, a shared lifecycle merges in with its renames and drops, the resolved block becomes a kind the
 // machine accepts, the coverage file gains each key and loses its exception, the committed files match a fresh run,
 // and the door passes, holds or refuses a write by the table alone.
 import {
   blockProblems, coverageKey, describeBlock, eventBetween, kindFrom, pathBetween, recordAdmission, resolve, splitField,
   statusIn, type Block, type Catalog, type ResolvedBlock,
-} from "../packages/naive/src/engine/kinds/record-kind.ts";
-import { kindProblems, type Actor, type KindId } from "../packages/naive/src/platform/graph/machine.ts";
+} from "../src/engine/kinds/record-kind.ts";
+import { kindProblems, type Actor, type KindId } from "../src/platform/graph/machine.ts";
 import { readBlocks, renderBlocks, shapeProblems, statusEnum, withCoverage } from "./record-kinds.ts";
-import { runPromise } from "../packages/naive/src/core/effect/run.ts";
-import { registryOf, Validator } from "../packages/naive/src/records/validate.ts";
-import { RECORDS, readSchema } from "../packages/naive/src/records/index.ts";
+import { runPromise } from "../src/core/effect/run.ts";
+import { registryOf, Validator } from "../src/records/validate.ts";
+import { RECORDS, readSchema } from "../src/records/index.ts";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
-const root = new URL("..", import.meta.url).pathname;
+const root = new URL("../../..", import.meta.url).pathname;
 let failed = 0;
 const expect = (name: string, ok: boolean, detail = "") => { console.log(`${ok ? "pass" : "FAIL"}  ${name}${ok ? "" : `  ${detail.slice(0, 600)}`}`); if (!ok) failed++; };
 

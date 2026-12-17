@@ -1,6 +1,6 @@
 // Writes the NAICS reference into packages/naive/src/functions/naics.json (EE-278).
 //
-//   node scripts/import-naics.ts <2-6 digit codes.xlsx> [--root <dir>]
+//   node packages/naive/importers/import-naics.ts <2-6 digit codes.xlsx> [--root <dir>]
 //
 // The input is the US Census Bureau's file of every NAICS code from two to six digits, as published
 // (https://www.census.gov/naics/2022NAICS/2-6%20digit_2022_Codes.xlsx for 2022, public domain). The file is not kept
@@ -12,19 +12,19 @@
 // share) when one is there. The generator sets each level, sorts the codes and writes one per line, so a rerun on the
 // same file writes the same bytes. It refuses a file that is not such a workbook, a sheet with no header row, a code
 // listed twice and a result that fails naics.schema.json. packages/naive/src/checks/check-naics.ts checks the written
-// file across codes. --root writes into another copy of the repository (used by scripts/import-naics-test.ts).
+// file across codes. --root writes into another copy of the repository (used by packages/naive/importers/import-naics-test.ts).
 
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { inflateRawSync } from "node:zlib";
-import { draft, FILE, format } from "../packages/naive/src/engine/generators/naics.ts";
+import { draft, FILE, format } from "../src/engine/generators/naics.ts";
 
 const args = process.argv.slice(2);
 const at = args.indexOf("--root");
-const root = at >= 0 ? args[at + 1] : new URL("..", import.meta.url).pathname;
+const root = at >= 0 ? args[at + 1] : new URL("../../..", import.meta.url).pathname;
 const input = args.find((a, i) => !a.startsWith("--") && args[i - 1] !== "--root");
 const fail = (msg: string, code = 1): never => { console.error(msg); process.exit(code); };
-if (!input || !root) fail("usage: node scripts/import-naics.ts <2-6 digit codes.xlsx> [--root <dir>]", 2);
+if (!input || !root) fail("usage: node packages/naive/importers/import-naics.ts <2-6 digit codes.xlsx> [--root <dir>]", 2);
 
 /** Every entry of a zip file by name, read from its central directory. Stored and deflated entries only. */
 function unzip(buf: Buffer): Map<string, Buffer> {

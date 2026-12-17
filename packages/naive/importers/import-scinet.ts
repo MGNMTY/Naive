@@ -1,6 +1,6 @@
 // Writes task statements from SciNet into packages/naive/src/functions/activities.json as activities (EE-167).
 //
-//   node scripts/import-scinet.ts <scinet data dir> --release <tag> --date <yyyy-mm-dd>
+//   node packages/naive/importers/import-scinet.ts <scinet data dir> --release <tag> --date <yyyy-mm-dd>
 //     --process-group <id> [--process <id>]
 //     [--subfield <name>]... [--category <name>]... [--task <statement>]... [--drop <statement>]... [--root <dir>]
 //
@@ -21,13 +21,13 @@
 // is, so a rerun with the same arguments on the same release writes the same bytes. It refuses a subfield, category,
 // task or drop that matches nothing, two statements with one id, and a result that fails
 // activity-catalog.schema.json. packages/naive/src/checks/check-activities.ts checks the written file. --root writes
-// into another copy of the repository (used by scripts/import-scinet-test.ts).
+// into another copy of the repository (used by packages/naive/importers/import-scinet-test.ts).
 
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { FILE, format, replaceActivities } from "../packages/naive/src/engine/generators/activity-catalog.ts";
-import { slug } from "../packages/naive/src/engine/generators/generate.ts";
-import type { ActivityCatalog } from "../packages/naive/src/records/types/records.d.ts";
+import { FILE, format, replaceActivities } from "../src/engine/generators/activity-catalog.ts";
+import { slug } from "../src/engine/generators/generate.ts";
+import type { ActivityCatalog } from "../src/records/types/records.d.ts";
 
 type Activity = ActivityCatalog["activities"][number];
 type Row = Record<string, string>;
@@ -62,11 +62,11 @@ const FLAGS = ["--release", "--date", "--process-group", "--process", "--subfiel
 const all = (flag: string) => args.flatMap((a, i) => (a === flag && args[i + 1] !== undefined ? [args[i + 1] as string] : []));
 const one = (flag: string) => all(flag)[0];
 const dir = args.find((a, i) => !a.startsWith("--") && !FLAGS.includes(args[i - 1] ?? ""));
-const root = one("--root") ?? new URL("..", import.meta.url).pathname;
+const root = one("--root") ?? new URL("../../..", import.meta.url).pathname;
 const release = one("--release"), date = one("--date"), group = one("--process-group"), proc = one("--process");
 const subfields = all("--subfield"), categories = all("--category"), named = all("--task"), drops = all("--drop");
 if (!dir || !release || !date || !group || (!subfields.length && !named.length)) {
-  console.error("usage: node scripts/import-scinet.ts <scinet data dir> --release <tag> --date <yyyy-mm-dd> --process-group <id> [--process <id>] [--subfield <name>]... [--category <name>]... [--task <statement>]... [--drop <statement>]... [--root <dir>]");
+  console.error("usage: node packages/naive/importers/import-scinet.ts <scinet data dir> --release <tag> --date <yyyy-mm-dd> --process-group <id> [--process <id>] [--subfield <name>]... [--category <name>]... [--task <statement>]... [--drop <statement>]... [--root <dir>]");
   process.exit(2);
 }
 

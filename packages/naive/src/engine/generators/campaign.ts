@@ -1,4 +1,4 @@
-// Record generator for campaign (Schema.org Event (name, startDate, endDate, audience, offers); UTM parameters for attribution), generated from packages/naive/src/functions/marketing-and-sales/record-types.json by scripts/record-catalog.ts.
+// Record generator for campaign (Schema.org Event (name, startDate, endDate, audience, offers); UTM parameters for attribution), generated from packages/naive/src/functions/marketing-and-sales/record-types.json by packages/naive/importers/record-catalog.ts.
 import { cli } from "./generate.ts";
 import { catalogGenerator } from "./catalog-record.ts";
 

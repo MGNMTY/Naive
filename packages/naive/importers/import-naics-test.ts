@@ -1,20 +1,20 @@
-// Tests scripts/import-naics.ts (EE-278) on small workbooks written in the test in the shape of the Census file, never a
+// Tests packages/naive/importers/import-naics.ts (EE-278) on small workbooks written in the test in the shape of the Census file, never a
 // download: codes out of order, a ranged sector, a title in rich text runs, an escaped character, a title with the
 // spaces Census leaves at its end and one with a trailing T marker write exactly the expected bytes, and the same bytes
 // on a rerun; the committed packages/naive/src/functions/naics.json is what the script writes from its own codes; and a
 // workbook the script cannot use is refused.
 //
-//   node scripts/import-naics-test.ts
+//   node packages/naive/importers/import-naics-test.ts
 
 import { spawnSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { crc32, deflateRawSync } from "node:zlib";
-import type { Naics } from "../packages/naive/src/records/types/records.d.ts";
+import type { Naics } from "../src/records/types/records.d.ts";
 
-const repo = new URL("..", import.meta.url).pathname;
-const SCRIPT = join(repo, "scripts/import-naics.ts");
+const repo = new URL("../../..", import.meta.url).pathname;
+const SCRIPT = join(repo, "packages/naive/importers/import-naics.ts");
 const FILE = "packages/naive/src/functions/naics.json";
 let failed = 0;
 const t = (name: string, ok: boolean, detail: unknown = ""): void => { console.log(`${ok ? "ok  " : "FAIL"}  ${name}${ok ? "" : `  ${JSON.stringify(detail).slice(0, 600)}`}`); if (!ok) failed++; };
