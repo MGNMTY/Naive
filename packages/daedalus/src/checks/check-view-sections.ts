@@ -65,6 +65,8 @@ export interface Listed { readonly says?: string; readonly missing: Readonly<Rec
 
 const isFence = (line: string): boolean => line.trimStart().startsWith("```");
 const HEADING = /^(#{2,3})\s+(?:(?:\d+(?:\.\d+)*|[a-z])\.?\s+)?(.*)$/;
+/** A heading of any level, numbered or not: the aspects of a side sit one or more levels below it. */
+const HEADING_ANY = /^(#{2,6})\s+(?:(?:\d+(?:\.\d+)*|[a-z])\.?\s+)?(.*)$/;
 
 /** True when `title` is `heading`, in any case, maybe plural, alone or followed by ":" or " (". Pure. */
 const names = (title: string, heading: string): boolean => {
@@ -90,7 +92,29 @@ const spanOf = (lines: readonly string[], at: number, level: number): string[] =
 
 /** The aspects a side's lines answer, by a table row naming the aspect or a deeper heading naming it, each with text. Pure. */
 export function aspectsAnswered(span: readonly string[]): Set<Aspect> {
-  return new Set<Aspect>();
+  const out = new Set<Aspect>();
+  const named = (cell: string): Aspect | undefined => {
+    const name = cell.replace(/[*`_]/g, "").trim().toLowerCase();
+    return ASPECTS.find((a) => a === name);
+  };
+  let fenced = false;
+  for (let i = 0; i < span.length; i++) {
+    const line = span[i]!;
+    if (isFence(line)) { fenced = !fenced; continue; }
+    if (fenced) continue;
+    const row = /^\s*\|(.*)\|\s*$/.exec(line);
+    if (row) {
+      const [first, ...rest] = row[1]!.split("|");
+      const a = named(first ?? "");
+      if (a && rest.some((c) => c.trim() !== "" && !/^-+$/.test(c.trim()))) out.add(a);
+      continue;
+    }
+    const m = HEADING_ANY.exec(line);
+    if (!m) continue;
+    const a = ASPECTS.find((x) => names(m[2]!.trim(), x));
+    if (a && spanOf(span, i, m[1]!.length).some((l) => l.trim() !== "" && !/^#+\s/.test(l))) out.add(a);
+  }
+  return out;
 }
 
 /** Every section the table names that the view lacks or leaves empty, then each side's unanswered aspects. Pure. */
