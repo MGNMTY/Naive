@@ -3,6 +3,10 @@
 //
 //   node packages/naive/src/engine/check-frameworks.ts [repo root]
 //
+// The built-in frameworks sit at packages/naive/frameworks, the product zone; a workspace keeps its own at
+// frameworks/ beside naive-workspace.json. So `check` takes the folder that holds frameworks/ as well as the root
+// its core code and each framework's declared paths (adapter, checks) are read from; in a workspace they are one.
+//
 // Fails when:
 //   - a frameworks/<id>/framework.json maps_to targets a route that is not a canonical record route
 //     (strategy/goals, strategy/requirements, strategy/exit-criteria, strategy/constraints);
@@ -19,9 +23,9 @@ const canonical = (route: string) => CANONICAL.some((c) => route === c || route 
 const FRAMEWORK_ONLY = [/telos\.json/, /\.ambition\b/];
 const ALWAYS_ALLOWED = ["packages/naive/src/engine/canonical.ts", "packages/naive/src/engine/check-frameworks.ts", "packages/naive/src/engine/upgrades.ts", "packages/naive/src/records/validate.ts"];
 
-export function check(root: string) {
+export function check(root: string, frameworksRoot: string = root) {
   const errors: string[] = [];
-  const fdir = join(root, "frameworks");
+  const fdir = join(frameworksRoot, "frameworks");
   const fws = existsSync(fdir) ? readdirSync(fdir, { withFileTypes: true }).filter((e) => e.isDirectory() && existsSync(join(fdir, e.name, "framework.json"))).map((e) => ({ dir: `frameworks/${e.name}`, f: JSON.parse(readFileSync(join(fdir, e.name, "framework.json"), "utf8")) as Framework })) : [];
   const allowed = new Set(ALWAYS_ALLOWED);
   for (const { dir, f } of fws) {
@@ -45,7 +49,7 @@ export function check(root: string) {
 
 if (import.meta.url === `file://${process.argv[1]}`) {
   const root = process.argv[2] ?? new URL("../../../..", import.meta.url).pathname;
-  const r = check(root);
+  const r = check(root, join(root, "packages/naive"));
   for (const e of r.errors) console.error(`error: ${e}`);
   if (r.errors.length) process.exit(1);
   console.log(`${r.frameworks.length} frameworks (${r.frameworks.join(", ")}) map onto canonical records only, and core code reads no framework-only field.`);

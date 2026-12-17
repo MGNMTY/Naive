@@ -20,7 +20,7 @@
     { "id": "exit", "question": "For this phase, what must be true to leave it, and which measure does each serve?", "answers": "phases.exit_criteria" }
   ],
   "template": null,
-  "adapter": "frameworks/telos/adapter.ts",
+  "adapter": "packages/naive/frameworks/telos/adapter.ts",
   "checks": ["packages/naive/src/checks/check-telos.ts"],
   "maps_to": [
     { "framework_field": "statement", "canonical_route": "strategy/goals/[id]", "canonical_field": "statement", "note": "goal id telos, kind venture" },
