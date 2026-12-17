@@ -10,7 +10,8 @@
     "ci-plan-data",
     "gate6-frozen-merge",
     "view-shape",
-    "shrink-only-baselines"
+    "shrink-only-baselines",
+    "view-bindings"
   ],
-  "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv82PambRKhaGuJx5CjsY4XYh"
+  "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8JkD6LDw9v19ZAybDSZ4Mdd"
 }

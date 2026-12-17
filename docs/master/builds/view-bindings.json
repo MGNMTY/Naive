@@ -1,0 +1,37 @@
+{
+  "id": "view-bindings",
+  "realizes": [
+    "D14"
+  ],
+  "five_step": "2026-12-15b",
+  "decisions": [
+    "EE-406"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [
+      "repos/effect/packages/effect/src/Effect.ts"
+    ],
+    "edge_cases": [
+      {
+        "source": "D14",
+        "case": "a white-box aspect answer with no binding that resolves, or with TBD, is a binding miss; none: with a reason binds",
+        "test": "packages/daedalus/src/checks/check-view-bindings-test.ts"
+      },
+      {
+        "source": "D14",
+        "case": "a link, a backticked repository path, a vendored Effect path or a <view>:<kind> with a contract binds",
+        "test": "packages/daedalus/src/checks/check-view-bindings-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/daedalus/src/checks/check-view-bindings-test.ts"
+    ],
+    "skeleton": "SKELETON",
+    "frozen": [
+      "packages/daedalus/src/checks/check-view-bindings-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8JkD6LDw9v19ZAybDSZ4Mdd"
+  }
+}
