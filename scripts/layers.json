@@ -35,6 +35,7 @@
     "schema": "A",
     "site": "C",
     "packages/create-venture": "C",
+    "packages/daedalus": "B",
     "packages/naive/lean": "B",
     "packages/naive/library": "B",
     "packages/naive/template": "B",

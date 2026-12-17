@@ -1,0 +1,44 @@
+# daedalus
+
+Up: [packages](../README.md)
+
+## What this is
+
+Daedalus is the build kit (EE-359): the build-method extension of [C2.8 section 10](../../docs/master/C2-8-it-apqc-8-0/README.md#10-the-build-method-extension), bound to Effect in [D14](../../docs/master/D14-the-build-method-in-effect/README.md). It reads a repository as a stateful graph (EE-354). The views of the master design are the desired state, the folders are the actual state, and the difference is the plan. A business that builds software switches it on as an extension ([A5 section 6](../../docs/master/A5-sdks-and-variation-points/README.md#6-the-extension-sdk)). The Naive platform bundles it in [`engine/extensions.ts`](../naive/src/engine/extensions.ts).
+
+A module is a folder with a README.md or a `module.json`, and every top-level folder is one. The repository root is the graph itself, not a module. Every other folder is part of the nearest module above it. A module's `module.json` names the views it realizes and its zone: product (`packages/`), company (`company/`) or tools (`tools/`).
+
+## Where things are
+
+| Path | Holds |
+|---|---|
+| [`module.json`](./module.json) | This package's own manifest: it realizes D14 and C2.8 in the product zone |
+| [`src/manifest.ts`](./src/manifest.ts) | `ModuleManifest`, the Effect Schema of `module.json`, and each zone's folder |
+| [`src/kinds.ts`](./src/kinds.ts) | The four derived kinds `daedalus:module`, `daedalus:view`, `daedalus:check` and `daedalus:standard`. Each is a pure rule over typed facts, and each `derive` reads those facts off its edges. The Lean mirror is [`Naive/ArchGraph.lean`](../naive/lean/Naive/ArchGraph.lean) |
+| [`src/placement.ts`](./src/placement.ts) | The placement check. It walks git's file list (tracked and untracked files, less what git ignores) and never reads a hand-kept list of folders. It derives each module's state and fails on an orphan or a misplaced module that the shrink-only list does not name |
+| [`src/placement.json`](./src/placement.json) | Today's failing modules, each with its state. The list may only shrink. Roadmap step 8, the move into the three zones, drains it |
+| [`src/graph.ts`](./src/graph.ts) | The architecture graph: an Effect `Graph` of the views and modules on the machine's node ids (`daedalus:view/D14`, `daedalus:module/packages/daedalus`), with `contains` and `realizes` edges (EE-188) |
+| [`src/plan.ts`](./src/plan.ts) | `plan` lists every module whose state is short of `built`, with failing modules first. `scaffold` makes a module's README.md and `module.json` in its zone's folder. Running it twice changes nothing, and it refuses a path outside the zone's folder |
+| [`src/extension.ts`](./src/extension.ts) | `DAEDALUS`, the one `Extension.make` definition: its four kinds, its check and its two programs, all named `daedalus:<id>`. It realizes APQC 8.5.2 to 8.5.4 |
+| [`src/kinds-test.ts`](./src/kinds-test.ts), [`src/placement-test.ts`](./src/placement-test.ts) | The acceptance tests of build record [`daedalus`](../../docs/master/builds/daedalus.json) |
+
+## Run and test
+
+- `node packages/daedalus/src/placement.ts [--root <dir>] [--json] [--fix]` prints `placement: <n> modules (<counts by state>)` and exits 1 on a new or stale line. `--root` names the repository to check, so a released kit can check another checkout. `--fix` lowers the list and never adds a line.
+- `node packages/daedalus/src/plan.ts [--root <dir>] [--json]` prints every module whose state is short of `built` and what to do about it.
+- `node packages/daedalus/src/kinds-test.ts` and `node packages/daedalus/src/placement-test.ts`. `node test.ts` runs both, and the placement check on this repository.
+
+## How it connects
+
+- Called by: [`engine/extensions.ts`](../naive/src/engine/extensions.ts), which bundles `DAEDALUS`, and `node test.ts`.
+- Calls: [the extension SDK](../naive/src/platform/extensions/README.md) (`Extension.make`, `qualify`), [the machine's types](../naive/src/platform/graph/machine.ts), `VentureFs` and `runProcess` in [`core/effect`](../naive/src/core/effect/), and git.
+- Models: [arch-graph](../../docs/master/models/arch-graph/README.md). The `design.cfg` config holds and `registry.cfg` breaks. The first test in `src/placement-test.ts` replays that bug path.
+
+## Not built
+
+- The module kind reads its views over `requires`. Step 6b adds the `realizes` edge to the machine, and the constant `REALIZES` in `src/kinds.ts` then moves to it. Until then no view node carries a version, so the edge's stale state does not fire.
+- The views do not yet declare their modules in a form the code reads, so `declared`, a module that a view asks for and that has no folder yet, does not arise from the repository. The kind handles it.
+- The view, check and standard kinds have their rules, and no reader yet turns a view's header, a test step or a catalog record into their facts.
+- Two views declaring one module are not refused (D14 gap 10). Each module's manifest may name several views.
+- The vendored tree under `repos/effect` holds READMEs, so its folders are listed as orphans. Step 8 decides how a vendored tree is marked.
+- The GitHub connector is not used: the walk reads a local checkout through git.
