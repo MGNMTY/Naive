@@ -1,0 +1,31 @@
+{
+  "id": "box-erasure-plan",
+  "realizes": [
+    "D13"
+  ],
+  "five_step": "2026-12-17-build-method",
+  "decisions": [
+    "EE-344"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [
+      {
+        "kind": "box",
+        "model": "docs/master/models/box-erasure",
+        "design_cfg": "Erasure-design.cfg",
+        "bug_cfgs": [
+          "Erasure-plain.cfg",
+          "Erasure-rewrite.cfg",
+          "Erasure-archkeys.cfg"
+        ]
+      }
+    ],
+    "effect": [],
+    "edge_cases": [],
+    "acceptance": [],
+    "skeleton": "a97ce8cd530eff74b7cd0ee7cb3ebb7a311117f3",
+    "frozen": [],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8Lru3cn66pHg798t3oVwkrU"
+  }
+}
