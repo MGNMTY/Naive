@@ -14,7 +14,7 @@
     { "id": "tier", "question": "Why does the venture exist, and how far through the phases does it mean to go?", "answers": "ambition" }
   ],
   "template": null,
-  "adapter": "frameworks/ambition-tier/adapter.ts",
+  "adapter": "packages/naive/frameworks/ambition-tier/adapter.ts",
   "checks": [],
   "maps_to": [
     { "framework_field": "ambition", "canonical_route": "strategy/goals/[id]", "canonical_field": "value", "note": "goal id scale, kind scale" }
