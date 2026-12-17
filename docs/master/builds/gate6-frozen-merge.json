@@ -23,7 +23,7 @@
       {"source": "D11", "case": "a path no frozen glob matches is never an edit", "test": "scripts/preflight-frozen-test.ts"}
     ],
     "acceptance": ["scripts/preflight-frozen-test.ts"],
-    "skeleton": "",
+    "skeleton": "035b756c12fd64985d89684407a14db702ce2e25",
     "frozen": ["scripts/preflight-frozen-test.ts"],
     "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8HWBZRdX23zried9ewaHnLa"
   }
