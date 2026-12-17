@@ -211,6 +211,49 @@ sequenceDiagram
 
 End state: the owner has one request per breach. What they see is computed from fresh readings under the current definition.
 
+## Interfaces
+
+The black-box view of this view, under Daedalus's standard for a complete architecture ([Interfaces](../daedalus/interfaces/README.md), EE-376, EE-379). Provided faces are derived from the kind contract [metric](./kinds/metric.json) (version d308c51204c9). Required faces are declared below. Each row is realized by the same aspect's row in [Design](#design).
+
+| Aspect | Provided | Required |
+|---|---|---|
+| Purpose | metrics each function is accountable for (KPIs) | not declared |
+| Function | how a definition is written: verb, object, restriction, trigger, purpose (prose) | verb frames (plans and verbs view, no kind, off graph) |
+| Authority | anyone creates a metric (an agent's draft is held); only a person activates or retires it | none |
+| Behavior | metric proposed, active, retired | the inputs view's `request`: a breach raises one, and a child that needs an undeclared noun asks its parent |
+| Structure | `metric` and `metric-reading` records | the ownership view's `route` |
+| Derivation | metric state; reading | readings from the timeline |
+| Effects | compute a reading (fails `NotFound`, `VersionConflict`, `SchemaInvalid`); raise a breach request | `VentureFs` |
+| Observation | spans `metric.reading`, `metric.breach-request`, `metric.state` | the timeline and the clock |
+| Rules | `OneRequest`, `BreachIsFresh`, `BreachNotLost` | none |
+
+Not on the graph: the noun catalog and its admission. Every design that cites the term engine relies on it. `ontology.json` keeps a `status` on each of its 160 nouns (new 69, proposed 54, kept 23, retired 14), but no kind contract says which moves exist or who may make them. Torian decided at 08:34Z that noun admission goes on the graph as a `noun` node kind owned by this view, designed as its own item (EE-382, not built). Until then noun admission is on the off-graph list.
+
+Uses, each pinned to the hash of the member it names (the `interface.json` file that will hold them is not built, so they are listed here until it is):
+
+- `B8:request` pinned `32cd1e25c7ee` (behavior): a breach raises a request, and a child that needs an undeclared noun asks its parent.
+
+Off the graph, on the shrink-only list:
+
+- B16, verb frames (function): plans and verbs view, no kind.
+- B7, the route (structure): ownership view prose.
+- B17, noun admission in ontology.json (behavior): no kind yet; the noun node kind is its own design item (EE-382).
+
+## Design
+
+The white-box view: how each face above is met, taken from the same kind contract.
+
+| Aspect | How it is met |
+|---|---|
+| Purpose | a metric names the function accountable for it |
+| Function | [How a definition is written](#4-how-a-definition-is-written) |
+| Authority | the door admits activate and retire only from a person |
+| Behavior | the metric record schema's transitions (the kind is generated from the schema) |
+| Structure | `metric` and `metric-reading`, owned by Capabilities (13.0) |
+| Derivation | state (5 worked examples) and reading (1) |
+| Effects | `NotFound` raises a request, `VersionConflict` retries, `SchemaInvalid` parks or fails; `VentureFs` readText, exists and listEntries |
+| Observation | ordering by the door's timeline position of the reading |
+
 ## 9. Gap table
 
 The 12 questions are in [the master design's gap table](../README.md#gap-table).

@@ -236,8 +236,56 @@ Failure path (`Box-oldexport.cfg` breaks when an earlier export counts): the fou
 
 Not built: the `box` kind, the `found` act with a folder, the import route (owner F-master).
 
+## 11. How a box keeps its history (EE-384)
+
+A box is kept by event sourcing (EE-383), so its timeline is the box. Git is not the timeline. Git keeps the history of the Naive platform's code, and a box pins one version of that code. Each part of the timeline follows an outside standard. The table says which one, and what is built today.
+
+| Part | Standard | Built today |
+|---|---|---|
+| Envelope of each line | CloudEvents 1.0: `id`, `source` (the box), `type` (the event kind), `subject` (the node), `time` (record time), plus our extension attributes for sequence, chain, actor and signature | no. Lines are our own JSON |
+| Provenance | W3C PROV: a record is an Entity, an act or run is an Activity, a person or worker is an Agent. An export maps each line to PROV-JSON | no. Lines carry agent and activity fields that map to PROV, with no PROV export |
+| Tamper evidence | a Merkle log in the style of RFC 9162, with signed checkpoints held outside the box and a signed receipt returned to the actor at admission | no. Each journal is a hash chain, and nothing leaves the box |
+| Time | bitemporal, after SQL:2011: record time, set by the door, and valid time, stated by the actor. A correction is a new line. An as-of read takes both times | in part. A line has `at` and `effective`, and as-of reads use record time only |
+| Store | one Durable Object per box, its SQLite the system of record ([section 1](#1-tenancy-one-durable-object-per-box-pstack-architect), EE-344) | no |
+| Export | the signed archive and the business folder ([section 4](#4-export-close-and-delete)) | no |
+
+The alternatives for the store were XTDB (bitemporal SQL), Datomic (an accumulate-only database with as-of reads) and KurrentDB (an event store). Each is one shared service across tenants. That makes per-box isolation and per-box key shredding the service's job and not the box's, so each stays an alternative and none is adopted.
+
+### 11.1 Runtime view: an act is admitted, corrected and audited
+
+1. A person signs an act in a harness and sends it to the box's door. The box node is `active`.
+2. The door checks the act ([B12](../B12-authority-and-threat-model/README.md)) and sets its record time. The actor cannot set it. The act's valid time is the one the actor states, or the record time.
+3. The door appends the line to the Merkle log in the box's Durable Object and returns a signed receipt, a checkpoint that includes the line, to the actor.
+4. Signed checkpoints go out to the owner's archive bucket on a schedule.
+5. Later the person corrects the fact. The correction is a new act with an earlier valid time. No line is changed.
+6. An auditor holds a receipt or a checkpoint. They ask the box for a consistency proof against the current checkpoint and accept the log only when the proof holds.
+
+```mermaid
+sequenceDiagram
+  actor P as Person
+  participant H as Harness
+  participant D as Door (box Durable Object, box active)
+  participant R as Owner archive (R2)
+  actor A as Auditor
+  P->>H: sign act (valid time stated)
+  H->>D: act
+  D->>D: check, set record time, append to Merkle log
+  D-->>H: signed receipt (checkpoint including the line)
+  D->>R: signed checkpoint (scheduled)
+  P->>H: sign correction (earlier valid time)
+  H->>D: correction, appended as a new line
+  A->>D: consistency proof from my checkpoint
+  D-->>A: proof
+  Note over A: accept only when every held checkpoint is a prefix
+```
+
+Failure path. Checkpoints-noreceipt.cfg breaks: without a receipt at admission, the operator rewrites a line before the first checkpoint goes out and the audit passes. Checkpoints-inside.cfg breaks: a checkpoint the operator can re-sign catches nothing. Bitemporal-inplace.cfg breaks: a correction that overwrites its line changes an answer someone already read. Bitemporal-callertime.cfg breaks: a record time the caller sets lets a backdated line change a closed past. Checkpoints-design.cfg and Bitemporal-design.cfg find no error ([models/box-history](../models/box-history/README.md)).
+
+End state: the box node stays `active`, the log has grown by two lines, and every answer read as of a past record time is unchanged.
+
 ## Folded out of this view
 
+- Torian's yes 2026-12-17 09:02Z (EE-384): section 11, the standard for each part of the timeline.
 - A1 said a laptop was another deployment of the Naive platform, which contradicted the 07:33Z rule that boxes live only on the hosted platform. Torian chose to delete it (21:16Z). A1, A3, C2.3, C2.9, C3 and C4 no longer name a laptop deployment. A laptop runs clients (the CLI, a harness with the plugin).
 - The compute vendor: Torian chose Cloudflare (21:37Z, EE-344), superseding Fly.io (EE-343), which stays the fallback with one Neon Postgres per box. Encore was weighed and not chosen: it is a backend framework that would sit beside Effect.
 - The earlier Postgres-per-box tenancy, its shared cluster journal and the BoxLifecycle model (noshred, noexport) are replaced by sections 1 to 7 and BoxLifecycleDO; they survive only as the fallback named in EE-344.

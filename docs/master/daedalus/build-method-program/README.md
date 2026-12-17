@@ -11,3 +11,16 @@ Our build method is ground, sketch, agree, build, verify, ship, in the purpose-f
 | Our skills (gap-hunt, runtime-view, master-design, master-build, decision-record) shipped in each release as versioned prompt text | not built (roadmap item `daedalus-method-program`) |
 
 Today agents follow pstack's skills as prose, and nothing holds the order.
+
+## Which method answers a question
+
+[EE-393](../../../decisions/EE-393.json) decides that the type of a question selects its method.
+
+| Question type | Method |
+|---|---|
+| Selection: which standard, vendor or option | A standards survey |
+| What is missing | A gap hunt |
+| Contested: two or more positions survive the survey | A scholastic disputation, which first checks that the question really is contested |
+
+The program's router makes the choice in code, and a model only classifies the question into a type. The router is not built; until it is, the agent running the method applies the table.
+
