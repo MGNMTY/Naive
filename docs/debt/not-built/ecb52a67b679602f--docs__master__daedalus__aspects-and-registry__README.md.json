@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/daedalus/aspects-and-registry/README.md",
+  "anchor": "ecb52a67b679602f",
+  "owner": "F-master",
+  "text": "| Security | no vendor id in code outside `packages/naive/src/interfaces/` (lint, not built) |"
+}

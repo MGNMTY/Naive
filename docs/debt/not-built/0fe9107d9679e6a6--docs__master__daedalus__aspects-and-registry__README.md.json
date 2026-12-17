@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/daedalus/aspects-and-registry/README.md",
+  "anchor": "0fe9107d9679e6a6",
+  "owner": "F-master",
+  "text": "| 10 | open | Two decisions on one slot at once are not modeled; one open decision per system and slot is the rule and its check is not built |"
+}
