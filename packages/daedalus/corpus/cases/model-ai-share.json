@@ -1,0 +1,95 @@
+[
+  {
+    "id": "model-ai-share-design",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "ai-share",
+      "cfg": "AiShare.cfg"
+    },
+    "args": [
+      "docs/master/models/ai-share",
+      "AiShare.cfg"
+    ],
+    "about": "ai-share/AiShare.cfg holds, as its README says.",
+    "expect": "pass"
+  },
+  {
+    "id": "model-ai-share-norecount",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "ai-share",
+      "cfg": "AiShareNoRecount.cfg"
+    },
+    "args": [
+      "docs/master/models/ai-share",
+      "AiShareNoRecount.cfg"
+    ],
+    "about": "ai-share/AiShareNoRecount.cfg holds, as its README says.",
+    "expect": "pass"
+  },
+  {
+    "id": "model-ai-share-norecheck",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "ai-share",
+      "cfg": "AiShareNoRecheck.cfg"
+    },
+    "args": [
+      "docs/master/models/ai-share",
+      "AiShareNoRecheck.cfg"
+    ],
+    "about": "ai-share/AiShareNoRecheck.cfg breaks EnoughApprovers, as its README says.",
+    "expect": "fail",
+    "says": "breaks EnoughApprovers"
+  },
+  {
+    "id": "model-ai-share-norecheckcap",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "ai-share",
+      "cfg": "AiShareNoRecheckCap.cfg"
+    },
+    "args": [
+      "docs/master/models/ai-share",
+      "AiShareNoRecheckCap.cfg"
+    ],
+    "about": "ai-share/AiShareNoRecheckCap.cfg breaks LiveWithinCap, as its README says.",
+    "expect": "fail",
+    "says": "breaks LiveWithinCap"
+  },
+  {
+    "id": "model-ai-share-sameperson",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "ai-share",
+      "cfg": "AiShareSamePerson.cfg"
+    },
+    "args": [
+      "docs/master/models/ai-share",
+      "AiShareSamePerson.cfg"
+    ],
+    "about": "ai-share/AiShareSamePerson.cfg breaks EnoughApprovers, as its README says.",
+    "expect": "fail",
+    "says": "breaks EnoughApprovers"
+  },
+  {
+    "id": "model-ai-share-chart",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "ai-share",
+      "cfg": "AiShareChart.cfg"
+    },
+    "args": [
+      "docs/master/models/ai-share",
+      "AiShareChart.cfg"
+    ],
+    "about": "ai-share/AiShareChart.cfg holds, as its README says.",
+    "expect": "pass"
+  }
+]

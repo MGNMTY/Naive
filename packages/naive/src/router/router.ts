@@ -814,7 +814,7 @@ const writeRecordInner = Effect.fnUntraced(function* ({ dir, r, route, requested
     if (admission.then !== "pass") return { ok: false, error: admission.why, gate_rule: "connection-lifecycle", ...deprecated };
   }
   // Every other record type whose schema carries a transitions block (EE-305, EE-300), through the same door. Its
-  // kind is generated from the block (scripts/record-kinds.ts), so no record type is named here: the router asks
+  // kind is generated from the block (packages/naive/importers/record-kinds.ts), so no record type is named here: the router asks
   // whether the record has a door at all, and the door's own table says what the write may do. A move the table has
   // no row for is refused for a person too, and a move only a person makes is held as a draft for an agent, as a
   // write that settles a decision is. Asked after the schema, so the status is already one of the enum's words.

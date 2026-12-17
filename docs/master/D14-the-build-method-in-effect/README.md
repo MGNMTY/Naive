@@ -185,7 +185,7 @@ sequenceDiagram
 
 Node states: `daedalus:module/packages/daedalus` stays built. The new rule's `daedalus:check` node moves written, registered, then required. Each listed view keeps its state until its line comes off.
 
-The design config, design.cfg, holds in 95 states. Failure path, from latest.cfg: if Naive's CI checked against Daedalus's newest code, the merge of the rule would turn Naive's main red with no Naive change. Today's per-pull-request CI does exactly that, because `test.ts` runs the Daedalus checks from the branch under test (not built: roadmap item `daedalus-ci-pin`). nogate.cfg breaks when the upgrade is checked at the old pin, and grow.cfg breaks when any pull request may add to a list. End state: Naive is pinned to the new release, main is green at its pin, and the list may only shrink from here.
+The design config, design.cfg, holds in 95 states. Failure path, from latest.cfg: if Naive's CI checked against Daedalus's newest code, the merge of the rule would turn Naive's main red with no Naive change. Per-pull-request CI reads the pin instead: `.github/workflows/test.yml` checks the pinned tag out as a worktree and `packages/daedalus/src/testing/kit.ts` says which check that release may judge this tree with, falling back to the branch with a printed reason for a release that predates a check. nogate.cfg breaks when the upgrade is checked at the old pin, and grow.cfg breaks when any pull request may add to a list. End state: Naive is pinned to the new release, main is green at its pin, and the list may only shrink from here.
 
 ## Order of work
 

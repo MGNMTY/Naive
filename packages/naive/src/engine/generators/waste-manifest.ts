@@ -1,4 +1,4 @@
-// Record generator for waste manifest (US EPA Form 8700-22 uniform hazardous waste manifest; 40 CFR 262 subpart B), generated from packages/naive/src/functions/assets/record-types.json by scripts/record-catalog.ts.
+// Record generator for waste manifest (US EPA Form 8700-22 uniform hazardous waste manifest; 40 CFR 262 subpart B), generated from packages/naive/src/functions/assets/record-types.json by packages/naive/importers/record-catalog.ts.
 import { cli } from "./generate.ts";
 import { catalogGenerator } from "./catalog-record.ts";
 

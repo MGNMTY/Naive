@@ -1,6 +1,6 @@
 // Record generator for the SPDX license list (EE-264), packages/naive/src/functions/spdx-licenses.json. The
 // identifiers are SPDX's, so the generator never adds one by hand: draft takes one release's license identifiers, the
-// ones it marks deprecated and its license exception identifiers, as scripts/import-spdx.ts reads them from the JSON
+// ones it marks deprecated and its license exception identifiers, as packages/naive/importers/import-spdx.ts reads them from the JSON
 // files SPDX publishes. It sorts and dedupes each list and refuses a deprecated identifier the release does not list
 // as a license. format writes one identifier per line, so the same release always gives the same bytes and a newer
 // release gives a diff a person can read.
@@ -10,7 +10,7 @@ import type { SpdxLicenses } from "../../records/types/records.d.ts";
 export const record = "spdx-licenses";
 export const FILE = "packages/naive/src/functions/spdx-licenses.json";
 export const SOURCE = "spdx-license-list";
-export const NOTE = "The identifiers of one SPDX License List release (EE-264): every license identifier, the ones SPDX marks deprecated, and every license exception identifier. It holds no license text, name or URL. packages/naive/src/engine/spdx.ts parses a product's or an artifact's license expression against it, and packages/naive/src/checks/check-authorship.ts fails an identifier that is not here. Written by scripts/import-spdx.ts.";
+export const NOTE = "The identifiers of one SPDX License List release (EE-264): every license identifier, the ones SPDX marks deprecated, and every license exception identifier. It holds no license text, name or URL. packages/naive/src/engine/spdx.ts parses a product's or an artifact's license expression against it, and packages/naive/src/checks/check-authorship.ts fails an identifier that is not here. Written by packages/naive/importers/import-spdx.ts.";
 
 export const describe = () => ({ record, ask: questions(schemaOf(record)).filter((q) => !["source", "note"].includes(q.field)),
   derived: { source: "the reference id for the SPDX License List", note: "what the file holds and what it does not", order: "every list sorted, each identifier once" } });

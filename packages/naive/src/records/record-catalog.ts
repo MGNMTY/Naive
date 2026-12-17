@@ -1,8 +1,8 @@
 // The record type catalog: each function module may keep `record-types.json` beside its manifest, listing record types
-// it owns as data (F-record-types of the debt program). One generator, scripts/record-catalog.ts, turns every entry into
+// it owns as data (F-record-types of the debt program). One generator, packages/naive/importers/record-catalog.ts, turns every entry into
 // the files a record type needs: its schema with its lifecycle, its data-model entry, its route, its need-now priors,
 // its place in the owning package's manifest and a thin record generator. The catalog is the one place such a type is
-// defined; the generated files carry no hand edits, and `node scripts/record-catalog.ts --check` fails when one is stale.
+// defined; the generated files carry no hand edits, and `node packages/naive/importers/record-catalog.ts --check` fails when one is stale.
 //
 // Everything here is pure: the script reads the files and writes what these functions return.
 
@@ -130,7 +130,7 @@ export function dataModelEntryOf(e: CatalogEntry, fn: string | null, layer: stri
 
 /** The thin record generator beside the schema (EE-099). */
 export const generatorOf = (e: CatalogEntry, fn: string): string =>
-  `// Record generator for ${e.title.toLowerCase()} (${e.standard}), generated from ${CATALOG_PATH(fn)} by scripts/record-catalog.ts.\n` +
+  `// Record generator for ${e.title.toLowerCase()} (${e.standard}), generated from ${CATALOG_PATH(fn)} by packages/naive/importers/record-catalog.ts.\n` +
   `import { cli } from "./generate.ts";\nimport { catalogGenerator } from "./catalog-record.ts";\n\n` +
   `const gen = catalogGenerator(${JSON.stringify(e.id)});\nexport const { record, describe, draft } = gen;\n\n` +
   `if (import.meta.url === \`file://\${process.argv[1]}\`) process.exitCode = await cli(gen);\n`;

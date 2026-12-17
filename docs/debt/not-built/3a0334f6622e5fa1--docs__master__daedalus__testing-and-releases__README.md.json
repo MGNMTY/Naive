@@ -1,6 +1,0 @@
-{
-  "file": "docs/master/daedalus/testing-and-releases/README.md",
-  "anchor": "3a0334f6622e5fa1",
-  "owner": "F-master",
-  "text": "| Per-pull-request checks run from the pinned release | not built: `test.ts` runs every Daedalus check and the canary from the branch under test (roadmap item `daedalus-ci-pin`) |"
-}

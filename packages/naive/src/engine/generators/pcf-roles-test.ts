@@ -1,4 +1,4 @@
-// Tests the pcf-roles generator and scripts/pcf-roles.ts (EE-232) on copies of the role library: the committed pcf-roles.json is what the
+// Tests the pcf-roles generator and packages/naive/importers/pcf-roles.ts (EE-232) on copies of the role library: the committed pcf-roles.json is what the
 // library generates; a role's new link shows on the element side once regenerated, and --check fails until it is;
 // roles are ordered accountable, responsible, consulted, informed and then by id; and a role naming an element
 // pcf.json lacks is refused.
@@ -13,7 +13,7 @@ import { draft, FILE, format } from "./pcf-roles.ts";
 import type { PcfRoles, Role } from "../../records/types/records.d.ts";
 
 const repo = new URL("../../../../../", import.meta.url).pathname;
-const GEN = join(repo, "scripts/pcf-roles.ts");
+const GEN = join(repo, "packages/naive/importers/pcf-roles.ts");
 const LIBRARY = "packages/naive/src/roles";
 const PCF = "packages/naive/src/functions/pcf.json";
 let failed = 0;

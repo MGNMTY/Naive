@@ -1,4 +1,4 @@
-// Record generator for survey response (ISO 20252:2019 4.7 data collection), generated from packages/naive/src/functions/customer-service/record-types.json by scripts/record-catalog.ts.
+// Record generator for survey response (ISO 20252:2019 4.7 data collection), generated from packages/naive/src/functions/customer-service/record-types.json by packages/naive/importers/record-catalog.ts.
 import { cli } from "./generate.ts";
 import { catalogGenerator } from "./catalog-record.ts";
 

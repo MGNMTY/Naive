@@ -41,7 +41,7 @@ import { describe, runMain } from "../core/effect/run.ts";
 /** The baseline: how much of each pattern each file still holds. It may only shrink. */
 export const BASELINE = "packages/naive/src/checks/effect-foundation.json";
 /** The folders whose code must be Effect. */
-export const SCOPE: readonly string[] = ["packages/naive/src", "packages/naive/frameworks", "scripts"];
+export const SCOPE: readonly string[] = ["packages/naive/src", "packages/naive/frameworks", "packages/naive/importers", "scripts"];
 /** Where a program begins, so running an effect and printing there is the design, with the reason each one is an edge. */
 export const ENTRY_POINTS: Readonly<Record<string, string>> = {
   "packages/naive/src/interfaces/cli": "the CLI: one process per command",
@@ -49,6 +49,7 @@ export const ENTRY_POINTS: Readonly<Record<string, string>> = {
   "packages/naive/src/interfaces/api": "the local HTTP API: one process serving requests",
   "packages/naive/src/core/effect/run.ts": "the runners themselves (EE-125)",
   "scripts": "this repository's own tooling, each script run as a command",
+  "packages/naive/importers": "the product data importers and generators, each run as a command",
   "packages/naive/src/engine/init-venture.ts": "the start of a business folder: a whole-file script that create-venture and naive new run as its own process",
 };
 

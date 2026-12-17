@@ -1,4 +1,4 @@
-// Record generator for training plan (ISO 10015:2019 (defining needs, designing and planning, providing for, evaluating outcomes)), generated from packages/naive/src/functions/human-capital/record-types.json by scripts/record-catalog.ts.
+// Record generator for training plan (ISO 10015:2019 (defining needs, designing and planning, providing for, evaluating outcomes)), generated from packages/naive/src/functions/human-capital/record-types.json by packages/naive/importers/record-catalog.ts.
 import { cli } from "./generate.ts";
 import { catalogGenerator } from "./catalog-record.ts";
 
