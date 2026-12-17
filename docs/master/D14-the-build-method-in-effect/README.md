@@ -11,7 +11,7 @@ Up: [the master design](../README.md)
 | Verification method | analysis: TLA+ models [`models/arch-graph/ArchGraph.tla`](../models/arch-graph/ArchGraph.tla), [`models/spec-life/SpecLife.tla`](../models/spec-life/SpecLife.tla), [`models/extension/Extension.tla`](../models/extension/Extension.tla) [`models/realizes/Realizes.tla`](../models/realizes/Realizes.tla) and [`models/health-run/HealthRun.tla`](../models/health-run/HealthRun.tla). Each design config holds and each bug config breaks, as the Runtime views say |
 | Evidence | the four model folders' READMEs |
 | Encoded as schema | no |
-| Implemented | partly: the extension SDK's definition, install kind and enabled gate (EE-353), the `realizes` edge (EE-354), and the daedalus package with its extension, the architecture graph, the four derived kinds, `module.json`, the tree walk, `plan`, `scaffold` and the placement check |
+| Implemented | partly: the extension SDK's definition, install kind and enabled gate (EE-353), the `realizes` edge (EE-354), and the daedalus package with its extension, the architecture graph, the four derived kinds, `module.json`, the tree walk, `plan`, `scaffold` and the placement check, and the build kit's testing phase: the canary corpus and the health run (EE-359) |
 | Sources | Fold thread, 2026-12-16 23:02Z to 2026-12-17 01:30Z; Torian's decisions on cards 00:17Z to 01:25Z; drafts in the project folder naive-design/architecture-graph, naive-design/extension-sdk and naive-design/complete-spec |
 | Fold pass | new 2026-12-17, decided by Torian on cards (00:17Z to 01:25Z), verified by Torian 02:34Z (message cmsg_01TRojivaFzywKqAKrsycdv8AvQgnYGU8DSq4wtrTtNjuR) |
 | Serves | FD1 (the codebase itself is a stateful graph), FD2 (every read and run is an Effect program), FD7 (the repository is reached through the GitHub connector) |
@@ -25,7 +25,7 @@ The Effect binding of two designs:
 - the extension SDK (A5 section 6);
 - the build-method extension (C2.8 section 10): the architecture graph, the complete-spec standard and how each part is made good.
 
-The extension SDK's three rows are built (EE-353): the extension definition, the install lifecycle and the door's enabled gate. The `realizes` edge is built (EE-354). The daedalus package builds the architecture graph's rows: the graph, the four derived kinds, `module.json`, the tree walk and the placement check. The rest is not built.
+The extension SDK's three rows are built (EE-353): the extension definition, the install lifecycle and the door's enabled gate. The `realizes` edge is built (EE-354). The daedalus package builds the architecture graph's rows: the graph, the four derived kinds, `module.json`, the tree walk and the placement check. Its testing phase is built: the canary corpus and the health run. The rest is not built.
 
 ## The binding
 
@@ -43,8 +43,8 @@ The extension SDK's three rows are built (EE-353): the extension definition, the
 | The stack register | an Effect Schema record, checked against every package manifest | the tools zone |
 | The 13-section view check and the spec gates | pure rules plus one Effect entry each, with a shrink-only baseline | the build-method extension's checks |
 | Our repository's own CI | runs the last released version of the build kit, never the branch under test | our repository's settings in the company zone |
-| The canary corpus | past pull requests kept as cases, known-good ones that must pass and known-bad ones that must fail, with every model's bug paths; run on every change to the build kit before it merges (EE-359) | the build kit's tests |
-| The health run | a scheduled Effect program (nightly or every 20 merges to main) that re-runs every check on main, feeds each check a seeded bad input and flags a check that did not fail (EE-359) | the build kit, scheduled from our repository's settings |
+| The canary corpus | past pull requests kept as cases, known-good ones that must pass and known-bad ones that must fail, with every model's bug paths; run on every change to the build kit before it merges (EE-359) | built: the corpus in [`packages/daedalus/corpus`](../../../packages/daedalus/corpus/checks.json), run by `canary` in [`packages/daedalus/src/testing`](../../../packages/daedalus/src/testing/README.md) on every pull request |
+| The health run | a scheduled Effect program (nightly or every 20 merges to main) that re-runs every check on main, feeds each check a seeded bad input and flags a check that did not fail (EE-359) | built: `health` in [`packages/daedalus/src/testing`](../../../packages/daedalus/src/testing/README.md), run from the released kit by [`daedalus-health.yml`](../../../.github/workflows/daedalus-health.yml) |
 
 ## Runtime view: a pull request adds a folder no view declares
 
