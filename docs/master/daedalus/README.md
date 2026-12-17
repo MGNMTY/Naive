@@ -105,3 +105,9 @@ Agreed as design only by Torian on 2026-12-17 at 09:55Z (cmsg_01TRojivaFzywKqAKr
 | Split candidate | a subsystem whose outside links all go through its contract | evidence for EE-368's split triggers |
 
 It starts advisory. A person sets the thresholds, and only then does it become a failing check, with a shrink-only list of known leaks.
+
+**Named first consumer** is not built. Every Daedalus capability names the idea, view or roadmap item that will use it first, through that consumer's `uses` edge. A capability with no consumer after N releases is flagged unused, the way the placement check flags an orphan folder: capabilities are pulled by a user, never pushed. Agreed by Torian on 2026-12-17 at 10:07Z (cmsg_01TRojivaFzywKqAKrsycdv8FxuPgs7TP7n6v91wmg2enA).
+
+**Readiness counts only real use** is not built. A capability reaches "proven" on its readiness level (TRL style) only when an idea used it in real operation; its own tests rank lower. Agreed in the same message.
+
+Two pieces of this pull discipline already exist: the canary corpus runs known-good and known-bad cases on every pull request and in the nightly health run (walking-skeleton cases), and Naive consumes Daedalus only through its pin in `company/daedalus.json` (EE-368).
