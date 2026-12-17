@@ -1,10 +1,10 @@
 # extensions
 
-Up: [platform](../README.md)
+Up: [the Naive platform's code](../README.md)
 
 ## What this is
 
-The extension SDK (EE-353, [A5 section 6](../../../../../docs/master/A5-sdks-and-variation-points/README.md#6-the-extension-sdk), [D14](../../../../../docs/master/D14-the-build-method-in-effect/README.md)). An extension is reviewed, versioned code that adds node kinds, record types, checks, programs, connector needs and variation points to the Naive platform. It is bundled into the platform's build, and a person switches it on for their business through the `extension-install` kind. It adds and never loosens: the door, signed acts and person-only decisions are not variation points.
+The extension SDK (EE-353, [A5 section 6](../../../../../docs/master/A5-sdks-and-variation-points/README.md#6-the-extension-sdk), [D14](../../../../../docs/master/D14-the-build-method-in-effect/README.md)). An extension is reviewed, versioned code that adds node kinds, record types, checks, programs, connector needs and variation points to the Naive platform. It is bundled into the Naive platform's build, and a person switches it on for their business through the `extension-install` kind. It adds and never loosens: the door, signed acts and person-only decisions are not variation points.
 
 Only an enabled install lets the door admit an extension's events, so while it is upgrading they wait until the release system marks the migration run.
 
@@ -14,7 +14,7 @@ Everything an extension adds is named `<extension>:<id>`. A node id is `<kind>/<
 
 | Path | Holds |
 |---|---|
-| [`extension.ts`](./extension.ts) | `Extension.make`, the Effect Schema of a definition (id, version, platform range, realizes, kinds, record types, checks, programs, connectors, variation points, migrations), `qualify`, `extensionOf`, `idsOf` and `load`, which puts an extension's kinds in the machine's one registry |
+| [`extension.ts`](./extension.ts) | `Extension.make`, the Effect Schema of a definition (id, version, Naive platform range, realizes, kinds, record types, checks, programs, connectors, variation points, migrations), `qualify`, `extensionOf`, `idsOf` and `load`, which puts an extension's kinds in the machine's one registry |
 | [`rules.ts`](./rules.ts) | Rules E1 to E4 as pure functions, and `migrateState`, where a node lands after an upgrade |
 | [`bundled.ts`](./bundled.ts) | The bundled extensions and their last released versions. Both lists are empty: no extension is bundled yet |
 | [`extension-test.ts`](./extension-test.ts) | The acceptance test: each rule broken on a copy, and the nomigrate bug path of [models/extension](../../../../../docs/master/models/extension/README.md) replayed |
