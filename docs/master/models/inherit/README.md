@@ -11,6 +11,6 @@ The model of how a repository inherits the architecture standard from a pinned D
 | nogate.cfg | breaks `MainGreenAtPin` in 2 steps: the upgrade pull request is checked at the old pin, merges, and main is red at its new pin |
 | grow.cfg | breaks `OnlyUpgradeGrowsList` in 1 step: a Naive change breaks a rule and lists it instead of fixing it |
 
-Replayed against the code on 2026-12-17: per-pull-request CI behaves as latest.cfg, because `test.ts` runs the Daedalus checks from the branch under test. Only `daedalus-health.yml` checks out the pinned tag. Roadmap item `daedalus-ci-pin` closes it.
+Replayed against the code on 2026-12-17: per-pull-request CI behaved as latest.cfg, because `test.ts` ran the Daedalus checks from the branch under test, and only `daedalus-health.yml` checked out the pinned tag. Roadmap item `daedalus-ci-pin` closed that path: [`test.yml`](../../../../.github/workflows/test.yml) checks the pinned tag out as a worktree, and [`kit.ts`](../../../../packages/daedalus/src/testing/kit.ts) says which check the pinned release may judge this tree with. A release older than a check runs that check from the branch and says why, so the pinned 0.1.0 kit, which has no root list and no deletions check, judges nothing until the pin reaches 0.2.0.
 
 Run with `node scripts/tla.ts docs/master/models/inherit <cfg>`.

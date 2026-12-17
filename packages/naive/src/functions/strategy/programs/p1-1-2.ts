@@ -1,4 +1,4 @@
-// strategy 1.1.2 "Survey market and determine customer needs and wants". Written by scripts/generate-programs.ts from the element tree (B15, EE-340).
+// strategy 1.1.2 "Survey market and determine customer needs and wants". Written by packages/naive/importers/generate-programs.ts from the element tree (B15, EE-340).
 // Once written this file is source: fill its holes by pull request, as Strategy 1.1.1 does.
 
 import { e1_1_2 } from "../pcf/p1-1-2.ts";
