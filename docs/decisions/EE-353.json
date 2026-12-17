@@ -23,7 +23,7 @@
     }
   ],
   "enforcer": {
-    "kind": "bug-path",
-    "target": "docs/master/models/extension/nomigrate.cfg"
+    "kind": "check",
+    "target": "packages/naive/src/engine/kinds/extension-install-check.ts"
   }
 }

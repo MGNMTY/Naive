@@ -9,7 +9,7 @@
   ],
   "enforcer": {
     "kind": "needs-judgment",
-    "breaks": "A rename to Daedalus, a move to the new organization or a folder move into the three zones made on its own, outside the order of work step 8 migration.",
+    "breaks": "A rename, a move to the new organization, a move to Cloudflare or a folder move into the three zones made on its own, outside the order of work step 8 migration.",
     "owner": "F-master"
   }
 }
