@@ -22,5 +22,10 @@
       "root": "repo",
       "expect": "exists"
     }
-  ]
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "A change to the build kit (a check, gate or rule we build with) merged without a run against known-bad cases, until the canary corpus and health run of order of work step 6 exist.",
+    "owner": "F-master"
+  }
 }

@@ -127,11 +127,18 @@ const dataChecks: [string, string[]][] = [
   ["packages/naive/src/roles", ["packages/naive/src/checks/check-roles.ts"]],
   ["agents", ["packages/naive/src/checks/check-roles.ts"]],
   ["packages/naive/src/phases", ["packages/naive/src/checks/check-phases.ts"]],
-  ["docs/decisions", ["packages/naive/src/checks/check-decisions-test.ts"]],
+  ["docs/decisions", ["packages/naive/src/checks/check-decisions-test.ts", "packages/naive/src/checks/check-decisions.ts"]],
 ];
 for (const [folder, scripts] of dataChecks) {
   if (!changed.some((f) => under(f, folder) && !code(f) && !/\.md$/.test(f))) continue;
   for (const step of steps) if (scripts.includes(step[2][0]) && step[2].length === 1) add(step);
+}
+
+// The stack register check reads every tracked package.json and names none of them: a manifest or a Lean pin that
+// changed runs it. The register and scripts/tla.ts it names by path, so the step selection above finds those.
+const stackRegister = "scripts/check-stack-register.ts";
+if (changed.some((f) => /(^|\/)(package\.json|lean-toolchain|lakefile\.toml)$/.test(f))) {
+  for (const step of steps) if (step[2][0] === stackRegister) add(step);
 }
 
 // The adopted-standards check reads every Markdown file in docs/master and every record in the standards catalog, and names
