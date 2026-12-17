@@ -5,6 +5,9 @@
   "after": [
     "daedalus-ports"
   ],
+  "builds": [
+    "cited-references"
+  ],
   "decisions": [
     "EE-373"
   ],
