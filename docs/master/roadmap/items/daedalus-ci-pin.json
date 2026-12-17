@@ -8,7 +8,7 @@
   "decisions": [
     "EE-371"
   ],
-  "scope": "test.ts and the CI shards run every Daedalus check from the tag company/daedalus.json pins; the branch's own checks run only as the canary on a pull request that changes packages/daedalus. Closes the latest.cfg bug path of docs/master/daedalus/models/inherit.",
+  "scope": "test.ts and the CI shards run every Daedalus check from the tag company/daedalus.json pins; the branch's own checks run only as the canary on a pull request that changes packages/daedalus. Closes the latest.cfg bug path of docs/master/models/inherit.",
   "builds": [
     "daedalus-ci-pin"
   ],
