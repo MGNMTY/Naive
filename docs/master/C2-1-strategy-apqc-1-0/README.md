@@ -8,14 +8,14 @@ Up: [the master design](../README.md)
 | Layer (MOF) | M1, model |
 | Platform (MDA, relative) | Independent of the Effect platform |
 | Stage (ISO/IEC/IEEE 15288) | design definition, re-derived 2026-12-15 |
-| Verification method | analysis: the review C checker over [strategy.json](strategy.json), with a rule test that breaks each rule (section 12) |
-| Evidence | [strategy.json](strategy.json), [check-result.json](check-result.json); the checker ran outside the repository, and a check for it in the repository is not built (owner F-master) |
+| Verification method | analysis: the review C checker over the derivation table of this view, with a rule test that breaks each rule (section 12); analysis: the lifecycle models (Document, Goal and Program) in [`models/`](../models/record-types/Acts.tla). TLC finds no error on each design config, and each anyone config breaks AgentNeverMoves (Build contracts) |
+| Evidence | the review C checker over the derivation table of this view, exit 0 with no failure (section 12); the checker ran outside the repository, and a check for it in the repository is not built (owner F-master); [`kinds/`](kinds/), one build contract per kind |
 | Encoded as schema | no |
 | Implemented | no |
 | Sources | APQC PCF 8.0, 1.0 Develop Vision and Strategy, Definitions and Key Measures (K012574); pcf.json on main; views B1, B4, B5, B7, B8, B9, B11, C1, C3, C6, the light-folded C2.1 |
 | Fold pass | re-derived 2026-12-15; group C review fixes verified by Torian 14:51Z |
 
-This view replaces the light-folded C2.1. Every authored item is marked (drafted, person confirms). APQC text is kept word for word as a reference note, apart from our definitions. PCF 8.0 has four process groups in 1.0 (1.1 to 1.4) and 24 processes; the brief named three groups, so 1.4 is included. The tables are generated from [strategy.json](strategy.json); change the JSON and regenerate, not this file.
+This view replaces the light-folded C2.1. Every authored item is marked (drafted, person confirms). APQC text is kept word for word as a reference note, apart from our definitions. PCF 8.0 has four process groups in 1.0 (1.1 to 1.4) and 24 processes; the brief named three groups, so 1.4 is included. The tables were generated from the review C derivation table, which this repository does not keep, so this file is the table.
 
 ## 1. The tree
 
@@ -834,7 +834,7 @@ Outbound: what a process asks of another function's owner when its result needs 
 | 1. Customer stakeholder profile owner | C3 (verified) makes 1.1.4.2 its only writer; 1.2.8 reads it and writes the customer-experience-strategy (N1). LCA{1.1.4.2} = 1.1.4, lifted to level 2: owner 1.1. B7's example layout puts stakeholder profiles in business-strategy.json: that line should move to concept-and-vision.json (a fix for B7, not made here). |
 | 2. Handoff in the boundary-only processes | Each of the six now ends in a typed result (Decision, Computed, Compiled or Request) and raises B8 requests named RO1 to RO9 to the record type's owner. None of them owns a record, as decided. |
 | 3. Strategic plan as a document rung | A key document: Compiled<key-document, strategic-plan> at 1.0, compiled from mission, values, vision, value-proposition, long-term-strategy, goals and initiatives. |
-| 4. Mission route | A section (mission) of process group 1.2's master record, business-strategy.json (B7). Route foundation/mission is retired in the design; the schema's path line is a code change (not built). |
+| 4. Mission route | A section (mission) of process group 1.2's master record, business-strategy.json (B7). Route strategy/mission is retired in the design; the schema's path line is a code change (not built). |
 | 5. TypeScript sketch | Moves to D2; this draft keeps only the boundary table. |
 | 6. Owner in the runtime view's missing-record reply | owner 1.1 via 1.1.4.2 (from item 1). |
 
@@ -851,7 +851,7 @@ Outbound: what a process asks of another function's owner when its result needs 
 
 ## 12. Checker results
 
-The checker over strategy.json: pass, no failures. Notes: R6 1.2.1.N1: amendment, membership test passed 2026-12-15 07:43Z after widening 1.2.1 to core ideology (Torian, card).
+The checker over the derivation table: pass, no failures. Notes: R6 1.2.1.N1: amendment, membership test passed 2026-12-15 07:43Z after widening 1.2.1 to core ideology (Torian, card).
 
 The first run failed 11 times: money-summary, read by 11 processes, had no computing element in the table. It is Finance's Computed record, so the table now names Finance as its computer. R4 (no owner below level 2) holds by construction of the lift; a declared owner below level 2 fails R2.
 
@@ -899,7 +899,7 @@ caught | amendment without a membership-test status | ['R6 1.2.1.4: amendment wi
 ## Findings for other views (not changed here)
 
 - B7's Strategy layout puts stakeholder profiles in business-strategy.json; by C3 and T8 they belong in concept-and-vision.json.
-- C3 names the route foundation/stakeholders/<role>.json; under B7 the profile is a keyed section of 1.1's master record. One of the two should change.
+- C3 names the route strategy/stakeholders/<role>.json; under B7 the profile is a keyed section of 1.1's master record. One of the two should change.
 - B4 names three output types; boundary-only processes end in a Decision (B6) or Request (B8) node. B4 or B11 should say these count as a typed primary result.
 - validation-pricing and validation-solution may also be written by Marketing and Sales and by Products; if so T8 moves them to the venture (P5).
 
@@ -921,6 +921,59 @@ The 12 questions of the [gap table](../README.md#gap-table).
 | 10 | answered | [section 4](#4-owners-placed-by-t5-and-t8): T8 gives one owner per record type |
 | 11 | open | not built (owner F-master): an initiative stopped part way by 1.3.6; [B15](../B15-programs/README.md) 8.4 rule 8 |
 | 12 | answered | [section 11](#11-person-choices-cards-later): person choices; only a person settles a drafted item |
+
+## Build contracts
+
+Each kind below is generated from its record schema's transitions block, so its machine is the schema's table. Its contract declares the rest a builder needs (D11, EE-348). The writer is the lowest element that writes the record, and the owner is that element or its level 2 parent, never below level 2 (T8).
+
+| Kind | Lifecycle model | Writer | Owner | Contract |
+|---|---|---|---|---|
+| `corporate-transaction` | Program | 1.1.5 | 1.1 | [corporate-transaction.json](kinds/corporate-transaction.json) |
+| `goal` | Goal | 1.2.6 | 1.2 | [goal.json](kinds/goal.json) |
+| `research-synthesis` | Document | 1.1.2.3 | 1.1 | [research-synthesis.json](kinds/research-synthesis.json) |
+
+Every contract gives each event one sender by the same rule:
+
+- A program writes a draft (`create`, `revise`, `submit`) after a model step whose output passed the schema check. The sender is code.
+- Every other act the code opens to `anyone` (`complete`, `pause`, `propose`) is a person's.
+- An event the schema gives to a person stays a person's.
+
+The schemas still open these events to `anyone`, so an agent can fire them itself (not built: narrowing `by: anyone` is one build for every kind, EE-348).
+
+The lifecycle models instance the rules in [`Acts.tla`](../models/record-types/Acts.tla), or write them out where a kind's table is its own. The design config narrows `anyone` as above. The `anyone` config is the code today.
+
+| Model | Design config | Bug config |
+|---|---|---|
+| [Document](../models/record-types/Document.tla) | Document-design.cfg holds | Document-anyone.cfg breaks AgentNeverMoves |
+| [Goal](../models/goal/Goal.tla) | Goal-design.cfg holds | Goal-anyone.cfg breaks AgentNeverMoves |
+| [Program](../models/record-types/Program.tla) | Program-design.cfg holds | Program-anyone.cfg breaks AgentNeverMoves |
+
+Each design config also holds PersonOnly (a state only a person's event reaches was reached by a person), SystemOnly and AbsorbingStays.
+
+## Runtime view: a model drafts a corporate transaction, a person moves it
+
+Trigger: element 1.1.5 needs a `corporate-transaction`. Where: the hosted working copy. Node: `corporate-transaction:<id>` (route strategy/corporate-transactions).
+
+```mermaid
+sequenceDiagram
+  participant R as Workflow run of 1.1.5
+  participant L as Model
+  participant D as Door
+  participant P as Person
+  R->>L: draft corporate-transaction (the generator's questions)
+  L-->>R: answer
+  R->>R: check the answer against the schema
+  R->>D: create (code)
+  D-->>R: corporate-transaction proposed
+  P->>D: activate (a signed act)
+  D-->>P: corporate-transaction active
+```
+
+1. 1.1.5 runs as a workflow run. Its model step answers the corporate transaction generator's questions, and code validates the answer against the corporate-transaction schema. Node `corporate-transaction`: absent to proposed (`create`, code).
+2. A person reads it and acts in the web app. Node `corporate-transaction`: proposed to active (`activate`, person).
+3. Failure, the bug path of Program-anyone.cfg: an agent fires `create` itself, with no schema check and no person. TLC's path is two states long: absent, then proposed with `by = agent`. Under the design (Program-design.cfg) the agent's attempt is held and the node stays absent. The same path breaks Document-anyone.cfg and Goal-anyone.cfg for the other kinds of this view, and their design configs hold (Document-design.cfg and Goal-design.cfg).
+4. A write that fails the schema or is refused ends with nothing appended. A stale base fails with `VersionConflict`, and the writer reads again.
+5. End: the node is active.
 
 ## Folded out of this view
 - The light fold's sections 4, 5, 8, 19.1 to 19.4, 19.6, 19.9 and 19.11 are replaced by sections 1 to 13 here. The level 1 TypeScript sketch goes to D2. The runtime views (mission, first open) and the prereq-lock constraint carry over unchanged except for the owner named (1.1) and the mission route (a section of business-strategy.json).

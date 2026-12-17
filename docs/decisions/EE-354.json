@@ -1,0 +1,35 @@
+{
+  "id": "EE-354",
+  "date": "2026-12-17",
+  "decision": "The architecture of a code base is a stateful graph, offered by the build-method extension (EE-353, C2.8 section 10.1, D14). Its desired state is what the views declare and its actual state is the folders and git; the difference is the build plan. Git is the only event stream: every state of every kind (view, module, build, claim, roadmap item, standard, check) is derived, never stored. A module is any folder with a README, and every module folder holds a module.json (Effect Schema) naming the views it realizes and its zone. The repository root has three zones: packages/ (the product), company/ (our own business: its agents, site and records) and tools/ (tooling). The machine gains one edge kind, realizes, from a module to a view: stale when the view moves past the version the module pinned, orphaned when the view is gone, and declared only. A decision requires the check that enforces it, reusing the existing requires edge; no enforces kind is added. The placement check walks the tree and fails on a folder that realizes no view (misplaced or orphan). Analogs named as prior art (Bazel, Nx, Terraform, Kubernetes, Backstage, Structurizr) are not adopted. Enforced by: the placement check and the realizes edge rule with its Lean and TLA+ models, made true by the build-method extension build (order of work step 6); docs/master/models/arch-graph (registry.cfg breaks in 2 steps) is the bug path the placement check must refuse. Our own repository's instance of the graph is kept in company records, not in the product.",
+  "why": "Torian, 2026-12-17, on decision cards in the fold thread (cmsg_01TRojivaFzywKqAKrsycdv8TL4r1cnL1CUtK4pfdMUJYk) between 00:17Z and 01:25Z, then his go to put the design on main at 01:30Z (cmsg_01TRojivaFzywKqAKrsycdv854QSCEYbW9iFK9jhr58EFE) and to write these decisions at 02:13Z (cmsg_01TRojivaFzywKqAKrsycdv8GWPv4V9jBq8oUbgPBk1pyt). Cards at 00:20Z to 00:25Z chose: git as the only event stream with all states derived; add realizes and reuse requires (after he asked why no new edge kinds were recommended, and requires was found to raise nothing when its target is gone); module.json in each folder; zones packages/, company/, tools/; a module is any folder with a README. Torian at 23:31Z on 12-16: the architecture as a stateful Effect graph is the most important part and must be fully designed before the rest of the plan.",
+  "status": "in-force",
+  "related": [
+    "EE-188",
+    "EE-353"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/master/C2-8-it-apqc-8-0/README.md",
+      "root": "repo",
+      "expect": "exists"
+    },
+    {
+      "kind": "path",
+      "target": "docs/master/D14-the-build-method-in-effect/README.md",
+      "root": "repo",
+      "expect": "exists"
+    },
+    {
+      "kind": "path",
+      "target": "docs/master/models/arch-graph/ArchGraph.tla",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "bug-path",
+    "target": "docs/master/models/arch-graph/registry.cfg"
+  }
+}

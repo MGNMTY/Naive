@@ -21,7 +21,7 @@
         "rating": { "reliability": "B", "credibility": 2 },
         "predicates": [
           { "id": "in-our-markets", "field": "props.org.domain", "op": "exists" },
-          { "id": "not-out-of-scope", "field": "props.org.name", "op": "not-in", "value": { "read": "foundation/icp/shop-owners.json#not" }, "why": "A company the ICP marks out of scope, such as the reseller the venture sells through, raises no decision" }
+          { "id": "not-out-of-scope", "field": "props.org.name", "op": "not-in", "value": { "read": "strategy/icp/shop-owners.json#not" }, "why": "A company the ICP marks out of scope, such as the reseller the venture sells through, raises no decision" }
         ]
       },
       "then": "propose",

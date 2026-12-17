@@ -39,7 +39,7 @@
         "required": ["record"],
         "additionalProperties": false,
         "properties": {
-          "record": { "type": "string", "description": "A route or a venture-relative file: foundation/problem, foundation/icp.json, decisions/<id>.decision.json." },
+          "record": { "type": "string", "description": "A route or a venture-relative file: strategy/problem, strategy/icp.json, decisions/<id>.decision.json." },
           "field": { "type": "string", "description": "The field of that record these words rest on, such as statement." },
           "why": { "type": "string", "description": "What this record contributes to the words, in one plain sentence." }
         }

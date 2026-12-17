@@ -1,0 +1,209 @@
+{
+  "kind": "request",
+  "machine": {
+    "from_schema": "request"
+  },
+  "events": [
+    {
+      "kind": "request",
+      "payload": "request: wants, about, from, basis, raised (status requested)",
+      "sender": "code"
+    },
+    {
+      "kind": "approve",
+      "payload": "request: status approved",
+      "sender": "person"
+    },
+    {
+      "kind": "reject",
+      "payload": "request: status rejected",
+      "sender": "person"
+    },
+    {
+      "kind": "withdraw",
+      "payload": "request: status withdrawn",
+      "sender": "person"
+    }
+  ],
+  "invariants": [
+    {
+      "name": "one request per missing record: a second ask joins the first",
+      "tla": "OneRequest",
+      "predicate": "a request's id is its file name, so the router writes one record per id (operations/requests/<id>.json)"
+    },
+    {
+      "name": "only a person answers a request, and a person-only record is never made by an agent",
+      "tla": "PersonOnlyPerson",
+      "predicate": "the shared request lifecycle in packages/naive/src/records/lifecycles.json: approve, reject and withdraw are a person's, an agent's held"
+    },
+    {
+      "name": "a finding the judge named is never silent",
+      "tla": "NamedNeverSilent",
+      "predicate": "the requested exit check in packages/naive/src/functions/strategy/programs/p1-1-1.ts (1.1.1.5.N3, 1.1.1.10.N3)"
+    }
+  ],
+  "operations": [
+    {
+      "name": "raise a request",
+      "effect": "write",
+      "failures": [
+        {
+          "failure": "the worker's draft does not decode as a request",
+          "error": "SchemaInvalid",
+          "recovery": "retry"
+        },
+        {
+          "failure": "the router refuses the write (gate, prerequisites lock)",
+          "error": "Refused",
+          "recovery": "park"
+        },
+        {
+          "failure": "the write lost a race on the same id",
+          "error": "VersionConflict",
+          "recovery": "retry"
+        }
+      ],
+      "idempotency_key": "the request id (its file name): the same request raised twice is one record",
+      "span": "request.raise",
+      "attributes": [
+        "id",
+        "wants",
+        "from",
+        "run"
+      ]
+    },
+    {
+      "name": "answer a request",
+      "effect": "write",
+      "failures": [
+        {
+          "failure": "an agent tries to answer",
+          "error": "Refused",
+          "recovery": "request"
+        },
+        {
+          "failure": "the request is already answered (an absorbing state)",
+          "error": "Refused",
+          "recovery": "fail"
+        }
+      ],
+      "idempotency_key": "request id and the answer",
+      "span": "request.answer",
+      "attributes": [
+        "id",
+        "from_state",
+        "to_state",
+        "by"
+      ]
+    },
+    {
+      "name": "read requests for an exit check",
+      "effect": "read",
+      "failures": [
+        {
+          "failure": "a stored request does not decode",
+          "error": "ParseError",
+          "recovery": "fail"
+        }
+      ],
+      "idempotency_key": null,
+      "span": "request.read",
+      "attributes": [
+        "from",
+        "wants",
+        "count"
+      ]
+    }
+  ],
+  "services": [
+    {
+      "service": "VentureFs",
+      "methods": [
+        "readText",
+        "writeText",
+        "listEntries"
+      ],
+      "test_layer": "MemoryFs"
+    }
+  ],
+  "records": [
+    {
+      "type": "request",
+      "route": "operations/requests/[id]",
+      "writer": "0",
+      "owner": "0",
+      "version": 1,
+      "migration_from": null
+    }
+  ],
+  "derived": [
+    {
+      "value": "the owner a request is addressed to",
+      "formula": "the owner of the record type it wants, read from the data model when the request is read; null escalates into a need (B5)",
+      "examples": [
+        {
+          "inputs": {
+            "wants": "obligation"
+          },
+          "output": "11.0 (risk and compliance)"
+        },
+        {
+          "inputs": {
+            "wants": "risk"
+          },
+          "output": "11.0 (risk and compliance)"
+        }
+      ]
+    }
+  ],
+  "fixtures": [
+    {
+      "path": "packages/naive/src/functions/strategy/programs/p1-1-1-test.ts",
+      "scenario": "ObligationRequest.tla: a named obligation with no request leaves 1.1.1.5 unmet (NamedNeverSilent)",
+      "end_state": "1.1.1.5 unmet until a request for obligation from 1.1.1.5 exists"
+    },
+    {
+      "path": "packages/naive/src/functions/strategy/programs/p1-1-1-test.ts",
+      "scenario": "a request for the wrong record type does not cover the finding",
+      "end_state": "1.1.1.10 unmet"
+    }
+  ],
+  "model_steps": [
+    {
+      "step": "raise each obligation (1.1.1.5.N2) or infringement (1.1.1.10.N2) as a request",
+      "prompt": "prompts.raiseObligations and prompts.raiseInfringements in the 1.1.1 program",
+      "output": "request",
+      "check": "decode against request.schema.json, then the requested exit check (1.1.1.5.N3, 1.1.1.10.N3)",
+      "fixture": "packages/naive/src/functions/strategy/programs/fixtures/p1-1-1.json"
+    }
+  ],
+  "time": {
+    "clock_reads": [
+      "raised (the date the request was raised, from the business clock)"
+    ],
+    "ordering_key": "the router's write order on operations/requests/<id>",
+    "concurrent_writes": "one record per id: a second raise of the same id is the same record, and the router's version compare refuses a stale write (B8 bullet 4)"
+  },
+  "terms": [
+    "request",
+    "record type",
+    "owner",
+    "need",
+    "person-only record"
+  ],
+  "scope": {
+    "paths": [
+      "packages/naive/src/records/request.schema.json",
+      "packages/naive/src/records/lifecycles.json",
+      "packages/naive/src/engine/generators/request.ts"
+    ],
+    "non_goals": [
+      "importRecord and RecordMissing (D2, not built)",
+      "the owner's side: resolving the owner and its run picking the request up (not built)",
+      "the static requirement-cycle check (not built)"
+    ],
+    "prerequisites": []
+  },
+  "open": [],
+  "not_applicable": []
+}

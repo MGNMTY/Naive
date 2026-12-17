@@ -9,12 +9,12 @@
   "item": "proof",
   "cites": [
     {
-      "record": "foundation/goals/clients-70.json",
+      "record": "strategy/goals/clients-70.json",
       "field": "measures",
       "why": "The active-clients measure holds the current count of 58."
     },
     {
-      "record": "foundation/pre-registration/paid-demand.json",
+      "record": "strategy/pre-registration/paid-demand.json",
       "field": "results",
       "why": "The pre-registration records the nine deposits that started the founding cohort."
     }

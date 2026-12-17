@@ -125,7 +125,7 @@ for (const [p, k] of KINDS) {
 
 // The generators.
 for (const g of [recipe, evalPlan, experiment, reception]) t(`${g.record}: describe asks at least one required field`, g.describe().ask.some((q: { required: boolean }) => q.required));
-const r = recipe.draft({ pattern: "market/rounds", hears: { signals: ["competitor-funding@^1"], facts: { markets: "foundation/icp.json#markets" } }, knobs: { min_rating: "B2" } });
+const r = recipe.draft({ pattern: "market/rounds", hears: { signals: ["competitor-funding@^1"], facts: { markets: "strategy/icp.json#markets" } }, knobs: { min_rating: "B2" } });
 t("recipe: the draft is market/rounds.recipe.ts, its exports pass and it lints clean", r.ok && r.file === "market/rounds.recipe.ts", (r.errors ?? []).join("; "));
 const drun = r.ok && r.draft ? await runRecipe(r.draft, input, null) : null;
 t("recipe: the drafted recipe runs in the sandbox, renders no record and calls every signal noise", drun?.ok === true && drun.output.record === null && drun.output.receptions.every((x) => x.kind === "noise"), drun && !drun.ok ? drun.reason : "");

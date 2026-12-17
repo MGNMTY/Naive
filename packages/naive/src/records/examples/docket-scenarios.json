@@ -1,5 +1,5 @@
 {
-  "description": "Venture states where the right next step is argued from a cited source, to check the decision docket against (EE-075, packages/naive/src/engine/docket-eval.ts). Each decision is given as the decision matrix resolves it: its function, its state (now, overdue, stale, or waiting with held_by), a due time in hours from the scenario's moment, what it unlocks, whether it settles the foundation, whether an agent drafted it, and how many outcomes it projects. The expected next step is not tuned to the docket: it is what the source argues a founder should do. A day scenario lists the expected step at each moment, settling the expected decision before the next.",
+  "description": "Venture states where the right next step is argued from a cited source, to check the decision docket against (EE-075, packages/naive/src/engine/docket-eval.ts). Each decision is given as the decision matrix resolves it: its function, its state (now, overdue, stale, or waiting with held_by), a due time in hours from the scenario's moment, what it unlocks, whether it settles the strategy brief, whether an agent drafted it, and how many outcomes it projects. The expected next step is not tuned to the docket: it is what the source argues a founder should do. A day scenario lists the expected step at each moment, settling the expected decision before the next.",
   "labeled_by": "Claude (agent draft, 2026-10-29); awaiting Torian's review. Never treat these labels as the founder's.",
   "scenarios": [
     {
@@ -117,7 +117,7 @@
       "phase": "discovery",
       "situation": "A morning in Discovery: the problem statement is drafted and waiting for the founder. Product scope and the landing page are held behind it. The leading function should move as the day goes on.",
       "decisions": [
-        { "id": "fnd-problem", "question": "Accept the problem statement?", "function": "foundation", "state": "now", "foundation": true, "drafted": true },
+        { "id": "fnd-problem", "question": "Accept the problem statement?", "function": "strategy", "state": "now", "strategy": true, "drafted": true },
         { "id": "val-interview-guide", "question": "Approve the interview guide?", "function": "validation", "state": "waiting", "held_by": "fnd-problem", "unlocks": ["Book ten interviews"], "outcomes": 2 },
         { "id": "prod-mvp-scope", "question": "What does the MVP include?", "function": "product", "state": "waiting", "held_by": "val-interview-guide", "unlocks": ["Write the build plan"] },
         { "id": "mkt-landing", "question": "Approve the landing page?", "function": "marketing", "state": "waiting", "held_by": "prod-mvp-scope", "unlocks": ["Publish the page"] },
@@ -125,7 +125,7 @@
         { "id": "ppl-advisor", "question": "Ask the clinic owner to advise?", "function": "people", "state": "now" }
       ],
       "steps": [
-        { "function": "foundation", "decision": "fnd-problem" },
+        { "function": "strategy", "decision": "fnd-problem" },
         { "function": "validation", "decision": "val-interview-guide" },
         { "function": "product", "decision": "prod-mvp-scope" },
         { "function": "marketing", "decision": "mkt-landing" },

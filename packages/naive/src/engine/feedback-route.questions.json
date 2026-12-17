@@ -1,6 +1,6 @@
 {
   "site": "feedback-route",
-  "description": "Where a beta tester's feedback goes: one Choice over the five destinations. Its answer is taken at the line; below it, with no judge or no consent, the keyword fallback decides and the result says so.",
+  "description": "Where a tester's feedback goes: one Choice over the five destinations. Its answer is taken at the line; below it, with no judge or no consent, the keyword fallback decides and the result says so.",
   "module": "packages/naive/src/engine/feedback-route.ts",
   "detector": "feedback-accept",
   "line": {
@@ -9,7 +9,7 @@
   },
   "state": {
     "leaves_machine": true,
-    "consent": "beta.jev.send with beta.jev.set_by naming a person, else the venture's judge.send with judge.set_by.",
+    "consent": "The venture's judge.send with judge.set_by naming a person.",
     "redaction": "Only the feedback's text and checkpoint answers and the capability it is about are sent; the tester's id never is."
   },
   "questions": {
@@ -20,7 +20,7 @@
         "product/bugs": "Something is broken: a crash, an error, lost data or a step that fails",
         "validation/feedback": "An opinion or a reaction to the product: how it feels, what is confusing or what is missing",
         "decisions": "A choice the venture has to make between options",
-        "foundation": "Who the venture is for: the customer, their problem, the mission or the telos",
+        "strategy": "Who the venture is for: the customer, their problem, the mission or the telos",
         "inbox": "None of these fits, so a person reads it"
       }
     }

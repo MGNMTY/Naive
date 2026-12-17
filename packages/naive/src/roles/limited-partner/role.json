@@ -5,5 +5,10 @@
   "description": "Commits capital to a fund and receives reports; does not run it",
   "person_kind": "investor",
   "founder": false,
-  "owns_when_solo": false
+  "owns_when_solo": false,
+  "guidance": [
+    {
+      "body": "Commits capital to a fund and receives reports; does not run it."
+    }
+  ]
 }

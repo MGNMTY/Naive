@@ -4,7 +4,7 @@
 //   node packages/naive/src/engine/problems.ts <venture dir> [tree|rank] [--json]
 //   naive problems [tree|rank] [--json]
 //
-// One record holds the tree: foundation/problem.json (or purpose/validation/problem.json), whose statement is the
+// One record holds the tree: strategy/problem.json (or purpose/validation/problem.json), whose statement is the
 // root problem and whose forms are the problems below it. Two relations hold it together, and they are not the same
 // claim:
 //
@@ -14,7 +14,7 @@
 //   cause_of  the form is a cause of another: a different problem that produces it. This is problem tree analysis
 //             in the Logical Framework Approach (Norad, 1999), where the causes sit below the core problem.
 //
-// Two statements only a person makes: each ICP profile names its one core problem (foundation/icp/<id>.json
+// Two statements only a person makes: each ICP profile names its one core problem (strategy/icp/<id>.json
 // core_problem), and at most one form carries the status target, the problem being worked on now. Both records are
 // gated like the telos, so an agent's write is a draft a person accepts.
 //
@@ -74,7 +74,7 @@ export const DEFINITION: Definition = {
   },
 };
 /** Where the problem record lives, old layout last. */
-export const PROBLEM_FILES = ["foundation/problem.json", "purpose/validation/problem.json"] as const;
+export const PROBLEM_FILES = ["strategy/problem.json", "purpose/validation/problem.json"] as const;
 /** The id no form may take: it names the record's own statement, the root of the tree. */
 export const ROOT = "root";
 
@@ -300,7 +300,7 @@ export interface Prerequisite {
   readonly ok: boolean;
   /** What the rule itself asks for. A covered record already written while this is not empty is a failure. */
   readonly missing: readonly string[];
-  /** Gaps another rule owns: the ICP profiles themselves, which the foundation lint and the phase gate ask for. */
+  /** Gaps another rule owns: the ICP profiles themselves, which the strategy lint and the phase gate ask for. */
   readonly advice: readonly string[];
   /** The files already written that the rule covers. */
   readonly written: readonly { readonly record: string; readonly file: string }[];
@@ -311,7 +311,7 @@ export interface Prerequisite {
  * No solution, offer or public content until the venture has a target problem and the primary profile has a core
  * problem (EE-219). Pure over its inputs. ok is false only when something the rule covers is already written: a
  * venture that has written none of them is told what is missing without failing. A venture with no ICP profile at
- * all is advised, not failed, because the profiles are what the foundation lint and the phase gate ask for; this
+ * all is advised, not failed, because the profiles are what the strategy lint and the phase gate ask for; this
  * rule holds the venture to the problem it says it is solving.
  */
 export function prerequisite(i: Pick<Inputs, "nodes" | "profiles" | "waiting" | "definition" | "file">): Prerequisite {
@@ -320,7 +320,7 @@ export function prerequisite(i: Pick<Inputs, "nodes" | "profiles" | "waiting" | 
   const missing: string[] = [];
   const advice: string[] = [];
   const primary = i.profiles.find((p) => p.primary);
-  if (!i.profiles.length) advice.push("no ICP profile: write foundation/icp/<id>.json for who has the problem, one of them primary, and name its core problem");
+  if (!i.profiles.length) advice.push("no ICP profile: write strategy/icp/<id>.json for who has the problem, one of them primary, and name its core problem");
   else if (!primary) advice.push("no primary ICP profile: set primary true on the one profile the venture is built for");
   else if (!primary.core_problem) missing.push(`the primary profile ${primary.id} names no core_problem: name the one problem of its problem tree the venture exists to solve`);
   if (!i.nodes.length) missing.push(`${i.file ?? PROBLEM_FILES[0]} has no forms: write the problem tree, one form per problem`);
@@ -346,10 +346,10 @@ export const problemInputs = Effect.fn("problemInputs")(function* (dir: string) 
   const file = PROBLEM_FILES.find((f) => existsSync(ventureFile(dir, f))) ?? null;
   const record = file ? (yield* readJson(ventureFile(dir, file)).pipe(Effect.mapError(cannot(file)))) as ValidationProblem : null;
   const profiles: Profile[] = [];
-  const icpDir = ventureFile(dir, "foundation/icp");
-  if (yield* fs.isDirectory(icpDir)) for (const f of (yield* fs.list(icpDir).pipe(Effect.mapError(cannot("foundation/icp")))).filter((n) => n.endsWith(".json"))) {
-    const p = (yield* readJson(join(icpDir, f)).pipe(Effect.mapError(cannot(`foundation/icp/${f}`)))) as IcpProfile;
-    profiles.push({ id: p.id ?? f.replace(/\.json$/, ""), primary: p.primary === true, problem_forms: p.problem_forms ?? [], core_problem: p.core_problem ?? null, file: `foundation/icp/${f}` });
+  const icpDir = ventureFile(dir, "strategy/icp");
+  if (yield* fs.isDirectory(icpDir)) for (const f of (yield* fs.list(icpDir).pipe(Effect.mapError(cannot("strategy/icp")))).filter((n) => n.endsWith(".json"))) {
+    const p = (yield* readJson(join(icpDir, f)).pipe(Effect.mapError(cannot(`strategy/icp/${f}`)))) as IcpProfile;
+    profiles.push({ id: p.id ?? f.replace(/\.json$/, ""), primary: p.primary === true, problem_forms: p.problem_forms ?? [], core_problem: p.core_problem ?? null, file: `strategy/icp/${f}` });
   }
   const codings: Coding[] = [];
   const interviews = ventureFile(dir, "validation/interviews");

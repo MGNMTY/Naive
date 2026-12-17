@@ -142,7 +142,7 @@
           "id": "decisions-settled",
           "question": "Are the decisions the specs rest on settled?",
           "answers": [{ "record": "decision-record", "field": "status", "in": ["open", "deferred"], "none": true,
-            "touches": ["foundation/goals/", "foundation/requirements/", "foundation/constraints.json", "foundation/exit-criteria/", "product/capabilities/"] }]
+            "touches": ["strategy/goals/", "strategy/requirements/", "strategy/constraints.json", "strategy/exit-criteria/", "product/capabilities/"] }]
         }
       ]
     }

@@ -213,10 +213,10 @@ export function featureReport(f: Facts, id: string): FeatureReport | null {
   const requirements = (c.requirements ?? []).map((r) => ({ id: r, statement: f.requirements.find((x) => x.record.id === r)?.record.statement ?? null }));
   const job = product?.record.features?.find((x) => x.id === id)?.job ?? null;
   const whyHoles: Hole[] = [];
-  if (!goals.length) whyHoles.push(hole("the goals it serves", `goals on ${me.file}, each a goal id or goal/measure in foundation/goals`));
-  for (const g of goals) if (g.statement === null) whyHoles.push(hole(`goal ${g.ref}`, `foundation/goals/${g.goal}.json${g.measure ? ` with a measure ${g.measure}` : ""}`));
-  if (!requirements.length) whyHoles.push(hole("the requirements it meets", `requirements on ${me.file}, each an id in foundation/requirements`));
-  for (const r of requirements) if (r.statement === null) whyHoles.push(hole(`requirement ${r.id}`, `foundation/requirements/${r.id}.json`));
+  if (!goals.length) whyHoles.push(hole("the goals it serves", `goals on ${me.file}, each a goal id or goal/measure in strategy/goals`));
+  for (const g of goals) if (g.statement === null) whyHoles.push(hole(`goal ${g.ref}`, `strategy/goals/${g.goal}.json${g.measure ? ` with a measure ${g.measure}` : ""}`));
+  if (!requirements.length) whyHoles.push(hole("the requirements it meets", `requirements on ${me.file}, each an id in strategy/requirements`));
+  for (const r of requirements) if (r.statement === null) whyHoles.push(hole(`requirement ${r.id}`, `strategy/requirements/${r.id}.json`));
   if (!job && c.kind === "capability") whyHoles.push(hole("the job it serves", `a feature with id ${id} and its job on the product card ${product?.file ?? `products/${c.product}.json`}`));
 
   // Priority.

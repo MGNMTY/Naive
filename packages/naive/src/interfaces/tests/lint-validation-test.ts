@@ -52,15 +52,15 @@ const problem = (evidence: unknown[], by: string = "owner") => ({
 });
 const decision = (phase: string) => ({
   id: "problem-real", question: "Is the problem real enough to decide in this phase?", status: "decided",
-  decides: { path: "foundation/problem.json" },
+  decides: { path: "strategy/problem.json" },
   provenance: { drafted_by: { kind: "agent", id: "builder" }, approved_by: "Founder", approved_at: "2026-10-28T00:00:00Z", phase },
 });
 
 // ---- Clean: fresh evidence, owner grade, phase change before the evidence, decision on strong evidence.
 {
   const dir = venture({
-    "foundation/problem.json": problem([fresh]),
-    "foundation/decisions/problem.decision.json": decision("validation"),
+    "strategy/problem.json": problem([fresh]),
+    "strategy/decisions/problem.decision.json": decision("validation"),
     "knowledge/freshness.jsonl": JSON.stringify({ at: "2026-10-01T00:00:00Z", event: "phase", from: "discovery", to: "validation" }) + "\n",
   });
   const r = run(dir), j = out(r);
@@ -69,19 +69,19 @@ const decision = (phase: string) => ({
 
 // ---- Each rule on its own fixture.
 {
-  const dir = venture({ "foundation/problem.json": { ...problem([]), evidence: [] } });
+  const dir = venture({ "strategy/problem.json": { ...problem([]), evidence: [] } });
   const r = run(dir), j = out(r);
   expect("a claim with no evidence fires claim-no-evidence and exits 0", r.status === 0 && only(j, "claim-no-evidence"), j?.findings);
 }
 {
   const old = { ...fresh, id: "old-interviews", collected: "2025-09-01" };
-  const dir = venture({ "foundation/problem.json": problem([old]) });
+  const dir = venture({ "strategy/problem.json": problem([old]) });
   const r = run(dir), j = out(r);
   expect("evidence past 365 days fires stale-evidence", r.status === 0 && only(j, "stale-evidence") && /365d/.test(j?.findings[0].message ?? ""), j?.findings);
 }
 {
   const dir = venture({
-    "foundation/problem.json": problem([fresh]),
+    "strategy/problem.json": problem([fresh]),
     "knowledge/freshness.jsonl": JSON.stringify({ at: "2026-10-28T00:00:00Z", event: "phase", from: "discovery", to: "validation" }) + "\nnot json\n",
   });
   const r = run(dir), j = out(r);
@@ -90,43 +90,43 @@ const decision = (phase: string) => ({
 {
   const young = { ...fresh, collected: "2026-10-28" };
   const dir = venture({
-    "foundation/problem.json": problem([young]),
+    "strategy/problem.json": problem([young]),
     "knowledge/freshness.jsonl": JSON.stringify({ at: "2026-10-01T00:00:00Z", event: "phase", from: "discovery", to: "validation" }) + "\n",
   });
   const r = run(dir), j = out(r);
   expect("a phase change before the evidence was collected stays silent", r.status === 0 && j?.findings.length === 0, j?.findings);
 }
 {
-  const dir = venture({ "foundation/problem.json": problem([fresh], "jev") });
+  const dir = venture({ "strategy/problem.json": problem([fresh], "jev") });
   const r = run(dir), j = out(r);
   expect("an assumption graded by jev fires agent-only-grade", r.status === 0 && only(j, "agent-only-grade") && j?.findings.some((f) => /exists/.test(f.message)), j?.findings);
 }
 {
   const dir = venture({
-    "foundation/problem.json": problem([weak]),
-    "foundation/decisions/problem.decision.json": decision("validation"),
+    "strategy/problem.json": problem([weak]),
+    "strategy/decisions/problem.decision.json": decision("validation"),
   });
   const r = run(dir), j = out(r);
   expect("a Validation decision on very-low evidence fires discovery-grade-decision", r.status === 0 && only(j, "discovery-grade-decision"), j?.findings);
 }
 {
   const dir = venture({
-    "foundation/problem.json": problem([weak]),
-    "foundation/decisions/problem.decision.json": decision("discovery"),
+    "strategy/problem.json": problem([weak]),
+    "strategy/decisions/problem.decision.json": decision("discovery"),
   });
   const r = run(dir), j = out(r);
   expect("the same decision made in Discovery stays silent", r.status === 0 && j?.findings.length === 0, j?.findings);
 }
 {
   const dir = venture({
-    "foundation/problem.json": { ...problem([]), evidence: [] },
-    "foundation/decisions/problem.decision.json": decision("validation"),
+    "strategy/problem.json": { ...problem([]), evidence: [] },
+    "strategy/decisions/problem.decision.json": decision("validation"),
   });
   const r = run(dir), j = out(r);
   expect("a Validation decision on a claim with no evidence fires both rules", r.status === 0 && ids(j).includes("claim-no-evidence") && ids(j).includes("discovery-grade-decision"), ids(j));
 }
 {
-  const dir = venture({ "foundation/problem.json": { ...problem([]), evidence: [], probability: { p: 0.4, by: "jev", scored: "2026-10-20" } } });
+  const dir = venture({ "strategy/problem.json": { ...problem([]), evidence: [], probability: { p: 0.4, by: "jev", scored: "2026-10-20" } } });
   const r = run(dir), j = out(r);
   expect("a stated assumption graded by an agent, with no evidence, fires both claim and agent rules", r.status === 0 && ids(j).includes("claim-no-evidence") && ids(j).includes("agent-only-grade"), ids(j));
 }
@@ -135,7 +135,7 @@ const decision = (phase: string) => ({
 {
   const recent = { ...fresh, collected: "2026-10-01" };
   const dir = venture({
-    "foundation/problem.json": problem([recent]),
+    "strategy/problem.json": problem([recent]),
     "naive.config.json": { freshness: { profiles: { assumption: { expire: "10d", per_phase: true } } } },
   });
   const r = run(dir), j = out(r);
@@ -143,7 +143,7 @@ const decision = (phase: string) => ({
 }
 {
   const dir = venture({
-    "foundation/problem.json": { ...problem([]), evidence: [] },
+    "strategy/problem.json": { ...problem([]), evidence: [] },
     "naive.config.json": { validation_lint: { rules: { "claim-no-evidence": { mode: "fail-closed" }, "stale-evidence": { mode: "fail-closed" } } } },
   });
   const r = run(dir), j = out(r);
@@ -151,7 +151,7 @@ const decision = (phase: string) => ({
 }
 {
   const dir = venture({
-    "foundation/problem.json": { ...problem([]), evidence: [] },
+    "strategy/problem.json": { ...problem([]), evidence: [] },
     "naive.config.json": { validation_lint: { rules: { "stale-evidence": { mode: "fail-closed" }, "claim-no-evidence": { mode: "nope" } } } },
   });
   const r = run(dir), j = out(r);
@@ -166,9 +166,9 @@ const decision = (phase: string) => ({
 }
 {
   const dir = venture({
-    "foundation/problem.json": "{",
+    "strategy/problem.json": "{",
     "validation/solution.json": [],
-    "foundation/decisions/problem.decision.json": "not json",
+    "strategy/decisions/problem.decision.json": "not json",
     "naive.config.json": "{",
     "knowledge/freshness.jsonl": "{\n",
   });
@@ -177,25 +177,25 @@ const decision = (phase: string) => ({
 }
 {
   const dir = venture({
-    "foundation/problem.json": { ...problem([]), evidence: [null, "x", true] },
+    "strategy/problem.json": { ...problem([]), evidence: [null, "x", true] },
   });
   const r = run(dir), j = out(r);
   expect("malformed evidence items do not crash, and a claim with none usable fires", r.status === 0 && only(j, "claim-no-evidence"), r.stderr || ids(j));
 }
 {
   const dir = venture({
-    "foundation/problem.json": { venture: "lintv", statement: "The claim", segment: "Shops", evidence: [] },
-    "k-base/foundation/problem.json": problem([fresh]),
+    "strategy/problem.json": { venture: "lintv", statement: "The claim", segment: "Shops", evidence: [] },
+    "k-base/strategy/problem.json": problem([fresh]),
   }, { layout: "structured" });
   const r = run(dir), j = out(r);
   expect("a structured venture reads the record through its layout path, not a stray copy", r.status === 0 && j?.findings.length === 0, j?.findings ?? r.stderr);
 }
 {
   const dir = venture({
-    "foundation/problem.json": problem([fresh]),
-    "foundation/problem-forms.json": null,
+    "strategy/problem.json": problem([fresh]),
+    "strategy/problem-forms.json": null,
   });
-  put(dir, "foundation/problem.json", {
+  put(dir, "strategy/problem.json", {
     ...problem([fresh]),
     forms: [{ id: "payroll", statement: "Payroll takes the whole Friday" }],
   });
@@ -211,7 +211,7 @@ const decision = (phase: string) => ({
     id: "lintv", name: "Lint", parent: null, phase: "validation", owner: "founder", status: "active",
     layers: { purpose: false, knowledge: false, operations: false, evidence: false },
   });
-  put(dir, "foundation/problem.json", { ...problem([]), evidence: [] });
+  put(dir, "strategy/problem.json", { ...problem([]), evidence: [] });
   const open = read<Report | null>(await call({ venture: "lintv", route: "validation/lint", action: "run", workspace: ws }));
   expect("route validation/lint returns the finding", open.ok && ids(open.result).includes("claim-no-evidence"), open.error ?? open.result);
   put(dir, "naive.config.json", { validation_lint: { rules: { "claim-no-evidence": { mode: "fail-closed" } } } });
@@ -219,7 +219,7 @@ const decision = (phase: string) => ({
   expect("the route fails when the fail-closed rule has a finding", shut.ok === false && /claim-no-evidence/.test(shut.error ?? ""), shut.error);
 }
 {
-  const dir = venture({ "foundation/problem.json": { ...problem([]), evidence: [] } });
+  const dir = venture({ "strategy/problem.json": { ...problem([]), evidence: [] } });
   const plain = spawnSync("node", [join(repo, "packages/naive/src/checks/lint-validation.ts"), dir, "--json"], { encoding: "utf8" });
   expect("the route's arguments, with no --now, still see the venture", plain.status === 0 && ids(out(plain)).includes("claim-no-evidence"), plain.stderr || plain.stdout);
 }

@@ -18,8 +18,8 @@
     "summary": { "type": "string", "description": "What it does, in one or two plain sentences" },
     "since": { "type": "string", "format": "date", "description": "When it reached its status" },
     "note": { "type": "string" },
-    "goals": { "type": "array", "items": { "type": "string", "pattern": "^[a-z0-9-]+(/[a-z0-9-]+)?$" }, "description": "The goals it serves, each a goal id in foundation/goals or goal/measure for one measure of it (EE-228). The feature report reads each goal's status from its record" },
-    "requirements": { "type": "array", "items": { "type": "string", "pattern": "^[a-z0-9-]+$" }, "description": "The requirements it meets, each a requirement id in foundation/requirements (EE-228)" },
+    "goals": { "type": "array", "items": { "type": "string", "pattern": "^[a-z0-9-]+(/[a-z0-9-]+)?$" }, "description": "The goals it serves, each a goal id in strategy/goals or goal/measure for one measure of it (EE-228). The feature report reads each goal's status from its record" },
+    "requirements": { "type": "array", "items": { "type": "string", "pattern": "^[a-z0-9-]+$" }, "description": "The requirements it meets, each a requirement id in strategy/requirements (EE-228)" },
     "rice": {
       "type": "object",
       "required": ["reach", "impact", "confidence", "effort", "set_by", "at"],

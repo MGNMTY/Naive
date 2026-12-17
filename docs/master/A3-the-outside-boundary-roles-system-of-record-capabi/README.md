@@ -87,7 +87,7 @@ When the plugin asks a new founder "how do you manage investors today?", the ans
 - First party (our web app, CLI and MCP server) and third party (Claude Code, Cursor, Codex, Grok and others) differ in trust, not in features.
 - A person's act (decide, approve, connect) through a third-party harness counts only when it is signed with the person's own key on their device (the `naive` key store). Otherwise the harness only drafts, and the person confirms in a first-party surface. A harness's claim that a person approved never counts.
 
-- Roles are manifests too (EE-346). A role's `role.json` (what it answers for, what it reads and makes, who verifies it, its tier, level and decision classes) is the only source of its instructions. The text an agent reads is rendered from it and served in the brief, so no role keeps a hand-written SKILL.md, and a role's "never" rules are its decision classes at the door, the reviewer rule of a handoff, and the deny rules the harness entry ships ([D7](../D7-what-ships-per-harness/README.md)). Not built (owner F-master): the renderer, and deleting the 111 hand-written role SKILL.md files.
+- Roles are manifests too (EE-346). A role's `role.json` (what it answers for, what it reads and makes, who verifies it, its tier, level and decision classes) is the only source of its instructions. The text an agent reads is rendered from it and served in the brief, so no role keeps a hand-written SKILL.md, and a role's "never" rules are its decision classes at the door, the reviewer rule of a handoff, and the deny rules the harness entry ships ([D7](../D7-what-ships-per-harness/README.md)). Built: `packages/naive/src/roles/render.ts` renders it and `roleInstructions` in `packages/naive/src/roles/roles.ts` serves it (`node packages/naive/src/roles/roles.ts show <id>`); the 109 hand-written role SKILL.md files are deleted.
 
 ## 4. When Naive should be the system of record
 
@@ -121,7 +121,7 @@ stateDiagram-v2
 ```
 
 - external: the outside tool is the system of record; Naive reads (a source).
-- synced: both write; the existing sync merge (EE-178) files same-field conflicts as decisions.
+- synced: both write; a same-field conflict is filed as a decision for a person (not built: the offline sync merge that did this was deleted with the laptop working copy, EE-350).
 - cutover: the old tool is frozen (read-only or its write access revoked through its connection), and Naive pulls until nothing is pending.
 - naive: Naive is the system of record; the old tool is a downstream copy at most.
 - retired: the old tool is gone; absorbing, so no revert.
@@ -164,7 +164,7 @@ Trigger: during plugin onboarding, the founder says "we use HubSpot for customer
 
 Failure path: step 6 with a pending HubSpot edit is refused and names the pull to run. A conflict during step 4 is a decision, never a silent overwrite.
 
-Built today: the source-of-truth matrix and `check-sources` (resolve.ts), sync merge and conflict decisions (EE-178), `naive migrate` (agent rewrites a project as records). Not built: the manifest, the four-test rule, the system-of-record kind, the import route, the freeze, entity resolution by embeddings.
+Built today: the source-of-truth matrix and `check-sources` (resolve.ts), `naive migrate` (agent rewrites a project as records). Not built: synced conflict decisions, the manifest, the four-test rule, the system-of-record kind, the import route, the freeze, entity resolution by embeddings.
 
 ```mermaid
 sequenceDiagram

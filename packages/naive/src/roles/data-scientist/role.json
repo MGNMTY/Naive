@@ -9,7 +9,6 @@
   "default_tier": "frontier",
   "lint_suites": [],
   "verified_by": "strategy-lead",
-  "skill": "packages/naive/src/roles/data-scientist/SKILL.md",
   "pcf": [
     {
       "id": "13.8",
@@ -92,5 +91,15 @@
       "What would the data look like if the hypothesis were wrong?"
     ]
   },
-  "level": 5
+  "level": 5,
+  "guidance": [
+    {
+      "heading": "What you read and what you make",
+      "body": "- You make the brief document (`brief`)."
+    },
+    {
+      "heading": "never",
+      "body": "- Read private records into a model. Private fields stay out of every analysis."
+    }
+  ]
 }

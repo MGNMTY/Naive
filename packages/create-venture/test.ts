@@ -49,9 +49,9 @@ t("--yes creates a venture with the recommended defaults, installs the framework
   ok(/Success! Created kettle/.test(r.stdout), r.stdout);
   const venture = load(join(v, "venture.json"));
   ok(venture.phase === "discovery" && venture.id === "kettle");
-  ok(existsSync(join(v, "AGENTS.md")) && existsSync(ventureFile(v, "foundation")) && existsSync(ventureFile(v, "decisions")));
+  ok(existsSync(join(v, "AGENTS.md")) && existsSync(ventureFile(v, "strategy")) && existsSync(ventureFile(v, "decisions")));
   ok(readFileSync(join(v, "AGENTS.md"), "utf8").includes(CODE_OVER_DOCS), "the venture's AGENTS.md says existing code wins over stale docs (EE-225)");
-  ok(venture.layout === "structured" && existsSync(join(v, "k-base/foundation")) && existsSync(join(v, "meta/provenance.jsonl")), "the structured layout: k-base/ and meta/");
+  ok(venture.layout === "structured" && existsSync(join(v, "k-base/strategy")) && existsSync(join(v, "meta/provenance.jsonl")), "the structured layout: k-base/ and meta/");
   ok(existsSync(join(v, "node_modules/.bin/naive")), "naive is installed in the venture");
   ok(existsSync(join(v, ".git")), "a git repository");
   // naive#70: from a clone the pin is the repository at a commit, never a path on this machine.
@@ -94,7 +94,7 @@ t("the idea dump is saved verbatim as raw/dump.md and recorded in provenance", (
 
 t("every record file is mapped to its JSON Schema for the editor", () => {
   const s = load(join(v, ".vscode/settings.json"))["json.schemas"];
-  const icp = s.find((x: { fileMatch: string[] }) => x.fileMatch.includes("/k-base/foundation/icp/*.json"));
+  const icp = s.find((x: { fileMatch: string[] }) => x.fileMatch.includes("/k-base/strategy/icp/*.json"));
   ok(icp?.url === "./node_modules/naive-framework/packages/naive/src/records/icp-profile.schema.json", JSON.stringify(icp));
   ok(existsSync(join(v, icp.url)), "the schema it points to is installed");
 });
@@ -312,9 +312,9 @@ t("naive check runs every venture check, from inside the venture", () => {
 });
 
 t("naive and mentura find the venture from a subdirectory, without --venture", () => {
-  const i = naive(["info"], ventureFile(v, "foundation"));
+  const i = naive(["info"], ventureFile(v, "strategy"));
   ok(i.status === 0 && i.stdout.includes("kettle (discovery)") && /Agents\s+Claude Code: not connected/.test(i.stdout), i.stdout);
-  const m = spawnSync("node", [join(v, "node_modules/.bin/mentura"), "system/overview", "view"], { cwd: ventureFile(v, "foundation"), env, encoding: "utf8" });
+  const m = spawnSync("node", [join(v, "node_modules/.bin/mentura"), "system/overview", "view"], { cwd: ventureFile(v, "strategy"), env, encoding: "utf8" });
   ok(m.status === 0 && m.stdout.includes("# kettle: overview"), m.stdout + m.stderr);
 });
 
@@ -354,11 +354,11 @@ async function devTest() {
     ok((await fetch(`http://127.0.0.1:${port}/`)).status === 200, "the board answers");
     ok((await fetch(`http://127.0.0.1:${port}/package`)).status === 200, "the venture package page answers");
     await new Promise((r) => setTimeout(r, 300));
-    mkdirSync(ventureFile(v, "foundation/icp"), { recursive: true });
-    writeFileSync(ventureFile(v, "foundation/icp/bad.json"), '{"id": 5}\n');
-    await wait(/✗ foundation\/icp\/bad\.json does not match packages\/naive\/src\/records\/icp-profile\.schema\.json/);
+    mkdirSync(ventureFile(v, "strategy/icp"), { recursive: true });
+    writeFileSync(ventureFile(v, "strategy/icp/bad.json"), '{"id": 5}\n');
+    await wait(/✗ strategy\/icp\/bad\.json does not match packages\/naive\/src\/records\/icp-profile\.schema\.json/);
     return "ok";
-  } finally { child.kill(); rmSync(ventureFile(v, "foundation/icp"), { recursive: true, force: true }); }
+  } finally { child.kill(); rmSync(ventureFile(v, "strategy/icp"), { recursive: true, force: true }); }
 }
 
 for (const [name, fn] of tests) {

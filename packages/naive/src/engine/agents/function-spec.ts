@@ -15,8 +15,8 @@
 //                                          prerequisites, skipped and phase proof read too
 //   roles/<fn>-agent/role.json             the role itself (EE-229): a function agent
 //                                          is a role of the library, so the element graph's role node covers it. The
-//                                          spec takes the role's id and its skill (the role's SKILL.md, the agent's
-//                                          instructions) from it; the role's verifier, tier, grantable classes, PCF
+//                                          spec takes the role's id and its role.json, which the agent's instructions
+//                                          are rendered from (EE-346); the role's verifier, tier, grantable classes, PCF
 //                                          links and artifacts are the library's to read
 //
 // A function id with no role in the library is an error, not a derived agent: loadRoles() and departments.json must
@@ -29,7 +29,7 @@
 //
 //   const spec = functionAgent("strategy");      // throws on an id departments.json does not list
 //   spec.role                                    // "strategy-agent"
-//   spec.writes                                  // ["decisions/*", "foundation/alignment", ..., "validation/solution"]
+//   spec.writes                                  // ["decisions/*", "strategy/alignment", ..., "validation/solution"]
 //   teamPlanEntry(spec, "discovery")             // the entry a person adds to the venture's team plan
 //
 // Each function also has a researcher (the autoresearch records, see ../recipes/README.md), derived the same way:
@@ -88,7 +88,7 @@ export interface FunctionAgentSpec {
   /** The function's module folder in the installed Naive, mounted read-only at /function/ in the agent's files. */
   readonly module: string,
   readonly skills: readonly Skill[],
-  /** The agent's instructions, the role's SKILL.md (role.json skill), and the module's own files, read by any harness: function.json's purpose, and the function's programs. */
+  /** The role.json the agent's instructions are rendered from (EE-346), and the module's own files, read by any harness: function.json's purpose, and the function's programs. */
   readonly instructions: string | null,
   readonly purpose: string | null,
   /** The program that starts once, before any other of the function's (the old intake), by key, or null. */
@@ -190,7 +190,7 @@ export function functionAgent(id: string): FunctionAgentSpec {
     function: id as FunctionId, label: dept.label, role: role.id,
     charter: { apqc: `${dept.apqc.id} ${dept.apqc.name}`, governance: dept.governance, operations: dept.operations },
     packages, module, skills, writes,
-    instructions: role.skill ? naivePath(role.skill) : null, purpose: manifest.purpose ?? null, intake, programs, decisions: file("decisions.json"),
+    instructions: naivePath(`${LIBRARY}/${role.id}/role.json`), purpose: manifest.purpose ?? null, intake, programs, decisions: file("decisions.json"),
   };
   const spec = fields as FunctionAgentSpec;
   cache.set(id, spec);

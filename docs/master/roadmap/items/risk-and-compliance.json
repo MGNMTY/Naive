@@ -1,0 +1,15 @@
+{
+  "id": "risk-and-compliance",
+  "phase": 2,
+  "title": "Risk and compliance",
+  "after": [
+    "strategy"
+  ],
+  "views": [
+    "C2.11"
+  ],
+  "builds": [
+    "box-erasure-plan"
+  ],
+  "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8Lru3cn66pHg798t3oVwkrU"
+}

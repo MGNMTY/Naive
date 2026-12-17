@@ -43,7 +43,7 @@ expect("settling a record the phase's gate asks for raises it (EE-155)", gated.g
 expect("a record the gate does not ask for is not raised", crossScore({ score: 100, function: VENTURE, record: "product" }, { weights: {}, bound: {}, gate: ["icp"] }).gate_lift === 1);
 const gateTie = [{ id: "a-icp", score: 5, cross: 10, gate_rank: 1 }, { id: "z-problem", score: 5, cross: 10, gate_rank: 0 }, { id: "b", score: 9, cross: 10 }].sort(byCross).map((x) => x.id).join();
 expect("equal cross scores follow the gate's own order of its evidence", gateTie === "z-problem,a-icp,b", gateTie);
-expect("measures come from outcomes and changed goal files", measuresOf({ outcomes: [{ measure: "growth/weekly-active" }, { measure: "How we will check it" }] }, ["foundation/goals/g.json"], { "foundation/goals/g.json": ["revenue"] }).join() === "revenue,weekly-active");
+expect("measures come from outcomes and changed goal files", measuresOf({ outcomes: [{ measure: "growth/weekly-active" }, { measure: "How we will check it" }] }, ["strategy/goals/g.json"], { "strategy/goals/g.json": ["revenue"] }).join() === "revenue,weekly-active");
 
 // ---- themes ----
 const th = themesOf([

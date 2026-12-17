@@ -20,7 +20,7 @@ let failed = 0;
 const expect = (name: string, ok: boolean, detail: unknown = ""): void => { console.log(`${ok ? "pass" : "FAIL"}  ${name}${ok ? "" : `  ${JSON.stringify(detail).slice(0, 500)}`}`); if (!ok) failed++; };
 const ws = mkdtempSync(join(tmpdir(), "bets-"));
 const dir = join(ws, "v");
-const ROUTE = "foundation/bets/small-teams";
+const ROUTE = "strategy/bets/small-teams";
 const CHECK = new URL("../../checks/check-bets.ts", import.meta.url).pathname;
 
 /** The bet a founder and the agent arrive at: complete enough to register once a person puts odds on it. */
@@ -47,7 +47,7 @@ const plan = (over: Partial<PreRegistration> = {}): PreRegistration => ({
 
 const write = (input: unknown, o: { person?: boolean; route?: string } = {}) =>
   call({ venture: "v", workspace: ws, route: o.route ?? ROUTE, action: "write", ...(o.person === false ? { actor_id: "strategy-agent" } : { actor: "person" as const }), input });
-const live = (id = "small-teams"): Bet => JSON.parse(readFileSync(join(dir, `foundation/bets/${id}.json`), "utf8"));
+const live = (id = "small-teams"): Bet => JSON.parse(readFileSync(join(dir, `strategy/bets/${id}.json`), "utf8"));
 const checkRun = () => { const r = spawnSync(process.execPath, [CHECK, dir, "--json"], { encoding: "utf8" }); return { status: r.status, out: r.stdout + r.stderr }; };
 
 try {
@@ -58,13 +58,13 @@ try {
   // meeting that walked strategy 1.1.1, the old strategy intake, which this test is not about, so that meeting is held
   // closed here first.
   mkdirSync(join(dir, "operations/meetings"), { recursive: true });
-  writeFileSync(join(dir, "operations/meetings/strategy-intake.json"), JSON.stringify({ id: "strategy-intake", title: "Strategy intake", goal: "Settle the strategy foundation.", outcome_expected: ["a record"], workflow: "strategy/1.1.1", called_by: "Torian", attendees: [{ id: "Torian", kind: "person" }], status: "closed", agenda: [{ id: "work", title: "Work", status: "done" }], outcome: { reached: "yes", summary: "Settled." } }));
+  writeFileSync(join(dir, "operations/meetings/strategy-intake.json"), JSON.stringify({ id: "strategy-intake", title: "Strategy intake", goal: "Settle the strategy brief.", outcome_expected: ["a record"], workflow: "strategy/1.1.1", called_by: "Torian", attendees: [{ id: "Torian", kind: "person" }], status: "closed", agenda: [{ id: "work", title: "Work", status: "done" }], outcome: { reached: "yes", summary: "Settled." } }));
 
   // The plan comes first. Strategy 1.3.2 requires a pre-registration (EE-217, EE-220), so until one is live the bets
   // route is locked for a person too: the claim a search is written against cannot be written after the search.
   const locked = await write(bet());
-  expect("the bets route is locked until a pre-registration is live", !locked.ok && /no record is live at foundation\/pre-registration/.test(locked.error ?? ""), locked);
-  const planned = await write(plan(), { route: "foundation/pre-registration/count-the-filings" });
+  expect("the bets route is locked until a pre-registration is live", !locked.ok && /no record is live at strategy\/pre-registration/.test(locked.error ?? ""), locked);
+  const planned = await write(plan(), { route: "strategy/pre-registration/count-the-filings" });
   expect("the plan that tests the bet is written, and the lock opens", planned.ok, planned);
 
   // The agent drafts the bet. Drafting a claim is not a judgment, so the gate holds it for a person rather than
@@ -115,11 +115,11 @@ try {
   expect("rewriting the prior is refused: the entries are append-only", !edit.ok && /append-only/.test(edit.error ?? ""), edit);
 
   // The plan written at the start freezes the claim once a person registers it.
-  const second = await write(bet({ id: "later-teams", statement: "Later on, the same holds for teams of ten." }), { route: "foundation/bets/later-teams" });
+  const second = await write(bet({ id: "later-teams", statement: "Later on, the same holds for teams of ten." }), { route: "strategy/bets/later-teams" });
   expect("a second bet is written freely while nothing tests it", second.ok, second);
   const planReg = await registerPlan(dir, "count-the-filings", { by: "Torian", now: "2026-11-26T11:00:00.000Z" });
   expect("a person registers the plan", planReg.ok, planReg);
-  const repoint = await write({ ...JSON.parse(readFileSync(join(dir, "foundation/pre-registration/count-the-filings.json"), "utf8")), tests: ["later-teams"] }, { route: "foundation/pre-registration/count-the-filings" });
+  const repoint = await write({ ...JSON.parse(readFileSync(join(dir, "strategy/pre-registration/count-the-filings.json"), "utf8")), tests: ["later-teams"] }, { route: "strategy/pre-registration/count-the-filings" });
   expect("a registered plan cannot be pointed at another bet afterwards", !repoint.ok && /tests does not change/.test(repoint.error ?? ""), repoint);
 
   // Resolving is a person's, once, and the outcome is kept apart from the verdict.
@@ -142,7 +142,7 @@ try {
   const value = await write({ id: "who-to-back", kind: "selection-rule", status: "proposed", owner: "Torian",
     statement: "We back founders who ship and not founders who only talk.",
     rule: { back: "a founder with something running a stranger can use", do_not_back: "a founder with nothing running after a year", observable_test: "a working thing a stranger can reach" } },
-    { route: "foundation/bets/who-to-back" });
+    { route: "strategy/bets/who-to-back" });
   expect("a selection rule is written", value.ok, value);
   const rated = await confidence(dir, "who-to-back", { p: "0.8", by: "Torian", dataSeen: "before-access" });
   expect("there are no odds on a value", !rated.ok && /selection rule/.test(rated.error ?? ""), rated);
@@ -153,24 +153,24 @@ try {
   const ok = checkRun();
   expect("check-bets passes over the venture", ok.status === 0 && JSON.parse(ok.out).unverifiable.length === 0, ok);
   const rec = live();
-  writeFileSync(join(dir, "foundation/bets/small-teams.json"), JSON.stringify({ ...rec, falsified_by: "Nothing would." }, null, 2) + "\n");
+  writeFileSync(join(dir, "strategy/bets/small-teams.json"), JSON.stringify({ ...rec, falsified_by: "Nothing would." }, null, 2) + "\n");
   const edited = checkRun();
   expect("a hand edit that never went through the router is caught by the check", edited.status === 1 && /falsified_by differs/.test(edited.out), edited);
-  writeFileSync(join(dir, "foundation/bets/small-teams.json"), JSON.stringify(rec, null, 2) + "\n");
+  writeFileSync(join(dir, "strategy/bets/small-teams.json"), JSON.stringify(rec, null, 2) + "\n");
 
   // Two registered lines that cannot both hold, and a premise chain that comes back to itself.
   const rival = bet({ id: "few-teams", status: "registered", registered_at: "2026-11-26T10:00:00.000Z", registered_by: "Torian",
     statement: "Hardly any small team will reach a million.", falsified_by: "At least 5 % of them do.",
     confidence: [{ p: 0.4, set_by: "Torian", at: "2026-11-26T00:00:00.000Z", data_seen: "before-access" }],
     claim: { ...bet().claim, comparator: "<", threshold: { value: 5, unit: "%", set_by: "Torian" } } });
-  writeFileSync(join(dir, "foundation/bets/few-teams.json"), JSON.stringify(rival, null, 2) + "\n");
+  writeFileSync(join(dir, "strategy/bets/few-teams.json"), JSON.stringify(rival, null, 2) + "\n");
   const conflict = checkRun();
   expect("two registered lines over the same population, measure and date that cannot both hold is an error",
     conflict.status === 1 && /cannot both hold/.test(conflict.out), conflict);
-  rmSync(join(dir, "foundation/bets/few-teams.json"));
+  rmSync(join(dir, "strategy/bets/few-teams.json"));
 
-  writeFileSync(join(dir, "foundation/bets/loop-a.json"), JSON.stringify({ id: "loop-a", kind: "premise", statement: "A holds.", premises: ["loop-b"] }, null, 2) + "\n");
-  writeFileSync(join(dir, "foundation/bets/loop-b.json"), JSON.stringify({ id: "loop-b", kind: "premise", statement: "B holds.", premises: ["loop-a"] }, null, 2) + "\n");
+  writeFileSync(join(dir, "strategy/bets/loop-a.json"), JSON.stringify({ id: "loop-a", kind: "premise", statement: "A holds.", premises: ["loop-b"] }, null, 2) + "\n");
+  writeFileSync(join(dir, "strategy/bets/loop-b.json"), JSON.stringify({ id: "loop-b", kind: "premise", statement: "B holds.", premises: ["loop-a"] }, null, 2) + "\n");
   const looped = checkRun();
   expect("a premise chain that comes back to its own claim is an error", looped.status === 1 && /rests, through/.test(looped.out), looped);
 } finally {

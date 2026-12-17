@@ -1,6 +1,6 @@
 // Tests that every agent's draft held for a person gets a decision that accepts it (decisions in ./decisions.ts): a
-// draft of a single-file record, a lone draft of a foundation statement settled through the statement, and several
-// drafts of one foundation collection (two ICP profiles), each with its own accept decision that renders now and never
+// draft of a single-file record, a lone draft of a strategy statement settled through the statement, and several
+// drafts of one strategy collection (two ICP profiles), each with its own accept decision that renders now and never
 // waits on the statement it would settle.
 
 import { spawnSync } from "node:child_process";
@@ -30,20 +30,20 @@ const hold = (path: string, rec: unknown) => {
 const acceptsOf = (route: string) => decisions(dir).decisions.filter((d) => d.status === "open" && d.action?.kind === "accept" && d.action.route === route);
 
 try {
-  hold("foundation/icp/shop-owners.json", { id: "shop-owners", name: "Shop owners" });
-  const one = acceptsOf("foundation/icp/shop-owners");
-  expect("a lone ICP draft is accepted through its statement, which names the draft", one.length === 1 && one[0].id === "foundation-icp" && one[0].render === "now" && one[0].question.includes("foundation/icp/shop-owners.json"), one);
+  hold("strategy/icp/shop-owners.json", { id: "shop-owners", name: "Shop owners" });
+  const one = acceptsOf("strategy/icp/shop-owners");
+  expect("a lone ICP draft is accepted through its statement, which names the draft", one.length === 1 && one[0].id === "strategy-icp" && one[0].render === "now" && one[0].question.includes("strategy/icp/shop-owners.json"), one);
 
-  hold("foundation/icp/cafe-owners.json", { id: "cafe-owners", name: "Cafe owners" });
-  const routes = ["foundation/icp/cafe-owners", "foundation/icp/shop-owners"];
+  hold("strategy/icp/cafe-owners.json", { id: "cafe-owners", name: "Cafe owners" });
+  const routes = ["strategy/icp/cafe-owners", "strategy/icp/shop-owners"];
   const each = routes.map(acceptsOf);
   expect("with two ICP drafts, each has exactly one decision that accepts it", each.every((ds) => ds.length === 1), each.map((ds) => ds.map((d) => d.id)));
   expect("each accept decision renders now: none waits on the statement it settles", each.flat().every((d) => d.render === "now"), each.flat().map((d) => [d.id, d.render, d.held_by]));
-  expect("each is part of the foundation", each.flat().every((d) => d.part_of === "foundation"), each.flat().map((d) => d.part_of));
+  expect("each is part of the strategy brief", each.flat().every((d) => d.part_of === "strategy"), each.flat().map((d) => d.part_of));
 
   hold("marketing/brand.json", { name: "Acme" });
   const brand = acceptsOf("marketing/brand");
-  expect("a draft of a record outside the foundation gets its own accept decision, as before", brand.length === 1 && brand[0].id === "draft-marketing-brand" && brand[0].render === "now" && brand[0].part_of === undefined, brand);
+  expect("a draft of a record outside the strategy brief gets its own accept decision, as before", brand.length === 1 && brand[0].id === "draft-marketing-brand" && brand[0].render === "now" && brand[0].part_of === undefined, brand);
 
   expect("the matrix has no errors", decisions(dir).errors.length === 0, decisions(dir).errors);
 } finally {

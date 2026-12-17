@@ -5,5 +5,10 @@
   "description": "Sits on the board and governs; owns no function",
   "person_kind": "governor",
   "founder": false,
-  "owns_when_solo": false
+  "owns_when_solo": false,
+  "guidance": [
+    {
+      "body": "Sits on the board and governs; owns no function."
+    }
+  ]
 }

@@ -182,10 +182,10 @@ export function knownRecords(root: string) {
   for (const p of walk(root)) {
     if (!p.endsWith(".json")) continue;
     const rel = relative(root, p);
-    if (/(^|\/)foundation\/goals\/[^/]+\.json$/.test(rel)) { const g = readJson(p); add("goal", `goal ${g?.id ?? basename(p)} (${rel})`, textOf(g, ["statement", "end_state", "why"])); continue; }
-    if (/(^|\/)foundation\/requirements\/[^/]+\.json$/.test(rel)) { const r = readJson(p); add("requirement", `requirement ${r?.id ?? basename(p)} (${rel})`, textOf(r, ["statement"])); continue; }
-    if (/(^|\/)foundation\/constraints\.json$/.test(rel)) { for (const c of (readJson(p)?.must_not ?? []) as Rec[]) add("constraint", `constraint ${c.id} (${rel})`, textOf(c, ["statement", "why"])); continue; }
-    if (/(^|\/)foundation\/icp\/[^/]+\.json$/.test(rel)) { const i = readJson(p); add("icp", `icp ${i?.id ?? basename(p)} (${rel})`, [textOf(i, ["who", "short"]), ...((i?.traits ?? []) as unknown[]).filter((t) => typeof t === "string")].join(" ")); continue; }
+    if (/(^|\/)strategy\/goals\/[^/]+\.json$/.test(rel)) { const g = readJson(p); add("goal", `goal ${g?.id ?? basename(p)} (${rel})`, textOf(g, ["statement", "end_state", "why"])); continue; }
+    if (/(^|\/)strategy\/requirements\/[^/]+\.json$/.test(rel)) { const r = readJson(p); add("requirement", `requirement ${r?.id ?? basename(p)} (${rel})`, textOf(r, ["statement"])); continue; }
+    if (/(^|\/)strategy\/constraints\.json$/.test(rel)) { for (const c of (readJson(p)?.must_not ?? []) as Rec[]) add("constraint", `constraint ${c.id} (${rel})`, textOf(c, ["statement", "why"])); continue; }
+    if (/(^|\/)strategy\/icp\/[^/]+\.json$/.test(rel)) { const i = readJson(p); add("icp", `icp ${i?.id ?? basename(p)} (${rel})`, [textOf(i, ["who", "short"]), ...((i?.traits ?? []) as unknown[]).filter((t) => typeof t === "string")].join(" ")); continue; }
     if (/\.frame\.json$/.test(rel)) { const f = readJson(p); add("frame", `frame ${f?.id ?? basename(p)} (${rel})`, textOf(f, ["id", "title", "goal", "question"])); continue; }
     if (!/decision/i.test(rel)) continue;
     const data = readJson(p);

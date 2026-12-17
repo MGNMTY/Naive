@@ -6,7 +6,7 @@
 // A field reaches the site only when naive-framework/src/engine/visibility.mjs says it may: the field itself when a person
 // approved its wording as public, or its approved public variant (an MDX file with variant_of). Every
 // other field is internal and is left out, so the site never shows an internal record's own words.
-// Fields asked for: foundation/problem.json statement, segment and forms; venture.json core.promise (the
+// Fields asked for: strategy/problem.json statement, segment and forms; venture.json core.promise (the
 // mission); the tagline decision's answer; every approved marketing-message record (EE-216); and, under layout, those
 // messages placed into containers (EE-280) by the layout role's placeMessages, page by page in sitemap order, with the
 // chrome. The home page and the footer render the containers and nothing else. A freeze whose placement has a problem
@@ -37,9 +37,9 @@ if (process.env.NAIVE_VENTURE) {
     const v = publicValue(root, rel, field);
     if (v) facts[name] = { value: v.value, source: v.from === "field" ? `${rel}#${field}` : v.from };
   };
-  put("problem", "foundation/problem.json", "statement");
-  put("segment", "foundation/problem.json", "segment");
-  put("forms", "foundation/problem.json", "forms");
+  put("problem", "strategy/problem.json", "statement");
+  put("segment", "strategy/problem.json", "segment");
+  put("forms", "strategy/problem.json", "forms");
   if (Array.isArray(facts.forms?.value)) facts.forms.value = facts.forms.value.map((f) => f.statement ?? f);
   put("promise", "venture.json", "core.promise");
   put("tagline", "marketing/decisions/tagline.decision.json", "answer");

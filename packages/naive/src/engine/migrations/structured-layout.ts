@@ -1,6 +1,6 @@
 // Moves a flat venture onto the structured layout (EE-086). Ported from PR #41 and brought up to the
-// k-base/ rename. Only the files move: every record keeps its logical path (foundation/problem.json stays
-// foundation/problem.json to the router, the provenance log and every citation), because
+// k-base/ rename. Only the files move: every record keeps its logical path (strategy/problem.json stays
+// strategy/problem.json to the router, the provenance log and every citation), because
 // packages/naive/src/core/venture-paths.ts resolves it into k-base/ or meta/ once venture.json says the layout is structured.
 //
 //   k-base/    every package folder and record file at the top; the old knowledge/ layer folder

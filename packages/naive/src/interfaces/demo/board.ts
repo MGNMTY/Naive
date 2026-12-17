@@ -69,7 +69,7 @@ async function tick(){
     if(s.error){document.getElementById("meta").textContent=s.error;return;}
     document.getElementById("title").textContent="Decisions: "+s.venture;
     document.getElementById("meta").textContent=s.phase+" phase · "+s.kind+" · updated "+new Date().toLocaleTimeString();
-    const ds=s.decisions.filter((d)=>d.source!=="root"||d.id==="foundation");
+    const ds=s.decisions.filter((d)=>d.source!=="root"||d.id==="strategy");
     const ranked=ds.filter((d)=>d.rank!=null).map((d)=>d.id);
     const kits={};(s.kit||[]).forEach((r)=>{(kits[r.kit||"other"]=kits[r.kit||"other"]||[]).push(r);});
     const mark={"held":["has","has"],"suggest now":["start now","start"],"coming soon":["next phase","soon"]};

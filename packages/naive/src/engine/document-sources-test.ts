@@ -14,14 +14,14 @@ let failed = 0;
 const t = (name: string, ok: boolean, detail: unknown = ""): void => { console.log(`${ok ? "ok  " : "FAIL"}  ${name}${ok ? "" : `  ${JSON.stringify(detail).slice(0, 900)}`}`); if (!ok) failed++; };
 
 // What a section reads.
-t("a bound section reads its from", JSON.stringify(sourceOf({ from: "foundation/problem.json" }, "memo")) === JSON.stringify({ from: "foundation/problem.json", gathers: false, passage: false }), sourceOf({ from: "foundation/problem.json" }, "memo"));
+t("a bound section reads its from", JSON.stringify(sourceOf({ from: "strategy/problem.json" }, "memo")) === JSON.stringify({ from: "strategy/problem.json", gathers: false, passage: false }), sourceOf({ from: "strategy/problem.json" }, "memo"));
 t("a from with a * gathers", sourceOf({ from: "service-delivery/offers/*.json" }, "memo")?.gathers === true);
 t("a hole reads the document's own passages", JSON.stringify(sourceOf({ hole: "the market's size" }, "memo")) === JSON.stringify({ from: "documents/memo.md", gathers: false, passage: true }));
 t("a written section reads the same passages", sourceOf({ write: "say what changed" }, "memo")?.from === passagePath("memo"));
 t("a section with no from, hole or write reads nothing", sourceOf({}, "memo") === null);
 
 // Which paths of a business a from reads.
-t("a plain from reads exactly its path", reads("foundation/problem.json", "foundation/problem.json") && !reads("foundation/problem.json", "foundation/problems.json"));
+t("a plain from reads exactly its path", reads("strategy/problem.json", "strategy/problem.json") && !reads("strategy/problem.json", "strategy/problems.json"));
 t("a * reads the records of its folder and nothing below it", reads("money/*.json", "money/card.json") && !reads("money/*.json", "money/old/card.json"));
 t("a * never gathers a summary that sits beside the records", !reads("money/*.json", "money/_summary.json") && !gathered("money/_summary.json") && gathered("money/card.json") && !gathered("_summary.json"));
 t("a plain from still reads a path a _ starts, because nothing was gathered", reads("money/_summary.json", "money/_summary.json"));
@@ -30,7 +30,7 @@ t("readsOf keeps the order it was given", JSON.stringify(readsOf("money/*.json",
 
 // Which record types of the data model a from reads.
 const types = recordPaths();
-t("a from reads the record type whose path it names", recordTypesOf("foundation/problem.json", types).includes("validation-problem"), recordTypesOf("foundation/problem.json", types));
+t("a from reads the record type whose path it names", recordTypesOf("strategy/problem.json", types).includes("validation-problem"), recordTypesOf("strategy/problem.json", types));
 t("a from no record type names reads none", recordTypesOf("nowhere/at/all.json", types).length === 0);
 t("the record types are sorted and each named once", recordTypesOf("decisions/*.decision.json", types).every((id, i, all) => i === 0 || all[i - 1] < id));
 

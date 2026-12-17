@@ -3,7 +3,7 @@
   "question": "What must be true for the venture to leave discovery? Name the goal this phase works toward.",
   "decides": {
     "record": "telos",
-    "path": "foundation/telos.json"
+    "path": "strategy/telos.json"
   },
   "layer": "purpose",
   "needed_in": "discovery",

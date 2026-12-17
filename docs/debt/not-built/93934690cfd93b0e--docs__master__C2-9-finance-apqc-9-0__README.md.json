@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/C2-9-finance-apqc-9-0/README.md",
+  "anchor": "93934690cfd93b0e",
+  "owner": "F-master",
+  "text": "The instrument uses the register shape: proposed, active and retired. The states a SAFE also passes through, converted and repaid, are not in that shape and are not built (owner F-master)."
+}

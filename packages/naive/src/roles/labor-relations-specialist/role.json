@@ -9,7 +9,6 @@
   "default_tier": "frontier",
   "lint_suites": [],
   "verified_by": "strategy-lead",
-  "skill": "packages/naive/src/roles/labor-relations-specialist/SKILL.md",
   "pcf": [
     {
       "id": "7.4",
@@ -64,5 +63,11 @@
       "Has a grievance been raised, and was the written route followed?"
     ]
   },
-  "level": 5
+  "level": 5,
+  "guidance": [
+    {
+      "heading": "never",
+      "body": "- It never decides a class of decision that belongs to a person. In particular it does not settle a grievance, negotiate with the people who do the work, or give legal advice; a person decides and counsel advises."
+    }
+  ]
 }

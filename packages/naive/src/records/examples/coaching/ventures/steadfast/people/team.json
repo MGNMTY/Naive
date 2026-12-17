@@ -54,7 +54,7 @@
       "summary": "Since 2026-10-06 the assistant coach has coached 20 clients, and check-ins answered within 24 hours rose from 81 to 96 percent",
       "source": {
         "title": "Weekly review, 2026-11-24",
-        "path": "foundation/requirements/reply-24h.json"
+        "path": "strategy/requirements/reply-24h.json"
       },
       "audience": "target",
       "sample": {

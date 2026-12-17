@@ -18,7 +18,7 @@ Routes == {
   "validation/pricing",
   "purpose/money/summary",
   "validation/product-market-fit",
-  "foundation/telos",
+  "strategy/telos",
   "raw/sources/[id]",
   "decisions/[id]",
   "evidence/[id]"
@@ -74,11 +74,11 @@ ReadFit ==
   /\ route' = "validation/product-market-fit"
   /\ UNCHANGED <<phase, productPresent, moneyPresent, telosPresent, sources, decision, targets, actuals, check, telosDraft>>
 
-\* foundation/telos. Read so a later draft can add exit criteria. A missing telos is not filled in here.
+\* strategy/telos. Read so a later draft can add exit criteria. A missing telos is not filled in here.
 ReadTelos ==
   /\ pc = "fit"
   /\ pc' = "telos"
-  /\ route' = "foundation/telos"
+  /\ route' = "strategy/telos"
   /\ UNCHANGED <<phase, productPresent, moneyPresent, telosPresent, sources, decision, targets, actuals, check, telosDraft>>
 
 \* raw/sources/[id]. Filing the Bessemer pages is what later steps cite.
@@ -138,7 +138,7 @@ YouDecide ==
   /\ route' = "decisions/[id]"
   /\ UNCHANGED <<phase, productPresent, moneyPresent, telosPresent, sources, targets, actuals, check, telosDraft>>
 
-\* foundation/telos. An agent drafts exit criteria only after the founder decides, and only when a telos
+\* strategy/telos. An agent drafts exit criteria only after the founder decides, and only when a telos
 \* is already there. The draft is not a settled record (telosDraft, not a settled flag).
 DraftTargets ==
   /\ pc = "decided"
@@ -146,7 +146,7 @@ DraftTargets ==
   /\ check = "pass"
   /\ telosPresent
   /\ pc' = "on-telos"
-  /\ route' = "foundation/telos"
+  /\ route' = "strategy/telos"
   /\ telosDraft' = TRUE
   /\ UNCHANGED <<phase, productPresent, moneyPresent, telosPresent, sources, decision, targets, actuals, check>>
 

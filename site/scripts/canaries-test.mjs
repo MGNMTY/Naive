@@ -3,7 +3,7 @@
 // EE-118 step 9c), plants a unique canary in the prose fields of every internal record (one
 // canary per record, so a hit names the record), then builds what the public sees: the site's facts
 // (site/scripts/venture-facts.mjs, which the <Fact> components render), the marketing artifact
-// (site/scripts/artifact.mjs) and the foundation one-pager (site/scripts/foundation.mjs). Any canary in
+// (site/scripts/artifact.mjs) and the strategy brief one-pager (site/scripts/brief.mjs). Any canary in
 // the output is a leak. Today's leaks are listed in site/known-leaks.json: a leak not listed fails, and
 // a listed leak that no longer happens fails too, so the list shrinks to empty as the fixes land.
 // This was schema/canaries-test.mjs before EE-118; Naive now seeds its own example venture with stand-in builders.
@@ -39,12 +39,12 @@ for (const f of walk(v).filter((f) => f.endsWith(".json") && !f.endsWith(".visib
   if (n) { writeFileSync(f, JSON.stringify(out, null, 2) + "\n"); seeded[tag] = rel; }
 }
 
-const outputs = ["site/generated/venture-facts.json", "site/artifact/index.html", "site/artifact/foundation.html"];
+const outputs = ["site/generated/venture-facts.json", "site/artifact/index.html", "site/artifact/brief.html"];
 const before = Object.fromEntries(outputs.map((o) => [o, existsSync(join(repo, o)) ? readFileSync(join(repo, o)) : null]));
 const env = { ...process.env, NAIVE_VENTURE: v, MENTURA_WORKSPACE: ws };
 try {
   expect("a canary is planted in every internal record type with prose", Object.keys(seeded).length >= 20, Object.keys(seeded).length);
-  for (const s of ["venture-facts.mjs", "artifact.mjs", "foundation.mjs"]) {
+  for (const s of ["venture-facts.mjs", "artifact.mjs", "brief.mjs"]) {
     const r = spawnSync("node", [join(repo, "site/scripts", s)], { env, encoding: "utf8" });
     expect(`${s} builds from the seeded venture`, r.status === 0, r.stderr.slice(0, 400));
   }

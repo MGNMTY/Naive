@@ -18,13 +18,15 @@ In short:
 - People are outside.
   Inside, a person is a pointer, a channel and a role, and a person's input enters only as a signed act through the router.
 - Every stateful thing is a node of a node kind on one machine.
-  On main, 110 kinds are registered (24 hand-written, 86 generated from record schemas) and 98 of 184 stateful things are on the graph; the rest are listed in `packages/naive/src/checks/graph-coverage.json` with a reason.
+  On main, 112 kinds are registered (25 hand-written, 87 generated from record schemas) and 99 of 183 stateful things are on the graph; the rest are listed in `packages/naive/src/checks/graph-coverage.json` with a reason.
 - Code decides.
   A model only answers questions, at a line a detector sets, and only a person settles what is a person's.
 
 In user-facing words (the plugin's skills, templates, CLI output, this repository's README) say "business".
 "Venture" stays where it is a name in code (`venture.json`, `create-venture`, `--venture`) and in the descriptor "a venture in a box".
-"Box" means a box on an IDEF0 diagram; "element" means any of levels 1 to 6.
+"Box" means a digital twin of one organization that also serves as its system of record, kept by event sourcing; on the hosted Naive platform a box is a tenant ([the terms view](./docs/master/A2-terms/README.md), EE-383).
+A box on an IDEF0 diagram is always written "IDEF0 box".
+"Element" means any of levels 1 to 6.
 
 ## Where things are
 
@@ -75,10 +77,9 @@ The units in `packages/naive/src/` import only the units before them: `core`, `r
 | `packages/naive/template/` | [The template a new business starts from](./packages/naive/template/README.md) |
 | `packages/naive/test/` | [Replayable verification fixtures](./packages/naive/test/README.md) |
 | `docs/decisions/` | The decision log, one `EE-<NNN>.json` per decision |
-| `docs/master/` | [The master design: 53 views under ISO/IEC/IEEE 42010, each with its status](./docs/master/README.md) |
-| `docs/master/MASTER_ARCHITECTURE.md` | Current and target architecture, and the open conflicts |
+| `docs/master/` | [The master design: 55 views under ISO/IEC/IEEE 42010, each with its status](./docs/master/README.md) |
 | `docs/debt/` | [The not-built ledger and its owners](./docs/debt/README.md) |
-| `scripts/` | The build, the quick check, the layer, stack and dependency rules, the importers |
+| `scripts/` | The build, the quick check, the layer, stack and dependency rules, the stack register (`stack-register.json`, every technology Naive uses with its version and view, held to every package.json by `check-stack-register.ts`, EE-355), the importers |
 | `repos/` | Vendored source, read-only reference (below) |
 
 ## Layers the checks enforce
@@ -109,12 +110,40 @@ The checks still enforce three older schemes, and none of them names a zone yet 
   Do not run the whole `node test.ts` for a small change.
 - `node test.ts` runs every test and check.
   CI runs it in eight shards (`.github/workflows/test.yml`) on a push to a pull request and to main.
-  A draft skips the shards, and a docs-only pull request runs the docs job alone (`scripts/ci-paths.ts`).
+  A draft skips the shards, and a docs-only pull request runs the docs job alone (`scripts/ci-paths.ts`); a pull request that changes plan data (JSON under `docs/master/` or `docs/decisions/`) runs the suite, because the roadmap and preflight tests read it.
 - `node packages/naive/src/checks/check-types.ts` is the type gate.
   `tsconfig.strict.json` holds `.ts` files to strict mode, and no file may carry an `@ts-` suppression.
 - The site builds on its own: `npm ci`, `npm run check:content` and `npm run build` in `site/`.
 - Each checker's README says how to run it and its test.
   `node packages/naive/src/checks/check-graph-coverage.ts` reports the kinds and the coverage counts this file states.
+
+## How every agent works here: pstack
+
+Every agent that works on this repository follows pstack, whatever harness runs it: Claude Code, Cursor, Hermes, Grok or a local model.
+pstack is the plugin `pstack@cursor-plugins`, from the `pstack/` folder of the GitHub repository cursor/plugins; `.claude/settings.json` enables it for Claude Code.
+
+- Before any design, spec, review or build work, read `skills/poteto-mode/SKILL.md` from pstack and follow it, then read each skill a step needs from the same `skills/` folder: architect before a design doc, statechart for any lifecycle or loop, swarm for parallel work.
+- Never use interrogate (the adversarial review).
+- A harness with no adapter of its own in pstack's `docs/harness/` maps tools the way `docs/harness/claude-code.md` does.
+- The first message or pull request body of a task names the pstack skills it loaded.
+- A builder working from a build spec (`docs/master/builds/<id>.json`) runs poteto-mode's worker role, fills only the skeleton's bodies, and never edits a frozen test.
+
+## Pick up a build
+
+Parts of the master design wait as open builds.
+Nobody assigns them: an agent takes one and claims it in its own name.
+An open build is a draft pull request labelled `open-build` whose branch holds a build record with a frozen `spec` (`docs/master/builds/<build>.json`), a skeleton commit (types, signatures, empty bodies) and acceptance tests that fail until the bodies are written (D11, "Build specs: gates 4 to 6").
+
+1) Find one: `gh api 'repos/tchjhnsn/naive/issues?labels=open-build&state=open'`, then `node scripts/claims.ts list <build>` to see that it is free.
+2) Check out its branch and claim it: `node scripts/claims.ts take <build> --agent <harness>:<session or run> --branch <branch>`.
+   It is refused when another agent holds the build, when you already hold 3, or when the build is not ready to claim (`not-ready`).
+3) Read the pull request body, the spec, the kind contracts it names (`docs/master/<view>/kinds/<kind>.json`) and the vendored Effect files it cites, then work as pstack's worker role.
+4) Fill only the bodies until the acceptance tests pass.
+   Never edit a file the spec lists under `frozen`: gate 6 fails it, and a needed change is a spec amendment a person agrees.
+   Never rebase the branch, because its skeleton commit must stay an ancestor; bring main in with `git merge origin/main`.
+   Every commit carries the trailer `Claim: <build> <agent>`.
+5) Check with the acceptance tests, `node scripts/quick-check.ts` and `node scripts/preflight.ts --base origin/main`, which must say `ready`.
+6) Mark the pull request ready, remove the `open-build` label, and own it until it merges, as the rules below say.
 
 ## Effect is the foundation
 
@@ -154,7 +183,7 @@ It moves with its pin in the same pull request, and `node scripts/vendored.ts` f
 
 ## Docs
 
-- The docs are the README beside each piece of code, this file and `docs/master/MASTER_ARCHITECTURE.md`.
+- The docs are the README beside each piece of code, this file and the master design in [`docs/master/`](./docs/master/README.md).
   Each fact is written once, in the doc nearest the code that makes it true; docs above it link down.
 - A doc states only what is decided and built.
   A thing the code does not do yet says `not built` in that sentence, and the line gets an owner in `docs/debt/not-built/` in the same change (`node packages/naive/src/checks/check-not-built.ts`).
@@ -182,24 +211,31 @@ It moves with its pin in the same pull request, and `node scripts/vendored.ts` f
 
 - Every commit is authored by Torian, and the agent is a co-author: commit with `-c user.name=tchjhnsn -c user.email=99927503+tchjhnsn@users.noreply.github.com`, and end the message with a `Co-Authored-By:` trailer naming the agent.
   Check with `git log -1 --format='%an <%ae>'` before pushing.
-- Bring main in by rebasing before the first push, not by merge commits after it.
+- Bring main in by rebasing before the first push, not by merge commits after it, except on a build's skeleton branch (above).
   A pull request lands as one squash commit titled `type(scope): subject`.
 
 ### Pull requests and the verifier
 
+- Claim a build before you write its code (D11, "Claims: one agent per build"): `node scripts/claims.ts take <build> --agent <harness>:<session or run> --branch <branch>`, on a branch that carries the build record.
+  `node scripts/claims.ts list` shows who holds what; every commit of the build carries the trailer `Claim: <build> <agent>`.
+  Push at least once a day or the claim expires; the merge releases it, and `node scripts/claims.ts release <build> --agent <agent>` lets it go sooner.
 - One item per pull request.
   Never push to main.
   No force-push to a shared branch.
 - Open the pull request ready, which starts the one CI run of the suite.
   Put the docs a change owes in the same pull request.
-- The agent marks the pull request ready, enables auto-merge with `gh pr merge <number> --auto --squash`, and stops.
-  It does not merge by hand and does not wait on CI.
+- The agent marks the pull request ready and enables auto-merge with `gh pr merge <number> --auto --squash`.
+  It does not merge by hand (one exception below) and does not sit waiting on CI, but it owns the pull request until it merges: it comes back on every CI result and verifier verdict and fixes what fails (D11, "Trust and the edges of claims").
 - The ruleset on main requires `test`, `docs-required` and `verifier`.
   `.github/workflows/verifier-agent.yml` runs the independent verifier on every ready head from this repository and posts the `verifier` status; the verifier never pushes or merges.
   `.github/workflows/verifier.yml` turns a trusted comment whose first line is `PASS <sha>`, `PASS+NOTES <sha>` or `FAIL <sha>` for the current head into that status.
   The author never comments PASS on their own pull request.
+- `.github/workflows/preflight.yml` runs `node scripts/preflight.ts` on every pull request and merge group (EE-339, [D11](./docs/master/D11-build-readiness/README.md)).
+  A pull request that changes code carries `docs/master/builds/<id>.json` naming the views it realizes, its five-step entry and its decisions, and those are on main first.
 - A verdict covers one head; a later head keeps it only when its `git patch-id` matches (EE-333).
   A stack lands from the bottom, one pull request at a time.
 - The ship steward (`.github/workflows/ship-steward.yml`, `.claude/skills/ship-loop/SKILL.md`) merges green, verified pull requests and moves a merged pull request's children to main.
   It does not repair a red run.
-- A person merges a pull request that touches `.github/`, `.claude/`, `scripts/ship/`, `packages/naive/src/checks/check-docs-claims.ts` or `scripts/quick-check.ts` (a renamed file's old path counts), and one labelled `hold`.
+- No path and no author needs a person to merge (EE-347, pstack Autopilot-full): the required checks and the independent verifier, which never wrote the code, are the gate for every pull request, workflows and skills included.
+  A pull request labelled `hold` waits for whoever labelled it.
+- When GitHub refuses auto-merge because the pull request is already mergeable, the owner merges it with a squash pinned to the verified head (`sha`), once the three required checks are green.

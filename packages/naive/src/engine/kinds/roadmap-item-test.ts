@@ -30,8 +30,16 @@ test("the lowest view level wins, and names the views at it", () => {
 test("an unknown view level counts as undesigned", () => {
   assert.equal(roadmapItemState(edges({ requires: [view("view/X", "whatever")] })).s, "undesigned");
 });
-test("a milestone with no views is done once what it follows is done", () => {
-  assert.equal(roadmapItemState(edges({ follows: [item("roadmap-item/a", true)] })).s, "done");
+test("a milestone is done once what it follows is done; an item that lists nothing is unplanned", () => {
+  assert.equal(roadmapItemState(edges({ follows: [item("roadmap-item/a", true)], requires: [view("milestone/m", "done")] })).s, "done");
+  assert.equal(roadmapItemState(edges({ follows: [item("roadmap-item/a", true)] })).s, "unplanned");
+});
+test("standing comes before every gate, a person gate after the items it follows, and builds gate building", () => {
+  assert.equal(roadmapItemState(edges({ follows: [item("roadmap-item/a", false)], requires: [view("standing/fixes", "open")] })).s, "standing");
+  assert.equal(roadmapItemState(edges({ requires: [view("person/Torian", "open"), view("build/w", "done")] })).s, "waiting-on-person");
+  assert.equal(roadmapItemState(edges({ requires: [view("build/w", "open")] })).s, "building");
+  assert.equal(roadmapItemState(edges({ requires: [view("decision/EE-1", "open"), view("build/w", "open")] })).s, "undecided");
+  assert.equal(roadmapItemState(edges({ requires: [view("design/A5", "open")] })).s, "undesigned");
 });
 test("the TLC bug path: when an earlier item regresses, the later item shows waiting again, because nothing is stored", () => {
   const later = { requires: [view("view/B2", "done")] };
@@ -42,6 +50,7 @@ test("a phase takes the earliest state among its items", () => {
   assert.equal(rollup(["done", "built", "gapped"]), "gapped");
   assert.equal(rollup(["done", "done"]), "done");
   assert.equal(rollup([]), "done");
+  assert.equal(rollup(["done", "standing"]), "done");
 });
 test("a roadmap item has no events: every event is refused", () => {
   const [k] = REGISTERED;

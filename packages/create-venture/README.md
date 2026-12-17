@@ -139,3 +139,7 @@ sequenceDiagram
 ```
 
 What the model does not cover, and not built: a partial folder a killed run left is refused and never cleaned, so a person removes it (not built); a lock from another host, an empty lock from an older run and a pid reused by another process count as a live claim, so a person removes those too. create-venture's own check reads the start kind's state (`observe`) but takes no claim: two create-venture runs both pass it, and the one whose `init-venture.ts` is refused stops there. The model treats a cleaned folder as absent, while a folder that was empty before is left empty. The model has no parent folders, and a file a person writes inside the business folder itself during a failed run is removed with the run's own. Steps after the install (git, the workspace, the preferences file) are not rolled back.
+
+## License
+
+create-venture is proprietary, all rights reserved, under the Naive Proprietary License in [LICENSE](./LICENSE) (EE-349). Versions published before it were under the MIT License.

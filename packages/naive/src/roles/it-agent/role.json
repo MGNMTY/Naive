@@ -8,11 +8,18 @@
   "default_tier": "workhorse",
   "lint_suites": [],
   "verified_by": "product-lead",
-  "skill": "packages/naive/src/roles/it-agent/SKILL.md",
   "pcf": [
     {
       "id": "8.0",
       "raci": "responsible"
+    }
+  ],
+  "guidance": [
+    {
+      "body": "The it function's agent: it runs that function's workflows and writes only the routes the function owns. The function's purpose: Know every outside system the venture connects, who and which agent can reach each one and with what access, and keep that access no wider than the work needs."
+    },
+    {
+      "body": "Function: it. Default tier: workhorse. Verified by: product-lead. Classes it may be granted: none, so every decision of this function is a question you raise in `decisions/*` for a person."
     }
   ]
 }

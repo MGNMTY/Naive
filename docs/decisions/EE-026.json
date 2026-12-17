@@ -8,5 +8,9 @@
     "EE-012",
     "EE-023",
     "EE-024"
-  ]
+  ],
+  "enforcer": {
+    "kind": "check",
+    "target": "packages/naive/src/checks/check-validation.ts"
+  }
 }

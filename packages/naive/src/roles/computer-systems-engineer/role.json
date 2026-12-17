@@ -9,7 +9,6 @@
   "default_tier": "frontier",
   "lint_suites": [],
   "verified_by": "product-lead",
-  "skill": "packages/naive/src/roles/computer-systems-engineer/SKILL.md",
   "pcf": [
     {
       "id": "8.5",
@@ -68,5 +67,11 @@
       "Which requirement does this build answer, and which test shows it?"
     ]
   },
-  "level": 5
+  "level": 5,
+  "guidance": [
+    {
+      "heading": "never",
+      "body": "- It never decides a class of decision that belongs to a person. In particular it does not take on a paid dependency or verify its own build; the architect reviews structure and a person decides spend."
+    }
+  ]
 }

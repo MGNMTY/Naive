@@ -228,7 +228,7 @@ type Made = Omit<RenderedSection, "markdown"> & { lines: string[]; missing?: str
 /** The first sentence of a catalog sentence: what a reader needs, before the note for whoever builds the record type. */
 const firstSentence = (t: string): string =>
   (/^(.+?[.!?])(\s|$)/.exec(t.trim())?.[1] ?? t.trim()).split(/,? which no record type|; /)[0].replace(/[.!?]$/, "");
-/** A record a section reads, as a reader names it: foundation/problem.json is the problem, offers/*.json the offers. */
+/** A record a section reads, as a reader names it: strategy/problem.json is the problem, offers/*.json the offers. */
 const noun = (from: string): string => {
   const parts = from.replace(/\.[a-z]+$/, "").split("/").filter((p) => p !== "*" && p !== "");
   const last = (parts.at(-1) ?? from).replace(/\*/g, "");

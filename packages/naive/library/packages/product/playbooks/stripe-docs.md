@@ -10,7 +10,7 @@ tags: [naive, playbook, product, stripe-docs, draft]
 
 This playbook is a draft. It decides nothing for the founder. It studies how Stripe keeps a caller-facing description next to every API change, then asks you to fill a spec and a changelog habit in your own words. An agent may propose the decision records below. It leaves them `open`. You decide them.
 
-Specs and roadmap are planned records, not routes yet. This template writes the spec as a proposal on `decisions/[id]`, which is what the product function does with a spec until that record exists (`packages/naive/library/packages/product/skill/SKILL.md`).
+Specs and roadmap are planned records, not routes yet. This template writes the spec as a proposal on `decisions/[id]`, which is what the product function does with a spec until that record exists.
 
 ## Trademark
 
@@ -80,7 +80,7 @@ The method to borrow: every caller-visible change gets an entry with a date, wha
 
 Work in your venture, from a checkout of this framework. Each step names the route it reads or writes. Commands are `node packages/naive/src/interfaces/cli/mentura.ts`, as in `AGENTS.md`. Replace `<venture>` with your venture id.
 
-The product function reads `foundation/icp` and does not keep its own copy of who the reader is. `offered_to` on a product card stores ICP profile ids (`packages/naive/src/records/product.schema.json`). Do not paste a profile's `who`, `jobs`, or `traits` into the card.
+The product function reads `strategy/icp` and does not keep its own copy of who the reader is. `offered_to` on a product card stores ICP profile ids (`packages/naive/src/records/product.schema.json`). Do not paste a profile's `who`, `jobs`, or `traits` into the card.
 
 This template does not publish. Publishing waits on `governance/publication-policy` (a channel and a person approving). That route is not a step here.
 
@@ -88,13 +88,13 @@ A missing record comes back as `ok: true` with `result: null` and `not_found`. T
 
 ### 1. Read the reader
 
-Route: read `foundation/icp`.
+Route: read `strategy/icp`.
 
 ```bash
-node packages/naive/src/interfaces/cli/mentura.ts foundation/icp read --venture <venture> --json
+node packages/naive/src/interfaces/cli/mentura.ts strategy/icp read --venture <venture> --json
 ```
 
-The venture provides this record. This playbook does not write it. `foundation/icp` is the list of profiles and takes no write. Each profile is written at `foundation/icp/<id>`. An agent's write there is a draft for you to accept, because the route is a strategy-or-constitution record.
+The venture provides this record. This playbook does not write it. `strategy/icp` is the list of profiles and takes no write. Each profile is written at `strategy/icp/<id>`. An agent's write there is a draft for you to accept, because the route is a strategy-or-constitution record.
 
 If `result` is null, stop. There is no profile id to point at, and later steps would be guessing.
 
@@ -217,7 +217,7 @@ node packages/naive/src/interfaces/cli/mentura.ts propose --venture <venture> --
 node packages/naive/src/interfaces/cli/mentura.ts decisions/<entry-id> read --venture <venture> --json
 ```
 
-Read `decisions` to see the habit and the entries in one list. That list returns every decision filed at `decisions/*.decision.json`, including decisions the venture already had. It also returns a decision filed under `product/decisions/` and the foundation statements still open. The list is the `decisions` array in the output, not `result`.
+Read `decisions` to see the habit and the entries in one list. That list returns every decision filed at `decisions/*.decision.json`, including decisions the venture already had. It also returns a decision filed under `product/decisions/` and the strategy statements still open. The list is the `decisions` array in the output, not `result`.
 
 ## Checks
 
@@ -227,7 +227,7 @@ A check passes or fails from the records on the routes above. A placeholder line
 
 ### Check 1. The card names a reader the venture has
 
-Read `product/<product-id>` and `foundation/icp`.
+Read `product/<product-id>` and `strategy/icp`.
 
 Pass: `offered_to` has at least one string, and every string is a profile id on that list.
 

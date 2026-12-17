@@ -60,12 +60,12 @@ const rules = (r: { stdout: string }): Set<string> => new Set((json(r)?.findings
   const { dir } = venture();
   const file = put(dir, "product/shop.json", card());
   const before = readFileSync(file, "utf8");
-  put(dir, "foundation/icp.json", icp());
+  put(dir, "strategy/icp.json", icp());
   put(dir, "validation/pricing.json", pricing());
   const r = run(dir, "--json");
   expect("a clean venture is silent", r.status === 0 && json(r)?.findings.length === 0 && json(r)?.ok === true, r.stdout + r.stderr);
-  expect("lint does not copy foundation records onto the product", readFileSync(file, "utf8") === before);
-  put(dir, "foundation/icp.json", { venture: "acme", profiles: [{ id: "shop-owners", who: "Owners of small shops", primary: true, jobs: ["A different job"] }] });
+  expect("lint does not copy strategy records onto the product", readFileSync(file, "utf8") === before);
+  put(dir, "strategy/icp.json", { venture: "acme", profiles: [{ id: "shop-owners", who: "Owners of small shops", primary: true, jobs: ["A different job"] }] });
   const again = run(dir, "--json");
   expect("changing the ICP job, not the product, makes the feature rule fire", again.status === 0 && [...rules(again)].join() === "feature-no-job", again.stdout);
   expect("the product file still has no copy of the ICP", readFileSync(file, "utf8") === before);
@@ -74,7 +74,7 @@ const rules = (r: { stdout: string }): Set<string> => new Set((json(r)?.findings
 // The mode override is the only thing that fails the run.
 {
   const { dir } = venture();
-  put(dir, "foundation/icp.json", icp());
+  put(dir, "strategy/icp.json", icp());
   put(dir, "product/shop.json", card({ features: [{ id: "payroll", name: "Payroll", job: "Not a job they have" }] }));
   put(dir, "validation/pricing.json", pricing());
   put(dir, "naive.config.json", { product_lint: { rules: { "product-no-icp": { mode: "fail-closed" }, "feature-no-job": { mode: "fail-open" } } } });
@@ -96,7 +96,7 @@ const rules = (r: { stdout: string }): Set<string> => new Set((json(r)?.findings
   const empty = run(dir, "--json");
   expect("a venture with no product records is silent", empty.status === 0 && json(empty)?.findings.length === 0, empty.stdout + empty.stderr);
   put(dir, "product/broken.json", "{");
-  put(dir, "foundation/icp.json", "{");
+  put(dir, "strategy/icp.json", "{");
   put(dir, "validation/pricing.json", "[");
   put(dir, "naive.config.json", "not json");
   put(dir, "product/shop.json", card({ offered_to: ["shop-owners"], features: [], business_model: ["subscription"] }));
@@ -108,12 +108,12 @@ const rules = (r: { stdout: string }): Set<string> => new Set((json(r)?.findings
 // Inherited records are read by key from wherever the venture keeps them.
 {
   const { dir } = venture("structured");
-  put(dir, "foundation/icp/shop-owners.json", { id: "shop-owners", who: "Owners of small shops", jobs: [JOB] });
+  put(dir, "strategy/icp/shop-owners.json", { id: "shop-owners", who: "Owners of small shops", jobs: [JOB] });
   put(dir, "products/shop.json", card({ business_model: ["subscription", "add-on"] }));
   put(dir, "purpose/validation/pricing.json", pricing());
   const r = run(dir, "--json");
   expect("a structured venture is read through ventureFile and stays silent", r.status === 0 && json(r)?.findings.length === 0, r.stdout + r.stderr);
-  put(dir, "foundation/icp/shop-owners.json", { id: "shop-owners", who: "Owners of small shops", jobs: [JOB], status: "retired" });
+  put(dir, "strategy/icp/shop-owners.json", { id: "shop-owners", who: "Owners of small shops", jobs: [JOB], status: "retired" });
   const retired = run(dir, "--json");
   expect("a product offered only to a retired ICP has no ICP", [...rules(retired)].includes("product-no-icp"), retired.stdout);
 }
@@ -121,7 +121,7 @@ const rules = (r: { stdout: string }): Set<string> => new Set((json(r)?.findings
 // The product's own job string is not a feature. A feature with no job field is.
 {
   const { dir } = venture();
-  put(dir, "foundation/icp.json", icp());
+  put(dir, "strategy/icp.json", icp());
   put(dir, "validation/pricing.json", pricing());
   put(dir, "product/shop.json", card({ job: "Some other wording", features: [{ id: "payroll", name: "Payroll" }] }));
   const r = run(dir, "--json");
@@ -133,7 +133,7 @@ const rules = (r: { stdout: string }): Set<string> => new Set((json(r)?.findings
 // The route runs the same lint.
 {
   const { root, dir } = venture();
-  put(dir, "foundation/icp.json", icp());
+  put(dir, "strategy/icp.json", icp());
   put(dir, "product/shop.json", card({ business_model: [] }));
   const ok = read<{ findings: unknown[] }>(await call({ venture: "acme", route: "product/lint", action: "run", workspace: root }));
   expect("route product/lint returns no findings when the venture is clean", ok.ok && ok.result.findings.length === 0, ok);

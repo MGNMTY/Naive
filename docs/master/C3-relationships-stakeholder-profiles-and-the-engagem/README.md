@@ -252,7 +252,7 @@ sequenceDiagram
   Note over P: not built: the whole program
 ```
 
-Not built: the engagement program and its schedule config, round goals on the agenda, the tagged result from a meeting's outcome, and writing factors as requests (detail in the [not-built list](../outside-the-design/not-built-and-checks.md)).
+Not built: the engagement program and its schedule config, round goals on the agenda, the tagged result from a meeting's outcome, and writing factors as requests.
 
 ## Gap table
 
@@ -282,7 +282,7 @@ The 12 questions of the [gap table](../README.md#gap-table).
 - Section references now point to views. Stakeholder profile owner is process group 1.1 (T8, 1.1.4.2 its only writer) (confirmed by Torian 04:32Z).
 
 ## Folded out of this view (pstack review of group C, 2026-12-15, to verify)
-- File paths and code names (`foundation/stakeholders/...`, `governance/ownership.json`, `engine/kinds/workflow-run.ts`, `naive.config.json`) removed; their binding belongs in D1 and D2.
+- File paths and code names (`strategy/stakeholders/...`, `governance/ownership.json`, `engine/kinds/workflow-run.ts`, `naive.config.json`) removed; their binding belongs in D1 and D2.
 - "7 Human resources" corrected to Human capital, the function's name.
 - Investor and board member rows now name the amendments Torian added at 08:37Z (12.1.N1, 12.3.N1).
 - Runtime view 7.1: the handoff arrow becomes a B8 request ([C1](../C1-the-venture-and-the-13-functions/README.md) R4).

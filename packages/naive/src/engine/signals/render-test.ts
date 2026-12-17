@@ -76,14 +76,14 @@ t("a signal whose type is not in the catalog has only its whole view", viewsOf(m
 
 const [whole, , round] = views;
 const track = listener("track-competitors"), rival = listener("rival-raised"), large = listener("large-rounds-in-market");
-const facts = { read: { "foundation/icp/shop-owners.json#not": ["Globex Distribution"] }, ids: { competitors: ["acme-robotics"] } };
+const facts = { read: { "strategy/icp/shop-owners.json#not": ["Globex Distribution"] }, ids: { competitors: ["acme-robotics"] } };
 const now = "2026-11-10T00:00:00Z";
 const r1 = receive(whole, track, facts);
 t("salient at track-competitors once the subject is a competitor, citing the ids it read", r1.kind === "salient" && canonicalJson(r1.facts) === '["ids:competitors"]', r1);
 const r0 = receive(whole, track, { ids: { competitors: [] } });
 t("noise at track-competitors before it is, naming the failed predicate", r0.kind === "noise" && r0.failed.map((f) => f.predicate).join() === "known-competitor", r0);
 const r2 = receive(whole, rival, facts, now, type("competitor-funding"));
-t("salient at rival-raised within its age bound, citing the fact it read", r2.kind === "salient" && canonicalJson(r2.facts) === '["foundation/icp/shop-owners.json#not"]', r2);
+t("salient at rival-raised within its age bound, citing the fact it read", r2.kind === "salient" && canonicalJson(r2.facts) === '["strategy/icp/shop-owners.json#not"]', r2);
 const r3 = receive(whole, rival, facts, "2026-12-31T00:00:00Z", type("competitor-funding"));
 t("noise at rival-raised once older than its max_age", r3.kind === "noise" && r3.failed.some((f) => f.predicate === "max_age"), r3);
 const r4 = receive(round, large, facts, now, type("funding-event"));

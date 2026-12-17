@@ -8,9 +8,9 @@
         "kind": "schedule"
       },
       "reads": [
-        "foundation/icp/[id]",
-        "foundation/problem",
         "product/[id]",
+        "strategy/icp/[id]",
+        "strategy/problem",
         "validation/interviews/[id]"
       ],
       "steps": [
@@ -22,6 +22,12 @@
           "writes": [
             "purpose/competitor/[id]"
           ]
+        },
+        {
+          "id": "1.1.1.1.N6",
+          "do": "Read and hash the pages each competitor cites",
+          "engine": "code",
+          "activity": "1.1.1.1"
         },
         {
           "id": "1.1.1.1.N2",
@@ -99,6 +105,12 @@
           ]
         },
         {
+          "id": "1.1.1.4.N2",
+          "do": "Read and hash the pages the economic cells cite",
+          "engine": "code",
+          "activity": "1.1.1.4"
+        },
+        {
           "id": "1.1.1.5.N1",
           "do": "Draft the regulation cell",
           "engine": "generate",
@@ -106,6 +118,12 @@
           "writes": [
             "industries/[id]"
           ]
+        },
+        {
+          "id": "1.1.1.5.N4",
+          "do": "Read and hash the pages the regulation cell cites",
+          "engine": "code",
+          "activity": "1.1.1.5"
         },
         {
           "id": "1.1.1.5.N2",
@@ -144,6 +162,12 @@
           ]
         },
         {
+          "id": "1.1.1.8.N2",
+          "do": "Read and hash the pages the technology cells cite",
+          "engine": "code",
+          "activity": "1.1.1.8"
+        },
+        {
           "id": "1.1.1.9.N1",
           "do": "not written: no record type holds a count of the customer; B7 names one",
           "engine": "code",
@@ -157,6 +181,12 @@
           "writes": [
             "industries/[id]"
           ]
+        },
+        {
+          "id": "1.1.1.10.N4",
+          "do": "Read and hash the pages the entrants cell cites",
+          "engine": "code",
+          "activity": "1.1.1.10"
         },
         {
           "id": "1.1.1.10.N2",
@@ -753,7 +783,7 @@
       "title": "Evaluate strategic initiatives",
       "trigger": {
         "kind": "event",
-        "route": "foundation/bets"
+        "route": "strategy/bets"
       },
       "reads": [],
       "steps": [

@@ -59,9 +59,9 @@ export const peopleLintCommands = (cmd: Cmd): CommandRoute[] => [
   cmd("people/lint", "packages/naive/src/checks/lint-people.ts", "People alignment lint: a role with no function it owns, a hire before the team plan names the role, and a decision owned by no person. Fail-open unless naive.config.json people_lint.rules.<id>.mode is fail-closed", { args: [] }),
 ];
 
-/** packages/naive/src/checks/lint-foundation.ts: its command routes, built with the route table's cmd(). */
-export const foundationLintCommands = (cmd: Cmd): CommandRoute[] => [
-  cmd("foundation/lint", "packages/naive/src/checks/lint-foundation.ts", "Foundation lint: a mission that names no ICP, an ICP with no jobs, an alignment principle with no check, a problem form no ICP has, and a mission or vision that rests on a bet nobody registered. Fail-open unless naive.config.json foundation_lint.rules.<id>.mode is fail-closed", { args: [] }),
+/** packages/naive/src/checks/lint-strategy.ts: its command routes, built with the route table's cmd(). */
+export const strategyLintCommands = (cmd: Cmd): CommandRoute[] => [
+  cmd("strategy/lint", "packages/naive/src/checks/lint-strategy.ts", "Strategy lint: a mission that names no ICP, an ICP with no jobs, an alignment principle with no check, a problem form no ICP has, and a mission or vision that rests on a bet nobody registered. Fail-open unless naive.config.json strategy_lint.rules.<id>.mode is fail-closed", { args: [] }),
 ];
 
 /** packages/naive/src/engine/caching.ts: its command routes, built with the route table's cmd(). */

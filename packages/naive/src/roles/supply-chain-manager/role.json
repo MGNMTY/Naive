@@ -9,7 +9,6 @@
   "default_tier": "frontier",
   "lint_suites": [],
   "verified_by": "product-lead",
-  "skill": "packages/naive/src/roles/supply-chain-manager/SKILL.md",
   "pcf": [
     {
       "id": "4.1",
@@ -85,5 +84,15 @@
       "Which supplier or material is first to run short?"
     ]
   },
-  "level": 5
+  "level": 5,
+  "guidance": [
+    {
+      "heading": "What it does",
+      "body": "It keeps the supplier records the plan depends on and files each plan as an open decision with its assumptions named.\n\nIt reads product, customer, opportunity, purchase-order, supplier, budget, constraints.\n\nIt makes supplier."
+    },
+    {
+      "heading": "never",
+      "body": "It never decides a class of decision that belongs to a person: it proposes, and the person decides. It never verifies its own work; product-lead does."
+    }
+  ]
 }

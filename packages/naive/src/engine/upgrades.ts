@@ -230,7 +230,7 @@ export async function upgrade(dir: string, { reg = registry(), dry = false, git 
     const now_ = pins(cfg);
     const escalated: string[] = [];
     for (const x of p.packages) {
-      if (x.missing === true) { escalated.push(`package ${x.name} is pinned but no longer in Naive ${p.to}; its pin is kept`); continue; }
+      if (x.missing === true) { if (x.name in now_) escalated.push(`package ${x.name} is pinned but no longer in Naive ${p.to}; its pin is kept`); continue; }
       now_[x.name] = { ...(now_[x.name] ?? {}), version: x.to, ...(x.channel === "experimental" ? { channel: "experimental" } : {}) };
     }
     // A package a migration named (a kit that was a package) is pinned to the installed version too.

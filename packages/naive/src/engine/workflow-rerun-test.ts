@@ -49,7 +49,7 @@ mkdirSync(join(dir, "people"), { recursive: true });
 writeFileSync(join(dir, "venture.json"), JSON.stringify({ id: "works", name: "V", parent: null, owner: "self", status: "active", layers: {}, phase: "discovery", departments: ["strategy"] }));
 writeFileSync(join(dir, "people", "people.json"), JSON.stringify({ venture: "works", mode: "solo", updated: "2026-12-07", people: [{ id: "ada", name: "Ada", role: "founder", hats: ["strategy"] }] }));
 writeFileSync(join(dir, "naive.config.json"), JSON.stringify({
-  prerequisites: { set_by: { person: "ada", at: "2026-12-07" }, workflows: { [FLOW]: { off: ["foundation/pre-registration", "strategy/intake"] } } },
+  prerequisites: { set_by: { person: "ada", at: "2026-12-07" }, workflows: { [FLOW]: { off: ["strategy/pre-registration", "strategy/intake"] } } },
 }));
 const repo = new URL("../../../../", import.meta.url).pathname;
 const harness = join(ws, "harness.ts");
@@ -62,7 +62,7 @@ import { call } from ${JSON.stringify(join(repo, "packages/naive/src/router/rout
 const step = process.env.NAIVE_STEP;
 appendFileSync(${JSON.stringify(ran)}, JSON.stringify({ run: process.env.NAIVE_RUN, step }) + "\\n");
 const handoff = step.startsWith("review-with");
-const route = handoff ? "operations/handoff/" + step : "foundation/goals/" + step;
+const route = handoff ? "operations/handoff/" + step : "strategy/goals/" + step;
 const input = handoff
   ? { id: step, title: "Review the initiatives", venture: "works", role: "strategy-agent", brief: "Read the initiatives and say what is missing.", decision_classes: ["strategy-or-constitution"], done_criteria: [{ id: "read", kind: "self-proof", check: "the initiatives were read and what is missing is written down" }], status: "ready", attempts: 0, max_attempts: 1, run_cap: "1h" }
   : { id: step, statement: "Reach ten paying businesses by March", kind: "venture" };

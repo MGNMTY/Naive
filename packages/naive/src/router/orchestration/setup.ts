@@ -1,5 +1,5 @@
 // Setup (EE-083): the questions that establish a venture's structure, in order: its people and their
-// hats, where each function keeps its truth, the strategic foundation and the first decisions (the decision
+// hats, where each function keeps its truth, the strategy brief and the first decisions (the decision
 // docket), and a goal for the discovery phase. It holds no view. The naive-setup skill
 // (packages/naive/src/interfaces/skills/naive-setup) renders it in the model's harness, as a Claude artifact where there is one;
 // packages/naive/src/interfaces/dev/setup.ts serves the same state to a browser.
@@ -42,7 +42,7 @@ export async function state(dir: string) {
   const types = (load(join(repo, "packages/naive/src/engine/venture-types.json")) as VentureTypes).types;
   const all: Dec[] = decisions(dir).decisions;
   // The roots (venture, foundation) structure the docket; they are not questions to answer here.
-  const docket = all.filter((d) => d.id !== GOAL && d.status !== "deferred" && !["venture", "foundation"].includes(d.id));
+  const docket = all.filter((d) => d.id !== GOAL && d.status !== "deferred" && !["venture", "strategy"].includes(d.id));
   const now = docket.filter((d) => d.render === "now" || d.status === "decided");
   const goal = all.find((d) => d.id === GOAL) ?? null;
   const settled = now.filter((d) => d.status === "decided").length;
@@ -65,21 +65,21 @@ export async function state(dir: string) {
 // An open decision whose wording an agent wrote: in setup, the founder's words the model relayed.
 const relayed = (d: Dec) => d.status !== "decided" && !!d.answer && d.provenance?.drafted_by?.kind === "agent";
 
-// One answer: a decision on file is approved; a foundation statement (or the goal) becomes a decision a person approves.
+// One answer: a decision on file is approved; a strategy statement (or the goal) becomes a decision a person approves.
 export async function decide(dir: string, { id, answer, via = "api", where = "/setup" }: { id: string; answer?: unknown; via?: string; where?: string }): Promise<Answer> {
   const { approve, decisions, founderName, propose } = await import("../../engine/decisions.ts");
   if (!answer || !String(answer).trim()) return { ok: false, error: "write an answer first" };
   const by = founderName(dir);
   const d = (decisions(dir).decisions as Dec[]).find((x) => x.id === id);
   if (id === GOAL && !d) {
-    const p = propose(dir, { id: GOAL, question: "What must be true for the venture to leave discovery? Name the goal this phase works toward.", decides: { record: "exit-criteria", path: "foundation/exit-criteria/discovery.json" }, layer: "purpose", needed_in: "discovery", boundary: "fail-open" }, { via });
+    const p = propose(dir, { id: GOAL, question: "What must be true for the venture to leave discovery? Name the goal this phase works toward.", decides: { record: "exit-criteria", path: "strategy/exit-criteria/discovery.json" }, layer: "purpose", needed_in: "discovery", boundary: "fail-open" }, { via });
     if (!p.ok) return p;
     return approve(dir, GOAL, { by, answer: String(answer).trim(), via, note: `set at ${where}` } as Parameters<typeof approve>[2]);
   }
   if (!d) return { ok: false, error: `no decision ${id}` };
   // The door checks the proposal against the decision schema, so a resolved decision's null record or phase passes through to it as before.
-  if (d.source === "foundation") {
-    const sid = id.replace(/^foundation-/, "");
+  if (d.source === "strategy") {
+    const sid = id.replace(/^strategy-/, "");
     const did = `statement-${sid}`;
     const p = propose(dir, { id: did, question: d.question, statement: sid, decides: d.decides as ProposeInput["decides"], layer: d.layer === "system" ? "purpose" : d.layer, needed_in: d.needed_in as string | undefined }, { via });
     if (!p.ok) return p;
@@ -114,12 +114,12 @@ export async function relay(dir: string, { id, answer, agentId, harness, model }
   const note = `the founder's words, relayed from ${harness ?? "the model's harness"} during setup`;
   const opts = { agentId, via: "mcp", harness, model };
   const d = (decisions(dir).decisions as Dec[]).find((x) => x.id === id);
-  if (id === GOAL) return propose(dir, { ...(d ? {} : { decides: { record: "exit-criteria", path: "foundation/exit-criteria/discovery.json" }, layer: "purpose", needed_in: "discovery", boundary: "fail-open" }), id: GOAL, question: d?.question ?? "What must be true for the venture to leave discovery? Name the goal this phase works toward.", answer: words, note }, opts);
+  if (id === GOAL) return propose(dir, { ...(d ? {} : { decides: { record: "exit-criteria", path: "strategy/exit-criteria/discovery.json" }, layer: "purpose", needed_in: "discovery", boundary: "fail-open" }), id: GOAL, question: d?.question ?? "What must be true for the venture to leave discovery? Name the goal this phase works toward.", answer: words, note }, opts);
   if (!d) return { ok: false, error: `no decision ${id}` };
   if (d.status === "decided") return { ok: false, error: `${id} is decided; only the founder can change it` };
   // As above: the door checks the proposal against the decision schema.
-  if (d.source === "foundation") {
-    const sid = id.replace(/^foundation-/, "");
+  if (d.source === "strategy") {
+    const sid = id.replace(/^strategy-/, "");
     return propose(dir, { id: `statement-${sid}`, question: d.question, statement: sid, decides: d.decides as ProposeInput["decides"], layer: d.layer === "system" ? "purpose" : d.layer, needed_in: d.needed_in as string | undefined, answer: words, note }, opts);
   }
   return propose(dir, { id, question: d.question, answer: words, note }, opts);

@@ -9,7 +9,6 @@
   "default_tier": "workhorse",
   "lint_suites": [],
   "verified_by": "finance-lead",
-  "skill": "packages/naive/src/roles/payroll-clerk/SKILL.md",
   "pcf": [
     {
       "id": "9.5",
@@ -53,5 +52,11 @@
       "Which payroll taxes fall due this period?"
     ]
   },
-  "level": 3
+  "level": 3,
+  "guidance": [
+    {
+      "heading": "never",
+      "body": "- Release a pay run. Paying people spends money, the spend-money class, a person's."
+    }
+  ]
 }

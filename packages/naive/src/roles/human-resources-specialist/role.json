@@ -9,7 +9,6 @@
   "default_tier": "frontier",
   "lint_suites": [],
   "verified_by": "strategy-lead",
-  "skill": "packages/naive/src/roles/human-resources-specialist/SKILL.md",
   "pcf": [
     {
       "id": "7.6",
@@ -57,5 +56,11 @@
       "Which systems, credentials and obligations must be closed when this engagement ends?"
     ]
   },
-  "level": 4
+  "level": 4,
+  "guidance": [
+    {
+      "heading": "never",
+      "body": "- It never decides a class of decision that belongs to a person. In particular it does not promote, demote or end anyone's engagement, or tell them; each is a person's decision about a person."
+    }
+  ]
 }

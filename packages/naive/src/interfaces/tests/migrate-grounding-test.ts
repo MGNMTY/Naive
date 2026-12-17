@@ -16,7 +16,7 @@ const ok = (name: string, cond: boolean, detail?: unknown) => { console.log(`${c
 
 const files: Record<string, string> = { "notes/plan.md": "# Plan\n\nWe sell kettles to cafes.\n", "brand.md": "# Brand\n\nWarm, plain, local.\n" };
 const fresh = (): MigratePlan => ({ from: "/nowhere/old-project", venture: "kettle", at: "2026-11-28T00:00:00Z", left_behind: [], items: [
-  { id: "m-1", from: ["notes/plan.md"], route: "foundation/problem", record: { statement: "Cafes need kettles they can trust.", forms: [{ id: "f", text: "We sell kettles to cafes" }] }, reshaping: "", confidence: 0.9, status: "planned" },
+  { id: "m-1", from: ["notes/plan.md"], route: "strategy/problem", record: { statement: "Cafes need kettles they can trust.", forms: [{ id: "f", text: "We sell kettles to cafes" }] }, reshaping: "", confidence: 0.9, status: "planned" },
   { id: "m-2", from: ["brand.md"], route: "marketing/brand", record: { voice: "Loud and global", name: "kettle" }, reshaping: "", confidence: 0.95, status: "planned" },
 ] });
 
@@ -41,7 +41,7 @@ const on = await groundPlan(fresh(), dir, { cmd: ["node", script], send: true, r
 const [m1, m2] = on.items;
 ok("the judge's least support replaces the confidence and the agent's is kept", on.grounding?.by === "judge" && m1.confidence === 0.75 && m1.agent_confidence === 0.9 && !m1.unsupported, on.items);
 ok("a field its source contradicts sets the confidence to 0 and is named", m2.confidence === 0 && m2.agent_confidence === 0.95 && m2.unsupported?.join() === "voice (contradicted)", m2);
-ok("an item below the line is marked in its decision note with the fields", /below the line at 0\.00: voice \(contradicted\)/.test(noteLine(m2, on.grounding)) && noteLine(m1, on.grounding) === "m-1: notes/plan.md -> foundation/problem");
+ok("an item below the line is marked in its decision note with the fields", /below the line at 0\.00: voice \(contradicted\)/.test(noteLine(m2, on.grounding)) && noteLine(m1, on.grounding) === "m-1: notes/plan.md -> strategy/problem");
 
 if (fails) { console.log(`${fails} failed`); process.exit(1); }
 console.log("migrate grounding: all pass");

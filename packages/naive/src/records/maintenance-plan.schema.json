@@ -182,7 +182,7 @@
           "goal": {
             "type": "string",
             "pattern": "^[a-z0-9-]+$",
-            "description": "The goal it serves, by id (foundation/goals/<id>)"
+            "description": "The goal it serves, by id (strategy/goals/<id>)"
           },
           "funding": {
             "enum": [

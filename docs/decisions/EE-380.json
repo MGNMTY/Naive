@@ -1,0 +1,23 @@
+{
+  "id": "EE-380",
+  "date": "2026-12-17",
+  "decision": "A view may declare a document kind bound to one of its own node kinds, as well as a function at level 1. So the Decisions view declares the disputed-question article and the FAQ entry for a decision, and the Documents view's rule widens from 'a function declares each key document' to 'a function, or the view that owns the bound kind'.",
+  "why": "Torian chose this on a card on 2026-12-17 08:33Z (cmsg_01TRojivaFzywKqAKrsycdv8D1DxYKk3Jfth6fetho3b6U), answering request R1 of the argument graph design, over making every function declare them.",
+  "status": "in-force",
+  "related": [
+    "EE-368"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/master/B9-documents-and-snapshots/README.md",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "A document kind bound to a node kind declared by a view that does not own that kind.",
+    "owner": "F-master"
+  }
+}

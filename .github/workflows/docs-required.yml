@@ -4,9 +4,12 @@ on:
   # the failed job again, checks the new body.
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review]
+  # The merge queue needs the required check on the group commit too. A pull request enters the queue only after this
+  # check passed on its head, and the group adds only main, so the group run reports that and checks nothing new (D11).
+  merge_group:
 # A newer push cancels the run it makes stale.
 concurrency:
-  group: ${{ github.workflow }}-${{ github.event.pull_request.number }}
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 jobs:
   docs-required:
@@ -20,6 +23,7 @@ jobs:
         env:
           BODY: ${{ github.event.pull_request.body }}
         run: |
+          if [ "${{ github.event_name }}" = "merge_group" ]; then echo "ok: each queued pull request passed docs-required on its head"; exit 0; fi
           git fetch origin ${{ github.base_ref }}
           changed=$(git diff --name-only origin/${{ github.base_ref }}...HEAD)
           code=$(echo "$changed" | node packages/naive/src/checks/check-docs-claims.ts --code)

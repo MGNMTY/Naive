@@ -19,7 +19,7 @@
             { "type": "array", "minItems": 1, "items": { "enum": ["write", "draft", "accept", "baseline", "confirm", "move", "release"] } }
           ]
         },
-        "route": { "type": "string", "description": "A glob over the entry's route, such as foundation/**" },
+        "route": { "type": "string", "description": "A glob over the entry's route, such as strategy/**" },
         "entity": { "type": "string", "description": "A glob over the file the entry names" },
         "by": { "enum": ["person", "agent"], "description": "Only entries by a person, or only by an agent" }
       }

@@ -49,7 +49,7 @@ const person = { kind: "person", via: "cli", id: "Torian" };
 
 // The working copy: three writes made offline, on 2026-11-20, the middle one to a record it does not sync.
 // A push leaves that line out, because a line's entity is a path and would name a private record to the host
-// (EE-178), so the lines handed to rechain are a subsequence of the log: the last one's prev names the held
+// (as the offline sync client did), so the lines handed to rechain are a subsequence of the log: the last one's prev names the held
 // line, which the store never sees. That is what the push really sends, so every test below uses it.
 const held = line(line("genesis", { at: "2026-11-20T09:00:00.000Z", entity: "finance/spend.json", route: "finance/spend", activity: "write", agent: person, sha256: sha(SPEND) }).hash,
   { at: "2026-11-20T09:02:00.000Z", entity: "_private/pay.json", activity: "write", agent: person, sha256: sha("{}") });

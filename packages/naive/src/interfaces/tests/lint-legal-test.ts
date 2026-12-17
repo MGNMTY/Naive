@@ -35,7 +35,7 @@ const run = (dir: string, args: string[] = ["--json"]) => spawnSync(process.exec
 const json = (r: { stdout: string }): Report | null => { try { return JSON.parse(r.stdout); } catch { return null; } };
 const rulesOf = (body: Report | null): string[] => (body?.findings ?? []).map((f) => f.rule);
 
-const claim = (text: string, extra: string = "") => `---\npublish: true\nclaim: ${text}\nvariant_of: foundation/problem.json\naudience: founder\n${extra}---\n\n${text}\n`;
+const claim = (text: string, extra: string = "") => `---\npublish: true\nclaim: ${text}\nvariant_of: strategy/problem.json\naudience: founder\n${extra}---\n\n${text}\n`;
 const agreement = (holders: string[]) => JSON.stringify({
   signed: null,
   document: "governance/founder-agreement.md",

@@ -101,21 +101,21 @@ try {
   expect("a closed meeting stays closed for a person too", reopen.ok === false && /does not go from closed to open/.test(reopen.error ?? ""), reopen);
 
   // A goal: the plan lifecycle, which is what the hand-written LIFECYCLE in engine/goals.ts used to say.
-  const proposed = await write("foundation/goals/g1", goal("proposed"), "strategy-agent");
+  const proposed = await write("strategy/goals/g1", goal("proposed"), "strategy-agent");
   expect("an agent proposes a goal", proposed.ok === true, proposed);
-  const activated = await write("foundation/goals/g1", goal("active"));
-  expect("a person activates it", activated.ok === true && stored("foundation/goals/g1.json").status === "active", activated);
-  const agentMeets = await write("foundation/goals/g1", { ...goal("met"), result: { note: "eleven of them" } }, "strategy-agent");
+  const activated = await write("strategy/goals/g1", goal("active"));
+  expect("a person activates it", activated.ok === true && stored("strategy/goals/g1.json").status === "active", activated);
+  const agentMeets = await write("strategy/goals/g1", { ...goal("met"), result: { note: "eleven of them" } }, "strategy-agent");
   expect("an agent settling it is held as a draft, because only a person settles a goal",
     agentMeets.ok === true && agentMeets.result?.draft === true, agentMeets);
-  const met = await write("foundation/goals/g1", { ...goal("met"), result: { note: "eleven of them" } });
-  expect("a person settles it", met.ok === true && stored("foundation/goals/g1.json").status === "met", met);
-  const missed = await write("foundation/goals/g1", { ...goal("missed"), result: { note: "nine" } });
+  const met = await write("strategy/goals/g1", { ...goal("met"), result: { note: "eleven of them" } });
+  expect("a person settles it", met.ok === true && stored("strategy/goals/g1.json").status === "met", met);
+  const missed = await write("strategy/goals/g1", { ...goal("missed"), result: { note: "nine" } });
   expect("a met goal does not become missed: a settled goal reopens only to active",
     missed.ok === false && /a met goal does not become missed/.test(missed.error ?? "")
     && /reopens only to active/.test(missed.error ?? ""), missed);
-  const reopened = await write("foundation/goals/g1", goal("active"));
-  expect("a settled goal reopens to active", reopened.ok === true && stored("foundation/goals/g1.json").status === "active", reopened);
+  const reopened = await write("strategy/goals/g1", goal("active"));
+  expect("a settled goal reopens to active", reopened.ok === true && stored("strategy/goals/g1.json").status === "active", reopened);
 } finally {
   rmSync(ws, { recursive: true, force: true });
 }

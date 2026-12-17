@@ -1,0 +1,6 @@
+{
+  "file": "packages/daedalus/README.md",
+  "anchor": "777e8dec4ea9b9b4",
+  "owner": "F-master",
+  "text": "- No view node carries a version yet, so the `realizes` edge's stale state does not fire for a module."
+}

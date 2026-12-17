@@ -8,7 +8,7 @@
   "plugins": [
     {
       "name": "naive",
-      "description": "Create and set up a venture in conversation: types, roles, sources of truth, the foundation and the first decisions, with your progress as an artifact.",
+      "description": "Create and set up a venture in conversation: types, roles, sources of truth, the strategy and the first decisions, with your progress as an artifact.",
       "source": "./"
     }
   ]

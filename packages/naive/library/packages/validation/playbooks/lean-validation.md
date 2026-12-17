@@ -8,7 +8,7 @@ tags: [naive, playbook, validation, lean-startup, mom-test, draft]
 
 # Lean validation
 
-Draft. You decide what the problem is. This playbook fills an interview plan and evidence on `foundation/problem`. It does not decide the claim for you.
+Draft. You decide what the problem is. This playbook fills an interview plan and evidence on `strategy/problem`. It does not decide the claim for you.
 
 Run a step from the repo root:
 
@@ -16,11 +16,11 @@ Run a step from the repo root:
 node packages/naive/src/interfaces/cli/mentura.ts <route> <action> --venture <id> --json
 ```
 
-An agent's write of `foundation/icp/<profile id>` or `foundation/problem` lands as a draft. Accept it before you read it back or run the assessment:
+An agent's write of `strategy/icp/<profile id>` or `strategy/problem` lands as a draft. Accept it before you read it back or run the assessment:
 
 ```sh
-node packages/naive/src/interfaces/cli/mentura.ts accept foundation/icp/<profile id> --venture <id> --confirm foundation/icp/<profile id>
-node packages/naive/src/interfaces/cli/mentura.ts accept foundation/problem --venture <id> --confirm foundation/problem
+node packages/naive/src/interfaces/cli/mentura.ts accept strategy/icp/<profile id> --venture <id> --confirm strategy/icp/<profile id>
+node packages/naive/src/interfaces/cli/mentura.ts accept strategy/problem --venture <id> --confirm strategy/problem
 ```
 
 A person at the keyboard writes with `--as person`. The reads and the assessment see the accepted file. A draft is not that file.
@@ -57,9 +57,9 @@ Each prompt names the route it reads or writes. Read a missing record as missing
 
 ### 1. Who you will talk to
 
-Read `foundation/icp`.
+Read `strategy/icp`.
 
-`foundation/icp` lists the profiles, keyed by id. It has no write. If the read is not found, write one profile to `foundation/icp/<profile id>` before you go on, using `packages/naive/src/records/icp-profile.schema.json`. One primary profile is enough: `id`, `who` (specific enough to find ten of them), `primary`, `where_to_find`, and `not` (who is out). Then read `foundation/icp` again.
+`strategy/icp` lists the profiles, keyed by id. It has no write. If the read is not found, write one profile to `strategy/icp/<profile id>` before you go on, using `packages/naive/src/records/icp-profile.schema.json`. One primary profile is enough: `id`, `who` (specific enough to find ten of them), `primary`, `where_to_find`, and `not` (who is out). Then read `strategy/icp` again.
 
 Prompt: which profile is primary, where you can actually reach those people, and who you will not interview.
 
@@ -67,9 +67,9 @@ Use that profile as the people you talk to. Friends and peers who are outside it
 
 ### 2. The claim you are testing
 
-Read `foundation/problem`.
+Read `strategy/problem`.
 
-Write `foundation/problem` with the assumption you are about to test:
+Write `strategy/problem` with the assumption you are about to test:
 
 | Field | Prompt |
 | --- | --- |
@@ -116,7 +116,7 @@ Keep names out of the notes, or keep the file out of a public repository.
 
 ### 5. Evidence on the problem
 
-Write `foundation/problem` again with the claim from step 2 and one evidence item per finding. Each item cites `source.path` `raw/sources/problem-interview-notes/text.md`.
+Write `strategy/problem` again with the claim from step 2 and one evidence item per finding. Each item cites `source.path` `raw/sources/problem-interview-notes/text.md`.
 
 | Field | What to put |
 | --- | --- |
@@ -142,7 +142,7 @@ Both of these can pass and can fail. `packages/naive/test/verification/playbook-
 ### The source check
 
 ```sh
-node packages/naive/src/interfaces/cli/mentura.ts foundation/problem check --venture <id> --json
+node packages/naive/src/interfaces/cli/mentura.ts strategy/problem check --venture <id> --json
 ```
 
 This runs `packages/naive/src/checks/check-validation.ts`.
@@ -161,4 +161,4 @@ It asks, and does not assess, when there is no accepted problem record, or when 
 
 When it assesses, `supports` is `explore`, `prototype`, `charge`, or `raise`. It worked for the commitment you are about to make when `blocking` is empty for that next rung. It did not work when a blocking test remains. The result names the next test. Missing evidence stays unknown or assumed.
 
-`packages/naive/src/engine/assess-problem.ts` reads `foundation/problem.json` when that file is present, and `purpose/validation/problem.json` when that is the only copy. Those are the two files on the `foundation/problem` route.
+`packages/naive/src/engine/assess-problem.ts` reads `strategy/problem.json` when that file is present, and `purpose/validation/problem.json` when that is the only copy. Those are the two files on the `strategy/problem` route.

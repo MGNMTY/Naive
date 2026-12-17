@@ -96,10 +96,10 @@ delete process.env.NAIVE_TRACES; delete process.env.MENTURA_TRACE_ID; delete pro
 // Router calls and judgments become spans.
 {
   const dir = venture({ traces: true });
-  emit(dir, { kind: "call", route: "purpose/foundation", action: "read", ok: true, ms: 5, venture: "t" });
+  emit(dir, { kind: "call", route: "strategy/brief", action: "read", ok: true, ms: 5, venture: "t" });
   emit(dir, { kind: "judgment", question: "fits?", score: 0.9, outcome: "admit", model: "jev" });
   const all = sessions(dir).flatMap((s) => spans(dir, s));
-  ok("a router call event is a call span", all.some((s: { kind: string, attributes?: Record<string, unknown> }) => s.kind === "call" && s.attributes?.["naive.route"] === "purpose/foundation"));
+  ok("a router call event is a call span", all.some((s: { kind: string, attributes?: Record<string, unknown> }) => s.kind === "call" && s.attributes?.["naive.route"] === "strategy/brief"));
   ok("a judgment event is a judgment span", all.some((s: { kind: string }) => s.kind === "judgment"));
 }
 

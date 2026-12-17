@@ -40,11 +40,11 @@ Leave HubSpot's logos, sprocket, product names, and advertising lines out of the
 
 The content plan is the table at the end of this section, one row for each section on `marketing/sitemap`. Fill it in order. A step that reads a record reads it through the router. If the read says the record is missing, stop that step. Leave the cell blank. Do not invent the record.
 
-The venture provides these before the first step, when it has them: `marketing/sitemap`, `foundation/icp`, `foundation/problem`, `product`, `marketing/brand`, `governance/publication-policy`. Later steps write files that `marketing/content` reads. They do not copy another function's record into a marketing record. Name the other record by id or by path.
+The venture provides these before the first step, when it has them: `marketing/sitemap`, `strategy/icp`, `strategy/problem`, `product`, `marketing/brand`, `governance/publication-policy`. Later steps write files that `marketing/content` reads. They do not copy another function's record into a marketing record. Name the other record by id or by path.
 
 1. Read `marketing/sitemap`. List every page `path` and every section `item`, `for`, `source`, and `variant`. If the read is not found, stop. There is no plan until a sitemap exists.
-2. Read `foundation/icp`. The profiles are the personas. For each profile, keep `id`, and read `who` and `jobs` so you know who the row is for and what they are trying to do. The plan stores the `id`. It does not paste `who`. If the read is not found, stop. Do not invent a persona.
-3. Read `foundation/problem`. Use `statement` and `segment` when an awareness row needs the problem the venture has recorded. If the read is not found, leave the problem column blank.
+2. Read `strategy/icp`. The profiles are the personas. For each profile, keep `id`, and read `who` and `jobs` so you know who the row is for and what they are trying to do. The plan stores the `id`. It does not paste `who`. If the read is not found, stop. Do not invent a persona.
+3. Read `strategy/problem`. Use `statement` and `segment` when an awareness row needs the problem the venture has recorded. If the read is not found, leave the problem column blank.
 4. Run `marketing/design-system/inputs`. The keys (`icp:<id>`, `problem`, `segment`, `market:<product id>`, and the others it returns) are how marketing names what it inherited. Put those keys in the plan's source column when they match the section. Do not paste the values into a second record.
 5. Read `product`. For each id the list returns, read `product/[id]`. A decision row may name that id, and `offered_to` when the product has it. Do not add a product the list did not return.
 6. Run `marketing/voice`. If `marketing/brand` has voice rules, the drafts in step 9 have to pass this command. If there is no brand, the command still runs and reports no broken rule. The words are still the founder's.
@@ -85,7 +85,7 @@ The body is the founder's own words and answers the row's question. It does not 
 
 Stages with no row (write the list, including "none"):
 
-Topic (one line, from `foundation/problem`, named by the founder):
+Topic (one line, from `strategy/problem`, named by the founder):
 
 Channel and approver role (from `governance/publication-policy`):
 
@@ -94,7 +94,7 @@ Channel and approver role (from `governance/publication-policy`):
 Each check can pass and can fail. Run them on the venture after step 9. A missing record is a failed read, not a pass.
 
 1. **Pages covered.** Read `marketing/sitemap` and `marketing/content`. Every page path on the sitemap appears as `page` on a file the content read returned. Pass: every path is there. Fail: a sitemap page has no file.
-2. **Known audience.** Read `foundation/icp` and `marketing/content`. Every file's `audience` equals a profile `id`. Pass: each audience is an id from that read. Fail: the audience is missing, or it is a label that is not an id.
+2. **Known audience.** Read `strategy/icp` and `marketing/content`. Every file's `audience` equals a profile `id`. Pass: each audience is an id from that read. Fail: the audience is missing, or it is a label that is not an id.
 3. **Stage named.** Read `marketing/content`. Every file's `stage` is awareness, consideration, decision, onboarding, adoption, retention, or advocacy. Every file's `flywheel` is attract, engage, or delight. Pass: both fields are in those lists. Fail: a field is missing or uses another word.
 4. **Public gate.** Run `operations/marketing/public`. Pass: the command lists each variant file and reports no error. A draft passes when `variant_of` is a file that exists, `audience` is set, and `publish` is false. Fail: the command reports an error. It errors when a file is published with no `approved_by`, when `audience` or `variant_of` is missing, when `variant_of` is not a real file, or when the body copies a run of ten words from that file. A run that lists zero files has not checked the plan. That happens when the files sit outside `operations/marketing/content/`. Treat zero files as a fail.
 5. **Voice.** Run `marketing/voice`. Pass: no phrase in the drafts breaks a voice rule. Fail: the command names a phrase a `marketing/brand` rule says to avoid. With no brand, the command reports no broken rule. That pass only means there is no rule yet.

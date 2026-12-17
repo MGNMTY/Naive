@@ -14,7 +14,7 @@
 //   visible       a step writes a record and an agent performs it, so the router and provenance see it.
 //
 // The functions in scope, first rule that applies: --function; else the functions that the requirements deriving from
-// the goal or one of its measures constrain (foundation/requirements/*.json); else the functions the goal's owner role
+// the goal or one of its measures constrain (strategy/requirements/*.json); else the functions the goal's owner role
 // may answer for; else every function the venture lists in venture.json departments.
 //
 // Each activity's channel is read from the words of APQC's name for it or the catalog's statement, as an activity's
@@ -214,7 +214,7 @@ export const recommend = Effect.fn("recommend")(function* (dir: string, { goal: 
     return yield* Effect.fail(new CannotRun({ message: `the venture does not list ${only} in venture.json departments (it lists ${listed.join(", ") || "none"})` }));
   const all = goals(dir);
   const goal = goalId === undefined ? undefined : all.find((g) => g.id === goalId);
-  if (goalId !== undefined && !goal) return yield* Effect.fail(new CannotRun({ message: `no goal ${goalId} in foundation/goals` }));
+  if (goalId !== undefined && !goal) return yield* Effect.fail(new CannotRun({ message: `no goal ${goalId} in strategy/goals` }));
   const inputs = yield* ownerInputs(dir);
   const scope = functionsInScope(listed, { goal, all, reqs: requirements(dir), roles: inputs.roles, only });
   const needs = needsFor(resolveOwners(inputs), stepsByActivity(yield* stepsOf(dir, only)), rubric, scope, activity);

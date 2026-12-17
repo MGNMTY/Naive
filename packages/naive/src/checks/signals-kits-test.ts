@@ -40,7 +40,7 @@ const watch = {
     funding("kit-off"),
     funding("config-wins"),
     // Projects outside the kit's boundary: left out and reported.
-    { id: "outside", hears: "competitor-funding@^1", consumer: { route: "foundation/problem" }, then: "project" },
+    { id: "outside", hears: "competitor-funding@^1", consumer: { route: "strategy/problem" }, then: "project" },
     // Not a listener: no hears.
     { id: "broken", then: "propose", consumer: { decision: "broken" } },
   ],
@@ -65,7 +65,7 @@ function merged(label: string, r: { listeners: Merged[]; problems: string[] }) {
   expect(`${label}: naive.config.json replaces a kit's listener`, byId.get("config-wins")?.from === "naive.config.json", show(byId.get("config-wins")));
   expect(`${label}: listeners_off turns a kit's listener off`, !byId.has("kit-off") && !has(r, /listeners_off names kit-off/), show(r.problems));
   expect(`${label}: a listed kit that is not installed is reported`, has(r, /^kit ghost is listed in naive\.config\.json kits but is not installed/), show(r.problems));
-  expect(`${label}: a listener projecting outside the kit's boundary is left out and reported`, !byId.has("outside") && has(r, /^kit rival-watch: listener outside projects to foundation\/problem, which its boundary does not declare in writes/), show(r.problems));
+  expect(`${label}: a listener projecting outside the kit's boundary is left out and reported`, !byId.has("outside") && has(r, /^kit rival-watch: listener outside projects to strategy\/problem, which its boundary does not declare in writes/), show(r.problems));
   expect(`${label}: a kit listener that is not a listener is reported`, !byId.has("broken") && has(r, /^kit rival-watch: listener 6 does not match listener\.schema\.json/), show(r.problems));
 }
 
@@ -97,7 +97,7 @@ const naive = checkPackages().types_loaded;
 process.env.NAIVE_KITS = root; // checkVenture reads the kits where the pull does, from NAIVE_KITS
 const v = await checkVenture(venture, "venture", naive);
 delete process.env.NAIVE_KITS;
-expect("check-signals reports a venture's kit problems as errors", v.errors.some((e) => /kit ghost is listed/.test(e)) && v.errors.some((e) => /listener outside projects to foundation\/problem/.test(e)), show(v.errors));
+expect("check-signals reports a venture's kit problems as errors", v.errors.some((e) => /kit ghost is listed/.test(e)) && v.errors.some((e) => /listener outside projects to strategy\/problem/.test(e)), show(v.errors));
 const k = await Effect.runPromise(checkKits(naive, root).pipe(Effect.provide(NodeFs)));
 expect("checkKits reports the boundary and the schema problems", k.errors.some((e) => /listener outside projects/.test(e)) && k.errors.some((e) => /listener 6 does not match/.test(e)), show(k.errors));
 expect("checkKits reports a listener id two kits define", k.errors.some((e) => /kit rival-watch: listener kit-funding-watch is also defined by kit rival-echo|kit rival-echo: listener kit-funding-watch is also defined by kit rival-watch/.test(e)), show(k.errors));

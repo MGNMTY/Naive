@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "market-analysis.schema.json",
   "title": "Market analysis",
-  "description": "The market the business sells into, at <business>/foundation/market-analysis.json (EE-283): its size as total, serviceable and obtainable market, each a cell with its status and cited evidence as the Venture Anatomy Matrix's cells are, the segments with their sizes and the trends that make now the time. The industry is venture.json's industry, named once there. The business plan's market analysis section, the market analysis document and the strategic plan read it. markets/*.json and industries/*.json stay the matrix's cells until a migration folds them in (not built).",
+  "description": "The market the business sells into, at <business>/strategy/market-analysis.json (EE-283): its size as total, serviceable and obtainable market, each a cell with its status and cited evidence as the Venture Anatomy Matrix's cells are, the segments with their sizes and the trends that make now the time. The industry is venture.json's industry, named once there. The business plan's market analysis section, the market analysis document and the strategic plan read it. markets/*.json and industries/*.json stay the matrix's cells until a migration folds them in (not built).",
   "type": "object",
   "required": [],
   "additionalProperties": false,

@@ -11,7 +11,7 @@
     "purpose": { "type": "string", "minLength": 1, "description": "What the function is for, in one plain sentence a founder reads." },
     "measures": {
       "type": "array",
-      "description": "The telos measure kinds the function's work moves (foundation/telos measures[].kind), so a lead can weigh it.",
+      "description": "The telos measure kinds the function's work moves (strategy/telos measures[].kind), so a lead can weigh it.",
       "items": { "type": "string", "pattern": "^[a-z_]+$" },
       "uniqueItems": true
     },

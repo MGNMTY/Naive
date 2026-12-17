@@ -182,7 +182,7 @@ export async function main(argv: string[], { workspace }: { workspace?: string }
     if (verb === "fill") { const r = await fill({ venture, workspace }); const res = r.result; return show(r, r.ok && isFilled(res) ? `filled: ${res.filled.length ? res.filled.join(", ") : "nothing changed"}${res.unregistered.length ? `\nnot registered: ${res.unregistered.join(", ")}` : ""}` : undefined); }
     if (verb === "alt") return show(await setAlt({ venture, workspace, path: arg, text: opt("text"), actor }), `alt text of ${arg} written by ${actor}${actor === "agent" ? "; a person confirms it with mentura assets confirm" : ""}`);
     if (verb === "confirm") {
-      // The person types the path to confirm, as with foundation statements (EE-051).
+      // The person types the path to confirm, as with strategy statements (EE-051).
       if (opt("confirm") !== arg) { console.error(`not confirmed: pass --confirm ${arg} to confirm the alt text of ${arg} as it stands`); return 1; }
       return show(confirmAlt({ venture, workspace, path: arg, by: opt("by") ?? process.env.MENTURA_PERSON }), `confirmed: alt text of ${arg}`);
     }

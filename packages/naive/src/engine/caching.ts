@@ -3,7 +3,7 @@
 // H-3). Naive stores two kinds of work so it is not redone:
 //
 //   record level    a derived record, such as a command route's result (need-now, the decision
-//                   list, the foundation report). Keyed by the venture's files, the framework's
+//                   list, the strategy brief report). Keyed by the venture's files, the framework's
 //                   code, the arguments and anything the declaration says it varies on.
 //   judgment level  one System 1 answer (a Choice, Noul or Score question). Keyed by the exact state
 //                   it was given, the question, the model and the package versions. Change any of
@@ -339,8 +339,8 @@ export type JudgeOptions = {
   site?: string;
   /**
    * Whether a question the cache cannot answer may leave the machine. Left out, a venture's naive.config.json decides
-   * (judge.send with judge.set_by naming a person). A caller passes true only when it read a person's consent itself:
-   * beta.jev for feedback routing, or a person's own command (anatomy score --send).
+   * (judge.send with judge.set_by naming a person). A caller passes true only when it read a person's consent itself,
+   * such as a person's own command (anatomy score --send).
    */
   send?: boolean;
 };

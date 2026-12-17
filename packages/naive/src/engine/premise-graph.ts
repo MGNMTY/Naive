@@ -105,34 +105,34 @@ function drafts(dir: string): Entry[] {
 function canonical(dir: string): Entry[] {
   const out: Entry[] = [];
   const add = (rel: string) => { const r = load(ventureFile(dir, rel)); if (r) out.push({ rel, rec: r, draft: false }); };
-  for (const sub of ["foundation/goals", "foundation/requirements", "foundation/exit-criteria", "foundation/bets"]) {
+  for (const sub of ["strategy/goals", "strategy/requirements", "strategy/exit-criteria", "strategy/bets"]) {
     const d = ventureFile(dir, sub);
     if (existsSync(d)) for (const f of readdirSync(d).filter((f) => f.endsWith(".json")).sort()) add(`${sub}/${f}`);
   }
-  if (existsSync(ventureFile(dir, "foundation/constraints.json"))) add("foundation/constraints.json");
+  if (existsSync(ventureFile(dir, "strategy/constraints.json"))) add("strategy/constraints.json");
   return out;
 }
 /** The venture's premise graph: goals, measures, requirements, exit criteria, constraints and decisions. */
 export function graph(dir: string, { includeDrafts = false }: { includeDrafts?: boolean } = {}): PremiseGraph {
   const byRel = new Map<string, Entry>();
   for (const x of canonical(dir)) byRel.set(x.rel, x);
-  if (includeDrafts) for (const x of drafts(dir)) if (/^foundation\//.test(x.rel)) byRel.set(x.rel, x); // a draft stands for the record it would become
+  if (includeDrafts) for (const x of drafts(dir)) if (/^strategy\//.test(x.rel)) byRel.set(x.rel, x); // a draft stands for the record it would become
   // decisionIds and phase are filled in below, after the records.
   const g: PremiseGraph = { goals: [], measures: new Map(), requirements: [], deleted: [], bets: [], criteria: [], constraints: [], decisions: [], functions: [], decisionIds: new Set(), phase: undefined };
   // Each record is read as the type its folder holds.
   for (const { rel, rec, draft } of byRel.values()) {
-    if (rel.startsWith("foundation/goals/")) { const goal = rec as Goal; g.goals.push({ ...goal, _rel: rel, _draft: draft }); for (const m of goal.measures ?? []) g.measures.set(`${goal.id}/${m.id}`, { ...m, goal: goal.id }); }
-    else if (rel.startsWith("foundation/requirements/")) { const req = rec as Requirement; (req.status === "deleted" ? g.deleted : g.requirements).push({ ...req, _rel: rel, _draft: draft }); } // a deleted requirement is no premise
-    else if (rel.startsWith("foundation/bets/")) g.bets.push({ ...(rec as Bet), _rel: rel, _draft: draft });
-    else if (rel.startsWith("foundation/exit-criteria/")) { const exit = rec as ExitCriteria; for (const c of exit.criteria ?? []) g.criteria.push({ ...c, phase: exit.phase, _rel: rel, _draft: draft }); }
-    else if (rel === "foundation/constraints.json") for (const c of (rec as Constraints).must_not ?? []) g.constraints.push({ ...c, _rel: rel, _draft: draft });
+    if (rel.startsWith("strategy/goals/")) { const goal = rec as Goal; g.goals.push({ ...goal, _rel: rel, _draft: draft }); for (const m of goal.measures ?? []) g.measures.set(`${goal.id}/${m.id}`, { ...m, goal: goal.id }); }
+    else if (rel.startsWith("strategy/requirements/")) { const req = rec as Requirement; (req.status === "deleted" ? g.deleted : g.requirements).push({ ...req, _rel: rel, _draft: draft }); } // a deleted requirement is no premise
+    else if (rel.startsWith("strategy/bets/")) g.bets.push({ ...(rec as Bet), _rel: rel, _draft: draft });
+    else if (rel.startsWith("strategy/exit-criteria/")) { const exit = rec as ExitCriteria; for (const c of exit.criteria ?? []) g.criteria.push({ ...c, phase: exit.phase, _rel: rel, _draft: draft }); }
+    else if (rel === "strategy/constraints.json") for (const c of (rec as Constraints).must_not ?? []) g.constraints.push({ ...c, _rel: rel, _draft: draft });
   }
   // Decisions this linter drafted are its own output, not premises of the venture.
   for (const rel of decisionFiles(dir)) {
     const rec = load(ventureFile(dir, rel)) as DecisionRecord | null;
     if (rec?.id && !OWN_ID.test(rec.id)) g.decisions.push({ ...rec, _rel: rel });
   }
-  // A parent may be any decision decisions.ts resolves: the linter's own, the roots, a foundation statement.
+  // A parent may be any decision decisions.ts resolves: the linter's own, the roots, a strategy statement.
   g.decisionIds = new Set(decisions(dir, nowMs()).decisions.map((d: { id: string }) => d.id));
   const v = (load(ventureFile(dir, "venture.json")) ?? {}) as Partial<Venture>;
   // An older venture.json lists its functions as an array of ids or { id } objects.
@@ -144,11 +144,11 @@ export function graph(dir: string, { includeDrafts = false }: { includeDrafts?: 
 
 // A route per record, so a finding names what it is about and `naive lint premises <route>` can filter.
 export const routeOf: Record<Kind, (r: Node) => string> = {
-  goal: (r) => `foundation/goals/${r.id}`,
-  requirement: (r) => `foundation/requirements/${r.id}`,
-  criterion: (r) => `foundation/exit-criteria/${r.phase}#${r.id}`,
-  constraint: (r) => `foundation/constraints#${r.id}`,
-  bet: (r) => `foundation/bets/${r.id}`,
+  goal: (r) => `strategy/goals/${r.id}`,
+  requirement: (r) => `strategy/requirements/${r.id}`,
+  criterion: (r) => `strategy/exit-criteria/${r.phase}#${r.id}`,
+  constraint: (r) => `strategy/constraints#${r.id}`,
+  bet: (r) => `strategy/bets/${r.id}`,
   decision: (r) => `decisions/${r.id}`,
 };
 

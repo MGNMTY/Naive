@@ -1,0 +1,51 @@
+[
+  {
+    "id": "daedalus:preflight",
+    "file": "scripts/preflight.ts",
+    "about": "D11 gates 1 to 6 on a pull request: its build record, five-step lines, views, decisions and spec evidence.",
+    "run": {
+      "_tag": "command",
+      "argv": [
+        "node",
+        "scripts/preflight.ts",
+        "--base",
+        "{base}",
+        "--head",
+        "{head}"
+      ]
+    }
+  },
+  {
+    "id": "daedalus:rule-map",
+    "file": "packages/naive/src/checks/rule-map.ts",
+    "about": "docs/reference/RULE_MAP.md matches every rule the code, the Lean proofs and the TLA+ models state.",
+    "run": {
+      "_tag": "command",
+      "argv": [
+        "node",
+        "packages/naive/src/checks/rule-map.ts",
+        "--check"
+      ]
+    }
+  },
+  {
+    "id": "daedalus:docs-claims",
+    "file": "packages/naive/src/checks/check-docs-claims.ts",
+    "about": "Every path, command, route and link a doc names exists, and pinned claims still hash as confirmed.",
+    "run": {
+      "_tag": "command",
+      "argv": [
+        "node",
+        "packages/naive/src/checks/check-docs-claims.ts"
+      ]
+    }
+  },
+  {
+    "id": "daedalus:tlc",
+    "file": "scripts/tla.ts",
+    "about": "TLC on one config of one model in docs/master/models, read as the rule it broke.",
+    "run": {
+      "_tag": "tlc"
+    }
+  }
+]

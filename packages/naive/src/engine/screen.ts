@@ -1,6 +1,6 @@
 // The guardrail screen on untrusted text (EE-259): run before text from outside the venture enters a record or an
 // agent's prompt. The sites that call it are raw sources (router/raw-source.ts), signals read from a source that is not
-// a folder (router/orchestration/signals.ts), the text a sync pull brings down (engine/sync.ts), site pages a site
+// a folder (router/orchestration/signals.ts), site pages a site
 // reader passes in (interfaces/harness/site.ts) and a migrated project's files (router/orchestration/migrate-venture.ts).
 //
 //   1. Code first: secret-shaped content (findSecrets in platform/redact.ts, less email addresses and long hex or base64

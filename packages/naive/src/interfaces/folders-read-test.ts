@@ -65,8 +65,8 @@ try {
   expect("a sentence, a table cell and a written section become one write each, by route",
     JSON.stringify((planned?.written ?? []).map((w) => `${w.route} (${w.fields.join(",")})`).sort()) === JSON.stringify([
       "documents/business-plan (executive-summary)",
-      "foundation/problem (statement)",
       "service-delivery/offers/monthly-coaching (price)",
+      "strategy/problem (statement)",
     ]), (planned?.written ?? []).map((w) => `${w.route} (${w.fields.join(",")})`).join(" / "));
   expect("a dry run writes no record and renders no page", record("service-delivery/offers/monthly-coaching.json").price === 189 && dry.rendered.length === 0);
 
@@ -75,14 +75,14 @@ try {
   expect("a real run writes each record once, live, and nothing fails",
     !!done && done.written.length === 3 && done.written.every((w) => !w.draft) && done.failed.length === 0,
     JSON.stringify(done?.failed ?? []));
-  expect("the person's sentence is the record's words", String(record("foundation/problem.json").statement).startsWith("After the kids I stopped training,"));
+  expect("the person's sentence is the record's words", String(record("strategy/problem.json").statement).startsWith("After the kids I stopped training,"));
   expect("the cell is a number in the record, not its text", record("service-delivery/offers/monthly-coaching.json").price === 199);
   expect("the section that is the person's to write is kept as Markdown in the document's own passages",
     passagesFrom(readFileSync(ventureFile(dir, "documents/business-plan.md"), "utf8")).get("executive-summary")
       === "Steadfast Coaching helps busy parents get strong again.\n\nWe ask for nothing yet.");
   const log = readFileSync(ventureFile(dir, "provenance.jsonl"), "utf8").trim().split("\n").map((l) => JSON.parse(l) as { entity?: string; agent?: { kind?: string; via?: string } });
   expect("each write has its provenance line, by the person through the business folder",
-    ["foundation/problem.json", "service-delivery/offers/monthly-coaching.json", "documents/business-plan.md"]
+    ["strategy/problem.json", "service-delivery/offers/monthly-coaching.json", "documents/business-plan.md"]
       .every((p) => log.some((l) => l.entity === p && l.agent?.kind === "person" && l.agent.via === "folders")));
 
   // Several pages read one record, so the ones nobody edited are brought up to it before the run ends.
@@ -148,7 +148,7 @@ try {
 
   // A section bound to the venture record: the business's own record takes no write of its own, so each field goes
   // through the view route that owns it (packages/naive/src/engine/venture-views.ts). The business plan's industry
-  // is still venture.json industry.label, so it writes foundation/industry. Its competence section now reads the
+  // is still venture.json industry.label, so it writes strategy/industry. Its competence section now reads the
   // value proposition's advantage, which this example does not hold, so the page does not write core.competence.
   // A field no view owns is refused by name, which is how id, name, phase, owner and status stay out of reach.
   writeFileSync(ask, before);
@@ -160,7 +160,7 @@ try {
   const bound = venture.read.find((r) => r.kind === "business-plan");
   expect("each edited field of the venture record goes through the view route that owns it",
     JSON.stringify((bound?.written ?? []).map((w) => `${w.route} (${w.fields.join(",")})`).sort())
-      === JSON.stringify(["foundation/industry (industry.label)"]),
+      === JSON.stringify(["strategy/industry (industry.label)"]),
     (bound?.written ?? []).map((w) => `${w.route} (${w.fields.join(",")})`).join(" / "));
   expect("a field of the venture record no view owns is refused by name, and nothing of it is written",
     (bound?.refused ?? []).some((x) => /no route writes form\.legal_form of the business's own record/.test(x.why))
@@ -188,8 +188,8 @@ try {
   expect("the folder is still the renderer's: the page it read is rendered again", (said.rendered ?? []).includes("Finance/Budget.md") && existsSync(join(dir, "Strategy/Business plan.md")),
     (said.rendered ?? []).join(", "));
 
-  // The read-back runs before naive watch and before naive sync push (section 4.2): an edit is a write in the
-  // person's name before anything counts the records as changed by nobody, or sends them to the store.
+  // The read-back runs before naive watch (section 4.2): an edit is a write in the person's name before anything
+  // counts the records as changed by nobody.
   writeFileSync(budget, readFileSync(budget, "utf8").replace("so the budget starts in April.", "so the budget starts in April. Maya reads it on a Monday."));
   const listed = naive("watch", "--list", "--venture", dir);
   // naive watch exits 1 when it finds a record nothing explains, which the example has of its own, so its exit code
@@ -201,13 +201,6 @@ try {
   expect("naive watch reads the pages back, so the edit is a write in the person's name and not a change nobody explains",
     String(record("finance/budget/fy2026-base.json").note).includes("on a Monday")
     && !/unattributed-finance-budget/.test(watched.stdout), watched.stdout.split("\n").slice(0, 2).join(" / "));
-  writeFileSync(budget, readFileSync(budget, "utf8").replace("Maya reads it on a Monday.", "Maya reads it on a Friday."));
-  const pushed = naive("sync", "push", "--venture", dir);
-  expect("naive sync push reads the pages back first, so the push carries the records and not a stale page",
-    String(record("finance/budget/fy2026-base.json").note).includes("on a Friday")
-    && /naive render folders --read:/.test(pushed.stdout), pushed.stdout.split("\n").slice(0, 2).join(" / "));
-  const status = naive("sync", "status", "--venture", dir);
-  expect("naive sync status reads nothing back: it is a read of where this copy stands", !/naive render folders --read:/.test(status.stdout), status.stdout.split("\n")[0]);
 
   // The watch reads back on every tick, not only before it starts: an edit made while it runs is a write in the
   // person's name at the next tick, before that tick's scan (packages/naive/src/interfaces/watch-folders.ts).
@@ -222,7 +215,7 @@ try {
   try {
     // The first tick has read and scanned once the example's own unattributed records are filed, or after a pause.
     await new Promise((r) => setTimeout(r, 4000));
-    writeFileSync(budget, readFileSync(budget, "utf8").replace("Maya reads it on a Friday.", "Maya reads it on a Sunday."));
+    writeFileSync(budget, readFileSync(budget, "utf8").replace("Maya reads it on a Monday.", "Maya reads it on a Sunday."));
     const tick = await until(() => String(record("finance/budget/fy2026-base.json").note).includes("on a Sunday"), 20000);
     expect("naive watch --every reads an edit made while it runs back into the records at the next tick", tick, heard.split("\n").slice(-4).join(" / "));
     await until(() => /naive render folders --read:/.test(heard), 10000);

@@ -16,20 +16,20 @@ const repo = new URL("../../../../../", import.meta.url).pathname;
 
 const v = mkdtempSync(join(tmpdir(), "citation-hook-"));
 writeFileSync(join(v, "venture.json"), JSON.stringify({ id: "acme" }));
-mkdirSync(join(v, "foundation"), { recursive: true });
-writeFileSync(join(v, "foundation/problem.json"), JSON.stringify({ statement: "Owners keep a second paper list for the weekend rush." }));
+mkdirSync(join(v, "strategy"), { recursive: true });
+writeFileSync(join(v, "strategy/problem.json"), JSON.stringify({ statement: "Owners keep a second paper list for the weekend rush." }));
 const answer = [
   "The weekend rush drives a second list.",
   "> a second paper list",
-  "Source: `foundation/problem`#statement",
+  "Source: `strategy/problem`#statement",
   "",
   "Owners never plan for weekends.",
   "> for the weekend rush",
-  "Source: `foundation/problem`#statement",
+  "Source: `strategy/problem`#statement",
   "",
   "Prices are per seat.",
   "> per seat",
-  "Source: `foundation/problem`#statement",
+  "Source: `strategy/problem`#statement",
 ].join("\n");
 const transcript = join(v, "transcript.jsonl");
 writeFileSync(transcript, [
@@ -55,8 +55,8 @@ ok("an answer that cites nothing passes silently", JSON.stringify(await review({
 
 const v2 = mkdtempSync(join(tmpdir(), "citation-hook-"));
 writeFileSync(join(v2, "venture.json"), JSON.stringify({ id: "acme" }));
-mkdirSync(join(v2, "foundation"), { recursive: true });
-writeFileSync(join(v2, "foundation/problem.json"), JSON.stringify({ statement: "Owners keep a second paper list for the weekend rush." }));
+mkdirSync(join(v2, "strategy"), { recursive: true });
+writeFileSync(join(v2, "strategy/problem.json"), JSON.stringify({ statement: "Owners keep a second paper list for the weekend rush." }));
 const cli = spawnSync("node", [join(repo, "packages/naive/src/interfaces/harness/citation-hook.ts"), "--venture", v2, "--block"],
   { input: JSON.stringify({ last_assistant_message: answer }), encoding: "utf8", env: { ...process.env, NAIVE_JUDGE_CMD: "" } });
 ok("run as a hook with no judge, only the code check runs: the fabricated quote blocks and the output says the support check was not asked",

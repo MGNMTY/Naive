@@ -3,7 +3,7 @@
   "version": "0.6.0",
   "description": "Naive, a venture development framework: conventions, routes, records, checks and an agent interface for building a venture.",
   "type": "module",
-  "license": "MIT",
+  "license": "UNLICENSED",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/tchjhnsn/naive.git"
@@ -27,10 +27,6 @@
       "default": "./dist/packages/naive/src/*"
     },
     "./lean/*": "./dist/packages/naive/lean/*",
-    "./schema/venture-paths.mjs": {
-      "types": "./schema/venture-paths.mjs",
-      "default": "./dist/schema/venture-paths.mjs"
-    },
     "./packages/*.d.ts": "./dist/packages/*.d.ts",
     "./packages/*.ts": {
       "types": "./packages/*.ts",
@@ -66,7 +62,6 @@
     "dist/",
     "!dist/.build-stamp",
     ".claude-plugin/plugin.json",
-    "schema/",
     "scripts/diagnose-transcripts.ts",
     "scripts/run-program.ts",
     "packages/",
@@ -79,7 +74,6 @@
     "packages/naive/src/terms/ontology-catalog.json",
     "docs/upgrades/",
     "beta/",
-    "docs/reference/naive-nextjs-status.json",
     "packages/naive/lean/Naive/",
     "packages/naive/lean/README.md",
     "!**/*test.mjs",

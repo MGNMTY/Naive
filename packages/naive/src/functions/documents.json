@@ -247,13 +247,13 @@
         {
           "id": "promise",
           "title": "What it is",
-          "from": "foundation/mission.json",
+          "from": "strategy/mission.json",
           "field": "statement"
         },
         {
           "id": "for-whom",
           "title": "Who it is for",
-          "from": "foundation/icp/*.json",
+          "from": "strategy/icp/*.json",
           "as": "table",
           "columns": [
             {
@@ -269,31 +269,31 @@
         {
           "id": "problem",
           "title": "The problem",
-          "from": "foundation/problem.json",
+          "from": "strategy/problem.json",
           "field": "statement"
         },
         {
           "id": "cost",
           "title": "What it costs them today",
-          "from": "foundation/problem.json",
+          "from": "strategy/problem.json",
           "field": "cost"
         },
         {
           "id": "value",
           "title": "What it offers them",
-          "from": "foundation/value-proposition.json",
+          "from": "strategy/value-proposition.json",
           "field": "statement"
         },
         {
           "id": "competence",
           "title": "Why us",
-          "from": "foundation/value-proposition.json",
+          "from": "strategy/value-proposition.json",
           "field": "advantage"
         },
         {
           "id": "market",
           "title": "How big the market is",
-          "from": "foundation/market-analysis.json",
+          "from": "strategy/market-analysis.json",
           "as": "table",
           "columns": [
             {
@@ -317,7 +317,7 @@
         {
           "id": "revenue",
           "title": "How it earns",
-          "from": "foundation/business-model.json",
+          "from": "strategy/business-model.json",
           "as": "table",
           "items": "revenue_streams",
           "columns": [
@@ -338,7 +338,7 @@
         {
           "id": "next",
           "title": "What comes next",
-          "from": "foundation/initiatives/*.json",
+          "from": "strategy/initiatives/*.json",
           "as": "table",
           "items": "milestones",
           "columns": [
@@ -418,7 +418,7 @@
         {
           "id": "principles",
           "title": "What the venture has already committed to",
-          "from": "foundation/alignment.json",
+          "from": "strategy/alignment.json",
           "optional": true
         }
       ]
@@ -533,7 +533,7 @@
         {
           "id": "goals",
           "title": "The goals in force",
-          "from": "foundation/goals/*.json",
+          "from": "strategy/goals/*.json",
           "field": "statement",
           "optional": true
         }
@@ -593,7 +593,7 @@
         {
           "id": "goals",
           "title": "The goals in force",
-          "from": "foundation/goals/*.json",
+          "from": "strategy/goals/*.json",
           "field": "statement"
         },
         {
@@ -668,19 +668,19 @@
         {
           "id": "problem",
           "title": "The problem",
-          "from": "foundation/problem.json",
+          "from": "strategy/problem.json",
           "field": "statement"
         },
         {
           "id": "who",
           "title": "Who has it",
-          "from": "foundation/icp/*.json",
+          "from": "strategy/icp/*.json",
           "field": "who"
         },
         {
           "id": "cost",
           "title": "What it costs them",
-          "from": "foundation/problem.json",
+          "from": "strategy/problem.json",
           "field": "cost"
         },
         {
@@ -692,7 +692,7 @@
         {
           "id": "why-now",
           "title": "Why now",
-          "from": "foundation/problem.json",
+          "from": "strategy/problem.json",
           "field": "why_now"
         },
         {
@@ -730,7 +730,7 @@
         {
           "id": "purpose",
           "title": "The business purpose",
-          "from": "foundation/telos.json",
+          "from": "strategy/telos.json",
           "field": "statement"
         },
         {
@@ -742,13 +742,13 @@
         {
           "id": "stakeholders",
           "title": "Who has a stake",
-          "from": "foundation/icp/*.json",
+          "from": "strategy/icp/*.json",
           "field": "who"
         },
         {
           "id": "goals",
           "title": "The business goals and objectives",
-          "from": "foundation/goals/*.json",
+          "from": "strategy/goals/*.json",
           "field": "statement"
         },
         {
@@ -768,13 +768,13 @@
         {
           "id": "policies",
           "title": "The operational policies and rules it is held to",
-          "from": "foundation/alignment.json",
+          "from": "strategy/alignment.json",
           "optional": true
         },
         {
           "id": "requirements",
           "title": "The stakeholder requirements",
-          "from": "foundation/requirements/*.json",
+          "from": "strategy/requirements/*.json",
           "field": "statement"
         },
         {
@@ -787,14 +787,14 @@
         {
           "id": "scenarios",
           "title": "What a stakeholder is trying to do",
-          "from": "foundation/icp/*.json",
+          "from": "strategy/icp/*.json",
           "field": "jobs",
           "optional": true
         },
         {
           "id": "constraints",
           "title": "The constraints on the work",
-          "from": "foundation/constraints.json",
+          "from": "strategy/constraints.json",
           "optional": true
         },
         {
@@ -806,7 +806,7 @@
         {
           "id": "assumptions",
           "title": "The assumptions it rests on",
-          "from": "foundation/bets/*.json",
+          "from": "strategy/bets/*.json",
           "field": "statement",
           "optional": true
         }
@@ -863,7 +863,7 @@
         {
           "id": "users",
           "title": "Who uses it",
-          "from": "foundation/icp/*.json",
+          "from": "strategy/icp/*.json",
           "field": "traits",
           "optional": true
         },
@@ -876,7 +876,7 @@
         {
           "id": "requirements",
           "title": "The system requirements",
-          "from": "foundation/requirements/*.json",
+          "from": "strategy/requirements/*.json",
           "field": "statement"
         },
         {
@@ -894,18 +894,18 @@
         {
           "id": "verification",
           "title": "How each requirement is verified",
-          "from": "foundation/requirements/*.json"
+          "from": "strategy/requirements/*.json"
         },
         {
           "id": "constraints",
           "title": "The constraints on the design",
-          "from": "foundation/constraints.json",
+          "from": "strategy/constraints.json",
           "optional": true
         },
         {
           "id": "assumptions",
           "title": "The assumptions it rests on",
-          "from": "foundation/bets/*.json",
+          "from": "strategy/bets/*.json",
           "field": "statement",
           "optional": true
         }
@@ -962,7 +962,7 @@
         {
           "id": "users",
           "title": "Who uses it",
-          "from": "foundation/icp/*.json",
+          "from": "strategy/icp/*.json",
           "field": "traits",
           "optional": true
         },
@@ -975,7 +975,7 @@
         {
           "id": "requirements",
           "title": "The requirements it must meet",
-          "from": "foundation/requirements/*.json",
+          "from": "strategy/requirements/*.json",
           "field": "statement"
         },
         {
@@ -986,13 +986,13 @@
         {
           "id": "design-constraints",
           "title": "The constraints on how it is built",
-          "from": "foundation/constraints.json",
+          "from": "strategy/constraints.json",
           "optional": true
         },
         {
           "id": "verification",
           "title": "How each requirement is verified",
-          "from": "foundation/requirements/*.json"
+          "from": "strategy/requirements/*.json"
         },
         {
           "id": "must-not",
@@ -1003,7 +1003,7 @@
         {
           "id": "principles",
           "title": "The principles it is held to",
-          "from": "foundation/alignment.json",
+          "from": "strategy/alignment.json",
           "optional": true
         }
       ]
@@ -1040,13 +1040,13 @@
         {
           "id": "scope",
           "title": "What must hold",
-          "from": "foundation/requirements/*.json",
+          "from": "strategy/requirements/*.json",
           "field": "statement"
         },
         {
           "id": "verification",
           "title": "How each requirement is verified",
-          "from": "foundation/requirements/*.json"
+          "from": "strategy/requirements/*.json"
         },
         {
           "id": "behaviours",
@@ -1167,19 +1167,19 @@
         {
           "id": "for-whom",
           "title": "Who it is for",
-          "from": "foundation/icp/*.json",
+          "from": "strategy/icp/*.json",
           "field": "who"
         },
         {
           "id": "problem",
           "title": "The problem, in their words",
-          "from": "foundation/problem.json",
+          "from": "strategy/problem.json",
           "field": "statement"
         },
         {
           "id": "jobs",
           "title": "What they are trying to do",
-          "from": "foundation/icp/*.json",
+          "from": "strategy/icp/*.json",
           "field": "jobs"
         },
         {
@@ -1516,25 +1516,25 @@
         {
           "id": "promise",
           "title": "Company description: mission",
-          "from": "foundation/mission.json",
+          "from": "strategy/mission.json",
           "field": "statement"
         },
         {
           "id": "promised-to",
           "title": "Company description: who it serves",
-          "from": "foundation/mission.json",
+          "from": "strategy/mission.json",
           "field": "serves"
         },
         {
           "id": "vision",
           "title": "Company description: vision",
-          "from": "foundation/vision.json",
+          "from": "strategy/vision.json",
           "field": "statement"
         },
         {
           "id": "values",
           "title": "Company description: values",
-          "from": "foundation/values.json",
+          "from": "strategy/values.json",
           "as": "table",
           "items": "values",
           "columns": [
@@ -1551,14 +1551,14 @@
         {
           "id": "will-not",
           "title": "Company description: what it will not do",
-          "from": "foundation/values.json",
+          "from": "strategy/values.json",
           "field": "will_not",
           "as": "list"
         },
         {
           "id": "competence",
           "title": "Company description: what it does better than others",
-          "from": "foundation/value-proposition.json",
+          "from": "strategy/value-proposition.json",
           "field": "advantage"
         },
         {
@@ -1570,7 +1570,7 @@
         {
           "id": "customers",
           "title": "Market analysis: the customers",
-          "from": "foundation/icp/*.json",
+          "from": "strategy/icp/*.json",
           "as": "table",
           "columns": [
             {
@@ -1586,26 +1586,26 @@
         {
           "id": "problem",
           "title": "Market analysis: the problem",
-          "from": "foundation/problem.json",
+          "from": "strategy/problem.json",
           "field": "statement"
         },
         {
           "id": "problem-cost",
           "title": "Market analysis: what the problem costs them",
-          "from": "foundation/problem.json",
+          "from": "strategy/problem.json",
           "field": "cost"
         },
         {
           "id": "alternatives",
           "title": "Market analysis: what they do instead today",
-          "from": "foundation/problem.json",
+          "from": "strategy/problem.json",
           "field": "workarounds",
           "as": "list"
         },
         {
           "id": "why-now",
           "title": "Market analysis: why now",
-          "from": "foundation/market-analysis.json",
+          "from": "strategy/market-analysis.json",
           "as": "table",
           "items": "trends",
           "columns": [
@@ -1626,7 +1626,7 @@
         {
           "id": "market-size",
           "title": "Market analysis: market size",
-          "from": "foundation/market-analysis.json",
+          "from": "strategy/market-analysis.json",
           "as": "table",
           "columns": [
             {
@@ -1650,7 +1650,7 @@
         {
           "id": "segments",
           "title": "Market analysis: segments",
-          "from": "foundation/market-analysis.json",
+          "from": "strategy/market-analysis.json",
           "as": "table",
           "items": "segments",
           "columns": [
@@ -1696,7 +1696,7 @@
         {
           "id": "strengths",
           "title": "Market analysis: Strengths",
-          "from": "foundation/swot.json",
+          "from": "strategy/swot.json",
           "as": "table",
           "items": "strengths",
           "columns": [
@@ -1713,7 +1713,7 @@
         {
           "id": "weaknesses",
           "title": "Market analysis: Weaknesses",
-          "from": "foundation/swot.json",
+          "from": "strategy/swot.json",
           "as": "table",
           "items": "weaknesses",
           "columns": [
@@ -1730,7 +1730,7 @@
         {
           "id": "opportunities",
           "title": "Market analysis: Opportunities",
-          "from": "foundation/swot.json",
+          "from": "strategy/swot.json",
           "as": "table",
           "items": "opportunities",
           "columns": [
@@ -1747,7 +1747,7 @@
         {
           "id": "threats",
           "title": "Market analysis: Threats",
-          "from": "foundation/swot.json",
+          "from": "strategy/swot.json",
           "as": "table",
           "items": "threats",
           "columns": [
@@ -1845,13 +1845,13 @@
         {
           "id": "value",
           "title": "Service or product line: value proposition",
-          "from": "foundation/value-proposition.json",
+          "from": "strategy/value-proposition.json",
           "field": "statement"
         },
         {
           "id": "proof-points",
           "title": "Service or product line: why a customer believes it",
-          "from": "foundation/value-proposition.json",
+          "from": "strategy/value-proposition.json",
           "as": "table",
           "items": "proof_points",
           "columns": [
@@ -1925,7 +1925,7 @@
         {
           "id": "revenue-streams",
           "title": "Service or product line: revenue streams",
-          "from": "foundation/business-model.json",
+          "from": "strategy/business-model.json",
           "as": "table",
           "items": "revenue_streams",
           "columns": [
@@ -1952,21 +1952,21 @@
         {
           "id": "channels",
           "title": "Marketing and sales: channels",
-          "from": "foundation/business-model.json",
+          "from": "strategy/business-model.json",
           "field": "channels",
           "as": "list"
         },
         {
           "id": "where-to-find",
           "title": "Marketing and sales: where the customers are",
-          "from": "foundation/icp/*.json",
+          "from": "strategy/icp/*.json",
           "field": "where_to_find",
           "as": "list"
         },
         {
           "id": "customer-relationships",
           "title": "Marketing and sales: customer relationships",
-          "from": "foundation/business-model.json",
+          "from": "strategy/business-model.json",
           "field": "customer_relationships",
           "as": "list"
         },
@@ -2002,21 +2002,21 @@
         {
           "id": "key-activities",
           "title": "Operations: key activities",
-          "from": "foundation/business-model.json",
+          "from": "strategy/business-model.json",
           "field": "key_activities",
           "as": "list"
         },
         {
           "id": "key-resources",
           "title": "Operations: key resources",
-          "from": "foundation/business-model.json",
+          "from": "strategy/business-model.json",
           "field": "key_resources",
           "as": "list"
         },
         {
           "id": "key-partners",
           "title": "Operations: key partners",
-          "from": "foundation/business-model.json",
+          "from": "strategy/business-model.json",
           "field": "key_partners",
           "as": "list"
         },
@@ -2051,7 +2051,7 @@
         {
           "id": "cost-structure",
           "title": "Financial projections: what drives cost",
-          "from": "foundation/business-model.json",
+          "from": "strategy/business-model.json",
           "field": "cost_structure.drivers",
           "as": "list"
         },
@@ -2120,7 +2120,7 @@
         {
           "id": "goals",
           "title": "Milestones: goals",
-          "from": "foundation/goals/*.json",
+          "from": "strategy/goals/*.json",
           "as": "table",
           "columns": [
             {
@@ -2148,7 +2148,7 @@
         {
           "id": "objectives",
           "title": "Milestones: this year's objectives",
-          "from": "foundation/goals/*.json",
+          "from": "strategy/goals/*.json",
           "as": "table",
           "columns": [
             {
@@ -2172,7 +2172,7 @@
         {
           "id": "key-metrics",
           "title": "Milestones: key metrics",
-          "from": "foundation/goals/*.json",
+          "from": "strategy/goals/*.json",
           "as": "table",
           "items": "measures",
           "columns": [
@@ -2197,7 +2197,7 @@
         {
           "id": "initiatives",
           "title": "Milestones: strategic initiatives",
-          "from": "foundation/initiatives/*.json",
+          "from": "strategy/initiatives/*.json",
           "as": "table",
           "columns": [
             {
@@ -2229,7 +2229,7 @@
         {
           "id": "milestones",
           "title": "Milestones: milestones",
-          "from": "foundation/initiatives/*.json",
+          "from": "strategy/initiatives/*.json",
           "as": "table",
           "items": "milestones",
           "columns": [
@@ -2302,26 +2302,26 @@
         {
           "id": "mission",
           "title": "Mission",
-          "from": "foundation/mission.json",
+          "from": "strategy/mission.json",
           "field": "statement"
         },
         {
           "id": "vision",
           "title": "Vision",
-          "from": "foundation/vision.json",
+          "from": "strategy/vision.json",
           "field": "statement"
         },
         {
           "id": "end-state",
           "title": "Where it will stand",
-          "from": "foundation/vision.json",
+          "from": "strategy/vision.json",
           "field": "end_state",
           "optional": true
         },
         {
           "id": "values",
           "title": "Values",
-          "from": "foundation/values.json",
+          "from": "strategy/values.json",
           "as": "table",
           "items": "values",
           "columns": [
@@ -2338,14 +2338,14 @@
         {
           "id": "will-not",
           "title": "What it will not do",
-          "from": "foundation/values.json",
+          "from": "strategy/values.json",
           "field": "will_not",
           "as": "list"
         },
         {
           "id": "strengths",
           "title": "Strengths",
-          "from": "foundation/swot.json",
+          "from": "strategy/swot.json",
           "as": "table",
           "items": "strengths",
           "columns": [
@@ -2362,7 +2362,7 @@
         {
           "id": "weaknesses",
           "title": "Weaknesses",
-          "from": "foundation/swot.json",
+          "from": "strategy/swot.json",
           "as": "table",
           "items": "weaknesses",
           "columns": [
@@ -2379,7 +2379,7 @@
         {
           "id": "opportunities",
           "title": "Opportunities",
-          "from": "foundation/swot.json",
+          "from": "strategy/swot.json",
           "as": "table",
           "items": "opportunities",
           "columns": [
@@ -2396,7 +2396,7 @@
         {
           "id": "threats",
           "title": "Threats",
-          "from": "foundation/swot.json",
+          "from": "strategy/swot.json",
           "as": "table",
           "items": "threats",
           "columns": [
@@ -2413,7 +2413,7 @@
         {
           "id": "goals",
           "title": "Goals",
-          "from": "foundation/goals/*.json",
+          "from": "strategy/goals/*.json",
           "as": "table",
           "columns": [
             {
@@ -2441,7 +2441,7 @@
         {
           "id": "goal-measures",
           "title": "How each goal is measured",
-          "from": "foundation/goals/*.json",
+          "from": "strategy/goals/*.json",
           "as": "table",
           "items": "measures",
           "columns": [
@@ -2466,7 +2466,7 @@
         {
           "id": "initiatives",
           "title": "Strategic initiatives",
-          "from": "foundation/initiatives/*.json",
+          "from": "strategy/initiatives/*.json",
           "as": "table",
           "columns": [
             {
@@ -2498,7 +2498,7 @@
         {
           "id": "milestones",
           "title": "Milestones",
-          "from": "foundation/initiatives/*.json",
+          "from": "strategy/initiatives/*.json",
           "as": "table",
           "items": "milestones",
           "columns": [
@@ -2528,7 +2528,7 @@
         {
           "id": "bets",
           "title": "The bets the plan rests on",
-          "from": "foundation/bets/*.json",
+          "from": "strategy/bets/*.json",
           "as": "table",
           "columns": [
             {
@@ -2658,20 +2658,20 @@
         {
           "id": "alternatives",
           "title": "What the customer does instead today",
-          "from": "foundation/problem.json",
+          "from": "strategy/problem.json",
           "field": "workarounds",
           "as": "list"
         },
         {
           "id": "value",
           "title": "Our answer",
-          "from": "foundation/value-proposition.json",
+          "from": "strategy/value-proposition.json",
           "field": "statement"
         },
         {
           "id": "positioning",
           "title": "How we differ",
-          "from": "foundation/value-proposition.json",
+          "from": "strategy/value-proposition.json",
           "field": "advantage"
         }
       ]
@@ -2725,7 +2725,7 @@
         {
           "id": "strengths",
           "title": "Strengths",
-          "from": "foundation/swot.json",
+          "from": "strategy/swot.json",
           "as": "table",
           "items": "strengths",
           "columns": [
@@ -2742,7 +2742,7 @@
         {
           "id": "weaknesses",
           "title": "Weaknesses",
-          "from": "foundation/swot.json",
+          "from": "strategy/swot.json",
           "as": "table",
           "items": "weaknesses",
           "columns": [
@@ -2759,7 +2759,7 @@
         {
           "id": "opportunities",
           "title": "Opportunities",
-          "from": "foundation/swot.json",
+          "from": "strategy/swot.json",
           "as": "table",
           "items": "opportunities",
           "columns": [
@@ -2776,7 +2776,7 @@
         {
           "id": "threats",
           "title": "Threats",
-          "from": "foundation/swot.json",
+          "from": "strategy/swot.json",
           "as": "table",
           "items": "threats",
           "columns": [
@@ -2847,7 +2847,7 @@
         {
           "id": "customers",
           "title": "The customers",
-          "from": "foundation/icp/*.json",
+          "from": "strategy/icp/*.json",
           "as": "table",
           "columns": [
             {
@@ -2863,7 +2863,7 @@
         {
           "id": "size",
           "title": "Market size",
-          "from": "foundation/market-analysis.json",
+          "from": "strategy/market-analysis.json",
           "as": "table",
           "columns": [
             {
@@ -2887,7 +2887,7 @@
         {
           "id": "segments",
           "title": "Segments",
-          "from": "foundation/market-analysis.json",
+          "from": "strategy/market-analysis.json",
           "as": "table",
           "items": "segments",
           "columns": [
@@ -2909,7 +2909,7 @@
         {
           "id": "trends",
           "title": "Trends and why now",
-          "from": "foundation/market-analysis.json",
+          "from": "strategy/market-analysis.json",
           "as": "table",
           "items": "trends",
           "columns": [
@@ -3001,7 +3001,7 @@
         {
           "id": "objectives",
           "title": "Objectives",
-          "from": "foundation/goals/*.json",
+          "from": "strategy/goals/*.json",
           "as": "table",
           "columns": [
             {
@@ -3025,7 +3025,7 @@
         {
           "id": "key-results",
           "title": "Key results",
-          "from": "foundation/goals/*.json",
+          "from": "strategy/goals/*.json",
           "as": "table",
           "items": "measures",
           "columns": [
@@ -3050,7 +3050,7 @@
         {
           "id": "initiatives",
           "title": "Initiatives",
-          "from": "foundation/initiatives/*.json",
+          "from": "strategy/initiatives/*.json",
           "as": "table",
           "columns": [
             {
@@ -3082,7 +3082,7 @@
         {
           "id": "milestones",
           "title": "Milestones",
-          "from": "foundation/initiatives/*.json",
+          "from": "strategy/initiatives/*.json",
           "as": "table",
           "items": "milestones",
           "columns": [
@@ -3154,48 +3154,48 @@
         {
           "id": "key-partners",
           "title": "Key partners",
-          "from": "foundation/business-model.json",
+          "from": "strategy/business-model.json",
           "field": "key_partners",
           "as": "list"
         },
         {
           "id": "key-activities",
           "title": "Key activities",
-          "from": "foundation/business-model.json",
+          "from": "strategy/business-model.json",
           "field": "key_activities",
           "as": "list"
         },
         {
           "id": "key-resources",
           "title": "Key resources",
-          "from": "foundation/business-model.json",
+          "from": "strategy/business-model.json",
           "field": "key_resources",
           "as": "list"
         },
         {
           "id": "value-propositions",
           "title": "Value propositions",
-          "from": "foundation/value-proposition.json",
+          "from": "strategy/value-proposition.json",
           "field": "statement"
         },
         {
           "id": "customer-relationships",
           "title": "Customer relationships",
-          "from": "foundation/business-model.json",
+          "from": "strategy/business-model.json",
           "field": "customer_relationships",
           "as": "list"
         },
         {
           "id": "channels",
           "title": "Channels",
-          "from": "foundation/business-model.json",
+          "from": "strategy/business-model.json",
           "field": "channels",
           "as": "list"
         },
         {
           "id": "customer-segments",
           "title": "Customer segments",
-          "from": "foundation/icp/*.json",
+          "from": "strategy/icp/*.json",
           "as": "table",
           "columns": [
             {
@@ -3211,14 +3211,14 @@
         {
           "id": "cost-structure",
           "title": "Cost structure",
-          "from": "foundation/business-model.json",
+          "from": "strategy/business-model.json",
           "field": "cost_structure.drivers",
           "as": "list"
         },
         {
           "id": "revenue-streams",
           "title": "Revenue streams",
-          "from": "foundation/business-model.json",
+          "from": "strategy/business-model.json",
           "as": "table",
           "items": "revenue_streams",
           "columns": [
@@ -3500,27 +3500,27 @@
         {
           "id": "target",
           "title": "Target customer",
-          "from": "foundation/icp/*.json",
+          "from": "strategy/icp/*.json",
           "field": "who"
         },
         {
           "id": "traits",
           "title": "How to recognise them",
-          "from": "foundation/icp/*.json",
+          "from": "strategy/icp/*.json",
           "field": "traits",
           "as": "list"
         },
         {
           "id": "jobs",
           "title": "What they are trying to do",
-          "from": "foundation/icp/*.json",
+          "from": "strategy/icp/*.json",
           "field": "jobs",
           "as": "list"
         },
         {
           "id": "not-for",
           "title": "Who it is not for",
-          "from": "foundation/icp/*.json",
+          "from": "strategy/icp/*.json",
           "field": "not",
           "as": "list",
           "optional": true
@@ -3600,7 +3600,7 @@
         {
           "id": "channels",
           "title": "Channels",
-          "from": "foundation/icp/*.json",
+          "from": "strategy/icp/*.json",
           "field": "where_to_find",
           "as": "list"
         },
@@ -3645,7 +3645,7 @@
         {
           "id": "measures",
           "title": "Measures",
-          "from": "foundation/goals/*.json",
+          "from": "strategy/goals/*.json",
           "as": "table",
           "columns": [
             {
@@ -3929,20 +3929,20 @@
         {
           "id": "buyer",
           "title": "Who we sell to",
-          "from": "foundation/icp/*.json",
+          "from": "strategy/icp/*.json",
           "field": "who"
         },
         {
           "id": "traits",
           "title": "How to recognise a good buyer",
-          "from": "foundation/icp/*.json",
+          "from": "strategy/icp/*.json",
           "field": "traits",
           "as": "list"
         },
         {
           "id": "not-for",
           "title": "Who to turn away",
-          "from": "foundation/icp/*.json",
+          "from": "strategy/icp/*.json",
           "field": "not",
           "as": "list",
           "optional": true
@@ -3950,7 +3950,7 @@
         {
           "id": "buying-roles",
           "title": "Who takes part in buying",
-          "from": "foundation/icp/*.json",
+          "from": "strategy/icp/*.json",
           "field": "buying_roles",
           "as": "list",
           "optional": true
@@ -3958,7 +3958,7 @@
         {
           "id": "where",
           "title": "Where buyers come from",
-          "from": "foundation/icp/*.json",
+          "from": "strategy/icp/*.json",
           "field": "where_to_find",
           "as": "list"
         },
@@ -5451,7 +5451,7 @@
         {
           "id": "for-whom",
           "title": "Who partners refer",
-          "from": "foundation/icp/*.json",
+          "from": "strategy/icp/*.json",
           "field": "who"
         },
         {

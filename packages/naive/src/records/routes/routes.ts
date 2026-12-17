@@ -12,7 +12,7 @@ import { fileURLToPath } from "node:url";
 import { memo } from "../../core/action-scope.ts";
 import { isVentureDir, ventureFile } from "../../core/venture-paths.ts";
 import {
-  BRAND_ROUTES, brandCommands, cacheRoutes, customersLintCommands, financeCommands, foundationLintCommands,
+  BRAND_ROUTES, brandCommands, cacheRoutes, customersLintCommands, financeCommands, strategyLintCommands,
   investorsLintCommands, legalCommands, moneyCommands, peopleLintCommands, productCommands, validationCommands,
 } from "./commands.ts";
 import { readDataModel, venturePaths } from "../index.ts";
@@ -132,10 +132,10 @@ const SHARED_PROSE = new Set(["document-passages"]);
 // summary from the days (packages/naive/src/engine/activity.ts).
 const READ_ONLY = new Set(["activity-summary"]);
 // Record types whose files sit at two levels, each its own route (EE-266): the business target is one file,
-// foundation/target, and each product's target is an item of foundation/target/products. Every other record type's
+// strategy/target, and each product's target is an item of strategy/target/products. Every other record type's
 // files are one route, a collection or a whole record.
 const SPLIT: Readonly<Record<string, readonly { route: string; files: string[] }[]>> = {
-  "target-architecture": [{ route: "foundation/target", files: ["foundation/target/business.json"] }, { route: "foundation/target/products", files: ["foundation/target/products/*.json"] }],
+  "target-architecture": [{ route: "strategy/target", files: ["strategy/target/business.json"] }, { route: "strategy/target/products", files: ["strategy/target/products/*.json"] }],
 };
 const DEEP = /\/\*\*\/\*\.[a-z]+$/;
 /** Whether an item route's id may hold slashes: its files sit under a folder of any depth. */
@@ -216,9 +216,9 @@ function buildRoutes(): Route[] {
     cmd("purpose/validation/problems/rank", "packages/naive/src/engine/problems.ts", "The problems ranked by what the interviews counted (EE-219): raised unprompted, ranked first and pays for a workaround, under the weights in packages/naive/src/engine/problems.ts or the venture's own. Primary, secondary and tertiary are labels on this order, never stored; before any interview is coded the basis is the founder's own order, labelled a hypothesis", { args: ["rank"] }),
     // Feature reports (EE-228): the portfolio, or one capability's report when the input value names it.
     // The gap between the target architecture and its baseline (EE-267, EE-269): packages/naive/src/engine/gap.ts.
-    cmd("foundation/target/gap", "packages/naive/src/engine/gap.ts", "The gap analysis (EE-267, EE-269): every accepted part of the business target and each product target as met, open (differs) or open (unknown) against its baseline, read on each call from cited evidence (an evidence item on an anatomy cell, a record's own evidence or a person's provenance line, a linked goal's or bet's status) and never stored; each gap's state (met, open, changing_thing, target_changed) from its decision gap-<level>-<part>, and whether it blocks, which only a part whose slot reads a record type the current phase gate names can. Reads only; the CLI's --propose files the gap decisions"),
+    cmd("strategy/target/gap", "packages/naive/src/engine/gap.ts", "The gap analysis (EE-267, EE-269): every accepted part of the business target and each product target as met, open (differs) or open (unknown) against its baseline, read on each call from cited evidence (an evidence item on an anatomy cell, a record's own evidence or a person's provenance line, a linked goal's or bet's status) and never stored; each gap's state (met, open, changing_thing, target_changed) from its decision gap-<level>-<part>, and whether it blocks, which only a part whose slot reads a record type the current phase gate names can. Reads only; the CLI's --propose files the gap decisions"),
     // The pattern library (EE-268): packages/naive/library/patterns/, the blocks a target part may adopt.
-    cmd("foundation/target/patterns", "packages/naive/src/engine/patterns.ts", "The pattern library (EE-268), the building blocks a part of the target architecture may adopt: every catalog in packages/naive/library/patterns/ with each block's key, slot and summary; input value names one catalog for the whole catalog, or <catalog>/<block> for one block with its requires, conflicts, instances and the blocks that require it. The library is the framework's, so every venture gets the same answer. Reads only", { venture_arg: "id" }),
+    cmd("strategy/target/patterns", "packages/naive/src/engine/patterns.ts", "The pattern library (EE-268), the building blocks a part of the target architecture may adopt: every catalog in packages/naive/library/patterns/ with each block's key, slot and summary; input value names one catalog for the whole catalog, or <catalog>/<block> for one block with its requires, conflicts, instances and the blocks that require it. The library is the framework's, so every venture gets the same answer. Reads only", { venture_arg: "id" }),
     cmd("product/features", "packages/naive/src/engine/feature-report.ts", "Feature reports (EE-228): every product capability by product and category with status, owner, open P0 and P1 bugs, RICE, proof and adoption sessions; input value names one capability for its full report (place, status history from provenance, goals and requirements, RICE only from a person's inputs, bugs and support cases, feedback, telemetry, proof), with a hole for each fact no record holds. Reads only", { venture_arg: "id" }),
     cmd("purpose/validation/assess","packages/naive/src/engine/assess-problem.ts", "What the problem's evidence is strong enough for: each assumption labelled demonstrated, inferred, assumed, unknown or contradicted, the commitment it supports and the next test (EE-050). Asks first when the record is incomplete; input as_is runs it anyway", { as_is: true }),
     cmd("governance/analytics", "packages/naive/src/engine/decision-analytics.ts", "Decision analytics (EE-072): how many decisions of each type each function has made, open against decided, in whose words, in which phase, and their outcomes. Data only; a view is the platform's, or a visualization skill's", { actions: ["run", "layout"] }),
@@ -246,9 +246,9 @@ function buildRoutes(): Route[] {
     cmd("it/languages", "packages/naive/src/engine/languages.ts", "The language rubric (EE-189): each criterion with its weight, whether it is a gate, and its question. Weights are unvalidated priors; reads only", { args: ["criteria"], actions: ["read", "run", "view", "layout"] }),
     cmd("it/languages/score", "packages/naive/src/engine/languages.ts", "One system's candidate languages ranked against the rubric (EE-189); input value is a score file in the business folder ({ system?, candidates, weights?, must? }). The ranking names no winner: a person decides. Reads only", { value_flag: "--score" }),
     cmd("documents/audiences", "packages/naive/src/engine/audiences.ts", "The audience catalog (EE-303): who a document is written for, each audience with what it needs, the most a document for it may show and the document kinds written for it. Reads only", { actions: ["read", "run", "view", "layout"] }),
-    cmd("foundation/goal-tree", "packages/naive/src/engine/goals.ts", "The goal tree (EE-210): every goal under the goal it serves, with its status, owner, due date and measures, goals waiting as held drafts marked as drafts. Reads only; only a person moves a goal on", { args: ["list"], actions: ["read", "run", "view", "layout"] }),
-    cmd("foundation/goal-history/[id]", "packages/naive/src/engine/goals.ts", "Every version of one goal, oldest first, from the provenance log and the blob store (EE-210): when, by whom, the activity and the status it had. Reads only", { args: ["history"], actions: ["read", "run", "view", "layout"] }),
-    cmd("purpose/foundation", "packages/naive/src/engine/foundation.ts", "The venture's strategic foundation by the Five Ws and How plus whether, each confirmed, drafted by an agent, waiting as a draft, or missing (EE-051)"),
+    cmd("strategy/goal-tree", "packages/naive/src/engine/goals.ts", "The goal tree (EE-210): every goal under the goal it serves, with its status, owner, due date and measures, goals waiting as held drafts marked as drafts. Reads only; only a person moves a goal on", { args: ["list"], actions: ["read", "run", "view", "layout"] }),
+    cmd("strategy/goal-history/[id]", "packages/naive/src/engine/goals.ts", "Every version of one goal, oldest first, from the provenance log and the blob store (EE-210): when, by whom, the activity and the status it had. Reads only", { args: ["history"], actions: ["read", "run", "view", "layout"] }),
+    cmd("strategy/brief", "packages/naive/src/engine/strategy-brief.ts", "The venture's strategy brief by the Five Ws and How plus whether, each confirmed, drafted by an agent, waiting as a draft, or missing (EE-051)"),
     cmd("governance/payouts", "packages/naive/src/engine/payouts.ts", "Who gets what at a sale value, from the cap table (EE-022); input value, else the scenarios in exit.json", { needs: ["governance/ownership.json"], venture_arg: "id" }),
     cmd("system/overview", null, "The venture at a glance: telos, validation, need-now, time to ready, team and recent provenance, rendered as parallel slots", { internal: "overview" }),
     cmd("system/robots", null, "Which roles may read and write which routes, from the team plan", { internal: "robots" }),
@@ -290,7 +290,7 @@ function buildRoutes(): Route[] {
   out.push(...financeCommands(cmd)); // Finance lint: spend, price below cost, metric targets (packages/naive/src/checks/lint-finance.ts).
   out.push(...legalCommands(cmd)); // Legal lint hook: public claims and agreements (packages/naive/src/checks/lint-legal.ts).
   out.push(...peopleLintCommands(cmd)); // People lint: role, hire and decision alignment (packages/naive/src/checks/lint-people.ts).
-  out.push(...foundationLintCommands(cmd)); // Foundation lint: mission, ICP jobs, alignment checks, problem forms (packages/naive/src/checks/lint-foundation.ts).
+  out.push(...strategyLintCommands(cmd)); // Strategy lint: mission, ICP jobs, alignment checks, problem forms (packages/naive/src/checks/lint-strategy.ts).
   return out.sort((a, b) => a.route.localeCompare(b.route));
 }
 
@@ -395,11 +395,11 @@ export function allowed(dir: string | null | undefined, actorId: string | null |
 }
 
 const PACKAGE_ROUTE: Readonly<Record<string, string>> = {
-  "validation-problem": "foundation/problem", icp: "foundation/icp", telos: "foundation/telos", alignment: "foundation/alignment",
-  goal: "foundation/goals", requirement: "foundation/requirements", "exit-criteria": "foundation/exit-criteria", constraints: "foundation/constraints", "venture-core": "foundation/core", "venture-industry": "foundation/industry",
-  "pre-registration": "foundation/pre-registration", bet: "foundation/bets",
-  mission: "foundation/mission", vision: "foundation/vision", values: "foundation/values", "value-proposition": "foundation/value-proposition",
-  "market-analysis": "foundation/market-analysis", "business-model": "foundation/business-model", swot: "foundation/swot", "strategic-initiative": "foundation/initiatives",
+  "validation-problem": "strategy/problem", icp: "strategy/icp", telos: "strategy/telos", alignment: "strategy/alignment",
+  goal: "strategy/goals", requirement: "strategy/requirements", "exit-criteria": "strategy/exit-criteria", constraints: "strategy/constraints", "venture-core": "strategy/core", "venture-industry": "strategy/industry",
+  "pre-registration": "strategy/pre-registration", bet: "strategy/bets",
+  mission: "strategy/mission", vision: "strategy/vision", values: "strategy/values", "value-proposition": "strategy/value-proposition",
+  "market-analysis": "strategy/market-analysis", "business-model": "strategy/business-model", swot: "strategy/swot", "strategic-initiative": "strategy/initiatives",
   "validation-solution": "validation/solution", "validation-pricing": "validation/pricing", "validation-plan": "validation/plan", "validation-go-to-market": "validation/go-to-market",
   "validation-product-market-fit": "validation/product-market-fit", "validation-operations-readiness": "validation/operations-readiness",
   "validation-team": "people/team", "team-plan": "people/team-plan", "marketing-sitemap": "marketing/sitemap", "marketing-content": "marketing/content", "marketing-message": "marketing/message",

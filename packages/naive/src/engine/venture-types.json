@@ -33,7 +33,7 @@
         "finance"
       ],
       "packages": [
-        "foundation",
+        "strategy",
         "validation",
         "product",
         "marketing",
@@ -43,7 +43,7 @@
         "investors",
         "money"
       ],
-      "decisions": "product-foundation"
+      "decisions": "product-strategy"
     },
     {
       "id": "vc-fund",
@@ -74,7 +74,7 @@
         "human-capital"
       ],
       "packages": [
-        "foundation",
+        "strategy",
         "fund",
         "deals",
         "portfolio",
@@ -83,7 +83,7 @@
         "finance",
         "money"
       ],
-      "decisions": "fund-foundation",
+      "decisions": "fund-strategy",
       "funding": "mixed",
       "layers": [
         "purpose",
@@ -117,7 +117,7 @@
         "finance"
       ],
       "packages": [
-        "foundation",
+        "strategy",
         "validation",
         "product",
         "marketing",
@@ -126,7 +126,7 @@
         "customers",
         "money"
       ],
-      "decisions": "product-foundation"
+      "decisions": "product-strategy"
     },
     {
       "id": "local-business",
@@ -158,7 +158,7 @@
         "assets"
       ],
       "packages": [
-        "foundation",
+        "strategy",
         "validation",
         "product",
         "marketing",
@@ -167,7 +167,7 @@
         "customers",
         "money"
       ],
-      "decisions": "product-foundation"
+      "decisions": "product-strategy"
     },
     {
       "id": "ecommerce",
@@ -197,7 +197,7 @@
         "finance"
       ],
       "packages": [
-        "foundation",
+        "strategy",
         "validation",
         "product",
         "marketing",
@@ -207,7 +207,7 @@
         "investors",
         "money"
       ],
-      "decisions": "product-foundation"
+      "decisions": "product-strategy"
     },
     {
       "id": "creator-media",
@@ -234,7 +234,7 @@
         "finance"
       ],
       "packages": [
-        "foundation",
+        "strategy",
         "validation",
         "product",
         "marketing",
@@ -243,7 +243,7 @@
         "customers",
         "money"
       ],
-      "decisions": "product-foundation"
+      "decisions": "product-strategy"
     },
     {
       "id": "nonprofit",
@@ -252,7 +252,7 @@
       "examples": [
         "nonprofit",
         "charity",
-        "foundation",
+        "strategy",
         "NGO",
         "community organization"
       ],
@@ -272,7 +272,7 @@
         "risk-and-compliance"
       ],
       "packages": [
-        "foundation",
+        "strategy",
         "validation",
         "product",
         "marketing",
@@ -280,7 +280,7 @@
         "people",
         "money"
       ],
-      "decisions": "product-foundation",
+      "decisions": "product-strategy",
       "funding": "grant"
     },
     {
@@ -308,7 +308,7 @@
         "human-capital"
       ],
       "packages": [
-        "foundation",
+        "strategy",
         "portfolio",
         "finance",
         "people",
@@ -337,10 +337,10 @@
         "products"
       ],
       "packages": [
-        "foundation",
+        "strategy",
         "product"
       ],
-      "decisions": "product-foundation"
+      "decisions": "product-strategy"
     }
   ]
 }

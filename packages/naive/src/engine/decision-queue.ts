@@ -275,8 +275,8 @@ export const rankingContextEffect = Effect.fn("rankingContextEffect")(function* 
   for (const [m, ls] of binders) if (ls.size === 1) bound[m] = [...ls][0];
 
   const goalMeasures: Record<string, string[]> = {};
-  for (const { name, value } of yield* jsonFiles(ventureFile(dir, "foundation/goals"))) {
-    if (isObject(value) && Array.isArray(value.measures)) goalMeasures[`foundation/goals/${name}`] = value.measures.filter(isObject).map((m) => String(m.id));
+  for (const { name, value } of yield* jsonFiles(ventureFile(dir, "strategy/goals"))) {
+    if (isObject(value) && Array.isArray(value.measures)) goalMeasures[`strategy/goals/${name}`] = value.measures.filter(isObject).map((m) => String(m.id));
   }
 
   // Handoffs, by the decisions they execute (governed_by).

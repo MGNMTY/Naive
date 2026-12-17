@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/B18-the-business-folder/README.md",
+  "anchor": "14cbdfa161ec5133",
+  "owner": "F-master",
+  "text": "| Implemented | partly: the offline checker (`naive folder check`, [`check-folder.ts`](../../../packages/naive/src/checks/check-folder.ts)) and its personal-data warning, the conventions and acts file formats it reads, and the deletion of `sync-copy` (EE-350). The import, the box kind and the scaffold of the conventions file by `naive new` are not built |"
+}

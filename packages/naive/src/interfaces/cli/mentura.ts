@@ -16,7 +16,7 @@
 //                                                   model steps (use model, EE-073): packages/naive/src/router/orchestration/model-steps.ts
 //   mentura accept <route> --venture <id> [--confirm <route>]
 //                                                   a person accepts an agent's draft of a gated record;
-//                                                   one holding a foundation statement asks you to type the route;
+//                                                   one holding a strategy statement asks you to type the route;
 //                                                   [--pick <letter>] [--by <name>] accepts one of drafts kept side by side
 //   mentura accept recipes/<pattern> --venture <id> [--by <name>] [--over-holdout]
 //                                                   a person accepts the held recipe tip: the one-bit holdout check runs,
@@ -51,7 +51,7 @@
 //                                                   a person confirms Mentura read their ideas right (the map
 //                                                   and graph, after any corrections), before routing (EE-069)
 //   mentura confirm <statement> --venture <id> [--confirm <statement>]
-//                                                   a person confirms one foundation statement as theirs (EE-051)
+//                                                   a person confirms one strategy statement as theirs (EE-051)
 //   mentura <route> <action> --venture <id|path> [--input <file>|-] [--as person] [--value <n>] [--json]
 //          --input is parsed once here. When the file is not JSON, the command exits 2 with one
 //          line naming the file and the parse error, before the route runs. Nothing is written.
@@ -99,10 +99,9 @@ import { existsSync, readFileSync, rmSync } from "node:fs";
 import { join, relative, resolve } from "node:path";
 import { spawnSync } from "node:child_process";
 import { call, draftOf, files, glob, groups, lockRoutes, repo, routes, routesMd, ventureDir, ventures } from "../../router/router.ts";
-import { refusal as betaRefusal } from "../beta-gate.ts";
 import { refusal as capabilityRefusal } from "../../engine/capabilities.ts";
 import { agentFromEnv, entries, record } from "../../core/provenance.ts";
-import { FRAME, filesOf, statementFiles } from "../../engine/foundation.ts";
+import { FRAME, filesOf, statementFiles } from "../../engine/strategy-brief.ts";
 import { addCandidate, approve, type CandidateInput, decisionFile, decisions, merge, propose, reopen, rollback, withdraw } from "../../engine/decisions.ts";
 import { reasonsFromArgs, whyLines } from "../../engine/reasons.ts";
 import { impact } from "../../engine/impact.ts";
@@ -111,18 +110,17 @@ import { pick as pickDraft, settle as settleDraft } from "../../engine/gate-draf
 import { asRouted, findVenture } from "./find-venture.ts";
 import { isVentureDir, ventureFile } from "../../core/venture-paths.ts";
 import { setLevel, visibilityOf } from "../../engine/visibility.ts";
-import type { StrategicFoundation } from "../../records/types/records.d.ts";
+import type { StrategyBrief } from "../../records/types/records.d.ts";
 import { blockingStdio } from "../../core/stdio.ts";
 
 blockingStdio();
-// The route locks, asked in order (packages/naive/src/router/router.ts): the plugin beta's gate, off unless
-// beta.enabled in naive.config.json, and the capability registry, which refuses the doing of a capability no
-// checkpoint has unlocked yet (packages/naive/src/engine/capabilities.ts).
-lockRoutes(betaRefusal, capabilityRefusal);
+// The route lock (packages/naive/src/router/router.ts): the capability registry, which refuses the doing of a
+// capability no checkpoint has unlocked yet (packages/naive/src/engine/capabilities.ts).
+lockRoutes(capabilityRefusal);
 
-/** A foundation statement in the strategic foundation frame. */
-type Statement = StrategicFoundation["questions"][number]["statements"][number];
-const frame = FRAME as StrategicFoundation;
+/** A strategy statement in the strategy brief frame. */
+type Statement = StrategyBrief["questions"][number]["statements"][number];
+const frame = FRAME as StrategyBrief;
 /** A route in the route table: only the fields this CLI reads. */
 type Route = { route: string, actions: string[], groups: string[], kind: string, record?: string, collection?: string, form?: string, files?: string[], view_of?: string };
 const table = (): Route[] => routes();
@@ -132,9 +130,9 @@ const listed = (dir: string): Listed[] => decisions(dir).decisions;
 /** The value at a dotted path of a record; "." is the record itself. A missing path throws, as it did before the types. */
 const get = (o: unknown, p: string | null | undefined): unknown => { if (p == null) throw new TypeError("a statement with no attribute path"); return p === "." ? o : p.split(".").reduce<unknown>((x, k) => (x == null ? undefined : (x as Record<string, unknown>)[k]), o); };
 
-// The danger zone (EE-051): a foundation statement is accepted or confirmed only when the person types
+// The danger zone (EE-051): a strategy statement is accepted or confirmed only when the person types
 // its name, at the prompt or with --confirm <name>.
-async function typed(name: string, what: string, why: string = "This is a foundation statement: changing it changes the venture."): Promise<boolean> {
+async function typed(name: string, what: string, why: string = "This is a strategy statement: changing it changes the venture."): Promise<boolean> {
   if (opt("confirm") !== undefined) return opt("confirm") === name;
   console.log(`${what}\n${why} Type ${name} to confirm.`);
   if (!process.stdin.isTTY) { console.log(`(not at a terminal: pass --confirm ${name})`); return false; }
@@ -144,7 +142,7 @@ async function typed(name: string, what: string, why: string = "This is a founda
   rl.close();
   return a === name;
 }
-const foundationOf = (recordType: string | undefined): Statement[] => frame.questions.flatMap((q) => q.statements).filter((s) => s.record === recordType);
+const briefOf = (recordType: string | undefined): Statement[] => frame.questions.flatMap((q) => q.statements).filter((s) => s.record === recordType);
 
 const argv = process.argv.slice(2);
 // Inside a venture, --venture and the workspace default to it (I-2): `cd my-venture && mentura system/overview view`.
@@ -285,14 +283,14 @@ if (cmd === "accept") {
   try { chosen = pickDraft(d.dir, d.draft, opt("pick")); } catch (e) { console.error((e as Error).message); process.exit(1); }
   const chosenFile = ventureFile(d.dir, chosen);
   const recType = table().find((x) => x.route === d.route || x.route === d.route.replace(/[^/]+$/, "[id]"))?.record;
-  const touched: { id: string, attribute?: string | null }[] = frame.questions.flatMap((q) => q.statements).filter((s): s is Statement & { record: string } => Boolean(s.record) && !s.derived_from).map((s) => ({ ...s, ...statementFiles(d.dir, s) as { files: string[], attribute: string | null } })).filter((s) => s.files.includes(d.file) || (s.id === "exit-criteria" && d.file.startsWith("foundation/exit-criteria/")));
-  touched.push(...foundationOf(recType).filter((s) => !touched.some((t) => t.id === s.id)));
+  const touched: { id: string, attribute?: string | null }[] = frame.questions.flatMap((q) => q.statements).filter((s): s is Statement & { record: string } => Boolean(s.record) && !s.derived_from).map((s) => ({ ...s, ...statementFiles(d.dir, s) as { files: string[], attribute: string | null } })).filter((s) => s.files.includes(d.file) || (s.id === "exit-criteria" && d.file.startsWith("strategy/exit-criteria/")));
+  touched.push(...briefOf(recType).filter((s) => !touched.some((t) => t.id === s.id)));
   if (touched.length) {
     const now = existsSync(ventureFile(d.dir, d.file)) ? JSON.parse(readFileSync(ventureFile(d.dir, d.file), "utf8")) : {};
     const next = JSON.parse(readFileSync(chosenFile, "utf8"));
     const diff = touched.map((s) => `  ${s.id}:\n    now:   ${JSON.stringify(get(now, s.attribute) ?? null)}\n    draft: ${JSON.stringify(get(next, s.attribute) ?? null)}`).join("\n");
     const names = new Set<string | undefined>([d.route, rt]);
-    const confirmed = opt("confirm") !== undefined ? names.has(opt("confirm")) : await typed(d.route, `Accepting ${d.route} changes these foundation statements:\n${diff}`);
+    const confirmed = opt("confirm") !== undefined ? names.has(opt("confirm")) : await typed(d.route, `Accepting ${d.route} changes these strategy statements:\n${diff}`);
     if (!confirmed) { console.error("not accepted: the confirmation did not match"); process.exit(1); }
   }
   const w = await call({ venture, route: d.route, action: "write", input: JSON.parse(readFileSync(chosenFile, "utf8")), actor: "person", workspace, via: "cli",
@@ -490,12 +488,12 @@ if (cmd === "understand") {
 }
 
 if (cmd === "confirm") {
-  // A person confirms a foundation statement an agent wrote as their own; the content is unchanged.
+  // A person confirms a strategy statement an agent wrote as their own; the content is unchanged.
   const venture = opt("venture"), id = action;
   const dir = venture && ventureDir(venture, workspace);
   if (!dir || !id) usage();
   const s = frame.questions.flatMap((q) => q.statements).find((x) => x.id === id);
-  if (!s?.record) { console.error(`${id} is not a foundation statement with a record (see mentura purpose/foundation run)`); process.exit(1); }
+  if (!s?.record) { console.error(`${id} is not a strategy statement with a record (see mentura strategy/brief run)`); process.exit(1); }
   const rt = table().find((x) => x.record === s.record && x.collection !== "list")?.route ?? s.record;
   const { files: home, attribute } = statementFiles(dir, { ...s, record: s.record });
   const hits = home.filter((f) => existsSync(ventureFile(dir, f)));

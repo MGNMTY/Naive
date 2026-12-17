@@ -28,10 +28,10 @@ const needed = (ref: string, kind: "record" | "meeting" | "decision" = "record")
 
 const twoCheckpoints = needsOf({
   next: [
-    checkpoint({ subphase: "a", title: "First", unlocks: ["site-build"], needs: [needed("foundation/problem"), needed("products/intake", "meeting")] }),
-    checkpoint({ subphase: "b", kind: "entry", needs: [needed("foundation/icp"), needed("foundation/problem")] }),
+    checkpoint({ subphase: "a", title: "First", unlocks: ["site-build"], needs: [needed("strategy/problem"), needed("products/intake", "meeting")] }),
+    checkpoint({ subphase: "b", kind: "entry", needs: [needed("strategy/icp"), needed("strategy/problem")] }),
   ],
-}, (ref) => ({ "foundation/problem": "validation-problem", "foundation/icp": "icp" }[ref] ?? null));
+}, (ref) => ({ "strategy/problem": "validation-problem", "strategy/icp": "icp" }[ref] ?? null));
 
 expect("each entry a checkpoint needs keeps its subphase, its kind, what would produce it and what the exit unlocks",
   twoCheckpoints.length === 4 && twoCheckpoints[0].subphase === "a" && twoCheckpoints[0].title === "First"
@@ -46,7 +46,7 @@ expect("a record type two checkpoints need is ranked once, by the first checkpoi
 expect("a route this install does not serve as a record ranks no row", needsOf({ next: [checkpoint({ subphase: "a", needs: [needed("nope/nope")] })] })[0].record === null);
 
 expect("the text names the checkpoint, what it unlocks, and the workflow to run for each entry",
-  /a exit \(First\), which unlocks site-build/.test(needsText(twoCheckpoints)) && /validation-problem\s+foundation\/problem\s+run f\/w/.test(needsText(twoCheckpoints)), needsText(twoCheckpoints));
+  /a exit \(First\), which unlocks site-build/.test(needsText(twoCheckpoints)) && /validation-problem\s+strategy\/problem\s+run f\/w/.test(needsText(twoCheckpoints)), needsText(twoCheckpoints));
 expect("an entry nothing shipped produces says so instead of naming a workflow",
   /no function workflow writes it/.test(needsText(needsOf({ next: [checkpoint({ subphase: "a", needs: [{ ...needed("ideas/graph"), produced_by: [] }] })] }))));
 expect("with no checkpoint in the way the text says so, and says when the venture is at its gate",
@@ -90,8 +90,8 @@ expect("a draft the gate holds does not clear a checkpoint, so the record stays 
 // D1's four records, live: D2's three regions open at once, so there are three next checkpoints.
 write("ideas/graph.json", { venture: "acme", ideas: [{ id: "relay", statement: "Agents cannot tell what is blocked." }] });
 write("people/founders/torian.json", { venture: "acme", id: "torian", name: "Torian" });
-write("foundation/goals/first.json", { venture: "acme", id: "first", goal: "Learn whether the problem is real." });
-write("foundation/pre-registration/first-test.json", { venture: "acme", id: "first-test", thesis: "Teams want one-step installs." });
+write("strategy/goals/first.json", { venture: "acme", id: "first", goal: "Learn whether the problem is real." });
+write("strategy/pre-registration/first-test.json", { venture: "acme", id: "first-test", thesis: "Teams want one-step installs." });
 const d2 = needNow(dir);
 expect("a parallel group's open regions each put their own checkpoint in the way, in the module's order",
   [...new Set(d2.needs.map((n) => n.subphase))].join() === "d2-customer,d2-problem,d2-alternatives", d2.needs.map((n) => `${n.subphase} ${n.ref}`));
@@ -103,8 +103,8 @@ expect("the last region's records are ranked with the first's, not after the pri
   d2.rows.find((x) => x.type === "market-anatomy")?.needed_by?.subphase === "d2-alternatives", d2.rows.find((x) => x.type === "market-anatomy"));
 
 // The rest of Discovery: the join, the experiments, and then the gate.
-write("foundation/icp/maintainers.json", { venture: "acme", id: "maintainers", name: "Maintainers" });
-write("foundation/problem.json", { venture: "acme", problem: "Nobody can tell what is blocked." });
+write("strategy/icp/maintainers.json", { venture: "acme", id: "maintainers", name: "Maintainers" });
+write("strategy/problem.json", { venture: "acme", problem: "Nobody can tell what is blocked." });
 write("competitors/github-actions.json", { venture: "acme", id: "github-actions", name: "GitHub Actions" });
 write("markets/primary.json", { venture: "acme", id: "primary", name: "CI for small teams" });
 const d3 = needNow(dir);

@@ -29,9 +29,9 @@ expect("a session names its step only when it is this run's",
   stepOfSession("r1", "run:r1/write") === "write" && stepOfSession("r1", "run:other/write") === null
   && stepOfSession("r1", undefined) === null && stepOfSession("r1", "run:r1/") === null);
 
-const line = (over: Partial<Entry>): Entry => ({ at: "2026-12-07T10:00:30.000Z", entity: "foundation/problem.json", route: "foundation/problem", activity: "write", agent: { kind: "agent", via: "cli", id: "strategy-agent", session: "run:r1/a" }, sha256: "aa", seq: 7, prev: "", hash: "h1", ...over } as Entry);
+const line = (over: Partial<Entry>): Entry => ({ at: "2026-12-07T10:00:30.000Z", entity: "strategy/problem.json", route: "strategy/problem", activity: "write", agent: { kind: "agent", via: "cli", id: "strategy-agent", session: "run:r1/a" }, sha256: "aa", seq: 7, prev: "", hash: "h1", ...over } as Entry);
 const facts = (lines: Entry[]): ProofFacts => ({ byHash: new Map(lines.map((l) => [l.hash as string, l])), blob: (s) => s === "aa", brokenAt: null });
-const step = (over: Partial<Step> = {}): Step => ({ id: "a", do: "Write the problem.", writes: ["foundation/problem"], ...over } as Step);
+const step = (over: Partial<Step> = {}): Step => ({ id: "a", do: "Write the problem.", writes: ["strategy/problem"], ...over } as Step);
 const flow = { id: "w", function: "strategy", title: "W", trigger: { kind: "request" }, steps: [step(), step({ id: "b", writes: ["decisions/*"] })] } as DueWorkflow;
 const runLine = {
   workflow: "strategy/w", at: "2026-12-07T10:05:00.000Z", outcome: "done", by: "strategy-agent", run: "r1", started: "2026-12-07T10:00:00.000Z", seq: 9, hash: "runhash",
@@ -41,13 +41,13 @@ const runLine = {
   ],
 } as WorkflowRun;
 
-const wrote = [line({}), line({ hash: "h2", route: "foundation/icp/one", activity: "draft", agent: { kind: "agent", via: "cli", id: "strategy-agent", session: "run:r1/a" }, seq: 8 })];
+const wrote = [line({}), line({ hash: "h2", route: "strategy/icp/one", activity: "draft", agent: { kind: "agent", via: "cli", id: "strategy-agent", session: "run:r1/a" }, seq: 8 })];
 const noise = [line({ hash: "hx", agent: { kind: "agent", via: "cli", id: "strategy-agent", session: "run:other/a" } })];
 const open = runEventsOf("r1", [...wrote, ...noise], null);
 expect("before the run is recorded a run's events are the lines its steps wrote, in journal order, and no other run's",
   open.length === 2 && open.map((e) => e.event).join() === "wrote,wrote" && open.map((e) => e.line).join() === "h1,h2" && open.every((e) => e.step === "a"), open);
 expect("each write names the step, the route, the activity and its place on the timeline, and moves the run nowhere",
-  open[1].route === "foundation/icp/one" && open[1].activity === "draft" && open[1].seq === 8 && open[0].state === null && open[0].by === "strategy-agent", open);
+  open[1].route === "strategy/icp/one" && open[1].activity === "draft" && open[1].seq === 8 && open[0].state === null && open[0].by === "strategy-agent", open);
 expect("cursors are 1-based and have no gaps", open.map((e) => e.cursor).join() === "1,2");
 
 const check = verifyRun(runLine, flow, facts(wrote));
@@ -88,7 +88,7 @@ const say = (r) => writeFileSync(process.env.NAIVE_STEP_RESULT, JSON.stringify(r
 const write = (route, input) => call({ workspace: ${JSON.stringify(ws)}, venture: "v", route, action: "write", actor: "agent", actor_id: process.env.MENTURA_ACTOR_ID, input });
 if (step === "read-what-exists") {
   for (const id of ["first", "second"]) {
-    const r = await write("foundation/pre-registration/" + id, { id, status: "draft", thesis: { statement: "Solo founders pay for a weekly plan", falsified_if: "Fewer than two of ten pay" } });
+    const r = await write("strategy/pre-registration/" + id, { id, status: "draft", thesis: { statement: "Solo founders pay for a weekly plan", falsified_if: "Fewer than two of ten pay" } });
     if (!r.ok) { console.error(r.error); process.exit(3); }
   }
   say({ status: "done" });
@@ -110,7 +110,7 @@ try {
   expect("the run the watcher followed is the run the runner recorded", r.run.run === id, { watched: id, recorded: r.run.run });
   const writes = seen.filter((e) => e.journal === "runs" ? false : true);
   expect("every record the first step wrote through the router arrives as a write of that step",
-    writes.length === 2 && writes.every((e) => e.step === "read-what-exists" && e.by === "strategy-agent" && /^foundation\/pre-registration/.test(e.route ?? "")), writes);
+    writes.length === 2 && writes.every((e) => e.step === "read-what-exists" && e.by === "strategy-agent" && /^strategy\/pre-registration/.test(e.route ?? "")), writes);
   const events = seen.filter((e) => e.journal === "runs");
   expect("the kind's events follow, starting the run and settling the first step",
     events[0]?.event === "start" && events[0]?.state === "running" && events[1]?.event === "step-start" && events[1]?.step === "read-what-exists"

@@ -39,7 +39,7 @@ const DEF: Definition = {
   labels: [{ from: 1, label: "primary" }, { from: 2, label: "secondary" }, { from: 3, label: "tertiary" }],
   requires_target: { records: ["validation-solution"], why: "Name the problem first." },
 };
-const PROFILE: Profile = { id: "solo-founder", primary: true, problem_forms: [CORE, "nothing-holds-what-the-venture-knows", "does-not-know-which-tool-for-the-goal"], core_problem: CORE, file: "foundation/icp/solo-founder.json" };
+const PROFILE: Profile = { id: "solo-founder", primary: true, problem_forms: [CORE, "nothing-holds-what-the-venture-knows", "does-not-know-which-tool-for-the-goal"], core_problem: CORE, file: "strategy/icp/solo-founder.json" };
 
 // ---- the tree ----
 const nodes = nodesOf(RECORD);
@@ -87,7 +87,7 @@ t("a venture's own weights change the order, and nothing else does", (() => {
 })());
 
 // ---- the findings ----
-const clean = { nodes, profiles: [PROFILE], codings, solves: [], file: "foundation/problem.json" };
+const clean = { nodes, profiles: [PROFILE], codings, solves: [], file: "strategy/problem.json" };
 t("the accepted record has no findings", treeFindings(clean).length === 0, treeFindings(clean));
 const broke = (forms: NonNullable<ValidationProblem["forms"]>, rest: Partial<typeof clean> = {}) => treeFindings({ ...clean, nodes: nodesOf({ statement: "s", forms } as ValidationProblem), ...rest });
 t("two forms with one id fail", broke([{ id: "a", statement: "A" }, { id: "a", statement: "A again" }]).some((e) => /two forms are named a/.test(e)));
@@ -121,7 +121,7 @@ t("a solution naming a dropped problem fails", (() => {
 
 // ---- the fail-closed rule ----
 const pre = (nodeList: readonly Node[], profiles: readonly Profile[], solutionFiles: string[]) =>
-  prerequisite({ nodes: nodeList, profiles, definition: DEF, file: "foundation/problem.json", waiting: [{ record: "validation-solution", files: solutionFiles }] });
+  prerequisite({ nodes: nodeList, profiles, definition: DEF, file: "strategy/problem.json", waiting: [{ record: "validation-solution", files: solutionFiles }] });
 t("with a core problem and a target, a solution passes", pre(nodes, [PROFILE], ["validation/solution.json"]).ok);
 t("a solution written with no target fails closed, and says what is missing", (() => {
   const open = nodes.map((n) => ({ ...n, status: "open" as const }));
@@ -131,7 +131,7 @@ t("a solution written with no target fails closed, and says what is missing", ((
 t("a solution written while the primary profile names no core problem fails closed",
   !pre(nodes, [{ ...PROFILE, core_problem: null }], ["validation/solution.json"]).ok);
 t("with nothing written the same gaps are advice, not a failure", pre([], [PROFILE], []).ok && pre([], [PROFILE], []).missing.some((m) => /has no forms/.test(m)));
-t("a venture with no profile at all is advised, because the profiles are the foundation lint's rule", (() => {
+t("a venture with no profile at all is advised, because the profiles are the strategy lint's rule", (() => {
   const v = pre(nodes, [], ["validation/solution.json"]);
   return v.ok && v.advice.some((a) => /no ICP profile/.test(a));
 })());
@@ -142,8 +142,8 @@ try {
   const dir = join(tmp, "mentura");
   const w = (rel: string, value: unknown) => { mkdirSync(join(dir, rel, ".."), { recursive: true }); writeFileSync(join(dir, rel), JSON.stringify(value, null, 2) + "\n"); };
   w("venture.json", { id: "mentura", name: "Mentura", phase: "validation" });
-  w("foundation/problem.json", RECORD);
-  w("foundation/icp/solo-founder.json", { id: "solo-founder", who: "A solo founder building a first venture", primary: true, problem_forms: PROFILE.problem_forms, core_problem: CORE });
+  w("strategy/problem.json", RECORD);
+  w("strategy/icp/solo-founder.json", { id: "solo-founder", who: "A solo founder building a first venture", primary: true, problem_forms: PROFILE.problem_forms, core_problem: CORE });
   w("validation/interviews/p-01.json", {
     id: "p-01", person: "p-01", icp: "solo-founder", consent: { given: true, at: "2026-11-20T10:00:00Z", method: "written" },
     transcript: { source: "raw/sources/p-01" }, bottlenecks: ["does not know what to do next"],
@@ -158,7 +158,7 @@ try {
   t("every record of the worked example matches its schema", valid.status === 0, valid.stdout + valid.stderr);
 
   const p = await runPromise(Effect.map(problemsOf(dir), (x) => x));
-  t("the venture's tree, ranking and verdict come from its own records", p.venture === "mentura" && p.file === "foundation/problem.json"
+  t("the venture's tree, ranking and verdict come from its own records", p.venture === "mentura" && p.file === "strategy/problem.json"
     && p.interviews === 2 && p.basis === "evidence" && p.problems[0].id === "nothing-holds-what-the-venture-knows"
     && p.findings.length === 0 && p.prerequisite.ok && p.weights.from === "framework", { basis: p.basis, order: p.problems.map((x) => x.id), findings: p.findings });
   const tree = spawnSync(process.execPath, [MODULE, dir, "tree"], { encoding: "utf8" });

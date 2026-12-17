@@ -32,7 +32,7 @@ const dir = join(ws, "ventures/wc");
 const CONSENT = { judge: { send: true, set_by: { person: "Ana", at: "2026-11-28T00:00:00Z" } } };
 // The test is about the write check, not the order of work: a person opens the lock on strategy 1.1.2, the one program
 // that writes the solution, which waits on the strategy intake and the pre-registration.
-const OPEN = { prerequisites: { set_by: { person: "Ana", at: "2026-11-28T00:00:00Z" }, workflows: { "strategy/1.1.2": { off: ["meeting strategy/1.1.1", "foundation/pre-registration"] } } } };
+const OPEN = { prerequisites: { set_by: { person: "Ana", at: "2026-11-28T00:00:00Z" }, workflows: { "strategy/1.1.2": { off: ["meeting strategy/1.1.1", "strategy/pre-registration"] } } } };
 const setConfig = (c: Record<string, unknown>) => writeFileSync(join(dir, "naive.config.json"), JSON.stringify({ ...OPEN, ...c }, null, 2));
 
 // The stand-in judge answers from answers.json and keeps every request it is sent.

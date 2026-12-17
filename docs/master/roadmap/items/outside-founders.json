@@ -1,0 +1,10 @@
+{
+  "id": "outside-founders",
+  "phase": 6,
+  "title": "The plugin through existing harnesses, for outside founders",
+  "after": [
+    "web-app"
+  ],
+  "milestone": true,
+  "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8GQLVqRkGsGzojpLU9cQjrm"
+}

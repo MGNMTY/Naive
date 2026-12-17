@@ -9,7 +9,6 @@
   "default_tier": "frontier",
   "lint_suites": [],
   "verified_by": "strategy-lead",
-  "skill": "packages/naive/src/roles/business-intelligence-analyst/SKILL.md",
   "pcf": [
     {
       "id": "1.1",
@@ -83,5 +82,15 @@
       "What can the venture actually do today, by its own records?"
     ]
   },
-  "level": 5
+  "level": 5,
+  "guidance": [
+    {
+      "heading": "What it does",
+      "body": "It writes competitor records and the problem's validation evidence, and keeps every claim tied to the record or public source behind it, marking a claim with neither as a guess.\n\nIt reads competitor, competitor-signals, industry-anatomy, market-anatomy, icp, validation-interview, telos, product.\n\nIt makes competitor, validation-problem, the one-pager document."
+    },
+    {
+      "heading": "never",
+      "body": "It never decides a class of decision that belongs to a person: it proposes, and the person decides. It never verifies its own work; strategy-lead does."
+    }
+  ]
 }

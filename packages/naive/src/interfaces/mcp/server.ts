@@ -12,13 +12,11 @@ import { createInterface } from "node:readline";
 import { call, lockRoutes, routes, routesMd, ventureDir, ventures, type CallArgs } from "../../router/router.ts";
 import { runStreaming } from "../../router/context.ts";
 import { propose, type ProposeInput } from "../../engine/decisions.ts";
-import { refusal as betaRefusal } from "../beta-gate.ts";
 import { refusal as capabilityRefusal } from "../../engine/capabilities.ts";
 
-// The route locks, asked in order (packages/naive/src/router/router.ts): the plugin beta's gate, off unless
-// beta.enabled in naive.config.json, and the capability registry, which refuses the doing of a capability no
-// checkpoint has unlocked yet (packages/naive/src/engine/capabilities.ts).
-lockRoutes(betaRefusal, capabilityRefusal);
+// The route lock (packages/naive/src/router/router.ts): the capability registry, which refuses the doing of a
+// capability no checkpoint has unlocked yet (packages/naive/src/engine/capabilities.ts).
+lockRoutes(capabilityRefusal);
 
 const PROTOCOL = "2025-06-18";
 const venture = { type: "string", description: "The venture's id, or its folder path for a nested venture (see mentura_ventures)" };
@@ -48,7 +46,7 @@ export const TOOLS = [
     decision: { type: "object", description: "id, question, and optionally answer (your proposed wording), decides, layer, parent, needed_in, due, outcomes, unlocks, note, plus at and name for where it goes" },
     agent_id: { type: "string", description: "Your role in the team plan" }, model: { type: "string" } }, required: ["venture", "decision"] } },
   // Setup (EE-083, packages/naive/src/interfaces/skills/naive-setup): the questions that establish a new venture, in order, and an artifact of the progress.
-  { name: "mentura_setup", description: "Where a new venture's setup stands: its people and hats, the source of truth for each function, the foundation and first decisions (the docket), the goal for discovery, and which steps are done. artifact is that state as one self-contained HTML page: render it as an artifact where your harness has artifacts, and again after every answer. Ask the founder the next open question, one at a time, in order.", inputSchema: { type: "object", properties: { venture }, required: ["venture"] } },
+  { name: "mentura_setup", description: "Where a new venture's setup stands: its people and hats, the source of truth for each function, the strategy and first decisions (the docket), the goal for discovery, and which steps are done. artifact is that state as one self-contained HTML page: render it as an artifact where your harness has artifacts, and again after every answer. Ask the founder the next open question, one at a time, in order.", inputSchema: { type: "object", properties: { venture }, required: ["venture"] } },
   { name: "mentura_setup_answer", description: "Write down the founder's answer to one setup question (a docket id from mentura_setup, or discovery-goal), exactly in their words. It is proposed with their words as its wording and stays open until the founder confirms it at the keyboard (naive setup confirm): you never decide for them.", inputSchema: { type: "object", properties: { venture,
     id: { type: "string", description: "The question's id from mentura_setup's docket, or discovery-goal" },
     answer: { type: "string", description: "The founder's answer, verbatim" },
@@ -70,7 +68,7 @@ export const TOOLS = [
     as_is: { type: "boolean", description: "purpose/validation/assess: run even though the record is incomplete. Set it only after the person chose to run as is" },
     agent_id: { type: "string", description: "Your role in the team plan" } }, required: ["venture", "route"] } },
   // Agents (EE-124, packages/naive/src/engine/agents/): any MCP client staffs a function agent or lead from these, with no harness plugin.
-  { name: "mentura_agent_brief", description: "How to act as one of Naive's agents: for <function>-agent, the function agent spec with the full text of its role's SKILL.md, its workflows and decision matrix; for a lead id (such as finance-lead), the lead spec and its skill. scope is the level the agent acts at (EE-264): global (the workspace), project (a venture) or local (no venture, a working copy or session), with what that level means. env is what to act under (MENTURA_ACTOR_ID), team_plan_entry is what a person adds so a venture staffs the role, and with a venture, staffed says whether it is. Paths are relative to the Naive root. An unknown role is an error naming every role.", inputSchema: { type: "object", properties: {
+  { name: "mentura_agent_brief", description: "How to act as one of Naive's agents: for <function>-agent, the function agent spec with its role's instructions rendered from its role.json, its workflows and decision matrix; for a lead id (such as finance-lead), the lead spec and its skill. scope is the level the agent acts at (EE-264): global (the workspace), project (a venture) or local (no venture, a working copy or session), with what that level means. env is what to act under (MENTURA_ACTOR_ID), team_plan_entry is what a person adds so a venture staffs the role, and with a venture, staffed says whether it is. Paths are relative to the Naive root. An unknown role is an error naming every role.", inputSchema: { type: "object", properties: {
     role: { type: "string", description: "A function agent's role, such as finance-agent, or a lead id, such as finance-lead" },
     venture }, required: ["role"] } },
   { name: "mentura_route_task", description: "Who takes a task: a function agent, a lead or a person (Naive's routing rule). A one-way door or a never-redelegated class goes to a person, one function to its agent, functions in one lead's portfolio to that lead, and functions across portfolios to the lead whose plan binds the measure. Give functions, or give the task in plain words as task and the venture's judge labels it (EE-257; a possible one-way door then always goes to a person); with no judge or no judge consent, functions are needed. The answer has to, role, tool, staffed (and the team-plan entry a person adds when not), why, and classified when the judge labelled it. Then call mentura_agent_brief for the role.", inputSchema: { type: "object", properties: {

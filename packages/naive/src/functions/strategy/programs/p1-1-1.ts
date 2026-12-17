@@ -10,6 +10,7 @@
 import { e1_1_1 } from "../pcf/p1-1-1.ts";
 import { CODE_STEPS } from "../../../engine/element-code/strategy.ts";
 import { codeStep } from "../../../engine/element-code/index.ts";
+import { citationProblem } from "../../../engine/program/sources.ts";
 import {
   activity, allOf, anyOf, asWhen, both, every, has, judged, met, process, task, unchecked, unwritten,
   type Check, type Facts, type Rec,
@@ -89,13 +90,14 @@ const competitorProblem = (r: Rec): string | null => {
   const missing = ["domain", "offering", "for"].filter((f) => !text(r.value[f]));
   const sources = Array.isArray(r.value.sources) ? r.value.sources as { read?: unknown }[] : [];
   if (!sources.length || sources.some((s) => !text(s.read))) missing.push("a source with the date it was read");
-  return missing.length ? `missing ${missing.join(", ")}` : null;
+  if (missing.length) return `missing ${missing.join(", ")}`;
+  return citationProblem(r.value);
 };
 
 /** Competitors found: at least one record of kind competitor, each complete and every one judged cited. */
 const competitorsFound: Check = (() => {
   const each = allOf(
-    every("purpose/competitor", "names its domain, offering, who it is for, and a source with the date it was read", competitorProblem),
+    every("purpose/competitor", "names its domain, offering, who it is for, and a source with the date it was read, each page read and hashed and unchanged since", competitorProblem),
     judged("1.1.1.1.N2", "cited"),
   );
   return {
@@ -140,13 +142,16 @@ const requested = (judge: string, from: string, wants: string, what: string): Ch
 });
 
 /** The check that every named industry cell is known or estimated, dated, and carries its source. */
-const cells = (...names: readonly string[]): Check => every("industries", `has ${names.join(", ")} known or estimated, dated and sourced`, (r) => {
+const cells = (...names: readonly string[]): Check => every("industries", `has ${names.join(", ")} known or estimated, dated and sourced, each cited page read and hashed and unchanged since`, (r) => {
   const c = (r.value.cells ?? {}) as Record<string, { status?: unknown; valid_from?: unknown; note?: unknown; evidence?: unknown } | undefined>;
   const off = names.filter((n) => {
     const cell = c[n];
     return !cell || (cell.status !== "known" && cell.status !== "estimated") || !text(cell.valid_from) || (!text(cell.note) && !list(cell.evidence));
   });
-  return off.length ? `${off.join(", ")} not known or estimated with a date and a source` : null;
+  if (off.length) return `${off.join(", ")} not known or estimated with a date and a source`;
+  // E8: a cell whose cited page is unread, or changed since it was read, is stale until it is drafted again.
+  const stale = names.flatMap((n) => { const why = citationProblem(c[n]); return why ? [`${n}: ${why}`] : []; });
+  return stale.length ? stale.join("; ") : null;
 });
 
 /**
@@ -178,21 +183,22 @@ export const program = process(e1_1_1, {
   // move, which is a task 1.1.1.2 does not hold yet, so it stays with the process until that task is written.
   unplaced: [codeStep(CODE_STEPS, "strategy/competitor-review", "predict-next-move", "test")],
   inputs: [
-    { type: "foundation/problem", required: true },
-    { type: "foundation/icp", required: true },
+    { type: "strategy/problem", required: true },
+    { type: "strategy/icp", required: true },
     { type: "validation/interviews", required: false },
     { type: "product", required: false },
   ],
   activities: {
     "1.1.1.1": activity({
       title: "Identify competitors",
-      entry: has("foundation/problem", "foundation/icp"),
+      entry: has("strategy/problem", "strategy/icp"),
       exit: anyOf(competitorsFound, noneFound),
       tasks: {
-        "1.1.1.1.N1": task.worker.generate({ title: "Draft competitor records", reads: ["foundation/problem", "foundation/icp"], writes: "purpose/competitor", schema: "competitor.schema.json", prompt: prompts.identifyCompetitors }),
+        "1.1.1.1.N1": task.worker.generate({ title: "Draft competitor records", reads: ["strategy/problem", "strategy/icp"], writes: "purpose/competitor", schema: "competitor.schema.json", prompt: prompts.identifyCompetitors }),
+        "1.1.1.1.N6": task.code.sources({ title: "Read and hash the pages each competitor cites", of: ["purpose/competitor"] }),
         "1.1.1.1.N2": task.worker.judge({ title: "Check every claim cites a source", judges: "purpose/competitor", question: prompts.claimsCited, answers: ["cited", "uncited"] }),
         "1.1.1.1.N3": task.hole("Learn the venture's strategy", "intake carried from strategy/intake; tasks not written yet"),
-        "1.1.1.1.N4": task.worker.generate({ title: "Record the searches when no competitor is found", reads: ["foundation/problem", "foundation/icp"], writes: "validation/research-syntheses", schema: "research-synthesis.schema.json", prompt: prompts.noneFound }),
+        "1.1.1.1.N4": task.worker.generate({ title: "Record the searches when no competitor is found", reads: ["strategy/problem", "strategy/icp"], writes: "validation/research-syntheses", schema: "research-synthesis.schema.json", prompt: prompts.noneFound }),
         "1.1.1.1.N5": task.person({ title: "Confirm that no competitor exists", reads: ["validation/research-syntheses"], writes: "validation/research-syntheses", asks: prompts.confirmNoneFound, confirm: { status: "approved" }, only: (r, f) => r.id === NONE_FOUND && competitorsOf(f).length === 0 }),
       },
     }),
@@ -214,21 +220,22 @@ export const program = process(e1_1_1, {
       entry: has("validation/interviews"),
       exit: every("purpose/competitor", "is an alternative whose basis is interview only where an interview names it", (r) => !isAlternative(r) || text(r.value.basis) ? null : "no basis"),
       tasks: {
-        "1.1.1.3.N1": task.worker.generate({ title: "Draft alternatives", reads: ["validation/interviews", "foundation/icp"], writes: "purpose/competitor", schema: "competitor.schema.json", prompt: prompts.identifyAlternatives }),
+        "1.1.1.3.N1": task.worker.generate({ title: "Draft alternatives", reads: ["validation/interviews", "strategy/icp"], writes: "purpose/competitor", schema: "competitor.schema.json", prompt: prompts.identifyAlternatives }),
         "1.1.1.3.N2": task.code.compute({ title: "Mark the alternatives no interview names as guesses", reads: ["purpose/competitor", "validation/interviews"], writes: "purpose/competitor", compute: (f) => computeGuesses(f.records) }),
       },
     }),
     "1.1.1.4": activity({
       title: "Identify economic trends",
-      entry: has("foundation/problem", "foundation/icp", "industries"),
+      entry: has("strategy/problem", "strategy/icp", "industries"),
       exit: cells("buyer_power", "capital_intensity", "time_to_revenue_days"),
       tasks: {
-        "1.1.1.4.N1": task.worker.generate({ title: "Draft the economic cells", reads: ["foundation/icp", "industries"], writes: "industries", schema: "industry-anatomy.schema.json", owns: ["cells.buyer_power", "cells.capital_intensity", "cells.time_to_revenue_days"], prompt: prompts.economicTrends }),
+        "1.1.1.4.N1": task.worker.generate({ title: "Draft the economic cells", reads: ["strategy/icp", "industries"], writes: "industries", schema: "industry-anatomy.schema.json", owns: ["cells.buyer_power", "cells.capital_intensity", "cells.time_to_revenue_days"], prompt: prompts.economicTrends }),
+        "1.1.1.4.N2": task.code.sources({ title: "Read and hash the pages the economic cells cite", of: ["industries"] }),
       },
     }),
     "1.1.1.5": activity({
       title: "Identify political and regulatory factors",
-      entry: has("foundation/icp", "industries"),
+      entry: has("strategy/icp", "industries"),
       exit: allOf(
         every("industries", "has a regulation cell of none, light, licensed or heavy", (r) => ["none", "light", "licensed", "heavy"].includes(String((r.value.cells as Record<string, { value?: unknown }> | undefined)?.regulation?.value)) ? null : "regulation is not none, light, licensed or heavy"),
         cells("regulation"),
@@ -236,7 +243,8 @@ export const program = process(e1_1_1, {
         requested("1.1.1.5.N3", "1.1.1.5", "obligation", "an obligation"),
       ),
       tasks: {
-        "1.1.1.5.N1": task.worker.generate({ title: "Draft the regulation cell", reads: ["foundation/icp", "industries"], writes: "industries", schema: "industry-anatomy.schema.json", owns: ["cells.regulation"], prompt: prompts.regulation }),
+        "1.1.1.5.N1": task.worker.generate({ title: "Draft the regulation cell", reads: ["strategy/icp", "industries"], writes: "industries", schema: "industry-anatomy.schema.json", owns: ["cells.regulation"], prompt: prompts.regulation }),
+        "1.1.1.5.N4": task.code.sources({ title: "Read and hash the pages the regulation cell cites", of: ["industries"] }),
         "1.1.1.5.N2": task.worker.generate({ title: "Raise each obligation as a request to risk and compliance", reads: ["industries"], writes: "operations/requests", schema: "request.schema.json", prompt: prompts.raiseObligations }),
         "1.1.1.5.N3": task.worker.judge({ title: "Does the regulation cell name an unmet obligation?", judges: "industries", question: prompts.namesObligation, answers: ["yes", "no"] }),
       },
@@ -263,6 +271,7 @@ export const program = process(e1_1_1, {
       exit: cells("clockspeed", "threat_of_substitutes"),
       tasks: {
         "1.1.1.8.N1": task.worker.generate({ title: "Draft the technology cells", reads: ["purpose/competitor", "industries"], writes: "industries", schema: "industry-anatomy.schema.json", owns: ["cells.clockspeed", "cells.threat_of_substitutes"], prompt: prompts.technologies }),
+        "1.1.1.8.N2": task.code.sources({ title: "Read and hash the pages the technology cells cite", of: ["industries"] }),
       },
     }),
     "1.1.1.9": activity({
@@ -281,11 +290,12 @@ export const program = process(e1_1_1, {
       ),
       tasks: {
         "1.1.1.10.N1": task.worker.generate({ title: "Draft the entrants cell", reads: ["purpose/competitor", "industries"], writes: "industries", schema: "industry-anatomy.schema.json", owns: ["cells.threat_of_entrants"], prompt: prompts.intellectualProperty }),
+        "1.1.1.10.N4": task.code.sources({ title: "Read and hash the pages the entrants cell cites", of: ["industries"] }),
         "1.1.1.10.N2": task.worker.generate({ title: "Hand anything that reads as infringement to risk and compliance", reads: ["industries"], writes: "operations/requests", schema: "request.schema.json", prompt: prompts.raiseInfringements }),
         "1.1.1.10.N3": task.worker.judge({ title: "Does the entrants cell name a possible infringement?", judges: "industries", question: prompts.namesInfringement, answers: ["yes", "no"] }),
       },
     }),
   },
   triggers: [{ kind: "schedule", every: "once" }, { kind: "schedule", every: "monthly" }, { kind: "request" }],
-  writes: ["decisions/*", "foundation/constraints", "foundation/exit-criteria/[id]", "foundation/goals/[id]", "foundation/icp/[id]", "foundation/pre-registration/[id]", "foundation/problem", "industries/[id]", "operations/handoff/[id]", "purpose/competitor/[id]"],
+  writes: ["decisions/*", "strategy/constraints", "strategy/exit-criteria/[id]", "strategy/goals/[id]", "strategy/icp/[id]", "strategy/pre-registration/[id]", "strategy/problem", "industries/[id]", "operations/handoff/[id]", "purpose/competitor/[id]"],
 });

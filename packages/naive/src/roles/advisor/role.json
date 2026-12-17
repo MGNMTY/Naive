@@ -5,5 +5,10 @@
   "description": "Advises the founders; owns no function",
   "person_kind": "advisor",
   "founder": false,
-  "owns_when_solo": false
+  "owns_when_solo": false,
+  "guidance": [
+    {
+      "body": "Advises the founders; owns no function."
+    }
+  ]
 }

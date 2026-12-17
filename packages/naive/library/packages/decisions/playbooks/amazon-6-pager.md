@@ -34,9 +34,9 @@ The venture already has these records. Read each route. If a read comes back mis
 
 | Read | Route | What you copy |
 | --- | --- | --- |
-| The problem, in the customer's words | `foundation/problem` | `statement`, and `workarounds` if it has them |
-| Who it is for | `foundation/icp` | The profile with `primary: true`, its `id` and `who` |
-| What the venture will not do | `foundation/alignment` | Each principle `id` and `statement` |
+| The problem, in the customer's words | `strategy/problem` | `statement`, and `workarounds` if it has them |
+| Who it is for | `strategy/icp` | The profile with `primary: true`, its `id` and `who` |
+| What the venture will not do | `strategy/alignment` | Each principle `id` and `statement` |
 | Who is allowed to decide | `governance/decision-rights` | The class `id`, its `owner`, and its `level` |
 
 This playbook does not read `ideas/map`. That record may not exist. If you already have idea ids, you may set `ideas` on the decision. Do not read a route to fetch them.
@@ -51,7 +51,7 @@ The record is `decisions/<id>`. The route is `decisions/[id]`. The id is lowerca
 
 Write `decisions/<id>` with a question and nothing else filled in. This is the draft.
 
-- Read `foundation/problem`, `foundation/icp`, `foundation/alignment`, and `governance/decision-rights` first.
+- Read `strategy/problem`, `strategy/icp`, `strategy/alignment`, and `governance/decision-rights` first.
 - Write `decisions/<id>`.
 - `question` is the decision, as a question.
 - `status` is `open`.
@@ -65,13 +65,13 @@ Write `decisions/<id>` with a question and nothing else filled in. This is the d
 Write the press-release shape into `note` on the same record. This is still a draft. `status` stays `open`.
 
 - Read `decisions/<id>` (the draft from step 1).
-- Read `foundation/icp` and copy the primary profile `id`. Read `foundation/problem` and copy `statement` unchanged. Read `foundation/alignment` and keep the principle you must not break.
+- Read `strategy/icp` and copy the primary profile `id`. Read `strategy/problem` and copy `statement` unchanged. Read `strategy/alignment` and keep the principle you must not break.
 - Write `decisions/<id>` again. `status` is `open`. `answer` is still unset.
 - `note` uses these labels, each on its own line. The words after `Customer:` and `Problem:` are copied from the records, not rewritten from memory.
 
 ```text
 Customer: <primary profile id>
-Problem: <statement copied from foundation/problem>
+Problem: <statement copied from strategy/problem>
 Solution: <how this meets that problem, in the customer's words>
 Difference: <what they do today, from workarounds if the problem record has them, and how this differs>
 Principle: <alignment principle id this must not break>
@@ -93,7 +93,7 @@ The internal FAQ needs a fact the venture may not have yet: a cost, a risk, or a
 
 ### 4. FAQ
 
-- Read `evidence/<finding-id>` (step 3). Read `decisions/<id>`. Read `foundation/alignment` again if you are unsure the recommendation breaks a principle.
+- Read `evidence/<finding-id>` (step 3). Read `decisions/<id>`. Read `strategy/alignment` again if you are unsure the recommendation breaks a principle.
 - Write `decisions/<id>`. `status` is `open`.
 - `options` has at least two strings. One of them starts with `Not doing it: ` and says what stays the same if you stop. The others are real alternatives, including the one you lean toward.
 - `outcomes` has a risk. Its `id` is `main-risk`, `projected` is how this fails, and `evidence` is a list containing the finding id from step 3.
@@ -130,10 +130,10 @@ Run these against the records. Each one can pass or fail. A fail means the memo 
 
 | Check | Pass | Fail |
 | --- | --- | --- |
-| Customer | Read `decisions/<id>` and `foundation/icp`. `note` contains `Customer: ` plus the primary profile `id`. | The label is missing, or the id is not the primary profile. |
-| Problem | Read `decisions/<id>` and `foundation/problem`. `note` contains `Problem: ` plus the record's `statement`, copied unchanged. | The problem route is missing, or the statement is not in `note`. |
+| Customer | Read `decisions/<id>` and `strategy/icp`. `note` contains `Customer: ` plus the primary profile `id`. | The label is missing, or the id is not the primary profile. |
+| Problem | Read `decisions/<id>` and `strategy/problem`. `note` contains `Problem: ` plus the record's `statement`, copied unchanged. | The problem route is missing, or the statement is not in `note`. |
 | Solution | `note` matches `Solution: ` followed by text. | The label is missing or the rest of the line is blank. |
-| Principle | `note` contains `Principle: ` plus an `id` you read from `foundation/alignment`. | Alignment was not read, or the id is not in that record. |
+| Principle | `note` contains `Principle: ` plus an `id` you read from `strategy/alignment`. | Alignment was not read, or the id is not in that record. |
 | FAQ | `options` has at least two entries and one starts with `Not doing it: `. Some `outcomes` entry has `id` `main-risk`, a non-empty `projected`, and an `evidence` id. Read `evidence/<that id>` and the record is there. | An option is missing, the risk has no finding, or the evidence read is missing. |
 | Still open | After step 5, `status` is `open`, `answer` is a non-empty string, and `provenance.approved_by`, `decided_by`, and `decided_at` are absent. | `status` is `decided`, or an approver is already set. This is the memo marking itself decided. |
 | A person decided | After step 7 only: `status` is `decided` and `provenance.approved_by` is the person who ran `mentura decide`. Until then, `status` is not `decided`. | `status` is `decided` and `approved_by` is missing. |

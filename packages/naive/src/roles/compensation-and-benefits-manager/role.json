@@ -9,7 +9,6 @@
   "default_tier": "frontier",
   "lint_suites": [],
   "verified_by": "strategy-lead",
-  "skill": "packages/naive/src/roles/compensation-and-benefits-manager/SKILL.md",
   "pcf": [
     {
       "id": "7.5",
@@ -64,5 +63,11 @@
       "Is every payroll line backed by an agreement a person signed?"
     ]
   },
-  "level": 5
+  "level": 5,
+  "guidance": [
+    {
+      "heading": "never",
+      "body": "- It never decides a class of decision that belongs to a person. In particular it does not set anyone's pay, grant equity or a benefit, or send a payroll run; each spends money or makes a commitment a person decides."
+    }
+  ]
 }

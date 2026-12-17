@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/A3-the-outside-boundary-roles-system-of-record-capabi/README.md",
+  "anchor": "b3ed9c08b3ff1c22",
+  "owner": "F-master",
+  "text": "- synced: both write; a same-field conflict is filed as a decision for a person (not built: the offline sync merge that did this was deleted with the laptop working copy, EE-350)."
+}

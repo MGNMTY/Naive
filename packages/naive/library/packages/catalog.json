@@ -1,6 +1,6 @@
 {
   "version": "0.3.0",
-  "note": "Venture packages (EE-067, EE-069): the venture's business source of truth, grouped two ways. Core packages are where the records live, one per department (EE-047) plus the foundation; every record has exactly one home and other packages read it (refs). Handoff packages hold no records: each is a versioned snapshot of core packages for one receiver. A package is complete, and its gate to MAD's automation tier opens, when a person has confirmed every required record and every record it reads (refs); a handoff, when every core package it draws on is complete. Which packages fit depends on the phase and the venture's situation: priors per phase with conditions (the need-now form, EE-028), facts from the records first and from the question matrix where the records are silent. Inside a package, a record moves on its own when nothing it reads first is still unconfirmed; otherwise it waits (records.after). Agents never come in a package: an agent that works a package is a package enhancement. Version 0.x: ours and unevaluated.",
+  "note": "Venture packages (EE-067, EE-069): the venture's business source of truth, grouped two ways. Core packages are where the records live, one per department (EE-047) plus strategy; every record has exactly one home and other packages read it (refs). Handoff packages hold no records: each is a versioned snapshot of core packages for one receiver. A package is complete, and its gate to MAD's automation tier opens, when a person has confirmed every required record and every record it reads (refs); a handoff, when every core package it draws on is complete. Which packages fit depends on the phase and the venture's situation: priors per phase with conditions (the need-now form, EE-028), facts from the records first and from the question matrix where the records are silent. Inside a package, a record moves on its own when nothing it reads first is still unconfirmed; otherwise it waits (records.after). Agents never come in a package: an agent that works a package is a package enhancement. Version 0.x: ours and unevaluated.",
   "fit": 0.5,
   "assumes": {
     "governance": "founder-led",
@@ -258,7 +258,7 @@
   },
   "order": {
     "core": [
-      "foundation",
+      "strategy",
       "validation",
       "product",
       "marketing",

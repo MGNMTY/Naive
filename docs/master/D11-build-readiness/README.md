@@ -8,11 +8,11 @@ Up: [the master design](../README.md)
 | Layer (MOF) | binding |
 | Platform (MDA, relative) | specific to the Naive platform's own repository and GitHub Actions |
 | Stage (ISO/IEC/IEEE 15288) | design definition |
-| Verification method | analysis: TLA+ model [`models/build/Build.tla`](../models/build/Build.tla), TLC (derived.cfg: no error, 156 states; cached.cfg: bug path below) |
-| Evidence | [`models/build/`](../models/build/Build.tla); tests `packages/naive/src/engine/kinds/build-test.ts`, `scripts/preflight-test.ts` |
+| Verification method | analysis: TLA+ model [`models/build/Build.tla`](../models/build/Build.tla), TLC (derived.cfg: no error, 156 states; cached.cfg: bug path below); claims: [`models/claim/Claim.tla`](../models/claim/Claim.tla) (design.cfg: no error, 108 states; noatomic.cfg and noguard.cfg: bug paths in the claims section) |
+| Evidence | [`models/build/`](../models/build/Build.tla); tests `packages/naive/src/engine/kinds/build-test.ts`, `scripts/preflight-test.ts`, `scripts/tla-test.ts`, `scripts/check-registries-test.ts`, `packages/naive/src/engine/kinds/claim-test.ts`, `scripts/claims-test.ts` |
 | Encoded as schema | yes: the build record and the five-step entry as Effect Schema in `scripts/preflight.ts` |
-| Implemented | partly: the `build` kind (`packages/naive/src/engine/kinds/build.ts`) and the preflight (`scripts/preflight.ts`) |
-| Sources | Torian 2026-12-15 13:03Z (design on main, then five steps, then decisions, then build), 13:08Z (preflight, encode lessons in structure), 13:11Z (shape B), 13:32Z (merge queue, gate table), 20:56Z (what counts as verified); EE-339, EE-342; skills master-design and master-build |
+| Implemented | partly: the `build` kind (`packages/naive/src/engine/kinds/build.ts`), the preflight (`scripts/preflight.ts`) with gates 4 to 6 and the pinned TLC runner (`scripts/tla.ts`), and its job (`.github/workflows/preflight.yml`, not yet required), the registry check (`scripts/check-registries.ts`), and claims: the `claim` kind (`packages/naive/src/engine/kinds/claim.ts`) and the claim command (`scripts/claims.ts`), whose merge check runs as `node scripts/preflight.ts --claims` and which the job does not run yet |
+| Sources | Torian 2026-12-15 13:03Z (design on main, then five steps, then decisions, then build), 13:08Z (preflight, encode lessons in structure), 13:11Z (shape B), 13:32Z (merge queue, gate table), 20:56Z (what counts as verified), 2026-12-16 04:23Z and 04:33Z (claims, cap of 3); EE-339, EE-342; skills master-design and master-build |
 | Fold pass | new 2026-12-15, verified by Torian 13:14Z with all three recommendations; rewritten as a gate table per his 13:32Z decision |
 | Placement | This view describes how the Naive platform's own repository is built, which is the IT function's work (APQC 8.0, software engineering). It stays in D until C2.8 is re-derived, then moves there. |
 
@@ -20,7 +20,7 @@ Up: [the master design](../README.md)
 
 A build is any pull request that changes code. Before it may merge, the master-build gates must hold: the views it realizes are on main and verified, a five-step entry covers every code path it touches, and every decision it cites is in force. The build is a node kind on the one machine, `build`. Its state is derived from records on every read and is never stored. The preflight is the check that asks the machine for the state of a pull request's build, at the commit it is about to merge.
 
-Two kinds of pull request are not builds and are exempt: docs-only (the classification `scripts/ci-paths.ts` already makes) and dependency pins (every changed file is a `package.json`, `package-lock.json` or a file under `repos/`). One docs-only pull request is not exempt: one that changes a view's status lines (the header rows Stage, Verification method, Evidence, Implemented or Fold pass). The preflight checks its `verified by` citations, so an agent cannot mark a view verified on its own (EE-342).
+Two kinds of pull request are not builds and are exempt: docs-only (the classification `scripts/ci-paths.ts` already makes) and dependency pins (every changed file is a `package.json`, `package-lock.json` or a file under `repos/`). One docs-only pull request is not exempt: one that changes a view's status lines (the header rows Stage, Verification method, Evidence, Implemented or Fold pass). The preflight checks its `verified by` citations, so an agent cannot mark a view verified on its own (EE-342). Plan data (JSON under `docs/master/` or `docs/decisions/`) is docs for the preflight, but CI runs the suite on it, because the roadmap and preflight tests read it (`isPlanData` in `scripts/ci-paths.ts`).
 
 ## The records it reads
 
@@ -28,7 +28,7 @@ Everything a gate reads comes from main at the base commit. Only the build recor
 
 1. **The build record**, one per pull request, written by the author in it: `docs/master/builds/<id>.json` with `id`, `realizes` (view ids such as `D11`), `five_step` (an entry id) and `decisions` (EE ids).
 2. **The views** in `docs/master/` at the base, by id. A view is verified when its header's Fold pass row says `verified by` and cites an id a check resolves: an EE id whose decision is in force, or the id of the person's message (a message on a conversation node, C5) that verified it. Text that says `verified by` with no id it can resolve does not count (EE-342).
-3. **The five-step entry** at the base: `docs/master/five-step/<id>.json`, with `id`, `date` and `lines`. Each line has `paths` (a glob, `*` within one folder and `**/` across folders), `verdict` (`keep`, `merge`, `delete`, or `add` for a path the design names that does not exist yet) and `why`. A line covers a path when its glob matches it.
+3. **The five-step entry** at the base: `docs/master/five-step/<id>.json`, with `id`, `date` and `lines`. Each line has `paths` (a glob, `*` within one folder and `**/` across folders), `verdict` (`keep`, `merge`, `delete`, or `add` for a path the design names that does not exist yet) and `why`. A line covers a path when its glob matches it. Once a build record cites an entry, each `delete` line must match no file or sit in the shrink-only list of [`packages/daedalus/src/deletions.ts`](../../../packages/daedalus/src/deletions.ts), so a deletion a person agreed cannot be left undone.
 4. **The decisions** at the base: `docs/decisions/EE-<NNN>.json` with status `in-force`.
 5. **The changed paths**: the diff between the base and the head being checked. Paths `isDocsPath` accepts need no five-step line.
 
@@ -66,6 +66,8 @@ A build is written by a model, often a local one, so it gets a closed spec it ca
 | 5 | encoded: the skeleton commit exists, and a person agreed the spec | modeled |
 | 6 | tests first: every acceptance test failed at the skeleton commit and passes at the head; no file the skeleton commit froze (spec, types, signatures, tests) changed after it | encoded |
 | none fail | | ready |
+
+A build whose only files outside the docs are generated (reference docs under `docs/reference/`, such as the rule map regenerated beside a new TLA+ model, and `doc-claims.lock.json`, which `check-docs-claims --fix-pins` writes when a doc pins a claim) writes no code, so gates 4 to 6 do not read it; gates 1 to 3 still do. A spec it carries is still read. The same holds for a build whose only other files shrink shrink-only lists (`SHRINK_ONLY` in `scripts/preflight.ts`: entries or keys removed, counts lowered, nothing added or reworded), because clearing debt adds no code; a list that grows is code. Agreed by Torian 2026-12-17 03:56Z (card cmsg_01TRojivaFzywKqAKrsycdv8NdYfTR2J7jfvbLRZVHp1MJ).
 
 **The builder** gets one package: the spec, the skeleton, the failing tests, the cited vendored Effect files and pstack's worker instructions. It only fills bodies until the tests pass. An edit to a frozen file fails gate 6; a needed change is a spec amendment, which a person agrees again, and the tests are rewritten from the new version.
 
@@ -105,10 +107,58 @@ sequenceDiagram
     PF->>PR: gate 6 fails: frozen file changed after the skeleton commit
     Note over PF: build/<id>: encoded, never ready
   end
-  Note over PF: gates 4 to 6 not built
 ```
 
-Gates 4 to 6, the `spec` part of the build record and the frozen-file check are not built.
+Built: the `spec` part of the build record (`BuildSpec` in `scripts/preflight.ts`) and gates 4 to 6 in the preflight. For each build with a spec it runs TLC on every design and bug config, with tla2tools 1.7.4 checked against its sha256 (`scripts/tla.ts`); checks that the skeleton commit is an ancestor of the head and that the spec's hash (without `skeleton` and `agreed_by`) is the same there; runs each acceptance test in a temporary worktree at the skeleton and at the head; and lists the frozen paths `git diff --name-only` shows changed since the skeleton. A config or test that cannot run fails its node, so gate 4 never passes by default. [`no-spec-builds.json`](../no-spec-builds.json) lists the builds that predate specs; the preflight refuses any change that adds to it or removes it, and a build with a spec is read whether or not it is listed. A builder checks gate 6 with `node scripts/preflight.ts --base origin/main`, which names each failing `test/` or `frozen/` node.
+
+The preflight checks `agreed_by` for its form only, an EE id or a message id: resolving it against the decision log or the person's messages is not built.
+
+## Build contracts: every kind declared (EE-348)
+
+A builder realizes node kinds, so the unit a weaker model builds from is the kind, not the view. Agreed by Torian 2026-12-16 07:13Z (message cmsg_01TRojivaFzywKqAKrsycdv8BGhqk8ZiLT5BU6ff7BbLoA, choosing the recommended shape B of two sketched with pstack's architect skill).
+
+**One contract file per kind**, in the view that owns it: `docs/master/<view>/kinds/<kind>.json`, decoded by one Effect Schema, `KindContract`. Where the file sits is the kind's owning view, so there is no separate map from kind to view.
+
+**One owner per fact.** The contract's `machine` part has exactly the shape of the kind's machine table (states, events, who sends each, moves, guard names). A kind generated from a record schema names that schema instead, because its transitions block already owns the table. For a registered kind, the check compares the sha of the contract's machine with the registered kind's machine sha, so what is declared equals what is built.
+
+**What a contract declares beyond the machine table**, each item a list the check reads:
+
+| # | Item | The check fails when |
+|---|---|---|
+| 1 | Events: payload record type and sender | an event has no payload type or no sender |
+| 2 | Authority: sender is code, model, person or outside | a sender is `anyone`, or `model` on a transition B6 or B12 gives to a person |
+| 3 | Invariants: name, TLA+ name, code predicate | a TLA+ name is not in its model's design config, or a built kind lacks the predicate |
+| 4 | Operations: failures, tagged error, recovery (retry, request, park, fail), idempotency key | an operation that writes or calls outside has no idempotency key, or a built kind's tag is not a tagged error of the code |
+| 5 | Services: methods and test layer | a service has no test layer |
+| 6 | Records: route, single writer, owning element | a record has two writers, or an owner below level 2 |
+| 7 | Derived values: pure formula and worked examples | a derived value has no example, or a built kind's example is not a test |
+| 8 | Fixtures: path, scenario, expected end state | a bug config or runtime view scenario of the kind has no fixture |
+| 9 | Model steps: prompt, output record type, code check, recorded fixture | a model step has no output type or no code check |
+| 10 | Time: clock reads, ordering key, concurrent-write rule | the concurrent-write rule is empty while gap question 10 says two can run at once |
+| 11 | Record versions and migrations | a record's schema changed with no new version and migration |
+| 12 | Terms, each in the B17 catalog | a term is not in the catalog |
+| 13 | Scope: paths, non-goals, prerequisite builds | no paths, or a prerequisite build that does not exist |
+| 14 | Owning view | a registered kind has no contract or two, or a contract names no registered or planned kind |
+| 15 | Observability: span name and attributes per operation | an operation has no span name |
+
+An empty list is allowed only where the item does not apply, which the check decides (a derived kind has no events). Every other gap is an `open` line with an owner, counted in `design-docs.json`, which only shrinks. Gap table questions 8 and 9 must be answered, not open, for every kind with a contract. B and C views own items 1 to 3, 6 to 10, 12 and 13; the D view that binds the kind fills 4, 5, 11 and 15. A generator writes each contract as tables into its view's README between markers, and the check fails on a stale table.
+
+**The build spec reads contracts.** The `spec` part of a build record (gates 4 to 6) names the contracts it realizes instead of restating kinds, bindings and edge cases.
+
+```mermaid
+flowchart LR
+  C["docs/master/view/kinds/kind.json"] --> D{"KindContract decode"}
+  R["kind registry: machine tables"] --> G["contract gates 1 to 15, machine"]
+  D --> G
+  M["model configs: INVARIANT names"] --> G
+  B["docs/master/builds"] --> G
+  G --> L["design-docs.json, shrink-only"]
+  S["skeleton tool: --new kind view"] --> C
+```
+
+Built: `KindContract` and the rules in [`kind-contract.ts`](../../../packages/naive/src/checks/kind-contract.ts), the loader in `check-design-docs-contracts.ts`, one gate per item (`contract-1` to `contract-15`) and `contract-machine` in check-design-docs, counted per kind in `design-docs.json`, and the skeleton tool (`node packages/naive/src/checks/kind-contract.ts --new <kind> <view folder>`), which writes the kind's machine and an open line for every item. The first contract is the `build` kind's, [`kinds/build.json`](kinds/build.json).
+
+Not built (owner F-master): the README table generator, and the rules that read other sources: an error tag against the code's tagged errors, a predicate's existence, a derived example as a test, a changed record schema's version, a term against the B17 catalog, and gap table rows 8 and 9 of the kind.
 
 ## Rules that were skills (EE-346)
 
@@ -128,15 +178,103 @@ The master-build and master-design skills held rules a check can hold. Agreed by
 | bug paths | a bug config under `docs/master/models/` that no runtime view scenario names |
 | model pins | a model action whose pinned code lines changed and were not confirmed (the doc-pins mechanism of `check-docs-claims`) |
 
-**The registry manifest.** One file names every registry that lists files (`direct-writes.json`, the EE-095 bypass guard, `naive check`'s not-a-venture list, `test.ts` steps, `RULE_MAP.md`, `data-model.json`, `layers.json`, graph coverage, the not-built ledger, `doc-claims.lock.json`) and the glob each must cover. A check fails a new file that a registry's glob covers and that registry does not list, and quick-check selects it whenever a file is added.
+**The registry manifest.** One file names every registry that lists files (`direct-writes.json`, the EE-095 bypass guard, `naive check`'s not-a-venture list, `test.ts` steps, `RULE_MAP.md`, `data-model.json`, `layers.json`, graph coverage, the not-built ledger, `doc-claims.lock.json`) and the glob each must cover. A check fails a new file that a registry's glob covers and that registry does not list, and quick-check selects it whenever a file is added. Built: the manifest is `scripts/registries.json` and the check `scripts/check-registries.ts`. A registry keyed by paths or file names (`test.ts`, the bypass guard, `naive check` and its not-a-venture set) is decided by the check; one keyed otherwise or generated names its own checker, which quick-check runs when the registry's globs cover an added file. `--all` audits every tracked file.
 
 **Review and supply chain.** The verifier's rubric is data: five axes (correctness, readability, architecture, security, performance), each finding with a severity label. A dependency audit runs on every pull request that changes a lockfile. A commit check fails a commit not authored by tchjhnsn or without the agent's co-author trailer.
 
-Not built (owner F-master): every check in this section, the two build record fields, the registry manifest, the rubric data and the dependency audit.
+Built: the docs gates, as `check-view-header` and `check-design-docs` in [`packages/naive/src/checks/`](../../../packages/naive/src/checks/README.md), each finding that existed when they were built listed in `design-docs.json`, which only shrinks. The B concepts gate checks per B view until B17's nouns record the view that defines them.
+
+Not built (owner F-master): the two build record fields, the rubric data and the dependency audit.
+
+## Claims: one agent per build
+
+Torian 2026-12-16 04:23Z and 04:33Z: agents in different harnesses (Claude Code, Hermes, Grok, a local model) must never build the same thing. Before an agent writes code for a build, it holds that build's claim. The claim lives on GitHub, the one place every harness shares, as one git ref per build: `refs/claims/<build id>`. Git creates a ref only when it does not exist, so when two agents race, one push wins and the other is rejected. The unit is one build id, which already names the build's paths.
+
+The ref points at a commit whose one file, `claim.json`, names the build, the agent (`<harness>:<session or run>`), the harness, the branch, when it was claimed, and, for work picked up from an expired claim, the branch it continues (`from`). When it expires is derived, never stored: 24 hours after the last push GitHub saw on the claim's branch, so any push renews it (a stored expiry goes stale on the next push). An agent holds at most 3 claims at once, so one agent cannot lock up the roadmap.
+
+Where it is enforced:
+
+1. Before work: the claim command pushes the ref, and fails when the ref exists, the agent already holds 3, or the build is not open: its state is not `ready`, or `encoded` with only its acceptance tests failing, which is what a skeleton is until its builder fills the bodies. Roadmap state shows each build free, claimed (by whom, until when) or done.
+2. At merge: the preflight fails a pull request whose build record names a build that its author does not hold, and one that touches a path owned by a build another agent holds. This catches an agent that skipped step 1 or whose claim expired under it. Every commit is authored by Torian, so "holds" is proved by commit, not by name: the pull request's head commit must be on the claim's branch. Every commit also carries a trailer `Claim: <build> <agent>`, which the preflight checks against `claim.json` as a second check for mistakes (Torian 2026-12-16 05:16Z), and which keeps in git history which agent built what. If GitHub cannot be read, taking a claim and the merge check both fail; neither passes.
+3. The ruleset forbids force-pushing `refs/claims/*`. Only the holder, the expiry job or a person deletes a claim.
+
+`claim` is a node kind:
+
+```mermaid
+stateDiagram-v2
+  [*] --> claimed: agent pushes refs/claims/<build> (rejected if it exists)
+  claimed --> building: pull request opened on the claim's branch
+  building --> claimed: pull request closed without merge
+  claimed --> expired: 24 hours with no push
+  building --> expired: 24 hours with no push
+  claimed --> released: holder or a person releases it
+  building --> released: pull request merged
+  expired --> [*]
+  released --> [*]
+```
+
+Each claim is its own node, keyed by its build and the commit its ref points at. Expired and released are final, so the next claim of the same build is a new node. The build contract is [`kinds/claim.json`](kinds/claim.json), built by `d11-claims`. Like `build`, `claim` is a derived kind with no events, so the contract says who moves it in its reasons. The claim command takes a claim, and releases it, in the holder's name. GitHub reports a pull request opened, closed or merged, and the evidence reader records it. The clock expires a claim. A person may release any claim.
+
+The rules TLC checked, in [`models/claim/Claim.tla`](../models/claim/Claim.tla) with two agents and one build: `NoOverlap` (at most one agent's work for a build merges) and `NeverStolen` (a claim moves to another agent only through release or expiry). `design.cfg` holds both (108 states). `noatomic.cfg`, where agents read the list and then write the claim, breaks `NeverStolen` in 2 steps: both read "free", both claim, the second overwrites the first. `noguard.cfg`, with no check at merge, breaks `NoOverlap` in 7 steps: the first agent's claim expires while it keeps working, the second claims the build, and both pull requests merge. So both halves are needed: the atomic ref stops the race, and the merge check stops the agent whose claim expired.
+
+### Runtime view: two agents want the same build
+
+| # | Who, where | Reads | Writes | Node and state |
+|---|---|---|---|---|
+| 1 | Claude, cloud session | roadmap state | nothing | `claim/b1`: none (free) |
+| 2 | Claude | | pushes `refs/claims/b1` | `claim/b1`: claimed by Claude |
+| 3 | Hermes, Torian's machine | roadmap state | nothing | `claim/b1`: claimed |
+| 4 | Hermes | | push of `refs/claims/b1` rejected (the ref exists); Hermes picks another free build | unchanged |
+| 5 | Claude | | opens the pull request on its branch | `claim/b1`: building |
+| 6 | Merge queue, preflight | the claim ref | status `preflight` passes (the author holds the claim) | `build/b1`: ready |
+| 7 | GitHub | | squash on main; the claim ref is deleted | `claim/b1`: released |
+
+Failure path (the `noatomic.cfg` bug path): without the create-only push, Claude and Hermes both read b1 as free and both write the claim, so Hermes overwrites Claude (`claim/b1`: claimed by hermes while Claude builds). The design refuses it: the second push is rejected because the ref exists.
+
+Failure path (the `noguard.cfg` bug path): Claude stops pushing for 24 hours, the expiry job deletes the ref (`claim/b1`: expired), and Hermes claims the build. When Claude's pull request reaches the queue, the preflight fails it with "build b1 is claimed by hermes", so only one of the two merges.
+
+### Trust and the edges of claims
+
+Torian agreed these on 2026-12-16 at 05:22Z.
+
+- Trust: every agent pushes with Torian's one GitHub token, so a claim stops accidents, not an agent that lies. A trailer is text any agent can write, and a ref is a push any agent can make. Real identity needs one GitHub App or token per harness, so authorship tells agents apart (not built).
+- Every harness learns the rule from `AGENTS.md`, which Claude Code, Hermes, Grok and local models all read: claim before you build. The merge check catches any agent that skips it.
+- A long build renews its claim by pushing. A local model that works offline pushes its work in progress at least once a day, or its claim expires.
+- Half-finished work: once a claim expires, the next agent may continue the old branch. Its `claim.json` names that branch in `from`, and its pull request carries the earlier commits.
+- The holder sees its pull request through to merge (Torian 2026-12-16 05:32Z). Merging is what releases the claim, so a failing run or a `FAIL` verdict is the holder's to fix, and the holder comes back on every CI result and verdict instead of stopping once auto-merge is on. Roadmap state shows a building claim whose checks fail as failing, so a stuck pull request is visible. Work changes hands only when the claim expires after 24 hours with no push, and then the next agent continues the branch through `from`. The verifier stays independent: it never pushes, so the agent that wrote the code is never the one that checks it.
+- A stack belongs to one agent. A build that follows another build whose claim is live can be claimed only by that claim's holder, so the overlap check never flags a stack against itself.
+- Design and docs edits are not claimable today: a docs-only change is exempt from build records, so two threads can edit one view at once. Claims for views, `refs/claims/view-<id>`, are the follow-up (not built).
+
+Claims answer the gap questions in these ways.
+
+- A claim never made fails at merge.
+- A take retried after a lost answer returns the agent's own claim.
+- A build split across agents is split into two builds first.
+- A person's own pull request needs the claim too, or the `hold` label.
+- Expiry reads the last push time from GitHub, never an agent's clock.
+- Only the holder, the expiry job or a person may release.
+- Two limits bound cost and time. A claim lasts at most 24 hours past its last push, and an agent holds at most 3 claims.
+- The one thing that leaves the box is the ref on GitHub, and a release or the expiry job deletes it.
+
+### The claim command
+
+`scripts/claims.ts` is the claim command, one script every harness runs the same way:
+
+- `node scripts/claims.ts take <build> --agent <harness>:<session or run> --branch <branch> [--from <branch>]` takes the claim. It reads the build's state the way the preflight does, from the build record on the branch against `origin/main`, so the branch carries `docs/master/builds/<build>.json` first. A take retried on the same branch answers the claim the agent already holds.
+- `node scripts/claims.ts release <build> --agent <harness>:<session or run>` lets the holder's claim go, and `--person <name>` lets a person release any claim.
+- `node scripts/claims.ts list [<build> ...]` prints each claim (claimed or building, by whom, until when, and `failing` when its pull request is red), each expired claim not yet deleted, and `free` for each build named that no live claim holds.
+- `node scripts/claims.ts expire` is the expiry job: it deletes every expired claim.
+- `node scripts/preflight.ts --claims [--hold]` adds the merge check to the preflight, and `node scripts/roadmap-state.ts --claims` adds the claims to roadmap state.
+
+The rules are pure, in `claim.ts`. The program reaches GitHub over one port, `ClaimRefs`, whose git adapter creates a ref with `git push --force-with-lease=refs/claims/<build>:`, so of two racing takes one push is rejected, and deletes one with a lease on the commit it read. Each command fails when GitHub cannot be read.
+
+Not built: the preflight job running the claim check (`--claims`, with `--hold` when the pull request carries the label), because it fails every pull request whose build no agent has claimed; the claim check in a merge group, whose head is GitHub's merge commit and so on no claim's branch; the stacked refusal in the take command, which does not know which builds a build follows; deleting the ref of a merged claim; the ruleset on `refs/claims/*`; and the expiry workflow that runs `expire` every hour.
 
 ## Where it runs: the merge queue
 
 The preflight runs on `pull_request`, so the author sees the state early, and on `merge_group`, which is the run that counts. In a merge queue GitHub builds a temporary commit of main plus the queued pull requests and runs the required checks on it, so the check sees the changed paths and main exactly as they will merge. A group can hold several pull requests: the check reads every build record the group adds or changes, and a code path needs a line in the five-step entry of one of them.
+
+The queue waits on every required check, so the other three report on the group commit too. `test` runs on the files the group changes against main. `docs-required` passes because each queued pull request passed it on its head. `verifier` copies the verdict on the queued pull request's head (`.github/workflows/verifier.yml`, job `group`). The queue itself and `preflight` as a required check are ruleset settings Torian turns on (Torian 2026-12-15 14:52Z: both together).
 
 Without a queue, a required check passes on a head built against an older main and keeps its green after main moves, which is the bug below.
 
@@ -161,7 +299,7 @@ Failure path: the author pushes a commit that touches `packages/naive/src/engine
 
 ## Lessons encoded in the same build
 
-1. A new file under `packages/naive/src/checks/` makes `scripts/quick-check.ts` run every test that lists check files (bypass guard, `naive check`'s list), so a local run catches what CI caught on 2026-12-15.
+1. A checker, lint or gate under `packages/naive/src/` that is added, renamed or removed makes `scripts/quick-check.ts` run every step whose script lists the checkers (the EE-095 bypass guard, `naive check`'s list and the rule map), so a local run catches what CI caught on 2026-12-15. `scripts/quick-check-test.ts` holds the rule to that.
 2. The `passed` gate is the lesson "look at what exists before writing": a path no five-step line covers is a path nobody looked at.
 
 ## Decided (Torian 2026-12-15, EE-339)
@@ -172,7 +310,7 @@ Failure path: the author pushes a commit that touches `packages/naive/src/engine
 4. The preflight runs in a GitHub merge queue (`merge_group`), and this view is a gate table (13:32Z).
 5. `verified by` counts only with an EE id or a message id that a check resolves, and docs pull requests that change a view's status lines are not exempt (20:56Z, EE-342).
 
-Not built: the preflight job, the merge queue, `preflight` as a required check, and the quick-check rule.
+Not built: the merge queue and `preflight` as a required check.
 
 Not built: the preflight reading `verified by` citations and resolving them (EE ids against `docs/decisions/`, message ids against a store of the person's messages a check can read), and the end of the exemption for docs pull requests that change a view's status lines (EE-342).
 

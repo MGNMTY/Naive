@@ -6,7 +6,7 @@
 // Two fields it never fills. The threshold's value and who set it are the venture's own, so a draft that has no line
 // yet is a draft with a gap in it and says so, rather than a draft with an invented number. The confidence entries
 // are a person's too: the generator drops any it is handed, because a probability nobody chose is a number nobody is
-// bound by. The draft goes to the write chain for foundation/bets/<id>.json (route foundation/bets/[id]).
+// bound by. The draft goes to the write chain for strategy/bets/<id>.json (route strategy/bets/[id]).
 import { cli, drop, questions, schemaOf, slug, validate } from "./generate.ts";
 import { claimGaps, registrationGaps } from "../bets.ts";
 import type { Bet } from "../../records/types/records.d.ts";
@@ -32,7 +32,7 @@ export function draft(a: Partial<Bet>) {
   // What is still missing before a person could register it, so the agent knows what to ask for next and nobody is
   // surprised at registration. These are not errors: a proposed bet is allowed to have them.
   const gaps = registrationGaps(rec);
-  return { ok: v.ok, record, route: `foundation/bets/${id}`, draft: rec, errors: v.errors,
+  return { ok: v.ok, record, route: `strategy/bets/${id}`, draft: rec, errors: v.errors,
     ...(gaps.length ? { gaps } : {}), ...(claimGaps(rec).length ? { form: null } : {}) };
 }
 

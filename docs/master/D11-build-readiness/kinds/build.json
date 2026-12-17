@@ -1,0 +1,197 @@
+{
+  "kind": "build",
+  "machine": {
+    "table": {
+      "states": [
+        {
+          "s": "unplanned",
+          "stage": "proposed",
+          "absorbing": false
+        },
+        {
+          "s": "designed",
+          "stage": "open",
+          "absorbing": false
+        },
+        {
+          "s": "passed",
+          "stage": "open",
+          "absorbing": false
+        },
+        {
+          "s": "decided",
+          "stage": "open",
+          "absorbing": false
+        },
+        {
+          "s": "modeled",
+          "stage": "open",
+          "absorbing": false
+        },
+        {
+          "s": "encoded",
+          "stage": "open",
+          "absorbing": false
+        },
+        {
+          "s": "ready",
+          "stage": "done",
+          "absorbing": false
+        }
+      ],
+      "events": [],
+      "moves": [],
+      "guards": []
+    }
+  },
+  "events": [],
+  "invariants": [
+    {
+      "name": "merged only when ready",
+      "tla": "MergedOnlyWhenReady",
+      "predicate": "buildState in packages/naive/src/engine/kinds/build.ts: ready only when gates 1 to 6 hold"
+    },
+    {
+      "name": "a build merges only against the tests and spec agreed at its skeleton",
+      "tla": "MergedMeetsSpec",
+      "predicate": "specNodes in scripts/preflight.ts: frozen paths unchanged and the spec's hash unchanged since the skeleton"
+    }
+  ],
+  "operations": [
+    {
+      "name": "preflight",
+      "effect": "read",
+      "failures": [
+        {
+          "failure": "git cannot read the base or the head",
+          "error": "CannotRun",
+          "recovery": "fail"
+        },
+        {
+          "failure": "the build is not ready",
+          "error": "Refused",
+          "recovery": "fail"
+        },
+        {
+          "failure": "TLC or an acceptance test cannot run for a build's spec",
+          "error": "CannotRun",
+          "recovery": "fail"
+        }
+      ],
+      "idempotency_key": null,
+      "span": "preflight",
+      "attributes": [
+        "base",
+        "head",
+        "state"
+      ]
+    }
+  ],
+  "services": [
+    {
+      "service": "VentureFs",
+      "methods": [
+        "readText",
+        "exists",
+        "listEntries"
+      ],
+      "test_layer": "MemoryFs"
+    },
+    {
+      "service": "NaiveProcess",
+      "methods": [
+        "run"
+      ],
+      "test_layer": "ProcessFake"
+    }
+  ],
+  "records": [
+    {
+      "type": "build",
+      "route": "docs/master/builds/<id>.json",
+      "writer": "8.0",
+      "owner": "8.0",
+      "version": 1,
+      "migration_from": null
+    }
+  ],
+  "derived": [
+    {
+      "value": "state",
+      "formula": "the first gate of [views verified, paths covered, decisions in force, models checked, skeleton agreed and unchanged, tests first and frozen paths unchanged] that fails names the state (unplanned, designed, passed, decided, modeled, encoded); none fail is ready",
+      "examples": [
+        {
+          "inputs": {
+            "views_verified": true,
+            "paths_covered": false,
+            "decisions_in_force": true
+          },
+          "output": "designed"
+        },
+        {
+          "inputs": {
+            "views_verified": true,
+            "paths_covered": true,
+            "decisions_in_force": true
+          },
+          "output": "ready"
+        }
+      ]
+    }
+  ],
+  "fixtures": [
+    {
+      "path": "packages/naive/src/engine/kinds/build-test.ts",
+      "scenario": "Build.tla cached.cfg: a new uncovered path after ready",
+      "end_state": "designed"
+    },
+    {
+      "path": "packages/naive/src/engine/kinds/build-test.ts",
+      "scenario": "BuildSpecNoFreeze.cfg: the builder weakens a test after the skeleton",
+      "end_state": "encoded"
+    },
+    {
+      "path": "packages/naive/src/engine/kinds/build-test.ts",
+      "scenario": "BuildSpecNoVersion.cfg: the spec is amended after the skeleton",
+      "end_state": "modeled"
+    }
+  ],
+  "model_steps": [],
+  "time": {
+    "clock_reads": [],
+    "ordering_key": "the merge_group commit",
+    "concurrent_writes": "none: the state is derived at one commit and never stored"
+  },
+  "terms": [
+    "build",
+    "five-step entry",
+    "decision",
+    "view"
+  ],
+  "scope": {
+    "paths": [
+      "packages/naive/src/engine/kinds/build.ts",
+      "scripts/preflight.ts",
+      "scripts/tla.ts"
+    ],
+    "non_goals": [
+      "claims (models/claim)"
+    ],
+    "prerequisites": []
+  },
+  "open": [],
+  "not_applicable": [
+    {
+      "item": 1,
+      "reason": "a derived kind has no events"
+    },
+    {
+      "item": 2,
+      "reason": "a derived kind has no events"
+    },
+    {
+      "item": 9,
+      "reason": "no model step: every gate is code"
+    }
+  ]
+}

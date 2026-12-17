@@ -1,0 +1,72 @@
+{
+  "id": "2026-12-16-contracts",
+  "date": "2026-12-16",
+  "about": "Five-step lines for the build contract (EE-348, D11 Build contracts). Searched with: rg -l 'contract' packages/naive/src/checks docs/master (no KindContract or kinds/ folder under docs/master exists on main d3602e2).",
+  "lines": [
+    {
+      "paths": "packages/naive/src/checks/kind-contract*.ts",
+      "verdict": "add",
+      "why": "KindContract schema, loader, findings and table generator (D11 Build contracts)."
+    },
+    {
+      "paths": "packages/naive/src/checks/check-design-docs*.ts",
+      "verdict": "merge",
+      "why": "The build-contract gate joins the existing docs gates and their shrink-only list."
+    },
+    {
+      "paths": "packages/naive/src/checks/design-docs.json",
+      "verdict": "merge",
+      "why": "Seeded counts for the build-contract gate; only shrinks."
+    },
+    {
+      "paths": "packages/naive/src/checks/README.md",
+      "verdict": "merge",
+      "why": "Documents the new gate."
+    },
+    {
+      "paths": "docs/master/**/kinds/*.json",
+      "verdict": "add",
+      "why": "One contract per registered kind, seeded from its machine table."
+    },
+    {
+      "paths": "scripts/registries.json",
+      "verdict": "merge",
+      "why": "The contract files are a registry keyed by kind; the manifest names its glob."
+    },
+    {
+      "paths": "scripts/quick-check.ts",
+      "verdict": "merge",
+      "why": "Selects the build-contract gate when a kind or a contract changes."
+    },
+    {
+      "paths": "test.ts",
+      "verdict": "merge",
+      "why": "The contract gate's test file is a step of node test.ts."
+    },
+    {
+      "paths": "packages/naive/src/terms/bypass-guard-test.ts",
+      "verdict": "merge",
+      "why": "The new check files are registered with the EE-095 bypass guard as plain checks."
+    },
+    {
+      "paths": "packages/naive/src/interfaces/tests/naive-cli-test.ts",
+      "verdict": "merge",
+      "why": "The new check file is on naive check's not-a-venture list."
+    },
+    {
+      "paths": "packages/naive/src/records/data-model.json",
+      "verdict": "merge",
+      "why": "Contract files are listed as files of the repository that are not venture records."
+    },
+    {
+      "paths": "docs/reference/RULE_MAP.md",
+      "verdict": "merge",
+      "why": "Regenerated from the code with naive authority --map --md."
+    },
+    {
+      "paths": "doc-claims.lock.json",
+      "verdict": "merge",
+      "why": "A contract PR that pins a claim in a view refreshes its pinned lines (check-docs-claims)."
+    }
+  ]
+}

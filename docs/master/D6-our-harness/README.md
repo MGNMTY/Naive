@@ -12,7 +12,7 @@ Up: [the master design](../README.md)
 | Verification method | analysis (Session.tla) |
 | Evidence | Session.tla (headless-harness/model) |
 | Encoded as schema | no |
-| Implemented | partly: reasoning loop, model port, tools through the router, run events, person waits (measured 2026-12-14, [assessments](../outside-the-design/assessments.md)) |
+| Implemented | partly: reasoning loop, model port, tools through the router, run events, person waits (measured 2026-12-14) |
 | Sources | 5 1. Goal; 5 2. Where the harness sits; 5 3. Built since 12-07; 5 4. Built from `effect/ai`, not by hand; 5 5. The session statechart (rechecked); 5 7. Runtime view: a founder in the web app asks for the quart |
 | Fold pass | folded 2026-12-15, verified by Torian 04:43Z |
 
@@ -52,6 +52,29 @@ flowchart LR
 ```
 
 What follows: one door for every harness, so the plugin and our harness are judged by the same gate, run proof and evals; and the box never depends on our harness existing.
+
+## 3. Release stages
+
+The harness is designed whole now. What is released, and when, is a person's decision, written as a bet with lines Torian sets: Naive ships no line, date or probability. All three stages share one measure, the bet `cheaper-verified-outcomes` (EE-307): cost per verified outcome against a general harness.
+
+| Stage | What ships | Who sees it | Condition to release |
+|---|---|---|---|
+| 0. Internal runtime | the reasoning loop runs workflow steps when no `NAIVE_AGENT_CMD` is set, and hosted | nobody directly; workflows just run | none: it is how hosted workflows run at all |
+| 1. Web app ([D10](../D10-the-web-app/README.md)) | the object-first app: the graph's nodes as objects with their states and actions, AI attached to each object, the loop streamed with AG-UI | founders using the web app | Torian's judgment, not a measure (12-14 04:35Z): released when he judges that prompt-driven engagement through a harness holds founders back |
+| 2. Our harness as a product | a session-based harness on the CLI and the web | everyone | `cheaper-verified-outcomes` supported: our cost per verified outcome below a general harness's on the same workflows, on eval sets, by his line |
+
+```mermaid
+flowchart LR
+  S0["0 internal runtime"] -->|"Torian's judgment"| S1["1 web app"]
+  S1 -->|"cheaper-verified-outcomes supported, by his line"| S2["2 our harness as a product"]
+```
+
+Our harness runs on API keys or a gateway paid per token. That is fine hosted and in the web app, and it is a cost a founder sees on a laptop.
+
+Open questions for Torian:
+
+- The stage 2 line: how far below a general harness's cost per verified outcome ours must be, and on which eval sets.
+- Whether stage 2 claims business workflows only. Recommended: yes. Matching the labs' harnesses at general work is a race Naive loses, and ours wins on business workflows because it knows the graph (pushback kept from 12-07).
 
 ## 4. Built from `effect/ai`, not by hand
 
@@ -205,9 +228,9 @@ The 12 questions of the [gap table](../README.md#gap-table) for this view.
 
 ## Folded out of this view
 - 2026-12-15 gap rules (R6, R8, R10) and local fix: `McpClient` calls bypass the door, so outside tools are read-only and an acting tool goes through the send hold (part 8). Added the session's start, budget and duplicate rules (part 8), and the hosted-session runtime view, moved from the 12-07 harness design with the sandbox and sub-agent sessions left out (part 9).
-- 2026-12-15 review: part 3 "Built since 12-07" moved to the [assessments](../outside-the-design/assessments.md), because it is a dated measurement, not design.
+- 2026-12-15 review: part 3 "Built since 12-07" was dropped, because it is a dated measurement, not design. Step 8 (EE-361) put the release stages in part 3.
 - 2026-12-15 review: part 6 (the object-first web app) moved to [D10](../D10-the-web-app/README.md) part 1 word for word, because D10 is the web app's view and the two copies would drift.
 - The diagrams split the router and graph machine (the Naive platform) from the venture's records and timeline (B1, confirmed 04:18Z).
-- 6.1 (the object-first web app) is a design decision, so it comes back from the plans file word for word, with the 12-14 04:32Z (new app in the monorepo) and 03:30Z (Next.js and shadcn, Atom underneath) decisions. The release stages stay in the plans.
+- 6.1 (the object-first web app) is a design decision, so it comes back from the plans file word for word, with the 12-14 04:32Z (new app in the monorepo) and 03:30Z (Next.js and shadcn, Atom underneath) decisions. The release stages are part 3.
 - "Built since 12-07" kept as implementation evidence (measured 12-14).
 - Section and amendment numbers replaced by view links.

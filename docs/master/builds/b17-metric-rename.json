@@ -1,0 +1,6 @@
+{
+  "id": "b17-metric-rename",
+  "realizes": ["B17"],
+  "five_step": "2026-12-15b",
+  "decisions": []
+}

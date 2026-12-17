@@ -25,7 +25,7 @@ import { fileURLToPath } from "node:url";
 import type { JudgeQuestion } from "../../../../core/judge-protocol.ts";
 import { question, questionsBeside } from "../../../../core/judge-questions.ts";
 import { isVentureDir, ventureFile } from "../../../../core/venture-paths.ts";
-import { icpProfiles } from "../../../../engine/foundation.ts";
+import { icpProfiles } from "../../../../engine/strategy-brief.ts";
 import { writeRecord, programWriter } from "../../../../store/record-write.ts";
 import type { SitePresence, Venture } from "../../../../records/types/records.d.ts";
 

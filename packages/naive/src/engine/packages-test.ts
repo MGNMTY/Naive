@@ -40,11 +40,11 @@ t("the assumed model leaves out what it does not model: no legal, operations or 
   ok(!r.core.some((p) => ["legal", "operations", "relationships"].includes(p.id)) && r.not_modeled.some((x) => x.id === "legal"), JSON.stringify(r.not_modeled));
 });
 
-t("a discovery venture opens foundation and validation, and holds the investor handoff", () => {
+t("a discovery venture opens strategy and validation, and holds the investor handoff", () => {
   const r = packages(venture(base));
   const p = by(r), c = core(r);
-  ok(p.foundation.in === "now" && p.validation.in === "now" && p.investor.in === "held", JSON.stringify(Object.values(p).map((x) => [x.id, x.in])));
-  ok(c.foundation.state === "building" && c.foundation.missing.includes("icp"), JSON.stringify(c.foundation.missing));
+  ok(p.strategy.in === "now" && p.validation.in === "now" && p.investor.in === "held", JSON.stringify(Object.values(p).map((x) => [x.id, x.in])));
+  ok(c.strategy.state === "building" && c.strategy.missing.includes("icp"), JSON.stringify(c.strategy.missing));
 });
 
 t("inside a package a record moves on its own once what it reads first is confirmed, and waits otherwise", () => {
@@ -52,7 +52,7 @@ t("inside a package a record moves on its own once what it reads first is confir
   const val = core(packages(v)).validation.records;
   const of = (id: string) => val.find((x) => x.record === id);
   ok(of("validation-solution")?.moves === "now" && of("validation-pricing")?.moves === "waits" && of("validation-pricing")?.waits_on?.[0] === "validation-solution", JSON.stringify(val.map((x) => [x.record, x.moves, x.waits_on])));
-  ok(of("validation-problem")?.role === "reads" && of("validation-problem")?.home === "foundation", "the problem is read from Foundation");
+  ok(of("validation-problem")?.role === "reads" && of("validation-problem")?.home === "strategy", "the problem is read from Foundation");
 });
 
 t("the situation moves packages: raising opens the investor handoff, a partner-led ICP the partner handoff", () => {
@@ -73,20 +73,20 @@ t("the question matrix asks Jev only what the records leave open, and its answer
 });
 
 t("a package is complete only when a person confirmed its required records and everything it reads", () => {
-  const files = { ...base, "foundation/icp/a.json": { id: "a", who: "solo clinics" }, "products/kept.json": { id: "kept", name: "Kept" } };
-  const some = packages(venture({ ...files, "provenance.jsonl": person("purpose/validation/problem.json", "foundation/icp/a.json") }));
-  ok(by(some).foundation.state === "review", "the product it reads is not confirmed yet");
-  const all = packages(venture({ ...files, "provenance.jsonl": person("purpose/validation/problem.json", "foundation/icp/a.json", "products/kept.json") }));
-  ok(by(all).foundation.state === "complete" && all.complete.includes("foundation"), JSON.stringify(by(all).foundation));
+  const files = { ...base, "strategy/icp/a.json": { id: "a", who: "solo clinics" }, "products/kept.json": { id: "kept", name: "Kept" } };
+  const some = packages(venture({ ...files, "provenance.jsonl": person("purpose/validation/problem.json", "strategy/icp/a.json") }));
+  ok(by(some).strategy.state === "review", "the product it reads is not confirmed yet");
+  const all = packages(venture({ ...files, "provenance.jsonl": person("purpose/validation/problem.json", "strategy/icp/a.json", "products/kept.json") }));
+  ok(by(all).strategy.state === "complete" && all.complete.includes("strategy"), JSON.stringify(by(all).strategy));
 });
 
 t("the written view has a manifest with versions, an index naming what is assumed and not included, and a document per open package", () => {
   const v = venture(base);
   const out = write(v, packages(v));
-  ok(existsSync(join(out, "venture-package.json")) && existsSync(join(out, "foundation.md")) && !existsSync(join(out, "investor.md")), "files");
+  ok(existsSync(join(out, "venture-package.json")) && existsSync(join(out, "strategy.md")) && !existsSync(join(out, "investor.md")), "files");
   const idx = readFileSync(join(out, "README.md"), "utf8");
   ok(/^---\ntype: venture-package/.test(idx) && /## Assumed/.test(idx) && /## Not included\n\n- Agents\./.test(idx), idx.slice(0, 300));
-  ok(/Solo clinics lose visits to no-shows/.test(readFileSync(join(out, "foundation.md"), "utf8")), "the problem rendered");
+  ok(/Solo clinics lose visits to no-shows/.test(readFileSync(join(out, "strategy.md"), "utf8")), "the problem rendered");
   const m = JSON.parse(readFileSync(join(out, "venture-package.json"), "utf8"));
   ok(m.versions.length === 1 && m.versions[0].tag === "package/kept/v1", JSON.stringify(m.versions));
   write(v, packages(v));

@@ -18,7 +18,7 @@ VARIABLES
 vars == <<phase, have, specFull, offered, check, routesUsed>>
 
 RealRoutes == {
-  "foundation/icp",
+  "strategy/icp",
   "product",
   "product/[id]",
   "decisions",
@@ -45,20 +45,20 @@ Init ==
   /\ offered = FALSE
   /\ have \in {{"icp"}, {}}
 
-\* Read foundation/icp. The venture provided the profile.
+\* Read strategy/icp. The venture provided the profile.
 ReadReader ==
   /\ phase = "start"
   /\ "icp" \in have
   /\ phase' = "reader"
-  /\ routesUsed' = routesUsed \cup {"foundation/icp"}
+  /\ routesUsed' = routesUsed \cup {"strategy/icp"}
   /\ UNCHANGED <<have, specFull, offered, check>>
 
-\* Read foundation/icp and find no record. Stop. Do not use a profile id.
+\* Read strategy/icp and find no record. Stop. Do not use a profile id.
 StopNoReader ==
   /\ phase = "start"
   /\ "icp" \notin have
   /\ phase' = "stopped"
-  /\ routesUsed' = routesUsed \cup {"foundation/icp"}
+  /\ routesUsed' = routesUsed \cup {"strategy/icp"}
   /\ UNCHANGED <<have, specFull, offered, check>>
 
 \* Read product. An empty list is still this route. It does not require a card.
@@ -139,7 +139,7 @@ Ready ==
 \* Read the four routes the checks read, and pass only when Ready.
 RunCheck(from) ==
   /\ phase = from
-  /\ routesUsed' = routesUsed \cup {"foundation/icp", "product/[id]", "decisions/[id]", "glossary/[id]"}
+  /\ routesUsed' = routesUsed \cup {"strategy/icp", "product/[id]", "decisions/[id]", "glossary/[id]"}
   /\ UNCHANGED <<have, specFull, offered>>
   /\ \/ /\ Ready /\ phase' = "passed" /\ check' = "pass"
      \/ /\ ~Ready /\ ~specFull /\ phase' = "failed-thin" /\ check' = "fail"

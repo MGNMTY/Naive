@@ -11,12 +11,12 @@ const t = (name: string, fn: () => void): void => {
 
 const tracked = new Set([
   "packages/naive/src/engine/phase-gate.mjs",
-  "packages/naive/src/engine/foundation.mjs",
-  "packages/naive/src/checks/foundation.mjs",
+  "packages/naive/src/engine/strategy-brief.mjs",
+  "packages/naive/src/checks/strategy-brief.mjs",
   "packages/naive/src/router/routes.mjs",
   "AGENTS.md",
 ]);
-const renames = plan(["packages/naive/src/engine/phase-gate.mjs", "packages/naive/src/engine/foundation.mjs"], tracked);
+const renames = plan(["packages/naive/src/engine/phase-gate.mjs", "packages/naive/src/engine/strategy-brief.mjs"], tracked);
 
 t("plan renames .mjs to .ts and refuses what is not a tracked .mjs", () => {
   assert.deepEqual(renames[0], { from: "packages/naive/src/engine/phase-gate.mjs", to: "packages/naive/src/engine/phase-gate.ts" });
@@ -26,13 +26,13 @@ t("plan renames .mjs to .ts and refuses what is not a tracked .mjs", () => {
 
 t("relative, root and package paths to the module are rewritten", () => {
   const file = "packages/naive/src/router/routes.mjs";
-  const text = `import { a } from "../engine/phase-gate.mjs";\ncmd("packages/naive/src/engine/phase-gate.mjs");\nimport("naive-framework/src/engine/foundation.mjs");\n`;
-  assert.equal(rewrite(file, text, renames, tracked), `import { a } from "../engine/phase-gate.ts";\ncmd("packages/naive/src/engine/phase-gate.ts");\nimport("naive-framework/src/engine/foundation.ts");\n`);
+  const text = `import { a } from "../engine/phase-gate.mjs";\ncmd("packages/naive/src/engine/phase-gate.mjs");\nimport("naive-framework/src/engine/strategy-brief.mjs");\n`;
+  assert.equal(rewrite(file, text, renames, tracked), `import { a } from "../engine/phase-gate.ts";\ncmd("packages/naive/src/engine/phase-gate.ts");\nimport("naive-framework/src/engine/strategy-brief.ts");\n`);
 });
 
 t("a path to another file with the same name is left, and so is a bare name two files share", () => {
   const file = "packages/naive/src/router/routes.mjs";
-  const text = `import "../checks/foundation.mjs"; // foundation.mjs\n`;
+  const text = `import "../checks/strategy-brief.mjs"; // strategy-brief.mjs\n`;
   assert.equal(rewrite(file, text, renames, tracked), text);
 });
 

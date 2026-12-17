@@ -9,7 +9,6 @@
   "default_tier": "workhorse",
   "lint_suites": [],
   "verified_by": "finance-lead",
-  "skill": "packages/naive/src/roles/billing-and-posting-clerk/SKILL.md",
   "pcf": [
     {
       "id": "9.2",
@@ -62,5 +61,11 @@
       "Does each receipt match an invoice and an account?"
     ]
   },
-  "level": 3
+  "level": 3,
+  "guidance": [
+    {
+      "heading": "never",
+      "body": "- Change terms with a customer. Terms are the legal-or-terms class, a person's."
+    }
+  ]
 }

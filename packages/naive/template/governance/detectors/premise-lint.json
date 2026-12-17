@@ -16,7 +16,7 @@
     "sources": [
       {
         "source": "venture",
-        "records": "foundation/goals/[id]",
+        "records": "strategy/goals/[id]",
         "note": "Goals, requirements, bets, exit criteria, constraints and decisions"
       }
     ],

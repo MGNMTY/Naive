@@ -1,0 +1,23 @@
+{
+  "id": "EE-378",
+  "date": "2026-12-17",
+  "decision": "Gray box is not a view. It is a property of the `verify` trace edge, with the values black-box, white-box and gray-box, so a check can count how much of each contract is proven from outside. A consumer that needs gray-box access shows that the black-box face is incomplete, and that member is promoted into the contract.",
+  "why": "Recommended in the interface contracts draft and approved by Torian on 2026-12-17 08:34Z (cmsg_01TRojivaFzywKqAKrsycdv8YKZcgUNFrbbwVwSLjWmAzg). A third view would describe the tester's knowledge, which is derivable from the other two.",
+  "status": "in-force",
+  "related": [
+    "EE-368"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/master/daedalus/interfaces/README.md",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "A gray-box view or section added to the standard or a view; or a verify edge with no black-box, white-box or gray-box value once trace kinds exist.",
+    "owner": "F-master"
+  }
+}

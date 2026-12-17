@@ -8,11 +8,18 @@
   "default_tier": "workhorse",
   "lint_suites": [],
   "verified_by": "strategy-lead",
-  "skill": "packages/naive/src/roles/external-relationships-agent/SKILL.md",
   "pcf": [
     {
       "id": "12.0",
       "raci": "responsible"
+    }
+  ],
+  "guidance": [
+    {
+      "body": "The external-relationships function's agent: it runs that function's workflows and writes only the routes the function owns. The function's purpose: Keep the venture's investors, board and outside partners informed and its fundraising on track, with a person approving everything that goes out."
+    },
+    {
+      "body": "Function: external-relationships. Default tier: workhorse. Verified by: strategy-lead. Classes it may be granted: none, so every decision of this function is a question you raise in `decisions/*` for a person."
     }
   ]
 }

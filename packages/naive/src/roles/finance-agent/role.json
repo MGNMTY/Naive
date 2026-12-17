@@ -14,7 +14,6 @@
     "money/lint"
   ],
   "verified_by": "founder",
-  "skill": "packages/naive/src/roles/finance-agent/SKILL.md",
   "pcf": [
     {
       "id": "9.0",

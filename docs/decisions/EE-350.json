@@ -1,0 +1,13 @@
+{
+  "id": "EE-350",
+  "date": "2026-12-16",
+  "decision": "A business folder is one-way (B18): a folder of records at their routes, with `.naive/conventions.json` and an optional `.naive/acts.jsonl`, is the business before it has a box, and uploading it is the founding act that replays it into a box, after which the box is the source and any folder is a snapshot. There is no laptop working copy kept in two-way sync with a box: the `sync-copy` node kind, the `naive sync` client, its credentials, its conflict decisions (the decision record's `sync_conflict`) and its TLC models are deleted. Which files of a folder are its records stays as one rule, in packages/naive/src/engine/folder-files.ts. The `start` kind is the scaffold step of `naive new`.",
+  "why": "Torian, 2026-12-16 17:19Z to 17:29Z (messages cmsg_01TRojivaFzywKqAKrsycdv8YRXR6QfBch22SQPSDwbBh4 and the thread before it): records should fit a platform-independent model and live in a folder before any box exists, and the laptop working copy contradicted the rule that a box lives only on the Naive platform (D13 section 9). He agreed the one-way shape at 17:26Z and asked to update the master design, not only add to it, at 17:29Z; B18 landed in #714. This supersedes EE-174 (offline sync merges a working copy with its store), EE-175 (sync conflicts as decisions) and EE-178 (the sync client), deleted here as of commit 2f10594e.",
+  "status": "in-force",
+  "supersedes": ["EE-174", "EE-175", "EE-178"],
+  "related": ["EE-177", "EE-300"],
+  "affects": [
+    { "kind": "path", "target": "docs/master/B18-the-business-folder/README.md", "root": "repo", "expect": "exists" },
+    { "kind": "path", "target": "packages/naive/src/engine/folder-files.ts", "root": "repo", "expect": "exists" }
+  ]
+}

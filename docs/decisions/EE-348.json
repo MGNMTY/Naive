@@ -1,0 +1,11 @@
+{
+  "id": "EE-348",
+  "date": "2026-12-16",
+  "decision": "Every node kind is declared by one build contract, docs/master/<view>/kinds/<kind>.json, decoded by the Effect Schema KindContract. Its machine part has the machine table's shape (or names the record schema a generated kind comes from), and for a registered kind its sha must equal the registered kind's machine sha. Beyond the table it declares 15 items (D11, Build contracts): event payloads and senders, authority, invariants, operations with tagged errors, recovery and idempotency keys, services with test layers, records with route, writer and owner, derived formulas with examples, fixtures, model steps, time and concurrency, record versions, terms, scope, owning view and observability. Gaps are open lines with an owner, held to a shrink-only list. D11 build specs name contracts instead of restating them.",
+  "why": "Torian, 2026-12-16 06:42Z: builds go to weaker local models, so the master design must define every effect, state and schema they need; 06:51Z asked whether the test suite verifies it (it checks only presence and shape). pstack's architect pass found the kind registry already declares 600 events, 793 moves and their guards in code, so tables in READMEs would give each a second owner. Torian chose the recommended contract file per kind at 07:13Z (message cmsg_01TRojivaFzywKqAKrsycdv8BGhqk8ZiLT5BU6ff7BbLoA).",
+  "status": "in-force",
+  "related": ["EE-339", "EE-346"],
+  "affects": [
+    { "kind": "path", "target": "docs/master/D11-build-readiness/README.md", "root": "repo", "expect": "exists" }
+  ]
+}

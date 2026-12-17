@@ -20,7 +20,6 @@
   "also_verified_by": [
     "founder"
   ],
-  "skill": "packages/naive/src/roles/products-agent/SKILL.md",
   "pcf": [
     {
       "id": "2.0",
@@ -49,6 +48,30 @@
   "artifacts": [
     {
       "record_type": "product-capability"
+    }
+  ],
+  "guidance": [
+    {
+      "body": "The products function's agent. It owns what the product is and for whom."
+    },
+    {
+      "body": "Its aliases are `product-design-lead`, the role it absorbed, and `product-manager`."
+    },
+    {
+      "heading": "What it decides",
+      "body": "- experience and interface design within decided product lines\n- microcopy within brand voice"
+    },
+    {
+      "heading": "What it researches",
+      "body": "Users, comparable products, design references, accessibility."
+    },
+    {
+      "heading": "What it reviews",
+      "body": "Fit to experience intent for marked classes."
+    },
+    {
+      "heading": "Where it escalates",
+      "body": "Ecosystem chief-of-staff."
     }
   ]
 }

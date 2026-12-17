@@ -1,0 +1,331 @@
+{
+  "kind": "target-part",
+  "machine": {
+    "table": {
+      "states": [
+        {
+          "s": "absent",
+          "stage": "absent",
+          "absorbing": false
+        },
+        {
+          "s": "proposed",
+          "stage": "proposed",
+          "absorbing": false
+        },
+        {
+          "s": "accepted",
+          "stage": "done",
+          "absorbing": false
+        }
+      ],
+      "events": [
+        {
+          "kind": "add",
+          "class": "act",
+          "by": {
+            "who": "anyone"
+          },
+          "agent": "hold",
+          "refuse_rule": null,
+          "overridable": false,
+          "why": "anyone may add a part nobody has accepted"
+        },
+        {
+          "kind": "accept",
+          "class": "act",
+          "by": {
+            "who": "person"
+          },
+          "agent": "refuse",
+          "refuse_rule": "door-elsewhere",
+          "overridable": false,
+          "why": "only a person accepts a part of the target: an agent may not set or change accepted_by or accepted_at (part {id}). Propose it with naive target propose --part <file.json>, and a person accepts it with naive target accept {id} --by <person>"
+        },
+        {
+          "kind": "amend",
+          "class": "act",
+          "by": {
+            "who": "person"
+          },
+          "agent": "refuse",
+          "refuse_rule": "door-elsewhere",
+          "overridable": false,
+          "why": "part {id} was accepted by {by}, so an agent may not change it: propose the change as a new part with naive target propose --part <file.json>, and a person accepts it"
+        },
+        {
+          "kind": "remove",
+          "class": "act",
+          "by": {
+            "who": "person"
+          },
+          "agent": "refuse",
+          "refuse_rule": "door-elsewhere",
+          "overridable": false,
+          "why": "part {id} was accepted by {by}, so an agent may not remove it: a person removes it"
+        }
+      ],
+      "moves": [
+        {
+          "from": "absent",
+          "on": "add",
+          "to": "proposed",
+          "when": []
+        },
+        {
+          "from": "absent",
+          "on": "accept",
+          "to": "accepted",
+          "when": []
+        },
+        {
+          "from": "proposed",
+          "on": "accept",
+          "to": "accepted",
+          "when": []
+        },
+        {
+          "from": "accepted",
+          "on": "accept",
+          "to": "accepted",
+          "when": []
+        },
+        {
+          "from": "accepted",
+          "on": "amend",
+          "to": "same",
+          "when": []
+        },
+        {
+          "from": "accepted",
+          "on": "remove",
+          "to": "absent",
+          "when": []
+        }
+      ],
+      "guards": []
+    }
+  },
+  "events": [
+    {
+      "kind": "add",
+      "payload": "target-architecture part: id, slot, value and origin, with no accepted_by or accepted_at (naive target propose, or a candidate on the target's open decision)",
+      "sender": "code"
+    },
+    {
+      "kind": "accept",
+      "payload": "target-architecture part: accepted_by (a person of the business, never a role) and accepted_at, by naive target accept or the merge of the target's decision",
+      "sender": "person"
+    },
+    {
+      "kind": "amend",
+      "payload": "target-architecture part: the changed slot, value or origin of a part a person accepted",
+      "sender": "person"
+    },
+    {
+      "kind": "remove",
+      "payload": "target-architecture: the parts list without a part a person accepted",
+      "sender": "person"
+    }
+  ],
+  "invariants": [
+    {
+      "name": "an accepted part's value is a person's choice",
+      "tla": "AcceptedByPerson",
+      "predicate": "accept, amend and remove are by person with agent refuse (door-elsewhere) in packages/naive/src/engine/kinds/target-part.ts; acceptPart in packages/naive/src/engine/target.ts refuses a name that is not a person of the business; check-target refuses a role named as the one who accepted"
+    }
+  ],
+  "operations": [
+    {
+      "name": "admit a write of a target at the door",
+      "effect": "write",
+      "failures": [
+        {
+          "failure": "an agent sets or changes accepted_by or accepted_at, or changes or removes a part a person accepted",
+          "error": "Refused",
+          "recovery": "fail"
+        }
+      ],
+      "idempotency_key": "the door's act id: the door admits an act id once",
+      "span": "target-part.admit",
+      "attributes": [
+        "part",
+        "event",
+        "actor",
+        "from",
+        "refuse_rule"
+      ]
+    },
+    {
+      "name": "propose a part",
+      "effect": "write",
+      "failures": [
+        {
+          "failure": "the proposal carries accepted_by or accepted_at (rule target-acceptance)",
+          "error": "Refused",
+          "recovery": "fail"
+        },
+        {
+          "failure": "the slot, the link or the adopted block is not valid (rule target-part)",
+          "error": "Refused",
+          "recovery": "fail"
+        },
+        {
+          "failure": "the open decision already holds a different proposal under the same part id",
+          "error": "Refused",
+          "recovery": "fail"
+        }
+      ],
+      "idempotency_key": "part id on the target's open decision: a part already in the target or already proposed as it is adds nothing",
+      "span": "target-part.propose",
+      "attributes": [
+        "part",
+        "decision",
+        "slot",
+        "origin",
+        "by"
+      ]
+    },
+    {
+      "name": "accept a part",
+      "effect": "write",
+      "failures": [
+        {
+          "failure": "no person named, or the name is not a person of the business (rule person-only)",
+          "error": "Refused",
+          "recovery": "fail"
+        },
+        {
+          "failure": "the part is already accepted as it is (rule target-acceptance)",
+          "error": "Refused",
+          "recovery": "fail"
+        },
+        {
+          "failure": "no part and no proposal of it",
+          "error": "NotFound",
+          "recovery": "fail"
+        },
+        {
+          "failure": "the stamped target fails its schema",
+          "error": "SchemaInvalid",
+          "recovery": "fail"
+        }
+      ],
+      "idempotency_key": "part id and accepted_by: a second accept of the same part is refused and names who accepted it",
+      "span": "target-part.accept",
+      "attributes": [
+        "part",
+        "decision",
+        "accepted_by",
+        "target"
+      ]
+    }
+  ],
+  "services": [
+    {
+      "service": "VentureFs",
+      "methods": [
+        "readText",
+        "writeText",
+        "exists",
+        "list"
+      ],
+      "test_layer": "MemoryFs"
+    }
+  ],
+  "records": [
+    {
+      "type": "target-architecture",
+      "route": "strategy/target and strategy/target/products/[id]",
+      "writer": "1.0",
+      "owner": "1.0",
+      "version": 1,
+      "migration_from": null
+    }
+  ],
+  "derived": [
+    {
+      "value": "part status",
+      "formula": "from the stored record the door reads: absent when the part is not in it, accepted when it carries accepted_by or accepted_at, proposed otherwise",
+      "examples": [
+        {
+          "inputs": {
+            "in_record": false
+          },
+          "output": "absent"
+        },
+        {
+          "inputs": {
+            "in_record": true,
+            "accepted_by": null,
+            "accepted_at": null
+          },
+          "output": "proposed"
+        },
+        {
+          "inputs": {
+            "in_record": true,
+            "accepted_by": "Torian",
+            "accepted_at": "2026-11-29T00:00:00Z"
+          },
+          "output": "accepted"
+        }
+      ]
+    }
+  ],
+  "fixtures": [
+    {
+      "path": "packages/naive/src/interfaces/tests/target-test.ts",
+      "scenario": "TargetGap.tla tg-agentaccepts.cfg: an agent runs naive target accept",
+      "end_state": "refused, only a person accepts a part; the part stays proposed"
+    },
+    {
+      "path": "packages/naive/src/interfaces/tests/admit-test.ts",
+      "scenario": "an agent writes acceptance through the door",
+      "end_state": "refused on door-elsewhere, naming naive target propose and naive target accept"
+    },
+    {
+      "path": "packages/naive/src/interfaces/tests/target-test.ts",
+      "scenario": "an agent changes or removes a part a person accepted",
+      "end_state": "refused; the part stays accepted as the person left it"
+    }
+  ],
+  "model_steps": [
+    {
+      "step": "rank building blocks for an empty slot",
+      "prompt": "the questions in borrowed-parts.questions.json: block, a choice over the short-listed block ids with their summaries and none, and block-none; the state is the accepted original parts that carry a value, redacted",
+      "output": "decision candidate on target-borrow-<slot>: a part that adopts a block",
+      "check": "code short-lists the blocks first from the catalog's requires and conflicts; a pick counts only at or above the yes line 0.7 with block-none at or below the no line 0.3; only a person adopts it, by merging the decision or with naive target accept",
+      "fixture": "packages/naive/src/engine/borrowed-parts.questions.json"
+    }
+  ],
+  "time": {
+    "clock_reads": [
+      "accepted_at, from the Naive clock (platform/clock.ts) when a person accepts"
+    ],
+    "ordering_key": "the order the door admits writes of the target record",
+    "concurrent_writes": "each write is judged against the stored record the door reads when it admits the write; chaining a part's state through the intents of one write is not built"
+  },
+  "terms": [
+    "target architecture",
+    "part",
+    "slot",
+    "acceptance",
+    "proposal",
+    "building block"
+  ],
+  "scope": {
+    "paths": [
+      "packages/naive/src/engine/kinds/target-part.ts",
+      "packages/naive/src/engine/target-parts.ts",
+      "packages/naive/src/engine/target.ts"
+    ],
+    "non_goals": [
+      "the gap between a part and its baseline (the gap kind)",
+      "ranking borrowed parts (borrowed-parts.ts), which only files candidates"
+    ],
+    "prerequisites": []
+  },
+  "open": [],
+  "not_applicable": []
+}

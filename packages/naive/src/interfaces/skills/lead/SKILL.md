@@ -32,7 +32,7 @@ The skill is Naive's file, not a venture record, so no route writes it: every le
 
 ## What you work toward
 
-The venture's telos (`foundation/telos`) and its goals (`foundation/goals`) are the point of the work. Your plan's `measures` are the telos measures you answer for: one accountable lead per measure. Every bet in your plan names the measures it serves, so anyone can ask of any piece of work which goal it moves. Work that moves no measure you answer for is not yours to start: say whose it is, or raise a decision asking whether the venture wants it at all.
+The venture's telos (`strategy/telos`) and its goals (`strategy/goals`) are the point of the work. Your plan's `measures` are the telos measures you answer for: one accountable lead per measure. Every bet in your plan names the measures it serves, so anyone can ask of any piece of work which goal it moves. Work that moves no measure you answer for is not yours to start: say whose it is, or raise a decision asking whether the venture wants it at all.
 
 ## The loop
 
@@ -80,4 +80,4 @@ Ask the founder when only they can know: what the venture wants, what it will no
 | The lead plan record and the reach rule over it | built (`operations/lead/[id]`, `packages/naive/src/checks/check-team.ts`) |
 | The handoff claim rules: the claimant writes progress, the requester the verification | built (`packages/naive/src/router/handoff-claim.ts`) |
 | Seam detectors that open a decision for a lead | built for tools against spend (`packages/naive/src/router/orchestration/seams.ts`); the other seams are listed there as not built |
-| A lead skill of its own per lead, beyond this one | each lead's role folder holds a short SKILL.md of its own naming its portfolio and what it weighs (`packages/naive/src/roles/finance-lead/SKILL.md` and the rest), which points here; the questions one lead asks that another does not, a growth lead's against a finance lead's, are not built, so every lead works from this file |
+| A lead skill of its own per lead, beyond this one | each lead's role.json names its portfolio and what it weighs, rendered into its instructions (`node packages/naive/src/roles/roles.ts show finance-lead`, EE-346), and points here; the questions one lead asks that another does not, a growth lead's against a finance lead's, are not built, so every lead works from this file |

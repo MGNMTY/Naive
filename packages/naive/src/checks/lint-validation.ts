@@ -41,7 +41,7 @@ export const RULES = [
 
 // Package path first, then the pre-migration path. The first file that exists is the record.
 const PLACES: [string, string[]][] = [
-  ["problem", ["foundation/problem.json", "purpose/validation/problem.json"]],
+  ["problem", ["strategy/problem.json", "purpose/validation/problem.json"]],
   ["solution", ["validation/solution.json", "purpose/validation/solution.json"]],
   ["product-market-fit", ["validation/product-market-fit.json", "purpose/validation/product-market-fit.json"]],
   ["pricing", ["validation/pricing.json", "purpose/validation/pricing.json"]],

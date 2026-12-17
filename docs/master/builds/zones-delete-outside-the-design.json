@@ -1,0 +1,6 @@
+{
+  "id": "zones-delete-outside-the-design",
+  "realizes": ["D14", "C2.8"],
+  "five_step": "2026-12-17-zones",
+  "decisions": ["EE-354", "EE-361"]
+}

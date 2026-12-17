@@ -4,7 +4,8 @@
 //
 // The program is packages/naive/src/functions/<function>/programs/p<process>.ts. Every write goes through the door,
 // so the router is loaded here. With --fixtures the model is a stand-in that replays saved answers by prompt id (the
-// generate and judge tasks' fixtures slot); without it the business's configured model answers. The run lives on the
+// generate and judge tasks' fixtures slot), and cited pages are read from the file's `pages` (a URL not there cannot be
+// read); without it the business's configured model answers and cited pages are read over fetch. The run lives on the
 // durable engine (D4), so a run that waits on a person prints the wait it is on (end-or-retry/<activity>/<n>) and
 // stays open; a later call with --answer <wait>=retry|end completes that wait and the run carries on from its journal.
 // A person task waits on confirm/<task>/<n>, answered --answer <wait>=confirm:<person> or reject:<person>.
@@ -24,7 +25,8 @@ import { ModelFake } from "../packages/naive/src/core/effect/model.ts";
 import { out } from "../packages/naive/src/core/effect/print.ts";
 import { runMain } from "../packages/naive/src/core/effect/run.ts";
 import type { Program } from "../packages/naive/src/engine/program/program.ts";
-import { functionOf, programLayer, runProgram, versionOf, type RunTrace, type WaitAnswer } from "../packages/naive/src/engine/program/run.ts";
+import { SourceReaderFake } from "../packages/naive/src/engine/program/sources.ts";
+import { durableProgramEngine, functionOf, programLayer, runProgram, versionOf, type RunTrace, type WaitAnswer } from "../packages/naive/src/engine/program/run.ts";
 import { recordRun, type WorkflowRun } from "../packages/naive/src/engine/due.ts";
 import { now } from "../packages/naive/src/platform/clock.ts";
 import "../packages/naive/src/router/router.ts";
@@ -97,8 +99,10 @@ const main = Effect.gen(function* () {
   if (!mod.program) return yield* new CannotRun({ message: `${path} exports no program` });
   const p = mod.program;
   const fixtures = flag("--fixtures");
-  const saved = fixtures ? (yield* readJson(fixtures)) as { answers?: Record<string, string[]> } : null;
-  const layer = programLayer(p, dir, saved ? { model: fixtureModel(p, saved.answers ?? {}) } : {});
+  const saved = fixtures ? (yield* readJson(fixtures)) as { answers?: Record<string, string[]>; pages?: Record<string, string> } : null;
+  const layer = saved
+    ? programLayer(p, dir, { model: fixtureModel(p, saved.answers ?? {}) }, durableProgramEngine(dir), SourceReaderFake(saved.pages ?? {}))
+    : programLayer(p, dir);
   const runtime = ManagedRuntime.make(layer);
   const show = (t: RunTrace) => out(args.includes("--json") ? JSON.stringify(t, null, 2) : traceText(t));
   const subject = flag("--subject") ?? "";

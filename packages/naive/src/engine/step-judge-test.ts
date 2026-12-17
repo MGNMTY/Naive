@@ -95,10 +95,10 @@ const run = async () => {
 };
 
 try {
-  mkdirSync(join(dir, "foundation/icp"), { recursive: true });
+  mkdirSync(join(dir, "strategy/icp"), { recursive: true });
   writeFileSync(join(dir, "venture.json"), JSON.stringify({ id: "v", name: "V", type: "software-startup", parent: null, owner: "self", status: "active", layers: {}, phase: "discovery", departments: ["strategy"] }));
-  writeFileSync(join(dir, "foundation/problem.json"), JSON.stringify({ venture: "v", statement: "Small machine shops cannot set up a robot arm without an integrator." }));
-  writeFileSync(join(dir, "foundation/icp/shop-owners.json"), JSON.stringify({ id: "shop-owners", who: "Owners of small machine shops", primary: true }));
+  writeFileSync(join(dir, "strategy/problem.json"), JSON.stringify({ venture: "v", statement: "Small machine shops cannot set up a robot arm without an integrator." }));
+  writeFileSync(join(dir, "strategy/icp/shop-owners.json"), JSON.stringify({ id: "shop-owners", who: "Owners of small machine shops", primary: true }));
   const filed = propose(dir, { id: "pricing", question: "Do we price the arm below Acme's?", options: ["yes", "no"] }, { agentId: "strategy-agent", via: "cli" });
   if (!filed.ok) throw new Error(filed.error);
 

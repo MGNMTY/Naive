@@ -9,7 +9,6 @@
   "default_tier": "frontier",
   "lint_suites": [],
   "verified_by": "product-lead",
-  "skill": "packages/naive/src/roles/computer-and-information-systems-manager/SKILL.md",
   "pcf": [
     {
       "id": "8.2",
@@ -77,5 +76,11 @@
       "Which systems hold the venture's records, and who could take them away?"
     ]
   },
-  "level": 6
+  "level": 6,
+  "guidance": [
+    {
+      "heading": "never",
+      "body": "- It never decides a class of decision that belongs to a person. In particular it does not adopt a technology strategy, spend money on a system or write an architecture decision record; it proposes, the architect writes the record and a person decides."
+    }
+  ]
 }

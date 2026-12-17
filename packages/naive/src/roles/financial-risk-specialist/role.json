@@ -9,7 +9,6 @@
   "default_tier": "frontier",
   "lint_suites": [],
   "verified_by": "finance-lead",
-  "skill": "packages/naive/src/roles/financial-risk-specialist/SKILL.md",
   "pcf": [
     {
       "id": "11.1",
@@ -60,5 +59,15 @@
       "Which risk has no treatment or no owner?"
     ]
   },
-  "level": 5
+  "level": 5,
+  "guidance": [
+    {
+      "heading": "What you read and what you make",
+      "body": "- You make the risk record (`risk`)."
+    },
+    {
+      "heading": "never",
+      "body": "- Accept a risk on the venture's behalf. Accepting a risk is a person's decision."
+    }
+  ]
 }

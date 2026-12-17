@@ -129,7 +129,7 @@ const p3 = proposeCalibration(dir, calibration(dir, { validAt }));
 expect("a rerun leaves a decided one alone", p3.kind === "kept" && p3.status === "decided" && JSON.parse(readFileSync(file, "utf8")).answer === "adopt the calibrated gate", p3);
 
 // The phase gate honors count_levels and staleness_months from naive.config.json.
-put("foundation/icp/clinic-owner.json", { id: "clinic-owner", who: "Owners of small clinics", where_to_find: "State medical association", primary: true });
+put("strategy/icp/clinic-owner.json", { id: "clinic-owner", who: "Owners of small clinics", where_to_find: "State medical association", primary: true });
 const interview = (id: string) => ({ id, icp: "clinic-owner", consent: { given: true } });
 for (const id of ["a", "b", "c"]) put(`validation/interviews/${id}.json`, interview(id));
 const customer = () => phaseGate(dir).items.find((r) => r.id === "customer");

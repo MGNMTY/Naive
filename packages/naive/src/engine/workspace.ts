@@ -114,8 +114,8 @@ const strings = (o: unknown): string[] => typeof o === "string" ? [o] : Array.is
 
 /** The words a venture is about: its name and its foundation (problem, ICP, telos). */
 export function ventureTerms(dir: string) {
-  const files = ["venture.json", "foundation/problem.json", "purpose/validation/problem.json", "foundation/icp.json", "purpose/icp.json"];
-  const icp = ventureFile(dir, "foundation/icp");
+  const files = ["venture.json", "strategy/problem.json", "purpose/validation/problem.json", "strategy/icp.json", "purpose/icp.json"];
+  const icp = ventureFile(dir, "strategy/icp");
   const all = [...files.map((f) => ventureFile(dir, f)), ...(existsSync(icp) ? readdirSync(icp).filter((f) => f.endsWith(".json")).map((f) => join(icp, f)) : [])];
   // The venture's goals come through the canonical core (packages/naive/src/engine/canonical.ts), never from telos.json.
   return terms([...all.flatMap((f) => strings(read(f))), ...strings(goals(dir))].join(" "));
@@ -135,7 +135,7 @@ export function split(text: string, opts: CaptureOpts = {}) {
   return out;
 }
 
-/** How well a chunk fits each venture, 0..1: the share of the chunk's words found in the venture's foundation. A model can replace it (opts.score). */
+/** How well a chunk fits each venture, 0..1: the share of the chunk's words found in the venture's strategy brief. A model can replace it (opts.score). */
 export function score(chunk: string, vocab: Set<string>, opts: CaptureOpts = {}) {
   if (opts.score) return opts.score(chunk, vocab);
   const c = [...terms(chunk)];

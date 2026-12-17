@@ -2,7 +2,7 @@
 // The Lean Canvas as the venture's shared kernel (EE-155). The canvas (packages/naive/src/functions/strategy/lean-canvas.json,
 // after Maurya's Running Lean) has nine boxes, and each box is a reference to a record attribute, never a copy. This
 // module resolves the references for one venture: each box's owner (the function data-model.json gives its record
-// type), its status and value (read the way the identity statements are, through foundation.ts `statement`), the
+// type), its status and value (read the way the identity statements are, through strategy-brief.ts `statement`), the
 // files it points at, and what filling it unlocks. Then it orders the boxes into a roadmap: first what the current
 // phase's gate asks for, in the gate's own order, then what the next gate asks for, then the rest in canvas order.
 //
@@ -16,7 +16,7 @@
 
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { filesOf, statement } from "./foundation.ts";
+import { filesOf, statement } from "./strategy-brief.ts";
 import { readDataModel, venturePaths } from "../records/index.ts";
 import type { DataModel, LeanCanvas, PhaseModule, Venture } from "../records/types/records.d.ts";
 import type { GraphWorkflow } from "./element-graph.ts";
@@ -44,7 +44,7 @@ function phases(): PhaseModule[] {
 const gateRecords = (p: PhaseModule | undefined): string[] => [...new Set((p?.gate.evidence ?? []).map((e) => e.source).filter((x) => typeof x === "string"))];
 
 /**
- * The routes a record type lives at, from its venture paths: `instance/**\/foundation/icp/*.json` is `foundation/icp`.
+ * The routes a record type lives at, from its venture paths: `instance/**\/strategy/icp/*.json` is `strategy/icp`.
  */
 export function routesOf(type: string): string[] {
   const r = MODEL.records.find((x) => x.id === type);
@@ -52,7 +52,7 @@ export function routesOf(type: string): string[] {
   return [...new Set(venturePaths(r).map((g: string) => g.replace(/\/\*\.json$/, "").replace(/\.json$/, "").replace(/\*\.[a-z.]+$/, "").replace(/\/$/, "")))].filter(Boolean);
 }
 
-/** A program and the routes it reads, `foundation/icp` for a read of `foundation/icp/[id]`. */
+/** A program and the routes it reads, `strategy/icp` for a read of `strategy/icp/[id]`. */
 export type ProgramReads = { program: string; title: string; reads: string[] };
 
 /** Every program with what it reads, from the program graph `node scripts/generate-programs.ts` writes. */

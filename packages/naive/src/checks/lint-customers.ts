@@ -7,8 +7,8 @@
 // Rules are fail-open (warn) by default. naive.config.json customers_lint.rules.<id>.mode set to
 // "fail-closed" makes a rule's findings fail the run (exit 1).
 //
-// A customer matches an ICP when its icp is a profile id in foundation/icp (one file per profile,
-// or foundation/icp.json, or the older purpose/icp.json). A promise is { product, text } on the
+// A customer matches an ICP when its icp is a profile id in strategy/icp (one file per profile,
+// or strategy/icp.json, or the older purpose/icp.json). A promise is { product, text } on the
 // customer (promises, or one promise). The product record is read by that key, product/<id>.json
 // then products/<id>.json, through ventureFile, on this run. It keeps the promise when its job or
 // description still contains the text and its status is not retired. A later edit to the product
@@ -65,15 +65,15 @@ function addProfile(ids: Set<string>, value: unknown) {
 /** Profile ids the venture still has. A missing or unreadable record contributes none. */
 function profileIds(dir: string) {
   const ids = new Set<string>();
-  const files = listJson(dir, "foundation/icp");
+  const files = listJson(dir, "strategy/icp");
   if (files.length) {
     for (const f of files) {
-      const got = readJson(dir, `foundation/icp/${f}`);
+      const got = readJson(dir, `strategy/icp/${f}`);
       if (got.status === "ok") addProfile(ids, got.record);
     }
     return ids;
   }
-  for (const rel of ["foundation/icp.json", "purpose/icp.json"]) {
+  for (const rel of ["strategy/icp.json", "purpose/icp.json"]) {
     const got = readJson(dir, rel);
     if (got.status === "missing") continue;
     if (got.status === "ok") addProfile(ids, got.record);
@@ -157,7 +157,7 @@ export function lint(dir: string) {
     const got = readJson(dir, rel);
     if (got.status !== "ok" || !isLoose(got.record)) continue;
     const icp = namedIcp(got.record);
-    if (!icp || !ids.has(icp)) add("no-icp-match", rel, icp ? `matches no ICP: "${icp}" is not a profile` : "matches no ICP: no icp profile is named", "set icp to a profile id from foundation/icp");
+    if (!icp || !ids.has(icp)) add("no-icp-match", rel, icp ? `matches no ICP: "${icp}" is not a profile` : "matches no ICP: no icp profile is named", "set icp to a profile id from strategy/icp");
     for (const promise of promisesOf(got.record)) {
       const problem = promiseProblem(dir, promise);
       if (problem) add("promise-not-kept", rel, problem.message, problem.suggestion);

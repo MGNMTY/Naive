@@ -1,0 +1,14 @@
+{
+  "id": "b1-levels",
+  "phase": 1,
+  "title": "B1: each element owns its program",
+  "after": [],
+  "views": [
+    "B1"
+  ],
+  "builds": [
+    "b1-run-pin",
+    "box-upcasters-plan"
+  ],
+  "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8BRenwrihj5TvYkmanKx7et"
+}

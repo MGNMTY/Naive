@@ -86,8 +86,8 @@ export function sameEntries(a: readonly Entry[], b: readonly Entry[]): boolean {
 /** The owners, one line each. Every owner the ledger names is a row of its table. */
 export const OWNERS = "docs/debt/README.md";
 
-/** The living docs: the documentation that must be true now. */
-const DOC = /(^|\/)(README|AGENTS|SKILL)\.md$/;
+/** The living docs: the documentation that must be true now, and each role's role.json, whose guidance is its instructions (EE-346). */
+const DOC = /(^|\/)(README|AGENTS|SKILL)\.md$|(^|\/)(roles|agents)\/[a-z0-9-]+\/role\.json$/;
 /** Folders the walk does not enter, beside every folder whose name starts with a dot. */
 const SKIP_DIR = /^(node_modules|dist|repos|\.open-next|coverage)$/;
 /** Paths the walk does not read: the archive, which is history and not documentation of what stands. */

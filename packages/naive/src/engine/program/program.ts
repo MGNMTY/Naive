@@ -8,7 +8,7 @@
 //     activities: {
 //       "1.1.1.1": activity({
 //         title: "Identify competitors",
-//         entry: has("foundation/problem", "foundation/icp"),
+//         entry: has("strategy/problem", "strategy/icp"),
 //         exit: every("purpose/competitor", "each competitor names its domain, offering and a dated source", (c) => ...),
 //         tasks: {
 //           "1.1.1.1.N1": task.worker.generate({ ... }),
@@ -200,12 +200,18 @@ export type PersonTask = {
   /** How long the person has before the reminder and then the delegate (run lifecycle, seam 5), as an ISO 8601 duration. Not enforced yet. */
   readonly deadline?: string;
 };
+/**
+ * A task code settles by reading what records cite (B16 5.2 E8): read the records of `of`, fetch every page they cite,
+ * hash it, and write back each record whose citations changed. A first read keeps the page's sha256 and `fetched`; a
+ * read that differs or fails writes `changed`. See engine/program/sources.ts.
+ */
+export type SourcesTask = { readonly kind: "sources"; readonly title: string; readonly of: readonly string[] };
 /** A task that sends outside: compile, hold until approved, send. */
 export type SendTask = { readonly kind: "send"; readonly title: string; readonly reads: readonly string[]; readonly sends: string };
 /** A task nobody has written yet, with why. A check counts it until it is zero. */
 export type HoleTask = { readonly kind: "hole"; readonly title: string; readonly reason: string };
 
-export type Task = GenerateTask | JudgeTask | ComputeTask | RuleTask | PersonTask | SendTask | HoleTask;
+export type Task = GenerateTask | JudgeTask | ComputeTask | RuleTask | SourcesTask | PersonTask | SendTask | HoleTask;
 
 /** The performer each task kind has. A hole has none yet. */
 export const performerOf = (t: Task): Performer | null =>
@@ -222,6 +228,7 @@ export const task = {
   },
   code: {
     compute: (t: Omit<ComputeTask, "kind">): ComputeTask => ({ kind: "compute", ...t }),
+    sources: (t: Omit<SourcesTask, "kind">): SourcesTask => ({ kind: "sources", ...t }),
     rule: (title: string, code: CodeStep): RuleTask => {
       if (code.kind !== "body") throw new Refused({ rule: "program-definition", message: `${code.from}#${code.step} is a test, so it guards an activity and settles no task` });
       return { kind: "rule", title, code };
@@ -267,6 +274,8 @@ export const stepsOf = (t: Task): readonly Step[] => {
       return [step(1, "read", "code", t.reads.join(", ") || null, "unchanged", "unchanged"), step(2, "compute", "code"), step(3, "write", "code", t.writes, "absent", "computed")];
     case "rule":
       return [step(1, "read", "code", null, "unchanged", "unchanged"), step(2, "compute", "code"), step(3, "write", "code", "the rule's verdict", "absent", "held in the run")];
+    case "sources":
+      return [step(1, "read", "code", t.of.join(", "), "drafted", "drafted"), step(2, "fetch", "code", "the cited pages", null, "original"), step(3, "compute", "code"), step(4, "write", "code", t.of.join(", "), "drafted", "drafted")];
     case "person":
       return [step(1, "read", "code", t.reads.join(", ") || null, "drafted", "drafted"), step(2, "ask", "person"), step(3, "write", "code", t.writes, "drafted", "confirmed")];
     case "send":
@@ -375,7 +384,7 @@ export const activityState = (a: Activity, f: Facts, id: string, seen: { readonl
 /** Every record type a program reads or writes, for the runner to read before each activity. */
 export const typesOf = (p: Program): readonly string[] => [...new Set(Object.values(p.activities).flatMap((a) => [
   ...a.entry.reads, ...a.exit.reads,
-  ...Object.values(a.tasks).flatMap((t) => t.kind === "generate" || t.kind === "compute" || t.kind === "person" ? [...t.reads, t.writes] : t.kind === "judge" ? [t.judges] : t.kind === "send" ? t.reads : []),
+  ...Object.values(a.tasks).flatMap((t) => t.kind === "generate" || t.kind === "compute" || t.kind === "person" ? [...t.reads, t.writes] : t.kind === "judge" ? [t.judges] : t.kind === "sources" ? t.of : t.kind === "send" ? t.reads : []),
 ]))].toSorted();
 
 /** Where a program is still open. Every kind is counted until it is zero (B15 rule 2). */

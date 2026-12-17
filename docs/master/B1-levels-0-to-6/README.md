@@ -209,8 +209,9 @@ It has no members.
 |---|---|---|---|
 | A program (level 3 and below) | hash of its element modules and prompts (B15 8.1) | runs | drain: the old version stays loaded while a run is pinned to it |
 | The level 1 contract and every ICOM arrow ([B2](../B2-the-element-contract-icom/README.md)) | part of the program's hash: it covers the ancestor contracts the program was checked against | runs, open requests | drain for runs; a request whose input was removed closes ([B8](../B8-inputs-import-fail-request/README.md)) |
-| A record-type schema ([D2](../D2-element-and-record-type-modules-in-effect/README.md)) | the schema version in the record-type module | stored records, and runs pinned to an older program that write the type | migrate: one act over the stored records, and the door migrates each write from a pinned run before storing it |
+| A record-type schema ([D2](../D2-element-and-record-type-modules-in-effect/README.md)) | the schema version in the record-type module | stored records, and runs pinned to an older program that write the type | migrate: one act that appends the migrated records as new lines, and the door migrates each write from a pinned run before storing it |
 | Derived-module code ([B4](../B4-output-types-and-derivation/README.md)) | the module's code hash | cached derived values | key: the cache key holds the code hash, so a change recomputes |
+| A timeline event type (EE-391) | the event version on each line | every line already written, and every checkpoint that covers it | upcast: old lines are read through upcasters and never rewritten |
 | Persisted Effect message schemas ([D4](../D4-durability-cluster-and-workers/README.md)) | the released schema | messages waiting in storage across a deploy | append only: new fields optional, none removed or retyped |
 | The Effect pin ([D5](../D5-other-effect-modules/README.md)) | the vendored `effect` version | journals, messages and queue items the old version wrote | replay: a pin bump passes a replay of live journals before rollout |
 | A session or an installed plugin | the Naive platform version it was opened against | the session or the installed copy | drain ([D6](../D6-our-harness/README.md), [D7](../D7-what-ships-per-harness/README.md) carry their own rows) |
@@ -302,6 +303,145 @@ End state: the founder's confirmation lands on the program it was asked under, t
 
 Built or not: programs record a version (`versionOf` in [`run.ts`](../../../packages/naive/src/engine/program/run.ts)) but the run is not pinned to it, and schema versions, migrations, the door's write migration, the breaking-change check and the derived cache key are not built.
 
+### Upcasters: a version move never rewrites a line (EE-391)
+
+A migration never rewrites a timeline line, because each line is hashed into the line before it ([`chainLine`](../../../packages/naive/src/core/run-chain.ts)), so a rewrite breaks every later hash and any checkpoint already taken.
+Each event type is versioned, and each line keeps the version it was written at.
+The Naive platform reads an old version through upcasters: pure functions, each from version v to v + 1, shipped in the pull request that changes the event type.
+A person's move of a box's pin is refused while any version in the box has no upcaster chain to the new version.
+When a chain grows long, a snapshot (a signed checkpoint with a state image) lets old upcasters retire for the boxes past it.
+For stored records, rule 4's migration act appends the migrated records as new lines; it never edits the lines already written.
+Event versions per event type, upcasters, the chain check on a pin move and snapshots are not built.
+
+The model is [box-upcasters](../models/box-upcasters/README.md).
+
+#### Runtime view: a box moves to a release that changes an event type
+
+1. A Naive release changes the event type of the budget record from version 3 to version 4 and ships the upcaster from 3 to 4 (node: none in the box; the release is Naive platform code).
+2. The founder asks to move the box's pin to the release (node: the box, state active).
+3. The door lists every event version in the box's timeline and checks that each has an upcaster chain to the new release's versions.
+4. Every chain is present, so the door admits the pin move as an act; no line is touched.
+5. A read of an old budget line runs it through the upcaster from 3 to 4 and returns the version 4 shape; the line's bytes and hash stay as written.
+
+```mermaid
+sequenceDiagram
+  participant F as Founder (outside)
+  participant D as Door (Naive platform)
+  participant T as Box timeline
+  participant R as Reader (Naive platform)
+  F->>D: signed act: move the pin to the new release
+  D->>T: list every event version in the box
+  alt a version has no upcaster chain
+    D-->>F: refused, the version and the missing upcaster named
+  else every version is chained
+    D->>T: admit the pin move; no line rewritten
+  end
+  R->>T: read an old line
+  T->>R: version 3 bytes, upcast to version 4 on read
+```
+
+Authority: only a person moves a box's pin.
+With every guard in place, [Upcast-design.cfg](../models/box-upcasters/Upcast-design.cfg) holds.
+Failure paths: [Upcast-nocheck.cfg](../models/box-upcasters/Upcast-nocheck.cfg) moves the pin without the chain check and an old line cannot be read; [Upcast-rewrite.cfg](../models/box-upcasters/Upcast-rewrite.cfg) rewrites old lines on the move and a published checkpoint stops verifying.
+End state: the box is on the new release, every line reads in the new shape, and every checkpoint still verifies.
+
+## Element slots: who fills a contract
+
+Each element is a declaration with slots: the two verb parts, outputs, output types, inputs, controls, mechanism, trigger, conditions, purpose and arrows. Each slot is its own node, `element-slot`, with four states:
+
+- **Hole.** Nothing says what the slot holds.
+- **Proposed.** The judge recorded a value with its source: a model's answer or the evidence. Nothing has verified it.
+- **Declared.** A person wrote the value by pull request and answers for it.
+- **Verified.** A structural proof holds over the declared value (record type, producer, covered, part of), or a person confirmed it.
+
+Code decides who may move a slot. The judge proposes, and an agent's own proposal is held for a person. Only a person declares, confirms or clears. Only the evidence reader proves, or says that a proof stopped holding. A proposal never lands over a declared or verified value. A proof never verifies a level 1 slot, because the level 1 contract is authored and a person confirms it. A proof that stops holding takes back its own verification, never a person's confirmation.
+
+The element node, `element`, holds no state of its own. It reads its slots, and the weakest slot wins: any hole makes a hole, then any proposal makes it proposed, then any declared slot makes it declared. With every slot verified, the element is verified.
+
+```mermaid
+stateDiagram-v2
+  s0: Hole
+  s1: Declared
+  s2: Proposed
+  s3: Verified by a person
+  s4: Verified by a proof
+  [*] --> s0
+  s0 --> s1: a person declares (pull request)
+  s0 --> s2: the judge proposes, with a source
+  s1 --> s0: a person opens the slot again
+  s1 --> s3: a person confirms
+  s1 --> s4: a structural proof holds
+  s2 --> s0: a person opens the slot again
+  s2 --> s1: a person declares (pull request)
+  s3 --> s0: a person opens the slot again
+  s3 --> s1: a person declares (pull request)
+  s4 --> s0: a person opens the slot again
+  s4 --> s1: a person declares (pull request) or the proof stops holding
+```
+
+The build contracts are [element](kinds/element.json) and [element-slot](kinds/element-slot.json).
+
+### Model check: element slots
+
+[`ElementSlot.tla`](../models/element-slot/ElementSlot.tla) runs two slots of one element through every event. Rules: `DeclaredByPerson` (a declared or verified value was declared by a person), `ContractByPerson` (at level 1, a verified slot was confirmed by a person), `ElementVerifiedOnlyWhenAll` and `ElementHoleWhenAnyAbsent`. Checked on TLC 1.8.0 on 2026-12-16.
+
+| Config | Result |
+|---|---|
+| [design.cfg](../models/element-slot/design.cfg) (level 3, every guard on) | holds, 25 distinct states |
+| [level1.cfg](../models/element-slot/level1.cfg) (level 1, every guard on) | holds, 16 distinct states |
+| [chart.cfg](../models/element-slot/chart.cfg) (one slot, for the chart above) | holds |
+| [agentlands.cfg](../models/element-slot/agentlands.cfg) (an agent's declare is not held) | `DeclaredByPerson` breaks in 2 steps: an agent declares a value |
+| [proveproposal.cfg](../models/element-slot/proveproposal.cfg) (a proof may verify a proposal) | `DeclaredByPerson` breaks in 3 steps: the judge proposes, a proof verifies the proposal, and no person declared it |
+| [noguard.cfg](../models/element-slot/noguard.cfg) (no level guard on proofs) | `ContractByPerson` breaks in 3 steps: a person declares a level 1 slot, and a proof verifies it |
+
+### Runtime view: a level 3 slot goes from hole to verified
+
+Trigger: the element generator reads the evidence for process 9.2.1 and finds a producer for its `outputs` slot. Each slot change lands in the element's declaration by pull request.
+
+```mermaid
+sequenceDiagram
+  box Naive (pull request)
+    participant G as element generator
+    participant J as judge
+    participant A as agent
+    participant P as person (author)
+    participant C as element checks
+  end
+  box Graph
+    participant S as element-slot 9.2.1/outputs
+    participant E as element 9.2.1
+  end
+  G->>J: evidence for 9.2.1 outputs, with its source
+  J->>S: propose (source evidence, p 0.8)
+  Note over S: Hole to Proposed
+  Note over E: proposed (no hole left, a proposal remains)
+  A->>S: declare
+  Note over S: held for a person, stays Proposed
+  P->>S: declare (pull request merged)
+  Note over S: Declared
+  C->>S: prove (method producer, level 3)
+  Note over S: Verified by a proof
+  Note over E: verified when every other slot is verified
+  alt a proof may verify a proposal (proveproposal.cfg)
+    C->>S: prove while Proposed
+    Note over S: verified with no person's choice behind it
+  end
+  alt an agent's declare is not held (agentlands.cfg)
+    A->>S: declare lands
+    Note over S: Declared by an agent
+  end
+  alt no level guard (noguard.cfg)
+    C->>S: prove a level 1 slot
+    Note over S: the level 1 contract verified without a person
+  end
+```
+
+End state: `element-slot/9.2.1/outputs` is verified by a proof, declared by a person. The element 9.2.1 is verified only once every slot is.
+
+Failure paths. The three bug configs are the three `alt` blocks, and the design refuses each. The proveproposal.cfg path is refused because a proof has no move from Proposed. The agentlands.cfg path is refused because an agent's declare is held for a person. The noguard.cfg path is refused because a proof at level 1 fails the level guard, so a person must confirm.
+
+Built or not: the slot and element node kinds and their tables are built, and a slot's state is read back from its tag in the declaration. Not built (owner F-master): the judge as the one sender of a proposal, because the code still lets anyone propose, and slot events on the timeline, because the declaration is the source.
+
 ## Waits and endings
 
 Rules R1 and R3 of the gap triage of 2026-12-15, applied to this view.
@@ -329,6 +469,7 @@ The 12 questions are in [the master design's gap table](../README.md#gap-table).
 | 12 | answered | B1 level 1 and level 2 tests (one accountable owner role), level 5 (one performer role), level 6 (decide is person only); [B15](../B15-programs/README.md) section 1 rule 4 (performer by rule); the operator layer resolves the role to a person holder at decide time ([B14](../B14-operators/README.md)). |
 
 ## Folded out of this view
+- Torian's card 2026-12-17 09:17Z (EE-391): versioned events and upcasters, never rewrite lines; added the event-type row and the upcasters section, and the record-schema row now appends migrated records as new lines.
 - Torian's yes 2026-12-15 13:45Z (pstack review choice 1): the level 1 contract is authored and confirmed by a person; level 2 is computed and checked against it. "Computed from children" for level 1 is gone.
 - pstack review 2026-12-15: the research suggestions block was cut to one line (it was confidential and this repository is public; kept in private project files); the decide row says person only (a rule-settled answer is a compute); level 0 names both IDEF0 diagrams, A-0 and A0; the stale evidence note and the `check-pcf` name were dropped.
 - Section 17's level table is replaced by the table above. Its line "level 0 owns the router, decision queue and timeline" is dropped: under the 12-14 box versus platform decision the router and the decision queue are the Naive platform; the venture holds only their records and its timeline (confirmed by Torian 04:18Z).

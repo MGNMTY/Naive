@@ -313,9 +313,9 @@ const membersOf = (graph: ElementGraph, element: ElementNode, part: string, grap
     const ids = new Set(goals.map((goal) => goal.id));
     const rows: Member[] = goals.flatMap((goal) => {
       const state = goalState(goal.status);
-      return state ? [{ id: `foundation/goals/${goal.id}`, state }] : [];
+      return state ? [{ id: `strategy/goals/${goal.id}`, state }] : [];
     });
-    for (const req of facts.requirements) if (req.goals.some((g) => ids.has(g))) rows.push({ id: `foundation/requirements/${req.id}`, state: "built" });
+    for (const req of facts.requirements) if (req.goals.some((g) => ids.has(g))) rows.push({ id: `strategy/requirements/${req.id}`, state: "built" });
     return rows.sort(byId);
   }
   if (part === "measures") {

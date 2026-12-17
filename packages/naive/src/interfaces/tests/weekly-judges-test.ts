@@ -149,7 +149,7 @@ try {
   // held closed here (packages/naive/src/engine/prerequisites-test.ts tests the lock).
   mkdirSync(join(dir, "operations/meetings"), { recursive: true });
   // The bet review below is a trigger of strategy 1.3.2, which waits on a meeting that walked strategy 1.1.1 in the same way.
-  writeFileSync(join(dir, "operations/meetings/strategy-intake.json"), JSON.stringify({ id: "strategy-intake", title: "Strategy intake", goal: "Settle the strategy foundation.", outcome_expected: ["a record"], workflow: "strategy/1.1.1", called_by: "Ana", attendees: [{ id: "Ana", kind: "person" }], status: "closed", agenda: [{ id: "work", title: "Work", status: "done" }], outcome: { reached: "yes", summary: "Settled." } }));
+  writeFileSync(join(dir, "operations/meetings/strategy-intake.json"), JSON.stringify({ id: "strategy-intake", title: "Strategy intake", goal: "Settle the strategy brief.", outcome_expected: ["a record"], workflow: "strategy/1.1.1", called_by: "Ana", attendees: [{ id: "Ana", kind: "person" }], status: "closed", agenda: [{ id: "work", title: "Work", status: "done" }], outcome: { reached: "yes", summary: "Settled." } }));
   writeFileSync(join(dir, "operations/meetings/capabilities-intake.json"), JSON.stringify({ id: "capabilities-intake", title: "Capabilities intake", goal: "Settle how the business improves.", outcome_expected: ["a record"], workflow: "capabilities/13.1.1", called_by: "Ana", attendees: [{ id: "Ana", kind: "person" }], status: "closed", agenda: [{ id: "work", title: "Work", status: "done" }], outcome: { reached: "yes", summary: "Settled." } }));
   await put("operations/handoff/fix-invoices", { id: "fix-invoices", title: "Fix invoice totals", venture: "v", role: "builder", brief: "fix-invoices.md", decision_classes: ["implementation-detail"], done_criteria: [{ id: "tests", kind: "conformance", check: "npm test" }], status: "done", attempts: 1, max_attempts: 3, run_cap: "2h" });
   say({ "customer-visible": nl(0.05), "data-loss": nl(0.02), "reversed-door": nl(0.01), requested: nl(0.03) });
@@ -168,7 +168,7 @@ try {
     !!draft && /fix-invoices \(Fix invoice totals\): failed twice \(code\), customer-visible \(0\.90\)/.test(draft.prompt), draft?.prompt.slice(-900));
 
   // ---- bet-screen: the search step's appended evidence, screened as the run wrote it.
-  await put("foundation/pre-registration/count-the-filings", {
+  await put("strategy/pre-registration/count-the-filings", {
     id: "count-the-filings", status: "draft", tests: ["small-teams"],
     thesis: { statement: "The share can be counted from filings", falsified_if: "Fewer than half the companies file anything readable" },
     assumptions: [{ id: "filings-say", statement: "A filing says the headcount", criticality: "high", uncertainty: "high" }],
@@ -181,12 +181,12 @@ try {
   const bet = { id: "small-teams", kind: "forecast", status: "proposed", owner: "Ana", statement: "Small teams will reach a million in revenue more often than they do today.",
     claim: { population: "software companies founded in or after 2024", measure: "the share that reached a million in annual revenue with five or fewer people", comparator: ">=", threshold: { value: 10, unit: "%", set_by: "Ana" }, resolves_by: "2027-06-30", source: "the company's own statement or a filing" },
     falsified_by: "Under 10 % of them did, as of 2027-06-30." };
-  await put("foundation/bets/small-teams", bet);
+  await put("strategy/bets/small-teams", bet);
   mkdirSync(join(dir, "evidence"), { recursive: true });
   writeFileSync(join(dir, "evidence/blog.json"), JSON.stringify({ text: "Our five-person team crossed a million, says the founder's blog." }));
   process.env.MENTURA_SESSION = sessionOf("r9", "search-for-and-against");
   process.env.MENTURA_ACTOR_ID = "strategy-agent";
-  const appended = await call({ venture: "v", workspace: ws, route: "foundation/bets/small-teams", action: "write", actor_id: "strategy-agent", input: { ...bet, evidence: [{ ref: "evidence/blog", supports: true, note: "a five-person company says it crossed a million" }] } });
+  const appended = await call({ venture: "v", workspace: ws, route: "strategy/bets/small-teams", action: "write", actor_id: "strategy-agent", input: { ...bet, evidence: [{ ref: "evidence/blog", supports: true, note: "a five-person company says it crossed a million" }] } });
   Reflect.deleteProperty(process.env, "MENTURA_SESSION");
   Reflect.deleteProperty(process.env, "MENTURA_ACTOR_ID");
   expect("the search step's append waits as a held draft, as an agent's bet write does", appended.ok && (appended.result as { draft?: boolean }).draft === true, appended);

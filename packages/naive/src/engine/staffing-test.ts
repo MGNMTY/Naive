@@ -38,9 +38,9 @@ try {
     answerOf({ record: "idea-dump" }, [rec("raw/dump.md", "ideas")]).holds && answerOf({ record: "idea-dump" }, [rec("raw/dump.md", "x")]).cites[0] === "raw/dump.md"
     && !answerOf({ record: "idea-dump" }, []).holds);
   expect("a field answer needs the field filled, and cites path#field",
-    answerOf({ record: "telos", field: "end_state" }, [rec("foundation/telos.json", { end_state: "x" })]).cites[0] === "foundation/telos.json#end_state"
-    && !answerOf({ record: "telos", field: "end_state" }, [rec("foundation/telos.json", { end_state: " " })]).holds
-    && !answerOf({ record: "constraints", field: "must_not" }, [rec("foundation/constraints.json", { must_not: [] })]).holds);
+    answerOf({ record: "telos", field: "end_state" }, [rec("strategy/telos.json", { end_state: "x" })]).cites[0] === "strategy/telos.json#end_state"
+    && !answerOf({ record: "telos", field: "end_state" }, [rec("strategy/telos.json", { end_state: " " })]).holds
+    && !answerOf({ record: "constraints", field: "must_not" }, [rec("strategy/constraints.json", { must_not: [] })]).holds);
   expect("a dotted field reads into the record", answerOf({ record: "venture", field: "core.promise" }, [rec("venture.json", { core: { promise: "p" } })]).holds);
   expect("in counts only the values listed, and a list counts when any item does",
     !answerOf({ record: "goal", field: "status", in: ["active"] }, [rec("g.json", { status: "proposed" })]).holds
@@ -50,11 +50,11 @@ try {
   expect("every needs every record to count, and names the ones that do not", !every.holds && /r2\.json lacks requirement verified_by/.test(every.why ?? ""), every);
   expect("where reads only the records it selects",
     answerOf({ record: "c", where: { field: "status", in: ["building"] }, field: "goals", every: true }, [rec("a.json", { status: "building", goals: ["g"] }), rec("b.json", { status: "retired" })]).holds);
-  const blocked = answerOf({ record: "decision-record", field: "status", in: ["open"], none: true, touches: ["foundation/goals/"] },
-    [rec("decisions/a.decision.json", { status: "open", applies_to: [{ file: "foundation/goals/g.json", field: "statement" }] }), rec("decisions/b.decision.json", { status: "open", decides: { path: "products/x.json" } })]);
+  const blocked = answerOf({ record: "decision-record", field: "status", in: ["open"], none: true, touches: ["strategy/goals/"] },
+    [rec("decisions/a.decision.json", { status: "open", applies_to: [{ file: "strategy/goals/g.json", field: "statement" }] }), rec("decisions/b.decision.json", { status: "open", decides: { path: "products/x.json" } })]);
   expect("none holds only when no record matches, and touches keeps the ones naming a spec record", !blocked.holds && blocked.cites.join() === "decisions/a.decision.json#status", blocked);
   expect("a decided decision on a spec record blocks nothing",
-    answerOf({ record: "decision-record", field: "status", in: ["open"], none: true, touches: ["foundation/goals/"] }, [rec("d.json", { status: "decided", decides: { path: "foundation/goals/g.json" } })]).holds);
+    answerOf({ record: "decision-record", field: "status", in: ["open"], none: true, touches: ["strategy/goals/"] }, [rec("d.json", { status: "decided", decides: { path: "strategy/goals/g.json" } })]).holds);
 
   // The gates.
   const def: Pick<SpecGates, "gates"> = { gates: [
@@ -108,23 +108,23 @@ try {
 
   put("raw/dump.md", "Release notes write themselves.\n");
   put("ideas/graph.json", { root: "release-notes" });
-  put("foundation/problem.json", { venture: "lab", statement: "Release notes take a day.", segment: "maintainers", evidence: ["interview-1"] });
-  put("foundation/telos.json", { statement: "s", end_state: "Every release explains itself.", measures: [], owner_outcome: "o" });
+  put("strategy/problem.json", { venture: "lab", statement: "Release notes take a day.", segment: "maintainers", evidence: ["interview-1"] });
+  put("strategy/telos.json", { statement: "s", end_state: "Every release explains itself.", measures: [], owner_outcome: "o" });
   const v = JSON.parse(readFileSync(join(dir, "venture.json"), "utf8")) as Record<string, unknown>;
   put("venture.json", { ...v, core: { ...(v.core as object | undefined), promise: "Release notes from your commits." } });
-  put("foundation/icp/maintainers.json", { id: "maintainers" });
-  put("foundation/pre-registration/notes.json", { id: "notes", status: "registered", thesis: "t" });
-  put("foundation/goals/ship.json", { id: "ship", statement: "Ship notes.", kind: "outcome", status: "active" });
-  put("foundation/exit-criteria/discovery.json", { phase: "discovery", criteria: ["ten maintainers use it"] });
-  put("foundation/constraints.json", { must_not: ["store source code"] });
+  put("strategy/icp/maintainers.json", { id: "maintainers" });
+  put("strategy/pre-registration/notes.json", { id: "notes", status: "registered", thesis: "t" });
+  put("strategy/goals/ship.json", { id: "ship", statement: "Ship notes.", kind: "outcome", status: "active" });
+  put("strategy/exit-criteria/discovery.json", { phase: "discovery", criteria: ["ten maintainers use it"] });
+  put("strategy/constraints.json", { must_not: ["store source code"] });
   put("product/notes.json", { name: "Notes" });
   put("product/capabilities/generate.json", { id: "generate", status: "building", goals: ["ship"] });
-  put("foundation/requirements/cite.json", { id: "cite", statement: "s", derives_from: "ship", verified_by: { kind: "check" }, constrains: ["products", "marketing-and-sales"] });
-  put("governance/decisions/scope.decision.json", { id: "scope", question: "Narrow the goal?", status: "open", applies_to: [{ file: "foundation/goals/ship.json", field: "statement" }] });
+  put("strategy/requirements/cite.json", { id: "cite", statement: "s", derives_from: "ship", verified_by: { kind: "check" }, constrains: ["products", "marketing-and-sales"] });
+  put("governance/decisions/scope.decision.json", { id: "scope", question: "Narrow the goal?", status: "open", applies_to: [{ file: "strategy/goals/ship.json", field: "statement" }] });
   const before = runSync(status(dir));
   expect("an open decision on a spec record keeps 1B from being reached, and so do the questions still missing",
     before.stage === "specs-missing" && before.missing.some((m) => m.startsWith("1b decisions-settled")) && before.missing.some((m) => m.startsWith("1b design-written")), before.missing);
-  put("governance/decisions/scope.decision.json", { id: "scope", question: "Narrow the goal?", status: "decided", answer: "no", applies_to: [{ file: "foundation/goals/ship.json", field: "statement" }] });
+  put("governance/decisions/scope.decision.json", { id: "scope", question: "Narrow the goal?", status: "decided", answer: "no", applies_to: [{ file: "strategy/goals/ship.json", field: "statement" }] });
   put("artifacts/srs.json", { id: "srs", kind: "document", title: "Software requirements specification", built_from: [], built_at: "2026-11-28T00:00:00Z", document_kind: "software-requirements-spec" });
   put("validation/research-syntheses/notes.json", {
     id: "notes", question: "Do maintainers want generated notes?",
@@ -156,7 +156,7 @@ try {
     filed.filed && filed.drafted_by === "strategy-lead" && file === "operations/decisions/staffing-plan.decision.json" && d.status === "open" && d.question === "Would you like to begin deploying agents?", { filed, d });
   expect("its candidates are the distinct sets of proposed workers, proposed by the lead and resting on the spec records",
     (d.candidates ?? []).map((c) => c.id).join() === "function-agents,library-roles" && (d.candidates ?? []).every((c) => c.proposed_by.kind === "agent" && c.proposed_by.id === "strategy-lead")
-    && (d.candidates?.[0].evidence ?? []).includes("foundation/requirements/cite.json"), d.candidates);
+    && (d.candidates?.[0].evidence ?? []).includes("strategy/requirements/cite.json"), d.candidates);
   const workers = runSync(readWorkers(dir));
   const fa = workers.filter((w) => w.plan?.candidate === "function-agents");
   expect("the specs' functions are in scope: those the requirement constrains and those the spec records belong to",

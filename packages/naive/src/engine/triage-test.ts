@@ -22,7 +22,7 @@ const context: Context = {
     { id: "i-weekend", text: "Cafes reorder differently for the weekend rush." },
     { id: "i-pricing", text: "Charge per location per month." },
   ],
-  destinations: { "people/[person]/ideas": "the founder's own ideas", "knowledge/sources": "references to someone else's work", "foundation/problem": "the customer's problem" },
+  destinations: { "people/[person]/ideas": "the founder's own ideas", "knowledge/sources": "references to someone else's work", "strategy/problem": "the customer's problem" },
 };
 const dump: Entry = { path: "raw/dump/c1.md", text: "Owners keep a second paper list for the weekend rush, so the reorder draft should learn weekends separately.\n\nWe should sign the distributor contract this week." };
 
@@ -61,7 +61,7 @@ const sureAnswers = (over: Record<string, number> = {}): Answers => {
 const filed = decide(dump, sureAnswers(), ACCEPT, context);
 ok("every label sure: nothing held and one idea filed per fragment", filed.held.length === 0 && filed.filings.filter((f) => f.kind === "idea").length === 2, filed);
 ok("the filed idea carries its venture, functions and destination", filed.filings[0]?.venture === "acme-labs" && filed.filings[0]?.functions?.join() === "products" && filed.filings[0]?.destination === "people/[person]/ideas");
-const unsureDest = decide(dump, { ...sureAnswers(), "destination:f2": { choice: "foundation/problem", confidence: 0.6 } }, ACCEPT, context);
+const unsureDest = decide(dump, { ...sureAnswers(), "destination:f2": { choice: "strategy/problem", confidence: 0.6 } }, ACCEPT, context);
 ok("a destination Choice below the line is held", unsureDest.held.join() === "destination:f2" && unsureDest.filings.length === 0, unsureDest.held);
 const nowhere = decide(dump, sureAnswers({ "destination-none:f2": 0.99 }), ACCEPT, context);
 ok("a sure companion Noul that it fits none files with no destination", nowhere.held.length === 0 && nowhere.fragments[1]?.destination === null && !("destination" in (nowhere.filings[1] ?? {})));

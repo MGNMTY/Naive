@@ -9,7 +9,6 @@
   "default_tier": "workhorse",
   "lint_suites": [],
   "verified_by": "finance-lead",
-  "skill": "packages/naive/src/roles/business-continuity-planner/SKILL.md",
   "pcf": [
     {
       "id": "11.4",
@@ -63,5 +62,11 @@
       "When was each continuity plan last tested, and what failed?"
     ]
   },
-  "level": 4
+  "level": 4,
+  "guidance": [
+    {
+      "heading": "never",
+      "body": "- Invoke a continuity plan that spends money or stops a service. That is a person's decision."
+    }
+  ]
 }

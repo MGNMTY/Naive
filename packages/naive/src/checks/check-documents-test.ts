@@ -145,7 +145,7 @@ fails("a field that is not a field path", (c) => { kind(c, "one-pager").sections
 fails("a column that crosses a list without naming it", (c) => addSection(c, { id: "x", title: "X", from: "capabilities/processes/*.json", as: "table", columns: [{ title: "Step", field: "steps.do" }] }), /section x has the column Step reading steps\.do, which is not a field of the .* schema/);
 fails("a ^ column in a table with no items", (c) => addSection(c, { id: "x", title: "X", from: "service-delivery/offers/*.json", as: "table", columns: [{ title: "Name", field: "^name" }] }), /a \^ field reads the record an item sits in and the table names no items/);
 fails("a written section that says how to show records", (c) => addSection(c, { id: "x", title: "X", write: "Say it.", as: "table" }), /section x is written and names as/);
-fails("a written section that also reads a record", (c) => addSection(c, { id: "x", title: "X", write: "Say it.", from: "foundation/problem.json" } as Sec), /valid under each of more than one given schema|section x is written and also reads/);
+fails("a written section that also reads a record", (c) => addSection(c, { id: "x", title: "X", write: "Say it.", from: "strategy/problem.json" } as Sec), /valid under each of more than one given schema|section x is written and also reads/);
 fails("a first rung with no format Naive renders itself", (c) => { const f = c.formats.find((x) => x.id === "md"); if (f) f.renderer = "harness"; }, /has no format Naive renders itself/);
 
 // A venture's own documents against the ladder.
@@ -188,7 +188,7 @@ cpSync(EXAMPLE, copy, { recursive: true });
 const rendered = run(RENDER, [copy, "one-pager"]);
 const md = existsSync(join(copy, "artifacts/one-pager-reading-copy.md")) ? readFileSync(join(copy, "artifacts/one-pager-reading-copy.md"), "utf8") : "";
 t("render writes the reading copy and its artifact record", rendered.status === 0 && md.includes("# One-pager") && existsSync(join(copy, "artifacts/one-pager-reading-copy.json")), rendered);
-t("every section cites the record it came from", /Source: `foundation\/problem\.json` \(`statement`\)/.test(md) && /Source: `venture\.json` \(`name`\)/.test(md), md.slice(0, 400));
+t("every section cites the record it came from", /Source: `strategy\/problem\.json` \(`statement`\)/.test(md) && /Source: `venture\.json` \(`name`\)/.test(md), md.slice(0, 400));
 t("the reading copy opens with a title block and cites its records in footnotes", /^# One-pager\n\n\*\*Relay\*\* · .+ · Draft\n/.test(md) && /\n\[\^1\]: Source: /.test(md), md.slice(0, 400));
 const record = JSON.parse(readFileSync(join(copy, "artifacts/one-pager-reading-copy.json"), "utf8")) as Artifact;
 t("the artifact record names its kind, format and every record with a hash", record.document_kind === "one-pager" && record.format === "md"
@@ -254,27 +254,27 @@ t("a required section whose record the venture lacks is shown as missing, in pla
 t("an optional section whose record the venture lacks is left out entirely",
   !/The business processes it must serve/.test(noRequirements.md) && !/The assumptions it rests on/.test(noRequirements.md), noRequirements.md);
 
-const requirement = (id: string, statement: string, kind: string, ref: string) => writeFileSync(join(copy, "foundation/requirements", `${id}.json`),
+const requirement = (id: string, statement: string, kind: string, ref: string) => writeFileSync(join(copy, "strategy/requirements", `${id}.json`),
   JSON.stringify({ id, statement, derives_from: ["scale"], verified_by: { kind, ref } }, null, 2) + "\n");
-mkdirSync(join(copy, "foundation/requirements"), { recursive: true });
+mkdirSync(join(copy, "strategy/requirements"), { recursive: true });
 requirement("one-step-install", "The installer shall finish in one step on every supported operating system", "check", "npm test");
 requirement("no-drift", "Two machines installing the same version shall get the same files", "evidence", "flag-fixes-20261101090000");
-writeFileSync(join(copy, "foundation/constraints.json"), JSON.stringify({ venture: "relay", must_not: [{ id: "no-telemetry", statement: "Never phone home from the installer", why: "The users are maintainers" }] }, null, 2) + "\n");
+writeFileSync(join(copy, "strategy/constraints.json"), JSON.stringify({ venture: "relay", must_not: [{ id: "no-telemetry", statement: "Never phone home from the installer", why: "The users are maintainers" }] }, null, 2) + "\n");
 
 const strs = render("stakeholder-requirements-spec");
 t("the stakeholder requirements specification cites the business goals, the stakeholders and the requirements",
   strs.status === 0 && /The venture means to grow as a small, profitable tools company/.test(strs.md)
-  && /Source: `foundation\/goals\/scale\.json` \(`statement`\)/.test(strs.md)
-  && /Source: `foundation\/icp\/maintainers\.json` \(`who`\)/.test(strs.md)
-  && /Source: `foundation\/requirements\/one-step-install\.json` \(`statement`\)/.test(strs.md), strs.md.slice(0, 1200));
+  && /Source: `strategy\/goals\/scale\.json` \(`statement`\)/.test(strs.md)
+  && /Source: `strategy\/icp\/maintainers\.json` \(`who`\)/.test(strs.md)
+  && /Source: `strategy\/requirements\/one-step-install\.json` \(`statement`\)/.test(strs.md), strs.md.slice(0, 1200));
 t("a record whose field is structured is named for the writer, never invented",
-  /_To be written from the constraints\._ \[\^\d+\]/.test(strs.md) && /\]: Source: `foundation\/constraints\.json`/.test(strs.md), strs.md);
+  /_To be written from the constraints\._ \[\^\d+\]/.test(strs.md) && /\]: Source: `strategy\/constraints\.json`/.test(strs.md), strs.md);
 
 const syrs = render("system-requirements-spec");
 t("the system requirements specification cites the system's functions and each requirement",
   syrs.status === 0 && /Everything the CLI does to cut a release\./.test(syrs.md)
   && /Source: `product\/capabilities\/releasing\.json` \(`summary`\)/.test(syrs.md)
-  && /Source: `foundation\/requirements\/no-drift\.json` \(`statement`\)/.test(syrs.md), syrs.md.slice(0, 1200));
+  && /Source: `strategy\/requirements\/no-drift\.json` \(`statement`\)/.test(syrs.md), syrs.md.slice(0, 1200));
 t("the quality characteristics no record type holds are shown as a hole",
   /## The quality characteristics it must meet\n\n_Still to prepare: How well the whole system must perform/.test(syrs.md), syrs.md);
 
@@ -288,7 +288,7 @@ t("the interface the software presents is a hole, naming what does hold the outs
 const plan = render("test-plan");
 t("the test plan cites what is under test, what must hold and the evidence so far",
   plan.status === 0 && /Source: `product\/capabilities\/changelog\.json` \(`name`\)/.test(plan.md)
-  && /Source: `foundation\/requirements\/one-step-install\.json` \(`statement`\)/.test(plan.md)
+  && /Source: `strategy\/requirements\/one-step-install\.json` \(`statement`\)/.test(plan.md)
   && /Source: `evidence\/results\/flag-fixes-20261101090000\.json`/.test(plan.md), plan.md.slice(0, 1200));
 t("the test environment and the schedule are holes, because no record type holds either",
   /## The environment each check runs in\n\n_Still to prepare: Which machine, data and credentials/.test(plan.md)
