@@ -15,6 +15,7 @@
   ],
   "builds": [
     "daedalus",
+    "realizes-edge",
     "daedalus-testing"
   ],
   "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8FReZhmubYZPQXuaxUhLXcd"

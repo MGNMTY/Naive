@@ -23,7 +23,7 @@
     nothing, which `fixed_stays` shows is the same value this file's `iter height` has.
   * `Naive/Elements.lean` proves the same three properties concretely for the element graph's own propagation
     over `feeds`, with the causes, levels and roots spelled out; this file is the general statement the venture
-    graph's thirteen edge kinds need, with the lattice abstract.
+    graph's fourteen edge kinds need, with the lattice abstract.
 
   Proved: a round that only adds reaches a fixpoint within the height of the lattice (`settles`,
   `propagate_fixpoint`), it stays there (`fixed_stays`, `iter_stable`), the fixpoint is the least one above the
