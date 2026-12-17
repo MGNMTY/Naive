@@ -5,8 +5,8 @@
   ],
   "five_step": "2026-12-17-build-method",
   "decisions": [
-    "EE-413",
-    "EE-414"
+    "EE-406",
+    "EE-409"
   ],
   "spec": {
     "version": 1,
@@ -14,7 +14,7 @@
     "effect": [],
     "edge_cases": [],
     "acceptance": [],
-    "skeleton": "",
+    "skeleton": "b62204ec7e20d7926b4fc1a64bb41b692e02e457",
     "frozen": [],
     "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8D4qwrZ89k6EsGRMX15MbP9"
   }
