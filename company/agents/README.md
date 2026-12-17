@@ -1,14 +1,14 @@
 # agents
 
-Up: [repository](../README.md)
+Up: [company](../README.md)
 
 ## What this is
 
-In the venture graph a role is a node and a digital worker is one role deployed as a running agent. The roles here are the ones that act on this repository rather than on a business; the roles a business sees are in the [role library](../packages/naive/src/roles/README.md).
+In the venture graph a role is a node and a digital worker is one role deployed as a running agent. The roles here are the ones that act on this repository rather than on a business; the roles a business sees are in the [role library](../../packages/naive/src/roles/README.md).
 
 The agents that work on Naive itself, in this repository (EE-238), and the chief of staff agent that ships open source with it. A folder here is one of two things:
 
-- **One of Naive's own roles**: a `role.json` that [`role.schema.json`](../packages/naive/src/records/role.schema.json) governs whose `guidance` says how an agent acts in the role, rendered into its instructions (`node packages/naive/src/roles/roles.ts show <id> --naive`, EE-346), the same shape as a role module in the [role library](../packages/naive/src/roles/README.md). These roles are Naive's, never a venture's: a venture sees only the library and its own `governance/roles/`.
+- **One of Naive's own roles**: a `role.json` that [`role.schema.json`](../../packages/naive/src/records/role.schema.json) governs whose `guidance` says how an agent acts in the role, rendered into its instructions (`node packages/naive/src/roles/roles.ts show <id> --naive`, EE-346), the same shape as a role module in the [role library](../../packages/naive/src/roles/README.md). These roles are Naive's, never a venture's: a venture sees only the library and its own `governance/roles/`.
 - **A shipped agent of a library role**: an AGENTS.md a harness loads as its instructions, with no `role.json`, because the role lives in the library. [`chief-of-staff/AGENTS.md`](./chief-of-staff/AGENTS.md) is the one today; its role is `packages/naive/src/roles/chief-of-staff/role.json`. A second `role.json` here would be a second source for the same role.
 
 A role here may extend a library role (`extends`) and leave out what it inherits, every field but its aliases, so the library stays the one source of what the two share. The product manager extends the product and design lead, whose alias is product-manager, and the architect extends the library's architect by the same id. The other four have no library counterpart and stand alone.
@@ -26,6 +26,7 @@ The product manager, the release manager and the instruction steward name no O*N
 | [`technical-writer/`](./technical-writer/role.json) | The docs site's pages: `docs-page`, `release-note` and `changelog-entry`, the only role that may name them, to ISO/IEC/IEEE 26514. PCF 13.6.5 accountable, 13.6.6 responsible. O*NET 27-3042.00. Verified by the product manager |
 | [`instruction-steward/`](./instruction-steward/role.json) | Keeps AGENTS.md, CLAUDE.md and every SKILL.md true against the code, memoryless and reading only the codebase. PCF 13.6.4 accountable, 8.1.5.3 responsible. Records each check on the file's `instruction-file` record (`it/instruction-files/[id]`) and proposes deletions as decision records; only a person retires an active instruction file, and whether a stale instruction may be deleted at all is still Torian's open question. Verified by the founder |
 | [`chief-of-staff/`](./chief-of-staff/AGENTS.md) | The chief of staff agent, for a venture's founder |
+| [`module.json`](./module.json) | This folder's place on the architecture graph: the company zone, realizing [B14](../../docs/master/B14-operators/README.md), because these roles are our own business's operators |
 
 ## Run and test
 
@@ -52,7 +53,7 @@ flowchart LR
   IS -. "keeps true" .-> INS["AGENTS.md, CLAUDE.md, SKILL.md"]
 ```
 
-- Read through `naiveRoles` in [`roles.ts`](../packages/naive/src/roles/roles.ts): the library overlaid by the roles here. `loadRoles` and `knownRoles`, which every venture check reads, never see them.
+- Read through `naiveRoles` in [`roles.ts`](../../packages/naive/src/roles/roles.ts): the library overlaid by the roles here. `loadRoles` and `knownRoles`, which every venture check reads, never see them.
 - `packages/naive/src/functions/pcf-roles.json` holds the library's links only. Naive's own roles are left out of it, because this folder is not shipped in the package and the file is the map a venture reads.
 
 ## Not built

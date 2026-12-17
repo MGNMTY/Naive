@@ -66,7 +66,7 @@ The units in `packages/naive/src/` import only the units before them: `core`, `r
 | Path | README |
 |---|---|
 | `packages/naive/src/interfaces/` | [The CLI, MCP server, HTTP API, harness adapters and plugin skills](./packages/naive/src/interfaces/README.md) |
-| `agents/` | [Naive's own roles, which work on this repository](./agents/README.md) |
+| `company/agents/` | [Naive's own roles, which work on this repository](./company/agents/README.md) |
 | `site/` | Naive's marketing site, its own npm project (`site/AGENTS.md`) |
 
 ### The repository itself

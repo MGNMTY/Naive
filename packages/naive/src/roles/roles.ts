@@ -4,8 +4,8 @@
 //                      founder and the other person roles, the leads and the agent roles. A role's instructions are
 //                      rendered from its role.json (render.ts, EE-346); no role keeps a SKILL.md
 //   a venture's roles  <venture>/governance/roles/<id>/role.json, which overlays the library role of the same id whole
-//   Naive's own roles  agents/<id>/role.json in this repository (EE-238): the roles that build Naive itself, a scope of
-//                      their own that overlays the library for Naive and is never a venture's (naiveRoles)
+//   Naive's own roles  company/agents/<id>/role.json in this repository (EE-238): the roles that build Naive itself, a
+//                      scope of their own that overlays the library for Naive and is never a venture's (naiveRoles)
 //   extends            a role in either overlay may name a library role in extends and leave out what it inherits:
 //                      every field but aliases, which stay with the library role (extendRole)
 //   the researchers    <function>-researcher, derived from the 13 functions in
@@ -32,7 +32,7 @@ export const LIBRARY = "packages/naive/src/roles";
 /** A venture's own roles, from the venture root. */
 export const VENTURE_ROLES = "governance/roles";
 /** Naive's own roles, from the repository root (EE-238). Not shipped in the package, so only this repository reads them. */
-export const NAIVE_ROLES = "agents";
+export const NAIVE_ROLES = "company/agents";
 /** The 13 functions, from the repository root. Read here rather than through engine/departments.ts, so the role library imports nothing from engine. */
 const FUNCTIONS = "packages/naive/src/functions/departments.json";
 
@@ -83,7 +83,7 @@ export function loadRoles(dir?: string, root: string = REPO): Map<string, Role> 
   return dir ? overlay(root, ventureFile(dir, VENTURE_ROLES)) : rolesIn(join(root, LIBRARY));
 }
 
-/** Naive's own scope (EE-238): the library's roles overlaid by agents/<id>/role.json. A folder there with no role.json, such as agents/chief-of-staff/, is a shipped agent of a library role and adds none. */
+/** Naive's own scope (EE-238): the library's roles overlaid by company/agents/<id>/role.json. A folder there with no role.json, such as company/agents/chief-of-staff/, is a shipped agent of a library role and adds none. */
 export function naiveRoles(root: string = REPO): Map<string, Role> {
   return overlay(root, join(root, NAIVE_ROLES));
 }
@@ -104,7 +104,7 @@ const PCF = "packages/naive/src/functions/pcf.json";
 
 /**
  * A role's instructions as an agent reads them: the role.json they come from and the text rendered from it (EE-346).
- * The scope is a venture folder (its roles over the library's), "naive" (agents/ over the library's), or neither.
+ * The scope is a venture folder (its roles over the library's), "naive" (company/agents/ over the library's), or neither.
  * Null for a role the scope does not hold.
  */
 export const roleInstructions = Effect.fn("roleInstructions")(function* (id: string, scope?: string, root: string = REPO): Effect.fn.Return<{ readonly path: string, readonly text: string } | null, IoError | NotFound | ParseError, "naive/VentureFs"> {

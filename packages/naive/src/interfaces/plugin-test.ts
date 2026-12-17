@@ -52,7 +52,7 @@ t("one marketplace in the repo, for a clone; the README names it and the public 
 });
 
 // The plugin a user installs is the npm package, so validate what npm packs: a clone also holds this
-// repository's own CLAUDE.md and agents/, which the package leaves out and which Claude Code would read as
+// repository's own CLAUDE.md and company/agents/, which the package leaves out and which Claude Code would read as
 // plugin context and a plugin agent.
 t("Claude Code accepts the packed plugin and the marketplace (when the claude CLI is installed)", () => {
   if (spawnSync("claude", ["--version"]).status !== 0) return;

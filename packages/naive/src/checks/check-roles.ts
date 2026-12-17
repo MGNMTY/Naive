@@ -1,11 +1,11 @@
 // Checks the role library (EE-229): packages/naive/src/roles/<id>/role.json, and a venture's own roles at
 // <venture>/governance/roles/<id>/role.json, which overlay the library by id. With no venture it also checks Naive's own
-// roles at agents/<id>/role.json (EE-238), a scope that overlays the library for Naive itself. Rules:
+// roles at company/agents/<id>/role.json (EE-238), a scope that overlays the library for Naive itself. Rules:
 //   - every role file is JSON and validates against packages/naive/src/records/role.schema.json;
 //   - a role in an overlay may extend a library role (extends): the library role exists, and the role with what it
 //     inherits validates too; a library role extends nothing;
-//   - a folder under agents/ with no role.json holds an AGENTS.md, a shipped agent whose role is the library role of
-//     its folder's name (agents/chief-of-staff/);
+//   - a folder under company/agents/ with no role.json holds an AGENTS.md, a shipped agent whose role is the library
+//     role of its folder's name (company/agents/chief-of-staff/);
 //   - its id matches its folder;
 //   - verified_by and each also_verified_by name a known role (a library or venture role, or a function agent or
 //     researcher) and never the role itself;
@@ -295,7 +295,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const roles = venture ? loadRoles(venture, root) : naiveRoles(root);
   const run = venture ? functionsOf(venture) : links.functions.map((f) => f.id);
   const gaps = args.includes("--complete") ? completeGaps(roles.values(), links, run, level) : [];
-  // A shipped agent under agents/ (an AGENTS.md and no role.json) is not a role file.
+  // A shipped agent under company/agents/ (an AGENTS.md and no role.json) is not a role file.
   const count = scopes.reduce((n, s) => n + s.files.filter((f) => !(s.name === "naive" && f.value === null && existsSync(join(dirname(f.file), "AGENTS.md")))).length, 0);
   const failed = errors.length + gaps.length;
   if (args.includes("--json")) console.log(JSON.stringify({ roles: count, errors, ...(args.includes("--complete") ? { level, functions: run, gaps } : {}) }, null, 2));
