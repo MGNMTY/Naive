@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/B17-nouns-definitions-and-metrics/README.md",
+  "anchor": "1d6d88388ca926ab",
+  "owner": "F-master",
+  "text": "Noun admission is on the graph as the `noun` kind (section 6b, EE-382, EE-398), designed and not built. Until the build lands, `ontology.json`'s status field stays on the off-graph list."
+}
