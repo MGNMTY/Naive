@@ -146,7 +146,7 @@ jobs:
           node packages/daedalus/src/checks/check-docs-claims.ts
           node packages/daedalus/scripts/ci-paths-test.ts
           npm ci --ignore-scripts
-          node scripts/decisions.ts --check
+          node packages/daedalus/scripts/decisions.ts --check
           node packages/daedalus/src/checks/check-not-built.ts
           node packages/daedalus/scripts/md-reflow.ts --check AGENTS.md
 

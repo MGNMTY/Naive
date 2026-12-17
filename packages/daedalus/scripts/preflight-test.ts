@@ -2,8 +2,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { Effect } from "effect";
-import { ProcessFake } from "../packages/naive/src/core/effect/process.ts";
-import { globRegExp } from "../packages/naive/src/records/index.ts";
+import { ProcessFake } from "../../../packages/naive/src/core/effect/process.ts";
+import { globRegExp } from "../../../packages/naive/src/records/index.ts";
 import { kindOf, noSpecAdded, preflight, readiness, report, specHash, verified, viewFolder, wellFormedAgreement, type BuildRecord, type BuildSpec, type FiveStepEntry, type Main, type SpecEvidence } from "./preflight.ts";
 
 const entry: FiveStepEntry = { id: "e1", date: "2026-12-15", lines: [{ paths: "packages/naive/src/engine/kinds/**", verdict: "keep", why: "kinds" }] };
@@ -14,7 +14,7 @@ const code = "packages/naive/src/engine/kinds/build.ts";
 test("docs-only and dependency pins are exempt; an empty change and anything else is a build", () => {
   assert.equal(kindOf(["docs/master/D11-build-readiness/README.md", "docs/decisions/EE-339.json"]), "docs-only");
   assert.equal(kindOf(["package.json", "package-lock.json", "company/site/package.json", "tools/repos/effect/LLMS.md"]), "dependency-pin");
-  assert.equal(kindOf(["package.json", "scripts/preflight.ts"]), "build");
+  assert.equal(kindOf(["package.json", "packages/daedalus/scripts/preflight.ts"]), "build");
   assert.equal(kindOf([]), "build");
   assert.equal(readiness(["README.md"], [], main).state, "exempt");
 });
@@ -95,10 +95,10 @@ const theSpec: BuildSpec = {
   version: 1,
   kinds: [{ kind: "build", model: "docs/master/models/build-spec", design_cfg: "BuildSpec.cfg", bug_cfgs: ["BuildSpecNoFreeze.cfg"] }],
   effect: ["tools/repos/effect/packages/effect/src/Schema.ts"],
-  edge_cases: [{ source: "BuildSpecNoFreeze.cfg", case: "a frozen test changed", test: "scripts/preflight-test.ts" }],
-  acceptance: ["scripts/preflight-test.ts"],
+  edge_cases: [{ source: "BuildSpecNoFreeze.cfg", case: "a frozen test changed", test: "packages/daedalus/scripts/preflight-test.ts" }],
+  acceptance: ["packages/daedalus/scripts/preflight-test.ts"],
   skeleton: "abc123",
-  frozen: ["scripts/preflight-test.ts"],
+  frozen: ["packages/daedalus/scripts/preflight-test.ts"],
   agreed_by: "cmsg_01TRojivaFzywKqAKrsycdv8ECsHE439HGnFRzR7RaP3E5",
 };
 const b7: BuildRecord = { ...b5, id: "b7", spec: theSpec };
@@ -106,7 +106,7 @@ const good: SpecEvidence = {
   models: new Map([["docs/master/models/build-spec/BuildSpec.cfg", { holds: true }], ["docs/master/models/build-spec/BuildSpecNoFreeze.cfg", { holds: false }]]),
   skeletonAncestor: true,
   specHashAtSkeleton: null,
-  tests: new Map([["scripts/preflight-test.ts", { failedAtSkeleton: true, passesAtHead: true }]]),
+  tests: new Map([["packages/daedalus/scripts/preflight-test.ts", { failedAtSkeleton: true, passesAtHead: true }]]),
   frozenChanged: [],
 };
 const ev = (e: Partial<SpecEvidence>) => new Map([["b7", { ...good, specHashAtSkeleton: specHash(theSpec), ...e }]]);
@@ -137,10 +137,10 @@ test("spec 9: a skeleton that is not an ancestor, a changed spec, or a malformed
   assert.equal(wellFormedAgreement("verified"), false);
 });
 test("spec 10: a test that passed at the skeleton, fails at the head, or a frozen path changed is encoded", () => {
-  const t = (failedAtSkeleton: boolean, passesAtHead: boolean) => ev({ tests: new Map([["scripts/preflight-test.ts", { failedAtSkeleton, passesAtHead }]]) });
+  const t = (failedAtSkeleton: boolean, passesAtHead: boolean) => ev({ tests: new Map([["packages/daedalus/scripts/preflight-test.ts", { failedAtSkeleton, passesAtHead }]]) });
   assert.equal(readiness([code], [b7], main, t(false, true)).state, "encoded");
   assert.equal(readiness([code], [b7], main, t(true, false)).state, "encoded");
-  const frozen = readiness([code], [b7], main, ev({ frozenChanged: ["scripts/preflight-test.ts"] }));
+  const frozen = readiness([code], [b7], main, ev({ frozenChanged: ["packages/daedalus/scripts/preflight-test.ts"] }));
   assert.equal(frozen.state, "encoded");
   assert.deepEqual(frozen.failing, ["frozen/b7"]);
 });
@@ -165,7 +165,7 @@ test("every five-step entry on main decodes, one glob per line", async () => {
   const { Schema } = await import("effect");
   const { readdirSync, readFileSync } = await import("node:fs");
   const { FiveStepEntry, FIVE_STEP } = await import("./preflight.ts");
-  const dir = new URL(`../${FIVE_STEP}/`, import.meta.url);
+  const dir = new URL(`../../../${FIVE_STEP}/`, import.meta.url);
   for (const f of readdirSync(dir).filter((n) => n.endsWith(".json"))) {
     assert.doesNotThrow(() => Schema.decodeUnknownSync(FiveStepEntry)(JSON.parse(readFileSync(new URL(f, dir), "utf8"))), f);
   }

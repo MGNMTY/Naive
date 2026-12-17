@@ -131,7 +131,7 @@ These checks belong to Daedalus. Most still sit in Naive's tree, and they move i
 | Kind contract | [`kind-contract.ts`](../../../../packages/daedalus/src/checks/kind-contract.ts) |
 | Decision enforcers | [`check-decisions.ts`](../../../../packages/daedalus/src/checks/check-decisions.ts) |
 | Stack register | [`check-stack-register.ts`](../../../../packages/daedalus/scripts/check-stack-register.ts) |
-| Preflight and roadmap state | [`preflight.ts`](../../../../scripts/preflight.ts), [`roadmap-state.ts`](../../../../scripts/roadmap-state.ts) |
+| Preflight and roadmap state | [`preflight.ts`](../../../../packages/daedalus/scripts/preflight.ts), [`roadmap-state.ts`](../../../../packages/daedalus/scripts/roadmap-state.ts) |
 | Docs claims, Effect foundation, layer rules | [`check-docs-claims.ts`](../../../../packages/daedalus/src/checks/check-docs-claims.ts), [`check-effect-foundation.ts`](../../../../packages/daedalus/src/checks/check-effect-foundation.ts), [`layer-rules.ts`](../../../../packages/daedalus/scripts/layer-rules.ts) |
 | Placement, deletions, root list | [`packages/daedalus/src/`](../../../../packages/daedalus/README.md), already in Daedalus |
 

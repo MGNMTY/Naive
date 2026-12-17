@@ -25,6 +25,6 @@
   ],
   "enforcer": {
     "kind": "test",
-    "target": "scripts/roadmap-state-plan-test.ts"
+    "target": "packages/daedalus/scripts/roadmap-state-plan-test.ts"
   }
 }

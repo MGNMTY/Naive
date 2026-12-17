@@ -3,10 +3,10 @@
 // `refs/claims/<build id>` on GitHub; its commit holds `claim.json`. The rules are pure, in
 // packages/naive/src/engine/kinds/claim.ts; this module is the program around them, over one port.
 //
-//   node scripts/claims.ts take <build> --agent <harness>:<session> --branch <branch> [--from <branch>]
-//   node scripts/claims.ts release <build> --agent <harness>:<session> | --person <name>
-//   node scripts/claims.ts list [<build> ...]          every claim, and each build named: free or claimed
-//   node scripts/claims.ts expire                     the expiry job: deletes every expired claim
+//   node packages/daedalus/scripts/claims.ts take <build> --agent <harness>:<session> --branch <branch> [--from <branch>]
+//   node packages/daedalus/scripts/claims.ts release <build> --agent <harness>:<session> | --person <name>
+//   node packages/daedalus/scripts/claims.ts list [<build> ...]          every claim, and each build named: free or claimed
+//   node packages/daedalus/scripts/claims.ts expire                     the expiry job: deletes every expired claim
 //
 // `take` reads the build's state the way the preflight does: the build record on <branch>, against origin/main, and a
 // skeleton whose only failing nodes are its acceptance tests counts as ready (`claimable`). So
@@ -22,16 +22,16 @@
 // pushed in between is left alone.
 
 import { Context, Data, Effect, Layer, Schema } from "effect";
-import { isDocsPath } from "../packages/daedalus/scripts/ci-paths.ts";
-import { CannotRun, Refused } from "../packages/naive/src/core/effect/errors.ts";
-import { NaiveProcess } from "../packages/naive/src/core/effect/process.ts";
-import { runMain } from "../packages/naive/src/core/effect/run.ts";
-import { nowIso } from "../packages/naive/src/platform/clock.ts";
-import type { Instant } from "../packages/naive/src/platform/graph/machine.ts";
+import { isDocsPath } from "./ci-paths.ts";
+import { CannotRun, Refused } from "../../../packages/naive/src/core/effect/errors.ts";
+import { NaiveProcess } from "../../../packages/naive/src/core/effect/process.ts";
+import { runMain } from "../../../packages/naive/src/core/effect/run.ts";
+import { nowIso } from "../../../packages/naive/src/platform/clock.ts";
+import type { Instant } from "../../../packages/naive/src/platform/graph/machine.ts";
 import {
   CLAIM_REF_PREFIX, Claim, claimGate, claimLines, claimState, isLive, mayRelease, refusalMessage, refuseTake,
   type ChecksState, type CommitClaims, type LiveClaim, type OtherClaim, type PullState, type Releaser,
-} from "../packages/naive/src/engine/kinds/claim.ts";
+} from "../../../packages/naive/src/engine/kinds/claim.ts";
 
 /** The ref exists: another agent holds the build. */
 export class ClaimTaken extends Data.TaggedError("ClaimTaken")<{ build: string; by: string; message: string }> {}
@@ -322,7 +322,7 @@ export const claimReport = Effect.fn("claims.list")(function* (builds: readonly 
   return out.length ? out : ["no claims"];
 });
 
-/** The preflight's claim check on the change base...head (`node scripts/preflight.ts --claims [--hold]`), over git. */
+/** The preflight's claim check on the change base...head (`node packages/daedalus/scripts/preflight.ts --claims [--hold]`), over git. */
 export const preflightClaims = Effect.fn("preflight.claim")(function* (root: string, base: string, head: string, builds: readonly string[], hold: boolean) {
   const proc = yield* NaiveProcess;
   const git = Effect.fnUntraced(function* (args: readonly string[]) {
@@ -351,11 +351,11 @@ export function claimable(r: { readonly state: string; readonly failing: readonl
 const AGENT = /^[a-z0-9][a-z0-9_-]*:[^\s:]+$/;
 
 if (import.meta.url === `file://${process.argv[1]}`) {
-  const root = new URL("..", import.meta.url).pathname;
+  const root = new URL("../../..", import.meta.url).pathname;
   const [command = "", ...args] = process.argv.slice(2);
   const flag = (name: string) => { const i = args.indexOf(name); return i >= 0 ? args[i + 1] : undefined; };
   const words = args.filter((a, i) => !a.startsWith("--") && !args[i - 1]?.startsWith("--"));
-  const usage = (message: string) => new Refused({ rule: "usage", message, hint: "node scripts/claims.ts take <build> --agent <harness>:<id> --branch <branch> | release <build> --agent <harness>:<id> | --person <name> | list [<build> ...] | expire" });
+  const usage = (message: string) => new Refused({ rule: "usage", message, hint: "node packages/daedalus/scripts/claims.ts take <build> --agent <harness>:<id> --branch <branch> | release <build> --agent <harness>:<id> | --person <name> | list [<build> ...] | expire" });
   const on = nowIso() as Instant;
   const { preflight } = await import("./preflight.ts");
   const program = Effect.gen(function* () {

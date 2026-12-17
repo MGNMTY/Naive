@@ -3,16 +3,16 @@
 // file whose id is not its name, two files sharing an id and a file that is not a JSON object are each refused
 // with the file's path.
 //
-//   node scripts/decisions-test.ts
+//   node packages/daedalus/scripts/decisions-test.ts
 
 import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { formatDecisionLog } from "../packages/naive/src/engine/decision-log.ts";
+import { formatDecisionLog } from "../../../packages/naive/src/engine/decision-log.ts";
 
-const repo = new URL("..", import.meta.url).pathname;
-const GEN = join(repo, "scripts/decisions.ts");
+const repo = new URL("../../..", import.meta.url).pathname;
+const GEN = join(repo, "packages/daedalus/scripts/decisions.ts");
 const DIR = "docs/decisions";
 const FILE = `${DIR}/decisions.json`;
 

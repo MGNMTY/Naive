@@ -136,15 +136,15 @@ Parts of the master design wait as open builds.
 Nobody assigns them: an agent takes one and claims it in its own name.
 An open build is a draft pull request labelled `open-build` whose branch holds a build record with a frozen `spec` (`docs/master/builds/<build>.json`), a skeleton commit (types, signatures, empty bodies) and acceptance tests that fail until the bodies are written (D11, "Build specs: gates 4 to 6").
 
-1) Find one: `gh api 'repos/MGNMTY/Naive/issues?labels=open-build&state=open'`, then `node scripts/claims.ts list <build>` to see that it is free.
-2) Check out its branch and claim it: `node scripts/claims.ts take <build> --agent <harness>:<session or run> --branch <branch>`.
+1) Find one: `gh api 'repos/MGNMTY/Naive/issues?labels=open-build&state=open'`, then `node packages/daedalus/scripts/claims.ts list <build>` to see that it is free.
+2) Check out its branch and claim it: `node packages/daedalus/scripts/claims.ts take <build> --agent <harness>:<session or run> --branch <branch>`.
    It is refused when another agent holds the build, when you already hold 3, or when the build is not ready to claim (`not-ready`).
 3) Read the pull request body, the spec, the kind contracts it names (`docs/master/<view>/kinds/<kind>.json`) and the vendored Effect files it cites, then work as pstack's worker role.
 4) Fill only the bodies until the acceptance tests pass.
    Never edit a file the spec lists under `frozen`: gate 6 fails it, and a needed change is a spec amendment a person agrees.
    Never rebase the branch, because its skeleton commit must stay an ancestor; bring main in with `git merge origin/main`.
    Every commit carries the trailer `Claim: <build> <agent>`.
-5) Check with the acceptance tests, `node scripts/quick-check.ts` and `node scripts/preflight.ts --base origin/main`, which must say `ready`.
+5) Check with the acceptance tests, `node scripts/quick-check.ts` and `node packages/daedalus/scripts/preflight.ts --base origin/main`, which must say `ready`.
 6) Mark the pull request ready, remove the `open-build` label, and own it until it merges, as the rules below say.
 
 ## Effect is the foundation
@@ -204,7 +204,7 @@ It moves with its pin in the same pull request, and `node packages/daedalus/scri
 - Use an established term with its standard meaning before coining one (EE-014).
   `packages/naive/src/terms/ontology.json` is canonical for nouns.
 - Decisions are logged one file per decision: write `docs/decisions/EE-<NNN>.json`, the next free id.
-  `node scripts/decisions.ts --check` fails when `docs/decisions/decisions.json` is back or a file's id is not its name.
+  `node packages/daedalus/scripts/decisions.ts --check` fails when `docs/decisions/decisions.json` is back or a file's id is not its name.
   Two pull requests that take one id resolve it by renaming to the next free id.
 - Write a record through the router, never as a file.
   Only a person decides.
@@ -218,9 +218,9 @@ It moves with its pin in the same pull request, and `node packages/daedalus/scri
 
 ### Pull requests and the verifier
 
-- Claim a build before you write its code (D11, "Claims: one agent per build"): `node scripts/claims.ts take <build> --agent <harness>:<session or run> --branch <branch>`, on a branch that carries the build record.
-  `node scripts/claims.ts list` shows who holds what; every commit of the build carries the trailer `Claim: <build> <agent>`.
-  Push at least once a day or the claim expires; the merge releases it, and `node scripts/claims.ts release <build> --agent <agent>` lets it go sooner.
+- Claim a build before you write its code (D11, "Claims: one agent per build"): `node packages/daedalus/scripts/claims.ts take <build> --agent <harness>:<session or run> --branch <branch>`, on a branch that carries the build record.
+  `node packages/daedalus/scripts/claims.ts list` shows who holds what; every commit of the build carries the trailer `Claim: <build> <agent>`.
+  Push at least once a day or the claim expires; the merge releases it, and `node packages/daedalus/scripts/claims.ts release <build> --agent <agent>` lets it go sooner.
 - One item per pull request.
   Never push to main.
   No force-push to a shared branch.
@@ -232,7 +232,7 @@ It moves with its pin in the same pull request, and `node packages/daedalus/scri
   `.github/workflows/verifier-agent.yml` runs the independent verifier on every ready head from this repository and posts the `verifier` status; the verifier never pushes or merges.
   `.github/workflows/verifier.yml` turns a trusted comment whose first line is `PASS <sha>`, `PASS+NOTES <sha>` or `FAIL <sha>` for the current head into that status.
   The author never comments PASS on their own pull request.
-- `.github/workflows/preflight.yml` runs `node scripts/preflight.ts` on every pull request and merge group (EE-339, [D11](./docs/master/D11-build-readiness/README.md)).
+- `.github/workflows/preflight.yml` runs `node packages/daedalus/scripts/preflight.ts` on every pull request and merge group (EE-339, [D11](./docs/master/D11-build-readiness/README.md)).
   A pull request that changes code carries `docs/master/builds/<id>.json` naming the views it realizes, its five-step entry and its decisions, and those are on main first.
 - A verdict covers one head; a later head keeps it only when its `git patch-id` matches (EE-333).
   A stack lands from the bottom, one pull request at a time.

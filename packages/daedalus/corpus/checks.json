@@ -1,13 +1,13 @@
 [
   {
     "id": "daedalus:preflight",
-    "file": "scripts/preflight.ts",
+    "file": "packages/daedalus/scripts/preflight.ts",
     "about": "D11 gates 1 to 6 on a pull request: its build record, five-step lines, views, decisions and spec evidence.",
     "run": {
       "_tag": "command",
       "argv": [
         "node",
-        "scripts/preflight.ts",
+        "packages/daedalus/scripts/preflight.ts",
         "--base",
         "{base}",
         "--head",

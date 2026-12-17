@@ -6,9 +6,9 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { join } from "node:path";
 import { Effect } from "effect";
-import { VentureFs } from "../packages/naive/src/core/effect/fs.ts";
-import { runProcess } from "../packages/naive/src/core/effect/process.ts";
-import { runPromise } from "../packages/naive/src/core/effect/run.ts";
+import { VentureFs } from "../../../packages/naive/src/core/effect/fs.ts";
+import { runProcess } from "../../../packages/naive/src/core/effect/process.ts";
+import { runPromise } from "../../../packages/naive/src/core/effect/run.ts";
 import { builderEdited, frozenChanged } from "./preflight.ts";
 
 const TEST = "scripts/frozen-test.ts";

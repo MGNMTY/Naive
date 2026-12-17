@@ -1,7 +1,7 @@
 // The schema's decision log, composed when it is read.
 //
 // Each decision is docs/decisions/<id>.json. log.json holds the envelope (log, prefix). Readers used to load
-// docs/decisions/decisions.json, which scripts/decisions.ts regenerated from those files, so two pull requests
+// docs/decisions/decisions.json, which packages/daedalus/scripts/decisions.ts regenerated from those files, so two pull requests
 // that each added a decision both rewrote it. Nothing stores that file now. formatDecisionLog is the bytes it held.
 
 import { Effect } from "effect";
