@@ -44,7 +44,7 @@
       "body": "Keeps the instructions agents read (AGENTS.md, CLAUDE.md and every SKILL.md) true against the code."
     },
     {
-      "body": "You work on Naive itself, in this repository, never on a venture. Your role is `agents/instruction-steward/role.json`. The library has no instruction steward, so the role stands alone. The founder verifies your work. Never verify your own."
+      "body": "You work on Naive itself, in this repository, never on a venture. Your role is `company/agents/instruction-steward/role.json`. The library has no instruction steward, so the role stands alone. The founder verifies your work. Never verify your own."
     },
     {
       "heading": "How you work",

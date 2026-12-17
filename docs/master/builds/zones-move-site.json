@@ -1,0 +1,36 @@
+{
+  "id": "zones-move-site",
+  "realizes": [
+    "D14",
+    "C2.8",
+    "C2.3"
+  ],
+  "five_step": "2026-12-17-zones",
+  "decisions": [
+    "EE-354",
+    "EE-361"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "D14",
+        "case": "the zones entry's merge line site/** is carried out: the marketing site sits at company/site and no file is left at site/",
+        "test": "packages/daedalus/src/placement.ts"
+      },
+      {
+        "source": "D14",
+        "case": "every module the site holds carries a module.json in the company zone, so placement.json loses its six site lines and gains none",
+        "test": "packages/daedalus/src/placement.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/daedalus/src/placement.ts"
+    ],
+    "skeleton": "ebd2b3a97710c3b03052fc5072908a4eb9d5992c",
+    "frozen": [],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv81BvQamfrs1M54v6kbT6vxi"
+  }
+}

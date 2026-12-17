@@ -68,7 +68,7 @@ The units in `packages/naive/src/` import only the units before them: `core`, `r
 |---|---|
 | `packages/naive/src/interfaces/` | [The CLI, MCP server, HTTP API, harness adapters and plugin skills](./packages/naive/src/interfaces/README.md) |
 | `company/agents/` | [Naive's own roles, which work on this repository](./company/agents/README.md) |
-| `site/` | Naive's marketing site, its own npm project (`site/AGENTS.md`) |
+| `company/site/` | Naive's marketing site, its own npm project (`company/site/AGENTS.md`) |
 
 ### The repository itself
 
@@ -114,7 +114,7 @@ The checks still enforce three older schemes, and none of them names a zone yet 
   A draft skips the shards, and a docs-only pull request runs the docs job alone (`scripts/ci-paths.ts`); a pull request that changes plan data (JSON under `docs/master/` or `docs/decisions/`) runs the suite, because the roadmap and preflight tests read it.
 - `node packages/naive/src/checks/check-types.ts` is the type gate.
   `tsconfig.strict.json` holds `.ts` files to strict mode, and no file may carry an `@ts-` suppression.
-- The site builds on its own: `npm ci`, `npm run check:content` and `npm run build` in `site/`.
+- The site builds on its own: `npm ci`, `npm run check:content` and `npm run build` in `company/site/`.
 - Each checker's README says how to run it and its test.
   `node packages/naive/src/checks/check-graph-coverage.ts` reports the kinds and the coverage counts this file states.
 
