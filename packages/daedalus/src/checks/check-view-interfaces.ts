@@ -175,9 +175,12 @@ export const readFaces = Effect.fn("readFaces")(function* () {
     const dir = join(root, MASTER, view.folder);
     const kinds = new Set((yield* fs.list(join(dir, "kinds")).pipe(Effect.mapError(cannot(`${view.folder}/kinds`)))).filter((n) => n.endsWith(".json")).map((n) => n.slice(0, -5)));
     const path = join(dir, "interface.json");
-    const iface = (yield* fs.exists(path))
-      ? yield* readJson(path).pipe(Effect.flatMap(Schema.decodeUnknownEffect(ViewInterface)), Effect.mapError(cannot(`${MASTER}/${view.folder}/interface.json`)))
-      : null;
+    const file = `${MASTER}/${view.folder}/interface.json`;
+    let iface: ViewInterface | null = null;
+    if (yield* fs.exists(path)) {
+      const raw = yield* readJson(path).pipe(Effect.mapError(cannot(file)));
+      iface = yield* Schema.decodeUnknownEffect(ViewInterface)(raw).pipe(Effect.mapError((e) => new CannotRun({ message: `${file}: ${String(e)}`, cause: e })));
+    }
     faces.push({ view, kinds, iface });
   }
   return faces;
