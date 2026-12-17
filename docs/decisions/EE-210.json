@@ -38,5 +38,9 @@
       "target": "goal.superseded_by",
       "expect": "exists"
     }
-  ]
+  ],
+  "enforcer": {
+    "kind": "check",
+    "target": "packages/naive/src/checks/check-goals.ts"
+  }
 }

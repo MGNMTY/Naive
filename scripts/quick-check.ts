@@ -127,7 +127,7 @@ const dataChecks: [string, string[]][] = [
   ["packages/naive/src/roles", ["packages/naive/src/checks/check-roles.ts"]],
   ["agents", ["packages/naive/src/checks/check-roles.ts"]],
   ["packages/naive/src/phases", ["packages/naive/src/checks/check-phases.ts"]],
-  ["docs/decisions", ["packages/naive/src/checks/check-decisions-test.ts"]],
+  ["docs/decisions", ["packages/naive/src/checks/check-decisions-test.ts", "packages/naive/src/checks/check-decisions.ts"]],
 ];
 for (const [folder, scripts] of dataChecks) {
   if (!changed.some((f) => under(f, folder) && !code(f) && !/\.md$/.test(f))) continue;
