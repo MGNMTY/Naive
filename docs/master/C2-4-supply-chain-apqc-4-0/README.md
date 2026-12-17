@@ -19,7 +19,7 @@ Up: [the master design](../README.md)
 <!-- from section 11: 1. Supply chain (category 4) (MASTER_DESIGN_11_REMAINING_FUNCTIONS_CONTRACTS_2026-12-14.md) -->
 ## 1. Supply chain (category 4)
 
-Measured at naive main `c45ceaf` by the method in the [assessments](../outside-the-design/assessments.md). Today 20 of 22 processes write only `supplier` or `purchase-order`, and `supplier` has 21 writing steps. 9 of 11 owned types are never produced.
+Measured at naive main `c45ceaf`: today 20 of 22 processes write only `supplier` or `purchase-order`, and `supplier` has 21 writing steps. 9 of 11 owned types are never produced.
 
 | Process | Target outputs |
 |---|---|
