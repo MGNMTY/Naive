@@ -1,6 +1,0 @@
-{
-  "file": "docs/master/B17-nouns-definitions-and-metrics/README.md",
-  "anchor": "1af402da4fcfec83",
-  "owner": "F-master",
-  "text": "Not on the graph: the noun catalog and its admission. Every design that cites the term engine relies on it. `ontology.json` keeps a `status` on each of its 160 nouns (new 69, proposed 54, kept 23, retired 14), but no kind contract says which moves exist or who may make them. Torian decided at 08:34Z that noun admission goes on the graph as a `noun` node kind owned by this view, designed as its own item (EE-382, not built). Until then noun admission is on the off-graph list."
-}

@@ -474,6 +474,8 @@ Off the graph, on the shrink-only list:
 
 Requests raised by part 6 and still open: R2 and R3 (part 6.8).
 
+Requests from other views, waiting on this view's person: R-N2 from [the Nouns view](../B17-nouns-definitions-and-metrics/README.md#6b-the-noun-kind-ee-382-ee-398), that a kind bound to a decision may add a guard to `reopen`.
+
 Requests filed against this view:
 
 - AP1, raised by the AI publication controls in the Documents view ([B9](../B9-documents-and-snapshots/README.md), EE-400): a decision may need N distinct persons to decide it, set by the control that files it, so a publication above a policy's second-approver line is decided by two people. Status requested. The decision kind has no quorum today, and only a person answers this request.

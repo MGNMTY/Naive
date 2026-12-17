@@ -45,6 +45,10 @@ Up: [the master design](../README.md)
 | working copy | an editable copy of a rendered document kept inside the box, whose bound passages track their records ([B9](../B9-documents-and-snapshots/README.md)) | decided 2026-12-15 13:45Z |
 | business folder | a business's records at rest, outside any box, in the layout and schemas the conventions set; its states are claims until a replay into a box ([B18](../B18-the-business-folder/README.md)) | decided 2026-12-16 17:26Z |
 
+## Requests from other views
+
+R-N1 from [the Nouns view](../B17-nouns-definitions-and-metrics/README.md#6b-the-noun-kind-ee-382-ee-398), waiting on this view's person: publish the term engine's verdict per text hash, so a noun's admission can check that the text a person admits is the text that passed.
+
 ## Folded out of this view
 - Torian's yes 2026-12-17 08:54Z (EE-383): "box" now means a digital twin of one organization that also serves as its system of record, kept by event sourcing, and a tenant on the hosted Naive platform. A box on an IDEF0 diagram is written "IDEF0 box". Added digital twin of an organization, system of record, event sourcing and tenant. This replaces the 04:43Z reading below.
 - Torian's yes 2026-12-15 14:49Z: added operator, operators and holding (B14).
