@@ -28,7 +28,7 @@
     "acceptance": [
       "packages/daedalus/scripts/claims-spec-test.ts"
     ],
-    "skeleton": "51a985b203ec6df4c963686faf3756f03c1cac7b",
+    "skeleton": "d45c5ad1144cc020fe5b801e1733fa87d687dfb5",
     "frozen": [
       "packages/daedalus/scripts/claims-spec-test.ts"
     ],
