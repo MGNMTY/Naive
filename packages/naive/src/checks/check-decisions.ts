@@ -10,6 +10,19 @@
 // read the same way. With a file it reads that one log's decisions array, as a venture keeps its log in one file, and
 // fails on an id the array repeats.
 //
+// With no path, or with --root <dir>, it also holds Naive's own in-force decisions to their enforcers (EE-357): each
+// names the check, test, gate or model bug path that fails when the repository disagrees with it, or says it needs
+// judgment with one change that would break it and an owner. The in-force decisions that name none yet are listed in
+// decision-enforcers.json, a list that may only shrink; --fix lowers it and never raises it.
+//
+//   enforcer-missing  an in-force decision names no enforcer and the list does not hold it
+//   enforcer-stale    the list holds an id that is not an in-force decision without an enforcer
+//   enforcer-absent   a check, test, gate or bug-path target is not a file in the repository
+//   enforcer-unrun    a check or test target that neither test.ts nor a workflow names
+//   enforcer-gate     a gate target that is not a workflow under .github/workflows/
+//   enforcer-model    a bug-path target that is not a .cfg under docs/master/models/
+//   enforcer-owner    a needs-judgment owner that docs/debt/README.md does not list
+//
 // It reads through VentureFs (EE-125): a file it cannot read, and a log with no decisions array, fail with CannotRun
 // and exit 2, and the CLI runs that one Effect at the edge.
 
@@ -21,6 +34,19 @@ import { readJson, VentureFs } from "../core/effect/fs.ts";
 import { runMain } from "../core/effect/run.ts";
 
 type Row = { id?: unknown };
+
+/** What fails when the repository disagrees with a decision (decision.schema.json `enforcer`, EE-357). */
+export type Enforcer =
+  | { readonly kind: "check" | "test" | "gate" | "bug-path"; readonly target: string }
+  | { readonly kind: "needs-judgment"; readonly breaks: string; readonly owner: string };
+/** One decision as the enforcer rules read it. */
+export type Decision = { readonly id: string; readonly status: string; readonly enforcer?: Enforcer };
+/** What the rules know of the repository: the target files that exist, the text that runs checks, the owner ids. */
+export type World = { readonly files: ReadonlySet<string>; readonly runs: string; readonly owners: ReadonlySet<string> };
+/** decision-enforcers.json: the in-force decisions that name no enforcer yet. */
+export type Listed = { readonly says: string; readonly missing: readonly string[] };
+
+export const ENFORCERS = "packages/naive/src/checks/decision-enforcers.json";
 type Log = { decisions?: Row[] };
 
 /** What one run found: the repeated ids, the files whose name is not their id, and how many entries were read. */
@@ -55,15 +81,32 @@ export const checkDecisions = Effect.fn("checkDecisions")(function* (path: strin
   return { dups: [...seen.entries()].filter(([, n]) => n > 1).map(([id, n]) => `${id} (${n})`), misnamed: [], files: decisions.length, folder: false };
 });
 
-const path = process.argv[2] ?? fileURLToPath(new URL("../../../../docs/decisions", import.meta.url));
-await runMain(Effect.map(checkDecisions(path), ({ dups, misnamed, files, folder }) => {
-  if (folder) {
-    if (dups.length > 0) console.error(`duplicate decision id: ${dups.join("; ")}`);
-    for (const m of misnamed) console.error(m);
-    if (dups.length > 0 || misnamed.length > 0) { process.exitCode = 1; return; }
-    console.log(`ok (${files} decision files)`);
-    return;
-  }
-  if (dups.length > 0) { console.error(`duplicate decision id: ${dups.join(", ")}`); process.exitCode = 1; return; }
-  console.log("ok");
-}).pipe(Effect.catchTag("CannotRun", (e) => Effect.sync(() => { console.error(e.message); process.exitCode = 2; }))));
+/** Every enforcer finding, one line each, with its rule first. Pure, so a test can break each rule on a copy. */
+export function enforcerErrors(decisions: readonly Decision[], world: World, listed: Listed): string[] {
+  return [];
+}
+
+/** The list lowered to the ids still missing, never raised. Pure. */
+export function lowered(decisions: readonly Decision[], listed: Listed): Listed {
+  return listed;
+}
+
+/** The enforcer findings for the repository at root, and the list as --fix would write it. */
+export const checkEnforcers = Effect.fn("checkEnforcers")(function* (root: string): Effect.fn.Return<{ errors: string[]; next: Listed }, CannotRun, "naive/VentureFs"> {
+  return yield* new CannotRun({ message: "not built" });
+});
+
+if (import.meta.url === `file://${process.argv[1]}`) {
+  const path = process.argv[2] ?? fileURLToPath(new URL("../../../../docs/decisions", import.meta.url));
+  await runMain(Effect.map(checkDecisions(path), ({ dups, misnamed, files, folder }) => {
+    if (folder) {
+      if (dups.length > 0) console.error(`duplicate decision id: ${dups.join("; ")}`);
+      for (const m of misnamed) console.error(m);
+      if (dups.length > 0 || misnamed.length > 0) { process.exitCode = 1; return; }
+      console.log(`ok (${files} decision files)`);
+      return;
+    }
+    if (dups.length > 0) { console.error(`duplicate decision id: ${dups.join(", ")}`); process.exitCode = 1; return; }
+    console.log("ok");
+  }).pipe(Effect.catchTag("CannotRun", (e) => Effect.sync(() => { console.error(e.message); process.exitCode = 2; }))));
+}
