@@ -125,5 +125,21 @@
     "about": "argument/unanswered.cfg breaks ObjectionsAnswered, as its README says.",
     "expect": "fail",
     "says": "breaks ObjectionsAnswered"
+  },
+  {
+    "id": "model-argument-frame",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "argument",
+      "cfg": "frame.cfg"
+    },
+    "args": [
+      "docs/master/models/argument",
+      "frame.cfg"
+    ],
+    "about": "argument/frame.cfg breaks ObjectionsAnswered, as its README says.",
+    "expect": "fail",
+    "says": "breaks ObjectionsAnswered"
   }
 ]

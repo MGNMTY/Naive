@@ -2,7 +2,7 @@ export const title = "An issue in Decisions, with its arguments";
 const issue = (v, d) => {
   if (v.dec[d] === "decided") return "Decided";
   if (v.dec[d] === "withdrawn") return "Withdrawn or merged";
-  const linked = v.links.filter((l) => l[2] === d && l[3] === "objects").map((l) => l[1]);
+  const linked = v.links.filter((l) => l[2] === d && (l[3] === "objects" || l[3] === "frame")).map((l) => l[1]);
   if (linked.length === 0) return "Open, no objection";
   if (linked.some((a) => v.pin[a] !== v.cv)) return "Open, an argument is stale";
   const answered = linked.every((o) => v.arg[o] !== "standing" || v.links.some((l) => l[2] === o && l[3] === "replies" && v.arg[l[1]] === "standing"));
@@ -17,6 +17,7 @@ export const step = (a) => ({
   EscalateWait: "the wait escalates to the next holder",
   Propose: "an author writes an argument",
   Object: "an argument objects to an option",
+  ObjectFrame: "an argument objects to the question itself",
   Reply: "an argument replies to an objection",
   Retract: "the author retracts an argument",
   CitedChanges: "a cited source changes",
