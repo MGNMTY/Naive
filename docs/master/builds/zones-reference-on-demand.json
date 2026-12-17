@@ -45,7 +45,7 @@
       "packages/daedalus/scripts/reference-placed-test.ts",
       "packages/daedalus/scripts/preflight-lock-test.ts"
     ],
-    "skeleton": "",
+    "skeleton": "8a03060b955ddf816f7a98f98401ddbbbf4fcbba",
     "frozen": [],
     "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv81BvQamfrs1M54v6kbT6vxi"
   }
