@@ -93,7 +93,7 @@ test("preflight reads the build record at the head and every gate at the base", 
 // Gates 4 to 6 (D11 build specs). Written before the bodies: the acceptance tests of docs/master/daedalus/builds/d11-gates-4-6.json.
 const theSpec: BuildSpec = {
   version: 1,
-  kinds: [{ kind: "build", model: "docs/master/models/build-spec", design_cfg: "BuildSpec.cfg", bug_cfgs: ["BuildSpecNoFreeze.cfg"] }],
+  kinds: [{ kind: "build", model: "docs/master/daedalus/models/build-spec", design_cfg: "BuildSpec.cfg", bug_cfgs: ["BuildSpecNoFreeze.cfg"] }],
   effect: ["tools/repos/effect/packages/effect/src/Schema.ts"],
   edge_cases: [{ source: "BuildSpecNoFreeze.cfg", case: "a frozen test changed", test: "packages/daedalus/scripts/preflight-test.ts" }],
   acceptance: ["packages/daedalus/scripts/preflight-test.ts"],
@@ -103,7 +103,7 @@ const theSpec: BuildSpec = {
 };
 const b7: BuildRecord = { ...b5, id: "b7", spec: theSpec };
 const good: SpecEvidence = {
-  models: new Map([["docs/master/models/build-spec/BuildSpec.cfg", { holds: true }], ["docs/master/models/build-spec/BuildSpecNoFreeze.cfg", { holds: false }]]),
+  models: new Map([["docs/master/daedalus/models/build-spec/BuildSpec.cfg", { holds: true }], ["docs/master/daedalus/models/build-spec/BuildSpecNoFreeze.cfg", { holds: false }]]),
   skeletonAncestor: true,
   specHashAtSkeleton: null,
   tests: new Map([["packages/daedalus/scripts/preflight-test.ts", { failedAtSkeleton: true, passesAtHead: true }]]),
@@ -121,10 +121,10 @@ test("spec 7: a build on no-spec-builds.json skips gates 4 to 6", () => {
 });
 test("spec 8: TLC must hold the design config and break each bug config", () => {
   assert.equal(readiness([code], [b7], main, ev({})).state, "ready");
-  const bugHolds = readiness([code], [b7], main, ev({ models: new Map([...good.models, ["docs/master/models/build-spec/BuildSpecNoFreeze.cfg", { holds: true }]]) }));
+  const bugHolds = readiness([code], [b7], main, ev({ models: new Map([...good.models, ["docs/master/daedalus/models/build-spec/BuildSpecNoFreeze.cfg", { holds: true }]]) }));
   assert.equal(bugHolds.state, "decided");
-  assert.deepEqual(bugHolds.failing, ["model/docs/master/models/build-spec/BuildSpecNoFreeze.cfg"]);
-  const designBreaks = readiness([code], [b7], main, ev({ models: new Map([...good.models, ["docs/master/models/build-spec/BuildSpec.cfg", { holds: false }]]) }));
+  assert.deepEqual(bugHolds.failing, ["model/docs/master/daedalus/models/build-spec/BuildSpecNoFreeze.cfg"]);
+  const designBreaks = readiness([code], [b7], main, ev({ models: new Map([...good.models, ["docs/master/daedalus/models/build-spec/BuildSpec.cfg", { holds: false }]]) }));
   assert.equal(designBreaks.state, "decided");
   assert.equal(readiness([code], [b7], main).state, "decided", "no evidence for a spec never passes");
 });

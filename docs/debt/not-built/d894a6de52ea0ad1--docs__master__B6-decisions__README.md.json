@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/B6-decisions/README.md",
+  "anchor": "d894a6de52ea0ad1",
+  "owner": "F-master",
+  "text": "| Boundedness | Child decisions and argument chains stop at a depth limit; a wait on a person escalates. | `DepthBounded` and `WaitBounded` hold; not built. |"
+}

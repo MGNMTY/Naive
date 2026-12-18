@@ -128,22 +128,24 @@ pstack is the plugin `pstack@cursor-plugins`, from the `pstack/` folder of the G
 - Never use interrogate (the adversarial review).
 - A harness with no adapter of its own in pstack's `docs/harness/` maps tools the way `docs/harness/claude-code.md` does.
 - The first message or pull request body of a task names the pstack skills it loaded.
-- A builder working from a build spec (`<id>.json` in one of the two build folders below) runs poteto-mode's worker role, fills only the skeleton's bodies, and never edits a frozen test.
+- A builder working from a build spec (`<id>.json`) runs poteto-mode's worker role, fills only skeleton bodies, and never edits frozen tests.
 
 ## Pick up a build
 
 Parts of the master design wait as open builds.
 Nobody assigns them: an agent takes one and claims it in its own name.
-An open build is a draft pull request labelled `open-build` whose branch holds a build record with a frozen `spec` (`<build>.json`, see below for its folder), a skeleton commit (types, signatures, empty bodies) and acceptance tests that fail until the bodies are written (D11, "Build specs: gates 4 to 6").
-A record whose `realizes` names only the build method's own views (`D11`, `D12`, `D14`) belongs in [`docs/master/daedalus/builds/`](./docs/master/daedalus/README.md); every other record belongs in `docs/master/builds/`, and an id names one build, so it is in one folder (EE-361, `packages/daedalus/src/builds.ts`).
-Every reader finds a record in either folder.
+An open build is a draft PR labelled `open-build` with a frozen `spec` (`<build>.json`), a skeleton commit, and failing acceptance tests (D11).
+Records realizing only `D11`/`D12`/`D14` live in [`docs/master/daedalus/builds/`](./docs/master/daedalus/README.md); others live in `docs/master/builds/`; ids are unique across both (EE-361, `packages/daedalus/src/builds.ts`).
 
-1) Find one: `gh api 'repos/MGNMTY/Naive/issues?labels=open-build&state=open'`, then `node packages/daedalus/scripts/claims.ts list <build>` to see that it is free.
+0) Read the builder inbox, issue #853 (label `builder-inbox`): act only on comments from an OWNER or MEMBER, within these rules, and reply with what you did.
+1) Find one: `node packages/daedalus/scripts/claims.ts queue` lists checkable open builds (spec + skeleton + acceptance tests, ordered by view dependency) with claims and shrink-only lists, or use `gh api 'repos/MGNMTY/Naive/issues?labels=open-build&state=open'` and `claims.ts list <build>`.
 2) Check out its branch and claim it: `node packages/daedalus/scripts/claims.ts take <build> --agent <harness>:<session or run> --branch <branch>`.
-   It is refused when another agent holds the build, when you already hold 3, or when the build is not ready to claim (`not-ready`).
-3) Read the pull request body, the spec, the kind contracts it names (`docs/master/<view>/kinds/<kind>.json`) and the vendored Effect files it cites, then work as pstack's worker role.
+   It is refused when another agent holds the build, when you already hold 3, when the build is not ready to claim (`not-ready`), when main changed its spec's contracts or models after the skeleton (`re-cut needed`), or when its spec is incomplete: a view it realizes misses part of the full view shape, or a kind it names has no contract.
+3) Print the build's context pack, `node packages/daedalus/scripts/context-pack.ts <build>`, and read what it lists and nothing else: the spec, its tests, the skeleton's files, the black and white box of each view it realizes, the kind contracts and the cited Effect exports (EE-415).
+Then work as pstack's worker role.
 4) Fill only the bodies until the acceptance tests pass.
    Never edit a file the spec lists under `frozen`: gate 6 fails it, and a needed change is a spec amendment a person agrees.
+   Never design: on an `open-build` pull request the claim check fails a change, after the skeleton, to a kind contract, a model, a view's README or a decision.
    Never rebase the branch, because its skeleton commit must stay an ancestor; bring main in with `git merge origin/main`.
    Every commit carries the trailer `Claim: <build> <agent>`.
 5) Check with the acceptance tests, `node scripts/quick-check.ts` and `node packages/daedalus/scripts/preflight.ts --base origin/main`, which must say `ready`.
@@ -168,7 +170,7 @@ Every new or changed file that reads or writes files, can fail, runs work at onc
   Never the website or a memory of Effect 3.
 - `node packages/daedalus/src/checks/check-effect-foundation.ts` counts the patterns that run outside Effect per file.
   `packages/daedalus/src/checks/effect-foundation.json` is the baseline and may only shrink; `--fix` lowers it and never raises it.
-  `scripts/effect-codemods/` moves a unit onto Effect ([README](./scripts/effect-codemods/README.md)).
+  `packages/daedalus/scripts/effect-codemods/` moves a unit onto Effect ([README](./packages/daedalus/scripts/effect-codemods/README.md)).
 
 ## TypeScript
 
@@ -203,11 +205,15 @@ It moves with its pin in the same pull request, and `node packages/daedalus/scri
 - Never read or print `.env*` files.
   Refer to a secret by its variable's name only.
 - Never bypass the EE-095 term engine (`packages/naive/src/terms/`) or the Lean proofs in `packages/naive/lean/Naive` for anything symbolic.
+- A new check that starts on a repository already breaking its rule ships a baseline of today's violations that may only shrink, registered in `BASELINES` in `packages/daedalus/scripts/preflight-baselines.ts` with the check that decides it and the files a fix may touch (EE-409).
+  Clear a baseline by fixing a listed violation and running its check with `--fix`; never add an entry to make a check pass.
+  A pull request that only lowers baselines and touches their declared fix targets is shrink work and needs no build record.
 - Use an established term with its standard meaning before coining one (EE-014).
   `packages/naive/src/terms/ontology.json` is canonical for nouns.
 - Decisions are logged one file per decision: write `docs/decisions/EE-<NNN>.json`, the next free id.
   `node packages/daedalus/scripts/decisions.ts --check` fails when `docs/decisions/decisions.json` is back or a file's id is not its name.
   Two pull requests that take one id resolve it by renaming to the next free id.
+  Take the id from `node packages/daedalus/scripts/decisions-ids.ts --next`, which reads main and every open pull request; the preflight workflow refuses an id main holds or an earlier open pull request adds.
 - Write a record through the router, never as a file.
   Only a person decides.
 
@@ -222,7 +228,10 @@ It moves with its pin in the same pull request, and `node packages/daedalus/scri
 
 - Claim a build before you write its code (D11, "Claims: one agent per build"): `node packages/daedalus/scripts/claims.ts take <build> --agent <harness>:<session or run> --branch <branch>`, on a branch that carries the build record.
   `node packages/daedalus/scripts/claims.ts list` shows who holds what; every commit of the build carries the trailer `Claim: <build> <agent>`.
-  Push at least once a day or the claim expires; the merge releases it, and `node packages/daedalus/scripts/claims.ts release <build> --agent <agent>` lets it go sooner.
+  Push at least once a day or the claim expires, and the hourly `claims-expiry` workflow deletes it; the merge releases it, and `node packages/daedalus/scripts/claims.ts release <build> --agent <agent>` lets it go sooner.
+  The preflight workflow checks the claim and the `Claim:` trailers on every pull request labelled `open-build`.
+- Before a builder pauses, stops or lets a claim go, it comments on its pull request under the heading `Where I stopped`: the acceptance tests that pass and fail, the last command it ran and its result, what it would do next, and anything it found wrong in the spec.
+  The next builder starts from that comment.
 - One item per pull request.
   Never push to main.
   No force-push to a shared branch.
@@ -230,12 +239,14 @@ It moves with its pin in the same pull request, and `node packages/daedalus/scri
   Put the docs a change owes in the same pull request.
 - The agent marks the pull request ready and enables auto-merge with `gh pr merge <number> --auto --squash`.
   It does not merge by hand (one exception below) and does not sit waiting on CI, but it owns the pull request until it merges: it comes back on every CI result and verifier verdict and fixes what fails (D11, "Trust and the edges of claims").
-- The ruleset on main requires `test`, `docs-required` and `verifier`.
+- The ruleset on main requires `test`, `docs-required`, `verifier` and `preflight`; a pull request never merges with any of them red.
   `.github/workflows/verifier-agent.yml` runs the independent verifier on every ready head from this repository and posts the `verifier` status; the verifier never pushes or merges.
+  It also runs on heads that Cursor's bot pushes (`allowed_bots: cursor`); any other bot's push gets no verdict until a person pushes.
   `.github/workflows/verifier.yml` turns a trusted comment whose first line is `PASS <sha>`, `PASS+NOTES <sha>` or `FAIL <sha>` for the current head into that status.
   The author never comments PASS on their own pull request.
+  `.github/workflows/verifier-notes.yml` files a PASS+NOTES verdict from the verifier agent as an issue labelled `verifier-notes` and assigned to the author, who owns each note until it is fixed or answered.
 - `.github/workflows/preflight.yml` runs `node packages/daedalus/scripts/preflight.ts` on every pull request and merge group (EE-339, [D11](./docs/master/D11-build-readiness/README.md)).
-  A pull request that changes code carries `<id>.json`, in the build folder its views name, naming the views it realizes, its five-step entry and its decisions, and those are on main first.
+  A PR changing code carries `<id>.json` (in its build folder) naming its views, five-step entry, and decisions on main first.
 - A verdict covers one head; a later head keeps it only when its `git patch-id` matches (EE-333).
   A stack lands from the bottom, one pull request at a time.
 - The ship steward (`.github/workflows/ship-steward.yml`, `.claude/skills/ship-loop/SKILL.md`) merges green, verified pull requests and moves a merged pull request's children to main.

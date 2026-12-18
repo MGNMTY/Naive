@@ -15,7 +15,7 @@ test("an encoded build with a frozen file changed is not claimable", () => {
 });
 test("a build stopped at an earlier gate keeps its state", () => {
   assert.equal(claimable({ state: "modeled", failing: ["agreed/box"] }), "modeled");
-  assert.equal(claimable({ state: "decided", failing: ["model/docs/master/models/x/design.cfg"] }), "decided");
+  assert.equal(claimable({ state: "decided", failing: ["model/docs/master/daedalus/models/x/design.cfg"] }), "decided");
   assert.equal(claimable({ state: "designed", failing: ["path/scripts/x.ts"] }), "designed");
 });
 test("encoded with nothing failing is not a pass", () => {

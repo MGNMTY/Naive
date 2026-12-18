@@ -1,5 +1,6 @@
 {
   "id": "repo-transfer",
+  "product": "monorepo",
   "phase": 0,
   "title": "The repository moves to the MGNMTY organization, keeping the name naive",
   "after": [],
@@ -8,5 +9,5 @@
     "output": "the repository transferred to github.com/MGNMTY in GitHub settings",
     "answered_by": "cmsg_01TRojivaFzywKqAKrsycdv81BvQamfrs1M54v6kbT6vxi"
   },
-  "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8Gmh8xpf389V4tcWJQH7ZUr"
+  "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8Y179s9CnHEQ6f3bqWdhkTM"
 }

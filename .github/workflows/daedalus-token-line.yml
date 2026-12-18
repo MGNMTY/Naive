@@ -1,0 +1,44 @@
+name: token line
+# EE-417 (D11, "Context budget"): a builder pull request (labelled open-build, or a commit with a Claim: trailer) carries
+# one body line, Tokens: in=<n> out=<n> model=<model> agent=<agent id>. This job writes it to the job summary and to a
+# ledger artifact; a missing line warns until 2026-12-24 and fails from it (packages/daedalus/scripts/token-line.ts).
+# It is not a required check: the date inside the script decides when a missing line fails.
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, edited, labeled]
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+jobs:
+  token-line:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22.19"
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - name: Read the token line
+        env:
+          BODY: ${{ github.event.pull_request.body }}
+          LABELS: ${{ join(github.event.pull_request.labels.*.name, ',') }}
+          BASE: ${{ github.base_ref }}
+        run: |
+          git fetch origin "$BASE"
+          status=0
+          node packages/daedalus/scripts/token-line.ts --base "origin/$BASE" > token-line.txt || status=$?
+          cat token-line.txt
+          { echo "### Token line"; echo; sed 's/^::[a-z]*:://' token-line.txt; } >> "$GITHUB_STEP_SUMMARY"
+          { grep '^ledger: ' token-line.txt || true; } | sed 's/^ledger: //' > token-ledger.jsonl
+          exit "$status"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: token-ledger-${{ github.event.pull_request.number }}-${{ github.run_attempt }}
+          path: token-ledger.jsonl
+          if-no-files-found: ignore

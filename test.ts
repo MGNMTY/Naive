@@ -17,7 +17,7 @@
 
 import { spawn } from "node:child_process";
 import { readFileSync } from "node:fs";
-import { SHARD_SECONDS } from "./packages/daedalus/scripts/shard-seconds.ts";
+import { SHARD_SECONDS } from "./packages/daedalus/src/testing/shard-seconds.ts";
 
 export { SHARD_SECONDS };
 import { availableParallelism } from "node:os";
@@ -82,8 +82,9 @@ export const steps: Step[] = [
   ["decision enforcers: every in-force decision names the check, test, gate or bug path that fails when the repository disagrees with it, or is listed in decision-enforcers.json, which only shrinks (EE-357)", "node", ["packages/daedalus/src/checks/check-decisions.ts"]],
   ["decision enforcer gate: each rule breaks on a copy (EE-357)", "node", ["packages/daedalus/src/checks/check-decisions-enforcer-test.ts"]],
   ["the roadmap state: each item's first unmet gate, read from the item files, the views it covers, the gap table list and the ledger (D12)", "node", ["packages/daedalus/scripts/roadmap-state-test.ts"]],
-  ["the roadmap plan (EE-360): every bug path of docs/master/models/roadmap-plan against the code, a seeded bad input per plan check, and the night of 2026-12-17 replayed with today's plan", "node", ["packages/daedalus/scripts/roadmap-state-plan-test.ts"]],
-  ["the roadmap acceptance (EE-360): an item finished by a person's acceptance of an output that is not code, the accept-unanswered bug path of docs/master/models/roadmap-plan, and today's bm-7 and bm-8", "node", ["packages/daedalus/scripts/roadmap-state-accept-test.ts"]],
+  ["the roadmap plan (EE-360): every bug path of docs/master/daedalus/models/roadmap-plan against the code, a seeded bad input per plan check, and the night of 2026-12-17 replayed with today's plan", "node", ["packages/daedalus/scripts/roadmap-state-plan-test.ts"]],
+  ["the master roadmap's products, phases per product and exit rows (EE-418)", "node", ["packages/daedalus/scripts/roadmap-state-products-test.ts"]],
+  ["the roadmap acceptance (EE-360): an item finished by a person's acceptance of an output that is not code, the accept-unanswered bug path of docs/master/daedalus/models/roadmap-plan, and today's bm-7 and bm-8", "node", ["packages/daedalus/scripts/roadmap-state-accept-test.ts"]],
   ["docs/reference/ROADMAP.md matches the plan in docs/master/roadmap/ (regenerate with node packages/daedalus/scripts/roadmap-state.ts --plan-chart)", "node", ["packages/daedalus/scripts/roadmap-state.ts", "--plan-chart", "--check"]],
   ["claims, one agent per build: the claim kind's four states, take, release, expiry and the merge check's lines (D11)", "node", ["packages/naive/src/engine/kinds/claim-test.ts"]],
   ["the extension SDK: Extension.make, rules E1 to E4 each broken on a copy, and the nomigrate bug path of models/extension (EE-353)", "node", ["packages/naive/src/platform/extensions/extension-test.ts"]],
@@ -108,7 +109,20 @@ export const steps: Step[] = [
   ["the preflight: a build whose only non-docs files are generated reference docs needs no build spec (D11)", "node", ["packages/daedalus/scripts/preflight-generated-test.ts"]],
   ["the preflight: doc-claims.lock.json beside a new model is generated, so it needs no build spec (D11)", "node", ["packages/daedalus/scripts/preflight-lock-test.ts"]],
   ["the preflight: a build that only shrinks shrink-only lists needs no build spec (D11)", "node", ["packages/daedalus/scripts/preflight-shrink-test.ts"]],
+  ["shrink-only baselines: one registry with each check and fix target, none unregistered or grown, and shrink work needs no build record (EE-409)", "node", ["packages/daedalus/scripts/preflight-baselines-test.ts"]],
   ["the preflight: gate 6 counts a frozen file as the builder's edit only when the head differs from the skeleton and from main (D11)", "node", ["packages/daedalus/scripts/preflight-frozen-test.ts"]],
+  ["the work list: only checkable builds, ordered by how many views depend on what they realize (Torian 2026-12-17 18:35Z)", "node", ["packages/daedalus/scripts/claims-rank-test.ts"]],
+  ["claim gates: a build is claimable only with a complete spec, and a builder's pull request never changes design files (Torian 2026-12-17 18:35Z)", "node", ["packages/daedalus/scripts/claims-spec-test.ts"]],
+  ["the context pack: a builder reads only what its build record names, and a pack that misses an entry or passes 40,000 tokens keeps its build from being claimed (EE-415)", "node", ["packages/daedalus/scripts/context-pack-test.ts"]],
+  ["the token line: a builder pull request names the tokens it read and wrote, advisory until 2026-12-24 (EE-417)", "node", ["packages/daedalus/scripts/token-line-test.ts"]],
+  ["context budgets: AGENTS.md 12 KB, a view README 32 KB, a skill 8 KB, and today's oversized files only shrink (EE-416)", "node", ["packages/daedalus/src/checks/check-context-budgets.ts"]],
+  ["context budget check: each rule breaks on a copy (EE-416)", "node", ["packages/daedalus/src/checks/check-context-budgets-test.ts"]],
+  ["verifier notes: a PASS+NOTES verdict is filed as an issue owned by the author, so notes outlive the merge (gaps-first item 8)", "node", ["packages/daedalus/scripts/ship/verifier-notes-test.ts"]],
+  ["claims hardening: the preflight workflow checks claims on open-build pull requests, and a scheduled job expires stale claims (gaps-first item 6)", "node", ["packages/daedalus/scripts/claims-ci-test.ts"]],
+  ["claims hardening: the claim check step gives gh api a token", "node", ["packages/daedalus/scripts/claims-ci-token-test.ts"]],
+  ["contact details never enter a box: no record schema could hold one beyond the shrink-only list (EE-412)", "node", ["packages/daedalus/src/checks/check-contact-details-test.ts"]],
+  ["the builder queue: open builds with their claims, then the shrink-only lists with the check that decides each (gaps-first item 5)", "node", ["packages/daedalus/scripts/claims-queue-test.ts"]],
+  ["the preflight: a build whose kind contracts or models main changed after its skeleton reads re-cut needed and is not claimable (D11)", "node", ["packages/daedalus/scripts/preflight-drift-test.ts"]],
   ["the pinned TLC runner: an exit status is holds, breaks or cannot run, and each config finds its module (D11 gate 4)", "node", ["packages/daedalus/scripts/tla-test.ts"]],
   ["the build kit's release pin names a released version, no newer than the package (EE-359)", "node", ["packages/daedalus/src/testing/release-pin-test.ts"]],
   ["the build kit's testing phase: a case is judged by its verdict and the finding it must print, TLC's output reads as the rule it broke, the corpus covers every check and model or lists it in a shrink-only baseline, a health run is due nightly or on the 20th merge, and one issue per check that did not fire (EE-359, HealthRun.tla)", "node", ["packages/daedalus/src/testing/testing-test.ts"]],
@@ -127,7 +141,7 @@ export const steps: Step[] = [
   ["the record type catalog's pure rules: the schema, the data-model entry, the merge and each refusal", "node", ["packages/naive/src/records/record-catalog-test.ts"]],
   ["the registry check: a new file a registry must cover fails until the registry names it, by path, by file name or by the registry's own checker (D11, EE-346)", "node", ["packages/daedalus/scripts/check-registries-test.ts"]],
   ["the decision log: composed from one file per decision, sorted by id with the schema's key order, the combined file refused, and a misnamed file, a shared id and a file that is not an object refused", "node", ["packages/daedalus/scripts/decisions-test.ts"]],
-  ["split-ledgers converts a branch's combined ledger into one file per item and leaves the composed bytes equal to that ledger", "node", ["scripts/split-ledgers-test.ts"]],
+  ["split-ledgers converts a branch's combined ledger into one file per item and leaves the composed bytes equal to that ledger", "node", ["packages/daedalus/scripts/split-ledgers-test.ts"]],
   ["data packages and raw: examples", "node", ["packages/naive/src/checks/check-data-packages.ts", "packages/naive/src/records/examples/workspace"]],
   ["data packages and raw (sensitive streams, originals, idea citations)", "node", ["packages/naive/src/engine/data-packages-test.ts"]],
   ["design additions (use model, gate, uncertain)", "node", ["packages/naive/src/interfaces/tests/design-additions-test.ts"]],
@@ -227,7 +241,7 @@ export const steps: Step[] = [
   ["the worker kind: the one machine over every status, event and actor, ended absorbing, only a person activating, reach only while active, and the record it shows in (EE-235, EE-300)", "node", ["packages/naive/src/engine/kinds/worker-test.ts"]],
   ["the role kind: proposed, temporary, durable and retired on the one machine, only a person promoting or retiring, retired absorbing, an agent refused, and the door on role record writes (EE-229, EE-300)", "node", ["packages/naive/src/engine/kinds/role-test.ts"]],
   ["the phase kind: the five phases on the one machine, advance and recycle a person's acts, one phase on through a passed gate or further with an override, a recycle back with a reason and its decided decision, and a change decided on a phase the business has since left refused (EE-126, EE-264, EE-300)", "node", ["packages/naive/src/engine/kinds/phase-test.ts"]],
-  ["the publication kind: request and rollback a person's acts, deploy only once decided, and live only when the host was read serving the decided sha256 (LiveIsServed, docs/master/models/publish/Publish.tla)", "node", ["packages/naive/src/engine/kinds/publication-test.ts"]],
+  ["the publication kind: request and rollback a person's acts, deploy only once decided, and live only when the host was read serving the decided sha256 (LiveIsServed, docs/master/B9-documents-and-snapshots/models/publish/Publish.tla)", "node", ["packages/naive/src/engine/kinds/publication-test.ts"]],
   ["the start kind: a business folder unclaimed, writing, done, undone or filled on the one machine, the claim re-checking the folder, only the claimant finishing or failing it, and the claim, undo and release through VentureFs (EE-300, Start.tla)", "node", ["packages/naive/src/engine/kinds/start-test.ts"]],
   ["the permission kind: drafted, active, widening and superseded on the one machine, only a person activating or allowing, a reach that never widens in place, and the door on permission record writes (EE-308, EE-300)", "node", ["packages/naive/src/engine/kinds/permission-test.ts"]],
   ["permission configurations, the ceiling: the role's derived reach and the business's delegation, what check-delegation.ts reports for a record at rest, and a business with no record ruled on as it was (EE-308)", "node", ["packages/naive/src/engine/permissions-test.ts"]],
@@ -345,11 +359,11 @@ export const steps: Step[] = [
   ["the stack register check breaks on copies that violate it", "node", ["packages/daedalus/scripts/check-stack-register-test.ts"]],
   ["vendored repositories match their pins (tools/repos/effect is the installed effect version)", "node", ["packages/daedalus/scripts/vendored.ts"]],
   ["vendored check breaks on copies", "node", ["packages/daedalus/scripts/vendored-test.ts"]],
-  ["quick-check: a new checker, lint or gate runs every test that lists the checkers, and a new helper beside them does not", "node", ["scripts/quick-check-test.ts"]],
+  ["quick-check: a new checker, lint or gate runs every test that lists the checkers, and a new helper beside them does not", "node", ["packages/daedalus/scripts/quick-check-test.ts"]],
   ["pr-watchdog: a required check that never started, stopped or hangs, and a green pull request with auto-merge off, are found; drafts, hold and red checks are not", "node", ["packages/daedalus/scripts/ship/pr-watchdog-test.ts"]],
   ["md-reflow: one sentence per line over bullets, tables, headings and code, the guarded splits left alone, joining the lines back gives the input bytes, and --check and --same refuse what they should", "node", ["packages/daedalus/scripts/md-reflow-test.ts"]],
   ["to-ts: references to a converted module are rewritten, others left", "node", ["packages/daedalus/scripts/to-ts-test.ts"]],
-  ["effect-codemods: a node:fs call becomes a VentureFs call and its callers become Effects across files, a print becomes out or a log, a throw becomes a tagged error with the error set widened, an async function becomes an Effect.fn, a run away from an entry point is listed, a refusal holds back the files that call it, a test gains a runSync instead, and a second run changes nothing", "node", ["scripts/effect-codemods/codemods-test.ts"]],
+  ["effect-codemods: a node:fs call becomes a VentureFs call and its callers become Effects across files, a print becomes out or a log, a throw becomes a tagged error with the error set widened, an async function becomes an Effect.fn, a run away from an entry point is listed, a refusal holds back the files that call it, a test gains a runSync instead, and a second run changes nothing", "node", ["packages/daedalus/scripts/effect-codemods/codemods-test.ts"]],
   ["reference-methods: every reference names the research method that found it, filled from its id or kind after kind, a rerun writes nothing, and a reference no rule places fails (EE-233)", "node", ["packages/naive/importers/reference-methods-test.ts"]],
   ["record-kinds: a record schema's transitions block is held to its published shape, merges with the shared lifecycle it extends, becomes a kind the machine accepts, and the door passes, holds or refuses a write by the table alone (EE-300, EE-305)", "node", ["packages/naive/importers/record-kinds-test.ts"]],
   ["import-pcf: APQC's PCF hierarchy is written to pcf.json sorted and one element per line, the same hierarchy always gives the same bytes, and the committed file is its output (EE-165)", "node", ["packages/naive/importers/import-pcf-test.ts"]],
@@ -363,8 +377,11 @@ export const steps: Step[] = [
   ["gap table check: each rule breaks on a copy (EE-341)", "node", ["packages/daedalus/src/checks/check-gap-table-test.ts"]],
   ["view header: every master design view has the header rows, a Serves row citing an A0 driver, resolving Evidence links and no old section numbers, or is listed, and the list only shrinks (EE-346)", "node", ["packages/daedalus/src/checks/check-view-header.ts"]],
   ["view header check: each rule breaks on a copy (EE-346)", "node", ["packages/daedalus/src/checks/check-view-header-test.ts"]],
-  ["view sections: every master design view has the 13 sections of C2.8 10.2 with text under each, or is listed, and the list only shrinks (EE-355)", "node", ["packages/daedalus/src/checks/check-view-sections.ts"]],
+  ["view sections: every master design view has EE-406's 13 sections with text under each and the eight aspects on its black box and white box, or is listed, and the list only shrinks (EE-406)", "node", ["packages/daedalus/src/checks/check-view-sections.ts"]],
+  ["view bindings: every white-box aspect answer names a binding that resolves, or none with a reason (EE-410)", "node", ["packages/daedalus/src/checks/check-view-bindings-test.ts"]],
   ["view sections check: each rule breaks on a copy (EE-355)", "node", ["packages/daedalus/src/checks/check-view-sections-test.ts"]],
+  ["view interfaces: every uses edge in a view's interface.json resolves, answered requests name a person, and README links between views with no edge are listed, a list that only shrinks (EE-379)", "node", ["packages/daedalus/src/checks/check-view-interfaces.ts"]],
+  ["view interfaces check: each rule breaks on a copy (EE-379)", "node", ["packages/daedalus/src/checks/check-view-interfaces-test.ts"]],
   ["design docs: the D11 docs gates (platform word, binding terms, B concepts bound, runtime view, bug paths, model pins) hold, or their findings are listed, and the list only shrinks (EE-346)", "node", ["packages/daedalus/src/checks/check-design-docs.ts"]],
   ["design docs text gates: each rule breaks on a copy (EE-346)", "node", ["packages/daedalus/src/checks/check-design-docs-text-test.ts"]],
   ["design docs model gates: each rule breaks on a copy (EE-346)", "node", ["packages/daedalus/src/checks/check-design-docs-models-test.ts"]],
@@ -595,7 +612,7 @@ export const steps: Step[] = [
   ["router, CLI, MCP server and API", "node", ["packages/naive/src/interfaces/test.ts"]],
   ["write scope: router, engine and interfaces tests write only inside the venture, the temp dir and named exceptions", "node", ["packages/naive/src/platform/check-write-scope.ts"]],
   ["write scope: a write outside the venture in a broken copy fails the check", "node", ["packages/naive/src/platform/check-write-scope-test.ts"]],
-  ["shard balance: the long steps land on different shards, and the slowest shard's planned minutes are under round-robin", "node", ["scripts/shard-balance-test.ts"]]
+  ["shard balance: the long steps land on different shards, and the slowest shard's planned minutes are under round-robin", "node", ["packages/daedalus/scripts/shard-balance-test.ts"]]
 ];
 
 // The branch's own canary, beside the release's, when the change touches the kit, so a kit change is tested before it
@@ -618,10 +635,11 @@ export const cheap: Step[] = [
   ["the compiled package: dist/ builds (npm run build, EE-159)", "node", ["packages/daedalus/scripts/build.ts"]],
   ["packages/naive/src/terms/ontology.md matches packages/naive/src/terms/ontology.json (regenerate with node packages/naive/src/checks/check-nouns.ts --md)", "node", ["packages/naive/src/checks/check-nouns.ts", "--md"], rendered("packages/naive/src/terms/ontology.md", "\n### System")],
   ["docs/reference/ROUTES.md matches the kits (regenerate with node packages/naive/src/router/router.ts --md)", "node", ["packages/naive/src/router/router.ts", "--md"], rendered("docs/reference/ROUTES.md", "## Routes")],
+  ["decision id allocator: an id on main or in an earlier open pull request is refused, and the next free id is above both (gaps-first item 4)", "node", ["packages/daedalus/scripts/decisions-ids-test.ts"]],
   ["the decision files in docs/decisions/ compose the log, and docs/decisions/decisions.json is not committed (node packages/daedalus/scripts/decisions.ts --check)", "node", ["packages/daedalus/scripts/decisions.ts", "--check"]],
   ["packages/naive/lean/Naive/Generated/ElementCases.lean matches packages/naive/src/engine/element-state.ts (regenerate with node packages/naive/src/engine/element-cases.ts; lake build checks the Lean model against it, EE-190)", "node", ["packages/naive/src/engine/element-cases.ts", "--check"]],
   ["packages/naive/src/engine/kinds/blocks.ts and packages/naive/src/checks/graph-coverage.json match the transitions blocks of the record schemas (regenerate with node packages/naive/importers/record-kinds.ts, EE-300, EE-305)", "node", ["packages/naive/importers/record-kinds.ts", "--check"]],
-  ["packages/naive/lean/Naive/Generated/GraphTables.lean and GraphCases.lean match the node kinds in packages/naive/src/platform/graph/ and packages/naive/src/engine/kinds/ (regenerate with node scripts/graph-lean.ts; lake build checks the Lean model against them, EE-300)", "node", ["scripts/graph-lean.ts", "--check"]],
+  ["packages/naive/lean/Naive/Generated/GraphTables.lean and GraphCases.lean match the node kinds in packages/naive/src/platform/graph/ and packages/naive/src/engine/kinds/ (regenerate with node packages/daedalus/scripts/graph-lean.ts; lake build checks the Lean model against them, EE-300)", "node", ["packages/daedalus/scripts/graph-lean.ts", "--check"]],
   ["docs/reference/RULE_MAP.md matches every rule Naive states, coloured by how it is checked (regenerate with naive authority --map --md)", "node", ["packages/naive/src/checks/rule-map.ts", "--check"]],
   ["docs/reference/AUTHORITY.md matches the shipped kinds (regenerate with node packages/naive/src/engine/authority.ts --md; naive authority prints the same rows, EE-300)", "node", ["packages/naive/src/engine/authority.ts", "--check"]],
   ["packages/naive/lean/Naive/Generated/SubphaseCases.lean matches packages/naive/src/engine/position.ts and the phase modules (regenerate with node packages/naive/src/engine/subphase-cases.ts; lake build checks the Lean model against it)", "node", ["packages/naive/src/engine/subphase-cases.ts", "--check"]],
@@ -632,7 +650,9 @@ export const cheap: Step[] = [
   ["the repo-facing checks are in the build kit: every check that judges this repository is in packages/daedalus/src/checks/ with its baseline, none is left in packages/naive/src/checks/, and a check the product runs stays in the product (EE-353, EE-359, EE-361)", "node", ["packages/daedalus/src/checks/placed-test.ts"]],
   ["the CI path classifier and the ship tooling are in the build kit: the classifier and its two tests are in packages/daedalus/scripts/, the ship tooling is there as its own module with a manifest, and the dead docs/design check is gone (EE-359, EE-361)", "node", ["packages/daedalus/scripts/gates-placed-test.ts"]],
   ["the repository's rule checks are in the build kit: the layer, stack, dependency, registry and stack-register checks sit in packages/daedalus/scripts/ with the lists they read, none is left in scripts/, no file there names a moved file at its old path, and the registry manifest points at the moved layer check (EE-359, EE-361)", "node", ["packages/daedalus/scripts/rules-placed-test.ts"]],
-  ["the build gates are in the build kit: the preflight, the claim command, the decision ledger generator and the roadmap's derived state sit in packages/daedalus/scripts/ with their tests, none is left in scripts/, none imports scripts/ or the root, and the product imports none of them (EE-353, EE-359, EE-361)", "node", ["packages/daedalus/scripts/build-gates-placed-test.ts"]]
+  ["the kit's remaining tools are in the build kit: the quick check, the shard balance test, the ledger splitter, the Effect codemods and the Lean graph generator sit in packages/daedalus/scripts/, the root keeps only the quick check's one-line entry, the shard seconds have left that folder so nothing at the root imports it, and the codemods carry their manifest (EE-359, EE-361)", "node", ["packages/daedalus/scripts/tools-2-placed-test.ts"]],
+  ["the build gates are in the build kit: the preflight, the claim command, the decision ledger generator and the roadmap's derived state sit in packages/daedalus/scripts/ with their tests, none is left in scripts/, none imports scripts/ or the root, and the product imports none of them (EE-353, EE-359, EE-361)", "node", ["packages/daedalus/scripts/build-gates-placed-test.ts"]],
+  ["every model sits beside the view it checks: each model folder is in its view's folder or in docs/master/daedalus/models/, docs/master/models/ is gone, no reader holds that root path, the models a reader walking the tree finds are the ones this build places, and the kit's corpus runs each model where it now sits (EE-361)", "node", ["packages/daedalus/src/checks/models-placed-test.ts"]]
 ];
 
 // The first two write the same repo files (company/site/generated/venture-facts.json, company/site/artifact). The third touched .naive in the venture.
@@ -643,7 +663,7 @@ export const exclusive = new Set([
 
 for (const name of exclusive) if (!steps.some(([n]) => n === name)) throw new Error(`no step named: ${name}`);
 
-// Seconds each step took on run 48459625839, from the pass lines, in packages/daedalus/scripts/shard-seconds.ts.
+// Seconds each step took on run 48459625839, from the pass lines, in packages/daedalus/src/testing/shard-seconds.ts.
 // The root does not import scripts, because scripts already import this file. CI runners have two cores,
 // so a shard's time is the longer of its two workers, not the sum. Four shards cannot finish in 20 minutes:
 // the steps add up to about 201 minutes, and 201 / 8 is 25.
@@ -686,7 +706,7 @@ export function planShards(list: readonly Step[], shards: number, preload: reado
   return { assigned, makespan: loads.map((pair) => Math.max(pair[0], pair[1])) };
 }
 
-// scripts/quick-check.ts imports the lists above and runs only the steps a change touches; the whole suite runs when this file is run.
+// packages/daedalus/scripts/quick-check.ts imports the lists above and runs only the steps a change touches; the whole suite runs when this file is run.
 export const run = ([, cmd, args, matches]: Step, cwd = root) => new Promise<Result>((resolve) => {
   const started = Date.now();
   const child = spawn(cmd, args, { cwd, stdio: ["ignore", "pipe", "pipe"], env: { ...process.env, GIT_OPTIONAL_LOCKS: "0" } });

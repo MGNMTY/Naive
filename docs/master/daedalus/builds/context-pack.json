@@ -1,0 +1,37 @@
+{
+  "id": "context-pack",
+  "realizes": [
+    "D11"
+  ],
+  "five_step": "2026-12-17-build-method",
+  "decisions": [
+    "EE-415"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [
+      "repos/effect/packages/effect/src/Effect.ts#fn"
+    ],
+    "edge_cases": [
+      {
+        "source": "D11",
+        "case": "a builder reads only what its build record names: the record, its tests, the skeleton's files, the realized views' black and white boxes, the kind contracts, the cited Effect exports and four AGENTS.md sections",
+        "test": "packages/daedalus/scripts/context-pack-test.ts"
+      },
+      {
+        "source": "D11",
+        "case": "a pack entry that does not resolve, or a pack over 40,000 tokens, keeps the build from being claimed",
+        "test": "packages/daedalus/scripts/context-pack-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/daedalus/scripts/context-pack-test.ts"
+    ],
+    "skeleton": "0fef20acca8117ca53daa77d6648eb892f2529d8",
+    "frozen": [
+      "packages/daedalus/scripts/context-pack-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8MPmucAruBfAZ8tXkib1Rwd"
+  }
+}

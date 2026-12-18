@@ -15,7 +15,7 @@
   "tests": "-test\\.(mjs|cjs|js|ts|tsx)$|/tests/|(^|/)test\\.ts$",
   "excluded": {
     "tools/repos": "vendored source, read-only reference that no code imports",
-    "docs/master/models": "TLA+ models of the master design and of the code and their statechart views, read by pstack's statechart command and imported by no code",
+    "docs/master": "the master design: its views, and the TLA+ models of the code and their statechart views in each view's models folder, read by pstack's statechart command and imported by no code",
     "scripts": "repository tooling, run on this repository only",
     "packages/daedalus/scripts": "repository tooling, the build kit's own command-line tools, run on this repository only",
     "packages/naive/test": "replayable verification fixtures",

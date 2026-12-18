@@ -57,7 +57,7 @@ Rules:
 
 ## Model check: the per-output hand-off
 
-[Wiring](../models/wiring/Wiring.tla) has one producer and one waiting sibling. The producer's output comes from a model step, so a rerun may produce a different value. The run may crash once.
+[Wiring](models/wiring/Wiring.tla) has one producer and one waiting sibling. The producer's output comes from a model step, so a rerun may produce a different value. The run may crash once.
 - Invariant `SawWhatWasKept`: the sibling acted on exactly the value the run keeps.
 - `durable.cfg` (the value is recorded, then the sibling wakes): no error, 14 distinct states.
 - `memory.cfg` (the sibling wakes on a value that is not recorded yet): `SawWhatWasKept` is violated in 6 states.
@@ -73,7 +73,7 @@ Rules:
 
 ## Model check: resource lifetime
 
-In [Scope](../models/scope/Scope.tla), a run acquires a resource, waits on a person, resumes and uses it. While it waits, the engine may release what the run held in memory (on Effect, the run's activation ends: [D1](../D1-the-levels-in-effect/README.md)).
+In [Scope](../D1-the-levels-in-effect/models/scope/Scope.tla), a run acquires a resource, waits on a person, resumes and uses it. While it waits, the engine may release what the run held in memory (on Effect, the run's activation ends: [D1](../D1-the-levels-in-effect/README.md)).
 - Held by the process run and acquired again by the run after the wait (`replay.cfg`): no error, 9 distinct states. Nothing is left open at the end, and release work runs once.
 - Acquired once and kept across the wait (`once.cfg`): `UsedOpen` is violated. Bug path: acquire, suspend, the engine releases it, resume, and use a released resource.
 - Held for one task attempt (`attempt.cfg`): `UsedOpen` is violated. Bug path: acquire, suspend (the attempt ends and the resource is released), resume, and use a released resource.
@@ -119,7 +119,7 @@ Failure paths. Each bug config is one `alt` block. The memory.cfg path breaks `S
 
 Rules R1 and R3 of the gap triage of 2026-12-15, applied to this view.
 
-1. Ending a run part way ([B15 8.4](../B15-programs/README.md#84-the-other-rules) rule 8) or cancelling it closes its resource lifetime as completion does: registered compensations run in reverse order of registration, then the resources are released. The run ends abandoned ([B15 8.7](../B15-programs/README.md#87-one-retire-act-for-everything-that-ends), model [Retire](../models/retire/Retire.tla)).
+1. Ending a run part way ([B15 8.4](../B15-programs/README.md#84-the-other-rules) rule 8) or cancelling it closes its resource lifetime as completion does: registered compensations run in reverse order of registration, then the resources are released. The run ends abandoned ([B15 8.7](../B15-programs/README.md#87-one-retire-act-for-everything-that-ends), model [Retire](../B15-programs/models/retire/Retire.tla)).
 
 ## Gap table
 
@@ -127,17 +127,17 @@ The 12 questions are in [the master design's gap table](../README.md#gap-table).
 
 | # | State | Answer |
 |---|---|---|
-| 1 | answered | The wiring is part of the process program, and a live run is pinned to the version it started on ([B15](../B15-programs/README.md) 8.1, model [RunVersion](../models/run-lifecycle/RunVersion.tla)). |
-| 2 | answered | Rule 2 and model [Wiring](../models/wiring/Wiring.tla) (`SawWhatWasKept`: a sibling acts only on a value the run keeps); a source record changing later reaches outputs through `basedOn` ([B15](../B15-programs/README.md) 8.2). |
+| 1 | answered | The wiring is part of the process program, and a live run is pinned to the version it started on ([B15](../B15-programs/README.md) 8.1, model [RunVersion](../B15-programs/models/run-lifecycle/RunVersion.tla)). |
+| 2 | answered | Rule 2 and model [Wiring](models/wiring/Wiring.tla) (`SawWhatWasKept`: a sibling acts only on a value the run keeps); a source record changing later reaches outputs through `basedOn` ([B15](../B15-programs/README.md) 8.2). |
 | 3 | answered | [Rule 1](#siblings-order-from-wiring-hand-off-per-output-agreed-0300z) (order is computed from the wiring; a cycle check refuses accidental cycles; a real loop uses a loop pattern with an exit condition); rule 2 (a sibling starts when its handle is filled). |
-| 4 | answered | A handle that is never filled leaves its producer's activity unmet, which goes back to its tasks or is ended by a person ([B15](../B15-programs/README.md) section 5, model [Activity](../models/activity/Activity.tla)); every wait on a worker races a deadline ([D1](../D1-the-levels-in-effect/README.md) dead-letter model, EE-338). |
+| 4 | answered | A handle that is never filled leaves its producer's activity unmet, which goes back to its tasks or is ended by a person ([B15](../B15-programs/README.md) section 5, model [Activity](../B15-programs/models/activity/Activity.tla)); every wait on a worker races a deadline ([D1](../D1-the-levels-in-effect/README.md) dead-letter model, EE-338). |
 | 5 | answered | Rule 2 (a wait on a person or outside event is a durable wait); rule 3 (deferred choice: person or timeout); [B15](../B15-programs/README.md) 8.4 rule 5. The escalation's statechart is open in [B15](../B15-programs/README.md) (owner F-master). |
 | 6 | answered | [Rule 2](#siblings-order-from-wiring-hand-off-per-output-agreed-0300z) and the model's bug path (a replayed producer never wakes a sibling twice on a lost value; the value is recorded before the wake). |
 | 7 | answered | The activity exit check over node states ([B15](../B15-programs/README.md) section 5); a model's rerun cannot change what a sibling saw (`SawWhatWasKept`). |
 | 8 | answered | Resource lifetime table (each level holds a resource for one lifetime); the run budget in tokens, money and wall time ([B15](../B15-programs/README.md) 8.4 rule 7). |
 | 9 | answered | Rule 3 (cancellation with compensation); what cannot be compensated, a sent message, holds for a person's approval ([B15](../B15-programs/README.md) 8.4 smaller rules). |
 | 10 | answered | Rule 1 (each layer runs at once by design); siblings never reference each other (rule 2); two writers to one section meet the per-section base check ([B7](../B7-ownership-and-master-records/README.md) section 3); one run per process and subject ([B15](../B15-programs/README.md) 8.4). |
-| 11 | answered | [Waits and endings](#waits-and-endings) rule 1, [B15 8.7](../B15-programs/README.md#87-one-retire-act-for-everything-that-ends), model [Retire](../models/retire/Retire.tla) |
+| 11 | answered | [Waits and endings](#waits-and-endings) rule 1, [B15 8.7](../B15-programs/README.md#87-one-retire-act-for-everything-that-ends), model [Retire](../B15-programs/models/retire/Retire.tla) |
 | 12 | answered | Rule 1 (the parent declares the wiring; order is computed by code; an ordering with no data behind it is a typed control arrow with its reason); [B15](../B15-programs/README.md) section 1 rule 4 (one performer per task, by rule). |
 
 ## Folded out of this view

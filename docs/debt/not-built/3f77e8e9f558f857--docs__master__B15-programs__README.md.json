@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/B15-programs/README.md",
+  "anchor": "3f77e8e9f558f857",
+  "owner": "F-master",
+  "text": "| Control of instructions | Every instruction in force was put there by a person, and none is an orphan. | WorkInstruction holds; the orphan check is not built. |"
+}

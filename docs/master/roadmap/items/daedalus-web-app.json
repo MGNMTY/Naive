@@ -1,0 +1,11 @@
+{
+  "id": "daedalus-web-app",
+  "product": "daedalus",
+  "phase": 2,
+  "title": "Daedalus's web app: the architecture graph, its views and the build queue, over Daedalus's HTTP driving port",
+  "after": [
+    "daedalus-ports"
+  ],
+  "scope": "Each product has its own web app (Torian 2026-12-18 00:46Z, EE-418). Not designed yet: its view and builds come after Daedalus's ports.",
+  "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8Y179s9CnHEQ6f3bqWdhkTM"
+}

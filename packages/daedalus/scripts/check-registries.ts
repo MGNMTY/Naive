@@ -7,7 +7,7 @@
 // untracked files included. For a `path` or `stem` registry this check decides: one of the registry's files must name
 // the new file in quotes, by its repository path or by its file name without the extension. An `own-check` registry is
 // keyed by something other than a path, or is generated, so its own checker decides, and this check only names it as
-// owed; `--owed` prints only those checkers, one per line, and scripts/quick-check.ts runs them. `--all` reads every tracked file instead of the new ones, an
+// owed; `--owed` prints only those checkers, one per line, and packages/daedalus/scripts/quick-check.ts runs them. `--all` reads every tracked file instead of the new ones, an
 // audit of what the registries miss today; it fails on nothing.
 //
 // What it does not prove: that an entry says the right thing about the file, only that the file is there.

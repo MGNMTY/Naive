@@ -1,7 +1,7 @@
 // A roadmap item as a node kind (D12, EE-360): one item of the plan from today to the end state, such as "the 13-section
 // view check". Like the build it has no events and no person acts on it. Its state is the first gate it fails, derived
-// on every read from what it depends on, and never stored: docs/master/models/roadmap/ found that a stored state misses
-// a change to what it waits on, and docs/master/models/roadmap-plan/ checks the guards on changing the plan itself.
+// on every read from what it depends on, and never stored: docs/master/daedalus/models/roadmap/ found that a stored state misses
+// a change to what it waits on, and docs/master/daedalus/models/roadmap-plan/ checks the guards on changing the plan itself.
 //
 // What it depends on, as nodes on two edges (a node belongs to the gate its id prefix names, as in the build kind):
 //   follows   roadmap-item/<id>    the items it comes after

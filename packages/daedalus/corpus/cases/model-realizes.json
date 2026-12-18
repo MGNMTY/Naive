@@ -8,7 +8,7 @@
       "cfg": "design.cfg"
     },
     "args": [
-      "docs/master/models/realizes",
+      "docs/master/daedalus/models/realizes",
       "design.cfg"
     ],
     "about": "realizes/design.cfg holds, as its README says.",
@@ -23,7 +23,7 @@
       "cfg": "goneonly.cfg"
     },
     "args": [
-      "docs/master/models/realizes",
+      "docs/master/daedalus/models/realizes",
       "goneonly.cfg"
     ],
     "about": "realizes/goneonly.cfg breaks Truthful, as its README says.",
@@ -39,7 +39,7 @@
       "cfg": "autolink.cfg"
     },
     "args": [
-      "docs/master/models/realizes",
+      "docs/master/daedalus/models/realizes",
       "autolink.cfg"
     ],
     "about": "realizes/autolink.cfg breaks Truthful, as its README says.",

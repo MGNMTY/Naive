@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/D2-element-and-record-type-modules-in-effect/README.md",
+  "anchor": "6ed901da2854f6eb",
+  "owner": "F-master",
+  "text": "| Derivation | Binding: none: the `record:` import resolver is not built; today derived records are written by their programs. |"
+}

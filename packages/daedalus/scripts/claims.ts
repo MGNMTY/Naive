@@ -7,9 +7,11 @@
 //   node packages/daedalus/scripts/claims.ts release <build> --agent <harness>:<session> | --person <name>
 //   node packages/daedalus/scripts/claims.ts list [<build> ...]          every claim, and each build named: free or claimed
 //   node packages/daedalus/scripts/claims.ts expire                     the expiry job: deletes every expired claim
+//   node packages/daedalus/scripts/claims.ts queue [--repo <owner/name>]  the builder queue: work an outside agent may take
 //
 // `take` reads the build's state the way the preflight does: the build record on <branch>, against origin/main, and a
-// skeleton whose only failing nodes are its acceptance tests counts as ready (`claimable`). So
+// skeleton whose only failing nodes are its acceptance tests counts as ready (`claimable`); one whose spec inputs main
+// changed after the skeleton is refused as `re-cut needed`. So
 // the branch carries the build's record, `<build>.json` in whichever build folder its views name (start it from the
 // build's skeleton), before the take. Every
 // command reaches GitHub through the `origin` remote, git and `gh api`; when GitHub cannot be read it fails (exit 2).
@@ -17,15 +19,18 @@
 // The port, ClaimRefs, has no "update": a claim is created once and deleted once. Its git implementation creates the
 // ref with a create-only push (`git push --force-with-lease=refs/claims/<b>: origin <sha>:refs/claims/<b>`, the empty
 // expected value meaning "must not exist"), so when two agents race one push is rejected. That is what the model's
-// NeverStolen needs (docs/master/models/claim/noatomic.cfg): reading the list first and then writing is the bug.
+// NeverStolen needs (docs/master/daedalus/models/claim/noatomic.cfg): reading the list first and then writing is the bug.
 // The last push time comes from GitHub's repository activity API, never from a commit date or an agent's clock.
 // A release and the expiry job delete a ref with a lease on the commit `ls-remote` just read, so a ref another agent
 // pushed in between is left alone.
 
 import { Context, Data, Effect, Layer, Schema } from "effect";
+import { join } from "node:path";
+import { BUILD_DIRS, buildIdOf } from "../src/builds.ts";
 import { isDocsPath } from "./ci-paths.ts";
 import { CannotRun, Refused } from "../../../packages/naive/src/core/effect/errors.ts";
 import { NaiveProcess } from "../../../packages/naive/src/core/effect/process.ts";
+import { VentureFs } from "../../../packages/naive/src/core/effect/fs.ts";
 import { runMain } from "../../../packages/naive/src/core/effect/run.ts";
 import { nowIso } from "../../../packages/naive/src/platform/clock.ts";
 import type { Instant } from "../../../packages/naive/src/platform/graph/machine.ts";
@@ -323,6 +328,99 @@ export const claimReport = Effect.fn("claims.list")(function* (builds: readonly 
   return out.length ? out : ["no claims"];
 });
 
+/** One open build for the queue: its pull request, its build ids, and the pull request's title. */
+export interface QueuedBuild { readonly pr: number; readonly title: string; readonly builds: readonly string[]; readonly pack?: number }
+/** One shrink-only list for the queue: its path, how many entries it still holds, and the check that decides each. */
+export interface QueuedList { readonly path: string; readonly entries: number; readonly check: string | null }
+
+/** How many entries a shrink-only list holds: array items, and leaves of nested objects, a count counting as itself. Pure. */
+export function listSize(value: unknown): number {
+  const leaves = (v: unknown): number =>
+    Array.isArray(v) ? v.length
+    : typeof v === "number" ? v
+    : v !== null && typeof v === "object" ? Object.values(v).reduce((n: number, x) => n + leaves(x), 0)
+    : 0;
+  if (value === null || typeof value !== "object" || Array.isArray(value)) return leaves(value);
+  return Object.entries(value).filter(([k]) => k !== "says" && k !== "about").reduce((n, [, v]) => n + leaves(v), 0);
+}
+
+/** The check a list's `says` or `about` names (the first packages/... .ts path), or null. Pure. */
+export function checkOf(list: unknown): string | null {
+  if (list === null || typeof list !== "object") return null;
+  const text = ["says", "about"].map((k) => (list as Record<string, unknown>)[k]).find((v) => typeof v === "string");
+  return typeof text === "string" ? /packages\/[\w./-]+\.ts/.exec(text)?.[0] ?? null : null;
+}
+
+/** The builder queue's lines: open builds with their claim lines, then each shrink-only list with entries left. Pure. */
+export function queueLines(builds: readonly QueuedBuild[], claims: readonly string[], lists: readonly QueuedList[]): string[] {
+  const out = ["Open builds (take one with: claims.ts take <build> --agent <harness>:<run> --branch <branch>):"];
+  if (!builds.length) out.push("  none");
+  for (const b of builds) {
+    out.push(`  #${b.pr} ${b.title}${b.builds.length ? "" : ": no build record on its branch yet"}${b.pack === undefined ? "" : ` (context pack ${b.pack} tokens)`}`);
+    for (const id of b.builds) for (const line of claims.filter((l) => l.split(/\s+/)[0] === id)) out.push(`    ${line}`);
+  }
+  const left = lists.filter((l) => l.entries > 0);
+  out.push("Shrink-only lists (shrink one, then run its check with --fix; the preflight passes a change that only shrinks):");
+  if (!left.length) out.push("  none");
+  for (const l of left) out.push(`  ${l.path}: ${l.entries} left, decided by ${l.check ?? "the check its file names"}`);
+  return out;
+}
+
+/** How many other views depend on each view through the declared uses edges, directly or transitively. Pure. */
+export function rankViews(edges: readonly { readonly from: string; readonly to: string }[]): Map<string, number> {
+  const users = new Map<string, Set<string>>();
+  for (const e of edges) if (e.from !== e.to) (users.get(e.to) ?? users.set(e.to, new Set()).get(e.to)!).add(e.from);
+  const rank = new Map<string, number>();
+  for (const view of users.keys()) {
+    const seen = new Set<string>();
+    const stack = [...(users.get(view) ?? [])];
+    while (stack.length) {
+      const u = stack.pop()!;
+      if (u === view || seen.has(u)) continue;
+      seen.add(u);
+      stack.push(...(users.get(u) ?? []));
+    }
+    rank.set(view, seen.size);
+  }
+  return rank;
+}
+
+/** Builds ordered by the highest rank among the views they realize, ties by pull request number. Pure. */
+export function orderByRank<B extends { readonly pr: number; readonly realizes: readonly string[] }>(builds: readonly B[], rank: ReadonlyMap<string, number>): B[] {
+  const top = (b: B): number => Math.max(0, ...b.realizes.map((v) => rank.get(v) ?? 0));
+  return [...builds].sort((a, b) => top(b) - top(a) || a.pr - b.pr);
+}
+
+/** True when a check decides the build: its spec has a skeleton and acceptance tests. Everything else is judgment. Pure. */
+export function checkableBuild(record: { readonly spec?: { readonly skeleton: string; readonly acceptance: readonly string[] } }): boolean {
+  return record.spec !== undefined && record.spec.skeleton !== "" && record.spec.acceptance.length > 0;
+}
+
+/** The design files a builder never edits after its skeleton (gate 10): contracts, models, view text and decisions. */
+export const DESIGN: readonly string[] = [
+  "docs/master/**/kinds/*.json",
+  "docs/master/**/README.md",
+  "docs/master/**/*.tla",
+  "docs/master/**/*.cfg",
+  "docs/decisions/*.json",
+];
+
+/** Why a build's spec is not complete enough to claim (gate 9), pure: `missing` holds the view-shape misses per view id. */
+export function specGaps(
+  build: { readonly realizes: readonly string[]; readonly spec?: { readonly kinds: readonly { readonly kind: string }[] } },
+  missing: ReadonlyMap<string, readonly string[]>, contracts: ReadonlySet<string>,
+): string[] {
+  const out: string[] = [];
+  if (!build.spec) return ["the build has no spec, so a builder has nothing closed to build against"];
+  for (const v of build.realizes) {
+    const misses = missing.get(v);
+    if (misses === undefined) out.push(`view ${v} is not a view the view-shape check reads`);
+    else if (misses.length) out.push(`view ${v} misses ${misses.length} sections or aspects of the full view shape (${misses.slice(0, 4).join(", ")}${misses.length > 4 ? ", ..." : ""}); complete the view first`);
+  }
+  for (const k of build.spec.kinds) if (!contracts.has(k.kind)) out.push(`kind ${k.kind} has no contract (docs/master/<view>/kinds/${k.kind}.json); write it first`);
+  return out;
+}
+
 /** The preflight's claim check on the change base...head (`node packages/daedalus/scripts/preflight.ts --claims [--hold]`), over git. */
 export const preflightClaims = Effect.fn("preflight.claim")(function* (root: string, base: string, head: string, builds: readonly string[], hold: boolean) {
   const proc = yield* NaiveProcess;
@@ -333,7 +431,22 @@ export const preflightClaims = Effect.fn("preflight.claim")(function* (root: str
   });
   const paths = lines(yield* git(["diff", "--name-only", `${base}...${head}`]));
   const sha = (yield* git(["rev-parse", head])).trim();
-  return yield* claimCheck(builds, paths, sha, hold, nowIso() as Instant).pipe(Effect.provide(ClaimRefsGit(root)));
+  const out = [...(yield* claimCheck(builds, paths, sha, hold, nowIso() as Instant).pipe(Effect.provide(ClaimRefsGit(root))))];
+  if (hold) return out;
+  const { BuildRecord, frozenChanged } = yield* Effect.promise(() => import("./preflight.ts"));
+  for (const b of builds) {
+    let found: { path: string; text: string } | null = null;
+    for (const dir of BUILD_DIRS) {
+      const path = `${dir}/${b}.json`;
+      const text = yield* git(["show", `${head}:${path}`]).pipe(Effect.option);
+      if (text._tag === "Some") { found = { path, text: text.value }; break; }
+    }
+    if (!found) continue;
+    const record = yield* Schema.decodeUnknownEffect(BuildRecord)(JSON.parse(found.text)).pipe(Effect.mapError((e) => new CannotRun({ message: `${found.path}: ${String(e)}` })));
+    if (!record.spec) continue;
+    for (const p of yield* frozenChanged(root, record.spec.skeleton, base, head, DESIGN)) out.push(`build ${b} changes ${p} after its skeleton: a builder never designs; a needed change is a spec amendment a person agrees`);
+  }
+  return out;
 });
 
 /** A build id that is also a safe ref name. */
@@ -345,6 +458,7 @@ const BUILD_ID = /^[a-z0-9][a-z0-9._-]*$/;
  * that is `ready` is. Any other failing node keeps the preflight's state. Pure.
  */
 export function claimable(r: { readonly state: string; readonly failing: readonly string[] }): string {
+  if (r.failing.some((f) => f.startsWith("re-cut-needed/"))) return "re-cut needed";
   const onlyTests = r.failing.length > 0 && r.failing.every((f) => f.startsWith("test/"));
   return r.state === "encoded" && onlyTests ? "ready" : r.state;
 }
@@ -362,6 +476,50 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const program = Effect.gen(function* () {
     const [build = ""] = words;
     if (command === "list") { for (const line of yield* claimReport(words, on)) console.log(line); return; }
+    if (command === "queue") {
+      const proc = yield* NaiveProcess;
+      const gh = (args: readonly string[]) => proc.run({ feature: "claims", command: "gh", args, cwd: root }).pipe(
+        Effect.flatMap((r) => (r.status === 0 ? Effect.succeed(r.stdout) : Effect.fail(new CannotRun({ message: `gh ${args.join(" ")}: ${r.stderr.trim()}` })))));
+      const repo = flag("--repo") ?? "MGNMTY/Naive";
+      const open = JSON.parse(yield* gh(["api", `repos/${repo}/issues?labels=open-build&state=open&per_page=100`, "--jq", "[.[] | select(.pull_request) | {pr: .number, title: .title}]"])) as { pr: number; title: string }[];
+      const { BuildRecord } = yield* Effect.promise(() => import("./preflight.ts"));
+      const found: (QueuedBuild & { realizes: string[] })[] = [];
+      const judgment: number[] = [];
+      for (const o of open) {
+        const pull = JSON.parse(yield* gh(["api", `repos/${repo}/pulls/${o.pr}`, "--jq", "{ref: .head.ref}"])) as { ref: string };
+        const files = (yield* gh(["api", `repos/${repo}/pulls/${o.pr}/files?per_page=100`, "--jq", ".[].filename"])).split("\n");
+        const entries = files.flatMap((f) => { const p = f.trim(), id = buildIdOf(p); return id ? [{ id, path: p }] : []; });
+        const ids = entries.map((e) => e.id);
+        const realizes: string[] = [];
+        let checkable = entries.length > 0, pack = 0;
+        yield* proc.run({ feature: "claims", command: "git", args: ["fetch", "-q", "origin", pull.ref], cwd: root });
+        for (const { id, path } of entries) {
+          const raw = yield* gh(["api", `repos/${repo}/contents/${path}?ref=${encodeURIComponent(pull.ref)}`, "--jq", ".content"]);
+          const record = yield* Schema.decodeUnknownEffect(BuildRecord)(JSON.parse(Buffer.from(raw.trim(), "base64").toString("utf8"))).pipe(Effect.mapError((e) => new CannotRun({ message: `${id}: ${String(e)}` })));
+          realizes.push(...record.realizes);
+          checkable &&= checkableBuild(record);
+          const { buildPack } = yield* Effect.promise(() => import("./context-pack.ts"));
+          pack += (yield* buildPack(root, id, `origin/${pull.ref}`).pipe(Effect.orElseSucceed(() => ({ tokens: 0 })))).tokens;
+        }
+        if (checkable) found.push({ ...o, builds: ids, realizes, pack }); else judgment.push(o.pr);
+      }
+      const { checkViewInterfaces } = yield* Effect.promise(() => import("../src/checks/check-view-interfaces.ts"));
+      const builds: QueuedBuild[] = orderByRank(found, rankViews((yield* checkViewInterfaces()).edges));
+      if (judgment.length) console.log(`Left out as judgment work, not for outside agents: ${judgment.map((n) => `#${n}`).join(", ")}`);
+      const claims = yield* claimReport(builds.flatMap((b) => b.builds), on);
+      // The one registry of shrink-only baselines (EE-409) names each list's check; a list's own text is the fallback.
+      const { BASELINES } = yield* Effect.promise(() => import("./preflight-baselines.ts"));
+      const fs = yield* VentureFs;
+      const lists: QueuedList[] = [];
+      for (const b of [...BASELINES].sort((x, y) => x.file.localeCompare(y.file))) {
+        const text = yield* fs.readText(join(root, b.file)).pipe(Effect.option);
+        if (text._tag === "None") continue;
+        const value: unknown = JSON.parse(text.value);
+        lists.push({ path: b.file, entries: listSize(value), check: b.check || checkOf(value) });
+      }
+      for (const line of queueLines(builds, claims, lists)) console.log(line);
+      return;
+    }
     if (command === "expire") { const gone = yield* expireClaims(on); console.log(gone.length ? `expired: ${gone.join(", ")}` : "no expired claims"); return; }
     if (!BUILD_ID.test(build)) return yield* usage(`a build id is lower case letters, digits, '.', '-' and '_': got "${build}"`);
     if (command === "take") {
@@ -372,7 +530,28 @@ if (import.meta.url === `file://${process.argv[1]}`) {
       const resolves = (ref: string) => proc.run({ feature: "claims", command: "git", args: ["rev-parse", "--verify", "--quiet", ref], cwd: root }).pipe(Effect.map((r) => r.status === 0));
       const head = (yield* resolves(branch)) ? branch : (yield* resolves(`origin/${branch}`)) ? `origin/${branch}` : null;
       const r = head ? yield* preflight(root, "origin/main", head) : null;
-      const ready = !r ? `unplanned (no branch ${branch} here or on origin)` : r.builds.includes(build) ? claimable(r) : `unplanned (no ${build}.json in either build folder on ${branch})`;
+      let ready = !r ? `unplanned (no branch ${branch} here or on origin)` : r.builds.includes(build) ? claimable(r) : `unplanned (no ${build}.json in either build folder on ${branch})`;
+      if (ready === "ready") {
+        let stdout = "";
+        for (const dir of BUILD_DIRS) {
+          const shown = yield* proc.run({ feature: "claims", command: "git", args: ["show", `${head}:${dir}/${build}.json`], cwd: root });
+          if (shown.status === 0) { stdout = shown.stdout; break; }
+        }
+        const { BuildRecord } = yield* Effect.promise(() => import("./preflight.ts"));
+        const record = yield* Schema.decodeUnknownEffect(BuildRecord)(JSON.parse(stdout)).pipe(Effect.mapError((e) => new CannotRun({ message: String(e) })));
+        const { checkViewSections } = yield* Effect.promise(() => import("../src/checks/check-view-sections.ts"));
+        const sections = yield* checkViewSections();
+        const missing = new Map<string, string[]>();
+        for (const v of record.realizes) missing.set(v, []);
+        for (const m of sections.misses) if (missing.has(m.view)) missing.get(m.view)!.push(m.section);
+        const listed = yield* proc.run({ feature: "claims", command: "git", args: ["ls-tree", "-r", "--name-only", "origin/main", "docs/master/"], cwd: root });
+        const contracts = new Set(lines(listed.stdout).flatMap((f) => { const m = /\/kinds\/([^/]+)\.json$/.exec(f); return m ? [m[1]!] : []; }));
+        const gaps = specGaps(record, missing, contracts);
+        // EE-415: a builder reads only its context pack, so a pack that misses an entry or passes its budget blocks the claim.
+        const { buildPack, packGaps } = yield* Effect.promise(() => import("./context-pack.ts"));
+        gaps.push(...packGaps(yield* buildPack(root, build, head ?? undefined)));
+        if (gaps.length) ready = `spec incomplete: ${gaps.join("; ")}`;
+      }
       const c = yield* takeClaim(build, agent, branch, ready, on, flag("--from")).pipe(
         Effect.catchTag("ClaimTaken", (e) => Effect.fail(new Refused({ rule: "claim", message: e.message }))));
       console.log(`claimed ${c.build} for ${c.agent} on ${c.branch} at ${c.claimed_at}`);

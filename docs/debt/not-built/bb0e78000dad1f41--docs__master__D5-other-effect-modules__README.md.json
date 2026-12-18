@@ -1,6 +1,0 @@
-{
-  "file": "docs/master/D5-other-effect-modules/README.md",
-  "anchor": "bb0e78000dad1f41",
-  "owner": "F-identity",
-  "text": "| `crypto` | `Signature` for signed acts: Ed25519 for a CLI key, ECDSA P-256 (ES256) for a passkey and for a browser session key ([D10](../D10-the-web-app/README.md)); `Digest` SHA-256 for the hash chain and the act digest, `SecureRandom` UUIDv7/ULID ids, `Aead` for blobs | Decided 03:30Z: signing and hashing move to `effect/crypto` (reverses the 12-14 \"keep signing\" verdict). The vendored `Signature` verifies ECDSA as raw `r‖s` against an uncompressed SEC1 public key, while a WebAuthn assertion carries a DER signature and a COSE key, so the passkey path converts both before the call. A passkey's signature is a WebAuthn assertion, so a Naive WebAuthn verifier sits in front of `Signature`: it checks the client data (type, challenge equal to the digest it signs, origin), the rpId hash and the user present and user verified flags, turns the DER signature into raw r and s, and verifies over the authenticator data and the SHA-256 of the client data (EE-342, [B12 section 8](../B12-authority-and-threat-model/README.md#8-keys-enrolment-verification-and-recovery)). Not built: the WebAuthn verifier. |"
-}

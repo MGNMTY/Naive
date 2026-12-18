@@ -8,10 +8,6 @@
       "ISO/IEC 26550",
       "ISO/IEC 25010:2011"
     ],
-    "docs/master/A1-the-box-and-its-zones/README.md": [
-      "ISO/IEC/IEEE 42010",
-      "ISO/IEC/IEEE 15288"
-    ],
     "docs/master/A2-terms/README.md": [
       "ISO/IEC/IEEE 42010",
       "ISO/IEC/IEEE 15288",
@@ -49,8 +45,6 @@
       "ISO/IEC 25023"
     ],
     "docs/master/B12-authority-and-threat-model/README.md": [
-      "ISO/IEC/IEEE 42010",
-      "ISO/IEC/IEEE 15288",
       "ISO/IEC 25010",
       "OWASP Top"
     ],
@@ -93,8 +87,7 @@
     ],
     "docs/master/B6-decisions/README.md": [
       "ISO/IEC/IEEE 42010",
-      "ISO/IEC/IEEE 15288",
-      "ISO/IEC/IEEE 42010:2022"
+      "ISO/IEC/IEEE 15288"
     ],
     "docs/master/B7-ownership-and-master-records/README.md": [
       "ISO/IEC/IEEE 42010",
@@ -160,8 +153,7 @@
       "ISO/IEC/IEEE 42010",
       "ISO/IEC/IEEE 15288",
       "ISO/IEC 25010",
-      "WCAG 2.2",
-      "OWASP ASVS"
+      "WCAG 2.2"
     ],
     "docs/master/C2-9-finance-apqc-9-0/README.md": [
       "ISO/IEC/IEEE 42010",
@@ -202,10 +194,6 @@
       "ISO/IEC/IEEE 15288"
     ],
     "docs/master/D12-roadmap-state/README.md": [
-      "ISO/IEC/IEEE 42010",
-      "ISO/IEC/IEEE 15288"
-    ],
-    "docs/master/D13-hosted-platform/README.md": [
       "ISO/IEC/IEEE 42010",
       "ISO/IEC/IEEE 15288"
     ],

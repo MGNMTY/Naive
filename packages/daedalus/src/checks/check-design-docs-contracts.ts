@@ -11,6 +11,7 @@ import { describe } from "../../../naive/src/core/effect/run.ts";
 import { BLOCK_KINDS, registerKinds } from "../../../naive/src/engine/kinds/index.ts";
 import { buildRecords } from "../builds.ts";
 import { MASTER, root } from "./check-design-docs-baseline.ts";
+import { modelFolders } from "./check-design-docs-models.ts";
 import type { Located, World } from "./kind-contract.ts";
 import { contractFindings, KindContract } from "./kind-contract.ts";
 
@@ -53,11 +54,12 @@ export const contractFindingsOnDisk = Effect.fn("contractFindingsOnDisk")(functi
         : { file, folder, contract: null, problem: String(r.cause) });
     }
   }
-  const models = `${MASTER}/models`;
   const invariants = new Set<string>();
-  for (const p of (yield* fs.listTree(join(root, models)).pipe(Effect.mapError(cannot(models)))).filter((p) => p.endsWith(".cfg"))) {
-    const text = yield* fs.readText(p.startsWith("/") ? p : join(root, models, p)).pipe(Effect.mapError(cannot(p)));
-    for (const n of invariantsOf(text)) invariants.add(n);
+  for (const model of yield* modelFolders()) {
+    for (const p of (yield* fs.listTree(join(root, model)).pipe(Effect.mapError(cannot(model)))).filter((p) => p.endsWith(".cfg"))) {
+      const text = yield* fs.readText(p.startsWith("/") ? p : join(root, model, p)).pipe(Effect.mapError(cannot(p)));
+      for (const n of invariantsOf(text)) invariants.add(n);
+    }
   }
   const builds = new Set((yield* buildRecords(root)).map((r) => r.id));
   const world: World = {

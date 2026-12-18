@@ -1,6 +1,7 @@
 {
   "id": "daedalus-rule-registry",
-  "phase": 0,
+  "product": "daedalus",
+  "phase": 1,
   "title": "One rule registry in Daedalus, with an id per rule",
   "after": [
     "daedalus-part"
@@ -8,6 +9,9 @@
   "decisions": [
     "EE-392"
   ],
+  "builds": [
+    "daedalus-rule-registry-view"
+  ],
   "scope": "Move the checks still in Naive's tree (preflight, roadmap state, view sections, view header, design docs, gap table, kind contract, decision enforcers, stack register, docs claims, Effect foundation, layer rules) into Daedalus with one id per rule that a consumer can pin or list. The not-built ledger stays with Naive.",
-  "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8YKZcgUNFrbbwVwSLjWmAzg"
+  "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8Y179s9CnHEQ6f3bqWdhkTM"
 }

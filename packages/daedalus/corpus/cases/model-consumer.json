@@ -1,0 +1,65 @@
+[
+  {
+    "id": "model-consumer-design",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "consumer",
+      "cfg": "design.cfg"
+    },
+    "args": [
+      "docs/master/daedalus/models/consumer",
+      "design.cfg"
+    ],
+    "about": "consumer/design.cfg holds, as its README says.",
+    "expect": "pass"
+  },
+  {
+    "id": "model-consumer-push",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "consumer",
+      "cfg": "push.cfg"
+    },
+    "args": [
+      "docs/master/daedalus/models/consumer",
+      "push.cfg"
+    ],
+    "about": "consumer/push.cfg lets the kit write a capability nobody asked for, and PulledNotPushed breaks, as its README says.",
+    "expect": "fail",
+    "says": "breaks PulledNotPushed"
+  },
+  {
+    "id": "model-consumer-noflag",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "consumer",
+      "cfg": "noflag.cfg"
+    },
+    "args": [
+      "docs/master/daedalus/models/consumer",
+      "noflag.cfg"
+    ],
+    "about": "consumer/noflag.cfg leaves the unused flag out, and UnusedIsFlagged breaks, as its README says.",
+    "expect": "fail",
+    "says": "breaks UnusedIsFlagged"
+  },
+  {
+    "id": "model-consumer-unguarded",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "consumer",
+      "cfg": "unguarded.cfg"
+    },
+    "args": [
+      "docs/master/daedalus/models/consumer",
+      "unguarded.cfg"
+    ],
+    "about": "consumer/unguarded.cfg retires a capability a consumer still points at, and NoDanglingUse breaks, as its README says.",
+    "expect": "fail",
+    "says": "breaks NoDanglingUse"
+  }
+]

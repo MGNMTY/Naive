@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/daedalus/rule-registry/README.md",
+  "anchor": "e0a7dad3ba69c6fd",
+  "owner": "F-master",
+  "text": "The rule map lists none of this model's eight invariants, where it lists one of the inherit model's four: the reader matches a single line, these configs put `INVARIANTS` on its own line, and the one name it then finds is `TypeOK`, which the map skips on purpose. That is a second reproducible instance of item 9 of the Daedalus list, and its fix is not built."
+}

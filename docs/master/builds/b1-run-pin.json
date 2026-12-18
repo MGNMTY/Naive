@@ -1,0 +1,71 @@
+{
+  "id": "b1-run-pin",
+  "realizes": [
+    "B1",
+    "B15"
+  ],
+  "five_step": "2026-12-15b",
+  "decisions": [],
+  "spec": {
+    "version": 1,
+    "kinds": [
+      {
+        "kind": "workflow-run",
+        "model": "docs/master/models/run-lifecycle",
+        "design_cfg": "rv-design.cfg",
+        "bug_cfgs": [
+          "rv-nopin.cfg"
+        ]
+      }
+    ],
+    "effect": [
+      "repos/effect/packages/effect/src/Schema.ts",
+      "repos/effect/packages/effect/src/Data.ts",
+      "repos/effect/packages/effect/src/workflow/Workflow.ts",
+      "repos/effect/packages/effect/src/workflow/DurableDeferred.ts",
+      "packages/naive/src/core/effect/durable.ts"
+    ],
+    "edge_cases": [
+      {
+        "source": "rv-nopin.cfg",
+        "case": "r1 waits on v1, v2 ships, r1 resumes: refused, stays waiting on v1",
+        "test": "packages/naive/src/engine/program/run-test.ts"
+      },
+      {
+        "source": "rv-design.cfg",
+        "case": "one run on v1 and one started after v2 each run under their own pin",
+        "test": "packages/naive/src/engine/program/run-test.ts"
+      },
+      {
+        "source": "B15 8.1 rule 4",
+        "case": "a person ends a stuck pinned run: abandon is never refused",
+        "test": "packages/naive/src/engine/kinds/workflow-run-test.ts"
+      },
+      {
+        "source": "B15 8.1",
+        "case": "a rerun pins the latest version",
+        "test": "packages/naive/src/engine/kinds/workflow-run-test.ts"
+      },
+      {
+        "source": "B15 8.1",
+        "case": "a runner event under another version is refused",
+        "test": "packages/naive/src/engine/kinds/workflow-run-test.ts"
+      },
+      {
+        "source": "rv-noguard.cfg",
+        "case": "retiring v1 while pinned: out of scope, needs D13 versioned deploys (not built)",
+        "test": "none"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/engine/kinds/workflow-run-test.ts",
+      "packages/naive/src/engine/program/run-test.ts"
+    ],
+    "skeleton": "10bb2efd214f7a38f4a49d7ecf2afb3df5a1dd58",
+    "frozen": [
+      "packages/naive/src/engine/kinds/workflow-run-test.ts",
+      "packages/naive/src/engine/program/run-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8ECsHE439HGnFRzR7RaP3E5"
+  }
+}

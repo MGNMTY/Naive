@@ -1,5 +1,5 @@
 // Tests the loop occurrence kind (EE-183, EE-300, loop-occurrence.ts) over every state, event and payload the loop
-// can hand it, then the bug path the TLA+ model found (docs/master/models/loop/Loop.cfg): an occurrence the loop
+// can hand it, then the bug path the TLA+ model found (docs/master/B15-programs/models/loop/Loop.cfg): an occurrence the loop
 // already acted on is never started again on the same answer.
 //
 //   node packages/naive/src/engine/kinds/loop-occurrence-test.ts

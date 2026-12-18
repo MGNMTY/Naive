@@ -52,20 +52,20 @@ Rules: a child scope closes before its parent's; a child only narrows what its p
 
 ### Model check: suspension
 
-[`models/scope/Scope.tla`](../models/scope/Scope.tla). A run acquires a resource, waits on a person, resumes and uses it. While it waits, the activation may end and close every retained scope. Rules: `UsedOpen` (a use after the wait finds the resource open), `NoLeak` (nothing open when the run ends), `FinalizedOnce` (the release work runs once, at the end).
+[`models/scope/Scope.tla`](models/scope/Scope.tla). A run acquires a resource, waits on a person, resumes and uses it. While it waits, the activation may end and close every retained scope. Rules: `UsedOpen` (a use after the wait finds the resource open), `NoLeak` (nothing open when the run ends), `FinalizedOnce` (the release work runs once, at the end).
 
 | Config | Result |
 |---|---|
-| [replay](../models/scope/replay.cfg) (acquired in the body outside any `Activity`) | no error, 9 distinct states |
-| [once](../models/scope/once.cfg) (acquired once and kept across the wait: in a memoized `Activity`, or in `Workflow.scope` on the belief that it lasts the run) | `UsedOpen` breaks: acquire, suspend, the activation ends and releases it, resume, use a released resource |
-| [attempt](../models/scope/attempt.cfg) (in the task's per-attempt scope) | `UsedOpen` breaks: acquire, suspend (the attempt's scope closes), resume, use a released resource |
+| [replay](models/scope/replay.cfg) (acquired in the body outside any `Activity`) | no error, 9 distinct states |
+| [once](models/scope/once.cfg) (acquired once and kept across the wait: in a memoized `Activity`, or in `Workflow.scope` on the belief that it lasts the run) | `UsedOpen` breaks: acquire, suspend, the activation ends and releases it, resume, use a released resource |
+| [attempt](models/scope/attempt.cfg) (in the task's per-attempt scope) | `UsedOpen` breaks: acquire, suspend (the attempt's scope closes), resume, use a released resource |
 
 Runtime view of the failure: a founder approves a draft two days after the task began; the run's model session was opened before the wait and kept in `Workflow.scope`; the activation ended a minute into the wait and closed it; the resumed step uses a closed session and fails. Refused by the rule above: the check that builds a process body fails any resource acquired inside an `Activity` or below level 3 that is read after a wait (not built).
 
 
 ### Model check: a worker task and a dead letter
 
-[`models/deadletter/DeadLetter.tla`](../models/deadletter/DeadLetter.tla). A run hands a task to a digital worker through a `DurableQueue` and waits. The queue retries the item up to its attempts; then the item is dead-lettered and its deferred never resolves (`workflow/DurableQueue.ts`).
+[`models/deadletter/DeadLetter.tla`](models/deadletter/DeadLetter.tla). A run hands a task to a digital worker through a `DurableQueue` and waits. The queue retries the item up to its attempts; then the item is dead-lettered and its deferred never resolves (`workflow/DurableQueue.ts`).
 
 - `nodeadline.cfg` (the run waits on the deferred alone): `NoDeadlock` breaks. Bug path: a worker takes the item, the attempt fails, a worker takes it again, the attempt fails, the item is dead-lettered, and the run waits with no step left.
 - `deadline.cfg` (the deferred raced against a `DurableClock` deadline): no error, 18 states. `OneOutcome` holds: a late result after the deadline is recorded and ignored, never a second outcome.
@@ -214,15 +214,15 @@ The 12 questions of the [gap table](../README.md#gap-table) for this view. Effec
 |---|---|---|
 | 1 | answered | each program version is its own workflow, kept registered while pinned, and the door keeps one run per process and subject across versions ([Versions and owner changes in Effect](#versions-and-owner-changes-in-effect-r4-r5)) |
 | 2 | answered | `importRecord` is a memoized `Activity` that returns the record version, and `store` writes `basedOn` from it ([level 6 row](#how-each-level-runs-in-effect-agreed-0300z)); a later change raises the re-run request of [B15](../B15-programs/README.md) 8.2 |
-| 3 | answered | [Starting a process on a record state](#starting-a-process-on-a-record-state) (the door starts it, keyed by process and subject); cycles are refused by `Graph.isAcyclic` ([Bounds](#bounds-budget-before-spend-and-bounded-loops); [TriggerCycle.tla](../models/run-lifecycle/TriggerCycle.tla)) |
+| 3 | answered | [Starting a process on a record state](#starting-a-process-on-a-record-state) (the door starts it, keyed by process and subject); cycles are refused by `Graph.isAcyclic` ([Bounds](#bounds-budget-before-spend-and-bounded-loops); [TriggerCycle.tla](../B15-programs/models/trigger-cycle/TriggerCycle.tla)) |
 | 4 | answered | the [level 1 row](#how-each-level-runs-in-effect-agreed-0300z): `importRecord` is typed by the declared inputs, and a missing record is `RecordMissing` ([D2](../D2-element-and-record-type-modules-in-effect/README.md)) |
-| 5 | answered | resources across a long wait: [Scope](#scope-where-resources-live-agreed-0310z) and [Scope.tla](../models/scope/Scope.tla); a worker's silence: the deadline race ([DeadLetter.tla](../models/deadletter/DeadLetter.tla)); a person's silence: a deadline, a reminder, the delegate, then level 0 ([B15 8.5](../B15-programs/README.md#85-every-wait-on-a-person-is-a-person-step), [PersonWait.tla](../models/person-wait/PersonWait.tla)) |
+| 5 | answered | resources across a long wait: [Scope](#scope-where-resources-live-agreed-0310z) and [Scope.tla](models/scope/Scope.tla); a worker's silence: the deadline race ([DeadLetter.tla](models/deadletter/DeadLetter.tla)); a person's silence: a deadline, a reminder, the delegate, then level 0 ([B15 8.5](../B15-programs/README.md#85-every-wait-on-a-person-is-a-person-step), [PersonWait.tla](../B15-programs/models/person-wait/PersonWait.tla)) |
 | 6 | answered | an `Activity` is memoized by run and step, and a `DurableQueue` item is at least once with an idempotent task ([levels](#how-each-level-runs-in-effect-agreed-0300z)); one run per process and subject ([B15](../B15-programs/README.md) 8.4); act ids at the door ([D4](../D4-durability-cluster-and-workers/README.md) section 1) |
 | 7 | answered | one step constructor per allowed operation and engine pair ([level 6 row](#how-each-level-runs-in-effect-agreed-0300z)); model answers are schema-checked and replayed from fixtures ([B15](../B15-programs/README.md) 8.4 rule 6) |
 | 8 | answered | [Bounds](#bounds-budget-before-spend-and-bounded-loops): the budget service before every spend, bounded retries and loops, tool-loop caps, queue depth |
-| 9 | answered | outbound messages leave only as a `Send` on the `Business` entity ([level 0 row](#how-each-level-runs-in-effect-agreed-0300z)), sent at most once ([D4](../D4-durability-cluster-and-workers/README.md) section 1, [Send.tla](../models/door-entity/Send.tla)) |
+| 9 | answered | outbound messages leave only as a `Send` on the `Business` entity ([level 0 row](#how-each-level-runs-in-effect-agreed-0300z)), sent at most once ([D4](../D4-durability-cluster-and-workers/README.md) section 1, [Send.tla](../D4-durability-cluster-and-workers/models/door-entity/Send.tla)) |
 | 10 | answered | one write handle per master record ([level 2 row](#how-each-level-runs-in-effect-agreed-0300z)); in-run `Deferred` hand-off ([Siblings](#siblings-in-effect-order-from-wiring-hand-off-per-output-agreed-0300z)); one `Business` entity per business ([D4](../D4-durability-cluster-and-workers/README.md)) |
-| 11 | answered | ending a run is the one retire act, refused while live references remain ([B15 8.7](../B15-programs/README.md#87-one-retire-act-for-everything-that-ends), [Retire.tla](../models/retire/Retire.tla)); the cancellation pattern is interrupt with compensation ([Siblings](#siblings-in-effect-order-from-wiring-hand-off-per-output-agreed-0300z)) |
+| 11 | answered | ending a run is the one retire act, refused while live references remain ([B15 8.7](../B15-programs/README.md#87-one-retire-act-for-everything-that-ends), [Retire.tla](../B15-programs/models/retire/Retire.tla)); the cancellation pattern is interrupt with compensation ([Siblings](#siblings-in-effect-order-from-wiring-hand-off-per-output-agreed-0300z)) |
 | 12 | answered | a person task completes only from a signed act appended by the `Business` entity ([levels](#how-each-level-runs-in-effect-agreed-0300z)); [B12](../B12-authority-and-threat-model/README.md) for identity and reach |
 
 ## Folded out of this view

@@ -196,7 +196,7 @@ export function contractFindings(located: readonly Located[], world: World): Fin
       }
     }
     for (const e of c.events) if (!e.payload.trim()) add("contract-1", id, `${file}: event ${e.kind} has no payload record type`);
-    for (const inv of c.invariants) if (!world.invariants.has(inv.tla)) add("contract-3", id, `${file}: invariant ${inv.name} names ${inv.tla}, which no model config under docs/master/models/ lists`);
+    for (const inv of c.invariants) if (!world.invariants.has(inv.tla)) add("contract-3", id, `${file}: invariant ${inv.name} names ${inv.tla}, which no model config of any view of docs/master lists`);
     for (const op of c.operations) {
       if (op.effect !== "read" && !op.idempotency_key) add("contract-4", id, `${file}: operation ${op.name} ${op.effect === "write" ? "writes" : "calls outside"} with no idempotency key`);
       if (!op.span.trim()) add("contract-15", id, `${file}: operation ${op.name} has no span name`);

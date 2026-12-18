@@ -3,7 +3,7 @@
 // and each kind's `derive` reads those facts off the edges the machine hands it. The Lean mirror of the four rules is
 // packages/naive/lean/Naive/ArchGraph.lean.
 //
-//   moduleState(facts)    absent, declared, scaffolded, built, misplaced or orphan (docs/master/models/arch-graph)
+//   moduleState(facts)    absent, declared, scaffolded, built, misplaced or orphan (docs/master/daedalus/models/arch-graph)
 //   viewState(facts)      undesigned, designed, verified, built or done
 //   checkState(facts)     written, registered, required or failing
 //   standardState(facts)  recorded, checked or unchecked
@@ -75,7 +75,7 @@ export interface StandardFacts {
   readonly checked: string | null;
 }
 
-/** The module rule, pure, mirroring `State` of docs/master/models/arch-graph/ArchGraph.tla. */
+/** The module rule, pure, mirroring `State` of docs/master/daedalus/models/arch-graph/ArchGraph.tla. */
 export function moduleState(f: ModuleFacts): ModuleState {
   if (!f.declared) return f.here || f.away ? "orphan" : "absent";
   if (f.away) return "misplaced";

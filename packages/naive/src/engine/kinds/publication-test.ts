@@ -1,5 +1,5 @@
 // Tests the publication kind (publication.ts): one channel's publish lifecycle on the venture graph's one machine.
-// The reference is the TLC-checked model docs/master/models/publish/Publish.tla: a version is live only once the host
+// The reference is the TLC-checked model docs/master/B9-documents-and-snapshots/models/publish/Publish.tla: a version is live only once the host
 // was read serving it (LiveIsServed), and only a person's decided request starts a deploy (LiveWasDecided).
 //
 //   node packages/naive/src/engine/kinds/publication-test.ts

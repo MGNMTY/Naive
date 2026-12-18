@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/B2-the-element-contract-icom/README.md",
+  "anchor": "4fd18852d0261daf",
+  "owner": "F-master",
+  "text": "| Stability | A contract change never reaches a live run. | VersionPin holds; contract versions in the program hash are not built. |"
+}

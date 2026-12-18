@@ -1,30 +1,32 @@
 {
   "id": "stage-0",
-  "phase": 4,
+  "product": "business",
+  "phase": 0,
   "title": "Our own business runs in the hosted box every day",
   "after": [
-    "level-0",
-    "strategy",
-    "finance",
-    "products",
-    "marketing-and-sales",
-    "supply-chain",
-    "service-delivery",
+    "assets",
+    "capabilities",
+    "core-view-6-decisions",
     "customer-service",
+    "durability",
+    "external-relationships",
+    "finance",
+    "harness-tools",
+    "hosted-platform",
     "human-capital",
     "it",
-    "assets",
-    "risk-and-compliance",
-    "external-relationships",
-    "capabilities",
-    "relationships",
-    "durability",
+    "level-0",
+    "marketing-and-sales",
+    "metamodel-rest",
     "models",
-    "harness-tools",
-    "other-effect",
     "observability",
-    "hosted-platform",
-    "metamodel-rest"
+    "other-effect",
+    "products",
+    "relationships",
+    "risk-and-compliance",
+    "service-delivery",
+    "strategy",
+    "supply-chain"
   ],
   "views": [
     "A0",
@@ -36,5 +38,5 @@
   "builds": [
     "box-conventions-plan"
   ],
-  "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8RwEBc3LWsCWMWTBPzsBv4j"
+  "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8Y179s9CnHEQ6f3bqWdhkTM"
 }

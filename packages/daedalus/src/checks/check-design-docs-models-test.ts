@@ -56,13 +56,13 @@ test("bug-paths: a bug config needs a Runtime view that names it, and every conf
   assert.deepEqual(subjects(found), ["build/cached.cfg"]);
   assert.match(found[0]!.message, /no view names it/);
 });
-test("model-pins: a model needs a README.md pinning code lines; a pin into the models folder is not on code", () => {
+test("model-pins: a model needs a README.md pinning code lines; a pin into docs/master names design, not code", () => {
   const found = modelPinFindings([
-    { model: "build", readme: null },
-    { model: "metric", readme: "# Metric\n\nNo pins here.\n" },
-    { model: "need", readme: "[the tla](Need.tla#L1-L4) only\n" },
-    { model: "roadmap", readme: "`[in code](../../../../src/a.ts#L1-L2)`\n" },
-    { model: "phase", readme: "[advance](../../../../packages/naive/src/phases/phase.ts#L3-L9) moves the phase\n" },
+    { model: "build", dir: "docs/master/daedalus/models/build", readme: null },
+    { model: "metric", dir: "docs/master/B17-nouns-definitions-and-metrics/models/metric", readme: "# Metric\n\nNo pins here.\n" },
+    { model: "need", dir: "docs/master/B5-needs-amendments-and-the-membership-test/models/need", readme: "[the tla](Need.tla#L1-L4) only\n" },
+    { model: "roadmap", dir: "docs/master/daedalus/models/roadmap", readme: "`[in code](../../../../../src/a.ts#L1-L2)`\n" },
+    { model: "phase", dir: "docs/master/C1-the-venture-and-the-13-functions/models/phase", readme: "[advance](../../../../../packages/naive/src/phases/phase.ts#L3-L9) moves the phase\n" },
   ]);
   assert.deepEqual(subjects(found), ["models/build", "models/metric", "models/need", "models/roadmap"]);
   assert.match(found[0]!.message, /missing/);
