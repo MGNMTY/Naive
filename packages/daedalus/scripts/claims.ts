@@ -448,6 +448,11 @@ export const preflightClaims = Effect.fn("preflight.claim")(function* (root: str
   return out;
 });
 
+// `take --dry-run` (D11): the take's readiness, spec and context-pack verdict with no claim ref written.
+// It skips the holder and three-claims checks, which belong to the agent that takes the build, not to the build.
+export const dryRun = (build: string, branch: string, ready: string): { ok: true; line: string } | { ok: false; message: string } =>
+  ready === "ready" ? { ok: true, line: `${build} is claimable on ${branch}` } : { ok: false, message: `${build} is not claimable: ${ready}` };
+
 /** A build id that is also a safe ref name. */
 const BUILD_ID = /^[a-z0-9][a-z0-9._-]*$/;
 /** An agent: `<harness>:<session or run>`. */
@@ -553,8 +558,9 @@ if (import.meta.url === `file://${process.argv[1]}`) {
       }
       // --dry-run: every check a take runs, and no claim ref written (an open build is cut only when this says ready).
       if (args.includes("--dry-run")) {
-        if (ready !== "ready") return yield* new Refused({ rule: "ready", message: `${build} is not claimable: ${ready}` });
-        console.log(`${build} is claimable on ${branch}`);
+        const d = dryRun(build, branch, ready);
+        if ("message" in d) return yield* new Refused({ rule: "ready", message: d.message });
+        console.log(d.line);
         return;
       }
       const c = yield* takeClaim(build, agent, branch, ready, on, flag("--from")).pipe(
