@@ -21,6 +21,7 @@
       "B12-authority-and-threat-model",
       "B15-programs",
       "B18-the-business-folder",
+      "B6-decisions",
       "D13-hosted-platform",
       "daedalus/architecture-standard",
       "daedalus/aspects-and-registry"
