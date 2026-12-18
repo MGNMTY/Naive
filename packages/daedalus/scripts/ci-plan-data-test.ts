@@ -24,7 +24,6 @@ test("plan data: prose, the debt ledger and code are not plan data", () => {
     "docs/master/D14-the-build-method-in-effect/README.md",
     "docs/debt/not-built/abc.json",
     "packages/naive/src/engine/loop.ts",
-    "docs/reference/ROADMAP.md",
   ]) assert.equal(isPlanData(f), false, f);
 });
 

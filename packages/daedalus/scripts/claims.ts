@@ -308,7 +308,6 @@ export const claimCheck = Effect.fn("claims.check")(function* (
 
 /** Generated files every build may regenerate: never overlap. Pure. */
 export const SHARED_OUTPUTS: readonly string[] = [
-  "docs/reference/RULE_MAP.md",
   "packages/naive/src/checks/graph-coverage.json",
   "packages/naive/src/records/types/records.d.ts",
   "packages/naive/src/engine/kinds/blocks.ts",

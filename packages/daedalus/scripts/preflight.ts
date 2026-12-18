@@ -39,12 +39,11 @@ export const FIVE_STEP = "docs/master/five-step";
 
 /** The builds that predate build specs (D11 gates 4 to 6): a list on main that may only shrink. */
 export const NO_SPEC = "docs/master/no-spec-builds.json";
-/** Generated reference docs: not docs to the docs-only rule (a check regenerates them), but not code a builder writes. */
-const REFERENCE = "docs/reference/";
-/** The docs claims lock: only `check-docs-claims --fix-pins` writes it, beside a doc that pins a claim, so no builder writes it either. */
+/** The docs claims lock: only `check-docs-claims --fix-pins` writes it, beside a doc that pins a claim, so no builder
+ *  writes it. It is the one such file: the reference pages are rendered on demand and never committed (EE-361). */
 const CLAIMS_LOCK = "doc-claims.lock.json";
-/** True for a file a check writes rather than a builder: a reference doc or the docs claims lock. Pure. */
-const generated = (f: string): boolean => f.startsWith(REFERENCE) || f === CLAIMS_LOCK;
+/** True for a file a check writes rather than a builder: today the docs claims lock alone. Pure. */
+const generated = (f: string): boolean => f === CLAIMS_LOCK;
 
 /** The lists that may only shrink, from the one registry in preflight-baselines.ts. A change that only shrinks them clears debt. */
 export { SHRINK_ONLY };
@@ -264,9 +263,9 @@ export function readiness(changed: readonly string[], builds: readonly BuildReco
   const patterns = entries.flatMap((e) => main.fiveStep.get(e)?.lines ?? []).map((l) => globRegExp(l.paths));
   const contains = changed.filter((f) => !isDocsPath(f)).map((f) => node(`path/${f}`, patterns.some((re) => re.test(f))));
   const cites = [...new Set(builds.flatMap((b) => b.decisions))].map((d) => node(`decision/${d}`, main.decisions.get(d) === "in-force"));
-  // A build spec frames code a builder writes. A change whose only non-docs files are generated (the rule map
-  // regenerated and the claims lock pinned beside a new model) or shrink shrink-only lists adds none, so gates 4 to 6
-  // do not read it; gates 1 to 3 still do.
+  // A build spec frames code a builder writes. A change whose only non-docs files are generated (the claims lock
+  // pinned beside a new model) or shrink shrink-only lists adds none, so gates 4 to 6 do not read it; gates 1 to 3
+  // still do.
   const writesCode = changed.some((f) => !isDocsPath(f) && !generated(f) && !shrunk.has(f));
   requires.push(...specNodes(builds, evidence, writesCode ? main.noSpec : new Set(ids)));
   const edges: Partial<Record<EdgeKind, Effective[]>> = { requires, contains, cites };
