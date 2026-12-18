@@ -178,7 +178,7 @@ expect("the one-shot choice is in the build record a publish reads", JSON.parse(
 const back = reopen(v, "site-copy-one-shot", { by: "Torian", why: "We have time after all" });
 expect("a person takes the choice back, and the gate asks for the text again", back.ok && !gate(v).ok && gate(v).mode === "per-element", back);
 
-// --- 6. The failure paths TLC found in docs/master/models/copy/Copy.tla, replayed ---
+// --- 6. The failure paths TLC found in docs/master/B9-documents-and-snapshots/models/copy/Copy.tla, replayed ---
 
 // A person writes the element back, so every element is live again and the gate passes per element.
 w("marketing/message/home-next-step.json", { version: "0.1.0", id: "home-next-step", kind: "cta-primary", text: "Write to us.", destination: { kind: "none" },

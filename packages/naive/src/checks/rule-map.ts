@@ -12,7 +12,7 @@
 //      and counted as tested when a test of that kind names the field.
 //   2. The Lean theorems outside the graph machine (packages/naive/lean/Naive/*.lean). Proved on a model. A model with
 //      generated cases (Elements, Subphases) is checked against the TypeScript; the rest are linked by name only.
-//   3. The TLA+ models (docs/master/models/<model>/): each invariant a configuration checks. Model-checked, on a model
+//   3. The TLA+ models (the `models/` folder of each view of docs/master): each invariant a configuration checks. Model-checked, on a model
 //      of the code as built; a second configuration of the same model is the fix that made it hold.
 //   4. The refusal rules the code names (`rule: "<id>"` in packages/naive/src, tests left out). Tested when a test
 //      file names the rule id, else enforced with no test that names it. That colour means unconfirmed, not untested.
@@ -27,7 +27,8 @@
 //   naive authority --map [--json] [--md] [--check]
 //   node packages/naive/src/checks/rule-map.ts [--json] [--md] [--check]
 //
-// --md prints docs/reference/RULE_MAP.md; --check fails when that page differs from a fresh run.
+// --md prints docs/reference/RULE_MAP.md, which is generated on demand and never committed (EE-361). --check renders
+// the page and reports its size, writing nothing, so the suite proves the map still renders from the code.
 
 import { join, relative, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -52,13 +53,13 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), "../../../..");
 const SRC = join(ROOT, "packages/naive/src");
 const LEAN = join(ROOT, "packages/naive/lean/Naive");
 export const PAGE = "docs/reference/RULE_MAP.md";
-const OUT = join(ROOT, PAGE);
-const MODELS = join(ROOT, "docs/master/models");
+const MASTER = join(ROOT, "docs/master");
 const COVERAGE = join(SRC, "checks/graph-coverage.json");
 const rel = (p: string): string => relative(ROOT, p);
 
 export interface TextFile { readonly path: string; readonly text: string }
-export interface ModelDir { readonly model: string; readonly about: string; readonly cfgs: readonly TextFile[] }
+/** One model: its folder name, the repository path of the folder, the `\*` line of its module, and its configs. */
+export interface ModelDir { readonly model: string; readonly dir: string; readonly about: string; readonly cfgs: readonly TextFile[] }
 export interface CheckFile { readonly path: string; readonly text: string; readonly ownTest: boolean }
 /** The repository texts the six sources read, loaded once so the rules themselves stay pure. */
 export interface Corpus {
@@ -86,6 +87,22 @@ const sourceFiles = Effect.fnUntraced(function* (dir: string): Effect.fn.Return<
   return out;
 });
 
+/**
+ * Every model folder, by repository path: a folder directly under the `models/` folder of a folder of docs/master.
+ * The tree is the list, so a model moved from one view to another needs no change here (EE-361).
+ */
+export const modelFolders = Effect.fnUntraced(function* (): Effect.fn.Return<string[], IoError, "naive/VentureFs"> {
+  const fs = yield* VentureFs;
+  const out: string[] = [];
+  for (const view of yield* fs.listEntries(MASTER)) {
+    if (!view.isDirectory) continue;
+    const models = join(MASTER, view.name, "models");
+    if (!(yield* fs.exists(models))) continue;
+    for (const e of yield* fs.listEntries(models)) if (e.isDirectory) out.push(rel(join(models, e.name)));
+  }
+  return out.sort();
+});
+
 const readNamed = Effect.fnUntraced(function* (dir: string, name: string): Effect.fn.Return<TextFile, IoError | NotFound, "naive/VentureFs"> {
   const fs = yield* VentureFs;
   return { path: rel(join(dir, name)), text: yield* fs.readText(join(dir, name)) };
@@ -99,17 +116,13 @@ export const loadCorpus = Effect.fnUntraced(function* (): Effect.fn.Return<Corpu
   const lean: TextFile[] = [];
   for (const name of (yield* fs.list(LEAN)).filter((n) => n.endsWith(".lean"))) lean.push(yield* readNamed(LEAN, name));
   const models: ModelDir[] = [];
-  if (yield* fs.exists(MODELS)) {
-    for (const e of yield* fs.listEntries(MODELS)) {
-      if (!e.isDirectory) continue;
-      const dir = join(MODELS, e.name);
-      const names = yield* fs.list(dir);
-      const tla = names.filter((n) => n.endsWith(".tla"));
-      const head = tla.length ? (yield* fs.readText(join(dir, tla[0]!))).split("\n").find((l) => l.startsWith("\\*")) ?? "" : "";
-      const cfgs: TextFile[] = [];
-      for (const name of names.filter((n) => n.endsWith(".cfg"))) cfgs.push(yield* readNamed(dir, name));
-      models.push({ model: e.name, about: head.replace(/^\\\*\s*/, "").trim(), cfgs });
-    }
+  for (const dir of yield* modelFolders()) {
+    const names = yield* fs.list(join(ROOT, dir));
+    const tla = names.filter((n) => n.endsWith(".tla"));
+    const head = tla.length ? (yield* fs.readText(join(ROOT, dir, tla[0]!))).split("\n").find((l) => l.startsWith("\\*")) ?? "" : "";
+    const cfgs: TextFile[] = [];
+    for (const name of names.filter((n) => n.endsWith(".cfg"))) cfgs.push(yield* readNamed(join(ROOT, dir), name));
+    models.push({ model: dir.slice(dir.lastIndexOf("/") + 1), dir, about: head.replace(/^\\\*\s*/, "").trim(), cfgs });
   }
   const checks: CheckFile[] = [];
   for (const dir of [join(SRC, "checks"), join(SRC, "platform"), join(ROOT, "packages/daedalus/src/checks")]) {
@@ -245,7 +258,7 @@ export function tlaRules(corpus: Corpus): Rule[] {
     for (const [name, cs] of [...checks.entries()].sort(([a], [b]) => a.localeCompare(b))) {
       out.push({
         source: "tla", id: `${model.model}.${name}`, rule: `${model.about ? `${model.about} ` : ""}Invariant ${name}.`, colour: "model-checked",
-        where: `docs/master/models/${model.model}/`, evidence: `TLC checks it in ${cs.join(", ")}; a model of the code, not the code`,
+        where: `${model.dir}/`, evidence: `TLC checks it in ${cs.join(", ")}; a model of the code, not the code`,
       });
     }
   }
@@ -279,9 +292,9 @@ export function markdown(rules: readonly Rule[]): string {
   const lines = [
     "# Rule map",
     "",
-    "Generated by `naive authority --map --md`. Never edited by hand: `--check` fails when this file differs from a fresh run.",
+    "Generated by `naive authority --map --md`. Never edited by hand and never committed: run that command whenever you want this page.",
     "",
-    "Every rule Naive enforces about itself that the code names, marked by how far it has been checked. It extends [AUTHORITY.md](AUTHORITY.md), which lists one row per event of a kind, and reads the venture graph coverage list.",
+    "Every rule Naive enforces about itself that the code names, marked by how far it has been checked. It extends the authority table (`node packages/naive/src/engine/authority.ts --md`), which lists one row per event of a kind, and reads the venture graph coverage list.",
     "",
     "- **proved**: proved in Lean on a model of the rule. The code is checked against the model case by case only where the evidence says so.",
     "- **model-checked**: an invariant TLC checks on a TLA+ model of the code as built.",
@@ -303,20 +316,14 @@ export function markdown(rules: readonly Rule[]): string {
   return lines.join("\n");
 }
 
-/** Prints the map, or fails the check when the committed page is not this run. 1 means the page is stale. */
+/** Prints the map. `--check` renders the page and reports its size, so the suite proves it still renders. */
 export const report = Effect.fnUntraced(function* (args: readonly string[]): Effect.fn.Return<0 | 1, IoError | NotFound | ParseError, "naive/VentureFs"> {
-  const fs = yield* VentureFs;
   const rules = ruleMap(yield* loadCorpus());
   const page = markdown(rules);
   const write = (text: string) => Effect.sync(() => { process.stdout.write(text); });
   if (args.includes("--json")) { yield* write(JSON.stringify(rules, null, 2) + "\n"); return 0; }
   if (args.includes("--check")) {
-    const have = (yield* fs.exists(OUT)) ? yield* fs.readText(OUT) : "";
-    if (have !== page) {
-      yield* Effect.sync(() => { process.stderr.write(`${PAGE} is stale. Regenerate it with naive authority --map --md > ${PAGE}\n`); });
-      return 1;
-    }
-    yield* write(`pass  ${PAGE} matches the code (${rules.length} rules)\n`);
+    yield* write(`pass  ${PAGE} renders from the code (${rules.length} rules, ${page.length} bytes). Print it with: node packages/naive/src/checks/rule-map.ts --md\n`);
     return 0;
   }
   if (args.includes("--md")) { yield* write(page); return 0; }

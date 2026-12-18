@@ -12,7 +12,7 @@
     "kinds": [
       {
         "kind": "noun",
-        "model": "docs/master/models/noun",
+        "model": "docs/master/B17-nouns-definitions-and-metrics/models/noun",
         "design_cfg": "design.cfg",
         "bug_cfgs": [
           "todaygate.cfg",
@@ -44,8 +44,8 @@
     "frozen": [
       "packages/naive/src/engine/kinds/noun-test.ts",
       "docs/master/B17-nouns-definitions-and-metrics/kinds/noun.json",
-      "docs/master/models/noun/Noun.tla",
-      "docs/master/models/noun/*.cfg"
+      "docs/master/B17-nouns-definitions-and-metrics/models/noun/Noun.tla",
+      "docs/master/B17-nouns-definitions-and-metrics/models/noun/*.cfg"
     ],
     "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8Y179s9CnHEQ6f3bqWdhkTM"
   }

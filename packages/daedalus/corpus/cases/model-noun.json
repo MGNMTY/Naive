@@ -8,7 +8,7 @@
       "cfg": "design.cfg"
     },
     "args": [
-      "docs/master/models/noun",
+      "docs/master/B17-nouns-definitions-and-metrics/models/noun",
       "design.cfg"
     ],
     "about": "noun/design.cfg holds, as its README says.",
@@ -23,7 +23,7 @@
       "cfg": "todaygate.cfg"
     },
     "args": [
-      "docs/master/models/noun",
+      "docs/master/B17-nouns-definitions-and-metrics/models/noun",
       "todaygate.cfg"
     ],
     "about": "noun/todaygate.cfg breaks CodeUsesAdmitted, as its README says.",
@@ -39,7 +39,7 @@
       "cfg": "agentadmits.cfg"
     },
     "args": [
-      "docs/master/models/noun",
+      "docs/master/B17-nouns-definitions-and-metrics/models/noun",
       "agentadmits.cfg"
     ],
     "about": "noun/agentadmits.cfg breaks OnlyPersonAdmits, as its README says.",
@@ -55,7 +55,7 @@
       "cfg": "noengine.cfg"
     },
     "args": [
-      "docs/master/models/noun",
+      "docs/master/B17-nouns-definitions-and-metrics/models/noun",
       "noengine.cfg"
     ],
     "about": "noun/noengine.cfg breaks AdmittedPassedEngine, as its README says.",
@@ -71,7 +71,7 @@
       "cfg": "retirekeepsuses.cfg"
     },
     "args": [
-      "docs/master/models/noun",
+      "docs/master/B17-nouns-definitions-and-metrics/models/noun",
       "retirekeepsuses.cfg"
     ],
     "about": "noun/retirekeepsuses.cfg breaks DesignUsesLive, as its README says.",
@@ -87,7 +87,7 @@
       "cfg": "norepoint.cfg"
     },
     "args": [
-      "docs/master/models/noun",
+      "docs/master/B17-nouns-definitions-and-metrics/models/noun",
       "norepoint.cfg"
     ],
     "about": "noun/norepoint.cfg breaks ReplacementLive, as its README says.",
@@ -103,7 +103,7 @@
       "cfg": "reopencited.cfg"
     },
     "args": [
-      "docs/master/models/noun",
+      "docs/master/B17-nouns-definitions-and-metrics/models/noun",
       "reopencited.cfg"
     ],
     "about": "noun/reopencited.cfg breaks CodeUsesAdmitted, as its README says.",

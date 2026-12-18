@@ -1,0 +1,25 @@
+{
+  "id": "EE-439",
+  "date": "2026-12-18",
+  "decision": "A use of a capability counts as real operation only when all four facts hold, each read by code from what the repository or the forge already holds. 1, provenance: the kit ran from the release tag the consumer's pin names, taken from kitRun in packages/daedalus/src/testing/kit.ts and never written twice. 2, subject: it ran against a consumer's own repository at a commit of that repository, not a corpus case and not a seeded input, which the runner writes and the corpus runner writes as corpus-case/<id>. 3, consequence: the verdict was a required status check on a pull request that merged at that head, or the run blocked it. 4, consumer: the consumer is a node with a uses edge at this capability and is not Daedalus itself. A run that misses any one of them is a test run, and test runs lift a capability no higher than canaried.",
+  "why": "A check with a green unit test, a known-good case and a known-bad case has been exercised by its author and by nothing else, so the rule that says what is mature may not rest on the kit's own tests. Each of the four facts is machine readable and none is a label somebody types: the kit cannot be wrong about which commit it runs, the corpus runner cannot write a repository subject without ceasing to be the corpus runner, a run whose result changed nothing is a rehearsal whatever it is called, and the kit cannot be its own consumer, which is the rule that a module does not realize itself. Reusing kitRun rather than reading tags again keeps one place deciding provenance. Torian verified the spec behind the consumer readiness view on 2026-12-17 at 22:06Z (message cmsg_01TRojivaFzywKqAKrsycdv8HDrGhipGSPHtyV53RF2CTp), settling every open decision of that spec on its recommendation; he had agreed both rules as design at 10:07Z (cmsg_01TRojivaFzywKqAKrsycdv8FxuPgs7TP7n6v91wmg2enA).",
+  "status": "in-force",
+  "related": [
+    "EE-368",
+    "EE-371",
+    "EE-437",
+    "EE-438"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/master/daedalus/consumer-readiness/README.md",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "bug-path",
+    "target": "docs/master/daedalus/models/readiness/testsprove.cfg"
+  }
+}

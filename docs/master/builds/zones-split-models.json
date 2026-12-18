@@ -1,0 +1,51 @@
+{
+  "id": "zones-split-models",
+  "realizes": [
+    "D14",
+    "D11",
+    "C2.8"
+  ],
+  "five_step": "2026-12-17-zones",
+  "decisions": [
+    "EE-359",
+    "EE-361"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "D14",
+        "case": "the zones entry's docs/master/models/** line is carried out: every model folder sits in the folder of the view it checks, or in docs/master/daedalus/models/ when it models a part of the build method, and docs/master/models/ is gone",
+        "test": "packages/daedalus/src/checks/models-placed-test.ts"
+      },
+      {
+        "source": "D14",
+        "case": "a reader finds a model by walking docs/master for a models folder, so no reader holds the one root path and a model moved again needs no reader change",
+        "test": "packages/daedalus/src/checks/models-placed-test.ts"
+      },
+      {
+        "source": "D11",
+        "case": "the models a reader walking the tree finds are exactly the models this build places, so the tree is the list and no second list is kept",
+        "test": "packages/daedalus/src/checks/models-placed-test.ts"
+      },
+      {
+        "source": "D11",
+        "case": "every model case of the kit's corpus runs the folder its model now sits in, so the canary checks the moved models and not the paths they had",
+        "test": "packages/daedalus/src/checks/models-placed-test.ts"
+      },
+      {
+        "source": "D11",
+        "case": "the D11 model gates read the same configs and the same model folders after the move: their subjects stay the model's name and the config's path below it, so design-docs.json neither grows nor is reworded",
+        "test": "packages/daedalus/src/checks/check-design-docs-models-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/daedalus/src/checks/models-placed-test.ts"
+    ],
+    "skeleton": "9ab19ba9310ecdcbf5db115fe83e3422f9fb2d16",
+    "frozen": [],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv81BvQamfrs1M54v6kbT6vxi"
+  }
+}

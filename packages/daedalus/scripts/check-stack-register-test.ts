@@ -38,7 +38,7 @@ const base = () => ({
     "/r/docs/master/A0-architecture-drivers/README.md": "# A0\n",
     "/r/docs/master/C2-8-it-apqc-8-0/README.md": "# C2.8\n",
     "/r/docs/master/D11-build-readiness/README.md": "# D11\n",
-    "/r/docs/master/models/build/README.md": "# not a view\n",
+    "/r/docs/master/daedalus/models/build/README.md": "# not a view\n",
     "/r/packages/naive/src/terms/standards/nextjs-app-router.json": JSON.stringify({ id: "nextjs-app-router" }),
   } as Record<string, string>,
 });

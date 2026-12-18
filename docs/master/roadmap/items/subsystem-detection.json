@@ -1,6 +1,7 @@
 {
   "id": "subsystem-detection",
-  "phase": 0,
+  "product": "daedalus",
+  "phase": 1,
   "title": "Subsystem detection and the named-first-consumer check",
   "after": [
     "daedalus-ports"
@@ -9,5 +10,5 @@
     "EE-407"
   ],
   "scope": "Two fitness functions on the architecture graph (Daedalus's candidate checks): subsystem detection over imports, uses edges and realizes edges, and the named first consumer check that replaces EE-407's judgment. Together they let the graph rank priority. It comes after Daedalus's graph query port, which it reads through.",
-  "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv89UqAg2kKfiVKP7yxjAoBV1"
+  "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8Y179s9CnHEQ6f3bqWdhkTM"
 }

@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/daedalus/rule-registry/README.md",
+  "anchor": "ddb80169f9071413",
+  "owner": "F-master",
+  "text": "- **The rule map's TLA+ reader.** `tlaRules` in [`packages/naive/src/checks/rule-map.ts`](../../../../packages/naive/src/checks/rule-map.ts) matches one line, while a config puts `INVARIANTS` on its own line with the names below, so every name after the first is skipped. Item 9 of the Daedalus list blames an invariant whose definition opens with a parenthesis; that is not the cause, because `OnlyUpgradeGrowsList` opens with none and is skipped too. All 422 configs under `docs/master/models/` go through that expression. The fix is to read the block, and it is not built."
+}

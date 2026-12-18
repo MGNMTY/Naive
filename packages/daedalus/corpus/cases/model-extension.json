@@ -8,7 +8,7 @@
       "cfg": "design.cfg"
     },
     "args": [
-      "docs/master/models/extension",
+      "docs/master/daedalus/models/extension",
       "design.cfg"
     ],
     "about": "extension/design.cfg holds, as its README says.",
@@ -23,7 +23,7 @@
       "cfg": "nogate.cfg"
     },
     "args": [
-      "docs/master/models/extension",
+      "docs/master/daedalus/models/extension",
       "nogate.cfg"
     ],
     "about": "extension/nogate.cfg is a bug config: TLC must find Safe broken.",
@@ -39,7 +39,7 @@
       "cfg": "nomigrate.cfg"
     },
     "args": [
-      "docs/master/models/extension",
+      "docs/master/daedalus/models/extension",
       "nomigrate.cfg"
     ],
     "about": "extension/nomigrate.cfg is a bug config: TLC must find Safe broken.",

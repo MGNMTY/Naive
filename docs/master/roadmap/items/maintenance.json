@@ -1,5 +1,6 @@
 {
   "id": "maintenance",
+  "product": "monorepo",
   "phase": 0,
   "title": "Maintenance: bug fixes, and builds other items drop",
   "after": [],
@@ -10,7 +11,11 @@
     "ci-plan-data",
     "gate6-frozen-merge",
     "roadmap-refresh-plan",
-    "budget-wording"
+    "budget-wording",
+    "core-views-accepted",
+    "core-kit-port-plan",
+    "monorepo-five-step-plan",
+    "decisions-unsettled"
   ],
-  "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv89UqAg2kKfiVKP7yxjAoBV1"
+  "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8Y179s9CnHEQ6f3bqWdhkTM"
 }

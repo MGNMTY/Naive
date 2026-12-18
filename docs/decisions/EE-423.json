@@ -1,0 +1,29 @@
+{
+  "id": "EE-423",
+  "date": "2026-12-18",
+  "decision": "The ports inward, by which a person, an agent or another program drives the kit, are driving ports. The ports outward, by which the kit drives a vendor's product or a machine, are driven ports. Both are the standard hexagonal terms. Nothing is called a door: door stays Naive's word for its router. The two nouns go into packages/naive/src/terms/ontology.json through the term engine, with ports and adapters as their usage, and the hexagonal reference gets a record.",
+  "why": "The physical realization ports view already uses port for an outward socket onto a vendor's product, and the ports design used port for an inward entry, so a reader of either view met the word meaning the other thing. The spec recommended calling the inward ones doors, because Naive already calls its router the one door. Torian changed that on 2026-12-17 at 22:05Z (message cmsg_01TRojivaFzywKqAKrsycdv8HasLq2MSxafXqoy2TE5MuJ): EE-014 says use an established term with its standard meaning before coining one, and the established pair is driving and driven. Coining a third meaning for interface, or borrowing door from the router, would both have been coinages.",
+  "status": "in-force",
+  "related": [
+    "EE-014",
+    "EE-373",
+    "EE-150"
+  ],
+  "affects": [
+    {
+      "kind": "term",
+      "target": "driving-port",
+      "expect": "defined"
+    },
+    {
+      "kind": "term",
+      "target": "driven-port",
+      "expect": "defined"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "A design or README that calls a driving port a door, or that uses port with no direction where both kinds are in scope. No check reads it until the two nouns are in the ontology and the nouns check holds the files it reads to them, which is the daedalus-port-terms build.",
+    "owner": "F-master"
+  }
+}

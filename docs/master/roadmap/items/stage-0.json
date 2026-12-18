@@ -1,6 +1,7 @@
 {
   "id": "stage-0",
-  "phase": 4,
+  "product": "business",
+  "phase": 0,
   "title": "Our own business runs in the hosted box every day",
   "after": [
     "assets",
@@ -37,5 +38,5 @@
   "builds": [
     "box-conventions-plan"
   ],
-  "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv89UqAg2kKfiVKP7yxjAoBV1"
+  "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8Y179s9CnHEQ6f3bqWdhkTM"
 }

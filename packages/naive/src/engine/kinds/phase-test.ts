@@ -1,5 +1,5 @@
 // Tests the phase kind (EE-264, EE-300, phase.ts): the business's lifecycle phase on the venture graph's one machine.
-// The reference is the TLC-checked model docs/master/models/phase/Phase.tla: every move is one the person chose
+// The reference is the TLC-checked model docs/master/C1-the-venture-and-the-13-functions/models/phase/Phase.tla: every move is one the person chose
 // (an advance through the gate, a skip with an override, a recycle with its decision), every move back has a decided
 // recycle decision for exactly that move (BackMovesDecided), and a change decided on a phase the business has since
 // left is refused, which is the compare the Fixed config (PhaseLock.cfg, Lock = TRUE) adds.

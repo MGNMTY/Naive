@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/daedalus/consumer-readiness/README.md",
+  "anchor": "6b7a8622332d81eb",
+  "owner": "F-master",
+  "text": "The plan's levels run 1 to 9, with 3 designed, 5 built, 7 used by a named consumer and 9 dogfooded ([EE-418](../../../decisions/EE-418.json), [`plan.json`](../../roadmap/plan.json)). Both scales read the same facts, the table above is the whole mapping, and three things follow. The plan's level 5, built, is this ladder's `canaried` and not its `built`, because the plan's word means a capability's own evidence is complete while the rung `built` is its tests alone. The plan's level 7 is `proven`, and `released` sits below it because nothing has leaned on it; the Daedalus phase 1 exit row asks for more than the rung, namely a counted use from a consumer other than this repository, and that filter over the register is not built. The plan's level 9, dogfooded, is no rung of one capability: it says of a whole release that every capability it carries is at `proven`, and reading it off the register is not built."
+}

@@ -1,6 +1,6 @@
 // The noun as a node kind (the Nouns view section 6b, EE-382, EE-404): one node per noun, `noun/<slug>`, on the one
 // machine every node kind runs (packages/naive/src/platform/graph/machine.ts). The table is the statechart TLC checked
-// in docs/master/models/noun/Noun.tla, whose rules are OnlyPersonAdmits, AdmittedPassedEngine, CodeUsesAdmitted,
+// in docs/master/B17-nouns-definitions-and-metrics/models/noun/Noun.tla, whose rules are OnlyPersonAdmits, AdmittedPassedEngine, CodeUsesAdmitted,
 // DesignUsesLive and ReplacementLive. Its build contract is docs/master/B17-nouns-definitions-and-metrics/kinds/noun.json.
 //
 //   transition(state, "admit", { admitted_by: "EE-501" }, person, at)   the machine's answer: moved, held or refused

@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/daedalus/rule-registry/README.md",
+  "anchor": "5883822b23f99a51",
+  "owner": "F-master",
+  "text": "Every answer names the code it binds to. The registry is not built, so each binding is the module holding that fact today."
+}

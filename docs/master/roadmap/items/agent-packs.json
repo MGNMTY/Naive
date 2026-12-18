@@ -1,5 +1,6 @@
 {
   "id": "agent-packs",
+  "product": "naive",
   "phase": 3,
   "title": "Agent packs compiled per harness from the graph",
   "after": [

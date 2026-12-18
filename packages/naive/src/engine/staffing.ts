@@ -99,7 +99,7 @@ export function staffingState(reached: boolean, decision: Pick<DecisionRecord, "
   const chosen = candidateFor(decision, decision.answer);
   if (!chosen) return "declined";
   // Deployed only while a chosen worker is live, none of them waits proposed, and no other candidate's worker is live,
-  // so a plan decided again, or whose chosen workers all ended, reads ready-to-apply (docs/master/models/staffing/).
+  // so a plan decided again, or whose chosen workers all ended, reads ready-to-apply (docs/master/D4-durability-cluster-and-workers/models/staffing/).
   const mine = workers.filter((w) => w.plan?.candidate === chosen.id);
   const others = workers.filter((w) => w.plan?.candidate !== chosen.id);
   return mine.some(isLive) && mine.every((w) => w.status !== "proposed") && !others.some(isLive) ? "deployed" : "ready-to-apply";
@@ -213,7 +213,7 @@ export const apply = Effect.fn("apply")(function* (dir: string, opts: { by?: str
   if (!chosen) return yield* new Refused({ rule: "staffing-decision", message: decision.status === "decided" ? `${staffing.decision} was decided as ${decision.answer ?? "nothing"}, which is no candidate, so nothing is deployed` : `${staffing.decision} is ${decision.status}: a person decides it first`, hint: `naive decide ${staffing.decision} --by <person> --answer <candidate>` });
   const activated: string[] = [], ended: string[] = [], unchanged: string[] = [];
   // Every other candidate's worker that is not ended is ended, live ones too, so a plan decided again never leaves the
-  // old choice active beside the new one (docs/master/models/staffing/).
+  // old choice active beside the new one (docs/master/D4-durability-cluster-and-workers/models/staffing/).
   for (const w of workers) {
     if (w.status === "ended") { unchanged.push(w.id); continue; }
     if (w.plan?.candidate !== chosen.id) ended.push((yield* move(dir, w.id, { event: "end", by, how: "revoked", at: opts.at })).id);

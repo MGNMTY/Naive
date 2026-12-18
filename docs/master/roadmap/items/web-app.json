@@ -1,5 +1,6 @@
 {
   "id": "web-app",
+  "product": "naive",
   "phase": 5,
   "title": "The web app",
   "after": [

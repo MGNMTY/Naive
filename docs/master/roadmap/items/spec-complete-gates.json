@@ -1,5 +1,6 @@
 {
   "id": "spec-complete-gates",
+  "product": "daedalus",
   "phase": 0,
   "title": "The complete-spec gates: view shape, bindings, spec drift, shrink-only baselines, decision ids",
   "after": [],
@@ -17,5 +18,5 @@
     "decision-ids"
   ],
   "scope": "The gaps-first list of 2026-12-17 (steps 0 to 8): what a view must hold before a build is cut from it, and the guards that keep specs and ids honest.",
-  "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv89UqAg2kKfiVKP7yxjAoBV1"
+  "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8Y179s9CnHEQ6f3bqWdhkTM"
 }

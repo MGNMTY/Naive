@@ -258,7 +258,8 @@
     "paths": [
       "packages/naive/src/platform/extensions/extension.ts",
       "packages/naive/src/platform/extensions/rules.ts",
-      "packages/naive/src/engine/extensions.ts",
+      "packages/naive/src/platform/extensions/bundled.ts",
+      "packages/daedalus/scripts/check-extensions.ts",
       "packages/naive/src/platform/extensions/extension-test.ts",
       "packages/naive/src/engine/kinds/extension-install.ts",
       "packages/naive/src/engine/kinds/extension-install-test.ts",

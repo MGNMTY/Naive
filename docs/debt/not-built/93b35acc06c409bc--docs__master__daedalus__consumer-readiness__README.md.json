@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/daedalus/consumer-readiness/README.md",
+  "anchor": "93b35acc06c409bc",
+  "owner": "F-master",
+  "text": "1. **The kit fix and the 0.3.0 release.** The 0.2.0 canary loads two moved scripts from the tree under test, reads its own corpus baseline, and reads `tools/repos/effect` as orphans, so the pin cannot move to it. Acceptance: a canary run from the tag judges this tree with this tree's lists. Not built, roadmap item `daedalus-release-migrations`."
+}

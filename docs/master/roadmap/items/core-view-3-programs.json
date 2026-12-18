@@ -1,11 +1,13 @@
 {
   "id": "core-view-3-programs",
+  "product": "naive",
   "phase": 1,
   "title": "Core view 3: programs",
   "after": [],
   "accepts": {
     "person": "Torian",
-    "output": "the complete view of B15 (13 sections, black and white box with bindings, uses edges)"
+    "output": "the complete view of B15 (13 sections, black and white box with bindings, uses edges)",
+    "answered_by": "cmsg_01TRojivaFzywKqAKrsycdv8Y179s9CnHEQ6f3bqWdhkTM"
   },
   "decisions": [
     "EE-413",

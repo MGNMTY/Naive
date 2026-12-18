@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/daedalus/consumer-readiness/README.md",
+  "anchor": "b47d2e9daaefd26c",
+  "owner": "F-master",
+  "text": "3. **The capability kind and the two pure rules.** `rung`, `counts` and `unused` over `CapabilityFacts`. Acceptance: a test that breaks each rule on a copy and replays every bug path of both models. Not built, roadmap item `daedalus-rule-registry`."
+}

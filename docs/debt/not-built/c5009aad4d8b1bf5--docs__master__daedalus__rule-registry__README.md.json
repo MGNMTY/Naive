@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/daedalus/rule-registry/README.md",
+  "anchor": "c5009aad4d8b1bf5",
+  "owner": "F-master",
+  "text": "| Implemented | no. Five pieces it reuses are built: the corpus's rule ids, the `daedalus:check` kind, the rule map, the registry check and the enforcer field on each decision. The registry, the two new states and the five candidate rules are not built |"
+}

@@ -1,5 +1,6 @@
 // The preflight (D11, gates 4 to 6): doc-claims.lock.json is written only by check-docs-claims --fix-pins, so a design
-// change that pins a new model's claims beside a regenerated reference doc writes no code and needs no build spec.
+// change that pins a new model's claims writes no code and needs no build spec. It is the only such file: the
+// reference pages are generated on demand and not committed (EE-361), so no change carries one.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readiness, type BuildRecord, type FiveStepEntry, type Main } from "./preflight.ts";
@@ -7,12 +8,17 @@ import { readiness, type BuildRecord, type FiveStepEntry, type Main } from "./pr
 const entry: FiveStepEntry = { id: "e1", date: "2026-12-17", lines: [{ paths: "docs/reference/**", verdict: "keep", why: "generated" }, { paths: "doc-claims.lock.json", verdict: "keep", why: "generated" }, { paths: "scripts/*.ts", verdict: "add", why: "x" }] };
 const main: Main = { views: new Map([["D11", true]]), fiveStep: new Map([["e1", entry]]), decisions: new Map([["EE-339", "in-force"]]), noSpec: new Set() };
 const design: BuildRecord = { id: "models-design", realizes: ["D11"], five_step: "e1", decisions: ["EE-339"] };
-const model = ["docs/master/models/arch-graph/ArchGraph.tla", "docs/master/models/arch-graph/README.md", "docs/master/builds/models-design.json"];
+const model = ["docs/master/daedalus/models/arch-graph/ArchGraph.tla", "docs/master/daedalus/models/arch-graph/README.md", "docs/master/builds/models-design.json"];
 
-test("a design change that pins a model's claims and regenerates the rule map needs no spec", () => {
-  const r = readiness([...model, "doc-claims.lock.json", "docs/reference/RULE_MAP.md"], [design], main);
+test("a design change that pins a model's claims needs no spec", () => {
+  const r = readiness([...model, "doc-claims.lock.json"], [design], main);
   assert.equal(r.state, "ready");
   assert.deepEqual(r.failing, []);
+});
+test("the lock is the only file a check writes: a page under docs/reference is docs like the rest of docs/ (EE-361)", () => {
+  const r = readiness(["docs/reference/RULE_MAP.md"], [], main);
+  assert.equal(r.kind, "docs-only");
+  assert.equal(r.state, "exempt");
 });
 test("the lock beside a code path still needs a spec", () => {
   const r = readiness([...model, "doc-claims.lock.json", "scripts/other.ts"], [design], main);

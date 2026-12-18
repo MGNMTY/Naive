@@ -1,5 +1,6 @@
 {
   "id": "human-capital",
+  "product": "naive",
   "phase": 2,
   "title": "Human capital",
   "after": [

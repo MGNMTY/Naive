@@ -1,5 +1,6 @@
 {
   "id": "context-budget",
+  "product": "daedalus",
   "phase": 0,
   "title": "The context budget: a pack per build, size budgets that only shrink, a token line per builder pull request",
   "after": [],
@@ -14,5 +15,5 @@
     "token-line"
   ],
   "scope": "Built as three checks (Torian 2026-12-17 23:06Z). Still owed: shrink AGENTS.md to 12 KB and split the oversized views by section (the Programs view first), which needs the view checks to read a view's part files, not only its README.",
-  "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv89UqAg2kKfiVKP7yxjAoBV1"
+  "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8Y179s9CnHEQ6f3bqWdhkTM"
 }

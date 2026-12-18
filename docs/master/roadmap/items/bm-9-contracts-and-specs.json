@@ -1,5 +1,6 @@
 {
   "id": "bm-9-contracts-and-specs",
+  "product": "daedalus",
   "phase": 0,
   "title": "Build method 9: dispatch tiers, the mutation gate and specs for every build (interface contracts run alongside step 8 as interface-contracts)",
   "after": [
@@ -8,5 +9,5 @@
   "views": [
     "D14"
   ],
-  "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8GBKdoJMwttW1dFFa2h2c8N"
+  "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8Y179s9CnHEQ6f3bqWdhkTM"
 }

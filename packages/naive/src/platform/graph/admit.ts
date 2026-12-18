@@ -146,7 +146,7 @@ export function admit(input: AdmitInput, all: ReadonlyMap<KindId, RegisteredKind
     const parsed = parseNodeId(intent.node);
     const kind = parsed ? all.get(parsed.kind) : undefined;
     if (!parsed || !kind) return refused("no-event", `${intent.node} is not a node this door knows`);
-    // The enabled gate (EE-353, docs/master/models/extension nogate.cfg): an extension's kind moves only while the box
+    // The enabled gate (EE-353, docs/master/daedalus/models/extension nogate.cfg): an extension's kind moves only while the box
     // has that extension enabled. Disabled, its nodes stay as they are and stay readable.
     const extension = extensionOf(parsed.kind);
     if (extension !== null && !(input.enabled?.(extension) ?? false)) {
