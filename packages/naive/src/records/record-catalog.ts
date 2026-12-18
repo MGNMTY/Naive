@@ -43,7 +43,7 @@ export type CatalogEntry = {
 /** A function's record-types.json. */
 export type Catalog = { function: string; types: CatalogEntry[] };
 
-/** The shared lifecycle shapes, model-checked once each under TLC (docs/master/models/record-types/). */
+/** The shared lifecycle shapes, model-checked once each under TLC (docs/master/D2-element-and-record-type-modules-in-effect/models/record-types/). */
 export type Shapes = Record<string, LifecycleShape>;
 
 /** Every state a shape names. */

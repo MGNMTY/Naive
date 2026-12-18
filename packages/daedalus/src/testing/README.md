@@ -4,7 +4,7 @@ Up: [daedalus](../../README.md)
 
 ## What this is
 
-The build kit's testing phase (EE-359). A broken build tool silently defects everything built with it, so the kit is tested on its own: a canary corpus runs on every change before it merges, and a health run proves on a schedule that every check on main still fires. The loop is modelled in [`docs/master/models/health-run`](../../../../docs/master/models/health-run/README.md).
+The build kit's testing phase (EE-359). A broken build tool silently defects everything built with it, so the kit is tested on its own: a canary corpus runs on every change before it merges, and a health run proves on a schedule that every check on main still fires. The loop is modelled in [`docs/master/daedalus/models/health-run`](../../../../docs/master/daedalus/models/health-run/README.md).
 
 - A **check entry** names a check the kit reaches. The existing checks are reached through [`corpus/checks.json`](../../corpus/checks.json), never copied, until roadmap step 8 moves them into the kit.
 - A **case** is one input to one check and the verdict it must reach: a past pull request kept as known-good or known-bad, a model's config, or a seed. A known-bad case names the finding the check must print (`says`), so a crash that exits non-zero does not count as firing.

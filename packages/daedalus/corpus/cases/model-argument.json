@@ -8,7 +8,7 @@
       "cfg": "design.cfg"
     },
     "args": [
-      "docs/master/models/argument",
+      "docs/master/B6-decisions/models/argument",
       "design.cfg"
     ],
     "about": "argument/design.cfg holds, as its README says.",
@@ -23,7 +23,7 @@
       "cfg": "version.cfg"
     },
     "args": [
-      "docs/master/models/argument",
+      "docs/master/B6-decisions/models/argument",
       "version.cfg"
     ],
     "about": "argument/version.cfg breaks DecidedUnderCurrentSchema, as its README says.",
@@ -39,7 +39,7 @@
       "cfg": "cited.cfg"
     },
     "args": [
-      "docs/master/models/argument",
+      "docs/master/B6-decisions/models/argument",
       "cited.cfg"
     ],
     "about": "argument/cited.cfg breaks DecidedOnCurrentRationale, as its README says.",
@@ -55,7 +55,7 @@
       "cfg": "autolink.cfg"
     },
     "args": [
-      "docs/master/models/argument",
+      "docs/master/B6-decisions/models/argument",
       "autolink.cfg"
     ],
     "about": "argument/autolink.cfg breaks DecidedOnCurrentRationale, as its README says.",
@@ -71,7 +71,7 @@
       "cfg": "depth.cfg"
     },
     "args": [
-      "docs/master/models/argument",
+      "docs/master/B6-decisions/models/argument",
       "depth.cfg"
     ],
     "about": "argument/depth.cfg breaks DepthBounded, as its README says.",
@@ -87,7 +87,7 @@
       "cfg": "never.cfg"
     },
     "args": [
-      "docs/master/models/argument",
+      "docs/master/B6-decisions/models/argument",
       "never.cfg"
     ],
     "about": "argument/never.cfg breaks WaitBounded, as its README says.",
@@ -103,7 +103,7 @@
       "cfg": "withdrawn.cfg"
     },
     "args": [
-      "docs/master/models/argument",
+      "docs/master/B6-decisions/models/argument",
       "withdrawn.cfg"
     ],
     "about": "argument/withdrawn.cfg breaks NoDeadLink, as its README says.",
@@ -119,7 +119,7 @@
       "cfg": "unanswered.cfg"
     },
     "args": [
-      "docs/master/models/argument",
+      "docs/master/B6-decisions/models/argument",
       "unanswered.cfg"
     ],
     "about": "argument/unanswered.cfg breaks ObjectionsAnswered, as its README says.",
@@ -135,7 +135,7 @@
       "cfg": "frame.cfg"
     },
     "args": [
-      "docs/master/models/argument",
+      "docs/master/B6-decisions/models/argument",
       "frame.cfg"
     ],
     "about": "argument/frame.cfg breaks ObjectionsAnswered, as its README says.",

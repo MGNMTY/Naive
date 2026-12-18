@@ -159,7 +159,7 @@ Not built: a guard that reads the meeting's status before an agenda item moves. 
 
 Not built: a base version on a meeting write, so two writers' edits of fields other than the status are last write wins.
 
-Model: [MeetingWalk](../models/meetings/MeetingWalk.tla), one meeting with two agenda items, a person and an agent. Invariants: `OnlyPersonMovesTheMeeting` (every move of the meeting or an item was a person's) and `ClosedLeavesNoPendingItem`.
+Model: [MeetingWalk](models/meetings/MeetingWalk.tla), one meeting with two agenda items, a person and an agent. Invariants: `OnlyPersonMovesTheMeeting` (every move of the meeting or an item was a person's) and `ClosedLeavesNoPendingItem`.
 
 | Config | Change | Result |
 |---|---|---|

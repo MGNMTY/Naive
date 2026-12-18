@@ -10,7 +10,7 @@ Up: [the master design](../README.md)
 | Platform (MDA, relative) | Independent of the Effect platform |
 | Stage (ISO/IEC/IEEE 15288) | design definition, written before the metamodel; re-derive |
 | Verification method | model checking: TLC on the record lifecycle shapes and on InvoicePayment (section 3) |
-| Evidence | [the build contracts](kinds/), [the record lifecycle models](../models/record-types/) |
+| Evidence | [the build contracts](kinds/), [the record lifecycle models](../D2-element-and-record-type-modules-in-effect/models/record-types/) |
 | Encoded as schema | no |
 | Implemented | no |
 | Sources | 8 1. Finance; 8 4. Runtime view: a founder records a SAFE (9.7.4); the Finance record schemas |
@@ -89,7 +89,7 @@ TLC 1.8.0 results for the models these kinds use:
 | InvoicePayment.cfg | holds: NeverOverpaid, SettledMeansPaid, VoidMeansNothingPaid, NoPaymentOnDraft (476 distinct states) |
 | InvoicePaymentNaive.cfg | breaks NeverOverpaid |
 
-The lifecycle shapes (commitment, register, document, request, run, case) are checked in [models/record-types](../models/record-types/). Each shape has a design config that holds and an anyone config that breaks AgentNeverMoves, and the view of the kinds that share the shape names them.
+The lifecycle shapes (commitment, register, document, request, run, case) are checked in [models/record-types](../D2-element-and-record-type-modules-in-effect/models/record-types/). Each shape has a design config that holds and an anyone config that breaks AgentNeverMoves, and the view of the kinds that share the shape names them.
 
 ## 4. Runtime view: a founder records a SAFE (9.7.4)
 

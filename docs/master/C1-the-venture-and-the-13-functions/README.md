@@ -57,9 +57,9 @@ Two kinds carry level 0 on the graph today. Their build contracts are [the phase
 
 | Model and config | What it allows | Result (TLC, 2026-12-16) |
 |---|---|---|
-| [`Phase.tla`](../models/phase/Phase.tla) `PhaseLock` | the compare and the write are one step under a lock | holds, 1,604 distinct states |
+| [`Phase.tla`](models/phase/Phase.tla) `PhaseLock` | the compare and the write are one step under a lock | holds, 1,604 distinct states |
 | `Phase` | two people change the phase from the same read | `OneStepMoves` breaks |
-| [`Start.tla`](../models/start/Start.tla) `StartFixed`, `StartStale` | a claim, a re-check, and a takeover only of an empty stale folder | hold |
+| [`Start.tla`](models/start/Start.tla) `StartFixed`, `StartStale` | a claim, a re-check, and a takeover only of an empty stale folder | hold |
 | `Start`, `StartRace` | no claim | `NoHalfBusiness` and `OneRunPerFolder` break |
 | `StartClaimOnly` | a claim with no re-check | `OnlyOneWriterEver` breaks |
 | `StartStuck` | every lock counts as live, so a dead run blocks the folder | `NeverStuck` breaks |

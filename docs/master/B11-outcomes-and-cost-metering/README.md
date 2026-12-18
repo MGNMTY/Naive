@@ -10,7 +10,7 @@ Up: [the master design](../README.md)
 | Platform (MDA, relative) | Independent of the Effect platform |
 | Stage (ISO/IEC/IEEE 15288) | design definition |
 | Verification method | analysis |
-| Evidence | [Metering](../models/metering/Metering.tla) (journal.cfg, buffer.cfg); [TargetGap](../models/target-gap/TargetGap.tla) (tg-design.cfg, tg-agentaccepts.cfg, tg-agentdecides.cfg, tg-noreason.cfg) |
+| Evidence | [Metering](models/metering/Metering.tla) (journal.cfg, buffer.cfg); [TargetGap](models/target-gap/TargetGap.tla) (tg-design.cfg, tg-agentaccepts.cfg, tg-agentdecides.cfg, tg-noreason.cfg) |
 | Encoded as schema | no |
 | Implemented | no |
 | Sources | new 2026-12-15 (Torian 05:05Z: add views for the drivers A0 found unserved) |
@@ -58,7 +58,7 @@ One budget service makes that comparison for every step that spends (model, judg
 
 ## 6. Model check
 
-[Metering](../models/metering/Metering.tla) runs one run with attempts a1 and a2, and a crash is possible once. Rules: once the run has ended, every cost incurred is on the meter exactly once (MeterComplete), and the meter holds no cost that was not incurred (MeterTrue).
+[Metering](models/metering/Metering.tla) runs one run with attempts a1 and a2, and a crash is possible once. Rules: once the run has ended, every cost incurred is on the meter exactly once (MeterComplete), and the meter holds no cost that was not incurred (MeterTrue).
 
 - `journal.cfg` (each attempt's entry is written durably, keyed by attempt id, right after the spend and before its result): no error, 22 distinct states.
 - `buffer.cfg` (costs are kept in memory and written when the run ends): MeterComplete is violated. Bug path: a1 spends, a1 is done, a2 spends, a2 is done, the run crashes (memory is lost, and both results are durable, so neither reruns), the run ends, and the meter is empty while two costs were spent.
@@ -67,7 +67,7 @@ Rule: write the cost entry per attempt, durably, keyed by attempt id, before the
 
 ## 7. Runtime view: a run's cost is lost in a crash (the TLC path), and how the rule prevents it
 
-Trigger: a process run with two model steps. Actors: the process run (hosted on the Naive platform), the model provider (outside) and the timeline (the box). The failure path is the bug path of [buffer.cfg](../models/metering/buffer.cfg), which breaks MeterComplete. In that path the costs wait in memory, and the crash loses them.
+Trigger: a process run with two model steps. Actors: the process run (hosted on the Naive platform), the model provider (outside) and the timeline (the box). The failure path is the bug path of [buffer.cfg](models/metering/buffer.cfg), which breaks MeterComplete. In that path the costs wait in memory, and the crash loses them.
 
 1. The first attempt of step 1 calls the model, and the provider bills tokens. Under the rule, the cost entry (run, step 1, attempt 1) is appended to the timeline before step 1's result. Workflow-run node: running.
 2. Step 2 does the same.
@@ -164,14 +164,14 @@ The build contracts are [target-part](kinds/target-part.json) and [gap](kinds/ga
 
 ### 8.1 Model check: target and gap
 
-[TargetGap](../models/target-gap/TargetGap.tla) runs one part and its gap through every event, with a person and an agent as the actors. Rules: `AcceptedByPerson` (an accepted part's value is a person's choice), `GapOnAcceptedPart` (a gap is read only on an accepted part), `DecidedByPerson` (only a person's decision takes a gap off open) and `TargetChangedHasReason` (a changed target carries the person's reason). Checked on TLC 1.8.0 on 2026-12-16.
+[TargetGap](models/target-gap/TargetGap.tla) runs one part and its gap through every event, with a person and an agent as the actors. Rules: `AcceptedByPerson` (an accepted part's value is a person's choice), `GapOnAcceptedPart` (a gap is read only on an accepted part), `DecidedByPerson` (only a person's decision takes a gap off open) and `TargetChangedHasReason` (a changed target carries the person's reason). Checked on TLC 1.8.0 on 2026-12-16.
 
 | Config | Result |
 |---|---|
-| [tg-design.cfg](../models/target-gap/tg-design.cfg) (every guard on) | holds, 9 distinct states |
-| [tg-agentaccepts.cfg](../models/target-gap/tg-agentaccepts.cfg) (the door lets an agent accept a part) | `AcceptedByPerson` breaks in 2 steps: an agent accepts a part |
-| [tg-agentdecides.cfg](../models/target-gap/tg-agentdecides.cfg) (the door lets an agent choose on a gap) | `DecidedByPerson` breaks in 4 steps: a person accepts a part, the baseline differs, and an agent chooses change-the-thing |
-| [tg-noreason.cfg](../models/target-gap/tg-noreason.cfg) (no reason guard) | `TargetChangedHasReason` breaks in 4 steps: a person accepts a part, the baseline differs, and a person changes the target with no reason |
+| [tg-design.cfg](models/target-gap/tg-design.cfg) (every guard on) | holds, 9 distinct states |
+| [tg-agentaccepts.cfg](models/target-gap/tg-agentaccepts.cfg) (the door lets an agent accept a part) | `AcceptedByPerson` breaks in 2 steps: an agent accepts a part |
+| [tg-agentdecides.cfg](models/target-gap/tg-agentdecides.cfg) (the door lets an agent choose on a gap) | `DecidedByPerson` breaks in 4 steps: a person accepts a part, the baseline differs, and an agent chooses change-the-thing |
+| [tg-noreason.cfg](models/target-gap/tg-noreason.cfg) (no reason guard) | `TargetChangedHasReason` breaks in 4 steps: a person accepts a part, the baseline differs, and a person changes the target with no reason |
 
 ### 8.2 Runtime view: the made thing differs from the founder's target
 
@@ -235,7 +235,7 @@ Built or not: the two node kinds and their tables, the door's refusals, the gap 
 
 Rules R1 and R3 of the gap triage of 2026-12-15, applied to this view.
 
-1. A run stopped at its budget waits for a person to raise it or end the run, and that is a person wait ([B15 8.5](../B15-programs/README.md#85-every-wait-on-a-person-is-a-person-step), model [PersonWait](../models/person-wait/PersonWait.tla)).
+1. A run stopped at its budget waits for a person to raise it or end the run, and that is a person wait ([B15 8.5](../B15-programs/README.md#85-every-wait-on-a-person-is-a-person-step), model [PersonWait](../B15-programs/models/person-wait/PersonWait.tla)).
 2. Each process declares an acceptance window for its outcome. When the window passes with no acceptance from the person or outside party, the outcome is recorded as not accepted, for calibration ([B6](../B6-decisions/README.md)).
 
 ## Gap table
@@ -248,7 +248,7 @@ The 12 questions are in [the master design's gap table](../README.md#gap-table).
 | 2 | answered | [Section 4](#4-cost-per-verified-outcome) (the measure is Computed, recomputed, never stored as truth); [section 6](#6-model-check) (an entry is reconciled from the provider's usage report by request id). |
 | 3 | answered | [Section 5](#5-the-meter-is-part-of-the-run) (the meter writes one entry per attempt, as part of the run); [section 7](#7-runtime-view-a-runs-cost-is-lost-in-a-crash-the-tlc-path-and-how-the-rule-prevents-it) step 6 (the measure is recomputed for the period). |
 | 4 | open | When a provider's usage report cannot be fetched, or a person's time was never recorded, nothing says how the cost entry is marked or whether the run's cost counts as complete. The fix is not built: it follows rule R8 of the gap triage of 2026-12-15 (every spend checks the budget before it happens). |
-| 5 | answered | [Waits and endings](#waits-and-endings) rules 1 and 2, [B15 8.5](../B15-programs/README.md#85-every-wait-on-a-person-is-a-person-step), model [PersonWait](../models/person-wait/PersonWait.tla) |
+| 5 | answered | [Waits and endings](#waits-and-endings) rules 1 and 2, [B15 8.5](../B15-programs/README.md#85-every-wait-on-a-person-is-a-person-step), model [PersonWait](../B15-programs/models/person-wait/PersonWait.tla) |
 | 6 | answered | [Section 3](#3-cost-attribution) ("Retries count"; a replay after a crash adds no entry); [section 6](#6-model-check) (entries keyed by attempt id; reconciliation by request id is idempotent). |
 | 7 | answered | [Section 2](#2-a-verified-outcome) (verified needs evidence from a test, decode, judge answer read at its line, or a signed act; a model's claim is never evidence); "Accepted" is tracked for calibration; [section 3](#3-cost-attribution) (cost is the engine's own report, never an estimate). |
 | 8 | answered | [Section 5](#5-the-meter-is-part-of-the-run) (a budget is an ICOM control; code compares metered cost before an attempt and refuses or asks the person). |

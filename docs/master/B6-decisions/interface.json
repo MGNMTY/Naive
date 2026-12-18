@@ -6,7 +6,8 @@
     { "member": "B12:permission", "why": "Decision rights: the door admits each event by who acts (authority)." },
     { "member": "B15:workflow-run", "why": "A decision waiting on a person is a person step of the deciding element's run (behavior)." },
     { "member": "B9:document", "why": "The disputed-question article and the FAQ entry are document kinds bound to a decision and its arguments; a moved argument makes the rung stale (derivation)." },
-    { "member": "B9:publication", "why": "A public FAQ leaves the box only through a publication whose rule covers exactly the published bytes a person decided (authority, EE-381)." }
+    { "member": "B9:publication", "why": "A public FAQ leaves the box only through a publication whose rule covers exactly the published bytes a person decided (authority, EE-381)." },
+    { "member": "C5:connection", "why": "B6's README cites Decision.tla and its configs, kept in C5's plugin-setup model folder. C5 publishes only the connection kind, so this edge names C5:connection; it does not say B6 depends on connections." }
   ],
   "off_graph": [
     { "view": "C1", "rule": "the decision weights and the calibration ledger", "why": "Purpose: venture owned, no kind holds them." },

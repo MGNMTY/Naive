@@ -1,7 +1,7 @@
 // The sources a claim cites, fetched and hashed when a program reads them (B16 5.2 E8, EE-345). A citation is any
 // object in a record with an http(s) `url`. The first read keeps the page's sha256 and the date as `fetched`; a later
 // read that differs, or fails, writes `changed`, and the activity's exit check refuses the claim until the draft task
-// writes it again with a fresh citation (docs/master/models/failure-modes-1-1-1/SourceHash.tla).
+// writes it again with a fresh citation (docs/master/B16-plans-verbs-and-requirements/models/failure-modes-1-1-1/SourceHash.tla).
 //
 // The page is read by the SourceReader service: over fetch in a real run, from a saved map of pages in a test or a
 // fixtures run. What changes in the record is worked out by `rehash`, which is pure.

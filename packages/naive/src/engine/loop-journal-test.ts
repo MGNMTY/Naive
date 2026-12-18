@@ -1,6 +1,6 @@
 // Tests the loop's watch journal (EE-183, packages/naive/src/engine/loop-journal.ts): what it reads back, the
 // position it keeps, and the recovery that settles a start a stopped tick left behind. The TLA+ model's NoneLost is
-// the property the recovery tests stand on (docs/master/models/loop/Loop.tla; LoopNoJournal.cfg is the same model
+// the property the recovery tests stand on (docs/master/B15-programs/models/loop/Loop.tla; LoopNoJournal.cfg is the same model
 // with no journal, and it violates NoneLost).
 import { Duration } from "effect";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";

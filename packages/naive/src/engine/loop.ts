@@ -142,7 +142,7 @@ export function modeFor(cfg: LoopConfig | undefined, workflow: string, box: Cove
  * The decision id that asks about one occurrence of a due workflow. A new run, finished or failed, makes a new
  * occurrence, so the id keeps the run's whole time, to the millisecond: an id cut to the minute named a run that
  * failed again within the minute after a person answered start by the same id, and the loop started it again on
- * that old answer (the TLA+ model in docs/master/models/loop/).
+ * that old answer (the TLA+ model in docs/master/B15-programs/models/loop/).
  */
 export function askId(e: Pick<DueEntry, "workflow" | "last_done" | "last_failed">): string {
   const at = e.last_failed ?? e.last_done;

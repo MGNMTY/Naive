@@ -12,13 +12,13 @@
   "affects": [
     {
       "kind": "path",
-      "target": "docs/master/models/rule-life/blindtoprs.cfg",
+      "target": "docs/master/daedalus/models/rule-life/blindtoprs.cfg",
       "root": "repo",
       "expect": "exists"
     }
   ],
   "enforcer": {
     "kind": "bug-path",
-    "target": "docs/master/models/rule-life/blindtoprs.cfg"
+    "target": "docs/master/daedalus/models/rule-life/blindtoprs.cfg"
   }
 }

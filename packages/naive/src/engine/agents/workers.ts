@@ -456,7 +456,7 @@ const readTeamVersioned = Effect.fnUntraced(function* (dir: string, id: string):
 /**
  * Writes a worker record and its provenance line, and returns it. `base` is the version the caller read (null for a
  * new worker): the write compares it under the record's lock, so a worker that moved since it was read is refused
- * (rule worker-moved) and nothing is written (docs/master/models/team-seat/Move.tla).
+ * (rule worker-moved) and nothing is written (docs/master/D4-durability-cluster-and-workers/models/team-seat/Move.tla).
  */
 const store = Effect.fnUntraced(function* (dir: string, rec: Worker, by: string, person: boolean, note: string, base: string | null): Effect.fn.Return<Worker, NaiveError, "naive/VentureFs"> {
   yield* writeRecordEffect(dir, `${WORKERS}/${rec.id}.json`, rec, { route: `${WORKERS}/${rec.id}`, activity: "write",
@@ -488,7 +488,7 @@ export const deployContext = Effect.fn("deployContext")(function* (dir: string, 
   };
 });
 
-/** The venture lock one deployment holds from its plan to its seat (docs/master/models/team-seat/). */
+/** The venture lock one deployment holds from its plan to its seat (docs/master/D4-durability-cluster-and-workers/models/team-seat/). */
 export const WORKERS_LOCK = ".naive/workers.lock";
 
 /**
@@ -518,7 +518,7 @@ export const deploy = Effect.fn("deploy")(function* (dir: string, input: DeployI
  * provenance. The team is written with the version read here as its base, and the worker record goes with it under
  * the team record's lock, after the same compare: when the team moved since it was read (a router write of the team,
  * say), the deployment is refused (rule team-moved) and neither record is written, so no stored worker is left
- * without its seat (docs/master/models/team-seat/Team.tla).
+ * without its seat (docs/master/D4-durability-cluster-and-workers/models/team-seat/Team.tla).
  */
 const takeSeat = Effect.fnUntraced(function* (dir: string, rec: Worker, by: string, person: boolean, note: string): Effect.fn.Return<void, NaiveError, "naive/VentureFs"> {
   const read = yield* readTeamVersioned(dir, rec.team ?? "");
@@ -562,7 +562,7 @@ export const move = Effect.fn("move")(function* (dir: string, id: string, input:
   const stored = yield* store(dir, plan.record, by, by !== "" && isPerson(dir, by), `${id}: ${rec.status} to ${plan.record.status} (${input.event} by ${by})`, read.base);
   // An ended worker's tokens are revoked as it ends, so none outlives it even if its record is later rewritten.
   if (stored.status === "ended") yield* Effect.sync(() => revokeTokens(dir, { worker: id }, by || "naive-workers", input.at ? stamp(input.at) : undefined));
-  // So are its signing keys (the model in docs/master/models/identity/): an ended worker signs nothing again.
+  // So are its signing keys (the model in docs/master/B12-authority-and-threat-model/models/identity/): an ended worker signs nothing again.
   if (stored.status === "ended") yield* revokeWorkerKeys(dir, id, by || "naive-workers", input.at ? stamp(input.at) : stamp());
   return stored;
 });

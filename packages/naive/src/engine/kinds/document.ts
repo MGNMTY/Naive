@@ -12,7 +12,7 @@
 //   boundViews(catalog, "product-roadmap", read)   the records those edges depend on, with the hash each has now
 //   unmetStatus(section, bound)                    the records a section binds that its requires.status does not allow
 //
-// Five states, after the TLC-checked model of the plugin setup thread (docs/master/models/plugin-setup/document/
+// Five states, after the TLC-checked model of the plugin setup thread (docs/master/C5-channels-activities-conversations-identity-and-con/models/plugin-setup/document/
 // Document.tla). A rung is `missing` before anything is rendered, `drafted` once an agent built it from the records,
 // `approved` once a person read it and approved it, `stale` once a record it binds has moved under it, and
 // `published` once it has gone out. Nothing absorbs: a published page a bound record moves under is stale too, which
