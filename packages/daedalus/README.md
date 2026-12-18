@@ -4,7 +4,7 @@ Up: [packages](../README.md)
 
 ## What this is
 
-Daedalus is the build kit (EE-359): the build-method extension of [C2.8 section 10](../../docs/master/C2-8-it-apqc-8-0/README.md#10-the-build-method-extension), bound to Effect in [D14](../../docs/master/D14-the-build-method-in-effect/README.md). It reads a repository as a stateful graph (EE-354). The views of the master design are the desired state, the folders are the actual state, and the difference is the plan. A business that builds software switches it on as an extension ([A5 section 6](../../docs/master/A5-sdks-and-variation-points/README.md#6-the-extension-sdk)). The Naive platform bundles it in [`engine/extensions.ts`](../naive/src/engine/extensions.ts).
+Daedalus is the build kit (EE-359): the build-method extension of [C2.8 section 10](../../docs/master/C2-8-it-apqc-8-0/README.md#10-the-build-method-extension), bound to Effect in [D14](../../docs/master/D14-the-build-method-in-effect/README.md). It reads a repository as a stateful graph (EE-354). The views of the master design are the desired state, the folders are the actual state, and the difference is the plan. A business that builds software switches it on as an extension ([A5 section 6](../../docs/master/A5-sdks-and-variation-points/README.md#6-the-extension-sdk)). The Naive platform bundles it in [`scripts/check-extensions.ts`](./scripts/check-extensions.ts), through the core's `Bundled` port (EE-420).
 
 A module is a folder with a README.md or a `module.json`, and every top-level folder is one. The repository root is the graph itself, not a module. What may sit at the root outside the three zones is a fixed list, [`src/root.json`](./src/root.json): a listed folder and every folder below it is outside the graph, a root file the list does not name fails, and a listed entry that is gone fails until it comes off. The list may only shrink, and preflight refuses a change that adds to it. Every other folder is part of the nearest module above it. A module's `module.json` names the views it realizes and its zone: product (`packages/`), company (`company/`) or tools (`tools/`). A manifest that says `vendored` marks another project's source: every folder below it is part of that one module, however many READMEs the tree holds, so a vendored copy takes one manifest and none is written inside it ([`tools/repos/module.json`](../../tools/repos/module.json)).
 
@@ -59,7 +59,7 @@ A module is a folder with a README.md or a `module.json`, and every top-level fo
 
 ## How it connects
 
-- Called by: [`engine/extensions.ts`](../naive/src/engine/extensions.ts), which bundles `DAEDALUS`, and `node test.ts`.
+- Called by: [`scripts/check-extensions.ts`](./scripts/check-extensions.ts), which bundles `DAEDALUS` through the core's `Bundled` port (EE-420), and `node test.ts`.
 - Calls: [the extension SDK](../naive/src/platform/extensions/README.md) (`Extension.make`, `qualify`), [the machine's types](../naive/src/platform/graph/machine.ts), `VentureFs` and `runProcess` in [`core/effect`](../naive/src/core/effect/), and git.
 - Models: [arch-graph](../../docs/master/daedalus/models/arch-graph/README.md). The `design.cfg` config holds and `registry.cfg` breaks. The first test in `src/placement-test.ts` replays that bug path.
 
