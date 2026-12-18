@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/daedalus/consumer-readiness/README.md",
+  "anchor": "f515796ab34e84d2",
+  "owner": "F-master",
+  "text": "| Structure | the node id `daedalus:capability/<sort>/<name>`, with `sort` one of rule, kind, program or standard. The use record `use/<capability>/<consumer>/<run>`, written through the router by whichever pipeline ran the capability. The register as JSON | records it reads and never writes: each consumer's `interface.json`, the [build records](../../builds/daedalus-consumer-readiness-view.json), the corpus, `company/daedalus.json` and a roadmap item's acceptance field. One file it owns, the shrink-only list of unused capabilities (not built) |"
+}

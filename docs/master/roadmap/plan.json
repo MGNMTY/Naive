@@ -138,5 +138,19 @@
       ]
     }
   ],
-  "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8Y179s9CnHEQ6f3bqWdhkTM"
+  "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv87k7TJ8HENKPwVkqHM3Q9Gb",
+  "owed_reads": [
+    {
+      "decision": "EE-418",
+      "what": "the master roadmap design, agreed at 2026-12-18 02:10Z as a starting point without reading it"
+    },
+    {
+      "decision": "EE-419",
+      "what": "the six core views, accepted on Claude's recommendation (2026-12-18 02:34Z)"
+    },
+    {
+      "decision": "EE-420",
+      "what": "the core reaching bundled extensions through its Bundled port, taken on recommendation (2026-12-18 02:34Z)"
+    }
+  ]
 }

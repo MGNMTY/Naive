@@ -9,7 +9,12 @@
   ],
   "builds": [
     "master-roadmap-plan",
-    "master-roadmap-schema"
+    "master-roadmap-schema",
+    "master-roadmap-builds-plan",
+    "roadmap-coverage",
+    "roadmap-rank",
+    "roadmap-exit",
+    "roadmap-index"
   ],
   "accepts": {
     "person": "Torian",

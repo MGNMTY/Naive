@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/daedalus/rule-registry/README.md",
+  "anchor": "c5eca675617f39a3",
+  "owner": "F-master",
+  "text": "`node packages/daedalus/scripts/decisions.ts --check` sees one tree, so two open pull requests can each add the same `EE-NNN`; that is item 8 of [the Daedalus list of what is found on main and not yet fixed](../README.md#found-on-main-and-not-yet-fixed), and it happens. `daedalus:decision-id-collision` refuses an id that main holds or that another open pull request claims, reading main through git and the other branches through the forge port, with `CannotRun` when the forge cannot be reached ([EE-435](../../../decisions/EE-435.json)). A rule id is claimed by the same rule, so there is one mechanism and not two. It is not built."
+}

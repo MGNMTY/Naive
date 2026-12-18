@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/daedalus/rule-registry/README.md",
+  "anchor": "670387fb88a31035",
+  "owner": "F-master",
+  "text": "- **Coverage.** `coverage()` in [`packages/daedalus/src/testing/coverage.ts`](../../../../packages/daedalus/src/testing/coverage.ts) reads the tree's check files, which `readTree` globs as `check-*.ts` under two folders of `packages/naive/src/`. Reading the registry instead makes the rules outside that glob visible, `packages/daedalus/scripts/preflight.ts` and `packages/daedalus/scripts/tla.ts` among them, which have corpus entries today and are not in the glob. It is not built."
+}

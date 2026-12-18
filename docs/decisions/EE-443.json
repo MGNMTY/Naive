@@ -1,0 +1,25 @@
+{
+  "id": "EE-443",
+  "date": "2026-12-18",
+  "decision": "uses becomes an edge kind of the graph machine, rather than a reuse of cites. Its rule is cites on a moved pin plus realizes on an absent or gone target: a uses edge goes stale when its target moves past the pin, and it orphans its dependent when the target is absent or gone. EdgeKind in packages/naive/src/platform/graph/machine.ts lists fourteen kinds and uses is not among them, although the interfaces view describes uses edges throughout; adding the kind is the interfaces work's build, not this view's, and the consumer rule needs the answer rather than the code.",
+  "why": "A dependency between two elements is not a citation. Reusing cites would make every reader disambiguate two meanings by looking at the node ids, where the Lean mirror of the edge rules takes a new case cleanly. Torian verified the spec behind the consumer readiness view on 2026-12-17 at 22:06Z (message cmsg_01TRojivaFzywKqAKrsycdv8HDrGhipGSPHtyV53RF2CTp), settling every open decision of that spec on its recommendation; he had agreed both rules as design at 10:07Z (cmsg_01TRojivaFzywKqAKrsycdv8FxuPgs7TP7n6v91wmg2enA).",
+  "status": "in-force",
+  "related": [
+    "EE-374",
+    "EE-379",
+    "EE-437"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/master/daedalus/consumer-readiness/README.md",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "A uses edge stored as a cites edge, or a uses edge whose target moved past its pin and that does not read stale. The edge kind's own contract and the interfaces check replace this judgment when the kind is built.",
+    "owner": "F-master"
+  }
+}

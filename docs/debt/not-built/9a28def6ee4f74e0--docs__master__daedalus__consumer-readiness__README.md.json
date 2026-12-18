@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/daedalus/consumer-readiness/README.md",
+  "anchor": "9a28def6ee4f74e0",
+  "owner": "F-master",
+  "text": "| Maintainability | three pure functions over typed facts, each breakable on a copy in a test | the build's acceptance tests, which are not built |"
+}
