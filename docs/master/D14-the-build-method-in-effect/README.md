@@ -189,7 +189,7 @@ The design config, design.cfg, holds in 95 states. Failure path, from latest.cfg
 
 ## Runtime view: a driving port serves a check run
 
-The kit has no door of its own: every check is reached by naming its file. [Daedalus's driving ports](../daedalus/driving-ports/README.md) designs three, and this is their Effect binding: three entry points over one capability table and one service, with the run as the only stateful thing. Nothing of it is built.
+The kit has no driving port of its own yet: every check is reached by naming its file. [Daedalus's driving ports](../daedalus/driving-ports/README.md) designs three, and this is their Effect binding: three entry points over one capability table and one service, with the run as the only stateful thing. Nothing of it is built.
 
 ### A run keeps the commit it read
 
