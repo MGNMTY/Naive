@@ -1,0 +1,20 @@
+{
+  "id": "decisions-unsettled",
+  "realizes": [
+    "D11"
+  ],
+  "five_step": "2026-12-17-build-method",
+  "decisions": [
+    "EE-409"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [],
+    "acceptance": [],
+    "skeleton": "1eaa8fa03d426a5a1274ce7e4f1e3663c4b07762",
+    "frozen": [],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv87k7TJ8HENKPwVkqHM3Q9Gb"
+  }
+}
