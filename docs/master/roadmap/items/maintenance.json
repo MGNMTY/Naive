@@ -8,7 +8,8 @@
     "preflight-shrink",
     "step8-plan",
     "ci-plan-data",
-    "gate6-frozen-merge"
+    "gate6-frozen-merge",
+    "roadmap-refresh-plan"
   ],
   "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv89UqAg2kKfiVKP7yxjAoBV1"
 }
