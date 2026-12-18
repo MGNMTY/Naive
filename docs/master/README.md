@@ -16,6 +16,8 @@ Three records in force frame every view. [EE-301](../decisions/EE-301.json) is t
 
 A view's folder holds the view, its node kind contracts in `kinds/`, and the TLA+ and Lean models that check it in `models/`, one folder per model (EE-361). A model of a part of the build method sits in [`daedalus/models/`](daedalus/README.md) instead. Nothing keeps a list of the models: every reader walks the views for a `models/` folder, so moving a model from one view to another is the move alone.
 
+The plan from today to the end state is [the master roadmap](roadmap/README.md), generated from `docs/master/roadmap/`: each product's phases, exit rows and items in derived order, and what waits on a person (EE-418).
+
 ## Daedalus
 
 Daedalus, the build kit, holds the standard every view here conforms to. Its own part of the master design is [daedalus/](daedalus/README.md) (EE-392, EE-371).

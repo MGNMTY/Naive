@@ -1,0 +1,147 @@
+# The master roadmap
+
+Do not edit: generated from the plan in `docs/master/roadmap/` by `node packages/daedalus/scripts/roadmap-index.ts`. States and order are derived on every read.
+
+## Naive, the venture in a box
+
+### 0. Clear the ground: done
+
+- `bm-8-migration`: Build method 8: the three zones (the audit's deletions and moves) (done)
+- `physical-realization-ports`: Physical realization ports: one port per role, each from an open standard (done)
+
+### 1. The metamodel in code: waiting
+
+- exit: the metamodel (element, slot, contract, program) on the graph, level 5 (the phase's builds merged and its views read built), unmet
+
+- `core-view-1-box-and-zones`: Core view 1: the box and its zones, and the hosted Naive platform (done)
+- `core-view-2-authority`: Core view 2: authority and the threat model (done)
+- `core-view-3-programs`: Core view 3: programs (done)
+- `core-view-4-element-contract`: Core view 4: the element contract, and element and record-type modules in Effect (done)
+- `b1-levels`: B1: each element owns its program (building, until every build it lists is merged and every covered view reads Implemented: yes)
+- `metamodel-rest`: The rest of the metamodel (waiting, until every item it comes after is done)
+- `b4-programs`: B4: the program generator (waiting, until every item it comes after is done)
+- `b2-contract`: B2: the element contract and the structural proof (waiting, until every item it comes after is done)
+- `b3-theorems`: B3: the theorems T1 to T8 as checks (waiting, until every item it comes after is done)
+- `core-view-5-business-folder`: Core view 5: the business folder (done)
+- `core-view-6-decisions`: Core view 6: decisions (done)
+- `argument-graph`: The argument graph: rationale for every decision (the Decisions view, part 6) (done)
+- `noun-kind`: The noun kind: noun admission on the graph (the Nouns view, section 6b) (done)
+
+### 2. Finish and build the model, function by function: waiting
+
+- exit: every function's records and kinds, level 5 (each function's view reads built), unmet
+
+- `level-0`: Level 0: the venture and the 13 functions (waiting, until every item it comes after is done)
+- `strategy`: Strategy (waiting, until every item it comes after is done)
+- `assets`: Assets (waiting, until every item it comes after is done)
+- `capabilities`: Capabilities (waiting, until every item it comes after is done)
+- `customer-service`: Customer service (waiting, until every item it comes after is done)
+- `external-relationships`: External relationships (waiting, until every item it comes after is done)
+- `finance`: Finance (waiting, until every item it comes after is done)
+- `human-capital`: Human capital (waiting, until every item it comes after is done)
+- `it`: IT (waiting, until every item it comes after is done)
+- `marketing-and-sales`: Marketing and sales (waiting, until every item it comes after is done)
+- `relationships`: Relationships, meetings, channels and the stakeholder list (waiting, until every item it comes after is done)
+- `products`: Products (waiting, until every item it comes after is done)
+- `risk-and-compliance`: Risk and compliance (waiting, until every item it comes after is done)
+- `service-delivery`: Service delivery (waiting, until every item it comes after is done)
+- `supply-chain`: Supply chain (waiting, until every item it comes after is done)
+
+### 3. The runtime under it: waiting
+
+- exit: the hosted Naive platform runs a box, level 7 (our business's box runs on it (the business product's stage 0 uses it)), unmet
+
+- `durability`: Durability: effect/workflow and cluster (waiting, until every item it comes after is done)
+- `hosted-platform`: The hosted Naive platform on Cloudflare (waiting, until every item it comes after is done)
+- `harness-tools`: The door's tools per harness (waiting, until every item it comes after is done)
+- `agent-packs`: Agent packs compiled per harness from the graph (waiting, until every item it comes after is done)
+- `models`: Models behind the model port (waiting, until every item it comes after is done)
+- `observability`: Observability (waiting, until every item it comes after is done)
+- `other-effect`: Other Effect modules (waiting, until every item it comes after is done)
+
+### 5. Release stage 1: the web app: waiting
+
+- exit: the web app, level 7 (our business works its box through it), unmet
+
+- `web-app`: The web app (waiting, until every item it comes after is done)
+
+### 6. Release stage 2: outside founders: waiting
+
+- exit: outside founders run their business on Naive, level 9 (an outside founder's box shows their own acts on the timeline), unmet
+
+- `outside-founders`: The plugin through existing harnesses, for outside founders (waiting, until every item it comes after is done)
+
+## Daedalus, the build kit and architecture framework
+
+### 0. The build kit gates every build: building
+
+- exit: the build kit gates every pull request of this repository, level 7 (CI runs the pinned released kit (company/daedalus.json)), unmet
+
+- `work-instructions`: Work instructions: a Daedalus element, with the orphan-skill check (building, until every build it lists is merged and every covered view reads Implemented: yes)
+- `preflight`: Preflight guards every build (building, until every build it lists is merged and every covered view reads Implemented: yes)
+- `aspects-registry`: Aspects and the registry of vendors and standards, with reference profiles (done)
+- `bm-1-design-on-main`: Build method 1: the design on main (A5, C2.8 section 10, D14) (done)
+- `bm-2-five-step-and-decisions`: Build method 2: five-step lines and decisions EE-353 to EE-358 (done)
+- `bm-3-enforcement`: Build method 3: the decision-enforcer gate, the standards catalog check and the stack register (done)
+- `bm-4-view-sections`: Build method 4: the 13-section view check (done)
+- `bm-5-extension-sdk`: Build method 5: the extension SDK (done)
+- `bm-6-build-method-extension`: Build method 6: the build-method extension (Daedalus) (done)
+- `bm-9-contracts-and-specs`: Build method 9: dispatch tiers, the mutation gate and specs for every build (interface contracts run alongside step 8 as interface-contracts) (building, until every build it lists is merged and every covered view reads Implemented: yes)
+- `context-budget`: The context budget: a pack per build, size budgets that only shrink, a token line per builder pull request (done)
+- `daedalus-part`: Daedalus's part of the master design: move the build method in Effect, Build readiness and Roadmap state views and IT section 10 into docs/master/daedalus/, and encode the standard as data (done)
+- `interface-contracts`: View interface contracts: the black-box and white-box views of every view, alongside step 8 (done)
+- `master-roadmap`: The master roadmap: products, phases with exit criteria, the derived order, coverage and its index (built, until every covered view's not-built lines are closed and its stage is implemented and verified, and every output it names is accepted)
+- `outside-builders`: Outside builders: the builder queue, the builder inbox, claims and verifier notes (done)
+- `roadmap-state`: The roadmap's state is derived (building, until every build it lists is merged and every covered view reads Implemented: yes)
+- `spec-complete-gates`: The complete-spec gates: view shape, bindings, spec drift, shrink-only baselines, decision ids (done)
+
+### 1. Releases, ports and consumers: exit-unmet
+
+- exit: a consumer other than this repository takes a release, level 7 (its uses edge to a released pin passes the consumer readiness check), unmet
+
+- `daedalus-ci-pin`: Per-pull-request checks run from the pinned Daedalus release, not the branch under test (done)
+- `daedalus-method-program`: The build method as an Effect program, with our skills shipped in each release as prompt text (done)
+- `daedalus-release-migrations`: Codemods and migrations shipped with each Daedalus release (done)
+- `daedalus-rule-registry`: One rule registry in Daedalus, with an id per rule (done)
+- `daedalus-consumer-readiness`: Daedalus consumer readiness: a consumer checks it can take the next release (done)
+- `daedalus-ports`: Daedalus's own ports: a daedalus CLI, an MCP server, an API contract and a graph query port (done)
+- `daedalus-standards-coverage`: Daedalus's standards: the citation check and the 15288 coverage index (done)
+- `subsystem-detection`: Subsystem detection and the named-first-consumer check (done)
+
+### 2. Daedalus's web app: unplanned
+
+- `daedalus-web-app`: Daedalus's web app: the architecture graph, its views and the build queue, over Daedalus's HTTP driving port (unplanned, until it lists a view, design, decision, build or acceptance, or is a milestone)
+
+## The monorepo: its zones, its organization and the apps brought in
+
+### 0. The three zones and the organization: built
+
+- exit: every folder realizes a node of the graph, level 5 (the placement check finds no orphan outside the root allowlist), unmet
+
+- `bm-7-codebase-audit`: Build method 7: the codebase audit (done)
+- `five-step-dogfood`: A five-step pass over Dogfood: what moves into Naive and what is deleted (built, until every covered view's not-built lines are closed and its stage is implemented and verified, and every output it names is accepted)
+- `five-step-mentura`: A five-step pass over Mentura: what moves into Naive and what is deleted (built, until every covered view's not-built lines are closed and its stage is implemented and verified, and every output it names is accepted)
+- `five-step-mentura3`: A five-step pass over Mentura3: what moves into Naive and what is deleted (built, until every covered view's not-built lines are closed and its stage is implemented and verified, and every output it names is accepted)
+- `maintenance`: Maintenance: bug fixes, and builds other items drop (standing, never ends)
+- `repo-transfer`: The repository moves to the MGNMTY organization, keeping the name naive (done)
+
+## Our own business on Naive (the work items only; its facts live in our box, its folder in the private Dogfood repository)
+
+### 0. Release stage 0: our own business runs in it: waiting
+
+- exit: our business runs on Naive every day, level 9 (our box's timeline shows the business's own acts every working day), unmet
+
+- `stage-0`: Our own business runs in the hosted box every day (waiting, until every item it comes after is done)
+- `standard-texts`: Buy the core standard texts and check the coverage index against them (waiting-on-person, until every person it waits on has answered)
+
+## Waits on a person
+
+- owed read EE-418: the master roadmap design, agreed at 2026-12-18 02:10Z as a starting point without reading it
+- owed read EE-419: the six core views, accepted on Claude's recommendation (2026-12-18 02:34Z)
+- owed read EE-420: the core reaching bundled extensions through its Bundled port, taken on recommendation (2026-12-18 02:34Z)
+- `five-step-dogfood` waits on Torian to accept the five-step verdicts for Dogfood, one keep, move or delete line per artifact
+- `five-step-mentura` waits on Torian to accept the five-step verdicts for Mentura, one keep, move or delete line per artifact
+- `five-step-mentura3` waits on Torian to accept the five-step verdicts for Mentura3, one keep, move or delete line per artifact
+- `hosted-platform` waits on Torian for a Cloudflare account
+- `master-roadmap` waits on Torian to accept his read of the master roadmap design, which he agreed to without reading it (EE-418)
+- `standard-texts` waits on Torian for capital to buy ISO/IEC/IEEE 15288, 42010, 15289, 12207, 29148 and 42020
