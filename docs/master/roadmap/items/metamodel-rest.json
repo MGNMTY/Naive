@@ -1,5 +1,6 @@
 {
   "id": "metamodel-rest",
+  "product": "naive",
   "phase": 1,
   "title": "The rest of the metamodel",
   "after": [

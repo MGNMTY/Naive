@@ -1,5 +1,6 @@
 {
   "id": "external-relationships",
+  "product": "naive",
   "phase": 2,
   "title": "External relationships",
   "after": [

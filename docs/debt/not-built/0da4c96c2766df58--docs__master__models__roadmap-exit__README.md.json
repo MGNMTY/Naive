@@ -1,6 +1,0 @@
-{
-  "file": "docs/master/models/roadmap-exit/README.md",
-  "anchor": "0da4c96c2766df58",
-  "owner": "F-master",
-  "text": "- `PhaseDone` without exit rows: [the phase rollup in packages/daedalus/scripts/roadmap-state.ts](../../../../packages/daedalus/scripts/roadmap-state.ts#L240) takes the earliest state among a phase's items; the exit rows are not built."
-}

@@ -1,5 +1,6 @@
 {
   "id": "service-delivery",
+  "product": "naive",
   "phase": 2,
   "title": "Service delivery",
   "after": [

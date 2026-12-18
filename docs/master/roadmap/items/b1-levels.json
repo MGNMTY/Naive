@@ -1,5 +1,6 @@
 {
   "id": "b1-levels",
+  "product": "naive",
   "phase": 1,
   "title": "B1: each element owns its program",
   "after": [

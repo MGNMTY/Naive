@@ -6,38 +6,10 @@ This is the plan: the items, their phases and what each comes after. Their state
 
 ```mermaid
 flowchart TD
-  subgraph phase0["0. Clear the ground"]
-    aspects_registry["Aspects and the registry of vendors and standards, with reference profiles"]
-    bm_1_design_on_main["Build method 1: the design on main (A5, C2.8 section 10, D14)"]
-    bm_2_five_step_and_decisions["Build method 2: five-step lines and decisions EE-353 to EE-358"]
-    bm_3_enforcement["Build method 3: the decision-enforcer gate, the standards catalog check and the stack register"]
-    bm_4_view_sections["Build method 4: the 13-section view check"]
-    bm_5_extension_sdk["Build method 5: the extension SDK"]
-    bm_6_build_method_extension["Build method 6: the build-method extension (Daedalus)"]
-    bm_7_codebase_audit["Build method 7: the codebase audit"]
-    bm_8_migration["Build method 8: the three zones (the audit's deletions and moves)"]
-    bm_9_contracts_and_specs["Build method 9: dispatch tiers, the mutation gate and specs for every build (interface contracts run alongside step 8 as interface-contracts)"]
-    context_budget["The context budget: a pack per build, size budgets that only shrink, a token line per builder pull request"]
-    daedalus_ci_pin["Per-pull-request checks run from the pinned Daedalus release, not the branch under test"]
-    daedalus_consumer_readiness["Daedalus consumer readiness: a consumer checks it can take the next release"]
-    daedalus_method_program["The build method as an Effect program, with our skills shipped in each release as prompt text"]
-    daedalus_part["Daedalus's part of the master design: move the build method in Effect, Build readiness and Roadmap state views and IT section 10 into docs/master/daedalus/, and encode the standard as data"]
-    daedalus_ports["Daedalus's own ports: a daedalus CLI, an MCP server, an API contract and a graph query port"]
-    daedalus_release_migrations["Codemods and migrations shipped with each Daedalus release"]
-    daedalus_rule_registry["One rule registry in Daedalus, with an id per rule"]
-    daedalus_standards_coverage["Daedalus's standards: the citation check and the 15288 coverage index"]
-    interface_contracts["View interface contracts: the black-box and white-box views of every view, alongside step 8"]
-    maintenance["Maintenance: bug fixes, and builds other items drop"]
-    master_roadmap["The master roadmap: products, phases with exit criteria, the derived order, coverage and its index"]
-    outside_builders["Outside builders: the builder queue, the builder inbox, claims and verifier notes"]
+  subgraph naive_0["naive 0. Clear the ground"]
     physical_realization_ports["Physical realization ports: one port per role, each from an open standard"]
-    preflight["Preflight guards every build"]
-    repo_transfer["The repository moves to the MGNMTY organization, keeping the name naive"]
-    roadmap_state["The roadmap's state is derived"]
-    spec_complete_gates["The complete-spec gates: view shape, bindings, spec drift, shrink-only baselines, decision ids"]
-    subsystem_detection["Subsystem detection and the named-first-consumer check"]
   end
-  subgraph phase1["1. The metamodel in code"]
+  subgraph naive_1["naive 1. The metamodel in code"]
     argument_graph["The argument graph: rationale for every decision (the Decisions view, part 6)"]
     b1_levels["B1: each element owns its program"]
     b2_contract["B2: the element contract and the structural proof"]
@@ -51,9 +23,8 @@ flowchart TD
     core_view_6_decisions["Core view 6: decisions"]
     metamodel_rest["The rest of the metamodel"]
     noun_kind["The noun kind: noun admission on the graph (the Nouns view, section 6b)"]
-    work_instructions["Work instructions: a Daedalus element, with the orphan-skill check"]
   end
-  subgraph phase2["2. Finish and build the model, function by function"]
+  subgraph naive_2["naive 2. Finish and build the model, function by function"]
     assets["Assets"]
     capabilities["Capabilities"]
     customer_service["Customer service"]
@@ -70,7 +41,7 @@ flowchart TD
     strategy["Strategy"]
     supply_chain["Supply chain"]
   end
-  subgraph phase3["3. The runtime under it"]
+  subgraph naive_3["naive 3. The runtime under it"]
     agent_packs["Agent packs compiled per harness from the graph"]
     durability["Durability: effect/workflow and cluster"]
     harness_tools["The door's tools per harness"]
@@ -79,15 +50,53 @@ flowchart TD
     observability["Observability"]
     other_effect["Other Effect modules"]
   end
-  subgraph phase4["4. Release stage 0: our own business runs in it"]
-    stage_0["Our own business runs in the hosted box every day"]
-    standard_texts["Buy the core standard texts and check the coverage index against them"]
-  end
-  subgraph phase5["5. Release stage 1: the web app"]
+  subgraph naive_5["naive 5. Release stage 1: the web app"]
     web_app["The web app"]
   end
-  subgraph phase6["6. Release stage 2: outside founders"]
+  subgraph naive_6["naive 6. Release stage 2: outside founders"]
     outside_founders["The plugin through existing harnesses, for outside founders"]
+  end
+  subgraph daedalus_0["daedalus 0. The build kit gates every build"]
+    aspects_registry["Aspects and the registry of vendors and standards, with reference profiles"]
+    bm_1_design_on_main["Build method 1: the design on main (A5, C2.8 section 10, D14)"]
+    bm_2_five_step_and_decisions["Build method 2: five-step lines and decisions EE-353 to EE-358"]
+    bm_3_enforcement["Build method 3: the decision-enforcer gate, the standards catalog check and the stack register"]
+    bm_4_view_sections["Build method 4: the 13-section view check"]
+    bm_5_extension_sdk["Build method 5: the extension SDK"]
+    bm_6_build_method_extension["Build method 6: the build-method extension (Daedalus)"]
+    bm_9_contracts_and_specs["Build method 9: dispatch tiers, the mutation gate and specs for every build (interface contracts run alongside step 8 as interface-contracts)"]
+    context_budget["The context budget: a pack per build, size budgets that only shrink, a token line per builder pull request"]
+    daedalus_part["Daedalus's part of the master design: move the build method in Effect, Build readiness and Roadmap state views and IT section 10 into docs/master/daedalus/, and encode the standard as data"]
+    interface_contracts["View interface contracts: the black-box and white-box views of every view, alongside step 8"]
+    master_roadmap["The master roadmap: products, phases with exit criteria, the derived order, coverage and its index"]
+    outside_builders["Outside builders: the builder queue, the builder inbox, claims and verifier notes"]
+    preflight["Preflight guards every build"]
+    roadmap_state["The roadmap's state is derived"]
+    spec_complete_gates["The complete-spec gates: view shape, bindings, spec drift, shrink-only baselines, decision ids"]
+    work_instructions["Work instructions: a Daedalus element, with the orphan-skill check"]
+  end
+  subgraph daedalus_1["daedalus 1. Releases, ports and consumers"]
+    daedalus_ci_pin["Per-pull-request checks run from the pinned Daedalus release, not the branch under test"]
+    daedalus_consumer_readiness["Daedalus consumer readiness: a consumer checks it can take the next release"]
+    daedalus_method_program["The build method as an Effect program, with our skills shipped in each release as prompt text"]
+    daedalus_ports["Daedalus's own ports: a daedalus CLI, an MCP server, an API contract and a graph query port"]
+    daedalus_release_migrations["Codemods and migrations shipped with each Daedalus release"]
+    daedalus_rule_registry["One rule registry in Daedalus, with an id per rule"]
+    daedalus_standards_coverage["Daedalus's standards: the citation check and the 15288 coverage index"]
+    subsystem_detection["Subsystem detection and the named-first-consumer check"]
+  end
+  subgraph daedalus_2["daedalus 2. Daedalus's web app"]
+    daedalus_web_app["Daedalus's web app: the architecture graph, its views and the build queue, over Daedalus's HTTP driving port"]
+  end
+  subgraph monorepo_0["monorepo 0. The three zones and the organization"]
+    bm_7_codebase_audit["Build method 7: the codebase audit"]
+    bm_8_migration["Build method 8: the three zones (the audit's deletions and moves)"]
+    maintenance["Maintenance: bug fixes, and builds other items drop"]
+    repo_transfer["The repository moves to the MGNMTY organization, keeping the name naive"]
+  end
+  subgraph business_0["business 0. Release stage 0: our own business runs in it"]
+    stage_0["Our own business runs in the hosted box every day"]
+    standard_texts["Buy the core standard texts and check the coverage index against them"]
   end
   work_instructions --> agent_packs
   harness_tools --> agent_packs
@@ -121,6 +130,7 @@ flowchart TD
   daedalus_rule_registry --> daedalus_ports
   daedalus_ci_pin --> daedalus_release_migrations
   daedalus_part --> daedalus_rule_registry
+  daedalus_ports --> daedalus_web_app
   b4_programs --> durability
   strategy --> external_relationships
   strategy --> finance

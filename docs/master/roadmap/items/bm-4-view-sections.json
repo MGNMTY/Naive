@@ -1,5 +1,6 @@
 {
   "id": "bm-4-view-sections",
+  "product": "daedalus",
   "phase": 0,
   "title": "Build method 4: the 13-section view check",
   "after": [
@@ -8,5 +9,5 @@
   "builds": [
     "view-sections"
   ],
-  "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8946GX7ZBHRc8tS65DV9qhr"
+  "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8Y179s9CnHEQ6f3bqWdhkTM"
 }

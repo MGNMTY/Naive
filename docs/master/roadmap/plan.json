@@ -1,34 +1,142 @@
 {
-  "says": "The roadmap to the end state (D12, EE-360). A person writes the plan: plan.json holds the phases, and items/<id>.json one item each, with what it comes after and what shows it is finished (views it finishes, views it needs verified, decisions in force, build records merged). Every item's state is derived by node packages/daedalus/scripts/roadmap-state.ts, never written here. Changing the plan's intent is a pull request that gives the item, or plan.json for an item added or removed, a new agreed_by naming a person's message or an EE id; node packages/daedalus/scripts/roadmap-state.ts --check-plan enforces it. Seeded 2026-12-15 from the roadmap Torian approved at 13:50Z and the hosting choice of 21:37Z (EE-344); split into one file per item, with the build-method order of work, 2026-12-17 (EE-360).",
+  "says": "The roadmap to the end state (D12, EE-360). A person writes the plan: plan.json holds the phases, and items/<id>.json one item each, with what it comes after and what shows it is finished (views it finishes, views it needs verified, decisions in force, build records merged). Every item's state is derived by node packages/daedalus/scripts/roadmap-state.ts, never written here. Changing the plan's intent is a pull request that gives the item, or plan.json for an item added or removed, a new agreed_by naming a person's message or an EE id; node packages/daedalus/scripts/roadmap-state.ts --check-plan enforces it. Seeded 2026-12-15 from the roadmap Torian approved at 13:50Z and the hosting choice of 21:37Z (EE-344); split into one file per item, with the build-method order of work, 2026-12-17 (EE-360). Partitioned by product since 2026-12-18 (EE-418): every phase and item names one product, a phase is keyed by product and number, and a phase's exit rows name a capability, a readiness level 1 to 9 (3 designed, 5 built, 7 used by a named consumer, 9 dogfooded) and its evidence.",
+  "products": [
+    {
+      "id": "naive",
+      "title": "Naive, the venture in a box"
+    },
+    {
+      "id": "daedalus",
+      "title": "Daedalus, the build kit and architecture framework"
+    },
+    {
+      "id": "monorepo",
+      "title": "The monorepo: its zones, its organization and the apps brought in"
+    },
+    {
+      "id": "business",
+      "title": "Our own business on Naive (the work items only; its facts live in our box, its folder in the private Dogfood repository)"
+    }
+  ],
   "phases": [
     {
+      "product": "naive",
       "phase": 0,
       "title": "Clear the ground"
     },
     {
+      "product": "naive",
       "phase": 1,
-      "title": "The metamodel in code"
+      "title": "The metamodel in code",
+      "exit": [
+        {
+          "capability": "the metamodel (element, slot, contract, program) on the graph",
+          "level": 5,
+          "evidence": "the phase's builds merged and its views read built"
+        }
+      ]
     },
     {
+      "product": "naive",
       "phase": 2,
-      "title": "Finish and build the model, function by function"
+      "title": "Finish and build the model, function by function",
+      "exit": [
+        {
+          "capability": "every function's records and kinds",
+          "level": 5,
+          "evidence": "each function's view reads built"
+        }
+      ]
     },
     {
+      "product": "naive",
       "phase": 3,
-      "title": "The runtime under it"
+      "title": "The runtime under it",
+      "exit": [
+        {
+          "capability": "the hosted Naive platform runs a box",
+          "level": 7,
+          "evidence": "our business's box runs on it (the business product's stage 0 uses it)"
+        }
+      ]
     },
     {
-      "phase": 4,
-      "title": "Release stage 0: our own business runs in it"
-    },
-    {
+      "product": "naive",
       "phase": 5,
-      "title": "Release stage 1: the web app"
+      "title": "Release stage 1: the web app",
+      "exit": [
+        {
+          "capability": "the web app",
+          "level": 7,
+          "evidence": "our business works its box through it"
+        }
+      ]
     },
     {
+      "product": "naive",
       "phase": 6,
-      "title": "Release stage 2: outside founders"
+      "title": "Release stage 2: outside founders",
+      "exit": [
+        {
+          "capability": "outside founders run their business on Naive",
+          "level": 9,
+          "evidence": "an outside founder's box shows their own acts on the timeline"
+        }
+      ]
+    },
+    {
+      "product": "daedalus",
+      "phase": 0,
+      "title": "The build kit gates every build",
+      "exit": [
+        {
+          "capability": "the build kit gates every pull request of this repository",
+          "level": 7,
+          "evidence": "CI runs the pinned released kit (company/daedalus.json)"
+        }
+      ]
+    },
+    {
+      "product": "daedalus",
+      "phase": 1,
+      "title": "Releases, ports and consumers",
+      "exit": [
+        {
+          "capability": "a consumer other than this repository takes a release",
+          "level": 7,
+          "evidence": "its uses edge to a released pin passes the consumer readiness check"
+        }
+      ]
+    },
+    {
+      "product": "daedalus",
+      "phase": 2,
+      "title": "Daedalus's web app"
+    },
+    {
+      "product": "monorepo",
+      "phase": 0,
+      "title": "The three zones and the organization",
+      "exit": [
+        {
+          "capability": "every folder realizes a node of the graph",
+          "level": 5,
+          "evidence": "the placement check finds no orphan outside the root allowlist"
+        }
+      ]
+    },
+    {
+      "product": "business",
+      "phase": 0,
+      "title": "Release stage 0: our own business runs in it",
+      "exit": [
+        {
+          "capability": "our business runs on Naive every day",
+          "level": 9,
+          "evidence": "our box's timeline shows the business's own acts every working day"
+        }
+      ]
     }
   ],
-  "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv89vYovBJ4VNdwLD5dcrqt5k"
+  "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8Y179s9CnHEQ6f3bqWdhkTM"
 }
