@@ -1,0 +1,20 @@
+{
+  "id": "preflight-merge-queue",
+  "realizes": [
+    "D11"
+  ],
+  "five_step": "2026-12-17-zones",
+  "decisions": [
+    "EE-339"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [],
+    "acceptance": [],
+    "skeleton": "d441ca7f1847e6e9eca8f7b4a4ee396403992955",
+    "frozen": [],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8Qeihe4qjapxGdrrAH6m8VZ"
+  }
+}
