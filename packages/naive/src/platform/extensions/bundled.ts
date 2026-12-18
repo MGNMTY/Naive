@@ -16,4 +16,4 @@ export const Bundled: Context.Reference<BundledShape> = Context.Reference<Bundle
 
 /** A layer providing these extensions and released versions as the bundle. */
 export const bundle = (extensions: readonly Extension[], released: readonly Extension[] = []): Layer.Layer<never> =>
-  Layer.succeed(Bundled, { extensions: [], released: [] });
+  Layer.succeed(Bundled, { extensions, released });
