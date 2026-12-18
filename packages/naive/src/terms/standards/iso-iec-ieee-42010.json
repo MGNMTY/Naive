@@ -23,7 +23,8 @@
       "B18-the-business-folder",
       "D13-hosted-platform",
       "daedalus/architecture-standard",
-      "daedalus/aspects-and-registry"
+      "daedalus/aspects-and-registry",
+      "daedalus/interfaces"
     ]
   },
   "gaps": [],

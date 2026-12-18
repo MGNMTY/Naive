@@ -6,10 +6,10 @@ This page is part of the standard for a complete architecture, which belongs to 
 
 | Field | Value |
 |---|---|
-| Viewpoint (ISO/IEC/IEEE 42010) | Metamodel, Daedalus's standard |
+| Viewpoint ([ISO/IEC/IEEE 42010](ref:iso-iec-ieee-42010)) | Metamodel, Daedalus's standard |
 | Layer (MOF) | M2, metamodel |
 | Platform (MDA, relative) | Independent of the Effect platform and of the Naive platform |
-| Stage (ISO/IEC/IEEE 15288) | architecture definition |
+| Stage ([ISO/IEC/IEEE 15288](ref:iso-iec-ieee-15288)) | architecture definition |
 | Verification method | analysis: [model/ViewInterface.tla](./model/ViewInterface.tla), TLC 1.7.4; inspection by Torian 2026-12-17 08:34Z |
 | Evidence | [model](./model/ViewInterface.tla), [chart](./model/chart.mmd) |
 | Encoded as schema | no |
@@ -26,7 +26,7 @@ An element is described by three element views (EE-377):
 - the **black-box view**: what it provides and requires, per aspect (part 1);
 - the **white-box view**: how it meets each face, per aspect (part 2).
 
-Its relationships are realization (white box to black box), `uses` with its pin (an ISO/IEC/IEEE 42010 correspondence), allocation (a function assigned to the structure that performs it, placed, not designed yet), and the [SysML](ref:sysml-v2) trace kinds satisfy, verify, refine and derive as named edges (placed, not designed yet). Every element's description has a variability section (placed, not designed yet).
+Its relationships are realization (white box to black box), `uses` with its pin (an [ISO/IEC/IEEE 42010](ref:iso-iec-ieee-42010) correspondence), allocation (a function assigned to the structure that performs it, placed, not designed yet), and the [SysML](ref:sysml-v2) trace kinds satisfy, verify, refine and derive as named edges (placed, not designed yet). Every element's description has a variability section (placed, not designed yet).
 
 Gray box is not a view (EE-378). It is a property of the `verify` trace edge, with the values black-box, white-box and gray-box, so a check can count how much of each contract is proven from outside. A consumer that needs gray-box access shows the black-box face is incomplete, and that member is promoted into the contract.
 
@@ -41,7 +41,7 @@ flowchart LR
 
 ## 1. The black-box view: the contract
 
-The terms are UML's (OMG UML 2.5.1, provided and required interfaces). A dependency between two views is an ISO/IEC/IEEE 42010 correspondence, and the check in part 5 is its correspondence rule.
+The terms are UML's (OMG UML 2.5.1, provided and required interfaces). A dependency between two views is an [ISO/IEC/IEEE 42010](ref:iso-iec-ieee-42010) correspondence, and the check in part 5 is its correspondence rule.
 
 - **Provided faces.** What other views may rely on. Each is derived from the view's kind contracts where a kind holds it, and never written twice.
 - **Required faces.** What the view needs from others, declared in `docs/master/<view>/interface.json`. Each entry is a `uses` edge to one published member, such as `decision.event.decide`, pinned to that member's hash, or a pointer to an interface request. Inherited requirements (what a view must satisfy because of where it sits on the graph) will be computed by Daedalus's `inherits` command, which is designed first (not built).
@@ -203,7 +203,7 @@ These checks sit in Naive's tree today and move to Daedalus in build-method step
 
 ## Terms
 
-None of these is in the ontology yet. Each enters through the term engine as proposed (not done): provided interface, required interface, interface request (a subtype of request), correspondence (ISO/IEC/IEEE 42010), black-box view, white-box view.
+None of these is in the ontology yet. Each enters through the term engine as proposed (not done): provided interface, required interface, interface request (a subtype of request), correspondence ([ISO/IEC/IEEE 42010](ref:iso-iec-ieee-42010)), black-box view, white-box view.
 
 ## Open work
 
