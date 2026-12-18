@@ -52,6 +52,21 @@ jobs:
           HEAD: ${{ github.event.pull_request.head.sha }}
           HOLD: ${{ contains(github.event.pull_request.labels.*.name, 'hold') && '--hold' || '' }}
         run: node packages/daedalus/scripts/preflight.ts --base "$BASE" --head "$HEAD" --claims $HOLD
+      # An open build is cut only when a builder could take it (EE-415): every build record an open-build pull request
+      # adds goes through `claims.ts take --dry-run`, every check a real take runs, writing no claim.
+      - name: Check the open build is claimable
+        if: github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'open-build')
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+          BRANCH: ${{ github.event.pull_request.head.ref }}
+        run: |
+          set -eu
+          git branch -f "$BRANCH" "$HEAD"
+          builds=$(git diff --name-only --diff-filter=A "$BASE...$HEAD" | sed -nE 's#^docs/master/(daedalus/)?builds/([^/]+)\.json$#\2#p')
+          for b in $builds; do
+            node packages/daedalus/scripts/claims.ts take "$b" --agent ci:preflight --branch "$BRANCH" --dry-run
+          done
       # The decision id allocator: an EE id this change adds must not be on main or added by an earlier open pull request.
       - name: Check the decision ids
         if: github.event_name == 'pull_request'
