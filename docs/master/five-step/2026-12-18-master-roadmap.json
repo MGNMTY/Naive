@@ -39,6 +39,11 @@
       "why": "Names a new JSON file the builds add, such as the coverage baseline roadmap-coverage.json, so check-data-model knows it."
     },
     {
+      "paths": "doc-claims.lock.json",
+      "verdict": "keep",
+      "why": "Confirms pinned doc-claim hashes when the master roadmap's builds edit pinned lines in roadmap-state.ts."
+    },
+    {
       "paths": "packages/daedalus/scripts/preflight-baselines.ts",
       "verdict": "keep",
       "why": "The coverage baseline joins its registry."
