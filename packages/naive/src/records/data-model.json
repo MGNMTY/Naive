@@ -7852,11 +7852,11 @@
       "path": "packages/daedalus/src/deletions.json",
       "reason": "The five-step delete lines still to be carried out, a list that may only shrink, decoded by packages/daedalus/src/deletions.ts (D11, EE-361); repository tooling, not a record"
     },
-      {
+    {
       "path": "packages/daedalus/scripts/roadmap-coverage.json",
       "reason": "What the master roadmap misses, a baseline that may only shrink, decided by packages/daedalus/scripts/roadmap-coverage.ts (EE-418, EE-409); repository tooling, not a record"
     },
-  {
+    {
       "path": "packages/daedalus/scripts/decisions-unsettled.json",
       "reason": "The decisions on main that are not in force, a list that may only shrink, decoded by packages/daedalus/scripts/decisions-unsettled.ts (EE-409); repository tooling, not a record"
     },
