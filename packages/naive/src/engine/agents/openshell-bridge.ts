@@ -1,4 +1,4 @@
-// The OpenShell bridge (modelled in docs/master/models/hosted-worker/).
+// The OpenShell bridge (modelled in docs/master/D4-durability-cluster-and-workers/models/hosted-worker/).
 // The bridge is the only new component. It reads a worker's status changes from provenance, maps each one
 // with sandboxActions, and drives the agent host hook. OpenShell is one implementation of that hook.
 // Naive names no vendor in the hook.

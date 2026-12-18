@@ -13,7 +13,7 @@ This page is part of the standard for a complete architecture, which belongs to 
 | Verification method | analysis: [model/ViewInterface.tla](./model/ViewInterface.tla), TLC 1.7.4; inspection by Torian 2026-12-17 08:34Z |
 | Evidence | [model](./model/ViewInterface.tla), [chart](./model/chart.mmd) |
 | Encoded as schema | no |
-| Implemented | no: the check, the `interface.json` reader and the hash are not built |
+| Implemented | partly: the `interface.json` reader and the check's rules 1, 3, 4 and 5 are built in [`check-view-interfaces.ts`](../../../../packages/daedalus/src/checks/check-view-interfaces.ts); the member hash and rules 2, 6 and 7 are not built |
 | Sources | interface contracts design, 2026-12-17 (EE-374 to EE-379) |
 
 ## Where this sits
@@ -66,7 +66,7 @@ Nothing is versioned by hand. A member's version is the hash of its published te
 
 ### interface.json
 
-One file per view that requires anything or is asked for anything (not built: until the reader and the check exist, a view lists its uses, off-graph rules and requests in its Interfaces section):
+One file per view that requires anything or is asked for anything. [`check-view-interfaces.ts`](../../../../packages/daedalus/src/checks/check-view-interfaces.ts) reads it. A member is `<view>:<kind>[.<part>]`, a kind with a contract in that view's `kinds/` folder, or `<view>#<request id>`, a request filed in that view's file. Until member hashes exist the pin may be left out:
 
 ```json
 {
@@ -185,15 +185,15 @@ Failure path, from [rejectkeeps.cfg](./model/rejectkeeps.cfg). Torian refuses R1
 
 In fact R1 was approved on Torian's card at 08:33Z (EE-380), and the Documents view's rule widened in the same pull request as this page.
 
-## 5. The check (not built)
+## 5. The check
 
-`check-view-interfaces`, born in Daedalus, runs on each consumer's views against its pinned release, shrink-only like the other view checks:
+[`check-view-interfaces.ts`](../../../../packages/daedalus/src/checks/check-view-interfaces.ts), born in Daedalus, runs on each consumer's views, shrink-only like the other view checks. It is built as a walking skeleton (EE-407): rules 1, 3, 4 and 5 run, and `--edges` prints every declared edge for the graph that ranks what to build next. Today's 333 linked pairs with no edge seed [`view-links.json`](../../../../packages/daedalus/src/checks/view-links.json). The rules:
 
 1. Every `uses` resolves to a published member on main, or to a request in the target with status requested or approved.
 2. Every pin equals the member's current hash. A change re-pins its consumers in the same pull request.
 3. A request leaves requested only with `answered_by`, a person's message id.
 4. No `uses` points at a rejected or withdrawn request.
-5. A link in view X's README to view Y needs a `uses` or a request from X to Y. Links into a binding view (the D group) are binding pointers and exempt. Today's 429 links seed the shrink-only list.
+5. A link in view X's README to view Y needs a `uses` or a request from X to Y. Links into a binding view (the D group) are binding pointers and exempt. The 844 links between views, 333 view pairs once the D group and repeats are left out, seed the shrink-only list.
 6. A `uses` of a prose rule must be on the off-graph list, which may only shrink.
 7. Every black-box entry names the white-box entry that realizes it.
 
@@ -209,5 +209,5 @@ None of these is in the ontology yet. Each enters through the term engine as pro
 
 - Design the context view, allocation, the trace kinds and the variability section (EE-377).
 - Design Daedalus's `inherits` command (EE-375).
-- Build the check, the hash and the `interface.json` reader, only when Torian says build.
+- Build the member hash and rules 2, 6 and 7 of the check (not built).
 - Give kind contracts a purpose member, a kind-contract amendment for a person to agree.

@@ -46,6 +46,7 @@ test("a shrink beside other code still needs a spec", () => {
   assert.deepEqual(r.failing, ["spec/enforcers-batch"]);
 });
 
+// The preflight program passes shrink work before it asks for readiness (EE-409, preflight-baselines-test.ts).
 test("a shrink is still a build: it needs a build record", () => {
   assert.deepEqual(readiness([LIST], [], main, new Map(), new Set([LIST])).failing, ["build-record"]);
 });

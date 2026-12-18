@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/daedalus/driving-ports/README.md",
+  "anchor": "6ec58d7a87bd5b65",
+  "owner": "F-master",
+  "text": "| `daedalus-capability-table` | The table and the two pure renderers exist, and a frozen test breaks each port-contract rule on a copy of the table with no file system. **Not built** | F-master |"
+}

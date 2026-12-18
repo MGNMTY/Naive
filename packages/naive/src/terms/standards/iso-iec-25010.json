@@ -16,7 +16,11 @@
       "visibility-rubric"
     ],
     "views": [
-      "daedalus/aspects-and-registry"
+      "B12-authority-and-threat-model",
+      "daedalus/aspects-and-registry",
+      "daedalus/driving-ports",
+      "daedalus/consumer-readiness",
+      "daedalus/rule-registry"
     ]
   },
   "gaps": [],

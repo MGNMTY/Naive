@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/daedalus/driving-ports/README.md",
+  "anchor": "47a565cd6afdf2f5",
+  "owner": "F-master",
+  "text": "| 11 | answered | **It is ended, cancelled or retired part way.** A run is cancelled through the capability each binding renders for it. Cancellation is cooperative, and `CancelKeepsNoVerdict` makes it safe: a cancelled run reports no verdict, ever. A capability is retired under [`PinnedStillAnswered`](#rules), whose enforcer is **not built**, as row 1 says |"
+}

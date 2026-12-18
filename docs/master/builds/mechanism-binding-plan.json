@@ -1,0 +1,20 @@
+{
+  "id": "mechanism-binding-plan",
+  "realizes": [
+    "B2"
+  ],
+  "five_step": "2026-12-17-build-method",
+  "decisions": [
+    "EE-411"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [],
+    "acceptance": [],
+    "skeleton": "cb2e72fa55072d345d085c4c1e3453fa7bcffa2a",
+    "frozen": [],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8D9FUDBcQusg7mK8aZhAuNN"
+  }
+}

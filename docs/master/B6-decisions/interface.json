@@ -1,0 +1,21 @@
+{
+  "view": "B6",
+  "uses": [
+    { "member": "B8:request", "why": "A missing decision is a missing input, raised as a request to the deciding element (function)." },
+    { "member": "B14:role", "why": "The decider resolves to a person holder of the addressed role at decide time (authority)." },
+    { "member": "B12:permission", "why": "Decision rights: the door admits each event by who acts (authority)." },
+    { "member": "B15:workflow-run", "why": "A decision waiting on a person is a person step of the deciding element's run (behavior)." },
+    { "member": "B9:document", "why": "The disputed-question article and the FAQ entry are document kinds bound to a decision and its arguments; a moved argument makes the rung stale (derivation)." },
+    { "member": "B9:publication", "why": "A public FAQ leaves the box only through a publication whose rule covers exactly the published bytes a person decided (authority, EE-381)." },
+    { "member": "C5:connection", "why": "B6's README cites Decision.tla and its configs, kept in C5's plugin-setup model folder. C5 publishes only the connection kind, so this edge names C5:connection; it does not say B6 depends on connections." }
+  ],
+  "off_graph": [
+    { "view": "C1", "rule": "the decision weights and the calibration ledger", "why": "Purpose: venture owned, no kind holds them." },
+    { "view": "C1", "rule": "the constraint register", "why": "Function: venture owned, no kind holds it." },
+    { "view": "B15", "rule": "the run budget and the retire act", "why": "Behavior: programs view prose; drafting is bounded by the run budget and a withdrawn decision ends through the retire act." },
+    { "view": "B4", "rule": "Compiled<\"ranking\">", "why": "Derivation: output types view, no kind." },
+    { "view": "B1", "rule": "the level 6 communicate step", "why": "Rules: levels view prose." },
+    { "view": "B12", "rule": "section 9, the visibility ladder", "why": "Authority: each argument carries its own rung, and every read path is filtered at the door." }
+  ],
+  "requests": []
+}

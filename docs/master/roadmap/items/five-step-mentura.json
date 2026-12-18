@@ -1,0 +1,13 @@
+{
+  "id": "five-step-mentura",
+  "product": "monorepo",
+  "phase": 0,
+  "title": "A five-step pass over Mentura: what moves into Naive and what is deleted",
+  "after": [],
+  "accepts": {
+    "person": "Torian",
+    "output": "the five-step verdicts for Mentura, one keep, move or delete line per artifact"
+  },
+  "scope": "Plan only: no work until Torian starts it. The pass covers tchjhnsn/mentura: the archived everything-ecosystem copy, console, platform library and ontology scripts. Delete by default; what moves lands in a zone of this repository through its own build.",
+  "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv87k7TJ8HENKPwVkqHM3Q9Gb"
+}

@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/B12-authority-and-threat-model/README.md",
+  "anchor": "bcbfa31d23e67481",
+  "owner": "F-master",
+  "text": "- Outside credentials revoked in the same act as a worker's suspend (part 8.1). Not built; owner F-master."
+}

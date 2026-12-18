@@ -227,15 +227,15 @@ An owner change under T8 is the same kind of act ([B7 section 5](../B7-ownership
 
 ### Model check
 
-[`VersionPin.tla`](../models/version-pin/VersionPin.tla): one definition goes from v1 to v2, and v2 breaks v1. A run may be pinned to v1 and store the record, and a reader may read a cached derived value. Checked with pstack's statechart script on TLC 1.8.0. Rules: `RecordReadable` (every stored record decodes under the current definition), `RunVersionLoaded` and `DerivedFresh`.
+[`VersionPin.tla`](models/version-pin/VersionPin.tla): one definition goes from v1 to v2, and v2 breaks v1. A run may be pinned to v1 and store the record, and a reader may read a cached derived value. Checked with pstack's statechart script on TLC 1.8.0. Rules: `RecordReadable` (every stored record decodes under the current definition), `RunVersionLoaded` and `DerivedFresh`.
 
 | Config | Result |
 |---|---|
-| [vp-design](../models/version-pin/vp-design.cfg) | holds, 58 distinct states |
-| [vp-nomigration](../models/version-pin/vp-nomigration.cfg) (no migration over stored records) | `RecordReadable` breaks in 3 steps: a run starts on v1, stores the record, v2 is published and the record is left in v1's shape |
-| [vp-noupcast](../models/version-pin/vp-noupcast.cfg) (the migration runs once at publish, and the door does not migrate later writes) | `RecordReadable` breaks in 3 steps: a run starts on v1, v2 is published with its migration, then the pinned run stores the record in v1's shape |
-| [vp-noguard](../models/version-pin/vp-noguard.cfg) (v1 unloaded while pinned) | `RunVersionLoaded` breaks in 3 steps: a run starts on v1, v2 is published, v1 is unloaded under the run |
-| [vp-nocachekey](../models/version-pin/vp-nocachekey.cfg) (the cache key has no code version) | `DerivedFresh` breaks in 3 steps: a derived value is computed under v1, v2 is published, a reader gets the v1 value |
+| [vp-design](models/version-pin/vp-design.cfg) | holds, 58 distinct states |
+| [vp-nomigration](models/version-pin/vp-nomigration.cfg) (no migration over stored records) | `RecordReadable` breaks in 3 steps: a run starts on v1, stores the record, v2 is published and the record is left in v1's shape |
+| [vp-noupcast](models/version-pin/vp-noupcast.cfg) (the migration runs once at publish, and the door does not migrate later writes) | `RecordReadable` breaks in 3 steps: a run starts on v1, v2 is published with its migration, then the pinned run stores the record in v1's shape |
+| [vp-noguard](models/version-pin/vp-noguard.cfg) (v1 unloaded while pinned) | `RunVersionLoaded` breaks in 3 steps: a run starts on v1, v2 is published, v1 is unloaded under the run |
+| [vp-nocachekey](models/version-pin/vp-nocachekey.cfg) (the cache key has no code version) | `DerivedFresh` breaks in 3 steps: a derived value is computed under v1, v2 is published, a reader gets the v1 value |
 
 The vp-noupcast path is why rule 4 has two halves: a migration at publish alone misses the writes that pinned runs make afterwards.
 
@@ -313,7 +313,7 @@ When a chain grows long, a snapshot (a signed checkpoint with a state image) let
 For stored records, rule 4's migration act appends the migrated records as new lines; it never edits the lines already written.
 Event versions per event type, upcasters, the chain check on a pin move and snapshots are not built.
 
-The model is [box-upcasters](../models/box-upcasters/README.md).
+The model is [box-upcasters](models/box-upcasters/README.md).
 
 #### Runtime view: a box moves to a release that changes an event type
 
@@ -341,8 +341,8 @@ sequenceDiagram
 ```
 
 Authority: only a person moves a box's pin.
-With every guard in place, [Upcast-design.cfg](../models/box-upcasters/Upcast-design.cfg) holds.
-Failure paths: [Upcast-nocheck.cfg](../models/box-upcasters/Upcast-nocheck.cfg) moves the pin without the chain check and an old line cannot be read; [Upcast-rewrite.cfg](../models/box-upcasters/Upcast-rewrite.cfg) rewrites old lines on the move and a published checkpoint stops verifying.
+With every guard in place, [Upcast-design.cfg](models/box-upcasters/Upcast-design.cfg) holds.
+Failure paths: [Upcast-nocheck.cfg](models/box-upcasters/Upcast-nocheck.cfg) moves the pin without the chain check and an old line cannot be read; [Upcast-rewrite.cfg](models/box-upcasters/Upcast-rewrite.cfg) rewrites old lines on the move and a published checkpoint stops verifying.
 End state: the box is on the new release, every line reads in the new shape, and every checkpoint still verifies.
 
 ## Element slots: who fills a contract
@@ -383,16 +383,16 @@ The build contracts are [element](kinds/element.json) and [element-slot](kinds/e
 
 ### Model check: element slots
 
-[`ElementSlot.tla`](../models/element-slot/ElementSlot.tla) runs two slots of one element through every event. Rules: `DeclaredByPerson` (a declared or verified value was declared by a person), `ContractByPerson` (at level 1, a verified slot was confirmed by a person), `ElementVerifiedOnlyWhenAll` and `ElementHoleWhenAnyAbsent`. Checked on TLC 1.8.0 on 2026-12-16.
+[`ElementSlot.tla`](models/element-slot/ElementSlot.tla) runs two slots of one element through every event. Rules: `DeclaredByPerson` (a declared or verified value was declared by a person), `ContractByPerson` (at level 1, a verified slot was confirmed by a person), `ElementVerifiedOnlyWhenAll` and `ElementHoleWhenAnyAbsent`. Checked on TLC 1.8.0 on 2026-12-16.
 
 | Config | Result |
 |---|---|
-| [design.cfg](../models/element-slot/design.cfg) (level 3, every guard on) | holds, 25 distinct states |
-| [level1.cfg](../models/element-slot/level1.cfg) (level 1, every guard on) | holds, 16 distinct states |
-| [chart.cfg](../models/element-slot/chart.cfg) (one slot, for the chart above) | holds |
-| [agentlands.cfg](../models/element-slot/agentlands.cfg) (an agent's declare is not held) | `DeclaredByPerson` breaks in 2 steps: an agent declares a value |
-| [proveproposal.cfg](../models/element-slot/proveproposal.cfg) (a proof may verify a proposal) | `DeclaredByPerson` breaks in 3 steps: the judge proposes, a proof verifies the proposal, and no person declared it |
-| [noguard.cfg](../models/element-slot/noguard.cfg) (no level guard on proofs) | `ContractByPerson` breaks in 3 steps: a person declares a level 1 slot, and a proof verifies it |
+| [design.cfg](models/element-slot/design.cfg) (level 3, every guard on) | holds, 25 distinct states |
+| [level1.cfg](models/element-slot/level1.cfg) (level 1, every guard on) | holds, 16 distinct states |
+| [chart.cfg](models/element-slot/chart.cfg) (one slot, for the chart above) | holds |
+| [agentlands.cfg](models/element-slot/agentlands.cfg) (an agent's declare is not held) | `DeclaredByPerson` breaks in 2 steps: an agent declares a value |
+| [proveproposal.cfg](models/element-slot/proveproposal.cfg) (a proof may verify a proposal) | `DeclaredByPerson` breaks in 3 steps: the judge proposes, a proof verifies the proposal, and no person declared it |
+| [noguard.cfg](models/element-slot/noguard.cfg) (no level guard on proofs) | `ContractByPerson` breaks in 3 steps: a person declares a level 1 slot, and a proof verifies it |
 
 ### Runtime view: a level 3 slot goes from hole to verified
 
@@ -444,28 +444,28 @@ Built or not: the slot and element node kinds and their tables are built, and a 
 
 ## Waits and endings
 
-Rules R1 and R3 of the gap triage of 2026-12-15, applied to this view.
+Rules R1 and R3 of the gap triage of 2026-12-15.
 
-1. A level 1 contract or the level 0 end waiting for a person's confirmation is a person wait ([B15 8.5](../B15-programs/README.md#85-every-wait-on-a-person-is-a-person-step), model [PersonWait](../models/person-wait/PersonWait.tla)). Until it is answered the contract is a held draft at the gate, and processes build against the last confirmed version only.
-2. Switching a function off, or an amendment that removes an element, is a retire ([B15 8.7](../B15-programs/README.md#87-one-retire-act-for-everything-that-ends), model [Retire](../models/retire/Retire.tla)). It is refused while a live run is pinned under the element or a request addressed to it is open. A person ends or migrates those first, and open requests go back to their asker as a need ([B5](../B5-needs-amendments-and-the-membership-test/README.md)). The element's stored records stay readable, frozen under their last owner. Ending one run part way is [B15 8.4](../B15-programs/README.md#84-the-other-rules) rule 8.
+1. A level 1 contract or the level 0 end waiting for a person's confirmation is a person wait ([B15 8.5](../B15-programs/README.md#85-every-wait-on-a-person-is-a-person-step), model [PersonWait](../B15-programs/models/person-wait/PersonWait.tla)). Until it is answered the contract is a held draft at the gate, and processes build against the last confirmed version only.
+2. Switching a function off, or an amendment that removes an element, is a retire ([B15 8.7](../B15-programs/README.md#87-one-retire-act-for-everything-that-ends), model [Retire](../B15-programs/models/retire/Retire.tla)). It is refused while a live run is pinned under the element or a request addressed to it is open. A person ends or migrates those first, and open requests go back to their asker as a need ([B5](../B5-needs-amendments-and-the-membership-test/README.md)). The element's stored records stay readable, frozen under their last owner. Ending one run part way is [B15 8.4](../B15-programs/README.md#84-the-other-rules) rule 8.
 
 ## Gap table
 
-The 12 questions are in [the master design's gap table](../README.md#gap-table).
+The 12 questions are in [the master design gap table](../README.md#gap-table).
 
 | # | State | Answer |
 |---|---|---|
-| 1 | answered | the program's version covers its ancestor contracts, and every versioned definition drains, migrates or is keyed ([Versions](#versions-everything-versioned-is-pinned-r5), model [VersionPin](../models/version-pin/VersionPin.tla)) |
-| 2 | answered | B1 ["The rule"](#the-rule), paragraph 2 (level 2 is recomputed from its processes and checked against level 1 before anything runs); for run outputs, [B15](../B15-programs/README.md) 8.2 and model [Staleness](../models/run-lifecycle/Staleness.tla). |
-| 3 | answered | B1 level 3 tests ("Repeatable: a trigger and an end state"); [B15](../B15-programs/README.md) 8.3 (three typed triggers, the trigger-cycle check) and model [TriggerCycle](../models/run-lifecycle/TriggerCycle.tla); activities open by their entry guard ([B15](../B15-programs/README.md) section 5). |
+| 1 | answered | the program's version covers its ancestor contracts, and every versioned definition drains, migrates or is keyed ([Versions](#versions-everything-versioned-is-pinned-r5), model [VersionPin](models/version-pin/VersionPin.tla)) |
+| 2 | answered | B1 ["The rule"](#the-rule), paragraph 2 (level 2 is recomputed from its processes and checked against level 1 before anything runs); for run outputs, [B15](../B15-programs/README.md) 8.2 and model [Staleness](../B15-programs/models/staleness/Staleness.tla). |
+| 3 | answered | B1 level 3 tests ("Repeatable: a trigger and an end state"); [B15](../B15-programs/README.md) 8.3 (three typed triggers, the trigger-cycle check) and model [TriggerCycle](../B15-programs/models/trigger-cycle/TriggerCycle.tla); activities open by their entry guard ([B15](../B15-programs/README.md) section 5). |
 | 4 | answered | B1 ["The rule"](#the-rule) (an input the level 1 contract lacks is a static error); at run time [B8](../B8-inputs-import-fail-request/README.md) (`RecordMissing`, one request) and [B15](../B15-programs/README.md) 8.4 rule 4 (required or optional inputs). |
-| 5 | answered | [Waits and endings](#waits-and-endings) rule 1, [B15 8.5](../B15-programs/README.md#85-every-wait-on-a-person-is-a-person-step), model [PersonWait](../models/person-wait/PersonWait.tla) |
+| 5 | answered | [Waits and endings](#waits-and-endings) rule 1, [B15 8.5](../B15-programs/README.md#85-every-wait-on-a-person-is-a-person-step), model [PersonWait](../B15-programs/models/person-wait/PersonWait.tla) |
 | 6 | answered | B1 level 6 tests ("Idempotent on retry (evidence first)"); [B15](../B15-programs/README.md) 8.4 smaller rules (idempotency key is process plus subject). |
 | 7 | answered | B1 level 5 ("Checkable done: a done condition code can check"), level 6 allowed pairs, and "Generated plans" (code checks a model's plan against the parent's contract); [B15](../B15-programs/README.md) section 5 (exit check, unmet goes back) and 8.4 rule 6 (fixtures and evaluation sets). |
 | 8 | answered | B1 level 3 ("Measured: quality, rate and cost") and "Generated plans" (the contract covers budget); [B15](../B15-programs/README.md) 8.4 rule 7 and [B11](../B11-outcomes-and-cost-metering/README.md) section 5. |
 | 9 | answered | B1 level 6 table, row "communicate" (code sends only what a person approved or a standing approval covers); [B15](../B15-programs/README.md) 8.4 smaller rules (send holds until a person approves); [B4](../B4-output-types-and-derivation/README.md) rule 2 (what leaves is snapshotted). |
 | 10 | answered | [B15](../B15-programs/README.md) 8.4 smaller rules (one run per process and subject); [B10](../B10-wiring-hand-off-and-resource-lifetime/README.md) rule 1 (concurrent layers come from the wiring); [B7](../B7-ownership-and-master-records/README.md) section 3 (per-section base check when two writers meet). |
-| 11 | answered | [Waits and endings](#waits-and-endings) rule 2, [B15 8.7](../B15-programs/README.md#87-one-retire-act-for-everything-that-ends), model [Retire](../models/retire/Retire.tla) |
+| 11 | answered | [Waits and endings](#waits-and-endings) rule 2, [B15 8.7](../B15-programs/README.md#87-one-retire-act-for-everything-that-ends), model [Retire](../B15-programs/models/retire/Retire.tla) |
 | 12 | answered | B1 level 1 and level 2 tests (one accountable owner role), level 5 (one performer role), level 6 (decide is person only); [B15](../B15-programs/README.md) section 1 rule 4 (performer by rule); the operator layer resolves the role to a person holder at decide time ([B14](../B14-operators/README.md)). |
 
 ## Folded out of this view

@@ -1,6 +1,6 @@
 // A metric's state as a node kind (B17 section 6): how a metric stands now, derived on every read from its definition,
 // its readings and the versions of the records it is computed from. It is never stored, which is the fix for the bug
-// TLC found in docs/master/models/metric/ (MetricBreachStored.cfg: a stored breach outlives a source change). The
+// TLC found in docs/master/B17-nouns-definitions-and-metrics/models/metric/ (MetricBreachStored.cfg: a stored breach outlives a source change). The
 // record kind `metric` (the definition, register lifecycle) is a different node; this kind reads it.
 //
 // The rule, first match wins (the model's StateOf, plus superseded):

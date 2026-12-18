@@ -1,0 +1,20 @@
+{
+  "id": "monorepo-five-step-plan",
+  "realizes": [
+    "D12"
+  ],
+  "five_step": "2026-12-17-build-method",
+  "decisions": [
+    "EE-360"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [],
+    "acceptance": [],
+    "skeleton": "eed996467b7797b7ada9915b466ca4aa5a89366f",
+    "frozen": [],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv87k7TJ8HENKPwVkqHM3Q9Gb"
+  }
+}

@@ -1,7 +1,7 @@
 // Computing a metric reading (B17 section 6): code reads the metric's definition and each source record, works out the
 // figure with the metric's own function, and appends one metric-reading through the door. The reading names the
 // definition version it was computed under (the metric's defined_on) and each source's route and version, which is
-// what lets the metric-state kind read a reading as stale once a source moves (docs/master/models/metric/).
+// what lets the metric-state kind read a reading as stale once a source moves (docs/master/B17-nouns-definitions-and-metrics/models/metric/).
 // A model never computes a figure: the figure is a pure function the caller passes in.
 //
 // Failure: a source that is not there fails with SourceMissing and writes nothing. A door that refuses the write fails

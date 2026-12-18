@@ -22,6 +22,7 @@ import { createHash } from "node:crypto";
 import { join } from "node:path";
 import { Effect, Schema } from "effect";
 import { isDocsPath } from "./ci-paths.ts";
+import { BASELINES, isShrinkWork, sameBesides, SHRINK_ONLY } from "./preflight-baselines.ts";
 import { CannotRun, Refused } from "../../../packages/naive/src/core/effect/errors.ts";
 import { NodeFs, VentureFs } from "../../../packages/naive/src/core/effect/fs.ts";
 import { runProcess } from "../../../packages/naive/src/core/effect/process.ts";
@@ -30,10 +31,9 @@ import { buildState, type BuildState } from "../../../packages/naive/src/engine/
 import type { EdgeKind, Effective, NodeId } from "../../../packages/naive/src/platform/graph/machine.ts";
 import { globRegExp } from "../../../packages/naive/src/records/index.ts";
 import { tlc } from "./tla.ts";
+import { BUILD_DIRS, buildIdOf } from "../src/builds.ts";
 import { rootAdded, ROOT_LIST, RootList } from "../src/root.ts";
 
-/** Where a build record lives in the change. */
-export const BUILDS = "docs/master/builds";
 /** Where five-step entries live on main. */
 export const FIVE_STEP = "docs/master/five-step";
 
@@ -45,27 +45,8 @@ const CLAIMS_LOCK = "doc-claims.lock.json";
 /** True for a file a check writes rather than a builder: today the docs claims lock alone. Pure. */
 const generated = (f: string): boolean => f === CLAIMS_LOCK;
 
-/** The lists that may only shrink, each held by its own check. A change that only shrinks them clears debt. */
-export const SHRINK_ONLY: ReadonlySet<string> = new Set([
-  NO_SPEC,
-  "packages/daedalus/src/deletions.json",
-  "packages/daedalus/src/placement.json",
-  ROOT_LIST,
-  "packages/daedalus/src/checks/decision-enforcers.json",
-  "packages/daedalus/src/checks/design-docs.json",
-  "packages/daedalus/src/checks/effect-foundation.json",
-  "packages/daedalus/src/checks/gap-table.json",
-  "packages/naive/src/checks/graph-coverage.json",
-  "packages/naive/src/checks/programs.json",
-  "packages/daedalus/src/checks/view-sections.json",
-  "packages/naive/src/engine/known-leaks.json",
-  "packages/naive/src/functions/metamodel/holes.json",
-  "packages/naive/src/platform/direct-writes.json",
-  "packages/daedalus/scripts/dependency-rules.json",
-  "packages/daedalus/scripts/layer-rules.json",
-  "packages/daedalus/scripts/stack-rules.json",
-  "company/site/known-leaks.json",
-]);
+/** The lists that may only shrink, from the one registry in preflight-baselines.ts. A change that only shrinks them clears debt. */
+export { SHRINK_ONLY };
 
 /** True when `head` is `base` with entries or keys removed or numbers lowered, and nothing added or reworded. Pure. */
 export function shrinks(base: unknown, head: unknown): boolean {
@@ -130,7 +111,7 @@ export const FiveStepEntry = Schema.Struct({
 });
 export type FiveStepEntry = typeof FiveStepEntry.Type;
 
-export type Kind = "docs-only" | "dependency-pin" | "build";
+export type Kind = "docs-only" | "dependency-pin" | "shrink-work" | "build";
 
 /** Which kind of change these files are. An empty change is a build, so it is never waved through. */
 export function kindOf(files: readonly string[]): Kind {
@@ -174,6 +155,8 @@ export interface SpecEvidence {
   readonly tests: ReadonlyMap<string, { readonly failedAtSkeleton: boolean; readonly passesAtHead: boolean }>;
   /** Paths matching the spec's frozen globs that the builder edited: changed since the skeleton and by this change. */
   readonly frozenChanged: readonly string[];
+  /** The spec's inputs (model files, kind contracts) that main changed after the skeleton: the build needs a re-cut. */
+  readonly drifted?: readonly string[];
 }
 
 export interface Readiness {
@@ -235,9 +218,27 @@ export function specNodes(builds: readonly BuildRecord[], evidence: ReadonlyMap<
       out.push(node(`test/${t}`, run?.failedAtSkeleton === true && run.passesAtHead));
     }
     out.push(node(`frozen/${b.id}`, ev !== undefined && ev.frozenChanged.length === 0));
+    for (const path of ev?.drifted ?? []) out.push(node(`re-cut-needed/${b.id}/${path}`, false));
   }
   return out;
 }
+
+/**
+ * The paths a spec was cut against, pure: each kind's model folder and the kind's contract, `docs/master/<view>/kinds/<kind>.json`,
+ * found among `files`, the base's tracked paths. A change to any of them on main after the skeleton makes the frozen
+ * tests stale, so the build needs a re-cut (gaps-first item 3).
+ */
+export function specInputs(spec: BuildSpec, files: readonly string[]): string[] {
+  const contracts = new Set(spec.kinds.map((k) => `/kinds/${k.kind}.json`));
+  const found = files.filter((f) => f.startsWith("docs/master/") && [...contracts].some((c) => f.endsWith(c)));
+  return [...new Set([...found.sort(), ...spec.kinds.map((k) => k.model)])];
+}
+
+/** The spec inputs whose content at `base` differs from the skeleton's: a model file or contract main changed since. */
+export const drifted = Effect.fn("preflight.drifted")(function* (root: string, skeleton: string, base: string, inputs: readonly string[]) {
+  if (inputs.length === 0) return [] as string[];
+  return lines(yield* git(root, ["diff", "--name-only", skeleton, base, "--", ...inputs]));
+});
 
 /** The ids the head's `no-spec-builds.json` adds to the base's: the list may only shrink, so any is a failure. Pure. */
 export function noSpecAdded(base: readonly string[], head: readonly string[]): string[] {
@@ -286,6 +287,19 @@ const decode = <A>(schema: Schema.Codec<A, unknown>, what: string, text: string)
     Effect.flatMap((raw) => Schema.decodeUnknownEffect(schema)(raw)),
     Effect.mapError((e) => e._tag === "Refused" ? e : new Refused({ rule: "preflight", message: `${what} does not decode: ${String(e)}` })),
   );
+
+/**
+ * One build's record at a commit, from whichever build folder holds it (EE-361), or none when the commit has no
+ * record for that id. A build is keyed by its id, so a record that moved between the folders is still found.
+ */
+const recordAt = Effect.fn("preflight.recordAt")(function* (root: string, ref: string, id: string) {
+  for (const dir of BUILD_DIRS) {
+    const path = `${dir}/${id}.json`;
+    const text = yield* show(root, ref, path).pipe(Effect.option);
+    if (text._tag === "Some") return { path, text: text.value };
+  }
+  return undefined;
+});
 
 /** Runs TLC on one config of one model and reports whether it holds. Through NaiveProcess, with the pinned jar (packages/daedalus/scripts/tla.ts). */
 export const modelCheck = Effect.fn("preflight.modelCheck")(function* (root: string, model: string, cfg: string) {
@@ -348,17 +362,19 @@ export const gatherEvidence = Effect.fn("preflight.gatherEvidence")(function* (r
   const ancestor = yield* runProcess({ feature: "preflight", command: "git", args: ["merge-base", "--is-ancestor", spec.skeleton, head], cwd: root });
   const skeletonAncestor = spec.skeleton !== "" && ancestor.status === 0;
   if (!skeletonAncestor) return { models, skeletonAncestor, specHashAtSkeleton: null, tests: new Map(), frozenChanged: [...spec.frozen] } satisfies SpecEvidence;
-  const then = yield* show(root, spec.skeleton, `${BUILDS}/${id}.json`).pipe(Effect.option);
-  const thenSpec = then._tag === "Some" ? (yield* decode(BuildRecord, `${BUILDS}/${id}.json at ${spec.skeleton}`, then.value)).spec : undefined;
+  const then = yield* recordAt(root, spec.skeleton, id);
+  const thenSpec = then === undefined ? undefined : (yield* decode(BuildRecord, `${then.path} at ${spec.skeleton}`, then.text)).spec;
   const tests = new Map<string, { failedAtSkeleton: boolean; passesAtHead: boolean }>();
   for (const file of spec.acceptance) {
     const before = yield* testAt(root, spec.skeleton, file).pipe(Effect.catch(unread(`${file} at the skeleton`)));
     const after = yield* testAt(root, head, file).pipe(Effect.catch(unread(`${file} at the head`)));
     if (before !== undefined && after !== undefined) tests.set(file, { failedAtSkeleton: !before, passesAtHead: after });
   }
+  const files = lines(yield* git(root, ["ls-tree", "-r", "--name-only", base, "docs/master/"]));
   return {
     models, skeletonAncestor, specHashAtSkeleton: thenSpec === undefined ? null : specHash(thenSpec), tests,
     frozenChanged: yield* frozenChanged(root, spec.skeleton, base, head, spec.frozen),
+    drifted: yield* drifted(root, spec.skeleton, base, specInputs(spec, files)),
   } satisfies SpecEvidence;
 });
 
@@ -382,14 +398,33 @@ const shrunkLists = Effect.fn("preflight.shrunkLists")(function* (root: string, 
   return out;
 });
 
+/** The changed fix-target files whose change stays inside the fields their baseline declares. */
+const confinedFixes = Effect.fn("preflight.confinedFixes")(function* (root: string, base: string, head: string, changed: readonly string[]) {
+  const out = new Set<string>();
+  for (const f of changed) {
+    const t = BASELINES.flatMap((x) => x.fixes).find((x) => x.fields && globRegExp(x.paths).test(f));
+    if (!t?.fields) continue;
+    const before = yield* show(root, base, f).pipe(Effect.option);
+    const after = yield* show(root, head, f).pipe(Effect.option);
+    if (before._tag === "None" || after._tag === "None") continue;
+    const parsed = yield* Effect.try({ try: () => [JSON.parse(before.value), JSON.parse(after.value)] as const, catch: () => undefined }).pipe(Effect.option);
+    if (parsed._tag === "Some" && sameBesides(parsed.value[0], parsed.value[1], t.fields)) out.add(f);
+  }
+  return out;
+});
+
 /** Reads the change and main, and derives the readiness. */
 export const preflight = Effect.fn("preflight")(function* (root: string, base: string, head: string) {
   const changed = lines(yield* git(root, ["diff", "--name-only", `${base}...${head}`]));
-  const records = changed.filter((f) => f.startsWith(`${BUILDS}/`) && f.endsWith(".json"));
+  // The change's builds, by id and not by path: a record whose file only moved between the two build folders
+  // (EE-361) reads the same at the base, so it is the build it already was, not one this change makes.
   const builds: BuildRecord[] = [];
-  for (const f of records) {
-    const text = yield* show(root, head, f).pipe(Effect.option);
-    if (text._tag === "Some") builds.push(yield* decode(BuildRecord, f, text.value));
+  for (const id of new Set(changed.map(buildIdOf).filter((id) => id !== undefined))) {
+    const now = yield* recordAt(root, head, id);
+    if (now === undefined) continue;
+    const before = yield* recordAt(root, base, id);
+    if (before?.text === now.text) continue;
+    builds.push(yield* decode(BuildRecord, now.path, now.text));
   }
   const folders = lines(yield* git(root, ["ls-tree", "--name-only", base, "docs/master/"])).map((p) => p.slice("docs/master/".length));
   const views = new Map<string, boolean>();
@@ -431,7 +466,13 @@ export const preflight = Effect.fn("preflight")(function* (root: string, base: s
   // Evidence is gathered on the real disk (temporary worktrees, the TLC jar's cache), so it gets the node file system.
   const evidence = new Map<string, SpecEvidence>();
   if (kindOf(changed) === "build") for (const b of builds) if (b.spec !== undefined) evidence.set(b.id, yield* gatherEvidence(root, base, head, b.id, b.spec).pipe(Effect.provide(NodeFs)));
-  return readiness(changed, builds, { views, fiveStep, decisions, noSpec }, evidence, yield* shrunkLists(root, base, head, changed));
+  const shrunk = yield* shrunkLists(root, base, head, changed);
+  // Shrink work (EE-409): it lowers a baseline and touches only docs, generated files and the baseline's declared fix
+  // targets within their fields, so it writes no code and needs no build record.
+  if (builds.length === 0 && isShrinkWork(changed, shrunk, BASELINES, yield* confinedFixes(root, base, head, changed), (f) => isDocsPath(f) || generated(f), globRegExp)) {
+    return { kind: "shrink-work", builds: [], state: "exempt", gate: null, failing: [] } satisfies Readiness;
+  }
+  return readiness(changed, builds, { views, fiveStep, decisions, noSpec }, evidence, shrunk);
 });
 
 /** What the check prints. */
@@ -441,7 +482,7 @@ export function report(r: Readiness): string[] {
   if (r.state === "ready") return [`pass  ${who}: ready`];
   const fix = r.state === "decided" || r.state === "modeled" || r.state === "encoded"
     ? `  Fix the build's spec evidence (D11, "Build specs: gates 4 to 6"), or list a build that predates specs in ${NO_SPEC} on main.`
-    : `  Fix on main first (a view, a line in ${FIVE_STEP}/, or a decision), or add ${BUILDS}/<id>.json to this change.`;
+    : `  Fix on main first (a view, a line in ${FIVE_STEP}/, or a decision), or add <id>.json to this change, in whichever of ${BUILD_DIRS.join(" and ")} its views name.`;
   return [`FAIL  ${who}: ${r.state}, because not ${r.gate}`, ...r.failing.map((f) => `  ${f}`), fix];
 }
 

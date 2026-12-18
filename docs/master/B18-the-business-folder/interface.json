@@ -1,0 +1,12 @@
+{
+  "view": "B18",
+  "uses": [
+    { "member": "B7:route", "why": "Every file's path in a folder is its record's route, in the ownership view's layout." },
+    { "member": "B12:permission", "why": "The upload is the founding person's first signed act, and every later signature enters at the door." },
+    { "member": "B6:decision", "why": "A decision typed in a folder enters the box as a proposal and becomes a fact only when a person signs it." },
+    { "member": "D13:box", "why": "Upload provisions a box and replays the folder into it; export writes the same format back out." },
+    { "member": "C1:start", "why": "The scaffold step writes an empty folder that passes the checker." }
+  ],
+  "off_graph": [],
+  "requests": []
+}

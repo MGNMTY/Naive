@@ -1,5 +1,5 @@
 // Tests Naive's own reasoning loop (loop.ts) as one program: a stand-in model and a stand-in router, no network and
-// no venture records. The reference is the TLC-checked model docs/master/models/workflows-as-effect/Reason.tla, and
+// no venture records. The reference is the TLC-checked model docs/master/D3-models-and-ai/models/workflows-as-effect/Reason.tla, and
 // each of its four invariants has a case here, the ReasonDrop bug path included:
 //
 //   DoneMeansValid      a loop is done only with an output that passed the step's schema

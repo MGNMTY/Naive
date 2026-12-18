@@ -1,5 +1,5 @@
 // A person's step in the observed runner: the run waits for that person instead of stepping over them
-// (docs/master/models/workflow-run/WorkflowWait.tla, the pilot row of the design's gap table, EE-227).
+// (docs/master/B15-programs/models/workflow-run/WorkflowWait.tla, the pilot row of the design's gap table, EE-227).
 //
 // A step whose engine is person is nobody's to run but the person's. With --wait the runner files one
 // decision for the step, keyed by the run and the step (waitDecisionId), and then suspends the run on a
@@ -138,7 +138,7 @@ export type RunInFlight = {
 /**
  * The runs of this venture in flight: the open runs in `.naive/durable-runs/` that have written no run line, with
  * the person's steps each one waits on. A waiting run has no line by design, because a line is written only once
- * every step has a result (the model's HonestRunRecorded in docs/master/models/workflow-run/WorkflowWait.tla), so
+ * every step has a result (the model's HonestRunRecorded in docs/master/B15-programs/models/workflow-run/WorkflowWait.tla), so
  * the open run is the only thing that says the run exists, which is why it is read from there.
  *
  * A child run is left out: it is held under `child:<its id>`, which names no workflow, and a child is picked up

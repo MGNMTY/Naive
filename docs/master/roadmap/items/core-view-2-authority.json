@@ -1,0 +1,22 @@
+{
+  "id": "core-view-2-authority",
+  "product": "naive",
+  "phase": 1,
+  "title": "Core view 2: authority and the threat model",
+  "after": [],
+  "accepts": {
+    "person": "Torian",
+    "output": "the complete view of B12 (13 sections, black and white box with bindings, uses edges)",
+    "answered_by": "cmsg_01TRojivaFzywKqAKrsycdv8Y179s9CnHEQ6f3bqWdhkTM"
+  },
+  "decisions": [
+    "EE-411",
+    "EE-412"
+  ],
+  "builds": [
+    "box-messages-plan",
+    "contact-details"
+  ],
+  "scope": "The second core view of the critical path to phase 4 (how we build, Torian 2026-12-17 18:12Z): its view in the full shape (context, black box, white box with bindings, uses edges in interface.json), then 2 to 5 open builds cut from it. Done when Torian accepts the complete view and its builds are merged.",
+  "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv89UqAg2kKfiVKP7yxjAoBV1"
+}

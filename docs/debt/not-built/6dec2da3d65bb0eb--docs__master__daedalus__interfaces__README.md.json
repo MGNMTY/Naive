@@ -1,6 +1,0 @@
-{
-  "file": "docs/master/daedalus/interfaces/README.md",
-  "anchor": "6dec2da3d65bb0eb",
-  "owner": "F-master",
-  "text": "One file per view that requires anything or is asked for anything (not built: until the reader and the check exist, a view lists its uses, off-graph rules and requests in its Interfaces section):"
-}

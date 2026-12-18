@@ -1,6 +1,6 @@
 // Acceptance tests for an item finished by a person's acceptance (D12, EE-360): the accept-unanswered bug path of
-// docs/master/models/roadmap-plan replayed against the code, the person gate kept apart from it, a seeded bad input for
-// each new plan check, and today's plan read at HEAD. Frozen by the build spec docs/master/builds/roadmap-acceptance.json.
+// docs/master/daedalus/models/roadmap-plan replayed against the code, the person gate kept apart from it, a seeded bad input for
+// each new plan check, and today's plan read at HEAD. Frozen by the build spec docs/master/daedalus/builds/roadmap-acceptance.json.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { derive, planChanges, problems, roadmapState, type Facts, type Item, type Roadmap } from "./roadmap-state.ts";

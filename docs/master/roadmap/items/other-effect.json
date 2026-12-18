@@ -1,5 +1,6 @@
 {
   "id": "other-effect",
+  "product": "naive",
   "phase": 3,
   "title": "Other Effect modules",
   "after": [

@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/daedalus/driving-ports/README.md",
+  "anchor": "50edd6ca80e27901",
+  "owner": "F-master",
+  "text": "| `daedalus-ports-home` | The stack rule takes a list of homes and the ports folder has its layer C line, so a harness file there passes the stack and layer rules with nothing added to either exception list. **Not built**, and it blocks the three below | F-master |"
+}

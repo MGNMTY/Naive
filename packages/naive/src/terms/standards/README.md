@@ -46,7 +46,7 @@ The catalog of outside standards the Everything Ecosystem uses, maps to, has con
 | [`iso-iec-ieee-15288.json`](./iso-iec-ieee-15288.json) | ISO/IEC/IEEE 15288, adopted: the life cycle stage in every view's header, and the operator. |
 | [`mda.json`](./mda.json) | Model Driven Architecture, adopted: the word `platform` as a relative term in every view's header, always named (the Naive platform, the Effect platform). |
 | [`idef0.json`](./idef0.json) | IDEF0, adopted: the box and the ICOM arrows of every element's contract. |
-| [`tla-plus.json`](./tla-plus.json) | TLA+, adopted: the language of the models under docs/master/models. |
+| [`tla-plus.json`](./tla-plus.json) | TLA+, adopted: the language of the models in the models folder of each view of docs/master. |
 | [`iso-iec-ieee-12207.json`](./iso-iec-ieee-12207.json) | ISO/IEC/IEEE 12207, mapped: the software life cycle processes; the Operators view names it beside 15288. |
 | [`iso-iec-ieee-15289.json`](./iso-iec-ieee-15289.json) | ISO/IEC/IEEE 15289, considered: which information items each life cycle process produces. |
 | [`iso-iec-ieee-24748-1.json`](./iso-iec-ieee-24748-1.json) | ISO/IEC/IEEE 24748-1, considered: guidance and tailoring for 15288 and 12207. |

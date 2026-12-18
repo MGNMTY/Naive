@@ -18,7 +18,7 @@
 // a reason passes it. The engine's reopen keeps its own two checks beside the table, that a one-way door is reopened
 // only by a founder and that the person is on the roster.
 //
-// The reference model is docs/master/models/plugin-setup/decision/Decision.tla (OnlyPersonDecides). Not built:
+// The reference model is docs/master/C5-channels-activities-conversations-identity-and-con/models/plugin-setup/decision/Decision.tla (OnlyPersonDecides). Not built:
 // `stored.intents`, so `intentsOf` below is the decoder, and replay of a decision from the timeline, because a
 // decision's events are not logged as events yet.
 

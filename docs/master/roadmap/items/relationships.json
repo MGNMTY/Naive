@@ -1,5 +1,6 @@
 {
   "id": "relationships",
+  "product": "naive",
   "phase": 2,
   "title": "Relationships, meetings, channels and the stakeholder list",
   "after": [

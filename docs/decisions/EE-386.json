@@ -23,6 +23,6 @@
   ],
   "enforcer": {
     "kind": "bug-path",
-    "target": "docs/master/models/box-erasure/Erasure-rewrite.cfg"
+    "target": "docs/master/D13-hosted-platform/models/box-erasure/Erasure-rewrite.cfg"
   }
 }

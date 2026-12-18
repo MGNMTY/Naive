@@ -1,6 +1,6 @@
 // A build as a node kind (EE-339, D11): one pull request to Naive's own repository that changes code. Like the route it
 // has no events and no person acts on it. Its state is the first gate it fails, read from what it depends on, and it
-// is derived on every read and never stored, which is the fix for the bug TLC found in docs/master/models/build/
+// is derived on every read and never stored, which is the fix for the bug TLC found in docs/master/daedalus/models/build/
 // (a readiness stored when last computed lets a pull request merge after it touched a new path).
 //
 // The gates, in order, each over one edge kind the machine already has, and a node belongs to the gate its id
@@ -15,7 +15,7 @@
 //   6 requires  test/, frozen/                    every acceptance test failed at the skeleton and passes at the
 //                                                 head, and no frozen path changed after the skeleton
 // The preflight (packages/daedalus/scripts/preflight.ts) reads those records, makes one node per thing a gate reads, and
-// asks this rule for the state. Gates 4 to 6 are the build spec of D11, docs/master/models/build-spec/.
+// asks this rule for the state. Gates 4 to 6 are the build spec of D11, docs/master/daedalus/models/build-spec/.
 
 import type { DerivedKind, EdgeKind, Effective, KindId, NodeId, RegisteredKind } from "../../platform/graph/machine.ts";
 import { describe } from "../../platform/graph/machine.ts";

@@ -10,11 +10,94 @@ Up: [the master design](../README.md)
 | Platform (MDA, relative) | Independent of the Effect platform |
 | Stage (ISO/IEC/IEEE 15288) | design definition |
 | Verification method | none |
-| Evidence | `packages/naive/src/functions/metamodel/element-test.ts`, models/version-pin |
+| Evidence | `packages/naive/src/functions/metamodel/element-test.ts`, models/version-pin, models/mechanism-binding |
 | Encoded as schema | partly: inputs, outputs, controls and mechanism with a place in `functions/metamodel/element.ts`; the parsed definition is not encoded |
 | Implemented | no |
 | Sources | 17 3. From an APQC definition to ICOM; 17 5. Example: Finance 9.2 (shape only); 16 4. Operating against management and support; 1 5. Types (sketch) (moved from B4) |
-| Fold pass | folded 2026-12-15, verified by Torian 04:18Z |
+| Fold pass | folded 2026-12-15, verified by Torian 04:18Z; complete-spec shape and the mechanism binding added 2026-12-17, not yet verified |
+
+## Stakeholders and concerns
+
+This view says what an element promises: its contract, in IDEF0's inputs, controls, outputs and mechanisms (ICOM). Every element of levels 1 to 6 has one, every program is generated from one, and every view that wires work between elements reads one.
+
+| Stakeholder | Concern |
+|---|---|
+| Founder and the people of a business | What each element reads, is governed by, writes and is performed by; that a level 1 contract changes only by a person's act. |
+| Role holders | Which elements their role performs, through the mechanism arrow, and that a decide act is theirs alone. |
+| Actors (people, digital workers, Claude threads, Hermes) | That they perform an element only while they hold its role, and lose the work the moment the holding ends. |
+| Builders of Naive | One shape to encode: the box, its arrows and their endpoints, and the checks that seal a function (the theorems view). |
+| Authors of every other view | One contract to cite for what crosses an element's edge, and one rule for where a missing input goes (a need at level 1). |
+| Auditors | Every contract version pinned in the program's hash, every parse confirmed by a named person. |
+
+## Context
+
+The entity of interest is one element's contract. Its neighbours:
+
+| Neighbour | Where it sits | What passes |
+|---|---|---|
+| The parent element | Inside the box, the modules zone | The inputs, controls and mechanisms it hands down; the outputs it wires to siblings. |
+| Child elements | Inside the box | The refinements of this contract, which never add to it. |
+| The record store | Inside the box, the store zone | The record types each arrow names, read and written through the door. |
+| Roles and holdings (the operators view) | Inside the box | The role a mechanism names, and the holding that binds an actor to it. |
+| Actors | Outside | The work they perform under a held holding. |
+| APQC's framework | Outside, reference data | The verbatim name and definition a model parses into a draft. |
+| People | Outside | The confirmation of each parse and each level 1 contract. |
+| The program (the programs view) | Inside the box | Generated from the contract; its reads and writes equal the contract's slots. |
+
+```mermaid
+flowchart LR
+  subgraph Outside
+    PE[People]
+    AC[Actors]
+    APQC[APQC definition]
+  end
+  subgraph Box
+    PA[Parent element]
+    EL[Element contract: inputs, controls, outputs, mechanism]
+    CH[Child elements]
+    RT[Record types]
+    RO[Role and holdings]
+    PR[Program]
+  end
+  APQC -- drafted parse --> EL
+  PE -- confirms parse and level 1 --> EL
+  PA -- hands down inputs, controls, mechanism --> EL
+  EL -- refined by --> CH
+  EL -- arrows name --> RT
+  EL -- mechanism names --> RO
+  AC -- holds --> RO
+  EL -- generates --> PR
+```
+
+## Black box
+
+What this view provides to the views written against it, and what it requires, one row per aspect. The required members are declared as `uses` edges in [interface.json](interface.json).
+
+| Aspect | Provided | Required |
+|---|---|---|
+| Purpose | Each element's purpose slot: the outputs it exists to make. | None: goals and weights are the Decisions view's records, which steps that rank read. |
+| Function | The ICOM of every element: authored at levels 1 and 3, computed at level 2, refined below (["Where an element's ICOM comes from"](#where-an-elements-icom-comes-from)). | The element tree and its slots: `B1:element`. |
+| Authority | A level 1 contract and every parse are confirmed by a person; the mechanism names a role, never an actor, and only a person holder decides (["Mechanism"](#mechanism-a-role-bound-to-an-actor-by-a-holding)). | Roles and their holdings: `B14:role`. Every confirmation is an act the door admits: `B12:permission`. |
+| Behavior | A new contract version on every change, live runs draining on the old one ([Contract versions](#contract-versions-r5)); a parse waiting on a person is a person wait. | Each slot's states (hole, proposed, declared, verified): `B1:element-slot`. |
+| Structure | The box, its four arrow kinds and their endpoints ([Types](#types-sketch)); the graph edges reads, governed-by, writes and performed-by. | The element tree: `B1:element`. |
+| Derivation | A level 2 contract computed from its processes and checked against level 1; each arrow's default kind from the PCF category (["Operating against management and support"](#operating-against-management-and-support)). | None. |
+| Effects | None: a contract is data and runs nowhere; the program generated from it runs as a run. | A run of the generated program: `B15:workflow-run`. A missing input raises a request by type: `B8:request`. |
+| Observation | Each confirmation and each contract version is an act on the timeline, with the person who made it. | None: the timeline is the store's. |
+
+## White box
+
+How the contract meets each face, one row per aspect. Each row names its binding.
+
+| Aspect | How |
+|---|---|
+| Purpose | The purpose slot, a hole until filled. Binding: [element.ts](../../../packages/naive/src/functions/metamodel/element.ts). |
+| Function | Four slots and the arrows between siblings, each a hole, a proposal, a declared or a verified value. Binding: [the element contract](../B1-levels-0-to-6/kinds/element.json). |
+| Authority | The mechanism slot holds a role; a task resolves its performer from the role's held holdings, and the door checks the holding again at the act. Binding: [the role contract](../B14-operators/kinds/role.json). |
+| Behavior | A slot moves hole, proposed, declared, verified; a person verifies a level 1 slot. Binding: [the element-slot contract](../B1-levels-0-to-6/kinds/element-slot.json). |
+| Structure | Box, Arrow, Endpoint and ParsedDefinition (sketch), and the Element schema that encodes part of them. Binding: [element.ts](../../../packages/naive/src/functions/metamodel/element.ts). |
+| Derivation | The level 2 fit check computes each process group's contract from its processes. Binding: [check-pcf-elements.ts](../../../packages/naive/src/checks/check-pcf-elements.ts). |
+| Effects | Binding: none: a contract is data and has no effect of its own. |
+| Observation | Binding: none: confirmations are acts the store's timeline already keeps; this view adds no trace. |
 
 ## Where an element's ICOM comes from
 
@@ -34,6 +117,56 @@ PCF 8.0 categories 1 to 6 are operating processes, and 7 to 13 are management an
 An arrow that goes against its default (a support output read as a plain input, for example) is reported for a person to confirm. It is not refused.
 
 Graph edges: input = reads, control = governed-by, output = writes, mechanism = performed-by.
+
+## Mechanism: a role, bound to an actor by a holding
+
+The mechanism arrow names a role, never an actor (EE-411). Who performs is worked out when a task starts, from the role's holdings in [the operators view](../B14-operators/README.md):
+
+1. **The contract names a role.** The mechanism slot of an element holds a role and its place. A contract never names a person, a worker, a Claude thread or Hermes.
+2. **A task resolves its performer when it starts.** The performer is an actor whose holding of that role is held at that moment. No such holding is a person wait with a deadline and a delegate ([B15 8.5](../B15-programs/README.md#85-every-wait-on-a-person-is-a-person-step)).
+3. **The door checks the holding again at the act.** An actor whose holding was suspended or ended mid-task has its act refused, and the task goes back to resolve a performer again.
+4. **Only a person holder decides.** A worker may hold the same role and draft, but a decide act is admitted only from a person whose holding of the role is held (the operators view, rule 4).
+5. **A mechanism at place outside is an outside system the role reaches through a connection** ([C5](../C5-channels-activities-conversations-identity-and-con/README.md)); the role is still the performer of record.
+
+The model is [MechanismBinding](models/mechanism-binding/README.md): MechanismBinding-design holds; MechanismBinding-nodoorcheck breaks `NoActWithoutHolding` and MechanismBinding-anyholder breaks `OnlyAPersonDecides`.
+
+Not built: holdings as records the door reads, so resolving a performer from a role and the door's holding check have no code yet; today the door holds a non-person actor's write to an open decision as a draft, by actor kind.
+
+### Runtime view: a holding is suspended while its actor is mid-task
+
+The trigger is a level 3 program reaching a task whose element's mechanism names the Finance controller role. The person Ada and the worker W both hold it. This walks the MechanismBinding-nodoorcheck bug path and the guard that stops it.
+
+```mermaid
+sequenceDiagram
+  participant R as Run (workflow-run: running)
+  participant O as Operators (the controller role: durable)
+  participant A as Ada (holding: held)
+  participant D as Door
+  participant HC as Human capital (a person)
+  R->>O: resolve the performer of task 9.2.1.N1
+  O-->>R: Ada, holding held
+  R->>A: perform the task
+  HC->>D: suspend Ada's holding (a signed act)
+  D->>O: Ada's holding: held to suspended
+  A->>D: write finance/budget-line
+  D->>O: is Ada's holding held?
+  O-->>D: suspended
+  D-->>R: refused: no held holding
+  R->>O: resolve again
+  O-->>R: W, holding held (a worker may write a draft)
+  R->>D: W writes the draft budget line
+  D-->>R: admitted as a draft; the run continues
+```
+
+| Step | Where it runs | Node and state | Reads and writes |
+|---|---|---|---|
+| Resolve | The Naive platform's engine | the run, running; the role, durable | reads holdings |
+| Suspend | The door, a person's act | Ada's holding, held to suspended | writes the holding |
+| Act refused | The door | the run, running; the route of finance/budget-line, unchanged | reads Ada's holding |
+| Resolve again | The engine | the run, running | reads holdings |
+| Draft admitted | The door | the route of finance/budget-line, held for a person | writes the draft |
+
+Person decisions: Human capital's suspension, and later a person accepts or rejects the draft. Failure path: without the door's check (MechanismBinding-nodoorcheck) Ada's write lands after her holding was suspended, the trace of 4 steps in the model's README. End state: the task is done by a held actor, and every admitted act names a holding that was held when it arrived. A second failure, the MechanismBinding-anyholder bug path: if the door admitted a decide act from any holder, the worker W, which holds the role, could settle the budget in 3 steps; the door admits a decide act only from a person holder, so W's decide is held as a draft for Ada or another person holder.
 
 ## Types (sketch)
 
@@ -107,8 +240,56 @@ Built or not: contract versions in the program hash and the recheck on a record-
 
 Rules R1 and R3 of the gap triage of 2026-12-15, applied to this view with its local fixes.
 
-1. A parse waiting for a person's confirmation, and an arrow reported for a person to confirm against its default kind, are person waits ([B15 8.5](../B15-programs/README.md#85-every-wait-on-a-person-is-a-person-step), model [PersonWait](../models/person-wait/PersonWait.tla)). The element builds against its last confirmed version meanwhile.
+1. A parse waiting for a person's confirmation, and an arrow reported for a person to confirm against its default kind, are person waits ([B15 8.5](../B15-programs/README.md#85-every-wait-on-a-person-is-a-person-step), model [PersonWait](../B15-programs/models/person-wait/PersonWait.tla)). The element builds against its last confirmed version meanwhile.
 2. Two amendments to one contract at once: the first to land wins, and the second is rebased on it and checked again before it lands.
+
+## Relationships
+
+| View | Relationship |
+|---|---|
+| The levels view | The tree this contract hangs on, the slots and their states, and the version rule. |
+| The output types view | The output types an output arrow carries, and the one-sentence definition generated from the contract. |
+| The operators view | The role a mechanism names, and the holdings that bind actors to it. |
+| The authority view | Every confirmation and every act a performer makes enters at the door. |
+| The needs view | A static gap at the level 1 contract is raised as a need, and an amendment is a person's act. |
+| The inputs and requests view | A missing input at run time fails as a request to its owner. |
+| The programs view | A program is generated from this contract; a work instruction is one of its controls. |
+| The Effect binding of element modules | Encodes the contract as the Element schema and the per-function declarations. |
+
+## Models
+
+| Model | What it checks | Result |
+|---|---|---|
+| [version-pin](../B1-levels-0-to-6/models/version-pin/VersionPin.tla) | A contract change never reaches a run part way (Contract versions) | as its README says |
+| [person-wait](../B15-programs/models/person-wait/PersonWait.tla) | A parse waiting for a person has a deadline and a delegate (Waits and endings) | as its README says |
+| [mechanism-binding](models/mechanism-binding/README.md) | A performer is an actor with a held holding at the act, and only a person decides (Mechanism) | design holds; nodoorcheck and anyholder break |
+
+## Quality
+
+| Quality | Target | Measured by |
+|---|---|---|
+| Fit | Every level 2 contract fits inside its level 1 contract. | `check-pcf-elements` (built). |
+| Completeness | Every slot of every element is declared or verified. | The holes per function, a baseline that only shrinks (built). |
+| Authority | No act is admitted from an actor without a held holding of the mechanism's role. | MechanismBinding holds; the door's holding check is not built. |
+| Stability | A contract change never reaches a live run. | VersionPin holds; contract versions in the program hash are not built. |
+
+## Standards
+
+- [ISO/IEC/IEEE 42010:2022](ref:iso-iec-ieee-42010): this is a metamodel view of the master design.
+- [IDEF0](ref:idef0): the box and its four arrow kinds.
+- [APQC PCF](ref:apqc-pcf): the elements, their numbers and their verbatim wording.
+- [ArchiMate](ref:archimate): a business role and a business actor joined by assignment, the mechanism's shape.
+- [TLA+](ref:tla-plus) for the model; [arc42](ref:arc42) section 6 for the runtime view.
+
+## Decisions
+
+| Decision | What it says | Enforcer |
+|---|---|---|
+| EE-336 | Every element is an Element in Effect Schema. | the element tests |
+| EE-337 | Every PCF element is an Element in code, one module per process. | `check-pcf-elements` |
+| EE-302 | Each slot is a hole, a proposal, a declared or a verified value. | the element tests |
+| EE-338 | Imports are typed by the declared inputs. | not built |
+| EE-411 | A mechanism names a role; an actor holds it. | bug paths MechanismBinding-nodoorcheck and MechanismBinding-anyholder |
 
 ## Gap table
 
@@ -116,11 +297,11 @@ The 12 questions are in [the master design's gap table](../README.md#gap-table).
 
 | # | State | Answer |
 |---|---|---|
-| 1 | answered | every ICOM change is a new contract version inside the program's hash, rechecked before install, and live runs drain on the old one ([Contract versions](#contract-versions-r5), model [VersionPin](../models/version-pin/VersionPin.tla)) |
+| 1 | answered | every ICOM change is a new contract version inside the program's hash, rechecked before install, and live runs drain on the old one ([Contract versions](#contract-versions-r5), model [VersionPin](../B1-levels-0-to-6/models/version-pin/VersionPin.tla)) |
 | 2 | answered | a change to a record type an arrow names reruns every contract check that names it, and a confirmed parse is redrafted beside the old one ([Contract versions](#contract-versions-r5) rule 4) |
 | 3 | answered | B2 ["Where an element's ICOM comes from"](#where-an-elements-icom-comes-from) (authored at level 1 and level 3; a model drafts the parse, a person confirms); [B1](../B1-levels-0-to-6/README.md) "The rule" (the level 1 contract changes only through a need and an amendment, [B5](../B5-needs-amendments-and-the-membership-test/README.md)). A contract never changes itself. |
 | 4 | answered | B2 ["Where an element's ICOM comes from"](#where-an-elements-icom-comes-from), paragraph 2 (an input the level 1 contract does not supply is a static error raised as a need); [B8](../B8-inputs-import-fail-request/README.md) bullet 1. |
-| 5 | answered | [Waits and endings](#waits-and-endings) rule 1, [B15 8.5](../B15-programs/README.md#85-every-wait-on-a-person-is-a-person-step), model [PersonWait](../models/person-wait/PersonWait.tla) |
+| 5 | answered | [Waits and endings](#waits-and-endings) rule 1, [B15 8.5](../B15-programs/README.md#85-every-wait-on-a-person-is-a-person-step), model [PersonWait](../B15-programs/models/person-wait/PersonWait.tla) |
 | 6 | answered | [B5](../B5-needs-amendments-and-the-membership-test/README.md) part 2, last line (a new need is checked against open needs and merged), which is how a repeated static gap enters; [B8](../B8-inputs-import-fail-request/README.md) (a second import of the same missing record joins one request). |
 | 7 | answered | B2 paragraph 2 (a model drafts the parse, a person confirms it); ["Operating against management and support"](#operating-against-management-and-support) (an arrow against its default kind is reported); [B1](../B1-levels-0-to-6/README.md) "The rule" (level 2 computed and checked against level 1 statically); [B5](../B5-needs-amendments-and-the-membership-test/README.md) part 4 (membership test, calibrated on APQC). |
 | 8 | answered | The contract carries the budget as a control: [B11](../B11-outcomes-and-cost-metering/README.md) section 5 (a budget is an ICOM control checked by code before an attempt); [B1](../B1-levels-0-to-6/README.md) "Generated plans" (the contract covers budget). |
@@ -128,6 +309,12 @@ The 12 questions are in [the master design's gap table](../README.md#gap-table).
 | 10 | answered | [Waits and endings](#waits-and-endings) rule 2 (first wins, second rebases) |
 | 11 | answered | Removing an arrow that children still refine is a static error before anything runs ([B1](../B1-levels-0-to-6/README.md) "The rule"; B2 paragraph 2); live runs under the old contract are row 1's gap, and an amendment half applied cannot install. |
 | 12 | answered | B2 paragraph 1 and 2 (the level 1 contract and the parse are confirmed by a person); [B5](../B5-needs-amendments-and-the-membership-test/README.md) part 3 step 7 (a person decides the amendment); [B1](../B1-levels-0-to-6/README.md) level 1 ("One owner: one accountable role"); [B14](../B14-operators/README.md) resolves the role to its person holder. |
+
+## Open work
+
+- Holdings as records the door reads, the performer resolved from them at a task's start, and the door's holding check at the act (Mechanism). Not built; owner F-master.
+- Contract versions in the program hash and the recheck on a record-type change (Contract versions). Not built; owner F-master.
+- The parsed definition, encoded as a schema. Not built; owner F-master.
 
 ## Folded out of this view
 - Torian's yes 2026-12-15 13:45Z (pstack review choice 1): "levels 1 and 2 are computed" now reads level 1 authored, level 2 computed and checked; "a gap at the parent" is now a gap at the level 1 contract.

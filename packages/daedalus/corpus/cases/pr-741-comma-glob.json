@@ -16,7 +16,7 @@
     ],
     "edits": [
       {
-        "write": "docs/master/models/canary-case/README.md",
+        "write": "docs/master/daedalus/models/canary-case/README.md",
         "text": "# canary-case\n\nA model folder written by the canary corpus.\n"
       },
       {

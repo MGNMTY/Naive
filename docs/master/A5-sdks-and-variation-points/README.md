@@ -133,7 +133,7 @@ Three rules keep it inside the product's guarantees:
 
 1. **It adds, it never loosens.** An extension may add node kinds, element modules, checks, record types and connector requirements. It may never touch what section 2 says is never a variation point: the door, signed acts, person-only decisions, the funds check, ownership, the level 1 boundary and the gate.
 2. **Switched on per box, by a person.** Enabling, upgrading, disabling and retiring are configuration acts through the door, audited and reversible up to retirement.
-3. **The core never imports an extension.** An extension imports only the metamodel and the SDK. The Naive platform loads it through the kind registry.
+3. **The core never imports an extension.** An extension imports only the metamodel and the SDK. The Naive platform loads it through the kind registry. The core declares a port, the `Bundled` service in the extension SDK, and reads the bundled extensions only through it; the composition root (the build kit's own entry and its tests) provides the bundle (EE-420). That port is not built: today `packages/naive/src/engine/extensions.ts` imports Daedalus directly.
 
 **The four decisions:**
 
@@ -169,7 +169,7 @@ stateDiagram-v2
 
 ## 7. Runtime view: a software business switches on the build method
 
-The model is [models/extension](../models/extension/README.md). TLC holds `Safe` on extension/design.cfg in 16 distinct states.
+The model is [models/extension](../daedalus/models/extension/README.md). TLC holds `Safe` on extension/design.cfg in 16 distinct states.
 
 ```mermaid
 sequenceDiagram
@@ -227,7 +227,7 @@ The 12 questions are in [the master design's gap table](../README.md#gap-table).
 | 1 | answered | An upgrade moves each node to the state the new version's migration names, in the same write, and rule E4 refuses a version with a dropped state and no migration ([section 7](#7-runtime-view-a-software-business-switches-on-the-build-method)). |
 | 2 | answered | The door reads the install's state on every event of the extension's kinds, so a disable takes effect on the next event ([section 7](#7-runtime-view-a-software-business-switches-on-the-build-method)). |
 | 3 | answered | Only a person's act starts an install's move; the release system only marks a migration a person's upgrade began ([section 6](#6-the-extension-sdk)). |
-| 4 | answered | A caller that names no installs enables none, so a forgotten read refuses rather than admits ([models/extension](../models/extension/README.md), nogate.cfg). |
+| 4 | answered | A caller that names no installs enables none, so a forgotten read refuses rather than admits ([models/extension](../daedalus/models/extension/README.md), nogate.cfg). |
 | 5 | not applicable | Nothing waits on a person: an extension stays in its state until a person acts. |
 | 6 | answered | A repeated act finds the install in its target state, which has no row for it, so nothing changes ([section 6](#6-the-extension-sdk)). |
 | 7 | answered | Rules E1 to E4 refuse a wrong definition when the Naive platform is built ([section 6](#6-the-extension-sdk)). |

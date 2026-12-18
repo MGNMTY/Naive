@@ -1,0 +1,17 @@
+{
+  "id": "core-view-6-decisions",
+  "product": "naive",
+  "phase": 1,
+  "title": "Core view 6: decisions",
+  "after": [],
+  "accepts": {
+    "person": "Torian",
+    "output": "the complete view of B6 (13 sections, black and white box with bindings, uses edges)",
+    "answered_by": "cmsg_01TRojivaFzywKqAKrsycdv8Y179s9CnHEQ6f3bqWdhkTM"
+  },
+  "builds": [
+    "decisions-view-plan"
+  ],
+  "scope": "The sixth core view of the critical path to phase 4 (how we build, Torian 2026-12-17 18:12Z): its view in the full shape (context, black box, white box with bindings, uses edges in interface.json), then 2 to 5 open builds cut from it. Done when Torian accepts the complete view and its builds are merged.",
+  "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv89UqAg2kKfiVKP7yxjAoBV1"
+}

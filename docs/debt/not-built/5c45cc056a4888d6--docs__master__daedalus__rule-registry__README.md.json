@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/daedalus/rule-registry/README.md",
+  "anchor": "5c45cc056a4888d6",
+  "owner": "F-master",
+  "text": "1. **`rule-registry-declaration`.** The declarations for the rules already inside the kit, the generated data file, the `generate()` and `check()` drift gate, and one entry in the registry check's list. Frozen test: the gate fails on an edited data file and on a new check file with no id. Not built."
+}

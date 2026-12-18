@@ -1,0 +1,24 @@
+{
+  "id": "EE-433",
+  "date": "2026-12-18",
+  "decision": "The set of shrink-only lists is derived from the registry and kept in one place. A rule names its own list in its list field, and the authoritative set the preflight reads is derived from the rules rather than written out again. It folds into the registry of baselines EE-409 already created, BASELINES in packages/daedalus/scripts/preflight-baselines.ts, which names each list with the check that decides it, its owner and the files a fix may touch: the registry supplies the list and the check from the rule, and BASELINES keeps the owner and the fix targets. There is one set, not two, and the rule registry does not add a third.",
+  "why": "Keeping one fact in two places is the drift this roadmap item exists to end, and the derived form makes visible two things the hand-kept set hid: one rule can own two instances of a list, and a list can behave as shrink-only without being in the set. EE-409 already moved the set from a literal in the preflight into a registry with the deciding check per entry, which is 24 entries on 2026-12-18, so the rule registry extends that registry instead of competing with it. The preflight importing the registry is the correct direction, because the preflight is itself a Daedalus rule. Torian verified the design spec on 2026-12-17 at 22:06Z (message cmsg_01TRojivaFzywKqAKrsycdv8HDrGhipGSPHtyV53RF2CTp), settling every open decision on the spec's recommendation.",
+  "status": "in-force",
+  "related": [
+    "EE-392",
+    "EE-409",
+    "EE-371"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "packages/daedalus/scripts/preflight-baselines.ts",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "check",
+    "target": "packages/daedalus/scripts/preflight-baselines.ts"
+  }
+}

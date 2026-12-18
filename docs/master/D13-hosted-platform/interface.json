@@ -1,0 +1,26 @@
+{
+  "view": "D13",
+  "uses": [
+    {
+      "member": "B12:permission",
+      "why": "Who may found, close, cancel, suspend and resume a box: the close right."
+    },
+    {
+      "member": "B1:element",
+      "why": "The import's dry run replays each record through its kind's machine."
+    },
+    {
+      "member": "B8:request",
+      "why": "A missing input to a box's program fails as a request to its owner."
+    }
+  ],
+  "off_graph": [],
+  "requests": [
+    {
+      "id": "R1",
+      "raised_by": "A1",
+      "asks": "A sandbox copy of a whole box: a copy no outside party sees and nothing in the box reads, whose result reaches the box only as a new act signed at the box's door (EE-385).",
+      "status": "requested"
+    }
+  ]
+}

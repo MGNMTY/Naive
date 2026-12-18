@@ -73,7 +73,7 @@ expect("a skipped occurrence with no reason gets one, because abandoning needs a
 expect("runEvents starts every run and stops at the first failed step", (() => { const ev = runEvents({ outcome: "done", steps: [{ step: "a", verdict: "missing", person: false }, { step: "b", verdict: "proven", person: false }] }); return ev.map((e) => e.event.kind).join() === "start,step-start,step-fail"; })());
 expect("RUN_STATES lists the kind's states", RUN_STATES.every((s) => s in workflowRun.states) && Object.keys(workflowRun.states).length === RUN_STATES.length);
 
-// ---- Parallel step groups: the join (JoinHolds in docs/master/models/workflows-as-effect/RunPlus.tla).
+// ---- Parallel step groups: the join (JoinHolds in docs/master/D3-models-and-ai/models/workflows-as-effect/RunPlus.tla).
 const joining: EventOf<RunEvents> = { kind: "step-start", payload: { step: "c", after: ["p", "q"] } };
 const halfDone = fire(state("running", { settled: ["p"] }), joining, RUNNER);
 expect("the step after a group does not start while a step of the group has not settled",
@@ -111,7 +111,7 @@ expect("a run whose calling step's child finished folds to finished, with the ch
 const failedChild = runStateOf({ outcome: "failed", steps: [{ step: "c", verdict: "unproven", person: false, child: { run: "r1/c", end: "failed" } }], at });
 expect("a run whose child failed fails on that step", failedChild.s === "failed" && failedChild.data.failed === "c", failedChild);
 
-// ---- A run still open, with no line of its own (WaitingRunIsFindable in docs/master/models/workflow-run/WorkflowWait.tla).
+// ---- A run still open, with no line of its own (WaitingRunIsFindable in docs/master/B15-programs/models/workflow-run/WorkflowWait.tla).
 const inFlight = runStateOf({ outcome: "done", open: true, steps: [{ step: "a", verdict: "proven", person: false }, { step: "ask", verdict: "skipped", person: true }], at });
 expect("a run still open that waits on a person reads as waiting, not as a run that never started",
   inFlight.s === "waiting" && inFlight.data.waiting.join() === "ask", inFlight);
@@ -145,6 +145,22 @@ expect("a rerun's run line folds to finished, with the carried step settled by t
 expect("a carried step fires no step-start, because this run never reached it",
   runEvents({ outcome: "done", rerun: { from: "9f1e", step: "q" }, steps: [{ step: "a", verdict: "proven", person: false, carried: true }, { step: "q", verdict: "proven", person: false }] })
     .map((e) => e.event.kind).join() === "rerun,step-start,step-done,finish");
+
+// ---- A run is pinned to its program version (B1 R5, B15 8.1, RunVersion.tla). Build spec b1-run-pin, tests 1 to 5.
+const pinnedStart = fire(state("absent"), { kind: "start", payload: { prerequisites: true, version: "v1" } }, AGENT);
+expect("pin 1: a start records the program version", pinnedStart.to.data.version === "v1", pinnedStart.to.data);
+const onV1 = state("waiting", { waiting: ["ask"], settled: ["a"], version: "v1" });
+const sameVersion = fire(onV1, { kind: "answer", payload: { step: "ask", version: "v1" } }, PERSON);
+expect("pin 2: an event carrying the pinned version moves the run", !sameVersion.refused && sameVersion.to.s === "running", sameVersion);
+const otherVersion = fire(onV1, { kind: "answer", payload: { step: "ask", version: "v2" } }, PERSON);
+expect("pin 3: an answer under another version is refused, naming both versions (rv-nopin)",
+  otherVersion.refused?.rule === "guard" && /pinned to v1/.test(otherVersion.refused?.why ?? "") && /v2/.test(otherVersion.refused?.why ?? ""), otherVersion.refused);
+const runnerOther = fire(state("running", { version: "v1" }), { kind: "step-done", payload: { step: "b", version: "v2" } }, RUNNER);
+expect("pin 3b: a runner event under another version is refused too", runnerOther.refused?.rule === "guard", runnerOther.refused);
+const stuckEnds = fire(onV1, { kind: "abandon", payload: { reason: "the program changed under it; starting a new run" } }, PERSON);
+expect("pin 4: a person can always end a pinned run: abandon is never refused for its version", stuckEnds.to.s === "abandoned", stuckEnds);
+const reranPinned = fire(state("absent"), { kind: "rerun", payload: { from: "9f1e", step: "q", carried: ["a"], proven: ["a"], version: "v2" } }, PERSON);
+expect("pin 5: a rerun pins the version in its own payload", reranPinned.to.data.version === "v2", reranPinned.to.data);
 
 console.log(failed ? `\n${failed} failed` : "\nworkflow run kind: all passed");
 process.exit(failed ? 1 : 0);

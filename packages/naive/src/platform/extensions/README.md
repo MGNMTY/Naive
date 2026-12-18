@@ -16,7 +16,7 @@ Everything an extension adds is named `<extension>:<id>`. A node id is `<kind>/<
 |---|---|
 | [`extension.ts`](./extension.ts) | `Extension.make`, the Effect Schema of a definition (id, version, Naive platform range, realizes, kinds, record types, checks, programs, connectors, variation points, migrations), `qualify`, `extensionOf`, `idsOf` and `load`, which puts an extension's kinds in the machine's one registry |
 | [`rules.ts`](./rules.ts) | Rules E1 to E4 as pure functions, and `migrateState`, where a node lands after an upgrade |
-| [`extension-test.ts`](./extension-test.ts) | The acceptance test: each rule broken on a copy, and the nomigrate bug path of [models/extension](../../../../../docs/master/models/extension/README.md) replayed |
+| [`extension-test.ts`](./extension-test.ts) | The acceptance test: each rule broken on a copy, and the nomigrate bug path of [models/extension](../../../../../docs/master/daedalus/models/extension/README.md) replayed |
 
 The rules:
 - **E1.** No id collides with the core or another extension, and each is the extension's own `<extension>:<id>`. A kind and the record type it stores may share a name, as the core's do.

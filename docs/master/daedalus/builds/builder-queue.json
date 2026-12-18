@@ -1,0 +1,37 @@
+{
+  "id": "builder-queue",
+  "realizes": [
+    "D11"
+  ],
+  "five_step": "2026-12-17-gaps-first",
+  "decisions": [
+    "EE-339"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [
+      "repos/effect/packages/effect/src/Effect.ts"
+    ],
+    "edge_cases": [
+      {
+        "source": "D11",
+        "case": "the queue lists each open build with its claim line, and an open build with no record says so",
+        "test": "packages/daedalus/scripts/claims-queue-test.ts"
+      },
+      {
+        "source": "D11",
+        "case": "each shrink-only list with entries left is listed with its size and the check that decides it; empty lists drop",
+        "test": "packages/daedalus/scripts/claims-queue-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/daedalus/scripts/claims-queue-test.ts"
+    ],
+    "skeleton": "1df9433215c749509f4e7438cb0eb89fd7649654",
+    "frozen": [
+      "packages/daedalus/scripts/claims-queue-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8AivtoPc8uQfgwBMpstEAu4"
+  }
+}

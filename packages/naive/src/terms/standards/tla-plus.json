@@ -6,7 +6,7 @@
   "status": "adopted",
   "checked": null,
   "copyright": "open",
-  "uses": "The language of the models under docs/master/models, checked with its model checker TLC: each lifecycle's invariants, and the bug configurations a design must refuse (D11). The lifecycle shapes and the rules of several record types come from those models.",
+  "uses": "The language of the models in the models folder of each view of docs/master, checked with its model checker TLC: each lifecycle's invariants, and the bug configurations a design must refuse (D11). The lifecycle shapes and the rules of several record types come from those models.",
   "used_by": {
     "nouns": [],
     "record_types": [
@@ -15,6 +15,15 @@
       "permission",
       "publication-policy",
       "signing-key"
+    ],
+    "views": [
+      "B15-programs",
+      "B18-the-business-folder",
+      "B2-the-element-contract-icom",
+      "B6-decisions",
+      "D12-roadmap-state",
+      "D2-element-and-record-type-modules-in-effect",
+      "daedalus/driving-ports"
     ]
   },
   "gaps": [],

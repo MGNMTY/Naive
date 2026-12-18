@@ -9,7 +9,7 @@
     "about": "A design change that pins a model's claims in doc-claims.lock.json writes no code, so it needs no build spec.",
     "edits": [
       {
-        "write": "docs/master/models/canary-case/README.md",
+        "write": "docs/master/daedalus/models/canary-case/README.md",
         "text": "# canary-case\n\nA model folder written by the canary corpus.\n"
       },
       {
@@ -34,7 +34,7 @@
     "about": "The claims lock beside a code path is still a build: it needs a spec.",
     "edits": [
       {
-        "write": "docs/master/models/canary-case/README.md",
+        "write": "docs/master/daedalus/models/canary-case/README.md",
         "text": "# canary-case\n\nA model folder written by the canary corpus.\n"
       },
       {

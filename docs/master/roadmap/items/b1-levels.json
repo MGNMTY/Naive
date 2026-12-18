@@ -1,8 +1,11 @@
 {
   "id": "b1-levels",
+  "product": "naive",
   "phase": 1,
   "title": "B1: each element owns its program",
-  "after": [],
+  "after": [
+    "core-view-4-element-contract"
+  ],
   "views": [
     "B1"
   ],
@@ -10,5 +13,5 @@
     "b1-run-pin",
     "box-upcasters-plan"
   ],
-  "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8BRenwrihj5TvYkmanKx7et"
+  "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv89UqAg2kKfiVKP7yxjAoBV1"
 }

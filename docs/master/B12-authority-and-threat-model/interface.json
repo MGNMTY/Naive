@@ -1,0 +1,46 @@
+{
+  "view": "B12",
+  "uses": [
+    {
+      "member": "B14:role",
+      "why": "Who may act is a role's holder; reach and decision rights are the role's configuration."
+    },
+    {
+      "member": "B6:decision",
+      "why": "A security-loosening ask files a decision only a person settles."
+    },
+    {
+      "member": "D4:worker",
+      "why": "A worker's reach ends in the act that suspends it; its lifecycle is the worker kind's."
+    },
+    {
+      "member": "B15:workflow-run",
+      "why": "A wait on a person, such as a lost key, is a person step of a program run with a deadline."
+    },
+    {
+      "member": "C5:connection",
+      "why": "The box holds connection records, never credentials; revoking writes the connection first."
+    },
+    {
+      "member": "D13:box",
+      "why": "The door guards one box, whose lifecycle is the box kind's."
+    },
+    {
+      "member": "B1:element",
+      "why": "A move a kind's statechart lacks is refused, so the door reads each element's table."
+    },
+    {
+      "member": "B8:request",
+      "why": "A missing input fails as a request to its owner, never as a silent wait."
+    }
+  ],
+  "off_graph": [],
+  "requests": [
+    {
+      "id": "R1",
+      "raised_by": "A1",
+      "asks": "Messages between boxes: the sending box's act, the receiving door admitting it as an observation that cites that act, and refusal of a sender the receiver has no relationship with, model-checked with two doors before any build (EE-389).",
+      "status": "requested"
+    }
+  ]
+}

@@ -9,11 +9,11 @@ Up: [the master design](../README.md)
 | Platform (MDA, relative) | independent of the Naive platform's realization: a folder needs no part of the Naive platform |
 | Serves | FD1 (one live model: the folder's states become facts only through a box's machine), FD3 (person-only records wait for a signature) |
 | Stage (ISO/IEC/IEEE 15288) | concept, being considered: agreed in the fold thread 2026-12-16 17:19Z to 17:26Z (messages cmsg_01TRojivaFzywKqAKrsycdv8CunC2P89SaYHzqkG3HqQsF, cmsg_01TRojivaFzywKqAKrsycdv8RiSK8x2mEyUbjsHr8beKTi) |
-| Verification method | analysis: TLA+ model [`models/box-lifecycle`](../models/box-lifecycle/FolderImport.tla), section 8 |
+| Verification method | analysis: TLA+ model [`models/box-lifecycle`](../D13-hosted-platform/models/box-lifecycle/FolderImport.tla), section 8 |
 | Encoded as schema | no |
 | Evidence | tests [check-folder-test.ts](../../../packages/naive/src/checks/check-folder-test.ts) (each checker rule breaks on a copy; a copy of the relay example passes once it names its conventions) |
 | Implemented | partly: the offline checker (`naive folder check`, [`check-folder.ts`](../../../packages/naive/src/checks/check-folder.ts)) and its personal-data warning, the conventions and acts file formats it reads, and the deletion of `sync-copy` (EE-350). The import, the box kind and the scaffold of the conventions file by `naive new` are not built |
-| Fold pass | new 2026-12-16, verified by Torian 17:29Z (message cmsg_01TRojivaFzywKqAKrsycdv8YRXR6QfBch22SQPSDwbBh4) |
+| Fold pass | new 2026-12-16, verified by Torian 17:29Z (message cmsg_01TRojivaFzywKqAKrsycdv8YRXR6QfBch22SQPSDwbBh4); complete-spec shape added 2026-12-17, not yet verified |
 | Sources | Fold thread, 2026-12-16 17:14Z to 17:26Z |
 
 ## 1. What this view covers
@@ -31,6 +31,69 @@ The folder is the platform-independent model written down as data. The box is wh
 | Timeline | optional acts log, unverified | the one timeline |
 
 The folder is the business's working state until the founding person uploads it. After that the box is the source and the folder is a snapshot. Export from a box writes the same format ([D13 section 4](../D13-hosted-platform/README.md#4-export-close-and-delete)), so a folder can leave Naive and come back.
+
+## Stakeholders and concerns
+
+| Stakeholder | Concern |
+|---|---|
+| A founder before the box exists | Keeping the business's records somewhere it chooses, in a shape that uploads cleanly later, without any part of the Naive platform. |
+| The founding person at upload | That nothing they typed becomes a fact without the box's machine, and that their decisions wait for their signature. |
+| Our own company | Our folder in the private Dogfood repository, and a safe path from it into our box (section 7). |
+| Builders of Naive | One conventions version to hold the checker, the scaffold and export to; the checker is a preview of import, never a second judge. |
+| Auditors | Stated dates kept apart from the box's own timeline, and personal data kept out of a repository's history. |
+
+## Context
+
+The entity of interest is one business folder. Its neighbours:
+
+| Neighbour | Where it sits | What passes |
+|---|---|---|
+| The founder and their tools | Outside: a repository, a drive, an editor | Files written by hand or by an agent. |
+| The offline checker | Naive's command line, on the founder's machine | Findings with file and line; never a write. |
+| The scaffold (`naive new`) | Naive's command line | An empty folder that passes the checker (the conventions file is not built). |
+| The hosted Naive platform | Outside the folder | The upload, the founding act and the replay into a box ([D13 section 10](../D13-hosted-platform/README.md#10-provisioning-from-a-business-folder-and-the-box-kind)). |
+| A box | The hosted Naive platform | Export writes a folder of the same format back out. |
+
+```mermaid
+flowchart LR
+  F[Founder and their tools] -- write files --> BF[Business folder: records at routes, .naive/conventions.json, acts.jsonl]
+  NEW[naive new scaffold] -- empty folder --> BF
+  BF -- read only --> CHK[naive folder check]
+  CHK -- findings --> F
+  BF -- upload, founding act --> PL[Hosted Naive platform]
+  PL -- replay through each kind's machine --> BOX[Box]
+  BOX -- export, same format --> BF2[Folder snapshot]
+```
+
+## Black box
+
+What this view provides to the views written against it, and what it requires, one row per aspect. The required members are declared as `uses` edges in [interface.json](interface.json).
+
+| Aspect | Provided | Required |
+|---|---|---|
+| Purpose | None: a folder holds the business's own goals as records and serves no purpose of its own. | None. |
+| Function | The folder conventions (section 2) and the offline checker that previews import (section 4). | Every file's path is its record's route: `B7:route`. |
+| Authority | Nothing in a folder is a fact; person-only records arrive unsigned and wait for the person's signature; only the founding person uploads (sections 3 and 5). | The founding act and every later signature enter at the door: `B12:permission`. A person-only record becomes a decision only when signed: `B6:decision`. |
+| Behavior | Every claimed state is reachable in its kind's machine, and the acts log replays without a refused move (section 4). | The box's lifecycle from the founding act: `D13:box`. The scaffold step: `C1:start`. |
+| Structure | The layout of the ownership view, plus one hidden folder holding the conventions file and the optional acts log (section 2). | None. |
+| Derivation | None: the checker works out reachability from the kinds' machines and stores nothing. | None. |
+| Effects | The checker reads files and nothing else: no network, no write (section 4). | None: the upload and the replay are the hosted Naive platform's. |
+| Observation | An acts log, when present, is a claim kept as stated dates on replay (section 3). | None: the box's timeline begins at the founding act. |
+
+## White box
+
+How the folder meets each face, one row per aspect. Each row names its binding.
+
+| Aspect | How |
+|---|---|
+| Purpose | Binding: none: no purpose of its own. |
+| Function | The checker's rules, each broken on a copy by its test. Binding: [check-folder.ts](../../../packages/naive/src/checks/check-folder.ts). |
+| Authority | Import enters a person-only state as a proposal; the model's `ApprovedIsSigned`. Binding: [the box contract](../D13-hosted-platform/kinds/box.json). |
+| Behavior | Reachability and the acts replay use each kind's machine table. Binding: [check-folder.ts](../../../packages/naive/src/checks/check-folder.ts). |
+| Structure | The data model claims every file of a folder. Binding: [data-model.json](../../../packages/naive/src/records/data-model.json). |
+| Derivation | Binding: none: nothing derived is stored. |
+| Effects | The checker reads a folder once through the store's file service. Binding: [check-folder.ts](../../../packages/naive/src/checks/check-folder.ts). |
+| Observation | Binding: none: an acts log is a claim, not an observation; the box's timeline is the store's. |
 
 ## 2. Layout
 
@@ -89,7 +152,7 @@ Our company's folder lives in the private repository tchjhnsn/Dogfood (agreed 17
 
 ## 8. What TLC checked
 
-The model [`FolderImport.tla`](../models/box-lifecycle/FolderImport.tla) holds one record whose kind has a person-only state, a folder that can claim a state the kind lacks, and a box. Invariants: `ApprovedIsSigned`, `NoIllegalState`, `NoLostBoxWrite`, `NoRecordWithoutBox`.
+The model [`FolderImport.tla`](../D13-hosted-platform/models/box-lifecycle/FolderImport.tla) holds one record whose kind has a person-only state, a folder that can claim a state the kind lacks, and a box. Invariants: `ApprovedIsSigned`, `NoIllegalState`, `NoLostBoxWrite`, `NoRecordWithoutBox`.
 
 | Config | Result |
 |---|---|
@@ -140,6 +203,46 @@ Failure paths, one per bug config of the model:
 - `FolderImport-nosign.cfg`: the folder claims a decision approved, and a replay that took person-only states as facts would hold an approval nobody signed. The design enters it as a proposal until the person signs.
 - `FolderImport-twoway.cfg`: the founder uploads, works in the box for a week, then uploads the folder again. If a re-upload overwrote the box, the week's work would be gone. The design refuses the re-upload where the box has changed and shows the differences; the person carries over what they want as new acts.
 
+## Relationships
+
+| View | Relationship |
+|---|---|
+| The ownership view | The layout: one folder per function, master records and per-instance folders, every path a route. |
+| The output types view | The record schemas each file decodes against. |
+| The hosted Naive platform view | Upload, the founding act, the replay and export (its section 10). |
+| The authority view | Person-only records wait for a signature inside the box. |
+| The Decisions view | A decision typed in a folder enters as a proposal. |
+| The venture view | The `start` kind, the scaffold step. |
+
+## Models
+
+The model is section 8's: [FolderImport.tla](../D13-hosted-platform/models/box-lifecycle/FolderImport.tla). FolderImport-design holds; FolderImport-nosign, FolderImport-nocheck and FolderImport-twoway each break one rule, and the runtime view of section 9 walks them.
+
+## Quality
+
+| Quality | Target | Measured by |
+|---|---|---|
+| Independence | A folder is checked with no part of the Naive platform and no network. | `naive folder check` (built). |
+| Fidelity | The checker never passes a folder import would refuse, for the rules it checks. | The same rules run in import (import not built). |
+| Privacy | Contact details in a git repository are warned about before they are committed. | The checker's warning (built). |
+| Round trip | Export writes a folder that checks clean. | Not built: export is the hosted Naive platform's. |
+
+## Standards
+
+- [ISO/IEC/IEEE 42010:2022](ref:iso-iec-ieee-42010): a metamodel view of the master design.
+- [MDA](ref:mda): the folder is the platform-independent model written down as data.
+- [JSON Schema](ref:json-schema): each record decodes against its type's schema.
+- [TLA+](ref:tla-plus): the import model; [arc42](ref:arc42) section 6: the runtime view.
+
+## Decisions
+
+| Decision | What it says | Enforcer |
+|---|---|---|
+| EE-350 | A business folder is one way; uploading it is the founding act. | `check-folder` and its test |
+| EE-351 | The strategy function's records live in a folder's strategy folder. | the route table |
+| EE-384 | A box's history is its own timeline, not a git repository. | not built |
+| EE-398 | Importing a folder: the founder signs the manifest, and the door checks every record in a dry run. | bug paths FolderImport-nosign and FolderImport-nocheck |
+
 ## 10. Gap table
 
 | # | State | Answer |
@@ -147,16 +250,16 @@ Failure paths, one per bug config of the model:
 | 1 | answered | A folder names its conventions version; the Naive platform migrates from that version on upload, or refuses a version it does not know ([section 2](#2-layout)). |
 | 2 | answered | After upload the folder is a snapshot; nothing reads it as current ([section 5](#5-upload-is-the-founding-act)). |
 | 3 | answered | Only a person's upload starts an import; nothing watches a folder ([section 5](#5-upload-is-the-founding-act)). |
-| 4 | answered | An illegal state is refused before anything is founded ([section 3](#3-a-folders-records-are-claims), [model](../models/box-lifecycle/FolderImport.tla)). |
+| 4 | answered | An illegal state is refused before anything is founded ([section 3](#3-a-folders-records-are-claims), [model](../D13-hosted-platform/models/box-lifecycle/FolderImport.tla)). |
 | 5 | open | Undoing a founded import is not built: the proposal is to close the box with D13's grace period and upload again, not decided. |
-| 6 | answered | A second upload is a fresh replay, refused where the box changed ([section 5](#5-upload-is-the-founding-act), [model](../models/box-lifecycle/FolderImport.tla)). |
+| 6 | answered | A second upload is a fresh replay, refused where the box changed ([section 5](#5-upload-is-the-founding-act), [model](../D13-hosted-platform/models/box-lifecycle/FolderImport.tla)). |
 | 7 | answered | Every record decodes against its schema twice: in the checker and in the replay ([section 4](#4-the-offline-checker)). |
 | 8 | open | Limits per upload are not built: the proposal is the per-box limits of [D13 section 5](../D13-hosted-platform/README.md#5-limits-and-cost). |
 | 9 | answered | The folder is the business's own; Naive never reads it before upload, and export writes the same format ([section 1](#1-what-this-view-covers)). |
 | 10 | answered | One upload at a time per business id, because the box object is named by it ([D13 section 1](../D13-hosted-platform/README.md#1-tenancy-one-durable-object-per-box-pstack-architect)). |
-| 11 | answered | The replay founds all or nothing ([section 5](#5-upload-is-the-founding-act), [model](../models/box-lifecycle/FolderImport.tla)). |
-| 12 | answered | Only the founding person uploads; person-only records wait for that person's signature ([section 3](#3-a-folders-records-are-claims), [model](../models/box-lifecycle/FolderImport.tla)). |
+| 11 | answered | The replay founds all or nothing ([section 5](#5-upload-is-the-founding-act), [model](../D13-hosted-platform/models/box-lifecycle/FolderImport.tla)). |
+| 12 | answered | Only the founding person uploads; person-only records wait for that person's signature ([section 3](#3-a-folders-records-are-claims), [model](../D13-hosted-platform/models/box-lifecycle/FolderImport.tla)). |
 
-## 11. Not built
+## 11. Open work
 
 Not built: the reference rule of the checker, the conventions file in `naive new`'s scaffold, the import route and the `box` kind. Owner F-master until a build record takes each.

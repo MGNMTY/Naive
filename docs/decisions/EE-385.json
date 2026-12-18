@@ -23,6 +23,6 @@
   ],
   "enforcer": {
     "kind": "bug-path",
-    "target": "docs/master/models/box-branches/Branches-merge.cfg"
+    "target": "docs/master/A1-the-box-and-its-zones/models/box-branches/Branches-merge.cfg"
   }
 }

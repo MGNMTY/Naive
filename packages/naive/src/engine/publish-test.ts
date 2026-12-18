@@ -1,7 +1,7 @@
 // Publishing (packages/naive/src/engine/publish.ts, packages/naive/src/engine/check-publications.ts): build compiles public MDX into an artifact
 // and leak-checks it; the gate writes a publish decision with its door, exposure and reversibility and
 // refuses without a person; the decided bytes are deployed to the channel's host and read back, and only an exact
-// sha256 match is live (docs/master/models/publish/Publish.tla); a host that fails quietly leaves the channel failed,
+// sha256 match is live (docs/master/B9-documents-and-snapshots/models/publish/Publish.tla); a host that fails quietly leaves the channel failed,
 // not live; the manifest keeps the live sha256 and earlier versions; rollback deploys the previous version; embargo,
 // and a changed record marking the publication stale.
 

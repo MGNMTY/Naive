@@ -1,5 +1,6 @@
 {
   "id": "marketing-and-sales",
+  "product": "naive",
   "phase": 2,
   "title": "Marketing and sales",
   "after": [

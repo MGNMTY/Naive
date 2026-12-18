@@ -1,4 +1,4 @@
-// Record generator for a signing key (the model in docs/master/models/identity/). The holder and the public key are
+// Record generator for a signing key (the model in docs/master/B12-authority-and-threat-model/models/identity/). The holder and the public key are
 // asked; the id is derived from the key (keyIdOf), so a record can never claim a key it is not, and every draft is
 // proposed: activating one is a person's signed act, never a draft's field. The private key is never an answer and
 // never in the draft. The draft goes to the write chain for governance/keys/<id>.json.

@@ -7,12 +7,12 @@
 //
 // Six sources, each read the same way on every run:
 //   1. The node kinds on the one machine (engine/kinds/index.ts): each event only some actor may fire, each absorbing
-//      state and each field rule. Proved: Naive/Graph/Machine.lean holds for every table, and scripts/graph-lean.ts
+//      state and each field rule. Proved: Naive/Graph/Machine.lean holds for every table, and packages/daedalus/scripts/graph-lean.ts
 //      checks the TypeScript step against it case by case. Frozen and person-only fields are enforced at the door,
 //      and counted as tested when a test of that kind names the field.
 //   2. The Lean theorems outside the graph machine (packages/naive/lean/Naive/*.lean). Proved on a model. A model with
 //      generated cases (Elements, Subphases) is checked against the TypeScript; the rest are linked by name only.
-//   3. The TLA+ models (docs/master/models/<model>/): each invariant a configuration checks. Model-checked, on a model
+//   3. The TLA+ models (the `models/` folder of each view of docs/master): each invariant a configuration checks. Model-checked, on a model
 //      of the code as built; a second configuration of the same model is the fix that made it hold.
 //   4. The refusal rules the code names (`rule: "<id>"` in packages/naive/src, tests left out). Tested when a test
 //      file names the rule id, else enforced with no test that names it. That colour means unconfirmed, not untested.
@@ -53,12 +53,13 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), "../../../..");
 const SRC = join(ROOT, "packages/naive/src");
 const LEAN = join(ROOT, "packages/naive/lean/Naive");
 export const PAGE = "docs/reference/RULE_MAP.md";
-const MODELS = join(ROOT, "docs/master/models");
+const MASTER = join(ROOT, "docs/master");
 const COVERAGE = join(SRC, "checks/graph-coverage.json");
 const rel = (p: string): string => relative(ROOT, p);
 
 export interface TextFile { readonly path: string; readonly text: string }
-export interface ModelDir { readonly model: string; readonly about: string; readonly cfgs: readonly TextFile[] }
+/** One model: its folder name, the repository path of the folder, the `\*` line of its module, and its configs. */
+export interface ModelDir { readonly model: string; readonly dir: string; readonly about: string; readonly cfgs: readonly TextFile[] }
 export interface CheckFile { readonly path: string; readonly text: string; readonly ownTest: boolean }
 /** The repository texts the six sources read, loaded once so the rules themselves stay pure. */
 export interface Corpus {
@@ -86,6 +87,22 @@ const sourceFiles = Effect.fnUntraced(function* (dir: string): Effect.fn.Return<
   return out;
 });
 
+/**
+ * Every model folder, by repository path: a folder directly under the `models/` folder of a folder of docs/master.
+ * The tree is the list, so a model moved from one view to another needs no change here (EE-361).
+ */
+export const modelFolders = Effect.fnUntraced(function* (): Effect.fn.Return<string[], IoError, "naive/VentureFs"> {
+  const fs = yield* VentureFs;
+  const out: string[] = [];
+  for (const view of yield* fs.listEntries(MASTER)) {
+    if (!view.isDirectory) continue;
+    const models = join(MASTER, view.name, "models");
+    if (!(yield* fs.exists(models))) continue;
+    for (const e of yield* fs.listEntries(models)) if (e.isDirectory) out.push(rel(join(models, e.name)));
+  }
+  return out.sort();
+});
+
 const readNamed = Effect.fnUntraced(function* (dir: string, name: string): Effect.fn.Return<TextFile, IoError | NotFound, "naive/VentureFs"> {
   const fs = yield* VentureFs;
   return { path: rel(join(dir, name)), text: yield* fs.readText(join(dir, name)) };
@@ -99,17 +116,13 @@ export const loadCorpus = Effect.fnUntraced(function* (): Effect.fn.Return<Corpu
   const lean: TextFile[] = [];
   for (const name of (yield* fs.list(LEAN)).filter((n) => n.endsWith(".lean"))) lean.push(yield* readNamed(LEAN, name));
   const models: ModelDir[] = [];
-  if (yield* fs.exists(MODELS)) {
-    for (const e of yield* fs.listEntries(MODELS)) {
-      if (!e.isDirectory) continue;
-      const dir = join(MODELS, e.name);
-      const names = yield* fs.list(dir);
-      const tla = names.filter((n) => n.endsWith(".tla"));
-      const head = tla.length ? (yield* fs.readText(join(dir, tla[0]!))).split("\n").find((l) => l.startsWith("\\*")) ?? "" : "";
-      const cfgs: TextFile[] = [];
-      for (const name of names.filter((n) => n.endsWith(".cfg"))) cfgs.push(yield* readNamed(dir, name));
-      models.push({ model: e.name, about: head.replace(/^\\\*\s*/, "").trim(), cfgs });
-    }
+  for (const dir of yield* modelFolders()) {
+    const names = yield* fs.list(join(ROOT, dir));
+    const tla = names.filter((n) => n.endsWith(".tla"));
+    const head = tla.length ? (yield* fs.readText(join(ROOT, dir, tla[0]!))).split("\n").find((l) => l.startsWith("\\*")) ?? "" : "";
+    const cfgs: TextFile[] = [];
+    for (const name of names.filter((n) => n.endsWith(".cfg"))) cfgs.push(yield* readNamed(join(ROOT, dir), name));
+    models.push({ model: dir.slice(dir.lastIndexOf("/") + 1), dir, about: head.replace(/^\\\*\s*/, "").trim(), cfgs });
   }
   const checks: CheckFile[] = [];
   for (const dir of [join(SRC, "checks"), join(SRC, "platform"), join(ROOT, "packages/daedalus/src/checks")]) {
@@ -245,7 +258,7 @@ export function tlaRules(corpus: Corpus): Rule[] {
     for (const [name, cs] of [...checks.entries()].sort(([a], [b]) => a.localeCompare(b))) {
       out.push({
         source: "tla", id: `${model.model}.${name}`, rule: `${model.about ? `${model.about} ` : ""}Invariant ${name}.`, colour: "model-checked",
-        where: `docs/master/models/${model.model}/`, evidence: `TLC checks it in ${cs.join(", ")}; a model of the code, not the code`,
+        where: `${model.dir}/`, evidence: `TLC checks it in ${cs.join(", ")}; a model of the code, not the code`,
       });
     }
   }

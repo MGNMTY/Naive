@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/daedalus/models/rule-life/README.md",
+  "anchor": "d40fc0e69e4a7471",
+  "owner": "F-master",
+  "text": "- `State(r)`, the derived state: [`checkState` in packages/daedalus/src/kinds.ts](../../../../../packages/daedalus/src/kinds.ts#L95-L99) derives four of the six states from the same facts today, in the same order; `advisory` and `retired` are not built."
+}

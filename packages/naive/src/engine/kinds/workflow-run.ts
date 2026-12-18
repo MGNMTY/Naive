@@ -16,7 +16,7 @@
 // A parallel step group is steps as data (`group` in function-workflow.schema.json, read by
 // packages/naive/src/engine/workflow-group.ts): the steps of one group run side by side, and the step after them
 // starts only when every one of them has settled, which is the `group-joined` guard on `step-start`. That guard is
-// the join, and the model's JoinHolds (docs/master/models/workflows-as-effect/RunPlus.tla).
+// the join, and the model's JoinHolds (docs/master/D3-models-and-ai/models/workflows-as-effect/RunPlus.tla).
 //
 // A step may call another workflow (`calls` in function-workflow.schema.json): the child is a run node of its own,
 // and the parent waits on its end state. `child-started` and `child-ended` are the runner's, one child to a step
@@ -74,18 +74,26 @@ export interface RunData {
   readonly failed: string | null;
   readonly reason: string | null;
   readonly children: readonly ChildSeen[];
+  /**
+   * The program version the run is pinned to (B1 R5, B15 8.1): set by `start` or `rerun`, null for a run started
+   * before pinning. Every later event that moves the run carries the version it was made under, and one that names
+   * another version is refused, so a run never resumes under a program it did not start on.
+   */
+  readonly version: string | null;
 }
+/** What every event after the start carries: the program version it was made under (B15 8.1). */
+type Pinned = { readonly version?: string };
 export type RunEvents = {
-  start: { readonly prerequisites: boolean };
-  "step-start": { readonly step: string; readonly after: readonly string[] };
-  "step-done": { readonly step: string };
-  "await-person": { readonly step: string };
-  "step-fail": { readonly step: string; readonly why: string };
-  "child-started": { readonly step: string; readonly child: string };
-  "child-ended": { readonly step: string; readonly child: string; readonly end: ChildEnd };
-  rerun: { readonly from: string; readonly step: string; readonly carried: readonly string[]; readonly proven: readonly string[] };
-  answer: { readonly step: string };
-  finish: { readonly steps: readonly string[] };
+  start: { readonly prerequisites: boolean; readonly version?: string };
+  "step-start": { readonly step: string; readonly after: readonly string[] } & Pinned;
+  "step-done": { readonly step: string } & Pinned;
+  "await-person": { readonly step: string } & Pinned;
+  "step-fail": { readonly step: string; readonly why: string } & Pinned;
+  "child-started": { readonly step: string; readonly child: string } & Pinned;
+  "child-ended": { readonly step: string; readonly child: string; readonly end: ChildEnd } & Pinned;
+  rerun: { readonly from: string; readonly step: string; readonly carried: readonly string[]; readonly proven: readonly string[]; readonly version?: string };
+  answer: { readonly step: string } & Pinned;
+  finish: { readonly steps: readonly string[] } & Pinned;
   abandon: { readonly reason: string };
 };
 export type RunEvent = keyof RunEvents;
@@ -112,7 +120,7 @@ export const workflowRun: NodeKind<RunState, RunData, RunEvents> = {
     failed: { stage: "gone", absorbing: true },
     abandoned: { stage: "gone", absorbing: true },
   },
-  initial: { s: "absent", data: { settled: [], waiting: [], failed: null, reason: null, children: [] } },
+  initial: { s: "absent", data: { settled: [], waiting: [], failed: null, reason: null, children: [], version: null } },
   events: {
     start: { class: "act", by: { who: "anyone" }, agent: "hold", refuse_rule: null, why: "a person or the function's agent starts a run once its prerequisites are met", parse: asIs() },
     "step-start": react("the runner reached a step, and every step of the group before it had settled"),
@@ -129,18 +137,29 @@ export const workflowRun: NodeKind<RunState, RunData, RunEvents> = {
   moves: [
     { from: "absent", on: "start", to: "running", when: ["prerequisites-met"] },
     { from: "absent", on: "rerun", to: "running", when: ["carries-only-proven"] },
-    { from: ["running", "waiting"], on: "step-start", to: "same", when: ["group-joined"] },
-    { from: ["running", "waiting"], on: "step-done", to: "same" },
-    { from: ["running", "waiting"], on: "await-person", to: "waiting" },
-    { from: ["running", "waiting"], on: "step-fail", to: "failed" },
-    { from: ["running", "waiting"], on: "child-started", to: "same", when: ["one-child-per-step"] },
-    { from: ["running", "waiting"], on: "child-ended", to: "same", when: ["child-running"] },
-    { from: "waiting", on: "answer", to: "running", when: ["answers-the-last"] },
-    { from: "waiting", on: "answer", to: "same", when: ["answers-one-waiting"] },
-    { from: "running", on: "finish", to: "finished", when: ["every-step-settled", "children-finished"] },
+    { from: ["running", "waiting"], on: "step-start", to: "same", when: ["pinned-version", "group-joined"] },
+    { from: ["running", "waiting"], on: "step-done", to: "same", when: ["pinned-version"] },
+    { from: ["running", "waiting"], on: "await-person", to: "waiting", when: ["pinned-version"] },
+    { from: ["running", "waiting"], on: "step-fail", to: "failed", when: ["pinned-version"] },
+    { from: ["running", "waiting"], on: "child-started", to: "same", when: ["pinned-version", "one-child-per-step"] },
+    { from: ["running", "waiting"], on: "child-ended", to: "same", when: ["pinned-version", "child-running"] },
+    { from: "waiting", on: "answer", to: "running", when: ["pinned-version", "answers-the-last"] },
+    { from: "waiting", on: "answer", to: "same", when: ["pinned-version", "answers-one-waiting"] },
+    { from: "running", on: "finish", to: "finished", when: ["pinned-version", "every-step-settled", "children-finished"] },
     { from: ["running", "waiting"], on: "abandon", to: "abandoned", when: ["has-reason"] },
   ],
   guards: {
+    // A run is pinned to the version it started on (B15 8.1, models/run-lifecycle/RunVersion.tla, rv-nopin): an event
+    // naming another version is refused with both versions, and a person ends the run and starts a new one. Abandon is
+    // never guarded, and a run whose data carries no version (one started before pinning) names no pin to check, so
+    // only an event that names another version than the pin is refused.
+    "pinned-version": (ctx) => {
+      const pinned = ctx.state.data.version;
+      const under = payloadOf(ctx.payload)["version"];
+      if (pinned === null || under === undefined) return null;
+      const made = typeof under === "string" ? under : String(under);
+      return made === pinned ? null : `the run is pinned to ${pinned}, and this event was made under ${made}; a person ends the run and starts a new one`;
+    },
     "prerequisites-met": (ctx) => (payloadOf(ctx.payload)["prerequisites"] === true ? null : "the workflow's prerequisites are not met (naive blocked)"),
     "group-joined": (ctx) => {
       const after = payloadOf(ctx.payload)["after"];
@@ -192,7 +211,9 @@ export const workflowRun: NodeKind<RunState, RunData, RunEvents> = {
     // an ended parent (the model's NoOrphanChild).
     const orphansAbandoned = () => data.children.map((c) => (c.end === "running" ? { ...c, end: "abandoned" as const } : c));
     switch (event.kind) {
-      case "rerun": return { ...data, settled: [...data.settled, ...event.payload.carried] };
+      // The version a run is pinned to: whatever `start` or `rerun` carried, null for a run begun before pinning.
+      case "start": return { ...data, version: event.payload.version ?? null };
+      case "rerun": return { ...data, settled: [...data.settled, ...event.payload.carried], version: event.payload.version ?? null };
       case "step-done": return { ...data, settled: [...data.settled, event.payload.step] };
       case "await-person": return { ...data, waiting: [...data.waiting, event.payload.step] };
       case "answer": return { ...data, waiting: data.waiting.filter((s) => s !== event.payload.step), settled: [...data.settled, event.payload.step] };

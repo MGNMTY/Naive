@@ -17,8 +17,20 @@
       "venture-anatomy"
     ],
     "views": [
+      "A1-the-box-and-its-zones",
+      "B12-authority-and-threat-model",
+      "B15-programs",
+      "B18-the-business-folder",
+      "B2-the-element-contract-icom",
+      "B6-decisions",
+      "D12-roadmap-state",
+      "D13-hosted-platform",
+      "D2-element-and-record-type-modules-in-effect",
       "daedalus/architecture-standard",
-      "daedalus/aspects-and-registry"
+      "daedalus/aspects-and-registry",
+      "daedalus/driving-ports",
+      "daedalus/consumer-readiness",
+      "daedalus/rule-registry"
     ]
   },
   "gaps": [],

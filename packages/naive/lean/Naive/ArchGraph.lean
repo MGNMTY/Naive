@@ -3,7 +3,7 @@
   `packages/daedalus/src/kinds.ts`. Each definition here is the TypeScript function of the same name, branch for
   branch.
 
-  * `moduleState` is `moduleState`, and `State` of `docs/master/models/arch-graph/ArchGraph.tla`.
+  * `moduleState` is `moduleState`, and `State` of `docs/master/daedalus/models/arch-graph/ArchGraph.tla`.
   * `viewState`, `checkState` and `standardState` are the TypeScript rules of the same names.
 
   Proved: the placement check fails exactly on an orphan or a misplaced module (`truthful`, the model's `Truthful`

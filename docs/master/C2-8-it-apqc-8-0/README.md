@@ -9,8 +9,8 @@ Up: [the master design](../README.md)
 | Layer (MOF) | M1, model |
 | Platform (MDA, relative) | Independent of the Effect platform |
 | Stage (ISO/IEC/IEEE 15288) | design definition, written before the metamodel; re-derive |
-| Verification method | analysis: TLA+ models in [`models/record-types/`](../models/record-types/Acts.tla). TLC finds no error on the five design configs (Case 21, Run 24, Request 30, Document 24 and Register 18 distinct states). Each anyone config breaks AgentNeverMoves (section 7) |
-| Evidence | [`kinds/`](kinds/), one build contract per kind; [`models/record-types/`](../models/record-types/Acts.tla) |
+| Verification method | analysis: TLA+ models in [`models/record-types/`](../D2-element-and-record-type-modules-in-effect/models/record-types/Acts.tla). TLC finds no error on the five design configs (Case 21, Run 24, Request 30, Document 24 and Register 18 distinct states). Each anyone config breaks AgentNeverMoves (section 7) |
+| Evidence | [`kinds/`](kinds/), one build contract per kind; [`models/record-types/`](../D2-element-and-record-type-modules-in-effect/models/record-types/Acts.tla) |
 | Encoded as schema | no |
 | Implemented | no |
 | Sources | 11 5. IT (category 8) |
@@ -72,7 +72,7 @@ The schemas still open the draft events and `start`, `resolve`, `reopen` and `fu
 
 ## 7. The five lifecycles, checked
 
-The models are in [`models/record-types/`](../models/record-types/). Each one holds one lifecycle's table, copied row by row from the transitions blocks of its kinds' schemas, and instances [`Acts.tla`](../models/record-types/Acts.tla), which holds the rules. The design config narrows `anyone` as section 6 says. The `anyone` config is the code today.
+The models are in [`models/record-types/`](../D2-element-and-record-type-modules-in-effect/models/record-types/). Each one holds one lifecycle's table, copied row by row from the transitions blocks of its kinds' schemas, and instances [`Acts.tla`](../D2-element-and-record-type-modules-in-effect/models/record-types/Acts.tla), which holds the rules. The design config narrows `anyone` as section 6 says. The `anyone` config is the code today.
 
 | Model | Design config | Bug config |
 |---|---|---|
@@ -184,14 +184,14 @@ The edges:
 
 - **Architecture:** arc42's 12 sections (adopted 00:56Z), each mapped to the view that holds it. Four are open: the stack register, the partition, the cross-cutting concepts that have no home (errors, logging, accessibility), and per-view quality targets.
 - **The stack register** (00:56Z): one record naming every language, runtime and library, with its version, purpose, owning view, standard and status. A check fails when the package manifests name something the register doesn't.
-- **A view** fills 13 fixed sections (00:57Z): header; stakeholders and concerns; the design; partition; interfaces by contract id and version; records and kinds; runtime view; models; quality targets; standards by catalog id; decisions with their enforcers; gap table; open work with owners. Each section is answered, not applicable with a reason, or open with an owner. Today's gaps go into a baseline that may only shrink. Built: [`check-view-sections.ts`](../../../packages/daedalus/src/checks/check-view-sections.ts) finds each section by its heading and fails on a missing or empty one; today's misses are listed per view in [`view-sections.json`](../../../packages/daedalus/src/checks/view-sections.json). Whether a section is answered, not applicable with a reason, or open with an owner is read by a person.
+- **A view** fills 13 fixed sections (00:57Z): header; stakeholders and concerns; the design; partition; interfaces by contract id and version; records and kinds; runtime view; models; quality targets; standards by catalog id; decisions with their enforcers; gap table; open work with owners. Each section is answered, not applicable with a reason, or open with an owner. Today's gaps go into a baseline that may only shrink. Built: [`check-view-sections.ts`](../../../packages/daedalus/src/checks/check-view-sections.ts) finds each section by its heading and fails on a missing or empty one; today's misses are listed per view in [`view-sections.json`](../../../packages/daedalus/src/checks/view-sections.json). Whether a section is answered, not applicable with a reason, or open with an owner is read by a person. EE-406 replaced this list with the 13 sections of the architecture standard, and the check now reads that list and the eight aspects of each side ([the 13 sections of a complete view](../daedalus/architecture-standard/README.md)).
 - **A build spec** is a slice of one view. Every field is drawn from the view, so the spec adds no new facts. It is pinned to the view's version, and the build's merge commit deletes it (00:57Z). Once built, the code and its README are the source of truth.
 - **Quality** follows ISO/IEC 25010 (01:20Z). The characteristic and its target sit in the platform-independent views. The measure sits in the binding view for each technology. Each stack line carries its technology's default measures, and each product sets its own targets.
 
 ### 10.3 How each part is made good, not only present (decided 01:25Z)
 
 Each part of the architecture names:
-1. its standard, where the field already lists the edge cases (WCAG 2.2 for interfaces, OWASP ASVS for security, ISO/IEC 25010 for quality);
+1. its standard, where the field already lists the edge cases (WCAG 2.2 for interfaces, [OWASP ASVS](ref:owasp-asvs) for security, ISO/IEC 25010 for quality);
 2. its fitness functions, run as checks;
 3. its edge cases as states of a statechart, so a model check finds the missing ones;
 4. a rule that every review miss becomes a new check.

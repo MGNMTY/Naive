@@ -1,5 +1,6 @@
 {
   "id": "supply-chain",
+  "product": "naive",
   "phase": 2,
   "title": "Supply chain",
   "after": [

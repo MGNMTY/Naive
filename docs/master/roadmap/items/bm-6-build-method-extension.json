@@ -1,5 +1,6 @@
 {
   "id": "bm-6-build-method-extension",
+  "product": "daedalus",
   "phase": 0,
   "title": "Build method 6: the build-method extension (Daedalus)",
   "after": [
@@ -16,5 +17,5 @@
     "daedalus-testing",
     "daedalus-release-pin"
   ],
-  "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8V9GbksTN7pS66WVkuU4vGX"
+  "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8Y179s9CnHEQ6f3bqWdhkTM"
 }

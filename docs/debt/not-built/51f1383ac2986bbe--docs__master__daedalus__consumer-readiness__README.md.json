@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/daedalus/consumer-readiness/README.md",
+  "anchor": "51f1383ac2986bbe",
+  "owner": "F-master",
+  "text": "2. **The pin upgrade past 0.1.0.** Its own pull request, moving `company/daedalus.json` to the fixed release and admitting each new failure to the shrink-only lists in the same change. Acceptance: `kitRun` answers `from: \"release\"` for the placement, deletions and canary checks. Not built, roadmap item `daedalus-ci-pin`."
+}

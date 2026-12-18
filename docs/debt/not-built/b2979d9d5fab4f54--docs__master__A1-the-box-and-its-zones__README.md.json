@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/A1-the-box-and-its-zones/README.md",
+  "anchor": "b2979d9d5fab4f54",
+  "owner": "F-master",
+  "text": "| Reproducibility | The same timeline at the same pin replays to the same graph, node for node. | Replay at load (not built as a check). |"
+}

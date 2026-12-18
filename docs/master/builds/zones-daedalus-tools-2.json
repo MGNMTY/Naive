@@ -1,0 +1,57 @@
+{
+  "id": "zones-daedalus-tools-2",
+  "realizes": [
+    "D14",
+    "C2.8",
+    "D11"
+  ],
+  "five_step": "2026-12-17-zones",
+  "decisions": [
+    "EE-359",
+    "EE-361"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "D14",
+        "case": "the zones entry's merge lines scripts/quick-check*.ts, scripts/shard-balance-test.ts, scripts/split-ledgers*.ts, scripts/effect-codemods/** and scripts/graph-lean.ts are carried out: every one of those tools is in packages/daedalus/scripts/ and none is left in the top-level scripts/, apart from the one-line entry the quick-check line keeps at the root",
+        "test": "packages/daedalus/scripts/tools-2-placed-test.ts"
+      },
+      {
+        "source": "D14",
+        "case": "the root keeps the one-line entry the quick-check line asks for, and it only hands off: scripts/quick-check.ts imports the moved tool and holds no logic of its own, so node scripts/quick-check.ts still runs the quick check for every agent",
+        "test": "packages/daedalus/scripts/tools-2-placed-test.ts"
+      },
+      {
+        "source": "D14",
+        "case": "the unit cycle that held these tools back is gone: the measured shard seconds the root test runner reads sit in packages/daedalus/src/testing, so nothing at the root imports packages/daedalus/scripts and a tool there may import the root test runner's step lists",
+        "test": "packages/daedalus/scripts/tools-2-placed-test.ts"
+      },
+      {
+        "source": "C2.8",
+        "case": "the codemods keep their README and carry a module.json, so packages/daedalus/src/placement.json loses its scripts/effect-codemods orphan and gains no entry",
+        "test": "packages/daedalus/src/placement.ts"
+      },
+      {
+        "source": "D11",
+        "case": "the quick check plans the same steps from its new home: it reads the repository root three folders above it, and its own test runs it there",
+        "test": "packages/daedalus/scripts/quick-check-test.ts"
+      },
+      {
+        "source": "D11",
+        "case": "the Lean graph generator writes the same tables from its new home, so node packages/daedalus/scripts/graph-lean.ts --check passes on the committed files",
+        "test": "packages/daedalus/scripts/graph-lean.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/daedalus/scripts/tools-2-placed-test.ts",
+      "packages/daedalus/src/placement.ts"
+    ],
+    "skeleton": "26ecc9fe8c0401e5c51732e300252658da9223ee",
+    "frozen": [],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv81BvQamfrs1M54v6kbT6vxi"
+  }
+}
