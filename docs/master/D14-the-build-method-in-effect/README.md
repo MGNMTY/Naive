@@ -187,6 +187,49 @@ Node states: `daedalus:module/packages/daedalus` stays built. The new rule's `da
 
 The design config, design.cfg, holds in 95 states. Failure path, from latest.cfg: if Naive's CI checked against Daedalus's newest code, the merge of the rule would turn Naive's main red with no Naive change. Per-pull-request CI reads the pin instead: `.github/workflows/test.yml` checks the pinned tag out as a worktree and `packages/daedalus/src/testing/kit.ts` says which check that release may judge this tree with, falling back to the branch with a printed reason for a release that predates a check. nogate.cfg breaks when the upgrade is checked at the old pin, and grow.cfg breaks when any pull request may add to a list. End state: Naive is pinned to the new release, main is green at its pin, and the list may only shrink from here.
 
+## Runtime view: a driving port serves a check run
+
+The kit has no driving port of its own yet: every check is reached by naming its file. [Daedalus's driving ports](../daedalus/driving-ports/README.md) designs three, and this is their Effect binding: three entry points over one capability table and one service, with the run as the only stateful thing. Nothing of it is built.
+
+### A run keeps the commit it read
+
+A caller asks for a run, is given a durable handle, polls it and reads a verdict, while main moves on. [models/check-run](../daedalus/models/check-run/README.md) holds that lifecycle.
+
+| Config | Result |
+|---|---|
+| `check-run/design.cfg` | holds in 147 distinct states, depth 9 |
+| `check-run/nopin.cfg` | breaks `VerdictPinned` in 5 steps |
+| `check-run/nodurable.cfg` | breaks `HandleDurable` in 3 steps |
+| `check-run/nodedup.cfg` | breaks `OneRunPerKey` in 3 steps |
+| `check-run/agentfix.cfg` | breaks `OnlyPersonWrites` in 5 steps |
+
+1. An agent asks the server to run the placement check at commit c0. The run's handle file is written before the answer that carries it, and the answer is a task id with a time to live and a poll interval.
+2. The kit walks git's file list at c0 and derives each module's state, then moves the run to failed with its verdict at c0. Node: the run, Queued to Running to Failed; the check, state failing.
+3. Failure path, the bug path of `check-run/nopin.cfg`: a pull request merges while the run is in flight, and a design that writes the verdict against the head reports that c1 passes placement when nothing walked c1. The design fixes `at` when the run is created and the walk reads `at`.
+4. Second failure path, the bug paths of `check-run/nodurable.cfg` and `check-run/nodedup.cfg`: a handle kept only in memory is gone after a restart, and a second ask for the same work starts a second run. The handle is written before the answer, and one run key makes one run.
+5. Third failure path, the bug path of `check-run/agentfix.cfg`: an agent's act lowers a shrink-only list, which inverts the list's purpose. Only a person's act writes, and the command that writes is not rendered as a tool at all.
+
+End state: the verdict names the commit the run read, and no file in the repository changed.
+
+### A capability is added and all three bindings gain it
+
+The capability table is the one owner of what the kit can do, and each binding is a rendering of it. [models/port-contract](../daedalus/models/port-contract/README.md) holds that.
+
+| Config | Result |
+|---|---|
+| `port-contract/design.cfg` | holds in 20 distinct states, depth 6 |
+| `port-contract/handwritten.cfg` | breaks `NoDriftedBinding` in 2 steps |
+| `port-contract/nogate.cfg` | breaks `ContractMatches` in 2 steps |
+| `port-contract/writeoverwire.cfg` | breaks `WriteNeverOverTheWire` in 3 steps |
+| `port-contract/removepinned.cfg` | breaks `PinnedStillAnswered` in 4 steps |
+
+1. A pull request adds an entry to the table. Every binding renders from the table, so all three gain the capability at once, and the same change regenerates the committed contract document.
+2. A consumer repository moves its pin to the published contract version.
+3. Failure path, the bug path of `port-contract/handwritten.cfg`: with each binding keeping its own list, the capability is in the table and in the document and in none of the three ports. That measured result is why the table was chosen over three adapters written by hand.
+4. Second failure path, the bug paths of `port-contract/nogate.cfg` and `port-contract/writeoverwire.cfg`: the document is published in a later change and lags the table on main, or a binding over the wire offers the one writing capability.
+5. Third failure path, the bug path of `port-contract/removepinned.cfg`: the capability is retired while a live pin still names it, and the consumer's next call is refused for something its own contract promises.
+
+End state: the table, the three bindings, the committed document and the consumer's pin all name the same set of capabilities.
 ## Runtime view: a rule of the registry is written, promoted and retired
 
 Trigger: an agent declares a new rule of the build kit. The rules and the record shape are in [Daedalus, the rule registry](../daedalus/rule-registry/README.md) (EE-392, EE-429 to EE-436), and the lifecycle is [models/rule-life](../daedalus/models/rule-life/README.md), whose own README replays each step. People: Torian, who sets every threshold and signs every promotion and every retirement. The registry is not built.

@@ -1,6 +1,6 @@
 // Acceptance tests for the roadmap as live graph state (D12, EE-360): each bug path of docs/master/daedalus/models/roadmap-plan
 // replayed against the code, a seeded bad input for every plan check, and tonight's real history replayed with
-// today's plan. Frozen by the build spec docs/master/builds/roadmap-plan.json.
+// today's plan. Frozen by the build spec docs/master/daedalus/builds/roadmap-plan.json.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { derive, mermaid, planChanges, problems, roadmapState, since, type Facts, type Item, type Roadmap, type ViewFacts } from "./roadmap-state.ts";

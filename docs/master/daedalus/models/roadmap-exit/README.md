@@ -17,5 +17,5 @@ Not modelled: several phases and products (each phase is read on its own, and a 
 
 ## Where the code holds each action
 
-- `First` (the derived order) for views: [`rankViews` in packages/daedalus/scripts/claims.ts](../../../../../packages/daedalus/scripts/claims.ts#L368-L384) counts the views that depend on each view through the declared uses edges; ranking items and signed pins are not built.
-- `PhaseDone` without exit rows: [the phase rollup in packages/daedalus/scripts/roadmap-state.ts](../../../../../packages/daedalus/scripts/roadmap-state.ts#L276) takes the earliest state among a phase's items; the exit rows are not built.
+- `First` (the derived order) for views: [`rankViews` in packages/daedalus/scripts/claims.ts](../../../../../packages/daedalus/scripts/claims.ts#L369-L385) counts the views that depend on each view through the declared uses edges; ranking items and signed pins are not built.
+- `PhaseDone` without exit rows: [the phase rollup in packages/daedalus/scripts/roadmap-state.ts](../../../../../packages/daedalus/scripts/roadmap-state.ts#L275) takes the earliest state among a phase's items; the exit rows are not built.

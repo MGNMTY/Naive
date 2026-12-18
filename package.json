@@ -61,7 +61,6 @@
     "scripts/diagnose-transcripts.ts",
     "packages/",
     "governance/",
-    "docs/reference/",
     "docs/decisions/",
     "packages/naive/src/terms/ontology.md",
     "packages/naive/src/terms/ontology.json",

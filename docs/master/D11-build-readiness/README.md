@@ -26,7 +26,7 @@ Two kinds of pull request are not builds and are exempt: docs-only (the classifi
 
 Everything a gate reads comes from main at the base commit. Only the build record and the changed paths come from the pull request, so a pull request cannot make itself ready by adding its own view, five-step line or decision. Those land on main first, in their own pull request.
 
-1. **The build record**, one per pull request, written by the author in it: `docs/master/builds/<id>.json` with `id`, `realizes` (view ids such as `D11`), `five_step` (an entry id) and `decisions` (EE ids).
+1. **The build record**, one per PR: `<id>.json` with `id`, `realizes`, `five_step`, `decisions`. Records realizing only `D11`/`D12`/`D14` live in `docs/master/daedalus/builds/`; others stay in `docs/master/builds/`; ids are unique across both (EE-361, [`packages/daedalus/src/builds.ts`](../../../packages/daedalus/src/builds.ts)).
 2. **The views** in `docs/master/` at the base, by id. A view is verified when its header's Fold pass row says `verified by` and cites an id a check resolves: an EE id whose decision is in force, or the id of the person's message (a message on a conversation node, C5) that verified it. Text that says `verified by` with no id it can resolve does not count (EE-342).
 3. **The five-step entry** at the base: `docs/master/five-step/<id>.json`, with `id`, `date` and `lines`. Each line has `paths` (a glob, `*` within one folder and `**/` across folders), `verdict` (`keep`, `merge`, `delete`, or `add` for a path the design names that does not exist yet) and `why`. A line covers a path when its glob matches it. Once a build record cites an entry, each `delete` line must match no file or sit in the shrink-only list of [`packages/daedalus/src/deletions.ts`](../../../packages/daedalus/src/deletions.ts), so a deletion a person agreed cannot be left undone.
 4. **The decisions** at the base: `docs/decisions/EE-<NNN>.json` with status `in-force`.
@@ -49,7 +49,7 @@ A pull request that changes code and carries no build record is `unplanned`. It 
 
 A build is written by a model, often a local one, so it gets a closed spec it cannot leave. The spec is generated mostly from what its views already hold, so it is not a second design to maintain. Agreed by Torian 2026-12-16 03:18Z (message cmsg_01TRojivaFzywKqAKrsycdv8NuSvKqGz5qCp8umEpnvHF8).
 
-**The build spec** is a `spec` part of the build record (`docs/master/builds/<id>.json`). It declares:
+**The build spec** is a `spec` part of the build record. It declares:
 
 1. **Node kinds:** each kind the build touches, its states and transitions; the view's TLA+ model and configs they come from.
 2. **Effect binding:** each Effect module relied on, by its path in the vendored `tools/repos/effect`, plus the services, layers and tagged errors (from the D views).
@@ -67,7 +67,7 @@ A build is written by a model, often a local one, so it gets a closed spec it ca
 | 6 | tests first: every acceptance test failed at the skeleton commit and passes at the head; no file the skeleton commit froze (spec, types, signatures, tests) changed after it; and no spec input (a kind's model folder or contract) changed on main after the skeleton, which reads as `re-cut needed` | encoded |
 | none fail | | ready |
 
-A build whose only files outside the docs are generated (reference docs under `docs/reference/`, such as the rule map regenerated beside a new TLA+ model; `doc-claims.lock.json`, which `check-docs-claims --fix-pins` writes when a doc pins a claim) writes no code, so gates 4 to 6 do not read it; gates 1 to 3 still do. A spec it carries is still read. The same holds for a build whose only other files shrink shrink-only lists (`SHRINK_ONLY` in [`packages/daedalus/scripts/preflight-baselines.ts`](../../../packages/daedalus/scripts/preflight-baselines.ts): entries or keys removed, counts lowered, nothing added or reworded), because clearing debt adds no code; a list that grows is code. Agreed by Torian 2026-12-17 03:56Z (card cmsg_01TRojivaFzywKqAKrsycdv8NdYfTR2J7jfvbLRZVHp1MJ).
+A build whose only file outside the docs is generated (`doc-claims.lock.json`, which `check-docs-claims --fix-pins` writes when a doc pins a claim) writes no code, so gates 4 to 6 do not read it; gates 1 to 3 still do. It is the only such file: the reference pages are rendered from the code on demand and never committed (EE-361), so no change carries one. A spec it carries is still read. The same holds for a build whose only other files shrink shrink-only lists (`SHRINK_ONLY` in [`packages/daedalus/scripts/preflight-baselines.ts`](../../../packages/daedalus/scripts/preflight-baselines.ts): entries or keys removed, counts lowered, nothing added or reworded), because clearing debt adds no code; a list that grows is code. Agreed by Torian 2026-12-17 03:56Z (card cmsg_01TRojivaFzywKqAKrsycdv8NdYfTR2J7jfvbLRZVHp1MJ).
 
 **Shrink-only baselines (EE-409).** A check that starts on a repository already breaking its rule ships a baseline: today's violations, listed so the check passes on them and fails on any new one; the list may only shrink. It is a control on the build, in the function aspect, beside the rule that only a complete spec is claimable. Every baseline is registered once, in `BASELINES` in [`preflight-baselines.ts`](../../../packages/daedalus/scripts/preflight-baselines.ts), with its file, the check that decides it, its owner, its routing (always checkable) and its fix targets: the files outside the docs that clearing an entry touches, each a glob with the fields it may change (the citations list declares the standards records' `used_by.views`). A change that lowers at least one baseline and touches nothing else but docs, generated files and those fix targets within their fields is **shrink work**: the preflight passes it with no build record, because it writes no code. The preflight workflow also runs the meta-check on every pull request: it fails a JSON file that says it may only shrink but is not registered, a registered file that is gone; a registered file whose entries at the head outnumber those on main. The meta-check cannot tell whether a fix is right; the baseline's own check and the verifier do. Agreed by Torian 2026-12-17 18:46Z (message cmsg_01TRojivaFzywKqAKrsycdv82PambRKhaGuJx5CjsY4XYh).
 
@@ -155,7 +155,7 @@ flowchart LR
   R["kind registry: machine tables"] --> G["contract gates 1 to 15, machine"]
   D --> G
   M["model configs: INVARIANT names"] --> G
-  B["docs/master/builds"] --> G
+  B["both build folders"] --> G
   G --> L["design-docs.json, shrink-only"]
   S["skeleton tool: --new kind view"] --> C
 ```
@@ -264,7 +264,7 @@ Claims answer the gap questions in these ways.
 
 `packages/daedalus/scripts/claims.ts` is the claim command, one script every harness runs the same way:
 
-- `node packages/daedalus/scripts/claims.ts take <build> --agent <harness>:<session or run> --branch <branch> [--from <branch>]` takes the claim. It reads the build's state the way the preflight does, from the build record on the branch against `origin/main`, so the branch carries `docs/master/builds/<build>.json` first. A take retried on the same branch answers the claim the agent already holds.
+- `node packages/daedalus/scripts/claims.ts take <build> --agent <harness>:<session or run> --branch <branch> [--from <branch>]` takes the claim. It reads the build's state the way the preflight does, from the build record on the branch against `origin/main`, so the branch carries the build's record first. A take retried on the same branch answers the claim the agent already holds.
 - `node packages/daedalus/scripts/claims.ts release <build> --agent <harness>:<session or run>` lets the holder's claim go; `--person <name>` lets a person release any claim.
 - `node packages/daedalus/scripts/claims.ts list [<build> ...]` prints each claim (claimed or building, by whom, until when; `failing` when its pull request is red), each expired claim not yet deleted; `free` for each build named that no live claim holds.
 - `node packages/daedalus/scripts/claims.ts expire` is the expiry job: it deletes every expired claim.
@@ -300,7 +300,7 @@ flowchart LR
 
 The preflight runs on `pull_request`, so the author sees the state early; on `merge_group`, which is the run that counts. In a merge queue GitHub builds a temporary commit of main plus the queued pull requests and runs the required checks on it, so the check sees the changed paths and main exactly as they will merge. A group can hold several pull requests: the check reads every build record the group adds or changes; a code path needs a line in the five-step entry of one of them.
 
-The queue waits on every required check, so the other three report on the group commit too. `test` runs on the files the group changes against main. `docs-required` passes because each queued pull request passed it on its head. `verifier` copies the verdict on the queued pull request's head (`.github/workflows/verifier.yml`, job `group`). The queue itself and `preflight` as a required check are ruleset settings Torian turns on (Torian 2026-12-15 14:52Z: both together).
+The queue waits on every required check, so the other three report on the group commit too. `test` runs on the files the group changes against main. `docs-required` passes because each queued pull request passed it on its head. `verifier` copies the verdict on the queued pull request's head (`.github/workflows/verifier.yml`, job `group`). The queue and `preflight` as a required check are settings of the ruleset on main, which Torian turned on on 2026-12-18: squash, up to 5 pull requests a group, no wait, every entry must pass, a 60-minute timeout, with the same four required checks.
 
 Without a queue, a required check passes on a head built against an older main and keeps its green after main moves, which is the bug below.
 
@@ -314,7 +314,7 @@ Bug path (`cached.cfg`, readiness stored when last computed): the view merges, t
 
 | # | Who, where | Reads | Writes | Node and state |
 |---|---|---|---|---|
-| 1 | Author (agent), cloud session | master design on main | `docs/master/builds/<id>.json` in the pull request | `build/<id>`: unplanned |
+| 1 | Author (agent), cloud session | master design on main | `<id>.json` in its build folder | `build/<id>`: unplanned |
 | 2 | Preflight, GitHub Actions on `pull_request` | build record and changed paths at the head; views, five-step entry and decisions at the base | nothing | `build/<id>`: derived state |
 | 3 | Preflight | the derived state | status `preflight` on the head commit; it names the first unmet gate and what fails it | passes only when `ready` |
 | 4 | Person (Torian), the thread | the open decision | `EE-<NNN>.json` in force, merged to main | `build/<id>`: passed, then ready on the next run |
@@ -335,8 +335,6 @@ Failure path: the author pushes a commit that touches `packages/naive/src/engine
 3. A business's own software builds (APQC 8.x) do not get this kind now; the IT function's re-derivation takes it up (13:14Z).
 4. The preflight runs in a GitHub merge queue (`merge_group`); this view is a gate table (13:32Z).
 5. `verified by` counts only with an EE id or a message id that a check resolves; docs pull requests that change a view's status lines are not exempt (20:56Z, EE-342).
-
-Not built: the merge queue and `preflight` as a required check.
 
 Not built: the preflight reading `verified by` citations and resolving them (EE ids against `docs/decisions/`, message ids against a store of the person's messages a check can read), and the end of the exemption for docs pull requests that change a view's status lines (EE-342).
 
