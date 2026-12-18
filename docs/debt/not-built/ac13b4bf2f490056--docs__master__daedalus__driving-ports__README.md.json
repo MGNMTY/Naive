@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/daedalus/driving-ports/README.md",
+  "anchor": "ac13b4bf2f490056",
+  "owner": "F-master",
+  "text": "| Behavior | A run's handle is written through the file service before the answer that carries it is sent, which makes `HandleDurable` true, and `byKey` returns the run a key already made, which makes `OneRunPerKey` true | the states a port renders are the derived kinds in [`kinds.ts`](../../../../packages/daedalus/src/kinds.ts); the run's own six states are not built |"
+}

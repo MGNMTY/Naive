@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/daedalus/driving-ports/README.md",
+  "anchor": "d4575be6a2f4301d",
+  "owner": "F-master",
+  "text": "| Observation | One span per capability call, named for the capability, carrying the repository, the commit, the capability and, for a run, the check, the verdict and the run key | The tracer, and the clock for a run's times so a test can fix them | not built |"
+}

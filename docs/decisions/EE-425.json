@@ -1,0 +1,15 @@
+{
+  "id": "EE-425",
+  "date": "2026-12-18",
+  "decision": "Daedalus's Model Context Protocol server starts on revision 2026-07-28 with the tasks extension, and does not pin the 2025-06-18 revision that Naive's own server pins. A check run is a task: the server answers with a task id, a status, a time to live and a poll interval, and the handle is durably written before that answer is sent. The run states map onto the extension's statuses, and Daedalus never uses its input-required status.",
+  "why": "A run takes minutes, so it needs a handle a client can poll and that survives a restart. The tasks extension is exactly that, negotiated through the newer revision's discovery step. Pinning the older revision would mean reinventing the extension as a tool that returns an id and a second tool that polls it, which is the drift this design exists to avoid. Daedalus becomes the place where the newer revision is learned before Naive's server moves. Torian verified the ports design spec on 2026-12-17 at 22:05Z (message cmsg_01TRojivaFzywKqAKrsycdv8HasLq2MSxafXqoy2TE5MuJ), taking every one of its recommendations except the word for the ports themselves.",
+  "status": "in-force",
+  "related": [
+    "EE-359"
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "A server that advertises the tasks extension and then answers a run with a tool result instead of a task, or that ever sends an input-required status. The canary cases that would decide it (discovery advertises the extension, and a poll reaches a terminal status) are not built.",
+    "owner": "F-master"
+  }
+}

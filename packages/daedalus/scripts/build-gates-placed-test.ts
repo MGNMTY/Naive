@@ -16,7 +16,6 @@ export const MOVED: readonly (readonly [string, string])[] = [
   ["preflight.ts", "scripts/preflight.ts"],
   ["preflight-test.ts", "scripts/preflight-test.ts"],
   ["preflight-frozen-test.ts", "scripts/preflight-frozen-test.ts"],
-  ["preflight-generated-test.ts", "scripts/preflight-generated-test.ts"],
   ["preflight-lock-test.ts", "scripts/preflight-lock-test.ts"],
   ["preflight-shrink-test.ts", "scripts/preflight-shrink-test.ts"],
   ["claims.ts", "scripts/claims.ts"],

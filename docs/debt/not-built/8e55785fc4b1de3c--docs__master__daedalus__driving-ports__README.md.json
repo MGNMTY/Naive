@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/daedalus/driving-ports/README.md",
+  "anchor": "8e55785fc4b1de3c",
+  "owner": "F-master",
+  "text": "| Behavior | The **run** states `queued`, `running`, `passed`, `failed`, `cannot-run` and `cancelled`, the last four terminal, with the events ask, start, finish, cancel and, for the command line alone, fix. A run is the ports' only stateful thing | The four derived kinds' states, which a port renders and never invents: module, view, check and standard | the run kind, not built ([EE-426](../../../decisions/EE-426.json)) |"
+}

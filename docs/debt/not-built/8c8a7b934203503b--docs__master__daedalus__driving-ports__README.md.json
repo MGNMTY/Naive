@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/daedalus/driving-ports/README.md",
+  "anchor": "8c8a7b934203503b",
+  "owner": "F-master",
+  "text": "| Effects | Eleven operations, with `NotFound`, `ParseError`, `SchemaInvalid`, `Refused` and `CannotRun` as the failures, where a run that cannot run is never a verdict. Exactly two things leave the box: lowering a list writes files, and the health run writes GitHub issues, both the command line's alone | `VentureFs`, `NaiveProcess`, the clock, and one new service for the run handles | the run service, not built |"
+}

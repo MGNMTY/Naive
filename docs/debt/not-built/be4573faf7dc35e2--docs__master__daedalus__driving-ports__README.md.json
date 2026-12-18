@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/daedalus/driving-ports/README.md",
+  "anchor": "be4573faf7dc35e2",
+  "owner": "F-master",
+  "text": "- Ports and adapters, the hexagonal pattern, for the words driving and driven ([EE-423](../../../decisions/EE-423.json)). Its reference record and the two nouns in the ontology are not built."
+}

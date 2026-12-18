@@ -13,6 +13,7 @@
     "record_types": [],
     "views": [
       "daedalus/architecture-standard",
+      "daedalus/driving-ports",
       "daedalus/interfaces",
       "daedalus/physical-realization-ports"
     ]
