@@ -1,0 +1,6 @@
+{
+  "says": "What the master roadmap misses (EE-418): views in no item, views in more than one item with those items, and build records no item lists, when roadmap-coverage.ts was built. It may only shrink: plan the miss and run the check with --fix.",
+  "unplanned": [],
+  "shared": {},
+  "unlisted": []
+}
