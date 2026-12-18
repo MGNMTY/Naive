@@ -7,6 +7,7 @@ This is the plan: the items, their phases and what each comes after. Their state
 ```mermaid
 flowchart TD
   subgraph naive_0["naive 0. Clear the ground"]
+    bm_8_migration["Build method 8: the three zones (the audit's deletions and moves)"]
     physical_realization_ports["Physical realization ports: one port per role, each from an open standard"]
   end
   subgraph naive_1["naive 1. The metamodel in code"]
@@ -90,7 +91,6 @@ flowchart TD
   end
   subgraph monorepo_0["monorepo 0. The three zones and the organization"]
     bm_7_codebase_audit["Build method 7: the codebase audit"]
-    bm_8_migration["Build method 8: the three zones (the audit's deletions and moves)"]
     maintenance["Maintenance: bug fixes, and builds other items drop"]
     repo_transfer["The repository moves to the MGNMTY organization, keeping the name naive"]
   end
