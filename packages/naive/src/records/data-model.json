@@ -7645,6 +7645,10 @@
       "reason": "A build record of this repository (EE-339, D11), one per pull request that changes code. packages/daedalus/scripts/preflight.ts decodes it with its Effect Schema; it is a file of Naive's own repository, not a venture's record"
     },
     {
+      "path": "docs/master/daedalus/builds/*.json",
+      "reason": "A build record of this repository whose realizes names only the build method's views (EE-361), so it sits beside the Daedalus part of the master design. The same record type as docs/master/builds/*.json; packages/daedalus/src/builds.ts holds the two folders"
+    },
+    {
       "path": "docs/master/*/kinds/*.json",
       "reason": "A node kind's build contract (EE-348, D11). packages/daedalus/src/checks/kind-contract.ts decodes it with its Effect Schema; it is a design file of Naive's own repository, not a venture's record"
     },
@@ -7847,6 +7851,10 @@
     {
       "path": "packages/daedalus/src/deletions.json",
       "reason": "The five-step delete lines still to be carried out, a list that may only shrink, decoded by packages/daedalus/src/deletions.ts (D11, EE-361); repository tooling, not a record"
+    },
+    {
+      "path": "packages/daedalus/scripts/decisions-unsettled.json",
+      "reason": "The decisions on main that are not in force, a list that may only shrink, decoded by packages/daedalus/scripts/decisions-unsettled.ts (EE-409); repository tooling, not a record"
     },
     {
       "path": "packages/daedalus/src/citations.json",

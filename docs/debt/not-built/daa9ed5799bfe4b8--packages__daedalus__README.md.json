@@ -1,0 +1,6 @@
+{
+  "file": "packages/daedalus/README.md",
+  "anchor": "daa9ed5799bfe4b8",
+  "owner": "F-master",
+  "text": "- The kit has no driving port of its own: each check is reached by naming its file, there is no `daedalus` command, no Model Context Protocol server and no HTTP interface. [Daedalus's driving ports](../../docs/master/daedalus/driving-ports/README.md) designs all three, and the stack rule has to take one home per package before any of them can be built (EE-422)."
+}

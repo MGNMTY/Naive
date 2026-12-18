@@ -1,0 +1,7 @@
+# Every page in this folder is rendered from the code on demand (EE-361): the authority table
+# (node packages/naive/src/engine/authority.ts --md), the roadmap plan chart
+# (node packages/daedalus/scripts/roadmap-state.ts --plan-chart), the route table
+# (node packages/naive/src/router/router.ts --md) and the rule map (naive authority --map --md).
+# A committed copy can only go stale, so a rendering left here stays untracked.
+*
+!.gitignore
