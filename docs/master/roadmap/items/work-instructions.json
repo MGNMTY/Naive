@@ -1,6 +1,7 @@
 {
   "id": "work-instructions",
-  "phase": 1,
+  "product": "daedalus",
+  "phase": 0,
   "title": "Work instructions: a Daedalus element, with the orphan-skill check",
   "after": [
     "core-view-3-programs"
@@ -12,5 +13,5 @@
     "EE-413"
   ],
   "scope": "A work instruction (ISO 9001 7.5) is the control on one step: a configuration item, versioned, bound by a uses edge on every run. Build the element in Daedalus's metamodel, the check that finds a skill no step uses, and move the account's method skills in as build-method step prompts.",
-  "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv89UqAg2kKfiVKP7yxjAoBV1"
+  "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8Y179s9CnHEQ6f3bqWdhkTM"
 }

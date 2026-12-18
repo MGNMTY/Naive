@@ -1,5 +1,6 @@
 {
   "id": "master-roadmap",
+  "product": "daedalus",
   "phase": 0,
   "title": "The master roadmap: products, phases with exit criteria, the derived order, coverage and its index",
   "after": [],
@@ -7,12 +8,13 @@
     "EE-418"
   ],
   "builds": [
-    "master-roadmap-plan"
+    "master-roadmap-plan",
+    "master-roadmap-schema"
   ],
   "accepts": {
     "person": "Torian",
     "output": "his read of the master roadmap design, which he agreed to without reading it (EE-418)"
   },
   "scope": "Torian agreed at 2026-12-18 02:10Z as a starting point he will enhance later, without having read it. Builds still to cut: the plan schema with products and exit rows (judgment, this thread), then open builds for the coverage check, the item rank, the exit evidence and the generated index.",
-  "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv89vYovBJ4VNdwLD5dcrqt5k"
+  "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8Y179s9CnHEQ6f3bqWdhkTM"
 }

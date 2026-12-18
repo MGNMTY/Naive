@@ -1,5 +1,6 @@
 {
   "id": "harness-tools",
+  "product": "naive",
   "phase": 3,
   "title": "The door's tools per harness",
   "after": [

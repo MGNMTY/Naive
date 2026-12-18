@@ -1,5 +1,6 @@
 {
   "id": "hosted-platform",
+  "product": "naive",
   "phase": 3,
   "title": "The hosted Naive platform on Cloudflare",
   "after": [

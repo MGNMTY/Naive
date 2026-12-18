@@ -1,5 +1,6 @@
 {
   "id": "b4-programs",
+  "product": "naive",
   "phase": 1,
   "title": "B4: the program generator",
   "after": [

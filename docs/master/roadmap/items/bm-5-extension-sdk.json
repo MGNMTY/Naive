@@ -1,5 +1,6 @@
 {
   "id": "bm-5-extension-sdk",
+  "product": "daedalus",
   "phase": 0,
   "title": "Build method 5: the extension SDK",
   "after": [
@@ -8,5 +9,5 @@
   "builds": [
     "extension-sdk"
   ],
-  "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8946GX7ZBHRc8tS65DV9qhr"
+  "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8Y179s9CnHEQ6f3bqWdhkTM"
 }

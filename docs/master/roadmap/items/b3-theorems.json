@@ -1,5 +1,6 @@
 {
   "id": "b3-theorems",
+  "product": "naive",
   "phase": 1,
   "title": "B3: the theorems T1 to T8 as checks",
   "after": [

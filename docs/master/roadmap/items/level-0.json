@@ -1,5 +1,6 @@
 {
   "id": "level-0",
+  "product": "naive",
   "phase": 2,
   "title": "Level 0: the venture and the 13 functions",
   "after": [

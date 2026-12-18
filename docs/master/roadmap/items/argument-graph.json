@@ -1,5 +1,6 @@
 {
   "id": "argument-graph",
+  "product": "naive",
   "phase": 1,
   "title": "The argument graph: rationale for every decision (the Decisions view, part 6)",
   "after": [

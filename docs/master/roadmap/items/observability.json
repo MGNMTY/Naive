@@ -1,5 +1,6 @@
 {
   "id": "observability",
+  "product": "naive",
   "phase": 3,
   "title": "Observability",
   "after": [

@@ -1,5 +1,6 @@
 {
   "id": "daedalus-part",
+  "product": "daedalus",
   "phase": 0,
   "title": "Daedalus's part of the master design: move the build method in Effect, Build readiness and Roadmap state views and IT section 10 into docs/master/daedalus/, and encode the standard as data",
   "after": [
@@ -14,5 +15,5 @@
     "daedalus-master-docs"
   ],
   "scope": "Move the three views and IT section 10.1 to 10.3 into docs/master/daedalus/ and fix their links; teach the view checks to read docs/master/daedalus/; put the section list, the header schema, the interface.json schema and the relationship kinds in packages/daedalus/src/standard/ as data; fix the inconsistencies listed in docs/master/daedalus/README.md.",
-  "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8YKZcgUNFrbbwVwSLjWmAzg"
+  "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8Y179s9CnHEQ6f3bqWdhkTM"
 }
