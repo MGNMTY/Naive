@@ -1,0 +1,52 @@
+{
+  "id": "roadmap-coverage",
+  "realizes": [
+    "D12"
+  ],
+  "five_step": "2026-12-18-master-roadmap",
+  "decisions": [
+    "EE-418"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [
+      "repos/effect/packages/effect/src/Effect.ts"
+    ],
+    "edge_cases": [
+      {
+        "source": "EE-418",
+        "case": "coverage lists the views in no item (designs do not cover), each view in two or more items with those items sorted, and the build records no item lists",
+        "test": "packages/daedalus/scripts/roadmap-coverage-test.ts"
+      },
+      {
+        "source": "EE-409",
+        "case": "grown names each miss the baseline lacks (a new unplanned view, a view newly shared or shared by a new item, a new unlisted build) and nothing when misses only shrank",
+        "test": "packages/daedalus/scripts/roadmap-coverage-test.ts"
+      },
+      {
+        "source": "EE-409",
+        "case": "lowered keeps only the misses that remain and never adds one; --fix writes it",
+        "test": "packages/daedalus/scripts/roadmap-coverage-test.ts"
+      },
+      {
+        "source": "EE-409",
+        "case": "roadmap-coverage.json is registered in BASELINES with roadmap-coverage.ts as its check and a fix target docs/master/roadmap/items/*.json limited to the field builds; it holds exactly today's misses on main",
+        "test": "packages/daedalus/scripts/roadmap-coverage-test.ts"
+      },
+      {
+        "source": "EE-418",
+        "case": "the views read are the ones check-view-sections counts, by the ids items use (C2.1, not C2-1-strategy); test.ts runs roadmap-coverage.ts",
+        "test": "packages/daedalus/scripts/roadmap-coverage-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/daedalus/scripts/roadmap-coverage-test.ts"
+    ],
+    "skeleton": "0",
+    "frozen": [
+      "packages/daedalus/scripts/roadmap-coverage-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv89vYovBJ4VNdwLD5dcrqt5k"
+  }
+}
