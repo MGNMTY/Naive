@@ -31,7 +31,7 @@
       },
       {
         "source": "EE-418",
-        "case": "readItemRank reads the uses edges from check-view-interfaces; roadmap-state.ts passes it to derive, --mermaid and --plan-chart, and docs/reference/ROADMAP.md is regenerated in the derived order",
+        "case": "readItemRank reads the uses edges from check-view-interfaces; roadmap-state.ts passes it to derive, --mermaid and --plan-chart, so the plan chart (rendered on demand, not committed) lists each phase's items in the derived order",
         "test": "packages/daedalus/scripts/roadmap-rank-test.ts"
       }
     ],

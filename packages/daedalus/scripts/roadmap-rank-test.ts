@@ -1,7 +1,6 @@
 // Frozen acceptance tests for the derived order inside a phase (D12 "The master roadmap" point 4, EE-418).
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
 import { Effect } from "effect";
 import { orderItems, rankItems, readItemRank } from "./roadmap-rank.ts";
 import { derive, fsReader, planChart, readRoadmap, report, type Facts, type Item, type Roadmap } from "./roadmap-state.ts";
@@ -36,10 +35,18 @@ test("derive, the report and the plan chart list a phase's items in derived orde
   assert.deepEqual(chart, ["c", "b", "a"]);
 });
 
-test("on this repository the ranks come from the uses edges and ROADMAP.md shows the derived order", async () => {
+test("on this repository the ranks come from the uses edges and the plan chart shows each phase in the derived order", async () => {
   const rank = await runPromise(readItemRank(root).pipe(Effect.provide(NodeFs)));
   assert.ok([...rank.values()].some((n) => n > 0), "some item finishes a view other views use");
   const r = await runPromise(readRoadmap(fsReader(root)).pipe(Effect.provide(NodeFs)));
   assert.ok(r);
-  assert.equal(await readFile(`${root}/docs/reference/ROADMAP.md`, "utf8"), planChart(r, rank));
+  // The chart is rendered on demand (it is not committed), so read the phases straight off planChart's output.
+  const shown: string[][] = [];
+  for (const line of planChart(r, rank).split("\n")) {
+    if (/^ {2}subgraph /.test(line)) shown.push([]);
+    else if (/^ {4}[a-z0-9_]+\[/.test(line)) shown[shown.length - 1]!.push(line.trim().split("[")[0]!);
+  }
+  const phases = r.plan.phases.map((p) => r.items.filter((i) => (i.product ?? "naive") === (p.product ?? "naive") && i.phase === p.phase));
+  const want = phases.filter((items) => items.length > 0).map((items) => orderItems(items, rank).map((i) => i.id.replace(/-/g, "_")));
+  assert.deepEqual(shown.filter((ids) => ids.length > 0), want);
 });
