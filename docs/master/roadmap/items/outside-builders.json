@@ -1,0 +1,19 @@
+{
+  "id": "outside-builders",
+  "phase": 0,
+  "title": "Outside builders: the builder queue, the builder inbox, claims and verifier notes",
+  "after": [],
+  "decisions": [
+    "EE-339"
+  ],
+  "builds": [
+    "builder-queue",
+    "claims-ci",
+    "claim-gates",
+    "work-list",
+    "verifier-notes",
+    "verifier-bots"
+  ],
+  "scope": "Everything an outside builder (Hermes, Cursor, a local model) needs to take checkable work without a person: the queue ranked by uses-edge dependents, claims with their CI and expiry, the gates that refuse incomplete specs and keep builders from designing, the judgment-or-checkable work list, the builder inbox (issue 853), verifier notes as issues, and the verifier for outside bots. New builder tooling joins this item.",
+  "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv89UqAg2kKfiVKP7yxjAoBV1"
+}

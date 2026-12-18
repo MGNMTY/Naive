@@ -1,0 +1,17 @@
+{
+  "id": "agent-packs",
+  "phase": 3,
+  "title": "Agent packs compiled per harness from the graph",
+  "after": [
+    "work-instructions",
+    "harness-tools"
+  ],
+  "views": [
+    "B15"
+  ],
+  "decisions": [
+    "EE-414"
+  ],
+  "scope": "Each role becomes an agent, each work instruction a skill and each tool an MCP tool from one Effect toolkit, compiled per harness (Claude Code, Cursor, Hermes) and never written by hand. Read effect/ai (Tool, Toolkit, McpServer, Skill) in the vendored source first.",
+  "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv89UqAg2kKfiVKP7yxjAoBV1"
+}
