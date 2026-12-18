@@ -77,6 +77,7 @@ export function lowered(baseline: Coverage, now: Coverage): Coverage {
     if (keep.length >= 2) shared[v] = keep;
   }
   return {
+    ...baseline,
     unplanned: baseline.unplanned.filter((v) => nowUnplanned.has(v)),
     shared,
     unlisted: baseline.unlisted.filter((b) => nowUnlisted.has(b)),
