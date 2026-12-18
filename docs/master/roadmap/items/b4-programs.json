@@ -3,12 +3,13 @@
   "phase": 1,
   "title": "B4: the program generator",
   "after": [
-    "b1-levels"
+    "b1-levels",
+    "core-view-3-programs"
   ],
   "views": [
     "B15",
     "D1",
     "D2"
   ],
-  "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8GQLVqRkGsGzojpLU9cQjrm"
+  "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv89UqAg2kKfiVKP7yxjAoBV1"
 }

@@ -1,0 +1,10 @@
+{
+  "id": "daedalus-consumer-readiness",
+  "phase": 0,
+  "title": "Daedalus consumer readiness: a consumer checks it can take the next release",
+  "after": [
+    "daedalus-rule-registry"
+  ],
+  "scope": "From the consumer-readiness spec Torian verified on 2026-12-17 at 22:06Z: the readiness rule comes after the pin moves to 0.2.0, and the consumer check takes its uses edge from check-view-interfaces.",
+  "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv89UqAg2kKfiVKP7yxjAoBV1"
+}

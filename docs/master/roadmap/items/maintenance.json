@@ -9,26 +9,7 @@
     "step8-plan",
     "ci-plan-data",
     "gate6-frozen-merge",
-    "view-shape",
-    "shrink-only-baselines",
-    "view-bindings",
-    "spec-drift",
-    "decision-ids",
-    "builder-queue",
-    "claims-ci",
-    "verifier-notes",
-    "claim-gates",
-    "box-messages-plan",
-    "contact-details",
-    "work-list",
-    "work-instruction-plan",
-    "context-pack",
-    "token-line",
-    "business-folder-plan",
-    "verifier-bots",
-    "decisions-view-plan",
-    "mechanism-binding-plan",
-    "context-budgets"
+    "roadmap-refresh-plan"
   ],
-  "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8XD8zaegzYMi9A9ZmzudZAf"
+  "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv89UqAg2kKfiVKP7yxjAoBV1"
 }

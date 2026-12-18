@@ -3,7 +3,8 @@
   "phase": 1,
   "title": "The argument graph: rationale for every decision (the Decisions view, part 6)",
   "after": [
-    "bm-8-migration"
+    "bm-8-migration",
+    "core-view-6-decisions"
   ],
   "designs": [
     "B6"
@@ -17,5 +18,5 @@
     "argument-frame-plan"
   ],
   "scope": "In order: B6 part 6 on main with its model and the argument kind contract; the five-step pass over B6's attack-premises step, the gap-hunt and decision-record skills and the EE decision format; then the builds when a person says build: the argument kind, the argues and grounds edges, the three decide guards, the two document kinds Decisions declares, and the per-decision cap. Embeddings, automatic merge and backfill are out of scope.",
-  "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8Kcxuq4yg96FccDFq4QXsax"
+  "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv89UqAg2kKfiVKP7yxjAoBV1"
 }

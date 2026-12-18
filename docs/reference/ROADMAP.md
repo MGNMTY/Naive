@@ -17,7 +17,9 @@ flowchart TD
     bm_7_codebase_audit["Build method 7: the codebase audit"]
     bm_8_migration["Build method 8: the three zones (the audit's deletions and moves)"]
     bm_9_contracts_and_specs["Build method 9: dispatch tiers, the mutation gate and specs for every build (interface contracts run alongside step 8 as interface-contracts)"]
+    context_budget["The context budget: a pack per build, size budgets that only shrink, a token line per builder pull request"]
     daedalus_ci_pin["Per-pull-request checks run from the pinned Daedalus release, not the branch under test"]
+    daedalus_consumer_readiness["Daedalus consumer readiness: a consumer checks it can take the next release"]
     daedalus_method_program["The build method as an Effect program, with our skills shipped in each release as prompt text"]
     daedalus_part["Daedalus's part of the master design: move the build method in Effect, Build readiness and Roadmap state views and IT section 10 into docs/master/daedalus/, and encode the standard as data"]
     daedalus_ports["Daedalus's own ports: a daedalus CLI, an MCP server, an API contract and a graph query port"]
@@ -26,10 +28,13 @@ flowchart TD
     daedalus_standards_coverage["Daedalus's standards: the citation check and the 15288 coverage index"]
     interface_contracts["View interface contracts: the black-box and white-box views of every view, alongside step 8"]
     maintenance["Maintenance: bug fixes, and builds other items drop"]
+    outside_builders["Outside builders: the builder queue, the builder inbox, claims and verifier notes"]
     physical_realization_ports["Physical realization ports: one port per role, each from an open standard"]
     preflight["Preflight guards every build"]
     repo_transfer["The repository moves to the MGNMTY organization, keeping the name naive"]
     roadmap_state["The roadmap's state is derived"]
+    spec_complete_gates["The complete-spec gates: view shape, bindings, spec drift, shrink-only baselines, decision ids"]
+    subsystem_detection["Subsystem detection and the named-first-consumer check"]
   end
   subgraph phase1["1. The metamodel in code"]
     argument_graph["The argument graph: rationale for every decision (the Decisions view, part 6)"]
@@ -37,8 +42,15 @@ flowchart TD
     b2_contract["B2: the element contract and the structural proof"]
     b3_theorems["B3: the theorems T1 to T8 as checks"]
     b4_programs["B4: the program generator"]
+    core_view_1_box_and_zones["Core view 1: the box and its zones, and the hosted Naive platform"]
+    core_view_2_authority["Core view 2: authority and the threat model"]
+    core_view_3_programs["Core view 3: programs"]
+    core_view_4_element_contract["Core view 4: the element contract, and element and record-type modules in Effect"]
+    core_view_5_business_folder["Core view 5: the business folder"]
+    core_view_6_decisions["Core view 6: decisions"]
     metamodel_rest["The rest of the metamodel"]
     noun_kind["The noun kind: noun admission on the graph (the Nouns view, section 6b)"]
+    work_instructions["Work instructions: a Daedalus element, with the orphan-skill check"]
   end
   subgraph phase2["2. Finish and build the model, function by function"]
     assets["Assets"]
@@ -58,6 +70,7 @@ flowchart TD
     supply_chain["Supply chain"]
   end
   subgraph phase3["3. The runtime under it"]
+    agent_packs["Agent packs compiled per harness from the graph"]
     durability["Durability: effect/workflow and cluster"]
     harness_tools["The door's tools per harness"]
     hosted_platform["The hosted Naive platform on Cloudflare"]
@@ -75,12 +88,18 @@ flowchart TD
   subgraph phase6["6. Release stage 2: outside founders"]
     outside_founders["The plugin through existing harnesses, for outside founders"]
   end
+  work_instructions --> agent_packs
+  harness_tools --> agent_packs
   bm_8_migration --> argument_graph
+  core_view_6_decisions --> argument_graph
   bm_8_migration --> aspects_registry
   strategy --> assets
+  core_view_4_element_contract --> b1_levels
   b1_levels --> b2_contract
+  core_view_4_element_contract --> b2_contract
   b1_levels --> b3_theorems
   b1_levels --> b4_programs
+  core_view_3_programs --> b4_programs
   bm_1_design_on_main --> bm_2_five_step_and_decisions
   bm_2_five_step_and_decisions --> bm_3_enforcement
   bm_2_five_step_and_decisions --> bm_4_view_sections
@@ -95,6 +114,7 @@ flowchart TD
   strategy --> capabilities
   strategy --> customer_service
   bm_6_build_method_extension --> daedalus_ci_pin
+  daedalus_rule_registry --> daedalus_consumer_readiness
   daedalus_part --> daedalus_method_program
   bm_8_migration --> daedalus_part
   daedalus_rule_registry --> daedalus_ports
@@ -104,14 +124,16 @@ flowchart TD
   strategy --> external_relationships
   strategy --> finance
   b4_programs --> harness_tools
+  core_view_1_box_and_zones --> hosted_platform
   durability --> hosted_platform
   strategy --> human_capital
   bm_6_build_method_extension --> interface_contracts
   bm_7_codebase_audit --> interface_contracts
   strategy --> it
-  b4_programs --> level_0
   b2_contract --> level_0
   b3_theorems --> level_0
+  b4_programs --> level_0
+  core_view_6_decisions --> level_0
   strategy --> marketing_and_sales
   b1_levels --> metamodel_rest
   b4_programs --> models
@@ -125,30 +147,33 @@ flowchart TD
   marketing_and_sales --> relationships
   strategy --> risk_and_compliance
   strategy --> service_delivery
-  level_0 --> stage_0
-  strategy --> stage_0
-  finance --> stage_0
-  products --> stage_0
-  marketing_and_sales --> stage_0
-  supply_chain --> stage_0
-  service_delivery --> stage_0
+  assets --> stage_0
+  capabilities --> stage_0
+  core_view_6_decisions --> stage_0
   customer_service --> stage_0
+  durability --> stage_0
+  external_relationships --> stage_0
+  finance --> stage_0
+  harness_tools --> stage_0
+  hosted_platform --> stage_0
   human_capital --> stage_0
   it --> stage_0
-  assets --> stage_0
-  risk_and_compliance --> stage_0
-  external_relationships --> stage_0
-  capabilities --> stage_0
-  relationships --> stage_0
-  durability --> stage_0
-  models --> stage_0
-  harness_tools --> stage_0
-  other_effect --> stage_0
-  observability --> stage_0
-  hosted_platform --> stage_0
+  level_0 --> stage_0
+  marketing_and_sales --> stage_0
   metamodel_rest --> stage_0
+  models --> stage_0
+  observability --> stage_0
+  other_effect --> stage_0
+  products --> stage_0
+  relationships --> stage_0
+  risk_and_compliance --> stage_0
+  service_delivery --> stage_0
+  strategy --> stage_0
+  supply_chain --> stage_0
   daedalus_standards_coverage --> standard_texts
   level_0 --> strategy
+  daedalus_ports --> subsystem_detection
   strategy --> supply_chain
   stage_0 --> web_app
+  core_view_3_programs --> work_instructions
 ```
