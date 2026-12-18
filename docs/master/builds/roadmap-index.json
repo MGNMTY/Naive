@@ -11,7 +11,8 @@
     "version": 1,
     "kinds": [],
     "effect": [
-      "repos/effect/packages/effect/src/Schema.ts"
+      "repos/effect/packages/effect/src/Schema.ts#Struct",
+      "repos/effect/packages/effect/src/Schema.ts#optionalKey"
     ],
     "edge_cases": [
       {
