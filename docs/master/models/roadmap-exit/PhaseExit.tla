@@ -67,6 +67,7 @@ Next == \/ \E i \in Items : Finish(i) \/ Reopen(i) \/ Propose(i)
         \/ \E r \in Rows : Holds(r) \/ Regress(r)
         \/ \E a, b \in Items : AddUse(a, b) \/ DropUse(a, b)
         \/ Sign
+        \/ (steps = MaxSteps /\ UNCHANGED vars)
 
 Spec == Init /\ [][Next]_vars
 

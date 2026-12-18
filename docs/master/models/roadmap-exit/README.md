@@ -2,7 +2,7 @@
 
 Up: [the master design](../../README.md)
 
-The model of one phase of one product in the master roadmap ([D12](../../D12-roadmap-state/README.md#the-master-roadmap), EE-418). Items finish and reopen, the evidence behind each exit row holds or regresses, the uses edges between items change, and an agent may propose a pin that a person signs. The constant `Bugs` names the guards a config leaves out. Run with `-deadlock`, since the step bound is an end state.
+The model of one phase of one product in the master roadmap ([D12](../../D12-roadmap-state/README.md#the-master-roadmap), EE-418). Items finish and reopen, the evidence behind each exit row holds or regresses, the uses edges between items change, and an agent may propose a pin that a person signs. The constant `Bugs` names the guards a config leaves out. At the step bound the model stutters, so no config needs `-deadlock`.
 
 | Config | Guard left out | Result |
 |---|---|---|
