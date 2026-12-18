@@ -1,4 +1,8 @@
 {
   "says": "The five-step delete lines that still match files (packages/daedalus/src/deletions.ts), by entry id. The list may only shrink: a pull request that carries out a deletion removes its line, and a new delete line on main must be carried out or listed here when it lands. Step 8 (EE-361) drains it.",
-  "pending": {}
+  "pending": {
+    "2026-12-17-build-method": [
+      "packages/naive/src/engine/extensions.ts"
+    ]
+  }
 }

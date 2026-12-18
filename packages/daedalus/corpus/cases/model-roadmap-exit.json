@@ -1,0 +1,65 @@
+[
+  {
+    "id": "model-roadmap-exit-design",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "roadmap-exit",
+      "cfg": "design.cfg"
+    },
+    "args": [
+      "docs/master/models/roadmap-exit",
+      "design.cfg"
+    ],
+    "about": "roadmap-exit/design.cfg holds, as its README says.",
+    "expect": "pass"
+  },
+  {
+    "id": "model-roadmap-exit-no-exit-check",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "roadmap-exit",
+      "cfg": "no-exit-check.cfg"
+    },
+    "args": [
+      "docs/master/models/roadmap-exit",
+      "no-exit-check.cfg"
+    ],
+    "about": "roadmap-exit/no-exit-check.cfg leaves a guard out, and ExitHolds breaks, as its README says.",
+    "expect": "fail",
+    "says": "breaks ExitHolds"
+  },
+  {
+    "id": "model-roadmap-exit-stored-rank",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "roadmap-exit",
+      "cfg": "stored-rank.cfg"
+    },
+    "args": [
+      "docs/master/models/roadmap-exit",
+      "stored-rank.cfg"
+    ],
+    "about": "roadmap-exit/stored-rank.cfg leaves a guard out, and RankFresh breaks, as its README says.",
+    "expect": "fail",
+    "says": "breaks RankFresh"
+  },
+  {
+    "id": "model-roadmap-exit-unsigned-pin",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "roadmap-exit",
+      "cfg": "unsigned-pin.cfg"
+    },
+    "args": [
+      "docs/master/models/roadmap-exit",
+      "unsigned-pin.cfg"
+    ],
+    "about": "roadmap-exit/unsigned-pin.cfg leaves a guard out, and PinSigned breaks, as its README says.",
+    "expect": "fail",
+    "says": "breaks PinSigned"
+  }
+]

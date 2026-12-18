@@ -28,6 +28,7 @@ flowchart TD
     daedalus_standards_coverage["Daedalus's standards: the citation check and the 15288 coverage index"]
     interface_contracts["View interface contracts: the black-box and white-box views of every view, alongside step 8"]
     maintenance["Maintenance: bug fixes, and builds other items drop"]
+    master_roadmap["The master roadmap: products, phases with exit criteria, the derived order, coverage and its index"]
     outside_builders["Outside builders: the builder queue, the builder inbox, claims and verifier notes"]
     physical_realization_ports["Physical realization ports: one port per role, each from an open standard"]
     preflight["Preflight guards every build"]

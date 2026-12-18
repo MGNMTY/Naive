@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/D12-roadmap-state/README.md",
+  "anchor": "b2f8b1de35c33ae0",
+  "owner": "F-master",
+  "text": "The master roadmap is to the plan what the master design is to the architecture (EE-418). Torian agreed to it on 2026-12-18 at 02:10Z without having read it, as a starting point he will enhance later (message cmsg_01TRojivaFzywKqAKrsycdv89vYovBJ4VNdwLD5dcrqt5k), so the index flags it for his review until he answers. Most of it is not built: the plan has no products, phases have no exit rows, the order inside a phase is still the hand-written file order, and the index does not exist. The builds of the `master-roadmap` item build it."
+}

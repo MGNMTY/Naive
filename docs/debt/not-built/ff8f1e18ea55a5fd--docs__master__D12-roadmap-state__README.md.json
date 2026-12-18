@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/D12-roadmap-state/README.md",
+  "anchor": "ff8f1e18ea55a5fd",
+  "owner": "F-master",
+  "text": "2. `roadmap-state.ts` reads the phase at main. Every item is done, so it reads the exit rows. Node: the phase (computed by the script; a phase as a node on the machine is not built), state `exit-unmet`."
+}
