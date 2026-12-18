@@ -38,7 +38,7 @@ const history = Effect.fn("preflight-merge-queue-test.history")(function* () {
   yield* git(repo, "checkout", "-q", "main");
   yield* write("other.ts", "export const other = 2;\n");
   yield* commit("main moves on");
-  yield* git(repo, "merge", "-q", "--squash", "pr");
+  yield* git(repo, "-c", "user.name=t", "-c", "user.email=t@example.com", "merge", "-q", "--squash", "pr");
   const whole = yield* commit("squash");
   yield* write("box.ts", "export const box = () => 2;\n");
   const altered = yield* commit("squash, altered");
