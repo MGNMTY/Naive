@@ -17,14 +17,15 @@
     ],
     "views": [
       "A1-the-box-and-its-zones",
+      "A5-sdks-and-variation-points",
       "B12-authority-and-threat-model",
       "D12-roadmap-state",
       "D13-hosted-platform",
       "daedalus/architecture-standard",
       "daedalus/aspects-and-registry",
+      "daedalus/consumer-readiness",
       "daedalus/driving-ports",
       "daedalus/groundwork-and-who-runs-it",
-      "daedalus/consumer-readiness",
       "daedalus/rule-registry"
     ]
   },
