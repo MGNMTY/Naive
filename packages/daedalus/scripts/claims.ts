@@ -12,7 +12,8 @@
 // `take` reads the build's state the way the preflight does: the build record on <branch>, against origin/main, and a
 // skeleton whose only failing nodes are its acceptance tests counts as ready (`claimable`); one whose spec inputs main
 // changed after the skeleton is refused as `re-cut needed`. So
-// the branch carries `docs/master/builds/<build>.json` (start it from the build's skeleton) before the take. Every
+// the branch carries the build's record, `<build>.json` in whichever build folder its views name (start it from the
+// build's skeleton), before the take. Every
 // command reaches GitHub through the `origin` remote, git and `gh api`; when GitHub cannot be read it fails (exit 2).
 //
 // The port, ClaimRefs, has no "update": a claim is created once and deleted once. Its git implementation creates the
@@ -25,6 +26,7 @@
 
 import { Context, Data, Effect, Layer, Schema } from "effect";
 import { join } from "node:path";
+import { BUILD_DIRS, buildIdOf } from "../src/builds.ts";
 import { isDocsPath } from "./ci-paths.ts";
 import { CannotRun, Refused } from "../../../packages/naive/src/core/effect/errors.ts";
 import { NaiveProcess } from "../../../packages/naive/src/core/effect/process.ts";
@@ -433,9 +435,14 @@ export const preflightClaims = Effect.fn("preflight.claim")(function* (root: str
   if (hold) return out;
   const { BuildRecord, frozenChanged } = yield* Effect.promise(() => import("./preflight.ts"));
   for (const b of builds) {
-    const text = yield* git(["show", `${head}:docs/master/builds/${b}.json`]).pipe(Effect.option);
-    if (text._tag === "None") continue;
-    const record = yield* Schema.decodeUnknownEffect(BuildRecord)(JSON.parse(text.value)).pipe(Effect.mapError((e) => new CannotRun({ message: `docs/master/builds/${b}.json: ${String(e)}` })));
+    let found: { path: string; text: string } | null = null;
+    for (const dir of BUILD_DIRS) {
+      const path = `${dir}/${b}.json`;
+      const text = yield* git(["show", `${head}:${path}`]).pipe(Effect.option);
+      if (text._tag === "Some") { found = { path, text: text.value }; break; }
+    }
+    if (!found) continue;
+    const record = yield* Schema.decodeUnknownEffect(BuildRecord)(JSON.parse(found.text)).pipe(Effect.mapError((e) => new CannotRun({ message: `${found.path}: ${String(e)}` })));
     if (!record.spec) continue;
     for (const p of yield* frozenChanged(root, record.spec.skeleton, base, head, DESIGN)) out.push(`build ${b} changes ${p} after its skeleton: a builder never designs; a needed change is a spec amendment a person agrees`);
   }
@@ -481,12 +488,13 @@ if (import.meta.url === `file://${process.argv[1]}`) {
       for (const o of open) {
         const pull = JSON.parse(yield* gh(["api", `repos/${repo}/pulls/${o.pr}`, "--jq", "{ref: .head.ref}"])) as { ref: string };
         const files = (yield* gh(["api", `repos/${repo}/pulls/${o.pr}/files?per_page=100`, "--jq", ".[].filename"])).split("\n");
-        const ids = files.flatMap((f) => { const m = /^docs\/master\/builds\/(.+)\.json$/.exec(f.trim()); return m ? [m[1]!] : []; });
+        const entries = files.flatMap((f) => { const p = f.trim(), id = buildIdOf(p); return id ? [{ id, path: p }] : []; });
+        const ids = entries.map((e) => e.id);
         const realizes: string[] = [];
-        let checkable = ids.length > 0, pack = 0;
+        let checkable = entries.length > 0, pack = 0;
         yield* proc.run({ feature: "claims", command: "git", args: ["fetch", "-q", "origin", pull.ref], cwd: root });
-        for (const id of ids) {
-          const raw = yield* gh(["api", `repos/${repo}/contents/docs/master/builds/${id}.json?ref=${encodeURIComponent(pull.ref)}`, "--jq", ".content"]);
+        for (const { id, path } of entries) {
+          const raw = yield* gh(["api", `repos/${repo}/contents/${path}?ref=${encodeURIComponent(pull.ref)}`, "--jq", ".content"]);
           const record = yield* Schema.decodeUnknownEffect(BuildRecord)(JSON.parse(Buffer.from(raw.trim(), "base64").toString("utf8"))).pipe(Effect.mapError((e) => new CannotRun({ message: `${id}: ${String(e)}` })));
           realizes.push(...record.realizes);
           checkable &&= checkableBuild(record);
@@ -522,11 +530,15 @@ if (import.meta.url === `file://${process.argv[1]}`) {
       const resolves = (ref: string) => proc.run({ feature: "claims", command: "git", args: ["rev-parse", "--verify", "--quiet", ref], cwd: root }).pipe(Effect.map((r) => r.status === 0));
       const head = (yield* resolves(branch)) ? branch : (yield* resolves(`origin/${branch}`)) ? `origin/${branch}` : null;
       const r = head ? yield* preflight(root, "origin/main", head) : null;
-      let ready = !r ? `unplanned (no branch ${branch} here or on origin)` : r.builds.includes(build) ? claimable(r) : `unplanned (no docs/master/builds/${build}.json on ${branch})`;
+      let ready = !r ? `unplanned (no branch ${branch} here or on origin)` : r.builds.includes(build) ? claimable(r) : `unplanned (no ${build}.json in either build folder on ${branch})`;
       if (ready === "ready") {
-        const shown = yield* proc.run({ feature: "claims", command: "git", args: ["show", `${head}:docs/master/builds/${build}.json`], cwd: root });
+        let stdout = "";
+        for (const dir of BUILD_DIRS) {
+          const shown = yield* proc.run({ feature: "claims", command: "git", args: ["show", `${head}:${dir}/${build}.json`], cwd: root });
+          if (shown.status === 0) { stdout = shown.stdout; break; }
+        }
         const { BuildRecord } = yield* Effect.promise(() => import("./preflight.ts"));
-        const record = yield* Schema.decodeUnknownEffect(BuildRecord)(JSON.parse(shown.stdout)).pipe(Effect.mapError((e) => new CannotRun({ message: String(e) })));
+        const record = yield* Schema.decodeUnknownEffect(BuildRecord)(JSON.parse(stdout)).pipe(Effect.mapError((e) => new CannotRun({ message: String(e) })));
         const { checkViewSections } = yield* Effect.promise(() => import("../src/checks/check-view-sections.ts"));
         const sections = yield* checkViewSections();
         const missing = new Map<string, string[]>();

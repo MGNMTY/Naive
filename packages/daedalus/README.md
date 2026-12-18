@@ -37,7 +37,7 @@ A module is a folder with a README.md or a `module.json`, and every top-level fo
 | [`scripts/rules-placed-test.ts`](./scripts/rules-placed-test.ts) | The acceptance test of build record [`zones-daedalus-rules`](../../docs/master/builds/zones-daedalus-rules.json) |
 | [`scripts/gates-placed-test.ts`](./scripts/gates-placed-test.ts) | The acceptance test of build record [`zones-daedalus-gates`](../../docs/master/builds/zones-daedalus-gates.json) |
 | [`scripts/tools-2-placed-test.ts`](./scripts/tools-2-placed-test.ts) | The acceptance test of build record [`zones-daedalus-tools-2`](../../docs/master/builds/zones-daedalus-tools-2.json) |
-| [`scripts/build-gates-placed-test.ts`](./scripts/build-gates-placed-test.ts) | The acceptance test of build record [`zones-daedalus-gates-2`](../../docs/master/builds/zones-daedalus-gates-2.json) |
+| [`scripts/build-gates-placed-test.ts`](./scripts/build-gates-placed-test.ts) | The acceptance test of build record [`zones-daedalus-gates-2`](../../docs/master/daedalus/builds/zones-daedalus-gates-2.json) |
 | [`src/checks/placed-test.ts`](./src/checks/placed-test.ts) | The acceptance test of build record [`zones-daedalus-checks`](../../docs/master/builds/zones-daedalus-checks.json) |
 
 ## Run and test

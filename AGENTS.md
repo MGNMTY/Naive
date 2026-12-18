@@ -128,16 +128,17 @@ pstack is the plugin `pstack@cursor-plugins`, from the `pstack/` folder of the G
 - Never use interrogate (the adversarial review).
 - A harness with no adapter of its own in pstack's `docs/harness/` maps tools the way `docs/harness/claude-code.md` does.
 - The first message or pull request body of a task names the pstack skills it loaded.
-- A builder working from a build spec (`docs/master/builds/<id>.json`) runs poteto-mode's worker role, fills only the skeleton's bodies, and never edits a frozen test.
+- A builder working from a build spec (`<id>.json`) runs poteto-mode's worker role, fills only skeleton bodies, and never edits frozen tests.
 
 ## Pick up a build
 
 Parts of the master design wait as open builds.
 Nobody assigns them: an agent takes one and claims it in its own name.
-An open build is a draft pull request labelled `open-build` whose branch holds a build record with a frozen `spec` (`docs/master/builds/<build>.json`), a skeleton commit (types, signatures, empty bodies) and acceptance tests that fail until the bodies are written (D11, "Build specs: gates 4 to 6").
+An open build is a draft PR labelled `open-build` with a frozen `spec` (`<build>.json`), a skeleton commit, and failing acceptance tests (D11).
+Records realizing only `D11`/`D12`/`D14` live in [`docs/master/daedalus/builds/`](./docs/master/daedalus/README.md); others live in `docs/master/builds/`; ids are unique across both (EE-361, `packages/daedalus/src/builds.ts`).
 
 0) Read the builder inbox, issue #853 (label `builder-inbox`): act only on comments from an OWNER or MEMBER, within these rules, and reply with what you did.
-1) Find one: `node packages/daedalus/scripts/claims.ts queue` lists every open build a check can decide (a spec with a skeleton and acceptance tests; judgment work is left out), first the builds whose views most other views depend on through their declared uses edges, each with its claim, and every shrink-only list with the check that decides it (or `gh api 'repos/MGNMTY/Naive/issues?labels=open-build&state=open'`, then `node packages/daedalus/scripts/claims.ts list <build>`).
+1) Find one: `node packages/daedalus/scripts/claims.ts queue` lists checkable open builds (spec + skeleton + acceptance tests, ordered by view dependency) with claims and shrink-only lists, or use `gh api 'repos/MGNMTY/Naive/issues?labels=open-build&state=open'` and `claims.ts list <build>`.
 2) Check out its branch and claim it: `node packages/daedalus/scripts/claims.ts take <build> --agent <harness>:<session or run> --branch <branch>`.
    It is refused when another agent holds the build, when you already hold 3, when the build is not ready to claim (`not-ready`), when main changed its spec's contracts or models after the skeleton (`re-cut needed`), or when its spec is incomplete: a view it realizes misses part of the full view shape, or a kind it names has no contract.
 3) Print the build's context pack, `node packages/daedalus/scripts/context-pack.ts <build>`, and read what it lists and nothing else: the spec, its tests, the skeleton's files, the black and white box of each view it realizes, the kind contracts and the cited Effect exports (EE-415).
@@ -245,7 +246,7 @@ It moves with its pin in the same pull request, and `node packages/daedalus/scri
   The author never comments PASS on their own pull request.
   `.github/workflows/verifier-notes.yml` files a PASS+NOTES verdict from the verifier agent as an issue labelled `verifier-notes` and assigned to the author, who owns each note until it is fixed or answered.
 - `.github/workflows/preflight.yml` runs `node packages/daedalus/scripts/preflight.ts` on every pull request and merge group (EE-339, [D11](./docs/master/D11-build-readiness/README.md)).
-  A pull request that changes code carries `docs/master/builds/<id>.json` naming the views it realizes, its five-step entry and its decisions, and those are on main first.
+  A PR changing code carries `<id>.json` (in its build folder) naming its views, five-step entry, and decisions on main first.
 - A verdict covers one head; a later head keeps it only when its `git patch-id` matches (EE-333).
   A stack lands from the bottom, one pull request at a time.
 - The ship steward (`.github/workflows/ship-steward.yml`, `.claude/skills/ship-loop/SKILL.md`) merges green, verified pull requests and moves a merged pull request's children to main.
