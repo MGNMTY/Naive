@@ -1,8 +1,8 @@
 # rule-life
 
-Up: [the master design](../../README.md)
+Up: [the master design](../../../README.md)
 
-The lifecycle of one rule of [Daedalus's rule registry](../../daedalus/rule-registry/README.md) (EE-392, EE-429 to EE-436). A rule is written in a branch, claims an id, merges into the registry as advisory, registered or required, may be promoted or demoted by a person, and may be retired. Its state is derived on every read from the registry, the suite's steps, the required status checks and the corpus, and is never stored. Five constants switch one design rule off each, one per bug config. At the step bound the model stutters through `Done`, so no config needs `-deadlock`.
+The lifecycle of one rule of [Daedalus's rule registry](../../rule-registry/README.md) (EE-392, EE-429 to EE-436). A rule is written in a branch, claims an id, merges into the registry as advisory, registered or required, may be promoted or demoted by a person, and may be retired. Its state is derived on every read from the registry, the suite's steps, the required status checks and the corpus, and is never stored. Five constants switch one design rule off each, one per bug config. At the step bound the model stutters through `Done`, so no config needs `-deadlock`.
 
 | Config | Guard left out | Result |
 |---|---|---|
@@ -18,11 +18,11 @@ The design answers each: the promotion gate reads the corpus, an advisory rule's
 ## Run it
 
 ```sh
-cd docs/master/models/rule-life
+cd docs/master/daedalus/models/rule-life
 java -cp ~/.cache/naive/tla2tools-1.7.4.jar tlc2.TLC -config design.cfg -workers 4 RuleLife.tla
 ```
 
-[`packages/daedalus/scripts/tla.ts`](../../../../packages/daedalus/scripts/tla.ts) runs the same configs from the pinned jar, and the canary cases in [`packages/daedalus/corpus/cases/model-rule-life.json`](../../../../packages/daedalus/corpus/cases/model-rule-life.json) replay all six on every pull request. Measured on 2026-12-18 with four workers; a breaking config's counts are the states explored before TLC stopped at the first violation, so they move with the worker count, while `design.cfg`, which explores the complete graph, does not.
+[`packages/daedalus/scripts/tla.ts`](../../../../../packages/daedalus/scripts/tla.ts) runs the same configs from the pinned jar, and the canary cases in [`packages/daedalus/corpus/cases/model-rule-life.json`](../../../../../packages/daedalus/corpus/cases/model-rule-life.json) replay all six on every pull request. Measured on 2026-12-18 with four workers; a breaking config's counts are the states explored before TLC stopped at the first violation, so they move with the worker count, while `design.cfg`, which explores the complete graph, does not.
 
 ## The eight rules
 
@@ -39,8 +39,8 @@ java -cp ~/.cache/naive/tla2tools-1.7.4.jar tlc2.TLC -config design.cfg -workers
 
 ## Where the code holds each action
 
-- `State(r)`, the derived state: [`checkState` in packages/daedalus/src/kinds.ts](../../../../packages/daedalus/src/kinds.ts#L95-L99) derives four of the six states from the same facts today, in the same order; `advisory` and `retired` are not built.
-- `RequireCanary`, the promotion gate: [`CheckId` in packages/daedalus/src/testing/case.ts](../../../../packages/daedalus/src/testing/case.ts#L8-L9) gives a rule the id the corpus and the health run key their cases by; the gate that reads the corpus before a promotion is not built.
+- `State(r)`, the derived state: [`checkState` in packages/daedalus/src/kinds.ts](../../../../../packages/daedalus/src/kinds.ts#L95-L99) derives four of the six states from the same facts today, in the same order; `advisory` and `retired` are not built.
+- `RequireCanary`, the promotion gate: [`CheckId` in packages/daedalus/src/testing/case.ts](../../../../../packages/daedalus/src/testing/case.ts#L8-L9) gives a rule the id the corpus and the health run key their cases by; the gate that reads the corpus before a promotion is not built.
 
 ## What the model leaves out, and why
 

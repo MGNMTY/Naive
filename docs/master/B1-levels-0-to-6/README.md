@@ -444,14 +444,14 @@ Built or not: the slot and element node kinds and their tables are built, and a 
 
 ## Waits and endings
 
-Rules R1 and R3 of the gap triage of 2026-12-15, applied to this view.
+Rules R1 and R3 of the gap triage of 2026-12-15.
 
 1. A level 1 contract or the level 0 end waiting for a person's confirmation is a person wait ([B15 8.5](../B15-programs/README.md#85-every-wait-on-a-person-is-a-person-step), model [PersonWait](../B15-programs/models/person-wait/PersonWait.tla)). Until it is answered the contract is a held draft at the gate, and processes build against the last confirmed version only.
 2. Switching a function off, or an amendment that removes an element, is a retire ([B15 8.7](../B15-programs/README.md#87-one-retire-act-for-everything-that-ends), model [Retire](../B15-programs/models/retire/Retire.tla)). It is refused while a live run is pinned under the element or a request addressed to it is open. A person ends or migrates those first, and open requests go back to their asker as a need ([B5](../B5-needs-amendments-and-the-membership-test/README.md)). The element's stored records stay readable, frozen under their last owner. Ending one run part way is [B15 8.4](../B15-programs/README.md#84-the-other-rules) rule 8.
 
 ## Gap table
 
-The 12 questions are in [the master design's gap table](../README.md#gap-table).
+The 12 questions are in [the master design gap table](../README.md#gap-table).
 
 | # | State | Answer |
 |---|---|---|

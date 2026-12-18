@@ -80,6 +80,7 @@ export const PLACED: readonly (readonly [string, string])[] = [
   ["roadmap", "daedalus"],
   ["roadmap-exit", "daedalus"],
   ["roadmap-plan", "daedalus"],
+  ["rule-life", "daedalus"],
   ["run-lifecycle", "B15-programs"],
   ["scope", "D1-the-levels-in-effect"],
   ["snapshot", "B9-documents-and-snapshots"],

@@ -9,7 +9,7 @@ Up: [the master design](../README.md)
 | Layer (MOF) | M2, metamodel |
 | Platform (MDA, relative) | Independent of the Effect platform |
 | Stage ([ISO/IEC/IEEE 15288](ref:iso-iec-ieee-15288)) | design definition; parts implemented (signed identity and keys, worker reach and expiry, the gate, field visibility and confidentiality) |
-| Verification method | analysis (models/authority, models/keys); inspection of existing code at naive main 752ca46 for the built parts |
+| Verification method | analysis (models/authority, models/keys); inspection of code at naive main 752ca46 |
 | Evidence | models/box-messages/Messages.tla (design, unknown, readmit, decide); models/authority/WorkerReach.tla (revoke.cfg, sync.cfg); models/keys/KeyRecovery.tla (Design.cfg, OneKey.cfg, NoWait.cfg, OpenEnrol.cfg); models/keys/SessionKey.tla (Revoke.cfg, Stale.cfg); `packages/naive/src/engine/visibility.ts`; `packages/naive/src/engine/agents/reach.ts`; `packages/naive/src/router/orchestration/keys.ts`; 12-07 Worker.tla finding (hosted-worker) |
 | Encoded as schema | no |
 | Implemented | partly |
@@ -19,7 +19,7 @@ Up: [the master design](../README.md)
 
 ## 1. The point
 
-Everything inside the box changes only by an act admitted at one door, and the door decides, by code, whether the actor may make that act now. Nothing a harness, a model or a connector says counts as a person's act. Credentials and contact details never enter the box. This view states who may act, what the door checks, and the threats to that, element by element (STRIDE).
+Everything inside the box changes only by an act admitted at one door, and the door decides, by code, whether the actor may make that act. Nothing a harness, a model or a connector says counts as a person's act. Credentials and contact details never enter the box. This view states who may act, what the door checks, and the threats, element by element (STRIDE).
 
 ## 2. Stakeholders and concerns
 
@@ -36,7 +36,7 @@ This view says who may change a box and how the door decides, by code, whether a
 
 ## 3. Context
 
-The entity of interest is the door's admission rule, with the roles inside the box and the actors outside it. Its neighbours:
+The entity of interest is the door's admission rule, with the roles inside the box and actors outside. Its neighbours:
 
 | Neighbour | Where it sits | What passes |
 |---|---|---|
@@ -94,7 +94,7 @@ What this view provides to the views written against it, and what it requires, o
 
 ## 5. White box
 
-How the door meets each face, one row per aspect, then the parts that say it at length. Each row names its binding.
+How the door meets each face, one row per aspect, then the parts that say it. Each row names its binding.
 
 | Aspect | How |
 |---|---|
