@@ -1,4 +1,4 @@
-// Tests a person's step in the observed runner (EE-227, docs/master/models/workflow-run/WorkflowWait.tla): with
+// Tests a person's step in the observed runner (EE-227, docs/master/B15-programs/models/workflow-run/WorkflowWait.tla): with
 // --wait the run files one decision for the step, suspends on a DurableDeferred of the same key, and carries on from
 // that step once a person has answered, running no finished step again.
 //
@@ -6,7 +6,7 @@
 // one decision per run and step, the answer-first read, the wake through the deferred and the proof a person's own
 // records give their step), one restarted across processes (decided while the process was down), and one on the
 // sqlite engine, where a completed wait point outlives the process. Last, two runs of one workflow and subject at
-// once (docs/master/models/workflow-run/WorkflowRun.tla, Concurrent.cfg and ConcurrentClaimed.cfg): the second
+// once (docs/master/B15-programs/models/workflow-run/WorkflowRun.tla, Concurrent.cfg and ConcurrentClaimed.cfg): the second
 // process is refused with exit 5 while the first holds the run's claim, and a claim whose process died is taken.
 //
 //   node packages/naive/src/engine/workflow-wait-test.ts

@@ -1,7 +1,7 @@
 // A signing key as a node kind (EE-300): one public key a person or a
 // digital worker signs its acts with, on the one machine every node kind runs
 // (packages/naive/src/platform/graph/machine.ts). The table is the statechart TLC checked in
-// docs/master/models/identity/SigningKey.tla, whose rules are BootstrapOnlyByRoot, ActivatedByAPerson, NeverReopens
+// docs/master/B12-authority-and-threat-model/models/identity/SigningKey.tla, whose rules are BootstrapOnlyByRoot, ActivatedByAPerson, NeverReopens
 // and ActsSignedByHolder.
 //
 //   signingKeyAdmission(stored, input, actor, facts)   pass or refuse: the door's decision on one write

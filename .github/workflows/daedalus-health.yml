@@ -1,6 +1,6 @@
 name: daedalus-health
 
-# The build kit's health run (EE-359, docs/master/models/health-run): nightly, by hand, and on every push to main that
+# The build kit's health run (EE-359, docs/master/daedalus/models/health-run): nightly, by hand, and on every push to main that
 # crosses a multiple of 20 merges (first-parent commits on main), so it runs once every 20 merges with nothing stored. It checks out the released kit company/daedalus.json pins
 # (never the branch under test), runs its corpus against main, and opens, comments on or closes one issue per check
 # that did not fire (label daedalus-health).

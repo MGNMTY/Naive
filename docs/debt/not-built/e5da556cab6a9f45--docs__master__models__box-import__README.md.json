@@ -1,6 +1,0 @@
-{
-  "file": "docs/master/models/box-import/README.md",
-  "anchor": "e5da556cab6a9f45",
-  "owner": "F-master",
-  "text": "- The offline checker reads `.naive/conventions.json` and checks each record against its kind before any upload: [check-folder.ts](../../../../packages/naive/src/checks/check-folder.ts#L1-L9). The import itself is not built."
-}

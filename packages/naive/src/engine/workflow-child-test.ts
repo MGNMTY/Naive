@@ -1,4 +1,4 @@
-// Tests a step that calls another workflow (docs/master/models/workflows-as-effect/RunPlus.tla, the subgraph row of
+// Tests a step that calls another workflow (docs/master/D3-models-and-ai/models/workflows-as-effect/RunPlus.tla, the subgraph row of
 // the gap table): the child is a run of its own under the id its parent run and step derive, the parent waits on the
 // child's end state, and the child's run line names its parent.
 //

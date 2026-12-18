@@ -20,7 +20,7 @@
 // picks the row the person aimed at, so exactly one row can fire. Every row starts with `fresh`, which holds only when
 // the phase the caller read is the one the business is in now.
 //
-// The reference is the TLC-checked model docs/master/models/phase/Phase.tla, whose Fixed config is PhaseLock.cfg
+// The reference is the TLC-checked model docs/master/C1-the-venture-and-the-13-functions/models/phase/Phase.tla, whose Fixed config is PhaseLock.cfg
 // (Lock = TRUE): two people may run commands at once, so each reads the phase, decides, and writes later, and the
 // write compares the phase it read with the phase it finds, under freshness.ts's .naive/phase.lock, so the compare and
 // the write are one step. Phase.cfg (Lock = FALSE) finds the bug when they are two: two changes read the same phase,

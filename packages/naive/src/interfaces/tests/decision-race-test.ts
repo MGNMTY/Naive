@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Tests two people working one decision at once against the real doors in packages/naive/src/engine/decisions.ts,
-// replaying each bug path of the TLA+ model docs/master/models/decision-merge/DecisionRace.tla. One door runs in its own
+// replaying each bug path of the TLA+ model docs/master/B6-decisions/models/decision-merge/DecisionRace.tla. One door runs in its own
 // process with pause-before-write.ts preloaded, which stops it after it has read the decision and before its first
 // write; this process runs the door that lands in between; then the stopped door goes on. The rules checked are the
 // model's: every decide or revise a door reported ok is the current answer or kept in versions (NoLostDecision), and
@@ -9,7 +9,7 @@
 // own write of a decision record (the Routers of the same model): stopped between its read and its write, or naming
 // the version its caller read, it is refused when a door wrote the decision in between, and case 7 lands it while a
 // merge holds the decision's lock (DecisionRaceRouterMerge.cfg). Case 8 sends the base from the command line and over
-// the HTTP API. Case 9 replays docs/master/models/decision-merge/DecisionRaceShared.tla: two decisions whose merges set two
+// the HTTP API. Case 9 replays docs/master/B6-decisions/models/decision-merge/DecisionRaceShared.tla: two decisions whose merges set two
 // fields of one target, the later merge refused rather than writing the earlier one's field away. Every venture is
 // temporary.
 //

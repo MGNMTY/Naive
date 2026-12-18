@@ -128,7 +128,7 @@ The mechanism arrow names a role, never an actor (EE-411). Who performs is worke
 4. **Only a person holder decides.** A worker may hold the same role and draft, but a decide act is admitted only from a person whose holding of the role is held (the operators view, rule 4).
 5. **A mechanism at place outside is an outside system the role reaches through a connection** ([C5](../C5-channels-activities-conversations-identity-and-con/README.md)); the role is still the performer of record.
 
-The model is [MechanismBinding](../models/mechanism-binding/README.md): MechanismBinding-design holds; MechanismBinding-nodoorcheck breaks `NoActWithoutHolding` and MechanismBinding-anyholder breaks `OnlyAPersonDecides`.
+The model is [MechanismBinding](models/mechanism-binding/README.md): MechanismBinding-design holds; MechanismBinding-nodoorcheck breaks `NoActWithoutHolding` and MechanismBinding-anyholder breaks `OnlyAPersonDecides`.
 
 Not built: holdings as records the door reads, so resolving a performer from a role and the door's holding check have no code yet; today the door holds a non-person actor's write to an open decision as a draft, by actor kind.
 
@@ -240,7 +240,7 @@ Built or not: contract versions in the program hash and the recheck on a record-
 
 Rules R1 and R3 of the gap triage of 2026-12-15, applied to this view with its local fixes.
 
-1. A parse waiting for a person's confirmation, and an arrow reported for a person to confirm against its default kind, are person waits ([B15 8.5](../B15-programs/README.md#85-every-wait-on-a-person-is-a-person-step), model [PersonWait](../models/person-wait/PersonWait.tla)). The element builds against its last confirmed version meanwhile.
+1. A parse waiting for a person's confirmation, and an arrow reported for a person to confirm against its default kind, are person waits ([B15 8.5](../B15-programs/README.md#85-every-wait-on-a-person-is-a-person-step), model [PersonWait](../B15-programs/models/person-wait/PersonWait.tla)). The element builds against its last confirmed version meanwhile.
 2. Two amendments to one contract at once: the first to land wins, and the second is rebased on it and checked again before it lands.
 
 ## Relationships
@@ -260,9 +260,9 @@ Rules R1 and R3 of the gap triage of 2026-12-15, applied to this view with its l
 
 | Model | What it checks | Result |
 |---|---|---|
-| [version-pin](../models/version-pin/VersionPin.tla) | A contract change never reaches a run part way (Contract versions) | as its README says |
-| [person-wait](../models/person-wait/PersonWait.tla) | A parse waiting for a person has a deadline and a delegate (Waits and endings) | as its README says |
-| [mechanism-binding](../models/mechanism-binding/README.md) | A performer is an actor with a held holding at the act, and only a person decides (Mechanism) | design holds; nodoorcheck and anyholder break |
+| [version-pin](../B1-levels-0-to-6/models/version-pin/VersionPin.tla) | A contract change never reaches a run part way (Contract versions) | as its README says |
+| [person-wait](../B15-programs/models/person-wait/PersonWait.tla) | A parse waiting for a person has a deadline and a delegate (Waits and endings) | as its README says |
+| [mechanism-binding](models/mechanism-binding/README.md) | A performer is an actor with a held holding at the act, and only a person decides (Mechanism) | design holds; nodoorcheck and anyholder break |
 
 ## Quality
 
@@ -297,11 +297,11 @@ The 12 questions are in [the master design's gap table](../README.md#gap-table).
 
 | # | State | Answer |
 |---|---|---|
-| 1 | answered | every ICOM change is a new contract version inside the program's hash, rechecked before install, and live runs drain on the old one ([Contract versions](#contract-versions-r5), model [VersionPin](../models/version-pin/VersionPin.tla)) |
+| 1 | answered | every ICOM change is a new contract version inside the program's hash, rechecked before install, and live runs drain on the old one ([Contract versions](#contract-versions-r5), model [VersionPin](../B1-levels-0-to-6/models/version-pin/VersionPin.tla)) |
 | 2 | answered | a change to a record type an arrow names reruns every contract check that names it, and a confirmed parse is redrafted beside the old one ([Contract versions](#contract-versions-r5) rule 4) |
 | 3 | answered | B2 ["Where an element's ICOM comes from"](#where-an-elements-icom-comes-from) (authored at level 1 and level 3; a model drafts the parse, a person confirms); [B1](../B1-levels-0-to-6/README.md) "The rule" (the level 1 contract changes only through a need and an amendment, [B5](../B5-needs-amendments-and-the-membership-test/README.md)). A contract never changes itself. |
 | 4 | answered | B2 ["Where an element's ICOM comes from"](#where-an-elements-icom-comes-from), paragraph 2 (an input the level 1 contract does not supply is a static error raised as a need); [B8](../B8-inputs-import-fail-request/README.md) bullet 1. |
-| 5 | answered | [Waits and endings](#waits-and-endings) rule 1, [B15 8.5](../B15-programs/README.md#85-every-wait-on-a-person-is-a-person-step), model [PersonWait](../models/person-wait/PersonWait.tla) |
+| 5 | answered | [Waits and endings](#waits-and-endings) rule 1, [B15 8.5](../B15-programs/README.md#85-every-wait-on-a-person-is-a-person-step), model [PersonWait](../B15-programs/models/person-wait/PersonWait.tla) |
 | 6 | answered | [B5](../B5-needs-amendments-and-the-membership-test/README.md) part 2, last line (a new need is checked against open needs and merged), which is how a repeated static gap enters; [B8](../B8-inputs-import-fail-request/README.md) (a second import of the same missing record joins one request). |
 | 7 | answered | B2 paragraph 2 (a model drafts the parse, a person confirms it); ["Operating against management and support"](#operating-against-management-and-support) (an arrow against its default kind is reported); [B1](../B1-levels-0-to-6/README.md) "The rule" (level 2 computed and checked against level 1 statically); [B5](../B5-needs-amendments-and-the-membership-test/README.md) part 4 (membership test, calibrated on APQC). |
 | 8 | answered | The contract carries the budget as a control: [B11](../B11-outcomes-and-cost-metering/README.md) section 5 (a budget is an ICOM control checked by code before an attempt); [B1](../B1-levels-0-to-6/README.md) "Generated plans" (the contract covers budget). |

@@ -4,9 +4,9 @@
 // lead, a function agent), and a person may; each brief carries its own team and its own memory and nothing of the
 // other's; a team with no vacant seat, or no team at all, refuses a deployment; a worker's team never changes; an ended
 // worker's seat is taken again; check-team holds the worker, its seat and its memory to one another; and two deploys
-// racing for one seat, or for one worker id, replay the bug path of docs/master/models/team-seat/Seat.tla: the
+// racing for one seat, or for one worker id, replay the bug path of docs/master/D4-durability-cluster-and-workers/models/team-seat/Seat.tla: the
 // second plans while the first is between its plan and its record, and the workers lock makes it wait; two moves of
-// one worker at once replay the bug path of docs/master/models/team-seat/Move.tla (both read it active, then both
+// one worker at once replay the bug path of docs/master/D4-durability-cluster-and-workers/models/team-seat/Move.tla (both read it active, then both
 // write), and the second is refused for the move it never saw; and a router write of a team between a seat take's read
 // and its write replays Team.tla, and the seat take is refused rather than writing the team back over it.
 //

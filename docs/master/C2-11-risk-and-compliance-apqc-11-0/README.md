@@ -10,7 +10,7 @@ Up: [the master design](../README.md)
 | Platform (MDA, relative) | Independent of the Effect platform |
 | Stage (ISO/IEC/IEEE 15288) | design definition, written before the metamodel; re-derive |
 | Verification method | model checking: TLC on the risk shape and the disclosure model (sections 9 and 10) |
-| Evidence | [the build contracts](kinds/), [the record lifecycle models](../models/record-types/), [the disclosure model](../models/disclosure/) |
+| Evidence | [the build contracts](kinds/), [the record lifecycle models](../D2-element-and-record-type-modules-in-effect/models/record-types/), [the disclosure model](models/disclosure/) |
 | Encoded as schema | no |
 | Implemented | no |
 | Sources | 11 7. Risk and compliance (category 11) |
@@ -84,7 +84,7 @@ Trigger: an authority notice asks for evidence. Where: the hosted working copy. 
 2. A person approves those exact bytes. Node disclosure: drafted to approved.
 3. `naive disclose sent` renders the snapshot again and compares the sha256. When they match, it writes the log. Node disclosure: approved to logged.
 4. It then marks the disclosure delivered, once. Node disclosure: logged to delivered.
-5. Failure: each bug config of [the disclosure model](../models/disclosure/) leaves out one rule. AgentApproves.cfg breaks OnlyPersonApproves, because an agent approves. DeliverFirst.cfg breaks NeverUnlogged, because the disclosure is delivered before it is logged. NoHashCheck.cfg breaks SentIsApproved, because a record changes after approval and the new bytes go out. NoFilter.cfg breaks NothingWithheldLeaks, because a field above the audience's clearance is sent. disclosure/Design.cfg holds all five rules.
+5. Failure: each bug config of [the disclosure model](models/disclosure/) leaves out one rule. AgentApproves.cfg breaks OnlyPersonApproves, because an agent approves. DeliverFirst.cfg breaks NeverUnlogged, because the disclosure is delivered before it is logged. NoHashCheck.cfg breaks SentIsApproved, because a record changes after approval and the new bytes go out. NoFilter.cfg breaks NothingWithheldLeaks, because a field above the audience's clearance is sent. disclosure/Design.cfg holds all five rules.
 6. End: the authority has the approved bytes, sent once, and the log names them.
 
 TLC 1.8.0 results:
@@ -96,7 +96,7 @@ TLC 1.8.0 results:
 | disclosure/Design.cfg | holds: OnlyPersonApproves, SentOnce, NeverUnlogged, SentIsApproved, NothingWithheldLeaks |
 | AgentApproves.cfg, DeliverFirst.cfg, NoHashCheck.cfg, NoFilter.cfg | each breaks the rule named in step 5 |
 
-The other lifecycle shapes (document, request, register, commitment, case, program, run) are checked in [models/record-types](../models/record-types/), and the views of the kinds that share each shape name its configs.
+The other lifecycle shapes (document, request, register, commitment, case, program, run) are checked in [models/record-types](../D2-element-and-record-type-modules-in-effect/models/record-types/), and the views of the kinds that share each shape name its configs.
 
 ## Folded out of this view
 

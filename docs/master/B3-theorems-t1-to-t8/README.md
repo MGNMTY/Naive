@@ -50,7 +50,7 @@ A person never picks an owner. A person confirms membership facts (this activity
 
 ### T8 proof
 
-[models/placement/Placement.lean](../models/placement/Placement.lean), core Lean 4.36, no Mathlib, checks with no errors. It proves:
+[models/placement/Placement.lean](models/placement/Placement.lean), core Lean 4.36, no Mathlib, checks with no errors. It proves:
 
 | Theorem | Says |
 |---|---|
@@ -71,7 +71,7 @@ Not built (owner F-master): `Placement.lean` in Naive's own Lean library, the on
 T8 is a pure function of the writer set, so an amendment that adds or removes a writer can move an owner. Placement is still computed, never chosen, but its inputs are membership facts a person confirmed, and a wrong confirmed fact would move an owner silently. Two build rules close that:
 
 1. **Reported.** A build that changes any record type's computed owner prints the old owner, the new owner and the membership fact that caused it, and the pull request lists it for review.
-2. **Migrated.** The same pull request ships a migration, and the build check refuses an owner change without one. The migration runs in each business as one act that moves the stored sections, held drafts and open requests ([B7 section 5](../B7-ownership-and-master-records/README.md#5-an-owner-change-is-a-migration-act-r4), model [OwnerMigration](../models/owner-migration/OwnerMigration.tla)).
+2. **Migrated.** The same pull request ships a migration, and the build check refuses an owner change without one. The migration runs in each business as one act that moves the stored sections, held drafts and open requests ([B7 section 5](../B7-ownership-and-master-records/README.md#5-an-owner-change-is-a-migration-act-r4), model [OwnerMigration](../B7-ownership-and-master-records/models/owner-migration/OwnerMigration.tla)).
 
 Built or not: the owner report and the refusal without a migration are not built.
 
@@ -79,7 +79,7 @@ Built or not: the owner report and the refusal without a migration are not built
 
 Rules R1 and R3 of the gap triage of 2026-12-15, applied to this view.
 
-1. When the last writer of a record type is retired, T8 gives the type no new owner. The type keeps its last computed owner, read-only, until a person's amendment retires it ([B15 8.7](../B15-programs/README.md#87-one-retire-act-for-everything-that-ends), model [Retire](../models/retire/Retire.tla)) or a new writer appears, and the build reports each such type.
+1. When the last writer of a record type is retired, T8 gives the type no new owner. The type keeps its last computed owner, read-only, until a person's amendment retires it ([B15 8.7](../B15-programs/README.md#87-one-retire-act-for-everything-that-ends), model [Retire](../B15-programs/models/retire/Retire.tla)) or a new writer appears, and the build reports each such type.
 
 ## Gap table
 
@@ -87,7 +87,7 @@ The 12 questions are in [the master design's gap table](../README.md#gap-table).
 
 | # | State | Answer |
 |---|---|---|
-| 1 | answered | an owner change is reported and ships a migration act ([Owner changes are reported and migrated](#owner-changes-are-reported-and-migrated-r4), model [OwnerMigration](../models/owner-migration/OwnerMigration.tla)) |
+| 1 | answered | an owner change is reported and ships a migration act ([Owner changes are reported and migrated](#owner-changes-are-reported-and-migrated-r4), model [OwnerMigration](../B7-ownership-and-master-records/models/owner-migration/OwnerMigration.tla)) |
 | 2 | answered | [T8 placement](#t8-placement-stated), its `Consequence (not built)` line: `data-model.json`'s `function` field is a cached result of T8 that a check recomputes; the structural cases are regenerated from the tree on each build (paragraph after the theorem list). |
 | 3 | answered | [the theorems](#the-theorems), paragraph after the list (a generator writes the tree as Lean cases and `lake build` checks them); placement is a pure function with no loop (T8 proof, last paragraph). |
 | 4 | answered | T8 bullet "If nothing writes t, it has no owner" and `no_writer_no_owner`; the gap becomes a need ([B5](../B5-needs-amendments-and-the-membership-test/README.md)). |
@@ -96,8 +96,8 @@ The 12 questions are in [the master design's gap table](../README.md#gap-table).
 | 7 | answered | a placement change is reported with the membership fact that caused it, for a person to review ([Owner changes are reported and migrated](#owner-changes-are-reported-and-migrated-r4)); proofs for T1 to T7 are owed by the master build (header) |
 | 8 | not applicable | The checks run at build time with no model or person call; their cost is build time over a finite tree. |
 | 9 | not applicable | The theorems constrain arrows and owners; nothing they compute leaves the box (T7 governs only what enters). |
-| 10 | answered | Placement is a pure function of the merged tree (`owner_unique`), so two changes are placed again on the tree they produce together; [B5](../B5-needs-amendments-and-the-membership-test/README.md) part 5 (acceptance rechecks writers first, model [Need](../models/need/Need.tla)). |
-| 11 | answered | [Waits and endings](#waits-and-endings) rule 1, [B15 8.7](../B15-programs/README.md#87-one-retire-act-for-everything-that-ends), model [Retire](../models/retire/Retire.tla) |
+| 10 | answered | Placement is a pure function of the merged tree (`owner_unique`), so two changes are placed again on the tree they produce together; [B5](../B5-needs-amendments-and-the-membership-test/README.md) part 5 (acceptance rechecks writers first, model [Need](../B5-needs-amendments-and-the-membership-test/models/need/Need.tla)). |
+| 11 | answered | [Waits and endings](#waits-and-endings) rule 1, [B15 8.7](../B15-programs/README.md#87-one-retire-act-for-everything-that-ends), model [Retire](../B15-programs/models/retire/Retire.tla) |
 | 12 | answered | T8, last paragraph ("A person never picks an owner": the model drafts membership facts, the person confirms, code computes); T6 (the judge may only veto, a person makes the final call, [B5](../B5-needs-amendments-and-the-membership-test/README.md) part 4). |
 
 ## Folded out of this view

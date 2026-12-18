@@ -22,7 +22,7 @@
 // proof never verifies a level 1 slot (the `below-contract` guard), never a proposal (no row from `proposed`), and
 // a proof that stops holding never takes back what a person confirmed (the `proved` guard).
 //
-// The TLC model is docs/master/models/element-slot/ElementSlot.tla: the design config holds DeclaredByPerson and
+// The TLC model is docs/master/B1-levels-0-to-6/models/element-slot/ElementSlot.tla: the design config holds DeclaredByPerson and
 // ContractByPerson, and each of the three guards switched off breaks one of them.
 //
 // Not built. Nothing logs a slot's events: the declaration is the source, changed by pull request, so

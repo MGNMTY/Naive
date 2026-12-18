@@ -21,6 +21,6 @@
   ],
   "enforcer": {
     "kind": "bug-path",
-    "target": "docs/master/models/consumer/push.cfg"
+    "target": "docs/master/daedalus/models/consumer/push.cfg"
   }
 }

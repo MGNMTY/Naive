@@ -1,4 +1,4 @@
-// A step that calls another workflow (the checked model docs/master/models/workflows-as-effect/RunPlus.tla).
+// A step that calls another workflow (the checked model docs/master/D3-models-and-ai/models/workflows-as-effect/RunPlus.tla).
 //
 // `calls` on a step names another function workflow, `<function>/<workflow>`. The runner starts it as a child run of
 // its own, under the id the parent run and the step derive (`childRunId` in packages/naive/src/engine/run-proof.ts),

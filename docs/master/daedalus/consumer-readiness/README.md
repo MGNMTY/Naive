@@ -10,8 +10,8 @@ Two rules of the build kit over one derived node. **Named first consumer**: ever
 | Layer (MOF) | M2, metamodel |
 | Platform (MDA, relative) | Independent of the Effect platform and of the Naive platform |
 | Stage ([ISO/IEC/IEEE 15288](ref:iso-iec-ieee-15288)) | architecture definition |
-| Verification method | analysis: [models/consumer](../../models/consumer/README.md) and [models/readiness](../../models/readiness/README.md), TLC 1.7.4, eight configs; inspection by Torian of the spec behind it, 2026-12-17 22:06Z |
-| Evidence | [Consumer.tla](../../models/consumer/Consumer.tla), [Readiness.tla](../../models/readiness/Readiness.tla), and the canary cases [`model-consumer.json`](../../../../packages/daedalus/corpus/cases/model-consumer.json) and [`model-readiness.json`](../../../../packages/daedalus/corpus/cases/model-readiness.json) |
+| Verification method | analysis: [models/consumer](../models/consumer/README.md) and [models/readiness](../models/readiness/README.md), TLC 1.7.4, eight configs; inspection by Torian of the spec behind it, 2026-12-17 22:06Z |
+| Evidence | [Consumer.tla](../models/consumer/Consumer.tla), [Readiness.tla](../models/readiness/Readiness.tla), and the canary cases [`model-consumer.json`](../../../../packages/daedalus/corpus/cases/model-consumer.json) and [`model-readiness.json`](../../../../packages/daedalus/corpus/cases/model-readiness.json) |
 | Encoded as schema | no |
 | Implemented | not built. What it reads that is built: the placement check, the four derived kinds, the corpus, the health run, the pin, `kitRun` and the view interface check |
 | Sources | Torian 2026-12-17 10:07Z and 22:06Z; the design spec; [EE-437](../../../decisions/EE-437.json) to [EE-444](../../../decisions/EE-444.json) |
@@ -109,7 +109,7 @@ Nothing here takes an event, so its authority is none, as the derived kinds' aut
 
 ### Behavior
 
-Both state sets are derived on every read. Neither is a statechart with events, because no event reaches a derived node: the facts move and the state follows. The two models are the behavior, and `LadderOrdered` is the rule that a rung never skips the ones below it. Binding: [the readiness model](../../models/readiness/Readiness.tla).
+Both state sets are derived on every read. Neither is a statechart with events, because no event reaches a derived node: the facts move and the state follows. The two models are the behavior, and `LadderOrdered` is the rule that a rung never skips the ones below it. Binding: [the readiness model](../models/readiness/Readiness.tla).
 
 ### Structure
 
@@ -221,17 +221,17 @@ sequenceDiagram
   Note over K: canaried to released, and the consumer rule is quiet
 ```
 
-That is as far as the kit's own work can take a capability. The walk is the design path of [consumer/design.cfg](../../models/consumer/design.cfg) and [readiness/design.cfg](../../models/readiness/design.cfg), and both hold.
+That is as far as the kit's own work can take a capability. The walk is the design path of [consumer/design.cfg](../models/consumer/design.cfg) and [readiness/design.cfg](../models/readiness/design.cfg), and both hold.
 
 ### A consumer's pipeline proves it
 
 Trigger: the consumer moves its pin to the release that carries the capability. Its pipeline checks that tag out and runs the capability against its own tree, and the run writes one use record: from the tag, subject a repository at a commit, a required status, merged. `counts()` reads all four facts as true, so there is one counted use and the rung is still `released`, waiting on a signature. The health run puts a card in front of Torian with that first finding, and his acceptance by message id lifts the rung to `proven`.
 
-A check can fire on real input and still be wrong, so code holds the rung at `released` until the record of that judgment exists, and code never makes the judgment. With that guard off, [readiness/noaccept.cfg](../../models/readiness/noaccept.cfg) breaks `ProvenNeedsPerson` in six steps: a real use lifts the capability to proven with nobody's signature on the finding.
+A check can fire on real input and still be wrong, so code holds the rung at `released` until the record of that judgment exists, and code never makes the judgment. With that guard off, [readiness/noaccept.cfg](../models/readiness/noaccept.cfg) breaks `ProvenNeedsPerson` in six steps: a real use lifts the capability to proven with nobody's signature on the finding.
 
 ### Failure: the corpus counts as use
 
-The bug path of [readiness/testsprove.cfg](../../models/readiness/testsprove.cfg). Somebody widens the rung so the canary corpus counts, on the ground that the corpus is a real run against a real checkout. A capability climbs the normal path to `released`, the nightly corpus run exercises it as it exercises everything, its first finding is against Daedalus's own tree, Torian reads that finding and signs it because it is correct, and the rung reads `proven`. End state: a capability no consumer has ever run, from a release no consumer has ever pinned, is published as proven, and an agent working a build relies on it. Every fact behind the rung is true and the rung is the lie. The design refuses it at fact 2, because the corpus runner writes `corpus-case/<id>` as its subject and there is no label to get wrong.
+The bug path of [readiness/testsprove.cfg](../models/readiness/testsprove.cfg). Somebody widens the rung so the canary corpus counts, on the ground that the corpus is a real run against a real checkout. A capability climbs the normal path to `released`, the nightly corpus run exercises it as it exercises everything, its first finding is against Daedalus's own tree, Torian reads that finding and signs it because it is correct, and the rung reads `proven`. End state: a capability no consumer has ever run, from a release no consumer has ever pinned, is published as proven, and an agent working a build relies on it. Every fact behind the rung is true and the rung is the lie. The design refuses it at fact 2, because the corpus runner writes `corpus-case/<id>` as its subject and there is no label to get wrong.
 
 The other five bug paths are walked step by step in [the build method in Effect](../../D14-the-build-method-in-effect/README.md), which is where this repository reads its models.
 
@@ -239,8 +239,8 @@ The other five bug paths are walked step by step in [the build method in Effect]
 
 | Model | Configs | What TLC found |
 |---|---|---|
-| [models/consumer](../../models/consumer/README.md) | design.cfg, push.cfg, noflag.cfg, unguarded.cfg | design.cfg holds in 26 distinct states from 68 generated, depth 9. Each other config turns off one rule and breaks one invariant |
-| [models/readiness](../../models/readiness/README.md) | design.cfg, testsprove.cfg, branchrun.cfg, noaccept.cfg | design.cfg holds in 37 distinct states from 80 generated, depth 11. `LadderOrdered` holds in all four |
+| [models/consumer](../models/consumer/README.md) | design.cfg, push.cfg, noflag.cfg, unguarded.cfg | design.cfg holds in 26 distinct states from 68 generated, depth 9. Each other config turns off one rule and breaks one invariant |
+| [models/readiness](../models/readiness/README.md) | design.cfg, testsprove.cfg, branchrun.cfg, noaccept.cfg | design.cfg holds in 37 distinct states from 80 generated, depth 11. `LadderOrdered` holds in all four |
 
 Every config is a canary case, so a change that widens a rule fails the canary first: [`model-consumer.json`](../../../../packages/daedalus/corpus/cases/model-consumer.json) and [`model-readiness.json`](../../../../packages/daedalus/corpus/cases/model-readiness.json). What the models leave out is in each model's README and in row 2 of the gap table.
 

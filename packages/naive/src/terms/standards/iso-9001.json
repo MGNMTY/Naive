@@ -15,7 +15,7 @@
     "views": [
       "B15-programs",
       "daedalus/architecture-standard",
-      "models/work-instruction"
+      "B15-programs/models/work-instruction"
     ]
   },
   "gaps": [],
