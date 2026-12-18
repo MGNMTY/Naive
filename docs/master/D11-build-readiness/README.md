@@ -300,7 +300,7 @@ flowchart LR
 
 The preflight runs on `pull_request`, so the author sees the state early; on `merge_group`, which is the run that counts. In a merge queue GitHub builds a temporary commit of main plus the queued pull requests and runs the required checks on it, so the check sees the changed paths and main exactly as they will merge. A group can hold several pull requests: the check reads every build record the group adds or changes; a code path needs a line in the five-step entry of one of them.
 
-The queue waits on every required check, so the other three report on the group commit too. `test` runs on the files the group changes against main. `docs-required` passes because each queued pull request passed it on its head. `verifier` copies the verdict on the queued pull request's head (`.github/workflows/verifier.yml`, job `group`). The queue and `preflight` as a required check are settings of the ruleset on main, which Torian turned on on 2026-12-18: squash, up to 5 pull requests a group, no wait, every entry must pass, a 60-minute timeout, with the same four required checks.
+The queue waits on every required check, so the other three run on the group commit too: `test` on the group's changed files, `docs-required` from each queued pull request's head, and `verifier` copying each head's verdict (`.github/workflows/verifier.yml`, job `group`). The queue and required `preflight` are main ruleset settings Torian turned on 2026-12-18: squash, up to 5 per group, no wait, every entry must pass, 60-minute timeout, same four required checks.
 
 Without a queue, a required check passes on a head built against an older main and keeps its green after main moves, which is the bug below.
 

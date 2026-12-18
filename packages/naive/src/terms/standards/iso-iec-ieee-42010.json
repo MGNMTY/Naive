@@ -18,6 +18,8 @@
     ],
     "views": [
       "A1-the-box-and-its-zones",
+      "A5-sdks-and-variation-points",
+      "B10-wiring-hand-off-and-resource-lifetime",
       "B12-authority-and-threat-model",
       "B15-programs",
       "B18-the-business-folder",
@@ -28,8 +30,8 @@
       "D2-element-and-record-type-modules-in-effect",
       "daedalus/architecture-standard",
       "daedalus/aspects-and-registry",
-      "daedalus/driving-ports",
       "daedalus/consumer-readiness",
+      "daedalus/driving-ports",
       "daedalus/rule-registry"
     ]
   },
