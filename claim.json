@@ -1,0 +1,7 @@
+{
+  "build": "core-kit-port",
+  "agent": "cursor:2026-12-18-2",
+  "harness": "cursor",
+  "branch": "claude/open-build-core-kit-port",
+  "claimed_at": "2026-12-18T08:34:25.916Z"
+}
