@@ -6,5 +6,15 @@
   "five_step": "2026-12-17-zones",
   "decisions": [
     "EE-339"
-  ]
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [],
+    "acceptance": [],
+    "skeleton": "",
+    "frozen": [],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8Qeihe4qjapxGdrrAH6m8VZ"
+  }
 }
