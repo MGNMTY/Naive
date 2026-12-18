@@ -28,7 +28,7 @@ function waitingItems(items: readonly Item[]): string[] {
 
 /** The index's text for a plan and its derived phases. Pure. */
 export function roadmapIndex(r: Roadmap, phases: readonly PhaseState[]): string {
-  const products = r.plan.products ?? [{ id: DEFAULT_PRODUCT, title: "Naive" }];
+  const products = r.plan.products ?? [{ id: "naive", title: "Naive" }];
   const out = [
     "# The master roadmap",
     "",
