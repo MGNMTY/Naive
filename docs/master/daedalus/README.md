@@ -47,6 +47,7 @@ The prose of each Daedalus view lives in a folder here. The encoded standard (th
 | Interfaces: black-box and white-box views, the contract, its check | [interfaces](interfaces/README.md) | described; the check not built |
 | Physical realization ports | [physical-realization-ports](physical-realization-ports/README.md) | described, agreed 2026-12-17 08:28Z |
 | Standards coverage: the index of the standards Daedalus rests on, and the citation check | [standards-coverage](standards-coverage/README.md) | described ([EE-403](../../decisions/EE-403.json)); catalog records built |
+| Named first consumer, and readiness from real use | [consumer-readiness](consumer-readiness/README.md) | described ([EE-437](../../decisions/EE-437.json) to [EE-444](../../decisions/EE-444.json)); neither rule built |
 
 The extension SDK stays in Naive's platform ([SDKs and variation points, section 6](../A5-sdks-and-variation-points/README.md#6-the-extension-sdk)). Daedalus is offered through it and cites it.
 
@@ -114,8 +115,6 @@ Agreed as design only by Torian on 2026-12-17 at 09:55Z (cmsg_01TRojivaFzywKqAKr
 
 It starts advisory. A person sets the thresholds, and only then does it become a failing check, with a shrink-only list of known leaks.
 
-**Named first consumer** is not built. Every Daedalus capability names the idea, view or roadmap item that will use it first, through that consumer's `uses` edge. A capability with no consumer after N releases is flagged unused, the way the placement check flags an orphan folder: capabilities are pulled by a user, never pushed. Agreed by Torian on 2026-12-17 at 10:07Z (cmsg_01TRojivaFzywKqAKrsycdv8FxuPgs7TP7n6v91wmg2enA).
-
-**Readiness counts only real use** is not built. A capability reaches "proven" on its readiness level (TRL style) only when an idea used it in real operation; its own tests rank lower. Agreed in the same message.
+**Named first consumer** and **readiness counts only real use**, agreed by Torian on 2026-12-17 at 10:07Z (cmsg_01TRojivaFzywKqAKrsycdv8FxuPgs7TP7n6v91wmg2enA), are designed in their own view, [named first consumer, and readiness from real use](consumer-readiness/README.md), with their two models and the eight decisions that settle them ([EE-437](../../decisions/EE-437.json) to [EE-444](../../decisions/EE-444.json)). Neither is built.
 
 Two pieces of this pull discipline already exist: the canary corpus runs known-good and known-bad cases on every pull request and in the nightly health run (walking-skeleton cases), and Naive consumes Daedalus only through its pin in `company/daedalus.json` (EE-368).

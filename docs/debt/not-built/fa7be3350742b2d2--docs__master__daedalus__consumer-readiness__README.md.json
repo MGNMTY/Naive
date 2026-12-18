@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/daedalus/consumer-readiness/README.md",
+  "anchor": "fa7be3350742b2d2",
+  "owner": "F-master",
+  "text": "| 5 | answered | A person answers late or never: the signature never comes and the capability sits at `released`. Nothing blocks and nothing times out. The card that puts the unsigned first finding in front of its owner is **not built** |"
+}

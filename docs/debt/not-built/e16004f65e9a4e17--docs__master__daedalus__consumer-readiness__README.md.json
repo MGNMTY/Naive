@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/daedalus/consumer-readiness/README.md",
+  "anchor": "e16004f65e9a4e17",
+  "owner": "F-master",
+  "text": "Two gaps have no build yet. A rung that falls when a fact falls is not built, which is row 2 above. Reading a phase's exit row off the register is not built."
+}
